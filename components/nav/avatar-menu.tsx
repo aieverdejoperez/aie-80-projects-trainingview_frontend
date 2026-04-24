@@ -61,8 +61,9 @@ export function AvatarMenu({ anchor, onClose }: AvatarMenuProps) {
   function handleLogout() {
     logout();
     onClose();
-    router.push('/');
-    router.refresh();
+    // Use server-side /logout route to guarantee cookie is cleared before
+    // the Landing renders (client-side cookie clear can race with middleware).
+    window.location.href = '/logout';
   }
 
   if (!anchor) return null;

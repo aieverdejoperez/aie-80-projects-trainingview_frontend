@@ -54,13 +54,16 @@ export function middleware(request: NextRequest) {
   const authCookie = request.cookies.get(AUTH_COOKIE)?.value;
   const defaultAuth = process.env.NEXT_PUBLIC_MOCK_AUTH_DEFAULT !== 'false';
 
+  const fromLogout = request.nextUrl.searchParams.get('logout') === '1';
+
   // First visit: seed cookie with default auth state + if default=true, send to /inicio.
+  // Exception: ?logout=1 query forces Landing (post-logout redirect from /logout route).
   if (authCookie === undefined) {
     const response =
-      pathname === '/' && defaultAuth
+      pathname === '/' && defaultAuth && !fromLogout
         ? NextResponse.redirect(new URL('/inicio', request.url))
         : NextResponse.next();
-    response.cookies.set(AUTH_COOKIE, String(defaultAuth), {
+    response.cookies.set(AUTH_COOKIE, String(fromLogout ? false : defaultAuth), {
       path: '/',
       sameSite: 'lax',
       httpOnly: false,
