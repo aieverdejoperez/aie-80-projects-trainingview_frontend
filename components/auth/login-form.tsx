@@ -73,7 +73,7 @@ export function LoginForm() {
         return;
       }
       login(response.user.email);
-      const from = searchParams.get('from') ?? '/';
+      const from = searchParams.get('from') ?? '/inicio';
       router.push(from);
       router.refresh();
     } catch (error) {

@@ -2,8 +2,9 @@ import { StatCard } from '@/components/dashboard/stat-card';
 import { WidgetCard } from '@/components/dashboard/widget-card';
 import { Icon } from '@/components/ui/icon';
 
-// PAGE-R07-home-default — Home/Dashboard. Fase 2 migration from bundle.
-// Widget data is still placeholder; will be wired to API contracts in Fase 3+.
+// PAGE-R007-home-default — Home/Dashboard. Fase 2 migration from bundle.
+// Widget data is still placeholder; will be wired to API contracts in Fase 4+.
+// Route: /inicio (post-auth). Public landing lives in app/(landing)/page.tsx at /.
 
 export default function HomePage() {
   return (

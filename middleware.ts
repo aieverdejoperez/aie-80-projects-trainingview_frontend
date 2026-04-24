@@ -1,34 +1,65 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-// Mock auth middleware — implements feedback_dev_auth_ux.md rules:
-//   - Default entry: if no auth cookie, set one (mock_auth=true by default in dev).
-//   - Protected routes redirect to /login if mock_auth=false.
-//   - /login, /register, etc. are public.
+// Mock auth middleware — implements feedback_dev_auth_ux.md rules v2:
 //
-// When real backend lands, swap the cookie check for a real session/JWT validation.
+//   Public routes (accessible without auth):
+//     /                    → Landing (R001.C001)
+//     /login, /register,
+//     /recovery, /legal,
+//     /pricing, /empresa,
+//     /contact, /soporte,
+//     /blog, /casos,
+//     /press, /carreras,
+//     /siku, /train-link   → Public marketing pages
+//
+//   Protected (require auth):
+//     /inicio               → Home Dashboard
+//     /feed, /mensajes, /planning, /monitoring, /social-training,
+//     /negocio, /train-link/*, /marketplace, /settings, /perfil
+//
+//   Dev convention: when app boots without a cookie, we set tv_mock_auth based on
+//   NEXT_PUBLIC_MOCK_AUTH_DEFAULT so the default entry enters directly into /inicio
+//   (bypass Landing) for faster visual iteration.
+//   Logout → clears cookie → next `/` renders Landing.
 
-const PUBLIC_ROUTES = ['/login', '/register', '/recovery', '/legal'];
+const PUBLIC_PREFIXES = [
+  '/login',
+  '/register',
+  '/recovery',
+  '/legal',
+  '/pricing',
+  '/empresa',
+  '/contact',
+  '/soporte',
+  '/blog',
+  '/casos',
+  '/press',
+  '/carreras',
+  '/siku',
+];
+
 const AUTH_COOKIE = 'tv_mock_auth';
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Static assets, Next internals, API routes → bypass.
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
-    pathname.includes('.') // files like favicon.ico
+    pathname.includes('.')
   ) {
     return NextResponse.next();
   }
 
-  const isPublic = PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
   const authCookie = request.cookies.get(AUTH_COOKIE)?.value;
   const defaultAuth = process.env.NEXT_PUBLIC_MOCK_AUTH_DEFAULT !== 'false';
 
-  // On first visit (no cookie set yet), seed with the default auth state.
+  // First visit: seed cookie with default auth state + if default=true, send to /inicio.
   if (authCookie === undefined) {
-    const response = NextResponse.next();
+    const response =
+      pathname === '/' && defaultAuth
+        ? NextResponse.redirect(new URL('/inicio', request.url))
+        : NextResponse.next();
     response.cookies.set(AUTH_COOKIE, String(defaultAuth), {
       path: '/',
       sameSite: 'lax',
@@ -38,17 +69,29 @@ export function middleware(request: NextRequest) {
   }
 
   const isAuth = authCookie === 'true';
+  const isPublicPage =
+    pathname === '/' || PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
-  // Not authenticated + accessing protected route → redirect to /login.
-  if (!isAuth && !isPublic) {
+  // Public landing (/) + authenticated → take them to /inicio.
+  if (isAuth && pathname === '/') {
+    return NextResponse.redirect(new URL('/inicio', request.url));
+  }
+
+  // Auth-only route without auth → go to landing or /login.
+  if (!isAuth && !isPublicPage) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('from', pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // Authenticated + on /login → redirect to Home.
-  if (isAuth && isPublic) {
-    return NextResponse.redirect(new URL('/', request.url));
+  // Authenticated + on login/register → go to /inicio.
+  if (
+    isAuth &&
+    (pathname.startsWith('/login') ||
+      pathname.startsWith('/register') ||
+      pathname.startsWith('/recovery'))
+  ) {
+    return NextResponse.redirect(new URL('/inicio', request.url));
   }
 
   return NextResponse.next();

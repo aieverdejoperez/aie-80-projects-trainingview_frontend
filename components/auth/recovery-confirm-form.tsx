@@ -67,7 +67,7 @@ export function RecoveryConfirmForm() {
     try {
       const response = await recoveryConfirmRequest(values);
       login(response.user.email);
-      router.push('/');
+      router.push('/inicio');
       router.refresh();
     } catch (error) {
       const message = (error as { message?: string })?.message ?? '';

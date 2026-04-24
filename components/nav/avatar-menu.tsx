@@ -61,7 +61,8 @@ export function AvatarMenu({ anchor, onClose }: AvatarMenuProps) {
   function handleLogout() {
     logout();
     onClose();
-    router.push('/login');
+    router.push('/');
+    router.refresh();
   }
 
   if (!anchor) return null;

@@ -37,7 +37,7 @@ export function VerifyEmailForm() {
       const response = await verifyEmailRequest({ email, code: value });
       login(response.user.email);
       reset();
-      router.push('/');
+      router.push('/inicio');
       router.refresh();
     } catch {
       setError('Código incorrecto o caducado. Revisa tu email.');

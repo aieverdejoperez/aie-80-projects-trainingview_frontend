@@ -34,7 +34,7 @@ export const NAV: NavSection[] = [
     section: 'PRINCIPAL',
     color: 'primary',
     items: [
-      { id: 'inicio', label: 'Inicio', icon: 'home', route: '/', rId: 'R008' },
+      { id: 'inicio', label: 'Inicio', icon: 'home', route: '/inicio', rId: 'R007' },
       { id: 'feed', label: 'Feed Social', icon: 'users', route: '/feed', rId: 'R009' },
       {
         id: 'mensajes',
@@ -217,6 +217,6 @@ export function buildCrumb(pathname: string): { crumb: string; title: string } {
   }
   const setting = SETTINGS_NAV.find((s) => s.route === pathname);
   if (setting) return { crumb: 'Settings', title: setting.label };
-  if (pathname === '/') return { crumb: 'Principal', title: 'Inicio' };
+  if (pathname === '/inicio') return { crumb: 'Principal', title: 'Inicio' };
   return { crumb: 'App', title: '—' };
 }

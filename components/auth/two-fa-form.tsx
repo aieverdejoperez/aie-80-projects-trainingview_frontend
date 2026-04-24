@@ -31,7 +31,7 @@ export function TwoFaForm() {
     try {
       const response = await twoFaVerifyRequest({ challenge_token: challenge, code: value });
       login(response.user.email);
-      router.push('/');
+      router.push('/inicio');
       router.refresh();
     } catch {
       setError('Código incorrecto. Revisa tu app de autenticación.');

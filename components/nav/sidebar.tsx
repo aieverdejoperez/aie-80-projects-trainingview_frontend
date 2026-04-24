@@ -24,7 +24,7 @@ export function Sidebar({ onOpenAvMenu }: SidebarProps) {
         if (it.children && it.children.some((c) => pathname.startsWith(c.route))) out.push(it.id);
       }
     }
-    if (out.length === 0 && pathname === '/') out.push('planning');
+    if (out.length === 0 && pathname === '/inicio') out.push('planning');
     return out;
   }, [pathname]);
 
