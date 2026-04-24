@@ -26,10 +26,16 @@ npm run test:e2e         # playwright
 
 ```
 app/
+  (landing)/       → / Landing público R001.C001 (Home público)
   (auth)/          → login, register, recovery, 2fa — público
-  (app)/           → home + todas las rutas protegidas (middleware)
+  (app)/           → /inicio + todas las rutas protegidas (middleware)
+  logout/          → /logout route.ts (server-side cookie clear + redirect)
 components/
-  auth/ nav/ ui/   → by domain
+  landing/         → Landing public components (Hero, Features, Footer, …)
+  auth/            → auth forms
+  nav/             → AppShell, Sidebar, Header, overlays
+  ui/              → primitives (Button, Input, …)
+  dashboard/       → StatCard, WidgetCard
 lib/
   api/
     client.ts            → ky wrapper
@@ -38,11 +44,37 @@ lib/
   auth/
     session.ts           → cookie helpers (mock)
     store.ts             → Zustand
+  nav/
+    config.ts            → NAV tree tipado + buildCrumb
+  theme/
+    themes.ts            → 8 brand themes + applyTheme
 docs/
-  registry.json          → SSoT
+  registry.json          → SSoT (v0.4.0)
   FRONTEND_ID_SCHEMA.md  → naming convention
-  FRONT_API_CONTRACTS.md → detalle contratos
+  FRONT_API_CONTRACTS.md → detalle contratos + /logout server route
+  JIRA_TASK_SPEC.md      → plantillas y estados Jira
 ```
+
+## Rutas
+
+**Públicas** (no requieren auth):
+- `/` — Landing R001.C001 (Hero + Features + CTAs)
+- `/login`, `/register`, `/recovery` — Auth forms
+- `/login/magic-link`, `/login/2fa`, `/register/form`, `/register/verify`, `/recovery/confirm`
+- `/logout` — server route: limpia cookie + redirect a `/?logout=1`
+
+**Protegidas** (middleware redirige a `/login` si no auth):
+- `/inicio` — Home Dashboard (R07)
+- `/feed`, `/mensajes`, `/planning/*`, `/monitoring/*`, `/social-training/*`, `/negocio/*`, `/train-link/*`, `/marketplace`, `/settings/*`, `/perfil/*` — **stubs pendientes fases siguientes**
+
+## Flujo auth end-to-end
+
+1. **Primera visita** → middleware seed `tv_mock_auth=true` → redirect a `/inicio` (Dashboard).
+2. **Logout** (botón Cerrar sesión) → `/logout` route → cookie=false → `/?logout=1` → Landing.
+3. **Landing** → "Iniciar sesión" → `/login` → submit → `/inicio`.
+4. **Landing** → "Empieza gratis" → `/register` → flujo registro → `/inicio`.
+
+Ver [`docs/FRONTEND_ID_SCHEMA.md`](./docs/FRONTEND_ID_SCHEMA.md) y `feedback_dev_auth_ux.md` (memoria proyecto) para detalle.
 
 ## Stack
 

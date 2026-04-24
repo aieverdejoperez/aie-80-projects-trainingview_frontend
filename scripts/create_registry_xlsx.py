@@ -76,7 +76,9 @@ ws["A1"].font = Font(bold=True, size=14, color="1E40AF")
 
 # 01_PAGES
 pages_rows = [
-    ["PAGE-R07-home-default", "R07", "Home / Dashboard", "app/(app)/page.tsx", "/", "authenticated", "fase-2-skeleton", "YYxnM1ZL3VM9VXW3c0NPYj", "Hero + 4 stats + widgets placeholder. API data en Fase 3."],
+    ["PAGE-R001.C001-home-default", "R001.C001", "Landing / Home publico", "app/(landing)/page.tsx", "/", "public", "fase-3-implemented", "YYxnM1ZL3VM9VXW3c0NPYj (node 8454:6)", "Figma canonico. TopBar + Hero + Features x6 + Sports x8 + Audiences x3 + Testimonials + FinalCTA + Footer."],
+    ["PAGE-R07-home-default", "R07", "Home / Dashboard (protegido)", "app/(app)/inicio/page.tsx", "/inicio", "authenticated", "fase-2-skeleton", "YYxnM1ZL3VM9VXW3c0NPYj", "Hero + 4 stats + widgets placeholder. Movido de / a /inicio. API data en Fase 4+."],
+    ["ROUTE-logout-server", "-", "/logout (server route)", "app/logout/route.ts", "/logout", "public", "fase-3-implemented", "-", "Server-side: limpia cookie + redirige a /?logout=1. Consumido por AvatarMenu y bundle antiguo."],
     ["PAGE-R01.C01-login-default", "R01.C01", "Login Default (+ C02 Error + C04 SSO integrados)", "app/(auth)/login/page.tsx", "/login", "public", "fase-1-implemented", "YYxnM1ZL3VM9VXW3c0NPYj", "Incluye error states y SSO buttons."],
     ["PAGE-R01.C03-login-magic-link", "R01.C03", "Login Magic Link", "app/(auth)/login/magic-link/page.tsx", "/login/magic-link", "public", "fase-1-implemented", "YYxnM1ZL3VM9VXW3c0NPYj", "Request + sent state + cooldown."],
     ["PAGE-R01.C04-login-2fa", "R01.C04", "Login 2FA Input", "app/(auth)/login/2fa/page.tsx", "/login/2fa", "public", "fase-1-implemented", "YYxnM1ZL3VM9VXW3c0NPYj", "OTP 6 digitos + recovery code link."],
@@ -95,6 +97,14 @@ add_sheet(
 
 # 02_COMPONENTS
 cmps_rows = [
+    ["CMP-R001.C001-LND-TopBar", "R001.C001", "LND", "TopBar", "components/landing/top-bar.tsx", "PAGE-R001.C001-home-default", "fase-3-implemented", "Sticky header publico con logo + nav + CTA login/register."],
+    ["CMP-R001.C001-LND-Hero", "R001.C001", "LND", "Hero", "components/landing/hero.tsx", "PAGE-R001.C001-home-default", "fase-3-implemented", "Headline display + 2 CTAs + preview dashboard mockup."],
+    ["CMP-R001.C001-LND-Features", "R001.C001", "LND", "Features", "components/landing/features.tsx", "PAGE-R001.C001-home-default", "fase-3-implemented", "6 feature cards (SIKU AI, Calendario, Analytics, Train-Link, Social, Multi-deporte)."],
+    ["CMP-R001.C001-LND-SportsStrip", "R001.C001", "LND", "SportsStrip", "components/landing/sports-strip.tsx", "PAGE-R001.C001-home-default", "fase-3-implemented", "8 deportes soportados (running, trail, ciclismo, natacion, fuerza, yoga, triatlon, escalada)."],
+    ["CMP-R001.C001-LND-Audiences", "R001.C001", "LND", "Audiences", "components/landing/audiences.tsx", "PAGE-R001.C001-home-default", "fase-3-implemented", "3 audience cards (Deportistas, Entrenadores, Clubs)."],
+    ["CMP-R001.C001-LND-Testimonials", "R001.C001", "LND", "Testimonials", "components/landing/testimonials.tsx", "PAGE-R001.C001-home-default", "fase-3-implemented", "3 quotes de pioneros beta."],
+    ["CMP-R001.C001-LND-FinalCTA", "R001.C001", "LND", "FinalCTA", "components/landing/final-cta.tsx", "PAGE-R001.C001-home-default", "fase-3-implemented", "Dark hero con CTA dual Empieza gratis / Solicitar demo."],
+    ["CMP-R001.C001-LND-Footer", "R001.C001", "LND", "Footer", "components/landing/footer.tsx", "PAGE-R001.C001-home-default", "fase-3-implemented", "Footer 4 columnas (Producto, Empresa, Soporte, Legal) + socials + status."],
     ["CMP-R06-NAV-AppShell", "R06", "NAV", "AppShell", "components/nav/app-shell.tsx", "todas rutas protegidas", "fase-2-implemented", "Sidebar + Header + overlays orquestrados."],
     ["CMP-R06-NAV-Sidebar", "R06", "NAV", "Sidebar", "components/nav/sidebar.tsx", "CMP-R06-NAV-AppShell", "fase-2-implemented", "3 secciones, 25+ items, acordeones, badges, tints."],
     ["CMP-R06-NAV-Header", "R06", "NAV", "Header", "components/nav/header.tsx", "CMP-R06-NAV-AppShell", "fase-2-implemented", "Crumb + search + lang + theme + notifs + avatar."],
@@ -202,16 +212,31 @@ add_sheet(
 
 # 06_JIRA_MAP
 jira_rows = [
-    ["TV-1", "Epic", "Fase 0 - Setup Frontend Next.js + arquitectura API-ready", "FASE-0", "Borrador", "https://trainingview.atlassian.net/browse/TV-1"],
-    ["TV-2", "User Story", "Simular ciclo Login -> Home -> Logout con mock auth", "FLW-R01.C01-login-to-home, FLW-R06-logout-to-login", "Borrador", "https://trainingview.atlassian.net/browse/TV-2"],
-    ["TV-3", "Technical Task", "Scaffold Next.js 15 + TS strict + Tailwind 4", "setup", "Borrador", "https://trainingview.atlassian.net/browse/TV-3"],
-    ["TV-4", "Technical Task", "Capa API-ready: contratos Zod + MSW + fixtures (auth seed)", "API-*, DTO-*, MOCK-*", "Borrador", "https://trainingview.atlassian.net/browse/TV-4"],
-    ["TV-5", "Technical Task", "Middleware mock auth + session helpers + Zustand store", "middleware.ts, lib/auth/*", "Borrador", "https://trainingview.atlassian.net/browse/TV-5"],
-    ["TV-6", "Technical Task", "Documentacion: FRONTEND_ID_SCHEMA.md + FRONT_API_CONTRACTS.md + registry.json", "docs/*", "Borrador", "https://trainingview.atlassian.net/browse/TV-6"],
-    ["TV-7", "Technical Task", "Crear TrainingView_Frontend_Registry.xlsx (9 hojas)", "scripts/, Excel", "Borrador", "https://trainingview.atlassian.net/browse/TV-7"],
-    ["TV-8", "Technical Task", "Initial commit + push a rama destrozos_marti", "git", "Borrador", "https://trainingview.atlassian.net/browse/TV-8"],
-    ["TV-9", "Enabler", "Husky + commitlint + lint-staged", "pre-commit hooks", "Borrador", "https://trainingview.atlassian.net/browse/TV-9"],
-    ["TV-?", "Epic", "Fase 1 - R01 Auth completo (se crea con este commit)", "FASE-1", "Borrador", "(asignado tras createIssue)"],
+    ["TV-1", "Epic", "Fase 0 - Setup Frontend Next.js + arquitectura API-ready", "FASE-0", "Borrador (Epic workflow locked)", "https://trainingview.atlassian.net/browse/TV-1"],
+    ["TV-2", "User Story", "Simular ciclo Login -> Home -> Logout con mock auth", "FLW-R01.C01-login-to-home, FLW-logout-to-landing", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-2"],
+    ["TV-3", "Technical Task", "Scaffold Next.js 15 + TS strict + Tailwind 4", "setup", "PENDING RELEASE", "https://trainingview.atlassian.net/browse/TV-3"],
+    ["TV-4", "Technical Task", "Capa API-ready: contratos Zod + MSW + fixtures (auth seed)", "API-*, DTO-*, MOCK-*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-4"],
+    ["TV-5", "Technical Task", "Middleware mock auth + session helpers + Zustand store", "middleware.ts, lib/auth/*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-5"],
+    ["TV-6", "Technical Task", "Documentacion: FRONTEND_ID_SCHEMA.md + FRONT_API_CONTRACTS.md + registry.json", "docs/*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-6"],
+    ["TV-7", "Technical Task", "Crear TrainingView_Frontend_Registry.xlsx (9 hojas)", "scripts/, Excel", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-7"],
+    ["TV-8", "Technical Task", "Initial commit + push a rama destrozos_marti", "git", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-8"],
+    ["TV-9", "Enabler", "Husky + commitlint + lint-staged", "pre-commit hooks", "Borrador (pendiente)", "https://trainingview.atlassian.net/browse/TV-9"],
+    ["TV-10", "Epic", "Fase 1 - R01 Auth completo desktop (Login + Register + Recovery + 2FA)", "FASE-1", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-10"],
+    ["TV-11", "User Story", "Iniciar sesion R01.C01 con email+password, SSO, magic link y 2FA", "R01.C01, R01.C03, R01.C04", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-11"],
+    ["TV-12", "User Story", "Crear cuenta con role select + email/password + SSO + verificacion email", "R01.C06, R01.C07, R01.C08", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-12"],
+    ["TV-13", "User Story", "Recuperar contrasena con anti-enumeracion + enlace + nueva contrasena", "R01.C16, R01.C17", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-13"],
+    ["TV-14", "Technical Task", "Extender auth.contract.ts con 8 endpoints nuevos", "API-POST-auth-*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-14"],
+    ["TV-15", "Technical Task", "MSW handlers + fixtures JSON para 10 scenarios auth", "MOCK-auth-*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-15"],
+    ["TV-16", "Technical Task", "Primitivos UI reutilizables (Button cva, Input, PasswordField, OtpInput, ...)", "CMP-UI-*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-16"],
+    ["TV-17", "Spike", "Validar compliance GDPR + cookies en flujo auth", "legal review", "Borrador (pendiente, due 2026-04-27)", "https://trainingview.atlassian.net/browse/TV-17"],
+    ["TV-18", "Enabler", "Playwright E2E setup + smoke test ciclo login/home/logout", "tests/e2e/", "Borrador (pendiente)", "https://trainingview.atlassian.net/browse/TV-18"],
+    ["TV-19", "Technical Task", "Actualizar registry.json + Excel + FRONT_API_CONTRACTS.md con Fase 1", "docs, Excel", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-19"],
+    ["TV-20", "Epic", "Fase 2 - Migrar bundle a Next.js: R06 Shell + R07 Home Dashboard", "FASE-2", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-20"],
+    ["TV-21", "User Story", "Navegar por la app con Sidebar + Header + Cmd+K + 8 temas", "R06", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-21"],
+    ["TV-22", "Technical Task", "Portar theme system + icon library + nav config de JSX a TS tipado", "lib/theme/, lib/nav/, components/ui/icon", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-22"],
+    ["TV-23", "Technical Task", "Implementar overlays Cmd+K + NotifPanel + AvatarMenu + ThemePicker", "components/nav/*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-23"],
+    ["TV-24", "Technical Task", "Home/Dashboard R07 skeleton con StatCards + WidgetCards", "PAGE-R07-home-default", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-24"],
+    ["TV-25", "Epic", "Fase 3 - R001 Landing completo + R002 refactor nomenclatura canonica Figma", "FASE-3, R001, R002", "Borrador (Epic workflow locked)", "https://trainingview.atlassian.net/browse/TV-25"],
 ]
 add_sheet(
     wb,
@@ -248,6 +273,7 @@ chg_rows = [
     [f"CHG-{TODAY.replace('-', '')}-002", TODAY, "Marti + Claude", "JIRA-SPEC", "Jira Task Spec fijado tras inspeccion metadata proyecto TV. Plantillas por tipo, labels, priority, Estado avance. Docs en frontend/docs/JIRA_TASK_SPEC.md.", "JIRA_TASK_SPEC.md"],
     [f"CHG-{TODAY.replace('-', '')}-003", TODAY, "Marti + Claude", "FASE-1", "R01 Auth completo desktop: Login+Error+MagicLink+SSO+2FA, Register+Verify+Coupon+License, Recovery+Confirm. 8 endpoints nuevos. 10 mock fixtures. 11 primitivos UI y auth. 15 flows. Typecheck limpio.", "R01.C01, R01.C03, R01.C04, R01.C06, R01.C07, R01.C08, R01.C16, R01.C17 + APIs + DTOs + MOCKs"],
     [f"CHG-{TODAY.replace('-', '')}-004", TODAY, "Marti + Claude", "FASE-2", "Migracion bundle trainingview-app/ a Next.js: R06 Shell completo (Sidebar 3 secciones + Header + 4 overlays) + R07 Home Dashboard skeleton. Sistema 8 themes radial. Icon library 50+ SVGs. Nav config tipado con 30+ rutas. CmdK global search. Typecheck limpio.", "R06, R07, CMP-R06-NAV-*, CMP-R06-FLOAT-*, CMP-R07-DASH-*, lib/nav/config.ts, lib/theme/themes.ts, components/ui/icon.tsx"],
+    [f"CHG-{TODAY.replace('-', '')}-005", TODAY, "Marti + Claude", "FASE-3", "Figma-aligned routing refactor: / es Landing R001.C001 publico (NO Dashboard). Dashboard movido a /inicio. Logout redirige a Landing (NO directo a /login). Creado /logout server route que limpia cookie cross-origin. 8 componentes Landing (TopBar, Hero, Features, SportsStrip, Audiences, Testimonials, FinalCTA, Footer) basados en node Figma 8454:6. Middleware v2.1 con ?logout=1 bypass. Bundle antiguo parcheado. Descubierto 177 frames reales en Figma con nomenclatura R001-R006 (no R01).", "R001.C001, PAGE-R001.C001-home-default, CMP-R001.C001-LND-*, /logout route, FLW-logout-to-landing, FLW-R001.C001-to-login, FLW-R001.C001-to-register"],
 ]
 add_sheet(
     wb,

@@ -1,7 +1,7 @@
 # TrainingView Frontend — API Contracts
 
 **Status:** living document. Actualizado cuando cambia o se añade endpoint.
-**Versión:** 0.2.0 (Fase 1 Auth completo) · 2026-04-24
+**Versión:** 0.3.0 (Fase 1 Auth + `/logout` server route) · 2026-04-24
 
 ## Doctrina
 
@@ -36,6 +36,18 @@ Citado textualmente del Audio 1 (ingenieros, 2026-04-22):
 | `API-POST-auth-2fa-recovery` | POST | `/auth/2fa/recovery` | `Auth2faRecoveryRequest` | `Auth2faVerifyResponse` | R01.C04 |
 
 Archivo único: [`lib/api/contracts/auth.contract.ts`](../lib/api/contracts/auth.contract.ts).
+
+### Server-only route: `/logout`
+
+Next.js App Router route (`app/logout/route.ts`) que **NO es un contrato API del backend** — es un handler Next.js para cerrar sesión server-side:
+
+- **Input:** GET o POST a `/logout` (sin body).
+- **Output:** `307 Temporary Redirect` + `Set-Cookie: tv_mock_auth=false` + `Location: /?logout=1`.
+- **Por qué server-side:** las cookies `tv_mock_auth` viven en `localhost:3100` (Next.js); un cliente externo (ej. bundle antiguo en `localhost:3000`) no puede borrarlas cross-origin vía `document.cookie`. La ruta server-side las limpia con `Set-Cookie` del mismo origen.
+- **Usado por:** `AvatarMenu` (Next.js) · bundle antiguo `overlays.jsx` patchado (Cerrar sesión + Cambiar cuenta).
+- **Middleware coordina:** detecta `?logout=1` y **NO reseedeal** cookie aunque `NEXT_PUBLIC_MOCK_AUTH_DEFAULT=true`. Fuerza Landing.
+
+Cuando haya backend real, `/logout` hará además `fetch('POST /api/auth/logout')` para invalidar refresh token server-side.
 
 ---
 

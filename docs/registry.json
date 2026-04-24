@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "0.3.0",
+    "version": "0.4.0",
     "updated_at": "2026-04-24",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
@@ -10,7 +10,66 @@
       "contracts": "./FRONT_API_CONTRACTS.md"
     }
   },
+  "routes": {
+    "public": {
+      "/": "PAGE-R001.C001-home-default (Landing)",
+      "/login": "PAGE-R01.C01-login-default (legacy; R002.C001 canónico)",
+      "/login/magic-link": "PAGE-R01.C03-login-magic-link",
+      "/login/2fa": "PAGE-R01.C04-login-2fa",
+      "/register": "PAGE-R01.C06-register-role-select",
+      "/register/form": "PAGE-R01.C07-register-form",
+      "/register/verify": "PAGE-R01.C08-register-verify-email",
+      "/recovery": "PAGE-R01.C16-recovery-request",
+      "/recovery/confirm": "PAGE-R01.C17-recovery-confirm",
+      "/logout": "server route — sets cookie=false + redirect /?logout=1",
+      "/pricing": "PAGE-R001.C002-pricing-default (pending Fase 3)",
+      "/empresa": "PAGE-R001.C015-empresa-about (pending Fase 3)",
+      "/contact": "PAGE-R001.C005-contact-default (pending Fase 3)",
+      "/soporte": "PAGE-R001.C018-soporte-helphub (pending Fase 3)",
+      "/blog": "PAGE-R001.C019-blog-hub (pending Fase 3)",
+      "/legal/privacy": "PAGE-R001.C024-legal-privacy (pending Fase 3)",
+      "/legal/terms": "PAGE-R001.C025-legal-terms (pending Fase 3)",
+      "/legal/cookies": "PAGE-R001.C026-legal-cookies (pending Fase 3)",
+      "/legal/notice": "PAGE-R001.C027-legal-notice (pending Fase 3)"
+    },
+    "protected": {
+      "/inicio": "PAGE-R07-home-default (Dashboard)",
+      "/feed": "R008 — pending",
+      "/mensajes": "R009 — pending",
+      "/planning/*": "R011-R017 — pending",
+      "/monitoring/*": "R018-R022 — pending",
+      "/social-training/*": "R023-R027 — pending",
+      "/negocio/*": "R029-R035 — pending",
+      "/train-link/*": "R036-R041 — pending",
+      "/marketplace/*": "R042-R045 — pending",
+      "/settings/*": "R047-R052 — pending",
+      "/perfil/*": "R028 — pending"
+    }
+  },
   "frames": {
+    "R001.C001": {
+      "name": "Home/Default (Landing público)",
+      "page": "PAGE-R001.C001-home-default",
+      "file": "app/(landing)/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C001-LND-Hero",
+        "CMP-R001.C001-LND-Features",
+        "CMP-R001.C001-LND-SportsStrip",
+        "CMP-R001.C001-LND-Audiences",
+        "CMP-R001.C001-LND-Testimonials",
+        "CMP-R001.C001-LND-FinalCTA",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R001.C001-to-login", "FLW-R001.C001-to-register", "FLW-logout-to-landing"],
+      "jira": ["TV-25", "TV-26"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8454:6",
+      "status": "fase-3-implemented",
+      "notes": "Landing público canónico. Ruta /. Migrado a nomenclatura Figma R001.C001."
+    },
     "R06": {
       "name": "App Shell (Sidebar + Header + Overlays)",
       "page": null,
@@ -397,11 +456,28 @@
       "trigger": "submit RecoveryConfirmForm valid",
       "side_effects": ["useAuthStore.login(email)", "router.push('/')"]
     },
-    "FLW-R06-logout-to-login": {
-      "from": "R07",
-      "to": "R01.C01",
-      "trigger": "click logout in AvatarMenu",
-      "side_effects": ["clearMockAuth()", "useAuthStore.logout()", "router.push('/login')"]
+    "FLW-logout-to-landing": {
+      "from": "any-protected",
+      "to": "R001.C001",
+      "trigger": "click Cerrar sesión (AvatarMenu) OR GET/POST /logout",
+      "side_effects": [
+        "Next.js /logout route: server-side set cookie tv_mock_auth=false",
+        "redirect 307 → /?logout=1",
+        "middleware detecta ?logout=1 → no reseed cookie, renderiza Landing"
+      ],
+      "notes": "Reemplaza FLW-R06-logout-to-login (obsoleto). Ahora va a Landing público, no directo a /login."
+    },
+    "FLW-R001.C001-to-login": {
+      "from": "R001.C001",
+      "to": "R02.C001 (legacy ID: R01.C01)",
+      "trigger": "click 'Iniciar sesión' en TopBar o Footer",
+      "side_effects": ["router.push('/login')"]
+    },
+    "FLW-R001.C001-to-register": {
+      "from": "R001.C001",
+      "to": "R02.C010 (legacy ID: R01.C06)",
+      "trigger": "click 'Empieza gratis' en TopBar, Hero, Audiences o FinalCTA",
+      "side_effects": ["router.push('/register')"]
     },
     "FLW-R06-cmdk-open": {
       "from": "R07",
