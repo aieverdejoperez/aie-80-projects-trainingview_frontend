@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: rgb(249 250 252);
+  --color-surface: #ffffff;
+  --color-surface-muted: rgb(247 250 252);
+  --color-border: rgb(232 235 237);
+  --color-border-soft: rgb(237 240 245);
+  --color-text-strong: rgb(21 24 42);
+  --color-text: rgb(38 43 51);
+  --color-text-muted: rgb(103 113 130);
+  --color-text-faint: rgb(140 148 158);
+  --color-primary: rgb(56 89 247);
+  --color-primary-soft: rgb(237 242 255);
+  --color-primary-deep: rgb(30 64 175);
+  --color-training: rgb(15 184 130);
+  --color-bussines: rgb(140 92 245);
+  --color-danger: rgb(245 64 64);
+  --color-warn: rgb(255 140 38);
+  --color-success: rgb(56 187 81);
+
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 18% 0%, rgb(56 89 247 / 0.035), transparent 45%),
+    radial-gradient(circle at 92% 100%, rgb(140 92 245 / 0.03), transparent 40%);
+}
+
+/* Focus-visible universal */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

@@ -1,0 +1,114 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "updated_at": "2026-04-24",
+    "description": "Master registry — single source of truth for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
+    "maintained_by": "frontend-team",
+    "related": {
+      "excel": "../../TrainingView_Frontend_Registry.xlsx",
+      "schema": "./FRONTEND_ID_SCHEMA.md",
+      "contracts": "./FRONT_API_CONTRACTS.md"
+    }
+  },
+  "frames": {
+    "R07": {
+      "name": "Home (Dashboard placeholder)",
+      "page": "PAGE-R07-home-default",
+      "file": "app/(app)/page.tsx",
+      "components": [
+        "CMP-R06-NAV-AppShell",
+        "CMP-R06-NAV-Sidebar",
+        "CMP-R06-NAV-LogoutButton"
+      ],
+      "apis": ["API-GET-auth-current-user"],
+      "mocks": ["MOCK-auth-current-user"],
+      "flows": ["FLW-R06-logout-to-login"],
+      "jira": ["TV-1", "TV-2", "TV-5"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "placeholder-fase-0",
+      "notes": "Real R07 Dashboard migration scheduled for Fase 2."
+    },
+    "R01.C01": {
+      "name": "Login Default",
+      "page": "PAGE-R01.C01-login-default",
+      "file": "app/(auth)/login/page.tsx",
+      "components": [
+        "CMP-R01-AUTH-PublicLayout",
+        "CMP-R01.C01-AUTH-LoginForm",
+        "CMP-R01.C01-AUTH-EmailField",
+        "CMP-R01.C01-AUTH-PasswordField",
+        "CMP-R01.C01-AUTH-SubmitButton"
+      ],
+      "apis": ["API-POST-auth-login"],
+      "mocks": ["MOCK-auth-login-success"],
+      "flows": ["FLW-R01.C01-login-to-home", "FLW-R01.C01-login-to-error"],
+      "jira": ["TV-1", "TV-2", "TV-4", "TV-5"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-0-seed",
+      "notes": "Seed implementation. Full R01.C01-C05 Login suite lands in Fase 1."
+    }
+  },
+  "contracts": {
+    "API-POST-auth-login": {
+      "method": "POST",
+      "path": "/auth/login",
+      "request": "DTO-AuthLoginRequest",
+      "response": "DTO-AuthLoginResponse",
+      "mock": "MOCK-auth-login-success",
+      "used_by_frames": ["R01.C01"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-auth-logout": {
+      "method": "POST",
+      "path": "/auth/logout",
+      "request": null,
+      "response": null,
+      "mock": "MOCK-auth-logout-success",
+      "used_by_frames": ["R06", "R07"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-GET-auth-current-user": {
+      "method": "GET",
+      "path": "/auth/me",
+      "request": null,
+      "response": "DTO-AuthCurrentUser",
+      "mock": "MOCK-auth-current-user",
+      "used_by_frames": ["R07"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    }
+  },
+  "dtos": {
+    "DTO-AuthLoginRequest": {
+      "file": "lib/api/contracts/auth.contract.ts",
+      "shape": "{ email: string, password: string, remember: boolean }"
+    },
+    "DTO-AuthLoginResponse": {
+      "file": "lib/api/contracts/auth.contract.ts",
+      "shape": "{ user: AuthCurrentUser, token: {access,refresh,expires_at}, requires_2fa: boolean }"
+    },
+    "DTO-AuthCurrentUser": {
+      "file": "lib/api/contracts/auth.contract.ts",
+      "shape": "{ id, email, display_name, role, avatar_url }"
+    }
+  },
+  "flows": {
+    "FLW-R01.C01-login-to-home": {
+      "from": "R01.C01",
+      "to": "R07",
+      "trigger": "submit LoginForm with valid credentials",
+      "side_effects": ["setMockAuth(true)", "useAuthStore.login(email)"]
+    },
+    "FLW-R01.C01-login-to-error": {
+      "from": "R01.C01",
+      "to": "R01.C01",
+      "trigger": "loginRequest throws",
+      "side_effects": ["set error state in form"]
+    },
+    "FLW-R06-logout-to-login": {
+      "from": "R07",
+      "to": "R01.C01",
+      "trigger": "click CMP-R06-NAV-LogoutButton",
+      "side_effects": ["clearMockAuth()", "useAuthStore.logout()", "router.push('/login')"]
+    }
+  }
+}

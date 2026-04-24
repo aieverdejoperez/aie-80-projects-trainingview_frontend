@@ -1,0 +1,21 @@
+// Mock session helpers — client-side.
+// Writes cookie consumed by middleware.ts. When real backend lands,
+// replace setMockAuth with a real login mutation + token handler.
+
+const AUTH_COOKIE = 'tv_mock_auth';
+
+export function setMockAuth(value: boolean): void {
+  if (typeof document === 'undefined') return;
+  document.cookie = `${AUTH_COOKIE}=${String(value)}; path=/; SameSite=Lax; max-age=${60 * 60 * 24 * 30}`;
+}
+
+export function getMockAuth(): boolean {
+  if (typeof document === 'undefined') return false;
+  const match = document.cookie.match(new RegExp(`(^| )${AUTH_COOKIE}=([^;]+)`));
+  return match?.[2] === 'true';
+}
+
+export function clearMockAuth(): void {
+  if (typeof document === 'undefined') return;
+  document.cookie = `${AUTH_COOKIE}=false; path=/; SameSite=Lax; max-age=0`;
+}
