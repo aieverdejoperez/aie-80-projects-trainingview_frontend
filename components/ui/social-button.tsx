@@ -1,0 +1,61 @@
+'use client';
+
+import { type ButtonHTMLAttributes } from 'react';
+import { cn } from '@/lib/utils/cn';
+
+interface SocialButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  provider: 'google' | 'apple';
+}
+
+export function SocialButton({ provider, className, children, ...props }: SocialButtonProps) {
+  return (
+    <button
+      type="button"
+      className={cn(
+        'inline-flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-[color:var(--color-border)] bg-white px-4 text-[14px] font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)] disabled:opacity-60',
+        className,
+      )}
+      data-provider={provider}
+      {...props}
+    >
+      {provider === 'google' ? <GoogleIcon /> : <AppleIcon />}
+      {children ?? (provider === 'google' ? 'Continuar con Google' : 'Continuar con Apple')}
+    </button>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <title>Google</title>
+      <path
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z"
+        fill="#4285F4"
+      />
+      <path
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.24 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A10.99 10.99 0 0012 23z"
+        fill="#34A853"
+      />
+      <path
+        d="M5.84 14.11A6.6 6.6 0 015.5 12c0-.73.13-1.44.34-2.11V7.05H2.18A10.99 10.99 0 001 12c0 1.77.42 3.45 1.18 4.95l3.66-2.84z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
+        fill="#EA4335"
+      />
+    </svg>
+  );
+}
+
+function AppleIcon() {
+  return (
+    <svg width="16" height="18" viewBox="0 0 16 20" aria-hidden="true">
+      <title>Apple</title>
+      <path
+        d="M11.62 10.55c.03 3.14 2.75 4.19 2.78 4.2-.02.07-.43 1.48-1.42 2.93-.85 1.26-1.74 2.51-3.13 2.53-1.37.03-1.8-.81-3.37-.81-1.56 0-2.04.78-3.34.84-1.34.05-2.36-1.36-3.22-2.61C.1 14.79-1.2 9.82 1.16 6.5c1.17-1.67 3.26-2.72 5.5-2.76 1.32-.03 2.56.9 3.37.9.81 0 2.32-1.11 3.91-.95.67.03 2.55.27 3.76 2.05-.1.06-2.24 1.31-2.22 3.9zM9.1 2.35c.73-.88 1.21-2.1 1.08-3.32-1.05.04-2.32.7-3.07 1.58-.67.78-1.26 2.03-1.1 3.22 1.17.09 2.37-.59 3.1-1.48z"
+        fill="#000"
+      />
+    </svg>
+  );
+}

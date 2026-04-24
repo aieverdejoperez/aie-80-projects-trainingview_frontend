@@ -1,0 +1,98 @@
+'use client';
+
+import { Briefcase, Building2, User } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import type { UserRole } from '@/lib/api/contracts/auth.contract';
+import { useRegisterStore } from '@/lib/auth/register-store';
+import { cn } from '@/lib/utils/cn';
+
+// CMP-R01.C06-AUTH-RoleSelect — three cards (atleta / coach / org).
+
+type RoleCard = {
+  role: UserRole;
+  title: string;
+  description: string;
+  icon: typeof User;
+};
+
+const ROLES: RoleCard[] = [
+  {
+    role: 'atleta',
+    title: 'Atleta',
+    description: 'Entrenar, registrar sesiones y analizar progreso.',
+    icon: User,
+  },
+  {
+    role: 'coach',
+    title: 'Entrenador',
+    description: 'Planificar, asignar entrenamientos y gestionar atletas.',
+    icon: Briefcase,
+  },
+  {
+    role: 'org_admin',
+    title: 'Organización',
+    description: 'Club, federación o empresa con múltiples usuarios.',
+    icon: Building2,
+  },
+];
+
+export function RoleSelect() {
+  const router = useRouter();
+  const { role, setRole } = useRegisterStore();
+
+  function choose(next: UserRole) {
+    setRole(next);
+    router.push('/register/form');
+  }
+
+  return (
+    <div className="flex flex-col gap-3" data-component-id="CMP-R01.C06-AUTH-RoleSelect">
+      {ROLES.map((card) => {
+        const active = role === card.role;
+        const Icon = card.icon;
+        return (
+          <button
+            key={card.role}
+            type="button"
+            onClick={() => choose(card.role)}
+            className={cn(
+              'flex items-start gap-3 rounded-xl border bg-white p-4 text-left transition',
+              'hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)]',
+              active
+                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'
+                : 'border-[color:var(--color-border)]',
+            )}
+            data-component-id={`CMP-R01.C06-AUTH-RoleCard-${card.role}`}
+          >
+            <span
+              className={cn(
+                'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+                active
+                  ? 'bg-[color:var(--color-primary)] text-white'
+                  : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
+              )}
+            >
+              <Icon size={18} />
+            </span>
+            <span className="flex flex-col gap-1">
+              <span className="text-[15px] font-semibold text-[color:var(--color-text-strong)]">
+                {card.title}
+              </span>
+              <span className="text-[12.5px] leading-[1.45] text-[color:var(--color-text-muted)]">
+                {card.description}
+              </span>
+            </span>
+          </button>
+        );
+      })}
+
+      <p className="mt-2 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        ¿Ya tienes cuenta?{' '}
+        <Link href="/login" className="font-semibold text-[color:var(--color-primary)]">
+          Inicia sesión
+        </Link>
+      </p>
+    </div>
+  );
+}

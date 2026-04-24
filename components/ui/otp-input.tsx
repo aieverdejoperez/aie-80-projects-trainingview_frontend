@@ -1,0 +1,122 @@
+'use client';
+
+import {
+  type ClipboardEvent,
+  forwardRef,
+  type KeyboardEvent,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from 'react';
+import { cn } from '@/lib/utils/cn';
+
+interface OtpInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  onComplete?: (value: string) => void;
+  length?: number;
+  invalid?: boolean;
+  disabled?: boolean;
+  autoFocus?: boolean;
+  'aria-describedby'?: string;
+}
+
+export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(function OtpInput(
+  {
+    value,
+    onChange,
+    onComplete,
+    length = 6,
+    invalid,
+    disabled,
+    autoFocus,
+    'aria-describedby': ariaDescribedBy,
+  },
+  ref,
+) {
+  const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
+  const firstInputRef = useRef<HTMLInputElement | null>(null);
+  useImperativeHandle(ref, () => firstInputRef.current as HTMLInputElement);
+
+  useEffect(() => {
+    if (autoFocus) firstInputRef.current?.focus();
+  }, [autoFocus]);
+
+  const chars = value.padEnd(length, ' ').split('').slice(0, length);
+
+  function updateAt(index: number, char: string) {
+    const next = chars.map((c, i) => (i === index ? char : c)).join('').trim();
+    onChange(next);
+    if (next.length === length && onComplete) onComplete(next);
+  }
+
+  function focusAt(index: number) {
+    const el = inputsRef.current[index];
+    if (el) {
+      el.focus();
+      el.select();
+    }
+  }
+
+  function handleKey(index: number, e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Backspace') {
+      if (chars[index]?.trim()) {
+        updateAt(index, '');
+      } else if (index > 0) {
+        focusAt(index - 1);
+        updateAt(index - 1, '');
+      }
+      e.preventDefault();
+    } else if (e.key === 'ArrowLeft' && index > 0) {
+      focusAt(index - 1);
+      e.preventDefault();
+    } else if (e.key === 'ArrowRight' && index < length - 1) {
+      focusAt(index + 1);
+      e.preventDefault();
+    } else if (/^\d$/.test(e.key)) {
+      updateAt(index, e.key);
+      if (index < length - 1) focusAt(index + 1);
+      e.preventDefault();
+    }
+  }
+
+  function handlePaste(e: ClipboardEvent<HTMLInputElement>) {
+    const text = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, length);
+    if (!text) return;
+    onChange(text);
+    if (text.length === length && onComplete) onComplete(text);
+    focusAt(Math.min(text.length, length - 1));
+    e.preventDefault();
+  }
+
+  return (
+    <div className="flex gap-2" role="group" aria-describedby={ariaDescribedBy}>
+      {Array.from({ length }).map((_, i) => (
+        <input
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length positional inputs
+          key={i}
+          ref={(el) => {
+            inputsRef.current[i] = el;
+            if (i === 0) firstInputRef.current = el;
+          }}
+          type="text"
+          inputMode="numeric"
+          autoComplete={i === 0 ? 'one-time-code' : 'off'}
+          maxLength={1}
+          value={chars[i]?.trim() ?? ''}
+          disabled={disabled}
+          onChange={() => {}}
+          onKeyDown={(e) => handleKey(i, e)}
+          onPaste={handlePaste}
+          aria-label={`Dígito ${i + 1} de ${length}`}
+          aria-invalid={invalid || undefined}
+          className={cn(
+            'h-12 w-11 rounded-lg border bg-white text-center font-mono text-[18px] font-semibold outline-none transition',
+            'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
+            invalid && 'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)]',
+          )}
+        />
+      ))}
+    </div>
+  );
+});

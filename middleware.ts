@@ -7,7 +7,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 //
 // When real backend lands, swap the cookie check for a real session/JWT validation.
 
-const PUBLIC_ROUTES = ['/login', '/register', '/recovery', '/2fa'];
+const PUBLIC_ROUTES = ['/login', '/register', '/recovery', '/legal'];
 const AUTH_COOKIE = 'tv_mock_auth';
 
 export function middleware(request: NextRequest) {

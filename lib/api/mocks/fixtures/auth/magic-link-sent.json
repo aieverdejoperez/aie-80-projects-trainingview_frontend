@@ -1,0 +1,7 @@
+{
+  "_mock_id": "MOCK-auth-magic-link-sent",
+  "_contract": "DTO-AuthMagicLinkResponse",
+  "sent": true,
+  "expires_at": "2030-01-01T00:15:00Z",
+  "cooldown_seconds": 60
+}

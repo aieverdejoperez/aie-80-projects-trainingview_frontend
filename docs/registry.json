@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "updated_at": "2026-04-24",
-    "description": "Master registry — single source of truth for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
+    "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
     "related": {
       "excel": "../../TrainingView_Frontend_Registry.xlsx",
@@ -15,11 +15,7 @@
       "name": "Home (Dashboard placeholder)",
       "page": "PAGE-R07-home-default",
       "file": "app/(app)/page.tsx",
-      "components": [
-        "CMP-R06-NAV-AppShell",
-        "CMP-R06-NAV-Sidebar",
-        "CMP-R06-NAV-LogoutButton"
-      ],
+      "components": ["CMP-R06-NAV-AppShell", "CMP-R06-NAV-Sidebar", "CMP-R06-NAV-LogoutButton"],
       "apis": ["API-GET-auth-current-user"],
       "mocks": ["MOCK-auth-current-user"],
       "flows": ["FLW-R06-logout-to-login"],
@@ -29,7 +25,7 @@
       "notes": "Real R07 Dashboard migration scheduled for Fase 2."
     },
     "R01.C01": {
-      "name": "Login Default",
+      "name": "Login Default (+ C02 Error state + C04 SSO buttons integrated)",
       "page": "PAGE-R01.C01-login-default",
       "file": "app/(auth)/login/page.tsx",
       "components": [
@@ -37,15 +33,116 @@
         "CMP-R01.C01-AUTH-LoginForm",
         "CMP-R01.C01-AUTH-EmailField",
         "CMP-R01.C01-AUTH-PasswordField",
-        "CMP-R01.C01-AUTH-SubmitButton"
+        "CMP-R01.C01-AUTH-SubmitButton",
+        "CMP-R01.C04-AUTH-SsoGoogle",
+        "CMP-R01.C04-AUTH-SsoApple"
       ],
-      "apis": ["API-POST-auth-login"],
-      "mocks": ["MOCK-auth-login-success"],
-      "flows": ["FLW-R01.C01-login-to-home", "FLW-R01.C01-login-to-error"],
+      "apis": ["API-POST-auth-login", "API-POST-auth-sso-start"],
+      "mocks": ["MOCK-auth-login-success", "MOCK-auth-login-requires-2fa", "MOCK-auth-sso-start"],
+      "flows": [
+        "FLW-R01.C01-login-to-home",
+        "FLW-R01.C01-login-to-error",
+        "FLW-R01.C01-login-to-2fa",
+        "FLW-R01.C01-to-magic-link",
+        "FLW-R01.C01-to-recovery",
+        "FLW-R01.C01-to-register"
+      ],
       "jira": ["TV-1", "TV-2", "TV-4", "TV-5"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "status": "fase-0-seed",
-      "notes": "Seed implementation. Full R01.C01-C05 Login suite lands in Fase 1."
+      "status": "fase-1-implemented"
+    },
+    "R01.C03": {
+      "name": "Login Magic Link (request + sent state)",
+      "page": "PAGE-R01.C03-login-magic-link",
+      "file": "app/(auth)/login/magic-link/page.tsx",
+      "components": ["CMP-R01.C03-AUTH-MagicLinkForm", "CMP-R01.C03-AUTH-MagicLinkSent"],
+      "apis": ["API-POST-auth-magic-link"],
+      "mocks": ["MOCK-auth-magic-link-sent"],
+      "flows": ["FLW-R01.C03-magic-link-sent"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-1-implemented"
+    },
+    "R01.C04": {
+      "name": "Login 2FA Input",
+      "page": "PAGE-R01.C04-login-2fa",
+      "file": "app/(auth)/login/2fa/page.tsx",
+      "components": ["CMP-R01.C04-AUTH-TwoFaForm"],
+      "apis": ["API-POST-auth-2fa-verify", "API-POST-auth-2fa-recovery"],
+      "mocks": ["MOCK-auth-2fa-verify-success"],
+      "flows": ["FLW-R01.C04-2fa-to-home"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-1-implemented"
+    },
+    "R01.C06": {
+      "name": "Register Role Select (3 cards)",
+      "page": "PAGE-R01.C06-register-role-select",
+      "file": "app/(auth)/register/page.tsx",
+      "components": [
+        "CMP-R01.C06-AUTH-RoleSelect",
+        "CMP-R01.C06-AUTH-RoleCard-atleta",
+        "CMP-R01.C06-AUTH-RoleCard-coach",
+        "CMP-R01.C06-AUTH-RoleCard-org_admin"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R01.C06-to-register-form"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-1-implemented"
+    },
+    "R01.C07": {
+      "name": "Register Form (+ C09 Social + C12 Coupon + C13 License)",
+      "page": "PAGE-R01.C07-register-form",
+      "file": "app/(auth)/register/form/page.tsx",
+      "components": [
+        "CMP-R01.C07-AUTH-RegisterForm",
+        "CMP-R01.C09-AUTH-SsoGoogle",
+        "CMP-R01.C09-AUTH-SsoApple"
+      ],
+      "apis": ["API-POST-auth-register", "API-POST-auth-sso-start"],
+      "mocks": ["MOCK-auth-register-success"],
+      "flows": ["FLW-R01.C07-to-verify-email", "FLW-R01.C07-to-sso-redirect"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-1-implemented"
+    },
+    "R01.C08": {
+      "name": "Register Email Verification",
+      "page": "PAGE-R01.C08-register-verify-email",
+      "file": "app/(auth)/register/verify/page.tsx",
+      "components": ["CMP-R01.C08-AUTH-VerifyEmailForm"],
+      "apis": ["API-POST-auth-verify-email", "API-POST-auth-resend-verification"],
+      "mocks": ["MOCK-auth-verify-email-success"],
+      "flows": ["FLW-R01.C08-verify-to-home"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-1-implemented"
+    },
+    "R01.C16": {
+      "name": "Recovery Request (anti-enum)",
+      "page": "PAGE-R01.C16-recovery-request",
+      "file": "app/(auth)/recovery/page.tsx",
+      "components": ["CMP-R01.C16-AUTH-RecoveryRequestForm", "CMP-R01.C16-AUTH-RecoverySent"],
+      "apis": ["API-POST-auth-recovery-request"],
+      "mocks": ["MOCK-auth-recovery-sent"],
+      "flows": ["FLW-R01.C16-recovery-sent"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-1-implemented"
+    },
+    "R01.C17": {
+      "name": "Recovery Confirm (new password from link)",
+      "page": "PAGE-R01.C17-recovery-confirm",
+      "file": "app/(auth)/recovery/confirm/page.tsx",
+      "components": ["CMP-R01.C17-AUTH-RecoveryConfirmForm"],
+      "apis": ["API-POST-auth-recovery-confirm"],
+      "mocks": ["MOCK-auth-recovery-confirm-success"],
+      "flows": ["FLW-R01.C17-reset-to-home"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-1-implemented"
     }
   },
   "contracts": {
@@ -63,7 +160,6 @@
       "path": "/auth/logout",
       "request": null,
       "response": null,
-      "mock": "MOCK-auth-logout-success",
       "used_by_frames": ["R06", "R07"],
       "file": "lib/api/contracts/auth.contract.ts"
     },
@@ -75,34 +171,199 @@
       "mock": "MOCK-auth-current-user",
       "used_by_frames": ["R07"],
       "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-auth-magic-link": {
+      "method": "POST",
+      "path": "/auth/magic-link",
+      "request": "DTO-AuthMagicLinkRequest",
+      "response": "DTO-AuthMagicLinkResponse",
+      "mock": "MOCK-auth-magic-link-sent",
+      "used_by_frames": ["R01.C03"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-auth-sso-start": {
+      "method": "POST",
+      "path": "/auth/sso/start",
+      "request": "DTO-AuthSsoStartRequest",
+      "response": "DTO-AuthSsoStartResponse",
+      "mock": "MOCK-auth-sso-start",
+      "used_by_frames": ["R01.C01", "R01.C07"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-auth-register": {
+      "method": "POST",
+      "path": "/auth/register",
+      "request": "DTO-AuthRegisterRequest",
+      "response": "DTO-AuthRegisterResponse",
+      "mock": "MOCK-auth-register-success",
+      "used_by_frames": ["R01.C07"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-auth-verify-email": {
+      "method": "POST",
+      "path": "/auth/verify-email",
+      "request": "DTO-AuthVerifyEmailRequest",
+      "response": "DTO-AuthVerifyEmailResponse",
+      "mock": "MOCK-auth-verify-email-success",
+      "used_by_frames": ["R01.C08"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-auth-resend-verification": {
+      "method": "POST",
+      "path": "/auth/resend-verification",
+      "request": "DTO-AuthResendVerificationRequest",
+      "response": "DTO-AuthResendVerificationResponse",
+      "used_by_frames": ["R01.C08"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-auth-recovery-request": {
+      "method": "POST",
+      "path": "/auth/recovery/request",
+      "request": "DTO-AuthRecoveryRequest",
+      "response": "DTO-AuthRecoveryRequestResponse",
+      "mock": "MOCK-auth-recovery-sent",
+      "used_by_frames": ["R01.C16"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-auth-recovery-confirm": {
+      "method": "POST",
+      "path": "/auth/recovery/confirm",
+      "request": "DTO-AuthRecoveryConfirmRequest",
+      "response": "DTO-AuthRecoveryConfirmResponse",
+      "mock": "MOCK-auth-recovery-confirm-success",
+      "used_by_frames": ["R01.C17"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-auth-2fa-verify": {
+      "method": "POST",
+      "path": "/auth/2fa/verify",
+      "request": "DTO-Auth2faVerifyRequest",
+      "response": "DTO-Auth2faVerifyResponse",
+      "mock": "MOCK-auth-2fa-verify-success",
+      "used_by_frames": ["R01.C04"],
+      "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-auth-2fa-recovery": {
+      "method": "POST",
+      "path": "/auth/2fa/recovery",
+      "request": "DTO-Auth2faRecoveryRequest",
+      "response": "DTO-Auth2faVerifyResponse",
+      "used_by_frames": ["R01.C04"],
+      "file": "lib/api/contracts/auth.contract.ts"
     }
   },
   "dtos": {
-    "DTO-AuthLoginRequest": {
-      "file": "lib/api/contracts/auth.contract.ts",
-      "shape": "{ email: string, password: string, remember: boolean }"
-    },
-    "DTO-AuthLoginResponse": {
-      "file": "lib/api/contracts/auth.contract.ts",
-      "shape": "{ user: AuthCurrentUser, token: {access,refresh,expires_at}, requires_2fa: boolean }"
-    },
-    "DTO-AuthCurrentUser": {
-      "file": "lib/api/contracts/auth.contract.ts",
-      "shape": "{ id, email, display_name, role, avatar_url }"
-    }
+    "DTO-AuthLoginRequest": "{ email, password, remember }",
+    "DTO-AuthLoginResponse": "{ user, token, requires_2fa }",
+    "DTO-AuthCurrentUser": "{ id, email, display_name, role, avatar_url }",
+    "DTO-AuthToken": "{ access, refresh, expires_at }",
+    "DTO-AuthError": "{ error, message?, retry_after_seconds? }",
+    "DTO-AuthMagicLinkRequest": "{ email }",
+    "DTO-AuthMagicLinkResponse": "{ sent, expires_at, cooldown_seconds }",
+    "DTO-AuthSsoStartRequest": "{ provider, intent, return_to? }",
+    "DTO-AuthSsoStartResponse": "{ redirect_url, state }",
+    "DTO-AuthRegisterRequest": "{ email, password, password_confirm, role, accepted_terms, accepted_privacy, marketing_opt_in, coupon_code?, license_code? }",
+    "DTO-AuthRegisterResponse": "{ user_id, email, verification_required, verification_expires_at }",
+    "DTO-AuthVerifyEmailRequest": "{ email, code(6 digits) }",
+    "DTO-AuthVerifyEmailResponse": "{ verified, user, token }",
+    "DTO-AuthResendVerificationRequest": "{ email }",
+    "DTO-AuthResendVerificationResponse": "{ sent, cooldown_seconds }",
+    "DTO-AuthRecoveryRequest": "{ email }",
+    "DTO-AuthRecoveryRequestResponse": "{ sent, cooldown_seconds }",
+    "DTO-AuthRecoveryConfirmRequest": "{ token, new_password, new_password_confirm }",
+    "DTO-AuthRecoveryConfirmResponse": "{ reset, user, token }",
+    "DTO-Auth2faVerifyRequest": "{ challenge_token, code(6 digits) }",
+    "DTO-Auth2faVerifyResponse": "{ verified, user, token }",
+    "DTO-Auth2faRecoveryRequest": "{ challenge_token, recovery_code }"
   },
   "flows": {
     "FLW-R01.C01-login-to-home": {
       "from": "R01.C01",
       "to": "R07",
-      "trigger": "submit LoginForm with valid credentials",
+      "trigger": "submit LoginForm valid, requires_2fa=false",
       "side_effects": ["setMockAuth(true)", "useAuthStore.login(email)"]
     },
     "FLW-R01.C01-login-to-error": {
       "from": "R01.C01",
       "to": "R01.C01",
-      "trigger": "loginRequest throws",
-      "side_effects": ["set error state in form"]
+      "trigger": "loginRequest throws (wrong/blocked)",
+      "side_effects": ["set errorKind state"]
+    },
+    "FLW-R01.C01-login-to-2fa": {
+      "from": "R01.C01",
+      "to": "R01.C04",
+      "trigger": "loginRequest returns requires_2fa=true",
+      "side_effects": ["router.push('/login/2fa?challenge=…')"]
+    },
+    "FLW-R01.C01-to-magic-link": {
+      "from": "R01.C01",
+      "to": "R01.C03",
+      "trigger": "click 'Recibe un enlace por email' link",
+      "side_effects": []
+    },
+    "FLW-R01.C01-to-recovery": {
+      "from": "R01.C01",
+      "to": "R01.C16",
+      "trigger": "click '¿Olvidaste la contraseña?' link",
+      "side_effects": []
+    },
+    "FLW-R01.C01-to-register": {
+      "from": "R01.C01",
+      "to": "R01.C06",
+      "trigger": "click 'Regístrate' link",
+      "side_effects": []
+    },
+    "FLW-R01.C03-magic-link-sent": {
+      "from": "R01.C03",
+      "to": "R01.C03",
+      "trigger": "submit MagicLinkForm",
+      "side_effects": ["show sent state with cooldown"]
+    },
+    "FLW-R01.C04-2fa-to-home": {
+      "from": "R01.C04",
+      "to": "R07",
+      "trigger": "submit OTP (6 digits)",
+      "side_effects": ["setMockAuth(true)", "useAuthStore.login(email)"]
+    },
+    "FLW-R01.C06-to-register-form": {
+      "from": "R01.C06",
+      "to": "R01.C07",
+      "trigger": "select role card",
+      "side_effects": ["useRegisterStore.setRole", "router.push('/register/form')"]
+    },
+    "FLW-R01.C07-to-verify-email": {
+      "from": "R01.C07",
+      "to": "R01.C08",
+      "trigger": "submit RegisterForm valid",
+      "side_effects": ["useRegisterStore.setAfterRegister", "router.push('/register/verify')"]
+    },
+    "FLW-R01.C07-to-sso-redirect": {
+      "from": "R01.C07",
+      "to": "external",
+      "trigger": "click SSO button",
+      "side_effects": ["window.location.href = redirect_url"]
+    },
+    "FLW-R01.C08-verify-to-home": {
+      "from": "R01.C08",
+      "to": "R07",
+      "trigger": "submit 6-digit code",
+      "side_effects": [
+        "useAuthStore.login(email)",
+        "useRegisterStore.reset()",
+        "router.push('/')"
+      ]
+    },
+    "FLW-R01.C16-recovery-sent": {
+      "from": "R01.C16",
+      "to": "R01.C16",
+      "trigger": "submit RecoveryRequestForm",
+      "side_effects": ["show sent state with cooldown"]
+    },
+    "FLW-R01.C17-reset-to-home": {
+      "from": "R01.C17",
+      "to": "R07",
+      "trigger": "submit RecoveryConfirmForm valid",
+      "side_effects": ["useAuthStore.login(email)", "router.push('/')"]
     },
     "FLW-R06-logout-to-login": {
       "from": "R07",
