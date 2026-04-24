@@ -1,59 +1,58 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
-import { useAuthStore } from '@/lib/auth/store';
+import { usePathname } from 'next/navigation';
+import { type ReactNode, useEffect, useState } from 'react';
+import { AvatarMenu } from '@/components/nav/avatar-menu';
+import { CmdK } from '@/components/nav/cmdk';
+import { Header } from '@/components/nav/header';
+import { NotifPanel } from '@/components/nav/notif-panel';
+import { Sidebar } from '@/components/nav/sidebar';
+import { buildCrumb } from '@/lib/nav/config';
+
+// CMP-R06-NAV-AppShell — orchestrates Sidebar + Header + overlays. Only in protected routes.
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const logout = useAuthStore((s) => s.logout);
+  const pathname = usePathname();
+  const { crumb, title } = buildCrumb(pathname);
+  const [cmdkOpen, setCmdkOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [avAnchor, setAvAnchor] = useState<HTMLElement | null>(null);
 
-  // CMP-R06-NAV-AppShell-logout — Rule 2: Logout → /login.
-  function handleLogout() {
-    logout();
-    router.push('/login');
-  }
+  useEffect(() => {
+    setCmdkOpen(false);
+    setNotifOpen(false);
+    setAvAnchor(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdkOpen((o) => !o);
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
     <div className="flex min-h-screen" data-component-id="CMP-R06-NAV-AppShell">
-      <aside
-        className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-[color:var(--color-border)] bg-white p-3"
-        data-component-id="CMP-R06-NAV-Sidebar"
-      >
-        <div className="flex items-center gap-2.5 px-1 pb-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-gradient-to-br from-[rgb(79,99,245)] to-[rgb(56,89,247)] text-sm font-bold text-white">
-            TV
-          </div>
-          <div>
-            <div className="font-[family-name:var(--font-display)] text-[18px] leading-none text-[color:var(--color-text-strong)]">
-              TrainingView
-            </div>
-            <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
-              v0.1.0 · dev
-            </div>
-          </div>
-        </div>
+      <Sidebar onOpenAvMenu={setAvAnchor} />
 
-        <nav className="flex-1 pt-4 text-[13px] text-[color:var(--color-text)]">
-          <div className="mb-1 rounded-lg bg-[rgb(234,239,253)] px-2.5 py-2 font-semibold text-[color:var(--color-primary)]">
-            Inicio
-          </div>
-          <p className="px-2 pt-4 text-[11px] text-[color:var(--color-text-faint)]">
-            Navegación completa llegará en Fase 2.
-          </p>
-        </nav>
+      <main id="main" className="flex min-w-0 flex-1 flex-col">
+        <Header
+          crumb={crumb}
+          title={title}
+          onOpenSearch={() => setCmdkOpen(true)}
+          onOpenNotif={() => setNotifOpen(true)}
+          onOpenAvMenu={setAvAnchor}
+        />
+        <div className="flex-1 overflow-y-auto px-12 py-10">{children}</div>
+      </main>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="mt-auto rounded-lg border border-[color:var(--color-border)] bg-white px-3 py-2 text-left text-[13px] font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)]"
-          data-component-id="CMP-R06-NAV-LogoutButton"
-        >
-          Cerrar sesión
-        </button>
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      <CmdK open={cmdkOpen} onClose={() => setCmdkOpen(false)} />
+      <NotifPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
+      <AvatarMenu anchor={avAnchor} onClose={() => setAvAnchor(null)} />
     </div>
   );
 }

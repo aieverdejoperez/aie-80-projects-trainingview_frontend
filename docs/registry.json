@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "0.2.0",
+    "version": "0.3.0",
     "updated_at": "2026-04-24",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
@@ -11,18 +11,50 @@
     }
   },
   "frames": {
+    "R06": {
+      "name": "App Shell (Sidebar + Header + Overlays)",
+      "page": null,
+      "file": "components/nav/app-shell.tsx",
+      "components": [
+        "CMP-R06-NAV-AppShell",
+        "CMP-R06-NAV-Sidebar",
+        "CMP-R06-NAV-Header",
+        "CMP-R06-NAV-UserTrigger",
+        "CMP-R06-HEADER-SearchTrigger",
+        "CMP-R06-HEADER-Messages",
+        "CMP-R06-HEADER-LangPicker",
+        "CMP-R06-HEADER-ThemeButton",
+        "CMP-R06-HEADER-Notifications",
+        "CMP-R06-HEADER-UserTrigger",
+        "CMP-R06-FLOAT-ThemePicker",
+        "CMP-R06-FLOAT-CommandPalette",
+        "CMP-R06-FLOAT-NotifPanel",
+        "CMP-R06-FLOAT-AvatarMenu"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R06-logout-to-login", "FLW-R06-cmdk-open", "FLW-R06-theme-change"],
+      "jira": ["TV-20"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-2-implemented",
+      "notes": "Full nav migrated from trainingview-app/ bundle. 8-theme picker + cmdk + notif panel + avatar menu."
+    },
     "R07": {
-      "name": "Home (Dashboard placeholder)",
+      "name": "Home / Dashboard",
       "page": "PAGE-R07-home-default",
       "file": "app/(app)/page.tsx",
-      "components": ["CMP-R06-NAV-AppShell", "CMP-R06-NAV-Sidebar", "CMP-R06-NAV-LogoutButton"],
+      "components": [
+        "CMP-R07-DASH-StatCard",
+        "CMP-R07-DASH-WidgetCard",
+        "CMP-R06-NAV-AppShell"
+      ],
       "apis": ["API-GET-auth-current-user"],
       "mocks": ["MOCK-auth-current-user"],
       "flows": ["FLW-R06-logout-to-login"],
-      "jira": ["TV-1", "TV-2", "TV-5"],
+      "jira": ["TV-1", "TV-2", "TV-5", "TV-20"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "status": "placeholder-fase-0",
-      "notes": "Real R07 Dashboard migration scheduled for Fase 2."
+      "status": "fase-2-skeleton",
+      "notes": "Hero + 4 stat cards + 4 widget placeholders. Real data APIs llegan en Fase 3."
     },
     "R01.C01": {
       "name": "Login Default (+ C02 Error state + C04 SSO buttons integrated)",
@@ -368,8 +400,20 @@
     "FLW-R06-logout-to-login": {
       "from": "R07",
       "to": "R01.C01",
-      "trigger": "click CMP-R06-NAV-LogoutButton",
+      "trigger": "click logout in AvatarMenu",
       "side_effects": ["clearMockAuth()", "useAuthStore.logout()", "router.push('/login')"]
+    },
+    "FLW-R06-cmdk-open": {
+      "from": "R07",
+      "to": "R07",
+      "trigger": "Cmd+K / Ctrl+K",
+      "side_effects": ["CmdK overlay open; arrow nav + Enter to route"]
+    },
+    "FLW-R06-theme-change": {
+      "from": "R07",
+      "to": "R07",
+      "trigger": "click palette icon + pick theme",
+      "side_effects": ["applyTheme() sets CSS vars + localStorage"]
     }
   }
 }

@@ -76,7 +76,7 @@ ws["A1"].font = Font(bold=True, size=14, color="1E40AF")
 
 # 01_PAGES
 pages_rows = [
-    ["PAGE-R07-home-default", "R07", "Home (Dashboard placeholder)", "app/(app)/page.tsx", "/", "authenticated", "placeholder-fase-0", "YYxnM1ZL3VM9VXW3c0NPYj", "Real R07 en Fase 2."],
+    ["PAGE-R07-home-default", "R07", "Home / Dashboard", "app/(app)/page.tsx", "/", "authenticated", "fase-2-skeleton", "YYxnM1ZL3VM9VXW3c0NPYj", "Hero + 4 stats + widgets placeholder. API data en Fase 3."],
     ["PAGE-R01.C01-login-default", "R01.C01", "Login Default (+ C02 Error + C04 SSO integrados)", "app/(auth)/login/page.tsx", "/login", "public", "fase-1-implemented", "YYxnM1ZL3VM9VXW3c0NPYj", "Incluye error states y SSO buttons."],
     ["PAGE-R01.C03-login-magic-link", "R01.C03", "Login Magic Link", "app/(auth)/login/magic-link/page.tsx", "/login/magic-link", "public", "fase-1-implemented", "YYxnM1ZL3VM9VXW3c0NPYj", "Request + sent state + cooldown."],
     ["PAGE-R01.C04-login-2fa", "R01.C04", "Login 2FA Input", "app/(auth)/login/2fa/page.tsx", "/login/2fa", "public", "fase-1-implemented", "YYxnM1ZL3VM9VXW3c0NPYj", "OTP 6 digitos + recovery code link."],
@@ -95,8 +95,15 @@ add_sheet(
 
 # 02_COMPONENTS
 cmps_rows = [
-    ["CMP-R06-NAV-AppShell", "R06", "NAV", "AppShell", "components/nav/app-shell.tsx", "PAGE-R07-home-default", "fase-0-seed", "Sidebar + logout."],
-    ["CMP-R06-NAV-LogoutButton", "R06", "NAV", "LogoutButton", "components/nav/app-shell.tsx", "PAGE-R07-home-default", "fase-0-seed", "Dispara FLW-R06-logout-to-login."],
+    ["CMP-R06-NAV-AppShell", "R06", "NAV", "AppShell", "components/nav/app-shell.tsx", "todas rutas protegidas", "fase-2-implemented", "Sidebar + Header + overlays orquestrados."],
+    ["CMP-R06-NAV-Sidebar", "R06", "NAV", "Sidebar", "components/nav/sidebar.tsx", "CMP-R06-NAV-AppShell", "fase-2-implemented", "3 secciones, 25+ items, acordeones, badges, tints."],
+    ["CMP-R06-NAV-Header", "R06", "NAV", "Header", "components/nav/header.tsx", "CMP-R06-NAV-AppShell", "fase-2-implemented", "Crumb + search + lang + theme + notifs + avatar."],
+    ["CMP-R06-FLOAT-ThemePicker", "R06", "FLOAT", "ThemePicker", "components/nav/theme-picker.tsx", "CMP-R06-NAV-Header", "fase-2-implemented", "Rueda radial 8 brand themes."],
+    ["CMP-R06-FLOAT-CommandPalette", "R06", "FLOAT", "CommandPalette", "components/nav/cmdk.tsx", "CMP-R06-NAV-AppShell", "fase-2-implemented", "Cmd+K global search de rutas."],
+    ["CMP-R06-FLOAT-NotifPanel", "R06", "FLOAT", "NotifPanel", "components/nav/notif-panel.tsx", "CMP-R06-NAV-AppShell", "fase-2-implemented", "Slide-over 400px con notifs agrupadas por dia."],
+    ["CMP-R06-FLOAT-AvatarMenu", "R06", "FLOAT", "AvatarMenu", "components/nav/avatar-menu.tsx", "CMP-R06-NAV-AppShell", "fase-2-implemented", "Menu perfil + settings + logout."],
+    ["CMP-R07-DASH-StatCard", "R07", "DASH", "StatCard", "components/dashboard/stat-card.tsx", "PAGE-R07-home-default", "fase-2-implemented", "KPI card con delta tone."],
+    ["CMP-R07-DASH-WidgetCard", "R07", "DASH", "WidgetCard", "components/dashboard/widget-card.tsx", "PAGE-R07-home-default", "fase-2-implemented", "Card generico con header + icon + actions."],
     ["CMP-R01-AUTH-PublicLayout", "R01", "AUTH", "PublicLayout", "app/(auth)/layout.tsx", "todas las pages /login|/register|/recovery", "fase-0-seed", ""],
     ["CMP-R01.C01-AUTH-LoginForm", "R01.C01", "AUTH", "LoginForm", "components/auth/login-form.tsx", "PAGE-R01.C01-login-default", "fase-1-implemented", "react-hook-form + Zod + SSO + error states."],
     ["CMP-R01.C04-AUTH-SsoGoogle", "R01.C04", "AUTH", "SsoGoogle", "components/ui/social-button.tsx", "Login + Register", "fase-1-implemented", ""],
@@ -240,6 +247,7 @@ chg_rows = [
     [f"CHG-{TODAY.replace('-', '')}-001", TODAY, "Marti + Claude", "FASE-0", "Setup inicial: Next.js 15 + TS strict + Tailwind 4 + MSW + TanStack + Zustand. Middleware mock auth + contratos auth.", "PAGE-R07, PAGE-R01.C01, API-POST-auth-login, API-POST-auth-logout, API-GET-auth-current-user"],
     [f"CHG-{TODAY.replace('-', '')}-002", TODAY, "Marti + Claude", "JIRA-SPEC", "Jira Task Spec fijado tras inspeccion metadata proyecto TV. Plantillas por tipo, labels, priority, Estado avance. Docs en frontend/docs/JIRA_TASK_SPEC.md.", "JIRA_TASK_SPEC.md"],
     [f"CHG-{TODAY.replace('-', '')}-003", TODAY, "Marti + Claude", "FASE-1", "R01 Auth completo desktop: Login+Error+MagicLink+SSO+2FA, Register+Verify+Coupon+License, Recovery+Confirm. 8 endpoints nuevos. 10 mock fixtures. 11 primitivos UI y auth. 15 flows. Typecheck limpio.", "R01.C01, R01.C03, R01.C04, R01.C06, R01.C07, R01.C08, R01.C16, R01.C17 + APIs + DTOs + MOCKs"],
+    [f"CHG-{TODAY.replace('-', '')}-004", TODAY, "Marti + Claude", "FASE-2", "Migracion bundle trainingview-app/ a Next.js: R06 Shell completo (Sidebar 3 secciones + Header + 4 overlays) + R07 Home Dashboard skeleton. Sistema 8 themes radial. Icon library 50+ SVGs. Nav config tipado con 30+ rutas. CmdK global search. Typecheck limpio.", "R06, R07, CMP-R06-NAV-*, CMP-R06-FLOAT-*, CMP-R07-DASH-*, lib/nav/config.ts, lib/theme/themes.ts, components/ui/icon.tsx"],
 ]
 add_sheet(
     wb,
