@@ -17,7 +17,10 @@
     "test:e2e:ui": "playwright test --ui",
     "prepare": "husky || true",
     "docs:sync": "tsx scripts/sync-confluence.ts",
-    "registry:validate": "tsx scripts/validate-registry.ts"
+    "registry:validate": "tsx scripts/validate-registry.ts",
+    "security:scan": "semgrep --config=p/owasp-top-ten --config=p/typescript --config=p/react --config=p/nextjs --config=p/jwt --config=p/secrets --config=semgrep.yml --severity=ERROR --severity=WARNING --metrics=off --timeout=60 .",
+    "security:audit": "bash scripts/security-audit.sh --quick",
+    "security:audit:full": "bash scripts/security-audit.sh --full"
   },
   "dependencies": {
     "next": "^15.1.6",

@@ -1,0 +1,61 @@
+# Semgrep config para TrainingView frontend.
+# Usa rulesets oficiales + reglas locales del clon `security-refs/semgrep-rules/`.
+# Ejecutar: `npm run security:scan` (script en package.json) o `bash scripts/security-audit.sh`
+
+rules:
+  # === Rulesets oficiales (semgrep registry online) ===
+  - p/owasp-top-ten
+  - p/javascript
+  - p/typescript
+  - p/react
+  - p/nextjs
+  - p/jwt
+  - p/secrets
+  - p/security-audit
+  - p/xss
+  - p/sql-injection
+  - p/command-injection
+  - p/insecure-transport
+  - p/cwe-top-25
+
+# Patrones específicos del proyecto TrainingView
+# (override + additions sobre los rulesets de arriba)
+custom_patterns:
+  # No mocks dentro de componentes (doctrina API-ready Audio 1)
+  - id: tv-no-inline-mocks
+    pattern-either:
+      - pattern: |
+          const mockData = $X;
+      - pattern: |
+          const FAKE_$X = $Y;
+    paths:
+      include:
+        - components/**/*.tsx
+    message: |
+      Mocks no pueden vivir dentro de componentes. Usar lib/api/contracts/<resource>.contract.ts + MSW fixtures.
+      Ver CLAUDE.md §7 doctrina API-ready.
+    severity: WARNING
+
+  # Cookies sin httpOnly + sameSite explícito en producción
+  - id: tv-cookie-security
+    pattern-either:
+      - pattern: |
+          document.cookie = $X
+    paths:
+      exclude:
+        - lib/auth/session.ts  # mock auth, OK en dev
+    message: |
+      Cookies en cliente sin httpOnly + sameSite. Mover a server-side route con NextResponse.cookies.
+    severity: ERROR
+
+  # Hardcoded credentials
+  - id: tv-no-hardcoded-secret
+    pattern-regex: |
+      (?i)(password|secret|api[_-]?key|token)\s*[:=]\s*["'][a-zA-Z0-9]{16,}["']
+    paths:
+      exclude:
+        - lib/api/mocks/**
+        - "**/*.test.*"
+    message: |
+      Secret hardcoded detectado. Usar process.env + .env.local + secrets manager en prod.
+    severity: ERROR

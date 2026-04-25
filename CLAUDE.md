@@ -147,6 +147,12 @@ SaaS global de entrenamiento deportivo. Unifica planificación, registro live, a
 
 **Commit convention (Conventional + scope = ID):** `feat(R001.C001): …` · `fix(API-POST-auth-login): …` · `feat(TV-XX): …`. Branches: `feature/TV-XX-<slug>` · `fix/TV-XX-<slug>` · `spike/TV-XX-<slug>`.
 
+**Security protocol (vinculante):** ver `frontend/docs/SECURITY_PROTOCOL.md`. Dos modos:
+- **Continuo:** al desglosar sub-tareas (Paso 4), si dominio matchea (auth → `broken-authentication`+`auth-implementation-patterns`; API contract → `api-security-best-practices`; form input → `xss-html-injection`+`top-web-vulnerabilities`; file upload → `file-path-traversal`; recursos por usuario → `idor-testing`; secretos/.env → `secrets-management`; RGPD → `gdpr-data-handling`+`privacy-by-design`; Stripe → `pci-compliance`; CI/Actions → `gha-security-review`), las skills entran automáticamente en el set 1-6 de la sub-tarea. Pre-commit hook + CI gate corren `npm run security:scan` (Semgrep + npm audit), bloquean en `ERROR`.
+- **On-demand:** comando `/security-audit` o `npm run security:audit[:full]` genera reporte en `frontend/security-reports/audit-<TS>.md`.
+- **Refs canónicas:** `security-refs/` en project root (read-only, fuera del repo frontend) clona OWASP CheatSheetSeries · OWASP ASVS 4.0 · semgrep-rules · github/securitylab. Consulta directa para profundizar hallazgos.
+- **Patrones custom TrainingView** en `frontend/semgrep.yml`: `tv-no-inline-mocks` (WARNING) · `tv-cookie-security` (ERROR) · `tv-no-hardcoded-secret` (ERROR).
+
 ---
 
 ## 8. Jira — proyecto TV (TrainingView-Dev)
@@ -192,3 +198,4 @@ SaaS global de entrenamiento deportivo. Unifica planificación, registro live, a
 - Super-admin model NO está en `UserRoleSchema` actual (solo `platform_admin`). Añadir distinción super-admin vs admin normal cuando arranque trabajo admin: insertado vía script init DB · puede crear/eliminar otros admins · endpoints protegidos por super-admin.
 - Backoffice admin = desktop only (Audio 3 confirmado). No diseñar variantes mobile para admin.
 - **IMPERATIVO diseño gráfico:** todo trabajo visual (frames Figma, componentes UI, landing, dashboards) **debe** invocar mínimamente `/ui-ux-pro-max` para crear/aplicar el design system de marca y elegir entre las 12-24 variantes de estilo definidas, y luego `/impeccable` para pulir, auditar, mejorar y añadir motion. Patrón: "uno decide qué construir, el otro garantiza que se haga bien". El contexto de marca + variantes seleccionadas vive en `frontend/docs/BRAND_SYSTEM.md` (no se reexplica cada sesión, se aplica automático).
+- **IMPERATIVO security:** Azure-Sentinel descartado (SIEM enterprise, no aplica) · `yashab-cyber/neo` descartado (red flags). Stack adoptado = Semgrep CLI 1.161.0 + 4 repos OWASP/Semgrep/CodeQL clonados read-only en `security-refs/` (project root, fuera del repo frontend) + 22 skills security del catálogo. Protocolo dos modos (continuo cada sub-tarea + on-demand `/security-audit`) detallado en `frontend/docs/SECURITY_PROTOCOL.md`. Custom rules `tv-no-inline-mocks` · `tv-cookie-security` · `tv-no-hardcoded-secret` en `frontend/semgrep.yml`.
