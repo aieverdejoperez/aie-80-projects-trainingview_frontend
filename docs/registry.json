@@ -7,7 +7,18 @@
     "related": {
       "excel": "../../TrainingView_Frontend_Registry.xlsx",
       "schema": "./FRONTEND_ID_SCHEMA.md",
-      "contracts": "./FRONT_API_CONTRACTS.md"
+      "contracts": "./FRONT_API_CONTRACTS.md",
+      "brand_system": "./BRAND_SYSTEM.md"
+    },
+    "brand_variant": {
+      "active": "signature",
+      "applied_at": "2026-04-24",
+      "source": "extracted from Figma R001.C001 + R002.C001, refined with /ui-ux-pro-max + /impeccable",
+      "modules_overrides": {
+        "R022": "nocturnal-oled",
+        "R001.C002": "liquid-glass",
+        "R016": "athletic-condensed"
+      }
     }
   },
   "routes": {

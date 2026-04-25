@@ -1,4 +1,7 @@
-// 8 brand themes — sourced from Figma Brand-Norms.
+// 9 brand themes — `signature` is the canonical default extracted from real Figma frames
+// (R001.C001 + R002.C001) and refined with /ui-ux-pro-max + /impeccable rules.
+// The other 8 are alternative variants from BRAND_SYSTEM.md (Summit/Ocean/Track/Carbon/
+// Midnight/Forest/Dawn/Eclipse). See `frontend/docs/BRAND_SYSTEM.md` for full catalogue.
 // Typography + sport/zone colors are shared; primary palette + font-face vary.
 
 export interface TvTheme {
@@ -25,15 +28,36 @@ export interface TvTheme {
 
 export const TV_THEMES: TvTheme[] = [
   {
+    id: 'signature',
+    name: 'Signature',
+    subtitle: 'TrainingView canónico',
+    primary500: '#1e3575', // navy canónico (CTA primary)
+    primary600: '#162958',
+    primary700: '#0F1E4D', // hero gradient deep
+    primarySoft: '#EEF2FF',
+    accent: '#0D9488', // teal canónico (wordmark "View")
+    description:
+      'El por defecto. Extraído del Figma real (R001.C001 + R002.C001) y refinado con ui-ux-pro-max + impeccable. Profesional sereno, navy + teal.',
+    fontDisplay: "'Inter Tight', 'Inter', system-ui, sans-serif",
+    fontBody: "'Inter', system-ui, sans-serif",
+    fontMono: "'JetBrains Mono', monospace",
+    scale: 1,
+    displayWeight: 700,
+    displayTrack: '-0.02em',
+    bodyWeight: 400,
+    bodyTrack: '0em',
+    radius: 12,
+  },
+  {
     id: 'summit',
     name: 'Summit',
-    subtitle: 'Azul alpino',
+    subtitle: 'Azul alpino (legacy)',
     primary500: '#1E40AF',
     primary600: '#1E3A8A',
     primary700: '#1E3575',
     primarySoft: '#EEF2FF',
     accent: '#60A5FA',
-    description: 'El por defecto. Autoridad serena, cumbre alpina.',
+    description: 'Variante alternativa. Autoridad serena, cumbre alpina (display serif).',
     fontDisplay: "'Instrument Serif', Georgia, serif",
     fontBody: "'Inter', system-ui, sans-serif",
     fontMono: "'JetBrains Mono', monospace",

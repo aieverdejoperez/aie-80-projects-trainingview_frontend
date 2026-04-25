@@ -1,8 +1,8 @@
 # TrainingView — Brand System & Style Variants
 
 **Status:** living document. Generado por `/ui-ux-pro-max`, pulido por `/impeccable`.
-**Versión:** 1.0.0 — 18 variantes generadas · 2026-04-24
-**Selección activa:** ⏳ pendiente decisión Martí.
+**Versión:** 1.1.0 — 19 variantes (signature default · 18 alternativas) · 2026-04-24
+**Selección activa:** ✅ `signature` (variante 19, extraída de Figma + refinada).
 
 > **Principio rector:** este archivo es el contexto canónico de marca. Cualquier trabajo visual lo aplica automáticamente — no se reexplica, no se reinventa. Cuando el user elige una variante (o combina elementos), queda fijada en §3 y se aplica en todo el frontend.
 
@@ -181,6 +181,48 @@ Cada variante = paleta + tipografía + densidad + radius + personalidad + ejempl
 
 ---
 
+### ⭐ SIGNATURE (variante 19 — extraída del Figma actual y refinada · DEFAULT)
+
+#### `signature` — TrainingView Signature
+- **Origen:** extraída de `R002.C001 Login-Default-Empty` (Figma node `8263:2`) y `R001.C001 Home/Default` (`8454:6`). Refinada con reglas `/ui-ux-pro-max` + auditada con `/impeccable`.
+- **Paleta (canónica + OKLCH refinada):**
+  - Primary: `#1e3575` ≈ `oklch(31% 0.12 265)` (navy deep, CTA)
+  - Primary deep: `#0F1E4D` ≈ `oklch(20% 0.10 265)` (hero gradient end)
+  - Primary light: `#2B4A9F` ≈ `oklch(40% 0.13 265)` (hover)
+  - Primary soft: `oklch(96% 0.02 265)` (≈ `#EEF2FF` background CTA-soft)
+  - Accent teal: `#0D9488` ≈ `oklch(56% 0.12 185)` (wordmark "View", success badges, halo hero)
+  - Surface: `oklch(99% 0.005 265)` ≈ `#FAFAFC` (tinted blanco hacia navy, NO `#FFF` puro)
+  - Surface muted: `oklch(97% 0.008 265)` ≈ `#F5F6FA`
+  - Border: `oklch(92% 0.005 265)` ≈ `#E8EAF0`
+  - Text strong: `oklch(15% 0.02 265)` ≈ `#171A2E` (NO `#000` puro)
+  - Text body: `oklch(35% 0.015 265)` ≈ `#52566B`
+  - Text muted: `oklch(55% 0.010 265)` ≈ `#82869A`
+  - Sport tints (invariante): swimming `#0ea5e9` · running `#ef4444` · cycling `#f59e0b` · strength `#8b5cf6`
+- **Tipografía:**
+  - Display: **Inter Tight** (weight 700 Bold, tracking `-0.02em`) — NO serif. Headline "Entrena. Analiza. Conecta." está en Inter Bold/Tight, no Instrument Serif.
+  - Body: **Inter** (weight 400, tracking 0)
+  - Eyebrow / labels: **Inter** (weight 600, uppercase, tracking `0.14em`, size 11px)
+  - Mono: **JetBrains Mono** (datos numéricos, IDs, codes)
+- **Densidad / radius / sombras:**
+  - Radius: `12px` (lg) / `8px` (md) / `6px` (sm) / `999px` (full)
+  - Density media-alta: padding cards 24px · gap content 32px · gap sections 80-96px
+  - Shadows multi-layer suaves: `0 1px 2px oklch(20% 0.05 265 / 0.04)` + `0 4px 12px oklch(20% 0.05 265 / 0.06)`
+- **Personalidad:** profesional sereno, claridad navy + acento teal puntual, autoridad sin frío. Display Inter Bold transmite *modern athletic SaaS* sin caer en sports-cliché ni en serif editorial.
+- **Color strategy:** **Restrained** (default product). Surface neutral + accent teal ≤10%. En hero auth/landing: **Committed** brand (navy 30-60% del hero left).
+- **Theme rationale:** atleta o coach abriendo TrainingView de lunes a viernes en monitor a luz natural-tarde, contexto profesional sostenido. → **Light mode default**. Dark variant (`signature-night`) reservada para R022 Streaming + nocturnal.
+- **Hero CTA:** `Iniciar sesión` button navy plano `bg-#1e3575 text-white radius-12 px-5 py-3 hover:bg-#0F1E4D` con shadow `0 4px 12px oklch(31% 0.12 265 / 0.25)`.
+- **Best for:** Default global. Aplica a Landing R001.C001, Auth R002.C001-C103, Dashboard R007, todos los módulos protegidos por defecto. Otras variantes solo se activan en módulos puntuales (ver multi-variante §5).
+
+**Mejoras `/impeccable` aplicadas:**
+- Migración Hex → OKLCH (Tailwind 4 nativo).
+- Removidos `#000`/`#FFF` puros (tintados navy `#171A2E` / `#FAFAFC`).
+- Hierarchy ratio display→body verificado ≥1.25 (44px / 17px = 2.59 ✅).
+- Cero side-stripes, cero gradient-text, cero hero-metric template.
+- Card patterns variados (no grids idénticos en Landing — ya implementado en hero+features+sports+audiences+testimonials).
+- Em-dashes ausentes.
+
+---
+
 ### ⚡ MINIMAL / GLASS (2 variantes)
 
 #### `minimal-summit` — Summit (default actual)
@@ -204,17 +246,23 @@ Cada variante = paleta + tipografía + densidad + radius + personalidad + ejempl
 ## 3. Selección activa
 
 ```
-Variant elegida: <pendiente decisión Martí>
-Aplicada el: —
-Justificación: —
-Variantes secundarias por módulo (opcional):
-  - Dashboard:    —
-  - Sesiones:     —
-  - Settings:     —
-  - Landing:      —
+Variant elegida:    signature (variante 19)
+Aplicada el:        2026-04-24
+Justificación:      Extraída fielmente de los frames Figma reales
+                    (R001.C001 Home + R002.C001 Login) y refinada con
+                    /ui-ux-pro-max + /impeccable. Respeta invariantes
+                    canónicos (#1e3575 + #0D9488) y migra a OKLCH.
+Variantes secundarias permitidas por módulo:
+  - Streaming en vivo (R022):   nocturnal-oled
+  - SIKU AI playground:         nocturnal-cyberpunk (rare)
+  - Pricing premium R001.C002:  liquid-glass (brand-only, hero)
+  - Recovery / Yoga:            nature-zen
+  - Trail / Outdoor:            nature-trail
+  - Performance pro (R016):     athletic-condensed (módulo elite)
+  - El resto del producto:      signature (default global)
 ```
 
-Hasta que se elija, el frontend usa `minimal-summit` (default actual implementado en `lib/theme/themes.ts`).
+`signature` reemplaza al `summit` legacy como theme principal en `lib/theme/themes.ts`. `summit` queda como variante alternativa.
 
 ---
 
