@@ -105,8 +105,17 @@ export function middleware(request: NextRequest) {
   }
 
   // Authenticated + on login/register → go to /inicio.
+  // Excepciones (rutas SSO/post-verify que pueden quedarse en /login|register/* tras setear cookie):
+  //   /register/welcome (R002.C008) — Step 3 personalización tras email verify.
+  //   /register/sso (R002.C009) — completion form SSO; cookie se setea al final de la fase.
+  //   /login/sso (R002.C010) — callback flow login; cookie se setea entre verifying y redirect a /inicio.
+  const isPostAuthAllowedStep =
+    pathname === '/register/welcome' ||
+    pathname === '/register/sso' ||
+    pathname === '/login/sso';
   if (
     isAuth &&
+    !isPostAuthAllowedStep &&
     (pathname.startsWith('/login') ||
       pathname.startsWith('/register') ||
       pathname.startsWith('/recovery'))

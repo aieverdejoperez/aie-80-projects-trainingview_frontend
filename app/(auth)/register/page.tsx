@@ -1,22 +1,15 @@
-import { AuthCard } from '@/components/ui/form-field';
-import { RoleSelect } from '@/components/auth/role-select';
+import { RegisterStep1 } from '@/components/auth/register-step1';
 
 export const metadata = {
   title: 'Crear cuenta · TrainingView',
+  description: 'Únete a TrainingView en menos de 1 minuto. Sin tarjeta.',
 };
 
-// PAGE-R01.C06-register-role-select — step 1 of register flow.
-export default function RegisterRolePage() {
-  return (
-    <div data-page-id="PAGE-R01.C06-register-role-select">
-      <AuthCard
-        eyebrow="PAGE-R01.C06"
-        title="¿Cómo vas a usar TrainingView?"
-        subtitle="Elige tu perfil para personalizar el registro."
-        frameId="R01.C06"
-      >
-        <RoleSelect />
-      </AuthCard>
-    </div>
-  );
+// PAGE-R002.C006-register-account — Step 1 del flujo de registro nuevo (réplica fiel
+// del estilo Figma del usuario, extendido con skills /ui-ux-pro-max + /ui-ux-designer +
+// /frontend-ui-ux + /frontend-design + /impeccable). Reemplaza R01.C06 (role select)
+// + R01.C07 (form) por un único paso con intent tabs + SSO trio + email + password
+// + cupón/licencia mejorado + T&C.
+export default function RegisterPage() {
+  return <RegisterStep1 />;
 }

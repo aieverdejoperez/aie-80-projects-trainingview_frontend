@@ -8,6 +8,7 @@ interface AlertProps {
   tone?: AlertTone;
   title?: string;
   children: ReactNode;
+  className?: string;
 }
 
 const palette: Record<
@@ -40,16 +41,17 @@ const palette: Record<
   },
 };
 
-export function Alert({ tone = 'info', title, children }: AlertProps) {
+export function Alert({ tone = 'info', title, children, className }: AlertProps) {
   const { bg, border, text, icon: Icon } = palette[tone];
   return (
     <div
       role="alert"
       className={cn(
-        'flex items-start gap-3 rounded-lg border px-3.5 py-3 text-[13px] leading-[1.4]',
+        'flex items-start gap-3 rounded-[var(--radius-md)] border px-3.5 py-3 text-[13px] leading-[1.4]',
         bg,
         border,
         text,
+        className,
       )}
     >
       <Icon size={18} className="mt-0.5 shrink-0" />

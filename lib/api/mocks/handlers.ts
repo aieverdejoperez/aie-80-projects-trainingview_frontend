@@ -8,6 +8,11 @@ import loginRequires2fa from './fixtures/auth/login-requires-2fa.json';
 import currentUser from './fixtures/auth/current-user.json';
 import magicLinkSent from './fixtures/auth/magic-link-sent.json';
 import ssoStart from './fixtures/auth/sso-start.json';
+import ssoCallbackGoogle from './fixtures/auth/sso-callback-google.json';
+import ssoCallbackApple from './fixtures/auth/sso-callback-apple.json';
+import ssoCallbackMicrosoft from './fixtures/auth/sso-callback-microsoft.json';
+import ssoCompleteSuccess from './fixtures/auth/sso-complete-success.json';
+import ssoLoginSuccess from './fixtures/auth/sso-login-success.json';
 import registerSuccess from './fixtures/auth/register-success.json';
 import verifyEmailSuccess from './fixtures/auth/verify-email-success.json';
 import recoverySent from './fixtures/auth/recovery-sent.json';
@@ -68,21 +73,140 @@ export const handlers = [
   }),
 
   // ─── API-POST-auth-sso-start ─────────────────────────────────────────
+  // Mock: redirige a un endpoint local (callback simulado) en lugar del provider real
+  // para que el flujo se mantenga en localhost durante dev. En prod backend devuelve la
+  // URL OAuth real (accounts.google.com / appleid.apple.com / login.microsoftonline.com).
+  // - intent='register' → /register/sso (flujo SSO callback + completion)
+  // - intent='login'    → /login/sso (flujo SSO callback + redirect /inicio o no_account CTA)
   http.post(`${API}/auth/sso/start`, async ({ request }) => {
-    const body = (await request.json()) as { provider?: string; intent?: string };
+    const body = (await request.json()) as {
+      provider?: string;
+      intent?: string;
+      initial_intent?: string;
+    };
     if (!body?.provider || !body?.intent) {
       return HttpResponse.json({ error: 'oauth_failed' }, { status: 400 });
     }
+    const params = new URLSearchParams({
+      sso_mock: 'true',
+      provider: body.provider,
+      intent: body.intent,
+      code: `mock_oauth_code_${Date.now()}`,
+      state: ssoStart.state,
+    });
+    if (body.initial_intent) params.set('initial_intent', body.initial_intent);
+    const target = body.intent === 'register' ? '/register/sso' : '/login/sso';
     return HttpResponse.json({
       ...ssoStart,
-      redirect_url: `${ssoStart.redirect_url}&provider=${body.provider}&intent=${body.intent}`,
+      redirect_url: `${target}?${params.toString()}`,
+    });
+  }),
+
+  // ─── API-POST-auth-sso-callback ──────────────────────────────────────
+  // R002.C009 (register) + R002.C010 (login) — exchange OAuth code → user profile.
+  // Trigger errors (independientes de intent):
+  //   code "fail_*"     → oauth_failed (401)
+  //   code "expired_*"  → token_expired (410)
+  //   state == "wrong_state" → state_mismatch (400)
+  //
+  // intent-aware paths:
+  //   intent='register' (default) + provider → needs_completion (provider profile + signup_token)
+  //   intent='login' default → logged_in (sesión inmediata, mock existing user)
+  //   intent='login' + code "noaccount_*" → no_account (offer to register)
+  //   intent='login' + code "2fa_*" → logged_in con requires_2fa=true
+  http.post(`${API}/auth/sso/callback`, async ({ request }) => {
+    const body = (await request.json()) as {
+      provider?: 'google' | 'apple' | 'microsoft';
+      code?: string;
+      state?: string;
+      intent?: 'login' | 'register';
+    };
+    if (!body?.provider || !body?.code || !body?.state) {
+      return HttpResponse.json({ status: 'error', reason: 'oauth_failed' }, { status: 400 });
+    }
+    if (body.state === 'wrong_state') {
+      return HttpResponse.json({ status: 'error', reason: 'state_mismatch' }, { status: 400 });
+    }
+    if (body.code.startsWith('expired_')) {
+      return HttpResponse.json({ status: 'error', reason: 'token_expired' }, { status: 410 });
+    }
+    if (body.code.startsWith('fail_')) {
+      return HttpResponse.json({ status: 'error', reason: 'oauth_failed' }, { status: 401 });
+    }
+
+    const intent = body.intent ?? 'register';
+    const providerFixtures = {
+      google: ssoCallbackGoogle,
+      apple: ssoCallbackApple,
+      microsoft: ssoCallbackMicrosoft,
+    } as const;
+
+    if (intent === 'login') {
+      // login + code prefix → no_account: usuario no tiene cuenta con ese provider.
+      if (body.code.includes('noaccount_') || body.code.startsWith('noaccount_')) {
+        const profileFixture = providerFixtures[body.provider];
+        return HttpResponse.json({
+          status: 'no_account',
+          signup_token: profileFixture.signup_token,
+          provider_profile: profileFixture.provider_profile,
+        });
+      }
+      // login + code prefix → 2FA required.
+      if (body.code.includes('2fa_')) {
+        return HttpResponse.json({
+          ...ssoLoginSuccess,
+          requires_2fa: true,
+        });
+      }
+      // Default login: existing user, sesión OK.
+      const profileFixture = providerFixtures[body.provider];
+      return HttpResponse.json({
+        ...ssoLoginSuccess,
+        user: {
+          ...ssoLoginSuccess.user,
+          email: profileFixture.provider_profile.email,
+          display_name: profileFixture.provider_profile.full_name ?? ssoLoginSuccess.user.display_name,
+        },
+      });
+    }
+
+    // intent === 'register' (default)
+    return HttpResponse.json(providerFixtures[body.provider]);
+  }),
+
+  // ─── API-POST-auth-sso-complete ──────────────────────────────────────
+  // R002.C009 — finaliza registro tras SSO callback. Backend: crea user +
+  // user_role_assignments(role='athlete') (RN-A-000) + cookie sesión.
+  http.post(`${API}/auth/sso/complete`, async ({ request }) => {
+    const body = (await request.json()) as {
+      signup_token?: string;
+      full_name?: string;
+      accepted_terms?: boolean;
+      accepted_privacy?: boolean;
+    };
+    if (!body?.signup_token || !body?.full_name) {
+      return HttpResponse.json({ error: 'invalid_credentials' }, { status: 400 });
+    }
+    if (!body.accepted_terms || !body.accepted_privacy) {
+      return HttpResponse.json({ error: 'invalid_credentials' }, { status: 400 });
+    }
+    return HttpResponse.json({
+      ...ssoCompleteSuccess,
+      user: { ...ssoCompleteSuccess.user, display_name: body.full_name },
     });
   }),
 
   // ─── API-POST-auth-register ──────────────────────────────────────────
+  // R002.C006 — registro Step 1. Mock por defecto: cualquier email + password >=8 OK.
+  // Trigger error: `exists@*` → 409 email_already_registered.
   http.post(`${API}/auth/register`, async ({ request }) => {
-    const body = (await request.json()) as { email?: string };
-    if (!body?.email) {
+    const body = (await request.json()) as {
+      email?: string;
+      password?: string;
+      full_name?: string;
+      initial_intent?: 'athlete' | 'pro' | 'business';
+    };
+    if (!body?.email || !body?.password) {
       return HttpResponse.json({ error: 'invalid_credentials' }, { status: 400 });
     }
     if (body.email.startsWith('exists@')) {
@@ -92,6 +216,69 @@ export const handlers = [
       ...registerSuccess,
       email: body.email,
     });
+  }),
+
+  // ─── API-POST-auth-validate-promo ────────────────────────────────────
+  // R002.C006 — validación inline cupón/licencia. Mock conventions:
+  //   coupon "TVPRO*"  → valid  20% / 3 cycles
+  //   coupon "TV50"    → valid  50% / 1 cycle
+  //   license "FREE*"  → valid  plan_unlocked='free'
+  //   license "CLUB*"  → valid  plan_unlocked='club_basic'
+  //   "*EXPIRED*"      → invalid expired
+  //   "*USED*"         → invalid used
+  //   resto            → invalid not_found
+  http.post(`${API}/auth/validate-promo`, async ({ request }) => {
+    const body = (await request.json()) as { code?: string; type?: 'coupon' | 'license' };
+    if (!body?.code || !body?.type) {
+      return HttpResponse.json({ valid: false, reason: 'not_found' });
+    }
+    const upper = body.code.toUpperCase();
+    if (upper.includes('EXPIRED')) return HttpResponse.json({ valid: false, reason: 'expired' });
+    if (upper.includes('USED')) return HttpResponse.json({ valid: false, reason: 'used' });
+
+    if (body.type === 'coupon') {
+      if (upper.startsWith('TVPRO')) {
+        return HttpResponse.json({
+          valid: true,
+          type: 'coupon',
+          discount_percent: 20,
+          cycles: 3,
+          label: '20% de descuento durante 3 meses',
+          expires_at: '2027-04-25T00:00:00.000Z',
+        });
+      }
+      if (upper === 'TV50') {
+        return HttpResponse.json({
+          valid: true,
+          type: 'coupon',
+          discount_percent: 50,
+          cycles: 1,
+          label: '50% de descuento en el primer mes',
+          expires_at: '2026-12-31T00:00:00.000Z',
+        });
+      }
+      return HttpResponse.json({ valid: false, reason: 'not_found' });
+    }
+    // type === 'license'
+    if (upper.startsWith('FREE')) {
+      return HttpResponse.json({
+        valid: true,
+        type: 'license',
+        plan_unlocked: 'free',
+        label: 'Acceso gratuito permanente',
+        expires_at: '2099-12-31T00:00:00.000Z',
+      });
+    }
+    if (upper.startsWith('CLUB')) {
+      return HttpResponse.json({
+        valid: true,
+        type: 'license',
+        plan_unlocked: 'club_basic',
+        label: 'Plan Club Basic activado',
+        expires_at: '2027-04-25T00:00:00.000Z',
+      });
+    }
+    return HttpResponse.json({ valid: false, reason: 'not_found' });
   }),
 
   // ─── API-POST-auth-verify-email ──────────────────────────────────────

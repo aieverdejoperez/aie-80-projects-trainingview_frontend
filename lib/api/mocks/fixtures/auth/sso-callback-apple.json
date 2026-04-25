@@ -1,0 +1,13 @@
+{
+  "_mock_id": "MOCK-auth-sso-callback-apple-needs-completion",
+  "_contract": "DTO-AuthSsoCallbackResponse",
+  "status": "needs_completion",
+  "signup_token": "sso_signup_mock_apple_aB3cDfHjKlM6nP1q",
+  "provider_profile": {
+    "provider": "apple",
+    "email": "marti.private-relay@privaterelay.appleid.com",
+    "email_verified": true,
+    "full_name": "Marti Verdejo",
+    "avatar_url": null
+  }
+}

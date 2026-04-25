@@ -1,0 +1,94 @@
+# Routes — TrainingView Frontend
+
+Matriz canónica de rutas Next.js + reglas de auth + convenciones mock. Referenciado desde `CLAUDE.md` §7.
+
+---
+
+## 1. Rutas públicas (sin auth)
+
+| Ruta | Frame Figma | Notas |
+|---|---|---|
+| `/` | `R001.C001` | Landing pública. `?logout=1` fuerza esta ruta aunque cookie default=true |
+| `/login` | `R002.C001` | Login email+password + OAuth Google/Apple/Microsoft. **Implementado split-screen 2026-04-25** (réplica fiel Figma user export). i18n 7 locales (es/en/ca/fr/de/it/pt). Intent tabs (athlete/pro/business) persisten `users.initial_intent`. Detalle: [R002_DOSSIER.md](./R002_DOSSIER.md) |
+| `/login/sso` | `R002.C010` | SSO login callback flow (Google/Apple/Microsoft) — 4 paths: `logged_in` (→ /inicio) · `requires_2fa` (→ /login/2fa) · `no_account` (CTA crear cuenta → /register/sso) · `error`. Detalle: [R002_DOSSIER.md §R8](./R002_DOSSIER.md) |
+| `/register` | `R002.C006` | Registro Step 1 — account creation (intent + SSO + email + password + cupón/licencia + T&C). **Implementado wizard 3-pasos 2026-04-25** réplica fiel + skills. Detalle: [R002_DOSSIER.md](./R002_DOSSIER.md) |
+| `/register/verify` | `R002.C007` | Registro Step 2 — verificación email (OTP 6 dígitos + resend cooldown) |
+| `/register/welcome` | `R002.C008` | Registro Step 3 — personalización (3 perfiles + RN-A-000 note + skip → /inicio) |
+| `/register/sso` | `R002.C009` | Flow SSO: callback exchange (verifying spinner) + completion form (provider chip + name prefilled + intent + promo + T&C). Detalle: [R002_DOSSIER.md §R7](./R002_DOSSIER.md) |
+| `/register/form` | (legacy) | REDIRECT 301 → `/register`. Preserva `?intent=` y query params para bookmarks pre-2026-04-25 |
+| `/recovery` | `R002.C020` | Recuperación contraseña |
+| `/legal/*` | R001.C040+ | Términos, privacidad, cookies, RGPD |
+| `/pricing` | `R001.C002` | 4 tabs (Deportistas/Entrenadores/Salud/Clubs-Centros). 12 SKUs |
+| `/empresa` | `R001.C003` | About / company |
+| `/contact` | `R001.C004` | Formulario contacto |
+| `/soporte` | `R001.C018` | **Canónica.** Middleware redirect 301 `/help` → `/soporte` (preserva SEO PRD) |
+| `/blog` | R001.C030 | Blog público |
+| `/casos` | R001.C031 | Casos de éxito |
+| `/press` | R001.C032 | Prensa |
+| `/carreras` | R001.C033 | Careers |
+| `/siku` | R001.C034 | Landing SIKU AI |
+
+---
+
+## 2. Rutas protegidas (requieren auth cookie)
+
+| Ruta | Frame Figma | Notas |
+|---|---|---|
+| `/inicio` | `R007` | Dashboard. Default entry post-login y default-dev (cookie undefined + `NEXT_PUBLIC_MOCK_AUTH_DEFAULT=true` → seed cookie + redirect aquí) |
+| `/feed` | `R013` | Social feed |
+| `/mensajes` | `R014` | Chat / mensajería |
+| `/planning/*` | R009 | Planning de entrenamientos |
+| `/monitoring/*` | R010 | Live monitoring + análisis |
+| `/social-training/*` | R013 | Social training (grupos, retos) |
+| `/negocio/*` | R015-R017 | Backoffice business_owner |
+| `/train-link/*` | R018 | Marketplace conexiones (fees 8/10/20/12/5/5%) |
+| `/marketplace` | R019 | Marketplace productos |
+| `/settings/*` | R020 | Configuración cuenta + activación perfil profesional |
+| `/perfil/*` | R021 | Perfil público de usuario |
+
+---
+
+## 3. Rutas server-side especiales
+
+| Ruta | Tipo | Notas |
+|---|---|---|
+| `/logout` | Server route | **SIEMPRE** se llega aquí para cerrar sesión. Limpia cookie HttpOnly + redirect a `/?logout=1` → Landing. **NUNCA** redirect directo a `/login` |
+
+---
+
+## 4. Subdomain admin (no implementado, futuro)
+
+- `admin.trainingview.dev` — portal separado para `platform_admin` y super-admin.
+- Login estricto rechaza no-admins con error genérico (anti-enumeración).
+- Super-admin único, insertado vía script init DB. Puede crear/eliminar otros admins.
+- Monorepo único, ruta `app/(auth-admin)/`. Bloqueante: requiere frames Figma R-admin + Epic Jira dedicado.
+- Backoffice admin = desktop only, no variantes mobile.
+
+---
+
+## 5. Mock auth — convenciones triggers
+
+`NEXT_PUBLIC_MOCK_API=true` activa MSW. Mock auth acepta cualquier email-válido + password-no-vacía. Para forzar respuestas específicas, usar estos patrones:
+
+| Trigger | Endpoint | Respuesta |
+|---|---|---|
+| `wrong@*` | `POST /auth/login` | 401 Unauthorized |
+| `blocked@*` | `POST /auth/login` | 429 Too Many Requests |
+| `2fa@*` | `POST /auth/login` | 200 con `requires_2fa: true` |
+| `exists@*` | `POST /auth/register` | 409 Conflict (email duplicado) |
+| code `000000` | `POST /auth/2fa/verify` | 401 invalid code |
+| token `expired*` | `POST /auth/recovery/reset` | 410 Gone (token expirado) |
+
+Cualquier otro email + password no vacío → success.
+
+### Cambio MSW ↔ backend real
+
+```bash
+# Modo mock (default dev)
+NEXT_PUBLIC_MOCK_API=true
+
+# Modo backend real
+NEXT_PUBLIC_MOCK_API=false
+```
+
+Nada más cambia — los componentes consumen `lib/api/contracts/<r>.contract.ts` con Zod, MSW solo intercepta cuando está activo.

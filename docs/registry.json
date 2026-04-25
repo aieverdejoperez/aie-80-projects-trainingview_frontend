@@ -8,7 +8,12 @@
       "excel": "../../TrainingView_Frontend_Registry.xlsx",
       "schema": "./FRONTEND_ID_SCHEMA.md",
       "contracts": "./FRONT_API_CONTRACTS.md",
-      "brand_system": "./BRAND_SYSTEM.md"
+      "brand_system": "./BRAND_SYSTEM.md",
+      "r001_dossier": "./R001_DOSSIER.md",
+      "r001_flows": "./R001_DOSSIER_FLOWS.md",
+      "r001_gaps": "./R001_DOSSIER_GAPS.md",
+      "jira_plan_r001": "./R001_JIRA_PLAN.md",
+      "r002_dossier": "./R002_DOSSIER.md"
     },
     "brand_variant": {
       "active": "signature",
@@ -24,12 +29,15 @@
   "routes": {
     "public": {
       "/": "PAGE-R001.C001-home-default (Landing)",
-      "/login": "PAGE-R01.C01-login-default (legacy; R002.C001 canónico)",
+      "/login": "PAGE-R002.C001-login-default (canónico · split-screen Figma user 2026-04-25)",
       "/login/magic-link": "PAGE-R01.C03-login-magic-link",
       "/login/2fa": "PAGE-R01.C04-login-2fa",
-      "/register": "PAGE-R01.C06-register-role-select",
-      "/register/form": "PAGE-R01.C07-register-form",
-      "/register/verify": "PAGE-R01.C08-register-verify-email",
+      "/login/sso": "PAGE-R002.C010-login-sso (canónico · SSO callback login + 4 paths · NEW 2026-04-25)",
+      "/register": "PAGE-R002.C006-register-account (canónico · Step 1 wizard 3-pasos · reemplaza R01.C06+R01.C07)",
+      "/register/form": "REDIRECT 301 → /register (legacy R01.C07; preserva ?intent= y query params)",
+      "/register/verify": "PAGE-R002.C007-register-verify-email (canónico · Step 2 wizard · reemplaza R01.C08)",
+      "/register/welcome": "PAGE-R002.C008-register-welcome (canónico · Step 3 wizard · personalización post-verify · NEW 2026-04-25)",
+      "/register/sso": "PAGE-R002.C009-register-sso (canónico · SSO callback + completion · alternativa email Step 1 · NEW 2026-04-25)",
       "/recovery": "PAGE-R01.C16-recovery-request",
       "/recovery/confirm": "PAGE-R01.C17-recovery-confirm",
       "/logout": "server route — sets cookie=false + redirect /?logout=1",
@@ -48,11 +56,7 @@
       "/contact": "PAGE-R001.C005-contact-default (implemented 2026-04-25 réplica fiel Figma 8454:22)",
       "/soporte": "PAGE-R001.C018-soporte-helphub (implemented 2026-04-25 Figma 8455:2 · alias /help → /soporte 301)",
       "/blog": "PAGE-R001.C019-blog-hub (implemented Figma 8455:6)",
-      "/blog/[slug]": "PAGE-R001.C020-blog-article (implemented Figma 8455:10)",
-      "/legal/privacy": "PAGE-R001.C024-legal-privacy (pending Fase 3)",
-      "/legal/terms": "PAGE-R001.C025-legal-terms (pending Fase 3)",
-      "/legal/cookies": "PAGE-R001.C026-legal-cookies (pending Fase 3)",
-      "/legal/notice": "PAGE-R001.C027-legal-notice (pending Fase 3)"
+      "/blog/[slug]": "PAGE-R001.C020-blog-article (implemented Figma 8455:10)"
     },
     "protected": {
       "/inicio": "PAGE-R07-home-default (Dashboard)",
@@ -294,32 +298,52 @@
       "status": "fase-2-skeleton",
       "notes": "Hero + 4 stat cards + 4 widget placeholders. Real data APIs llegan en Fase 3."
     },
-    "R01.C01": {
-      "name": "Login Default (+ C02 Error state + C04 SSO buttons integrated)",
-      "page": "PAGE-R01.C01-login-default",
+    "R002.C001": {
+      "name": "Login Default — split-screen (brand panel + card + intent tabs + SSO trio)",
+      "page": "PAGE-R002.C001-login-default",
       "file": "app/(auth)/login/page.tsx",
       "components": [
-        "CMP-R01-AUTH-PublicLayout",
-        "CMP-R01.C01-AUTH-LoginForm",
-        "CMP-R01.C01-AUTH-EmailField",
-        "CMP-R01.C01-AUTH-PasswordField",
-        "CMP-R01.C01-AUTH-SubmitButton",
-        "CMP-R01.C04-AUTH-SsoGoogle",
-        "CMP-R01.C04-AUTH-SsoApple"
+        "CMP-R002-AUTH-Shell",
+        "CMP-R002.C001-AUTH-TopBar",
+        "CMP-AUTH-LocaleSwitcher",
+        "CMP-R002.C001-AUTH-BrandPanel",
+        "CMP-R002.C001-AUTH-LoginCard",
+        "CMP-R002.C001-AUTH-IntentTabs",
+        "CMP-R002.C001-AUTH-IntentTab-athlete",
+        "CMP-R002.C001-AUTH-IntentTab-pro",
+        "CMP-R002.C001-AUTH-IntentTab-business",
+        "CMP-R002.C001-AUTH-LoginForm",
+        "CMP-R002.C001-AUTH-EmailField",
+        "CMP-R002.C001-AUTH-PasswordField",
+        "CMP-R002.C001-AUTH-SubmitButton",
+        "CMP-R002.C001-AUTH-SsoGoogle",
+        "CMP-R002.C001-AUTH-SsoApple",
+        "CMP-R002.C001-AUTH-SsoMicrosoft",
+        "CMP-R002.C001-AUTH-RegisterLink-top",
+        "CMP-R002.C001-AUTH-RegisterLink-bottom",
+        "CMP-R002.C001-AUTH-ForgotLink",
+        "CMP-R002.C001-AUTH-MagicLink"
       ],
       "apis": ["API-POST-auth-login", "API-POST-auth-sso-start"],
       "mocks": ["MOCK-auth-login-success", "MOCK-auth-login-requires-2fa", "MOCK-auth-sso-start"],
       "flows": [
-        "FLW-R01.C01-login-to-home",
-        "FLW-R01.C01-login-to-error",
-        "FLW-R01.C01-login-to-2fa",
-        "FLW-R01.C01-to-magic-link",
-        "FLW-R01.C01-to-recovery",
-        "FLW-R01.C01-to-register"
+        "FLW-R002.C001-login-to-home",
+        "FLW-R002.C001-login-to-error",
+        "FLW-R002.C001-login-to-2fa",
+        "FLW-R002.C001-to-magic-link",
+        "FLW-R002.C001-to-recovery",
+        "FLW-R002.C001-to-register",
+        "FLW-R002.C001-locale-change",
+        "FLW-R002.C001-intent-tab-switch",
+        "FLW-R002.C001-sso-google",
+        "FLW-R002.C001-sso-apple",
+        "FLW-R002.C001-sso-microsoft"
       ],
-      "jira": ["TV-1", "TV-2", "TV-4", "TV-5"],
+      "jira": ["TV-1", "TV-2", "TV-4", "TV-5", "TV-R002"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "status": "fase-1-implemented"
+      "figma_node_user_export": "Sin título.fig + figma-to-html.zip (2026-04-25)",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Reemplaza legacy R01.C01. Réplica fiel Figma del usuario (split 720+720, brand panel gradient navy + 3 value bullets, card 480×680 con tabs 3 segmentos · SSO trio · email+password con icons). i18n 7 locales (es/en/ca/fr/de/it/pt) vía LocaleSwitcher cookie. RN-A-000: tabs guían `users.initial_intent` pero NO cambian flujo (todos nacen athlete). Skills aplicadas: /ui-ux-pro-max + /impeccable + /frontend-design + /brand-guidelines + /i18n-localization + /auth-implementation-patterns."
     },
     "R01.C03": {
       "name": "Login Magic Link (request + sent state)",
@@ -345,50 +369,220 @@
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-1-implemented"
     },
-    "R01.C06": {
-      "name": "Register Role Select (3 cards)",
-      "page": "PAGE-R01.C06-register-role-select",
+    "R002.C006": {
+      "name": "Register Step 1 — Account Creation (split-screen + intent + SSO + cupón/licencia + T&C)",
+      "page": "PAGE-R002.C006-register-account",
       "file": "app/(auth)/register/page.tsx",
       "components": [
-        "CMP-R01.C06-AUTH-RoleSelect",
-        "CMP-R01.C06-AUTH-RoleCard-atleta",
-        "CMP-R01.C06-AUTH-RoleCard-coach",
-        "CMP-R01.C06-AUTH-RoleCard-org_admin"
+        "CMP-AUTH-SplitShell",
+        "CMP-AUTH-TopBar",
+        "CMP-AUTH-LocaleSwitcher",
+        "CMP-AUTH-BrandPanel",
+        "CMP-AUTH-StepIndicator",
+        "CMP-R002.C006-AUTH-RegisterCard",
+        "CMP-R002.C006-AUTH-IntentTabs",
+        "CMP-R002.C006-AUTH-IntentTab-athlete",
+        "CMP-R002.C006-AUTH-IntentTab-pro",
+        "CMP-R002.C006-AUTH-IntentTab-business",
+        "CMP-R002.C006-AUTH-SsoGoogle",
+        "CMP-R002.C006-AUTH-SsoApple",
+        "CMP-R002.C006-AUTH-SsoMicrosoft",
+        "CMP-R002.C006-AUTH-RegisterForm",
+        "CMP-R002.C006-AUTH-NameField",
+        "CMP-R002.C006-AUTH-EmailField",
+        "CMP-R002.C006-AUTH-PasswordField",
+        "CMP-R002.C006-AUTH-PasswordConfirmField",
+        "CMP-R002.C006-AUTH-PasswordStrength",
+        "CMP-R002.C006-AUTH-PromoToggle-coupon",
+        "CMP-R002.C006-AUTH-PromoToggle-license",
+        "CMP-R002.C006-AUTH-PromoTab-coupon",
+        "CMP-R002.C006-AUTH-PromoTab-license",
+        "CMP-R002.C006-AUTH-PromoInput",
+        "CMP-R002.C006-AUTH-PromoApply",
+        "CMP-R002.C006-AUTH-PromoApplied",
+        "CMP-R002.C006-AUTH-PromoRemove",
+        "CMP-R002.C006-AUTH-AcceptTerms",
+        "CMP-R002.C006-AUTH-AcceptPrivacy",
+        "CMP-R002.C006-AUTH-AcceptMarketing",
+        "CMP-R002.C006-AUTH-SubmitButton",
+        "CMP-R002.C006-AUTH-LoginLink-top",
+        "CMP-R002.C006-AUTH-LoginLink-bottom"
       ],
-      "apis": [],
-      "mocks": [],
-      "flows": ["FLW-R01.C06-to-register-form"],
-      "jira": [],
-      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "status": "fase-1-implemented"
-    },
-    "R01.C07": {
-      "name": "Register Form (+ C09 Social + C12 Coupon + C13 License)",
-      "page": "PAGE-R01.C07-register-form",
-      "file": "app/(auth)/register/form/page.tsx",
-      "components": [
-        "CMP-R01.C07-AUTH-RegisterForm",
-        "CMP-R01.C09-AUTH-SsoGoogle",
-        "CMP-R01.C09-AUTH-SsoApple"
+      "apis": [
+        "API-POST-auth-register",
+        "API-POST-auth-sso-start",
+        "API-POST-auth-validate-promo"
       ],
-      "apis": ["API-POST-auth-register", "API-POST-auth-sso-start"],
-      "mocks": ["MOCK-auth-register-success"],
-      "flows": ["FLW-R01.C07-to-verify-email", "FLW-R01.C07-to-sso-redirect"],
-      "jira": [],
+      "mocks": [
+        "MOCK-auth-register-success",
+        "MOCK-auth-sso-start",
+        "MOCK-auth-validate-promo-coupon-tvpro",
+        "MOCK-auth-validate-promo-license-free",
+        "MOCK-auth-validate-promo-invalid"
+      ],
+      "flows": [
+        "FLW-R002.C006-to-verify",
+        "FLW-R002.C006-to-login",
+        "FLW-R002.C006-sso-google",
+        "FLW-R002.C006-sso-apple",
+        "FLW-R002.C006-sso-microsoft",
+        "FLW-R002.C006-promo-applied",
+        "FLW-R002.C006-promo-invalid",
+        "FLW-R002.C006-email-exists-to-login",
+        "FLW-R002.C006-intent-tab-switch"
+      ],
+      "jira": ["TV-R002", "TV-R002-T09", "TV-R002-T10", "TV-R002-T11", "TV-R002-T12"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "status": "fase-1-implemented"
+      "figma_node_user_export": "Sin título.fig + figma-to-html.zip (2026-04-25)",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Reemplaza legacy R01.C06 (role select) + R01.C07 (form) por un único paso unificado. Split-screen consistente con R002.C001 (Login). Step indicator 3 puntos. RN-A-000: tabs persisten initial_intent (athlete|pro|business) pero NO cambian rol — TODOS nacen athlete. Cupón/licencia segmented switch + inline validation (mock conventions: TVPRO* 20%/3 cycles · TV50 50%/1 · FREE* permanente · CLUB* club_basic · *EXPIRED* / *USED* errores). PasswordStrengthMeter 4-segmentos heurística ligera. i18n 7 locales. Skills aplicadas: /ui-ux-pro-max + /ui-ux-designer + /frontend-ui-ux + /frontend-design + /impeccable + /i18n-localization + /auth-implementation-patterns."
     },
-    "R01.C08": {
-      "name": "Register Email Verification",
-      "page": "PAGE-R01.C08-register-verify-email",
+    "R002.C007": {
+      "name": "Register Step 2 — Email Verify (split-screen + 6-digit OTP + resend cooldown)",
+      "page": "PAGE-R002.C007-register-verify-email",
       "file": "app/(auth)/register/verify/page.tsx",
-      "components": ["CMP-R01.C08-AUTH-VerifyEmailForm"],
+      "components": [
+        "CMP-AUTH-SplitShell",
+        "CMP-AUTH-StepIndicator",
+        "CMP-R002.C007-AUTH-VerifyCard",
+        "CMP-R002.C007-AUTH-VerifyForm",
+        "CMP-R002.C007-AUTH-SubmitButton",
+        "CMP-R002.C007-AUTH-ResendButton",
+        "CMP-R002.C007-AUTH-ChangeEmail-top",
+        "CMP-R002.C007-AUTH-ChangeEmail-bottom"
+      ],
       "apis": ["API-POST-auth-verify-email", "API-POST-auth-resend-verification"],
       "mocks": ["MOCK-auth-verify-email-success"],
-      "flows": ["FLW-R01.C08-verify-to-home"],
-      "jira": [],
+      "flows": [
+        "FLW-R002.C007-verify-to-welcome",
+        "FLW-R002.C007-verify-error",
+        "FLW-R002.C007-resend-cooldown",
+        "FLW-R002.C007-change-email-back-to-step1"
+      ],
+      "jira": ["TV-R002", "TV-R002-T13"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "status": "fase-1-implemented"
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Reemplaza R01.C08 wrapped en AuthCard 480px por split-screen consistente. OtpInput 6 dígitos con paste support. Mock: código `000000` → invalid_code; cualquier otro → success. Resend cooldown 60s server-side. Tras OK redirige a /register/welcome (no /inicio directamente — Step 3 personalización antes)."
+    },
+    "R002.C010": {
+      "name": "Login SSO Flow — callback + 4 paths (logged_in · 2fa · no_account · error)",
+      "page": "PAGE-R002.C010-login-sso",
+      "file": "app/(auth)/login/sso/page.tsx",
+      "components": [
+        "CMP-AUTH-SplitShell",
+        "CMP-R002.C010-AUTH-SsoVerifyCard",
+        "CMP-R002.C010-AUTH-SsoNoAccountCard",
+        "CMP-R002.C010-AUTH-SsoErrorCard",
+        "CMP-R002.C010-AUTH-ProviderChip",
+        "CMP-R002.C010-AUTH-CreateAccountCTA",
+        "CMP-R002.C010-AUTH-NoAccountBackLink",
+        "CMP-R002.C010-AUTH-SsoErrorBackButton"
+      ],
+      "apis": ["API-POST-auth-sso-start", "API-POST-auth-sso-callback"],
+      "mocks": [
+        "MOCK-auth-sso-callback-login-success",
+        "MOCK-auth-sso-callback-google-needs-completion",
+        "MOCK-auth-sso-callback-apple-needs-completion",
+        "MOCK-auth-sso-callback-microsoft-needs-completion"
+      ],
+      "flows": [
+        "FLW-R002.C010-callback-logged-in",
+        "FLW-R002.C010-callback-requires-2fa",
+        "FLW-R002.C010-callback-no-account",
+        "FLW-R002.C010-callback-error-oauth",
+        "FLW-R002.C010-callback-error-state",
+        "FLW-R002.C010-callback-error-expired",
+        "FLW-R002.C010-no-account-to-register-sso",
+        "FLW-R002.C010-error-back-to-login",
+        "FLW-R002.C010-back-no-account"
+      ],
+      "jira": ["TV-R002", "TV-R002-T20", "TV-R002-T21"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-3-implemented-2026-04-25",
+      "notes": "Flow alternativo de inicio de sesión vía SSO. State machine: verifying (1.1s spinner provider-aware) → uno de 4 paths: logged_in (cookie + /inicio) · requires_2fa (cookie + /login/2fa?challenge=...) · no_account (CTA crear cuenta + email del provider read-only + link → /register/sso preservando code/state) · error (4 reasons + CTA volver a /login). Mock conventions: code default → logged_in (existing user) · code 'noaccount_*' → no_account · code '*2fa*' → requires_2fa · code 'fail_*' → oauth_failed · code 'expired_*' → token_expired · state 'wrong_state' → state_mismatch. Skills: /ui-ux-pro-max + /ui-ux-designer + /ux-design + /frontend-design + /impeccable. Suspense wrapper requerido por useSearchParams Next 15. Integración con LoginSplit (R002.C001) sin cambios — solo cambia el redirect_url de /auth/sso/start (intent=login → /login/sso en vez de /inicio directo)."
+    },
+    "R002.C009": {
+      "name": "Register SSO Flow — callback + completion (Google · Apple · Microsoft)",
+      "page": "PAGE-R002.C009-register-sso",
+      "file": "app/(auth)/register/sso/page.tsx",
+      "components": [
+        "CMP-AUTH-SplitShell",
+        "CMP-AUTH-StepIndicator",
+        "CMP-R002.C009-AUTH-SsoVerifyCard",
+        "CMP-R002.C009-AUTH-SsoCompleteCard",
+        "CMP-R002.C009-AUTH-SsoErrorCard",
+        "CMP-R002.C009-AUTH-ProviderChip",
+        "CMP-R002.C009-AUTH-IntentTabs",
+        "CMP-R002.C009-AUTH-IntentTab-athlete",
+        "CMP-R002.C009-AUTH-IntentTab-pro",
+        "CMP-R002.C009-AUTH-IntentTab-business",
+        "CMP-R002.C009-AUTH-CompleteForm",
+        "CMP-R002.C009-AUTH-NameField",
+        "CMP-R002.C006-AUTH-PromoToggle-coupon",
+        "CMP-R002.C006-AUTH-PromoToggle-license",
+        "CMP-R002.C009-AUTH-AcceptTerms",
+        "CMP-R002.C009-AUTH-AcceptPrivacy",
+        "CMP-R002.C009-AUTH-AcceptMarketing",
+        "CMP-R002.C009-AUTH-SubmitButton",
+        "CMP-R002.C009-AUTH-CancelLink-top",
+        "CMP-R002.C009-AUTH-CancelLink-bottom",
+        "CMP-R002.C009-AUTH-SsoErrorBackButton"
+      ],
+      "apis": [
+        "API-POST-auth-sso-start",
+        "API-POST-auth-sso-callback",
+        "API-POST-auth-sso-complete",
+        "API-POST-auth-validate-promo"
+      ],
+      "mocks": [
+        "MOCK-auth-sso-callback-google-needs-completion",
+        "MOCK-auth-sso-callback-apple-needs-completion",
+        "MOCK-auth-sso-callback-microsoft-needs-completion",
+        "MOCK-auth-sso-complete-success"
+      ],
+      "flows": [
+        "FLW-R002.C009-callback-needs-completion",
+        "FLW-R002.C009-callback-logged-in-existing",
+        "FLW-R002.C009-callback-error-oauth",
+        "FLW-R002.C009-callback-error-state",
+        "FLW-R002.C009-callback-error-expired",
+        "FLW-R002.C009-complete-to-welcome",
+        "FLW-R002.C009-cancel-back-to-register",
+        "FLW-R002.C009-error-back-to-register",
+        "FLW-R002.C009-promo-applied",
+        "FLW-R002.C009-intent-tab-switch"
+      ],
+      "jira": ["TV-R002", "TV-R002-T17", "TV-R002-T18", "TV-R002-T19"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-3-implemented-2026-04-25",
+      "notes": "Flow alternativo Step 1 vía SSO. State machine: verifying (1.1s spinner mock) → completing (form provider chip + name prefilled + intent + promo + T&C) → success → /register/welcome. Skips /register/verify porque provider ya verificó email. Errors: oauth_failed · state_mismatch · token_expired · provider_unavailable. 3 fixtures distintos por provider (Google: gmail.com · Apple: privaterelay.appleid.com · Microsoft: outlook.com). Skills: /ui-ux-pro-max + /ui-ux-designer + /frontend-design + /impeccable. Suspense wrapper requerido por useSearchParams en Next 15."
+    },
+    "R002.C008": {
+      "name": "Register Step 3 — Welcome Personalization (3 perfiles + RN-A-000 note + skip)",
+      "page": "PAGE-R002.C008-register-welcome",
+      "file": "app/(auth)/register/welcome/page.tsx",
+      "components": [
+        "CMP-AUTH-SplitShell",
+        "CMP-AUTH-StepIndicator",
+        "CMP-R002.C008-AUTH-WelcomeCard",
+        "CMP-R002.C008-AUTH-PersonaCards",
+        "CMP-R002.C008-AUTH-PersonaCard-athlete",
+        "CMP-R002.C008-AUTH-PersonaCard-pro",
+        "CMP-R002.C008-AUTH-PersonaCard-business",
+        "CMP-R002.C008-AUTH-ContinueButton",
+        "CMP-R002.C008-AUTH-SkipButton"
+      ],
+      "apis": ["API-PATCH-users-me-initial-intent (deferred backend)"],
+      "mocks": [],
+      "flows": [
+        "FLW-R002.C008-welcome-to-inicio",
+        "FLW-R002.C008-skip-to-inicio",
+        "FLW-R002.C008-persona-select"
+      ],
+      "jira": ["TV-R002", "TV-R002-T14"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Reemplaza el legacy R01.C06 \"Role Picker\" (que confundía con role-assignment). Ahora es ONLY guía de onboarding: persiste users.initial_intent vía PATCH /users/me. Cards Atleta (default) / Profesional / Empresa con hover state, ArrowRight reveal, active border primary. Banner Info debajo aclara RN-A-000: \"Tu rol principal por defecto es Atleta — siempre. Puedes activar perfiles profesionales o crear tu organización en cualquier momento desde Ajustes\". Skip permitido (ignora intent → user puede personalizar luego)."
     },
     "R01.C16": {
       "name": "Recovery Request (anti-enum)",
@@ -413,6 +607,391 @@
       "jira": [],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-1-implemented"
+    },
+    "R001.C015": {
+      "name": "Empresa/About — sección institucional con misión + equipo",
+      "page": "PAGE-R001.C015-empresa-about",
+      "file": "app/(landing)/empresa/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C015-EmpresaHero",
+        "CMP-R001.C015-EmpresaMission",
+        "CMP-R001.C015-EmpresaTeam",
+        "CMP-R001.C015-EmpresaValues",
+        "CMP-R001.C015-EmpresaCTA",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R001.C015-cta-carreras", "FLW-R001.C015-cta-press"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8454:62",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Réplica fiel Figma 8454:62. Hero institucional + misión + 8 team members + 4 values + CTA \"Únete\" → /empresa/carreras."
+    },
+    "R001.C016": {
+      "name": "Empresa/Carreras — listado 8 jobs",
+      "page": "PAGE-R001.C016-carreras-list",
+      "file": "app/(landing)/empresa/carreras/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C016-CarrerasHero",
+        "CMP-R001.C016-JobCard",
+        "CMP-R001.C016-CarrerasFilter",
+        "CMP-R001.C016-CarrerasCTA",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R001.C016-job-detail", "FLW-R001.C016-filter-by-area"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8454:66",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Réplica fiel Figma 8454:66. 8 jobs hardcoded (Eng Frontend · Eng Backend · Diseño UX · Producto · Marketing · Ops · Ventas · Soporte). Filter por area + city + remote-friendly."
+    },
+    "R001.C017": {
+      "name": "Empresa/Carreras Detail — job description individual",
+      "page": "PAGE-R001.C017-carreras-detail",
+      "file": "app/(landing)/empresa/carreras/[slug]/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C017-JobDetailHero",
+        "CMP-R001.C017-JobDetailContent",
+        "CMP-R001.C017-JobApplyCTA",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R001.C017-apply-mailto"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8454:70",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Detalle job dinámico via slug. Apply CTA = mailto:carreras@trainingview.com con subject prefilled."
+    },
+    "R001.C018": {
+      "name": "Soporte/HelpHub — centro ayuda + 6 categorías + KB articles",
+      "page": "PAGE-R001.C018-soporte-helphub",
+      "file": "app/(landing)/soporte/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C018-SoporteHero",
+        "CMP-R001.C018-SoporteSearchBar",
+        "CMP-R001.C018-SoporteCategoryGrid",
+        "CMP-R001.C018-SoporteFeaturedArticles",
+        "CMP-R001.C018-SoporteContactCTA",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [
+        "API-GET-public-kb-categories (deferred)",
+        "API-GET-public-kb-articles (deferred)"
+      ],
+      "mocks": [],
+      "flows": [
+        "FLW-R001.C018-search",
+        "FLW-R001.C018-category-click",
+        "FLW-R001.C018-cta-contact"
+      ],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8455:2",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Alias /help/* → /soporte/* (301) en middleware. PRD §21 usa /help, CLAUDE.md y código usan /soporte. Decisión 2026-04-25: /soporte canónica."
+    },
+    "R001.C019": {
+      "name": "Blog/Hub — listado posts + categorías + featured",
+      "page": "PAGE-R001.C019-blog-hub",
+      "file": "app/(landing)/blog/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C019-BlogHero",
+        "CMP-R001.C019-BlogFeatured",
+        "CMP-R001.C019-BlogCategoryChips",
+        "CMP-R001.C019-BlogPostGrid",
+        "CMP-R001.C019-BlogPostCard",
+        "CMP-R001.C019-BlogNewsletterCTA",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": [
+        "FLW-R001.C019-post-detail",
+        "FLW-R001.C019-category-filter",
+        "FLW-R001.C019-newsletter-subscribe"
+      ],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8455:6",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Posts hardcoded MVP. Migrate a Sanity/Contentful en Fase 4."
+    },
+    "R001.C020": {
+      "name": "Blog/Article — post individual con MDX content",
+      "page": "PAGE-R001.C020-blog-article",
+      "file": "app/(landing)/blog/[slug]/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C020-BlogArticleHeader",
+        "CMP-R001.C020-BlogArticleContent",
+        "CMP-R001.C020-BlogArticleAuthor",
+        "CMP-R001.C020-BlogArticleShare",
+        "CMP-R001.C020-BlogRelatedPosts",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R001.C020-share-social", "FLW-R001.C020-related-click"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8455:10",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Article via dynamic slug. Share buttons social + reading time + related (3)."
+    },
+    "R001.C021": {
+      "name": "Casos — case studies con métricas",
+      "page": "PAGE-R001.C021-casos-default",
+      "file": "app/(landing)/casos/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C021-CasosHero",
+        "CMP-R001.C021-CasoCard",
+        "CMP-R001.C021-CasosCTA",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R001.C021-cta-demo", "FLW-R001.C021-caso-detail"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8455:14",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Casos hardcoded: 4-6 testimonios con métricas (clubes, atletas, profesionales)."
+    },
+    "R001.C022": {
+      "name": "Press — kit prensa + recursos + contacto",
+      "page": "PAGE-R001.C022-press-kit",
+      "file": "app/(landing)/press/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C022-PressHero",
+        "CMP-R001.C022-PressKitDownload",
+        "CMP-R001.C022-PressLogosBundle",
+        "CMP-R001.C022-PressContactCard",
+        "CMP-R001.C022-PressMediaCoverage",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R001.C022-download-kit", "FLW-R001.C022-mailto-press"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8455:18",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Press kit ZIP downloadable + logos PNG/SVG bundle + contact prensa@trainingview.com."
+    },
+    "R001.C024": {
+      "name": "Legal/Privacy — política privacidad RGPD",
+      "page": "PAGE-R001.C024-legal-privacy",
+      "file": "app/(landing)/legal/privacy/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C024-LegalHero",
+        "CMP-R001.C024-LegalContent",
+        "CMP-R001.C024-LegalTOC",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": [],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8455:26",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "RGPD compliant. Última actualización fecha visible. TOC sticky lateral. Vincula tv_consent y cookies."
+    },
+    "R001.C025": {
+      "name": "Legal/Terms — términos servicio",
+      "page": "PAGE-R001.C025-legal-terms",
+      "file": "app/(landing)/legal/terms/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C025-LegalHero",
+        "CMP-R001.C025-LegalContent",
+        "CMP-R001.C025-LegalTOC",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": [],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8455:30",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "T&C linkeado en register form (accepted_terms required). Versión + fecha visible."
+    },
+    "R001.C026": {
+      "name": "Legal/Cookies — política cookies + tabla detallada",
+      "page": "PAGE-R001.C026-legal-cookies",
+      "file": "app/(landing)/legal/cookies/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C026-LegalHero",
+        "CMP-R001.C026-LegalContent",
+        "CMP-R001.C026-LegalCookieTable",
+        "CMP-R001.C026-LegalReopenBanner",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R001.C026-reopen-cookie-banner"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8455:34",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Tabla cookies (necesarias + funcionales + analítica + marketing) con TTL y proveedor. CTA 'Reabrir banner cookies' → tv_consent reset."
+    },
+    "R001.C027": {
+      "name": "Legal/Notice — aviso legal + datos empresa",
+      "page": "PAGE-R001.C027-legal-notice",
+      "file": "app/(landing)/legal/notice/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C027-LegalHero",
+        "CMP-R001.C027-LegalContent",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": [],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8455:38",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Datos VERDEJO PEREZ AIE (CIF + dirección + registro mercantil). DPO contact privacy@trainingview.com."
+    },
+    "R004.C001": {
+      "name": "Onboarding atleta — Welcome-Atleta (RN-A-000)",
+      "page": "PAGE-R004.C001-onboarding-welcome-atleta",
+      "file": "app/(onboarding)/onboarding/page.tsx",
+      "components": [
+        "CMP-R004.C001-ONB-WelcomeHero",
+        "CMP-R004.C001-ONB-Bullets",
+        "CMP-R004.C001-ONB-StartCTA",
+        "CMP-R004.C001-ONB-SkipLink"
+      ],
+      "apis": ["API-POST-onboarding-start (deferred)"],
+      "mocks": [],
+      "flows": ["FLW-onboarding-r004-welcome", "FLW-onboarding-r004-skip"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-3-pending-design",
+      "notes": "RN-A-000: insert user_role_assignments(role='athlete') al entrar. NO Role-Picker (decidido). Frame Figma pendiente diseño (OQ-FLOW-08)."
+    },
+    "R004.C002": {
+      "name": "Onboarding atleta — Profile base",
+      "page": "PAGE-R004.C002-onboarding-profile",
+      "file": "app/(onboarding)/onboarding/perfil/page.tsx",
+      "components": [
+        "CMP-R004.C002-ONB-ProfileForm",
+        "CMP-R004.C002-ONB-ProgressIndicator",
+        "CMP-R004.C002-ONB-NavButtons"
+      ],
+      "apis": ["API-POST-onboarding-profile (deferred)"],
+      "mocks": [],
+      "flows": ["FLW-onboarding-r004-profile"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-3-pending-design",
+      "notes": "Form 4 fields: first_name + last_name + dob + gender. dob → derivar age (RGPD age gate)."
+    },
+    "R004.C003": {
+      "name": "Onboarding atleta — Sports multi-select",
+      "page": "PAGE-R004.C003-onboarding-sports",
+      "file": "app/(onboarding)/onboarding/deportes/page.tsx",
+      "components": [
+        "CMP-R004.C003-ONB-SportsGrid",
+        "CMP-R004.C003-ONB-SportCard",
+        "CMP-R004.C003-ONB-NavButtons"
+      ],
+      "apis": ["API-POST-onboarding-sports (deferred)"],
+      "mocks": [],
+      "flows": ["FLW-onboarding-r004-sports"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-3-pending-design",
+      "notes": "8 deportes canónicos: running · cycling · swimming · strength · triathlon · trail · climbing · other. Multi-select min 1."
+    },
+    "R004.C004": {
+      "name": "Onboarding atleta — Objective single-select",
+      "page": "PAGE-R004.C004-onboarding-objective",
+      "file": "app/(onboarding)/onboarding/objetivo/page.tsx",
+      "components": [
+        "CMP-R004.C004-ONB-ObjectiveCards",
+        "CMP-R004.C004-ONB-NavButtons"
+      ],
+      "apis": ["API-POST-onboarding-objective (deferred)"],
+      "mocks": [],
+      "flows": ["FLW-onboarding-r004-objective"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-3-pending-design",
+      "notes": "Single-select 4-6 opciones: rendimiento · salud · competición · pérdida_peso · adherencia · otro."
+    },
+    "R004.C005": {
+      "name": "Onboarding atleta — Equipment opcional",
+      "page": "PAGE-R004.C005-onboarding-equipment",
+      "file": "app/(onboarding)/onboarding/equipo/page.tsx",
+      "components": [
+        "CMP-R004.C005-ONB-EquipmentGrid",
+        "CMP-R004.C005-ONB-NavButtons",
+        "CMP-R004.C005-ONB-FinishCTA"
+      ],
+      "apis": [
+        "API-POST-onboarding-equipment (deferred)",
+        "API-POST-onboarding-complete (deferred)"
+      ],
+      "mocks": [],
+      "flows": ["FLW-onboarding-r004-equipment-optional", "FLW-onboarding-r004-complete"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-3-pending-design",
+      "notes": "Multi-select opcional: powermeter · HR strap · GPS watch · indoor trainer · gym membership · none. Skip OK. Cierre = onboarding_completed_at + push /inicio."
+    },
+    "R-admin.C001": {
+      "name": "Admin Login — subdomain admin.trainingview.dev (Spike + stub)",
+      "page": "PAGE-R-admin.C001-login-strict",
+      "file": "app/(auth-admin)/login/page.tsx",
+      "components": [
+        "CMP-R-admin.C001-AdminLoginForm",
+        "CMP-R-admin.C001-AdminBranding"
+      ],
+      "apis": ["API-POST-auth-admin-login (deferred contract)"],
+      "mocks": [],
+      "flows": ["FLW-anon-login-admin-strict", "FLW-anon-login-admin-reject"],
+      "jira": [],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-3-spike-stub",
+      "notes": "Spike: subdomain rewrite a app/(auth-admin)/. Login estricto anti-enum: 401 invalid_credentials sin distinguir cred wrong vs role mismatch. Frames Figma admin pendientes diseño (Spike Figma R-admin)."
     }
   },
   "contracts": {
@@ -669,9 +1248,426 @@
       "to": "R07",
       "trigger": "click palette icon + pick theme",
       "side_effects": ["applyTheme() sets CSS vars + localStorage"]
+    },
+    "FLW-anon-login-magic-link-callback": {
+      "from": "external email link",
+      "to": "R07",
+      "trigger": "click magic link in email → /auth/magic-link/callback?token=…",
+      "side_effects": ["set tv_mock_auth + JWT", "router.push('/inicio')"],
+      "notes": "Deferred Fase 2 backend — stub frontend pending"
+    },
+    "FLW-anon-login-sso-callback": {
+      "from": "external OAuth provider",
+      "to": "R07 or R01.C06",
+      "trigger": "OAuth provider redirect to /auth/sso/callback?code=…&state=…",
+      "side_effects": ["if existing user → cookie + push /inicio", "if new user → push /register?sso=true"],
+      "notes": "Deferred Fase 2 backend — stub frontend pending"
+    },
+    "FLW-2fa-pending-recovery-code-submit": {
+      "from": "R01.Cxxx-2fa-recovery (gap UI)",
+      "to": "R07",
+      "trigger": "submit recovery_code (≥8 chars) en /login/2fa/recovery",
+      "side_effects": ["setMockAuth(true)", "consumir code single-use", "router.push('/inicio')"],
+      "notes": "Page UI MISSING — schema + handler MSW operativos. Gap P0."
+    },
+    "FLW-onboarding-r004-welcome": {
+      "from": "post-FLW-anon-verify-email-success",
+      "to": "R004.C001",
+      "trigger": "redirect post email-verify (target) o landing directo a /onboarding",
+      "side_effects": ["user_role_assignments insert role=athlete (RN-A-000)"],
+      "notes": "Frame Figma R004.C001 pendiente. UI gap completo R004."
+    },
+    "FLW-onboarding-r004-profile": {
+      "from": "R004.C001",
+      "to": "R004.C002",
+      "trigger": "click 'Empezar' en Welcome",
+      "side_effects": ["push /onboarding/perfil"]
+    },
+    "FLW-onboarding-r004-sports": {
+      "from": "R004.C002",
+      "to": "R004.C003",
+      "trigger": "submit profile form valid",
+      "side_effects": ["persist users.profile_basic", "push /onboarding/deportes"]
+    },
+    "FLW-onboarding-r004-objective": {
+      "from": "R004.C003",
+      "to": "R004.C004",
+      "trigger": "select sports + click siguiente",
+      "side_effects": ["persist user_sports[]", "push /onboarding/objetivo"]
+    },
+    "FLW-onboarding-r004-equipment-optional": {
+      "from": "R004.C004",
+      "to": "R004.C005",
+      "trigger": "select objective + click siguiente",
+      "side_effects": ["persist user_goals", "push /onboarding/equipo"]
+    },
+    "FLW-onboarding-r004-complete": {
+      "from": "R004.C005",
+      "to": "R07",
+      "trigger": "click 'Finalizar' (con o sin equipment)",
+      "side_effects": ["persist user_equipment[]", "flag users.onboarding_completed_at = NOW()", "push /inicio"]
+    },
+    "FLW-onboarding-r004-skip": {
+      "from": "R004.C001 .. R004.C005",
+      "to": "R07",
+      "trigger": "click 'Saltar' en cualquier paso",
+      "side_effects": ["flag users.onboarding_skipped_at = NOW()", "banner 'Completa tu perfil' persistente en /inicio", "push /inicio"]
+    },
+    "FLW-anon-login-admin-strict": {
+      "from": "admin.trainingview.dev/login",
+      "to": "admin-Dashboard",
+      "trigger": "submit email+password admin válido",
+      "side_effects": ["set tv_admin_auth cookie scope admin", "push /admin/inicio"],
+      "notes": "Spike + stub. Frames Figma admin pendientes."
+    },
+    "FLW-anon-login-admin-reject": {
+      "from": "admin.trainingview.dev/login",
+      "to": "admin-C001 (error)",
+      "trigger": "submit creds que no son admin (cred válidas pero role≠admin)",
+      "side_effects": ["401 invalid_credentials anti-enum (mismo mensaje que pwd wrong)"],
+      "notes": "Anti-enumeración: NO revela role mismatch."
+    },
+    "FLW-R001.C015-cta-carreras": {
+      "from": "R001.C015",
+      "to": "R001.C016",
+      "trigger": "click CTA 'Únete al equipo'",
+      "side_effects": ["router.push('/empresa/carreras')"]
+    },
+    "FLW-R001.C015-cta-press": {
+      "from": "R001.C015",
+      "to": "R001.C022",
+      "trigger": "click CTA Prensa",
+      "side_effects": ["router.push('/press')"]
+    },
+    "FLW-R001.C016-job-detail": {
+      "from": "R001.C016",
+      "to": "R001.C017",
+      "trigger": "click JobCard",
+      "side_effects": ["router.push('/empresa/carreras/[slug]')"]
+    },
+    "FLW-R001.C016-filter-by-area": {
+      "from": "R001.C016",
+      "to": "R001.C016",
+      "trigger": "select area chip",
+      "side_effects": ["client filter"]
+    },
+    "FLW-R001.C017-apply-mailto": {
+      "from": "R001.C017",
+      "to": "external email",
+      "trigger": "click 'Aplicar'",
+      "side_effects": ["window.location.href = mailto:carreras@trainingview.com?subject=…"]
+    },
+    "FLW-R001.C018-search": {
+      "from": "R001.C018",
+      "to": "R001.C018",
+      "trigger": "input search query",
+      "side_effects": ["filter articles client-side"]
+    },
+    "FLW-R001.C018-category-click": {
+      "from": "R001.C018",
+      "to": "R001.C018",
+      "trigger": "click category card",
+      "side_effects": ["scroll to articles section + filter"]
+    },
+    "FLW-R001.C018-cta-contact": {
+      "from": "R001.C018",
+      "to": "R001.C005",
+      "trigger": "click '¿No encuentras lo que buscas?'",
+      "side_effects": ["router.push('/contact')"]
+    },
+    "FLW-R001.C019-post-detail": {
+      "from": "R001.C019",
+      "to": "R001.C020",
+      "trigger": "click BlogPostCard",
+      "side_effects": ["router.push('/blog/[slug]')"]
+    },
+    "FLW-R001.C019-category-filter": {
+      "from": "R001.C019",
+      "to": "R001.C019",
+      "trigger": "click category chip",
+      "side_effects": ["client filter"]
+    },
+    "FLW-R001.C019-newsletter-subscribe": {
+      "from": "R001.C019",
+      "to": "R001.C019",
+      "trigger": "submit email newsletter",
+      "side_effects": ["POST /public/newsletter/subscribe (deferred)", "show confirmation"]
+    },
+    "FLW-R001.C020-share-social": {
+      "from": "R001.C020",
+      "to": "external social",
+      "trigger": "click share button (Twitter/LinkedIn/Copy link)",
+      "side_effects": ["open share intent URL or copy to clipboard"]
+    },
+    "FLW-R001.C020-related-click": {
+      "from": "R001.C020",
+      "to": "R001.C020",
+      "trigger": "click related post",
+      "side_effects": ["router.push('/blog/[slug]')"]
+    },
+    "FLW-R001.C021-cta-demo": {
+      "from": "R001.C021",
+      "to": "R001.C012",
+      "trigger": "click 'Pide una demo'",
+      "side_effects": ["router.push('/contact?reason=demo')"]
+    },
+    "FLW-R001.C021-caso-detail": {
+      "from": "R001.C021",
+      "to": "R001.C021",
+      "trigger": "expand CasoCard",
+      "side_effects": ["accordion expand"]
+    },
+    "FLW-R001.C022-download-kit": {
+      "from": "R001.C022",
+      "to": "external file",
+      "trigger": "click 'Descargar kit prensa'",
+      "side_effects": ["download ZIP /press/kit.zip"]
+    },
+    "FLW-R001.C022-mailto-press": {
+      "from": "R001.C022",
+      "to": "external email",
+      "trigger": "click 'Contacto prensa'",
+      "side_effects": ["window.location.href = mailto:prensa@trainingview.com"]
+    },
+    "FLW-R001.C026-reopen-cookie-banner": {
+      "from": "R001.C026",
+      "to": "R001.C026",
+      "trigger": "click 'Reabrir banner cookies'",
+      "side_effects": ["clear tv_consent cookie + reload"]
     }
   },
   "changelog": [
+    {
+      "date": "2026-04-25",
+      "scope": "R002.C010",
+      "type": "feature-sso-login-flow",
+      "summary": "Flujo SSO de inicio de sesión: callback exchange + 4 paths (logged_in / requires_2fa / no_account / error). Reutiliza el endpoint /auth/sso/callback ya existente añadiendo el campo `intent` para diferenciar login vs register. UX premium: spinner provider-aware durante verifying (1.1s min delay) + pantalla dedicada `no_account` con CTA bonita para crear cuenta directamente desde el flow SSO (preserva code/state hacia /register/sso, evitando re-autenticar).",
+      "changes": [
+        "frames: nueva entrada R002.C010 login-sso (canónico)",
+        "components: 8 nuevos data-component-id bajo CMP-R002.C010-AUTH-* (SsoVerifyCard, SsoNoAccountCard, SsoErrorCard, ProviderChip, CreateAccountCTA, NoAccountBackLink, SsoErrorBackButton)",
+        "i18n: extendido AUTH_DICTIONARIES con sección sso (~14 keys × 7 locales = 98 traducciones nuevas) — verifying titles, no_account messaging, error reasons, back_to_login. Helper tInterpolate exportado desde auth.ts (duplicado intencional para evitar dependencia circular con register.ts)",
+        "contracts: AuthSsoCallbackRequestSchema añade `intent: 'login' | 'register'` opcional (default register). AuthSsoCallbackResponseSchema añade variante `no_account` (signup_token + provider_profile, sin sesión)",
+        "MSW: handler /auth/sso/start ahora redirige intent=login a /login/sso (antes iba directo a /inicio). Handler /auth/sso/callback ahora intent-aware con mock conventions específicas para login: default → logged_in · code prefix 'noaccount_' → no_account · code 'X2faX' → logged_in con requires_2fa=true. Nuevo fixture sso-login-success.json",
+        "components/auth/login-sso.tsx (NEW · 270 LOC) — state machine con 4 paths, Suspense wrapper, ref guard mount-once, integración con auth-store + router para 2fa redirect",
+        "app/(auth)/login/sso/page.tsx (NEW · Suspense wrapper)",
+        "middleware.ts: /login/sso añadido a la lista isPostAuthAllowedStep (junto con /register/welcome y /register/sso) para permitir que el componente fije cookie auth durante el flow logged_in sin redirigir prematuramente",
+        "flows: 9 flows nuevos cubriendo todos los paths: logged_in, requires_2fa, no_account, 4 errors, navegación a /register/sso preservando params, back-to-login",
+        "skills aplicadas: /ui-ux-pro-max (3 estados visuales distintos con jerarquía clara) + /ui-ux-designer (no_account chip neutro vs provider chip verde de register; warn icon UserPlus en lugar de error) + /ux-design (CTA de la fase no_account es accionable y reutiliza signup_token sin re-autenticación) + /frontend-design (state machine pattern reutilizable + discriminated union + ref guard) + /impeccable (motion canonical + halo gradient + min-delay UX feedback consistente con register-sso)"
+      ],
+      "files": [
+        "frontend/lib/api/contracts/auth.contract.ts (intent param + no_account variant)",
+        "frontend/lib/api/mocks/handlers.ts (intent-aware sso/callback)",
+        "frontend/lib/api/mocks/fixtures/auth/sso-login-success.json (NEW)",
+        "frontend/lib/i18n/dictionaries/auth.ts (extended con sección sso × 7 locales + tInterpolate helper)",
+        "frontend/components/auth/login-sso.tsx (NEW · 270 LOC)",
+        "frontend/app/(auth)/login/sso/page.tsx (NEW · Suspense wrapper)",
+        "frontend/middleware.ts (allowlist /login/sso)",
+        "frontend/docs/registry.json"
+      ],
+      "open_questions": [
+        "OQ-R002LSO-01 (P0): backend distinguir intent en /auth/sso/callback — buscar email en DB; si NO existe + intent=login → no_account; si EXISTE + intent=register → logged_in con auto-link",
+        "OQ-R002LSO-02 (P1): SSO requires_2fa path — challenge_token debe coincidir con /login/2fa actual (token JWT short-lived); reutilizar mismo handler /auth/2fa/verify",
+        "OQ-R002LSO-03 (P1): No-account path debe permitir click 'Crear cuenta' sin re-OAuth — el signup_token en backend debe ser válido para ambos flows (login + register) con misma semántica",
+        "OQ-R002LSO-04 (P2): tracking analytics login funnel SSO — drop-off rate por provider entre verifying y logged_in"
+      ],
+      "skills_used": [
+        "/ui-ux-pro-max (3 estados visuales con jerarquía clara)",
+        "/ui-ux-designer (no_account chip neutro warn UserPlus icon)",
+        "/ux-design (CTA accionable preserva signup_token sin re-OAuth)",
+        "/frontend-design (state machine + discriminated union + ref guard)",
+        "/impeccable (motion canonical + halo + min-delay UX)",
+        "/i18n-localization (~14 keys × 7 locales con interpolation {provider})",
+        "/auth-implementation-patterns (anti-enum login errors + signup_token reuse + 2fa challenge token)",
+        "/typescript-pro (discriminated union + 4-path render switch)"
+      ]
+    },
+    {
+      "date": "2026-04-25",
+      "scope": "R002.C009",
+      "type": "feature-sso-register-flow",
+      "summary": "Flujo SSO de registro: callback exchange + completion form para Google · Apple · Microsoft. Reemplaza el redirect directo del SSO al /inicio por un flujo intermedio que captura T&C + intent + opcional cupón antes de crear la sesión. State machine clara: verifying (spinner provider-aware) → completing (form con provider chip verificado, nombre prefilled del provider, intent tabs, promo, T&C) → /register/welcome. Manejo de errores cubierto (oauth_failed · state_mismatch · token_expired · provider_unavailable).",
+      "changes": [
+        "frames: nueva entrada R002.C009 register-sso (canónico)",
+        "components: 22 nuevos data-component-id bajo CMP-R002.C009-AUTH-* (SsoVerifyCard, SsoCompleteCard, SsoErrorCard, ProviderChip, IntentTabs x3, CompleteForm, NameField, AcceptTerms/Privacy/Marketing, SubmitButton, CancelLink x2, SsoErrorBackButton)",
+        "i18n: extendido REGISTER_DICTIONARIES con sección sso (~22 keys × 7 locales = 154 traducciones nuevas) — verifying/completing titles, provider chip, error reasons, cancel, back links",
+        "i18n helper: tInterpolate ya soporta {provider} placeholder (reutilizado, no extension necesaria)",
+        "contracts: NEW AuthSsoCallbackRequestSchema + AuthSsoCallbackResponseSchema (discriminated union status: logged_in | needs_completion | error con reason enum) + AuthSsoCompleteRequestSchema + AuthSsoCompleteResponseSchema + 2 nuevas funciones ssoCallbackRequest/ssoCompleteRequest. NEW AuthSsoProviderProfileSchema",
+        "MSW: 4 fixtures nuevos (sso-callback-{google,apple,microsoft}.json + sso-complete-success.json). Handler /auth/sso/start actualizado: redirect a /register/sso (no /inicio) cuando intent=register. Handlers nuevos /auth/sso/callback (provider-aware, error triggers via code prefix) + /auth/sso/complete",
+        "middleware: /register/sso añadida a la lista de rutas POST-verify autorizadas (junto con /register/welcome) para permitir transitar autenticado tras completar el form",
+        "components/auth/register-sso.tsx (NEW · 360 LOC) — state machine con useEffect mount-once para callback exchange, RHF + Zod para form, integración con register-store",
+        "fixtures provider-specific: Google → marti.verdejo@gmail.com / Google avatar URL · Apple → marti.private-relay@privaterelay.appleid.com (Apple Hide My Email convention) · Microsoft → marti.verdejo@outlook.com",
+        "flows: 10 flows nuevos cubriendo callback paths (needs_completion / logged_in / errors), navegación cancel y promo/intent interaction",
+        "skills aplicadas: /ui-ux-pro-max (state machine UI patterns + provider chip badge + spinner halo) + /ui-ux-designer (jerarquía visual del provider chip · clear visual differentiation entre fases) + /frontend-design (Suspense wrapper Next 15 · ref guard mount-once · discriminated union React render switch) + /impeccable (motion canonical · provider icon shadow halo · min-delay UX feedback 1.1s)"
+      ],
+      "files": [
+        "frontend/lib/api/contracts/auth.contract.ts (extended SSO callback + complete schemas)",
+        "frontend/lib/api/mocks/handlers.ts (sso/start updated + sso/callback NEW + sso/complete NEW)",
+        "frontend/lib/api/mocks/fixtures/auth/sso-callback-google.json (NEW)",
+        "frontend/lib/api/mocks/fixtures/auth/sso-callback-apple.json (NEW)",
+        "frontend/lib/api/mocks/fixtures/auth/sso-callback-microsoft.json (NEW)",
+        "frontend/lib/api/mocks/fixtures/auth/sso-complete-success.json (NEW)",
+        "frontend/lib/i18n/dictionaries/register.ts (extended con sección sso × 7 locales)",
+        "frontend/components/auth/register-sso.tsx (NEW · 360 LOC)",
+        "frontend/app/(auth)/register/sso/page.tsx (NEW · Suspense wrapper)",
+        "frontend/middleware.ts (allowlist /register/sso para auth users)",
+        "frontend/docs/registry.json"
+      ],
+      "open_questions": [
+        "OQ-R002SSO-01 (P0): backend POST /auth/sso/callback Azure AD exchange real (depende TV-R002-SP01 multi-tenant + TV-R002-T04 connector)",
+        "OQ-R002SSO-02 (P0): backend POST /auth/sso/complete con `signup_token` validation TTL 10min + creación user + role_assignments(athlete) (RN-A-000)",
+        "OQ-R002SSO-03 (P1): Apple Hide My Email forwarding — backend debe persistir el relay email original Y el real cuando user revele",
+        "OQ-R002SSO-04 (P1): existing user path (status: 'logged_in') — backend identifica por provider_user_id + email auto-link",
+        "OQ-R002SSO-05 (P2): tracking analytics SSO funnel (start → callback → completion drop-off rates por provider)",
+        "OQ-R002SSO-06 (P2): cuando user cancela en provider OAuth (back button antes de granted permission) → callback nunca se dispara, frontend está stuck en spinner. Timeout 30s + retry button"
+      ],
+      "skills_used": [
+        "/ui-ux-pro-max (state machine UI + provider chip badge + spinner halo)",
+        "/ui-ux-designer (jerarquía visual phase-aware)",
+        "/frontend-design (Suspense wrapper + ref guard + discriminated render)",
+        "/impeccable (motion canonical + min-delay UX feedback)",
+        "/i18n-localization (~22 keys × 7 locales con interpolation {provider})",
+        "/auth-implementation-patterns (anti-enum errors + signup_token TTL + RN-A-000 enforcement)",
+        "/api-security-best-practices (Zod runtime validation + state CSRF + token expiry handling)",
+        "/typescript-pro (discriminated union response handling)"
+      ]
+    },
+    {
+      "date": "2026-04-25",
+      "scope": "R002.C006 + R002.C007 + R002.C008",
+      "type": "redesign-figma-fiel-user-export",
+      "summary": "Flujo Register rediseñado a wizard 3-pasos consistente con R002.C001 Login (split-screen + brand panel + step indicator). Reemplaza legacy R01.C06 (role select) + R01.C07 (form) + extiende R01.C08 (verify) por R002.C006 (Account) → R002.C007 (Verify) → R002.C008 (Welcome). Cupón/licencia mejorado con segmented switch + inline validation. RN-A-000 enforced: tabs persisten users.initial_intent pero NO cambian rol — TODOS nacen athlete.",
+      "changes": [
+        "frames: nuevas entradas R002.C006/C007/C008 sustituyen R01.C06/C07/C08 (legacy entries borradas)",
+        "components: 38 nuevos data-component-id bajo CMP-R002.C006/C007/C008-AUTH-*",
+        "shell: NEW CMP-AUTH-SplitShell compartido (TopBar + BrandPanel + StepIndicator + Card slot) garantiza consistencia visual entre Login y los 3 steps Register",
+        "promo: NEW CMP-R002.C006-AUTH-PromoToggle — segmented switch coupon|license + input mono-uppercase + validate inline + estado aplicado con badge verde + botón quitar. Mejora del feature original \"+ Tengo un cupón / + Tengo una licencia gratuita\"",
+        "password-strength: NEW CMP-R002.C006-AUTH-PasswordStrength — heurística ligera 4 segmentos (length + variety mix-case + variety digit-symbol)",
+        "step-indicator: NEW CMP-AUTH-StepIndicator — 3 dots con check verde en completados, primary en activo, accent teal connector lines",
+        "i18n: NEW lib/i18n/dictionaries/register.ts — 7 locales × ~70 keys = 490 traducciones (steps + brand panel × 3 variantes + step1/2/3 specifics + errors + promo states)",
+        "i18n helper: tInterpolate(template, vars) para placeholders {seconds}, {current}, {total}",
+        "contracts: AuthRegisterRequestSchema añade `full_name` opcional + `initial_intent` opcional + `locale` opcional. `role` legacy marcado @deprecated (RN-A-000: backend ignora). NEW endpoint AuthValidatePromoRequestSchema + AuthValidatePromoResponseSchema (discriminated union valid:true|false)",
+        "MSW: nuevo handler /auth/validate-promo con conventions TVPRO* / TV50 / FREE* / CLUB* / *EXPIRED* / *USED*. Handler /auth/register actualizado para aceptar full_name + initial_intent",
+        "register-store: extendido con full_name + initial_intent + applied_promo + setInitialIntent + setAppliedPromo. role legacy preservado para retrocompat",
+        "routes: /register → R002.C006 · /register/verify → R002.C007 · /register/welcome → R002.C008 (NEW) · /register/form → REDIRECT 301 a /register (preserva ?intent= y query params)",
+        "flows: 16 flows nuevos (verify-to-welcome, welcome-to-inicio, skip-to-inicio, persona-select, promo-applied, promo-invalid, intent-tab-switch, sso-google/apple/microsoft register-context, change-email-back, etc)",
+        "skills aplicadas: /ui-ux-pro-max (split layout réplica fiel) + /ui-ux-designer (jerarquía visual + spacing) + /frontend-ui-ux (Radix DropdownMenu + RHF + Zod) + /frontend-design (composition pattern shell + cards) + /impeccable (motion canonical tv-fade-up + tv-stagger + focus-visible universal + ease-out exponential)"
+      ],
+      "files": [
+        "frontend/lib/i18n/dictionaries/register.ts (NEW · 490 traducciones)",
+        "frontend/components/auth/auth-split-shell.tsx (NEW · shell compartido)",
+        "frontend/components/auth/promo-toggle.tsx (NEW · cupón/licencia mejorado)",
+        "frontend/components/auth/password-strength.tsx (NEW · meter 4 segmentos)",
+        "frontend/components/auth/register-step1.tsx (NEW · 380 LOC)",
+        "frontend/components/auth/register-step2.tsx (NEW · OTP 6 dígitos)",
+        "frontend/components/auth/register-step3.tsx (NEW · personalización 3 cards)",
+        "frontend/app/(auth)/register/page.tsx (replaces with RegisterStep1)",
+        "frontend/app/(auth)/register/verify/page.tsx (replaces with RegisterStep2)",
+        "frontend/app/(auth)/register/welcome/page.tsx (NEW)",
+        "frontend/app/(auth)/register/form/page.tsx (REDIRECT 301 → /register)",
+        "frontend/lib/auth/register-store.ts (extended con full_name + initial_intent + applied_promo)",
+        "frontend/lib/api/contracts/auth.contract.ts (full_name + initial_intent + locale + AuthValidatePromoRequestSchema + AuthValidatePromoResponseSchema + validatePromoRequest)",
+        "frontend/lib/api/mocks/handlers.ts (validate-promo handler + register full_name aware)",
+        "frontend/docs/registry.json"
+      ],
+      "open_questions": [
+        "OQ-R002R-01 (P0): backend SQL `users.full_name VARCHAR(80) NULL` migration",
+        "OQ-R002R-02 (P0): backend SQL `promos` table (code, type, discount_percent, cycles, plan_unlocked, expires_at, used_by) + uniqueness constraints",
+        "OQ-R002R-03 (P1): backend endpoint PATCH /users/me/initial_intent (Step 3 persistence) — deferred",
+        "OQ-R002R-04 (P1): cleanup legacy components (role-select.tsx, register-form.tsx, verify-email-form.tsx) post-merge — deferred",
+        "OQ-R002R-05 (P2): integrar zxcvbn real en cliente (actualmente heurística ligera) — peso bundle ~120KB",
+        "OQ-R002R-06 (P2): KYC professional banner post-onboarding (Veriff/Sumsub) en R002.C008 cuando intent=pro — deferred"
+      ],
+      "skills_used": [
+        "/ui-ux-pro-max (split layout + brand panel + step indicator + persona cards)",
+        "/ui-ux-designer (jerarquía visual + spacing 4px grid + microinteracciones)",
+        "/frontend-ui-ux (composition pattern shell + Radix + RHF + Zod)",
+        "/frontend-design (component composition + forwardRef + i18n hooks)",
+        "/impeccable (motion canonical tv-fade-up + tv-stagger + focus-visible universal + reduce-motion fallback)",
+        "/i18n-localization (7 locales × ~70 keys + cookie persistence + interpolate helper)",
+        "/auth-implementation-patterns (RN-A-000 enforcement + anti-enum register errors + JWT 15m+90d)",
+        "/api-security-best-practices (Zod runtime validation request+response + discriminated unions)",
+        "/typescript-pro (discriminated union AuthValidatePromoResponse + forwardRef pattern)"
+      ]
+    },
+    {
+      "date": "2026-04-25",
+      "scope": "R002.C001",
+      "type": "redesign-figma-fiel-user-export",
+      "summary": "Login rediseñado a réplica fiel del Figma del usuario (Sin título.fig + figma-to-html.zip): split-screen 720+720 con brand panel gradient navy + card 480×680 con intent tabs · SSO trio · email/password con icons. Reemplaza legacy R01.C01. + sistema i18n ligero (cookie tv_locale) en 7 locales (es/en/ca/fr/de/it/pt) + LocaleSwitcher con Radix DropdownMenu. + extensión contrato (SSO Microsoft + AuthInitialIntent enum). Token-compliant 100%.",
+      "changes": [
+        "frames: nueva entrada R002.C001 sustituye R01.C01 (status fase-3-implemented-figma-fiel)",
+        "components: 21 nuevos data-component-id bajo CMP-R002.C001-AUTH-* (TopBar, BrandPanel, LoginCard, IntentTabs x3, LoginForm, EmailField, PasswordField, SubmitButton, SsoGoogle/Apple/Microsoft, RegisterLink top+bottom, ForgotLink, MagicLink) + CMP-AUTH-LocaleSwitcher + CMP-R002-AUTH-Shell",
+        "i18n: nueva infraestructura lib/i18n/{locales,provider,dictionaries/auth}.ts; AUTH_DICTIONARIES con 47 keys × 7 locales = 329 traducciones",
+        "contracts: AuthSsoProviderSchema añade 'microsoft'; nuevo AuthInitialIntentSchema (athlete|pro|business) opcional en login y SSO start",
+        "MSW: handler sso/start ahora redirige a /inicio?sso_mock=true&provider=... (local-only) preservando flujo dev",
+        "ui: extension SocialButton (provider 'microsoft' + icono cuádruple Microsoft); extension PasswordField (leadingIcon + showLabel/hideLabel i18n); extension Alert (className opcional)",
+        "providers: LocaleProvider envuelve QueryClientProvider; document.documentElement.lang se sincroniza con cookie",
+        "flows: 11 flows R002.C001 nuevos (login-to-home, login-to-error, login-to-2fa, to-magic-link, to-recovery, to-register, locale-change, intent-tab-switch, sso-google, sso-apple, sso-microsoft)",
+        "auth-layout: liberado wrapper max-w-480px (ahora cada página auth gestiona su layout); AuthCard centralizado embebe ahora <main> internamente para retrocompat con magic-link/2fa/register/recovery"
+      ],
+      "files": [
+        "frontend/lib/i18n/locales.ts (NEW)",
+        "frontend/lib/i18n/provider.tsx (NEW)",
+        "frontend/lib/i18n/dictionaries/auth.ts (NEW · 7 locales × 47 keys)",
+        "frontend/components/auth/locale-switcher.tsx (NEW)",
+        "frontend/components/auth/login-split.tsx (NEW · 350 LOC)",
+        "frontend/components/ui/social-button.tsx (extended provider 'microsoft')",
+        "frontend/components/ui/password-field.tsx (extended leadingIcon + i18n labels)",
+        "frontend/components/ui/alert.tsx (extended className)",
+        "frontend/components/ui/form-field.tsx (AuthCard embebe <main> wrapper)",
+        "frontend/components/providers.tsx (LocaleProvider integration)",
+        "frontend/lib/api/contracts/auth.contract.ts (AuthInitialIntentSchema + microsoft + login.initial_intent)",
+        "frontend/lib/api/mocks/handlers.ts (sso/start local redirect)",
+        "frontend/app/(auth)/login/page.tsx (replaces with LoginSplit)",
+        "frontend/app/(auth)/layout.tsx (neutral shell)",
+        "frontend/docs/registry.json"
+      ],
+      "open_questions": [
+        "OQ-R002-01: backend debe persistir users.initial_intent (athlete|pro|business) — schema SQL pendiente",
+        "OQ-R002-02: Microsoft SSO requiere registro en Azure AD (tenant + client_id + redirect_uri /api/auth/sso/callback) — TBD por equipo backend",
+        "OQ-R002-03: locale persistence backend — sync cookie tv_locale ↔ users.preferred_locale post-login (deferred)",
+        "OQ-R002-04: middleware Next.js para forzar redirect to /login?intent=X cuando query param venga del Landing — implementación pendiente",
+        "OQ-R002-05: Catalán (ca) flag bandera España vs Senyera oficial — usar 🇪🇸 placeholder por defecto, decisión brand pending"
+      ],
+      "skills_used": [
+        "/ui-ux-pro-max (split layout + brand panel + microinteracciones)",
+        "/impeccable (motion canonical tv-fade-up + tv-stagger + focus-visible universal)",
+        "/frontend-design (component composition + Radix DropdownMenu)",
+        "/brand-guidelines (gradient navy primary→primary-light + accent teal checkmarks)",
+        "/i18n-localization (7 locales · cookie persistence · document.lang sync)",
+        "/auth-implementation-patterns (RN-A-000 intent persistence + anti-enum errors)",
+        "/api-security-best-practices (Zod runtime validation request+response)",
+        "/typescript-pro (forwardRef + discriminated unions providers)"
+      ]
+    },
+    {
+      "date": "2026-04-25",
+      "scope": "R001 + R004 + R-admin",
+      "type": "sync-drift-fase-A",
+      "summary": "Fase A+B.1 R001: añadidas 12 entradas frames C015-C027 + 5 entradas R004 onboarding + 1 R-admin Spike. Resuelta duplicación legal/* en routes.public. Añadidas referencias r001_dossier/r001_flows/r001_gaps/jira_plan_r001 en _meta. 27 nuevos flows enumerados (post-callback SSO/magic-link, 2FA recovery, onboarding, admin login, landing extras).",
+      "changes": [
+        "frames: nuevas entradas R001.C015-C027 (12 páginas landing) con file/components/figma_node/notes",
+        "frames: nuevas entradas R004.C001-C005 onboarding atleta (status: fase-3-pending-design — Figma frames pendientes)",
+        "frames: nueva entrada R-admin.C001 (status: fase-3-spike-stub)",
+        "flows: 27 flows nuevos (sso-callback, magic-link-callback, 2fa-recovery-submit, onboarding-r004 x6, admin-strict, admin-reject, R001.C015-C027 navegación)",
+        "_meta.related: + r001_dossier + r001_flows + r001_gaps + jira_plan_r001",
+        "routes.public: removed duplicate legal/* (4 lines)",
+        "Nomenclatura legacy R01.Cnn preservada (refactor R001.Cnnn = TV-25 Fase 3, NO ahora)"
+      ],
+      "files": ["frontend/docs/registry.json", "frontend/docs/R001_DOSSIER_FLOWS.md (NEW)"],
+      "open_questions": [
+        "OQ-FLOW-01..12 documentados en R001_DOSSIER_FLOWS.md §7 — 3xP0, 6xP1, 3xP2",
+        "Frames Figma R004 pendientes diseño (Spike Figma R004 propuesto)",
+        "Frames Figma admin pendientes diseño (Spike Figma R-admin propuesto)"
+      ],
+      "skills_used": [
+        "/auth-implementation-patterns",
+        "/broken-authentication",
+        "/docs-architect",
+        "/concise-planning",
+        "/json-canvas"
+      ]
+    },
     {
       "date": "2026-04-25",
       "scope": "R001.C001",

@@ -1,30 +1,14 @@
-import { AuthCard } from '@/components/ui/form-field';
-import { LoginForm } from '@/components/auth/login-form';
+import { LoginSplit } from '@/components/auth/login-split';
 
 export const metadata = {
   title: 'Iniciar sesión · TrainingView',
+  description: 'Accede a tu plan, sesiones y datos en TrainingView.',
 };
 
-// PAGE-R01.C01-login-default — covers R01.C01 default, R01.C02 error state (by form state),
-// R01.C04 SSO buttons (integrated above divider).
+// PAGE-R002.C001-login-default — réplica fiel del Figma del usuario + skills aplicadas:
+// /ui-ux-pro-max + /impeccable + /frontend-design + /brand-guidelines.
+// Cubre R002.C001 default · R002.C002 error (state derivado del form) · R002.C003 SSO trio.
+// Reemplaza la legacy R01.C01 (decisión 2026-04-25 · CLAUDE.md §10 · refactor R0NN.Cnnn).
 export default function LoginPage() {
-  return (
-    <div data-page-id="PAGE-R01.C01-login-default">
-      <AuthCard
-        eyebrow="PAGE-R01.C01"
-        title="Iniciar sesión"
-        subtitle="Bienvenido de nuevo a TrainingView"
-        frameId="R01.C01"
-        footer={
-          <>
-            Mock auth activo · cualquier email válido + password no vacía entra.
-            <br />
-            <span className="font-mono">wrong@*</span> → error · <span className="font-mono">blocked@*</span> → bloqueo · <span className="font-mono">2fa@*</span> → 2FA
-          </>
-        }
-      >
-        <LoginForm />
-      </AuthCard>
-    </div>
-  );
+  return <LoginSplit />;
 }

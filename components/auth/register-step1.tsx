@@ -1,0 +1,471 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock, Mail, User } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { Alert } from '@/components/ui/alert';
+import { Checkbox } from '@/components/ui/checkbox';
+import { PasswordField } from '@/components/ui/password-field';
+import { SocialButton, type SocialProvider } from '@/components/ui/social-button';
+import {
+  type AuthInitialIntent,
+  type AuthValidatePromoResponse,
+  registerRequest,
+  ssoStartRequest,
+} from '@/lib/api/contracts/auth.contract';
+import { useLocale } from '@/lib/i18n/provider';
+import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
+import { useDict } from '@/lib/i18n/provider';
+import { useRegisterStore } from '@/lib/auth/register-store';
+import { cn } from '@/lib/utils/cn';
+import { AuthSplitShell } from './auth-split-shell';
+import { PasswordStrengthMeter } from './password-strength';
+import { PromoToggle } from './promo-toggle';
+
+// CMP-R002.C006-AUTH-RegisterStep1 — Account creation. Reemplaza R01.C06 (role select) + R01.C07 (form).
+// Skills: /ui-ux-pro-max + /ui-ux-designer + /frontend-ui-ux + /frontend-design + /impeccable.
+// Cubre estados R002.C006 default, R002.C006-error (form validation), R002.C006-sso, R002.C006-promo.
+//
+// RN-A-000: TODOS los usuarios nacen athlete. `initial_intent` solo guía onboarding.
+
+type AppliedPromo = Extract<AuthValidatePromoResponse, { valid: true }>;
+
+const INTENTS: ReadonlyArray<{ value: AuthInitialIntent; key: 'intent_athlete' | 'intent_pro' | 'intent_business' }> = [
+  { value: 'athlete', key: 'intent_athlete' },
+  { value: 'pro', key: 'intent_pro' },
+  { value: 'business', key: 'intent_business' },
+];
+
+// Schema cliente — RHF only. El submit final usa AuthRegisterRequestSchema del contrato.
+const FormSchema = z
+  .object({
+    full_name: z.string().trim().min(2).max(80),
+    email: z.string().email(),
+    password: z.string().min(8).max(128),
+    password_confirm: z.string().min(8).max(128),
+    accepted_terms: z.boolean().refine((v) => v === true, { message: 'required' }),
+    accepted_privacy: z.boolean().refine((v) => v === true, { message: 'required' }),
+    marketing_opt_in: z.boolean().default(false),
+  })
+  .refine((d) => d.password === d.password_confirm, {
+    message: 'mismatch',
+    path: ['password_confirm'],
+  });
+type FormValues = z.infer<typeof FormSchema>;
+
+export function RegisterStep1() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const t = useDict(REGISTER_DICTIONARIES);
+  const { locale } = useLocale();
+  const { setAfterRegister, setInitialIntent, setAppliedPromo } = useRegisterStore();
+
+  const [intent, setIntent] = useState<AuthInitialIntent>('athlete');
+  const [appliedPromo, setLocalPromo] = useState<AppliedPromo | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [ssoLoading, setSsoLoading] = useState<SocialProvider | null>(null);
+  const [errorKind, setErrorKind] = useState<'email_exists' | 'generic' | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors, isSubmitted },
+  } = useForm<FormValues>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: {
+      full_name: '',
+      email: '',
+      password: '',
+      password_confirm: '',
+      accepted_terms: false,
+      accepted_privacy: false,
+      marketing_opt_in: false,
+    },
+  });
+
+  useEffect(() => {
+    const queryIntent = searchParams.get('intent');
+    if (queryIntent === 'athlete' || queryIntent === 'pro' || queryIntent === 'business') {
+      setIntent(queryIntent);
+    }
+  }, [searchParams]);
+
+  const passwordValue = watch('password');
+
+  async function onSubmit(values: FormValues) {
+    setSubmitting(true);
+    setErrorKind(null);
+    try {
+      const response = await registerRequest({
+        email: values.email,
+        password: values.password,
+        password_confirm: values.password_confirm,
+        full_name: values.full_name,
+        accepted_terms: true,
+        accepted_privacy: true,
+        marketing_opt_in: values.marketing_opt_in,
+        initial_intent: intent,
+        coupon_code: appliedPromo?.type === 'coupon' ? appliedPromo.label : undefined,
+        license_code: appliedPromo?.type === 'license' ? appliedPromo.label : undefined,
+        locale,
+      });
+      setInitialIntent(intent);
+      setAppliedPromo(appliedPromo);
+      setAfterRegister({
+        email: response.email,
+        user_id: response.user_id,
+        verification_expires_at: response.verification_expires_at,
+        full_name: values.full_name,
+        initial_intent: intent,
+        applied_promo: appliedPromo,
+      });
+      router.push('/register/verify');
+    } catch (error) {
+      const message = (error as { message?: string })?.message ?? '';
+      if (message.includes('409')) setErrorKind('email_exists');
+      else setErrorKind('generic');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleSso(provider: SocialProvider) {
+    setSsoLoading(provider);
+    try {
+      const { redirect_url } = await ssoStartRequest({
+        provider,
+        intent: 'register',
+        initial_intent: intent,
+      });
+      window.location.href = redirect_url;
+    } catch {
+      setErrorKind('generic');
+      setSsoLoading(null);
+    }
+  }
+
+  const requiredAlert = isSubmitted && (errors.accepted_terms || errors.accepted_privacy);
+
+  return (
+    <AuthSplitShell
+      pageId="PAGE-R002.C006-register-account"
+      figmaFrame="R002.C006"
+      variant="register"
+      step={1}
+      cardComponentId="CMP-R002.C006-AUTH-RegisterCard"
+      topBarRight={
+        <>
+          <span className="hidden text-[13px] text-[color:var(--color-text-muted)] sm:inline">
+            {t.step1.have_account_q}
+          </span>
+          <Link
+            href="/login"
+            className="text-[14px] font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
+            data-component-id="CMP-R002.C006-AUTH-LoginLink-top"
+          >
+            {t.step1.login_link}
+          </Link>
+        </>
+      }
+    >
+      <h1 className="mb-4 font-[family-name:var(--font-display)] text-[24px] font-bold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        {t.step1.title}
+      </h1>
+
+      {/* INTENT TABS */}
+      <div
+        role="tablist"
+        aria-label="Initial intent"
+        className="mb-4 flex h-11 items-center gap-1 rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)] p-0.5"
+        data-component-id="CMP-R002.C006-AUTH-IntentTabs"
+      >
+        {INTENTS.map(({ value, key }) => {
+          const active = intent === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setIntent(value)}
+              className={cn(
+                'flex h-10 flex-1 items-center justify-center rounded-[var(--radius-sm)] text-[13px] transition',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+                active
+                  ? 'bg-[color:var(--color-surface)] font-bold text-[color:var(--color-primary)] shadow-[var(--shadow-sm)]'
+                  : 'font-medium text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
+              )}
+              data-component-id={`CMP-R002.C006-AUTH-IntentTab-${value}`}
+            >
+              {t.step1[key]}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* SSO */}
+      <div className="flex flex-col gap-2.5">
+        <SocialButton
+          provider="google"
+          onClick={() => handleSso('google')}
+          disabled={ssoLoading !== null || submitting}
+          data-component-id="CMP-R002.C006-AUTH-SsoGoogle"
+        >
+          {t.step1.sso_google}
+        </SocialButton>
+        <SocialButton
+          provider="apple"
+          onClick={() => handleSso('apple')}
+          disabled={ssoLoading !== null || submitting}
+          data-component-id="CMP-R002.C006-AUTH-SsoApple"
+        >
+          {t.step1.sso_apple}
+        </SocialButton>
+        <SocialButton
+          provider="microsoft"
+          onClick={() => handleSso('microsoft')}
+          disabled={ssoLoading !== null || submitting}
+          data-component-id="CMP-R002.C006-AUTH-SsoMicrosoft"
+        >
+          {t.step1.sso_microsoft}
+        </SocialButton>
+      </div>
+
+      <div className="my-4 flex items-center gap-3">
+        <span className="h-px flex-1 bg-[color:var(--color-border)]" aria-hidden="true" />
+        <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+          {t.step1.divider}
+        </span>
+        <span className="h-px flex-1 bg-[color:var(--color-border)]" aria-hidden="true" />
+      </div>
+
+      {errorKind === 'email_exists' && (
+        <Alert tone="warn" title={t.step1.email_exists} className="mb-4">
+          <Link href="/login" className="font-semibold underline">
+            {t.step1.login_link}
+          </Link>
+        </Alert>
+      )}
+      {errorKind === 'generic' && (
+        <Alert tone="danger" title={t.step1.error_generic_title} className="mb-4">
+          {t.step1.error_generic_body}
+        </Alert>
+      )}
+
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="flex flex-col gap-3.5"
+        data-component-id="CMP-R002.C006-AUTH-RegisterForm"
+      >
+        {/* NAME */}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="reg-name" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+            {t.step1.name_label}
+          </label>
+          <div className="relative">
+            <User
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[color:var(--color-text-muted)]"
+              aria-hidden="true"
+            />
+            <input
+              id="reg-name"
+              type="text"
+              autoComplete="name"
+              placeholder={t.step1.name_placeholder}
+              aria-invalid={!!errors.full_name || undefined}
+              aria-describedby={errors.full_name ? 'reg-name-error' : undefined}
+              className={cn(
+                'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pl-10 pr-3.5 text-[15px] outline-none transition',
+                'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
+                errors.full_name &&
+                  'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)] focus:ring-[color-mix(in_oklch,var(--color-danger)_20%,transparent)]',
+              )}
+              data-component-id="CMP-R002.C006-AUTH-NameField"
+              {...register('full_name')}
+            />
+          </div>
+          {errors.full_name && (
+            <span id="reg-name-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+              {t.step1.name_invalid}
+            </span>
+          )}
+        </div>
+
+        {/* EMAIL */}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="reg-email" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+            {t.step1.email_label}
+          </label>
+          <div className="relative">
+            <Mail
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[color:var(--color-text-muted)]"
+              aria-hidden="true"
+            />
+            <input
+              id="reg-email"
+              type="email"
+              autoComplete="email"
+              placeholder={t.step1.email_placeholder}
+              aria-invalid={!!errors.email || undefined}
+              aria-describedby={errors.email ? 'reg-email-error' : undefined}
+              className={cn(
+                'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pl-10 pr-3.5 text-[15px] outline-none transition',
+                'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
+                errors.email &&
+                  'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)] focus:ring-[color-mix(in_oklch,var(--color-danger)_20%,transparent)]',
+              )}
+              data-component-id="CMP-R002.C006-AUTH-EmailField"
+              {...register('email')}
+            />
+          </div>
+          {errors.email && (
+            <span id="reg-email-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+              {t.step1.email_invalid}
+            </span>
+          )}
+        </div>
+
+        {/* PASSWORD + STRENGTH METER */}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="reg-password" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+            {t.step1.password_label}
+          </label>
+          <PasswordField
+            id="reg-password"
+            autoComplete="new-password"
+            placeholder={t.step1.password_placeholder}
+            invalid={!!errors.password}
+            showLabel={t.step1.show_password}
+            hideLabel={t.step1.hide_password}
+            leadingIcon={<Lock size={16} aria-hidden="true" />}
+            data-component-id="CMP-R002.C006-AUTH-PasswordField"
+            {...register('password')}
+          />
+          {errors.password && (
+            <span id="reg-password-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+              {t.step1.password_min}
+            </span>
+          )}
+          <PasswordStrengthMeter password={passwordValue} />
+        </div>
+
+        {/* PASSWORD CONFIRM */}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="reg-password-confirm" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+            {t.step1.password_confirm_label}
+          </label>
+          <PasswordField
+            id="reg-password-confirm"
+            autoComplete="new-password"
+            placeholder={t.step1.password_confirm_placeholder}
+            invalid={!!errors.password_confirm}
+            showLabel={t.step1.show_password}
+            hideLabel={t.step1.hide_password}
+            leadingIcon={<Lock size={16} aria-hidden="true" />}
+            data-component-id="CMP-R002.C006-AUTH-PasswordConfirmField"
+            {...register('password_confirm')}
+          />
+          {errors.password_confirm && (
+            <span
+              id="reg-password-confirm-error"
+              role="alert"
+              className="text-[11px] font-medium text-[color:var(--color-danger)]"
+            >
+              {t.step1.password_confirm_mismatch}
+            </span>
+          )}
+        </div>
+
+        {/* PROMO TOGGLE — cupón / licencia */}
+        <PromoToggle
+          onApply={(promo) => {
+            setLocalPromo(promo);
+          }}
+        />
+
+        {/* ACCEPTANCE — T&C + Privacy + Marketing */}
+        <div className="flex flex-col gap-2.5 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3">
+          <Checkbox
+            label={
+              <span>
+                {t.step1.accept_terms_a}{' '}
+                <Link
+                  href="/legal/terms"
+                  className="font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t.step1.accept_terms_link}
+                </Link>
+              </span>
+            }
+            data-component-id="CMP-R002.C006-AUTH-AcceptTerms"
+            {...register('accepted_terms')}
+          />
+          <Checkbox
+            label={
+              <span>
+                {t.step1.accept_privacy_a}{' '}
+                <Link
+                  href="/legal/privacy"
+                  className="font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t.step1.accept_privacy_link}
+                </Link>
+              </span>
+            }
+            data-component-id="CMP-R002.C006-AUTH-AcceptPrivacy"
+            {...register('accepted_privacy')}
+          />
+          <Checkbox
+            label={t.step1.accept_marketing}
+            data-component-id="CMP-R002.C006-AUTH-AcceptMarketing"
+            {...register('marketing_opt_in')}
+          />
+        </div>
+
+        {requiredAlert && (
+          <p role="alert" className="text-[12px] font-medium text-[color:var(--color-danger)]">
+            {t.step1.accept_required_alert}
+          </p>
+        )}
+
+        {/* SUBMIT */}
+        <button
+          type="submit"
+          disabled={submitting}
+          className={cn(
+            'mt-1 inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[15px] font-semibold text-white transition',
+            'shadow-[var(--shadow-cta)] hover:bg-[color:var(--color-primary-deep)] hover:-translate-y-px active:translate-y-0',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+            'disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0',
+          )}
+          data-component-id="CMP-R002.C006-AUTH-SubmitButton"
+        >
+          {submitting ? t.step1.submit_loading : t.step1.submit}
+        </button>
+
+        <p className="text-center text-[13px] text-[color:var(--color-text-muted)]">
+          {t.step1.have_account_q}{' '}
+          <Link
+            href="/login"
+            className="font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
+            data-component-id="CMP-R002.C006-AUTH-LoginLink-bottom"
+          >
+            {t.step1.login_link}
+          </Link>
+        </p>
+      </form>
+    </AuthSplitShell>
+  );
+}

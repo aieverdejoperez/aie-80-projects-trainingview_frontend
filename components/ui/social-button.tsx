@@ -3,26 +3,38 @@
 import { type ButtonHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils/cn';
 
+export type SocialProvider = 'google' | 'apple' | 'microsoft';
+
 interface SocialButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  provider: 'google' | 'apple';
+  provider: SocialProvider;
 }
 
 export function SocialButton({ provider, className, children, ...props }: SocialButtonProps) {
+  const Icon = ICONS[provider];
   return (
     <button
       type="button"
       className={cn(
-        'inline-flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-[color:var(--color-border)] bg-white px-4 text-[14px] font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)] disabled:opacity-60',
+        'group relative inline-flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-[14px] font-medium text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)] transition',
+        'hover:-translate-y-px hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-md)] active:translate-y-0',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+        'disabled:opacity-60 disabled:cursor-not-allowed',
         className,
       )}
       data-provider={provider}
       {...props}
     >
-      {provider === 'google' ? <GoogleIcon /> : <AppleIcon />}
-      {children ?? (provider === 'google' ? 'Continuar con Google' : 'Continuar con Apple')}
+      <Icon />
+      <span className="truncate">{children}</span>
     </button>
   );
 }
+
+const ICONS: Record<SocialProvider, () => JSX.Element> = {
+  google: GoogleIcon,
+  apple: AppleIcon,
+  microsoft: MicrosoftIcon,
+};
 
 function GoogleIcon() {
   return (
@@ -54,8 +66,20 @@ function AppleIcon() {
       <title>Apple</title>
       <path
         d="M11.62 10.55c.03 3.14 2.75 4.19 2.78 4.2-.02.07-.43 1.48-1.42 2.93-.85 1.26-1.74 2.51-3.13 2.53-1.37.03-1.8-.81-3.37-.81-1.56 0-2.04.78-3.34.84-1.34.05-2.36-1.36-3.22-2.61C.1 14.79-1.2 9.82 1.16 6.5c1.17-1.67 3.26-2.72 5.5-2.76 1.32-.03 2.56.9 3.37.9.81 0 2.32-1.11 3.91-.95.67.03 2.55.27 3.76 2.05-.1.06-2.24 1.31-2.22 3.9zM9.1 2.35c.73-.88 1.21-2.1 1.08-3.32-1.05.04-2.32.7-3.07 1.58-.67.78-1.26 2.03-1.1 3.22 1.17.09 2.37-.59 3.1-1.48z"
-        fill="#000"
+        fill="currentColor"
       />
+    </svg>
+  );
+}
+
+function MicrosoftIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <title>Microsoft</title>
+      <rect x="1" y="1" width="10" height="10" fill="#F25022" />
+      <rect x="13" y="1" width="10" height="10" fill="#7FBA00" />
+      <rect x="1" y="13" width="10" height="10" fill="#00A4EF" />
+      <rect x="13" y="13" width="10" height="10" fill="#FFB900" />
     </svg>
   );
 }

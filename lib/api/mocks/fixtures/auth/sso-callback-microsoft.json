@@ -1,0 +1,13 @@
+{
+  "_mock_id": "MOCK-auth-sso-callback-microsoft-needs-completion",
+  "_contract": "DTO-AuthSsoCallbackResponse",
+  "status": "needs_completion",
+  "signup_token": "sso_signup_mock_microsoft_eF5gHjKlMn7pQrTw",
+  "provider_profile": {
+    "provider": "microsoft",
+    "email": "marti.verdejo@outlook.com",
+    "email_verified": true,
+    "full_name": "Marti Verdejo",
+    "avatar_url": null
+  }
+}

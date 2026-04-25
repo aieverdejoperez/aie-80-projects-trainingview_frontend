@@ -53,31 +53,41 @@ interface AuthCardProps {
 
 export function AuthCard({ eyebrow, title, subtitle, children, footer, frameId }: AuthCardProps) {
   return (
-    <section data-figma-frame={frameId}>
-      <div className="mb-8 text-center">
-        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[rgb(79,99,245)] to-[rgb(56,89,247)] text-lg font-bold text-white">
-          TV
-        </div>
-        {eyebrow && (
-          <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
-            {eyebrow}
+    <main className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-[480px]">
+        <section data-figma-frame={frameId}>
+          <div className="mb-8 text-center">
+            <div
+              className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-[var(--radius-lg)] text-lg font-bold text-white"
+              style={{
+                background:
+                  'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+              }}
+            >
+              TV
+            </div>
+            {eyebrow && (
+              <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+                {eyebrow}
+              </div>
+            )}
+            <h1 className="mb-2 font-[family-name:var(--font-display)] text-4xl font-normal tracking-[-0.025em] text-[color:var(--color-text-strong)]">
+              {title}
+            </h1>
+            {subtitle && (
+              <p className="text-[14px] text-[color:var(--color-text-muted)]">{subtitle}</p>
+            )}
           </div>
-        )}
-        <h1 className="mb-2 font-[family-name:var(--font-display)] text-4xl font-normal tracking-[-0.025em] text-[color:var(--color-text-strong)]">
-          {title}
-        </h1>
-        {subtitle && (
-          <p className="text-[14px] text-[color:var(--color-text-muted)]">{subtitle}</p>
-        )}
+          <div className="flex flex-col gap-4 rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-md)]">
+            {children}
+          </div>
+          {footer && (
+            <p className="mt-6 text-center text-[13px] text-[color:var(--color-text-muted)]">
+              {footer}
+            </p>
+          )}
+        </section>
       </div>
-      <div className="flex flex-col gap-4 rounded-xl border border-[color:var(--color-border)] bg-white p-6 shadow-sm">
-        {children}
-      </div>
-      {footer && (
-        <p className="mt-6 text-center text-[13px] text-[color:var(--color-text-muted)]">
-          {footer}
-        </p>
-      )}
-    </section>
+    </main>
   );
 }

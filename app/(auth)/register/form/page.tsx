@@ -1,28 +1,18 @@
-import { AuthCard } from '@/components/ui/form-field';
-import { RegisterForm } from '@/components/auth/register-form';
+import { redirect } from 'next/navigation';
 
-export const metadata = {
-  title: 'Completar registro · TrainingView',
-};
-
-// PAGE-R01.C07-register-form — email + password + role (from previous step) + T&C.
-// Includes R01.C09 SSO (top), R01.C12 coupon (optional), R01.C13 license KYC (optional).
-export default function RegisterFormPage() {
-  return (
-    <div data-page-id="PAGE-R01.C07-register-form">
-      <AuthCard
-        eyebrow="PAGE-R01.C07"
-        title="Crea tu cuenta"
-        subtitle="Pocos datos para empezar. El resto en el onboarding."
-        frameId="R01.C07"
-        footer={
-          <>
-            Mock: <span className="font-mono">exists@*</span> → email ya registrado.
-          </>
-        }
-      >
-        <RegisterForm />
-      </AuthCard>
-    </div>
-  );
+// LEGACY R01.C07 — el flujo unificado vive en /register (R002.C006). Esta ruta se
+// mantiene por compatibilidad con bookmarks y links externos previos al 2026-04-25.
+// Redirect server-side preserva ?intent= y otros query params al destino.
+export default async function LegacyRegisterFormRedirect({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const qs = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === 'string') qs.set(key, value);
+  }
+  const target = qs.size > 0 ? `/register?${qs.toString()}` : '/register';
+  redirect(target);
 }
