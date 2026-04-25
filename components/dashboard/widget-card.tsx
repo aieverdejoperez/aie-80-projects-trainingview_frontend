@@ -22,7 +22,7 @@ export function WidgetCard({
   return (
     <article
       className={cn(
-        'flex flex-col rounded-xl border border-[color:var(--color-border)] bg-white',
+        'flex flex-col rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)]',
         className,
       )}
       data-component-id="CMP-R07-DASH-WidgetCard"

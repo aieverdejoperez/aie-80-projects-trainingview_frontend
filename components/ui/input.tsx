@@ -15,7 +15,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <input
       ref={ref}
       className={cn(
-        'h-11 w-full rounded-lg border bg-white px-3.5 text-[14px] outline-none transition',
+        'h-11 w-full rounded-lg border bg-[color:var(--color-surface)] px-3.5 text-[14px] outline-none transition',
         'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
         'disabled:cursor-not-allowed disabled:bg-[color:var(--color-surface-muted)]',
         invalid &&

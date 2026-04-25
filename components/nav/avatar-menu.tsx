@@ -74,13 +74,13 @@ export function AvatarMenu({ anchor, onClose }: AvatarMenuProps) {
       role="dialog"
       aria-label="Menú de usuario"
       className={cn(
-        'fixed z-[120] w-[260px] overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-white shadow-2xl',
+        'fixed z-[120] w-[260px] overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xl',
       )}
       style={{ top: pos.top, left: pos.left }}
       data-component-id="CMP-R06-FLOAT-AvatarMenu"
     >
       <div className="flex items-center gap-3 border-b border-[color:var(--color-border)] p-4">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[rgb(79,99,245)] to-[rgb(56,89,247)] text-[15px] font-bold text-white">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[image:linear-gradient(135deg,var(--color-primary),var(--color-primary-deep))] text-[15px] font-bold text-white">
           MV
         </div>
         <div className="flex flex-col gap-0.5">

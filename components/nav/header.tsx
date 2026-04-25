@@ -22,13 +22,12 @@ export function Header({ crumb, title, onOpenSearch, onOpenNotif, onOpenAvMenu }
   return (
     <header
       role="banner"
-      className="sticky top-0 z-10 flex h-[72px] items-center gap-5 border-b border-[color:var(--color-border-soft)] bg-white px-6"
+      className="sticky top-0 z-10 flex h-[72px] items-center gap-5 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-6"
       data-component-id="CMP-R06-NAV-Header"
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <div className="text-[11px] text-[color:var(--color-text-faint)]">{crumb}</div>
         <h1
-          className="whitespace-nowrap font-[family-name:var(--font-display)] text-[28px] font-normal leading-[30px] tracking-[-0.025em] text-[color:var(--color-text-strong)]"
+          className="whitespace-nowrap font-[family-name:var(--font-display)] text-[18px] font-bold leading-[22px] tracking-[-0.02em] text-[color:var(--color-text-strong)]"
           style={{ textTransform: 'var(--display-transform)' as 'none' }}
         >
           {title}
@@ -39,15 +38,28 @@ export function Header({ crumb, title, onOpenSearch, onOpenNotif, onOpenAvMenu }
         type="button"
         onClick={onOpenSearch}
         aria-label="Buscar (Cmd+K)"
-        className="mx-auto flex h-11 max-w-[520px] flex-1 cursor-pointer items-center gap-2.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 pr-2 transition hover:border-[rgb(200,206,218)]"
+        className="group mx-auto flex h-11 max-w-[440px] flex-1 cursor-pointer items-center gap-2.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] pl-4 pr-1.5 transition-all duration-150 hover:border-[color:var(--color-primary)]/40 hover:bg-[color:var(--color-surface)]"
         data-component-id="CMP-R06-HEADER-SearchTrigger"
       >
-        <Icon name="search" size={16} />
-        <span className="flex-1 text-left text-[14px] text-[color:var(--color-text-faint)]">
+        <Icon
+          name="search"
+          size={16}
+          className="text-[color:var(--color-text-muted)] transition-colors group-hover:text-[color:var(--color-primary)]"
+        />
+        <span className="flex-1 text-left text-[13.5px] text-[color:var(--color-text-faint)]">
           Buscar sesiones, atletas, rutas, eventos…
         </span>
-        <span className="rounded border border-[color:var(--color-border)] bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium text-[color:var(--color-text-muted)]">
-          ⌘K
+        <span
+          className="flex h-7 shrink-0 items-center gap-1 rounded-full bg-[color:var(--color-surface)] px-2 ring-1 ring-[color:var(--color-border)]"
+          aria-hidden="true"
+        >
+          <kbd className="inline-flex h-3.5 w-3.5 items-center justify-center font-mono text-[12px] font-semibold leading-none text-[color:var(--color-text-muted)]">
+            ⌘
+          </kbd>
+          <span className="h-3 w-px bg-[color:var(--color-border)]" />
+          <kbd className="inline-flex h-3.5 w-3.5 items-center justify-center font-mono text-[11px] font-semibold leading-none text-[color:var(--color-text-muted)]">
+            K
+          </kbd>
         </span>
       </button>
 
@@ -60,7 +72,7 @@ export function Header({ crumb, title, onOpenSearch, onOpenNotif, onOpenAvMenu }
           data-component-id="CMP-R06-HEADER-Messages"
         >
           <Icon name="message" size={16} />
-          <span className="absolute right-2.5 top-2.5 h-[9px] w-[9px] rounded-full border-2 border-white bg-[color:var(--color-danger)]" />
+          <span className="absolute right-2.5 top-2.5 h-[9px] w-[9px] rounded-full border-2 border-[color:var(--color-surface)] bg-[color:var(--color-danger)]" />
         </button>
 
         <button
@@ -84,7 +96,7 @@ export function Header({ crumb, title, onOpenSearch, onOpenNotif, onOpenAvMenu }
           data-component-id="CMP-R06-HEADER-Notifications"
         >
           <Icon name="bell" size={16} />
-          <span className="absolute right-2.5 top-2.5 h-[9px] w-[9px] rounded-full border-2 border-white bg-[color:var(--color-danger)]" />
+          <span className="absolute right-2.5 top-2.5 h-[9px] w-[9px] rounded-full border-2 border-[color:var(--color-surface)] bg-[color:var(--color-danger)]" />
         </button>
 
         <button
@@ -92,7 +104,11 @@ export function Header({ crumb, title, onOpenSearch, onOpenNotif, onOpenAvMenu }
           type="button"
           onClick={() => avRef.current && onOpenAvMenu(avRef.current)}
           aria-label="Menú de usuario"
-          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[rgb(79,99,245)] to-[rgb(56,89,247)] text-[13px] font-bold text-white shadow-[0_0_0_1px_var(--color-border)]"
+          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[color:var(--color-surface)] text-[13px] font-bold text-white shadow-[0_0_0_1px_var(--color-border)]"
+          style={{
+            background:
+              'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+          }}
           data-component-id="CMP-R06-HEADER-UserTrigger"
         >
           MV

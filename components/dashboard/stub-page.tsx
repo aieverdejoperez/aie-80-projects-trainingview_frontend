@@ -22,7 +22,7 @@ export function StubPage({ frameId, title, subtitle, icon = 'square', phase, art
         <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
           {frameId}
         </span>
-        <span className="rounded border border-[color:var(--color-border)] bg-white px-2 py-0.5 font-mono text-[10px] text-[color:var(--color-text-muted)]">
+        <span className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-0.5 font-mono text-[10px] text-[color:var(--color-text-muted)]">
           {phase}
         </span>
       </div>
@@ -39,7 +39,7 @@ export function StubPage({ frameId, title, subtitle, icon = 'square', phase, art
         </p>
       )}
 
-      <div className="mt-10 flex items-center gap-4 rounded-xl border border-[color:var(--color-border)] bg-white p-6">
+      <div className="mt-10 flex items-center gap-4 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6">
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
           <Icon name={icon} size={20} />
         </span>

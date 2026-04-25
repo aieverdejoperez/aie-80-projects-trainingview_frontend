@@ -44,7 +44,7 @@ export default function HomePage() {
           className="col-span-2"
         >
           <div className="flex items-center gap-4 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4">
-            <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-white text-[color:var(--color-primary)]">
+            <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[color:var(--color-surface)] text-[color:var(--color-primary)]">
               <Icon name="perf" size={22} />
             </span>
             <div className="min-w-0 flex-1">
@@ -121,7 +121,7 @@ export default function HomePage() {
               {['M', 'S', 'A', 'L', 'J'].map((l) => (
                 <div
                   key={l}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[rgb(79,99,245)] to-[rgb(56,89,247)] text-[11px] font-bold text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[color:var(--color-surface)] bg-[image:linear-gradient(135deg,var(--color-primary),var(--color-primary-deep))] text-[11px] font-bold text-white"
                 >
                   {l}
                 </div>
@@ -132,7 +132,7 @@ export default function HomePage() {
             </p>
             <button
               type="button"
-              className="h-9 rounded-lg border border-[color:var(--color-border)] bg-white px-4 text-[13px] font-semibold text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
+              className="h-9 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-[13px] font-semibold text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
             >
               Abrir
             </button>

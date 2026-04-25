@@ -13,6 +13,9 @@
 | **DOCS** | [`R001_DOSSIER_DOCS.md`](R001_DOSSIER_DOCS.md) | 744 | PRD §21 + UIUX §2 + Q&A old + MVP + Vision |
 | **HANDOFF** | [`R001_DOSSIER_HANDOFF.md`](R001_DOSSIER_HANDOFF.md) | 984 | Excel `TrainingView_Design_Handoff_Master.xlsx` 19 hojas (553 filas R001) |
 | **FIGMA** | [`R001_DOSSIER_FIGMA.md`](R001_DOSSIER_FIGMA.md) | 1167 | Inventario frames Figma R001 desktop + mobile staging (49 frames) |
+| **FLOWS** | [`R001_DOSSIER_FLOWS.md`](R001_DOSSIER_FLOWS.md) | 56 flujos | Matriz exhaustiva auth/registro/recovery/onboarding R004/dashboard R007/admin · 11 actores · 9 códigos error · 12 OQ |
+| **GAPS** | [`R001_DOSSIER_GAPS.md`](R001_DOSSIER_GAPS.md) | 30 gaps | Auditoría drift docs↔código↔Figma↔Jira · severidades P0/P1/P2/P3 · ticket targets |
+| **JIRA PLAN** | [`R001_JIRA_PLAN.md`](R001_JIRA_PLAN.md) | TBD Fase C | Epic + Stories + Tasks + Spikes + Enablers + DAG dependencies |
 
 ---
 

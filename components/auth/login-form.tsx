@@ -53,13 +53,23 @@ export function LoginForm() {
   const [ssoLoading, setSsoLoading] = useState<'google' | 'apple' | null>(null);
   const [errorKind, setErrorKind] = useState<LoginErrorKind | null>(null);
 
+  // Dev-only prefill — flujo circular Landing → /login (campos ya rellenados) → /inicio.
+  // Mismo patrón que NEXT_PUBLIC_MOCK_AUTH_DEFAULT: activo salvo opt-out explícito.
+  const devPrefill = process.env.NEXT_PUBLIC_DEV_PREFILL_LOGIN !== 'false';
+  const devEmail = process.env.NEXT_PUBLIC_DEV_PREFILL_EMAIL ?? 'marti.verdejo@trainingview.es';
+  const devPassword = process.env.NEXT_PUBLIC_DEV_PREFILL_PASSWORD ?? '123456789';
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<AuthLoginRequest>({
     resolver: zodResolver(AuthLoginRequestSchema),
-    defaultValues: { email: '', password: '', remember: false },
+    defaultValues: {
+      email: devPrefill ? devEmail : '',
+      password: devPrefill ? devPassword : '',
+      remember: false,
+    },
   });
 
   async function onSubmit(values: AuthLoginRequest) {

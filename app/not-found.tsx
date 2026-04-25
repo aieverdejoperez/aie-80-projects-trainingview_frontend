@@ -41,7 +41,7 @@ export default function NotFound() {
           </Link>
           <Link
             href="/"
-            className="inline-flex h-11 items-center gap-2 rounded-lg border border-[color:var(--color-border)] bg-white px-5 text-[14px] font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)]"
+            className="inline-flex h-11 items-center gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 text-[14px] font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)]"
           >
             Volver a Landing
           </Link>
@@ -49,7 +49,7 @@ export default function NotFound() {
 
         <p className="mt-10 text-[12px] text-[color:var(--color-text-faint)]">
           ¿Buscabas algo concreto? Pulsa{' '}
-          <kbd className="rounded border border-[color:var(--color-border)] bg-white px-1.5 py-0.5 font-mono text-[11px]">
+          <kbd className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 font-mono text-[11px]">
             ⌘K
           </kbd>{' '}
           para abrir el buscador global.

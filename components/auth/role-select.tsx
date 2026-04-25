@@ -57,7 +57,7 @@ export function RoleSelect() {
             type="button"
             onClick={() => choose(card.role)}
             className={cn(
-              'flex items-start gap-3 rounded-xl border bg-white p-4 text-left transition',
+              'flex items-start gap-3 rounded-xl border bg-[color:var(--color-surface)] p-4 text-left transition',
               'hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)]',
               active
                 ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'

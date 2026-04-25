@@ -11,7 +11,7 @@ interface StatCardProps {
 export function StatCard({ label, value, delta, deltaTone = 'up' }: StatCardProps) {
   return (
     <article
-      className="relative rounded-xl border border-[color:var(--color-border)] bg-white px-[22px] pb-5 pt-[22px]"
+      className="relative rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[22px] pb-5 pt-[22px]"
       data-component-id="CMP-R07-DASH-StatCard"
     >
       <span

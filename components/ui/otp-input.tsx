@@ -111,7 +111,7 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(function Otp
           aria-label={`Dígito ${i + 1} de ${length}`}
           aria-invalid={invalid || undefined}
           className={cn(
-            'h-12 w-11 rounded-lg border bg-white text-center font-mono text-[18px] font-semibold outline-none transition',
+            'h-12 w-11 rounded-lg border bg-[color:var(--color-surface)] text-center font-mono text-[18px] font-semibold outline-none transition',
             'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
             invalid && 'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)]',
           )}

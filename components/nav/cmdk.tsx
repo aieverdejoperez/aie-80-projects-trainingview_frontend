@@ -69,7 +69,7 @@ export function CmdK({ open, onClose }: CmdKProps) {
         aria-label="Cerrar buscador"
       />
       <div
-        className="fixed left-1/2 top-[12vh] z-[110] flex max-h-[480px] w-[640px] -translate-x-1/2 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="fixed left-1/2 top-[12vh] z-[110] flex max-h-[480px] w-[640px] -translate-x-1/2 flex-col overflow-hidden rounded-2xl bg-[color:var(--color-surface)] shadow-2xl"
         role="dialog"
         aria-label="Buscador global"
         data-component-id="CMP-R06-FLOAT-CommandPalette"
@@ -86,7 +86,7 @@ export function CmdK({ open, onClose }: CmdKProps) {
             placeholder="Buscar páginas, atletas, sesiones…"
             className="flex-1 bg-transparent text-[16px] outline-none placeholder:text-[color:var(--color-text-faint)]"
           />
-          <kbd className="rounded border border-[color:var(--color-border)] bg-white px-1.5 py-0.5 font-mono text-[11px] text-[color:var(--color-text-muted)]">
+          <kbd className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 font-mono text-[11px] text-[color:var(--color-text-muted)]">
             esc
           </kbd>
         </div>
