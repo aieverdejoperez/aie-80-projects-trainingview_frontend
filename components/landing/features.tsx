@@ -34,13 +34,14 @@ export function Features() {
       </header>
 
       <div className="flex w-[1280px] flex-col gap-[24px]">
-        {[FEATURES.slice(0, 3), FEATURES.slice(3, 6)].map((row, i) => (
+        {[FEATURES.slice(0, 3), FEATURES.slice(3, 6)].map((row, rowIdx) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: rows are static partition
-          <div key={i} className="flex h-[248px] w-[1280px] gap-[24px]">
-            {row.map((f) => (
+          <div key={rowIdx} className="flex h-[248px] w-[1280px] gap-[24px]">
+            {row.map((f, colIdx) => (
               <article
                 key={f.title}
-                className="flex h-[248px] w-[410px] flex-col gap-[12px] rounded-[16px] border border-[#e5e5e5] bg-white p-[32px]"
+                className="flex h-[248px] w-[410px] flex-col gap-[12px] rounded-[16px] border border-[#e5e5e5] bg-white p-[32px] motion-safe:tv-fade-up"
+                style={{ animationDelay: `${(rowIdx * 3 + colIdx) * 60}ms` }}
               >
                 <span
                   className="flex h-[56px] w-[56px] items-center justify-center rounded-[12px] bg-[#5eead4] text-[28px]"

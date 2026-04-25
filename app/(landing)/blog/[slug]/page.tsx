@@ -125,9 +125,12 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                   )}
                   {('quote' in s && s.quote) && (
                     <blockquote
-                      className="rounded-[12px] border-l-[4px] border-[#0d9488] bg-[#fbfbf9] p-[20px] text-[16px] italic leading-[1.55] text-[#1e3575]"
+                      className="rounded-[12px] border border-[#5eead4] bg-[#5eead4]/15 p-[24px] text-[16px] italic leading-[1.55] text-[#1e3575]"
                       data-component-id="CMP-MDX-Quote"
                     >
+                      <span className="mb-[8px] block text-[20px] text-[#0d9488]" aria-hidden="true">
+                        “
+                      </span>
                       {s.quote}
                     </blockquote>
                   )}

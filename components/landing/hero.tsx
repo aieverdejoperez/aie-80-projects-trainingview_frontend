@@ -20,7 +20,7 @@ export function Hero() {
 
 function HeroLeft() {
   return (
-    <div className="flex h-[488px] w-[640px] flex-col gap-[24px]">
+    <div className="flex h-[488px] w-[640px] flex-col gap-[24px] motion-safe:tv-hero-entrance">
       <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#5eead4] px-[12px] py-[4px]">
         <span className="h-[8px] w-[8px] rounded-[4px] bg-[#0d9488]" aria-hidden="true" />
         <span className="text-[12px] font-semibold text-[#142452]">SIKU AI · Beta abierta</span>
@@ -63,7 +63,7 @@ function HeroLeft() {
 function HeroRight() {
   return (
     <div
-      className="flex h-[488px] w-[576px] flex-col gap-[16px] rounded-[20px] border border-[#e5e5e5] bg-white p-[24px]"
+      className="flex h-[488px] w-[576px] flex-col gap-[16px] rounded-[20px] border border-[#e5e5e5] bg-white p-[24px] motion-safe:tv-hero-entrance"
       style={{ boxShadow: '0px 24px 48px 0px rgba(26, 38, 77, 0.08)' }}
       aria-hidden="true"
     >
