@@ -61,6 +61,22 @@
 4. [Frames extra C028+ (no canónicos en página principal)](#frames-extra-c028-no-canónicos-en-página-principal)
 5. [Notas de auditoría espacial](#notas-de-auditoría-espacial)
 
+## ⚠️ Corrección 2026-04-25 (Lote 1.A audit)
+
+**Mapping legacy ↔ canonical original tenía errores en C010-C014.** Tras audit del Agent procesando los 5 frames Pricing en `R001_LOTE1A_PRICING.md`, los node IDs reales son:
+
+| C-id | Node ID original (incorrecto) | Node ID real | Estado |
+|---|---|---|---|
+| C010 | — | `8454:42` | DISCARDED placeholder (post-reset 2026-04-24) |
+| C011 Pricing/CardTooltipState | `8454:42` | `8454:46` | 1440×900 (NO 1244) |
+| C012 Pricing/TabEntrenadores | `8454:46` | `8454:50` | 1440×2152 |
+| C013 Pricing/TabSalud | `8454:50` | `8454:54` | 1440×2152 |
+| C014 Pricing/TabClubsCentros | `8454:54` | `8454:58` | 1440×2152 (NO 2272) |
+
+Los frames C015-C027 también shiftean +4 (8454:62 → 8454:110). Ver `R001_DOSSIER.md` matriz cruzada actualizada para los IDs corregidos.
+
+**Razón del shift:** un placeholder DISCARDED en `8454:42` ocupa el slot que originalmente se asumía CardTooltipState. Esto desplaza todos los frames C011+ por una posición.
+
 ## Resumen ejecutivo
 
 - **Total frames R001 detectados:** 49 (27 desktop + 22 mobile staging).

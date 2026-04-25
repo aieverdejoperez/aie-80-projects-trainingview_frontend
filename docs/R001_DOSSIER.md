@@ -45,23 +45,24 @@ Status por capa (DOCS = sí/inferred/no · FIGMA = ready/discarded · HANDOFF = 
 | **C008** | Home / Mobile | `8454:34` (legacy `6338:2`) | 390×6416 | mobile master | ✅ UIUX §2.1 mobile | ✅ ready | ✅ filas | ⏸️ deferred (CLAUDE.md mobile NO desarrolla aún) |
 | **C009** | Pricing / Mobile | `8454:38` (legacy `6339:2`) | 390×5796 | mobile master | ✅ UIUX §2.3 mobile | ✅ ready | ✅ filas | ⏸️ deferred |
 | **C010** | DISCARDED (legacy PlanDetail Modal) | — | — | — | ❌ Q&A retirado 2026-04-18 | ❌ discarded | ✅ filas (con marca discard) | — |
-| **C011** | Pricing / CardTooltipState | `8454:42` (legacy `6238:17`) | 1440×1244 hover | overlay | ✅ UIUX §2.3 hover | ✅ ready | ✅ filas | 🔴 no implementado |
-| **C012** | Pricing / TabEntrenadores | `8454:46` (legacy `7164:2`) | 1440×2152 | scroll B2B | ✅ UIUX §2.9 (3 SKUs coach) | ✅ ready | ✅ filas | 🔴 no implementado |
-| **C013** | Pricing / TabSalud | `8454:50` (legacy `7165:2`) | 1440×2152 | scroll B2B | ✅ UIUX §2.9 (1 SKU `health_pro`) | ✅ ready | ✅ filas | 🔴 no implementado |
-| **C014** | Pricing / TabClubsCentros | `8454:54` (legacy `7165:177`) | 1440×2272 | scroll B2B | ✅ UIUX §2.9 (5 SKUs) | ✅ ready | ✅ filas | 🔴 no implementado |
-| **C015** | Empresa / About | `8454:58` | 1440×4400 | scroll SSG | ⚠️ inferred CLAUDE.md `/empresa` | ✅ ready | ✅ filas | 🔴 stub route |
-| **C016** | Carreras / List | `8454:62` | 1440×2800 | scroll SSG | ⚠️ inferred CLAUDE.md `/carreras` | ✅ ready | ✅ filas | 🔴 stub |
-| **C017** | Carreras / Detail | `8454:66` | 1440×3400 | scroll SSG | ⚠️ inferred | ✅ ready | ✅ filas | 🔴 stub |
-| **C018** | Soporte / HelpHub | `8454:70` | 1440×3200 | scroll SSG+ISR | ⚠️ Q&A/PRD `/help` (CLAUDE.md `/soporte` — ALIAS) | ✅ ready | ✅ filas | 🔴 stub `/soporte` |
-| **C019** | Blog / Hub | `8454:74` | 1440×3400 | scroll SSG+ISR | ⚠️ inferred CLAUDE.md `/blog` | ✅ ready | ✅ filas | 🔴 stub |
-| **C020** | Blog / Article | `8454:78` | 1440×4200 | scroll SSG | ⚠️ inferred | ✅ ready | ✅ filas | 🔴 no |
-| **C021** | Casos / Default | `8454:82` | 1440×3600 | scroll SSG | ⚠️ inferred CLAUDE.md `/casos` | ✅ ready | ✅ filas | 🔴 stub |
-| **C022** | Press / Kit | `8454:86` | 1440×3000 | scroll SSG | ⚠️ inferred CLAUDE.md `/press` | ✅ ready | ✅ filas | 🔴 stub |
-| **C023** | Pricing / AddonModal | `8454:90` | 1440×900 modal | modal | ⚠️ Q&A diferido post-MVP | ✅ ready | ✅ filas | 🔴 no |
-| **C024** | Legal / Privacy | `8454:94` | 1440×2512 | scroll SSG | ⚠️ inferred `/legal/privacy` | ✅ ready | ✅ filas | 🔴 stub |
-| **C025** | Legal / Terms | `8454:98` | 1440×2672 | scroll SSG | ⚠️ inferred `/legal/terms` | ✅ ready | ✅ filas | 🔴 stub |
-| **C026** | Legal / Cookies | `8454:102` | 1440×2192 | scroll SSG | ⚠️ inferred `/legal/cookies` | ✅ ready | ✅ filas | 🔴 stub |
-| **C027** | Legal / Notice | `8454:106` | 1440×2352 | scroll SSG | ⚠️ inferred `/legal/notice` | ✅ ready | ✅ filas | 🔴 stub |
+| **C011** | Pricing / CardTooltipState | `8454:46` (legacy `6238:17`) | 1440×900 hover | overlay | ✅ UIUX §2.3 hover | ✅ ready | ✅ filas | 🔴 no implementado |
+| **C012** | Pricing / TabEntrenadores | `8454:50` (legacy `7164:2`) | 1440×2152 | scroll B2B | ✅ UIUX §2.9 (3 SKUs coach) | ✅ ready | ✅ filas | 🔴 no implementado |
+| **C013** | Pricing / TabSalud | `8454:54` (legacy `7165:2`) | 1440×2152 | scroll B2B | ✅ UIUX §2.9 (1 SKU `health_pro`) | ✅ ready | ✅ filas | 🔴 no implementado |
+| **C014** | Pricing / TabClubsCentros | `8454:58` (legacy `7165:177`) | 1440×2152 | scroll B2B | ✅ UIUX §2.9 (5 SKUs) | ✅ ready | ✅ filas | 🔴 no implementado |
+| **C010** | DISCARDED legacy (post-reset 2026-04-24) | `8454:42` | — | — | ❌ Q&A retirado | ❌ discarded | ✅ filas | — |
+| **C015** | Empresa / About | `8454:62` | 1440×4400 | scroll SSG | ⚠️ inferred CLAUDE.md `/empresa` | ✅ ready | ✅ filas | 🔴 stub route |
+| **C016** | Carreras / List | `8454:66` | 1440×2800 | scroll SSG | ⚠️ inferred CLAUDE.md `/carreras` | ✅ ready | ✅ filas | 🔴 stub |
+| **C017** | Carreras / Detail | `8454:70` | 1440×3400 | scroll SSG | ⚠️ inferred | ✅ ready | ✅ filas | 🔴 stub |
+| **C018** | Soporte / HelpHub | `8454:74` | 1440×3200 | scroll SSG+ISR | ⚠️ Q&A/PRD `/help` (CLAUDE.md `/soporte` — ALIAS) | ✅ ready | ✅ filas | 🔴 stub `/soporte` |
+| **C019** | Blog / Hub | `8454:78` | 1440×3400 | scroll SSG+ISR | ⚠️ inferred CLAUDE.md `/blog` | ✅ ready | ✅ filas | 🔴 stub |
+| **C020** | Blog / Article | `8454:82` | 1440×4200 | scroll SSG | ⚠️ inferred | ✅ ready | ✅ filas | 🔴 no |
+| **C021** | Casos / Default | `8454:86` | 1440×3600 | scroll SSG | ⚠️ inferred CLAUDE.md `/casos` | ✅ ready | ✅ filas | 🔴 stub |
+| **C022** | Press / Kit | `8454:90` | 1440×3000 | scroll SSG | ⚠️ inferred CLAUDE.md `/press` | ✅ ready | ✅ filas | 🔴 stub |
+| **C023** | Pricing / AddonModal | `8454:94` | 1440×900 modal | modal | ⚠️ Q&A original diferido (regla §10 ahora: hacerlo todo) | ✅ ready | ✅ filas | 🔴 no |
+| **C024** | Legal / Privacy | `8454:98` | 1440×2512 | scroll SSG | ⚠️ inferred `/legal/privacy` | ✅ ready | ✅ filas | 🔴 stub |
+| **C025** | Legal / Terms | `8454:102` | 1440×2672 | scroll SSG | ⚠️ inferred `/legal/terms` | ✅ ready | ✅ filas | 🔴 stub |
+| **C026** | Legal / Cookies | `8454:106` | 1440×2192 | scroll SSG | ⚠️ inferred `/legal/cookies` | ✅ ready | ✅ filas | 🔴 stub |
+| **C027** | Legal / Notice | `8454:110` | 1440×2352 | scroll SSG | ⚠️ inferred `/legal/notice` | ✅ ready | ✅ filas | 🔴 stub |
 
 ### 2.2 Mobile staging — 22 frames C028-C049 (página Figma `R001 Mobile Staging` id `8469:2`)
 

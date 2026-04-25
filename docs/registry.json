@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "0.5.0",
+    "version": "0.6.0",
     "updated_at": "2026-04-25",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
@@ -33,7 +33,7 @@
       "/recovery": "PAGE-R01.C16-recovery-request",
       "/recovery/confirm": "PAGE-R01.C17-recovery-confirm",
       "/logout": "server route — sets cookie=false + redirect /?logout=1",
-      "/pricing": "PAGE-R001.C002-pricing-default (pending Fase 3)",
+      "/pricing": "PAGE-R001.C002-pricing-default (implemented 2026-04-25 réplica fiel Figma + 4 segments via ?segment=)",
       "/empresa": "PAGE-R001.C015-empresa-about (pending Fase 3)",
       "/contact": "PAGE-R001.C005-contact-default (pending Fase 3)",
       "/soporte": "PAGE-R001.C018-soporte-helphub (pending Fase 3)",
@@ -58,6 +58,45 @@
     }
   },
   "frames": {
+    "R001.C002": {
+      "name": "Pricing/Default + segments (athlete/coach/health/org)",
+      "page": "PAGE-R001.C002-pricing-default",
+      "file": "app/(landing)/pricing/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C002-PHero",
+        "CMP-R001.C002-PricingTabsBar",
+        "CMP-R001.C002-PricingMonthlyAnnualToggle",
+        "CMP-R001.C002-PricingCard",
+        "CMP-R001.C002-PricingCardsGrid",
+        "CMP-R001.C002-PricingAddons",
+        "CMP-R001.C002-ComparatorTease",
+        "CMP-R001.C002-PricingFAQ",
+        "CMP-R001.C012-DemoCTA",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": ["API-GET-public-plans (deferred)"],
+      "mocks": [],
+      "flows": [
+        "FLW-R001.C002-tab-switch",
+        "FLW-R001.C002-toggle-billing",
+        "FLW-R001.C002-cta-register-by-plan",
+        "FLW-R001.C012-cta-demo",
+        "FLW-R001.C013-cta-health-pro-kyc",
+        "FLW-R001.C014-cta-enterprise"
+      ],
+      "jira": ["TV-25", "TV-30"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8454:10",
+      "related_figma_nodes": {
+        "C011_CardTooltipState": "8454:46",
+        "C012_TabEntrenadores": "8454:50",
+        "C013_TabSalud": "8454:54",
+        "C014_TabClubsCentros": "8454:58"
+      },
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Réplica fiel decisión user 2026-04-25 (OQ-LOTE1A-001 'Figma fiel'). Modelo Free/Pro/Elite del Figma en lugar de 12 SKUs Q&A canonical. Health Pro 49,95€ (Figma) NO 29,95€ (Q&A). Clubs 3 cards Starter/Business/Enterprise NO 5 SKUs canonical. Coach Free €0 incluido. Addons module (5 cards) implementado. Tabs visibles en coach/health/org, ocultos en athlete default per Figma C002. Detalles en frontend/docs/R001_LOTE1A_PRICING.md."
+    },
     "R001.C001": {
       "name": "Home/Default (Landing público)",
       "page": "PAGE-R001.C001-home-default",
