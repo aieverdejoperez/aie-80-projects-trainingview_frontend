@@ -88,7 +88,7 @@
       "apis": [],
       "mocks": [],
       "flows": ["FLW-R001.C003-cta-to-register"],
-      "jira": ["TV-25", "TV-30"],
+      "jira": ["TV-10", "TV-30"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:14",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -117,7 +117,7 @@
         "FLW-R001.C004-item-toggle",
         "FLW-R001.C004-cta-to-contact"
       ],
-      "jira": ["TV-25", "TV-30"],
+      "jira": ["TV-10", "TV-30"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:18",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -142,7 +142,7 @@
         "FLW-R001.C005-form-success",
         "FLW-R001.C005-channel-card-mailto"
       ],
-      "jira": ["TV-25", "TV-30"],
+      "jira": ["TV-10", "TV-30"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:22",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -161,7 +161,7 @@
         "FLW-R001.C006-open-customize",
         "FLW-R001.C006-open-policy"
       ],
-      "jira": ["TV-25", "TV-30"],
+      "jira": ["TV-10", "TV-30"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:26",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -183,7 +183,7 @@
         "FLW-R001.C007-reject-all",
         "FLW-R001.C007-close-modal"
       ],
-      "jira": ["TV-25", "TV-30"],
+      "jira": ["TV-10", "TV-30"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:30",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -216,7 +216,7 @@
         "FLW-R001.C013-cta-health-pro-kyc",
         "FLW-R001.C014-cta-enterprise"
       ],
-      "jira": ["TV-25", "TV-30"],
+      "jira": ["TV-10", "TV-30"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:10",
       "related_figma_nodes": {
@@ -247,7 +247,7 @@
       "apis": [],
       "mocks": [],
       "flows": ["FLW-R001.C001-to-login", "FLW-R001.C001-to-register", "FLW-logout-to-landing"],
-      "jira": ["TV-25", "TV-26"],
+      "jira": ["TV-10", "TV-26"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:6",
       "status": "fase-3-redesigned-2026-04-25",
@@ -1437,6 +1437,42 @@
     }
   },
   "changelog": [
+    {
+      "date": "2026-04-25",
+      "scope": "JIRA-TV-reorg",
+      "type": "ops-jira-restructure",
+      "summary": "Refactor completo proyecto Jira TV: epics reorganizados por bloque funcional (no por fase), 35 huérfanos reasignados, nomenclatura R001-R069 normalizada, Figma + Word doc generation excluidos. Estructura final: 6 epics funcionales + 8 subtareas estratégicas. Total ahora: 71 issues activos (3 descartados Figma + 2 descartados grab-bag).",
+      "changes": [
+        "Discards (5 issues a status DISCARDED via transition id 7): TV-29 (Figma redesign frame), TV-32 (Spike Figma R004 frames), TV-33 (Spike Figma R-admin frames), TV-25 (epic Fase 3 grab-bag — children movidos a TV-10), TV-31 (epic R001 Closure orphan grab-bag)",
+        "Epics renombrados a bloque funcional: TV-1 → 'EPIC R000 — Setup Frontend Next.js & Infra base'; TV-10 → 'EPIC R001 — Auth & Landing pública (login, register, recovery, 2FA, OAuth, RGPD)'; TV-20 → 'EPIC R006 — Shell & Navigation (Sidebar + Header + Cmd+K + Themes + Overlays)'",
+        "Epics nuevos creados: TV-67 'EPIC R004 — Onboarding Atleta (Welcome + Perfil + Deportes + Objetivo + Equipo)'; TV-68 'EPIC R007 — Home Dashboard (Hero + StatCards + WidgetCards + tokens compliance)'; TV-69 'EPIC R-admin — Admin Portal (subdomain admin.trainingview.dev + login estricto anti-enum)'",
+        "Reasignaciones a TV-10 (R001 Auth & Landing) — 21 issues: TV-26, TV-27, TV-28, TV-30, TV-34, TV-36, TV-41, TV-42, TV-43, TV-44, TV-45, TV-46, TV-47, TV-48, TV-49, TV-53, TV-54, TV-59, TV-64, TV-65, TV-66",
+        "Reasignaciones a TV-1 (R000 Setup) — 3 issues: TV-50 (next-intl), TV-51 (registry-validate), TV-52 (data-page-id ESLint)",
+        "Reasignaciones a TV-67 (R004 Onboarding) — 7 issues: TV-35 (Spike user_role_assignments), TV-37, TV-38, TV-55, TV-56, TV-57, TV-58",
+        "Reasignaciones a TV-68 (R007 Dashboard) — 3 issues: TV-24 (movido de TV-20), TV-40, TV-63",
+        "Reasignaciones a TV-69 (R-admin) — 4 issues: TV-39, TV-60, TV-61, TV-62",
+        "Label normalization 12 issues (R01→R001, R06→R006, R07→R007 + capa/dominio/fase consistency): TV-2, TV-11, TV-12, TV-13, TV-14, TV-15, TV-16, TV-17, TV-18, TV-19, TV-21, TV-22, TV-23",
+        "Subtareas estratégicas creadas (8 nuevas): TV-70..73 partición atómica de TV-58 (R004.C002 perfil · C003 deportes · C004 objetivo · C005 equipo); TV-74..77 partición atómica de TV-23 overlays (CommandPalette · NotifPanel · AvatarMenu · ThemePicker)",
+        "Registry.json: refs actualizadas (TV-25 → TV-10 en frames R001.C001-C007 + R001.C002)",
+        "Excluidos (per user request): tareas pure-Figma (TV-29/32/33 descartadas), generación de documentación Word (no epic dedicado), generación Excel handoff Figma (auto-gen via script preservado)"
+      ],
+      "files": [
+        "frontend/docs/registry.json (jira refs sync + changelog entry)"
+      ],
+      "open_questions": [
+        "Próximo trigger on-demand: ejecutar `python frontend/scripts/create_registry_xlsx.py` para regenerar Excel TrainingView_Frontend_Registry.xlsx con nueva estructura epics-bloque",
+        "OQ-JIRA-01 (P2): TV-7 (Crear xlsx 9 hojas) puede cerrarse si Excel ya existe — verificar status real antes de close",
+        "OQ-JIRA-02 (P2): TV-3 (scaffold Next.js) está en PENDING RELEASE — confirmar si lista para RELEASED post-ultrareview",
+        "OQ-JIRA-03 (P3): añadir issue links Blocks/Relates entre TV-67 R004 y TV-10 R001 (Onboarding bloqueado por verify-email post-register)"
+      ],
+      "skills_used": [
+        "/jira-automation (bulk reassignments + epic creation)",
+        "/documentation-generation-doc-generate (changelog entry)",
+        "/doc-updater (registry.json sync)",
+        "/concise-planning (estructura 6-epic vs 5-fase)",
+        "/multi-agent-brainstorming (delegación bulk reassignments a sub-agente)"
+      ]
+    },
     {
       "date": "2026-04-25",
       "scope": "R002.C010",
