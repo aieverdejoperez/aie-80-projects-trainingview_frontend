@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "version": "0.4.0",
-    "updated_at": "2026-04-24",
+    "version": "0.5.0",
+    "updated_at": "2026-04-25",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
     "related": {
@@ -65,12 +65,14 @@
       "components": [
         "CMP-R001.C001-LND-TopBar",
         "CMP-R001.C001-LND-Hero",
+        "CMP-R001.C001-LND-SocialProof",
         "CMP-R001.C001-LND-Features",
         "CMP-R001.C001-LND-SportsStrip",
         "CMP-R001.C001-LND-Audiences",
         "CMP-R001.C001-LND-Testimonials",
         "CMP-R001.C001-LND-FinalCTA",
-        "CMP-R001.C001-LND-Footer"
+        "CMP-R001.C001-LND-Footer",
+        "CMP-LOGO-TRAININGVIEW"
       ],
       "apis": [],
       "mocks": [],
@@ -78,8 +80,8 @@
       "jira": ["TV-25", "TV-26"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:6",
-      "status": "fase-3-implemented",
-      "notes": "Landing público canónico. Ruta /. Migrado a nomenclatura Figma R001.C001."
+      "status": "fase-3-redesigned-2026-04-25",
+      "notes": "Rediseño completo aplicando signature theme + nuevo logo CMP-LOGO-TRAININGVIEW (3 variantes mark/horizontal/stacked) + sección SocialProof añadida + lang picker ES/EN/CA + trust marks bajo CTAs. Skills aplicadas /ui-ux-pro-max + /impeccable. Deuda Figma: replicar rediseño en frame 8454:6."
     },
     "R06": {
       "name": "App Shell (Sidebar + Header + Overlays)",
@@ -502,5 +504,52 @@
       "trigger": "click palette icon + pick theme",
       "side_effects": ["applyTheme() sets CSS vars + localStorage"]
     }
-  }
+  },
+  "changelog": [
+    {
+      "date": "2026-04-25",
+      "scope": "R001.C001",
+      "type": "redesign",
+      "summary": "Rediseño completo Landing pública aplicando /ui-ux-pro-max + /impeccable",
+      "changes": [
+        "Nuevo CMP-LOGO-TRAININGVIEW (mark + horizontal + stacked SVG inline) sustituye 'TV' placeholder en TopBar y Footer",
+        "Nueva sección CMP-R001.C001-LND-SocialProof (Garmin · Strava · Apple Health · Zwift · Stripe · Elitechip)",
+        "Lang picker ES/EN/CA con dropdown accesible role=listbox en TopBar + switch fieldset en Footer",
+        "Trust marks bajo CTAs Hero (Sin tarjeta · 14 días Pro gratis · Cancela cuando quieras)",
+        "Hero preview rediseñado con calendario semanal Lun-Dom + sport tints + 3 stats CTL/ATL/TSB con tone variation + SIKU callout",
+        "Features layout asimétrico (2 wide + 4 std) anti identical-card-grid",
+        "Audiences con bullets clave + CTA per actor",
+        "Testimonials con featured (col-span-6) + 2 std + rating card 4,8/5",
+        "FinalCTA con bullets garantías rail + accent teal CTA primary",
+        "Footer 4 cols + 4 socials + lang switcher + status pulse",
+        "Theme signature aplicado uniformemente (Inter Tight 700 -0.02em + radius 12 + OKLCH shadows multi-layer)",
+        "Iconos añadidos: check, zap, quote, leaf, chevron-right alias",
+        "Fixes /impeccable P1+P2: TopBar bg/95 backdrop-blur-sm, hero <br/> removido + max-w-14ch, sections rhythm py-24/28/16 variado, Testimonials padding asymmetric"
+      ],
+      "files": [
+        "frontend/components/ui/logo.tsx (NEW)",
+        "frontend/components/landing/social-proof.tsx (NEW)",
+        "frontend/components/landing/top-bar.tsx",
+        "frontend/components/landing/hero.tsx",
+        "frontend/components/landing/features.tsx",
+        "frontend/components/landing/sports-strip.tsx",
+        "frontend/components/landing/audiences.tsx",
+        "frontend/components/landing/testimonials.tsx",
+        "frontend/components/landing/final-cta.tsx",
+        "frontend/components/landing/footer.tsx",
+        "frontend/components/ui/icon.tsx",
+        "frontend/app/(landing)/page.tsx"
+      ],
+      "open_questions": [
+        "P3 themes.ts signature usa surface:#FFFFFF literal — migrar a OKLCH puro afecta toda la app, deferido",
+        "P3 SportsStrip grid-cols-8 uniforme — opción de variar tamaños futuro",
+        "Deuda Figma: replicar redesign en frame 8454:6 (página R001 A R007) y crear componentes Logo en 0 — Design System"
+      ],
+      "skills_used": [
+        "/ui-ux-pro-max (logo + redesign 8 secciones)",
+        "/impeccable (audit + P1/P2 fixes)",
+        "/figma (extracción frame 8454:6)"
+      ]
+    }
+  ]
 }
