@@ -129,7 +129,7 @@ SaaS global de entrenamiento deportivo. Unifica planificación, registro live, a
 
 ## 7. Dev frontend Next.js — reglas específicas
 
-**Doctrina API-ready (Audio 1, 2026-04-22):** ningún mock dentro de componentes. Cada componente llama función tipada de `lib/api/contracts/<r>.contract.ts` con Zod request+response. MSW intercepta y resuelve contra JSON fixture. Cambio front↔back = apagar MSW (`NEXT_PUBLIC_MOCK_API=false`), nada más.
+**Doctrina API-ready (Audio 1, 2026-04-22).** Cita literal: *"al cargar esta página necesito toda esta información. Hago 1 a 20 llamadas. Esas llamadas, definidas con qué modelo de envío y qué modelo de respuesta, para poder saber cómo tiene que montarse el contrato de API."* Reglas: ningún mock dentro de componentes; cada componente llama función tipada de `lib/api/contracts/<r>.contract.ts` con Zod request+response; MSW intercepta y resuelve contra JSON fixture; cambio front↔back = apagar MSW (`NEXT_PUBLIC_MOCK_API=false`), nada más.
 
 **Auth UX rules:**
 - Rutas públicas: `/` (Landing R001.C001), `/login`, `/register`, `/recovery`, `/legal/*`, `/pricing`, `/empresa`, `/contact`, `/soporte`, `/blog`, `/casos`, `/press`, `/carreras`, `/siku`.
@@ -158,6 +158,8 @@ SaaS global de entrenamiento deportivo. Unifica planificación, registro live, a
 - **Descartados:** `fixVersions`, `Issue color`, `Rank`, `Team`, `Metas`, `timetracking`, link types Polaris*/Discovery-Connected.
 - **Labels obligatorios (3-6/issue):** capa (`frontend/backend/both/infra/docs`) + fase (`fase-0..5`) + dominio (`auth/nav/dashboard/calendar/onboarding/checkout/settings/admin`) + row (`R001..R071`) + opcional transversal (`a11y/i18n/security/performance`) + tooling (`setup/ci-local/msw/zod`).
 - **Plantillas y reglas completas:** `frontend/docs/JIRA_TASK_SPEC.md`. Snippet de código en descripción obligatorio cuando: Task define contrato Zod nuevo · Story con Gherkin payload · Bug con stack trace · Enabler con config YAML/JSON.
+- **Patrón funcional cross-stack (Audio 4):** una **User Story funcional** agrupa N tasks distintas — `Technical Task (frontend)` + `Technical Task (backend)` + `Technical Task (connector)` + opcional `Enabler (CI/deploy)`. Las épicas se nombran por bloque funcional (`R001 Auth`, `R007 Dashboard`), NO por capa. Si una historia depende de otra completada, link `Blocks`.
+- **Carga masiva fallback:** si la creación issue-a-issue por MCP falla o es lenta, generar CSV bulk import (máx **250 issues/tanda**, plan B mencionado en Audio 4).
 
 ---
 
@@ -186,3 +188,6 @@ SaaS global de entrenamiento deportivo. Unifica planificación, registro live, a
 - Logout SIEMPRE → `/logout` server route → Landing público. Nunca directo a `/login`.
 - Admin Portal = subdomain separado (`admin.trainingview.dev`) en monorepo único. Login estricto anti-enum.
 - Bundle estático `trainingview-app/` (puertos 3000/5173) es referencia visual obsoleta post-Fase 2; el desarrollo activo es Next.js en :3100.
+- Admin portal (login estricto + UI + frames Figma específicos super-admin) NO implementado ni diseñado. Bloqueante para arrancar Fase admin: requiere (a) ruta `app/(auth-admin)/`, (b) frames Figma R-admin nuevos en `R001 A R007` u otra página dedicada, (c) Epic Jira dedicado.
+- Super-admin model NO está en `UserRoleSchema` actual (solo `platform_admin`). Añadir distinción super-admin vs admin normal cuando arranque trabajo admin: insertado vía script init DB · puede crear/eliminar otros admins · endpoints protegidos por super-admin.
+- Backoffice admin = desktop only (Audio 3 confirmado). No diseñar variantes mobile para admin.
