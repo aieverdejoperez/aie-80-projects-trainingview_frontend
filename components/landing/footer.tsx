@@ -1,46 +1,41 @@
-'use client';
-
 import Link from 'next/link';
-import { useState } from 'react';
-import { Icon } from '@/components/ui/icon';
 import { Logo } from '@/components/ui/logo';
 
-// CMP-R001.C001-LND-Footer — 4 columns + brand col + lang switcher + status pulse.
+// CMP-R001.C001-LND-Footer — réplica fiel del Figma 8454:6 / 8458:228.
+// h=460 · bg deep navy #142452 · pt-64 pb-32 px-80.
+// Cols (1280×260, gap 80): C1 brand (280) + 3 link cols (200 each).
+// Bot (1280×40): copyright + lang switcher.
 
-const COLUMNS = [
+const COLS = [
   {
-    title: 'Producto',
+    title: 'PRODUCTO',
     links: [
       { label: 'Funcionalidades', href: '/#producto' },
       { label: 'Pricing', href: '/pricing' },
-      { label: 'Deportes', href: '/#deportes' },
-      { label: 'SIKU AI', href: '/siku' },
-      { label: 'Train-Link', href: '/train-link' },
+      { label: 'Para deportistas', href: '/register?intent=athlete' },
+      { label: 'Para entrenadores', href: '/register?intent=coach' },
+      { label: 'Para clubs', href: '/contact?intent=club' },
+      { label: 'Integraciones', href: '/#deportes' },
     ],
   },
   {
-    title: 'Empresa',
+    title: 'EMPRESA',
     links: [
       { label: 'Sobre nosotros', href: '/empresa' },
+      { label: 'Equipo', href: '/empresa#equipo' },
       { label: 'Carreras', href: '/carreras' },
       { label: 'Casos de éxito', href: '/casos' },
-      { label: 'Prensa', href: '/press' },
-      { label: 'Blog', href: '/blog' },
+      { label: 'Press kit', href: '/press' },
+      { label: 'Contacto', href: '/contact' },
     ],
   },
   {
-    title: 'Soporte',
+    title: 'LEGAL & SOPORTE',
     links: [
       { label: 'Centro de ayuda', href: '/soporte' },
-      { label: 'Contacto', href: '/contact' },
-      { label: 'Estado del servicio', href: 'https://status.trainingview.dev' },
-    ],
-  },
-  {
-    title: 'Legal',
-    links: [
-      { label: 'Privacidad', href: '/legal/privacy' },
+      { label: 'Blog', href: '/blog' },
       { label: 'Términos', href: '/legal/terms' },
+      { label: 'Privacidad', href: '/legal/privacy' },
       { label: 'Cookies', href: '/legal/cookies' },
       { label: 'Aviso legal', href: '/legal/notice' },
     ],
@@ -48,37 +43,27 @@ const COLUMNS = [
 ];
 
 const SOCIALS = [
-  { label: 'Instagram', code: 'IG', href: 'https://instagram.com/trainingview' },
-  { label: 'X / Twitter', code: 'X', href: 'https://x.com/trainingview' },
-  { label: 'LinkedIn', code: 'LI', href: 'https://linkedin.com/company/trainingview' },
-  { label: 'YouTube', code: 'YT', href: 'https://youtube.com/@trainingview' },
+  { code: 'IG', label: 'Instagram', href: 'https://instagram.com/trainingview' },
+  { code: 'X', label: 'X / Twitter', href: 'https://x.com/trainingview' },
+  { code: 'LI', label: 'LinkedIn', href: 'https://linkedin.com/company/trainingview' },
+  { code: 'YT', label: 'YouTube', href: 'https://youtube.com/@trainingview' },
 ];
 
-const LANGS = ['ES', 'EN', 'CA'] as const;
-
 export function Footer() {
-  const [lang, setLang] = useState<(typeof LANGS)[number]>('ES');
-
   return (
     <footer
-      className="relative overflow-hidden bg-[#0A0E1F] py-16 text-white"
+      className="flex h-[460px] flex-col bg-[#142452] px-[80px] pb-[32px] pt-[64px] text-white"
       data-component-id="CMP-R001.C001-LND-Footer"
+      data-figma-node="8458:228"
     >
-      <div
-        className="pointer-events-none absolute inset-0 opacity-50"
-        style={{
-          backgroundImage:
-            'radial-gradient(40% 60% at 12% 0%, color-mix(in oklch, var(--color-primary) 30%, transparent), transparent 60%)',
-        }}
-        aria-hidden="true"
-      />
-      <div className="relative mx-auto grid max-w-[1280px] grid-cols-[1.3fr_repeat(4,1fr)] gap-10 px-14">
-        <div className="flex flex-col gap-5">
+      <div className="flex h-[260px] w-[1280px] gap-[80px]">
+        <div className="flex h-[260px] w-[280px] flex-col gap-[16px]">
           <Logo variant="horizontal" size={26} tone="inverse" />
-          <p className="max-w-[240px] text-[13px] leading-[1.55] text-white/65">
-            Plataforma deportiva integral. Entrena, conecta y crece — todo en un mismo lugar.
+          <p className="h-[80px] w-[280px] text-[13px] text-white/70">
+            Tu entrenamiento deportivo, inteligente y conectado. Planifica, registra, analiza y
+            conecta.
           </p>
-          <div className="flex gap-2">
+          <div className="flex items-start gap-[12px]">
             {SOCIALS.map((s) => (
               <a
                 key={s.code}
@@ -86,7 +71,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={s.label}
-                className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-white/8 text-[11px] font-semibold transition-colors duration-150 ease-out hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]/50"
+                className="relative flex h-[44px] w-[44px] items-center justify-center rounded-[6px] bg-white/15 text-[10px] font-bold text-white transition-colors duration-150 ease-out hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 {s.code}
               </a>
@@ -94,59 +79,31 @@ export function Footer() {
           </div>
         </div>
 
-        {COLUMNS.map((col) => (
-          <nav key={col.title} aria-label={col.title}>
-            <h4 className="mb-4 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/50">
-              {col.title}
-            </h4>
-            <ul className="flex flex-col gap-2.5">
-              {col.links.map((l) => (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    className="text-[13px] text-white/75 transition-colors duration-150 ease-out hover:text-white focus-visible:outline-none focus-visible:underline"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        {COLS.map((col) => (
+          <nav key={col.title} aria-label={col.title} className="flex h-[260px] w-[200px] flex-col gap-[14px]">
+            <p className="text-[13px] font-bold text-white">{col.title}</p>
+            {col.links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="text-[13px] text-white/75 transition-colors duration-150 ease-out hover:text-white focus-visible:underline focus-visible:outline-none"
+              >
+                {l.label}
+              </Link>
+            ))}
           </nav>
         ))}
       </div>
 
-      <div className="relative mx-auto mt-14 flex max-w-[1280px] flex-wrap items-center justify-between gap-4 border-t border-white/10 px-14 pt-7 text-[12px] text-white/55">
-        <div className="flex items-center gap-3">
-          <span>© 2026 VERDEJO PEREZ AIE · CIF [TBD]</span>
-          <span className="hidden h-4 w-px bg-white/15 sm:inline-block" />
-          <span className="flex items-center gap-1.5">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inset-0 rounded-full bg-[color:var(--color-accent)] opacity-50 motion-safe:animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[color:var(--color-accent)]" />
-            </span>
-            Todos los servicios operativos
-          </span>
-        </div>
-        <fieldset
-          className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1"
-          aria-label="Idioma"
-        >
-          {LANGS.map((code) => (
-            <button
-              key={code}
-              type="button"
-              onClick={() => setLang(code)}
-              aria-pressed={code === lang}
-              className={`min-w-[36px] rounded-full px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] transition-colors duration-150 ease-out ${
-                code === lang
-                  ? 'bg-white/15 text-white'
-                  : 'text-white/55 hover:text-white'
-              }`}
-            >
-              {code}
-            </button>
-          ))}
-        </fieldset>
+      <div className="h-px w-[1280px] bg-white/10" />
+
+      <div className="flex h-[40px] w-[1280px] items-center justify-between pt-[24px] text-[12px]">
+        <p className="text-white/60">
+          © 2026 VERDEJO PEREZ AIE · CIF [TBD] · Todos los derechos reservados
+        </p>
+        <p className="font-medium text-white/70">
+          🌐&nbsp;&nbsp;ES&nbsp;&nbsp;·&nbsp;&nbsp;EN&nbsp;&nbsp;·&nbsp;&nbsp;CA
+        </p>
       </div>
     </footer>
   );

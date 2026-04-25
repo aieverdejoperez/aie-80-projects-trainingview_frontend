@@ -40,6 +40,12 @@ const PUBLIC_PREFIXES = [
 
 const AUTH_COOKIE = 'tv_mock_auth';
 
+// 301 alias: PRD §21 usa `/help` mientras CLAUDE.md y frontend usan `/soporte`.
+// Resolución 2026-04-25: `/soporte` canónica, `/help/*` redirect 301 a `/soporte/*`.
+const ALIAS_REDIRECTS_301: Record<string, string> = {
+  '/help': '/soporte',
+};
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -49,6 +55,15 @@ export function middleware(request: NextRequest) {
     pathname.includes('.')
   ) {
     return NextResponse.next();
+  }
+
+  for (const [from, to] of Object.entries(ALIAS_REDIRECTS_301)) {
+    if (pathname === from || pathname.startsWith(`${from}/`)) {
+      const target = pathname.replace(from, to);
+      const url = new URL(target, request.url);
+      url.search = request.nextUrl.search;
+      return NextResponse.redirect(url, 301);
+    }
   }
 
   const authCookie = request.cookies.get(AUTH_COOKIE)?.value;
