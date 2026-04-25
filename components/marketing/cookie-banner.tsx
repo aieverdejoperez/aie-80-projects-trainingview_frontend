@@ -1,0 +1,277 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import {
+  type ConsentState,
+  type CookieKey,
+  COOKIE_CATEGORIES,
+  DEFAULT_CONSENT,
+  REJECT_ALL_CONSENT,
+} from '@/lib/data/cookies';
+
+// CMP-LND-CookieBanner — réplica fiel del Figma 8454:26 (default) + 8454:30 (expanded modal).
+// Banner: 1280×84 fixed bottom-center z-60. Modal: 720×620 centered z-70 con overlay.
+// Persistencia: cookie tv_consent + localStorage fallback.
+
+const COOKIE_NAME = 'tv_consent';
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+
+function readConsent(): ConsentState | null {
+  if (typeof document === 'undefined') return null;
+  const m = document.cookie.match(new RegExp(`(?:^|; )${COOKIE_NAME}=([^;]*)`));
+  if (!m) return null;
+  try {
+    return JSON.parse(decodeURIComponent(m[1])) as ConsentState;
+  } catch {
+    return null;
+  }
+}
+
+function writeConsent(c: ConsentState) {
+  if (typeof document === 'undefined') return;
+  const value = encodeURIComponent(JSON.stringify(c));
+  document.cookie = `${COOKIE_NAME}=${value}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax`;
+  try {
+    window.dispatchEvent(new CustomEvent('tv:consent-updated', { detail: c }));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function CookieBanner() {
+  const [consent, setConsent] = useState<ConsentState | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [draft, setDraft] = useState<ConsentState>(DEFAULT_CONSENT);
+
+  useEffect(() => {
+    const c = readConsent();
+    setConsent(c);
+    setDraft(c ?? DEFAULT_CONSENT);
+    setHydrated(true);
+  }, []);
+
+  if (!hydrated || consent !== null) return null;
+
+  function commit(next: ConsentState) {
+    const finalState = { ...next, decidedAt: new Date().toISOString() } as ConsentState;
+    writeConsent(finalState);
+    setConsent(finalState);
+    setModalOpen(false);
+  }
+
+  function handleAcceptEssentials() {
+    commit(REJECT_ALL_CONSENT);
+  }
+
+  function handleSavePreferences() {
+    commit(draft);
+  }
+
+  return (
+    <>
+      <div
+        className="fixed inset-x-0 bottom-[16px] z-[60] flex justify-center px-[80px]"
+        data-component-id="CMP-LND-CookieBanner"
+        data-figma-node="8454:26"
+      >
+        <div
+          role="region"
+          aria-label="Aviso de cookies"
+          className="flex h-[84px] w-[1280px] items-center gap-[24px] rounded-[16px] border border-[#e5e5e5] bg-white px-[24px] py-[20px]"
+          style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.15)' }}
+        >
+          <span aria-hidden="true" className="text-[24px]">
+            🍪
+          </span>
+          <div className="flex flex-1 flex-col gap-[2px]">
+            <p className="text-[14px] font-bold text-[#1e3575]">Usamos solo cookies esenciales</p>
+            <p className="text-[12px] text-[#404040]">
+              Ni tracking, ni analítica con cookies. Plausible Analytics sin cookies.{' '}
+              <Link
+                href="/legal/cookies"
+                className="text-[#0d9488] underline underline-offset-2 hover:text-[#0F7570]"
+              >
+                Lee nuestra política
+              </Link>
+              .
+            </p>
+          </div>
+          <div className="flex items-center gap-[8px]">
+            <button
+              type="button"
+              onClick={handleAcceptEssentials}
+              className="flex h-[40px] w-[160px] items-center justify-center rounded-[8px] bg-[#1e3575] text-[13px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#0F1E4D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+            >
+              Aceptar esenciales
+            </button>
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="flex h-[40px] w-[140px] items-center justify-center rounded-[8px] border border-[#e5e5e5] bg-white text-[13px] font-semibold text-[#1e3575] transition-colors duration-150 ease-out hover:border-[#1e3575]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+            >
+              Personalizar
+            </button>
+            <Link
+              href="/legal/cookies"
+              className="flex h-[40px] w-[120px] items-center justify-center rounded-[8px] text-[13px] font-semibold text-[#1e3575] transition-colors duration-150 ease-out hover:bg-[#fbfbf9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+            >
+              Más info →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {modalOpen && (
+        <CookieModal
+          draft={draft}
+          onChange={(key, value) => setDraft({ ...draft, [key]: value })}
+          onClose={() => setModalOpen(false)}
+          onRejectAll={() => commit(REJECT_ALL_CONSENT)}
+          onSave={handleSavePreferences}
+        />
+      )}
+    </>
+  );
+}
+
+interface CookieModalProps {
+  draft: ConsentState;
+  onChange: (key: Exclude<CookieKey, 'necessary'>, value: boolean) => void;
+  onClose: () => void;
+  onRejectAll: () => void;
+  onSave: () => void;
+}
+
+function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieModalProps) {
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 px-[16px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cookie-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      data-component-id="CMP-LND-CookieModal"
+      data-figma-node="8454:30"
+    >
+      <div
+        className="flex w-[720px] max-w-full flex-col rounded-[20px] bg-white p-[32px]"
+        style={{ boxShadow: '0 24px 64px rgba(0,0,0,0.20)' }}
+      >
+        <div className="flex items-start justify-between">
+          <div className="flex flex-col gap-[4px]">
+            <h2
+              id="cookie-modal-title"
+              className="font-[family-name:var(--font-display)] text-[22px] font-bold text-[#1e3575]"
+            >
+              Personaliza tus cookies
+            </h2>
+            <p className="text-[13px] text-[#737373]">
+              Actualmente solo usamos cookies esenciales.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[#fbfbf9] text-[14px] text-[#404040] transition-colors duration-150 ease-out hover:bg-[#e5e5e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+          >
+            ✕
+          </button>
+        </div>
+
+        <ul className="mt-[24px] flex flex-col gap-[12px]">
+          {COOKIE_CATEGORIES.map((cat) => {
+            const isLocked = cat.locked;
+            const isOn = isLocked ? true : draft[cat.key];
+            return (
+              <li
+                key={cat.key}
+                className="flex items-center gap-[16px] rounded-[10px] bg-[#fbfbf9] p-[20px]"
+                data-component-id="CMP-LND-CookieCategoryRow"
+              >
+                <div className="flex flex-1 flex-col gap-[6px]">
+                  <div className="flex items-center gap-[8px]">
+                    <span className="text-[14px] font-bold text-[#1e3575]">{cat.title}</span>
+                    <span
+                      className={`flex h-[20px] items-center rounded-[10px] px-[8px] text-[10px] font-bold ${cat.badge.tone === 'mint' ? 'bg-[#5eead4] text-[#142452]' : 'bg-[#e5e5e5] text-[#404040]'}`}
+                    >
+                      {cat.badge.label}
+                    </span>
+                  </div>
+                  <p className="text-[12px] leading-[1.5] text-[#404040]">{cat.description}</p>
+                </div>
+                <Toggle
+                  state={isLocked ? 'locked' : isOn ? 'on' : 'off'}
+                  ariaLabel={`Activar/desactivar ${cat.title}`}
+                  onChange={(next) => {
+                    if (isLocked) return;
+                    onChange(cat.key as Exclude<CookieKey, 'necessary'>, next);
+                  }}
+                />
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-[24px] flex items-center justify-between">
+          <Link
+            href="/legal/cookies"
+            className="text-[12px] font-semibold text-[#1e3575] hover:underline"
+          >
+            Política cookies →
+          </Link>
+          <div className="flex items-center gap-[8px]">
+            <button
+              type="button"
+              onClick={onRejectAll}
+              className="flex h-[40px] w-[140px] items-center justify-center rounded-[8px] border border-[#e5e5e5] bg-white text-[13px] font-semibold text-[#404040] transition-colors duration-150 ease-out hover:border-[#1e3575]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+            >
+              Rechazar todo
+            </button>
+            <button
+              type="button"
+              onClick={onSave}
+              className="flex h-[40px] w-[200px] items-center justify-center rounded-[8px] bg-[#1e3575] text-[13px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#0F1E4D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+            >
+              Guardar preferencias
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Toggle({ state, onChange, ariaLabel }: { state: 'on' | 'off' | 'locked'; onChange?: (next: boolean) => void; ariaLabel: string }) {
+  const isOn = state === 'on' || state === 'locked';
+  const isLocked = state === 'locked';
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isOn}
+      aria-disabled={isLocked}
+      aria-label={ariaLabel}
+      onClick={() => onChange?.(!isOn)}
+      disabled={isLocked}
+      className={`relative inline-flex h-[24px] w-[44px] shrink-0 items-center rounded-[12px] p-[2px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40 ${isOn ? 'bg-[#0d9488]' : 'bg-[#e5e5e5]'} ${isLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+    >
+      <span
+        className="block h-[20px] w-[20px] rounded-[10px] bg-white transition-transform duration-150 ease-out"
+        style={{ transform: isOn ? 'translateX(20px)' : 'translateX(0)' }}
+      />
+    </button>
+  );
+}

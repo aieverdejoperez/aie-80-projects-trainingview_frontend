@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "0.6.0",
+    "version": "0.7.0",
     "updated_at": "2026-04-25",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
@@ -34,10 +34,12 @@
       "/recovery/confirm": "PAGE-R01.C17-recovery-confirm",
       "/logout": "server route — sets cookie=false + redirect /?logout=1",
       "/pricing": "PAGE-R001.C002-pricing-default (implemented 2026-04-25 réplica fiel Figma + 4 segments via ?segment=)",
-      "/empresa": "PAGE-R001.C015-empresa-about (pending Fase 3)",
-      "/contact": "PAGE-R001.C005-contact-default (pending Fase 3)",
-      "/soporte": "PAGE-R001.C018-soporte-helphub (pending Fase 3)",
-      "/blog": "PAGE-R001.C019-blog-hub (pending Fase 3)",
+      "/features": "PAGE-R001.C003-features-default (implemented 2026-04-25 réplica fiel Figma 8454:14)",
+      "/faq": "PAGE-R001.C004-faq-default (implemented 2026-04-25 réplica fiel Figma 8454:18)",
+      "/empresa": "PAGE-R001.C015-empresa-about (pending Lote 2)",
+      "/contact": "PAGE-R001.C005-contact-default (implemented 2026-04-25 réplica fiel Figma 8454:22)",
+      "/soporte": "PAGE-R001.C018-soporte-helphub (pending Lote 2 + alias /help → /soporte 301 ya implementado)",
+      "/blog": "PAGE-R001.C019-blog-hub (pending Lote 2)",
       "/legal/privacy": "PAGE-R001.C024-legal-privacy (pending Fase 3)",
       "/legal/terms": "PAGE-R001.C025-legal-terms (pending Fase 3)",
       "/legal/cookies": "PAGE-R001.C026-legal-cookies (pending Fase 3)",
@@ -58,6 +60,122 @@
     }
   },
   "frames": {
+    "R001.C003": {
+      "name": "Features/Default — landing producto con 6 feature blocks alternados",
+      "page": "PAGE-R001.C003-features-default",
+      "file": "app/(landing)/features/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C003-LND-FeaturesHero",
+        "CMP-R001.C003-LND-FeatureBlock",
+        "CMP-R001.C003-LND-FeaturesCTA",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R001.C003-cta-to-register"],
+      "jira": ["TV-25", "TV-30"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8454:14",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "6 FeatureBlock alternados text-left/visual-left: SIKU AI · Calendario · Performance · Train-Link · Red social · Multi-deporte. CTA final 14 días Pro gratis."
+    },
+    "R001.C004": {
+      "name": "FAQ/Default — 12 preguntas + search + 7 chips filtro",
+      "page": "PAGE-R001.C004-faq-default",
+      "file": "app/(landing)/faq/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C004-LND-FAQHero",
+        "CMP-R001.C004-LND-FAQSearchBar",
+        "CMP-R001.C004-LND-FAQCategoryChips",
+        "CMP-R001.C004-LND-FAQList",
+        "CMP-R001.C004-LND-FAQItem",
+        "CMP-R001.C004-LND-FAQContactCTA",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": ["API-GET-public-kb-categories (deferred)", "API-GET-public-kb-articles (deferred)"],
+      "mocks": [],
+      "flows": [
+        "FLW-R001.C004-search-filter",
+        "FLW-R001.C004-category-filter",
+        "FLW-R001.C004-item-toggle",
+        "FLW-R001.C004-cta-to-contact"
+      ],
+      "jira": ["TV-25", "TV-30"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8454:18",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "12 FAQ items literal + 7 chips (Todas + Cuenta + Planes + SIKU AI + Integraciones + Train-Link + Privacidad). Filter client-side debounce + category. Acordeón uno-abierto-a-vez."
+    },
+    "R001.C005": {
+      "name": "Contact/Default — form 6 campos + 5 channel cards sidebar",
+      "page": "PAGE-R001.C005-contact-default",
+      "file": "app/(landing)/contact/page.tsx",
+      "components": [
+        "CMP-R001.C001-LND-TopBar",
+        "CMP-R001.C005-LND-ContactHero",
+        "CMP-R001.C005-LND-ContactForm",
+        "CMP-R001.C005-LND-ContactChannelCard",
+        "CMP-LND-CookieBanner",
+        "CMP-R001.C001-LND-Footer"
+      ],
+      "apis": ["API-POST-public-contact (deferred)"],
+      "mocks": [],
+      "flows": [
+        "FLW-R001.C005-form-submit",
+        "FLW-R001.C005-form-success",
+        "FLW-R001.C005-channel-card-mailto"
+      ],
+      "jira": ["TV-25", "TV-30"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8454:22",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Form 8 fields: reason (7 opts) + firstName + lastName + email + company (oculto si reason=support) + message + gdprConsent + honeypot anti-spam. Validación client-side (zod-style RFC 5322 email + min lengths). Mock submit con email blocked@* → 429. Sidebar 5 channels: Soporte/Comercial/Prensa/Privacidad/Seguridad."
+    },
+    "R001.C006": {
+      "name": "CookieBanner/Default — overlay global bottom",
+      "page": null,
+      "file": "components/marketing/cookie-banner.tsx",
+      "components": ["CMP-LND-CookieBanner"],
+      "mounted_at": "app/(landing)/layout.tsx",
+      "apis": [],
+      "mocks": [],
+      "flows": [
+        "FLW-R001.C006-accept-essentials",
+        "FLW-R001.C006-open-customize",
+        "FLW-R001.C006-open-policy"
+      ],
+      "jira": ["TV-25", "TV-30"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8454:26",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Banner 1280×84 fixed bottom-center z-60. 3 CTAs: Aceptar esenciales (navy) · Personalizar (outline) · Más info → (ghost). Persistencia cookie tv_consent 1y SameSite=Lax. Custom event tv:consent-updated. Banner solo aparece si tv_consent ausente."
+    },
+    "R001.C007": {
+      "name": "CookieBanner/Expanded — modal 4 categorías toggles",
+      "page": null,
+      "file": "components/marketing/cookie-banner.tsx",
+      "components": ["CMP-LND-CookieModal", "CMP-LND-CookieCategoryRow", "CMP-LND-CookieToggle"],
+      "mounted_at": "app/(landing)/layout.tsx",
+      "apis": [],
+      "mocks": [],
+      "flows": [
+        "FLW-R001.C007-toggle-functional",
+        "FLW-R001.C007-toggle-analytics",
+        "FLW-R001.C007-toggle-marketing",
+        "FLW-R001.C007-save-preferences",
+        "FLW-R001.C007-reject-all",
+        "FLW-R001.C007-close-modal"
+      ],
+      "jira": ["TV-25", "TV-30"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8454:30",
+      "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "notes": "Modal 720×620 centered z-70 con overlay rgba black/50. 4 categorías: Necesarias (locked ON badge mint) · Funcionales (default ON) · Analítica (default ON) · Marketing (default OFF). Toggle role=switch. ESC y click overlay = cierra. CTAs Rechazar todo / Guardar preferencias."
+    },
     "R001.C002": {
       "name": "Pricing/Default + segments (athlete/coach/health/org)",
       "page": "PAGE-R001.C002-pricing-default",

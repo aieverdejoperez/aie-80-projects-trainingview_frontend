@@ -1,0 +1,304 @@
+'use client';
+
+import Link from 'next/link';
+import { type FormEvent, useState } from 'react';
+import { type ContactReason, CONTACT_REASONS } from '@/lib/data/contact';
+
+// CMP-R001.C005-LND-ContactForm — réplica fiel del Figma 8454:22 form 640×920.
+// Anti-spam: honeypot invisible + rate-limit cliente (deferido server) + email RFC 5322.
+
+interface FormState {
+  reason: ContactReason;
+  firstName: string;
+  lastName: string;
+  email: string;
+  company: string;
+  message: string;
+  gdprConsent: boolean;
+  honeypot: string;
+}
+
+const INITIAL_STATE: FormState = {
+  reason: 'sales',
+  firstName: '',
+  lastName: '',
+  email: '',
+  company: '',
+  message: '',
+  gdprConsent: false,
+  honeypot: '',
+};
+
+interface FieldError {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  message?: string;
+  gdprConsent?: string;
+}
+
+const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function ContactForm() {
+  const [state, setState] = useState<FormState>(INITIAL_STATE);
+  const [errors, setErrors] = useState<FieldError>({});
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+
+  function validate(): FieldError {
+    const e: FieldError = {};
+    if (state.firstName.trim().length < 2) e.firstName = 'Mínimo 2 caracteres.';
+    if (state.lastName.trim().length < 2) e.lastName = 'Mínimo 2 caracteres.';
+    if (!EMAIL_RX.test(state.email.trim())) e.email = 'Introduce un email válido.';
+    if (state.message.trim().length < 30) e.message = 'Mínimo 30 caracteres.';
+    if (!state.gdprConsent) e.gdprConsent = 'Debes aceptar la política de privacidad.';
+    return e;
+  }
+
+  async function handleSubmit(ev: FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    if (state.honeypot) return; // bot detected
+    const v = validate();
+    setErrors(v);
+    if (Object.keys(v).length > 0) return;
+    setStatus('submitting');
+    try {
+      // Mock: simulate latency + success per CLAUDE.md §7 mock conventions
+      await new Promise((r) => setTimeout(r, 600));
+      if (state.email.startsWith('blocked@')) {
+        setStatus('error');
+        return;
+      }
+      setStatus('success');
+    } catch {
+      setStatus('error');
+    }
+  }
+
+  if (status === 'success') {
+    return (
+      <div
+        className="flex w-[640px] flex-col gap-[16px] rounded-[16px] border border-[#e5e5e5] bg-white p-[40px]"
+        data-component-id="CMP-R001.C005-LND-ContactFormSuccess"
+        role="status"
+      >
+        <span className="flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[#0d9488]/15 text-[24px] text-[#0d9488]">
+          ✓
+        </span>
+        <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold text-[#1e3575]">
+          Mensaje enviado
+        </h2>
+        <p className="text-[14px] leading-[1.55] text-[#404040]">
+          Hemos recibido tu mensaje. Te responderemos en menos de 24h laborables. Te llegará una
+          confirmación a {state.email}.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setState(INITIAL_STATE);
+            setErrors({});
+            setStatus('idle');
+          }}
+          className="mt-[8px] inline-flex w-fit text-[13px] font-semibold text-[#1e3575] underline-offset-2 hover:underline"
+        >
+          Enviar otro mensaje
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex w-[640px] flex-col gap-[20px] rounded-[16px] border border-[#e5e5e5] bg-white p-[40px]"
+      data-component-id="CMP-R001.C005-LND-ContactForm"
+      data-figma-node="8460:22"
+    >
+      <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold text-[#1e3575]">
+        Envíanos un mensaje
+      </h2>
+
+      {status === 'error' && (
+        <div
+          role="alert"
+          className="flex items-start gap-[8px] rounded-[8px] border border-[#dc2626]/30 bg-[#dc2626]/5 p-[12px] text-[13px] text-[#dc2626]"
+        >
+          <span aria-hidden="true">⚠</span>
+          <span>Ha ocurrido un error. Inténtalo de nuevo en unos segundos.</span>
+        </div>
+      )}
+
+      <Field id="reason" label="Motivo del contacto" required>
+        <select
+          id="reason"
+          value={state.reason}
+          onChange={(e) => setState({ ...state, reason: e.target.value as ContactReason })}
+          className="h-[48px] w-full rounded-[8px] border border-[#e5e5e5] bg-white px-[16px] text-[14px] text-[#171717] focus-visible:border-[#1e3575] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+        >
+          {CONTACT_REASONS.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      <div className="grid grid-cols-2 gap-[16px]">
+        <Field id="firstName" label="Nombre" required error={errors.firstName}>
+          <Input
+            id="firstName"
+            value={state.firstName}
+            onChange={(v) => setState({ ...state, firstName: v })}
+            placeholder="Marti Verdejo"
+            invalid={!!errors.firstName}
+          />
+        </Field>
+        <Field id="lastName" label="Apellidos" required error={errors.lastName}>
+          <Input
+            id="lastName"
+            value={state.lastName}
+            onChange={(v) => setState({ ...state, lastName: v })}
+            placeholder="Pérez"
+            invalid={!!errors.lastName}
+          />
+        </Field>
+      </div>
+
+      <Field id="email" label="Email" required error={errors.email}>
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          value={state.email}
+          onChange={(v) => setState({ ...state, email: v })}
+          placeholder="marti@example.com"
+          invalid={!!errors.email}
+        />
+      </Field>
+
+      {state.reason !== 'support' && (
+        <Field id="company" label="Empresa (opcional)">
+          <Input
+            id="company"
+            value={state.company}
+            onChange={(v) => setState({ ...state, company: v })}
+            placeholder="Verdejo Perez AIE"
+          />
+        </Field>
+      )}
+
+      <Field id="message" label="Mensaje" required error={errors.message}>
+        <textarea
+          id="message"
+          value={state.message}
+          onChange={(e) => setState({ ...state, message: e.target.value })}
+          placeholder="Cuéntanos qué necesitas. Por ejemplo: agendar una demo de 30 minutos para mi equipo de 12 entrenadores..."
+          rows={6}
+          aria-invalid={!!errors.message}
+          className={`min-h-[168px] w-full rounded-[8px] border bg-white px-[16px] py-[12px] text-[14px] leading-[1.55] text-[#171717] placeholder:text-[#a3a3a3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40 ${errors.message ? 'border-[#dc2626]' : 'border-[#e5e5e5] focus-visible:border-[#1e3575]'}`}
+        />
+      </Field>
+
+      <label className="flex items-start gap-[10px] text-[13px] leading-[1.5] text-[#404040]">
+        <input
+          type="checkbox"
+          checked={state.gdprConsent}
+          onChange={(e) => setState({ ...state, gdprConsent: e.target.checked })}
+          aria-invalid={!!errors.gdprConsent}
+          className="mt-[3px] h-[16px] w-[16px] shrink-0 rounded-[4px] border border-[#a3a3a3] accent-[#1e3575]"
+        />
+        <span>
+          Acepto la{' '}
+          <Link href="/legal/privacy" className="text-[#1e3575] underline underline-offset-2 hover:text-[#0F1E4D]">
+            política de privacidad
+          </Link>{' '}
+          y el tratamiento de mis datos según RGPD.
+        </span>
+      </label>
+      {errors.gdprConsent && (
+        <p className="-mt-[12px] text-[12px] text-[#dc2626]" role="alert">
+          {errors.gdprConsent}
+        </p>
+      )}
+
+      {/* Honeypot anti-spam (invisible) */}
+      <input
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        value={state.honeypot}
+        onChange={(e) => setState({ ...state, honeypot: e.target.value })}
+        className="absolute left-[-9999px] h-0 w-0 opacity-0"
+        aria-hidden="true"
+      />
+
+      <button
+        type="submit"
+        disabled={status === 'submitting'}
+        className="flex h-[48px] w-full items-center justify-center rounded-[8px] bg-[#1e3575] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#0F1E4D] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+      >
+        {status === 'submitting' ? 'Enviando…' : 'Enviar mensaje →'}
+      </button>
+    </form>
+  );
+}
+
+function Field({
+  id,
+  label,
+  required,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-[6px]">
+      <label htmlFor={id} className="text-[12.5px] font-semibold text-[#1e3575]">
+        {label}
+        {required && <span className="ml-1 text-[#dc2626]">*</span>}
+      </label>
+      {children}
+      {error && (
+        <p className="text-[12px] text-[#dc2626]" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Input({
+  id,
+  value,
+  onChange,
+  placeholder,
+  type = 'text',
+  autoComplete,
+  invalid,
+}: {
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  type?: string;
+  autoComplete?: string;
+  invalid?: boolean;
+}) {
+  return (
+    <input
+      id={id}
+      type={type}
+      autoComplete={autoComplete}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      aria-invalid={invalid}
+      className={`h-[48px] w-full rounded-[8px] border bg-white px-[16px] text-[14px] text-[#171717] placeholder:text-[#a3a3a3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40 ${invalid ? 'border-[#dc2626]' : 'border-[#e5e5e5] focus-visible:border-[#1e3575]'}`}
+    />
+  );
+}

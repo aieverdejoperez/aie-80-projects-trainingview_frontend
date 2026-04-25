@@ -28,6 +28,8 @@ const PUBLIC_PREFIXES = [
   '/recovery',
   '/legal',
   '/pricing',
+  '/features',
+  '/faq',
   '/empresa',
   '/contact',
   '/soporte',
