@@ -18,6 +18,12 @@ import verifyEmailSuccess from './fixtures/auth/verify-email-success.json';
 import recoverySent from './fixtures/auth/recovery-sent.json';
 import recoveryConfirmSuccess from './fixtures/auth/recovery-confirm-success.json';
 import twoFaVerifySuccess from './fixtures/auth/2fa-verify-success.json';
+import onboardingProgressEmpty from './fixtures/onboarding/progress-empty.json';
+import onboardingSaveStep from './fixtures/onboarding/save-step-success.json';
+import onboardingSkip from './fixtures/onboarding/skip-success.json';
+import onboardingSkipStep from './fixtures/onboarding/skip-step-success.json';
+import onboardingComplete from './fixtures/onboarding/complete-success.json';
+import onboardingOauthGarmin from './fixtures/onboarding/oauth-start-garmin.json';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
@@ -329,5 +335,65 @@ export const handlers = [
       return HttpResponse.json({ error: 'invalid_code' }, { status: 400 });
     }
     return HttpResponse.json(twoFaVerifySuccess);
+  }),
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // R004 — ONBOARDING ATLETA
+  // ═══════════════════════════════════════════════════════════════════════
+
+  // ─── API-GET-onboarding-progress ─────────────────────────────────────
+  http.get(`${API}/onboarding/progress`, () => HttpResponse.json(onboardingProgressEmpty)),
+
+  // ─── API-PUT-onboarding-step/:step ───────────────────────────────────
+  // Acepta perfil|deportes|nivel|objetivos|preferencias. El backend real validará Zod
+  // por step; el mock siempre devuelve éxito. Awarded badges en perfil + preferencias.
+  http.put(`${API}/onboarding/step/:step`, ({ params }) => {
+    const step = String(params.step);
+    const next: Record<string, string | null> = {
+      perfil: 'deportes',
+      deportes: 'nivel',
+      nivel: 'objetivos',
+      objetivos: 'preferencias',
+      preferencias: null,
+    };
+    const badges =
+      step === 'perfil'
+        ? [{ code: 'profile_complete', points: 15 }]
+        : [];
+    return HttpResponse.json({
+      ...onboardingSaveStep,
+      step,
+      next_step: next[step] ?? null,
+      awarded_badges: badges,
+    });
+  }),
+
+  // ─── API-POST-onboarding-skip ────────────────────────────────────────
+  http.post(`${API}/onboarding/skip`, () => HttpResponse.json(onboardingSkip)),
+
+  // ─── API-POST-onboarding-skip-step ───────────────────────────────────
+  http.post(`${API}/onboarding/skip-step`, async ({ request }) => {
+    const body = (await request.json()) as { step?: string };
+    const step = body?.step ?? 'deportes';
+    const next: Record<string, string | null> = {
+      deportes: 'nivel',
+      nivel: 'objetivos',
+      objetivos: 'preferencias',
+      preferencias: null,
+    };
+    return HttpResponse.json({ ...onboardingSkipStep, step, next_step: next[step] ?? null });
+  }),
+
+  // ─── API-POST-onboarding-complete ────────────────────────────────────
+  http.post(`${API}/onboarding/complete`, () => HttpResponse.json(onboardingComplete)),
+
+  // ─── API-POST-onboarding-integrations-oauth-start ────────────────────
+  http.post(`${API}/onboarding/integrations/oauth-start`, async ({ request }) => {
+    const body = (await request.json()) as { provider?: string };
+    return HttpResponse.json({
+      ...onboardingOauthGarmin,
+      redirect_url: `/onboarding/integraciones/callback?provider=${body?.provider ?? 'garmin'}&code=mock-success&state=mock`,
+      state: `mock-${body?.provider ?? 'garmin'}-${Date.now().toString(36)}`,
+    });
   }),
 ];

@@ -41,12 +41,16 @@ export function RegisterStep3() {
     setSubmitting(true);
     if (intent) setInitialIntent(intent);
     // En backend real: PATCH /users/me { initial_intent }. En mock no hace falta.
-    // Limpia store y navega al dashboard. Cookie auth ya seteada en Step 2.
+    // Cookie auth ya seteada en Step 2. R004 onboarding atleta — primer paso obligatorio
+    // antes del Dashboard. CRITICO: navegar PRIMERO y luego limpiar el store; si
+    // resetamos antes, el useEffect detecta `!email` y dispara router.replace('/register'),
+    // que combinado con la cookie auth termina aterrizando en /inicio (bug observado).
     setTimeout(() => {
-      reset();
-      router.push('/inicio');
+      router.push('/onboarding/bienvenida');
       router.refresh();
-    }, 250);
+      // Reset diferido tras pintar la nueva ruta para evitar la race condition.
+      setTimeout(() => reset(), 600);
+    }, 200);
   }
 
   if (!email) return null;

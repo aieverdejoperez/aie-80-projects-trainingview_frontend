@@ -109,10 +109,13 @@ export function middleware(request: NextRequest) {
   //   /register/welcome (R002.C008) — Step 3 personalización tras email verify.
   //   /register/sso (R002.C009) — completion form SSO; cookie se setea al final de la fase.
   //   /login/sso (R002.C010) — callback flow login; cookie se setea entre verifying y redirect a /inicio.
+  //   /onboarding/* (R004.Cnnn) — wizard atleta post-registro; protegido pero accesible
+  //   con cookie auth (la ruta se trata como app autenticada, NO como public/login).
   const isPostAuthAllowedStep =
     pathname === '/register/welcome' ||
     pathname === '/register/sso' ||
-    pathname === '/login/sso';
+    pathname === '/login/sso' ||
+    pathname.startsWith('/onboarding');
   if (
     isAuth &&
     !isPostAuthAllowedStep &&

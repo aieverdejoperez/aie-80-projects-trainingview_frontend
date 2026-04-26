@@ -1,0 +1,14 @@
+{
+  "current_step": "bienvenida",
+  "total_steps": 6,
+  "is_completed": false,
+  "skipped_at": null,
+  "completed_at": null,
+  "responses": {
+    "perfil": null,
+    "deportes": null,
+    "nivel": null,
+    "objetivos": null,
+    "preferencias": null
+  }
+}

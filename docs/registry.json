@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "version": "0.8.0",
-    "updated_at": "2026-04-25",
+    "version": "0.9.0",
+    "updated_at": "2026-04-26",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
     "related": {
@@ -884,97 +884,176 @@
       "notes": "Datos VERDEJO PEREZ AIE (CIF + dirección + registro mercantil). DPO contact privacy@trainingview.com."
     },
     "R004.C001": {
-      "name": "Onboarding atleta — Welcome-Atleta (RN-A-000)",
-      "page": "PAGE-R004.C001-onboarding-welcome-atleta",
-      "file": "app/(onboarding)/onboarding/page.tsx",
+      "name": "Onboarding atleta — Step 1 Bienvenida (RN-A-000)",
+      "page": "PAGE-R004.C001-onboarding-bienvenida",
+      "file": "app/(onboarding)/onboarding/bienvenida/page.tsx",
       "components": [
-        "CMP-R004.C001-ONB-WelcomeHero",
-        "CMP-R004.C001-ONB-Bullets",
-        "CMP-R004.C001-ONB-StartCTA",
-        "CMP-R004.C001-ONB-SkipLink"
+        "CMP-R004-OBR-WizardShell",
+        "CMP-R004-OBR-TopBar",
+        "CMP-R004-OBR-Stepper",
+        "CMP-R004.C001-OBR-Welcome",
+        "CMP-R004.C001-OBR-ValueProp",
+        "CMP-R004.C001-OBR-StartCTA"
       ],
-      "apis": ["API-POST-onboarding-start (deferred)"],
+      "apis": [],
       "mocks": [],
-      "flows": ["FLW-onboarding-r004-welcome", "FLW-onboarding-r004-skip"],
-      "jira": [],
+      "flows": ["FLW-R004-onboarding-start", "FLW-R004-onboarding-skip-wizard"],
+      "jira": ["TV-67"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "figma_node": null,
-      "status": "fase-3-pending-design",
-      "notes": "RN-A-000: insert user_role_assignments(role='athlete') al entrar. NO Role-Picker (decidido). Frame Figma pendiente diseño (OQ-FLOW-08)."
+      "figma_node": "8529:2",
+      "status": "fase-3-implemented-2026-04-26",
+      "notes": "Step 1 Welcome-Atleta. Hero + 4 value props (Planes IA · Sincronización · Comunidad · Analíticas). CTA primary navy + skip link. Per UIUX §8.1 + Figma export figma-to-html.zip."
     },
-    "R004.C002": {
-      "name": "Onboarding atleta — Profile base",
-      "page": "PAGE-R004.C002-onboarding-profile",
+    "R004.C010": {
+      "name": "Onboarding atleta — Step 2 Perfil Básico (MANDATORY)",
+      "page": "PAGE-R004.C010-onboarding-perfil",
       "file": "app/(onboarding)/onboarding/perfil/page.tsx",
       "components": [
-        "CMP-R004.C002-ONB-ProfileForm",
-        "CMP-R004.C002-ONB-ProgressIndicator",
-        "CMP-R004.C002-ONB-NavButtons"
+        "CMP-R004.C010-OBR-PerfilForm",
+        "CMP-R004.C010-OBR-MandatoryNote",
+        "CMP-CORE-AvatarUpload"
       ],
-      "apis": ["API-POST-onboarding-profile (deferred)"],
-      "mocks": [],
-      "flows": ["FLW-onboarding-r004-profile"],
-      "jira": [],
+      "apis": ["API-PUT-onboarding-step-perfil"],
+      "mocks": ["MOCK-onboarding-save-step-success"],
+      "flows": ["FLW-R004-perfil-save", "FLW-R004-perfil-validate"],
+      "jira": ["TV-67"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "figma_node": null,
-      "status": "fase-3-pending-design",
-      "notes": "Form 4 fields: first_name + last_name + dob + gender. dob → derivar age (RGPD age gate)."
+      "figma_node": "8529:102",
+      "status": "fase-3-implemented-2026-04-26",
+      "notes": "ÚNICO step obligatorio. display_name + birthdate + gender + country (req) + bio + phone + avatar (opt). RGPD age-gate 14+. Banner 'Obligatorio' navy + pill OBLIGATORIO en card header."
     },
-    "R004.C003": {
-      "name": "Onboarding atleta — Sports multi-select",
-      "page": "PAGE-R004.C003-onboarding-sports",
+    "R004.C011": {
+      "name": "Onboarding atleta — Step 2 Validating async",
+      "page": "PAGE-R004.C010-onboarding-perfil",
+      "file": "app/(onboarding)/onboarding/perfil/page.tsx",
+      "components": ["CMP-R004.C011-OBR-Validating"],
+      "apis": ["API-PUT-onboarding-step-perfil"],
+      "mocks": [],
+      "flows": [],
+      "jira": ["TV-67"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8529:222",
+      "status": "fase-3-implemented-2026-04-26",
+      "notes": "Estado loading inline mientras PUT /onboarding/step/perfil. Spinner + 'Validando datos…'. Embebido en CMP-R004.C010-OBR-PerfilForm."
+    },
+    "R004.C012": {
+      "name": "Onboarding atleta — Step 2 Skip mandatory warning (bloqueante)",
+      "page": "PAGE-R004.C010-onboarding-perfil",
+      "file": "components/onboarding/skip-step-warning-modal.tsx",
+      "components": ["CMP-R004.C012-OBR-SkipMandatory"],
+      "apis": [],
+      "mocks": [],
+      "flows": ["FLW-R004-perfil-skip-blocked"],
+      "jira": ["TV-67"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8529:284",
+      "status": "fase-3-implemented-2026-04-26",
+      "notes": "Variante mandatory del SkipStepWarningModal: solo botón 'Volver', NO permite confirmación destructiva."
+    },
+    "R004.C020": {
+      "name": "Onboarding atleta — Step 3 Deportes multiselect (+ AI panel)",
+      "page": "PAGE-R004.C020-onboarding-deportes",
       "file": "app/(onboarding)/onboarding/deportes/page.tsx",
       "components": [
-        "CMP-R004.C003-ONB-SportsGrid",
-        "CMP-R004.C003-ONB-SportCard",
-        "CMP-R004.C003-ONB-NavButtons"
+        "CMP-R004.C020-OBR-Deportes",
+        "CMP-R004.C020-OBR-SportChip",
+        "CMP-R004.C021-OBR-AISuggestionPanel",
+        "CMP-R004.C022-OBR-NoSelectionError"
       ],
-      "apis": ["API-POST-onboarding-sports (deferred)"],
-      "mocks": [],
-      "flows": ["FLW-onboarding-r004-sports"],
-      "jira": [],
+      "apis": ["API-PUT-onboarding-step-deportes", "API-POST-onboarding-skip-step"],
+      "mocks": ["MOCK-onboarding-save-step-success", "MOCK-onboarding-skip-step-success"],
+      "flows": ["FLW-R004-deportes-multiselect", "FLW-R004-deportes-ai-suggestion", "FLW-R004-deportes-skip"],
+      "jira": ["TV-67"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "figma_node": null,
-      "status": "fase-3-pending-design",
-      "notes": "8 deportes canónicos: running · cycling · swimming · strength · triathlon · trail · climbing · other. Multi-select min 1."
+      "figma_node": "8529:368",
+      "status": "fase-3-implemented-2026-04-26",
+      "notes": "8 deportes (swimming/cycling/running/strength/triathlon/trail/kayak/hiking) con border-left color sport. Multi-select + primary auto first. AI suggestion panel teal + CTA aplicar. Validación mín 1 deporte (R004.C022 error banner)."
     },
-    "R004.C004": {
-      "name": "Onboarding atleta — Objective single-select",
-      "page": "PAGE-R004.C004-onboarding-objective",
-      "file": "app/(onboarding)/onboarding/objetivo/page.tsx",
+    "R004.C030": {
+      "name": "Onboarding atleta — Step 4 Nivel manual + AI calibración",
+      "page": "PAGE-R004.C030-onboarding-nivel",
+      "file": "app/(onboarding)/onboarding/nivel/page.tsx",
       "components": [
-        "CMP-R004.C004-ONB-ObjectiveCards",
-        "CMP-R004.C004-ONB-NavButtons"
+        "CMP-R004.C030-OBR-ModeSelector",
+        "CMP-R004.C030-OBR-ManualLevels",
+        "CMP-R004.C031-OBR-AIIntro",
+        "CMP-R004.C032-OBR-AIQuiz",
+        "CMP-R004.C033-OBR-AIResult"
       ],
-      "apis": ["API-POST-onboarding-objective (deferred)"],
-      "mocks": [],
-      "flows": ["FLW-onboarding-r004-objective"],
-      "jira": [],
+      "apis": ["API-PUT-onboarding-step-nivel", "API-POST-onboarding-skip-step"],
+      "mocks": ["MOCK-onboarding-save-step-success"],
+      "flows": ["FLW-R004-nivel-manual", "FLW-R004-nivel-ai-calibrate", "FLW-R004-nivel-skip"],
+      "jira": ["TV-67"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "figma_node": null,
-      "status": "fase-3-pending-design",
-      "notes": "Single-select 4-6 opciones: rendimiento · salud · competición · pérdida_peso · adherencia · otro."
+      "figma_node": "8529:818",
+      "status": "fase-3-implemented-2026-04-26",
+      "notes": "ModeCard manual vs IA. Manual: nivel + experience_years por deporte. IA: 4 preguntas → score → mapeo automático beginner/intermediate/advanced/elite. Resultado editable post-quiz."
     },
-    "R004.C005": {
-      "name": "Onboarding atleta — Equipment opcional",
-      "page": "PAGE-R004.C005-onboarding-equipment",
-      "file": "app/(onboarding)/onboarding/equipo/page.tsx",
+    "R004.C040": {
+      "name": "Onboarding atleta — Step 5 Objetivos + target event + AI chat",
+      "page": "PAGE-R004.C040-onboarding-objetivos",
+      "file": "app/(onboarding)/onboarding/objetivos/page.tsx",
       "components": [
-        "CMP-R004.C005-ONB-EquipmentGrid",
-        "CMP-R004.C005-ONB-NavButtons",
-        "CMP-R004.C005-ONB-FinishCTA"
+        "CMP-R004.C040-OBR-GoalChips",
+        "CMP-R004.C041-OBR-AIChat",
+        "CMP-R004.C042-OBR-TargetEvent"
       ],
-      "apis": [
-        "API-POST-onboarding-equipment (deferred)",
-        "API-POST-onboarding-complete (deferred)"
-      ],
-      "mocks": [],
-      "flows": ["FLW-onboarding-r004-equipment-optional", "FLW-onboarding-r004-complete"],
-      "jira": [],
+      "apis": ["API-PUT-onboarding-step-objetivos", "API-POST-onboarding-skip-step"],
+      "mocks": ["MOCK-onboarding-save-step-success"],
+      "flows": ["FLW-R004-objetivos-chips", "FLW-R004-objetivos-target-event", "FLW-R004-objetivos-ai-refine"],
+      "jira": ["TV-67"],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
-      "figma_node": null,
-      "status": "fase-3-pending-design",
-      "notes": "Multi-select opcional: powermeter · HR strap · GPS watch · indoor trainer · gym membership · none. Skip OK. Cierre = onboarding_completed_at + push /inicio."
+      "figma_node": "8529:1342",
+      "status": "fase-3-implemented-2026-04-26",
+      "notes": "7 goals (performance/competition_prep/weight_loss/strength_gain/maintenance/injury_recovery/fun) + sugeridos por contexto. Target event opcional con form (name/date/sport/distance). AI chat panel SIKU stub determinista."
+    },
+    "R004.C050": {
+      "name": "Onboarding atleta — Step 6 Preferencias (Frecuencia + Disponibilidad + Integraciones + Salud + SIKU tono)",
+      "page": "PAGE-R004.C050-onboarding-preferencias",
+      "file": "app/(onboarding)/onboarding/preferencias/page.tsx",
+      "components": [
+        "CMP-R004.C050-OBR-FrequencySlider",
+        "CMP-R004.C051-OBR-AvailabilityGrid",
+        "CMP-R004.C070-OBR-IntegrationCard",
+        "CMP-R004.C060-OBR-HealthConsent",
+        "CMP-R004.C091-OBR-SikuTone"
+      ],
+      "apis": ["API-PUT-onboarding-step-preferencias", "API-POST-onboarding-integrations-oauth-start", "API-POST-onboarding-complete"],
+      "mocks": ["MOCK-onboarding-save-step-success", "MOCK-onboarding-oauth-start-garmin", "MOCK-onboarding-complete-success"],
+      "flows": ["FLW-R004-preferencias-save", "FLW-R004-integration-oauth", "FLW-R004-onboarding-complete"],
+      "jira": ["TV-67", "TV-68"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8529:1825",
+      "status": "fase-3-implemented-2026-04-26",
+      "notes": "Step final del wizard. Frecuencia slider 1-7 + duración chips + disponibilidad grid 7×3 + 3 cards integraciones (Garmin/Strava/Apple) con OAuth flow + checkbox salud consent (RGPD) + SIKU tono (friendly/pro/strict). Al finalizar: POST /onboarding/complete → redirect /inicio."
+    },
+    "R004.C120": {
+      "name": "Onboarding atleta — Skip All wizard modal (RN-01-042)",
+      "page": null,
+      "file": "components/onboarding/skip-modal.tsx",
+      "components": ["CMP-R004.C120-OBR-SkipAllModal"],
+      "apis": ["API-POST-onboarding-skip"],
+      "mocks": ["MOCK-onboarding-skip-success"],
+      "flows": ["FLW-R004-skip-wizard-confirm"],
+      "jira": ["TV-67"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8529:4923",
+      "status": "fase-3-implemented-2026-04-26",
+      "notes": "Modal Radix Dialog con AlertTriangle. Confirma skip total · POST /onboarding/skip → reminder card en /inicio 7 días (RN-01-043 deferido a R007 Dashboard)."
+    },
+    "R004.C121": {
+      "name": "Onboarding atleta — Skip step contextual warning",
+      "page": null,
+      "file": "components/onboarding/skip-step-warning-modal.tsx",
+      "components": ["CMP-R004.C121-OBR-SkipStepWarning"],
+      "apis": ["API-POST-onboarding-skip-step"],
+      "mocks": ["MOCK-onboarding-skip-step-success"],
+      "flows": ["FLW-R004-skip-step-confirm"],
+      "jira": ["TV-67"],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": "8529:4963",
+      "status": "fase-3-implemented-2026-04-26",
+      "notes": "Variante optional · CTA destructivo 'Saltar igualmente'. Disparado desde footer 'Saltar este paso' en steps deportes/nivel/objetivos/preferencias."
     },
     "R-admin.C001": {
       "name": "Admin Login — subdomain admin.trainingview.dev (Spike + stub)",
@@ -1437,6 +1516,52 @@
     }
   },
   "changelog": [
+    {
+      "date": "2026-04-26",
+      "scope": "R004-onboarding-impl-v1",
+      "type": "feat",
+      "summary": "Implementación integral R004 Onboarding Atleta: wizard 6 pasos (Bienvenida + Perfil OBLIGATORIO + Deportes + Nivel + Objetivos + Preferencias) con cobertura de los 41 frames Figma R004.C001-C121 condensada en 6 rutas + 7 modales/sub-componentes principales. Registro Step 3 redirige a /onboarding/bienvenida; Preferencias dispara POST /onboarding/complete y aterriza en /inicio.",
+      "changes": [
+        "Contracts Zod tipados (8 endpoints onboarding) + 6 fixtures MSW + 6 handlers en handlers.ts",
+        "Zustand store con persist localStorage (responses + skipped_steps + skipped_wizard) + helpers nextStep/prevStep",
+        "Wizard shell focus-page (sin sidebar/header app) con stepper desktop + compact mobile + locale switcher + skip-now link + sticky footer Anterior/Saltar/Siguiente|Finalizar",
+        "Step components: bienvenida (hero + 4 value props) · perfil (form mandatory con AvatarUpload + validación inline + age-gate 14+) · deportes (8 chips + AI suggestion + error empty) · nivel (manual o IA quiz 4 preguntas) · objetivos (chips + target event + AI chat) · preferencias (slider frecuencia + grid horarios + 3 integraciones OAuth + salud RGPD + SIKU tono)",
+        "Skip modals: SkipModal C120 (wizard total) + SkipStepWarningModal C121/C012 (paso individual con variante mandatory bloqueante)",
+        "i18n diccionario onboarding ES (otros locales fallback) + sports-catalog 8 deportes con CSS vars sport-* y modalidades por deporte",
+        "Middleware whitelist /onboarding/* como ruta protegida accesible post-registro",
+        "Bugfix: register-step3 redirect race condition — push antes de reset() para evitar useEffect → /register → /inicio",
+        "Bugfix: setState-in-render en step-deportes/objetivos/nivel/preferencias — patchStep movido fuera de updaters de useState para cumplir reglas React (eliminado warning 'Cannot update a component while rendering')",
+        "UX refinement: pill OBLIGATORIO/OPCIONAL oculto en step bienvenida (semánticamente no aplica a la pantalla intro)",
+        "Eliminada opción 'No binario' del campo gender (decisión user 2026-04-26): Zod enum + dict actualizado a male/female/prefer_not_say"
+      ],
+      "files": [
+        "frontend/lib/api/contracts/onboarding.contract.ts",
+        "frontend/lib/api/mocks/fixtures/onboarding/{progress-empty,save-step-success,skip-success,skip-step-success,complete-success,oauth-start-garmin}.json",
+        "frontend/lib/api/mocks/handlers.ts (handlers añadidos)",
+        "frontend/lib/onboarding/{onboarding-store.ts,sports-catalog.ts}",
+        "frontend/lib/i18n/dictionaries/onboarding.ts",
+        "frontend/components/onboarding/{wizard-shell,sport-chip,value-prop,avatar-upload,skip-modal,skip-step-warning-modal,step-bienvenida,step-perfil,step-deportes,step-nivel,step-objetivos,step-preferencias}.tsx",
+        "frontend/app/(onboarding)/layout.tsx",
+        "frontend/app/(onboarding)/onboarding/{page,bienvenida/page,perfil/page,deportes/page,nivel/page,objetivos/page,preferencias/page}.tsx",
+        "frontend/components/auth/register-step3.tsx (redirect → /onboarding/bienvenida)",
+        "frontend/middleware.ts (whitelist /onboarding/*)",
+        "frontend/docs/registry.json (entradas R004.C001/C010/C011/C012/C020/C030/C040/C050/C120/C121 actualizadas)"
+      ],
+      "skills_applied": [
+        "/ui-ux-pro-max",
+        "/frontend-design",
+        "/frontend-ui-ux",
+        "/ui-ux-designer",
+        "/brand-guidelines",
+        "/multi-agent-task-orchestrator",
+        "/multi-agent-brainstorming",
+        "/impeccable",
+        "/evaluation",
+        "/build-error-resolver",
+        "/doc-updater",
+        "/documentation"
+      ]
+    },
     {
       "date": "2026-04-25",
       "scope": "JIRA-TV-reorg",
