@@ -190,7 +190,8 @@ SaaS global de entrenamiento deportivo. Unifica planificación, registro live, a
 > Bullets `-` con información global aplicable a futuras ejecuciones. Cuando algo emerja como regla durable: añadir 1-2 líneas precisas, verificando primero si contradice algo arriba (si sí → `AskUserQuestion`).
 
 - Mobile no se desarrolla aún; sí se documenta en JIRA + Excel + registry como pendiente con sus frames mobile y dependencias técnicas, pero no se implementa hasta cerrar desktop.
-- Nomenclatura Figma canónica = 3 dígitos `R001.Cnnn`-`R006.Cnnn` (no `R01.Cnn`). Refactor del código actual a esta nomenclatura es Epic TV-25 (Fase 3).
+- Nomenclatura Figma canónica = 3 dígitos `R001.Cnnn`-`R071.Cnnn` (no `R01.Cnn`). Refactor del código legacy a esta nomenclatura forma parte del Epic TV-10 (R001 Auth & Landing).
+- **Jira reorg 2026-04-26 (vinculante):** epics organizados por **bloque funcional** (no por fase). 6 epics activos: TV-1 R000 Setup · TV-10 R001 Auth+Landing · TV-20 R006 Shell · TV-67 R004 Onboarding · TV-68 R007 Dashboard · TV-69 R-admin. Tareas Figma puras + generación documentación Word excluidas del scope frontend. Detalle estructura + 72 issues activos en `TrainingView_Frontend_Registry.xlsx` hojas `06_JIRA_MAP` + `10_EPIC_STRUCTURE`.
 - Logout SIEMPRE → `/logout` server route → Landing público. Nunca directo a `/login`.
 - Admin Portal = subdomain separado (`admin.trainingview.dev`) en monorepo único. Login estricto anti-enum.
 - Bundle estático `trainingview-app/` (puertos 3000/5173) es referencia visual obsoleta post-Fase 2; el desarrollo activo es Next.js en :3100.

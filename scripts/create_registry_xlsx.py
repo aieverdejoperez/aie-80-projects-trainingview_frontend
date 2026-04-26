@@ -57,17 +57,19 @@ readme = [
     ["  03_API_CONTRACTS      - Endpoints + DTOs (API-* / DTO-*)"],
     ["  04_MOCK_FIXTURES      - JSON mocks (MOCK-*)"],
     ["  05_FLOWS              - Transiciones entre frames (FLW-*)"],
-    ["  06_JIRA_MAP           - Mapping artefacto <-> issue Jira"],
+    ["  06_JIRA_MAP           - Issues activos Jira con parent + status"],
     ["  07_DEPENDENCIES_BACK  - Lo que necesitamos del backend para cada contrato"],
     ["  08_CHANGELOG          - Registro de cambios"],
     ["  09_OPEN_QUESTIONS     - Preguntas abiertas al equipo"],
+    ["  10_EPIC_STRUCTURE     - Resumen 6 epics funcionales + breakdown por tipo (NEW 2026-04-26)"],
     [""],
-    [f"Version: 0.2.0 - Actualizado: {TODAY}"],
+    [f"Version: 0.3.0 - Actualizado: {TODAY}"],
     ["Mantenido por: frontend-team"],
     [""],
     ["Naming convention completo: frontend/docs/FRONTEND_ID_SCHEMA.md"],
     ["Doctrina API-ready: frontend/docs/FRONT_API_CONTRACTS.md"],
     ["Spec Jira: frontend/docs/JIRA_TASK_SPEC.md"],
+    ["Estructura epics por bloque funcional (no por fase) - 2026-04-26 reorg"],
 ]
 for r in readme:
     ws.append(r)
@@ -210,38 +212,92 @@ add_sheet(
     flows_rows,
 )
 
-# 06_JIRA_MAP
+# 06_JIRA_MAP — todos los issues activos (72) post-reorg 2026-04-26
+JIRA_BASE = "https://trainingview.atlassian.net/browse/"
 jira_rows = [
-    ["TV-1", "Epic", "Fase 0 - Setup Frontend Next.js + arquitectura API-ready", "FASE-0", "Borrador (Epic workflow locked)", "https://trainingview.atlassian.net/browse/TV-1"],
-    ["TV-2", "User Story", "Simular ciclo Login -> Home -> Logout con mock auth", "FLW-R01.C01-login-to-home, FLW-logout-to-landing", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-2"],
-    ["TV-3", "Technical Task", "Scaffold Next.js 15 + TS strict + Tailwind 4", "setup", "PENDING RELEASE", "https://trainingview.atlassian.net/browse/TV-3"],
-    ["TV-4", "Technical Task", "Capa API-ready: contratos Zod + MSW + fixtures (auth seed)", "API-*, DTO-*, MOCK-*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-4"],
-    ["TV-5", "Technical Task", "Middleware mock auth + session helpers + Zustand store", "middleware.ts, lib/auth/*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-5"],
-    ["TV-6", "Technical Task", "Documentacion: FRONTEND_ID_SCHEMA.md + FRONT_API_CONTRACTS.md + registry.json", "docs/*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-6"],
-    ["TV-7", "Technical Task", "Crear TrainingView_Frontend_Registry.xlsx (9 hojas)", "scripts/, Excel", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-7"],
-    ["TV-8", "Technical Task", "Initial commit + push a rama destrozos_marti", "git", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-8"],
-    ["TV-9", "Enabler", "Husky + commitlint + lint-staged", "pre-commit hooks", "Borrador (pendiente)", "https://trainingview.atlassian.net/browse/TV-9"],
-    ["TV-10", "Epic", "Fase 1 - R01 Auth completo desktop (Login + Register + Recovery + 2FA)", "FASE-1", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-10"],
-    ["TV-11", "User Story", "Iniciar sesion R01.C01 con email+password, SSO, magic link y 2FA", "R01.C01, R01.C03, R01.C04", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-11"],
-    ["TV-12", "User Story", "Crear cuenta con role select + email/password + SSO + verificacion email", "R01.C06, R01.C07, R01.C08", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-12"],
-    ["TV-13", "User Story", "Recuperar contrasena con anti-enumeracion + enlace + nueva contrasena", "R01.C16, R01.C17", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-13"],
-    ["TV-14", "Technical Task", "Extender auth.contract.ts con 8 endpoints nuevos", "API-POST-auth-*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-14"],
-    ["TV-15", "Technical Task", "MSW handlers + fixtures JSON para 10 scenarios auth", "MOCK-auth-*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-15"],
-    ["TV-16", "Technical Task", "Primitivos UI reutilizables (Button cva, Input, PasswordField, OtpInput, ...)", "CMP-UI-*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-16"],
-    ["TV-17", "Spike", "Validar compliance GDPR + cookies en flujo auth", "legal review", "Borrador (pendiente, due 2026-04-27)", "https://trainingview.atlassian.net/browse/TV-17"],
-    ["TV-18", "Enabler", "Playwright E2E setup + smoke test ciclo login/home/logout", "tests/e2e/", "Borrador (pendiente)", "https://trainingview.atlassian.net/browse/TV-18"],
-    ["TV-19", "Technical Task", "Actualizar registry.json + Excel + FRONT_API_CONTRACTS.md con Fase 1", "docs, Excel", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-19"],
-    ["TV-20", "Epic", "Fase 2 - Migrar bundle a Next.js: R06 Shell + R07 Home Dashboard", "FASE-2", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-20"],
-    ["TV-21", "User Story", "Navegar por la app con Sidebar + Header + Cmd+K + 8 temas", "R06", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-21"],
-    ["TV-22", "Technical Task", "Portar theme system + icon library + nav config de JSX a TS tipado", "lib/theme/, lib/nav/, components/ui/icon", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-22"],
-    ["TV-23", "Technical Task", "Implementar overlays Cmd+K + NotifPanel + AvatarMenu + ThemePicker", "components/nav/*", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-23"],
-    ["TV-24", "Technical Task", "Home/Dashboard R07 skeleton con StatCards + WidgetCards", "PAGE-R07-home-default", "REFINEMENT BACKLOG", "https://trainingview.atlassian.net/browse/TV-24"],
-    ["TV-25", "Epic", "Fase 3 - R001 Landing completo + R002 refactor nomenclatura canonica Figma", "FASE-3, R001, R002", "Borrador (Epic workflow locked)", "https://trainingview.atlassian.net/browse/TV-25"],
+    # EPIC R000 — Setup Frontend & Infra (TV-1)
+    ["TV-1", "Epic", "-", "EPIC R000 — Setup Frontend Next.js & Infra base", "REFINEMENT BACKLOG", JIRA_BASE + "TV-1"],
+    ["TV-2", "User Story", "TV-1", "Simular ciclo completo Login → Home → Logout con mock auth", "REFINEMENT BACKLOG", JIRA_BASE + "TV-2"],
+    ["TV-3", "Technical Task", "TV-1", "Scaffold Next.js 15 + TS strict + Tailwind 4 en frontend/", "PENDING RELEASE", JIRA_BASE + "TV-3"],
+    ["TV-4", "Technical Task", "TV-1", "Capa API-ready: contratos Zod + MSW + fixtures (auth seed)", "REFINEMENT BACKLOG", JIRA_BASE + "TV-4"],
+    ["TV-5", "Technical Task", "TV-1", "Middleware mock auth + session helpers + Zustand store", "REFINEMENT BACKLOG", JIRA_BASE + "TV-5"],
+    ["TV-6", "Technical Task", "TV-1", "Documentación: FRONTEND_ID_SCHEMA.md + FRONT_API_CONTRACTS.md + registry.json", "REFINEMENT BACKLOG", JIRA_BASE + "TV-6"],
+    ["TV-7", "Technical Task", "TV-1", "Crear TrainingView_Frontend_Registry.xlsx (9 hojas)", "REFINEMENT BACKLOG", JIRA_BASE + "TV-7"],
+    ["TV-8", "Technical Task", "TV-1", "Initial commit + push a rama destrozos_marti", "REFINEMENT BACKLOG", JIRA_BASE + "TV-8"],
+    ["TV-9", "Enabler", "TV-1", "Configurar Husky + commitlint + lint-staged (pre-commit quality gate)", "Borrador", JIRA_BASE + "TV-9"],
+    ["TV-50", "Enabler", "TV-1", "Enabler: next-intl activación + messages.ts ES base + ES/EN/CA prep", "Borrador", JIRA_BASE + "TV-50"],
+    ["TV-51", "Enabler", "TV-1", "Enabler: registry-validate script + pre-commit hook + CI gate", "Borrador", JIRA_BASE + "TV-51"],
+    ["TV-52", "Enabler", "TV-1", "Enabler: data-page-id + data-component-id audit + ESLint custom rule", "Borrador", JIRA_BASE + "TV-52"],
+    # EPIC R001 — Auth & Landing (TV-10)
+    ["TV-10", "Epic", "-", "EPIC R001 — Auth & Landing pública (login, register, recovery, 2FA, OAuth, RGPD)", "REFINEMENT BACKLOG", JIRA_BASE + "TV-10"],
+    ["TV-11", "User Story", "TV-10", "Iniciar sesión R01.C01 con email+password, SSO, magic link y 2FA", "REFINEMENT BACKLOG", JIRA_BASE + "TV-11"],
+    ["TV-12", "User Story", "TV-10", "Crear cuenta con role select + email/password + SSO + verificación email", "REFINEMENT BACKLOG", JIRA_BASE + "TV-12"],
+    ["TV-13", "User Story", "TV-10", "Recuperar contraseña con anti-enumeración + enlace + nueva contraseña", "REFINEMENT BACKLOG", JIRA_BASE + "TV-13"],
+    ["TV-14", "Technical Task", "TV-10", "Extender auth.contract.ts con 8 endpoints nuevos (magic-link, SSO, register, verify-email, recovery, 2FA)", "REFINEMENT BACKLOG", JIRA_BASE + "TV-14"],
+    ["TV-15", "Technical Task", "TV-10", "MSW handlers + fixtures JSON para 10 scenarios auth (happy + error paths)", "REFINEMENT BACKLOG", JIRA_BASE + "TV-15"],
+    ["TV-16", "Technical Task", "TV-10", "Primitivos UI reutilizables (Button cva, Input, PasswordField, OtpInput, SocialButton, Checkbox, Alert, FormField, AuthCard, Divider)", "REFINEMENT BACKLOG", JIRA_BASE + "TV-16"],
+    ["TV-17", "Spike", "TV-10", "Validar compliance GDPR + cookies en el flujo auth (T&C, Privacidad, marketing opt-in)", "Borrador", JIRA_BASE + "TV-17"],
+    ["TV-18", "Enabler", "TV-10", "Playwright E2E setup + smoke test ciclo login→home→logout", "Borrador", JIRA_BASE + "TV-18"],
+    ["TV-19", "Technical Task", "TV-10", "Actualizar registry.json + Excel + FRONT_API_CONTRACTS.md con Fase 1", "REFINEMENT BACKLOG", JIRA_BASE + "TV-19"],
+    ["TV-26", "User Story", "TV-10", "Ver Landing R001.C001 al aterrizar o tras Logout (puente a Login/Register)", "REFINEMENT BACKLOG", JIRA_BASE + "TV-26"],
+    ["TV-27", "Technical Task", "TV-10", "Refactor routing: / = Landing público + /inicio = Dashboard protegido + middleware v2.1", "REFINEMENT BACKLOG", JIRA_BASE + "TV-27"],
+    ["TV-28", "Error", "TV-10", "Fix: botón 'Cerrar sesión' del bundle antiguo no hacía nada (div sin onClick)", "REFINEMENT BACKLOG", JIRA_BASE + "TV-28"],
+    ["TV-30", "User Story", "TV-10", "Redesign signature R001.C001 + nuevo logo CMP-LOGO-TRAININGVIEW", "Borrador", JIRA_BASE + "TV-30"],
+    ["TV-34", "Spike", "TV-10", "Spike: SSO real provider election (Google + Apple + Microsoft)", "Borrador", JIRA_BASE + "TV-34"],
+    ["TV-36", "User Story", "TV-10", "Login 2FA con recovery code (página /login/2fa/recovery faltante)", "Borrador", JIRA_BASE + "TV-36"],
+    ["TV-41", "User Story", "TV-10", "Callbacks OAuth + Magic Link (stub frontend con MSW)", "Borrador", JIRA_BASE + "TV-41"],
+    ["TV-42", "User Story", "TV-10", "Login + Register con Microsoft (Azure AD / MSA)", "Borrador", JIRA_BASE + "TV-42"],
+    ["TV-43", "User Story", "TV-10", "Compliance RGPD edad mín 14 en register form (dob field)", "Borrador", JIRA_BASE + "TV-43"],
+    ["TV-44", "User Story", "TV-10", "Anti-bot reCAPTCHA v3 en login + register + recovery + magic-link", "Borrador", JIRA_BASE + "TV-44"],
+    ["TV-45", "User Story", "TV-10", "Cookie tv_mock_auth httpOnly + secure en producción", "Borrador", JIRA_BASE + "TV-45"],
+    ["TV-46", "User Story", "TV-10", "Email verify ofrece link clickable alternativo (no solo OTP)", "Borrador", JIRA_BASE + "TV-46"],
+    ["TV-47", "User Story", "TV-10", "Form contact con backend real + endpoint /public/contact", "Borrador", JIRA_BASE + "TV-47"],
+    ["TV-48", "Enabler", "TV-10", "Enabler: Playwright config + 12 specs e2e auth (R001)", "Borrador", JIRA_BASE + "TV-48"],
+    ["TV-49", "Enabler", "TV-10", "Enabler: Storybook setup + 8 stories componentes auth", "Borrador", JIRA_BASE + "TV-49"],
+    ["TV-53", "Technical Task", "TV-10", "frontend(R01.Cxxx-2fa-recovery): página /login/2fa/recovery + form recovery_code", "Borrador", JIRA_BASE + "TV-53"],
+    ["TV-54", "Technical Task", "TV-10", "frontend(CMP-R01.C04-AUTH-TwoFaForm): añadir link 'Usar recovery code'", "Borrador", JIRA_BASE + "TV-54"],
+    ["TV-59", "Technical Task", "TV-10", "frontend(R01.C08-VerifyEmailForm): cambiar redirect post-verified a /onboarding", "Borrador", JIRA_BASE + "TV-59"],
+    ["TV-64", "Technical Task", "TV-10", "backend+frontend(DTO-AuthRegisterRequest): añadir dob + age ≥14 RGPD validation", "Borrador", JIRA_BASE + "TV-64"],
+    ["TV-65", "Technical Task", "TV-10", "infra(middleware): cookie httpOnly:true + secure:true en NODE_ENV=production", "Borrador", JIRA_BASE + "TV-65"],
+    ["TV-66", "Technical Task", "TV-10", "backend+frontend(API-POST-public-contact): contrato Zod + handler MSW + integración ContactForm", "Borrador", JIRA_BASE + "TV-66"],
+    # EPIC R006 — Shell & Navigation (TV-20)
+    ["TV-20", "Epic", "-", "EPIC R006 — Shell & Navigation (Sidebar + Header + Cmd+K + Themes + Overlays)", "REFINEMENT BACKLOG", JIRA_BASE + "TV-20"],
+    ["TV-21", "User Story", "TV-20", "Navegar por la app con Sidebar + Header + Cmd+K + 8 temas", "REFINEMENT BACKLOG", JIRA_BASE + "TV-21"],
+    ["TV-22", "Technical Task", "TV-20", "Portar theme system (8 brands) + icon library + nav config desde bundle JSX a TS tipado", "REFINEMENT BACKLOG", JIRA_BASE + "TV-22"],
+    ["TV-23", "Technical Task", "TV-20", "Implementar overlays: Cmd+K, NotifPanel, AvatarMenu, ThemePicker radial", "REFINEMENT BACKLOG", JIRA_BASE + "TV-23"],
+    ["TV-74", "Subtarea", "TV-23", "Implementar CommandPalette Cmd+K (CMP-R06-FLOAT-CommandPalette)", "Borrador", JIRA_BASE + "TV-74"],
+    ["TV-75", "Subtarea", "TV-23", "Implementar NotifPanel slide-over (CMP-R06-FLOAT-NotifPanel)", "Borrador", JIRA_BASE + "TV-75"],
+    ["TV-76", "Subtarea", "TV-23", "Implementar AvatarMenu dropdown (CMP-R06-FLOAT-AvatarMenu)", "Borrador", JIRA_BASE + "TV-76"],
+    ["TV-77", "Subtarea", "TV-23", "Implementar ThemePicker radial (CMP-R06-FLOAT-ThemePicker)", "Borrador", JIRA_BASE + "TV-77"],
+    # EPIC R004 — Onboarding Atleta (TV-67)
+    ["TV-67", "Epic", "-", "EPIC R004 — Onboarding Atleta (Welcome + Perfil + Deportes + Objetivo + Equipo)", "Borrador", JIRA_BASE + "TV-67"],
+    ["TV-35", "Spike", "TV-67", "Spike: backend lógica user_role_assignments post-verify-email vs onboarding R004", "Borrador", JIRA_BASE + "TV-35"],
+    ["TV-37", "User Story", "TV-67", "Onboarding atleta inicial post-registro (R004.C001-C005)", "Borrador", JIRA_BASE + "TV-37"],
+    ["TV-38", "User Story", "TV-67", "Skip onboarding y entrar a /inicio con banner persistente", "Borrador", JIRA_BASE + "TV-38"],
+    ["TV-55", "Technical Task", "TV-67", "infra(middleware): proteger /onboarding/* (auth + !onboarding_completed)", "Borrador", JIRA_BASE + "TV-55"],
+    ["TV-56", "Technical Task", "TV-67", "backend(onboarding.contract.ts): 6 contratos Zod onboarding (profile, sports, objective, equipment, complete, skip)", "Borrador", JIRA_BASE + "TV-56"],
+    ["TV-57", "Technical Task", "TV-67", "frontend(R004.C001): página /onboarding Welcome-Atleta + skip link", "Borrador", JIRA_BASE + "TV-57"],
+    ["TV-58", "Technical Task", "TV-67", "frontend(R004.C002-C005): 4 pages onboarding (perfil, deportes, objetivo, equipo)", "Borrador", JIRA_BASE + "TV-58"],
+    ["TV-70", "Subtarea", "TV-58", "Implementar página /onboarding/perfil R004.C002 (name, dob, género, país)", "Borrador", JIRA_BASE + "TV-70"],
+    ["TV-71", "Subtarea", "TV-58", "Implementar página /onboarding/deportes R004.C003 (multi-select 8 deportes)", "Borrador", JIRA_BASE + "TV-71"],
+    ["TV-72", "Subtarea", "TV-58", "Implementar página /onboarding/objetivo R004.C004 (objetivo + nivel)", "Borrador", JIRA_BASE + "TV-72"],
+    ["TV-73", "Subtarea", "TV-58", "Implementar página /onboarding/equipo R004.C005 (equipamiento opcional + complete)", "Borrador", JIRA_BASE + "TV-73"],
+    # EPIC R007 — Home Dashboard (TV-68)
+    ["TV-68", "Epic", "-", "EPIC R007 — Home Dashboard (Hero + StatCards + WidgetCards + tokens compliance)", "Borrador", JIRA_BASE + "TV-68"],
+    ["TV-24", "Technical Task", "TV-68", "Home/Dashboard R07 skeleton: hero + 4 StatCards + WidgetCards placeholder", "REFINEMENT BACKLOG", JIRA_BASE + "TV-24"],
+    ["TV-40", "User Story", "TV-68", "Dashboard /inicio R007 placeholder real con tokens correctos", "Borrador", JIRA_BASE + "TV-40"],
+    ["TV-63", "Technical Task", "TV-68", "frontend(R007-Dashboard): refactor StatCard + WidgetCard a tokens 100% + marca [mock]", "Borrador", JIRA_BASE + "TV-63"],
+    # EPIC R-admin — Admin Portal (TV-69)
+    ["TV-69", "Epic", "-", "EPIC R-admin — Admin Portal (subdomain admin.trainingview.dev + login estricto anti-enum)", "Borrador", JIRA_BASE + "TV-69"],
+    ["TV-39", "User Story", "TV-69", "Login admin estricto anti-enum en subdomain (Spike + stub)", "Borrador", JIRA_BASE + "TV-39"],
+    ["TV-60", "Technical Task", "TV-69", "infra(subdomain rewrite): admin.trainingview.dev → app/(auth-admin)/", "Borrador", JIRA_BASE + "TV-60"],
+    ["TV-61", "Technical Task", "TV-69", "frontend(R-admin.C001): página /admin/login estricta + layout admin", "Borrador", JIRA_BASE + "TV-61"],
+    ["TV-62", "Technical Task", "TV-69", "backend(API-POST-auth-admin-login): contrato Zod + handler MSW anti-enum", "Borrador", JIRA_BASE + "TV-62"],
 ]
 add_sheet(
     wb,
     "06_JIRA_MAP",
-    [("JIRA_KEY", 14), ("ISSUE_TYPE", 20), ("SUMMARY", 70), ("ARTIFACT_IDS", 60), ("STATUS", 14), ("URL", 50)],
+    [("JIRA_KEY", 12), ("ISSUE_TYPE", 16), ("PARENT", 12), ("SUMMARY", 90), ("STATUS", 22), ("URL", 50)],
     jira_rows,
 )
 
@@ -300,5 +356,22 @@ add_sheet(
     oq_rows,
 )
 
+# 10_EPIC_STRUCTURE — vista alto nivel 6 epics funcionales (post-reorg 2026-04-26)
+epic_rows = [
+    ["TV-1", "R000", "Setup Frontend Next.js & Infra base", "infra+setup transversal", 11, 0, 8, 0, 0, 3, 0, "REFINEMENT BACKLOG", "Scaffold + tooling + docs base. TV-3 PENDING RELEASE."],
+    ["TV-10", "R001", "Auth & Landing pública", "auth + landing + RGPD + reCAPTCHA + Microsoft SSO", 30, 9, 11, 0, 2, 3, 1, "REFINEMENT BACKLOG", "Bloque más grande. Cubre 12 SKUs canónicos + 2FA TOTP + 14 RGPD."],
+    ["TV-20", "R006", "Shell & Navigation", "Sidebar + Header + Cmd+K + Themes + Overlays", 7, 1, 2, 4, 0, 0, 0, "REFINEMENT BACKLOG", "TV-23 partido en 4 subtareas (overlays). 8 themes brand. ⌘K MVP pg_trgm."],
+    ["TV-67", "R004", "Onboarding Atleta", "5 steps Welcome→Perfil→Deportes→Objetivo→Equipo + skip", 11, 2, 4, 4, 1, 0, 0, "Borrador", "RN-A-000: athlete role insert al entrar C001. TV-58 partido en 4 subtareas (C002-C005)."],
+    ["TV-68", "R007", "Home Dashboard", "Hero + 4 StatCards + 5 WidgetCards + tokens 100%", 3, 1, 2, 0, 0, 0, 0, "Borrador", "Theme-token compliance vinculante. APIs reales fase posterior."],
+    ["TV-69", "R-admin", "Admin Portal", "subdomain admin.trainingview.dev + anti-enum login estricto", 4, 1, 3, 0, 0, 0, 0, "Borrador", "Desktop only (Audio 3). Super-admin via DB seed init script. Stub Fase 3."],
+]
+add_sheet(
+    wb,
+    "10_EPIC_STRUCTURE",
+    [("EPIC_KEY", 12), ("BLOCK", 10), ("EPIC_NAME", 36), ("SCOPE", 60), ("CHILDREN_TOTAL", 16), ("STORIES", 10), ("TECH_TASKS", 12), ("SUBTASKS", 10), ("SPIKES", 10), ("ENABLERS", 10), ("BUGS", 8), ("STATUS", 22), ("NOTES", 60)],
+    epic_rows,
+)
+
 wb.save(OUT)
 print(f"OK -> {OUT}")
+print(f"   Sheets: {len(wb.sheetnames)} ({', '.join(wb.sheetnames)})")

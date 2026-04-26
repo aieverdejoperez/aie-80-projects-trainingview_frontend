@@ -1,5 +1,12 @@
 # R001 — JIRA PLAN (Epic + Stories + Tasks + Spikes + Enablers + DAG)
 
+> ⚠️ **AVISO 2026-04-26 — Jira reorg vinculante (post-publicación de este doc):**
+> El proyecto TV se reorganizó por **bloque funcional** (no por fase). Lo siguiente quedó OBSOLETO en este doc:
+> - **TV-31** "R001 Closure" → **DISCARDED**. Sus hijos se redistribuyeron a TV-10 (R001 Auth+Landing), TV-67 (R004 Onboarding), TV-68 (R007 Dashboard), TV-69 (R-admin).
+> - **TV-25** "Fase 3 R001 Landing + R002 refactor" → **DISCARDED**. Sus hijos (TV-26, TV-27, TV-28, TV-30) se redistribuyeron a TV-10.
+> - Toda referencia "TV-31" o "TV-25" en este doc debe leerse como **histórico**. Para estado actual ver `TrainingView_Frontend_Registry.xlsx` hojas `06_JIRA_MAP` + `10_EPIC_STRUCTURE`.
+> - Refactor nomenclatura legacy `R01.Cnn` → `R001.Cnnn` ya NO está en TV-25; forma parte de TV-10 (R001 Auth & Landing) como tarea continua.
+
 > **Generado:** 2026-04-25 — basado en `R001_DOSSIER_FLOWS.md` (56 flujos) + `R001_DOSSIER_GAPS.md` (30 gaps).
 > **Cargado a Jira:** 2026-04-25 — 36 tickets nuevos creados (TV-31 a TV-66) + ~22 issue links DAG.
 > **Cloud:** `8418d3d6-a628-4489-9976-f307c7d8696a` · **Project:** `TV` (id `10035`).
