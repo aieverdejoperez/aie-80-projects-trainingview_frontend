@@ -1,14 +1,7 @@
 # R001 — JIRA PLAN (Epic + Stories + Tasks + Spikes + Enablers + DAG)
 
-> ⚠️ **AVISO 2026-04-26 — Jira reorg vinculante (post-publicación de este doc):**
-> El proyecto TV se reorganizó por **bloque funcional** (no por fase). Lo siguiente quedó OBSOLETO en este doc:
-> - **TV-31** "R001 Closure" → **DISCARDED**. Sus hijos se redistribuyeron a TV-10 (R001 Auth+Landing), TV-67 (R004 Onboarding), TV-68 (R007 Dashboard), TV-69 (R-admin).
-> - **TV-25** "Fase 3 R001 Landing + R002 refactor" → **DISCARDED**. Sus hijos (TV-26, TV-27, TV-28, TV-30) se redistribuyeron a TV-10.
-> - Toda referencia "TV-31" o "TV-25" en este doc debe leerse como **histórico**. Para estado actual ver `TrainingView_Frontend_Registry.xlsx` hojas `06_JIRA_MAP` + `10_EPIC_STRUCTURE`.
-> - Refactor nomenclatura legacy `R01.Cnn` → `R001.Cnnn` ya NO está en TV-25; forma parte de TV-10 (R001 Auth & Landing) como tarea continua.
-
-> **Generado:** 2026-04-25 — basado en `R001_DOSSIER_FLOWS.md` (56 flujos) + `R001_DOSSIER_GAPS.md` (30 gaps).
-> **Cargado a Jira:** 2026-04-25 — 36 tickets nuevos creados (TV-31 a TV-66) + ~22 issue links DAG.
+> **Generado:** 2026-04-25 · **Reorganizado:** 2026-04-26 (epics por bloque funcional).
+> **Cargado a Jira:** 2026-04-25 — 36 tickets creados (TV-30..TV-66) + ~22 issue links DAG. **Reasignados a TV-10 / TV-67 / TV-68 / TV-69 en reorg 2026-04-26**.
 > **Cloud:** `8418d3d6-a628-4489-9976-f307c7d8696a` · **Project:** `TV` (id `10035`).
 > **Workflow:** `Borrador → REFINEMENT BACKLOG → REFINEMENT → DEV READY → En curso → CODE REVIEW → QC → UAT → PENDING RELEASE → RELEASED`.
 > **Issue types:** Epic 10014 · User Story 10013 · Technical Task 10011 · Enabler 10016 · Spike 10017 · Subtarea 10015.
@@ -18,9 +11,12 @@
 
 ## §0 — Tickets reales creados (ground truth)
 
-### Epic raíz
-- **TV-31** — Epic R001 Closure (Onboarding R004 + Dashboard R007 + Admin Spike + gaps auth post Fase A/B)
-  - Linkeado `Relates` con TV-10 (Auth Fase 1) y TV-25 (Landing Fase 3).
+### Epics raíz (post-reorg 2026-04-26)
+- **TV-10** — EPIC R001 Auth & Landing pública. Absorbe la mayoría de stories/tasks de este plan (auth gaps, landing, RGPD, reCAPTCHA, Microsoft SSO, contact form).
+- **TV-67** — EPIC R004 Onboarding Atleta. Absorbe TV-35, TV-37, TV-38, TV-55-58.
+- **TV-68** — EPIC R007 Home Dashboard. Absorbe TV-40, TV-63 + TV-24 (movido desde TV-20).
+- **TV-69** — EPIC R-admin Admin Portal. Absorbe TV-39, TV-60, TV-61, TV-62.
+- ~~TV-31 R001 Closure~~ y ~~TV-25 Fase 3 R001 Landing~~ → **DISCARDED 2026-04-26** (epics grab-bag eliminados, hijos redistribuidos arriba).
 
 ### Spikes (4)
 - **TV-32** — Spike: diseñar 5 frames Figma R004 onboarding atleta (C001-C005) · Blocks TV-37, TV-58
@@ -43,10 +39,10 @@
 - **TV-47** — Form contact con backend real + endpoint /public/contact · Blocks TV-66
 
 ### Enablers (5)
-- **TV-48** — Playwright config + 12 specs e2e auth (R001) · Relates TV-31
+- **TV-48** — Playwright config + 12 specs e2e auth (R001) · Parent TV-10
 - **TV-49** — Storybook setup + 8 stories componentes auth
 - **TV-50** — next-intl activación + messages.ts ES base + ES/EN/CA prep
-- **TV-51** — registry-validate script + pre-commit hook + CI gate · Relates TV-31
+- **TV-51** — registry-validate script + pre-commit hook + CI gate · Parent TV-1 (R000 Setup)
 - **TV-52** — data-page-id + data-component-id audit + ESLint custom rule
 
 ### Technical Tasks (14 críticas, resto sprint planning)
@@ -79,12 +75,11 @@ TV-40 ─Blocks→ TV-63
 TV-43 ─Blocks→ TV-64
 TV-45 ─Blocks→ TV-65
 TV-47 ─Blocks→ TV-66
-TV-31 ─Relates→ TV-10, TV-25
 TV-36 ─Relates→ TV-11
 TV-43 ─Relates→ TV-12
 TV-46 ─Relates→ TV-13
-TV-48 ─Relates→ TV-31
-TV-51 ─Relates→ TV-31
+TV-48 ─Parent→ TV-10
+TV-51 ─Parent→ TV-1
 ```
 
 ### Tickets pendientes Sprint planning (no creados aún)
@@ -483,7 +478,7 @@ Orden creación tickets (uno-a-uno):
 
 - Total tickets a crear: **64** (1 Epic + 6 Spikes + 13 Stories + 5 Enablers + 39 Tasks).
 - Cubre 30 gaps (P0×6 + P1×11 + P2×11 + P3×1 + 1 GAP-30 ya cerrado en Fase B.1b).
-- Preserva nomenclatura legacy `R01.Cnn` (refactor canónico TV-25 Fase 3 deferred).
+- Preserva nomenclatura legacy `R01.Cnn`; refactor canónico a `R001.Cnnn` forma parte continua de TV-10 (R001 Auth & Landing).
 - Compatible con DAG Stories funcionales cross-stack y Tasks por capa.
 - Output Fase C: tickets cargados + JQL `project=TV AND labels=row-r001` retorna ≥64 issues.
 

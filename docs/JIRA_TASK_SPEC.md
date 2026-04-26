@@ -16,7 +16,7 @@ No incluimos campos/secciones prescindibles — solo lo que **aporta señal acci
 
 | Nombre | ID | Nivel | Uso |
 |---|---|---|---|
-| **Epic** | 10014 | 1 (padre) | Bloque funcional grande (ej. "R01 Auth", "Fase 0 Setup"). **No se trabaja directamente**; agrupa Stories/Tasks. |
+| **Epic** | 10014 | 1 (padre) | Bloque funcional grande (ej. "EPIC R001 — Auth & Landing", "EPIC R007 — Home Dashboard"). Nombrado por **bloque funcional** (`R000`-`R071` o `R-admin`), nunca por fase. **No se trabaja directamente**; agrupa Stories/Tasks/Subtareas. |
 | **User Story** | 10013 | 0 | Valor entregado al usuario. Formato "Como … quiero … para …". |
 | **Technical Task** | 10011 | 0 | Unidad técnica concreta (código, config, implementación). |
 | **Enabler** | 10016 | 0 | CI/CD, infra, tooling, deploy, configuración. No es código de producto. |
@@ -466,9 +466,7 @@ Si alguna casilla falla → la issue vuelve a `Borrador` o se descarta.
 
 ## 12. Retrofit de issues existentes
 
-Las issues TV-1..TV-9 creadas antes de este spec siguen parcialmente la plantilla. **No se actualizan masivamente** — se refinan **on-demand** cuando alguien las toque por primera vez (primera edición, entrada a sprint, comentario).
-
-Excepción: **TV-1 (Epic Fase 0)** se revisa esta semana para que sirva de referencia viva del spec.
+Las issues anteriores a este spec se refinan **on-demand** cuando alguien las toque por primera vez (primera edición, entrada a sprint, comentario). Reorgs estructurales del proyecto (cambios de epic padre, normalización de labels masiva) son la excepción al "no mass update" y se ejecutan cuando el user lo dispara explícitamente vía `/jira-automation`.
 
 ---
 
@@ -488,3 +486,93 @@ Para cerrar el circuito Jira ↔ código:
 - API Jira Cloud v3: https://developer.atlassian.com/cloud/jira/platform/rest/v3/
 - Este spec deriva de la inspección de metadata del proyecto TV (2026-04-24) vía MCP Atlassian Rovo.
 - Decisiones del equipo recogidas en transcripciones: Audios 1-5 del 2026-04-22 (contratos, Jira config, GitHub, super admin).
+
+---
+
+## 15. Estructura epics activos (post-reorg 2026-04-26)
+
+6 epics organizados por **bloque funcional cross-stack** (no por fase). Estado vigente vinculante:
+
+| Epic | Bloque | Nombre | Scope |
+|---|---|---|---|
+| **TV-1** | R000 | Setup Frontend Next.js & Infra base | scaffold + tooling + docs base + i18n + registry-validate + ESLint custom rules |
+| **TV-10** | R001 | Auth & Landing pública | login · register · recovery · 2FA · OAuth · Microsoft SSO · Magic Link · contact form · landing R001.C001-C027 · RGPD edad ≥14 · reCAPTCHA v3 · cookie httpOnly |
+| **TV-20** | R006 | Shell & Navigation | Sidebar + Header + Cmd+K + 8 themes + overlays (CommandPalette · NotifPanel · AvatarMenu · ThemePicker) |
+| **TV-67** | R004 | Onboarding Atleta | 5 steps Welcome → Perfil → Deportes → Objetivo → Equipo · skip + banner · middleware `/onboarding/*` · 6 contratos Zod |
+| **TV-68** | R007 | Home Dashboard | Hero + 4 StatCards + 5 WidgetCards · tokens 100% · marca `[mock]` |
+| **TV-69** | R-admin | Admin Portal | subdomain `admin.trainingview.dev` + login estricto anti-enum + super-admin via DB seed |
+
+**Excluidos del scope frontend:** tareas pure-Figma (frames, design system Figma) · generación de documentación Word.
+
+Ver `TrainingView_Frontend_Registry.xlsx` hojas `06_JIRA_MAP` (72 issues activos con parent + status) y `10_EPIC_STRUCTURE` (vista alto nivel + breakdown por tipo).
+
+---
+
+## 16. Cómo actualizar issues existentes (operativo)
+
+Cualquier modificación a issues vivos sigue el mismo flujo según el campo afectado.
+
+### 16.1 Cambiar `summary`
+
+- ≤ 80 chars, imperativo, mantener ID artefacto principal si lo lleva.
+- Tool: `mcp__…__editJiraIssue` con `fields: { summary: "<nuevo>" }`.
+- Si es un Epic: actualizar también su nombre en `06_JIRA_MAP` y `10_EPIC_STRUCTURE` (Excel) + cualquier referencia del nombre en `R001_JIRA_PLAN.md`.
+
+### 16.2 Cambiar `parent` (mover de epic)
+
+- Tool: `editJiraIssue` con `fields: { parent: { key: "TV-NN" } }`.
+- Recontar children del epic origen y destino → actualizar `10_EPIC_STRUCTURE` columnas STORIES/TECH_TASKS/SUBTASKS/SPIKES/ENABLERS/BUGS.
+- Si la issue tiene `Blocks`/`Relates` que apuntan a issues del epic origen, evaluar si siguen siendo válidos.
+
+### 16.3 Cambiar `labels`
+
+- Tool: `editJiraIssue` con `fields: { labels: [...] }` (lista completa, reemplaza, no merge).
+- Mantener schema obligatorio (§3): capa + fase + dominio (+ row + transversal/tooling opcional).
+- Normalización canónica vinculante: `R01.Cnn` legacy → `R001.Cnnn` 3 dígitos. Si una issue lleva ambos por compatibilidad temporal, dejar solo el 3-dígitos.
+
+### 16.4 Añadir/cambiar `description`
+
+- Pasar `contentFormat: "markdown"` SIEMPRE (no ADF).
+- Mantener secciones de la plantilla §4 según tipo (Story/Task/Subtarea/etc).
+- Snippets de código obligatorios solo cuando aplique §7 (contrato Zod nuevo, Gherkin con datos, stack trace, config YAML).
+
+### 16.5 Crear `Subtarea` (partición atómica)
+
+- `parent` obligatorio (Task/Story/Enabler madre, no Epic).
+- Hereda labels + priority del padre. NO añadir labels nuevos.
+- Description usa plantilla §4.7 (## Alcance atómico + ## Criterio).
+- Tras crear: la madre se puede mover a `In Progress` cuando ≥1 subtarea esté `In Progress`.
+
+### 16.6 Crear `issuelink` Blocks/Relates
+
+- Tool: `mcp__…__createIssueLink`.
+- **Blocks**: para dependencia técnica dura. `inwardIssue` = el bloqueador (B), `outwardIssue` = el bloqueado (A) → "A is blocked by B".
+- **Relates**: cuando hay coordinación pero no bloqueo.
+- Subtareas NO se enlazan por Blocks — usan `parent`.
+
+### 16.7 Transicionar workflow
+
+- Tool: `mcp__…__transitionJiraIssue` con `transition: { id: "<N>" }`.
+- IDs comunes consultados al primer transition por issue: `2 = Need refinement (→ REFINEMENT BACKLOG)`, `7 = Discarded before dev team (→ DISCARDED)`. Otros se obtienen vía `getTransitionsForJiraIssue`.
+- Discard ≠ delete: el issue queda visible filtrable; sus children huérfanos hay que reasignar antes a otro padre.
+
+### 16.8 Discard de issue (DISCARDED)
+
+- Antes de descartar un Epic: mover todos sus children a otro padre (vía 16.2) o también descartarlos si dejan de ser relevantes.
+- Tras discard: actualizar `06_JIRA_MAP` (eliminar la fila — DISCARDED no se lista) y `10_EPIC_STRUCTURE` si era Epic.
+- Documentar el motivo en `registry.json` changelog si afecta a frames/components/APIs activos.
+
+### 16.9 Bulk operations (>5 issues)
+
+- Si la operación afecta >5 issues: preferir CSV bulk import o delegar lote a un sub-agente con instrucciones precisas (ver `ON_DEMAND_SYNC.md` §3).
+- Lista exacta de keys + campos exactos por issue en el prompt del sub-agente. NO confiar en inferencia.
+
+### 16.10 Sincronizar Excel + docs tras edición Jira
+
+Cualquier edición Jira con impacto estructural (epic, parent, status, summary de Epic) requiere:
+
+1. Editar `frontend/scripts/create_registry_xlsx.py` actualizando `jira_rows` y/o `epic_rows`.
+2. Ejecutar `python frontend/scripts/create_registry_xlsx.py` para regenerar `TrainingView_Frontend_Registry.xlsx`.
+3. Si hay cambios en frame ↔ jira refs: actualizar `frontend/docs/registry.json` campo `frames.{frame}.jira[]`.
+4. Si hay cambios en estructura epic: añadir entrada en `registry.json.changelog[]` con `type: "ops-jira-restructure"`.
+5. Commit con scope `ops(jira-XX)` o `feat(TV-NN)`.
