@@ -53,11 +53,11 @@ Cualquier tarea trabajada — **tanto si el user indicó módulo/submódulo como
 
 ## 3. Trigger: actualizar JIRA
 
-**El user dice algo como:** "actualiza JIRA", "sync Jira", "documenta las tareas en Jira", "crea las issues".
+**El user dice algo como:** "actualiza JIRA", "sync Jira", "documenta las tareas en Jira", "crea las issues". **Trigger especial:** "borra todo Jira y rehazlo" / "reconstruye Jira desde cero" → ejecutar `JIRA_TASK_SPEC.md` §17 (esqueleto incremental Story-a-Story), NO regenerar las 72 issues actuales en bulk.
 
-**Propósito único:** que los devs backend, al leer JIRA, sepan **exactamente** qué se ha hecho/se está haciendo en el frontend de la app, para que puedan alinear sus endpoints/servicios. JIRA NO es archivo de proyecto, NO es bitácora, NO es lista de pendientes personales — es **canal de coordinación frontend↔backend**.
+**Propósito único:** que los devs backend, al leer JIRA, sepan **exactamente** qué se ha hecho/se está haciendo en el frontend de la app, para que puedan alinear sus endpoints/servicios. JIRA NO es archivo de proyecto, NO es bitácora, NO es lista de pendientes personales — es **canal de coordinación frontend↔backend**. Canal complementario para feedback técnico fino (correcciones, matices, gaps) = **Discord** (audio o texto · Pedro → Martí → incorporación vía Claude → push).
 
-**Skill principal:** `/jira-automation`. **Antes de redactar nada, consultar `SKILLS_CATALOG.md`** para identificar 3-6 skills adicionales que mejoren estructura/síntesis del contenido (candidatos predecibles: `/concise-planning`, `/architecture-decision-records`, `/api-documentation`, `/team-collaboration-issue`, `/closed-loop-delivery`, `/architecture`, `/microservices-patterns`, `/dependency-management-deps-audit`). Elegir las que matcheen el dominio real de la sesión, no aplicar set genérico.
+**Skill principal:** `/jira-automation`. **Antes de redactar nada, consultar `SKILLS_CATALOG.md`** para identificar 3-6 skills adicionales que mejoren estructura/síntesis del contenido (candidatos predecibles: `/concise-planning`, `/architecture-decision-records`, `/api-documentation`, `/team-collaboration-issue`, `/closed-loop-delivery`, `/architecture`, `/microservices-patterns`, `/dependency-management-deps-audit`). Elegir las que matcheen el dominio real de la sesión, no aplicar set genérico. **Fallback si el ctrl+F del catálogo no resuelve:** `/find-skills <descripción de la sesión>` o `/skill-router` para que devuelva candidatas instaladas reales (CLAUDE.md §4 step 2).
 
 ### Alcance estricto: SOLO desarrollo frontend de la app
 
@@ -81,22 +81,26 @@ Cualquier tarea trabajada — **tanto si el user indicó módulo/submódulo como
 - Tasks de backend / connector / DB schema — esas las crea el backend dev a partir de lo que ve en JIRA del frontend.
 - Tasks aspiracionales o "pendientes futuros" que no se han trabajado en la sesión.
 
-### Estructura JIRA (jerarquía estricta)
+### Estructura JIRA (jerarquía estricta · post-2026-04-29 épicas por ruta)
 
 ```
-Epic (R-block funcional · ej. "R002 Onboarding")
-└── User Story funcional (ej. "Login con email + password")
-    └── Technical Task (frontend) · 1 entregable concreto
-        └── Subtarea (subbloque interno · solo si granularidad lo justifica)
+Epic (ruta URL canónica · ej. "EPIC /login")
+└── User Story funcional (ej. "Iniciar sesión con email + password")
+    ├── Subtarea (frontend) · 1 entregable concreto · Pedro asigna a Carles/Martí
+    ├── Subtarea (backend) · contrato Zod implementado por Pedro
+    └── Subtarea (connector/infra) · opcional si aplica
 ```
 
 **Reglas:**
-- **1 entregable frontend = 1 Technical Task.** Si una sesión generó 5 archivos pero componen 1 feature → 1 Story + 1 TechTask (con archivos listados en descripción), NO 5 tasks.
-- **Épicas SIEMPRE por bloque funcional R-block** (`R001 Auth`, `R002 Onboarding`, `R007 Dashboard`). NO por capa, NO por sprint, NO por release.
-- **User Story funcional agrupa el caso de uso completo** (ej. "Reset password flow"), no una pantalla suelta.
-- **Technical Task siempre con label `frontend`** y scope ID canónico en título (`PAGE-R002.C001-login`, `CMP-R002.C001-LoginForm`).
-- **Subtarea solo si** un Technical Task tiene 3+ subbloques internos justificados (ej. component + hook + contrato Zod). Si son 1-2, todo va en la TechTask.
+- **Épicas SIEMPRE por ruta URL canónica de la app** (decisión Daily 2026-04-29 vinculante, supersede reorg 2026-04-26 por R-blocks). Naming: `EPIC <ruta>` (ej. `EPIC /login`, `EPIC /admin/users`, `EPIC /planning/calendar`). Excepción: épicas de infraestructura sin ruta URL → `EPIC <Nombre Funcional>` (ej. `EPIC Setup Frontend & Infra`, `EPIC Theme System`). Detalle inventario en `JIRA_TASK_SPEC.md` §15 + `JIRA_ROUTE_EPICS.md`.
+- **Subdivisiones de la ruta = Stories hermanas planas dentro del Epic raíz**, NO épicas anidadas. Ejemplo: dentro de `EPIC /login` viven Stories `/login` (sign-in básico), `/login/sso`, `/login/2fa`, `/login/2fa/recovery`, `/login/magic-link` — todas hermanas planas.
+- **1 entregable frontend = 1 Subtarea.** Si una sesión generó 5 archivos pero componen 1 feature → 1 Story + 2 Subtareas (front + back), archivos listados en descripción, NO 5 Subtareas.
+- **User Story funcional agrupa el caso de uso completo** (ej. "Reset password flow"), no una pantalla suelta. **Mínimo 2 subtareas técnicas** (`frontend` + `backend`) siempre que el caso cruce capas; opcional `connector`/`infra`. Story `assignee` = Pedro (responsable cierre coordinado). Cierre subtarea front desbloquea back vía link `Blocks`.
+- **Subtarea con label `frontend` o `backend`** y scope ID canónico en título (`PAGE-R002.C001-login`, `CMP-R002.C001-LoginForm`, `API-POST-auth-login`).
 - **Dependencias frontend↔backend** = link `Is blocked by` apuntando a la issue backend correspondiente (si existe; si no, dejar nota en descripción "Espera endpoint X").
+- **Mobile responsive** sin Stories separadas — especificaciones responsive viven en la descripción de la Subtarea frontend.
+- **Marketing futuro** = proyecto/tablero aparte con flujo propio. Participa en Refinement como input puntual; no genera issues en el board dev TV.
+- **Diseño UX** = tickets que nacen y mueren en Refinement (dotan a Stories de contenido para desarrollo, no entregables independientes — los outputs Figma se linkan en la card de la Story que los consumirá).
 
 ### Procedimiento
 
@@ -116,7 +120,7 @@ Epic (R-block funcional · ej. "R002 Onboarding")
    - **TechTask:** archivos tocados (paths) + contratos Zod (snippet) + mocks asociados + dependencias backend (`Is blocked by` si aplica).
    - **Subtarea:** 1 línea + scope ID interno.
 8. **Crear/actualizar via `/jira-automation`** siguiendo `JIRA_TASK_SPEC.md`. >5 issues nuevas → CSV bulk import (250/tanda).
-9. **Labels obligatorios** (3-6/issue): `frontend` (siempre, identificador capa) + fase (`fase-0..5`) + dominio (`auth/nav/dashboard/calendar/onboarding/checkout/settings`) + R-row (`R001..R071`) + opcional transversal (`a11y/i18n/security/performance`) + tooling si aplica.
+9. **Labels obligatorios** (3-6/issue): `frontend|backend|both|infra` (capa) + fase (`fase-0..5`) + dominio (`auth/nav/dashboard/calendar/onboarding/checkout/settings/admin/planning/activity/siku/legal/...`) + ruta (`route-<slug>`, identificador primario post-2026-04-29) + opcional R-row Figma legacy (`R001..R071`) + opcional transversal (`a11y/i18n/security/performance`) + tooling si aplica.
 10. **Workflow inicial:** `Borrador` (entregable parcial) · `REFINEMENT BACKLOG` (con criterios pero sin estimar) · `DEV READY` (estimado, contrato cerrado, listo para que backend trabaje en paralelo) · `En curso`/`CODE REVIEW` (si ya cerrado en sesión).
 
 ### Cuándo el user añade "tarea de coordinación"
@@ -143,7 +147,7 @@ Si tras filtrar por "¿esto aporta info que backend NECESITA?" el set de issues 
 - **Co-authored-by Claude** al final del mensaje.
 - Si la tarea fue libre (sin módulo concreto) → scope = ID más cercano identificado al cierre + label genérica `chore` si no aplica feat/fix.
 
-**Push:** solo cuando el user lo confirme. NO push automático tras commit.
+**Push:** solo cuando el user lo confirme. NO push automático tras commit. Push a `destrozos_marti` dispara auto-deploy a `trainingview./staging` (Carles); usar como referencia visual viva para Pedro mientras integra backend local.
 
 **PR:** solo cuando el user lo pida. Plantilla via `gh pr create` con summary + test plan, link a issues Jira si existen.
 

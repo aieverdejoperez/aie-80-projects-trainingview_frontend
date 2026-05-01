@@ -160,3 +160,90 @@ html[data-theme-dark='false'] body {
 .tv-stagger-4 { animation-delay: 240ms; }
 .tv-stagger-5 { animation-delay: 300ms; }
 .tv-stagger-6 { animation-delay: 360ms; }
+
+/* R013 Periodización — micromotions del creador de planning */
+@keyframes tv-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tv-bar-grow {
+  from {
+    opacity: 0;
+    transform: scaleX(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes tv-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tv-row-in {
+  animation: tv-row-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tv-bar-grow {
+  transform-origin: left center;
+  animation: tv-bar-grow 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tv-pop-in {
+  animation: tv-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Radix data-state animations sin tailwindcss-animate */
+[data-state='open'].tv-anim-popover,
+[data-state='open'][data-side] {
+  animation: tv-pop-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* R011 Calendar — drop zone affordance global mientras hay un drag de sesión activo */
+body[data-dragging='session'] [data-component-id^='CMP-R011.C001-CAL-DayCell'],
+body[data-dragging='session'] [data-component-id$='-MonthDayCell'] {
+  outline: 1px dashed color-mix(in oklch, var(--color-primary) 30%, transparent);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+body[data-dragging='session'] [data-component-id^='CMP-R011.C001-CAL-DayCell']:hover,
+body[data-dragging='session'] [data-component-id$='-MonthDayCell']:hover {
+  outline: 2px solid var(--color-primary);
+  background: color-mix(in oklch, var(--color-primary) 6%, var(--color-surface)) !important;
+  transition: outline 80ms ease-out, background 80ms ease-out;
+}
+
+/* R011 Calendar — pulse sutil en el badge "Hoy" de la celda activa */
+@keyframes tv-today-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-primary) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--color-primary) 0%, transparent);
+  }
+}
+.tv-today-pulse {
+  animation: tv-today-pulse 2.4s ease-in-out infinite;
+}
+
+/* R011 Calendar — Stagger entry de session cards (tv-fade-up + delay por índice CSS var) */
+.tv-card-stagger {
+  animation: tv-fade-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 30ms);
+}

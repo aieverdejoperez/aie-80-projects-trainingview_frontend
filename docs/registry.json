@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "version": "0.9.0",
-    "updated_at": "2026-04-26",
+    "version": "0.10.0",
+    "updated_at": "2026-04-30",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
     "related": {
@@ -24,7 +24,14 @@
         "R001.C002": "liquid-glass",
         "R016": "athletic-condensed"
       }
-    }
+    },
+    "changelog": [
+      {
+        "date": "2026-04-30",
+        "type": "ops-jira-restructure-by-route",
+        "summary": "Reset JIRA from-scratch tras Daily 2026-04-29. 89 issues legacy DISCARDED. 38 epics nuevas TV-91..TV-128 organizadas por ruta URL canonica. 67 Stories + 123 Subtareas + 1 Spike + 3 Enablers + 17 Blocks links. Detalle: frontend/docs/JIRA_ROUTE_EPICS.md"
+      }
+    ]
   },
   "routes": {
     "public": {
@@ -87,8 +94,14 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C003-cta-to-register"],
-      "jira": ["TV-10", "TV-30"],
+      "flows": [
+        "FLW-R001.C003-cta-to-register"
+      ],
+      "jira": [
+        "TV-97",
+        "TV-144",
+        "TV-193"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:14",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -109,7 +122,10 @@
         "CMP-LND-CookieBanner",
         "CMP-R001.C001-LND-Footer"
       ],
-      "apis": ["API-GET-public-kb-categories (deferred)", "API-GET-public-kb-articles (deferred)"],
+      "apis": [
+        "API-GET-public-kb-categories (deferred)",
+        "API-GET-public-kb-articles (deferred)"
+      ],
       "mocks": [],
       "flows": [
         "FLW-R001.C004-search-filter",
@@ -117,7 +133,12 @@
         "FLW-R001.C004-item-toggle",
         "FLW-R001.C004-cta-to-contact"
       ],
-      "jira": ["TV-10", "TV-30"],
+      "jira": [
+        "TV-98",
+        "TV-145",
+        "TV-194",
+        "TV-195"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:18",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -135,14 +156,21 @@
         "CMP-LND-CookieBanner",
         "CMP-R001.C001-LND-Footer"
       ],
-      "apis": ["API-POST-public-contact (deferred)"],
+      "apis": [
+        "API-POST-public-contact (deferred)"
+      ],
       "mocks": [],
       "flows": [
         "FLW-R001.C005-form-submit",
         "FLW-R001.C005-form-success",
         "FLW-R001.C005-channel-card-mailto"
       ],
-      "jira": ["TV-10", "TV-30"],
+      "jira": [
+        "TV-99",
+        "TV-146",
+        "TV-196",
+        "TV-197"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:22",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -152,7 +180,9 @@
       "name": "CookieBanner/Default — overlay global bottom",
       "page": null,
       "file": "components/marketing/cookie-banner.tsx",
-      "components": ["CMP-LND-CookieBanner"],
+      "components": [
+        "CMP-LND-CookieBanner"
+      ],
       "mounted_at": "app/(landing)/layout.tsx",
       "apis": [],
       "mocks": [],
@@ -161,7 +191,11 @@
         "FLW-R001.C006-open-customize",
         "FLW-R001.C006-open-policy"
       ],
-      "jira": ["TV-10", "TV-30"],
+      "jira": [
+        "TV-91",
+        "TV-129",
+        "TV-165"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:26",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -171,7 +205,11 @@
       "name": "CookieBanner/Expanded — modal 4 categorías toggles",
       "page": null,
       "file": "components/marketing/cookie-banner.tsx",
-      "components": ["CMP-LND-CookieModal", "CMP-LND-CookieCategoryRow", "CMP-LND-CookieToggle"],
+      "components": [
+        "CMP-LND-CookieModal",
+        "CMP-LND-CookieCategoryRow",
+        "CMP-LND-CookieToggle"
+      ],
       "mounted_at": "app/(landing)/layout.tsx",
       "apis": [],
       "mocks": [],
@@ -183,7 +221,11 @@
         "FLW-R001.C007-reject-all",
         "FLW-R001.C007-close-modal"
       ],
-      "jira": ["TV-10", "TV-30"],
+      "jira": [
+        "TV-91",
+        "TV-129",
+        "TV-165"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:30",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -206,7 +248,9 @@
         "CMP-R001.C012-DemoCTA",
         "CMP-R001.C001-LND-Footer"
       ],
-      "apis": ["API-GET-public-plans (deferred)"],
+      "apis": [
+        "API-GET-public-plans (deferred)"
+      ],
       "mocks": [],
       "flows": [
         "FLW-R001.C002-tab-switch",
@@ -216,7 +260,12 @@
         "FLW-R001.C013-cta-health-pro-kyc",
         "FLW-R001.C014-cta-enterprise"
       ],
-      "jira": ["TV-10", "TV-30"],
+      "jira": [
+        "TV-96",
+        "TV-143",
+        "TV-191",
+        "TV-192"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:10",
       "related_figma_nodes": {
@@ -246,8 +295,16 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C001-to-login", "FLW-R001.C001-to-register", "FLW-logout-to-landing"],
-      "jira": ["TV-10", "TV-26"],
+      "flows": [
+        "FLW-R001.C001-to-login",
+        "FLW-R001.C001-to-register",
+        "FLW-logout-to-landing"
+      ],
+      "jira": [
+        "TV-91",
+        "TV-129",
+        "TV-165"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:6",
       "status": "fase-3-redesigned-2026-04-25",
@@ -275,8 +332,17 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R06-logout-to-login", "FLW-R06-cmdk-open", "FLW-R06-theme-change"],
-      "jira": ["TV-20"],
+      "flows": [
+        "FLW-R06-logout-to-login",
+        "FLW-R06-cmdk-open",
+        "FLW-R06-theme-change"
+      ],
+      "jira": [
+        "TV-125",
+        "TV-162",
+        "TV-223",
+        "TV-224"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-2-implemented",
       "notes": "Full nav migrated from trainingview-app/ bundle. 8-theme picker + cmdk + notif panel + avatar menu."
@@ -290,10 +356,21 @@
         "CMP-R07-DASH-WidgetCard",
         "CMP-R06-NAV-AppShell"
       ],
-      "apis": ["API-GET-auth-current-user"],
-      "mocks": ["MOCK-auth-current-user"],
-      "flows": ["FLW-R06-logout-to-login"],
-      "jira": ["TV-1", "TV-2", "TV-5", "TV-20"],
+      "apis": [
+        "API-GET-auth-current-user"
+      ],
+      "mocks": [
+        "MOCK-auth-current-user"
+      ],
+      "flows": [
+        "FLW-R06-logout-to-login"
+      ],
+      "jira": [
+        "TV-107",
+        "TV-159",
+        "TV-214",
+        "TV-215"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-2-skeleton",
       "notes": "Hero + 4 stat cards + 4 widget placeholders. Real data APIs llegan en Fase 3."
@@ -324,8 +401,15 @@
         "CMP-R002.C001-AUTH-ForgotLink",
         "CMP-R002.C001-AUTH-MagicLink"
       ],
-      "apis": ["API-POST-auth-login", "API-POST-auth-sso-start"],
-      "mocks": ["MOCK-auth-login-success", "MOCK-auth-login-requires-2fa", "MOCK-auth-sso-start"],
+      "apis": [
+        "API-POST-auth-login",
+        "API-POST-auth-sso-start"
+      ],
+      "mocks": [
+        "MOCK-auth-login-success",
+        "MOCK-auth-login-requires-2fa",
+        "MOCK-auth-sso-start"
+      ],
       "flows": [
         "FLW-R002.C001-login-to-home",
         "FLW-R002.C001-login-to-error",
@@ -339,7 +423,12 @@
         "FLW-R002.C001-sso-apple",
         "FLW-R002.C001-sso-microsoft"
       ],
-      "jira": ["TV-1", "TV-2", "TV-4", "TV-5", "TV-R002"],
+      "jira": [
+        "TV-92",
+        "TV-130",
+        "TV-166",
+        "TV-167"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node_user_export": "Sin título.fig + figma-to-html.zip (2026-04-25)",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -349,11 +438,25 @@
       "name": "Login Magic Link (request + sent state)",
       "page": "PAGE-R01.C03-login-magic-link",
       "file": "app/(auth)/login/magic-link/page.tsx",
-      "components": ["CMP-R01.C03-AUTH-MagicLinkForm", "CMP-R01.C03-AUTH-MagicLinkSent"],
-      "apis": ["API-POST-auth-magic-link"],
-      "mocks": ["MOCK-auth-magic-link-sent"],
-      "flows": ["FLW-R01.C03-magic-link-sent"],
-      "jira": [],
+      "components": [
+        "CMP-R01.C03-AUTH-MagicLinkForm",
+        "CMP-R01.C03-AUTH-MagicLinkSent"
+      ],
+      "apis": [
+        "API-POST-auth-magic-link"
+      ],
+      "mocks": [
+        "MOCK-auth-magic-link-sent"
+      ],
+      "flows": [
+        "FLW-R01.C03-magic-link-sent"
+      ],
+      "jira": [
+        "TV-92",
+        "TV-131",
+        "TV-168",
+        "TV-169"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-1-implemented"
     },
@@ -361,11 +464,25 @@
       "name": "Login 2FA Input",
       "page": "PAGE-R01.C04-login-2fa",
       "file": "app/(auth)/login/2fa/page.tsx",
-      "components": ["CMP-R01.C04-AUTH-TwoFaForm"],
-      "apis": ["API-POST-auth-2fa-verify", "API-POST-auth-2fa-recovery"],
-      "mocks": ["MOCK-auth-2fa-verify-success"],
-      "flows": ["FLW-R01.C04-2fa-to-home"],
-      "jira": [],
+      "components": [
+        "CMP-R01.C04-AUTH-TwoFaForm"
+      ],
+      "apis": [
+        "API-POST-auth-2fa-verify",
+        "API-POST-auth-2fa-recovery"
+      ],
+      "mocks": [
+        "MOCK-auth-2fa-verify-success"
+      ],
+      "flows": [
+        "FLW-R01.C04-2fa-to-home"
+      ],
+      "jira": [
+        "TV-92",
+        "TV-132",
+        "TV-170",
+        "TV-171"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-1-implemented"
     },
@@ -431,7 +548,12 @@
         "FLW-R002.C006-email-exists-to-login",
         "FLW-R002.C006-intent-tab-switch"
       ],
-      "jira": ["TV-R002", "TV-R002-T09", "TV-R002-T10", "TV-R002-T11", "TV-R002-T12"],
+      "jira": [
+        "TV-93",
+        "TV-135",
+        "TV-176",
+        "TV-177"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node_user_export": "Sin título.fig + figma-to-html.zip (2026-04-25)",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -451,15 +573,25 @@
         "CMP-R002.C007-AUTH-ChangeEmail-top",
         "CMP-R002.C007-AUTH-ChangeEmail-bottom"
       ],
-      "apis": ["API-POST-auth-verify-email", "API-POST-auth-resend-verification"],
-      "mocks": ["MOCK-auth-verify-email-success"],
+      "apis": [
+        "API-POST-auth-verify-email",
+        "API-POST-auth-resend-verification"
+      ],
+      "mocks": [
+        "MOCK-auth-verify-email-success"
+      ],
       "flows": [
         "FLW-R002.C007-verify-to-welcome",
         "FLW-R002.C007-verify-error",
         "FLW-R002.C007-resend-cooldown",
         "FLW-R002.C007-change-email-back-to-step1"
       ],
-      "jira": ["TV-R002", "TV-R002-T13"],
+      "jira": [
+        "TV-93",
+        "TV-136",
+        "TV-178",
+        "TV-179"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
       "notes": "Reemplaza R01.C08 wrapped en AuthCard 480px por split-screen consistente. OtpInput 6 dígitos con paste support. Mock: código `000000` → invalid_code; cualquier otro → success. Resend cooldown 60s server-side. Tras OK redirige a /register/welcome (no /inicio directamente — Step 3 personalización antes)."
@@ -478,7 +610,10 @@
         "CMP-R002.C010-AUTH-NoAccountBackLink",
         "CMP-R002.C010-AUTH-SsoErrorBackButton"
       ],
-      "apis": ["API-POST-auth-sso-start", "API-POST-auth-sso-callback"],
+      "apis": [
+        "API-POST-auth-sso-start",
+        "API-POST-auth-sso-callback"
+      ],
       "mocks": [
         "MOCK-auth-sso-callback-login-success",
         "MOCK-auth-sso-callback-google-needs-completion",
@@ -496,7 +631,12 @@
         "FLW-R002.C010-error-back-to-login",
         "FLW-R002.C010-back-no-account"
       ],
-      "jira": ["TV-R002", "TV-R002-T20", "TV-R002-T21"],
+      "jira": [
+        "TV-92",
+        "TV-134",
+        "TV-174",
+        "TV-175"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-3-implemented-2026-04-25",
       "notes": "Flow alternativo de inicio de sesión vía SSO. State machine: verifying (1.1s spinner provider-aware) → uno de 4 paths: logged_in (cookie + /inicio) · requires_2fa (cookie + /login/2fa?challenge=...) · no_account (CTA crear cuenta + email del provider read-only + link → /register/sso preservando code/state) · error (4 reasons + CTA volver a /login). Mock conventions: code default → logged_in (existing user) · code 'noaccount_*' → no_account · code '*2fa*' → requires_2fa · code 'fail_*' → oauth_failed · code 'expired_*' → token_expired · state 'wrong_state' → state_mismatch. Skills: /ui-ux-pro-max + /ui-ux-designer + /ux-design + /frontend-design + /impeccable. Suspense wrapper requerido por useSearchParams Next 15. Integración con LoginSplit (R002.C001) sin cambios — solo cambia el redirect_url de /auth/sso/start (intent=login → /login/sso en vez de /inicio directo)."
@@ -552,7 +692,12 @@
         "FLW-R002.C009-promo-applied",
         "FLW-R002.C009-intent-tab-switch"
       ],
-      "jira": ["TV-R002", "TV-R002-T17", "TV-R002-T18", "TV-R002-T19"],
+      "jira": [
+        "TV-93",
+        "TV-138",
+        "TV-182",
+        "TV-183"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-3-implemented-2026-04-25",
       "notes": "Flow alternativo Step 1 vía SSO. State machine: verifying (1.1s spinner mock) → completing (form provider chip + name prefilled + intent + promo + T&C) → success → /register/welcome. Skips /register/verify porque provider ya verificó email. Errors: oauth_failed · state_mismatch · token_expired · provider_unavailable. 3 fixtures distintos por provider (Google: gmail.com · Apple: privaterelay.appleid.com · Microsoft: outlook.com). Skills: /ui-ux-pro-max + /ui-ux-designer + /frontend-design + /impeccable. Suspense wrapper requerido por useSearchParams en Next 15."
@@ -572,14 +717,21 @@
         "CMP-R002.C008-AUTH-ContinueButton",
         "CMP-R002.C008-AUTH-SkipButton"
       ],
-      "apis": ["API-PATCH-users-me-initial-intent (deferred backend)"],
+      "apis": [
+        "API-PATCH-users-me-initial-intent (deferred backend)"
+      ],
       "mocks": [],
       "flows": [
         "FLW-R002.C008-welcome-to-inicio",
         "FLW-R002.C008-skip-to-inicio",
         "FLW-R002.C008-persona-select"
       ],
-      "jira": ["TV-R002", "TV-R002-T14"],
+      "jira": [
+        "TV-93",
+        "TV-137",
+        "TV-180",
+        "TV-181"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
       "notes": "Reemplaza el legacy R01.C06 \"Role Picker\" (que confundía con role-assignment). Ahora es ONLY guía de onboarding: persiste users.initial_intent vía PATCH /users/me. Cards Atleta (default) / Profesional / Empresa con hover state, ArrowRight reveal, active border primary. Banner Info debajo aclara RN-A-000: \"Tu rol principal por defecto es Atleta — siempre. Puedes activar perfiles profesionales o crear tu organización en cualquier momento desde Ajustes\". Skip permitido (ignora intent → user puede personalizar luego)."
@@ -588,11 +740,25 @@
       "name": "Recovery Request (anti-enum)",
       "page": "PAGE-R01.C16-recovery-request",
       "file": "app/(auth)/recovery/page.tsx",
-      "components": ["CMP-R01.C16-AUTH-RecoveryRequestForm", "CMP-R01.C16-AUTH-RecoverySent"],
-      "apis": ["API-POST-auth-recovery-request"],
-      "mocks": ["MOCK-auth-recovery-sent"],
-      "flows": ["FLW-R01.C16-recovery-sent"],
-      "jira": [],
+      "components": [
+        "CMP-R01.C16-AUTH-RecoveryRequestForm",
+        "CMP-R01.C16-AUTH-RecoverySent"
+      ],
+      "apis": [
+        "API-POST-auth-recovery-request"
+      ],
+      "mocks": [
+        "MOCK-auth-recovery-sent"
+      ],
+      "flows": [
+        "FLW-R01.C16-recovery-sent"
+      ],
+      "jira": [
+        "TV-94",
+        "TV-140",
+        "TV-186",
+        "TV-187"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-1-implemented"
     },
@@ -600,11 +766,24 @@
       "name": "Recovery Confirm (new password from link)",
       "page": "PAGE-R01.C17-recovery-confirm",
       "file": "app/(auth)/recovery/confirm/page.tsx",
-      "components": ["CMP-R01.C17-AUTH-RecoveryConfirmForm"],
-      "apis": ["API-POST-auth-recovery-confirm"],
-      "mocks": ["MOCK-auth-recovery-confirm-success"],
-      "flows": ["FLW-R01.C17-reset-to-home"],
-      "jira": [],
+      "components": [
+        "CMP-R01.C17-AUTH-RecoveryConfirmForm"
+      ],
+      "apis": [
+        "API-POST-auth-recovery-confirm"
+      ],
+      "mocks": [
+        "MOCK-auth-recovery-confirm-success"
+      ],
+      "flows": [
+        "FLW-R01.C17-reset-to-home"
+      ],
+      "jira": [
+        "TV-94",
+        "TV-141",
+        "TV-188",
+        "TV-189"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-1-implemented"
     },
@@ -624,8 +803,15 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C015-cta-carreras", "FLW-R001.C015-cta-press"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C015-cta-carreras",
+        "FLW-R001.C015-cta-press"
+      ],
+      "jira": [
+        "TV-104",
+        "TV-152",
+        "TV-206"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:62",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -646,8 +832,16 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C016-job-detail", "FLW-R001.C016-filter-by-area"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C016-job-detail",
+        "FLW-R001.C016-filter-by-area"
+      ],
+      "jira": [
+        "TV-104",
+        "TV-153",
+        "TV-207",
+        "TV-208"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:66",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -667,8 +861,14 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C017-apply-mailto"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C017-apply-mailto"
+      ],
+      "jira": [
+        "TV-104",
+        "TV-154",
+        "TV-209"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:70",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -698,7 +898,12 @@
         "FLW-R001.C018-category-click",
         "FLW-R001.C018-cta-contact"
       ],
-      "jira": [],
+      "jira": [
+        "TV-100",
+        "TV-147",
+        "TV-198",
+        "TV-199"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:2",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -726,7 +931,12 @@
         "FLW-R001.C019-category-filter",
         "FLW-R001.C019-newsletter-subscribe"
       ],
-      "jira": [],
+      "jira": [
+        "TV-101",
+        "TV-148",
+        "TV-200",
+        "TV-201"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:6",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -748,8 +958,16 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C020-share-social", "FLW-R001.C020-related-click"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C020-share-social",
+        "FLW-R001.C020-related-click"
+      ],
+      "jira": [
+        "TV-101",
+        "TV-149",
+        "TV-202",
+        "TV-203"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:10",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -769,8 +987,15 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C021-cta-demo", "FLW-R001.C021-caso-detail"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C021-cta-demo",
+        "FLW-R001.C021-caso-detail"
+      ],
+      "jira": [
+        "TV-102",
+        "TV-150",
+        "TV-204"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:14",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -792,8 +1017,15 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C022-download-kit", "FLW-R001.C022-mailto-press"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C022-download-kit",
+        "FLW-R001.C022-mailto-press"
+      ],
+      "jira": [
+        "TV-103",
+        "TV-151",
+        "TV-205"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:18",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -814,7 +1046,11 @@
       "apis": [],
       "mocks": [],
       "flows": [],
-      "jira": [],
+      "jira": [
+        "TV-105",
+        "TV-155",
+        "TV-210"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:26",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -835,7 +1071,11 @@
       "apis": [],
       "mocks": [],
       "flows": [],
-      "jira": [],
+      "jira": [
+        "TV-105",
+        "TV-156",
+        "TV-211"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:30",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -856,8 +1096,14 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C026-reopen-cookie-banner"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C026-reopen-cookie-banner"
+      ],
+      "jira": [
+        "TV-105",
+        "TV-157",
+        "TV-212"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:34",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -877,7 +1123,11 @@
       "apis": [],
       "mocks": [],
       "flows": [],
-      "jira": [],
+      "jira": [
+        "TV-105",
+        "TV-158",
+        "TV-213"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:38",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -897,8 +1147,13 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R004-onboarding-start", "FLW-R004-onboarding-skip-wizard"],
-      "jira": ["TV-67"],
+      "flows": [
+        "FLW-R004-onboarding-start",
+        "FLW-R004-onboarding-skip-wizard"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:2",
       "status": "fase-3-implemented-2026-04-26",
@@ -913,10 +1168,19 @@
         "CMP-R004.C010-OBR-MandatoryNote",
         "CMP-CORE-AvatarUpload"
       ],
-      "apis": ["API-PUT-onboarding-step-perfil"],
-      "mocks": ["MOCK-onboarding-save-step-success"],
-      "flows": ["FLW-R004-perfil-save", "FLW-R004-perfil-validate"],
-      "jira": ["TV-67"],
+      "apis": [
+        "API-PUT-onboarding-step-perfil"
+      ],
+      "mocks": [
+        "MOCK-onboarding-save-step-success"
+      ],
+      "flows": [
+        "FLW-R004-perfil-save",
+        "FLW-R004-perfil-validate"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:102",
       "status": "fase-3-implemented-2026-04-26",
@@ -926,11 +1190,17 @@
       "name": "Onboarding atleta — Step 2 Validating async",
       "page": "PAGE-R004.C010-onboarding-perfil",
       "file": "app/(onboarding)/onboarding/perfil/page.tsx",
-      "components": ["CMP-R004.C011-OBR-Validating"],
-      "apis": ["API-PUT-onboarding-step-perfil"],
+      "components": [
+        "CMP-R004.C011-OBR-Validating"
+      ],
+      "apis": [
+        "API-PUT-onboarding-step-perfil"
+      ],
       "mocks": [],
       "flows": [],
-      "jira": ["TV-67"],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:222",
       "status": "fase-3-implemented-2026-04-26",
@@ -940,11 +1210,17 @@
       "name": "Onboarding atleta — Step 2 Skip mandatory warning (bloqueante)",
       "page": "PAGE-R004.C010-onboarding-perfil",
       "file": "components/onboarding/skip-step-warning-modal.tsx",
-      "components": ["CMP-R004.C012-OBR-SkipMandatory"],
+      "components": [
+        "CMP-R004.C012-OBR-SkipMandatory"
+      ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R004-perfil-skip-blocked"],
-      "jira": ["TV-67"],
+      "flows": [
+        "FLW-R004-perfil-skip-blocked"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:284",
       "status": "fase-3-implemented-2026-04-26",
@@ -960,10 +1236,22 @@
         "CMP-R004.C021-OBR-AISuggestionPanel",
         "CMP-R004.C022-OBR-NoSelectionError"
       ],
-      "apis": ["API-PUT-onboarding-step-deportes", "API-POST-onboarding-skip-step"],
-      "mocks": ["MOCK-onboarding-save-step-success", "MOCK-onboarding-skip-step-success"],
-      "flows": ["FLW-R004-deportes-multiselect", "FLW-R004-deportes-ai-suggestion", "FLW-R004-deportes-skip"],
-      "jira": ["TV-67"],
+      "apis": [
+        "API-PUT-onboarding-step-deportes",
+        "API-POST-onboarding-skip-step"
+      ],
+      "mocks": [
+        "MOCK-onboarding-save-step-success",
+        "MOCK-onboarding-skip-step-success"
+      ],
+      "flows": [
+        "FLW-R004-deportes-multiselect",
+        "FLW-R004-deportes-ai-suggestion",
+        "FLW-R004-deportes-skip"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:368",
       "status": "fase-3-implemented-2026-04-26",
@@ -980,10 +1268,21 @@
         "CMP-R004.C032-OBR-AIQuiz",
         "CMP-R004.C033-OBR-AIResult"
       ],
-      "apis": ["API-PUT-onboarding-step-nivel", "API-POST-onboarding-skip-step"],
-      "mocks": ["MOCK-onboarding-save-step-success"],
-      "flows": ["FLW-R004-nivel-manual", "FLW-R004-nivel-ai-calibrate", "FLW-R004-nivel-skip"],
-      "jira": ["TV-67"],
+      "apis": [
+        "API-PUT-onboarding-step-nivel",
+        "API-POST-onboarding-skip-step"
+      ],
+      "mocks": [
+        "MOCK-onboarding-save-step-success"
+      ],
+      "flows": [
+        "FLW-R004-nivel-manual",
+        "FLW-R004-nivel-ai-calibrate",
+        "FLW-R004-nivel-skip"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:818",
       "status": "fase-3-implemented-2026-04-26",
@@ -998,10 +1297,21 @@
         "CMP-R004.C041-OBR-AIChat",
         "CMP-R004.C042-OBR-TargetEvent"
       ],
-      "apis": ["API-PUT-onboarding-step-objetivos", "API-POST-onboarding-skip-step"],
-      "mocks": ["MOCK-onboarding-save-step-success"],
-      "flows": ["FLW-R004-objetivos-chips", "FLW-R004-objetivos-target-event", "FLW-R004-objetivos-ai-refine"],
-      "jira": ["TV-67"],
+      "apis": [
+        "API-PUT-onboarding-step-objetivos",
+        "API-POST-onboarding-skip-step"
+      ],
+      "mocks": [
+        "MOCK-onboarding-save-step-success"
+      ],
+      "flows": [
+        "FLW-R004-objetivos-chips",
+        "FLW-R004-objetivos-target-event",
+        "FLW-R004-objetivos-ai-refine"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:1342",
       "status": "fase-3-implemented-2026-04-26",
@@ -1018,10 +1328,25 @@
         "CMP-R004.C060-OBR-HealthConsent",
         "CMP-R004.C091-OBR-SikuTone"
       ],
-      "apis": ["API-PUT-onboarding-step-preferencias", "API-POST-onboarding-integrations-oauth-start", "API-POST-onboarding-complete"],
-      "mocks": ["MOCK-onboarding-save-step-success", "MOCK-onboarding-oauth-start-garmin", "MOCK-onboarding-complete-success"],
-      "flows": ["FLW-R004-preferencias-save", "FLW-R004-integration-oauth", "FLW-R004-onboarding-complete"],
-      "jira": ["TV-67", "TV-68"],
+      "apis": [
+        "API-PUT-onboarding-step-preferencias",
+        "API-POST-onboarding-integrations-oauth-start",
+        "API-POST-onboarding-complete"
+      ],
+      "mocks": [
+        "MOCK-onboarding-save-step-success",
+        "MOCK-onboarding-oauth-start-garmin",
+        "MOCK-onboarding-complete-success"
+      ],
+      "flows": [
+        "FLW-R004-preferencias-save",
+        "FLW-R004-integration-oauth",
+        "FLW-R004-onboarding-complete"
+      ],
+      "jira": [
+        "TV-67",
+        "TV-68"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:1825",
       "status": "fase-3-implemented-2026-04-26",
@@ -1031,11 +1356,21 @@
       "name": "Onboarding atleta — Skip All wizard modal (RN-01-042)",
       "page": null,
       "file": "components/onboarding/skip-modal.tsx",
-      "components": ["CMP-R004.C120-OBR-SkipAllModal"],
-      "apis": ["API-POST-onboarding-skip"],
-      "mocks": ["MOCK-onboarding-skip-success"],
-      "flows": ["FLW-R004-skip-wizard-confirm"],
-      "jira": ["TV-67"],
+      "components": [
+        "CMP-R004.C120-OBR-SkipAllModal"
+      ],
+      "apis": [
+        "API-POST-onboarding-skip"
+      ],
+      "mocks": [
+        "MOCK-onboarding-skip-success"
+      ],
+      "flows": [
+        "FLW-R004-skip-wizard-confirm"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:4923",
       "status": "fase-3-implemented-2026-04-26",
@@ -1045,11 +1380,21 @@
       "name": "Onboarding atleta — Skip step contextual warning",
       "page": null,
       "file": "components/onboarding/skip-step-warning-modal.tsx",
-      "components": ["CMP-R004.C121-OBR-SkipStepWarning"],
-      "apis": ["API-POST-onboarding-skip-step"],
-      "mocks": ["MOCK-onboarding-skip-step-success"],
-      "flows": ["FLW-R004-skip-step-confirm"],
-      "jira": ["TV-67"],
+      "components": [
+        "CMP-R004.C121-OBR-SkipStepWarning"
+      ],
+      "apis": [
+        "API-POST-onboarding-skip-step"
+      ],
+      "mocks": [
+        "MOCK-onboarding-skip-step-success"
+      ],
+      "flows": [
+        "FLW-R004-skip-step-confirm"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:4963",
       "status": "fase-3-implemented-2026-04-26",
@@ -1063,9 +1408,14 @@
         "CMP-R-admin.C001-AdminLoginForm",
         "CMP-R-admin.C001-AdminBranding"
       ],
-      "apis": ["API-POST-auth-admin-login (deferred contract)"],
+      "apis": [
+        "API-POST-auth-admin-login (deferred contract)"
+      ],
       "mocks": [],
-      "flows": ["FLW-anon-login-admin-strict", "FLW-anon-login-admin-reject"],
+      "flows": [
+        "FLW-anon-login-admin-strict",
+        "FLW-anon-login-admin-reject"
+      ],
       "jira": [],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": null,
@@ -1080,7 +1430,9 @@
       "request": "DTO-AuthLoginRequest",
       "response": "DTO-AuthLoginResponse",
       "mock": "MOCK-auth-login-success",
-      "used_by_frames": ["R01.C01"],
+      "used_by_frames": [
+        "R01.C01"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-logout": {
@@ -1088,7 +1440,10 @@
       "path": "/auth/logout",
       "request": null,
       "response": null,
-      "used_by_frames": ["R06", "R07"],
+      "used_by_frames": [
+        "R06",
+        "R07"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-GET-auth-current-user": {
@@ -1097,7 +1452,9 @@
       "request": null,
       "response": "DTO-AuthCurrentUser",
       "mock": "MOCK-auth-current-user",
-      "used_by_frames": ["R07"],
+      "used_by_frames": [
+        "R07"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-magic-link": {
@@ -1106,7 +1463,9 @@
       "request": "DTO-AuthMagicLinkRequest",
       "response": "DTO-AuthMagicLinkResponse",
       "mock": "MOCK-auth-magic-link-sent",
-      "used_by_frames": ["R01.C03"],
+      "used_by_frames": [
+        "R01.C03"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-sso-start": {
@@ -1115,7 +1474,10 @@
       "request": "DTO-AuthSsoStartRequest",
       "response": "DTO-AuthSsoStartResponse",
       "mock": "MOCK-auth-sso-start",
-      "used_by_frames": ["R01.C01", "R01.C07"],
+      "used_by_frames": [
+        "R01.C01",
+        "R01.C07"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-register": {
@@ -1124,7 +1486,9 @@
       "request": "DTO-AuthRegisterRequest",
       "response": "DTO-AuthRegisterResponse",
       "mock": "MOCK-auth-register-success",
-      "used_by_frames": ["R01.C07"],
+      "used_by_frames": [
+        "R01.C07"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-verify-email": {
@@ -1133,7 +1497,9 @@
       "request": "DTO-AuthVerifyEmailRequest",
       "response": "DTO-AuthVerifyEmailResponse",
       "mock": "MOCK-auth-verify-email-success",
-      "used_by_frames": ["R01.C08"],
+      "used_by_frames": [
+        "R01.C08"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-resend-verification": {
@@ -1141,7 +1507,9 @@
       "path": "/auth/resend-verification",
       "request": "DTO-AuthResendVerificationRequest",
       "response": "DTO-AuthResendVerificationResponse",
-      "used_by_frames": ["R01.C08"],
+      "used_by_frames": [
+        "R01.C08"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-recovery-request": {
@@ -1150,7 +1518,9 @@
       "request": "DTO-AuthRecoveryRequest",
       "response": "DTO-AuthRecoveryRequestResponse",
       "mock": "MOCK-auth-recovery-sent",
-      "used_by_frames": ["R01.C16"],
+      "used_by_frames": [
+        "R01.C16"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-recovery-confirm": {
@@ -1159,7 +1529,9 @@
       "request": "DTO-AuthRecoveryConfirmRequest",
       "response": "DTO-AuthRecoveryConfirmResponse",
       "mock": "MOCK-auth-recovery-confirm-success",
-      "used_by_frames": ["R01.C17"],
+      "used_by_frames": [
+        "R01.C17"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-2fa-verify": {
@@ -1168,7 +1540,9 @@
       "request": "DTO-Auth2faVerifyRequest",
       "response": "DTO-Auth2faVerifyResponse",
       "mock": "MOCK-auth-2fa-verify-success",
-      "used_by_frames": ["R01.C04"],
+      "used_by_frames": [
+        "R01.C04"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-2fa-recovery": {
@@ -1176,7 +1550,9 @@
       "path": "/auth/2fa/recovery",
       "request": "DTO-Auth2faRecoveryRequest",
       "response": "DTO-Auth2faVerifyResponse",
-      "used_by_frames": ["R01.C04"],
+      "used_by_frames": [
+        "R01.C04"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     }
   },
@@ -1209,19 +1585,26 @@
       "from": "R01.C01",
       "to": "R07",
       "trigger": "submit LoginForm valid, requires_2fa=false",
-      "side_effects": ["setMockAuth(true)", "useAuthStore.login(email)"]
+      "side_effects": [
+        "setMockAuth(true)",
+        "useAuthStore.login(email)"
+      ]
     },
     "FLW-R01.C01-login-to-error": {
       "from": "R01.C01",
       "to": "R01.C01",
       "trigger": "loginRequest throws (wrong/blocked)",
-      "side_effects": ["set errorKind state"]
+      "side_effects": [
+        "set errorKind state"
+      ]
     },
     "FLW-R01.C01-login-to-2fa": {
       "from": "R01.C01",
       "to": "R01.C04",
       "trigger": "loginRequest returns requires_2fa=true",
-      "side_effects": ["router.push('/login/2fa?challenge=…')"]
+      "side_effects": [
+        "router.push('/login/2fa?challenge=…')"
+      ]
     },
     "FLW-R01.C01-to-magic-link": {
       "from": "R01.C01",
@@ -1245,31 +1628,44 @@
       "from": "R01.C03",
       "to": "R01.C03",
       "trigger": "submit MagicLinkForm",
-      "side_effects": ["show sent state with cooldown"]
+      "side_effects": [
+        "show sent state with cooldown"
+      ]
     },
     "FLW-R01.C04-2fa-to-home": {
       "from": "R01.C04",
       "to": "R07",
       "trigger": "submit OTP (6 digits)",
-      "side_effects": ["setMockAuth(true)", "useAuthStore.login(email)"]
+      "side_effects": [
+        "setMockAuth(true)",
+        "useAuthStore.login(email)"
+      ]
     },
     "FLW-R01.C06-to-register-form": {
       "from": "R01.C06",
       "to": "R01.C07",
       "trigger": "select role card",
-      "side_effects": ["useRegisterStore.setRole", "router.push('/register/form')"]
+      "side_effects": [
+        "useRegisterStore.setRole",
+        "router.push('/register/form')"
+      ]
     },
     "FLW-R01.C07-to-verify-email": {
       "from": "R01.C07",
       "to": "R01.C08",
       "trigger": "submit RegisterForm valid",
-      "side_effects": ["useRegisterStore.setAfterRegister", "router.push('/register/verify')"]
+      "side_effects": [
+        "useRegisterStore.setAfterRegister",
+        "router.push('/register/verify')"
+      ]
     },
     "FLW-R01.C07-to-sso-redirect": {
       "from": "R01.C07",
       "to": "external",
       "trigger": "click SSO button",
-      "side_effects": ["window.location.href = redirect_url"]
+      "side_effects": [
+        "window.location.href = redirect_url"
+      ]
     },
     "FLW-R01.C08-verify-to-home": {
       "from": "R01.C08",
@@ -1285,13 +1681,18 @@
       "from": "R01.C16",
       "to": "R01.C16",
       "trigger": "submit RecoveryRequestForm",
-      "side_effects": ["show sent state with cooldown"]
+      "side_effects": [
+        "show sent state with cooldown"
+      ]
     },
     "FLW-R01.C17-reset-to-home": {
       "from": "R01.C17",
       "to": "R07",
       "trigger": "submit RecoveryConfirmForm valid",
-      "side_effects": ["useAuthStore.login(email)", "router.push('/')"]
+      "side_effects": [
+        "useAuthStore.login(email)",
+        "router.push('/')"
+      ]
     },
     "FLW-logout-to-landing": {
       "from": "any-protected",
@@ -1308,211 +1709,292 @@
       "from": "R001.C001",
       "to": "R02.C001 (legacy ID: R01.C01)",
       "trigger": "click 'Iniciar sesión' en TopBar o Footer",
-      "side_effects": ["router.push('/login')"]
+      "side_effects": [
+        "router.push('/login')"
+      ]
     },
     "FLW-R001.C001-to-register": {
       "from": "R001.C001",
       "to": "R02.C010 (legacy ID: R01.C06)",
       "trigger": "click 'Empieza gratis' en TopBar, Hero, Audiences o FinalCTA",
-      "side_effects": ["router.push('/register')"]
+      "side_effects": [
+        "router.push('/register')"
+      ]
     },
     "FLW-R06-cmdk-open": {
       "from": "R07",
       "to": "R07",
       "trigger": "Cmd+K / Ctrl+K",
-      "side_effects": ["CmdK overlay open; arrow nav + Enter to route"]
+      "side_effects": [
+        "CmdK overlay open; arrow nav + Enter to route"
+      ]
     },
     "FLW-R06-theme-change": {
       "from": "R07",
       "to": "R07",
       "trigger": "click palette icon + pick theme",
-      "side_effects": ["applyTheme() sets CSS vars + localStorage"]
+      "side_effects": [
+        "applyTheme() sets CSS vars + localStorage"
+      ]
     },
     "FLW-anon-login-magic-link-callback": {
       "from": "external email link",
       "to": "R07",
       "trigger": "click magic link in email → /auth/magic-link/callback?token=…",
-      "side_effects": ["set tv_mock_auth + JWT", "router.push('/inicio')"],
+      "side_effects": [
+        "set tv_mock_auth + JWT",
+        "router.push('/inicio')"
+      ],
       "notes": "Deferred Fase 2 backend — stub frontend pending"
     },
     "FLW-anon-login-sso-callback": {
       "from": "external OAuth provider",
       "to": "R07 or R01.C06",
       "trigger": "OAuth provider redirect to /auth/sso/callback?code=…&state=…",
-      "side_effects": ["if existing user → cookie + push /inicio", "if new user → push /register?sso=true"],
+      "side_effects": [
+        "if existing user → cookie + push /inicio",
+        "if new user → push /register?sso=true"
+      ],
       "notes": "Deferred Fase 2 backend — stub frontend pending"
     },
     "FLW-2fa-pending-recovery-code-submit": {
       "from": "R01.Cxxx-2fa-recovery (gap UI)",
       "to": "R07",
       "trigger": "submit recovery_code (≥8 chars) en /login/2fa/recovery",
-      "side_effects": ["setMockAuth(true)", "consumir code single-use", "router.push('/inicio')"],
+      "side_effects": [
+        "setMockAuth(true)",
+        "consumir code single-use",
+        "router.push('/inicio')"
+      ],
       "notes": "Page UI MISSING — schema + handler MSW operativos. Gap P0."
     },
     "FLW-onboarding-r004-welcome": {
       "from": "post-FLW-anon-verify-email-success",
       "to": "R004.C001",
       "trigger": "redirect post email-verify (target) o landing directo a /onboarding",
-      "side_effects": ["user_role_assignments insert role=athlete (RN-A-000)"],
+      "side_effects": [
+        "user_role_assignments insert role=athlete (RN-A-000)"
+      ],
       "notes": "Frame Figma R004.C001 pendiente. UI gap completo R004."
     },
     "FLW-onboarding-r004-profile": {
       "from": "R004.C001",
       "to": "R004.C002",
       "trigger": "click 'Empezar' en Welcome",
-      "side_effects": ["push /onboarding/perfil"]
+      "side_effects": [
+        "push /onboarding/perfil"
+      ]
     },
     "FLW-onboarding-r004-sports": {
       "from": "R004.C002",
       "to": "R004.C003",
       "trigger": "submit profile form valid",
-      "side_effects": ["persist users.profile_basic", "push /onboarding/deportes"]
+      "side_effects": [
+        "persist users.profile_basic",
+        "push /onboarding/deportes"
+      ]
     },
     "FLW-onboarding-r004-objective": {
       "from": "R004.C003",
       "to": "R004.C004",
       "trigger": "select sports + click siguiente",
-      "side_effects": ["persist user_sports[]", "push /onboarding/objetivo"]
+      "side_effects": [
+        "persist user_sports[]",
+        "push /onboarding/objetivo"
+      ]
     },
     "FLW-onboarding-r004-equipment-optional": {
       "from": "R004.C004",
       "to": "R004.C005",
       "trigger": "select objective + click siguiente",
-      "side_effects": ["persist user_goals", "push /onboarding/equipo"]
+      "side_effects": [
+        "persist user_goals",
+        "push /onboarding/equipo"
+      ]
     },
     "FLW-onboarding-r004-complete": {
       "from": "R004.C005",
       "to": "R07",
       "trigger": "click 'Finalizar' (con o sin equipment)",
-      "side_effects": ["persist user_equipment[]", "flag users.onboarding_completed_at = NOW()", "push /inicio"]
+      "side_effects": [
+        "persist user_equipment[]",
+        "flag users.onboarding_completed_at = NOW()",
+        "push /inicio"
+      ]
     },
     "FLW-onboarding-r004-skip": {
       "from": "R004.C001 .. R004.C005",
       "to": "R07",
       "trigger": "click 'Saltar' en cualquier paso",
-      "side_effects": ["flag users.onboarding_skipped_at = NOW()", "banner 'Completa tu perfil' persistente en /inicio", "push /inicio"]
+      "side_effects": [
+        "flag users.onboarding_skipped_at = NOW()",
+        "banner 'Completa tu perfil' persistente en /inicio",
+        "push /inicio"
+      ]
     },
     "FLW-anon-login-admin-strict": {
       "from": "admin.trainingview.dev/login",
       "to": "admin-Dashboard",
       "trigger": "submit email+password admin válido",
-      "side_effects": ["set tv_admin_auth cookie scope admin", "push /admin/inicio"],
+      "side_effects": [
+        "set tv_admin_auth cookie scope admin",
+        "push /admin/inicio"
+      ],
       "notes": "Spike + stub. Frames Figma admin pendientes."
     },
     "FLW-anon-login-admin-reject": {
       "from": "admin.trainingview.dev/login",
       "to": "admin-C001 (error)",
       "trigger": "submit creds que no son admin (cred válidas pero role≠admin)",
-      "side_effects": ["401 invalid_credentials anti-enum (mismo mensaje que pwd wrong)"],
+      "side_effects": [
+        "401 invalid_credentials anti-enum (mismo mensaje que pwd wrong)"
+      ],
       "notes": "Anti-enumeración: NO revela role mismatch."
     },
     "FLW-R001.C015-cta-carreras": {
       "from": "R001.C015",
       "to": "R001.C016",
       "trigger": "click CTA 'Únete al equipo'",
-      "side_effects": ["router.push('/empresa/carreras')"]
+      "side_effects": [
+        "router.push('/empresa/carreras')"
+      ]
     },
     "FLW-R001.C015-cta-press": {
       "from": "R001.C015",
       "to": "R001.C022",
       "trigger": "click CTA Prensa",
-      "side_effects": ["router.push('/press')"]
+      "side_effects": [
+        "router.push('/press')"
+      ]
     },
     "FLW-R001.C016-job-detail": {
       "from": "R001.C016",
       "to": "R001.C017",
       "trigger": "click JobCard",
-      "side_effects": ["router.push('/empresa/carreras/[slug]')"]
+      "side_effects": [
+        "router.push('/empresa/carreras/[slug]')"
+      ]
     },
     "FLW-R001.C016-filter-by-area": {
       "from": "R001.C016",
       "to": "R001.C016",
       "trigger": "select area chip",
-      "side_effects": ["client filter"]
+      "side_effects": [
+        "client filter"
+      ]
     },
     "FLW-R001.C017-apply-mailto": {
       "from": "R001.C017",
       "to": "external email",
       "trigger": "click 'Aplicar'",
-      "side_effects": ["window.location.href = mailto:carreras@trainingview.com?subject=…"]
+      "side_effects": [
+        "window.location.href = mailto:carreras@trainingview.com?subject=…"
+      ]
     },
     "FLW-R001.C018-search": {
       "from": "R001.C018",
       "to": "R001.C018",
       "trigger": "input search query",
-      "side_effects": ["filter articles client-side"]
+      "side_effects": [
+        "filter articles client-side"
+      ]
     },
     "FLW-R001.C018-category-click": {
       "from": "R001.C018",
       "to": "R001.C018",
       "trigger": "click category card",
-      "side_effects": ["scroll to articles section + filter"]
+      "side_effects": [
+        "scroll to articles section + filter"
+      ]
     },
     "FLW-R001.C018-cta-contact": {
       "from": "R001.C018",
       "to": "R001.C005",
       "trigger": "click '¿No encuentras lo que buscas?'",
-      "side_effects": ["router.push('/contact')"]
+      "side_effects": [
+        "router.push('/contact')"
+      ]
     },
     "FLW-R001.C019-post-detail": {
       "from": "R001.C019",
       "to": "R001.C020",
       "trigger": "click BlogPostCard",
-      "side_effects": ["router.push('/blog/[slug]')"]
+      "side_effects": [
+        "router.push('/blog/[slug]')"
+      ]
     },
     "FLW-R001.C019-category-filter": {
       "from": "R001.C019",
       "to": "R001.C019",
       "trigger": "click category chip",
-      "side_effects": ["client filter"]
+      "side_effects": [
+        "client filter"
+      ]
     },
     "FLW-R001.C019-newsletter-subscribe": {
       "from": "R001.C019",
       "to": "R001.C019",
       "trigger": "submit email newsletter",
-      "side_effects": ["POST /public/newsletter/subscribe (deferred)", "show confirmation"]
+      "side_effects": [
+        "POST /public/newsletter/subscribe (deferred)",
+        "show confirmation"
+      ]
     },
     "FLW-R001.C020-share-social": {
       "from": "R001.C020",
       "to": "external social",
       "trigger": "click share button (Twitter/LinkedIn/Copy link)",
-      "side_effects": ["open share intent URL or copy to clipboard"]
+      "side_effects": [
+        "open share intent URL or copy to clipboard"
+      ]
     },
     "FLW-R001.C020-related-click": {
       "from": "R001.C020",
       "to": "R001.C020",
       "trigger": "click related post",
-      "side_effects": ["router.push('/blog/[slug]')"]
+      "side_effects": [
+        "router.push('/blog/[slug]')"
+      ]
     },
     "FLW-R001.C021-cta-demo": {
       "from": "R001.C021",
       "to": "R001.C012",
       "trigger": "click 'Pide una demo'",
-      "side_effects": ["router.push('/contact?reason=demo')"]
+      "side_effects": [
+        "router.push('/contact?reason=demo')"
+      ]
     },
     "FLW-R001.C021-caso-detail": {
       "from": "R001.C021",
       "to": "R001.C021",
       "trigger": "expand CasoCard",
-      "side_effects": ["accordion expand"]
+      "side_effects": [
+        "accordion expand"
+      ]
     },
     "FLW-R001.C022-download-kit": {
       "from": "R001.C022",
       "to": "external file",
       "trigger": "click 'Descargar kit prensa'",
-      "side_effects": ["download ZIP /press/kit.zip"]
+      "side_effects": [
+        "download ZIP /press/kit.zip"
+      ]
     },
     "FLW-R001.C022-mailto-press": {
       "from": "R001.C022",
       "to": "external email",
       "trigger": "click 'Contacto prensa'",
-      "side_effects": ["window.location.href = mailto:prensa@trainingview.com"]
+      "side_effects": [
+        "window.location.href = mailto:prensa@trainingview.com"
+      ]
     },
     "FLW-R001.C026-reopen-cookie-banner": {
       "from": "R001.C026",
       "to": "R001.C026",
       "trigger": "click 'Reabrir banner cookies'",
-      "side_effects": ["clear tv_consent cookie + reload"]
+      "side_effects": [
+        "clear tv_consent cookie + reload"
+      ]
     }
   },
   "changelog": [
@@ -1815,7 +2297,10 @@
         "routes.public: removed duplicate legal/* (4 lines)",
         "Nomenclatura legacy R01.Cnn preservada (refactor R001.Cnnn = TV-25 Fase 3, NO ahora)"
       ],
-      "files": ["frontend/docs/registry.json", "frontend/docs/R001_DOSSIER_FLOWS.md (NEW)"],
+      "files": [
+        "frontend/docs/registry.json",
+        "frontend/docs/R001_DOSSIER_FLOWS.md (NEW)"
+      ],
       "open_questions": [
         "OQ-FLOW-01..12 documentados en R001_DOSSIER_FLOWS.md §7 — 3xP0, 6xP1, 3xP2",
         "Frames Figma R004 pendientes diseño (Spike Figma R004 propuesto)",

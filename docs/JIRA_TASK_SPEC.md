@@ -76,6 +76,7 @@ REFINEMENT BACKLOG ─→ (resto del flujo: Ready → In Progress → In Review 
 - Empieza con verbo de acción: **Implementar, Diseñar, Migrar, Investigar, Configurar, Refactorizar, Eliminar, Documentar**.
 - Incluir el **ID del artefacto primario** cuando aplique: `R01.C01`, `CMP-R01.C01-AUTH-LoginForm`, `API-POST-auth-login`.
 - No incluir la palabra "Fase X" en el summary — eso va en labels.
+- Summary de Epic puede acompañar el R-block con la ruta canónica para identificación visual (ej. `R001 Auth & Landing — /login,/register,/recovery`). El R-block sigue siendo el ID canónico para queries y labels.
 
 **Ejemplos bien:**
 - `Implementar LoginForm R01.C01 con Zod + MSW mock`
@@ -95,10 +96,11 @@ REFINEMENT BACKLOG ─→ (resto del flujo: Ready → In Progress → In Review 
 |---|---|---|---|
 | **Capa** | `frontend`, `backend`, `both`, `infra`, `docs` | sí | `frontend` |
 | **Fase** | `fase-0`, `fase-1`, …, `fase-5` | sí | `fase-1` |
-| **Dominio** | `auth`, `nav`, `dashboard`, `calendar`, `onboarding`, `checkout`, `settings`, `admin` | sí si aplica | `auth` |
-| **Frame row** | `R00` … `R71` | sí si toca frame | `R01` |
+| **Dominio** | `auth`, `nav`, `dashboard`, `calendar`, `onboarding`, `checkout`, `settings`, `admin`, `planning`, `activity`, `siku`, `social`, `marketplace`, `train-link`, `monitoring`, `legal`, `marketing`, `support` | sí si aplica | `auth` |
+| **Ruta** (post-2026-04-29) | `route-login`, `route-register`, `route-recovery`, `route-pricing`, `route-features`, `route-faq`, `route-contact`, `route-soporte`, `route-blog`, `route-casos`, `route-press`, `route-empresa`, `route-empresa-carreras`, `route-legal`, `route-siku`, `route-inicio`, `route-onboarding`, `route-planning-calendar`, `route-planning-activity`, `route-siku-generator`, `route-admin-login`, `route-admin-users`, `route-logout`, `route-landing` | sí (identificador primario) | `route-login` |
+| **Frame row** (legacy, opcional) | `R001` … `R071` | solo si toca frame Figma trazable | `R001` |
 | **Transversal** | `a11y`, `i18n`, `security`, `performance`, `tech-debt`, `observability` | opcional | `a11y` |
-| **Tooling** | `setup`, `ci-local`, `ci-github-actions`, `msw`, `zod`, `xlsx` | opcional | `msw` |
+| **Tooling** | `setup`, `ci-local`, `ci-github-actions`, `msw`, `zod`, `xlsx`, `playwright`, `storybook` | opcional | `msw` |
 
 ---
 
@@ -167,6 +169,14 @@ Referencias al registry.json:
 - APIs: `API-POST-auth-login`
 - Flows: `FLW-R01.C01-login-to-home`
 
+## Comportamiento ante errores
+Para cada estado de error documentar qué muestra el frontend y qué responde el backend:
+- `401` → mensaje genérico anti-enumeración (NO diferenciar "usuario no existe" vs "password incorrecta") · `aria-live="polite"`.
+- `409` (registro) → "Ya existe una cuenta con ese email" + CTA `/recovery`.
+- `410` (token expirado) → mensaje + CTA reenviar email.
+- `429` → mostrar cooldown + deshabilitar submit.
+- `5xx` → toast genérico + botón reintentar; no se queda atrapado en estado inválido.
+
 ## Notas de implementación
 Restricciones de diseño o regla de negocio no obvia del código.
 Ejemplo: "Este flujo asume mock auth activo — ver memoria `feedback_dev_auth_ux.md`."
@@ -181,6 +191,8 @@ Ejemplo: "Este flujo asume mock auth activo — ver memoria `feedback_dev_auth_u
 - `labels`: capa + fase + dominio + row.
 - `priority`: `Medium` default; `High` si está en el sprint actual; `Highest` si bloquea sprint goal.
 - `duedate`: opcional.
+- `assignee`: **Pedro** (responsable Story padre · valida cierre subtarea front → desbloquea back vía link `Blocks`).
+- **Subtareas técnicas mínimas: 2** (`Technical Task (frontend)` + `Technical Task (backend)`). Connector/infra/spike opcionales si aplican. Si una ruta tiene 4+ subdivisiones internas → no anidar más, crear Stories hermanas planas bajo el mismo Epic.
 
 ---
 
@@ -489,22 +501,82 @@ Para cerrar el circuito Jira ↔ código:
 
 ---
 
-## 15. Estructura epics activos (post-reorg 2026-04-26)
+## 15. Estructura épicas activas (post-reorg 2026-04-29 · épicas por ruta URL)
 
-6 epics organizados por **bloque funcional cross-stack** (no por fase). Estado vigente vinculante:
+**Decisión vinculante Daily 2026-04-29** (Pedro+Carles+José Luis+Martí): épicas organizadas por **rutas URL canónicas de la app**, NO por R-blocks Figma. Razón: la estructura de URL da una vista funcional dedicada que el equipo (especialmente front/CEO) navega de forma natural y permite ubicar el trabajo de cada pieza sin ambigüedad. Esto supersede la reorg 2026-04-26 (6 epics por R-block).
 
-| Epic | Bloque | Nombre | Scope |
-|---|---|---|---|
-| **TV-1** | R000 | Setup Frontend Next.js & Infra base | scaffold + tooling + docs base + i18n + registry-validate + ESLint custom rules |
-| **TV-10** | R001 | Auth & Landing pública | login · register · recovery · 2FA · OAuth · Microsoft SSO · Magic Link · contact form · landing R001.C001-C027 · RGPD edad ≥14 · reCAPTCHA v3 · cookie httpOnly |
-| **TV-20** | R006 | Shell & Navigation | Sidebar + Header + Cmd+K + 8 themes + overlays (CommandPalette · NotifPanel · AvatarMenu · ThemePicker) |
-| **TV-67** | R004 | Onboarding Atleta | 5 steps Welcome → Perfil → Deportes → Objetivo → Equipo · skip + banner · middleware `/onboarding/*` · 6 contratos Zod |
-| **TV-68** | R007 | Home Dashboard | Hero + 4 StatCards + 5 WidgetCards · tokens 100% · marca `[mock]` |
-| **TV-69** | R-admin | Admin Portal | subdomain `admin.trainingview.dev` + login estricto anti-enum + super-admin via DB seed |
+### 15.1 Reglas estructurales
 
-**Excluidos del scope frontend:** tareas pure-Figma (frames, design system Figma) · generación de documentación Word.
+1. **1 ruta canónica = 1 Épica.** Naming: `EPIC <ruta>` (ej. `EPIC /login`, `EPIC /register`, `EPIC /admin/users`). El path en el summary actúa como ID humano.
+2. **Subdivisiones de la ruta = Stories hermanas planas dentro del Epic raíz**, NO épicas anidadas. Ejemplo: dentro de `EPIC /login` viven las Stories de `/login` (sign-in básico), `/login/sso`, `/login/2fa`, `/login/2fa/recovery`, `/login/magic-link` — todas como hermanas planas, NO una Story `/login` con sub-Story `/login/sso` por herencia.
+3. **Si la ruta agrupa una superficie funcional grande con múltiples sub-páginas independientes** (ej. `/planning/*` con `/planning/calendar`, `/planning/activity/swimming`, `/planning/activity/running`, ...): valorar si vale como **una sola Epic** (`EPIC /planning`) con muchas Stories planas, o **varias Epics dedicadas** (`EPIC /planning/calendar`, `EPIC /planning/activity` cada una con sus Stories). Heurística: si las sub-rutas tienen ciclos de cierre independientes y volumen >3 Stories cada una → Epics dedicadas. Si son una unidad funcional → Epic única.
+4. **Épicas no-ruta** permitidas SOLO para infraestructura sin URL (ej. `EPIC Setup Frontend & Infra`, `EPIC Theme System`, `EPIC API Layer & Hooks Globales`). Identifícalas con prefijo `EPIC <Nombre Funcional>` sin path.
+5. **Mobile responsive sin épicas separadas** — la web responsive se empaqueta a mobile vía Capacitor; especificaciones responsive viven en la descripción de la Subtarea de frontend.
+6. **Marketing futuro = tablero aparte** (proyecto/board separado con su propio flujo). No consume capacidad del board dev TV. Participa en Refinement como input puntual.
+7. **Tareas diseño UX = nacen y mueren en Refinement** — dotan a Stories de contenido para desarrollo, no son entregables independientes. Sus outputs (frames Figma) se linkan en la card de la Story que los consumirá. NO crear Stories/Tasks dedicadas a "diseñar X frame".
 
-Ver `TrainingView_Frontend_Registry.xlsx` hojas `06_JIRA_MAP` (72 issues activos con parent + status) y `10_EPIC_STRUCTURE` (vista alto nivel + breakdown por tipo).
+### 15.2 Inventario de épicas (mapa ejecutivo)
+
+Detalle completo (descripciones + Stories + Subtareas + estado actual + dependencias) en **`frontend/docs/JIRA_ROUTE_EPICS.md`**. Resumen:
+
+**Públicas (landing + auth):**
+- `EPIC /` Landing pública (R001.C001 redesign signature + logo)
+- `EPIC /login` Login + sub-rutas (sign-in · magic-link · 2FA · 2FA recovery · SSO callback)
+- `EPIC /register` Registro + sub-rutas (account · verify · welcome · SSO callback)
+- `EPIC /recovery` Recuperación contraseña (request + confirm)
+- `EPIC /logout` Server route + redirect Landing
+- `EPIC /pricing` Pricing 4 segmentos · 12 SKUs
+- `EPIC /features` Features producto (6 blocks)
+- `EPIC /faq` FAQ + categorías + KB
+- `EPIC /contact` Contact form + 5 channels
+- `EPIC /soporte` HelpHub + KB articles (alias `/help` redirect)
+- `EPIC /blog` Blog hub + article detail
+- `EPIC /casos` Casos de éxito
+- `EPIC /press` Press kit
+- `EPIC /empresa` Empresa + sub-rutas (`/empresa/carreras` listado + `[slug]` detail)
+- `EPIC /legal` Legal terms · privacy · cookies · notice (4 Stories)
+- `EPIC /siku` Landing SIKU AI
+
+**Protegidas (app):**
+- `EPIC /inicio` Dashboard (Hero + StatCards + WidgetCards)
+- `EPIC /onboarding` Onboarding atleta (Welcome + 4 steps + skip)
+- `EPIC /planning/calendar` Calendario planificación atleta (priority alta post-acceso)
+- `EPIC /planning/activity` Tipos de actividad (8 deportes — natación · ciclismo · running · fuerza · ...)
+- `EPIC /siku/generator` SIKU generador individualizado de sesiones
+- `EPIC /feed` Social feed (deferred)
+- `EPIC /mensajes` Mensajería (deferred)
+- `EPIC /monitoring` Live monitoring + análisis (deferred)
+- `EPIC /social-training` Social training grupos/retos (deferred)
+- `EPIC /negocio` Backoffice business_owner (deferred)
+- `EPIC /train-link` Train-Link marketplace conexiones (deferred)
+- `EPIC /marketplace` Marketplace productos (deferred)
+- `EPIC /settings` Configuración cuenta + activación perfil profesional (deferred)
+- `EPIC /perfil` Perfil público usuario (deferred)
+
+**Admin (subdomain `admin.trainingview.dev`):**
+- `EPIC /admin/login` Admin login estricto anti-enum
+- `EPIC /admin/users` Admin gestión usuarios (priority alta post-acceso)
+
+**Infraestructura (sin ruta):**
+- `EPIC Setup Frontend & Infra` Scaffold Next.js + tooling + middleware + cookie + i18n + ESLint custom rules + registry-validate + Husky/commitlint
+- `EPIC Theme System & Design Tokens` 19 variantes brand + applyTheme + tokens audit script
+- `EPIC App Shell & Navigation` Sidebar + Header + Cmd+K + Overlays (CommandPalette/NotifPanel/AvatarMenu/ThemePicker) — usado por todas las protegidas
+- `EPIC API Layer & Hooks Globales` `lib/api/contracts/*` Zod + MSW + TanStack Query hooks reutilizables (auth · users · planning · activities · siku ...)
+- `EPIC Security Stack` Semgrep + custom rules + pre-commit + CI gate + 22 skills security
+- `EPIC Testing Infra` Playwright E2E + Storybook + Vitest setup
+
+**Total ~31 épicas** activas en TV. Las "deferred" se crean ya como esqueleto vacío para visibilidad de roadmap pero sin Stories internas hasta que entren en sprint.
+
+### 15.3 Excluidos del scope JIRA
+
+- Tareas pure-Figma (diseñar frame, ajustar overlay, exportar SVG). Diseño UX = refinement.
+- Generación/edición de documentación Word, Excel handoff, markdown del repo. Esto se actualiza vía trigger on-demand "actualiza documentación" (regla `ON_DEMAND_SYNC.md` §2).
+- Refactor frontend que no cambia la superficie API ni el contrato con backend.
+- Tareas de "review", "QA", "verificación" como tickets independientes — son procedimientos internos.
+
+**Proyecto único TV.** Proyecto separado **TVD** (Training View Design) creado como prueba 2026-04-30 por Carles **descartado**: tipos team-managed no comparten esquemas.
+
+Ver `TrainingView_Frontend_Registry.xlsx` hojas `06_JIRA_MAP` y `10_EPIC_STRUCTURE` para tracking dinámico (regenerados desde `registry.json` tras cada reorg).
 
 ---
 
@@ -576,3 +648,34 @@ Cualquier edición Jira con impacto estructural (epic, parent, status, summary d
 3. Si hay cambios en frame ↔ jira refs: actualizar `frontend/docs/registry.json` campo `frames.{frame}.jira[]`.
 4. Si hay cambios en estructura epic: añadir entrada en `registry.json.changelog[]` con `type: "ops-jira-restructure"`.
 5. Commit con scope `ops(jira-XX)` o `feat(TV-NN)`.
+
+---
+
+## 17. Reconstrucción JIRA from-scratch (modelo por rutas, post-2026-04-29)
+
+**Trigger:** user dice "borra todo Jira y rehazlo" / "reconstruye Jira desde cero" / equivalente.
+
+### 17.1 Procedimiento
+
+1. **Discard masivo** de issues existentes vía bulk transition (NUNCA delete API destructiva — usar transición a `Discarded` que mantiene trazabilidad histórica). Si pide reset total: JQL `project = TV AND status != Discarded` → loop de transición. NUNCA tocar SCRUM.
+2. **Crear esqueleto vacío de épicas por ruta** (regla §15.1) — todas las ~31 épicas activas + deferred a la vez con descripción §4.1 mínima (Objetivo + Alcance vacío + Criterios de cierre + Fuera de alcance). Esto da visibilidad inmediata del roadmap completo sin saturar de Stories.
+3. **Llenar épicas con trabajo YA hecho** (Stories + Subtareas frontend completadas en estado `RELEASED` o `UAT`, Subtareas backend en `Borrador` esperando integración). Reusar contratos Zod del registry.json y FRONT_API_CONTRACTS.md como descripción de cada Subtarea backend. Pedro = assignee de cada Story.
+4. **Llenar épica de la fase activa actual** (típicamente la siguiente del roadmap, ej. `EPIC /admin/users` o `EPIC /planning/calendar`) con 1-2 Stories + Subtareas técnicas detalladas para que backend pueda empezar a coordinarse.
+5. **Crear dependencias** `Blocks` entre Stories que tienen orden funcional (ej. Login `Blocks` Dashboard porque sin auth no hay sesión protegida).
+6. **NO precargar Stories** de épicas deferred (`/feed`, `/mensajes`, `/monitoring`, ...). El esqueleto vacío del Epic ya documenta el alcance; las Stories se crean cuando entren en planificación de sprint.
+7. **Sincronizar** Excel + registry.json al cierre del reset (regla §16.10).
+
+### 17.2 Anti-patrones prohibidos
+
+- Regenerar 89+ issues en bulk sin agruparlas por épica-ruta. Cada Epic debe quedar coherente individualmente antes de pasar al siguiente.
+- Crear Stories aspiracionales en épicas deferred ("Story que haremos en 3 meses") — si no se está trabajando, NO existe en JIRA todavía. JIRA limpio > JIRA con ruido.
+- Crear épicas anidadas por ruta (`/login` con sub-Epic `/login/sso`) — siempre Stories hermanas planas.
+- Crear Stories duplicadas desktop vs mobile — la responsividad va en la descripción de la Subtarea frontend.
+
+### 17.3 Validación post-reset
+
+Antes de cerrar el reset, ejecutar checks:
+- Ningún Epic con status `Discarded` mezclado con activos: filtrar `project = TV AND issuetype = Epic AND status != Discarded` → revisar lista visualmente.
+- Toda Story tiene mínimo 2 Subtareas (frontend + backend) salvo Stories pure-frontend (UI sin API, ej. landing legal pages).
+- Toda Story tiene `parent` apuntando a Epic-ruta (no orphan).
+- Labels obligatorios `frontend|backend|both|infra` + `route-<slug>` presentes en cada issue.
