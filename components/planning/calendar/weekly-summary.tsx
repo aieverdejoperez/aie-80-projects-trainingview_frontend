@@ -2,25 +2,78 @@
 
 // R011 Calendar — pila de tarjetas resumen semanal (lateral derecho del multi-week).
 // Cada card replica el patrón Figma: Duration / Distance / TSS / Sessions + barras de
-// distribución por día + Feedback SIKU.
+// distribución por día + Feedback SIKU. Soporta modo colapsado a strip vertical.
 
 import { getWeekSummary } from '@/lib/data/calendar-mocks';
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import { addDays, formatTotalsHours, startOfWeek } from '@/lib/data/calendar-utils';
-import { Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, PanelRight, Sparkles } from 'lucide-react';
 
-export function WeeklySummaryStack() {
+interface WeeklySummaryStackProps {
+  collapsed?: boolean;
+  onToggle?: () => void;
+}
+
+export function WeeklySummaryStack({ collapsed = false, onToggle }: WeeklySummaryStackProps) {
   const currentDate = useCalendarStore((s) => s.currentDate);
   const weeksVisible = useCalendarStore((s) => s.weeksVisible);
   const monday = startOfWeek(currentDate);
   const weeks = Array.from({ length: weeksVisible }, (_, i) => addDays(monday, i * 7));
 
+  if (collapsed) {
+    return (
+      <aside
+        className="sticky top-20 flex h-fit flex-col items-center gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-3"
+        data-component-id="CMP-R011.C001-CAL-WeeklySummaryStack"
+        data-collapsed="true"
+        aria-label="Resúmenes semanales (colapsados)"
+      >
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label="Expandir resúmenes semanales"
+          aria-expanded="false"
+          title="Expandir resúmenes"
+          className="flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition outline-none hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+        >
+          <ChevronLeft size={14} strokeWidth={1.75} />
+        </button>
+        <PanelRight
+          size={16}
+          strokeWidth={1.5}
+          className="text-[color:var(--color-text-faint)]"
+          aria-hidden
+        />
+        <span
+          className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[color:var(--color-text-faint)]"
+          style={{ writingMode: 'vertical-rl' }}
+        >
+          Resumen
+        </span>
+      </aside>
+    );
+  }
+
   return (
     <aside
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-3"
       data-component-id="CMP-R011.C001-CAL-WeeklySummaryStack"
       aria-label="Resúmenes semanales"
     >
+      {onToggle && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label="Colapsar resúmenes semanales"
+            aria-expanded="true"
+            title="Colapsar resúmenes"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition outline-none hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+          >
+            <ChevronRight size={14} strokeWidth={1.75} />
+          </button>
+        </div>
+      )}
       {weeks.map((w) => (
         <WeekSummaryCard key={w.toISOString()} weekStart={w} />
       ))}

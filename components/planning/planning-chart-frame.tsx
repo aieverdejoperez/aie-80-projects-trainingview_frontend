@@ -17,14 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  macroColor,
-  mesoColor,
-  microColor,
-  softColor,
-} from '@/lib/data/planning-colors';
+import { mesoColor, microColor } from '@/lib/data/planning-colors';
 import { usePlanningStore } from '@/lib/data/planning-store';
-import { cn } from '@/lib/utils/cn';
 
 type ChartType = 'volume_time' | 'distance_time' | 'load_time';
 
@@ -45,36 +39,39 @@ export function PlanningChartFrame() {
       className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)] transition-shadow duration-200 hover:shadow-[var(--shadow-md)]"
       data-component-id="CMP-R013-INTERACTIVE-CHART"
     >
-      <header className="flex items-center gap-3 border-b border-[color:var(--color-border)] px-5 py-3">
+      <header className="flex items-center gap-2.5 border-b border-[color:var(--color-border)] px-4 py-1.5">
         <button
           type="button"
           onClick={() => setCollapsed((v) => !v)}
           aria-label={collapsed ? 'Expandir gráfica' : 'Minimizar gráfica'}
           aria-expanded={!collapsed}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+          className="inline-flex h-6 w-6 items-center justify-center rounded text-[color:var(--color-text-muted)] transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         >
           {collapsed ? (
-            <ChevronDown className="h-4 w-4" />
+            <ChevronDown className="h-3.5 w-3.5" />
           ) : (
-            <ChevronUp className="h-4 w-4" />
+            <ChevronUp className="h-3.5 w-3.5" />
           )}
         </button>
 
         <div className="flex flex-1 items-center gap-2">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
-            <BarChart3 className="h-4 w-4" />
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded text-[color:var(--color-primary)]">
+            <BarChart3 className="h-3.5 w-3.5" />
           </span>
-          <h3 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+          <h3 className="text-[12px] font-semibold leading-none text-[color:var(--color-text-strong)]">
             {activeOption.label}
           </h3>
         </div>
 
-        <div className="w-[200px]">
+        <div className="w-[180px]">
           <Select
             value={chartType}
             onValueChange={(v: string) => setChartType(v as ChartType)}
           >
-            <SelectTrigger aria-label="Seleccionar tipo de gráfica">
+            <SelectTrigger
+              aria-label="Seleccionar tipo de gráfica"
+              className="h-7 rounded-md px-2.5 text-[12px]"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -180,32 +177,8 @@ function VolumeTimeChart() {
     return Math.max(60, m);
   }, [microVolumes]);
 
-  // Bandas de fondo: macros y mesos
-  const macroBands = useMemo(
-    () =>
-      planning.macrocycles.map((macro, macroIdx) => ({
-        id: macro.id,
-        macroIdx,
-        offsetPct: clampPct(
-          (differenceInDays(parseISO(macro.start_date), seasonStart) /
-            seasonDays) *
-            100,
-        ),
-        widthPct: clampPct(
-          (Math.max(
-            1,
-            differenceInDays(
-              parseISO(macro.end_date),
-              parseISO(macro.start_date),
-            ),
-          ) /
-            seasonDays) *
-            100,
-        ),
-      })),
-    [planning.macrocycles, seasonStart, seasonDays],
-  );
-
+  // Bandas de fondo: mesos (top stripe). Los micros se dibujan desde
+  // microVolumes directamente.
   const mesoBands = useMemo(() => {
     const out: Array<{
       id: string;
@@ -290,39 +263,19 @@ function VolumeTimeChart() {
           className="absolute inset-y-0 right-0 overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]"
           style={{ left: `${PLOT_LEFT_PX}px` }}
         >
-          {/* Capa 0 — bandas de macros (lightness alta, fondo) */}
-          {macroBands.map((band) => (
+          {/* Capa 0 — bandas de mesos full-height muy difuminadas. Tintan el
+              fondo del plot con el color del mesociclo padre, sin marcar
+              divisiones duras entre microciclos hermanos. */}
+          {mesoBands.map((band) => (
             <div
-              key={`macro-bg-${band.id}`}
+              key={`meso-fade-${band.id}`}
               className="absolute inset-y-0"
               style={{
                 left: `${band.offsetPct}%`,
                 width: `${band.widthPct}%`,
-                backgroundColor: softColor(band.macroIdx),
-              }}
-            />
-          ))}
-
-          {/* Capa 1 — bandas de mesos (más saturadas, top 30%) */}
-          {mesoBands.map((band) => (
-            <div
-              key={`meso-bg-${band.id}`}
-              className="absolute top-0 h-[18%]"
-              style={{
-                left: `${band.offsetPct}%`,
-                width: `${band.widthPct}%`,
                 backgroundColor: mesoColor(band.macroIdx, band.mesoIdx),
-                opacity: 0.85,
+                opacity: 0.12,
               }}
-            />
-          ))}
-
-          {/* Capa 2 — separadores verticales entre macros (línea sutil) */}
-          {macroBands.slice(1).map((band) => (
-            <span
-              key={`macro-divider-${band.id}`}
-              className="absolute inset-y-0 w-px bg-[color:var(--color-border)]"
-              style={{ left: `${band.offsetPct}%` }}
               aria-hidden="true"
             />
           ))}

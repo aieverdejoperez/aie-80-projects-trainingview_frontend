@@ -37,7 +37,15 @@ Matriz canónica de rutas Next.js + reglas de auth + convenciones mock. Referenc
 | `/inicio` | `R007` | Dashboard. Default entry post-login y default-dev (cookie undefined + `NEXT_PUBLIC_MOCK_AUTH_DEFAULT=true` → seed cookie + redirect aquí) |
 | `/feed` | `R013` | Social feed |
 | `/mensajes` | `R014` | Chat / mensajería |
-| `/planning/*` | R009 | Planning de entrenamientos |
+| `/planning` | `R011` | Alias raíz · render PAGE-R011.C001-calendar |
+| `/planning/calendario` | `R011.C001` | **Implementado 2026-05-01.** Calendario semanal + drag&drop reschedule + new-session-modal 2-step (browse → form) + weekly-summary + planning-chart + season-roadmap + reorderable-panels. APIs deferred. |
+| `/planning/actividades` | `R011.C002` | **Implementado 2026-05-01.** Catálogo 70 actividades en 5 categorías (sports/health-fitness/professional/recovery/nutrition) + search + nav lateral sticky + golden-ratio colors + return-to-calendar via `?date=&from=calendar`. |
+| `/planning/sesiones` | `R011.C010` | Listado sesiones planificadas |
+| `/planning/biblioteca` | `R011.C020` | Biblioteca personal: mis sesiones · favoritas · compartidas coach · plantillas SIKU |
+| `/planning/temporadas` | `R013.C001` | **Implementado 2026-04-30.** Editor temporadas + plan macro/meso/micro · contract Zod R013 |
+| `/planning/performance` | `R012.C001` | Widgets agregados rendimiento |
+| `/planning/mi-equipo` | `R014.C001` | Gestión equipo atleta-coach |
+| `/planning/mis-coaches` | `R014.C010` | Directorio coaches activos |
 | `/monitoring/*` | R010 | Live monitoring + análisis |
 | `/social-training/*` | R013 | Social training (grupos, retos) |
 | `/negocio/*` | R015-R017 | Backoffice business_owner |

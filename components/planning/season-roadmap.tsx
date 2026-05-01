@@ -262,19 +262,6 @@ export function SeasonRoadmap() {
         </Row>
       </div>
 
-      {/* Leyenda jerárquica: una pastilla por macrociclo mostrando su familia
-          (oscuro = macro, medio = meso, claro = micro). Reemplaza las leyendas
-          tipo/focus que ahora son metadata semántica, no codificación cromática. */}
-      <div className="space-y-2 border-t border-[color:var(--color-border-soft)] pt-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
-            Familias
-          </span>
-          {planning.macrocycles.map((macro, idx) => (
-            <FamilySwatch key={macro.id} name={macro.name} macroIdx={idx} />
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

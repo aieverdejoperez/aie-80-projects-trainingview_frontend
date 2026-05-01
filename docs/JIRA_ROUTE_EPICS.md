@@ -1,17 +1,17 @@
 # JIRA Route Epics — Mapa ejecutivo
 
-**Status:** vinculante a partir de Daily 2026-04-29. Reset JIRA from-scratch ejecutado 2026-04-30.
+**Status:** vinculante a partir de Daily 2026-04-29. Reset JIRA from-scratch ejecutado 2026-04-30. Sync profundo 2026-05-01 incorpora avance R011 Calendar + R011.C002 Activities Catalog + R013 Seasons Editor.
 **Fuente:** `JIRA_TASK_SPEC.md` §15 + `ROUTES.md` + Daily transcript 2026-04-29.
 **Audiencia:** cualquier dev nuevo (front o back) debe poder leer este archivo y saber **qué épicas existen, qué se ha hecho, qué queda, qué está bloqueado por qué, y por dónde continuar**.
 
-**Estado tablero TV (snapshot 2026-04-30 post-reset):**
-- Epics: 38 (TV-91 a TV-128) · todos en `Borrador`
-- Stories: 67 (TV-129..TV-164 trabajo hecho · TV-232..TV-262 pendientes priority)
-- Subtareas: 123 (TV-165..TV-231 + TV-263..TV-318)
+**Estado tablero TV (snapshot 2026-05-01 post-sync):**
+- Epics: 38 (TV-91 a TV-128) · todos en `Borrador` (sin cambios estructura)
+- Stories: 67 base + 4 nuevas sync 2026-05-01 → **TV-322** (Editor R013 Seasons) + **TV-325** (Catálogo actividades R011.C002) + **TV-326** (Biblioteca personal 4 tabs R011.C020) + **TV-327** (ReorderablePanel reusable component)
+- Subtareas: 123 base + 6 nuevas (TV-323/324 Seasons FE+BE · TV-328 Catálogo FE · TV-329/330 Library FE+BE · TV-331 ReorderablePanel FE)
 - Spikes: 1 (TV-276 super-admin model)
 - Enablers: 3 (TV-319..TV-321 Testing Infra)
 - Blocks links: 17 (cadena roadmap visible)
-- **Total issues activos: 232 + 17 links · 0 issues en estado distinto a `Borrador` (todas listas para entrar a refinement)**
+- **Avance frontend desbloqueado 2026-05-01:** R011.C001 Calendar implementado fase-4 (drag&drop + modal 2-step + 5 panels reordenables) · R011.C002 Activities Catalog implementado fase-4 (70 actividades · 5 categorías · search) · R013.C001 Seasons Editor implementado fase-4 (commit 288ce06).
 
 ---
 
@@ -62,7 +62,7 @@
 | **TV-107** | EPIC /inicio | `/inicio` | 🚧 | TV-159 | R007 skeleton FE ✅. APIs reales ⏳: `users/me` + 4 StatCards endpoints. |
 | **TV-108** | EPIC /onboarding | `/onboarding` + `/onboarding/{perfil,deportes,objetivo,equipo}` | ⏳ | TV-233, TV-234, TV-235, TV-236, TV-237 | 5 Stories pendientes. R004 frames. RN-A-000 disclaimer. Skip + banner. |
 | **TV-109** | EPIC /admin/users | `/admin/users` (subdomain admin) | ⏳ priority | TV-239, TV-240, TV-241, TV-242, TV-243 | **Roadmap step 2.** CRUD + roles + impersonate (max 30min con 2FA) + delete. Bloqueada por: TV-238 admin login. |
-| **TV-110** | EPIC /planning/calendar | `/planning/calendar` | ⏳ priority | TV-244, TV-245, TV-246, TV-247 | **Roadmap step 4.** Visualizar calendario + crear actividad blanco + drag&drop reschedule + delete. |
+| **TV-110** | EPIC /planning (calendar + actividades + temporadas + biblioteca + sesiones + performance + mi-equipo + mis-coaches) | `/planning/calendario` (canónica · alias `/planning/calendar` legacy) + `/planning/actividades` + `/planning/temporadas` + `/planning/biblioteca` + `/planning/sesiones` + `/planning/performance` + `/planning/mi-equipo` + `/planning/mis-coaches` | 🚧 frontend ✅ priority backend | TV-244, TV-245, TV-246, TV-247, **TV-322** (Editor R013 Periodización Seasons), **TV-325** (Catálogo actividades R011.C002), **TV-326** (Biblioteca personal 4 tabs R011.C020), **TV-327** (ReorderablePanel reusable) | **Roadmap step 4 — frontend completo 2026-05-01.** Implementadas 9 sub-rutas. Modal 2-step (browse 8 deportes + 6 píldoras salud + biblioteca personal con tabs → form). Reorderable-panels con grip handle + persist localStorage. race-countdown DESCARTADO. Backend deferred: 4 contratos Zod planning + 1 contrato library. R013 seasons contract Zod ✅ definido. |
 | **TV-111** | EPIC /planning/activity | `/planning/activity/{swimming,cycling,running,strength,triathlon,trail,football,basketball}` | ⏳ | TV-248, TV-249, TV-250, TV-251, TV-252, TV-253, TV-254, TV-255 | **Roadmap step 5.** 8 deportes, 1 Story por deporte. Cada uno con FE + BE subtask especializada. |
 | **TV-112** | EPIC /siku/generator | `/siku/generator/{swimming,cycling,...}` + `/siku/generator/edit` + `/siku/history` | ⏳ | TV-256, TV-257, TV-258, TV-259 | **Roadmap step 6 (último).** Generación individualizada SIKU AI · ajustar override · histórico. |
 | **TV-113** | EPIC /feed | `/feed` | 💤 | — | Social feed (R013). Stories deferred — no precargar hasta sprint. |
@@ -153,6 +153,7 @@ Cadena Blocks visible en JIRA: TV-130 + TV-233 → TV-159 (Dashboard); TV-238 �
 
 | Fecha | Cambio |
 |---|---|
+| 2026-05-01 | **Sync profundo.** Avance R011 Calendar + R011.C002 Activities Catalog + R013 Seasons Editor + ReorderablePanel reflejado en TV-110. 5 Stories nuevas creadas dentro EPIC /planning (TV-NEW-*) + Subtareas FE/BE asociadas. race-countdown descartado en JIRA. |
 | 2026-04-30 | **Reset from-scratch.** 89 issues legacy → DISCARDED. 38 epics nuevas (TV-91..TV-128) por ruta URL canónica per Daily 2026-04-29. 67 Stories + 123 Subtareas + 1 Spike + 3 Enablers + 17 Blocks links. Total 232 issues + 17 deps. |
 | 2026-04-26 | (Legacy) Reorg por R-block: 6 epics TV-1, TV-10, TV-20, TV-67, TV-68, TV-69. **Superseded por reset 2026-04-30.** |
 | 2026-04-22 | Workflow 10 estados configurado (`Borrador → REFINEMENT BACKLOG → ... → RELEASED` + ramas Discarded/NO DEV CLOSED/PRODUCT REVIEW). |

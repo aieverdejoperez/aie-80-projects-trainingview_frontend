@@ -1,16 +1,16 @@
 'use client';
 
 // R011 Calendar — orquestador de la página /planning/calendario.
-// Combina header compacto + race countdown + toolbar sticky + vista activa + summary lateral
-// + métricas + drawer detalle + modal alta + atajos de teclado.
+// Combina header unificado (contexto + acciones + toolbar) + vista activa
+// + summary lateral + métricas + drawer detalle + modal alta + atajos.
 
 import { useCalendarStore } from '@/lib/data/calendar-store';
+import type { ActivityType } from '@/lib/data/calendar-types';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { CalendarHeader } from './calendar-header';
-import { CalendarToolbar } from './calendar-toolbar';
 import { MetricsPanel } from './metrics-panel';
 import { NewSessionModal } from './new-session-modal';
-import { RaceCountdown } from './race-countdown';
 import { SessionDetailPanel } from './session-detail-panel';
 import { useCalendarShortcuts } from './use-calendar-shortcuts';
 import { DayView, ListView, MonthView, MultiWeekView, YearView } from './views';
@@ -22,13 +22,36 @@ export function CalendarPage() {
   const hydrated = useCalendarStore((s) => s.hydrated);
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [creatorDate, setCreatorDate] = useState<string | undefined>(undefined);
+  const [creatorActivity, setCreatorActivity] = useState<
+    { type: ActivityType; label: string } | undefined
+  >(undefined);
+  const [summaryCollapsed, setSummaryCollapsed] = useState(false);
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     hydrate();
   }, [hydrate]);
 
+  // Catálogo → calendario: re-abrir modal con la actividad preseleccionada en
+  // la fecha originaria, y limpiar la query para que un refresh no la repita.
+  useEffect(() => {
+    const newSession = searchParams.get('newSession');
+    const prefill = searchParams.get('prefill');
+    const date = searchParams.get('date') ?? undefined;
+    if (newSession && prefill) {
+      setCreatorDate(date);
+      setCreatorActivity({ type: newSession as ActivityType, label: prefill });
+      setCreatorOpen(true);
+      router.replace(pathname, { scroll: false });
+    }
+  }, [searchParams, router, pathname]);
+
   const openCreator = useCallback((dateISO?: string) => {
     setCreatorDate(dateISO);
+    setCreatorActivity(undefined);
     setCreatorOpen(true);
   }, []);
 
@@ -42,9 +65,7 @@ export function CalendarPage() {
       data-figma-frame="R011.C001"
       className="flex flex-col gap-5"
     >
-      <CalendarHeader onNewSession={openCreatorVoid} />
-      <RaceCountdown />
-      <CalendarToolbar />
+      <CalendarHeader />
 
       {!hydrated ? (
         <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-16 text-center text-[12.5px] text-[color:var(--color-text-muted)]">
@@ -53,12 +74,21 @@ export function CalendarPage() {
       ) : (
         <>
           {view === 'week' && (
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <div
+              className={`grid grid-cols-1 gap-6 ${
+                summaryCollapsed
+                  ? 'xl:grid-cols-[minmax(0,1fr)_40px]'
+                  : 'xl:grid-cols-[minmax(0,1fr)_320px]'
+              }`}
+            >
               <div className="min-w-0">
                 <MultiWeekView onCreate={openCreator} />
               </div>
               <div className="min-w-0">
-                <WeeklySummaryStack />
+                <WeeklySummaryStack
+                  collapsed={summaryCollapsed}
+                  onToggle={() => setSummaryCollapsed((c) => !c)}
+                />
               </div>
             </div>
           )}
@@ -78,7 +108,11 @@ export function CalendarPage() {
       <NewSessionModal
         open={creatorOpen}
         initialDate={creatorDate}
-        onClose={() => setCreatorOpen(false)}
+        initialActivity={creatorActivity}
+        onClose={() => {
+          setCreatorOpen(false);
+          setCreatorActivity(undefined);
+        }}
       />
     </div>
   );

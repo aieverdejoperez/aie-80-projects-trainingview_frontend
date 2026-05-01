@@ -1,10 +1,8 @@
 'use client';
 
-// R011 Calendar — header compacto.
-// Patrón: ContextBar (atleta · temporada · semanas, en un solo trigger expandible) + acciones
-// rápidas + CTA "Nueva sesión". Replica estética Figma pero condensado a 1 fila.
+// R011 Calendar — header compacto unificado (contexto + acciones + toolbar).
+// Patrón: ContextBar (atleta · temporada · semanas) + acciones rápidas + toolbar embebida.
 
-import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
@@ -20,20 +18,20 @@ import { cn } from '@/lib/utils/cn';
 import {
   ChevronDown,
   Download,
-  Plus,
+  MoreHorizontal,
   RotateCw,
   Settings2,
   Share2,
   Sparkles,
   ZoomIn,
 } from 'lucide-react';
+import { CalendarFiltersBar, CalendarToolbarRow } from './calendar-toolbar';
 
 interface CalendarHeaderProps {
-  onNewSession: () => void;
   onSikuGenerate?: () => void;
 }
 
-export function CalendarHeader({ onNewSession, onSikuGenerate }: CalendarHeaderProps) {
+export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
   const athleteId = useCalendarStore((s) => s.athleteId);
   const seasonId = useCalendarStore((s) => s.seasonId);
   const weeksVisible = useCalendarStore((s) => s.weeksVisible);
@@ -54,38 +52,43 @@ export function CalendarHeader({ onNewSession, onSikuGenerate }: CalendarHeaderP
   const seasonShort = season.name.replace(/^Temporada\s+/i, 'T.');
 
   return (
+    <div
+      className="sticky top-0 z-20 -mx-12 flex flex-col gap-1.5 px-12"
+      data-component-id="CMP-R011.C001-CAL-HeaderSticky"
+    >
     <header
-      className="mb-5 flex flex-wrap items-center gap-2"
+      className="overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)]/95 shadow-[var(--shadow-sm)] backdrop-blur-md"
       data-component-id="CMP-R011.C001-CAL-Header"
     >
+      <div className="flex h-10 items-center gap-1.5 px-1.5">
       <Popover>
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="group flex h-10 items-center gap-2.5 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2.5 transition outline-none hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+            className="group flex h-8 min-w-0 items-center gap-2 rounded-md px-1.5 transition outline-none hover:bg-[color:var(--color-surface-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
             aria-label="Cambiar atleta, temporada o nº semanas"
           >
             <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-white"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white"
               style={{ background: athlete.avatarColor }}
             >
               {initials}
             </span>
-            <div className="flex items-center gap-1.5 text-[12.5px]">
+            <span className="hidden items-center gap-1.5 text-[12px] sm:flex">
               <span className="font-medium text-[color:var(--color-text-strong)]">
                 {athlete.name.split(' ')[0]} {athlete.name.split(' ')[1]?.[0]}.
               </span>
               <span className="text-[color:var(--color-text-faint)]">·</span>
               <span className="text-[color:var(--color-text-muted)]">{seasonShort}</span>
               <span className="text-[color:var(--color-text-faint)]">·</span>
-              <span className="font-mono text-[color:var(--color-text-muted)]">
-                {weeksVisible} sem
+              <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                {weeksVisible}w
               </span>
-            </div>
+            </span>
             <ChevronDown
-              size={14}
-              strokeWidth={1.75}
-              className="text-[color:var(--color-text-muted)] transition group-data-[state=open]:rotate-180"
+              size={12}
+              strokeWidth={2}
+              className="text-[color:var(--color-text-faint)] transition group-data-[state=open]:rotate-180"
             />
           </button>
         </PopoverTrigger>
@@ -143,42 +146,74 @@ export function CalendarHeader({ onNewSession, onSikuGenerate }: CalendarHeaderP
         </PopoverContent>
       </Popover>
 
-      <div className="ml-auto flex items-center gap-1.5">
-        <IconButton label="Compartir">
-          <Share2 size={14} strokeWidth={1.75} />
-        </IconButton>
-        <IconButton label="Refrescar">
-          <RotateCw size={14} strokeWidth={1.75} />
-        </IconButton>
-        <IconButton label="Acercar">
-          <ZoomIn size={14} strokeWidth={1.75} />
-        </IconButton>
-        <IconButton label="Exportar">
-          <Download size={14} strokeWidth={1.75} />
-        </IconButton>
-        <IconButton label="Ajustes calendario">
-          <Settings2 size={14} strokeWidth={1.75} />
-        </IconButton>
-
-        <span className="mx-1 h-5 w-px bg-[color:var(--color-border)]" aria-hidden />
-
+      <div className="ml-auto flex items-center gap-1">
         {onSikuGenerate && (
           <button
             type="button"
             onClick={onSikuGenerate}
-            className="flex h-9 items-center gap-1.5 rounded-lg border border-[color:var(--color-accent-soft)] bg-[color:var(--color-accent-soft)] px-3 text-[12.5px] font-medium text-[color:var(--color-accent)] transition outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
+            className="flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-accent)]/40 bg-[color:var(--color-accent-soft)] px-2.5 text-[12px] font-medium text-[color:var(--color-accent)] transition outline-none hover:bg-[color:var(--color-accent-soft)]/70 hover:border-[color:var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
           >
-            <Sparkles size={13} strokeWidth={2} />
-            Generar con SIKU
+            <Sparkles size={12} strokeWidth={2} />
+            <span>Generar con SIKU</span>
           </button>
         )}
 
-        <Button size="sm" onClick={onNewSession} className="h-9 gap-1.5 px-3.5">
-          <Plus size={14} strokeWidth={2.25} />
-          Nueva sesión
-        </Button>
+        <span className="mx-0.5 h-5 w-px bg-[color:var(--color-border)]" aria-hidden />
+
+        <ActionsMenu />
+      </div>
+      </div>
+
+      <div className="border-t border-[color:var(--color-border-soft)] px-2.5 py-1.5">
+        <CalendarToolbarRow />
       </div>
     </header>
+    <CalendarFiltersBar />
+    </div>
+  );
+}
+
+function ActionsMenu() {
+  const items: Array<{ label: string; icon: typeof Share2 }> = [
+    { label: 'Compartir', icon: Share2 },
+    { label: 'Refrescar', icon: RotateCw },
+    { label: 'Acercar', icon: ZoomIn },
+    { label: 'Exportar', icon: Download },
+    { label: 'Ajustes calendario', icon: Settings2 },
+  ];
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label="Más acciones"
+          title="Más acciones"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition outline-none hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:bg-[color:var(--color-surface-muted)] data-[state=open]:text-[color:var(--color-text)]"
+        >
+          <MoreHorizontal size={14} strokeWidth={1.75} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-[200px] p-1">
+        <ul role="menu" className="flex flex-col">
+          {items.map(({ label, icon: Icon }) => (
+            <li key={label} role="none">
+              <button
+                type="button"
+                role="menuitem"
+                className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[12.5px] text-[color:var(--color-text)] transition outline-none hover:bg-[color:var(--color-surface-muted)] focus-visible:bg-[color:var(--color-surface-muted)]"
+              >
+                <Icon
+                  size={14}
+                  strokeWidth={1.75}
+                  className="text-[color:var(--color-text-muted)]"
+                />
+                <span>{label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -193,31 +228,3 @@ function ContextField({ label, children }: { label: string; children: React.Reac
   );
 }
 
-function IconButton({
-  children,
-  label,
-  active,
-  onClick,
-}: {
-  children: React.ReactNode;
-  label: string;
-  active?: boolean;
-  onClick?: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className={cn(
-        'flex h-9 w-9 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition outline-none',
-        'hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
-        'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
-        active && 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]',
-      )}
-    >
-      {children}
-    </button>
-  );
-}

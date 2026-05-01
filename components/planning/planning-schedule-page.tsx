@@ -35,7 +35,11 @@ import {
 import { usePlanningStore } from '@/lib/data/planning-store';
 import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
+import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
 import { SeasonRoadmap } from './season-roadmap';
+
+type PanelId = 'roadmap' | 'chart' | 'editor';
+const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'chart', 'editor'];
 
 // 8 deportes canónicos TV
 const SPORTS: Array<{ value: Sport; label: string }> = [
@@ -250,18 +254,13 @@ export function PlanningSchedulePage() {
             </button>
           </div>
 
-          {/* Season Roadmap — vista temporal global, encima del editor */}
-          <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-5">
-            <SeasonRoadmap />
-          </div>
+          {/* Paneles reordenables — el usuario arrastra desde el grip handle
+              (top-center de cada panel) para definir el orden de visualización.
+              El orden se persiste en localStorage. Preparado para añadir más
+              paneles en el futuro sin tocar la lógica. */}
+          <ReorderablePanelsStack />
 
-          {/* Gráfico interactivo — header con toggle + selector de tipo */}
-          <PlanningChartFrame />
-
-          {/* Planning Editor */}
-          <PlanningEditor />
-
-          {/* Action Buttons */}
+          {/* Action Buttons — fuera del stack reordenable */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--color-border)] pt-4">
             <span className="text-[11px] text-[color:var(--color-text-muted)]">
               Los cambios se guardan automáticamente en este dispositivo.
@@ -294,4 +293,53 @@ export function PlanningSchedulePage() {
       </Card>
     </div>
   );
+}
+
+function ReorderablePanelsStack() {
+  const api = usePanelOrder<PanelId>(
+    DEFAULT_PANEL_ORDER,
+    'tv-planning-panel-order',
+  );
+
+  const renderPanel = (id: PanelId) => {
+    switch (id) {
+      case 'roadmap':
+        return (
+          <ReorderablePanel
+            key={id}
+            id={id}
+            api={api}
+            label="Línea temporal de la temporada"
+          >
+            <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-5">
+              <SeasonRoadmap />
+            </div>
+          </ReorderablePanel>
+        );
+      case 'chart':
+        return (
+          <ReorderablePanel
+            key={id}
+            id={id}
+            api={api}
+            label="Gráfica Volumen / Tiempo"
+          >
+            <PlanningChartFrame />
+          </ReorderablePanel>
+        );
+      case 'editor':
+        return (
+          <ReorderablePanel
+            key={id}
+            id={id}
+            api={api}
+            label="Editor de periodización"
+          >
+            <PlanningEditor />
+          </ReorderablePanel>
+        );
+    }
+  };
+
+  return <div className="space-y-6">{api.order.map(renderPanel)}</div>;
 }

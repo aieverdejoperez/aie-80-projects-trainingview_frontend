@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "version": "0.10.0",
-    "updated_at": "2026-04-30",
+    "version": "0.11.0",
+    "updated_at": "2026-05-01",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
     "related": {
@@ -13,7 +13,8 @@
       "r001_flows": "./R001_DOSSIER_FLOWS.md",
       "r001_gaps": "./R001_DOSSIER_GAPS.md",
       "jira_plan_r001": "./R001_JIRA_PLAN.md",
-      "r002_dossier": "./R002_DOSSIER.md"
+      "r002_dossier": "./R002_DOSSIER.md",
+      "jira_route_epics": "./JIRA_ROUTE_EPICS.md"
     },
     "brand_variant": {
       "active": "signature",
@@ -26,6 +27,11 @@
       }
     },
     "changelog": [
+      {
+        "date": "2026-05-01",
+        "type": "feat-planning-actividades + sync",
+        "summary": "Nueva ruta /planning/actividades (R011.C002) — catálogo completo 70 actividades en 5 categorías (sports/health-fitness/professional/recovery/nutrition) con search, nav lateral sticky y golden-ratio color distribution. New-session-modal refactor 2-step (browse 8 deportes + salud/tests/biblio personal con tabs → form). Componente reorderable-panel reutilizable con hook usePanelOrder + localStorage. R011.C001 calendar implementado con drag&drop reschedule, weekly summary, planning chart, season-roadmap. R013 schedule/seasons-editor implementado. Sincronización registry + ROUTES + Excel + JIRA_ROUTE_EPICS + dossier R011."
+      },
       {
         "date": "2026-04-30",
         "type": "ops-jira-restructure-by-route",
@@ -69,7 +75,15 @@
       "/inicio": "PAGE-R07-home-default (Dashboard)",
       "/feed": "R008 — pending",
       "/mensajes": "R009 — pending",
-      "/planning/*": "R011-R017 — pending",
+      "/planning": "PAGE-R011-planning-overview (alias raíz · render PAGE-R011.C001-calendar)",
+      "/planning/calendario": "PAGE-R011.C001-calendar-default (implemented 2026-05-01 · drag&drop reschedule + new-session-modal 2-step + weekly-summary + planning-chart + season-roadmap + reorderable-panels)",
+      "/planning/actividades": "PAGE-R011.C002-activities-catalog (implemented 2026-05-01 · 70 actividades en 5 categorías + search + nav lateral sticky + golden-ratio colors + return-to-calendar query state)",
+      "/planning/sesiones": "PAGE-R011.C010-sessions-list (implemented · listado sesiones planificadas)",
+      "/planning/biblioteca": "PAGE-R011.C020-library (implemented · biblioteca personal: mis sesiones · favoritas · compartidas coach · plantillas SIKU)",
+      "/planning/temporadas": "PAGE-R013.C001-seasons-editor (implemented 2026-04-30 · planning seasons editor + R013 contract Zod)",
+      "/planning/performance": "PAGE-R012.C001-performance-overview (implemented · widgets agregados rendimiento)",
+      "/planning/mi-equipo": "PAGE-R014.C001-my-team (implemented · gestión equipo atleta-coach)",
+      "/planning/mis-coaches": "PAGE-R014.C010-my-coaches (implemented · directorio coaches activos)",
       "/monitoring/*": "R018-R022 — pending",
       "/social-training/*": "R023-R027 — pending",
       "/negocio/*": "R029-R035 — pending",
@@ -1421,6 +1435,111 @@
       "figma_node": null,
       "status": "fase-3-spike-stub",
       "notes": "Spike: subdomain rewrite a app/(auth-admin)/. Login estricto anti-enum: 401 invalid_credentials sin distinguir cred wrong vs role mismatch. Frames Figma admin pendientes diseño (Spike Figma R-admin)."
+    },
+    "R011.C001": {
+      "name": "Planning/Calendar — calendario semanal con drag&drop reschedule + creación rápida",
+      "page": "PAGE-R011.C001-calendar-default",
+      "file": "app/(app)/planning/calendario/page.tsx",
+      "components": [
+        "CMP-R011.C001-CalendarHeader",
+        "CMP-R011.C001-CalendarToolbar",
+        "CMP-R011.C001-CalendarPage",
+        "CMP-R011.C001-SessionCard",
+        "CMP-R011.C001-WeeklySummary",
+        "CMP-R011.C001-NewSessionModal",
+        "CMP-R013-PlanningChartFrame",
+        "CMP-R013-SeasonRoadmap",
+        "CMP-R013-PlanningSchedulePage",
+        "CMP-R013-MicroDayBoard",
+        "CMP-R013-ReorderablePanel"
+      ],
+      "apis": [
+        "API-GET-planning-calendar (deferred contract)",
+        "API-POST-planning-session (deferred contract)",
+        "API-PATCH-planning-session-reschedule (deferred contract)",
+        "API-DELETE-planning-session (deferred contract)"
+      ],
+      "mocks": [
+        "MOCK-planning-calendar-empty",
+        "MOCK-planning-calendar-week-active"
+      ],
+      "flows": [
+        "FLW-R011.C001-create-session",
+        "FLW-R011.C001-reschedule-session",
+        "FLW-R011.C001-open-actividades-catalog",
+        "FLW-R011.C001-reorder-panels"
+      ],
+      "jira": [
+        "TV-110",
+        "TV-244",
+        "TV-245",
+        "TV-246",
+        "TV-247"
+      ],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-4-implemented-2026-05-01",
+      "notes": "Calendario semanal funcional. Modal nueva sesión refactor 2-step: browse (8 deportes en cards circulares avatar+letra · 6 píldoras salud/tests/suplementación · biblioteca personal con tabs mis sesiones/favoritas/compartidas coach/plantillas SIKU) → form (data específica). race-countdown DESCARTADO (componente eliminado). Reorderable-panel con grip handle GripVertical y persist localStorage vía hook usePanelOrder. Backend pendiente: 4 contratos Zod planning."
+    },
+    "R011.C002": {
+      "name": "Planning/Activities Catalog — catálogo completo 70 actividades en 5 categorías",
+      "page": "PAGE-R011.C002-activities-catalog",
+      "file": "app/(app)/planning/actividades/page.tsx",
+      "components": [
+        "CMP-R011.C002-ActivitiesCatalogPage",
+        "CMP-R011.C002-CategoryNav",
+        "CMP-R011.C002-CategorySection",
+        "CMP-R011.C002-ActivityCard",
+        "CMP-R011.C002-CatalogSearch"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": [
+        "FLW-R011.C002-search-activity",
+        "FLW-R011.C002-filter-by-category",
+        "FLW-R011.C002-select-activity-return-calendar"
+      ],
+      "jira": [
+        "TV-110",
+        "TV-325",
+        "TV-328"
+      ],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-4-implemented-2026-05-01",
+      "notes": "Catálogo derivado del modal nueva sesión: 5 categorías (Actividades deportivas · Salud y fitness · Sesiones profesionales · Recuperación y bienestar · Alimentación y nutrición). 70 actividades con color único distribuido golden-ratio (137.508° hue + L/C rotación). Hero header + nav lateral sticky + grid responsive por categoría. Query params: ?date=YYYY-MM-DD&from=calendar para devolución con pre-selección. Mapping a ActivityType del calendar-store en lib/data/activities-catalog.ts."
+    },
+    "R013.C001": {
+      "name": "Planning/Seasons Editor — editor temporadas + plan macro/meso/micro",
+      "page": "PAGE-R013.C001-seasons-editor",
+      "file": "app/(app)/planning/temporadas/page.tsx",
+      "components": [
+        "CMP-R013-SeasonRoadmap",
+        "CMP-R013-PlanningEditor",
+        "CMP-R013-PlanningSchedulePage",
+        "CMP-R013-PlanningChartFrame",
+        "CMP-R013-MicroDayBoard"
+      ],
+      "apis": [
+        "API-GET-planning-seasons (deferred contract Zod tipado en R013.contract.ts)",
+        "API-POST-planning-season (deferred contract)",
+        "API-PATCH-planning-season-block (deferred contract)"
+      ],
+      "mocks": [
+        "MOCK-planning-seasons-list"
+      ],
+      "flows": [
+        "FLW-R013.C001-create-season",
+        "FLW-R013.C001-edit-block",
+        "FLW-R013.C001-roadmap-zoom"
+      ],
+      "jira": [
+        "TV-110"
+      ],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-4-implemented-2026-04-30",
+      "notes": "Editor de temporadas con planning chart + season roadmap + micro-day board. Implementado en commit 288ce06 con contract Zod R013."
     }
   },
   "contracts": {
@@ -1995,9 +2114,113 @@
       "side_effects": [
         "clear tv_consent cookie + reload"
       ]
+    },
+    "FLW-R011.C001-create-session": {
+      "from": "R011.C001",
+      "to": "R011.C001",
+      "trigger": "click '+ Nueva sesión' o slot vacío del calendario",
+      "side_effects": [
+        "abre NewSessionModal step=browse",
+        "selección deporte/salud/biblio → step=form con prefill",
+        "submit → POST /planning/session (deferred backend) + cierre modal + render session-card en slot"
+      ]
+    },
+    "FLW-R011.C001-reschedule-session": {
+      "from": "R011.C001",
+      "to": "R011.C001",
+      "trigger": "drag session-card a otro slot",
+      "side_effects": [
+        "PATCH /planning/session/:id/reschedule (deferred backend)",
+        "optimistic update en calendar-store",
+        "rollback si error"
+      ]
+    },
+    "FLW-R011.C001-open-actividades-catalog": {
+      "from": "R011.C001",
+      "to": "R011.C002",
+      "trigger": "click 'Ver biblioteca completa' en NewSessionModal o link 'Catálogo de actividades' en CalendarToolbar",
+      "side_effects": [
+        "navigate /planning/actividades?date=YYYY-MM-DD&from=calendar"
+      ]
+    },
+    "FLW-R011.C001-reorder-panels": {
+      "from": "R011.C001",
+      "to": "R011.C001",
+      "trigger": "drag GripVertical de un ReorderablePanel a otra posición",
+      "side_effects": [
+        "usePanelOrder.setOrder() reordena en local state",
+        "persist en localStorage clave 'planning-panel-order'"
+      ]
+    },
+    "FLW-R011.C002-search-activity": {
+      "from": "R011.C002",
+      "to": "R011.C002",
+      "trigger": "input change en search bar del catálogo",
+      "side_effects": [
+        "filter normalizedQuery en label + description + facet de cada activity",
+        "renderiza solo categorías con items.length > 0"
+      ]
+    },
+    "FLW-R011.C002-filter-by-category": {
+      "from": "R011.C002",
+      "to": "R011.C002",
+      "trigger": "click categoría en nav lateral sticky",
+      "side_effects": [
+        "setActiveCategory(id) filtra a sección única o 'all' restaura"
+      ]
+    },
+    "FLW-R011.C002-select-activity-return-calendar": {
+      "from": "R011.C002",
+      "to": "R011.C001",
+      "trigger": "click sobre ActivityCard en catálogo",
+      "side_effects": [
+        "navigate /planning/calendario?date=<returnDate>&prefill=<activity.id>",
+        "calendar abre NewSessionModal step=form con prefill"
+      ]
     }
   },
   "changelog": [
+    {
+      "date": "2026-05-01",
+      "scope": "R011-planning-calendar+actividades+R013-seasons",
+      "type": "feat",
+      "summary": "Implementación R011 Calendar + R011.C002 Activities Catalog + R013 Seasons Editor + componente reutilizable ReorderablePanel. Refactor profundo NewSessionModal a 2-step (browse 8 deportes + salud/tests/biblio personal con tabs → form). Eliminado race-countdown.tsx (descartado del flujo calendar).",
+      "changes": [
+        "Nueva ruta /planning/actividades (R011.C002): catálogo de 70 actividades en 5 categorías (sports/health-fitness/professional/recovery/nutrition) con search, nav lateral sticky, golden-ratio color distribution (137.508° hue + L/C rotación), query state ?date=&from=calendar para devolución con pre-selección.",
+        "Nueva ruta /planning/calendario (R011.C001): calendario semanal con drag&drop reschedule, weekly summary, planning chart frame, season roadmap, micro-day board.",
+        "Nueva ruta /planning/temporadas (R013.C001): editor temporadas con planning chart + season roadmap (commit 288ce06 + R013 contract Zod).",
+        "Nuevo CMP-R013-ReorderablePanel: wrapper draggable con grip handle GripVertical (6 puntos) + hook usePanelOrder con persist localStorage para reordenar paneles dentro de un contenedor común.",
+        "Refactor new-session-modal.tsx (127→821 líneas): 2-step (browse → form). Browse muestra 8 deportes (cards circulares avatar+letra), 6 píldoras salud/tests/suplementación, biblioteca personal con 4 tabs (mis sesiones · favoritas · compartidas coach · plantillas SIKU). CTA footer 'Ver biblioteca completa' → /planning/actividades.",
+        "Refactor calendar-header/toolbar/page/session-card/weekly-summary acompañando el rediseño 2026-05-01.",
+        "Lib data activities-catalog.ts: 70 actividades + 5 categorías + helpers getCategoryActivities/getActivityById + mapping a ActivityType del calendar-store.",
+        "Eliminado components/planning/calendar/race-countdown.tsx (descartado del MVP calendar)."
+      ],
+      "files": [
+        "frontend/app/(app)/planning/actividades/page.tsx (NEW)",
+        "frontend/app/(app)/planning/calendario/page.tsx",
+        "frontend/app/(app)/planning/temporadas/page.tsx",
+        "frontend/components/planning/activities-catalog/{activities-catalog-page.tsx,page.tsx} (NEW)",
+        "frontend/components/planning/calendar/{calendar-header,calendar-page,calendar-toolbar,new-session-modal,session-card,weekly-summary}.tsx (modified)",
+        "frontend/components/planning/calendar/race-countdown.tsx (DELETED)",
+        "frontend/components/planning/reorderable-panel.tsx (NEW)",
+        "frontend/components/planning/{planning-chart-frame,planning-schedule-page,season-roadmap}.tsx (modified)",
+        "frontend/lib/data/activities-catalog.ts (NEW)",
+        "frontend/docs/registry.json (R011.C001 + R011.C002 + R013.C001 + 7 flows nuevos + routes.protected planning expandido)",
+        "frontend/docs/ROUTES.md (sección /planning/* expandida con sub-rutas implementadas)",
+        "frontend/docs/JIRA_ROUTE_EPICS.md (TV-110 actualizada con avance + sub-Story R011.C002)"
+      ],
+      "skills_applied": [
+        "/ui-ux-pro-max",
+        "/frontend-design",
+        "/ui-review",
+        "/impeccable",
+        "/code-reviewer",
+        "/typescript-reviewer",
+        "/react-component-performance",
+        "/doc-updater",
+        "/documentation"
+      ]
+    },
     {
       "date": "2026-04-26",
       "scope": "R004-onboarding-impl-v1",

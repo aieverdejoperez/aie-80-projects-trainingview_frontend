@@ -42,6 +42,12 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
 
   const dur = session.metrics.durationMin ? formatDuration(session.metrics.durationMin) : null;
 
+  const primaryMetric = formatPrimaryMetric(session);
+  const loadMetric = formatLoadMetric(session);
+  const durationFull = session.metrics.durationMin
+    ? formatDurationHMS(session.metrics.durationMin)
+    : null;
+
   const handleDragStart = (e: React.DragEvent) => {
     e.dataTransfer.setData('text/x-session-id', session.id);
     e.dataTransfer.effectAllowed = 'move';
@@ -131,7 +137,8 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
     );
   }
 
-  // detailed (default)
+  // detailed (default) — layout compacto: icono grande a la izquierda, 3 líneas
+  // de stats a la derecha (distancia, tiempo, carga). Sin título.
   return (
     <div className="group/card relative">
       <button
@@ -140,8 +147,10 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
         draggable={draggable}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
+        title={`${session.title} · ${STATUS_LABEL[session.status]}`}
+        aria-label={`${session.title}${primaryMetric ? ` · ${primaryMetric}` : ''}${durationFull ? ` · ${durationFull}` : ''}${loadMetric ? ` · ${loadMetric}` : ''}`}
         className={cn(
-          'relative flex w-full flex-col gap-1.5 overflow-hidden rounded-lg border bg-[color:var(--color-surface)] p-2.5 text-left transition outline-none',
+          'relative flex w-full items-stretch gap-1.5 overflow-hidden rounded-lg border bg-[color:var(--color-surface)] py-1 pl-1 pr-1 text-left transition outline-none',
           'border-[color:var(--color-border-soft)] hover:border-[color:var(--color-border)] hover:shadow-[var(--shadow-sm)]',
           'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
           selected &&
@@ -154,57 +163,84 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
         data-session-type={session.type}
         data-session-status={session.status}
       >
-        {/* Status dot top-right (oculto si quick-actions visible) */}
-        {session.status !== 'planned' && (
-          <span
-            className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full ring-2 ring-[color:var(--color-surface)] group-hover/card:opacity-0 transition-opacity"
-            style={{ background: STATUS_DOT[session.status] }}
-            aria-label={STATUS_LABEL[session.status]}
-            title={STATUS_LABEL[session.status]}
-          />
-        )}
+        {/* Icono — fill vertical (self-stretch a la altura completa del contenido
+            de la card; ancho fijo equivalente para mantener forma cuadrada). */}
+        <span
+          className="flex w-[36px] shrink-0 items-center justify-center self-stretch rounded-md"
+          style={{ background: meta.surface, color: meta.color }}
+        >
+          <Icon size={22} strokeWidth={2.25} />
+        </span>
 
-        <div className="flex items-center gap-2">
-          <span
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
-            style={{ background: meta.surface, color: meta.color }}
-          >
-            <Icon size={13} strokeWidth={2} />
+        {/* 3 líneas: distancia · tiempo · carga + indicadores */}
+        <div className="flex min-w-0 flex-1 flex-col justify-center leading-[1.15]">
+          <span className="truncate text-[11px] font-semibold tabular-nums text-[color:var(--color-text-strong)]">
+            {primaryMetric ?? '—'}
           </span>
-          <span className="truncate pr-5 text-[12.5px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
-            {session.title}
+          <span className="truncate font-mono text-[10px] text-[color:var(--color-text-muted)]">
+            {durationFull ?? '—'}
+          </span>
+          <span className="flex items-center gap-1 overflow-hidden">
+            <span className="truncate font-mono text-[9.5px] text-[color:var(--color-text-faint)]">
+              {loadMetric ?? '—'}
+            </span>
+            {session.metrics.intensityZone && (
+              <span
+                className="shrink-0 rounded px-1 font-mono text-[9px] font-semibold uppercase leading-tight"
+                style={{ background: meta.surface, color: meta.color }}
+              >
+                {session.metrics.intensityZone}
+              </span>
+            )}
+            <span className="ml-auto flex shrink-0 items-center gap-0.5">
+              <SourceBadge source={session.source} compact />
+              {session.status !== 'planned' && (
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ background: STATUS_DOT[session.status] }}
+                  aria-label={STATUS_LABEL[session.status]}
+                  title={STATUS_LABEL[session.status]}
+                />
+              )}
+            </span>
           </span>
         </div>
-        {sub && (
-          <span className="truncate text-[11px] leading-tight text-[color:var(--color-text-muted)]">
-            {sub}
-          </span>
-        )}
-        {dur && (
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <span className="font-mono text-[11px] font-medium text-[color:var(--color-text)]">
-              {dur}
-            </span>
-            <div className="flex items-center gap-1">
-              <SourceBadge source={session.source} compact />
-              {session.metrics.intensityZone && (
-                <span
-                  className="rounded px-1 font-mono text-[9.5px] font-semibold uppercase"
-                  style={{
-                    background: meta.surface,
-                    color: meta.color,
-                  }}
-                >
-                  {session.metrics.intensityZone}
-                </span>
-              )}
-            </div>
-          </div>
-        )}
       </button>
       <SessionQuickActions session={session} />
     </div>
   );
+}
+
+// Métrica principal (línea 1): distancia formateada · si no, laps · si no, primer
+// fragmento descriptivo (ej. "12 ejercicios").
+function formatPrimaryMetric(session: CalendarSession): string | null {
+  const m = session.metrics;
+  if (m.distanceKm != null && m.distanceKm > 0) return formatDistance(m.distanceKm);
+  if (m.laps) return m.laps;
+  if (session.description) {
+    // Captura "12 ejercicios", "6×400", "3 series" del comienzo de la descripción.
+    const match = session.description.match(/^(\d+(?:[×x]\d+)?\s*\S+)/);
+    if (match) return match[1];
+  }
+  return null;
+}
+
+// Línea 2: tiempo en h:mm:ss para alinear con convención deportiva.
+function formatDurationHMS(min: number): string {
+  if (!min || min < 0) return '0:00:00';
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${h}:${String(m).padStart(2, '0')}:00`;
+}
+
+// Línea 3: carga compacta. Prioridad TSS (mostrado como "Uds") → RPE → kcal.
+// La zona se muestra como pill aparte, no se incluye aquí.
+function formatLoadMetric(session: CalendarSession): string | null {
+  const m = session.metrics;
+  if (m.tss != null && m.tss > 0) return `${Math.round(m.tss)} Uds`;
+  if (m.rpe != null) return `RPE ${m.rpe}`;
+  if (m.calories != null) return `${m.calories} kcal`;
+  return null;
 }
 
 function StatusDot({ status }: { status: SessionStatus }) {
