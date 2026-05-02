@@ -5,6 +5,7 @@
 // listado de actividades por categoría en grid responsive. Pulsando una
 // actividad regresa al calendario con la pre-selección aplicada.
 
+import { ActivityIcon } from '@/components/ui/sport-icon';
 import {
   CATALOG_ACTIVITIES,
   CATALOG_CATEGORIES,
@@ -12,6 +13,7 @@ import {
   type CatalogCategoryId,
   getCategoryActivities,
 } from '@/lib/data/activities-catalog';
+import { getActivityCustomIcon } from '@/lib/onboarding/sport-icon-assets';
 import { cn } from '@/lib/utils/cn';
 import { ArrowLeft, Search, X } from 'lucide-react';
 import Link from 'next/link';
@@ -306,7 +308,6 @@ function ActivityCard({
   highlight: string;
   returnDate?: string;
 }) {
-  const Icon = activity.icon;
   const accent = ACTIVITY_COLOR_BY_ID.get(activity.id) ?? 'var(--color-text-muted)';
   const query: Record<string, string> = {
     newSession: activity.mapsTo,
@@ -317,18 +318,24 @@ function ActivityCard({
     <Link
       href={{ pathname: '/planning/calendario', query }}
       data-component-id={`CMP-R011.C002-ACT-Card-${activity.id}`}
-      className="group flex items-stretch gap-2 overflow-hidden rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1 pl-1 pr-2.5 transition outline-none hover:-translate-y-px hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+      className="group flex h-11 items-stretch gap-2 overflow-hidden rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1 pl-1 pr-2.5 transition outline-none hover:-translate-y-px hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
       style={{ borderLeftColor: accent, borderLeftWidth: 2 }}
     >
       <span
-        className="flex w-[36px] shrink-0 items-center justify-center self-stretch rounded-md"
+        className="flex w-[52px] shrink-0 items-center justify-center self-stretch rounded-md"
         style={{
           background: `color-mix(in oklch, ${accent} 16%, transparent)`,
           color: accent,
         }}
         aria-hidden
       >
-        <Icon size={20} strokeWidth={2} />
+        <ActivityIcon
+          icon={activity.icon}
+          customSportIcon={getActivityCustomIcon(activity.id)}
+          fill
+          size={20}
+          strokeWidth={2}
+        />
       </span>
       <div className="min-w-0 flex-1 self-center">
         <div className="truncate text-[12.5px] font-semibold leading-tight text-[color:var(--color-text-strong)]">

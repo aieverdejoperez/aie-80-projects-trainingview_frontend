@@ -1,6 +1,7 @@
 'use client';
 
 import { Check, Crown } from 'lucide-react';
+import { SportIcon } from '@/components/ui/sport-icon';
 import type { SportEntry } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
 
@@ -17,8 +18,6 @@ interface SportChipProps {
 }
 
 export function SportChip({ sport, label, selected, isPrimary, onToggle, onMakePrimary }: SportChipProps) {
-  const Icon = sport.icon;
-
   return (
     <div
       className={cn(
@@ -50,7 +49,7 @@ export function SportChip({ sport, label, selected, isPrimary, onToggle, onMakeP
               : 'var(--color-surface-muted)',
           }}
         >
-          <Icon size={18} aria-hidden="true" />
+          <SportIcon sport={sport.slug} size={28} fill />
         </span>
         <span className="flex flex-col">
           <span

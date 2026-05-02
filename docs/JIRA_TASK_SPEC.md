@@ -70,23 +70,52 @@ REFINEMENT BACKLOG ─→ (resto del flujo: Ready → In Progress → In Review 
 
 ## 3. Política de naming
 
-### Resumen (Summary)
+### Resumen (Summary) — convención canónica 2026-05-02
 
-- Castellano, imperativo, **≤ 80 caracteres**.
-- Empieza con verbo de acción: **Implementar, Diseñar, Migrar, Investigar, Configurar, Refactorizar, Eliminar, Documentar**.
-- Incluir el **ID del artefacto primario** cuando aplique: `R01.C01`, `CMP-R01.C01-AUTH-LoginForm`, `API-POST-auth-login`.
-- No incluir la palabra "Fase X" en el summary — eso va en labels.
-- Summary de Epic puede acompañar el R-block con la ruta canónica para identificación visual (ej. `R001 Auth & Landing — /login,/register,/recovery`). El R-block sigue siendo el ID canónico para queries y labels.
+**Patrón obligatorio para Epics, User Stories, Subtareas, Spikes, Enablers y Errores:**
 
-**Ejemplos bien:**
-- `Implementar LoginForm R01.C01 con Zod + MSW mock`
-- `Investigar viabilidad PWA para onboarding offline (Spike 3d)`
-- `Configurar GitHub Actions — typecheck + biome + vitest`
+```
+<ruta-canónica>   --->   (<contexto opcional>)
+```
 
-**Ejemplos mal:**
-- `Login` (demasiado vago)
-- `Hacer lo del login como dijo Carles` (referencia volátil, no self-contained)
-- `[FASE 1] [FRONTEND] [R01] Implementar form` (usar labels, no prefijos)
+**Reglas:**
+
+1. **`<ruta-canónica>`** = path URL completo de la app. Identificador primario y siempre primero.
+   - Epic: ruta raíz del bloque (ej. `/planning`, `/login`, `/onboarding`)
+   - Story / Subtarea: ruta más específica (ej. `/planning/calendario`, `/planning/temporadas`, `/admin/users`)
+   - Si la pieza es **transversal sin URL** (infra, design system, security, etc.) → prefijo literal **`[Infra]`** en lugar de la ruta.
+2. **Separador** = exactamente **3 espacios + `--->` + 3 espacios** (`   --->   `). Nota: JIRA puede colapsar a 1 espacio efectivo en algunos renderers — el separador `--->` es lo crítico.
+3. **`(<contexto opcional>)`** = info entre paréntesis. Si NO hay contexto extra → omite el separador entero (queda solo la ruta).
+4. **NUNCA** usar prefijos `EPIC `, `[STORY]`, `[FRONTEND]`, `[FASE-N]`, `[BACKEND]` — el tipo de issue ya está en el campo `issuetype`, las fases en labels, la capa en labels.
+5. **NO incluir** "Fase X" en el summary — labels.
+6. **Castellano · imperativo · ≤ 100 caracteres** (con el patrón se permite un poco más que la regla anterior de 80 por la verbosidad del path + contexto).
+7. **IDs internos** (`R001.C001`, `CMP-...`, `API-...`) van DENTRO del paréntesis cuando son relevantes.
+
+**Ejemplos correctos:**
+
+| Tipo | Summary |
+|---|---|
+| Epic ruta | `/login   --->   (Login + 2FA + SSO + Magic Link)` |
+| Epic ruta sin extra | `/recovery   --->   (Recuperación contraseña)` |
+| Epic ruta corta | `/casos   --->   (Casos de éxito)` |
+| Epic infra | `[Infra]   --->   (Theme System & Design Tokens · 19 variantes brand)` |
+| Story bajo /planning Epic | `/planning/calendario   --->   (Visualizar calendario semanal/mensual atleta)` |
+| Story bajo /planning Epic | `/planning/temporadas   --->   (Editor R013 Periodización · macro/meso/micro)` |
+| Subtarea frontend | `/planning/temporadas   --->   (frontend R013-Seasons · editor macro/meso/micro + Zustand store)` |
+| Subtarea backend | `/planning/biblioteca   --->   (backend API-GET-planning-library · endpoint + filter source + Zod)` |
+
+**Ejemplos incorrectos (qué evitar):**
+
+| Mal | Por qué |
+|---|---|
+| `EPIC /login Login + 2FA` | Prefijo `EPIC` redundante (issuetype ya lo dice) |
+| `/login - Login + 2FA` | Separador incorrecto (debe ser `   --->   `) |
+| `Login + 2FA` | Falta la ruta canónica al inicio |
+| `Implementar /login con Zod` | Verbo + ruta mezclados — la ruta debe ser PRIMER token |
+| `[FRONTEND] /login Form` | Capa va en labels, no en summary |
+| `Setup Frontend Scaffold` | Falta prefijo `[Infra]   --->   (...)` |
+
+**Stories que cubren múltiples sub-rutas** dentro de un mismo Epic: usa la ruta más específica común. Si no hay subruta común, usa la del Epic. Las sub-rutas concretas viven en la descripción de la Story y se reparten en las subtareas técnicas (ej. Story `/planning   --->   (Sport icons system · 8 sites sincronizados)` con subtareas que mencionan `/planning/calendario`, `/planning/actividades`, etc.).
 
 ### Labels
 

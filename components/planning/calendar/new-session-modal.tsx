@@ -7,21 +7,61 @@
 // 5) Footer CTA "Ver biblioteca completa". Tras click en deporte/salud/biblioteca → step form.
 
 import { Button } from '@/components/ui/button';
+import { ActivityIcon } from '@/components/ui/sport-icon';
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import type { ActivityType, CalendarSession, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
+import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowLeft, ArrowRight, LayoutGrid, X } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, LayoutGrid, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+
+type LaneRestriction = 0 | 1 | 2;
 
 interface NewSessionModalProps {
   open: boolean;
   initialDate?: string;
   initialActivity?: { type: ActivityType; label: string };
+  /** Si se indica, el modal sólo expone actividades del carril correspondiente:
+   *  0 = deportes, 1 = recuperación + profesional, 2 = nutrición. */
+  restrictToLane?: LaneRestriction;
   onClose: () => void;
 }
+
+// Mapea ActivityType al carril 0 | 1 | 2 (mismo criterio que el calendario).
+function laneOfType(type: ActivityType): LaneRestriction {
+  switch (type) {
+    case 'running':
+    case 'trail':
+    case 'cycling':
+    case 'cycling-road':
+    case 'swimming':
+    case 'strength':
+    case 'brick':
+    case 'mobility':
+      return 0;
+    case 'physio':
+    case 'recovery':
+    case 'psychology':
+    case 'rest':
+      return 1;
+    case 'nutrition':
+      return 2;
+  }
+}
+
+// Lane explícito por id de health-item: los tests/análisis mapean a `rest`
+// (lane 1) pero suplementación va a lane 2 aunque mapsTo sea `nutrition`.
+const HEALTH_LANE_BY_ID: Record<string, LaneRestriction> = {
+  physio: 1,
+  recovery: 1,
+  test: 1,
+  blood: 1,
+  nutrition: 2,
+  supplement: 2,
+};
 
 type LibrarySource = 'mine' | 'favorite' | 'coach' | 'siku';
 type ModalStep = 'browse' | 'form';
@@ -29,36 +69,42 @@ type ModalStep = 'browse' | 'form';
 interface SportDef {
   id: string;
   label: string;
+  description: string;
   letter: string;
   color: string;
   mapsTo: ActivityType;
 }
 
 const SPORTS: ReadonlyArray<SportDef> = [
-  { id: 'swimming', label: 'Natación', letter: 'N', color: 'oklch(0.62 0.16 240)', mapsTo: 'swimming' },
-  { id: 'cycling', label: 'Ciclismo', letter: 'C', color: 'oklch(0.72 0.17 55)', mapsTo: 'cycling' },
-  { id: 'running', label: 'Carrera', letter: 'R', color: 'oklch(0.62 0.21 25)', mapsTo: 'running' },
-  { id: 'strength', label: 'Fuerza', letter: 'F', color: 'oklch(0.58 0.22 295)', mapsTo: 'strength' },
-  { id: 'triathlon', label: 'Triatlón', letter: 'T', color: 'oklch(0.66 0.13 200)', mapsTo: 'brick' },
-  { id: 'trail', label: 'Trail', letter: 'L', color: 'oklch(0.45 0.07 60)', mapsTo: 'running' },
-  { id: 'kayak', label: 'Kayak', letter: 'K', color: 'oklch(0.55 0.12 195)', mapsTo: 'swimming' },
-  { id: 'hiking', label: 'Senderismo', letter: 'S', color: 'oklch(0.62 0.15 145)', mapsTo: 'mobility' },
+  { id: 'swimming', label: 'Natación', description: 'Piscina o aguas abiertas', letter: 'N', color: 'oklch(0.62 0.16 240)', mapsTo: 'swimming' },
+  { id: 'cycling', label: 'Ciclismo ruta', description: 'Bici de carretera', letter: 'C', color: 'oklch(0.72 0.17 55)', mapsTo: 'cycling-road' },
+  { id: 'running', label: 'Carrera', description: 'Asfalto y pista', letter: 'R', color: 'oklch(0.62 0.21 25)', mapsTo: 'running' },
+  { id: 'strength', label: 'Fuerza', description: 'Gym, home o crossfit', letter: 'F', color: 'oklch(0.58 0.22 295)', mapsTo: 'strength' },
+  { id: 'triathlon', label: 'Triatlón', description: 'Brick / simulacros', letter: 'T', color: 'oklch(0.66 0.13 200)', mapsTo: 'brick' },
+  { id: 'trail', label: 'Trail running', description: 'Carrera por montaña', letter: 'L', color: 'oklch(0.45 0.07 60)', mapsTo: 'trail' },
+  { id: 'kayak', label: 'Kayak', description: 'Aguas tranquilas o bravas', letter: 'K', color: 'oklch(0.55 0.12 195)', mapsTo: 'swimming' },
+  { id: 'hiking', label: 'Senderismo', description: 'Caminata por terreno natural', letter: 'S', color: 'oklch(0.62 0.15 145)', mapsTo: 'mobility' },
 ];
 
 interface HealthDef {
   id: string;
   label: string;
+  description: string;
   color: string;
   mapsTo: ActivityType;
+  /** Override directo del icon-id (CUSTOM_ICONS) — necesario porque META.nutrition es
+   *  genérico y no debe llevar customSportIcon (contagiaría TODAS las sesiones nutrition).
+   *  El dispatch granular vive aquí. */
+  customIconId?: string;
 }
 
 const HEALTH_ITEMS: ReadonlyArray<HealthDef> = [
-  { id: 'physio', label: 'Fisioterapia', color: 'oklch(0.62 0.21 25)', mapsTo: 'physio' },
-  { id: 'recovery', label: 'Recovery', color: 'oklch(0.66 0.13 200)', mapsTo: 'recovery' },
-  { id: 'test', label: 'Test fisiológico', color: 'oklch(0.58 0.22 295)', mapsTo: 'rest' },
-  { id: 'blood', label: 'Análisis sangre', color: 'oklch(0.62 0.21 25)', mapsTo: 'rest' },
-  { id: 'nutrition', label: 'Sesión nutrición', color: 'oklch(0.62 0.15 145)', mapsTo: 'nutrition' },
-  { id: 'supplement', label: 'Suplementación', color: 'oklch(0.72 0.17 55)', mapsTo: 'nutrition' },
+  { id: 'physio', label: 'Fisioterapia', description: 'Sesión con profesional', color: 'oklch(0.62 0.21 25)', mapsTo: 'physio' },
+  { id: 'recovery', label: 'Recovery', description: 'Masaje, sauna o baño frío', color: 'oklch(0.66 0.13 200)', mapsTo: 'recovery' },
+  { id: 'test', label: 'Test fisiológico', description: 'VO2max, FTP, lactato', color: 'oklch(0.58 0.22 295)', mapsTo: 'rest' },
+  { id: 'blood', label: 'Análisis sangre', description: 'Marcadores hematológicos', color: 'oklch(0.62 0.21 25)', mapsTo: 'rest' },
+  { id: 'nutrition', label: 'Alimentación', description: 'Pauta semanal personalizada', color: 'oklch(0.62 0.15 145)', mapsTo: 'nutrition', customIconId: 'alimentacion' },
+  { id: 'supplement', label: 'Suplementación', description: 'Pre / intra / post entreno', color: 'oklch(0.72 0.17 55)', mapsTo: 'nutrition', customIconId: 'supplementation' },
 ];
 
 interface LibraryItem {
@@ -238,6 +284,7 @@ export function NewSessionModal({
   open,
   initialDate,
   initialActivity,
+  restrictToLane,
   onClose,
 }: NewSessionModalProps) {
   const addSession = useCalendarStore((s) => s.addSession);
@@ -268,8 +315,28 @@ export function NewSessionModal({
   }, [open, initialDate, initialActivity]);
 
   const tabItems = useMemo(
-    () => LIBRARY.filter((l) => l.source === activeTab),
-    [activeTab],
+    () =>
+      LIBRARY.filter(
+        (l) =>
+          l.source === activeTab &&
+          (restrictToLane === undefined || laneOfType(l.type) === restrictToLane),
+      ),
+    [activeTab, restrictToLane],
+  );
+
+  const visibleSports = useMemo(
+    () =>
+      restrictToLane === undefined || restrictToLane === 0 ? SPORTS : [],
+    [restrictToLane],
+  );
+  const visibleHealth = useMemo(
+    () =>
+      restrictToLane === undefined
+        ? HEALTH_ITEMS
+        : HEALTH_ITEMS.filter(
+            (h) => HEALTH_LANE_BY_ID[h.id] === restrictToLane,
+          ),
+    [restrictToLane],
   );
 
   const pickSport = (sport: SportDef) => {
@@ -371,6 +438,8 @@ export function NewSessionModal({
               activeTab={activeTab}
               setActiveTab={setActiveTab}
               tabItems={tabItems}
+              sports={visibleSports}
+              health={visibleHealth}
               onPickSport={pickSport}
               onPickHealth={pickHealth}
               onPickLibrary={pickLibrary}
@@ -405,94 +474,116 @@ interface BrowseStepProps {
   activeTab: LibrarySource;
   setActiveTab: (t: LibrarySource) => void;
   tabItems: ReadonlyArray<LibraryItem>;
+  sports: ReadonlyArray<SportDef>;
+  health: ReadonlyArray<HealthDef>;
   onPickSport: (s: SportDef) => void;
   onPickHealth: (h: HealthDef) => void;
   onPickLibrary: (l: LibraryItem) => void;
   dateForCatalog: string;
 }
 
+// MRU caps por sección — el resto se ve en el catálogo completo (/planning/actividades).
+// Grid 3 columnas · ≥3 filas · 9 items por sección como mínimo.
+const MRU_SPORTS_LIMIT = 9;
+const MRU_HEALTH_LIMIT = 9;
+const LIBRARY_LIMIT = 5;
+
 function BrowseStep({
   activeTab,
   setActiveTab,
   tabItems,
+  sports,
+  health,
   onPickSport,
   onPickHealth,
   onPickLibrary,
   dateForCatalog,
 }: BrowseStepProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // 3 divisiones del calendario: lane 0 (sports) · lane 1 (recovery+pro) · lane 2 (nutrition).
+  // Los sports vienen ya filtrados desde el padre por restrictToLane (si aplica).
+  // health combina lane 1 + lane 2 — los separamos aquí por HEALTH_LANE_BY_ID.
+  const sportsMRU = sports.slice(0, MRU_SPORTS_LIMIT);
+  const healthLane1 = health.filter((h) => (HEALTH_LANE_BY_ID[h.id] ?? 1) === 1).slice(0, MRU_HEALTH_LIMIT);
+  const healthLane2 = health.filter((h) => HEALTH_LANE_BY_ID[h.id] === 2).slice(0, MRU_HEALTH_LIMIT);
+
+  // Library: filtro por buscador + cap 5. Filtra por título e (si aplica) descripción.
+  const filteredLibrary = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = q
+      ? tabItems.filter((it) => it.title.toLowerCase().includes(q))
+      : tabItems;
+    return filtered.slice(0, LIBRARY_LIMIT);
+  }, [tabItems, searchQuery]);
+
+  const hasMoreLibrary = (searchQuery.trim()
+    ? tabItems.filter((it) => it.title.toLowerCase().includes(searchQuery.trim().toLowerCase())).length
+    : tabItems.length) > LIBRARY_LIMIT;
+
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 pb-4">
-        {/* DEPORTES */}
-        <section>
-          <div className="mb-2 flex items-baseline justify-between gap-2">
-            <SectionLabel count={SPORTS.length}>Deportes</SectionLabel>
-            <Link
-              href={{
-                pathname: '/planning/actividades',
-                query: { date: dateForCatalog, from: 'calendar' },
-              }}
-              className="flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold text-[color:var(--color-primary)] transition outline-none hover:bg-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
-            >
-              <LayoutGrid size={11} strokeWidth={2.25} />
-              Ver todas las actividades
-              <ArrowRight size={11} strokeWidth={2.25} />
-            </Link>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {SPORTS.map((sport) => (
-              <button
-                key={sport.id}
-                type="button"
-                onClick={() => onPickSport(sport)}
-                className="group flex flex-col items-center gap-1.5 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-3.5 transition outline-none hover:-translate-y-0.5 hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+        {/* DEPORTES (lane 0) — MRU. Resto en catálogo /planning/actividades. */}
+        {sportsMRU.length > 0 && (
+          <section>
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <SectionLabel count={sports.length}>Deportes</SectionLabel>
+              <Link
+                href={{
+                  pathname: '/planning/actividades',
+                  query: { date: dateForCatalog, from: 'calendar' },
+                }}
+                className="flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold text-[color:var(--color-primary)] transition outline-none hover:bg-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
               >
-                <span
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-[13px] font-bold text-white"
-                  style={{ background: sport.color }}
-                  aria-hidden
-                >
-                  {sport.letter}
-                </span>
-                <span className="text-[12.5px] font-medium text-[color:var(--color-text-strong)]">
-                  {sport.label}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
+                <LayoutGrid size={11} strokeWidth={2.25} />
+                Ver todas las actividades
+                <ArrowRight size={11} strokeWidth={2.25} />
+              </Link>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {sportsMRU.map((sport) => (
+                <SportCard key={sport.id} sport={sport} onPick={onPickSport} />
+              ))}
+            </div>
+          </section>
+        )}
 
-        {/* SALUD · TESTS · SUPLEMENTACIÓN */}
-        <section className="border-t border-[color:var(--color-border-soft)] pt-4">
-          <SectionLabel count={HEALTH_ITEMS.length}>
-            Salud · Tests · Suplementación
-          </SectionLabel>
-          <div className="flex flex-wrap gap-1.5">
-            {HEALTH_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onPickHealth(item)}
-                className="flex h-8 items-center gap-2 rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] pl-2 pr-3 text-[12px] font-medium text-[color:var(--color-text-strong)] transition outline-none hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
-              >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ background: item.color }}
-                  aria-hidden
-                />
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </section>
+        {/* RECUPERACIÓN · TESTS · PROFESIONAL (lane 1) */}
+        {healthLane1.length > 0 && (
+          <section className="border-t border-[color:var(--color-border-soft)] pt-4 first:border-t-0 first:pt-0">
+            <SectionLabel count={healthLane1.length}>
+              Recuperación · Tests · Profesional
+            </SectionLabel>
+            <div className="grid grid-cols-3 gap-2">
+              {healthLane1.map((item) => (
+                <HealthPill key={item.id} item={item} onPick={onPickHealth} />
+              ))}
+            </div>
+          </section>
+        )}
 
-        {/* BIBLIOTECA PERSONAL */}
+        {/* NUTRICIÓN · SUPLEMENTACIÓN (lane 2) */}
+        {healthLane2.length > 0 && (
+          <section className="border-t border-[color:var(--color-border-soft)] pt-4 first:border-t-0 first:pt-0">
+            <SectionLabel count={healthLane2.length}>
+              Nutrición · Suplementación
+            </SectionLabel>
+            <div className="grid grid-cols-3 gap-2">
+              {healthLane2.map((item) => (
+                <HealthPill key={item.id} item={item} onPick={onPickHealth} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* BIBLIOTECA PERSONAL — buscador + cap 5 */}
         <section className="border-t border-[color:var(--color-border-soft)] pt-4">
           <SectionLabel>Biblioteca personal</SectionLabel>
           <div
             role="tablist"
             aria-label="Origen de plantillas"
-            className="-mx-1 mb-1 flex flex-wrap items-center gap-0.5"
+            className="-mx-1 mb-2 flex flex-wrap items-center gap-0.5"
           >
             {LIBRARY_TABS.map((tab) => {
               const active = tab.id === activeTab;
@@ -516,16 +607,42 @@ function BrowseStep({
             })}
           </div>
 
-          {tabItems.length === 0 ? (
-            <div className="flex min-h-[100px] items-center justify-center rounded-lg border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-4 text-center text-[12px] text-[color:var(--color-text-muted)]">
-              Sin sesiones en este origen.
+          {/* Search input */}
+          <div className="relative mb-2">
+            <Search
+              size={13}
+              strokeWidth={2.25}
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[color:var(--color-text-faint)]"
+              aria-hidden
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar en biblioteca…"
+              aria-label="Buscar sesiones en biblioteca"
+              className="w-full rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1.5 pl-7 pr-2.5 text-[12px] text-[color:var(--color-text)] placeholder:text-[color:var(--color-text-faint)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+            />
+          </div>
+
+          {filteredLibrary.length === 0 ? (
+            <div className="flex min-h-[80px] items-center justify-center rounded-lg border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-4 text-center text-[12px] text-[color:var(--color-text-muted)]">
+              {searchQuery.trim()
+                ? `Sin resultados para "${searchQuery.trim()}"`
+                : 'Sin sesiones en este origen.'}
             </div>
           ) : (
             <ul className="flex flex-col">
-              {tabItems.map((item) => (
+              {filteredLibrary.map((item) => (
                 <LibraryRow key={item.id} item={item} onPick={onPickLibrary} />
               ))}
             </ul>
+          )}
+
+          {hasMoreLibrary && (
+            <p className="mt-2 text-center font-mono text-[10.5px] uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+              Mostrando {filteredLibrary.length} primeras · refina con buscador
+            </p>
           )}
         </section>
       </div>
@@ -541,6 +658,88 @@ function BrowseStep({
         </button>
       </footer>
     </div>
+  );
+}
+
+// Card horizontal idéntica a la del activity catalog (CMP-R011.C002-ACT-Card).
+// Layout simétrico: border-left accent · icon-slot 52px · label + description en 2 líneas truncate.
+// Render del icono vía <ActivityIcon> con dispatch global por sport.id (consume CUSTOM_ICONS).
+function SportCard({ sport, onPick }: { sport: SportDef; onPick: (s: SportDef) => void }) {
+  const fallbackLucide = SPORTS_CATALOG.find((s) => s.slug === sport.id)?.icon ?? Activity;
+  return (
+    <button
+      type="button"
+      onClick={() => onPick(sport)}
+      className="group flex h-11 items-stretch gap-2 overflow-hidden rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1 pl-1 pr-2.5 transition outline-none hover:-translate-y-px hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+      style={{ borderLeftColor: sport.color, borderLeftWidth: 2 }}
+    >
+      <span
+        className="flex w-[52px] shrink-0 items-center justify-center self-stretch rounded-md"
+        style={{
+          background: `color-mix(in oklch, ${sport.color} 16%, transparent)`,
+          color: sport.color,
+        }}
+        aria-hidden
+      >
+        <ActivityIcon
+          icon={fallbackLucide}
+          customSportIcon={sport.id}
+          size={20}
+          strokeWidth={2}
+          fill
+        />
+      </span>
+      <div className="min-w-0 flex-1 self-center text-left">
+        <div className="truncate text-[12.5px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+          {sport.label}
+        </div>
+        <div className="truncate text-[10.5px] leading-tight text-[color:var(--color-text-muted)]">
+          {sport.description}
+        </div>
+      </div>
+    </button>
+  );
+}
+
+// Card horizontal simétrica para health items (recuperación · tests · pro · nutrición).
+// Misma estructura que SportCard pero sin custom icon (lucide del meta del calendar).
+function HealthPill({ item, onPick }: { item: HealthDef; onPick: (h: HealthDef) => void }) {
+  const meta = getActivityMeta(item.mapsTo);
+  // customIconId tiene prioridad sobre meta.customSportIcon: permite dispatch granular
+  // (e.g. 'alimentacion' vs 'supplementation' aunque ambos comparten ActivityType 'nutrition').
+  const customIcon = item.customIconId ?? meta.customSportIcon;
+  return (
+    <button
+      type="button"
+      onClick={() => onPick(item)}
+      className="group flex h-11 items-stretch gap-2 overflow-hidden rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1 pl-1 pr-2.5 transition outline-none hover:-translate-y-px hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+      style={{ borderLeftColor: item.color, borderLeftWidth: 2 }}
+    >
+      <span
+        className="flex w-[52px] shrink-0 items-center justify-center self-stretch rounded-md"
+        style={{
+          background: `color-mix(in oklch, ${item.color} 16%, transparent)`,
+          color: item.color,
+        }}
+        aria-hidden
+      >
+        <ActivityIcon
+          icon={meta.icon}
+          customSportIcon={customIcon}
+          size={20}
+          strokeWidth={2}
+          fill
+        />
+      </span>
+      <div className="min-w-0 flex-1 self-center text-left">
+        <div className="truncate text-[12.5px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+          {item.label}
+        </div>
+        <div className="truncate text-[10.5px] leading-tight text-[color:var(--color-text-muted)]">
+          {item.description}
+        </div>
+      </div>
+    </button>
   );
 }
 
@@ -624,7 +823,7 @@ function FormStep({
           className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] px-3 py-2"
           style={{ background: meta.surface }}
         >
-          <meta.icon size={14} strokeWidth={2} style={{ color: meta.color }} />
+          <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={14} strokeWidth={2} style={{ color: meta.color }} />
           <span className="text-[12.5px] font-semibold" style={{ color: meta.color }}>
             {meta.label}
           </span>

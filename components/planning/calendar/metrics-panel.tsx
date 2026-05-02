@@ -16,6 +16,7 @@ import {
   getTrend6Weeks,
   getZoneDistribution,
 } from '@/lib/data/calendar-mocks';
+import { ActivityIcon } from '@/components/ui/sport-icon';
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import type { ActivityType, MetricsRange } from '@/lib/data/calendar-types';
 import { formatDuration, getActivityMeta, startOfWeek, zoneColor } from '@/lib/data/calendar-utils';
@@ -242,7 +243,6 @@ export function MetricsPanel() {
           <div className="flex flex-col gap-3">
             {progress.map((p) => {
               const meta = getActivityMeta(p.type);
-              const Icon = meta.icon;
               const pct = Math.min(100, (p.done / p.goal) * 100);
               return (
                 <div key={p.type} className="flex flex-col gap-1.5">
@@ -251,7 +251,7 @@ export function MetricsPanel() {
                       className="flex h-6 w-6 items-center justify-center rounded-md"
                       style={{ background: meta.surface, color: meta.color }}
                     >
-                      <Icon size={11} strokeWidth={2} />
+                      <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={11} strokeWidth={2} />
                     </span>
                     <span className="text-[12.5px] font-medium text-[color:var(--color-text-strong)]">
                       {p.label}

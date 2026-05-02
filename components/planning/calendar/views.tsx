@@ -23,11 +23,41 @@ import {
   startOfWeek,
 } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
+import { ActivityIcon } from '@/components/ui/sport-icon';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { SessionCard } from './session-card';
 
 const SORT_ORDER: ActivityType[] = ['running', 'cycling', 'swimming', 'strength', 'brick'];
+
+// 3 carriles horizontales del WeekRow — cada día se reparte verticalmente en
+// estos bloques, alineados entre los 7 días de la semana.
+//   Carril 0 — entrenamientos deportivos.
+//   Carril 1 — recuperación + sesiones profesionales.
+//   Carril 2 — nutrición / suplementación.
+type Lane = 0 | 1 | 2;
+const LANE_COUNT = 3;
+
+function getLane(type: ActivityType): Lane {
+  switch (type) {
+    case 'running':
+    case 'trail':
+    case 'cycling':
+    case 'cycling-road':
+    case 'swimming':
+    case 'strength':
+    case 'brick':
+    case 'mobility':
+      return 0;
+    case 'physio':
+    case 'recovery':
+    case 'psychology':
+    case 'rest':
+      return 1;
+    case 'nutrition':
+      return 2;
+  }
+}
 
 function indexByDate(sessions: CalendarSession[]): Map<string, CalendarSession[]> {
   const map = new Map<string, CalendarSession[]>();
@@ -43,7 +73,7 @@ function indexByDate(sessions: CalendarSession[]): Map<string, CalendarSession[]
 // MULTI-WEEK VIEW (default, replica Figma 3 semanas apiladas)
 // ============================================================
 interface MultiWeekViewProps {
-  onCreate: (dateISO: string) => void;
+  onCreate: (dateISO: string, lane?: Lane) => void;
 }
 
 export function MultiWeekView({ onCreate }: MultiWeekViewProps) {
@@ -83,7 +113,7 @@ interface WeekRowProps {
   sessionsByDate: Map<string, CalendarSession[]>;
   display: 'stacked' | 'lanes';
   onMove: (id: string, dateISO: string) => void;
-  onCreate: (dateISO: string) => void;
+  onCreate: (dateISO: string, lane?: Lane) => void;
 }
 
 function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekRowProps) {
@@ -92,6 +122,27 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
     [weekStart],
   );
   const summary = useMemo(() => getWeekSummary(weekStart), [weekStart]);
+
+  // Datos pre-calculados por día: header info + sesiones agrupadas por carril.
+  const dayData = useMemo(() => {
+    return days.map((day) => {
+      const dateISO = isoDate(day);
+      const dayItems = sessionsByDate.get(dateISO) ?? [];
+      const lanes: CalendarSession[][] = [[], [], []];
+      const sortedItems = [...dayItems].sort((a, b) => {
+        const ai = SORT_ORDER.indexOf(a.type);
+        const bi = SORT_ORDER.indexOf(b.type);
+        return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+      });
+      for (const s of sortedItems) lanes[getLane(s.type)]!.push(s);
+      const dayTss = dayItems.reduce((acc, s) => acc + (s.metrics.tss ?? 0), 0);
+      const dayDuration = dayItems.reduce(
+        (acc, s) => acc + (s.metrics.durationMin ?? 0),
+        0,
+      );
+      return { day, dateISO, lanes, dayTss, dayDuration };
+    });
+  }, [days, sessionsByDate]);
 
   return (
     <article
@@ -117,23 +168,40 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
         </div>
       </header>
 
-      <div className="grid grid-cols-7 divide-x divide-[color:var(--color-border-soft)]">
-        {days.map((day) => {
-          const dateISO = isoDate(day);
-          const dayItems = sessionsByDate.get(dateISO) ?? [];
-          return (
-            <DayCell
-              key={dateISO}
-              day={day}
-              dateISO={dateISO}
-              sessions={dayItems}
-              display={display}
-              onMove={onMove}
-              onCreate={onCreate}
-            />
-          );
-        })}
+      {/* Fila 0 — cabeceras de día (LUN 27, TSS, barra intensidad) */}
+      <div className="grid grid-cols-7 divide-x divide-[color:var(--color-border-soft)] border-b border-[color:var(--color-border-soft)]">
+        {dayData.map((d) => (
+          <DayHeader key={`${d.dateISO}-h`} {...d} />
+        ))}
       </div>
+
+      {/* Filas 1-3 — un carril por categoría. Cada carril es un grid-cols-7
+          → todas las celdas de ese carril comparten altura (alineación
+          horizontal simétrica entre los 7 días). */}
+      {Array.from({ length: LANE_COUNT }, (_, laneIdx) => laneIdx as Lane).map(
+        (laneIdx) => (
+          <div
+            key={`lane-${laneIdx}`}
+            className={cn(
+              'group/lane grid grid-cols-7 divide-x divide-[color:var(--color-border-soft)]',
+              laneIdx > 0 && 'border-t border-[color:var(--color-border-soft)]',
+            )}
+          >
+            {dayData.map(({ day, dateISO, lanes }) => (
+              <DayLaneCell
+                key={`${dateISO}-l${laneIdx}`}
+                day={day}
+                dateISO={dateISO}
+                lane={laneIdx}
+                items={lanes[laneIdx]!}
+                display={display}
+                onMove={onMove}
+                onCreate={onCreate}
+              />
+            ))}
+          </div>
+        ),
+      )}
     </article>
   );
 }
@@ -151,55 +219,25 @@ function SummaryStat({ label, value }: { label: string; value: string }) {
   );
 }
 
-interface DayCellProps {
+interface DayHeaderProps {
   day: Date;
   dateISO: string;
-  sessions: CalendarSession[];
-  display: 'stacked' | 'lanes';
-  onMove: (id: string, dateISO: string) => void;
-  onCreate: (dateISO: string) => void;
+  dayTss: number;
+  dayDuration: number;
 }
 
-function DayCell({ day, dateISO, sessions, display, onMove, onCreate }: DayCellProps) {
+function DayHeader({ day, dayTss, dayDuration }: DayHeaderProps) {
   const today = isToday(day);
-
-  const sorted = useMemo(() => {
-    const copy = [...sessions];
-    copy.sort((a, b) => {
-      const ai = SORT_ORDER.indexOf(a.type);
-      const bi = SORT_ORDER.indexOf(b.type);
-      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-    });
-    return copy;
-  }, [sessions]);
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  };
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    const id = e.dataTransfer.getData('text/x-session-id');
-    if (id) onMove(id, dateISO);
-  };
-
-  // Día load (TSS total) — para heatmap header + indicador
-  const dayTss = sessions.reduce((acc, s) => acc + (s.metrics.tss ?? 0), 0);
-  const dayDuration = sessions.reduce((acc, s) => acc + (s.metrics.durationMin ?? 0), 0);
   const intensityPct = Math.min(100, (dayTss / 250) * 100);
 
   return (
     <div
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
       className={cn(
-        'flex min-h-[230px] flex-col gap-1.5 px-2 py-2.5 transition',
+        'flex flex-col gap-1 px-2 py-2',
         today && 'bg-[color:var(--color-primary-soft)]/40',
       )}
-      data-component-id="CMP-R011.C001-CAL-DayCell"
-      data-iso={dateISO}
     >
-      <div className="mb-1 flex items-center justify-between gap-1">
+      <div className="flex items-center justify-between gap-1">
         <div className="flex items-baseline gap-1.5">
           <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
             {shortWeekday(day)}
@@ -236,11 +274,11 @@ function DayCell({ day, dateISO, sessions, display, onMove, onCreate }: DayCellP
         )}
       </div>
       {/* Heatmap bar: load del día */}
-      {dayTss > 0 && (
-        <div
-          className="-mt-1 mb-0.5 h-0.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]"
-          aria-hidden
-        >
+      <div
+        className="h-0.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]"
+        aria-hidden
+      >
+        {dayTss > 0 && (
           <div
             className="h-full rounded-full"
             style={{
@@ -253,58 +291,71 @@ function DayCell({ day, dateISO, sessions, display, onMove, onCreate }: DayCellP
                     : 'var(--color-primary-light)',
             }}
           />
-        </div>
-      )}
+        )}
+      </div>
+    </div>
+  );
+}
 
-      {display === 'stacked' ? (
-        <div className="flex flex-col gap-1">
-          {sorted.map((s, i) => (
-            <div key={s.id} className="tv-card-stagger" style={{ ['--stagger' as string]: i }}>
-              <SessionCard session={s} variant="detailed" />
-            </div>
-          ))}
-          {sorted.length < 4 && (
-            <button
-              type="button"
-              onClick={() => onCreate(dateISO)}
-              className="flex h-7 w-full items-center justify-center rounded-md border border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-faint)] transition hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
-              aria-label={`Añadir sesión ${dateISO}`}
-            >
-              <Plus size={12} strokeWidth={2} />
-            </button>
-          )}
-        </div>
-      ) : (
-        // Lanes: 1 row per sport (running/cycling/swimming/strength/other)
-        <div className="grid grid-rows-5 gap-1">
-          {(['running', 'cycling', 'swimming', 'strength', 'other'] as const).map((lane) => {
-            const items =
-              lane === 'other'
-                ? sorted.filter(
-                    (s) => !['running', 'cycling', 'swimming', 'strength'].includes(s.type),
-                  )
-                : sorted.filter((s) => s.type === lane);
-            return (
-              <div
-                key={lane}
-                className="rounded-md border border-dashed border-[color:var(--color-border-soft)] p-1 min-h-[36px]"
-              >
-                {items.length === 0 ? (
-                  <span className="block text-center font-mono text-[9px] uppercase tracking-wider text-[color:var(--color-text-faint)]">
-                    {lane === 'other' ? 'Otros' : getActivityMeta(lane).short}
-                  </span>
-                ) : (
-                  <div className="flex flex-col gap-0.5">
-                    {items.map((s) => (
-                      <SessionCard key={s.id} session={s} variant="pill" />
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+interface DayLaneCellProps {
+  day: Date;
+  dateISO: string;
+  lane: Lane;
+  items: CalendarSession[];
+  display: 'stacked' | 'lanes';
+  onMove: (id: string, dateISO: string) => void;
+  onCreate: (dateISO: string, lane?: Lane) => void;
+}
+
+function DayLaneCell({
+  day,
+  dateISO,
+  lane,
+  items,
+  display,
+  onMove,
+  onCreate,
+}: DayLaneCellProps) {
+  const today = isToday(day);
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  };
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text/x-session-id');
+    if (id) onMove(id, dateISO);
+  };
+
+  return (
+    <div
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+      className={cn(
+        'flex flex-col gap-1 px-2 py-1.5 transition',
+        today && 'bg-[color:var(--color-primary-soft)]/40',
       )}
+      data-component-id="CMP-R011.C001-CAL-DayLaneCell"
+      data-iso={dateISO}
+      data-lane={lane}
+    >
+      {items.map((s, i) => (
+        <div key={s.id} className="tv-card-stagger" style={{ ['--stagger' as string]: i }}>
+          <SessionCard session={s} variant={display === 'lanes' ? 'pill' : 'detailed'} />
+        </div>
+      ))}
+      {/* Affordance "ghost slot" — colapsado por defecto (h-0 + opacity-0).
+          Se expande cuando el cursor entra en cualquier punto de la fila
+          (`group-hover/lane`) o cuando el botón recibe foco vía teclado. */}
+      <button
+        type="button"
+        onClick={() => onCreate(dateISO, lane)}
+        className="mt-auto flex h-0 w-full items-center justify-center overflow-hidden rounded-md border border-dashed border-transparent text-[color:var(--color-text-faint)] opacity-0 transition-[height,opacity,margin,border-color,background-color] duration-200 ease-out group-hover/lane:mt-1 group-hover/lane:h-7 group-hover/lane:border-[color:var(--color-border)] group-hover/lane:opacity-100 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)] focus-visible:mt-1 focus-visible:h-7 focus-visible:border-[color:var(--color-primary)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+        aria-label={`Añadir sesión ${dateISO}`}
+      >
+        <Plus size={12} strokeWidth={2} />
+      </button>
     </div>
   );
 }
@@ -636,7 +687,6 @@ export function ListView() {
           <ul className="divide-y divide-[color:var(--color-border-soft)]">
             {group.sessions.map((s) => {
               const meta = getActivityMeta(s.type);
-              const Icon = meta.icon;
               const date = parseISODate(s.date);
               return (
                 <li key={s.id}>
@@ -657,7 +707,7 @@ export function ListView() {
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md"
                       style={{ background: meta.surface, color: meta.color }}
                     >
-                      <Icon size={15} strokeWidth={2} />
+                      <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={15} strokeWidth={2} />
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-[14px] font-semibold text-[color:var(--color-text-strong)]">

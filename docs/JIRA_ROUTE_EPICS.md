@@ -1,17 +1,18 @@
 # JIRA Route Epics — Mapa ejecutivo
 
-**Status:** vinculante a partir de Daily 2026-04-29. Reset JIRA from-scratch ejecutado 2026-04-30. Sync profundo 2026-05-01 incorpora avance R011 Calendar + R011.C002 Activities Catalog + R013 Seasons Editor.
+**Status:** vinculante a partir de Daily 2026-04-29. Reset JIRA from-scratch ejecutado 2026-04-30. Sync profundo 2026-05-01 incorpora avance R011 Calendar + R011.C002 Activities Catalog + R013 Seasons Editor. Sync 2026-05-02 incorpora sport-icons system cross-app.
 **Fuente:** `JIRA_TASK_SPEC.md` §15 + `ROUTES.md` + Daily transcript 2026-04-29.
 **Audiencia:** cualquier dev nuevo (front o back) debe poder leer este archivo y saber **qué épicas existen, qué se ha hecho, qué queda, qué está bloqueado por qué, y por dónde continuar**.
 
-**Estado tablero TV (snapshot 2026-05-01 post-sync):**
+**Estado tablero TV (snapshot 2026-05-02 post-sync):**
 - Epics: 38 (TV-91 a TV-128) · todos en `Borrador` (sin cambios estructura)
-- Stories: 67 base + 4 nuevas sync 2026-05-01 → **TV-322** (Editor R013 Seasons) + **TV-325** (Catálogo actividades R011.C002) + **TV-326** (Biblioteca personal 4 tabs R011.C020) + **TV-327** (ReorderablePanel reusable component)
-- Subtareas: 123 base + 6 nuevas (TV-323/324 Seasons FE+BE · TV-328 Catálogo FE · TV-329/330 Library FE+BE · TV-331 ReorderablePanel FE)
+- Stories: 67 base + 4 sync 2026-05-01 + 2 sync 2026-05-02 → **TV-322** (Editor R013 Seasons) + **TV-325** (Catálogo actividades R011.C002) + **TV-326** (Biblioteca personal 4 tabs R011.C020) + **TV-327** (ReorderablePanel reusable) + **TV-336** (Sport icons system /planning) + **TV-337** (Sport icons en onboarding)
+- Subtareas: 123 base + 6 sync 2026-05-01 (TV-323/324 Seasons FE+BE · TV-328 Catálogo FE · TV-329/330 Library FE+BE · TV-331 ReorderablePanel FE)
 - Spikes: 1 (TV-276 super-admin model)
 - Enablers: 3 (TV-319..TV-321 Testing Infra)
-- Blocks links: 17 (cadena roadmap visible)
+- Blocks links: 17 + Relates: 1 (TV-336 ↔ TV-337)
 - **Avance frontend desbloqueado 2026-05-01:** R011.C001 Calendar implementado fase-4 (drag&drop + modal 2-step + 5 panels reordenables) · R011.C002 Activities Catalog implementado fase-4 (70 actividades · 5 categorías · search) · R013.C001 Seasons Editor implementado fase-4 (commit 288ce06).
+- **Sync sport-icons 2026-05-02:** Sistema unificado de iconos de actividad (10 SVG flat-sticker + componentes `<SportIcon>` y `<ActivityIcon>` + registries CUSTOM_ICONS · 12 sites migrados cross-app · NewSessionModal cards simétricas con catalog · doc canónica `SPORT_ICONS.md`). Stories TV-336 + TV-337 vinculadas con "Relates". Regla durable CLAUDE.md §10.
 
 ---
 
@@ -38,59 +39,59 @@
 
 | TV-key | Epic | Ruta | Estado | Stories | Notas |
 |---|---|---|---|---|---|
-| **TV-91** | EPIC / Landing pública | `/` | ✅ | TV-129 | R001.C001 redesign signature: Hero + SocialProof + Features + SportsStrip + Audiences + Testimonials + FinalCTA + Footer + CookieBanner. Logo `CMP-LOGO-TRAININGVIEW`. |
-| **TV-92** | EPIC /login | `/login` + `/login/magic-link` + `/login/2fa` + `/login/2fa/recovery` (⏳) + `/login/sso` | 🚧 | TV-130, TV-131, TV-132, TV-133, TV-134 | Split-screen R002.C001 ✅ · Magic-link R01.C03 ✅ · 2FA R01.C04 ✅ · 2FA recovery page ⏳ pending · SSO callback R002.C010 ✅. Backend pendiente todos los endpoints. |
-| **TV-93** | EPIC /register | `/register` + `/register/verify` + `/register/welcome` + `/register/sso` | 🚧 | TV-135, TV-136, TV-137, TV-138, TV-139 | Wizard 3 pasos R002.C006/C007/C008 ✅ · SSO callback R002.C009 ✅ · `/register/form` 301 ✅. RGPD edad ≥14 + reCAPTCHA v3 + cookie httpOnly compliance ⏳ pending. |
-| **TV-94** | EPIC /recovery | `/recovery` + `/recovery/confirm` | ✅ | TV-140, TV-141 | R01.C16 + R01.C17 frontend ✅. Backend ⏳ pending. Anti-enum mensaje genérico. |
-| **TV-95** | EPIC /logout | `/logout` (server route) | ✅ | TV-142 | Limpia cookie HttpOnly + redirect `/?logout=1` → Landing. NUNCA directo a `/login`. |
-| **TV-96** | EPIC /pricing | `/pricing` | ✅ | TV-143 | R001.C002 réplica fiel Figma 4 segmentos · 12 SKUs · `?segment=` URL state. API plans deferred backend. |
-| **TV-97** | EPIC /features | `/features` | ✅ | TV-144 | R001.C003 réplica fiel Figma 8454:14. 6 feature blocks alternados. FE only (estática). |
-| **TV-98** | EPIC /faq | `/faq` | ✅ | TV-145 | R001.C004. 12 FAQ + 7 chips + search debounce. KB API deferred backend. |
-| **TV-99** | EPIC /contact | `/contact` | 🚧 | TV-146 | R001.C005 form 8 fields + 5 channels ✅. API POST /public/contact ⏳ pending. |
-| **TV-100** | EPIC /soporte | `/soporte` (alias `/help` 301) | ✅ | TV-147 | R001.C018 HelpHub + 6 categorías. KB API deferred backend. |
-| **TV-101** | EPIC /blog | `/blog` + `/blog/[slug]` | ✅ | TV-148, TV-149 | R001.C019 hub + R001.C020 article ✅. CMS API deferred. |
-| **TV-102** | EPIC /casos | `/casos` | ✅ | TV-150 | R001.C021. Casos hardcoded. FE only. |
-| **TV-103** | EPIC /press | `/press` | ✅ | TV-151 | R001.C022. Press kit. FE only. |
-| **TV-104** | EPIC /empresa | `/empresa` + `/empresa/carreras` + `/empresa/carreras/[slug]` | ✅ | TV-152, TV-153, TV-154 | R001.C015/C016/C017. 8 jobs hardcoded. Apply CTA mailto. ATS API deferred. |
-| **TV-105** | EPIC /legal | `/legal/{privacy,terms,cookies,notice}` | ✅ | TV-155, TV-156, TV-157, TV-158 | R001.C024-C027. 4 páginas estáticas FE only. |
-| **TV-106** | EPIC /siku | `/siku` | ⏳ | TV-232 | Landing pública SIKU AI multi-agente. Pendiente diseño + implementación. |
+| **TV-91** | `/   --->   (Landing pública)` | `/` | ✅ | TV-129 | R001.C001 redesign signature: Hero + SocialProof + Features + SportsStrip + Audiences + Testimonials + FinalCTA + Footer + CookieBanner. Logo `CMP-LOGO-TRAININGVIEW`. |
+| **TV-92** | `/login   --->   (Login + 2FA + SSO + Magic Link)` | `/login` + `/login/magic-link` + `/login/2fa` + `/login/2fa/recovery` (⏳) + `/login/sso` | 🚧 | TV-130, TV-131, TV-132, TV-133, TV-134 | Split-screen R002.C001 ✅ · Magic-link R01.C03 ✅ · 2FA R01.C04 ✅ · 2FA recovery page ⏳ pending · SSO callback R002.C010 ✅. Backend pendiente todos los endpoints. |
+| **TV-93** | `/register   --->   (Registro wizard 3 pasos + SSO)` | `/register` + `/register/verify` + `/register/welcome` + `/register/sso` | 🚧 | TV-135, TV-136, TV-137, TV-138, TV-139 | Wizard 3 pasos R002.C006/C007/C008 ✅ · SSO callback R002.C009 ✅ · `/register/form` 301 ✅. RGPD edad ≥14 + reCAPTCHA v3 + cookie httpOnly compliance ⏳ pending. |
+| **TV-94** | `/recovery   --->   (Recuperación contraseña)` | `/recovery` + `/recovery/confirm` | ✅ | TV-140, TV-141 | R01.C16 + R01.C17 frontend ✅. Backend ⏳ pending. Anti-enum mensaje genérico. |
+| **TV-95** | `/logout   --->   (Server route logout)` | `/logout` (server route) | ✅ | TV-142 | Limpia cookie HttpOnly + redirect `/?logout=1` → Landing. NUNCA directo a `/login`. |
+| **TV-96** | `/pricing   --->   (Pricing 4 segmentos · 12 SKUs)` | `/pricing` | ✅ | TV-143 | R001.C002 réplica fiel Figma 4 segmentos · 12 SKUs · `?segment=` URL state. API plans deferred backend. |
+| **TV-97** | `/features   --->   (Features producto)` | `/features` | ✅ | TV-144 | R001.C003 réplica fiel Figma 8454:14. 6 feature blocks alternados. FE only (estática). |
+| **TV-98** | `/faq   --->   (FAQ + categorías + KB)` | `/faq` | ✅ | TV-145 | R001.C004. 12 FAQ + 7 chips + search debounce. KB API deferred backend. |
+| **TV-99** | `/contact   --->   (Contact form + channels)` | `/contact` | 🚧 | TV-146 | R001.C005 form 8 fields + 5 channels ✅. API POST /public/contact ⏳ pending. |
+| **TV-100** | `/soporte   --->   (HelpHub + KB articles)` | `/soporte` (alias `/help` 301) | ✅ | TV-147 | R001.C018 HelpHub + 6 categorías. KB API deferred backend. |
+| **TV-101** | `/blog   --->   (Blog hub + article detail)` | `/blog` + `/blog/[slug]` | ✅ | TV-148, TV-149 | R001.C019 hub + R001.C020 article ✅. CMS API deferred. |
+| **TV-102** | `/casos   --->   (Casos de éxito)` | `/casos` | ✅ | TV-150 | R001.C021. Casos hardcoded. FE only. |
+| **TV-103** | `/press   --->   (Press kit)` | `/press` | ✅ | TV-151 | R001.C022. Press kit. FE only. |
+| **TV-104** | `/empresa   --->   (Empresa + Carreras)` | `/empresa` + `/empresa/carreras` + `/empresa/carreras/[slug]` | ✅ | TV-152, TV-153, TV-154 | R001.C015/C016/C017. 8 jobs hardcoded. Apply CTA mailto. ATS API deferred. |
+| **TV-105** | `/legal   --->   (Legal terms · privacy · cookies · notice)` | `/legal/{privacy,terms,cookies,notice}` | ✅ | TV-155, TV-156, TV-157, TV-158 | R001.C024-C027. 4 páginas estáticas FE only. |
+| **TV-106** | `/siku   --->   (Landing SIKU AI)` | `/siku` | ⏳ | TV-232 | Landing pública SIKU AI multi-agente. Pendiente diseño + implementación. |
 
 ### 2.2 Protegidas — App (15 épicas)
 
 | TV-key | Epic | Ruta | Estado | Stories | Notas |
 |---|---|---|---|---|---|
-| **TV-107** | EPIC /inicio | `/inicio` | 🚧 | TV-159 | R007 skeleton FE ✅. APIs reales ⏳: `users/me` + 4 StatCards endpoints. |
-| **TV-108** | EPIC /onboarding | `/onboarding` + `/onboarding/{perfil,deportes,objetivo,equipo}` | ⏳ | TV-233, TV-234, TV-235, TV-236, TV-237 | 5 Stories pendientes. R004 frames. RN-A-000 disclaimer. Skip + banner. |
-| **TV-109** | EPIC /admin/users | `/admin/users` (subdomain admin) | ⏳ priority | TV-239, TV-240, TV-241, TV-242, TV-243 | **Roadmap step 2.** CRUD + roles + impersonate (max 30min con 2FA) + delete. Bloqueada por: TV-238 admin login. |
-| **TV-110** | EPIC /planning (calendar + actividades + temporadas + biblioteca + sesiones + performance + mi-equipo + mis-coaches) | `/planning/calendario` (canónica · alias `/planning/calendar` legacy) + `/planning/actividades` + `/planning/temporadas` + `/planning/biblioteca` + `/planning/sesiones` + `/planning/performance` + `/planning/mi-equipo` + `/planning/mis-coaches` | 🚧 frontend ✅ priority backend | TV-244, TV-245, TV-246, TV-247, **TV-322** (Editor R013 Periodización Seasons), **TV-325** (Catálogo actividades R011.C002), **TV-326** (Biblioteca personal 4 tabs R011.C020), **TV-327** (ReorderablePanel reusable) | **Roadmap step 4 — frontend completo 2026-05-01.** Implementadas 9 sub-rutas. Modal 2-step (browse 8 deportes + 6 píldoras salud + biblioteca personal con tabs → form). Reorderable-panels con grip handle + persist localStorage. race-countdown DESCARTADO. Backend deferred: 4 contratos Zod planning + 1 contrato library. R013 seasons contract Zod ✅ definido. |
-| **TV-111** | EPIC /planning/activity | `/planning/activity/{swimming,cycling,running,strength,triathlon,trail,football,basketball}` | ⏳ | TV-248, TV-249, TV-250, TV-251, TV-252, TV-253, TV-254, TV-255 | **Roadmap step 5.** 8 deportes, 1 Story por deporte. Cada uno con FE + BE subtask especializada. |
-| **TV-112** | EPIC /siku/generator | `/siku/generator/{swimming,cycling,...}` + `/siku/generator/edit` + `/siku/history` | ⏳ | TV-256, TV-257, TV-258, TV-259 | **Roadmap step 6 (último).** Generación individualizada SIKU AI · ajustar override · histórico. |
-| **TV-113** | EPIC /feed | `/feed` | 💤 | — | Social feed (R013). Stories deferred — no precargar hasta sprint. |
-| **TV-114** | EPIC /mensajes | `/mensajes` | 💤 | — | Chat WebSocket (R014). |
-| **TV-115** | EPIC /monitoring | `/monitoring/*` | 💤 | — | Live monitoring + análisis (R010). |
-| **TV-116** | EPIC /social-training | `/social-training/*` | 💤 | — | Grupos + retos (R013). |
-| **TV-117** | EPIC /negocio | `/negocio/*` | 💤 | — | Backoffice business_owner (R015-R017). |
-| **TV-118** | EPIC /train-link | `/train-link/*` | 💤 | — | Marketplace conexiones (R018). Fees 8/10/20/12/5/5%. |
-| **TV-119** | EPIC /marketplace | `/marketplace` | 💤 | — | Marketplace productos (R019). |
-| **TV-120** | EPIC /settings | `/settings/*` | 💤 | — | Settings + activación perfil profesional (RN-A-000). |
-| **TV-121** | EPIC /perfil | `/perfil/*` | 💤 | — | Perfil público usuario (R021). |
+| **TV-107** | `/inicio   --->   (Dashboard atleta)` | `/inicio` | 🚧 | TV-159 | R007 skeleton FE ✅. APIs reales ⏳: `users/me` + 4 StatCards endpoints. |
+| **TV-108** | `/onboarding   --->   (Onboarding atleta 5 pasos)` | `/onboarding` + `/onboarding/{perfil,deportes,objetivo,equipo}` | ⏳ + sport-icons FE ✅ | TV-233, TV-234, TV-235, TV-236, TV-237, **TV-337** (Sport icons SportChip + step-nivel) | 5 Stories pendientes + 1 nueva sport-icons sync 2026-05-02. R004 frames. RN-A-000 disclaimer. Skip + banner. |
+| **TV-109** | `/admin/users   --->   (Admin gestión usuarios)` | `/admin/users` (subdomain admin) | ⏳ priority | TV-239, TV-240, TV-241, TV-242, TV-243 | **Roadmap step 2.** CRUD + roles + impersonate (max 30min con 2FA) + delete. Bloqueada por: TV-238 admin login. |
+| **TV-110** | `/planning` | `/planning/calendario` (canónica · alias `/planning/calendar` legacy) + `/planning/actividades` + `/planning/temporadas` + `/planning/biblioteca` + `/planning/sesiones` + `/planning/performance` + `/planning/mi-equipo` + `/planning/mis-coaches` | 🚧 frontend ✅ priority backend | TV-244, TV-245, TV-246, TV-247, **TV-322** (Editor R013 Periodización Seasons), **TV-325** (Catálogo actividades R011.C002), **TV-326** (Biblioteca personal 4 tabs R011.C020), **TV-327** (ReorderablePanel reusable), **TV-336** (Sport icons system + 8 sites sincronizados + NewSessionModal cards simétricas) | **Roadmap step 4 — frontend completo 2026-05-01.** Implementadas 9 sub-rutas. Modal 2-step (browse 8 deportes + 6 píldoras salud + biblioteca personal con tabs → form). Reorderable-panels con grip handle + persist localStorage. race-countdown DESCARTADO. Backend deferred: 4 contratos Zod planning + 1 contrato library. R013 seasons contract Zod ✅ definido. **Sync 2026-05-02 sport-icons system:** 10 SVG custom + ActivityIcon wrapper + 8 sites migrados + ActivityType subtypes 'trail' y 'cycling-road' + NewSessionModal BrowseStep cards horizontales simétricas con activity catalog. |
+| **TV-111** | `/planning/activity   --->   (Tipos actividad 8 deportes)` | `/planning/activity/{swimming,cycling,running,strength,triathlon,trail,football,basketball}` | ⏳ | TV-248, TV-249, TV-250, TV-251, TV-252, TV-253, TV-254, TV-255 | **Roadmap step 5.** 8 deportes, 1 Story por deporte. Cada uno con FE + BE subtask especializada. |
+| **TV-112** | `/siku/generator   --->   (Generador SIKU sesiones)` | `/siku/generator/{swimming,cycling,...}` + `/siku/generator/edit` + `/siku/history` | ⏳ | TV-256, TV-257, TV-258, TV-259 | **Roadmap step 6 (último).** Generación individualizada SIKU AI · ajustar override · histórico. |
+| **TV-113** | `/feed   --->   (Social feed)` | `/feed` | 💤 | — | Social feed (R013). Stories deferred — no precargar hasta sprint. |
+| **TV-114** | `/mensajes   --->   (Chat + mensajería)` | `/mensajes` | 💤 | — | Chat WebSocket (R014). |
+| **TV-115** | `/monitoring   --->   (Live monitoring + análisis)` | `/monitoring/*` | 💤 | — | Live monitoring + análisis (R010). |
+| **TV-116** | `/social-training   --->   (Grupos + retos)` | `/social-training/*` | 💤 | — | Grupos + retos (R013). |
+| **TV-117** | `/negocio   --->   (Backoffice business_owner)` | `/negocio/*` | 💤 | — | Backoffice business_owner (R015-R017). |
+| **TV-118** | `/train-link   --->   (Marketplace conexiones)` | `/train-link/*` | 💤 | — | Marketplace conexiones (R018). Fees 8/10/20/12/5/5%. |
+| **TV-119** | `/marketplace   --->   (Productos)` | `/marketplace` | 💤 | — | Marketplace productos (R019). |
+| **TV-120** | `/settings   --->   (Configuración cuenta + activación pro)` | `/settings/*` | 💤 | — | Settings + activación perfil profesional (RN-A-000). |
+| **TV-121** | `/perfil   --->   (Perfil público usuario)` | `/perfil/*` | 💤 | — | Perfil público usuario (R021). |
 
 ### 2.3 Admin Portal — subdomain `admin.trainingview.dev` (1 épica)
 
 | TV-key | Epic | Ruta | Estado | Stories | Notas |
 |---|---|---|---|---|---|
-| **TV-122** | EPIC /admin/login | `/admin/login` | ⏳ priority | TV-238 + Spike TV-276 | **Bloquea TV-109 admin/users.** Login estricto anti-enum + super-admin via DB seed. Spike TV-276 = "super-admin model en UserRoleSchema + DB seed script" timebox 2 días. |
+| **TV-122** | `/admin/login   --->   (Admin login estricto anti-enum)` | `/admin/login` | ⏳ priority | TV-238 + Spike TV-276 | **Bloquea TV-109 admin/users.** Login estricto anti-enum + super-admin via DB seed. Spike TV-276 (`/admin/login   --->   (Spike super-admin model UserRoleSchema + DB seed script)`) timebox 2 días. |
 
 ### 2.4 Infraestructura — sin ruta URL (6 épicas)
 
 | TV-key | Epic | Estado | Stories | Children clave | Notas |
 |---|---|---|---|---|---|
-| **TV-123** | EPIC Setup Frontend & Infra | ✅ | TV-160 | TV-216..TV-220 (5 Subtareas) | Scaffold Next.js + Husky + commitlint + lint-staged + middleware mock auth + cookie httpOnly + i18n next-intl + ESLint custom rules + registry-validate + GitHub Actions CI gate. |
-| **TV-124** | EPIC Theme System & Design Tokens | ✅ | TV-161 | TV-221, TV-222 | 19 variantes brand (signature + 18) + applyTheme() + 30 CSS vars + tokens audit script + lint-staged hook. |
-| **TV-125** | EPIC App Shell & Navigation | ✅ | TV-162 | TV-223, TV-224 | R06 Sidebar + Header + Cmd+K + 4 overlays (CommandPalette · NotifPanel · AvatarMenu · ThemePicker). Usado por todas las protegidas. |
-| **TV-126** | EPIC API Layer & Hooks Globales | 🚧 | TV-163 | TV-225..TV-228 (4 Subtareas) | `lib/api/contracts/auth.contract.ts` ✅ + MSW handlers ✅ + TanStack Query setup ✅. Pendientes: contracts planning/activities/siku/users-me/admin. |
-| **TV-127** | EPIC Security Stack | ✅ | TV-164 | TV-229..TV-231 (3 Enabler-as-Subtarea) | Semgrep CLI + 4 repos OWASP/CodeQL refs + custom rules `tv-no-inline-mocks` · `tv-cookie-security` · `tv-no-hardcoded-secret` + pre-commit + CI gate. 22 skills security catálogo. |
-| **TV-128** | EPIC Testing Infra | ⏳ | TV-260, TV-261, TV-262 + Enablers TV-319, TV-320, TV-321 | — | Playwright E2E + Storybook + Vitest. 3 Stories + 3 Enablers. Pendientes implementar. |
+| **TV-123** | `[Infra]   --->   (Setup Frontend · Scaffold + tooling base)` | ✅ | TV-160 | TV-216..TV-220 (5 Subtareas) | Scaffold Next.js + Husky + commitlint + lint-staged + middleware mock auth + cookie httpOnly + i18n next-intl + ESLint custom rules + registry-validate + GitHub Actions CI gate. |
+| **TV-124** | `[Infra]   --->   (Theme System & Design Tokens · 19 variantes brand)` | ✅ | TV-161 | TV-221, TV-222 | 19 variantes brand (signature + 18) + applyTheme() + 30 CSS vars + tokens audit script + lint-staged hook. |
+| **TV-125** | `[Infra]   --->   (App Shell & Navigation · Sidebar + Header + Cmd+K)` | ✅ | TV-162 | TV-223, TV-224 | R06 Sidebar + Header + Cmd+K + 4 overlays (CommandPalette · NotifPanel · AvatarMenu · ThemePicker). Usado por todas las protegidas. |
+| **TV-126** | `[Infra]   --->   (API Layer & Hooks Globales · lib/api + Zod + MSW)` | 🚧 | TV-163 | TV-225..TV-228 (4 Subtareas) | `lib/api/contracts/auth.contract.ts` ✅ + MSW handlers ✅ + TanStack Query setup ✅. Pendientes: contracts planning/activities/siku/users-me/admin. |
+| **TV-127** | `[Infra]   --->   (Security Stack · Semgrep + custom rules + CI gate)` | ✅ | TV-164 | TV-229..TV-231 (3 Enabler-as-Subtarea) | Semgrep CLI + 4 repos OWASP/CodeQL refs + custom rules `tv-no-inline-mocks` · `tv-cookie-security` · `tv-no-hardcoded-secret` + pre-commit + CI gate. 22 skills security catálogo. |
+| **TV-128** | `[Infra]   --->   (Testing Infra · Playwright E2E + Storybook + Vitest)` | ⏳ | TV-260, TV-261, TV-262 + Enablers TV-319, TV-320, TV-321 | — | Playwright E2E + Storybook + Vitest. 3 Stories + 3 Enablers. Pendientes implementar. |
 
 ---
 

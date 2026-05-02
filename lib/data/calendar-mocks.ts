@@ -88,9 +88,9 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
         'CSS test',
       ),
       sess(
-        'running',
-        'Fartlek',
-        { distanceKm: 8.4, durationMin: 54, intensityZone: 'Z4', tss: 75, laps: '10×30"' },
+        'trail',
+        'Trail · Cuestas D+',
+        { distanceKm: 8.4, durationMin: 54, intensityZone: 'Z4', tss: 75, elevationM: 320, laps: '10×30"' },
         'planned',
         'siku',
       ),
@@ -115,8 +115,8 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
     ],
     [
       sess(
-        'cycling',
-        'Largo Z2',
+        'cycling-road',
+        'Ruta · Largo Z2',
         { distanceKm: 129.4, durationMin: 319, elevationM: 1820, intensityZone: 'Z2', tss: 240 },
         'planned',
         'coach',
@@ -126,9 +126,9 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
     ],
     [
       sess(
-        'running',
-        'Carrera de pie',
-        { distanceKm: 12.9, durationMin: 79, intensityZone: 'Z2', tss: 90 },
+        'trail',
+        'Trail · Senda del bosque',
+        { distanceKm: 12.9, durationMin: 79, intensityZone: 'Z2', tss: 90, elevationM: 480 },
         'planned',
         'siku',
       ),
@@ -213,8 +213,8 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
     ],
     [
       sess(
-        'cycling',
-        'Largo + sprints',
+        'cycling-road',
+        'Ruta · Largo + sprints',
         { distanceKm: 140.0, durationMin: 340, elevationM: 1400, intensityZone: 'Z2', tss: 280 },
         'planned',
         'coach',

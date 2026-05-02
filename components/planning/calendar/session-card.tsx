@@ -1,5 +1,6 @@
 'use client';
 
+import { ActivityIcon } from '@/components/ui/sport-icon';
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import type { CalendarSession, SessionStatus } from '@/lib/data/calendar-types';
 import { formatDistance, formatDuration, getActivityMeta } from '@/lib/data/calendar-utils';
@@ -29,7 +30,6 @@ const STATUS_LABEL: Record<SessionStatus, string> = {
 
 export function SessionCard({ session, variant = 'detailed', draggable = true }: SessionCardProps) {
   const meta = getActivityMeta(session.type);
-  const Icon = meta.icon;
   const select = useCalendarStore((s) => s.selectSession);
   const selected = useCalendarStore((s) => s.selectedSessionId === session.id);
 
@@ -78,7 +78,7 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
         data-component-id="CMP-R011.C001-CAL-SessionPill"
         title={`${session.title} · ${STATUS_LABEL[session.status]}`}
       >
-        <Icon size={11} className="shrink-0" strokeWidth={2.25} />
+        <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={11} className="shrink-0" strokeWidth={2.25} />
         <span className="truncate">{session.title}</span>
         {session.status !== 'planned' && (
           <span
@@ -112,7 +112,7 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
           className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
           style={{ background: meta.surface, color: meta.color }}
         >
-          <Icon size={12} strokeWidth={2} />
+          <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={12} strokeWidth={2} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex items-center gap-1.5">
@@ -166,10 +166,10 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
         {/* Icono — fill vertical (self-stretch a la altura completa del contenido
             de la card; ancho fijo equivalente para mantener forma cuadrada). */}
         <span
-          className="flex w-[36px] shrink-0 items-center justify-center self-stretch rounded-md"
+          className="flex w-[52px] shrink-0 items-center justify-center self-stretch rounded-md"
           style={{ background: meta.surface, color: meta.color }}
         >
-          <Icon size={22} strokeWidth={2.25} />
+          <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} fill size={22} strokeWidth={2.25} />
         </span>
 
         {/* 3 líneas: distancia · tiempo · carga + indicadores */}

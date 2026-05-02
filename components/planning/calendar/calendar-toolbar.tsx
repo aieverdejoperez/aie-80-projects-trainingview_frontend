@@ -1,6 +1,7 @@
 'use client';
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ActivityIcon } from '@/components/ui/sport-icon';
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import type { CalendarView, DisplayMode } from '@/lib/data/calendar-types';
 import {
@@ -208,7 +209,6 @@ export function CalendarToolbarRow() {
             <div className="grid grid-cols-2 gap-1.5">
               {ALL_ACTIVITY_TYPES.map((type) => {
                 const m = getActivityMeta(type);
-                const Icon = m.icon;
                 const active = filters.sports.includes(type);
                 return (
                   <button
@@ -224,7 +224,7 @@ export function CalendarToolbarRow() {
                     style={active ? { background: m.surface, color: m.color } : undefined}
                     aria-pressed={active}
                   >
-                    <Icon size={12} strokeWidth={2} />
+                    <ActivityIcon icon={m.icon} customSportIcon={m.customSportIcon} size={12} strokeWidth={2} />
                     <span className="truncate">{m.label}</span>
                   </button>
                 );
@@ -254,7 +254,6 @@ export function CalendarFiltersBar() {
       </span>
       {filters.sports.map((type) => {
         const m = getActivityMeta(type);
-        const Icon = m.icon;
         return (
           <button
             key={`sport-${type}`}
@@ -264,7 +263,7 @@ export function CalendarFiltersBar() {
             style={{ background: m.surface, color: m.color }}
             aria-label={`Quitar filtro ${m.label}`}
           >
-            <Icon size={10} strokeWidth={2} />
+            <ActivityIcon icon={m.icon} customSportIcon={m.customSportIcon} size={10} strokeWidth={2} />
             {m.label}
             <span className="ml-1 text-[12px] leading-none opacity-60">×</span>
           </button>

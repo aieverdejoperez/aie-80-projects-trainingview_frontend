@@ -4,6 +4,7 @@
 // Usa Radix Dialog Primitive (focus-trap, Escape, restore focus, aria-modal automático).
 
 import { Button } from '@/components/ui/button';
+import { ActivityIcon } from '@/components/ui/sport-icon';
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import type { CalendarSession, IntensityZone } from '@/lib/data/calendar-types';
 import {
@@ -63,7 +64,6 @@ interface DrawerInnerProps {
 
 function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps) {
   const meta = getActivityMeta(session.type);
-  const Icon = meta.icon;
   const date = parseISODate(session.date);
 
   return (
@@ -80,7 +80,7 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
               className="flex h-9 w-9 items-center justify-center rounded-lg"
               style={{ background: meta.surface, color: meta.color }}
             >
-              <Icon size={17} strokeWidth={2} />
+              <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={17} strokeWidth={2} />
             </span>
             <div className="flex flex-col gap-0.5">
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">

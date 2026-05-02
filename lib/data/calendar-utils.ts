@@ -14,6 +14,7 @@ import {
   Waves,
   Wind,
 } from 'lucide-react';
+import type { SportSlug } from '@/lib/api/contracts/onboarding.contract';
 import type { ActivityType, IntensityZone, SessionStatus } from './calendar-types';
 
 export interface ActivityMeta {
@@ -21,6 +22,9 @@ export interface ActivityMeta {
   label: string;
   short: string;
   icon: LucideIcon;
+  /** Si presente, render-time se usa SportIcon (ilustración multicolor con paleta propia)
+   *  en lugar del lucide `icon`. El lucide queda como fallback de tamaños extremos. */
+  customSportIcon?: SportSlug;
   color: string;
   surface: string;
   bullet: string;
@@ -32,15 +36,36 @@ const META: Record<ActivityType, ActivityMeta> = {
     label: 'Carrera',
     short: 'Run',
     icon: Footprints,
+    customSportIcon: 'running',
     color: 'var(--color-sport-running)',
     surface: 'color-mix(in oklch, var(--color-sport-running) 12%, transparent)',
     bullet: 'color-mix(in oklch, var(--color-sport-running) 22%, transparent)',
+  },
+  trail: {
+    type: 'trail',
+    label: 'Trail running',
+    short: 'Trail',
+    icon: Footprints,
+    customSportIcon: 'trail',
+    color: 'var(--color-sport-trail)',
+    surface: 'color-mix(in oklch, var(--color-sport-trail) 12%, transparent)',
+    bullet: 'color-mix(in oklch, var(--color-sport-trail) 22%, transparent)',
   },
   cycling: {
     type: 'cycling',
     label: 'Ciclismo',
     short: 'Bike',
     icon: Bike,
+    color: 'var(--color-sport-cycling)',
+    surface: 'color-mix(in oklch, var(--color-sport-cycling) 12%, transparent)',
+    bullet: 'color-mix(in oklch, var(--color-sport-cycling) 22%, transparent)',
+  },
+  'cycling-road': {
+    type: 'cycling-road',
+    label: 'Ciclismo ruta',
+    short: 'Road',
+    icon: Bike,
+    customSportIcon: 'cycling',
     color: 'var(--color-sport-cycling)',
     surface: 'color-mix(in oklch, var(--color-sport-cycling) 12%, transparent)',
     bullet: 'color-mix(in oklch, var(--color-sport-cycling) 22%, transparent)',
@@ -134,7 +159,9 @@ export function getActivityMeta(type: ActivityType): ActivityMeta {
 
 export const ALL_ACTIVITY_TYPES: ActivityType[] = [
   'running',
+  'trail',
   'cycling',
+  'cycling-road',
   'swimming',
   'strength',
   'brick',

@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "version": "0.11.0",
-    "updated_at": "2026-05-01",
+    "version": "0.12.0",
+    "updated_at": "2026-05-02",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
     "related": {
@@ -9,6 +9,7 @@
       "schema": "./FRONTEND_ID_SCHEMA.md",
       "contracts": "./FRONT_API_CONTRACTS.md",
       "brand_system": "./BRAND_SYSTEM.md",
+      "sport_icons": "./SPORT_ICONS.md",
       "r001_dossier": "./R001_DOSSIER.md",
       "r001_flows": "./R001_DOSSIER_FLOWS.md",
       "r001_gaps": "./R001_DOSSIER_GAPS.md",
@@ -27,6 +28,16 @@
       }
     },
     "changelog": [
+      {
+        "date": "2026-05-02",
+        "type": "feat-sport-icons-system + cross-app-sync + new-session-modal-symmetric",
+        "summary": "Sistema unificado de iconos de actividad/deporte. NEW: 10 SVG flat-sticker en `frontend/public/sport-icons/` (trail · running · cycling · mtb · swim-pool · kayak · strength · triathlon · supplementation · alimentacion). NEW components: <SportIcon> (typed SportSlug, onboarding) + <ActivityIcon> (string-typed icon-id, calendar/catalog). NEW registry `frontend/lib/onboarding/sport-icon-assets.ts` (CUSTOM_ICONS + ACTIVITY_TO_CUSTOM_ICON dispatch granular por activity.id). NEW ActivityType subtypes 'trail' + 'cycling-road' (subtypes de running/cycling para evitar contagio cross-modalidad) + lane switches actualizados (getLane views.tsx + laneOfType new-session-modal.tsx). 12 sites migrados a wrappers (9 calendar: session-card · session-detail-panel · views.tsx · new-session-modal form-step · calendar-toolbar ×2 · metrics-panel · 1 activity catalog · 1 sesiones sport-profile-bar · 2 onboarding sport-chip + step-nivel). PROHIBIDO `meta.icon`/`sport.icon` directo — auditoría limpia post-migración. Activity catalog cards uniformes h-11 (39px). New-session-modal BrowseStep refactor: 3 secciones lane-aware (Deportes / Recuperación·Tests·Pro / Nutrición·Suplementación) · cards horizontales simétricas con catalog (h-11 + slot 52px + border-left 2px + ActivityIcon fill) · grid 3-cols · MRU caps (9 sports · 9 health · 5 library) · search input filtra biblioteca. Activity nu-plan label 'Plan de alimentación' → 'Alimentación' + nu-session label 'Sesión nutrición' → 'Suplementación'. Doc canónica: `docs/SPORT_ICONS.md` (12 secciones · pipeline · troubleshooting · checklist add/replace). Regla durable CLAUDE.md §10 2026-05-02 vinculante para futuras piezas frontend que rendericen actividades."
+      },
+      {
+        "date": "2026-05-01",
+        "type": "feat-planning-3-lane-calendar + chart-restructure + reorderable-stack",
+        "summary": "R011.C001 Calendar refactor a 3 carriles paralelos por día (deportes / recuperación+pro / nutrición): DayCell DEPRECATED → DayHeader + 3× DayLaneCell con data-lane y botón '+' ghost-slot (h-0 opacity-0 → group-hover/lane:h-7). NewSessionModal añade props initialActivity (auto-prefill cross-page) y restrictToLane (filtrado por carril, mapa HEALTH_LANE_BY_ID). R011.C002 ActivityCard pasa a layout horizontal compacto (~41px alt) con border-left 2px y color único por actividad (ACTIVITY_COLOR_BY_ID golden-ratio OKLCH). R013 SeasonRoadmap elimina leyenda Familias; INTERACTIVE-CHART (VolumeTimeChart) gana fondos por microciclo opacity 0.22 + separadores token; PlanningSchedulePage envuelve 3 paneles en <ReorderablePanelsStack> con orden persistido. 3 flows nuevos (day-add-via-catalog, lane-restricted-add, reorder-panels)."
+      },
       {
         "date": "2026-05-01",
         "type": "feat-planning-actividades + sync",
@@ -1437,17 +1448,32 @@
       "notes": "Spike: subdomain rewrite a app/(auth-admin)/. Login estricto anti-enum: 401 invalid_credentials sin distinguir cred wrong vs role mismatch. Frames Figma admin pendientes diseño (Spike Figma R-admin)."
     },
     "R011.C001": {
-      "name": "Planning/Calendar — calendario semanal con drag&drop reschedule + creación rápida",
+      "name": "Planning/Calendar — calendario semanal con 3 carriles paralelos por día + drag&drop reschedule + creación rápida por carril",
       "page": "PAGE-R011.C001-calendar-default",
       "file": "app/(app)/planning/calendario/page.tsx",
       "components": [
-        "CMP-R011.C001-CalendarHeader",
-        "CMP-R011.C001-CalendarToolbar",
-        "CMP-R011.C001-CalendarPage",
-        "CMP-R011.C001-SessionCard",
-        "CMP-R011.C001-WeeklySummary",
-        "CMP-R011.C001-NewSessionModal",
+        "CMP-R011.C001-CAL-Header",
+        "CMP-R011.C001-CAL-HeaderSticky",
+        "CMP-R011.C001-CAL-Toolbar",
+        "CMP-R011.C001-CAL-WeekRow",
+        "CMP-R011.C001-CAL-MultiWeekView",
+        "CMP-R011.C001-CAL-MonthView",
+        "CMP-R011.C001-CAL-DayView",
+        "CMP-R011.C001-CAL-YearView",
+        "CMP-R011.C001-CAL-ListView",
+        "CMP-R011.C001-CAL-DayHeader",
+        "CMP-R011.C001-CAL-DayLaneCell",
+        "CMP-R011.C001-CAL-DayCell (DEPRECATED 2026-05-01 · reemplazado por DayHeader + DayLaneCell)",
+        "CMP-R011.C001-CAL-SessionCard",
+        "CMP-R011.C001-CAL-SessionPill",
+        "CMP-R011.C001-CAL-SessionInline",
+        "CMP-R011.C001-CAL-SessionDetailPanel",
+        "CMP-R011.C001-CAL-WeekSummaryCard",
+        "CMP-R011.C001-CAL-WeeklySummaryStack",
+        "CMP-R011.C001-CAL-MetricsPanel",
+        "CMP-R011.C001-CAL-NewSessionModal",
         "CMP-R013-PlanningChartFrame",
+        "CMP-R013-INTERACTIVE-CHART",
         "CMP-R013-SeasonRoadmap",
         "CMP-R013-PlanningSchedulePage",
         "CMP-R013-MicroDayBoard",
@@ -1467,7 +1493,9 @@
         "FLW-R011.C001-create-session",
         "FLW-R011.C001-reschedule-session",
         "FLW-R011.C001-open-actividades-catalog",
-        "FLW-R011.C001-reorder-panels"
+        "FLW-R011.C001-reorder-panels",
+        "FLW-R011-day-add-via-catalog",
+        "FLW-R011-lane-restricted-add"
       ],
       "jira": [
         "TV-110",
@@ -1479,17 +1507,17 @@
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": null,
       "status": "fase-4-implemented-2026-05-01",
-      "notes": "Calendario semanal funcional. Modal nueva sesión refactor 2-step: browse (8 deportes en cards circulares avatar+letra · 6 píldoras salud/tests/suplementación · biblioteca personal con tabs mis sesiones/favoritas/compartidas coach/plantillas SIKU) → form (data específica). race-countdown DESCARTADO (componente eliminado). Reorderable-panel con grip handle GripVertical y persist localStorage vía hook usePanelOrder. Backend pendiente: 4 contratos Zod planning."
+      "notes": "Calendario semanal con 3 carriles paralelos por día (lane=0 deportes · lane=1 recuperación+profesional · lane=2 nutrición). DayCell legacy DEPRECATED → reemplazado por DayHeader (LUN 27, TSS, barra intensidad) + 3× DayLaneCell con atributo data-lane (0|1|2) y botón '+' ghost-slot (h-0 opacity-0 → group-hover/lane:h-7 opacity-100 transition). NewSessionModal acepta props `initialActivity?: {type, label}` (auto-skip a step=form prefill) y `restrictToLane?: 0|1|2` (filtra SPORTS/HEALTH_ITEMS/LIBRARY por carril; mapa HEALTH_LANE_BY_ID resuelve casos donde tests vs suplementación comparten ActivityType). Reorderable-panel con grip handle GripVertical y persist localStorage vía hook usePanelOrder. race-countdown DESCARTADO (eliminado). Backend pendiente: 4 contratos Zod planning."
     },
     "R011.C002": {
-      "name": "Planning/Activities Catalog — catálogo completo 70 actividades en 5 categorías",
+      "name": "Planning/Activities Catalog — catálogo completo 70 actividades en 5 categorías (cards horizontales compactas)",
       "page": "PAGE-R011.C002-activities-catalog",
       "file": "app/(app)/planning/actividades/page.tsx",
       "components": [
         "CMP-R011.C002-ActivitiesCatalogPage",
         "CMP-R011.C002-CategoryNav",
         "CMP-R011.C002-CategorySection",
-        "CMP-R011.C002-ActivityCard",
+        "CMP-R011.C002-ACT-Card",
         "CMP-R011.C002-CatalogSearch"
       ],
       "apis": [],
@@ -1497,7 +1525,8 @@
       "flows": [
         "FLW-R011.C002-search-activity",
         "FLW-R011.C002-filter-by-category",
-        "FLW-R011.C002-select-activity-return-calendar"
+        "FLW-R011.C002-select-activity-return-calendar",
+        "FLW-R011-day-add-via-catalog"
       ],
       "jira": [
         "TV-110",
@@ -1507,10 +1536,10 @@
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": null,
       "status": "fase-4-implemented-2026-05-01",
-      "notes": "Catálogo derivado del modal nueva sesión: 5 categorías (Actividades deportivas · Salud y fitness · Sesiones profesionales · Recuperación y bienestar · Alimentación y nutrición). 70 actividades con color único distribuido golden-ratio (137.508° hue + L/C rotación). Hero header + nav lateral sticky + grid responsive por categoría. Query params: ?date=YYYY-MM-DD&from=calendar para devolución con pre-selección. Mapping a ActivityType del calendar-store en lib/data/activities-catalog.ts."
+      "notes": "Catálogo derivado del modal nueva sesión: 5 categorías (Actividades deportivas · Salud y fitness · Sesiones profesionales · Recuperación y bienestar · Alimentación y nutrición). 70 actividades con color único distribuido golden-ratio (137.508° hue + L/C rotación) vía Map module-level ACTIVITY_COLOR_BY_ID en OKLCH. CMP-R011.C002-ACT-Card refactor 2026-05-01 a layout horizontal compacto (~41px alt vs 100-120px previo · border-left 2px + icon tint con color único · sin etiquetas facet · sin footer hover). ActivitiesCatalogPage usa useSearchParams() para leer `date`+`from`; subtítulo contextual; helper `formatReturnDate(iso)`; `calendarHref` preserva fecha en botón Volver. Query params: ?date=YYYY-MM-DD&from=calendar para devolución con pre-selección. Mapping a ActivityType del calendar-store en lib/data/activities-catalog.ts."
     },
     "R013.C001": {
-      "name": "Planning/Seasons Editor — editor temporadas + plan macro/meso/micro",
+      "name": "Planning/Seasons Editor — editor temporadas + plan macro/meso/micro + paneles reordenables",
       "page": "PAGE-R013.C001-seasons-editor",
       "file": "app/(app)/planning/temporadas/page.tsx",
       "components": [
@@ -1518,7 +1547,9 @@
         "CMP-R013-PlanningEditor",
         "CMP-R013-PlanningSchedulePage",
         "CMP-R013-PlanningChartFrame",
-        "CMP-R013-MicroDayBoard"
+        "CMP-R013-INTERACTIVE-CHART",
+        "CMP-R013-MicroDayBoard",
+        "CMP-R013-ReorderablePanel"
       ],
       "apis": [
         "API-GET-planning-seasons (deferred contract Zod tipado en R013.contract.ts)",
@@ -1531,15 +1562,16 @@
       "flows": [
         "FLW-R013.C001-create-season",
         "FLW-R013.C001-edit-block",
-        "FLW-R013.C001-roadmap-zoom"
+        "FLW-R013.C001-roadmap-zoom",
+        "FLW-R013-reorder-panels"
       ],
       "jira": [
         "TV-110"
       ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": null,
-      "status": "fase-4-implemented-2026-04-30",
-      "notes": "Editor de temporadas con planning chart + season roadmap + micro-day board. Implementado en commit 288ce06 con contract Zod R013."
+      "status": "fase-4-implemented-2026-04-30 + actualizado-2026-05-01",
+      "notes": "Editor de temporadas con planning chart + season roadmap + micro-day board. Implementado en commit 288ce06 con contract Zod R013. Cambios 2026-05-01: SeasonRoadmap eliminada leyenda Familias (clutter cromático innecesario); INTERACTIVE-CHART (VolumeTimeChart) restructurado con fondo por microciclo opacity 0.22 + separadores `var(--color-surface)` para mejor lectura cross-tema; PlanningSchedulePage envuelve los 3 paneles principales en <ReorderablePanelsStack> con orden persistido en localStorage."
     }
   },
   "contracts": {
@@ -2177,9 +2209,89 @@
         "navigate /planning/calendario?date=<returnDate>&prefill=<activity.id>",
         "calendar abre NewSessionModal step=form con prefill"
       ]
+    },
+    "FLW-R011-day-add-via-catalog": {
+      "from": "R011.C001",
+      "to": "R011.C001",
+      "trigger": "DayCell '+' → modal browse → 'Ver todas las actividades' → catálogo → ActivityCard click → vuelta a calendar",
+      "side_effects": [
+        "DayCell '+' abre NewSessionModal en step=browse",
+        "click 'Ver todas las actividades' → router.push('/planning/actividades?date=YYYY-MM-DD&from=calendar')",
+        "click ActivityCard en catálogo → router.push('/planning/calendario?newSession=1&prefill=<activity.id>&date=YYYY-MM-DD')",
+        "Calendar detecta query params y abre NewSessionModal con initialActivity prerellenado en step=form",
+        "submit añade sesión al día originario (preservado vía date param)"
+      ],
+      "notes": "Flujo cross-page que preserva el día originario en query state. initialActivity prop del modal hace auto-skip a step=form."
+    },
+    "FLW-R011-lane-restricted-add": {
+      "from": "R011.C001",
+      "to": "R011.C001",
+      "trigger": "click '+' ghost-slot dentro de un DayLaneCell concreto (lane=0|1|2)",
+      "side_effects": [
+        "abre NewSessionModal con prop restrictToLane=<lane>",
+        "modal filtra SPORTS / HEALTH_ITEMS / LIBRARY mostrando solo categorías compatibles con el carril",
+        "HEALTH_LANE_BY_ID resuelve casos donde tests vs suplementación comparten ActivityType",
+        "submit añade sesión al carril originario"
+      ],
+      "notes": "Affordance ghost-slot (h-0 opacity-0 → group-hover/lane:h-7 opacity-100) revela el botón '+' sólo en hover sobre el carril. Mantiene grid denso sin distraer."
+    },
+    "FLW-R013-reorder-panels": {
+      "from": "R013.C001",
+      "to": "R013.C001",
+      "trigger": "drag desde GripVertical handle de un ReorderablePanel hacia otra posición del stack",
+      "side_effects": [
+        "ReorderablePanel emite drag events con refs sincronizados (draggingIdRef, dropPositionRef)",
+        "drop indicator visible (before|after) durante el drag",
+        "usePanelOrder.setOrder() actualiza array local",
+        "persist localStorage clave por contenedor (p.ej. 'planning-panel-order' en /planning/calendario y 'seasons-panel-order' en /planning/temporadas)"
+      ],
+      "notes": "Wrapper genérico CMP-R013-ReorderablePanel + hook tipado usePanelOrder<TId>. Reutilizado en R011.C001 (calendar) y R013.C001 (temporadas)."
     }
   },
   "changelog": [
+    {
+      "date": "2026-05-01",
+      "scope": "R011-3-lane-calendar+R011.C002-card-horizontal+R013-chart-restructure",
+      "type": "feat-refactor",
+      "summary": "R011.C001 Calendar pasa a 3 carriles paralelos por día (lane=0 deportes · lane=1 recuperación+profesional · lane=2 nutrición). DayCell DEPRECATED → DayHeader + 3× DayLaneCell con data-lane y botón '+' ghost-slot revealed-on-hover. NewSessionModal añade props initialActivity (auto-prefill cross-page) y restrictToLane (filtrado por carril). R011.C002 ActivityCard a layout horizontal compacto (~41px). R013 limpia leyenda Familias del SeasonRoadmap, restructura INTERACTIVE-CHART con fondos por microciclo opacity 0.22 + separadores token, y envuelve los 3 paneles del PlanningSchedulePage en <ReorderablePanelsStack> con orden persistido. 3 flows nuevos.",
+      "changes": [
+        "R011.C001: DayCell legacy DEPRECATED. Nuevo CMP-R011.C001-CAL-DayHeader (LUN 27 + TSS + barra intensidad). Nuevo CMP-R011.C001-CAL-DayLaneCell (1 carril × 1 día) con data-lane='0|1|2'. Botones '+' por carril usan patrón ghost-slot: h-0 opacity-0 → group-hover/lane:h-7 opacity-100 + transition.",
+        "NewSessionModal: nuevas props initialActivity?: {type, label} (auto-skip a step=form pre-rellenado al volver del catálogo) y restrictToLane?: 0|1|2 (filtra SPORTS / HEALTH_ITEMS / LIBRARY al carril activo). Mapa HEALTH_LANE_BY_ID resuelve casos donde tests vs suplementación comparten ActivityType.",
+        "R011.C002 ActivityCard refactor a layout horizontal compacto (~41px alt vs 100-120px previo). Border-left 2px + icon tint con color único por actividad vía ACTIVITY_COLOR_BY_ID (Map module-level golden-ratio OKLCH 137.508° hue + L/C rotación · 70 actividades únicas). Eliminadas etiquetas facet y footer hover (densidad informacional).",
+        "R011.C002 ActivitiesCatalogPage: useSearchParams() lee `date`+`from`; subtítulo contextual; helper formatReturnDate(iso); calendarHref preserva fecha en botón Volver.",
+        "R013 SeasonRoadmap: eliminada leyenda Familias (clutter cromático innecesario; colores ahora autoexplicativos por bloque).",
+        "R013 INTERACTIVE-CHART (VolumeTimeChart): fondo por microciclo con opacity 0.22 + separadores `var(--color-surface)` (mejor lectura cross-tema; antes era flat color-coded sin separación visual).",
+        "R013 PlanningSchedulePage: añade <ReorderablePanelsStack> envolviendo los 3 paneles principales con orden persistido en localStorage (clave por contenedor).",
+        "ReorderablePanel: drop indicator before/after + handle GripVertical lateral izquierdo + refs sincronizados (draggingIdRef, dropPositionRef) para evitar stale closures durante el drag.",
+        "3 flows nuevos: FLW-R011-day-add-via-catalog (DayCell + → modal browse → catálogo → calendar prefill) · FLW-R011-lane-restricted-add (+ ghost-slot por carril → modal con restrictToLane) · FLW-R013-reorder-panels (drag handle → setOrder → localStorage)."
+      ],
+      "files": [
+        "frontend/components/planning/calendar/views.tsx (DayHeader + DayLaneCell + grid 3-lane)",
+        "frontend/components/planning/calendar/new-session-modal.tsx (initialActivity + restrictToLane + HEALTH_LANE_BY_ID)",
+        "frontend/components/planning/calendar/calendar-page.tsx (passthrough lane props + query-state newSession+prefill+date)",
+        "frontend/components/planning/activities-catalog/activities-catalog-page.tsx (ACT-Card horizontal + useSearchParams + ACTIVITY_COLOR_BY_ID)",
+        "frontend/components/planning/season-roadmap.tsx (legend Familias removed)",
+        "frontend/components/planning/planning-chart-frame.tsx (microcycle backgrounds opacity 0.22 + token separators)",
+        "frontend/components/planning/planning-schedule-page.tsx (ReorderablePanelsStack wrapping 3 panels)",
+        "frontend/components/planning/reorderable-panel.tsx (refs sync + drop indicator before/after + GripVertical handle)",
+        "frontend/docs/registry.json (R011.C001 + R011.C002 + R013.C001 entries updated · 3 new flows · changelog entries)",
+        "frontend/docs/registry-changelog.md (NEW · operational changelog)",
+        "frontend/docs/R011_DOSSIER.md (sección 2026-05-01 cambios destacados)",
+        "frontend/docs/THEME_TOKEN_COMPLIANCE.md (patrón ghost-slot añadido como excepción permitida)",
+        "frontend/docs/BRAND_SYSTEM.md (nota ACTIVITY_COLOR_BY_ID en sección sport tags)"
+      ],
+      "skills_applied": [
+        "/ui-ux-pro-max",
+        "/frontend-design",
+        "/ui-review",
+        "/impeccable",
+        "/code-reviewer",
+        "/typescript-reviewer",
+        "/react-component-performance",
+        "/doc-updater",
+        "/documentation"
+      ]
+    },
     {
       "date": "2026-05-01",
       "scope": "R011-planning-calendar+actividades+R013-seasons",

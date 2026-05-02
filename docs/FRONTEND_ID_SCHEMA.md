@@ -31,6 +31,17 @@ El **frame ID de Figma** (`R01.C01`) es la **clave maestra** de todo el sistema.
 - **Verbos** en API: GET, POST, PUT, PATCH, DELETE.
 - **Escenarios** de mocks: `success`, `error-<tipo>`, `empty`, `edge-<tipo>`.
 
+### Componentes transversales (sin frame Figma específico)
+
+Excepción al formato `CMP-<frame>-<domain>-<Name>`: componentes utilitarios cross-frame que no se anclan a un R/C concreto usan `CMP-<DOMAIN-CONSTANT>` (todo mayúsculas, dominio descriptivo plano):
+
+| Componente | ID | Path | Documentación |
+|---|---|---|---|
+| Sport icon (chips onboarding · SportSlug-typed) | `CMP-SPORT-ICON` | [`components/ui/sport-icon.tsx`](../components/ui/sport-icon.tsx) | [`SPORT_ICONS.md`](./SPORT_ICONS.md) |
+| Activity icon (calendar · catalog · session editor · string-typed icon-id) | `CMP-SPORT-ICON` (mismo data-attr) | [`components/ui/sport-icon.tsx`](../components/ui/sport-icon.tsx) | [`SPORT_ICONS.md`](./SPORT_ICONS.md) |
+
+> El `data-component-id="CMP-SPORT-ICON"` es **único** para ambos wrappers (`<SportIcon>` y `<ActivityIcon>`) — el discriminador se hace por `data-sport="<icon-id>"` (e.g., `trail`, `mtb`, `swim-pool`). Esto facilita auditorías cross-app: `document.querySelectorAll('[data-component-id="CMP-SPORT-ICON"]')` devuelve TODOS los iconos de actividad, sin importar el wrapper o la página.
+
 ---
 
 ## Trazabilidad runtime

@@ -21,6 +21,7 @@ import {
   Waves,
   Wind,
 } from 'lucide-react';
+import { TrailShoe } from '@/components/icons/trail-shoe';
 import type { ActivityType } from './calendar-types';
 
 export type CatalogCategoryId =
@@ -110,8 +111,8 @@ export const CATALOG_ACTIVITIES: ReadonlyArray<CatalogActivity> = [
   // ─── ACTIVIDADES DEPORTIVAS ────────────────────────────────────────────────
   // Resistencia individual
   { id: 'sp-running', category: 'sports', label: 'Carrera', description: 'Asfalto y pista', icon: Footprints, accent: COLOR_RUNNING, mapsTo: 'running', facet: 'Resistencia' },
-  { id: 'sp-trail', category: 'sports', label: 'Trail running', description: 'Carrera por montaña', icon: Mountain, accent: COLOR_TRAIL, mapsTo: 'running', facet: 'Resistencia' },
-  { id: 'sp-cycling', category: 'sports', label: 'Ciclismo ruta', description: 'Bici de carretera', icon: Bike, accent: COLOR_CYCLING, mapsTo: 'cycling', facet: 'Resistencia' },
+  { id: 'sp-trail', category: 'sports', label: 'Trail running', description: 'Carrera por montaña', icon: TrailShoe, accent: COLOR_TRAIL, mapsTo: 'trail', facet: 'Resistencia' },
+  { id: 'sp-cycling', category: 'sports', label: 'Ciclismo ruta', description: 'Bici de carretera', icon: Bike, accent: COLOR_CYCLING, mapsTo: 'cycling-road', facet: 'Resistencia' },
   { id: 'sp-mtb', category: 'sports', label: 'MTB', description: 'Mountain bike', icon: Bike, accent: COLOR_TRAIL, mapsTo: 'cycling', facet: 'Resistencia' },
   { id: 'sp-gravel', category: 'sports', label: 'Gravel', description: 'Bici mixta carretera/tierra', icon: Bike, accent: COLOR_CYCLING, mapsTo: 'cycling', facet: 'Resistencia' },
   { id: 'sp-swim-pool', category: 'sports', label: 'Natación piscina', description: 'Sesiones en piscina', icon: Waves, accent: COLOR_SWIMMING, mapsTo: 'swimming', facet: 'Resistencia' },
@@ -184,8 +185,8 @@ export const CATALOG_ACTIVITIES: ReadonlyArray<CatalogActivity> = [
   { id: 'rc-sleep', category: 'recovery', label: 'Higiene del sueño', description: 'Pauta y seguimiento', icon: Activity, accent: 'oklch(0.45 0.10 280)', mapsTo: 'rest' },
 
   // ─── ALIMENTACIÓN Y NUTRICIÓN ──────────────────────────────────────────────
-  { id: 'nu-session', category: 'nutrition', label: 'Sesión nutrición', description: 'Consulta con nutricionista', icon: Apple, accent: 'oklch(0.62 0.15 145)', mapsTo: 'nutrition' },
-  { id: 'nu-plan', category: 'nutrition', label: 'Plan de alimentación', description: 'Pauta semanal personalizada', icon: Apple, accent: 'oklch(0.62 0.15 145)', mapsTo: 'nutrition' },
+  { id: 'nu-session', category: 'nutrition', label: 'Suplementación', description: 'Pre / intra / post entreno', icon: Apple, accent: 'oklch(0.62 0.15 145)', mapsTo: 'nutrition' },
+  { id: 'nu-plan', category: 'nutrition', label: 'Alimentación', description: 'Pauta semanal personalizada', icon: Apple, accent: 'oklch(0.62 0.15 145)', mapsTo: 'nutrition' },
   { id: 'nu-race', category: 'nutrition', label: 'Estrategia de carrera', description: 'Avituallamiento y ritmo de ingesta', icon: Apple, accent: 'oklch(0.55 0.15 145)', mapsTo: 'nutrition' },
   { id: 'nu-hydro', category: 'nutrition', label: 'Hidratación', description: 'Plan de electrolitos y sales', icon: Activity, accent: COLOR_SWIMMING, mapsTo: 'nutrition' },
   { id: 'nu-supp', category: 'nutrition', label: 'Suplementación', description: 'Pauta de ayudas ergogénicas', icon: Sparkles, accent: 'oklch(0.72 0.17 55)', mapsTo: 'nutrition' },

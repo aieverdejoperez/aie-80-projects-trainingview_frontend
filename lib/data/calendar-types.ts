@@ -4,7 +4,9 @@
 
 export type ActivityType =
   | 'running'
+  | 'trail'
   | 'cycling'
+  | 'cycling-road'
   | 'swimming'
   | 'strength'
   | 'physio'
