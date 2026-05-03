@@ -18,13 +18,16 @@
 // de la temporada (0 → seasonDays).
 
 import {
+  addDays,
   differenceInCalendarMonths,
   differenceInDays,
   format,
+  max as maxDate,
+  min as minDate,
   parseISO,
 } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { CalendarRange, Sparkles } from 'lucide-react';
+import { CalendarRange } from 'lucide-react';
 import { useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import type {
@@ -39,6 +42,7 @@ import {
   microColor as microPaletteColor,
 } from '@/lib/data/planning-colors';
 import { usePlanningStore } from '@/lib/data/planning-store';
+import { PanelDragHandle } from './reorderable-panel';
 
 // Labels semánticos (tipo de mesociclo, focus de microciclo) — solo para
 // tooltips/aria. El color visual ahora deriva de la paleta jerárquica por
@@ -67,14 +71,32 @@ const LABEL_COL = 'w-[80px] shrink-0';
 export function SeasonRoadmap() {
   const planning = usePlanningStore((s) => s.active);
 
-  const seasonStart = useMemo(
-    () => parseISO(planning.start_date),
-    [planning.start_date],
-  );
-  const seasonEnd = useMemo(
-    () => parseISO(planning.end_date),
-    [planning.end_date],
-  );
+  // Span efectivo del eje:
+  //   · sin macros → ventana fija de 1 año desde planning.start_date (rails vacíos)
+  //   · con macros → snap al min(start) / max(end) de los bloques (auto-fit)
+  // Mantener la lógica local evita tener que mutar el store al añadir/quitar bloques.
+  const { seasonStart, seasonEnd } = useMemo(() => {
+    const planningStart = parseISO(planning.start_date);
+    if (planning.macrocycles.length === 0) {
+      return { seasonStart: planningStart, seasonEnd: addDays(planningStart, 365) };
+    }
+    const allStarts = planning.macrocycles.map((m) => parseISO(m.start_date));
+    const allEnds: Date[] = [];
+    planning.macrocycles.forEach((macro) => {
+      allEnds.push(parseISO(macro.end_date));
+      macro.mesocycles.forEach((meso) => {
+        allEnds.push(parseISO(meso.end_date));
+        meso.microcycles.forEach((micro) => {
+          allEnds.push(parseISO(micro.end_date));
+        });
+      });
+    });
+    return {
+      seasonStart: minDate(allStarts),
+      seasonEnd: maxDate(allEnds),
+    };
+  }, [planning.start_date, planning.macrocycles]);
+
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart));
 
   const monthMarkers = useMemo(
@@ -126,29 +148,11 @@ export function SeasonRoadmap() {
     [planning.macrocycles],
   );
 
-  if (planning.macrocycles.length === 0) {
-    return (
-      <div className="tv-fade-up flex flex-col items-center justify-center gap-3 rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-12 text-center">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
-          <Sparkles className="h-5 w-5" />
-        </span>
-        <div className="space-y-1">
-          <p className="text-[14px] font-semibold text-[color:var(--color-text-strong)]">
-            La temporada espera tu primer macrociclo
-          </p>
-          <p className="mx-auto max-w-[320px] text-[12px] leading-snug text-[color:var(--color-text-muted)]">
-            Define bloques de varias semanas y verás aquí la línea temporal
-            completa, con macros, mesos y micros como carriles separados.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="tv-fade-up space-y-3">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
+          <PanelDragHandle />
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
             <CalendarRange className="h-4 w-4" />
           </span>
@@ -210,16 +214,20 @@ export function SeasonRoadmap() {
 
         {/* Fila 1 — Macrociclos. Cada uno con su hue base distinto. */}
         <Row label="Macros" height={36}>
-          {planning.macrocycles.map((macro, idx) => (
-            <MacroBar
-              key={macro.id}
-              macro={macro}
-              macroIdx={idx}
-              seasonStart={seasonStart}
-              seasonDays={seasonDays}
-              delay={idx * 50}
-            />
-          ))}
+          {planning.macrocycles.length === 0 ? (
+            <EmptyHint text="Sin macrociclos. Añade el primero y la línea temporal se ajustará a su duración." />
+          ) : (
+            planning.macrocycles.map((macro, idx) => (
+              <MacroBar
+                key={macro.id}
+                macro={macro}
+                macroIdx={idx}
+                seasonStart={seasonStart}
+                seasonDays={seasonDays}
+                delay={idx * 50}
+              />
+            ))
+          )}
         </Row>
 
         {/* Fila 2 — Mesociclos. Heredan hue de su macro padre, lightness +1. */}
@@ -227,9 +235,10 @@ export function SeasonRoadmap() {
           {allMesos.length === 0 ? (
             <EmptyHint text="Sin mesos. Añádelos al macro seleccionado en el editor." />
           ) : (
-            allMesos.map(({ meso, macroIdx, mesoIdx }, idx) => (
+            allMesos.map(({ macro, meso, macroIdx, mesoIdx }, idx) => (
               <MesoBar
                 key={meso.id}
+                macroId={macro.id}
                 meso={meso}
                 macroIdx={macroIdx}
                 mesoIdx={mesoIdx}
@@ -246,9 +255,11 @@ export function SeasonRoadmap() {
           {allMicros.length === 0 ? (
             <EmptyHint text="Sin micros. Añade micros dentro de un meso." />
           ) : (
-            allMicros.map(({ micro, macroIdx, mesoIdx, microIdx }, idx) => (
+            allMicros.map(({ macro, meso, micro, macroIdx, mesoIdx, microIdx }, idx) => (
               <MicroBar
                 key={micro.id}
+                macroId={macro.id}
+                mesoId={meso.id}
                 micro={micro}
                 macroIdx={macroIdx}
                 mesoIdx={mesoIdx}
@@ -308,6 +319,12 @@ function EmptyHint({ text }: { text: string }) {
 // Bloques posicionados absolutamente contra la temporada
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Anillo de selección compartido por las 3 barras. Se aplica como
+// outline para que NO altere el ancho/alto de la barra (que está
+// posicionada en porcentajes calculados sobre la temporada).
+const SELECTED_RING =
+  'outline outline-2 outline-offset-2 outline-[color:var(--color-primary)]';
+
 function MacroBar({
   macro,
   macroIdx,
@@ -321,6 +338,9 @@ function MacroBar({
   seasonDays: number;
   delay: number;
 }) {
+  const selectedMacroId = usePlanningStore((s) => s.selectedMacroId);
+  const selectMacro = usePlanningStore((s) => s.selectMacro);
+  const isSelected = selectedMacroId === macro.id;
   const { offsetPct, widthPct } = positionInSeason(
     macro.start_date,
     macro.end_date,
@@ -330,8 +350,12 @@ function MacroBar({
   );
 
   return (
-    <div
-      className="tv-bar-grow group absolute top-0 flex h-full min-w-[24px] items-center overflow-hidden rounded-md px-2 text-[11px] font-semibold text-white shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]"
+    <button
+      type="button"
+      onClick={() => selectMacro(macro.id)}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[24px] cursor-pointer items-center justify-center overflow-hidden rounded-md px-2 text-center text-[11px] font-semibold text-white shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+        isSelected ? SELECTED_RING : ''
+      }`}
       style={{
         left: `${offsetPct}%`,
         width: `${widthPct}%`,
@@ -340,13 +364,15 @@ function MacroBar({
       }}
       title={`${macro.name} · ${format(parseISO(macro.start_date), 'd MMM', { locale: es })} → ${format(parseISO(macro.end_date), 'd MMM', { locale: es })}`}
       aria-label={`Macrociclo ${macro.name}, ${format(parseISO(macro.start_date), 'd MMM', { locale: es })} a ${format(parseISO(macro.end_date), 'd MMM', { locale: es })}`}
+      aria-pressed={isSelected}
     >
       <span className="truncate">{macro.name}</span>
-    </div>
+    </button>
   );
 }
 
 function MesoBar({
+  macroId,
   meso,
   macroIdx,
   mesoIdx,
@@ -354,6 +380,7 @@ function MesoBar({
   seasonDays,
   delay,
 }: {
+  macroId: string;
   meso: Mesocycle;
   macroIdx: number;
   mesoIdx: number;
@@ -361,6 +388,9 @@ function MesoBar({
   seasonDays: number;
   delay: number;
 }) {
+  const selectedMesoId = usePlanningStore((s) => s.selectedMesoId);
+  const selectMeso = usePlanningStore((s) => s.selectMeso);
+  const isSelected = selectedMesoId === meso.id;
   const { offsetPct, widthPct } = positionInSeason(
     meso.start_date,
     meso.end_date,
@@ -370,8 +400,12 @@ function MesoBar({
   );
 
   return (
-    <div
-      className="tv-bar-grow group absolute top-0 flex h-full min-w-[18px] items-center overflow-hidden rounded-sm px-1.5 text-[10px] font-semibold text-white shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.08]"
+    <button
+      type="button"
+      onClick={() => selectMeso(macroId, meso.id)}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[18px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-[10px] font-semibold text-white shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+        isSelected ? SELECTED_RING : ''
+      }`}
       style={{
         left: `${offsetPct}%`,
         width: `${widthPct}%`,
@@ -380,13 +414,16 @@ function MesoBar({
       }}
       title={`${meso.name} · ${MESO_TYPE_LABEL[meso.type]} · ${format(parseISO(meso.start_date), 'd MMM', { locale: es })} → ${format(parseISO(meso.end_date), 'd MMM', { locale: es })}`}
       aria-label={`Mesociclo ${meso.name}, ${MESO_TYPE_LABEL[meso.type]}`}
+      aria-pressed={isSelected}
     >
       <span className="truncate">{meso.name}</span>
-    </div>
+    </button>
   );
 }
 
 function MicroBar({
+  macroId,
+  mesoId,
   micro,
   macroIdx,
   mesoIdx,
@@ -395,6 +432,8 @@ function MicroBar({
   seasonDays,
   delay,
 }: {
+  macroId: string;
+  mesoId: string;
   micro: Microcycle;
   macroIdx: number;
   mesoIdx: number;
@@ -403,6 +442,9 @@ function MicroBar({
   seasonDays: number;
   delay: number;
 }) {
+  const selectedMicroId = usePlanningStore((s) => s.selectedMicroId);
+  const selectMicro = usePlanningStore((s) => s.selectMicro);
+  const isSelected = selectedMicroId === micro.id;
   const { offsetPct, widthPct } = positionInSeason(
     micro.start_date,
     micro.end_date,
@@ -414,8 +456,18 @@ function MicroBar({
   const sessionCount = micro.days.reduce((acc, d) => acc + d.sessions.length, 0);
 
   return (
-    <div
-      className="tv-bar-grow group absolute top-0 h-full min-w-[8px] overflow-hidden rounded-[2px] shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.15]"
+    <button
+      type="button"
+      onClick={() =>
+        selectMicro(
+          macroId,
+          mesoId,
+          isSelected ? null : micro.id,
+        )
+      }
+      className={`tv-bar-grow group absolute top-0 h-full min-w-[8px] cursor-pointer overflow-hidden rounded-[2px] shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+        isSelected ? SELECTED_RING : ''
+      }`}
       style={{
         left: `${offsetPct}%`,
         width: `${widthPct}%`,
@@ -426,6 +478,7 @@ function MicroBar({
         sessionCount > 0 ? ` · ${sessionCount} sesiones` : ''
       }`}
       aria-label={`Microciclo ${micro.name}, ${MICRO_FOCUS_LABEL[micro.focus]}, ${sessionCount} sesiones`}
+      aria-pressed={isSelected}
     />
   );
 }
@@ -529,6 +582,21 @@ function buildMonthMarkers(start: Date, end: Date): MonthMarker[] {
     cursor.setMonth(cursor.getMonth() + 1);
     monthIdx += 1;
   }
-  return markers;
+
+  // Anti-solapamiento: descartar markers que caen demasiado cerca del anterior.
+  // Las etiquetas con año (MAY 2025) son más anchas y necesitan más holgura.
+  const filtered: MonthMarker[] = [];
+  for (const m of markers) {
+    if (filtered.length === 0) {
+      filtered.push(m);
+      continue;
+    }
+    const prev = filtered[filtered.length - 1]!;
+    const gap = m.offsetPct - prev.offsetPct;
+    const minGap = prev.isYearStart ? 8 : 4;
+    if (gap < minGap) continue;
+    filtered.push(m);
+  }
+  return filtered;
 }
 

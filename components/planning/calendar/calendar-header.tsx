@@ -57,42 +57,39 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
       data-component-id="CMP-R011.C001-CAL-HeaderSticky"
     >
     <header
-      className="overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)]/95 shadow-[var(--shadow-sm)] backdrop-blur-md"
+      className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)]/92 shadow-[0_1px_2px_-1px_rgb(0_0_0/0.08),0_4px_12px_-6px_rgb(0_0_0/0.06)] backdrop-blur-md"
       data-component-id="CMP-R011.C001-CAL-Header"
     >
-      <div className="flex h-10 items-center gap-1.5 px-1.5">
+      <div className="flex h-11 items-center gap-2 px-2">
       <Popover>
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="group flex h-8 min-w-0 items-center gap-2 rounded-md px-1.5 transition outline-none hover:bg-[color:var(--color-surface-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
-            aria-label="Cambiar atleta, temporada o nº semanas"
+            className="group flex h-8 min-w-0 items-center gap-2.5 rounded-lg px-1.5 pr-2 transition-colors duration-150 ease-out outline-none hover:bg-[color:var(--color-surface-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:bg-[color:var(--color-surface-muted)]"
+            aria-label="Cambiar atleta o temporada"
           >
             <span
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold tracking-wide text-white shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)]"
               style={{ background: athlete.avatarColor }}
             >
               {initials}
             </span>
-            <span className="hidden items-center gap-1.5 text-[12px] sm:flex">
-              <span className="font-medium text-[color:var(--color-text-strong)]">
+            <span className="hidden items-baseline gap-1.5 sm:flex">
+              <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
                 {athlete.name.split(' ')[0]} {athlete.name.split(' ')[1]?.[0]}.
               </span>
-              <span className="text-[color:var(--color-text-faint)]">·</span>
-              <span className="text-[color:var(--color-text-muted)]">{seasonShort}</span>
-              <span className="text-[color:var(--color-text-faint)]">·</span>
-              <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
-                {weeksVisible}w
+              <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.05em] text-[color:var(--color-text-muted)]">
+                {seasonShort}
               </span>
             </span>
             <ChevronDown
               size={12}
               strokeWidth={2}
-              className="text-[color:var(--color-text-faint)] transition group-data-[state=open]:rotate-180"
+              className="text-[color:var(--color-text-faint)] transition-transform duration-200 ease-out group-data-[state=open]:rotate-180"
             />
           </button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-[340px]">
+        <PopoverContent align="start" className="w-[300px]">
           <div className="flex flex-col gap-3">
             <ContextField label="Atleta">
               <Select value={athleteId} onValueChange={setAthlete}>
@@ -122,49 +119,71 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
                 </SelectContent>
               </Select>
             </ContextField>
-            <ContextField label="Nº semanas visibles">
-              <div className="flex items-center gap-1 rounded-md bg-[color:var(--color-surface-muted)] p-0.5">
-                {([1, 2, 3, 4, 6] as const).map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => setWeeksVisible(n as WeeksVisible)}
-                    className={cn(
-                      'flex-1 rounded-[5px] py-1 font-mono text-[11px] font-semibold transition outline-none',
-                      weeksVisible === n
-                        ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
-                        : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
-                      'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
-                    )}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </ContextField>
           </div>
         </PopoverContent>
       </Popover>
 
-      <div className="ml-auto flex items-center gap-1">
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label={`Cambiar nº de semanas visibles · actualmente ${weeksVisible}`}
+            title="Nº de semanas visibles"
+            className="group flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-surface-muted)]/60 px-1.5 transition-colors duration-150 ease-out outline-none hover:bg-[color:var(--color-surface-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:bg-[color:var(--color-surface-muted)]"
+          >
+            <span className="font-mono text-[10.5px] font-semibold tabular-nums text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)] group-data-[state=open]:text-[color:var(--color-text-strong)]">
+              {weeksVisible}w
+            </span>
+            <ChevronDown
+              size={11}
+              strokeWidth={2}
+              className="text-[color:var(--color-text-faint)] transition-transform duration-200 ease-out group-data-[state=open]:rotate-180"
+            />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-[220px]">
+          <ContextField label="Nº semanas visibles">
+            <div className="flex items-center gap-1 rounded-md bg-[color:var(--color-surface-muted)] p-0.5">
+              {([1, 2, 3, 4, 6] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setWeeksVisible(n as WeeksVisible)}
+                  className={cn(
+                    'flex-1 rounded-[5px] py-1 font-mono text-[11px] font-semibold transition outline-none',
+                    weeksVisible === n
+                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
+                      : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
+                    'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
+                  )}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </ContextField>
+        </PopoverContent>
+      </Popover>
+
+      <div className="ml-auto flex items-center gap-1.5">
         {onSikuGenerate && (
           <button
             type="button"
             onClick={onSikuGenerate}
-            className="flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-accent)]/40 bg-[color:var(--color-accent-soft)] px-2.5 text-[12px] font-medium text-[color:var(--color-accent)] transition outline-none hover:bg-[color:var(--color-accent-soft)]/70 hover:border-[color:var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
+            className="group flex h-7 items-center gap-1.5 rounded-md bg-[color:var(--color-accent-soft)] px-2.5 text-[11.5px] font-semibold text-[color:var(--color-accent)] transition-colors duration-150 ease-out outline-none hover:bg-[color:var(--color-accent)] hover:text-white focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
           >
-            <Sparkles size={12} strokeWidth={2} />
-            <span>Generar con SIKU</span>
+            <Sparkles size={12} strokeWidth={2.25} className="transition-transform duration-300 ease-out group-hover:rotate-12" />
+            <span>SIKU</span>
           </button>
         )}
 
-        <span className="mx-0.5 h-5 w-px bg-[color:var(--color-border)]" aria-hidden />
+        <span className="mx-1 h-6 w-px bg-[color:var(--color-border-soft)]" aria-hidden />
 
         <ActionsMenu />
       </div>
       </div>
 
-      <div className="border-t border-[color:var(--color-border-soft)] px-2.5 py-1.5">
+      <div className="px-2 pb-2 pt-1">
         <CalendarToolbarRow />
       </div>
     </header>
@@ -188,9 +207,9 @@ function ActionsMenu() {
           type="button"
           aria-label="Más acciones"
           title="Más acciones"
-          className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition outline-none hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:bg-[color:var(--color-surface-muted)] data-[state=open]:text-[color:var(--color-text)]"
+          className="flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors duration-150 ease-out outline-none hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:bg-[color:var(--color-surface-muted)] data-[state=open]:text-[color:var(--color-text-strong)]"
         >
-          <MoreHorizontal size={14} strokeWidth={1.75} />
+          <MoreHorizontal size={15} strokeWidth={2} />
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[200px] p-1">

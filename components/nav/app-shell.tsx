@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="flex min-h-screen" data-component-id="CMP-R06-NAV-AppShell">
+    <div className="flex h-screen overflow-hidden" data-component-id="CMP-R06-NAV-AppShell">
       <Sidebar onOpenAvMenu={setAvAnchor} />
 
       <main id="main" className="flex min-w-0 flex-1 flex-col">
@@ -47,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           onOpenNotif={() => setNotifOpen(true)}
           onOpenAvMenu={setAvAnchor}
         />
-        <div className="flex-1 overflow-y-auto px-12 py-10">{children}</div>
+        <div className="flex-1 overflow-y-auto px-6 py-4">{children}</div>
       </main>
 
       <CmdK open={cmdkOpen} onClose={() => setCmdkOpen(false)} />

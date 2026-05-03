@@ -88,20 +88,20 @@ export function CalendarToolbarRow() {
       className="flex flex-wrap items-center gap-3"
       data-component-id="CMP-R011.C001-CAL-Toolbar"
     >
-      <div className="flex items-center gap-1">
-        <div className="flex h-7 items-center rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-0.5">
+      <div className="flex items-center gap-2.5">
+        <div className="flex h-7 items-center rounded-md bg-[color:var(--color-surface-muted)]/60 p-0.5">
           <button
             type="button"
             onClick={goPrev}
             aria-label="Periodo anterior"
-            className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[color:var(--color-text-muted)] transition hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+            className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[color:var(--color-text-muted)] transition-colors duration-150 ease-out hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] hover:shadow-[var(--shadow-sm)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
           >
-            <ChevronLeft size={14} strokeWidth={1.75} />
+            <ChevronLeft size={14} strokeWidth={2} />
           </button>
           <button
             type="button"
             onClick={goToday}
-            className="h-6 rounded-[5px] px-2 text-[11.5px] font-medium text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+            className="h-6 rounded-[5px] px-2 text-[11.5px] font-semibold text-[color:var(--color-text)] transition-colors duration-150 ease-out hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] hover:shadow-[var(--shadow-sm)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
           >
             Hoy
           </button>
@@ -109,22 +109,22 @@ export function CalendarToolbarRow() {
             type="button"
             onClick={goNext}
             aria-label="Periodo siguiente"
-            className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[color:var(--color-text-muted)] transition hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+            className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[color:var(--color-text-muted)] transition-colors duration-150 ease-out hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] hover:shadow-[var(--shadow-sm)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
           >
-            <ChevronRight size={14} strokeWidth={1.75} />
+            <ChevronRight size={14} strokeWidth={2} />
           </button>
         </div>
 
-        <span className="ml-1 text-[13px] font-semibold capitalize tracking-tight text-[color:var(--color-text-strong)]">
+        <h2 className="text-[14px] font-semibold capitalize leading-none tracking-[-0.005em] text-[color:var(--color-text-strong)]">
           {rangeLabel}
-        </span>
+        </h2>
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-1.5">
         <div
           role="tablist"
           aria-label="Vista del calendario"
-          className="flex items-center gap-0.5 rounded-md bg-[color:var(--color-surface-muted)] p-0.5"
+          className="flex items-center gap-0.5 rounded-md bg-[color:var(--color-surface-muted)]/60 p-0.5"
         >
           {VIEWS.map((v) => (
             <button
@@ -134,10 +134,10 @@ export function CalendarToolbarRow() {
               aria-selected={view === v.id}
               onClick={() => setView(v.id)}
               className={cn(
-                'h-6 rounded-[5px] px-2.5 text-[11.5px] font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
+                'h-6 rounded-[5px] px-2.5 text-[11.5px] font-semibold transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                 view === v.id
                   ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
-                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
+                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
               )}
             >
               {v.label}
@@ -145,10 +145,12 @@ export function CalendarToolbarRow() {
           ))}
         </div>
 
+        <span className="h-5 w-px bg-[color:var(--color-border-soft)]" aria-hidden />
+
         <div
           role="tablist"
           aria-label="Modo de visualización"
-          className="flex items-center gap-0.5 rounded-md bg-[color:var(--color-surface-muted)] p-0.5"
+          className="flex items-center gap-0.5 rounded-md bg-[color:var(--color-surface-muted)]/60 p-0.5"
         >
           {DISPLAYS.map(({ id, label, Icon }) => (
             <button
@@ -160,10 +162,10 @@ export function CalendarToolbarRow() {
               title={label}
               onClick={() => setDisplay(id)}
               className={cn(
-                'flex h-6 w-6 items-center justify-center rounded-[5px] transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
+                'flex h-6 w-6 items-center justify-center rounded-[5px] transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                 display === id
                   ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
-                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
+                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
               )}
             >
               <Icon size={12} strokeWidth={2} />
@@ -176,16 +178,16 @@ export function CalendarToolbarRow() {
             <button
               type="button"
               className={cn(
-                'flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
+                'flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[11.5px] font-semibold transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                 filterCount > 0
-                  ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
-                  : 'border-[color:var(--color-border-soft)] text-[color:var(--color-text)] hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)]',
+                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)] hover:text-white'
+                  : 'bg-[color:var(--color-surface-muted)]/60 text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
               )}
             >
-              <Filter size={12} strokeWidth={1.75} />
+              <Filter size={12} strokeWidth={2} />
               Filtros
               {filterCount > 0 && (
-                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[color:var(--color-primary)] px-1 font-mono text-[9.5px] font-semibold text-white">
+                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[color:var(--color-primary)] px-1 font-mono text-[9.5px] font-semibold tabular-nums text-white">
                   {filterCount}
                 </span>
               )}

@@ -8,8 +8,9 @@
 
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { BarChart3, ChevronDown, ChevronUp } from 'lucide-react';
+import { BarChart3, ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { cn } from '@/lib/utils/cn';
 import {
   Select,
   SelectContent,
@@ -19,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import { mesoColor, microColor } from '@/lib/data/planning-colors';
 import { usePlanningStore } from '@/lib/data/planning-store';
+import { PanelDragHandle } from './reorderable-panel';
 
 type ChartType = 'volume_time' | 'distance_time' | 'load_time';
 
@@ -39,29 +41,13 @@ export function PlanningChartFrame() {
       className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)] transition-shadow duration-200 hover:shadow-[var(--shadow-md)]"
       data-component-id="CMP-R013-INTERACTIVE-CHART"
     >
-      <header className="flex items-center gap-2.5 border-b border-[color:var(--color-border)] px-4 py-1.5">
-        <button
-          type="button"
-          onClick={() => setCollapsed((v) => !v)}
-          aria-label={collapsed ? 'Expandir gráfica' : 'Minimizar gráfica'}
-          aria-expanded={!collapsed}
-          className="inline-flex h-6 w-6 items-center justify-center rounded text-[color:var(--color-text-muted)] transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-        >
-          {collapsed ? (
-            <ChevronDown className="h-3.5 w-3.5" />
-          ) : (
-            <ChevronUp className="h-3.5 w-3.5" />
-          )}
-        </button>
-
-        <div className="flex flex-1 items-center gap-2">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded text-[color:var(--color-primary)]">
-            <BarChart3 className="h-3.5 w-3.5" />
-          </span>
-          <h3 className="text-[12px] font-semibold leading-none text-[color:var(--color-text-strong)]">
-            {activeOption.label}
-          </h3>
-        </div>
+      <header
+        className={cn(
+          'flex items-center gap-2.5 px-4 py-1.5',
+          !collapsed && 'border-b border-[color:var(--color-border)]',
+        )}
+      >
+        <PanelDragHandle />
 
         <div className="w-[180px]">
           <Select
@@ -83,10 +69,28 @@ export function PlanningChartFrame() {
             </SelectContent>
           </Select>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setCollapsed((v) => !v)}
+          aria-label={collapsed ? 'Expandir gráfica' : 'Colapsar gráfica'}
+          aria-expanded={!collapsed}
+          aria-controls="planning-chart-body"
+          title={collapsed ? 'Expandir' : 'Colapsar'}
+          className="ml-auto inline-flex h-6 w-6 items-center justify-center rounded text-[color:var(--color-text-muted)] outline-none transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+        >
+          <ChevronDown
+            className={cn(
+              'h-3.5 w-3.5 transition-transform duration-200',
+              collapsed && '-rotate-90',
+            )}
+            aria-hidden
+          />
+        </button>
       </header>
 
       {!collapsed && (
-        <div className="tv-fade-up p-5">
+        <div id="planning-chart-body" className="tv-fade-up p-5">
           {chartType === 'volume_time' ? (
             <VolumeTimeChart />
           ) : (

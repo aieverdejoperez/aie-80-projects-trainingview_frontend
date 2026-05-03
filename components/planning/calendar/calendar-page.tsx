@@ -22,6 +22,7 @@ export function CalendarPage() {
   const hydrated = useCalendarStore((s) => s.hydrated);
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [creatorDate, setCreatorDate] = useState<string | undefined>(undefined);
+  const [creatorLane, setCreatorLane] = useState<0 | 1 | 2 | undefined>(undefined);
   const [creatorActivity, setCreatorActivity] = useState<
     { type: ActivityType; label: string } | undefined
   >(undefined);
@@ -49,8 +50,9 @@ export function CalendarPage() {
     }
   }, [searchParams, router, pathname]);
 
-  const openCreator = useCallback((dateISO?: string) => {
+  const openCreator = useCallback((dateISO?: string, lane?: 0 | 1 | 2) => {
     setCreatorDate(dateISO);
+    setCreatorLane(lane);
     setCreatorActivity(undefined);
     setCreatorOpen(true);
   }, []);
@@ -109,9 +111,11 @@ export function CalendarPage() {
         open={creatorOpen}
         initialDate={creatorDate}
         initialActivity={creatorActivity}
+        restrictToLane={creatorLane}
         onClose={() => {
           setCreatorOpen(false);
           setCreatorActivity(undefined);
+          setCreatorLane(undefined);
         }}
       />
     </div>

@@ -7,7 +7,7 @@
 // preparar la futura ampliación a N paneles.
 
 import { GripVertical } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils/cn';
 
 export type DropPosition = 'before' | 'after';
@@ -136,6 +136,39 @@ export function usePanelOrder<TId extends string>(
   };
 }
 
+interface DragHandleContextValue {
+  label: string;
+  onDragStart: (e: React.DragEvent) => void;
+  onDragEnd: () => void;
+}
+
+const DragHandleContext = createContext<DragHandleContextValue | null>(null);
+
+// Handle drag-to-reorder consumido por el header de cada panel hijo.
+// Se monta en la esquina superior izquierda del propio header del panel
+// (NO flotando fuera) para que el affordance viva dentro del contenedor.
+export function PanelDragHandle({ className }: { className?: string }) {
+  const ctx = useContext(DragHandleContext);
+  if (!ctx) return null;
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`Arrastrar para reordenar ${ctx.label}`}
+      title="Arrastra para reordenar"
+      draggable
+      onDragStart={ctx.onDragStart}
+      onDragEnd={ctx.onDragEnd}
+      className={cn(
+        'inline-flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded text-[color:var(--color-text-faint)] opacity-0 transition-[opacity,color,background-color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] active:cursor-grabbing group-hover/panel:opacity-100',
+        className,
+      )}
+    >
+      <GripVertical className="h-3.5 w-3.5" />
+    </div>
+  );
+}
+
 export function ReorderablePanel<TId extends string>({
   id,
   api,
@@ -153,50 +186,44 @@ export function ReorderablePanel<TId extends string>({
   const indicateAfter = isOver && api.dropPosition === 'after';
 
   return (
-    <div
-      data-panel-id={id}
-      onDragOver={(e) => api.onPanelDragOver(e, id)}
-      onDragLeave={(e) => api.onPanelDragLeave(e, id)}
-      onDrop={(e) => api.onPanelDrop(e, id)}
-      onDragEnd={api.onDragEnd}
-      className={cn(
-        'group/panel relative pl-8 transition-[opacity,transform] duration-150',
-        isDragging && 'scale-[0.995] opacity-60',
-      )}
+    <DragHandleContext.Provider
+      value={{
+        label,
+        onDragStart: (e) => api.onHandleDragStart(e, id),
+        onDragEnd: api.onDragEnd,
+      }}
     >
-      {/* Drop indicator — barra horizontal primary entre paneles para señalar
-          dónde aterriza el panel arrastrado. */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute left-0 right-0 z-20 h-[3px] rounded-full bg-[color:var(--color-primary)] shadow-[0_0_0_2px_color-mix(in_oklch,var(--color-primary)_25%,transparent)] transition-opacity duration-100',
-          indicateBefore ? 'opacity-100' : 'opacity-0',
-        )}
-        style={{ top: -6 }}
-      />
-      <span
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute left-0 right-0 z-20 h-[3px] rounded-full bg-[color:var(--color-primary)] shadow-[0_0_0_2px_color-mix(in_oklch,var(--color-primary)_25%,transparent)] transition-opacity duration-100',
-          indicateAfter ? 'opacity-100' : 'opacity-0',
-        )}
-        style={{ bottom: -6 }}
-      />
-
-      {/* Handle a la izquierda, vertical-centrado. Aparece en hover/focus. */}
       <div
-        role="button"
-        tabIndex={0}
-        aria-label={`Arrastrar para reordenar ${label}`}
-        title="Arrastra para reordenar"
-        draggable
-        onDragStart={(e) => api.onHandleDragStart(e, id)}
+        data-panel-id={id}
+        onDragOver={(e) => api.onPanelDragOver(e, id)}
+        onDragLeave={(e) => api.onPanelDragLeave(e, id)}
+        onDrop={(e) => api.onPanelDrop(e, id)}
         onDragEnd={api.onDragEnd}
-        className="absolute left-0 top-1/2 z-10 flex h-7 w-6 -translate-y-1/2 cursor-grab items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-faint)] opacity-0 shadow-[var(--shadow-sm)] transition-[opacity,color,background-color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] active:cursor-grabbing group-hover/panel:opacity-100"
+        className={cn(
+          'group/panel relative transition-[opacity,transform] duration-150',
+          isDragging && 'scale-[0.995] opacity-60',
+        )}
       >
-        <GripVertical className="h-3.5 w-3.5" />
+        {/* Drop indicator — barra horizontal primary entre paneles para señalar
+            dónde aterriza el panel arrastrado. */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute left-0 right-0 z-20 h-[3px] rounded-full bg-[color:var(--color-primary)] shadow-[0_0_0_2px_color-mix(in_oklch,var(--color-primary)_25%,transparent)] transition-opacity duration-100',
+            indicateBefore ? 'opacity-100' : 'opacity-0',
+          )}
+          style={{ top: -6 }}
+        />
+        <span
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute left-0 right-0 z-20 h-[3px] rounded-full bg-[color:var(--color-primary)] shadow-[0_0_0_2px_color-mix(in_oklch,var(--color-primary)_25%,transparent)] transition-opacity duration-100',
+            indicateAfter ? 'opacity-100' : 'opacity-0',
+          )}
+          style={{ bottom: -6 }}
+        />
+        {children}
       </div>
-      {children}
-    </div>
+    </DragHandleContext.Provider>
   );
 }

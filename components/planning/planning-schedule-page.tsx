@@ -9,17 +9,18 @@ import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
   Calendar as CalendarIcon,
-  Edit2,
+  Check,
+  ChevronDown,
   FileText,
+  Pencil,
   Plus,
   Settings,
   Share2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
@@ -33,6 +34,7 @@ import {
   type Sport,
 } from '@/lib/api/contracts/r013.contract';
 import { usePlanningStore } from '@/lib/data/planning-store';
+import { cn } from '@/lib/utils/cn';
 import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
 import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
@@ -61,7 +63,7 @@ const MODES: Array<{ value: PlanningMode; label: string }> = [
 export function PlanningSchedulePage() {
   const planning = usePlanningStore((s) => s.active);
   const availablePlannings = usePlanningStore((s) => s.availablePlannings);
-  const setName = usePlanningStore((s) => s.setName);
+  const renamePlanning = usePlanningStore((s) => s.renamePlanning);
   const setSport = usePlanningStore((s) => s.setSport);
   const setMode = usePlanningStore((s) => s.setMode);
   const setRange = usePlanningStore((s) => s.setRange);
@@ -95,19 +97,14 @@ export function PlanningSchedulePage() {
             </Button>
 
             <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {/* Planning selector */}
-              <Select defaultValue={availablePlannings[0]?.id ?? ''}>
-                <SelectTrigger aria-label="Seleccionar planning">
-                  <SelectValue placeholder="Seleccionar planning" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availablePlannings.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {/* Planning selector — popover custom con acciones por item
+                  (renombrar inline · configuración) y filas espaciadas. */}
+              <PlanningSelector
+                items={availablePlannings}
+                activeId={planning.id}
+                activeName={planning.name}
+                onRename={renamePlanning}
+              />
 
               {/* Mode selector */}
               <Select
@@ -224,36 +221,6 @@ export function PlanningSchedulePage() {
             </div>
           </div>
 
-          {/* Planning Name Input */}
-          <div className="group/name flex items-center gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-3 py-2 transition-[border-color,background-color] duration-150 focus-within:border-[color:var(--color-primary)] focus-within:bg-[color:var(--color-surface)]">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
-              Planning
-            </span>
-            <Input
-              value={planning.name}
-              onChange={(e) => setName(e.target.value)}
-              className="h-9 flex-1 border-0 bg-transparent px-2 text-[15px] font-semibold text-[color:var(--color-text-strong)] outline-none focus:ring-0"
-              aria-label="Nombre del planning"
-              placeholder="Nombre del planning…"
-            />
-            <button
-              type="button"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors duration-150 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
-              aria-label="Editar configuración del planning"
-              title="Editar configuración del planning"
-            >
-              <Edit2 className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors duration-150 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
-              aria-label="Configuración avanzada"
-              title="Configuración avanzada"
-            >
-              <Settings className="h-4 w-4" />
-            </button>
-          </div>
-
           {/* Paneles reordenables — el usuario arrastra desde el grip handle
               (top-center de cada panel) para definir el orden de visualización.
               El orden se persiste en localStorage. Preparado para añadir más
@@ -342,4 +309,167 @@ function ReorderablePanelsStack() {
   };
 
   return <div className="space-y-6">{api.order.map(renderPanel)}</div>;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PlanningSelector — popover con lista de plannings + acciones por item.
+// Sustituye al Select genérico para tener filas espaciadas y dos botones-icono
+// (renombrar inline, configuración) accesibles directamente desde el dropdown.
+// ─────────────────────────────────────────────────────────────────────────────
+
+function PlanningSelector({
+  items,
+  activeId,
+  activeName,
+  onRename,
+}: {
+  items: ReadonlyArray<{ id: string; name: string }>;
+  activeId: string;
+  activeName: string;
+  onRename: (planningId: string, next: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editingId) {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }
+  }, [editingId]);
+
+  const startEdit = (id: string, currentName: string) => {
+    setDraft(currentName);
+    setEditingId(id);
+  };
+
+  const commit = () => {
+    const next = draft.trim();
+    const id = editingId;
+    setEditingId(null);
+    if (!id || next.length === 0) return;
+    const original = items.find((p) => p.id === id)?.name ?? '';
+    if (next !== original) onRename(id, next);
+  };
+
+  const cancel = () => {
+    setEditingId(null);
+    setDraft('');
+  };
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        // Si se cierra el popover, resetea cualquier edición en curso
+        // (el onBlur del input ya habrá disparado commit antes).
+        if (!next) setEditingId(null);
+        setOpen(next);
+      }}
+    >
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label="Seleccionar planning"
+          className="group/trigger flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-[14px] text-[color:var(--color-text)] outline-none transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
+        >
+          <span className="truncate">{activeName}</span>
+          <ChevronDown
+            className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-transform duration-150 group-data-[state=open]/trigger:rotate-180"
+            aria-hidden
+          />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        sideOffset={6}
+        className="w-[var(--radix-popover-trigger-width)] min-w-[280px] p-1.5"
+      >
+        <ul role="listbox" aria-label="Plannings disponibles" className="flex flex-col gap-0.5">
+          {items.map((p) => {
+            const isActive = p.id === activeId;
+            const isEditing = editingId === p.id;
+            return (
+              <li key={p.id} role="option" aria-selected={isActive}>
+                <div
+                  className={cn(
+                    'group/row flex items-center gap-2 rounded-md px-2.5 py-2.5 transition-colors',
+                    isActive
+                      ? 'bg-[color:var(--color-primary-soft)]'
+                      : 'hover:bg-[color:var(--color-surface-muted)]',
+                  )}
+                >
+                  <Check
+                    className={cn(
+                      'h-3.5 w-3.5 shrink-0',
+                      isActive
+                        ? 'text-[color:var(--color-primary)]'
+                        : 'text-transparent',
+                    )}
+                    aria-hidden
+                  />
+                  {isEditing ? (
+                    <input
+                      ref={inputRef}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onBlur={commit}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          commit();
+                        } else if (e.key === 'Escape') {
+                          e.preventDefault();
+                          cancel();
+                        }
+                      }}
+                      aria-label="Renombrar planning"
+                      className="min-w-0 flex-1 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-[13px] font-medium text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setOpen(false)}
+                      className="min-w-0 flex-1 truncate text-left text-[13px] font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:underline"
+                    >
+                      {p.name}
+                    </button>
+                  )}
+                  {!isEditing && (
+                    <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 focus-within:opacity-100">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          startEdit(p.id, p.name);
+                        }}
+                        aria-label={`Renombrar ${p.name}`}
+                        title="Renombrar"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                        }}
+                        aria-label={`Configurar ${p.name}`}
+                        title="Configuración"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
+                      >
+                        <Settings className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
 }

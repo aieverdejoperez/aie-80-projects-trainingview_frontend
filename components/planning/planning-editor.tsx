@@ -7,14 +7,16 @@
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
+  ChevronDown,
   ChevronRight,
   CircleDot,
   Layers,
+  Pencil,
   Plus,
   Target,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,6 +40,7 @@ import {
 import { usePlanningStore } from '@/lib/data/planning-store';
 import { cn } from '@/lib/utils/cn';
 import { MicroDayBoard } from './micro-day-board';
+import { PanelDragHandle } from './reorderable-panel';
 
 const MESO_TYPE_LABELS: Record<MesoType, string> = {
   preparation_general: 'Prep. general',
@@ -76,20 +79,23 @@ export function PlanningEditor() {
   const addDay = usePlanningStore((s) => s.addDay);
   const removeDay = usePlanningStore((s) => s.removeDay);
 
-  const [selectedMacroId, setSelectedMacroId] = useState<string | null>(null);
-  const [selectedMesoId, setSelectedMesoId] = useState<string | null>(null);
-  const [selectedMicroId, setSelectedMicroId] = useState<string | null>(null);
+  const selectedMacroId = usePlanningStore((s) => s.selectedMacroId);
+  const selectedMesoId = usePlanningStore((s) => s.selectedMesoId);
+  const selectedMicroId = usePlanningStore((s) => s.selectedMicroId);
+  const selectMacro = usePlanningStore((s) => s.selectMacro);
+  const selectMeso = usePlanningStore((s) => s.selectMeso);
+  const selectMicro = usePlanningStore((s) => s.selectMicro);
   const [showDaysColumn, setShowDaysColumn] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   // Auto-seleccionar primer macro/meso disponibles
   useEffect(() => {
     if (selectedMacroId && !macrocycles.find((m) => m.id === selectedMacroId)) {
-      setSelectedMacroId(null);
-      setSelectedMesoId(null);
+      selectMacro(null);
     } else if (!selectedMacroId && macrocycles.length > 0) {
-      setSelectedMacroId(macrocycles[0]!.id);
+      selectMacro(macrocycles[0]!.id);
     }
-  }, [macrocycles, selectedMacroId]);
+  }, [macrocycles, selectedMacroId, selectMacro]);
 
   const selectedMacroIdx = useMemo(
     () => macrocycles.findIndex((m) => m.id === selectedMacroId),
@@ -101,16 +107,13 @@ export function PlanningEditor() {
   );
 
   useEffect(() => {
-    if (!selectedMacro) {
-      setSelectedMesoId(null);
-      return;
-    }
+    if (!selectedMacro) return;
     if (selectedMesoId && !selectedMacro.mesocycles.find((m) => m.id === selectedMesoId)) {
-      setSelectedMesoId(null);
+      selectMeso(selectedMacro.id, null);
     } else if (!selectedMesoId && selectedMacro.mesocycles.length > 0) {
-      setSelectedMesoId(selectedMacro.mesocycles[0]!.id);
+      selectMeso(selectedMacro.id, selectedMacro.mesocycles[0]!.id);
     }
-  }, [selectedMacro, selectedMesoId]);
+  }, [selectedMacro, selectedMesoId, selectMeso]);
 
   const selectedMesoIdx = useMemo(
     () =>
@@ -126,10 +129,10 @@ export function PlanningEditor() {
 
   // Reset selectedMicroId si su contenedor desaparece
   useEffect(() => {
-    if (!selectedMicroId) return;
-    const stillExists = selectedMeso?.microcycles.find((m) => m.id === selectedMicroId);
-    if (!stillExists) setSelectedMicroId(null);
-  }, [selectedMeso, selectedMicroId]);
+    if (!selectedMicroId || !selectedMacro || !selectedMeso) return;
+    const stillExists = selectedMeso.microcycles.find((m) => m.id === selectedMicroId);
+    if (!stillExists) selectMicro(selectedMacro.id, selectedMeso.id, null);
+  }, [selectedMacro, selectedMeso, selectedMicroId, selectMicro]);
 
   const selectedMicro = useMemo(
     () => selectedMeso?.microcycles.find((m) => m.id === selectedMicroId) ?? null,
@@ -145,24 +148,47 @@ export function PlanningEditor() {
 
   return (
     <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)] transition-shadow duration-200 hover:shadow-[var(--shadow-md)]">
-      <header className="flex items-center gap-3 border-b border-[color:var(--color-border)] px-5 py-3.5">
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
-          <Layers className="h-4 w-4" />
+      <header
+        className={cn(
+          'flex items-center gap-2.5 px-4 py-2',
+          !collapsed && 'border-b border-[color:var(--color-border)]',
+        )}
+      >
+        <PanelDragHandle />
+        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+          <Layers className="h-3.5 w-3.5" />
         </span>
-        <div className="flex flex-col">
-          <h3 className="text-[14px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
-            Editor de periodización
-          </h3>
-          <span className="text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
-            <strong className="font-semibold text-[color:var(--color-text)]">{macrocycles.length}</strong> macro
-            <span className="mx-1.5 text-[color:var(--color-border)]">·</span>
-            <strong className="font-semibold text-[color:var(--color-text)]">{totalMeso}</strong> meso
-            <span className="mx-1.5 text-[color:var(--color-border)]">·</span>
-            <strong className="font-semibold text-[color:var(--color-text)]">{totalMicro}</strong> micro
-          </span>
-        </div>
+        <h3 className="text-[13px] font-semibold leading-none text-[color:var(--color-text-strong)]">
+          Editor de periodización
+        </h3>
+        <span className="text-[11px] leading-none tabular-nums text-[color:var(--color-text-muted)]">
+          <strong className="font-semibold text-[color:var(--color-text)]">{macrocycles.length}</strong> macro
+          <span className="mx-1.5 text-[color:var(--color-border)]">·</span>
+          <strong className="font-semibold text-[color:var(--color-text)]">{totalMeso}</strong> meso
+          <span className="mx-1.5 text-[color:var(--color-border)]">·</span>
+          <strong className="font-semibold text-[color:var(--color-text)]">{totalMicro}</strong> micro
+        </span>
+        <button
+          type="button"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-expanded={!collapsed}
+          aria-controls="planning-editor-body"
+          aria-label={collapsed ? 'Expandir editor de periodización' : 'Colapsar editor de periodización'}
+          title={collapsed ? 'Expandir' : 'Colapsar'}
+          className="ml-auto inline-flex h-6 w-6 items-center justify-center rounded text-[color:var(--color-text-muted)] outline-none transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+        >
+          <ChevronDown
+            className={cn(
+              'h-3.5 w-3.5 transition-transform duration-200',
+              collapsed && '-rotate-90',
+            )}
+            aria-hidden
+          />
+        </button>
       </header>
 
+      {!collapsed && (
+      <div id="planning-editor-body">
       <div
         className={cn(
           'grid grid-cols-1 gap-0',
@@ -194,13 +220,12 @@ export function PlanningEditor() {
             <CycleRow
               key={macro.id}
               selected={macro.id === selectedMacroId}
-              onSelect={() => setSelectedMacroId(macro.id)}
+              onSelect={() => selectMacro(macro.id)}
+              onRename={(name) => updateMacrocycle(macro.id, { name })}
               dotColor={macroPaletteColor(macroIdx)}
               ringColor={macroSoftColor(macroIdx)}
               title={macro.name}
-              meta={`${formatRange(macro.start_date, macro.end_date)} · ${
-                macro.mesocycles.length
-              } meso`}
+              meta={formatRange(macro.start_date, macro.end_date)}
               onRemove={() => {
                 if (confirm(`¿Eliminar macrociclo «${macro.name}»?`)) {
                   removeMacrocycle(macro.id);
@@ -236,14 +261,14 @@ export function PlanningEditor() {
             <CycleRow
               key={meso.id}
               selected={meso.id === selectedMesoId}
-              onSelect={() => setSelectedMesoId(meso.id)}
+              onSelect={() => selectMeso(selectedMacro.id, meso.id)}
+              onRename={(name) =>
+                updateMesocycle(selectedMacro.id, meso.id, { name })
+              }
               dotColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
               ringColor={macroSoftColor(selectedMacroIdx)}
               title={meso.name}
-              meta={`${MESO_TYPE_LABELS[meso.type]} · ${formatRange(
-                meso.start_date,
-                meso.end_date,
-              )}`}
+              meta={formatRange(meso.start_date, meso.end_date)}
               onRemove={() => {
                 if (confirm(`¿Eliminar mesociclo «${meso.name}»?`)) {
                   removeMesocycle(selectedMacro.id, meso.id);
@@ -291,7 +316,19 @@ export function PlanningEditor() {
                 key={micro.id}
                 selected={micro.id === selectedMicroId}
                 onSelect={() =>
-                  setSelectedMicroId((prev) => (prev === micro.id ? null : micro.id))
+                  selectMicro(
+                    selectedMacro!.id,
+                    selectedMeso!.id,
+                    selectedMicroId === micro.id ? null : micro.id,
+                  )
+                }
+                onRename={(name) =>
+                  updateMicrocycle(
+                    selectedMacro!.id,
+                    selectedMeso!.id,
+                    micro.id,
+                    { name },
+                  )
                 }
                 dotColor={microPaletteColor(
                   selectedMacroIdx,
@@ -518,11 +555,13 @@ export function PlanningEditor() {
                 macro={selectedMacro}
                 meso={selectedMeso}
                 micro={selectedMicro}
-                onClose={() => setSelectedMicroId(null)}
+                onClose={() => selectMicro(selectedMacro.id, selectedMeso.id, null)}
               />
             </div>
           )}
         </section>
+      )}
+      </div>
       )}
     </div>
   );
@@ -573,6 +612,7 @@ function CycleRow({
   selected,
   onSelect,
   onRemove,
+  onRename,
   dotColor,
   ringColor,
   removable = true,
@@ -582,12 +622,47 @@ function CycleRow({
   selected: boolean;
   onSelect: () => void;
   onRemove: () => void;
+  /** Renombrado inline: doble click sobre el título o icono lápiz en hover. */
+  onRename: (next: string) => void;
   /** Color del dot izquierdo (paleta por jerarquía macro). */
   dotColor: string;
   /** Color del fondo soft cuando está seleccionado (versión clara del dot). */
   ringColor: string;
   removable?: boolean;
 }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(title);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Si el padre cambia el título mientras NO se edita, sincronizar el draft.
+  useEffect(() => {
+    if (!editing) setDraft(title);
+  }, [title, editing]);
+
+  useEffect(() => {
+    if (editing) {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }
+  }, [editing]);
+
+  const startEdit = () => {
+    setDraft(title);
+    setEditing(true);
+  };
+
+  const commit = () => {
+    const next = draft.trim();
+    setEditing(false);
+    if (next.length > 0 && next !== title) onRename(next);
+    else setDraft(title);
+  };
+
+  const cancel = () => {
+    setDraft(title);
+    setEditing(false);
+  };
+
   return (
     <div
       className={cn(
@@ -602,7 +677,7 @@ function CycleRow({
     >
       <button
         type="button"
-        onClick={onSelect}
+        onClick={editing ? undefined : onSelect}
         className="flex flex-1 items-center gap-2.5 text-left outline-none focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
       >
         <CircleDot
@@ -610,23 +685,58 @@ function CycleRow({
           style={{ color: dotColor }}
         />
         <div className="min-w-0 flex-1">
-          <div
-            className={cn(
-              'truncate text-[13px] font-medium leading-tight',
-              selected
-                ? 'text-[color:var(--color-text-strong)]'
-                : 'text-[color:var(--color-text-strong)]',
-            )}
-            style={selected ? { color: dotColor } : undefined}
-          >
-            {title}
-          </div>
+          {editing ? (
+            <input
+              ref={inputRef}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onBlur={commit}
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  commit();
+                } else if (e.key === 'Escape') {
+                  e.preventDefault();
+                  cancel();
+                }
+              }}
+              aria-label="Renombrar"
+              className="w-full rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-[13px] font-medium leading-tight text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+            />
+          ) : (
+            <div
+              className="truncate text-[13px] font-medium leading-tight text-[color:var(--color-text-strong)]"
+              style={selected ? { color: dotColor } : undefined}
+              onDoubleClick={(e) => {
+                e.stopPropagation();
+                startEdit();
+              }}
+              title="Doble click para renombrar"
+            >
+              {title}
+            </div>
+          )}
           <div className="mt-0.5 truncate text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
             {meta}
           </div>
         </div>
       </button>
-      {removable && (
+      {!editing && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            startEdit();
+          }}
+          aria-label="Renombrar"
+          title="Renombrar"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-faint)] opacity-0 transition-[opacity,background-color,color] duration-150 group-hover:opacity-100 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
+        >
+          <Pencil className="h-3.5 w-3.5" />
+        </button>
+      )}
+      {removable && !editing && (
         <button
           type="button"
           onClick={onRemove}

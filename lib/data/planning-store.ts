@@ -32,8 +32,21 @@ export interface PlanningState {
   // Lista de plannings disponibles en el selector superior
   availablePlannings: Array<Pick<Planning, 'id' | 'name' | 'sport'>>;
 
+  // Selección compartida macro/meso/micro. Vive en el store para que la
+  // gráfica del roadmap (SeasonRoadmap) y el editor (PlanningEditor) estén
+  // sincronizados: click en una barra del Gantt selecciona la fila
+  // correspondiente del editor de columnas, y viceversa.
+  selectedMacroId: string | null;
+  selectedMesoId: string | null;
+  selectedMicroId: string | null;
+  selectMacro: (macroId: string | null) => void;
+  selectMeso: (macroId: string, mesoId: string | null) => void;
+  selectMicro: (macroId: string, mesoId: string, microId: string | null) => void;
+
   // === SETTERS PLANNING ===
   setName: (name: string) => void;
+  /** Renombra cualquier planning del listado (no solo el activo). */
+  renamePlanning: (planningId: string, name: string) => void;
   setSport: (sport: Sport) => void;
   setMode: (mode: PlanningMode) => void;
   setRange: (startISO: string, endISO: string) => void;
@@ -271,8 +284,52 @@ export const usePlanningStore = create<PlanningState>()(
       active: buildInitialPlanning(),
       availablePlannings: INITIAL_AVAILABLE,
 
+      selectedMacroId: null,
+      selectedMesoId: null,
+      selectedMicroId: null,
+
+      selectMacro: (macroId) =>
+        set(() => ({
+          selectedMacroId: macroId,
+          selectedMesoId: null,
+          selectedMicroId: null,
+        })),
+
+      selectMeso: (macroId, mesoId) =>
+        set(() => ({
+          selectedMacroId: macroId,
+          selectedMesoId: mesoId,
+          selectedMicroId: null,
+        })),
+
+      selectMicro: (macroId, mesoId, microId) =>
+        set(() => ({
+          selectedMacroId: macroId,
+          selectedMesoId: mesoId,
+          selectedMicroId: microId,
+        })),
+
       setName: (name) =>
-        set((s) => ({ active: { ...s.active, name } })),
+        set((s) => ({
+          active: { ...s.active, name },
+          // Mantén sincronizado el dropdown de plannings disponibles para
+          // que el rename sea instantáneamente visible en el selector.
+          availablePlannings: s.availablePlannings.map((p) =>
+            p.id === s.active.id ? { ...p, name } : p,
+          ),
+        })),
+
+      renamePlanning: (planningId, name) =>
+        set((s) => ({
+          // Si el planning renombrado es el activo, también actualizamos
+          // `active.name` para reflejar el cambio en toda la UI sin tener
+          // que recargar.
+          active:
+            s.active.id === planningId ? { ...s.active, name } : s.active,
+          availablePlannings: s.availablePlannings.map((p) =>
+            p.id === planningId ? { ...p, name } : p,
+          ),
+        })),
       setSport: (sport) =>
         set((s) => ({ active: { ...s.active, sport } })),
       setMode: (mode) =>
@@ -689,6 +746,12 @@ export const usePlanningStore = create<PlanningState>()(
     {
       name: STORAGE_KEY,
       version: 1,
+      // La selección NO se persiste — al recargar arranca limpia y los
+      // useEffect del editor auto-seleccionan el primer item disponible.
+      partialize: (s) => ({
+        active: s.active,
+        availablePlannings: s.availablePlannings,
+      }),
       // Tras hidratar desde localStorage, normalizar siempre el árbol para
       // garantizar que no haya huecos ni solapamientos heredados.
       // Diferimos al siguiente tick para que setState dispare la persistencia.
