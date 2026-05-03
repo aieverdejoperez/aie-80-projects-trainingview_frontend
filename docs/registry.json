@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "0.13.0",
+    "version": "0.13.1",
     "updated_at": "2026-05-03",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
@@ -18,7 +18,8 @@
       "r011_dossier": "./R011_DOSSIER.md",
       "r012_dossier": "./R012_DOSSIER.md",
       "registry_changelog": "./registry-changelog.md",
-      "jira_route_epics": "./JIRA_ROUTE_EPICS.md"
+      "jira_route_epics": "./JIRA_ROUTE_EPICS.md",
+      "session_schematic_model": "./SESSION_SCHEMATIC_MODEL.md"
     },
     "brand_variant": {
       "active": "signature",
@@ -31,6 +32,11 @@
       }
     },
     "changelog": [
+      {
+        "date": "2026-05-03",
+        "type": "feat-r012-v6-exercise-tree + r016-performance-refinement + doc-session-schematic-model",
+        "summary": "R012 Session Editor — extensión V6 del modelo de bloques: nuevos tipos `V6ExerciseNode` (jerarquía 5 niveles · símbolos •◦▪-› · prefijos info Variación/Patrón/Nota/Bucle · campos en orden vinculante [Multiplicador][Volumen]|[Estilo]|[Tipo]|[Zona]|[Material]|[Descanso]|[Ritmo]). Nuevo componente `CMP-R012.C001-EDITOR-BlockTree` (`components/sesiones/session-block-tree.tsx`) renderiza nodos V6 cuando `SessionBlock.nodes` está presente (legacy `detail`/`steps`/`groups` deprecated · backwards-compatible). `SessionBlock` ahora expone `nodes?: ReadonlyArray<V6ExerciseNode>`. Nuevos tipos en `lib/data/session-editor-types.ts`: `V6Level`, `V6NodeKind`, `V6InfoPrefix`, `V6RestMode`, `V6ExerciseType`, `V6ExerciseNode`. Mocks `INITIAL_BLOCKS` extendidos con árboles V6 fieles a SIKU prompt. Store sin cambios de API (mismo `updateBlock`). Nueva doc canónica `SESSION_SCHEMATIC_MODEL.md` (modelo de datos PostgreSQL hot/cold path · capas A/B/C del JSONB session_payloads · IR jerárquico · notación SIKU V4/V5 · 4 vistas V1-V4 · roadmap componentes Next.js · multideporte). Prototipo HTML `frontend/prototypes/R012_session_schematic_v1.html`. · R016 Performance refinamiento: `performance-page.tsx` +295 líneas (best-efforts × deporte expandido · adherencia donut · tooltips PMC · period switcher · charts SVG); `performance-mocks.ts` +140 líneas (datasets best-efforts complementados). Todo bajo Stories TV-344/345/346 ya existentes (delta de implementación, no nueva story). · Doctrina API-ready preservada (sin mocks inline en componentes nuevos). Tokens-only (THEME_TOKEN_COMPLIANCE)."
+      },
       {
         "date": "2026-05-03",
         "type": "feat-r012-session-editor-siku + feat-r016-performance + sync-integral",
@@ -1558,6 +1564,7 @@
         "CMP-R012.C001-EDITOR-RightPanel",
         "CMP-R012.C001-EDITOR-StructurePanel",
         "CMP-R012.C001-EDITOR-BlockCard",
+        "CMP-R012.C001-EDITOR-BlockTree",
         "CMP-R012.C001-EDITOR-TabPlaceholder",
         "CMP-R012.C001-CHAT-Panel"
       ],
@@ -1587,8 +1594,9 @@
         "TV-338 (Epic /planning/sesiones)",
         "TV-340 (Story Layout 2-col + Header + SportProfileBar + Tabs)",
         "TV-341 (Story Chat SIKU + generate flow)",
-        "TV-342 (Story Structure panel + 6 block kinds + BlockCard)",
+        "TV-342 (Story Structure panel + 6 block kinds + BlockCard + V6 scope)",
         "TV-343 (Story Refine + Save + integración calendar)",
+        "TV-361 (Story V6 exercise tree · jerarquía 5 niveles · NEW 2026-05-03)",
         "TV-347/TV-348 (Subtareas Story TV-340 fe+be)",
         "TV-349/TV-350 (Subtareas Story TV-341 fe+be)",
         "TV-351/TV-352 (Subtareas Story TV-342 fe+be)",
@@ -1596,8 +1604,8 @@
       ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": null,
-      "status": "fase-5-implemented-2026-05-03",
-      "notes": "Editor SIKU completo. Chat siempre presente como interlocución cross-tab (genera y refina bloques). RightPanel cambia body según tab activa: Training=StructurePanel (editor bloques), resto=TabPlaceholder con CTA. StructurePanel soporta 6 kinds de bloque (warmup/mainset/block/cooldown/rest/notes) con steps + groups + preview gráfico opcional. Header embeds SportProfileBar (sport · specific · intensity · material). Cumple THEME_TOKEN_COMPLIANCE (var() tokens). Doctrina API-ready: contract Zod en r012-siku.contract.ts; cuando exista backend, el switch es NEXT_PUBLIC_MOCK_API=false. Pendiente: handlers MSW para SIKU generate/refine/save."
+      "status": "fase-5-implemented-2026-05-03 + v6-tree-2026-05-03",
+      "notes": "Editor SIKU completo. Chat siempre presente como interlocución cross-tab (genera y refina bloques). RightPanel cambia body según tab activa: Training=StructurePanel (editor bloques), resto=TabPlaceholder con CTA. StructurePanel soporta 6 kinds de bloque (warmup/mainset/block/cooldown/rest/notes) con steps + groups + preview gráfico opcional. Header embeds SportProfileBar (sport · specific · intensity · material). Cumple THEME_TOKEN_COMPLIANCE (var() tokens). Doctrina API-ready: contract Zod en r012-siku.contract.ts; cuando exista backend, el switch es NEXT_PUBLIC_MOCK_API=false. **Extensión V6 (2026-05-03):** `SessionBlock.nodes` opcional con array `V6ExerciseNode[]` jerarquía 5 niveles (símbolos •◦▪-›). Componente `CMP-R012.C001-EDITOR-BlockTree` renderiza nodos V6 con chips por campo en orden vinculante [Multiplicador][Volumen]|[Estilo]|[Tipo]|[Zona]|[Material]|[Descanso]|[Ritmo]. Cuando `nodes` existe sustituye al renderer legacy (detail/steps/groups deprecated · backwards-compatible). Modelo canónico documentado en `SESSION_SCHEMATIC_MODEL.md` con prototipo HTML en `prototypes/R012_session_schematic_v1.html`. Pendiente: handlers MSW para SIKU generate/refine/save."
     },
     "R013.C001": {
       "name": "Planning/Seasons Editor — editor temporadas + plan macro/meso/micro + paneles reordenables",

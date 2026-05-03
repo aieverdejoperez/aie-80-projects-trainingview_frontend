@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrainingView · Visor icono ChatGPT v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 40px 32px;
+      min-height: 100vh;
+    }
+    h1 { font-size: 24px; color: #1e3575; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .sub {
+      color: #64748b; font-size: 13px; max-width: 760px;
+      margin-bottom: 28px; line-height: 1.5;
+    }
+    .sub code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #eef2ff; padding: 1px 6px; border-radius: 4px;
+      font-size: 11px;
+    }
+    .container {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; gap: 24px;
+    }
+    .panel {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid #e2e8f0;
+    }
+    .panel h2 {
+      font-size: 13px; font-weight: 600; color: #475569;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+    .scale-row {
+      display: flex; align-items: end; gap: 24px; flex-wrap: wrap;
+    }
+    .icon-block { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .icon-block img { display: block; image-rendering: -webkit-optimize-contrast; }
+    .px-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; color: #94a3b8;
+    }
+    .full-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .bg-card {
+      border-radius: 14px;
+      padding: 24px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .bg-card .label { font-size: 11px; font-weight: 600; }
+    .bg-card img { width: 160px; height: auto; }
+    .bg-light { background: #fafafa; color: #1e293b; }
+    .bg-white { background: #ffffff; color: #1e293b; }
+    .bg-navy { background: #1e3575; color: #fff; }
+    .bg-orange { background: #F97316; color: #fff; }
+    .bg-dark { background: #0f172a; color: #fff; }
+    .bg-grid {
+      background:
+        repeating-linear-gradient(0deg, #e2e8f0 0 1px, transparent 1px 20px),
+        repeating-linear-gradient(90deg, #e2e8f0 0 1px, transparent 1px 20px),
+        white;
+      color: #1e293b;
+    }
+    .hero {
+      display:flex; align-items:center; justify-content:center;
+      min-height: 460px;
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid #e2e8f0;
+    }
+    .hero img { width: 540px; height: auto; }
+    .footer {
+      margin-top: 8px; padding: 20px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      font-size: 12px; color: #166534; line-height: 1.6;
+    }
+    .footer code {
+      font-family: 'JetBrains Mono', monospace;
+      background: white; padding: 1px 5px; border-radius: 3px;
+    }
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .compare-card {
+      background: #fafafa;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+    .compare-card .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 99px;
+      font-size: 10px; font-weight: 600; margin-bottom: 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .tag-v1 { background: #fef3c7; color: #92400e; }
+    .tag-v2 { background: #dcfce7; color: #166534; }
+    .compare-card img, .compare-card object { width: 180px; height: 180px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div>
+      <h1>Visor icono · ChatGPT v2 · Trail-running PNG</h1>
+      <p class="sub">
+        PNG raster (~2 MB · ~1024×768) generado por ChatGPT. Estilo flat-illustration multicolor:
+        <strong>charcoal+naranja+gris</strong>, outline negro grueso, suela taqueada — al nivel del ejemplo de referencia.
+      </p>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+      <img src="/icon-chatgpt-v2.png" alt="Trail running icon v2" />
+    </div>
+
+    <!-- Comparativa con v1 -->
+    <div class="panel">
+      <h2>Comparativa v1 (SVG monocromo) vs v2 (PNG multicolor)</h2>
+      <div class="compare-row">
+        <div class="compare-card">
+          <span class="tag tag-v1">v1 · SVG · monocromo</span>
+          <div><img src="/icon-chatgpt-v1.svg" alt="v1 monocromo" /></div>
+        </div>
+        <div class="compare-card">
+          <span class="tag tag-v2">v2 · PNG · multicolor</span>
+          <div><img src="/icon-chatgpt-v2.png" alt="v2 multicolor" /></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Escalas funcionales -->
+    <div class="panel">
+      <h2>Escalas funcionales (¿a qué tamaño se rompe la legibilidad?)</h2>
+      <div class="scale-row">
+        <div class="icon-block"><img src="/icon-chatgpt-v2.png" width="16" /><span class="px-label">16px</span></div>
+        <div class="icon-block"><img src="/icon-chatgpt-v2.png" width="20" /><span class="px-label">20px</span></div>
+        <div class="icon-block"><img src="/icon-chatgpt-v2.png" width="24" /><span class="px-label">24px</span></div>
+        <div class="icon-block"><img src="/icon-chatgpt-v2.png" width="32" /><span class="px-label">32px</span></div>
+        <div class="icon-block"><img src="/icon-chatgpt-v2.png" width="48" /><span class="px-label">48px</span></div>
+        <div class="icon-block"><img src="/icon-chatgpt-v2.png" width="64" /><span class="px-label">64px</span></div>
+        <div class="icon-block"><img src="/icon-chatgpt-v2.png" width="96" /><span class="px-label">96px</span></div>
+        <div class="icon-block"><img src="/icon-chatgpt-v2.png" width="128" /><span class="px-label">128px</span></div>
+        <div class="icon-block"><img src="/icon-chatgpt-v2.png" width="200" /><span class="px-label">200px</span></div>
+      </div>
+    </div>
+
+    <!-- Sobre fondos del sistema -->
+    <div class="panel">
+      <h2>Sobre fondos del sistema (160px)</h2>
+      <div class="full-row">
+        <div class="bg-card bg-light">
+          <img src="/icon-chatgpt-v2.png" />
+          <span class="label">slate-50 (default app)</span>
+        </div>
+        <div class="bg-card bg-white">
+          <img src="/icon-chatgpt-v2.png" />
+          <span class="label">white (cards)</span>
+        </div>
+        <div class="bg-card bg-grid">
+          <img src="/icon-chatgpt-v2.png" />
+          <span class="label">grid 20px</span>
+        </div>
+        <div class="bg-card bg-navy">
+          <img src="/icon-chatgpt-v2.png" />
+          <span class="label">brand navy #1e3575</span>
+        </div>
+        <div class="bg-card bg-orange">
+          <img src="/icon-chatgpt-v2.png" />
+          <span class="label">trail orange #F97316</span>
+        </div>
+        <div class="bg-card bg-dark">
+          <img src="/icon-chatgpt-v2.png" />
+          <span class="label">dark slate-900</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <strong>Veredicto rápido:</strong> esta v2 sí está al nivel del ejemplo original. Multicolor, outline grueso, suela taqueada legible, sticker style. <br><br>
+      <strong>2 cosas a resolver antes de adoptar el set entero:</strong><br>
+      1. <strong>Es PNG raster</strong> — pesa 2 MB y se pixela al subir. Pasos: (a) regenerar a 512×512 y comprimir vía <code>squoosh</code>/<code>sharp</code> a ~30-50 KB · (b) idealmente vectorizar con <code>vector-magic</code> o <code>recraft</code> a SVG limpio editable.<br>
+      2. <strong>Fondo blanco horneado:</strong> sobre fondo navy/dark se ve "halo" rectangular. Si vas a usar en cards de cualquier color, hay que regenerar con <strong>fondo transparente</strong> en el prompt ("transparent background, no white box").
+    </div>
+  </div>
+</body>
+</html>

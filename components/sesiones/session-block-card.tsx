@@ -14,9 +14,11 @@ import {
   Trash2,
 } from 'lucide-react';
 import * as Popover from '@radix-ui/react-popover';
+import { useMemo } from 'react';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
-import type { SessionBlock } from '@/lib/data/session-editor-types';
+import type { SessionBlock, V6ExerciseNode } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
+import { BlockHeaderRow, SessionBlockTree } from './session-block-tree';
 
 const KIND_LABEL: Record<SessionBlock['kind'], string> = {
   warmup: 'Calentamiento',
@@ -47,6 +49,15 @@ export function SessionBlockCard({ block, index, total }: Props) {
   const move = useSessionEditorStore((s) => s.moveBlock);
   const duplicate = useSessionEditorStore((s) => s.duplicateBlock);
 
+  // El primer nodo top-level se promueve al header (chips interactivos);
+  // sus children + el resto de top-level nodes van al body.
+  const headerNode: V6ExerciseNode | null = block.nodes?.[0] ?? null;
+  const bodyNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => {
+    if (!block.nodes || block.nodes.length === 0) return [];
+    const [first, ...rest] = block.nodes;
+    return [...(first?.children ?? []), ...rest];
+  }, [block.nodes]);
+
   return (
     <article
       data-component-id="CMP-R012.C001-EDITOR-BlockCard"
@@ -74,7 +85,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
       />
 
       {/* Cabecera del bloque */}
-      <div className="relative flex items-center gap-2 pl-4 pr-3 py-2.5">
+      <div className="relative flex items-center gap-2 pl-4 pr-3 py-1.5">
         {/* Drag handle */}
         <span
           aria-hidden
@@ -92,44 +103,34 @@ export function SessionBlockCard({ block, index, total }: Props) {
           className="h-4 w-4 shrink-0 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] accent-[color:var(--color-primary)]"
         />
 
-        {/* Tag de tipo */}
-        <span
-          className={cn(
-            'rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em]',
-            block.kind === 'warmup' && 'bg-[color:var(--color-info)]/10 text-[color:var(--color-info)]',
-            block.kind === 'mainset' && 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]',
-            block.kind === 'block' && 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent)]',
-            block.kind === 'cooldown' && 'bg-[color:var(--color-success)]/10 text-[color:var(--color-success)]',
-            block.kind === 'rest' && 'bg-[color:var(--color-warn)]/10 text-[color:var(--color-warn)]',
-            block.kind === 'notes' && 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
-          )}
-        >
-          {KIND_LABEL[block.kind]}
-        </span>
-
-        {/* Label principal */}
-        <button
-          type="button"
-          onClick={() => toggleExpanded(block.id)}
-          className="flex flex-1 items-center justify-between gap-2 truncate text-left text-[13px] font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-primary)]"
-          aria-controls={`block-body-${block.id}`}
-        >
-          <span className="truncate">{block.label}</span>
-          <span className="flex items-center gap-1.5 text-[11px] font-normal text-[color:var(--color-text-muted)]">
-            {block.distance_m != null && `${block.distance_m.toLocaleString('es-ES')}m`}
-            {block.duration_min != null && (
-              <>
-                {block.distance_m != null && <span aria-hidden>·</span>}
-                {block.duration_min}'
-              </>
-            )}
-            {block.intensity && (
-              <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] text-[color:var(--color-text)]">
-                {block.intensity}
-              </span>
-            )}
-          </span>
-        </button>
+        {/* Label principal · interactivo (chips V6) cuando hay nodes;
+            fallback a label + métricas resumen cuando no. */}
+        {headerNode ? (
+          <BlockHeaderRow blockId={block.id} node={headerNode} />
+        ) : (
+          <button
+            type="button"
+            onClick={() => toggleExpanded(block.id)}
+            className="flex flex-1 items-center justify-between gap-2 truncate text-left text-[13px] font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-primary)]"
+            aria-controls={`block-body-${block.id}`}
+          >
+            <span className="truncate">{block.label}</span>
+            <span className="flex items-center gap-1.5 text-[11px] font-normal text-[color:var(--color-text-muted)]">
+              {block.distance_m != null && `${block.distance_m.toLocaleString('es-ES')}m`}
+              {block.duration_min != null && (
+                <>
+                  {block.distance_m != null && <span aria-hidden>·</span>}
+                  {block.duration_min}'
+                </>
+              )}
+              {block.intensity && (
+                <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] text-[color:var(--color-text)]">
+                  {block.intensity}
+                </span>
+              )}
+            </span>
+          </button>
+        )}
 
         {/* Menú acciones */}
         <Popover.Root>
@@ -202,13 +203,17 @@ export function SessionBlockCard({ block, index, total }: Props) {
           id={`block-body-${block.id}`}
           className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-4 py-3"
         >
-          {block.detail && (
+          {bodyNodes.length > 0 && (
+            <SessionBlockTree blockId={block.id} nodes={bodyNodes} />
+          )}
+
+          {!block.nodes && block.detail && (
             <p className="text-[12.5px] text-[color:var(--color-text)] leading-relaxed font-mono">
               {block.detail}
             </p>
           )}
 
-          {block.steps && block.steps.length > 0 && (
+          {!block.nodes && block.steps && block.steps.length > 0 && (
             <ul className="mt-2 flex flex-col gap-1.5 font-mono text-[12.5px] text-[color:var(--color-text)]">
               {block.steps.map((step) => (
                 <li key={step.id} className="flex gap-2">
@@ -222,7 +227,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
             </ul>
           )}
 
-          {block.groups && block.groups.length > 0 && (
+          {!block.nodes && block.groups && block.groups.length > 0 && (
             <div className="mt-2 grid gap-2 md:grid-cols-3">
               {block.groups.map((group) => (
                 <div

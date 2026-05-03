@@ -11,6 +11,7 @@ import type {
   EditorTab,
   SessionBlock,
   SessionDraft,
+  V6ExerciseNode,
 } from './session-editor-types';
 
 interface SessionEditorState {
@@ -36,6 +37,12 @@ interface SessionEditorState {
   moveBlock: (id: string, dir: -1 | 1) => void;
   duplicateBlock: (id: string) => void;
   resetBlocks: () => void;
+  /** Edición granular de un nodo del árbol V6 (zona, volumen, descanso, etc). */
+  updateNodeField: (
+    blockId: string,
+    nodeId: string,
+    patch: Partial<V6ExerciseNode>,
+  ) => void;
   /** Chat. */
   sendUserMessage: (text: string) => void;
   receiveSikuMessage: (text: string) => void;
@@ -147,6 +154,25 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
 
   resetBlocks: () =>
     set((s) => withDirty(s, { blocks: [...INITIAL_BLOCKS] })),
+
+  updateNodeField: (blockId, nodeId, patch) =>
+    set((s) => {
+      const patchNodes = (
+        nodes: ReadonlyArray<V6ExerciseNode>,
+      ): V6ExerciseNode[] =>
+        nodes.map((n) => {
+          if (n.id === nodeId) return { ...n, ...patch };
+          if (n.children && n.children.length > 0) {
+            return { ...n, children: patchNodes(n.children) };
+          }
+          return n;
+        });
+      return withDirty(s, {
+        blocks: s.draft.blocks.map((b) =>
+          b.id === blockId && b.nodes ? { ...b, nodes: patchNodes(b.nodes) } : b,
+        ),
+      });
+    }),
 
   sendUserMessage: (text) =>
     set((s) => {

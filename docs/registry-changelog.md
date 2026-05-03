@@ -4,6 +4,74 @@
 
 ---
 
+## 2026-05-03 · R012 V6 exercise tree + R016 performance refinement + doc session-schematic-model
+
+**Scope:** `R012.C001` (Session Editor SIKU · extensión modelo bloques) · `R016.C001` (Performance overview · refinement) · doc nueva.
+
+### R012 — modelo V6 jerárquico (extensión backwards-compatible)
+
+**Tipos nuevos** (`lib/data/session-editor-types.ts`):
+
+- `V6Level` — `1 | 2 | 3 | 4 | 5` (símbolos `•◦▪-›` indent 18px por nivel).
+- `V6NodeKind` — `'exercise' | 'info'` (chips de campos vs prefijo informativo).
+- `V6InfoPrefix` — `'Variación' | 'Patrón' | 'Patrón progresivo' | 'Nota' | 'Bucle continuo'`.
+- `V6RestMode` — `'d' | 'c'` (descanso pasivo `d./30''` vs ciclo total `c./1'30''`).
+- `V6ExerciseType` — `'Tec' | 'Suave' | 'Prog' | 'Sprint'` (semántica · no default).
+- `V6ExerciseNode` — nodo recursivo con campos en orden vinculante: `[Multiplicador] [Volumen] | [Estilo] | [Tipo] | [Zona] | [Material] | [Descanso] | [Ritmo]`.
+
+**Cambios sobre componentes existentes:**
+
+- `SessionBlock` ahora expone `nodes?: ReadonlyArray<V6ExerciseNode>`. Cuando está presente sustituye al renderer legacy (`detail` / `steps` / `groups` quedan deprecated · backwards-compatible · existing data sigue renderizando).
+- `INITIAL_BLOCKS` (mocks) extendido con árboles V6 fieles a SIKU prompt (natación con bloques múltiples Crol/Esp/PB/Pal · variaciones · patrones progresivos).
+- Store sin cambios de API: mismo `updateBlock` muta `nodes` indirectamente.
+
+**Componente nuevo:**
+
+- `CMP-R012.C001-EDITOR-BlockTree` (`frontend/components/sesiones/session-block-tree.tsx`) — renderer recursivo de `V6ExerciseNode`. Símbolos por nivel + chips por campo (multiplier · volume · style · zone · material · rest · pace) + prefijos info en italic. Tokens-only.
+
+**Doc canónica nueva:**
+
+- `frontend/docs/SESSION_SCHEMATIC_MODEL.md` (v1.0 · 2026-05-03) — modelo de datos completo:
+  - §1 Capa relacional PostgreSQL hot path (`sessions`, `session_summary_*`, `session_payloads` JSONB, `workout_drafts` cold path).
+  - §1.2 Capas A/B/C del JSONB `session_payloads.payload` (meta · timelines segmentados · arrays paralelos densos).
+  - §1.3 IR (Intermediate Representation) AST jerárquico.
+  - §2 Notación visual SIKU V4/V5 (símbolos, orden de campos, defaults que sí/no se imprimen).
+  - §3 4 vistas canónicas (V1 calendar card · V2 ficha completa · V3 timeline ejecución · V4 coach editor).
+  - §4 Especialización por deporte (módulos estancos combinables).
+  - §5 Estados de la sesión (máquina draft→planned→live→completed).
+  - §6 Roadmap producción Next.js (componentes, contratos, MSW handlers).
+
+**Prototipo HTML:**
+
+- `frontend/prototypes/R012_session_schematic_v1.html` — prototipo navegable de las 4 vistas con datos sintéticos (referencia visual para Pedri/Carles).
+
+### R016 — Performance overview refinement
+
+**`performance-page.tsx` +295 líneas:**
+
+- Best efforts × deporte expandidos con grid horizontal + iconos custom.
+- Adherencia donut con segments token (color-success/warn según %).
+- Tooltips PMC mejorados (CTL/ATL/TSB/TSS día hover).
+- Period switcher refactor (7d/28d/90d/6m/1y/all/custom · query state).
+- Charts SVG in-house pulidos (NO recharts/D3).
+
+**`performance-mocks.ts` +140 líneas:**
+
+- Datasets best-efforts complementados (5 deportes × N marcas).
+- Achievements adicionales (medallas SVG inline).
+
+**Sin nuevas Stories JIRA** — son refinements bajo TV-344/345/346 ya existentes (Borrador). Anotación en TV-344 con delta.
+
+### Sync
+
+- `registry.json` v0.13.0 → **v0.13.1** · entrada `R012.C001` actualizada (componente `CMP-R012.C001-EDITOR-BlockTree` añadido · notes V6 · status `v6-tree-2026-05-03`).
+- `registry.json._meta.related.session_schematic_model` → `./SESSION_SCHEMATIC_MODEL.md`.
+- `R012_DOSSIER.md` §8 nueva (Modelo V6) + §1 composición tree actualizada + §7 referencia SESSION_SCHEMATIC_MODEL.md.
+- `TrainingView_Frontend_Registry.xlsx` regenerado (`scripts/create_registry_xlsx.py`).
+- JIRA: TV-342 + TV-338 descriptions actualizadas con scope V6 · nueva Story V6 bajo TV-338 · comment TV-344 con delta.
+
+---
+
 ## 2026-05-01 · R011 3-lane calendar + chart restructure + reorderable stack
 
 **Scope:** `R011.C001` (Calendar) · `R011.C002` (Activities Catalog) · `R013.C001` (Seasons Editor)

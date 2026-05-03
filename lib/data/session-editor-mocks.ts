@@ -119,8 +119,25 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
   {
     id: 'b-warmup',
     kind: 'warmup',
-    label: '800m · Z1a · Material: Pull / Tabla',
-    detail: '2× (200m Crol / 100m pies / 100m pullboy)',
+    label: '800m · Z1 · Pull/Tabla',
+    nodes: [
+      {
+        id: 'wu-1',
+        level: 1,
+        kind: 'exercise',
+        volume: '800m',
+        zone: 'Z1',
+        children: [
+          {
+            id: 'wu-1-pat',
+            level: 2,
+            kind: 'info',
+            prefix: 'Patrón',
+            text: '(200m Crol / 100m PiesCrol+Tab / 100m PB) ×2',
+          },
+        ],
+      },
+    ],
     expanded: true,
     selected: false,
     duration_min: 14,
@@ -130,11 +147,28 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
   {
     id: 'b-main-1',
     kind: 'mainset',
-    label: '12×100m · Impares: 4 Estilos / Pares: Crol',
-    steps: [
-      { id: 's-1-1', label: '(1º-4º) · Z1 · d./10″' },
-      { id: 's-1-2', label: '(5º-10º) · Z2 · d./20″' },
-      { id: 's-1-3', label: '(11º-12º) · Z3 · d./30″' },
+    label: '12×100m · Impares: Estilos / Pares: Crol',
+    nodes: [
+      {
+        id: 'm1-1',
+        level: 1,
+        kind: 'exercise',
+        multiplier: '12x',
+        volume: '100m',
+        children: [
+          {
+            id: 'm1-1-var',
+            level: 2,
+            kind: 'info',
+            prefix: 'Variación',
+            children: [
+              { id: 'm1-1-var-a', level: 3, kind: 'exercise', text: '[1º-4º]', style: 'Estilos', zone: 'Z1', rest: { mode: 'd', value: "10''" } },
+              { id: 'm1-1-var-b', level: 3, kind: 'exercise', text: '[5º-10º]', style: 'Crol', zone: 'Z2', rest: { mode: 'd', value: "20''" } },
+              { id: 'm1-1-var-c', level: 3, kind: 'exercise', text: '[11º-12º]', style: 'Crol', zone: 'Z3', rest: { mode: 'd', value: "30''" } },
+            ],
+          },
+        ],
+      },
     ],
     expanded: true,
     selected: false,
@@ -146,29 +180,47 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
     id: 'b-main-2',
     kind: 'block',
     label: '3× Bloques · Crol · d./1′',
-    groups: [
+    nodes: [
       {
-        id: 'g-1',
-        label: '1º Bloque',
-        steps: [
-          { id: 'g1-1', label: '4×100m · Z2b · 1\'40″ · d./30″' },
-          { id: 'g1-2', label: '1×50m · Z0' },
-        ],
-      },
-      {
-        id: 'g-2',
-        label: '2º Bloque',
-        steps: [
-          { id: 'g2-1', label: '4×100m · Z3a · 1\'35″ · d./35″' },
-          { id: 'g2-2', label: '1×50m · Z0' },
-        ],
-      },
-      {
-        id: 'g-3',
-        label: '3º Bloque',
-        steps: [
-          { id: 'g3-1', label: '4×100m · Z3b · 1\'30″ · d./40″' },
-          { id: 'g3-2', label: '1×50m · Z0' },
+        id: 'm2-root',
+        level: 1,
+        kind: 'exercise',
+        multiplier: '3x',
+        rest: { mode: 'd', value: "1'" },
+        children: [
+          {
+            id: 'm2-b1',
+            level: 2,
+            kind: 'info',
+            prefix: 'Variación',
+            text: '1º BLOQUE',
+            children: [
+              { id: 'm2-b1-1', level: 3, kind: 'exercise', multiplier: '4x', volume: '100m', style: 'Crol', zone: 'Z2', rest: { mode: 'd', value: "30''" }, pace: "1'40/100" },
+              { id: 'm2-b1-2', level: 3, kind: 'exercise', volume: '50m', zone: 'Z0' },
+            ],
+          },
+          {
+            id: 'm2-b2',
+            level: 2,
+            kind: 'info',
+            prefix: 'Variación',
+            text: '2º BLOQUE',
+            children: [
+              { id: 'm2-b2-1', level: 3, kind: 'exercise', multiplier: '4x', volume: '100m', style: 'Crol', zone: 'Z3', rest: { mode: 'd', value: "35''" }, pace: "1'35/100" },
+              { id: 'm2-b2-2', level: 3, kind: 'exercise', volume: '50m', zone: 'Z0' },
+            ],
+          },
+          {
+            id: 'm2-b3',
+            level: 2,
+            kind: 'info',
+            prefix: 'Variación',
+            text: '3º BLOQUE',
+            children: [
+              { id: 'm2-b3-1', level: 3, kind: 'exercise', multiplier: '4x', volume: '100m', style: 'Crol', zone: 'Z4', rest: { mode: 'd', value: "40''" }, pace: "1'30/100" },
+              { id: 'm2-b3-2', level: 3, kind: 'exercise', volume: '50m', zone: 'Z0' },
+            ],
+          },
         ],
       },
     ],
@@ -182,6 +234,19 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
     id: 'b-cooldown',
     kind: 'cooldown',
     label: '200m · Z0 · Regenerativo',
+    nodes: [
+      {
+        id: 'cd-1',
+        level: 1,
+        kind: 'exercise',
+        volume: '200m',
+        exerciseType: 'Suave',
+        zone: 'Z0',
+        children: [
+          { id: 'cd-1-note', level: 2, kind: 'info', prefix: 'Nota', text: 'Respiración controlada · recuperación completa' },
+        ],
+      },
+    ],
     expanded: false,
     selected: false,
     duration_min: 4,

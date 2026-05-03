@@ -327,6 +327,146 @@ export const INTENSITY_PROFILES: IntensityProfile[] = [
   },
 ];
 
+// ─── Zone matrix multi-métrica por deporte ──────────────────────────────────
+// Cada deporte define qué columnas (métricas) componen su tabla de zonas y
+// qué valor concreto representa cada zona en cada columna. Esto sustituye
+// al modelo "una tabla por métrica" del legacy `ZONE_SETS_BY_SPORT`.
+
+export interface ZoneMatrixMetric {
+  /** Clave única para casar con `row.values[metric.key]`. */
+  key: string;
+  /** Etiqueta corta (header de columna). */
+  label: string;
+  /** Unidad mostrada en el header (/km, lpm, spm, W, …). */
+  unit?: string;
+  /** Pista al usuario. */
+  hint?: string;
+  /** Anclaje (ej. "Threshold pace 4:08 /km") — info contextual. */
+  anchor?: string;
+  /** Cuándo el valor menor es mejor (pace running) — para tinte UX futuro. */
+  invertScale?: boolean;
+}
+
+export interface ZoneMatrixRow {
+  id: string;
+  shortLabel: string;
+  label: string;
+  colorVar: string;
+  description?: string;
+  /** Mapa metric.key → string con el rango formateado. */
+  values: Record<string, string>;
+}
+
+export interface SportZoneMatrix {
+  sport: SportSlug;
+  metrics: ZoneMatrixMetric[];
+  rows: ZoneMatrixRow[];
+}
+
+export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> = {
+  running: {
+    sport: 'running',
+    metrics: [
+      { key: 'pace', label: 'Ritmo', unit: '/km', anchor: 'Threshold 4:08 /km', invertScale: true },
+      { key: 'hr', label: 'FC', unit: 'lpm', anchor: 'FC máx 188 lpm' },
+      { key: 'cad', label: 'Cadencia', unit: 'spm', anchor: 'Óptimo 175 spm' },
+      { key: 'pwr', label: 'Potencia', unit: 'W', anchor: 'Threshold 245 W' },
+    ],
+    rows: [
+      {
+        id: 'r-z1',
+        shortLabel: 'E',
+        label: 'Z1 · Easy',
+        description: 'Recuperación activa',
+        colorVar: 'oklch(70% 0.10 220)',
+        values: { pace: '> 5:30', hr: '< 113', cad: '160-170', pwr: '< 175' },
+      },
+      {
+        id: 'r-z2',
+        shortLabel: 'M',
+        label: 'Z2 · Marathon',
+        description: 'Aeróbico extensivo',
+        colorVar: 'oklch(72% 0.13 145)',
+        values: { pace: '4:55 → 5:30', hr: '113 → 132', cad: '165-175', pwr: '175 → 220' },
+      },
+      {
+        id: 'r-z3',
+        shortLabel: 'T',
+        label: 'Z3 · Threshold',
+        description: 'Umbral lactato',
+        colorVar: 'oklch(80% 0.15 90)',
+        values: { pace: '4:25 → 4:55', hr: '132 → 150', cad: '170-180', pwr: '220 → 260' },
+      },
+      {
+        id: 'r-z4',
+        shortLabel: 'I',
+        label: 'Z4 · Interval',
+        description: 'VO₂max',
+        colorVar: 'oklch(70% 0.18 40)',
+        values: { pace: '4:00 → 4:25', hr: '150 → 169', cad: '175-185', pwr: '260 → 310' },
+      },
+      {
+        id: 'r-z5',
+        shortLabel: 'R',
+        label: 'Z5 · Repetition',
+        description: 'Velocidad / economía',
+        colorVar: 'oklch(58% 0.22 25)',
+        values: { pace: '< 4:00', hr: '> 169', cad: '> 180', pwr: '> 310' },
+      },
+    ],
+  },
+  cycling: {
+    sport: 'cycling',
+    metrics: [
+      { key: 'pace', label: 'Ritmo', unit: 'min/km', anchor: 'Velocidad expresada como pace · mm:ss', invertScale: true },
+      { key: 'pwr', label: 'Potencia', unit: 'W', anchor: 'FTP 268 W' },
+      { key: 'hr', label: 'FC', unit: 'lpm', anchor: 'FC umbral 172 lpm' },
+      { key: 'cad', label: 'Cadencia', unit: 'rpm', anchor: 'Óptimo 90 rpm' },
+    ],
+    rows: [
+      { id: 'c-z1', shortLabel: 'AR', label: 'Z1 · Active Recovery', colorVar: 'oklch(70% 0.10 220)', values: { pace: '> 2:24', pwr: '< 147', hr: '< 139', cad: '70-80' } },
+      { id: 'c-z2', shortLabel: 'EN', label: 'Z2 · Endurance', colorVar: 'oklch(72% 0.13 145)', values: { pace: '2:00 → 2:24', pwr: '150 → 201', hr: '141 → 151', cad: '80-95' } },
+      { id: 'c-z3', shortLabel: 'TE', label: 'Z3 · Tempo', colorVar: 'oklch(78% 0.15 110)', values: { pace: '1:46 → 2:00', pwr: '203 → 241', hr: '153 → 160', cad: '85-95' } },
+      { id: 'c-z4', shortLabel: 'LT', label: 'Z4 · Threshold', colorVar: 'oklch(80% 0.16 80)', values: { pace: '1:35 → 1:46', pwr: '244 → 281', hr: '162 → 181', cad: '90-100' } },
+      { id: 'c-z5', shortLabel: 'V', label: 'Z5 · VO₂max', colorVar: 'oklch(70% 0.18 40)', values: { pace: '1:26 → 1:35', pwr: '284 → 322', hr: '> 182', cad: '95-105' } },
+      { id: 'c-z6', shortLabel: 'A', label: 'Z6 · Anaerobic', colorVar: 'oklch(60% 0.21 25)', values: { pace: '1:15 → 1:26', pwr: '324 → 402', hr: '— máx', cad: '100-110' } },
+      { id: 'c-z7', shortLabel: 'N', label: 'Z7 · Neuromuscular', colorVar: 'oklch(48% 0.20 15)', values: { pace: '< 1:15', pwr: '> 405', hr: '— máx', cad: '> 110' } },
+    ],
+  },
+  swimming: {
+    sport: 'swimming',
+    metrics: [
+      { key: 'pace', label: 'Ritmo', unit: '/100m', anchor: 'CSS 1:32 /100m', invertScale: true },
+      { key: 'hr', label: 'FC', unit: 'lpm', anchor: 'FC máx 178 lpm' },
+      { key: 'stroke', label: 'Brazadas', unit: '/25m', anchor: 'Óptimo 20-22' },
+      { key: 'swolf', label: 'SWOLF', anchor: 'Objetivo 36' },
+    ],
+    rows: [
+      { id: 's-z1', shortLabel: 'E', label: 'Z1 · Easy', description: 'Técnica · soltura', colorVar: 'oklch(70% 0.10 220)', values: { pace: '> 1:55', hr: '< 124', stroke: '18-22', swolf: '< 38' } },
+      { id: 's-z2', shortLabel: 'EN', label: 'Z2 · Endurance', colorVar: 'oklch(72% 0.13 175)', values: { pace: '1:42 → 1:55', hr: '124 → 142', stroke: '20-23', swolf: '38 → 42' } },
+      { id: 's-z3', shortLabel: 'TH', label: 'Z3 · Threshold', description: 'Umbral CSS', colorVar: 'oklch(80% 0.15 90)', values: { pace: '1:32 → 1:42', hr: '142 → 160', stroke: '21-24', swolf: '42 → 46' } },
+      { id: 's-z4', shortLabel: 'V', label: 'Z4 · VO₂max', colorVar: 'oklch(70% 0.18 40)', values: { pace: '1:23 → 1:32', hr: '160 → 169', stroke: '22-26', swolf: '46 → 50' } },
+      { id: 's-z5', shortLabel: 'S', label: 'Z5 · Sprint', colorVar: 'oklch(58% 0.22 25)', values: { pace: '< 1:23', hr: '> 169', stroke: '24-28', swolf: '> 50' } },
+    ],
+  },
+  triathlon: {
+    sport: 'triathlon',
+    metrics: [
+      { key: 'pace_run', label: 'Ritmo run', unit: '/km', invertScale: true },
+      { key: 'pwr_bike', label: 'Pot. bici', unit: 'W' },
+      { key: 'pace_swim', label: 'Pace swim', unit: '/100m', invertScale: true },
+      { key: 'hr', label: 'FC', unit: 'lpm' },
+    ],
+    rows: [
+      { id: 't-z1', shortLabel: 'E', label: 'Z1 · Easy', colorVar: 'oklch(70% 0.10 220)', values: { pace_run: '> 5:30', pwr_bike: '< 147', pace_swim: '> 1:55', hr: '< 113' } },
+      { id: 't-z2', shortLabel: 'EN', label: 'Z2 · Endurance', colorVar: 'oklch(72% 0.13 145)', values: { pace_run: '4:55 → 5:30', pwr_bike: '150 → 201', pace_swim: '1:42 → 1:55', hr: '113 → 132' } },
+      { id: 't-z3', shortLabel: 'TH', label: 'Z3 · Threshold', colorVar: 'oklch(80% 0.15 90)', values: { pace_run: '4:25 → 4:55', pwr_bike: '244 → 281', pace_swim: '1:32 → 1:42', hr: '132 → 150' } },
+      { id: 't-z4', shortLabel: 'V', label: 'Z4 · VO₂max', colorVar: 'oklch(70% 0.18 40)', values: { pace_run: '4:00 → 4:25', pwr_bike: '284 → 322', pace_swim: '1:23 → 1:32', hr: '150 → 169' } },
+      { id: 't-z5', shortLabel: 'R', label: 'Z5 · Repetition', colorVar: 'oklch(58% 0.22 25)', values: { pace_run: '< 4:00', pwr_bike: '> 405', pace_swim: '< 1:23', hr: '> 169' } },
+    ],
+  },
+};
+
 // ─── Sport profile (FTP, FTHR, CSS, VDOT, ...) ──────────────────────────────
 export interface SportProfileField {
   key: string;

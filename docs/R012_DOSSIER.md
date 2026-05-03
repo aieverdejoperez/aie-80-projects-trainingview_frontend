@@ -11,7 +11,7 @@
 
 | Frame | Ruta | Página | Estado |
 |---|---|---|---|
-| `R012.C001` | `/planning/sesiones/editor` | `PAGE-R012.C001-session-editor` | implemented 2026-05-03 |
+| `R012.C001` | `/planning/sesiones/editor` | `PAGE-R012.C001-session-editor` | implemented 2026-05-03 + v6-tree-2026-05-03 |
 | `R012.C002` | `/planning/sesiones/editor/templates` | TBD (plantillas SIKU pre-generadas) | placeholder_deferred |
 | `R012.C003` | `/planning/sesiones/editor/exports` | TBD (exportar TCX/FIT/PDF) | placeholder_deferred |
 
@@ -54,7 +54,9 @@ PAGE-R012.C001-session-editor (page.tsx wrapper)
     │           │   ├── Header (título + totales duración/distancia)
     │           │   ├── SessionBlockCard × N
     │           │   │   ├── Header (checkbox + label + acciones)
-    │           │   │   └── Body (detail · steps · groups · preview)
+    │           │   │   └── Body
+    │           │   │       ├── SessionBlockTree (si block.nodes V6 presente · NEW 2026-05-03)
+    │           │   │       └── Legacy (detail · steps · groups · preview · deprecated · backwards-compat)
     │           │   └── ComposerAddBlock (kind chips: warmup/mainset/block/cooldown/rest/notes)
     │           └── tab≠training → SessionTabPlaceholder
     │               ├── icon · title · description · bullets
@@ -164,14 +166,15 @@ Ningún componente embebe datos. Todo pasa por:
 
 **Epic:** [TV-338](https://trainingview.atlassian.net/browse/TV-338) — `/planning/sesiones   --->   (Listado + editor SIKU + biblioteca personal)`.
 
-**Stories** (4 hermanas planas bajo TV-338, cross-stack):
+**Stories** (5 hermanas planas bajo TV-338, cross-stack):
 
 | Story | Resumen | Subtareas fe+be |
 |---|---|---|
 | [TV-340](https://trainingview.atlassian.net/browse/TV-340) | Layout 2-col + Header + SportProfileBar + Tabs + Kebab | [TV-347](https://trainingview.atlassian.net/browse/TV-347) (fe) blocks [TV-348](https://trainingview.atlassian.net/browse/TV-348) (be) |
 | [TV-341](https://trainingview.atlassian.net/browse/TV-341) | Chat SIKU + generate flow · POST /siku/sessions/generate | [TV-349](https://trainingview.atlassian.net/browse/TV-349) (fe) blocks [TV-350](https://trainingview.atlassian.net/browse/TV-350) (be) |
-| [TV-342](https://trainingview.atlassian.net/browse/TV-342) | Structure panel + 6 block kinds + BlockCard editor | [TV-351](https://trainingview.atlassian.net/browse/TV-351) (fe) blocks [TV-352](https://trainingview.atlassian.net/browse/TV-352) (be) |
+| [TV-342](https://trainingview.atlassian.net/browse/TV-342) | Structure panel + 6 block kinds + BlockCard editor (+ V6 extension scope) | [TV-351](https://trainingview.atlassian.net/browse/TV-351) (fe) blocks [TV-352](https://trainingview.atlassian.net/browse/TV-352) (be) |
 | [TV-343](https://trainingview.atlassian.net/browse/TV-343) | Refine flow + Save draft + integración calendar R011 | [TV-353](https://trainingview.atlassian.net/browse/TV-353) (fe) blocks [TV-354](https://trainingview.atlassian.net/browse/TV-354) (be) |
+| [TV-361](https://trainingview.atlassian.net/browse/TV-361) **(NEW 2026-05-03)** | V6 exercise tree · jerarquía 5 niveles · símbolos •◦▪-› · doc + prototipo | TV-362 (fe · pendiente crear) |
 
 Cada Story tiene `parent=TV-338`. Cada Subtarea tiene `parent=Story`. Cross-stack vía link `Blocks` (frontend → backend) según regla CLAUDE.md §8.
 
@@ -199,11 +202,97 @@ Cada Story tiene `parent=TV-338`. Cada Subtarea tiene `parent=Story`. Cross-stac
 - **PRD:** `TrainingView_PRD.docx` §3.X (sección SIKU + Session Generator).
 - **UIUX Spec:** `TrainingView_UIUX_Master_Spec.docx` §17 (Session Editor).
 - **Q&A canónicas:** `Preguntas_Skills_old.docx` (sobrescriben PRD/UIUX si divergen).
-- **Registry SSoT:** `frontend/docs/registry.json` v0.13.0 → entrada `frames.R012.C001`.
-- **Changelog operativo:** `frontend/docs/registry-changelog.md` § 2026-05-03.
+- **Registry SSoT:** `frontend/docs/registry.json` v0.13.1 → entrada `frames.R012.C001`.
+- **Changelog operativo:** `frontend/docs/registry-changelog.md` § 2026-05-03 (entry V6 superior + entry session-editor inicial).
+- **Modelo de datos canónico (V6):** `frontend/docs/SESSION_SCHEMATIC_MODEL.md` — capas A/B/C JSONB · IR jerárquico · 4 vistas · roadmap. Prototipo `frontend/prototypes/R012_session_schematic_v1.html`.
 - **Contracts spec:** `frontend/docs/FRONT_API_CONTRACTS.md`.
 - **Schema IDs:** `frontend/docs/FRONTEND_ID_SCHEMA.md`.
 - **JIRA naming:** `frontend/docs/JIRA_TASK_SPEC.md` §3 (regla 2026-05-02).
 - **Sport icons:** `frontend/docs/SPORT_ICONS.md` (los iconos de deporte en SportProfileBar consumen `<ActivityIcon>`).
 - **Theme tokens:** `frontend/docs/THEME_TOKEN_COMPLIANCE.md` (NUNCA hex literales en este editor).
 - **Figma:** fileKey `YYxnM1ZL3VM9VXW3c0NPYj` · página `1 — App Principal` · frame R012.C001 (figma_node TBD).
+
+---
+
+## §8 Modelo V6 — extensión jerárquica de bloques (NEW 2026-05-03)
+
+**Scope:** extensión backwards-compatible del renderer de bloques. `SessionBlock` ahora soporta opcionalmente `nodes: V6ExerciseNode[]` con jerarquía 5 niveles fiel a la notación SIKU del prompt V6 / Manual v5.0.
+
+### §8.1 Símbolos jerárquicos (vinculantes)
+
+| Nivel | Símbolo | Indent | Token color | Semántica típica |
+|---|---|---|---|---|
+| 1 | `•` | 0 | `--navy` | Bloque |
+| 2 | `◦` | 18px | `--navy` | Serie |
+| 3 | `▪` | 36px | `--teal` | Repetición |
+| 4 | `–` | 54px | `--ink-muted` | Ejercicio |
+| 5 | `›` | 72px | `--ink-faint` italic | Nota / refinamiento |
+
+**Regla:** la jerarquía se expresa **sólo** mediante símbolos + indentación + multiplicadores. **PROHIBIDO** escribir literalmente "Bloque", "Serie", "Repetición".
+
+### §8.2 Orden de campos (siempre el mismo, intermedios opcionales)
+
+```
+[Multiplicador] [Volumen] | [Estilo] | [Tipo] | [Zona] | [Material] | [Descanso] | [Ritmo|Potencia]
+```
+
+Ejemplos:
+
+```
+8×100m | Esp | Tec | Z2 | Pal+Tub | d./30'' | Ritmo: 1:40/100
+4×10' | Z4 | 88-94% FTP | d./5' Z1
+500m | Z1
+```
+
+### §8.3 Defaults que NO se imprimen
+
+- Estilo Crol simple (sin mezcla).
+- Sin material.
+- Piscina 25m.
+
+### §8.4 Tipos canónicos
+
+```ts
+type V6Level = 1 | 2 | 3 | 4 | 5;
+type V6NodeKind = 'exercise' | 'info';
+type V6InfoPrefix = 'Variación' | 'Patrón' | 'Patrón progresivo' | 'Nota' | 'Bucle continuo';
+type V6RestMode = 'd' | 'c';                          // d./pasivo · c./ciclo total
+type V6ExerciseType = 'Tec' | 'Suave' | 'Prog' | 'Sprint';
+
+interface V6ExerciseNode {
+  id: string;
+  level: V6Level;
+  kind: V6NodeKind;
+  multiplier?: string;       // "8x", "3x"
+  volume?: string;           // "100m", "30''", "45'"
+  style?: string;            // "Crol", "Esp+PB", "PiesCrol+Tab"
+  exerciseType?: V6ExerciseType;
+  zone?: string;             // "Z1".."Z5", "Z2-Z4", "Z3b"
+  material?: ReadonlyArray<string>;
+  rest?: { mode: V6RestMode; value: string };
+  pace?: string;             // "1:35/100"
+  prefix?: V6InfoPrefix;     // sólo info nodes
+  text?: string;             // sólo info nodes
+  children?: ReadonlyArray<V6ExerciseNode>;
+}
+```
+
+### §8.5 Componente render
+
+`CMP-R012.C001-EDITOR-BlockTree` (`frontend/components/sesiones/session-block-tree.tsx`) — recursivo. Cuando `SessionBlock.nodes` está presente, `SessionBlockCard` renderiza `<SessionBlockTree nodes={block.nodes} />` y omite el renderer legacy. Cuando `nodes` es `undefined`, sigue el renderer legacy (`detail` / `steps` / `groups`). Backwards-compatible al 100%.
+
+### §8.6 Referencias canónicas
+
+- **Doc maestra:** `frontend/docs/SESSION_SCHEMATIC_MODEL.md` v1.0 (modelo PostgreSQL · capas JSONB A/B/C · IR · notación · 4 vistas · roadmap).
+- **Prototipo HTML:** `frontend/prototypes/R012_session_schematic_v1.html` (4 vistas navegables con datos sintéticos).
+- **Fuentes vinculantes:** `Prompt_Entrenamiento_V4_Corregido.md` (notación SIKU canónica) · `X. Sesión de Entrenamiento.docx` (manual técnico v5.0) · `chat_Descripcion_Sesiones.docx` (decisiones Marti) · `0X__1. Listado de Informacion.docx` §11 (PRD).
+
+### §8.7 Open questions V6
+
+| ID | Pregunta | Owner | Prioridad |
+|---|---|---|---|
+| OQ-R012-V6-01 | Editor inline de chips V6 (multiplier, volume, zone, material) — UX TBD | UX | P1 |
+| OQ-R012-V6-02 | Compilador IR → C_dense plan[] (desnormalización para timeline V3) — backend job | backend | P1 |
+| OQ-R012-V6-03 | Validador zonas/material vs `intensity_profile_id` + `equipment_profile_id` de la sesión | frontend | P2 |
+| OQ-R012-V6-04 | Drag-and-drop entre niveles (subir/bajar nivel del nodo) | UX | P2 |
+| OQ-R012-V6-05 | Persistencia `node_id` estable en refines SIKU para preservar referencias chat | frontend | P1 |
