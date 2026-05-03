@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "version": "0.12.0",
-    "updated_at": "2026-05-02",
+    "version": "0.13.0",
+    "updated_at": "2026-05-03",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
     "related": {
@@ -15,6 +15,9 @@
       "r001_gaps": "./R001_DOSSIER_GAPS.md",
       "jira_plan_r001": "./R001_JIRA_PLAN.md",
       "r002_dossier": "./R002_DOSSIER.md",
+      "r011_dossier": "./R011_DOSSIER.md",
+      "r012_dossier": "./R012_DOSSIER.md",
+      "registry_changelog": "./registry-changelog.md",
       "jira_route_epics": "./JIRA_ROUTE_EPICS.md"
     },
     "brand_variant": {
@@ -28,6 +31,11 @@
       }
     },
     "changelog": [
+      {
+        "date": "2026-05-03",
+        "type": "feat-r012-session-editor-siku + feat-r016-performance + sync-integral",
+        "summary": "R012.C001 Session Editor SIKU completo (`/planning/sesiones/editor`): 8 componentes en `components/sesiones/` (PAGE-R012.C001-session-editor + EDITOR-Header + EDITOR-Tabs + EDITOR-StructurePanel + EDITOR-BlockCard + EDITOR-TabPlaceholder + EDITOR-SportProfileBar + CHAT-Panel) + Zustand store `session-editor-store.ts` + types `session-editor-types.ts` + mocks `session-editor-mocks.ts`. Layout 2-col desktop: Chat SIKU izq (interlocución cross-tab) + RightPanel der (Tabs Training/Activity/Exercises/Tracks/Report con underline animado + kebab overflow). StructurePanel = lista SessionBlockCard editable (warmup/mainset/block/cooldown/rest/notes) con steps y groups + composer. Contract Zod nuevo `lib/api/contracts/r012-siku.contract.ts` (SessionDraft + SessionBlock + SikuGenerate/Refine + SaveSession). · R016.C001 Performance overview (`/planning/performance`) implementado (606 líneas mocks): 4 tabs (Rendimiento/Zonas y perfil/Objetivos/Logros) · charts SVG in-house (PMC CTL/ATL/TSB · evolution series · weekly series · adherencia · best efforts × deporte · zone distribution · streak) · KPI bands · achievements · goals editor. Mock store `lib/data/performance-mocks.ts`. CORRECCIÓN: route `/planning/performance` mapeada incorrectamente como R012 → ahora R016 (bloque PRD canónico). · Icon `CMP-ICN-TrailShoe` añadido. · Doctrina API-ready conservada (sin mocks inline en componentes; todo pasa por mocks tipados o contract Zod). Tokens-only (THEME_TOKEN_COMPLIANCE)."
+      },
       {
         "date": "2026-05-02",
         "type": "feat-sport-icons-system + cross-app-sync + new-session-modal-symmetric",
@@ -90,9 +98,10 @@
       "/planning/calendario": "PAGE-R011.C001-calendar-default (implemented 2026-05-01 · drag&drop reschedule + new-session-modal 2-step + weekly-summary + planning-chart + season-roadmap + reorderable-panels)",
       "/planning/actividades": "PAGE-R011.C002-activities-catalog (implemented 2026-05-01 · 70 actividades en 5 categorías + search + nav lateral sticky + golden-ratio colors + return-to-calendar query state)",
       "/planning/sesiones": "PAGE-R011.C010-sessions-list (implemented · listado sesiones planificadas)",
+      "/planning/sesiones/editor": "PAGE-R012.C001-session-editor (implemented 2026-05-03 · editor SIKU 2-col chat+structure · 5 tabs Training/Activity/Exercises/Tracks/Report · contract Zod r012-siku.contract.ts · Zustand session-editor-store · 8 componentes en components/sesiones/)",
       "/planning/biblioteca": "PAGE-R011.C020-library (implemented · biblioteca personal: mis sesiones · favoritas · compartidas coach · plantillas SIKU)",
       "/planning/temporadas": "PAGE-R013.C001-seasons-editor (implemented 2026-04-30 · planning seasons editor + R013 contract Zod)",
-      "/planning/performance": "PAGE-R012.C001-performance-overview (implemented · widgets agregados rendimiento)",
+      "/planning/performance": "PAGE-R016.C001-performance-overview (implemented 2026-05-03 · 4 tabs Rendimiento/Zonas/Objetivos/Logros · SVG charts in-house · PMC CTL-ATL-TSB · streak · achievements · goals editor · mocks performance-mocks.ts · CORRECCIÓN: antes mal mapeado R012 → bloque canónico PRD es R016)",
       "/planning/mi-equipo": "PAGE-R014.C001-my-team (implemented · gestión equipo atleta-coach)",
       "/planning/mis-coaches": "PAGE-R014.C010-my-coaches (implemented · directorio coaches activos)",
       "/monitoring/*": "R018-R022 — pending",
@@ -1538,6 +1547,58 @@
       "status": "fase-4-implemented-2026-05-01",
       "notes": "Catálogo derivado del modal nueva sesión: 5 categorías (Actividades deportivas · Salud y fitness · Sesiones profesionales · Recuperación y bienestar · Alimentación y nutrición). 70 actividades con color único distribuido golden-ratio (137.508° hue + L/C rotación) vía Map module-level ACTIVITY_COLOR_BY_ID en OKLCH. CMP-R011.C002-ACT-Card refactor 2026-05-01 a layout horizontal compacto (~41px alt vs 100-120px previo · border-left 2px + icon tint con color único · sin etiquetas facet · sin footer hover). ActivitiesCatalogPage usa useSearchParams() para leer `date`+`from`; subtítulo contextual; helper `formatReturnDate(iso)`; `calendarHref` preserva fecha en botón Volver. Query params: ?date=YYYY-MM-DD&from=calendar para devolución con pre-selección. Mapping a ActivityType del calendar-store en lib/data/activities-catalog.ts."
     },
+    "R012.C001": {
+      "name": "Planning/Session Editor SIKU — editor sesión individualizada con chat IA + estructura editable",
+      "page": "PAGE-R012.C001-session-editor",
+      "file": "app/(app)/planning/sesiones/editor/page.tsx",
+      "components": [
+        "CMP-R012.C001-EDITOR-Header",
+        "CMP-R012.C001-EDITOR-SportProfileBar",
+        "CMP-R012.C001-EDITOR-Tabs",
+        "CMP-R012.C001-EDITOR-RightPanel",
+        "CMP-R012.C001-EDITOR-StructurePanel",
+        "CMP-R012.C001-EDITOR-BlockCard",
+        "CMP-R012.C001-EDITOR-TabPlaceholder",
+        "CMP-R012.C001-CHAT-Panel"
+      ],
+      "apis": [
+        "API-POST-siku-generate (deferred · contract r012-siku.contract.ts SikuGenerateRequest/Response)",
+        "API-POST-siku-refine (deferred · contract SikuRefineRequest/Response)",
+        "API-POST-sessions-save (deferred · contract SaveSessionRequest/Response)"
+      ],
+      "mocks": [
+        "MOCK-r012-siku-generate-success",
+        "MOCK-r012-siku-refine-success",
+        "MOCK-session-editor-default-draft",
+        "MOCK-session-editor-athletes",
+        "MOCK-session-editor-seasons",
+        "MOCK-session-editor-sport-options",
+        "MOCK-session-editor-intensity-profiles",
+        "MOCK-session-editor-material-profiles"
+      ],
+      "flows": [
+        "FLW-R012.C001-siku-generate-session",
+        "FLW-R012.C001-siku-refine-blocks",
+        "FLW-R012.C001-edit-block-structure",
+        "FLW-R012.C001-tab-switch",
+        "FLW-R012.C001-save-draft"
+      ],
+      "jira": [
+        "TV-338 (Epic /planning/sesiones)",
+        "TV-340 (Story Layout 2-col + Header + SportProfileBar + Tabs)",
+        "TV-341 (Story Chat SIKU + generate flow)",
+        "TV-342 (Story Structure panel + 6 block kinds + BlockCard)",
+        "TV-343 (Story Refine + Save + integración calendar)",
+        "TV-347/TV-348 (Subtareas Story TV-340 fe+be)",
+        "TV-349/TV-350 (Subtareas Story TV-341 fe+be)",
+        "TV-351/TV-352 (Subtareas Story TV-342 fe+be)",
+        "TV-353/TV-354 (Subtareas Story TV-343 fe+be)"
+      ],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-5-implemented-2026-05-03",
+      "notes": "Editor SIKU completo. Chat siempre presente como interlocución cross-tab (genera y refina bloques). RightPanel cambia body según tab activa: Training=StructurePanel (editor bloques), resto=TabPlaceholder con CTA. StructurePanel soporta 6 kinds de bloque (warmup/mainset/block/cooldown/rest/notes) con steps + groups + preview gráfico opcional. Header embeds SportProfileBar (sport · specific · intensity · material). Cumple THEME_TOKEN_COMPLIANCE (var() tokens). Doctrina API-ready: contract Zod en r012-siku.contract.ts; cuando exista backend, el switch es NEXT_PUBLIC_MOCK_API=false. Pendiente: handlers MSW para SIKU generate/refine/save."
+    },
     "R013.C001": {
       "name": "Planning/Seasons Editor — editor temporadas + plan macro/meso/micro + paneles reordenables",
       "page": "PAGE-R013.C001-seasons-editor",
@@ -1572,6 +1633,65 @@
       "figma_node": null,
       "status": "fase-4-implemented-2026-04-30 + actualizado-2026-05-01",
       "notes": "Editor de temporadas con planning chart + season roadmap + micro-day board. Implementado en commit 288ce06 con contract Zod R013. Cambios 2026-05-01: SeasonRoadmap eliminada leyenda Familias (clutter cromático innecesario); INTERACTIVE-CHART (VolumeTimeChart) restructurado con fondo por microciclo opacity 0.22 + separadores `var(--color-surface)` para mejor lectura cross-tema; PlanningSchedulePage envuelve los 3 paneles principales en <ReorderablePanelsStack> con orden persistido en localStorage."
+    },
+    "R016.C001": {
+      "name": "Planning/Performance — overview rendimiento + zonas + objetivos + logros",
+      "page": "PAGE-R016.C001-performance-overview",
+      "file": "app/(app)/planning/performance/page.tsx",
+      "components": [
+        "CMP-R016-Header",
+        "CMP-R016-IntensityProfileHeader",
+        "CMP-R016-PerformancePage",
+        "CMP-R016-PerformanceTab",
+        "CMP-R016-ZonesProfileTab",
+        "CMP-R016-GoalsTab",
+        "CMP-R016-AchievementsTab"
+      ],
+      "apis": [
+        "API-GET-performance-overview (deferred · contract r016.contract.ts pendiente)",
+        "API-GET-performance-best-efforts (deferred)",
+        "API-GET-performance-zones-distribution (deferred)",
+        "API-GET-performance-goals (deferred)",
+        "API-PATCH-performance-goal (deferred)",
+        "API-GET-performance-achievements (deferred)"
+      ],
+      "mocks": [
+        "MOCK-r016-pmc-series",
+        "MOCK-r016-evolution-series",
+        "MOCK-r016-weekly-series",
+        "MOCK-r016-adherence",
+        "MOCK-r016-best-efforts-by-sport",
+        "MOCK-r016-zone-distribution-by-sport",
+        "MOCK-r016-zone-sets-by-sport",
+        "MOCK-r016-intensity-profiles",
+        "MOCK-r016-sport-profile-by-sport",
+        "MOCK-r016-kpi-band-by-sport",
+        "MOCK-r016-mock-goals",
+        "MOCK-r016-mock-achievements",
+        "MOCK-r016-streak-days",
+        "MOCK-r016-streak-best",
+        "MOCK-r016-performance-periods"
+      ],
+      "flows": [
+        "FLW-R016.C001-period-switch",
+        "FLW-R016.C001-tab-switch",
+        "FLW-R016.C001-sport-filter",
+        "FLW-R016.C001-edit-goal",
+        "FLW-R016.C001-pmc-zoom"
+      ],
+      "jira": [
+        "TV-339 (Epic /planning/performance)",
+        "TV-344 (Story tab Rendimiento PMC + evolution + weekly + adherencia + streak)",
+        "TV-345 (Story tab Zonas y perfil · KPI bands · intensity profiles)",
+        "TV-346 (Story tabs Objetivos + Logros + best efforts + contract Zod r016)",
+        "TV-355/TV-356 (Subtareas Story TV-344 fe+be)",
+        "TV-357/TV-358 (Subtareas Story TV-345 fe+be)",
+        "TV-359/TV-360 (Subtareas Story TV-346 fe+be)"
+      ],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-5-implemented-2026-05-03",
+      "notes": "Overview rendimiento completo. 4 tabs: Rendimiento (PMC CTL/ATL/TSB + evolution series + weekly + adherencia + streak), Zonas y perfil (distribución por deporte + KPI bands + intensity profiles + sport profile bar), Objetivos (mock goals con editor inline), Logros (achievements + medallas). Charts SVG in-house (no recharts/D3 — tokens DS y multitema). Period selector 7d/28d/90d/6m/1y/all/custom. Sport filter con SportIcon wrapper. Doctrina API-ready: mocks tipados en performance-mocks.ts; cuando backend → contract `r016.contract.ts` (pendiente generar). Theme override `athletic-condensed` aplicado vía _meta.brand_variant.modules_overrides. CORRECCIÓN sync 2026-05-03: ruta `/planning/performance` antes mapeada incorrectamente a R012.C001 → R016 es bloque canónico PRD."
     }
   },
   "contracts": {
@@ -1705,6 +1825,39 @@
         "R01.C04"
       ],
       "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-siku-generate": {
+      "method": "POST",
+      "path": "/siku/sessions/generate",
+      "request": "DTO-SikuGenerateRequest",
+      "response": "DTO-SikuGenerateResponse",
+      "mock": "MOCK-r012-siku-generate-success",
+      "used_by_frames": [
+        "R012.C001"
+      ],
+      "file": "lib/api/contracts/r012-siku.contract.ts"
+    },
+    "API-POST-siku-refine": {
+      "method": "POST",
+      "path": "/siku/sessions/refine",
+      "request": "DTO-SikuRefineRequest",
+      "response": "DTO-SikuRefineResponse",
+      "mock": "MOCK-r012-siku-refine-success",
+      "used_by_frames": [
+        "R012.C001"
+      ],
+      "file": "lib/api/contracts/r012-siku.contract.ts"
+    },
+    "API-POST-sessions-save": {
+      "method": "POST",
+      "path": "/sessions",
+      "request": "DTO-SaveSessionRequest",
+      "response": "DTO-SaveSessionResponse",
+      "used_by_frames": [
+        "R012.C001",
+        "R011.C001"
+      ],
+      "file": "lib/api/contracts/r012-siku.contract.ts"
     }
   },
   "dtos": {
@@ -1729,7 +1882,15 @@
     "DTO-AuthRecoveryConfirmResponse": "{ reset, user, token }",
     "DTO-Auth2faVerifyRequest": "{ challenge_token, code(6 digits) }",
     "DTO-Auth2faVerifyResponse": "{ verified, user, token }",
-    "DTO-Auth2faRecoveryRequest": "{ challenge_token, recovery_code }"
+    "DTO-Auth2faRecoveryRequest": "{ challenge_token, recovery_code }",
+    "DTO-SessionDraft": "{ id, athlete_id, season_id, date(YYYY-MM-DD), time(HH:MM), sport_id(Sport enum), specific_sport_id?, intensity_profile_id?, material_profile_id?, title?, blocks: SessionBlock[] }",
+    "DTO-SessionBlock": "{ id, kind(warmup|mainset|block|cooldown|rest|notes), label, detail?, steps?(SeriesStep[max20]), groups?(BlockSubGroup[max8]), duration_min?, distance_m?, intensity?(Z1..Z5) }",
+    "DTO-SikuGenerateRequest": "{ athlete_id, sport_id, specific_sport_id?, prompt(3-2000 chars), intensity_profile_id?, material_profile_id? }",
+    "DTO-SikuGenerateResponse": "{ reply, blocks: SessionBlock[], total_distance_m, total_duration_min, warning? }",
+    "DTO-SikuRefineRequest": "{ draft_id, prompt(3-2000 chars), current_blocks: SessionBlock[] }",
+    "DTO-SikuRefineResponse": "(== SikuGenerateResponse)",
+    "DTO-SaveSessionRequest": "(== SessionDraft)",
+    "DTO-SaveSessionResponse": "{ ok: true, session_id }"
   },
   "flows": {
     "FLW-R01.C01-login-to-home": {
@@ -2246,9 +2407,186 @@
         "persist localStorage clave por contenedor (p.ej. 'planning-panel-order' en /planning/calendario y 'seasons-panel-order' en /planning/temporadas)"
       ],
       "notes": "Wrapper genérico CMP-R013-ReorderablePanel + hook tipado usePanelOrder<TId>. Reutilizado en R011.C001 (calendar) y R013.C001 (temporadas)."
+    },
+    "FLW-R012.C001-siku-generate-session": {
+      "from": "R012.C001",
+      "to": "R012.C001",
+      "trigger": "user envía prompt en CHAT-Panel con sport/specific_sport seleccionados → click sendMessage",
+      "side_effects": [
+        "useSessionEditorStore.appendChat({ author:'user', text, status:'sent' })",
+        "useSessionEditorStore.appendChat({ author:'siku', text:'…', status:'thinking' })",
+        "API-POST-siku-generate (mock determinista MSW · contract Zod r012-siku.contract.ts)",
+        "blocks recibidos → useSessionEditorStore.replaceBlocks(blocks)",
+        "draft.dirty = true (cloud icon highlight en Header)"
+      ],
+      "notes": "Flow primario del editor SIKU. Si usuario está en tab≠'training', el panel mantiene chat visible y se mantiene draft consistency."
+    },
+    "FLW-R012.C001-siku-refine-blocks": {
+      "from": "R012.C001",
+      "to": "R012.C001",
+      "trigger": "user envía prompt de refinamiento con bloques ya existentes (draft.blocks.length > 0)",
+      "side_effects": [
+        "API-POST-siku-refine con current_blocks → respuesta refinada",
+        "useSessionEditorStore.replaceBlocks(newBlocks)",
+        "appendChat con respuesta SIKU explicando cambios",
+        "draft.dirty = true"
+      ]
+    },
+    "FLW-R012.C001-edit-block-structure": {
+      "from": "R012.C001",
+      "to": "R012.C001",
+      "trigger": "user expande/edita un BlockCard en StructurePanel: cambio de label/detail, añadir/quitar steps, cambio kind",
+      "side_effects": [
+        "useSessionEditorStore.updateBlock(id, patch) | addBlock | removeBlock | duplicateBlock",
+        "draft.dirty = true",
+        "BlockCard re-renderiza con expanded persistente"
+      ]
+    },
+    "FLW-R012.C001-tab-switch": {
+      "from": "R012.C001",
+      "to": "R012.C001",
+      "trigger": "user click en SessionEditorTabs (Training/Activity/Exercises/Tracks/Report)",
+      "side_effects": [
+        "useSessionEditorStore.setActiveTab(t)",
+        "RightPanel body cambia (StructurePanel | TabPlaceholder según tab)",
+        "Chat SIKU se mantiene visible siempre (interlocución cross-tab)"
+      ]
+    },
+    "FLW-R012.C001-save-draft": {
+      "from": "R012.C001",
+      "to": "R012.C001",
+      "trigger": "user click cloud sync icon en Header, o auto-save cada N segundos si draft.dirty",
+      "side_effects": [
+        "API-POST-sessions-save con SessionDraft serializado",
+        "draft.dirty = false al éxito",
+        "toast confirmación + cloud icon vuelve a estado idle"
+      ],
+      "notes": "Conecta con calendar R011.C001: sesión guardada aparece en /planning/calendario en la fecha indicada."
+    },
+    "FLW-R016.C001-period-switch": {
+      "from": "R016.C001",
+      "to": "R016.C001",
+      "trigger": "user click en chip de PERFORMANCE_PERIODS (7d/28d/90d/6m/1y/all/custom)",
+      "side_effects": [
+        "estado local periodId cambia → buildPMC(period) + buildEvolutionSeries(period) + buildWeeklySeries(period)",
+        "charts SVG re-renderizan con nuevo dataset",
+        "URL query param ?period=<id> sincronizado (deferred)"
+      ]
+    },
+    "FLW-R016.C001-tab-switch": {
+      "from": "R016.C001",
+      "to": "R016.C001",
+      "trigger": "user click en TABS performance/zones/goals/achievements",
+      "side_effects": [
+        "estado local activeTab cambia",
+        "render condicional del tab correspondiente"
+      ]
+    },
+    "FLW-R016.C001-sport-filter": {
+      "from": "R016.C001",
+      "to": "R016.C001",
+      "trigger": "user selecciona deporte específico en sport filter (SportIcon chip)",
+      "side_effects": [
+        "estado local sportFilter cambia",
+        "BEST_EFFORTS_BY_SPORT[sport] · ZONE_DISTRIBUTION_BY_SPORT[sport] · KPI_BAND_BY_SPORT[sport] aplicados",
+        "charts y KPIs re-renderizan filtrados"
+      ]
+    },
+    "FLW-R016.C001-edit-goal": {
+      "from": "R016.C001",
+      "to": "R016.C001",
+      "trigger": "user click pencil/edit en una goal card del tab Objetivos",
+      "side_effects": [
+        "modal/sheet inline con form (sport, target_event_id?, target_metric, target_value, target_date)",
+        "API-PATCH-performance-goal (deferred · contract pendiente)",
+        "MOCK-r016-mock-goals actualizado en store local"
+      ]
+    },
+    "FLW-R016.C001-pmc-zoom": {
+      "from": "R016.C001",
+      "to": "R016.C001",
+      "trigger": "user hover sobre PMC chart muestra tooltip por día (CTL/ATL/TSB/TSS) y selección de rango activa zoom",
+      "side_effects": [
+        "tooltip SVG nativo sobre datapoint",
+        "rango seleccionado → buildPMC(custom range) sustituye dataset visible"
+      ]
     }
   },
   "changelog": [
+    {
+      "date": "2026-05-03",
+      "scope": "R012.C001-session-editor + R016.C001-performance + sync-integral",
+      "type": "feat + sync",
+      "summary": "Sesión integral de sync: nuevos R012.C001 Session Editor SIKU (`/planning/sesiones/editor`) + R016.C001 Performance (`/planning/performance`) + corrección mapping registry (`/planning/performance` antes mal asociado a R012 → R016 canónico PRD). Editor SIKU implementa 8 componentes con doctrina API-ready (contract Zod + Zustand store + mocks tipados). Performance overview SVG charts in-house (PMC CTL/ATL/TSB + zone distribution + KPI bands + goals + achievements + streak).",
+      "changes": [
+        "R012.C001 Session Editor SIKU NEW: PAGE-R012.C001-session-editor + 8 CMPs (EDITOR-Header · EDITOR-SportProfileBar · EDITOR-Tabs · EDITOR-RightPanel · EDITOR-StructurePanel · EDITOR-BlockCard · EDITOR-TabPlaceholder · CHAT-Panel). Layout 2-col: Chat SIKU (interlocución cross-tab) + RightPanel der (Tabs Training/Activity/Exercises/Tracks/Report).",
+        "R012 contract Zod NEW: `lib/api/contracts/r012-siku.contract.ts` con SessionDraftSchema · SessionBlockSchema · SikuGenerateRequest/Response · SikuRefineRequest/Response · SaveSessionRequest/Response. Endpoints: API-POST-siku-generate · API-POST-siku-refine · API-POST-sessions-save.",
+        "R012 store + types + mocks NEW: lib/data/session-editor-{store,types,mocks}.ts. Zustand state con draft (athlete · season · date · time · sport · blocks · chat · status · dirty) + activeTab + acciones tipadas (setAthlete · setSport · updateBlock · appendChat · replaceBlocks · etc.).",
+        "5 flows R012 nuevos: FLW-R012.C001-siku-generate-session · siku-refine-blocks · edit-block-structure · tab-switch · save-draft.",
+        "R016.C001 Performance NEW: PAGE-R016.C001-performance-overview + 4 tabs (Rendimiento · Zonas y perfil · Objetivos · Logros). Charts SVG in-house: PMC (CTL/ATL/TSB) · evolution series · weekly volume · adherencia · best efforts × deporte · zone distribution × deporte · streak · KPI bands.",
+        "R016 mocks NEW: 15 mocks tipados en `lib/data/performance-mocks.ts` (606 líneas) — PERFORMANCE_PERIODS · ADHERENCE_DATA · BEST_EFFORTS_BY_SPORT · INTENSITY_PROFILES · KPI_BAND_BY_SPORT · MOCK_ACHIEVEMENTS · MOCK_GOALS · SPORT_PROFILE_BY_SPORT · STREAK_BEST · STREAK_DAYS · ZONE_DISTRIBUTION_BY_SPORT · ZONE_SETS_BY_SPORT + builders (buildPMC · buildEvolutionSeries · buildWeeklySeries).",
+        "5 flows R016 nuevos: FLW-R016.C001-period-switch · tab-switch · sport-filter · edit-goal · pmc-zoom.",
+        "CMP-ICN-TrailShoe NEW: `frontend/components/icons/trail-shoe.tsx` icono custom para sub-modalidad trail.",
+        "CORRECCIÓN routes: `/planning/performance` antes apuntaba a `PAGE-R012.C001-performance-overview` (mal mapeado). Ahora correctamente `PAGE-R016.C001-performance-overview`. R012 queda exclusivamente para Session Editor SIKU.",
+        "Doctrina API-ready conservada: ningún componente embebe mocks; consume vía contract Zod o mock tipado.",
+        "Theme-token compliance: tokens-only (NO hex literales · NO bg-white)."
+      ],
+      "files": [
+        "frontend/app/(app)/planning/sesiones/editor/page.tsx (NEW · ruta App Router)",
+        "frontend/components/sesiones/session-editor-page.tsx (NEW · orquestador)",
+        "frontend/components/sesiones/session-editor-header.tsx (NEW)",
+        "frontend/components/sesiones/session-editor-tabs.tsx (NEW)",
+        "frontend/components/sesiones/sport-profile-bar.tsx (NEW)",
+        "frontend/components/sesiones/session-structure-panel.tsx (NEW)",
+        "frontend/components/sesiones/session-block-card.tsx (NEW)",
+        "frontend/components/sesiones/session-tab-placeholder.tsx (NEW)",
+        "frontend/components/sesiones/siku-chat-panel.tsx (NEW)",
+        "frontend/lib/data/session-editor-store.ts (NEW · Zustand)",
+        "frontend/lib/data/session-editor-types.ts (NEW)",
+        "frontend/lib/data/session-editor-mocks.ts (NEW)",
+        "frontend/lib/api/contracts/r012-siku.contract.ts (NEW · Zod schemas)",
+        "frontend/components/performance/performance-page.tsx (NEW · 4 tabs + SVG charts)",
+        "frontend/lib/data/performance-mocks.ts (NEW · 606 líneas mocks)",
+        "frontend/app/(app)/planning/performance/page.tsx (refactor consume PerformancePage)",
+        "frontend/app/(app)/planning/sesiones/page.tsx (link a /editor desde lista)",
+        "frontend/components/icons/trail-shoe.tsx (NEW)",
+        "frontend/components/nav/app-shell.tsx (route entries planning/sesiones/editor)",
+        "frontend/components/nav/header.tsx",
+        "frontend/components/planning/calendar/calendar-header.tsx",
+        "frontend/components/planning/calendar/calendar-page.tsx",
+        "frontend/components/planning/calendar/calendar-toolbar.tsx",
+        "frontend/components/planning/planning-chart-frame.tsx",
+        "frontend/components/planning/planning-editor.tsx",
+        "frontend/components/planning/planning-schedule-page.tsx",
+        "frontend/components/planning/reorderable-panel.tsx",
+        "frontend/components/planning/season-roadmap.tsx",
+        "frontend/lib/data/planning-store.ts",
+        "frontend/docs/registry.json (NEW R012.C001 + R016.C001 frames · 3 contracts SIKU · 9 DTOs · 10 flows · changelog · route correction)",
+        "frontend/docs/registry-changelog.md (append bloques 2026-05-02 + 2026-05-03)",
+        "frontend/docs/R011_DOSSIER.md (sync §6.1)",
+        "frontend/docs/R012_DOSSIER.md (NEW · plantilla replicable Session Editor)",
+        "frontend/docs/THEME_TOKEN_COMPLIANCE.md (sync)",
+        "frontend/docs/BRAND_SYSTEM.md (sync)"
+      ],
+      "open_questions": [
+        "OQ-R012-01: handlers MSW para API-POST-siku-generate / refine / save — pendiente generar mocks deterministas.",
+        "OQ-R012-02: integración Calendar (R011.C001) ↔ Editor (R012.C001): después de save-draft la sesión debe aparecer en calendar — wiring pendiente vía planning-store.",
+        "OQ-R012-03: persistencia draft local (localStorage) si user navega fuera del editor sin guardar — UX TBD.",
+        "OQ-R016-01: contract Zod `r016.contract.ts` pendiente generar (mientras tanto solo mocks tipados).",
+        "OQ-R016-02: edit-goal flow requiere modal/sheet inline — diseño Figma pendiente.",
+        "OQ-R016-03: PMC tooltip/zoom interaction final TBD."
+      ],
+      "skills_used": [
+        "/ui-ux-pro-max (composición editor 2-col · chat persistente)",
+        "/frontend-design (StructurePanel block kinds · BlockCard expand/collapse)",
+        "/typescript-expert (Zod schemas + Zustand selectors + types ChatMessage/SessionBlock)",
+        "/react-state-management (Zustand store con selectors granulares)",
+        "/api-security-best-practices (Zod runtime validation request+response)",
+        "/data-visualization (charts SVG in-house PMC + zones + best efforts)",
+        "/impeccable (motion + tokens-only + a11y aria-label / role tablist)",
+        "/code-reviewer + /typescript-reviewer (sweep post-implementación)"
+      ]
+    },
     {
       "date": "2026-05-01",
       "scope": "R011-3-lane-calendar+R011.C002-card-horizontal+R013-chart-restructure",

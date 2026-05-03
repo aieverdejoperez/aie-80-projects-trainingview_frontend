@@ -102,6 +102,18 @@ Este doc define el **proceso obligatorio** en dos fases: **antes** (durante el d
 - **Semantic invariants:** `--color-danger`/`--color-warn`/`--color-success`/`--color-info` y sport colors → mantener como `bg-[color:var(--color-danger)]`. No varían por tema.
 - **Brand-fixed decoration:** logo gradient TV (definido como `linear-gradient(var(--color-primary), var(--color-primary-deep))`) — los temas dark heredan colores apropiados.
 - **Sub-tokens semánticos en notif unread:** `bg-[color:var(--color-primary-soft)]` está bien.
+- **Ghost-slot affordance (revealed-on-hover):** patrón aceptado para botones "+" / acciones de creación en grids densos donde la affordance permanente sería visualmente ruidosa. Se colapsa en idle (`h-0 opacity-0`) y se revela en hover sobre el contenedor padre (`group-hover/<scope>:h-7 opacity-100`) + `transition` para suavizar. Compatible con tokens — usa `var(--color-border)` / `var(--color-primary-soft)` para el slot revelado. Ejemplo (DayLaneCell en R011.C001):
+
+  ```tsx
+  // ✅ BIEN — ghost-slot revealed-on-hover dentro del lane group
+  <button
+    className="h-0 opacity-0 group-hover/lane:h-7 group-hover/lane:opacity-100 transition-all
+               border border-[color:var(--color-border)]
+               bg-[color:var(--color-primary-soft)]"
+  />
+  ```
+
+  Reglas: (1) el contenedor padre debe tener `group/<scope>` para nombrar el grupo; (2) la transición debe respetar `prefers-reduced-motion` (decay automático vía `globals.css`); (3) el slot debe ser focusable (Tab) aunque esté colapsado — si no, romper accesibilidad ⇒ no usar este patrón.
 
 ---
 

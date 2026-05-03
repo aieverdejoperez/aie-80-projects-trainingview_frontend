@@ -154,6 +154,34 @@ Cada Story funcional tiene mínimo 2 Subtareas (`frontend` + `backend`) salvo la
 
 ---
 
+## §6.1 2026-05-01 · Cambios destacados (refactor 3-lane + chart restructure)
+
+**R011.C001 Calendar — 3 carriles paralelos por día:**
+
+- `CMP-R011.C001-CAL-DayCell` legacy DEPRECATED. Reemplazado por:
+  - `CMP-R011.C001-CAL-DayHeader` (cabecera: LUN 27 + TSS + barra intensidad).
+  - `CMP-R011.C001-CAL-DayLaneCell` (1 carril × 1 día) con `data-lane="0|1|2"` — `lane=0` deportes · `lane=1` recuperación + profesional · `lane=2` nutrición.
+- Botón "+" ghost-slot por carril: `h-0 opacity-0 → group-hover/lane:h-7 opacity-100 + transition`. Affordance revealed-on-hover que mantiene grid denso sin distraer.
+- `CMP-R011.C001-CAL-NewSessionModal` añade props:
+  - `initialActivity?: { type, label }` — auto-skip a `step=form` con prefill cuando volvemos del catálogo.
+  - `restrictToLane?: 0|1|2` — filtra `SPORTS` / `HEALTH_ITEMS` / `LIBRARY` al carril activo. `HEALTH_LANE_BY_ID` resuelve tests vs suplementación cuando comparten `ActivityType`.
+- 2 flows nuevos: `FLW-R011-day-add-via-catalog` (cross-page con preserve de día originario) · `FLW-R011-lane-restricted-add` (creación restringida al carril originario).
+
+**R011.C002 Activities Catalog — card horizontal compacta:**
+
+- `CMP-R011.C002-ACT-Card` refactor a layout horizontal (~41px alt vs 100-120px previo). Border-left 2px + icon tint con color único por actividad.
+- `ACTIVITY_COLOR_BY_ID` (Map module-level): distribución golden-ratio (137.508° hue) en OKLCH para 70 actividades únicas.
+- `useSearchParams()` lee `date` + `from`; subtítulo contextual; helper `formatReturnDate(iso)`; `calendarHref` preserva fecha en botón Volver.
+
+**R013 Seasons (referencia cross-frame):**
+
+- `CMP-R013-SeasonRoadmap` elimina leyenda Familias (clutter cromático innecesario).
+- `CMP-R013-INTERACTIVE-CHART` (VolumeTimeChart): fondo por microciclo `opacity 0.22` + separadores `var(--color-surface)` (mejor lectura cross-tema).
+- `CMP-R013-PlanningSchedulePage` envuelve los 3 paneles principales en `<ReorderablePanelsStack>` con orden persistido en localStorage.
+- `CMP-R013-ReorderablePanel` ya en uso también en R011.C001 (calendar). Drop indicator before/after + handle GripVertical lateral izquierdo + refs sincronizados.
+
+---
+
 ## §7 Referencias
 
 - `frontend/docs/registry.json` — frames R011.C001/C002 + R013.C001 + 7 flows nuevos
