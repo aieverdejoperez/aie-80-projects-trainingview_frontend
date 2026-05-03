@@ -1,0 +1,224 @@
+// R012 SIKU Session Editor — Zustand store.
+// Estado en cliente: draft + chat + UI flags. La integración real con backend
+// se hace via lib/api/contracts/r012-siku.contract.ts (opcional, post-MSW).
+
+'use client';
+
+import { create } from 'zustand';
+import { emptyDraft, INITIAL_BLOCKS } from './session-editor-mocks';
+import type {
+  ChatMessage,
+  EditorTab,
+  SessionBlock,
+  SessionDraft,
+} from './session-editor-types';
+
+interface SessionEditorState {
+  draft: SessionDraft;
+  activeTab: EditorTab;
+  /** Cambia el tab activo, sin perder el resto del estado. */
+  setActiveTab: (t: EditorTab) => void;
+  /** Mutaciones del header. */
+  setAthlete: (id: string) => void;
+  setSeason: (id: string) => void;
+  setDate: (iso: string) => void;
+  setTime: (hhmm: string) => void;
+  /** Sport profile bar. */
+  setSport: (id: string) => void;
+  setSpecificSport: (id: string) => void;
+  setIntensityProfile: (id: string) => void;
+  setMaterialProfile: (id: string) => void;
+  /** Bloques. */
+  toggleBlockExpanded: (id: string) => void;
+  toggleBlockSelected: (id: string) => void;
+  toggleAllSelected: (force?: boolean) => void;
+  removeBlock: (id: string) => void;
+  moveBlock: (id: string, dir: -1 | 1) => void;
+  duplicateBlock: (id: string) => void;
+  resetBlocks: () => void;
+  /** Chat. */
+  sendUserMessage: (text: string) => void;
+  receiveSikuMessage: (text: string) => void;
+  /** Persistencia (mock). */
+  save: () => void;
+  reset: () => void;
+}
+
+function nowHHmm(): string {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function withDirty<S extends SessionEditorState>(s: S, patch: Partial<SessionDraft>): S {
+  return { ...s, draft: { ...s.draft, ...patch, dirty: true } };
+}
+
+export const useSessionEditorStore = create<SessionEditorState>((set) => ({
+  draft: emptyDraft(),
+  activeTab: 'training',
+
+  setActiveTab: (t) => set({ activeTab: t }),
+
+  setAthlete: (athleteId) => set((s) => withDirty(s, { athleteId })),
+  setSeason: (seasonId) => set((s) => withDirty(s, { seasonId })),
+  setDate: (date) => set((s) => withDirty(s, { date })),
+  setTime: (time) => set((s) => withDirty(s, { time })),
+
+  setSport: (sportId) =>
+    set((s) =>
+      withDirty(s, {
+        sportId: sportId as SessionDraft['sportId'],
+        specificSportId: undefined,
+      }),
+    ),
+  setSpecificSport: (specificSportId) => set((s) => withDirty(s, { specificSportId })),
+  setIntensityProfile: (intensityProfileId) => set((s) => withDirty(s, { intensityProfileId })),
+  setMaterialProfile: (materialProfileId) => set((s) => withDirty(s, { materialProfileId })),
+
+  toggleBlockExpanded: (id) =>
+    set((s) => ({
+      ...s,
+      draft: {
+        ...s.draft,
+        blocks: s.draft.blocks.map((b) =>
+          b.id === id ? { ...b, expanded: !b.expanded } : b,
+        ),
+      },
+    })),
+
+  toggleBlockSelected: (id) =>
+    set((s) => ({
+      ...s,
+      draft: {
+        ...s.draft,
+        blocks: s.draft.blocks.map((b) =>
+          b.id === id ? { ...b, selected: !b.selected } : b,
+        ),
+      },
+    })),
+
+  toggleAllSelected: (force) =>
+    set((s) => {
+      const next = force ?? !s.draft.blocks.every((b) => b.selected);
+      return {
+        ...s,
+        draft: {
+          ...s.draft,
+          blocks: s.draft.blocks.map((b) => ({ ...b, selected: next })),
+        },
+      };
+    }),
+
+  removeBlock: (id) =>
+    set((s) =>
+      withDirty(s, { blocks: s.draft.blocks.filter((b) => b.id !== id) }),
+    ),
+
+  moveBlock: (id, dir) =>
+    set((s) => {
+      const idx = s.draft.blocks.findIndex((b) => b.id === id);
+      if (idx === -1) return s;
+      const target = idx + dir;
+      if (target < 0 || target >= s.draft.blocks.length) return s;
+      const blocks: SessionBlock[] = [...s.draft.blocks];
+      const tmp = blocks[idx];
+      const swap = blocks[target];
+      if (!tmp || !swap) return s;
+      blocks[idx] = swap;
+      blocks[target] = tmp;
+      return withDirty(s, { blocks });
+    }),
+
+  duplicateBlock: (id) =>
+    set((s) => {
+      const idx = s.draft.blocks.findIndex((b) => b.id === id);
+      if (idx === -1) return s;
+      const original = s.draft.blocks[idx];
+      if (!original) return s;
+      const clone: SessionBlock = {
+        ...original,
+        id: `${original.id}-copy-${Date.now()}`,
+        selected: false,
+      };
+      const blocks = [...s.draft.blocks];
+      blocks.splice(idx + 1, 0, clone);
+      return withDirty(s, { blocks });
+    }),
+
+  resetBlocks: () =>
+    set((s) => withDirty(s, { blocks: [...INITIAL_BLOCKS] })),
+
+  sendUserMessage: (text) =>
+    set((s) => {
+      const msg: ChatMessage = {
+        id: `u-${Date.now()}`,
+        author: 'user',
+        text,
+        time: nowHHmm(),
+      };
+      const thinking: ChatMessage = {
+        id: `s-${Date.now()}-thinking`,
+        author: 'siku',
+        text: 'Procesando tu solicitud…',
+        time: nowHHmm(),
+        status: 'thinking',
+      };
+      return {
+        ...s,
+        draft: { ...s.draft, chat: [...s.draft.chat, msg, thinking], dirty: true },
+      };
+    }),
+
+  receiveSikuMessage: (text) =>
+    set((s) => {
+      const filtered = s.draft.chat.filter((m) => m.status !== 'thinking');
+      const msg: ChatMessage = {
+        id: `s-${Date.now()}`,
+        author: 'siku',
+        text,
+        time: nowHHmm(),
+      };
+      return {
+        ...s,
+        draft: { ...s.draft, chat: [...filtered, msg], dirty: true },
+      };
+    }),
+
+  save: () =>
+    set((s) => ({ ...s, draft: { ...s.draft, dirty: false, status: 'planned' } })),
+
+  reset: () => set({ draft: emptyDraft(), activeTab: 'training' }),
+}));
+
+// Selectores derivados (memoizables fuera del store).
+// Pesos canónicos TV (alineados con BLM/Coggan TSS por zona).
+const TSS_PER_MIN_BY_ZONE: Record<string, number> = {
+  Z1: 0.5,
+  Z2: 0.85,
+  Z3: 1.2,
+  Z4: 1.6,
+  Z5: 2.1,
+};
+
+export function selectTotals(draft: SessionDraft): {
+  distanceM: number;
+  durationMin: number;
+  blocksCount: number;
+  tss: number;
+} {
+  let distanceM = 0;
+  let durationMin = 0;
+  let tss = 0;
+  for (const b of draft.blocks) {
+    distanceM += b.distance_m ?? 0;
+    const dur = b.duration_min ?? 0;
+    durationMin += dur;
+    if (b.intensity) tss += dur * (TSS_PER_MIN_BY_ZONE[b.intensity] ?? 1);
+  }
+  return {
+    distanceM,
+    durationMin,
+    blocksCount: draft.blocks.length,
+    tss: Math.round(tss),
+  };
+}

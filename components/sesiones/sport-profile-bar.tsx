@@ -1,0 +1,257 @@
+'use client';
+
+// CMP-R012.C001-EDITOR-SportProfileBar — fila de perfil deportivo.
+// Sport · Specific Sport · Intensity Zones Profile · Material Profile.
+// Patrón: avatar de deporte (color invariante --color-sport-*) + 4 pill-selects.
+
+import * as Popover from '@radix-ui/react-popover';
+import {
+  Check,
+  ChevronDown,
+  Bike,
+  Dumbbell,
+  Footprints,
+  MoveDiagonal,
+  Waves,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
+import { useMemo } from 'react';
+import { ActivityIcon } from '@/components/ui/sport-icon';
+import {
+  INTENSITY_PROFILES,
+  MATERIAL_PROFILES,
+  SPECIFIC_SPORT_OPTIONS,
+  SPORT_OPTIONS,
+} from '@/lib/data/session-editor-mocks';
+import { useSessionEditorStore } from '@/lib/data/session-editor-store';
+import { cn } from '@/lib/utils/cn';
+
+const SPORT_VAR: Record<string, string> = {
+  swimming: 'var(--color-sport-swimming)',
+  cycling: 'var(--color-sport-cycling)',
+  running: 'var(--color-sport-running)',
+  strength: 'var(--color-sport-strength)',
+  brick: 'var(--color-sport-triathlon)',
+  mobility: 'var(--color-sport-yoga)',
+};
+
+// Lucide fallback por sport id (calendar ActivityType-like). Si el id está en el
+// registry CUSTOM_ICONS (lib/onboarding/sport-icon-assets.ts) ActivityIcon renderiza
+// el asset multicolor; si no, usa este lucide.
+const SPORT_LUCIDE_FALLBACK: Record<string, LucideIcon> = {
+  swimming: Waves,
+  cycling: Bike,
+  running: Footprints,
+  strength: Dumbbell,
+  brick: Zap,
+  mobility: MoveDiagonal,
+};
+
+function SportIcon({ id, className }: { id: string; className?: string }) {
+  const fallback = SPORT_LUCIDE_FALLBACK[id] ?? Waves;
+  return <ActivityIcon icon={fallback} customSportIcon={id} className={className} />;
+}
+
+interface PillProps {
+  label: string;
+  value: string;
+  ariaLabel: string;
+  className?: string;
+  children: React.ReactNode;
+  disabled?: boolean;
+}
+
+function Pill({ label, value, ariaLabel, className, children, disabled }: PillProps) {
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        aria-label={ariaLabel}
+        disabled={disabled}
+        className={cn(
+          'group flex h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-medium text-[color:var(--color-text)]',
+          'transition-[border-color,background-color,box-shadow] duration-150 outline-none',
+          'hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)]',
+          'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
+          'data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)] data-[state=open]:bg-[color:var(--color-surface)]',
+          'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none',
+          className,
+        )}
+      >
+        <span className="flex min-w-0 flex-col items-start truncate text-left">
+          <span className="text-[9.5px] font-semibold uppercase tracking-[0.08em] leading-tight text-[color:var(--color-text-muted)]">
+            {label}
+          </span>
+          <span className="max-w-full truncate text-[13px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+            {value}
+          </span>
+        </span>
+        <ChevronDown
+          className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-transform duration-200 group-hover:text-[color:var(--color-text)] group-data-[state=open]:rotate-180 group-data-[state=open]:text-[color:var(--color-primary)]"
+          aria-hidden
+        />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="start"
+          sideOffset={6}
+          className="z-50 max-h-[320px] w-[--radix-popover-trigger-width] overflow-y-auto rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
+        >
+          {children}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+interface ItemProps {
+  selected: boolean;
+  onSelect: () => void;
+  primary: string;
+  secondary?: string;
+  swatch?: string;
+}
+
+function Item({ selected, onSelect, primary, secondary, swatch }: ItemProps) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className={cn(
+        'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[13px] outline-none transition-colors',
+        selected
+          ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+          : 'hover:bg-[color:var(--color-surface-muted)]',
+        'focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)]',
+      )}
+    >
+      <span className="flex h-4 w-4 items-center justify-center text-[color:var(--color-primary)]">
+        {selected && <Check className="h-3.5 w-3.5" />}
+      </span>
+      {swatch && (
+        <span
+          className="h-3 w-3 shrink-0 rounded-full ring-1 ring-[color:var(--color-border)]"
+          style={{ background: swatch }}
+          aria-hidden
+        />
+      )}
+      <span className="flex flex-1 flex-col leading-tight">
+        <span className="font-medium">{primary}</span>
+        {secondary && (
+          <span className="text-[11px] text-[color:var(--color-text-muted)]">{secondary}</span>
+        )}
+      </span>
+    </button>
+  );
+}
+
+export function SportProfileBar({ variant = 'standalone' }: { variant?: 'standalone' | 'embedded' } = {}) {
+  const draft = useSessionEditorStore((s) => s.draft);
+  const setSport = useSessionEditorStore((s) => s.setSport);
+  const setSpecific = useSessionEditorStore((s) => s.setSpecificSport);
+  const setIntensity = useSessionEditorStore((s) => s.setIntensityProfile);
+  const setMaterial = useSessionEditorStore((s) => s.setMaterialProfile);
+
+  const sport = useMemo(
+    () => SPORT_OPTIONS.find((s) => s.id === draft.sportId) ?? SPORT_OPTIONS[0]!,
+    [draft.sportId],
+  );
+  const specificOptions = SPECIFIC_SPORT_OPTIONS[draft.sportId] ?? [];
+  const specific = useMemo(
+    () => specificOptions.find((s) => s.id === draft.specificSportId),
+    [draft.specificSportId, specificOptions],
+  );
+  const intensity = useMemo(
+    () => INTENSITY_PROFILES.find((p) => p.id === draft.intensityProfileId),
+    [draft.intensityProfileId],
+  );
+  const material = useMemo(
+    () => MATERIAL_PROFILES.find((m) => m.id === draft.materialProfileId),
+    [draft.materialProfileId],
+  );
+
+  const sportColor = SPORT_VAR[sport.id] ?? 'var(--color-primary)';
+
+  return (
+    <section
+      data-component-id="CMP-R012.C001-EDITOR-SportProfileBar"
+      aria-label="Perfil deportivo de la sesión"
+      className={cn(
+        'flex items-center gap-2',
+        variant === 'standalone' &&
+          'rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 shadow-[var(--shadow-sm)]',
+      )}
+    >
+      {/* Avatar deporte */}
+      <div
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[var(--shadow-sm)]"
+        style={{
+          background: `linear-gradient(135deg, ${sportColor}, color-mix(in oklch, ${sportColor} 60%, var(--color-primary-deep)))`,
+        }}
+        aria-hidden
+      >
+        <SportIcon id={sport.id} className="h-4 w-4" />
+      </div>
+
+      <Pill label="Sport" ariaLabel="Seleccionar deporte" value={sport.label}>
+        {SPORT_OPTIONS.map((s) => (
+          <Item
+            key={s.id}
+            selected={s.id === draft.sportId}
+            onSelect={() => setSport(s.id)}
+            primary={s.label}
+            swatch={SPORT_VAR[s.id]}
+          />
+        ))}
+      </Pill>
+
+      <Pill
+        label="Specific sport"
+        ariaLabel="Seleccionar especialidad"
+        value={specific?.label ?? '—'}
+        disabled={specificOptions.length === 0}
+      >
+        {specificOptions.map((s) => (
+          <Item
+            key={s.id}
+            selected={s.id === draft.specificSportId}
+            onSelect={() => setSpecific(s.id)}
+            primary={s.label}
+          />
+        ))}
+      </Pill>
+
+      <Pill
+        label="Intensity zones profile"
+        ariaLabel="Seleccionar perfil de zonas de intensidad"
+        value={intensity?.label ?? 'Sin perfil'}
+      >
+        {INTENSITY_PROFILES.map((p) => (
+          <Item
+            key={p.id}
+            selected={p.id === draft.intensityProfileId}
+            onSelect={() => setIntensity(p.id)}
+            primary={p.label}
+            secondary={`${p.zones.length} zonas`}
+          />
+        ))}
+      </Pill>
+
+      <Pill
+        label="Material profile"
+        ariaLabel="Seleccionar perfil de material"
+        value={material?.label ?? 'Sin material'}
+      >
+        {MATERIAL_PROFILES.map((m) => (
+          <Item
+            key={m.id}
+            selected={m.id === draft.materialProfileId}
+            onSelect={() => setMaterial(m.id)}
+            primary={m.label}
+            secondary={m.items.join(' · ')}
+          />
+        ))}
+      </Pill>
+    </section>
+  );
+}
