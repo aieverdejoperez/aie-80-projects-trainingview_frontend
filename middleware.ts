@@ -42,6 +42,13 @@ const PUBLIC_PREFIXES = [
 
 const AUTH_COOKIE = 'tv_mock_auth';
 
+// Backoffice (R025) — ADRs admin-001/002. Path-based dev / subdomain staging+prod.
+// Detalle frontend/docs/adrs/admin-001-routing-strategy.md.
+const ADMIN_PREFIX = '/admin';
+const ADMIN_PUBLIC_PATHS = ['/admin/login', '/admin/login/2fa', '/admin/login/recovery', '/admin/login/locked'];
+const ADMIN_MOCK_COOKIE = 'tv_admin_mock';
+const ADMIN_HOSTS = ['admin.trainingview.com', 'admin.trainingview.dev'];
+
 // 301 alias: PRD §21 usa `/help` mientras CLAUDE.md y frontend usan `/soporte`.
 // Resolución 2026-04-25: `/soporte` canónica, `/help/*` redirect 301 a `/soporte/*`.
 const ALIAS_REDIRECTS_301: Record<string, string> = {
@@ -50,6 +57,7 @@ const ALIAS_REDIRECTS_301: Record<string, string> = {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const host = request.headers.get('host') ?? '';
 
   if (
     pathname.startsWith('/_next') ||
@@ -58,6 +66,41 @@ export function middleware(request: NextRequest) {
   ) {
     return NextResponse.next();
   }
+
+  // ──────── BACKOFFICE (R025) ────────
+  // Subdomain real (staging/prod): admin.trainingview.{com,dev}.
+  // Si llega un path != /admin/* → reescribir internamente a /admin/<rest>.
+  const isAdminHost = ADMIN_HOSTS.some((h) => host === h || host.startsWith(`${h}:`));
+  if (isAdminHost && !pathname.startsWith(ADMIN_PREFIX)) {
+    const rewritten = pathname === '/' ? '/admin/dashboard' : `${ADMIN_PREFIX}${pathname}`;
+    return NextResponse.rewrite(new URL(rewritten, request.url));
+  }
+
+  // /admin/* (path-based dev o tras rewrite subdomain)
+  if (pathname.startsWith(ADMIN_PREFIX)) {
+    const isAdminPublic = ADMIN_PUBLIC_PATHS.some(
+      (p) => pathname === p || pathname.startsWith(`${p}/`),
+    );
+    const adminCookie = request.cookies.get(ADMIN_MOCK_COOKIE)?.value;
+
+    // Sin cookie y ruta protegida → redirect login admin
+    if (!adminCookie && !isAdminPublic) {
+      const loginUrl = new URL('/admin/login', request.url);
+      loginUrl.searchParams.set('continue', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    // Con cookie y en login → redirect dashboard (evita login innecesario)
+    if (adminCookie && (pathname === '/admin/login' || pathname === '/admin')) {
+      return NextResponse.redirect(new URL('/admin/dashboard', request.url));
+    }
+
+    return NextResponse.next();
+  }
+
+  // Acceso accidental a admin desde host normal en staging/prod queda permitido en dev
+  // (path-based) pero el AdminShell muestra banner "modo dev path-based".
+  // ─────────────────────────────────
 
   for (const [from, to] of Object.entries(ALIAS_REDIRECTS_301)) {
     if (pathname === from || pathname.startsWith(`${from}/`)) {
