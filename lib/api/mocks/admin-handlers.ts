@@ -3,6 +3,18 @@
 
 import { http, HttpResponse } from 'msw';
 import { findMockAdmin, MOCK_ADMIN_PASSWORD } from '@/lib/admin/mock-fixtures';
+import {
+  filterAuditLog,
+  MOCK_AUDIT_LOG,
+  MOCK_BREACHES,
+  MOCK_DATA_PROCESSING,
+  MOCK_DPA,
+  MOCK_DSR,
+  MOCK_RATE_LIMITS,
+  MOCK_RETENTION,
+  MOCK_SECURITY_DASHBOARD,
+  MOCK_SECURITY_EVENTS,
+} from './admin-audit-security-fixtures';
 import { buildDisputeDetail, filterDisputes } from './admin-disputes-fixtures';
 import { filterModerationQueue, MOCK_MODERATION_QUEUE } from './admin-moderation-fixtures';
 import { getMockUserDetail, MOCK_USERS_DATASET } from './admin-users-fixtures';
@@ -574,6 +586,44 @@ export const adminAuthHandlers = [
   }),
   http.post(`${API}/admin/disputes/:id/approve`, () => HttpResponse.json({ ok: true })),
   http.post(`${API}/admin/disputes/:id/escalate`, () => HttpResponse.json({ ok: true })),
+
+  // ─── R025.C05 Audit log query (EJ-09) ─────────────────────────
+  http.get(`${API}/admin/audit-log/query`, ({ request }) => {
+    const url = new URL(request.url);
+    const cursor = url.searchParams.get('cursor');
+    const limit = Math.min(200, Number(url.searchParams.get('limit') ?? 100));
+    const filtered = filterAuditLog({
+      actorEmail: url.searchParams.get('actorEmail') ?? undefined,
+      action: url.searchParams.get('action') ?? undefined,
+      entityType: url.searchParams.get('entityType') ?? undefined,
+      severity: (url.searchParams.get('severity') as never) ?? undefined,
+      ipAddress: url.searchParams.get('ipAddress') ?? undefined,
+      dateFrom: url.searchParams.get('dateFrom') ?? undefined,
+      dateTo: url.searchParams.get('dateTo') ?? undefined,
+    });
+    const startIdx = cursor ? parseInt(cursor, 10) : 0;
+    const items = filtered.slice(startIdx, startIdx + limit);
+    const nextCursor = startIdx + limit < filtered.length ? String(startIdx + limit) : null;
+    return HttpResponse.json({ items, nextCursor, totalCount: filtered.length });
+  }),
+
+  // ─── R025.C06 Security panel (EJ-09) · 6 sub-resources ────────
+  http.get(`${API}/admin/security/dashboard`, () =>
+    HttpResponse.json(MOCK_SECURITY_DASHBOARD),
+  ),
+  http.get(`${API}/admin/security/breaches`, () => HttpResponse.json(MOCK_BREACHES)),
+  http.get(`${API}/admin/security/dsr`, () => HttpResponse.json(MOCK_DSR)),
+  http.get(`${API}/admin/security/retention`, () => HttpResponse.json(MOCK_RETENTION)),
+  http.get(`${API}/admin/security/rate-limits`, () => HttpResponse.json(MOCK_RATE_LIMITS)),
+  http.get(`${API}/admin/security/dpa-providers`, () => HttpResponse.json(MOCK_DPA)),
+  http.get(`${API}/admin/security/data-processing`, () =>
+    HttpResponse.json(MOCK_DATA_PROCESSING),
+  ),
+  http.get(`${API}/admin/security/events`, () => HttpResponse.json(MOCK_SECURITY_EVENTS)),
+  // Acciones (purga manual, etc.)
+  http.post(`${API}/admin/security/retention/:category/purge`, () =>
+    HttpResponse.json({ ok: true, purgedRecords: 0 }),
+  ),
 ];
 
 // ─── Dashboard fixture builder (mock realista · 30 puntos sparkline) ───
