@@ -22,7 +22,7 @@ export function Header({ crumb, title, onOpenSearch, onOpenNotif, onOpenAvMenu }
   return (
     <header
       role="banner"
-      className="sticky top-0 z-10 flex h-[72px] items-center gap-5 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-6"
+      className="sticky top-0 z-10 flex h-[56px] items-center gap-5 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-6"
       data-component-id="CMP-R06-NAV-Header"
     >
       <div className="flex min-w-0 flex-col gap-0.5">

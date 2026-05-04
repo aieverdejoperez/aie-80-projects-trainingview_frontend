@@ -2,6 +2,7 @@
 
 import { Brain, ChevronRight, Hand, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { SportIcon } from '@/components/ui/sport-icon';
 import {
   ExperienceLevelSchema,
   NivelStepSchema,
@@ -183,7 +184,6 @@ export function StepNivel() {
         <div className="flex flex-col gap-4" data-component-id="CMP-R004.C030-OBR-ManualLevels">
           {entries.map((entry) => {
             const sport = SPORTS_CATALOG.find((s) => s.slug === entry.sport)!;
-            const Icon = sport.icon;
             return (
               <div
                 key={entry.sport}
@@ -195,7 +195,7 @@ export function StepNivel() {
                     className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)]"
                     style={{ background: `color-mix(in oklch, ${sport.cssVar} 16%, var(--color-surface))` }}
                   >
-                    <Icon size={15} aria-hidden="true" style={{ color: sport.cssVar }} />
+                    <SportIcon sport={entry.sport} size={15} style={{ color: sport.cssVar }} />
                   </span>
                   <h3 className="text-[14px] font-semibold text-[color:var(--color-text-strong)]">
                     {t.deportes.sport_labels[entry.sport]}

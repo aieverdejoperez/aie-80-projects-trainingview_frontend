@@ -14,6 +14,7 @@
 
 - Brand navy `#1e3575` (CTA primary) · accent teal `#0D9488` (wordmark "View") · brand deep `#0F1E4D` · brand light `#2B4A9F`.
 - Sport tags: swimming `#0ea5e9` · running `#ef4444` · cycling `#f59e0b` · strength `#8b5cf6` · trail `#7c3aed` · yoga `#ec4899` · triatlón `#06b6d4` · escalada `#14b8a6`.
+- **Activity catalog color distribution (R011.C002):** las 70 actividades del catálogo `/planning/actividades` reciben un color único vía `ACTIVITY_COLOR_BY_ID` (Map module-level en OKLCH) usando golden-ratio hue distribution (137.508°) + rotación L/C. Garantiza distinción visual cross-tema para densidad informacional sin colisiones; los 8 sport tags listados arriba se mantienen como invariantes para los deportes core, el resto de actividades (salud / pro / recovery / nutrición) se autoasignan en el rango golden-ratio.
 - Tipografía core: Inter (display + body fallback) + JetBrains Mono (monospace para datos/IDs).
 - Grid 4px · WCAG 2.1 AA (4.5:1 texto, 3:1 UI, 44px táctil).
 - Logo `CMP-LOGO-TRAININGVIEW` (Mark/Horizontal/Stacked) · iconos `CMP-ICON` SVG inline.

@@ -1,0 +1,311 @@
+'use client';
+
+// CMP-R012.C001-EDITOR-BlockCard — tarjeta de un bloque de la sesión.
+// Patrón:
+//   1. Header (checkbox + label + acciones) clicable para expand/collapse.
+//   2. Body opcional con detail · steps · groups · preview (visualización).
+// Tokens-only.
+
+import {
+  ChevronDown,
+  Copy,
+  GripVertical,
+  MoreHorizontal,
+  Trash2,
+} from 'lucide-react';
+import * as Popover from '@radix-ui/react-popover';
+import { useMemo } from 'react';
+import { useSessionEditorStore } from '@/lib/data/session-editor-store';
+import type { SessionBlock, V6ExerciseNode } from '@/lib/data/session-editor-types';
+import { cn } from '@/lib/utils/cn';
+import { BlockHeaderRow, SessionBlockTree } from './session-block-tree';
+
+const KIND_LABEL: Record<SessionBlock['kind'], string> = {
+  warmup: 'Calentamiento',
+  mainset: 'Bloque principal',
+  block: 'Bloques',
+  cooldown: 'Vuelta a la calma',
+  rest: 'Descanso',
+  notes: 'Resumen',
+};
+
+const TONE_VAR: Record<NonNullable<NonNullable<SessionBlock['preview']>['bars']>[number]['tone'] & string, string> = {
+  primary: 'var(--color-primary)',
+  accent: 'var(--color-accent)',
+  warn: 'var(--color-warn)',
+  training: 'var(--color-training)',
+};
+
+interface Props {
+  block: SessionBlock;
+  index: number;
+  total: number;
+}
+
+export function SessionBlockCard({ block, index, total }: Props) {
+  const toggleExpanded = useSessionEditorStore((s) => s.toggleBlockExpanded);
+  const toggleSelected = useSessionEditorStore((s) => s.toggleBlockSelected);
+  const remove = useSessionEditorStore((s) => s.removeBlock);
+  const move = useSessionEditorStore((s) => s.moveBlock);
+  const duplicate = useSessionEditorStore((s) => s.duplicateBlock);
+
+  // El primer nodo top-level se promueve al header (chips interactivos);
+  // sus children + el resto de top-level nodes van al body.
+  const headerNode: V6ExerciseNode | null = block.nodes?.[0] ?? null;
+  const bodyNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => {
+    if (!block.nodes || block.nodes.length === 0) return [];
+    const [first, ...rest] = block.nodes;
+    return [...(first?.children ?? []), ...rest];
+  }, [block.nodes]);
+
+  return (
+    <article
+      data-component-id="CMP-R012.C001-EDITOR-BlockCard"
+      data-block-kind={block.kind}
+      aria-expanded={block.expanded}
+      className={cn(
+        'group/block relative overflow-hidden rounded-[var(--radius-lg)] border bg-[color:var(--color-surface)] transition-[border-color,box-shadow,transform] duration-200',
+        block.selected
+          ? 'border-[color:var(--color-primary)] shadow-[0_0_0_3px_color-mix(in_oklch,var(--color-primary)_15%,transparent)]'
+          : 'border-[color:var(--color-border)] shadow-[var(--shadow-sm)] hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-md)]',
+      )}
+    >
+      {/* Border de tipo bloque (left bar) — diferenciador visual */}
+      <span
+        aria-hidden
+        className={cn(
+          'absolute left-0 top-0 h-full w-[3px] transition-opacity duration-200',
+          block.kind === 'warmup' && 'bg-[color:var(--color-info)]',
+          block.kind === 'mainset' && 'bg-[color:var(--color-primary)]',
+          block.kind === 'block' && 'bg-[color:var(--color-accent)]',
+          block.kind === 'cooldown' && 'bg-[color:var(--color-success)]',
+          block.kind === 'rest' && 'bg-[color:var(--color-warn)]',
+          block.kind === 'notes' && 'bg-[color:var(--color-text-faint)]',
+        )}
+      />
+
+      {/* Cabecera del bloque */}
+      <div className="relative flex items-center gap-2 pl-4 pr-3 py-1.5">
+        {/* Drag handle */}
+        <span
+          aria-hidden
+          className="cursor-grab text-[color:var(--color-text-faint)] opacity-0 transition-opacity group-hover/block:opacity-100"
+        >
+          <GripVertical className="h-4 w-4" />
+        </span>
+
+        {/* Checkbox */}
+        <input
+          type="checkbox"
+          checked={block.selected}
+          onChange={() => toggleSelected(block.id)}
+          aria-label={`Seleccionar bloque ${KIND_LABEL[block.kind]}`}
+          className="h-4 w-4 shrink-0 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] accent-[color:var(--color-primary)]"
+        />
+
+        {/* Label principal · interactivo (chips V6) cuando hay nodes;
+            fallback a label + métricas resumen cuando no. */}
+        {headerNode ? (
+          <BlockHeaderRow blockId={block.id} node={headerNode} />
+        ) : (
+          <button
+            type="button"
+            onClick={() => toggleExpanded(block.id)}
+            className="flex flex-1 items-center justify-between gap-2 truncate text-left text-[13px] font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-primary)]"
+            aria-controls={`block-body-${block.id}`}
+          >
+            <span className="truncate">{block.label}</span>
+            <span className="flex items-center gap-1.5 text-[11px] font-normal text-[color:var(--color-text-muted)]">
+              {block.distance_m != null && `${block.distance_m.toLocaleString('es-ES')}m`}
+              {block.duration_min != null && (
+                <>
+                  {block.distance_m != null && <span aria-hidden>·</span>}
+                  {block.duration_min}'
+                </>
+              )}
+              {block.intensity && (
+                <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] text-[color:var(--color-text)]">
+                  {block.intensity}
+                </span>
+              )}
+            </span>
+          </button>
+        )}
+
+        {/* Menú acciones */}
+        <Popover.Root>
+          <Popover.Trigger
+            aria-label="Acciones del bloque"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)] active:scale-[0.92] data-[state=open]:bg-[color:var(--color-primary-soft)] data-[state=open]:text-[color:var(--color-primary)]"
+          >
+            <MoreHorizontal className="h-4 w-4" aria-hidden />
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Content
+              align="end"
+              sideOffset={4}
+              className="z-50 min-w-[180px] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
+            >
+              <button
+                type="button"
+                onClick={() => duplicate(block.id)}
+                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[12px] text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden />
+                Duplicar
+              </button>
+              <button
+                type="button"
+                disabled={index === 0}
+                onClick={() => move(block.id, -1)}
+                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[12px] text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                ↑ Mover arriba
+              </button>
+              <button
+                type="button"
+                disabled={index === total - 1}
+                onClick={() => move(block.id, 1)}
+                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[12px] text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                ↓ Mover abajo
+              </button>
+              <div className="my-1 h-px bg-[color:var(--color-border)]" />
+              <button
+                type="button"
+                onClick={() => remove(block.id)}
+                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[12px] text-[color:var(--color-danger)] hover:bg-[color:var(--color-danger)]/10"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                Eliminar
+              </button>
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
+
+        {/* Toggle expand */}
+        <button
+          type="button"
+          onClick={() => toggleExpanded(block.id)}
+          aria-label={block.expanded ? 'Contraer bloque' : 'Expandir bloque'}
+          className="flex h-7 w-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)] active:scale-[0.92]"
+        >
+          <ChevronDown
+            className={cn('h-4 w-4 transition-transform duration-200', block.expanded && 'rotate-180')}
+            aria-hidden
+          />
+        </button>
+      </div>
+
+      {/* Body */}
+      {block.expanded && (
+        <div
+          id={`block-body-${block.id}`}
+          className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-4 py-3"
+        >
+          {bodyNodes.length > 0 && (
+            <SessionBlockTree blockId={block.id} nodes={bodyNodes} />
+          )}
+
+          {!block.nodes && block.detail && (
+            <p className="text-[12.5px] text-[color:var(--color-text)] leading-relaxed font-mono">
+              {block.detail}
+            </p>
+          )}
+
+          {!block.nodes && block.steps && block.steps.length > 0 && (
+            <ul className="mt-2 flex flex-col gap-1.5 font-mono text-[12.5px] text-[color:var(--color-text)]">
+              {block.steps.map((step) => (
+                <li key={step.id} className="flex gap-2">
+                  <span className="text-[color:var(--color-primary)]">→</span>
+                  <span className="flex-1 leading-relaxed">{step.label}</span>
+                  {step.meta && (
+                    <span className="text-[color:var(--color-text-muted)]">{step.meta}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {!block.nodes && block.groups && block.groups.length > 0 && (
+            <div className="mt-2 grid gap-2 md:grid-cols-3">
+              {block.groups.map((group) => (
+                <div
+                  key={group.id}
+                  className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2.5"
+                >
+                  <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[color:var(--color-primary)]">
+                    {group.label}
+                    <span className="rounded-full bg-[color:var(--color-primary-soft)] px-1.5 py-0.5 text-[9px] font-bold">
+                      {group.steps.length}
+                    </span>
+                  </div>
+                  <ul className="flex flex-col gap-1 font-mono text-[11.5px] text-[color:var(--color-text)] leading-snug">
+                    {group.steps.map((s) => (
+                      <li key={s.id} className="flex gap-1.5">
+                        <span className="text-[color:var(--color-text-faint)]">▸</span>
+                        <span>{s.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {block.preview && (
+            <div className="mt-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
+              <div className="mb-3 flex items-baseline justify-between">
+                <h4 className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+                  {block.preview.title}
+                </h4>
+                {block.preview.subtitle && (
+                  <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                    {block.preview.subtitle}
+                  </span>
+                )}
+              </div>
+              {block.preview.bars && (
+                <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 items-center">
+                  {block.preview.bars.map((bar) => {
+                    const color = bar.tone ? TONE_VAR[bar.tone] : 'var(--color-primary)';
+                    return (
+                      <div key={bar.label} className="contents group/bar">
+                        <div className="flex items-center gap-1.5 font-mono text-[11px] text-[color:var(--color-text)]">
+                          <span
+                            className="h-2 w-2 rounded-full"
+                            style={{ background: color }}
+                            aria-hidden
+                          />
+                          <span className="font-semibold">{bar.label}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div
+                            className="relative h-2 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]"
+                            role="progressbar"
+                            aria-valuenow={bar.value}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label={`Zona ${bar.label}: ${bar.value}%`}
+                          >
+                            <div
+                              className="h-full rounded-full transition-[width,filter] duration-300 group-hover/bar:brightness-110"
+                              style={{ width: `${bar.value}%`, background: color }}
+                            />
+                          </div>
+                          <span className="w-10 text-right font-mono text-[11px] font-semibold text-[color:var(--color-text-muted)]">
+                            {bar.value}%
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}

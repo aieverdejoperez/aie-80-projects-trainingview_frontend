@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "version": "0.9.0",
-    "updated_at": "2026-04-26",
+    "version": "0.13.1",
+    "updated_at": "2026-05-03",
     "description": "Master registry — SSoT for TrainingView frontend. Figma frame ID is the key; everything else derives from it.",
     "maintained_by": "frontend-team",
     "related": {
@@ -9,11 +9,17 @@
       "schema": "./FRONTEND_ID_SCHEMA.md",
       "contracts": "./FRONT_API_CONTRACTS.md",
       "brand_system": "./BRAND_SYSTEM.md",
+      "sport_icons": "./SPORT_ICONS.md",
       "r001_dossier": "./R001_DOSSIER.md",
       "r001_flows": "./R001_DOSSIER_FLOWS.md",
       "r001_gaps": "./R001_DOSSIER_GAPS.md",
       "jira_plan_r001": "./R001_JIRA_PLAN.md",
-      "r002_dossier": "./R002_DOSSIER.md"
+      "r002_dossier": "./R002_DOSSIER.md",
+      "r011_dossier": "./R011_DOSSIER.md",
+      "r012_dossier": "./R012_DOSSIER.md",
+      "registry_changelog": "./registry-changelog.md",
+      "jira_route_epics": "./JIRA_ROUTE_EPICS.md",
+      "session_schematic_model": "./SESSION_SCHEMATIC_MODEL.md"
     },
     "brand_variant": {
       "active": "signature",
@@ -24,7 +30,39 @@
         "R001.C002": "liquid-glass",
         "R016": "athletic-condensed"
       }
-    }
+    },
+    "changelog": [
+      {
+        "date": "2026-05-03",
+        "type": "feat-r012-v6-exercise-tree + r016-performance-refinement + doc-session-schematic-model",
+        "summary": "R012 Session Editor — extensión V6 del modelo de bloques: nuevos tipos `V6ExerciseNode` (jerarquía 5 niveles · símbolos •◦▪-› · prefijos info Variación/Patrón/Nota/Bucle · campos en orden vinculante [Multiplicador][Volumen]|[Estilo]|[Tipo]|[Zona]|[Material]|[Descanso]|[Ritmo]). Nuevo componente `CMP-R012.C001-EDITOR-BlockTree` (`components/sesiones/session-block-tree.tsx`) renderiza nodos V6 cuando `SessionBlock.nodes` está presente (legacy `detail`/`steps`/`groups` deprecated · backwards-compatible). `SessionBlock` ahora expone `nodes?: ReadonlyArray<V6ExerciseNode>`. Nuevos tipos en `lib/data/session-editor-types.ts`: `V6Level`, `V6NodeKind`, `V6InfoPrefix`, `V6RestMode`, `V6ExerciseType`, `V6ExerciseNode`. Mocks `INITIAL_BLOCKS` extendidos con árboles V6 fieles a SIKU prompt. Store sin cambios de API (mismo `updateBlock`). Nueva doc canónica `SESSION_SCHEMATIC_MODEL.md` (modelo de datos PostgreSQL hot/cold path · capas A/B/C del JSONB session_payloads · IR jerárquico · notación SIKU V4/V5 · 4 vistas V1-V4 · roadmap componentes Next.js · multideporte). Prototipo HTML `frontend/prototypes/R012_session_schematic_v1.html`. · R016 Performance refinamiento: `performance-page.tsx` +295 líneas (best-efforts × deporte expandido · adherencia donut · tooltips PMC · period switcher · charts SVG); `performance-mocks.ts` +140 líneas (datasets best-efforts complementados). Todo bajo Stories TV-344/345/346 ya existentes (delta de implementación, no nueva story). · Doctrina API-ready preservada (sin mocks inline en componentes nuevos). Tokens-only (THEME_TOKEN_COMPLIANCE)."
+      },
+      {
+        "date": "2026-05-03",
+        "type": "feat-r012-session-editor-siku + feat-r016-performance + sync-integral",
+        "summary": "R012.C001 Session Editor SIKU completo (`/planning/sesiones/editor`): 8 componentes en `components/sesiones/` (PAGE-R012.C001-session-editor + EDITOR-Header + EDITOR-Tabs + EDITOR-StructurePanel + EDITOR-BlockCard + EDITOR-TabPlaceholder + EDITOR-SportProfileBar + CHAT-Panel) + Zustand store `session-editor-store.ts` + types `session-editor-types.ts` + mocks `session-editor-mocks.ts`. Layout 2-col desktop: Chat SIKU izq (interlocución cross-tab) + RightPanel der (Tabs Training/Activity/Exercises/Tracks/Report con underline animado + kebab overflow). StructurePanel = lista SessionBlockCard editable (warmup/mainset/block/cooldown/rest/notes) con steps y groups + composer. Contract Zod nuevo `lib/api/contracts/r012-siku.contract.ts` (SessionDraft + SessionBlock + SikuGenerate/Refine + SaveSession). · R016.C001 Performance overview (`/planning/performance`) implementado (606 líneas mocks): 4 tabs (Rendimiento/Zonas y perfil/Objetivos/Logros) · charts SVG in-house (PMC CTL/ATL/TSB · evolution series · weekly series · adherencia · best efforts × deporte · zone distribution · streak) · KPI bands · achievements · goals editor. Mock store `lib/data/performance-mocks.ts`. CORRECCIÓN: route `/planning/performance` mapeada incorrectamente como R012 → ahora R016 (bloque PRD canónico). · Icon `CMP-ICN-TrailShoe` añadido. · Doctrina API-ready conservada (sin mocks inline en componentes; todo pasa por mocks tipados o contract Zod). Tokens-only (THEME_TOKEN_COMPLIANCE)."
+      },
+      {
+        "date": "2026-05-02",
+        "type": "feat-sport-icons-system + cross-app-sync + new-session-modal-symmetric",
+        "summary": "Sistema unificado de iconos de actividad/deporte. NEW: 10 SVG flat-sticker en `frontend/public/sport-icons/` (trail · running · cycling · mtb · swim-pool · kayak · strength · triathlon · supplementation · alimentacion). NEW components: <SportIcon> (typed SportSlug, onboarding) + <ActivityIcon> (string-typed icon-id, calendar/catalog). NEW registry `frontend/lib/onboarding/sport-icon-assets.ts` (CUSTOM_ICONS + ACTIVITY_TO_CUSTOM_ICON dispatch granular por activity.id). NEW ActivityType subtypes 'trail' + 'cycling-road' (subtypes de running/cycling para evitar contagio cross-modalidad) + lane switches actualizados (getLane views.tsx + laneOfType new-session-modal.tsx). 12 sites migrados a wrappers (9 calendar: session-card · session-detail-panel · views.tsx · new-session-modal form-step · calendar-toolbar ×2 · metrics-panel · 1 activity catalog · 1 sesiones sport-profile-bar · 2 onboarding sport-chip + step-nivel). PROHIBIDO `meta.icon`/`sport.icon` directo — auditoría limpia post-migración. Activity catalog cards uniformes h-11 (39px). New-session-modal BrowseStep refactor: 3 secciones lane-aware (Deportes / Recuperación·Tests·Pro / Nutrición·Suplementación) · cards horizontales simétricas con catalog (h-11 + slot 52px + border-left 2px + ActivityIcon fill) · grid 3-cols · MRU caps (9 sports · 9 health · 5 library) · search input filtra biblioteca. Activity nu-plan label 'Plan de alimentación' → 'Alimentación' + nu-session label 'Sesión nutrición' → 'Suplementación'. Doc canónica: `docs/SPORT_ICONS.md` (12 secciones · pipeline · troubleshooting · checklist add/replace). Regla durable CLAUDE.md §10 2026-05-02 vinculante para futuras piezas frontend que rendericen actividades."
+      },
+      {
+        "date": "2026-05-01",
+        "type": "feat-planning-3-lane-calendar + chart-restructure + reorderable-stack",
+        "summary": "R011.C001 Calendar refactor a 3 carriles paralelos por día (deportes / recuperación+pro / nutrición): DayCell DEPRECATED → DayHeader + 3× DayLaneCell con data-lane y botón '+' ghost-slot (h-0 opacity-0 → group-hover/lane:h-7). NewSessionModal añade props initialActivity (auto-prefill cross-page) y restrictToLane (filtrado por carril, mapa HEALTH_LANE_BY_ID). R011.C002 ActivityCard pasa a layout horizontal compacto (~41px alt) con border-left 2px y color único por actividad (ACTIVITY_COLOR_BY_ID golden-ratio OKLCH). R013 SeasonRoadmap elimina leyenda Familias; INTERACTIVE-CHART (VolumeTimeChart) gana fondos por microciclo opacity 0.22 + separadores token; PlanningSchedulePage envuelve 3 paneles en <ReorderablePanelsStack> con orden persistido. 3 flows nuevos (day-add-via-catalog, lane-restricted-add, reorder-panels)."
+      },
+      {
+        "date": "2026-05-01",
+        "type": "feat-planning-actividades + sync",
+        "summary": "Nueva ruta /planning/actividades (R011.C002) — catálogo completo 70 actividades en 5 categorías (sports/health-fitness/professional/recovery/nutrition) con search, nav lateral sticky y golden-ratio color distribution. New-session-modal refactor 2-step (browse 8 deportes + salud/tests/biblio personal con tabs → form). Componente reorderable-panel reutilizable con hook usePanelOrder + localStorage. R011.C001 calendar implementado con drag&drop reschedule, weekly summary, planning chart, season-roadmap. R013 schedule/seasons-editor implementado. Sincronización registry + ROUTES + Excel + JIRA_ROUTE_EPICS + dossier R011."
+      },
+      {
+        "date": "2026-04-30",
+        "type": "ops-jira-restructure-by-route",
+        "summary": "Reset JIRA from-scratch tras Daily 2026-04-29. 89 issues legacy DISCARDED. 38 epics nuevas TV-91..TV-128 organizadas por ruta URL canonica. 67 Stories + 123 Subtareas + 1 Spike + 3 Enablers + 17 Blocks links. Detalle: frontend/docs/JIRA_ROUTE_EPICS.md"
+      }
+    ]
   },
   "routes": {
     "public": {
@@ -62,7 +100,16 @@
       "/inicio": "PAGE-R07-home-default (Dashboard)",
       "/feed": "R008 — pending",
       "/mensajes": "R009 — pending",
-      "/planning/*": "R011-R017 — pending",
+      "/planning": "PAGE-R011-planning-overview (alias raíz · render PAGE-R011.C001-calendar)",
+      "/planning/calendario": "PAGE-R011.C001-calendar-default (implemented 2026-05-01 · drag&drop reschedule + new-session-modal 2-step + weekly-summary + planning-chart + season-roadmap + reorderable-panels)",
+      "/planning/actividades": "PAGE-R011.C002-activities-catalog (implemented 2026-05-01 · 70 actividades en 5 categorías + search + nav lateral sticky + golden-ratio colors + return-to-calendar query state)",
+      "/planning/sesiones": "PAGE-R011.C010-sessions-list (implemented · listado sesiones planificadas)",
+      "/planning/sesiones/editor": "PAGE-R012.C001-session-editor (implemented 2026-05-03 · editor SIKU 2-col chat+structure · 5 tabs Training/Activity/Exercises/Tracks/Report · contract Zod r012-siku.contract.ts · Zustand session-editor-store · 8 componentes en components/sesiones/)",
+      "/planning/biblioteca": "PAGE-R011.C020-library (implemented · biblioteca personal: mis sesiones · favoritas · compartidas coach · plantillas SIKU)",
+      "/planning/temporadas": "PAGE-R013.C001-seasons-editor (implemented 2026-04-30 · planning seasons editor + R013 contract Zod)",
+      "/planning/performance": "PAGE-R016.C001-performance-overview (implemented 2026-05-03 · 4 tabs Rendimiento/Zonas/Objetivos/Logros · SVG charts in-house · PMC CTL-ATL-TSB · streak · achievements · goals editor · mocks performance-mocks.ts · CORRECCIÓN: antes mal mapeado R012 → bloque canónico PRD es R016)",
+      "/planning/mi-equipo": "PAGE-R014.C001-my-team (implemented · gestión equipo atleta-coach)",
+      "/planning/mis-coaches": "PAGE-R014.C010-my-coaches (implemented · directorio coaches activos)",
       "/monitoring/*": "R018-R022 — pending",
       "/social-training/*": "R023-R027 — pending",
       "/negocio/*": "R029-R035 — pending",
@@ -87,8 +134,14 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C003-cta-to-register"],
-      "jira": ["TV-10", "TV-30"],
+      "flows": [
+        "FLW-R001.C003-cta-to-register"
+      ],
+      "jira": [
+        "TV-97",
+        "TV-144",
+        "TV-193"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:14",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -109,7 +162,10 @@
         "CMP-LND-CookieBanner",
         "CMP-R001.C001-LND-Footer"
       ],
-      "apis": ["API-GET-public-kb-categories (deferred)", "API-GET-public-kb-articles (deferred)"],
+      "apis": [
+        "API-GET-public-kb-categories (deferred)",
+        "API-GET-public-kb-articles (deferred)"
+      ],
       "mocks": [],
       "flows": [
         "FLW-R001.C004-search-filter",
@@ -117,7 +173,12 @@
         "FLW-R001.C004-item-toggle",
         "FLW-R001.C004-cta-to-contact"
       ],
-      "jira": ["TV-10", "TV-30"],
+      "jira": [
+        "TV-98",
+        "TV-145",
+        "TV-194",
+        "TV-195"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:18",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -135,14 +196,21 @@
         "CMP-LND-CookieBanner",
         "CMP-R001.C001-LND-Footer"
       ],
-      "apis": ["API-POST-public-contact (deferred)"],
+      "apis": [
+        "API-POST-public-contact (deferred)"
+      ],
       "mocks": [],
       "flows": [
         "FLW-R001.C005-form-submit",
         "FLW-R001.C005-form-success",
         "FLW-R001.C005-channel-card-mailto"
       ],
-      "jira": ["TV-10", "TV-30"],
+      "jira": [
+        "TV-99",
+        "TV-146",
+        "TV-196",
+        "TV-197"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:22",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -152,7 +220,9 @@
       "name": "CookieBanner/Default — overlay global bottom",
       "page": null,
       "file": "components/marketing/cookie-banner.tsx",
-      "components": ["CMP-LND-CookieBanner"],
+      "components": [
+        "CMP-LND-CookieBanner"
+      ],
       "mounted_at": "app/(landing)/layout.tsx",
       "apis": [],
       "mocks": [],
@@ -161,7 +231,11 @@
         "FLW-R001.C006-open-customize",
         "FLW-R001.C006-open-policy"
       ],
-      "jira": ["TV-10", "TV-30"],
+      "jira": [
+        "TV-91",
+        "TV-129",
+        "TV-165"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:26",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -171,7 +245,11 @@
       "name": "CookieBanner/Expanded — modal 4 categorías toggles",
       "page": null,
       "file": "components/marketing/cookie-banner.tsx",
-      "components": ["CMP-LND-CookieModal", "CMP-LND-CookieCategoryRow", "CMP-LND-CookieToggle"],
+      "components": [
+        "CMP-LND-CookieModal",
+        "CMP-LND-CookieCategoryRow",
+        "CMP-LND-CookieToggle"
+      ],
       "mounted_at": "app/(landing)/layout.tsx",
       "apis": [],
       "mocks": [],
@@ -183,7 +261,11 @@
         "FLW-R001.C007-reject-all",
         "FLW-R001.C007-close-modal"
       ],
-      "jira": ["TV-10", "TV-30"],
+      "jira": [
+        "TV-91",
+        "TV-129",
+        "TV-165"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:30",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -206,7 +288,9 @@
         "CMP-R001.C012-DemoCTA",
         "CMP-R001.C001-LND-Footer"
       ],
-      "apis": ["API-GET-public-plans (deferred)"],
+      "apis": [
+        "API-GET-public-plans (deferred)"
+      ],
       "mocks": [],
       "flows": [
         "FLW-R001.C002-tab-switch",
@@ -216,7 +300,12 @@
         "FLW-R001.C013-cta-health-pro-kyc",
         "FLW-R001.C014-cta-enterprise"
       ],
-      "jira": ["TV-10", "TV-30"],
+      "jira": [
+        "TV-96",
+        "TV-143",
+        "TV-191",
+        "TV-192"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:10",
       "related_figma_nodes": {
@@ -246,8 +335,16 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C001-to-login", "FLW-R001.C001-to-register", "FLW-logout-to-landing"],
-      "jira": ["TV-10", "TV-26"],
+      "flows": [
+        "FLW-R001.C001-to-login",
+        "FLW-R001.C001-to-register",
+        "FLW-logout-to-landing"
+      ],
+      "jira": [
+        "TV-91",
+        "TV-129",
+        "TV-165"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:6",
       "status": "fase-3-redesigned-2026-04-25",
@@ -275,8 +372,17 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R06-logout-to-login", "FLW-R06-cmdk-open", "FLW-R06-theme-change"],
-      "jira": ["TV-20"],
+      "flows": [
+        "FLW-R06-logout-to-login",
+        "FLW-R06-cmdk-open",
+        "FLW-R06-theme-change"
+      ],
+      "jira": [
+        "TV-125",
+        "TV-162",
+        "TV-223",
+        "TV-224"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-2-implemented",
       "notes": "Full nav migrated from trainingview-app/ bundle. 8-theme picker + cmdk + notif panel + avatar menu."
@@ -290,10 +396,21 @@
         "CMP-R07-DASH-WidgetCard",
         "CMP-R06-NAV-AppShell"
       ],
-      "apis": ["API-GET-auth-current-user"],
-      "mocks": ["MOCK-auth-current-user"],
-      "flows": ["FLW-R06-logout-to-login"],
-      "jira": ["TV-1", "TV-2", "TV-5", "TV-20"],
+      "apis": [
+        "API-GET-auth-current-user"
+      ],
+      "mocks": [
+        "MOCK-auth-current-user"
+      ],
+      "flows": [
+        "FLW-R06-logout-to-login"
+      ],
+      "jira": [
+        "TV-107",
+        "TV-159",
+        "TV-214",
+        "TV-215"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-2-skeleton",
       "notes": "Hero + 4 stat cards + 4 widget placeholders. Real data APIs llegan en Fase 3."
@@ -324,8 +441,15 @@
         "CMP-R002.C001-AUTH-ForgotLink",
         "CMP-R002.C001-AUTH-MagicLink"
       ],
-      "apis": ["API-POST-auth-login", "API-POST-auth-sso-start"],
-      "mocks": ["MOCK-auth-login-success", "MOCK-auth-login-requires-2fa", "MOCK-auth-sso-start"],
+      "apis": [
+        "API-POST-auth-login",
+        "API-POST-auth-sso-start"
+      ],
+      "mocks": [
+        "MOCK-auth-login-success",
+        "MOCK-auth-login-requires-2fa",
+        "MOCK-auth-sso-start"
+      ],
       "flows": [
         "FLW-R002.C001-login-to-home",
         "FLW-R002.C001-login-to-error",
@@ -339,7 +463,12 @@
         "FLW-R002.C001-sso-apple",
         "FLW-R002.C001-sso-microsoft"
       ],
-      "jira": ["TV-1", "TV-2", "TV-4", "TV-5", "TV-R002"],
+      "jira": [
+        "TV-92",
+        "TV-130",
+        "TV-166",
+        "TV-167"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node_user_export": "Sin título.fig + figma-to-html.zip (2026-04-25)",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -349,11 +478,25 @@
       "name": "Login Magic Link (request + sent state)",
       "page": "PAGE-R01.C03-login-magic-link",
       "file": "app/(auth)/login/magic-link/page.tsx",
-      "components": ["CMP-R01.C03-AUTH-MagicLinkForm", "CMP-R01.C03-AUTH-MagicLinkSent"],
-      "apis": ["API-POST-auth-magic-link"],
-      "mocks": ["MOCK-auth-magic-link-sent"],
-      "flows": ["FLW-R01.C03-magic-link-sent"],
-      "jira": [],
+      "components": [
+        "CMP-R01.C03-AUTH-MagicLinkForm",
+        "CMP-R01.C03-AUTH-MagicLinkSent"
+      ],
+      "apis": [
+        "API-POST-auth-magic-link"
+      ],
+      "mocks": [
+        "MOCK-auth-magic-link-sent"
+      ],
+      "flows": [
+        "FLW-R01.C03-magic-link-sent"
+      ],
+      "jira": [
+        "TV-92",
+        "TV-131",
+        "TV-168",
+        "TV-169"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-1-implemented"
     },
@@ -361,11 +504,25 @@
       "name": "Login 2FA Input",
       "page": "PAGE-R01.C04-login-2fa",
       "file": "app/(auth)/login/2fa/page.tsx",
-      "components": ["CMP-R01.C04-AUTH-TwoFaForm"],
-      "apis": ["API-POST-auth-2fa-verify", "API-POST-auth-2fa-recovery"],
-      "mocks": ["MOCK-auth-2fa-verify-success"],
-      "flows": ["FLW-R01.C04-2fa-to-home"],
-      "jira": [],
+      "components": [
+        "CMP-R01.C04-AUTH-TwoFaForm"
+      ],
+      "apis": [
+        "API-POST-auth-2fa-verify",
+        "API-POST-auth-2fa-recovery"
+      ],
+      "mocks": [
+        "MOCK-auth-2fa-verify-success"
+      ],
+      "flows": [
+        "FLW-R01.C04-2fa-to-home"
+      ],
+      "jira": [
+        "TV-92",
+        "TV-132",
+        "TV-170",
+        "TV-171"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-1-implemented"
     },
@@ -431,7 +588,12 @@
         "FLW-R002.C006-email-exists-to-login",
         "FLW-R002.C006-intent-tab-switch"
       ],
-      "jira": ["TV-R002", "TV-R002-T09", "TV-R002-T10", "TV-R002-T11", "TV-R002-T12"],
+      "jira": [
+        "TV-93",
+        "TV-135",
+        "TV-176",
+        "TV-177"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node_user_export": "Sin título.fig + figma-to-html.zip (2026-04-25)",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -451,15 +613,25 @@
         "CMP-R002.C007-AUTH-ChangeEmail-top",
         "CMP-R002.C007-AUTH-ChangeEmail-bottom"
       ],
-      "apis": ["API-POST-auth-verify-email", "API-POST-auth-resend-verification"],
-      "mocks": ["MOCK-auth-verify-email-success"],
+      "apis": [
+        "API-POST-auth-verify-email",
+        "API-POST-auth-resend-verification"
+      ],
+      "mocks": [
+        "MOCK-auth-verify-email-success"
+      ],
       "flows": [
         "FLW-R002.C007-verify-to-welcome",
         "FLW-R002.C007-verify-error",
         "FLW-R002.C007-resend-cooldown",
         "FLW-R002.C007-change-email-back-to-step1"
       ],
-      "jira": ["TV-R002", "TV-R002-T13"],
+      "jira": [
+        "TV-93",
+        "TV-136",
+        "TV-178",
+        "TV-179"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
       "notes": "Reemplaza R01.C08 wrapped en AuthCard 480px por split-screen consistente. OtpInput 6 dígitos con paste support. Mock: código `000000` → invalid_code; cualquier otro → success. Resend cooldown 60s server-side. Tras OK redirige a /register/welcome (no /inicio directamente — Step 3 personalización antes)."
@@ -478,7 +650,10 @@
         "CMP-R002.C010-AUTH-NoAccountBackLink",
         "CMP-R002.C010-AUTH-SsoErrorBackButton"
       ],
-      "apis": ["API-POST-auth-sso-start", "API-POST-auth-sso-callback"],
+      "apis": [
+        "API-POST-auth-sso-start",
+        "API-POST-auth-sso-callback"
+      ],
       "mocks": [
         "MOCK-auth-sso-callback-login-success",
         "MOCK-auth-sso-callback-google-needs-completion",
@@ -496,7 +671,12 @@
         "FLW-R002.C010-error-back-to-login",
         "FLW-R002.C010-back-no-account"
       ],
-      "jira": ["TV-R002", "TV-R002-T20", "TV-R002-T21"],
+      "jira": [
+        "TV-92",
+        "TV-134",
+        "TV-174",
+        "TV-175"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-3-implemented-2026-04-25",
       "notes": "Flow alternativo de inicio de sesión vía SSO. State machine: verifying (1.1s spinner provider-aware) → uno de 4 paths: logged_in (cookie + /inicio) · requires_2fa (cookie + /login/2fa?challenge=...) · no_account (CTA crear cuenta + email del provider read-only + link → /register/sso preservando code/state) · error (4 reasons + CTA volver a /login). Mock conventions: code default → logged_in (existing user) · code 'noaccount_*' → no_account · code '*2fa*' → requires_2fa · code 'fail_*' → oauth_failed · code 'expired_*' → token_expired · state 'wrong_state' → state_mismatch. Skills: /ui-ux-pro-max + /ui-ux-designer + /ux-design + /frontend-design + /impeccable. Suspense wrapper requerido por useSearchParams Next 15. Integración con LoginSplit (R002.C001) sin cambios — solo cambia el redirect_url de /auth/sso/start (intent=login → /login/sso en vez de /inicio directo)."
@@ -552,7 +732,12 @@
         "FLW-R002.C009-promo-applied",
         "FLW-R002.C009-intent-tab-switch"
       ],
-      "jira": ["TV-R002", "TV-R002-T17", "TV-R002-T18", "TV-R002-T19"],
+      "jira": [
+        "TV-93",
+        "TV-138",
+        "TV-182",
+        "TV-183"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-3-implemented-2026-04-25",
       "notes": "Flow alternativo Step 1 vía SSO. State machine: verifying (1.1s spinner mock) → completing (form provider chip + name prefilled + intent + promo + T&C) → success → /register/welcome. Skips /register/verify porque provider ya verificó email. Errors: oauth_failed · state_mismatch · token_expired · provider_unavailable. 3 fixtures distintos por provider (Google: gmail.com · Apple: privaterelay.appleid.com · Microsoft: outlook.com). Skills: /ui-ux-pro-max + /ui-ux-designer + /frontend-design + /impeccable. Suspense wrapper requerido por useSearchParams en Next 15."
@@ -572,14 +757,21 @@
         "CMP-R002.C008-AUTH-ContinueButton",
         "CMP-R002.C008-AUTH-SkipButton"
       ],
-      "apis": ["API-PATCH-users-me-initial-intent (deferred backend)"],
+      "apis": [
+        "API-PATCH-users-me-initial-intent (deferred backend)"
+      ],
       "mocks": [],
       "flows": [
         "FLW-R002.C008-welcome-to-inicio",
         "FLW-R002.C008-skip-to-inicio",
         "FLW-R002.C008-persona-select"
       ],
-      "jira": ["TV-R002", "TV-R002-T14"],
+      "jira": [
+        "TV-93",
+        "TV-137",
+        "TV-180",
+        "TV-181"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
       "notes": "Reemplaza el legacy R01.C06 \"Role Picker\" (que confundía con role-assignment). Ahora es ONLY guía de onboarding: persiste users.initial_intent vía PATCH /users/me. Cards Atleta (default) / Profesional / Empresa con hover state, ArrowRight reveal, active border primary. Banner Info debajo aclara RN-A-000: \"Tu rol principal por defecto es Atleta — siempre. Puedes activar perfiles profesionales o crear tu organización en cualquier momento desde Ajustes\". Skip permitido (ignora intent → user puede personalizar luego)."
@@ -588,11 +780,25 @@
       "name": "Recovery Request (anti-enum)",
       "page": "PAGE-R01.C16-recovery-request",
       "file": "app/(auth)/recovery/page.tsx",
-      "components": ["CMP-R01.C16-AUTH-RecoveryRequestForm", "CMP-R01.C16-AUTH-RecoverySent"],
-      "apis": ["API-POST-auth-recovery-request"],
-      "mocks": ["MOCK-auth-recovery-sent"],
-      "flows": ["FLW-R01.C16-recovery-sent"],
-      "jira": [],
+      "components": [
+        "CMP-R01.C16-AUTH-RecoveryRequestForm",
+        "CMP-R01.C16-AUTH-RecoverySent"
+      ],
+      "apis": [
+        "API-POST-auth-recovery-request"
+      ],
+      "mocks": [
+        "MOCK-auth-recovery-sent"
+      ],
+      "flows": [
+        "FLW-R01.C16-recovery-sent"
+      ],
+      "jira": [
+        "TV-94",
+        "TV-140",
+        "TV-186",
+        "TV-187"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-1-implemented"
     },
@@ -600,11 +806,24 @@
       "name": "Recovery Confirm (new password from link)",
       "page": "PAGE-R01.C17-recovery-confirm",
       "file": "app/(auth)/recovery/confirm/page.tsx",
-      "components": ["CMP-R01.C17-AUTH-RecoveryConfirmForm"],
-      "apis": ["API-POST-auth-recovery-confirm"],
-      "mocks": ["MOCK-auth-recovery-confirm-success"],
-      "flows": ["FLW-R01.C17-reset-to-home"],
-      "jira": [],
+      "components": [
+        "CMP-R01.C17-AUTH-RecoveryConfirmForm"
+      ],
+      "apis": [
+        "API-POST-auth-recovery-confirm"
+      ],
+      "mocks": [
+        "MOCK-auth-recovery-confirm-success"
+      ],
+      "flows": [
+        "FLW-R01.C17-reset-to-home"
+      ],
+      "jira": [
+        "TV-94",
+        "TV-141",
+        "TV-188",
+        "TV-189"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "status": "fase-1-implemented"
     },
@@ -624,8 +843,15 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C015-cta-carreras", "FLW-R001.C015-cta-press"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C015-cta-carreras",
+        "FLW-R001.C015-cta-press"
+      ],
+      "jira": [
+        "TV-104",
+        "TV-152",
+        "TV-206"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:62",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -646,8 +872,16 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C016-job-detail", "FLW-R001.C016-filter-by-area"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C016-job-detail",
+        "FLW-R001.C016-filter-by-area"
+      ],
+      "jira": [
+        "TV-104",
+        "TV-153",
+        "TV-207",
+        "TV-208"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:66",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -667,8 +901,14 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C017-apply-mailto"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C017-apply-mailto"
+      ],
+      "jira": [
+        "TV-104",
+        "TV-154",
+        "TV-209"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:70",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -698,7 +938,12 @@
         "FLW-R001.C018-category-click",
         "FLW-R001.C018-cta-contact"
       ],
-      "jira": [],
+      "jira": [
+        "TV-100",
+        "TV-147",
+        "TV-198",
+        "TV-199"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:2",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -726,7 +971,12 @@
         "FLW-R001.C019-category-filter",
         "FLW-R001.C019-newsletter-subscribe"
       ],
-      "jira": [],
+      "jira": [
+        "TV-101",
+        "TV-148",
+        "TV-200",
+        "TV-201"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:6",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -748,8 +998,16 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C020-share-social", "FLW-R001.C020-related-click"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C020-share-social",
+        "FLW-R001.C020-related-click"
+      ],
+      "jira": [
+        "TV-101",
+        "TV-149",
+        "TV-202",
+        "TV-203"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:10",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -769,8 +1027,15 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C021-cta-demo", "FLW-R001.C021-caso-detail"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C021-cta-demo",
+        "FLW-R001.C021-caso-detail"
+      ],
+      "jira": [
+        "TV-102",
+        "TV-150",
+        "TV-204"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:14",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -792,8 +1057,15 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C022-download-kit", "FLW-R001.C022-mailto-press"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C022-download-kit",
+        "FLW-R001.C022-mailto-press"
+      ],
+      "jira": [
+        "TV-103",
+        "TV-151",
+        "TV-205"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:18",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -814,7 +1086,11 @@
       "apis": [],
       "mocks": [],
       "flows": [],
-      "jira": [],
+      "jira": [
+        "TV-105",
+        "TV-155",
+        "TV-210"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:26",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -835,7 +1111,11 @@
       "apis": [],
       "mocks": [],
       "flows": [],
-      "jira": [],
+      "jira": [
+        "TV-105",
+        "TV-156",
+        "TV-211"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:30",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -856,8 +1136,14 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R001.C026-reopen-cookie-banner"],
-      "jira": [],
+      "flows": [
+        "FLW-R001.C026-reopen-cookie-banner"
+      ],
+      "jira": [
+        "TV-105",
+        "TV-157",
+        "TV-212"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:34",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -877,7 +1163,11 @@
       "apis": [],
       "mocks": [],
       "flows": [],
-      "jira": [],
+      "jira": [
+        "TV-105",
+        "TV-158",
+        "TV-213"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:38",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
@@ -897,8 +1187,13 @@
       ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R004-onboarding-start", "FLW-R004-onboarding-skip-wizard"],
-      "jira": ["TV-67"],
+      "flows": [
+        "FLW-R004-onboarding-start",
+        "FLW-R004-onboarding-skip-wizard"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:2",
       "status": "fase-3-implemented-2026-04-26",
@@ -913,10 +1208,19 @@
         "CMP-R004.C010-OBR-MandatoryNote",
         "CMP-CORE-AvatarUpload"
       ],
-      "apis": ["API-PUT-onboarding-step-perfil"],
-      "mocks": ["MOCK-onboarding-save-step-success"],
-      "flows": ["FLW-R004-perfil-save", "FLW-R004-perfil-validate"],
-      "jira": ["TV-67"],
+      "apis": [
+        "API-PUT-onboarding-step-perfil"
+      ],
+      "mocks": [
+        "MOCK-onboarding-save-step-success"
+      ],
+      "flows": [
+        "FLW-R004-perfil-save",
+        "FLW-R004-perfil-validate"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:102",
       "status": "fase-3-implemented-2026-04-26",
@@ -926,11 +1230,17 @@
       "name": "Onboarding atleta — Step 2 Validating async",
       "page": "PAGE-R004.C010-onboarding-perfil",
       "file": "app/(onboarding)/onboarding/perfil/page.tsx",
-      "components": ["CMP-R004.C011-OBR-Validating"],
-      "apis": ["API-PUT-onboarding-step-perfil"],
+      "components": [
+        "CMP-R004.C011-OBR-Validating"
+      ],
+      "apis": [
+        "API-PUT-onboarding-step-perfil"
+      ],
       "mocks": [],
       "flows": [],
-      "jira": ["TV-67"],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:222",
       "status": "fase-3-implemented-2026-04-26",
@@ -940,11 +1250,17 @@
       "name": "Onboarding atleta — Step 2 Skip mandatory warning (bloqueante)",
       "page": "PAGE-R004.C010-onboarding-perfil",
       "file": "components/onboarding/skip-step-warning-modal.tsx",
-      "components": ["CMP-R004.C012-OBR-SkipMandatory"],
+      "components": [
+        "CMP-R004.C012-OBR-SkipMandatory"
+      ],
       "apis": [],
       "mocks": [],
-      "flows": ["FLW-R004-perfil-skip-blocked"],
-      "jira": ["TV-67"],
+      "flows": [
+        "FLW-R004-perfil-skip-blocked"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:284",
       "status": "fase-3-implemented-2026-04-26",
@@ -960,10 +1276,22 @@
         "CMP-R004.C021-OBR-AISuggestionPanel",
         "CMP-R004.C022-OBR-NoSelectionError"
       ],
-      "apis": ["API-PUT-onboarding-step-deportes", "API-POST-onboarding-skip-step"],
-      "mocks": ["MOCK-onboarding-save-step-success", "MOCK-onboarding-skip-step-success"],
-      "flows": ["FLW-R004-deportes-multiselect", "FLW-R004-deportes-ai-suggestion", "FLW-R004-deportes-skip"],
-      "jira": ["TV-67"],
+      "apis": [
+        "API-PUT-onboarding-step-deportes",
+        "API-POST-onboarding-skip-step"
+      ],
+      "mocks": [
+        "MOCK-onboarding-save-step-success",
+        "MOCK-onboarding-skip-step-success"
+      ],
+      "flows": [
+        "FLW-R004-deportes-multiselect",
+        "FLW-R004-deportes-ai-suggestion",
+        "FLW-R004-deportes-skip"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:368",
       "status": "fase-3-implemented-2026-04-26",
@@ -980,10 +1308,21 @@
         "CMP-R004.C032-OBR-AIQuiz",
         "CMP-R004.C033-OBR-AIResult"
       ],
-      "apis": ["API-PUT-onboarding-step-nivel", "API-POST-onboarding-skip-step"],
-      "mocks": ["MOCK-onboarding-save-step-success"],
-      "flows": ["FLW-R004-nivel-manual", "FLW-R004-nivel-ai-calibrate", "FLW-R004-nivel-skip"],
-      "jira": ["TV-67"],
+      "apis": [
+        "API-PUT-onboarding-step-nivel",
+        "API-POST-onboarding-skip-step"
+      ],
+      "mocks": [
+        "MOCK-onboarding-save-step-success"
+      ],
+      "flows": [
+        "FLW-R004-nivel-manual",
+        "FLW-R004-nivel-ai-calibrate",
+        "FLW-R004-nivel-skip"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:818",
       "status": "fase-3-implemented-2026-04-26",
@@ -998,10 +1337,21 @@
         "CMP-R004.C041-OBR-AIChat",
         "CMP-R004.C042-OBR-TargetEvent"
       ],
-      "apis": ["API-PUT-onboarding-step-objetivos", "API-POST-onboarding-skip-step"],
-      "mocks": ["MOCK-onboarding-save-step-success"],
-      "flows": ["FLW-R004-objetivos-chips", "FLW-R004-objetivos-target-event", "FLW-R004-objetivos-ai-refine"],
-      "jira": ["TV-67"],
+      "apis": [
+        "API-PUT-onboarding-step-objetivos",
+        "API-POST-onboarding-skip-step"
+      ],
+      "mocks": [
+        "MOCK-onboarding-save-step-success"
+      ],
+      "flows": [
+        "FLW-R004-objetivos-chips",
+        "FLW-R004-objetivos-target-event",
+        "FLW-R004-objetivos-ai-refine"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:1342",
       "status": "fase-3-implemented-2026-04-26",
@@ -1018,10 +1368,25 @@
         "CMP-R004.C060-OBR-HealthConsent",
         "CMP-R004.C091-OBR-SikuTone"
       ],
-      "apis": ["API-PUT-onboarding-step-preferencias", "API-POST-onboarding-integrations-oauth-start", "API-POST-onboarding-complete"],
-      "mocks": ["MOCK-onboarding-save-step-success", "MOCK-onboarding-oauth-start-garmin", "MOCK-onboarding-complete-success"],
-      "flows": ["FLW-R004-preferencias-save", "FLW-R004-integration-oauth", "FLW-R004-onboarding-complete"],
-      "jira": ["TV-67", "TV-68"],
+      "apis": [
+        "API-PUT-onboarding-step-preferencias",
+        "API-POST-onboarding-integrations-oauth-start",
+        "API-POST-onboarding-complete"
+      ],
+      "mocks": [
+        "MOCK-onboarding-save-step-success",
+        "MOCK-onboarding-oauth-start-garmin",
+        "MOCK-onboarding-complete-success"
+      ],
+      "flows": [
+        "FLW-R004-preferencias-save",
+        "FLW-R004-integration-oauth",
+        "FLW-R004-onboarding-complete"
+      ],
+      "jira": [
+        "TV-67",
+        "TV-68"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:1825",
       "status": "fase-3-implemented-2026-04-26",
@@ -1031,11 +1396,21 @@
       "name": "Onboarding atleta — Skip All wizard modal (RN-01-042)",
       "page": null,
       "file": "components/onboarding/skip-modal.tsx",
-      "components": ["CMP-R004.C120-OBR-SkipAllModal"],
-      "apis": ["API-POST-onboarding-skip"],
-      "mocks": ["MOCK-onboarding-skip-success"],
-      "flows": ["FLW-R004-skip-wizard-confirm"],
-      "jira": ["TV-67"],
+      "components": [
+        "CMP-R004.C120-OBR-SkipAllModal"
+      ],
+      "apis": [
+        "API-POST-onboarding-skip"
+      ],
+      "mocks": [
+        "MOCK-onboarding-skip-success"
+      ],
+      "flows": [
+        "FLW-R004-skip-wizard-confirm"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:4923",
       "status": "fase-3-implemented-2026-04-26",
@@ -1045,11 +1420,21 @@
       "name": "Onboarding atleta — Skip step contextual warning",
       "page": null,
       "file": "components/onboarding/skip-step-warning-modal.tsx",
-      "components": ["CMP-R004.C121-OBR-SkipStepWarning"],
-      "apis": ["API-POST-onboarding-skip-step"],
-      "mocks": ["MOCK-onboarding-skip-step-success"],
-      "flows": ["FLW-R004-skip-step-confirm"],
-      "jira": ["TV-67"],
+      "components": [
+        "CMP-R004.C121-OBR-SkipStepWarning"
+      ],
+      "apis": [
+        "API-POST-onboarding-skip-step"
+      ],
+      "mocks": [
+        "MOCK-onboarding-skip-step-success"
+      ],
+      "flows": [
+        "FLW-R004-skip-step-confirm"
+      ],
+      "jira": [
+        "TV-67"
+      ],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8529:4963",
       "status": "fase-3-implemented-2026-04-26",
@@ -1063,14 +1448,258 @@
         "CMP-R-admin.C001-AdminLoginForm",
         "CMP-R-admin.C001-AdminBranding"
       ],
-      "apis": ["API-POST-auth-admin-login (deferred contract)"],
+      "apis": [
+        "API-POST-auth-admin-login (deferred contract)"
+      ],
       "mocks": [],
-      "flows": ["FLW-anon-login-admin-strict", "FLW-anon-login-admin-reject"],
+      "flows": [
+        "FLW-anon-login-admin-strict",
+        "FLW-anon-login-admin-reject"
+      ],
       "jira": [],
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": null,
       "status": "fase-3-spike-stub",
       "notes": "Spike: subdomain rewrite a app/(auth-admin)/. Login estricto anti-enum: 401 invalid_credentials sin distinguir cred wrong vs role mismatch. Frames Figma admin pendientes diseño (Spike Figma R-admin)."
+    },
+    "R011.C001": {
+      "name": "Planning/Calendar — calendario semanal con 3 carriles paralelos por día + drag&drop reschedule + creación rápida por carril",
+      "page": "PAGE-R011.C001-calendar-default",
+      "file": "app/(app)/planning/calendario/page.tsx",
+      "components": [
+        "CMP-R011.C001-CAL-Header",
+        "CMP-R011.C001-CAL-HeaderSticky",
+        "CMP-R011.C001-CAL-Toolbar",
+        "CMP-R011.C001-CAL-WeekRow",
+        "CMP-R011.C001-CAL-MultiWeekView",
+        "CMP-R011.C001-CAL-MonthView",
+        "CMP-R011.C001-CAL-DayView",
+        "CMP-R011.C001-CAL-YearView",
+        "CMP-R011.C001-CAL-ListView",
+        "CMP-R011.C001-CAL-DayHeader",
+        "CMP-R011.C001-CAL-DayLaneCell",
+        "CMP-R011.C001-CAL-DayCell (DEPRECATED 2026-05-01 · reemplazado por DayHeader + DayLaneCell)",
+        "CMP-R011.C001-CAL-SessionCard",
+        "CMP-R011.C001-CAL-SessionPill",
+        "CMP-R011.C001-CAL-SessionInline",
+        "CMP-R011.C001-CAL-SessionDetailPanel",
+        "CMP-R011.C001-CAL-WeekSummaryCard",
+        "CMP-R011.C001-CAL-WeeklySummaryStack",
+        "CMP-R011.C001-CAL-MetricsPanel",
+        "CMP-R011.C001-CAL-NewSessionModal",
+        "CMP-R013-PlanningChartFrame",
+        "CMP-R013-INTERACTIVE-CHART",
+        "CMP-R013-SeasonRoadmap",
+        "CMP-R013-PlanningSchedulePage",
+        "CMP-R013-MicroDayBoard",
+        "CMP-R013-ReorderablePanel"
+      ],
+      "apis": [
+        "API-GET-planning-calendar (deferred contract)",
+        "API-POST-planning-session (deferred contract)",
+        "API-PATCH-planning-session-reschedule (deferred contract)",
+        "API-DELETE-planning-session (deferred contract)"
+      ],
+      "mocks": [
+        "MOCK-planning-calendar-empty",
+        "MOCK-planning-calendar-week-active"
+      ],
+      "flows": [
+        "FLW-R011.C001-create-session",
+        "FLW-R011.C001-reschedule-session",
+        "FLW-R011.C001-open-actividades-catalog",
+        "FLW-R011.C001-reorder-panels",
+        "FLW-R011-day-add-via-catalog",
+        "FLW-R011-lane-restricted-add"
+      ],
+      "jira": [
+        "TV-110",
+        "TV-244",
+        "TV-245",
+        "TV-246",
+        "TV-247"
+      ],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-4-implemented-2026-05-01",
+      "notes": "Calendario semanal con 3 carriles paralelos por día (lane=0 deportes · lane=1 recuperación+profesional · lane=2 nutrición). DayCell legacy DEPRECATED → reemplazado por DayHeader (LUN 27, TSS, barra intensidad) + 3× DayLaneCell con atributo data-lane (0|1|2) y botón '+' ghost-slot (h-0 opacity-0 → group-hover/lane:h-7 opacity-100 transition). NewSessionModal acepta props `initialActivity?: {type, label}` (auto-skip a step=form prefill) y `restrictToLane?: 0|1|2` (filtra SPORTS/HEALTH_ITEMS/LIBRARY por carril; mapa HEALTH_LANE_BY_ID resuelve casos donde tests vs suplementación comparten ActivityType). Reorderable-panel con grip handle GripVertical y persist localStorage vía hook usePanelOrder. race-countdown DESCARTADO (eliminado). Backend pendiente: 4 contratos Zod planning."
+    },
+    "R011.C002": {
+      "name": "Planning/Activities Catalog — catálogo completo 70 actividades en 5 categorías (cards horizontales compactas)",
+      "page": "PAGE-R011.C002-activities-catalog",
+      "file": "app/(app)/planning/actividades/page.tsx",
+      "components": [
+        "CMP-R011.C002-ActivitiesCatalogPage",
+        "CMP-R011.C002-CategoryNav",
+        "CMP-R011.C002-CategorySection",
+        "CMP-R011.C002-ACT-Card",
+        "CMP-R011.C002-CatalogSearch"
+      ],
+      "apis": [],
+      "mocks": [],
+      "flows": [
+        "FLW-R011.C002-search-activity",
+        "FLW-R011.C002-filter-by-category",
+        "FLW-R011.C002-select-activity-return-calendar",
+        "FLW-R011-day-add-via-catalog"
+      ],
+      "jira": [
+        "TV-110",
+        "TV-325",
+        "TV-328"
+      ],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-4-implemented-2026-05-01",
+      "notes": "Catálogo derivado del modal nueva sesión: 5 categorías (Actividades deportivas · Salud y fitness · Sesiones profesionales · Recuperación y bienestar · Alimentación y nutrición). 70 actividades con color único distribuido golden-ratio (137.508° hue + L/C rotación) vía Map module-level ACTIVITY_COLOR_BY_ID en OKLCH. CMP-R011.C002-ACT-Card refactor 2026-05-01 a layout horizontal compacto (~41px alt vs 100-120px previo · border-left 2px + icon tint con color único · sin etiquetas facet · sin footer hover). ActivitiesCatalogPage usa useSearchParams() para leer `date`+`from`; subtítulo contextual; helper `formatReturnDate(iso)`; `calendarHref` preserva fecha en botón Volver. Query params: ?date=YYYY-MM-DD&from=calendar para devolución con pre-selección. Mapping a ActivityType del calendar-store en lib/data/activities-catalog.ts."
+    },
+    "R012.C001": {
+      "name": "Planning/Session Editor SIKU — editor sesión individualizada con chat IA + estructura editable",
+      "page": "PAGE-R012.C001-session-editor",
+      "file": "app/(app)/planning/sesiones/editor/page.tsx",
+      "components": [
+        "CMP-R012.C001-EDITOR-Header",
+        "CMP-R012.C001-EDITOR-SportProfileBar",
+        "CMP-R012.C001-EDITOR-Tabs",
+        "CMP-R012.C001-EDITOR-RightPanel",
+        "CMP-R012.C001-EDITOR-StructurePanel",
+        "CMP-R012.C001-EDITOR-BlockCard",
+        "CMP-R012.C001-EDITOR-BlockTree",
+        "CMP-R012.C001-EDITOR-TabPlaceholder",
+        "CMP-R012.C001-CHAT-Panel"
+      ],
+      "apis": [
+        "API-POST-siku-generate (deferred · contract r012-siku.contract.ts SikuGenerateRequest/Response)",
+        "API-POST-siku-refine (deferred · contract SikuRefineRequest/Response)",
+        "API-POST-sessions-save (deferred · contract SaveSessionRequest/Response)"
+      ],
+      "mocks": [
+        "MOCK-r012-siku-generate-success",
+        "MOCK-r012-siku-refine-success",
+        "MOCK-session-editor-default-draft",
+        "MOCK-session-editor-athletes",
+        "MOCK-session-editor-seasons",
+        "MOCK-session-editor-sport-options",
+        "MOCK-session-editor-intensity-profiles",
+        "MOCK-session-editor-material-profiles"
+      ],
+      "flows": [
+        "FLW-R012.C001-siku-generate-session",
+        "FLW-R012.C001-siku-refine-blocks",
+        "FLW-R012.C001-edit-block-structure",
+        "FLW-R012.C001-tab-switch",
+        "FLW-R012.C001-save-draft"
+      ],
+      "jira": [
+        "TV-338 (Epic /planning/sesiones)",
+        "TV-340 (Story Layout 2-col + Header + SportProfileBar + Tabs)",
+        "TV-341 (Story Chat SIKU + generate flow)",
+        "TV-342 (Story Structure panel + 6 block kinds + BlockCard + V6 scope)",
+        "TV-343 (Story Refine + Save + integración calendar)",
+        "TV-361 (Story V6 exercise tree · jerarquía 5 niveles · NEW 2026-05-03)",
+        "TV-347/TV-348 (Subtareas Story TV-340 fe+be)",
+        "TV-349/TV-350 (Subtareas Story TV-341 fe+be)",
+        "TV-351/TV-352 (Subtareas Story TV-342 fe+be)",
+        "TV-353/TV-354 (Subtareas Story TV-343 fe+be)"
+      ],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-5-implemented-2026-05-03 + v6-tree-2026-05-03",
+      "notes": "Editor SIKU completo. Chat siempre presente como interlocución cross-tab (genera y refina bloques). RightPanel cambia body según tab activa: Training=StructurePanel (editor bloques), resto=TabPlaceholder con CTA. StructurePanel soporta 6 kinds de bloque (warmup/mainset/block/cooldown/rest/notes) con steps + groups + preview gráfico opcional. Header embeds SportProfileBar (sport · specific · intensity · material). Cumple THEME_TOKEN_COMPLIANCE (var() tokens). Doctrina API-ready: contract Zod en r012-siku.contract.ts; cuando exista backend, el switch es NEXT_PUBLIC_MOCK_API=false. **Extensión V6 (2026-05-03):** `SessionBlock.nodes` opcional con array `V6ExerciseNode[]` jerarquía 5 niveles (símbolos •◦▪-›). Componente `CMP-R012.C001-EDITOR-BlockTree` renderiza nodos V6 con chips por campo en orden vinculante [Multiplicador][Volumen]|[Estilo]|[Tipo]|[Zona]|[Material]|[Descanso]|[Ritmo]. Cuando `nodes` existe sustituye al renderer legacy (detail/steps/groups deprecated · backwards-compatible). Modelo canónico documentado en `SESSION_SCHEMATIC_MODEL.md` con prototipo HTML en `prototypes/R012_session_schematic_v1.html`. Pendiente: handlers MSW para SIKU generate/refine/save."
+    },
+    "R013.C001": {
+      "name": "Planning/Seasons Editor — editor temporadas + plan macro/meso/micro + paneles reordenables",
+      "page": "PAGE-R013.C001-seasons-editor",
+      "file": "app/(app)/planning/temporadas/page.tsx",
+      "components": [
+        "CMP-R013-SeasonRoadmap",
+        "CMP-R013-PlanningEditor",
+        "CMP-R013-PlanningSchedulePage",
+        "CMP-R013-PlanningChartFrame",
+        "CMP-R013-INTERACTIVE-CHART",
+        "CMP-R013-MicroDayBoard",
+        "CMP-R013-ReorderablePanel"
+      ],
+      "apis": [
+        "API-GET-planning-seasons (deferred contract Zod tipado en R013.contract.ts)",
+        "API-POST-planning-season (deferred contract)",
+        "API-PATCH-planning-season-block (deferred contract)"
+      ],
+      "mocks": [
+        "MOCK-planning-seasons-list"
+      ],
+      "flows": [
+        "FLW-R013.C001-create-season",
+        "FLW-R013.C001-edit-block",
+        "FLW-R013.C001-roadmap-zoom",
+        "FLW-R013-reorder-panels"
+      ],
+      "jira": [
+        "TV-110"
+      ],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-4-implemented-2026-04-30 + actualizado-2026-05-01",
+      "notes": "Editor de temporadas con planning chart + season roadmap + micro-day board. Implementado en commit 288ce06 con contract Zod R013. Cambios 2026-05-01: SeasonRoadmap eliminada leyenda Familias (clutter cromático innecesario); INTERACTIVE-CHART (VolumeTimeChart) restructurado con fondo por microciclo opacity 0.22 + separadores `var(--color-surface)` para mejor lectura cross-tema; PlanningSchedulePage envuelve los 3 paneles principales en <ReorderablePanelsStack> con orden persistido en localStorage."
+    },
+    "R016.C001": {
+      "name": "Planning/Performance — overview rendimiento + zonas + objetivos + logros",
+      "page": "PAGE-R016.C001-performance-overview",
+      "file": "app/(app)/planning/performance/page.tsx",
+      "components": [
+        "CMP-R016-Header",
+        "CMP-R016-IntensityProfileHeader",
+        "CMP-R016-PerformancePage",
+        "CMP-R016-PerformanceTab",
+        "CMP-R016-ZonesProfileTab",
+        "CMP-R016-GoalsTab",
+        "CMP-R016-AchievementsTab"
+      ],
+      "apis": [
+        "API-GET-performance-overview (deferred · contract r016.contract.ts pendiente)",
+        "API-GET-performance-best-efforts (deferred)",
+        "API-GET-performance-zones-distribution (deferred)",
+        "API-GET-performance-goals (deferred)",
+        "API-PATCH-performance-goal (deferred)",
+        "API-GET-performance-achievements (deferred)"
+      ],
+      "mocks": [
+        "MOCK-r016-pmc-series",
+        "MOCK-r016-evolution-series",
+        "MOCK-r016-weekly-series",
+        "MOCK-r016-adherence",
+        "MOCK-r016-best-efforts-by-sport",
+        "MOCK-r016-zone-distribution-by-sport",
+        "MOCK-r016-zone-sets-by-sport",
+        "MOCK-r016-intensity-profiles",
+        "MOCK-r016-sport-profile-by-sport",
+        "MOCK-r016-kpi-band-by-sport",
+        "MOCK-r016-mock-goals",
+        "MOCK-r016-mock-achievements",
+        "MOCK-r016-streak-days",
+        "MOCK-r016-streak-best",
+        "MOCK-r016-performance-periods"
+      ],
+      "flows": [
+        "FLW-R016.C001-period-switch",
+        "FLW-R016.C001-tab-switch",
+        "FLW-R016.C001-sport-filter",
+        "FLW-R016.C001-edit-goal",
+        "FLW-R016.C001-pmc-zoom"
+      ],
+      "jira": [
+        "TV-339 (Epic /planning/performance)",
+        "TV-344 (Story tab Rendimiento PMC + evolution + weekly + adherencia + streak)",
+        "TV-345 (Story tab Zonas y perfil · KPI bands · intensity profiles)",
+        "TV-346 (Story tabs Objetivos + Logros + best efforts + contract Zod r016)",
+        "TV-355/TV-356 (Subtareas Story TV-344 fe+be)",
+        "TV-357/TV-358 (Subtareas Story TV-345 fe+be)",
+        "TV-359/TV-360 (Subtareas Story TV-346 fe+be)"
+      ],
+      "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
+      "figma_node": null,
+      "status": "fase-5-implemented-2026-05-03",
+      "notes": "Overview rendimiento completo. 4 tabs: Rendimiento (PMC CTL/ATL/TSB + evolution series + weekly + adherencia + streak), Zonas y perfil (distribución por deporte + KPI bands + intensity profiles + sport profile bar), Objetivos (mock goals con editor inline), Logros (achievements + medallas). Charts SVG in-house (no recharts/D3 — tokens DS y multitema). Period selector 7d/28d/90d/6m/1y/all/custom. Sport filter con SportIcon wrapper. Doctrina API-ready: mocks tipados en performance-mocks.ts; cuando backend → contract `r016.contract.ts` (pendiente generar). Theme override `athletic-condensed` aplicado vía _meta.brand_variant.modules_overrides. CORRECCIÓN sync 2026-05-03: ruta `/planning/performance` antes mapeada incorrectamente a R012.C001 → R016 es bloque canónico PRD."
     }
   },
   "contracts": {
@@ -1080,7 +1709,9 @@
       "request": "DTO-AuthLoginRequest",
       "response": "DTO-AuthLoginResponse",
       "mock": "MOCK-auth-login-success",
-      "used_by_frames": ["R01.C01"],
+      "used_by_frames": [
+        "R01.C01"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-logout": {
@@ -1088,7 +1719,10 @@
       "path": "/auth/logout",
       "request": null,
       "response": null,
-      "used_by_frames": ["R06", "R07"],
+      "used_by_frames": [
+        "R06",
+        "R07"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-GET-auth-current-user": {
@@ -1097,7 +1731,9 @@
       "request": null,
       "response": "DTO-AuthCurrentUser",
       "mock": "MOCK-auth-current-user",
-      "used_by_frames": ["R07"],
+      "used_by_frames": [
+        "R07"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-magic-link": {
@@ -1106,7 +1742,9 @@
       "request": "DTO-AuthMagicLinkRequest",
       "response": "DTO-AuthMagicLinkResponse",
       "mock": "MOCK-auth-magic-link-sent",
-      "used_by_frames": ["R01.C03"],
+      "used_by_frames": [
+        "R01.C03"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-sso-start": {
@@ -1115,7 +1753,10 @@
       "request": "DTO-AuthSsoStartRequest",
       "response": "DTO-AuthSsoStartResponse",
       "mock": "MOCK-auth-sso-start",
-      "used_by_frames": ["R01.C01", "R01.C07"],
+      "used_by_frames": [
+        "R01.C01",
+        "R01.C07"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-register": {
@@ -1124,7 +1765,9 @@
       "request": "DTO-AuthRegisterRequest",
       "response": "DTO-AuthRegisterResponse",
       "mock": "MOCK-auth-register-success",
-      "used_by_frames": ["R01.C07"],
+      "used_by_frames": [
+        "R01.C07"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-verify-email": {
@@ -1133,7 +1776,9 @@
       "request": "DTO-AuthVerifyEmailRequest",
       "response": "DTO-AuthVerifyEmailResponse",
       "mock": "MOCK-auth-verify-email-success",
-      "used_by_frames": ["R01.C08"],
+      "used_by_frames": [
+        "R01.C08"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-resend-verification": {
@@ -1141,7 +1786,9 @@
       "path": "/auth/resend-verification",
       "request": "DTO-AuthResendVerificationRequest",
       "response": "DTO-AuthResendVerificationResponse",
-      "used_by_frames": ["R01.C08"],
+      "used_by_frames": [
+        "R01.C08"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-recovery-request": {
@@ -1150,7 +1797,9 @@
       "request": "DTO-AuthRecoveryRequest",
       "response": "DTO-AuthRecoveryRequestResponse",
       "mock": "MOCK-auth-recovery-sent",
-      "used_by_frames": ["R01.C16"],
+      "used_by_frames": [
+        "R01.C16"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-recovery-confirm": {
@@ -1159,7 +1808,9 @@
       "request": "DTO-AuthRecoveryConfirmRequest",
       "response": "DTO-AuthRecoveryConfirmResponse",
       "mock": "MOCK-auth-recovery-confirm-success",
-      "used_by_frames": ["R01.C17"],
+      "used_by_frames": [
+        "R01.C17"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-2fa-verify": {
@@ -1168,7 +1819,9 @@
       "request": "DTO-Auth2faVerifyRequest",
       "response": "DTO-Auth2faVerifyResponse",
       "mock": "MOCK-auth-2fa-verify-success",
-      "used_by_frames": ["R01.C04"],
+      "used_by_frames": [
+        "R01.C04"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
     },
     "API-POST-auth-2fa-recovery": {
@@ -1176,8 +1829,43 @@
       "path": "/auth/2fa/recovery",
       "request": "DTO-Auth2faRecoveryRequest",
       "response": "DTO-Auth2faVerifyResponse",
-      "used_by_frames": ["R01.C04"],
+      "used_by_frames": [
+        "R01.C04"
+      ],
       "file": "lib/api/contracts/auth.contract.ts"
+    },
+    "API-POST-siku-generate": {
+      "method": "POST",
+      "path": "/siku/sessions/generate",
+      "request": "DTO-SikuGenerateRequest",
+      "response": "DTO-SikuGenerateResponse",
+      "mock": "MOCK-r012-siku-generate-success",
+      "used_by_frames": [
+        "R012.C001"
+      ],
+      "file": "lib/api/contracts/r012-siku.contract.ts"
+    },
+    "API-POST-siku-refine": {
+      "method": "POST",
+      "path": "/siku/sessions/refine",
+      "request": "DTO-SikuRefineRequest",
+      "response": "DTO-SikuRefineResponse",
+      "mock": "MOCK-r012-siku-refine-success",
+      "used_by_frames": [
+        "R012.C001"
+      ],
+      "file": "lib/api/contracts/r012-siku.contract.ts"
+    },
+    "API-POST-sessions-save": {
+      "method": "POST",
+      "path": "/sessions",
+      "request": "DTO-SaveSessionRequest",
+      "response": "DTO-SaveSessionResponse",
+      "used_by_frames": [
+        "R012.C001",
+        "R011.C001"
+      ],
+      "file": "lib/api/contracts/r012-siku.contract.ts"
     }
   },
   "dtos": {
@@ -1202,26 +1890,41 @@
     "DTO-AuthRecoveryConfirmResponse": "{ reset, user, token }",
     "DTO-Auth2faVerifyRequest": "{ challenge_token, code(6 digits) }",
     "DTO-Auth2faVerifyResponse": "{ verified, user, token }",
-    "DTO-Auth2faRecoveryRequest": "{ challenge_token, recovery_code }"
+    "DTO-Auth2faRecoveryRequest": "{ challenge_token, recovery_code }",
+    "DTO-SessionDraft": "{ id, athlete_id, season_id, date(YYYY-MM-DD), time(HH:MM), sport_id(Sport enum), specific_sport_id?, intensity_profile_id?, material_profile_id?, title?, blocks: SessionBlock[] }",
+    "DTO-SessionBlock": "{ id, kind(warmup|mainset|block|cooldown|rest|notes), label, detail?, steps?(SeriesStep[max20]), groups?(BlockSubGroup[max8]), duration_min?, distance_m?, intensity?(Z1..Z5) }",
+    "DTO-SikuGenerateRequest": "{ athlete_id, sport_id, specific_sport_id?, prompt(3-2000 chars), intensity_profile_id?, material_profile_id? }",
+    "DTO-SikuGenerateResponse": "{ reply, blocks: SessionBlock[], total_distance_m, total_duration_min, warning? }",
+    "DTO-SikuRefineRequest": "{ draft_id, prompt(3-2000 chars), current_blocks: SessionBlock[] }",
+    "DTO-SikuRefineResponse": "(== SikuGenerateResponse)",
+    "DTO-SaveSessionRequest": "(== SessionDraft)",
+    "DTO-SaveSessionResponse": "{ ok: true, session_id }"
   },
   "flows": {
     "FLW-R01.C01-login-to-home": {
       "from": "R01.C01",
       "to": "R07",
       "trigger": "submit LoginForm valid, requires_2fa=false",
-      "side_effects": ["setMockAuth(true)", "useAuthStore.login(email)"]
+      "side_effects": [
+        "setMockAuth(true)",
+        "useAuthStore.login(email)"
+      ]
     },
     "FLW-R01.C01-login-to-error": {
       "from": "R01.C01",
       "to": "R01.C01",
       "trigger": "loginRequest throws (wrong/blocked)",
-      "side_effects": ["set errorKind state"]
+      "side_effects": [
+        "set errorKind state"
+      ]
     },
     "FLW-R01.C01-login-to-2fa": {
       "from": "R01.C01",
       "to": "R01.C04",
       "trigger": "loginRequest returns requires_2fa=true",
-      "side_effects": ["router.push('/login/2fa?challenge=…')"]
+      "side_effects": [
+        "router.push('/login/2fa?challenge=…')"
+      ]
     },
     "FLW-R01.C01-to-magic-link": {
       "from": "R01.C01",
@@ -1245,31 +1948,44 @@
       "from": "R01.C03",
       "to": "R01.C03",
       "trigger": "submit MagicLinkForm",
-      "side_effects": ["show sent state with cooldown"]
+      "side_effects": [
+        "show sent state with cooldown"
+      ]
     },
     "FLW-R01.C04-2fa-to-home": {
       "from": "R01.C04",
       "to": "R07",
       "trigger": "submit OTP (6 digits)",
-      "side_effects": ["setMockAuth(true)", "useAuthStore.login(email)"]
+      "side_effects": [
+        "setMockAuth(true)",
+        "useAuthStore.login(email)"
+      ]
     },
     "FLW-R01.C06-to-register-form": {
       "from": "R01.C06",
       "to": "R01.C07",
       "trigger": "select role card",
-      "side_effects": ["useRegisterStore.setRole", "router.push('/register/form')"]
+      "side_effects": [
+        "useRegisterStore.setRole",
+        "router.push('/register/form')"
+      ]
     },
     "FLW-R01.C07-to-verify-email": {
       "from": "R01.C07",
       "to": "R01.C08",
       "trigger": "submit RegisterForm valid",
-      "side_effects": ["useRegisterStore.setAfterRegister", "router.push('/register/verify')"]
+      "side_effects": [
+        "useRegisterStore.setAfterRegister",
+        "router.push('/register/verify')"
+      ]
     },
     "FLW-R01.C07-to-sso-redirect": {
       "from": "R01.C07",
       "to": "external",
       "trigger": "click SSO button",
-      "side_effects": ["window.location.href = redirect_url"]
+      "side_effects": [
+        "window.location.href = redirect_url"
+      ]
     },
     "FLW-R01.C08-verify-to-home": {
       "from": "R01.C08",
@@ -1285,13 +2001,18 @@
       "from": "R01.C16",
       "to": "R01.C16",
       "trigger": "submit RecoveryRequestForm",
-      "side_effects": ["show sent state with cooldown"]
+      "side_effects": [
+        "show sent state with cooldown"
+      ]
     },
     "FLW-R01.C17-reset-to-home": {
       "from": "R01.C17",
       "to": "R07",
       "trigger": "submit RecoveryConfirmForm valid",
-      "side_effects": ["useAuthStore.login(email)", "router.push('/')"]
+      "side_effects": [
+        "useAuthStore.login(email)",
+        "router.push('/')"
+      ]
     },
     "FLW-logout-to-landing": {
       "from": "any-protected",
@@ -1308,214 +2029,656 @@
       "from": "R001.C001",
       "to": "R02.C001 (legacy ID: R01.C01)",
       "trigger": "click 'Iniciar sesión' en TopBar o Footer",
-      "side_effects": ["router.push('/login')"]
+      "side_effects": [
+        "router.push('/login')"
+      ]
     },
     "FLW-R001.C001-to-register": {
       "from": "R001.C001",
       "to": "R02.C010 (legacy ID: R01.C06)",
       "trigger": "click 'Empieza gratis' en TopBar, Hero, Audiences o FinalCTA",
-      "side_effects": ["router.push('/register')"]
+      "side_effects": [
+        "router.push('/register')"
+      ]
     },
     "FLW-R06-cmdk-open": {
       "from": "R07",
       "to": "R07",
       "trigger": "Cmd+K / Ctrl+K",
-      "side_effects": ["CmdK overlay open; arrow nav + Enter to route"]
+      "side_effects": [
+        "CmdK overlay open; arrow nav + Enter to route"
+      ]
     },
     "FLW-R06-theme-change": {
       "from": "R07",
       "to": "R07",
       "trigger": "click palette icon + pick theme",
-      "side_effects": ["applyTheme() sets CSS vars + localStorage"]
+      "side_effects": [
+        "applyTheme() sets CSS vars + localStorage"
+      ]
     },
     "FLW-anon-login-magic-link-callback": {
       "from": "external email link",
       "to": "R07",
       "trigger": "click magic link in email → /auth/magic-link/callback?token=…",
-      "side_effects": ["set tv_mock_auth + JWT", "router.push('/inicio')"],
+      "side_effects": [
+        "set tv_mock_auth + JWT",
+        "router.push('/inicio')"
+      ],
       "notes": "Deferred Fase 2 backend — stub frontend pending"
     },
     "FLW-anon-login-sso-callback": {
       "from": "external OAuth provider",
       "to": "R07 or R01.C06",
       "trigger": "OAuth provider redirect to /auth/sso/callback?code=…&state=…",
-      "side_effects": ["if existing user → cookie + push /inicio", "if new user → push /register?sso=true"],
+      "side_effects": [
+        "if existing user → cookie + push /inicio",
+        "if new user → push /register?sso=true"
+      ],
       "notes": "Deferred Fase 2 backend — stub frontend pending"
     },
     "FLW-2fa-pending-recovery-code-submit": {
       "from": "R01.Cxxx-2fa-recovery (gap UI)",
       "to": "R07",
       "trigger": "submit recovery_code (≥8 chars) en /login/2fa/recovery",
-      "side_effects": ["setMockAuth(true)", "consumir code single-use", "router.push('/inicio')"],
+      "side_effects": [
+        "setMockAuth(true)",
+        "consumir code single-use",
+        "router.push('/inicio')"
+      ],
       "notes": "Page UI MISSING — schema + handler MSW operativos. Gap P0."
     },
     "FLW-onboarding-r004-welcome": {
       "from": "post-FLW-anon-verify-email-success",
       "to": "R004.C001",
       "trigger": "redirect post email-verify (target) o landing directo a /onboarding",
-      "side_effects": ["user_role_assignments insert role=athlete (RN-A-000)"],
+      "side_effects": [
+        "user_role_assignments insert role=athlete (RN-A-000)"
+      ],
       "notes": "Frame Figma R004.C001 pendiente. UI gap completo R004."
     },
     "FLW-onboarding-r004-profile": {
       "from": "R004.C001",
       "to": "R004.C002",
       "trigger": "click 'Empezar' en Welcome",
-      "side_effects": ["push /onboarding/perfil"]
+      "side_effects": [
+        "push /onboarding/perfil"
+      ]
     },
     "FLW-onboarding-r004-sports": {
       "from": "R004.C002",
       "to": "R004.C003",
       "trigger": "submit profile form valid",
-      "side_effects": ["persist users.profile_basic", "push /onboarding/deportes"]
+      "side_effects": [
+        "persist users.profile_basic",
+        "push /onboarding/deportes"
+      ]
     },
     "FLW-onboarding-r004-objective": {
       "from": "R004.C003",
       "to": "R004.C004",
       "trigger": "select sports + click siguiente",
-      "side_effects": ["persist user_sports[]", "push /onboarding/objetivo"]
+      "side_effects": [
+        "persist user_sports[]",
+        "push /onboarding/objetivo"
+      ]
     },
     "FLW-onboarding-r004-equipment-optional": {
       "from": "R004.C004",
       "to": "R004.C005",
       "trigger": "select objective + click siguiente",
-      "side_effects": ["persist user_goals", "push /onboarding/equipo"]
+      "side_effects": [
+        "persist user_goals",
+        "push /onboarding/equipo"
+      ]
     },
     "FLW-onboarding-r004-complete": {
       "from": "R004.C005",
       "to": "R07",
       "trigger": "click 'Finalizar' (con o sin equipment)",
-      "side_effects": ["persist user_equipment[]", "flag users.onboarding_completed_at = NOW()", "push /inicio"]
+      "side_effects": [
+        "persist user_equipment[]",
+        "flag users.onboarding_completed_at = NOW()",
+        "push /inicio"
+      ]
     },
     "FLW-onboarding-r004-skip": {
       "from": "R004.C001 .. R004.C005",
       "to": "R07",
       "trigger": "click 'Saltar' en cualquier paso",
-      "side_effects": ["flag users.onboarding_skipped_at = NOW()", "banner 'Completa tu perfil' persistente en /inicio", "push /inicio"]
+      "side_effects": [
+        "flag users.onboarding_skipped_at = NOW()",
+        "banner 'Completa tu perfil' persistente en /inicio",
+        "push /inicio"
+      ]
     },
     "FLW-anon-login-admin-strict": {
       "from": "admin.trainingview.dev/login",
       "to": "admin-Dashboard",
       "trigger": "submit email+password admin válido",
-      "side_effects": ["set tv_admin_auth cookie scope admin", "push /admin/inicio"],
+      "side_effects": [
+        "set tv_admin_auth cookie scope admin",
+        "push /admin/inicio"
+      ],
       "notes": "Spike + stub. Frames Figma admin pendientes."
     },
     "FLW-anon-login-admin-reject": {
       "from": "admin.trainingview.dev/login",
       "to": "admin-C001 (error)",
       "trigger": "submit creds que no son admin (cred válidas pero role≠admin)",
-      "side_effects": ["401 invalid_credentials anti-enum (mismo mensaje que pwd wrong)"],
+      "side_effects": [
+        "401 invalid_credentials anti-enum (mismo mensaje que pwd wrong)"
+      ],
       "notes": "Anti-enumeración: NO revela role mismatch."
     },
     "FLW-R001.C015-cta-carreras": {
       "from": "R001.C015",
       "to": "R001.C016",
       "trigger": "click CTA 'Únete al equipo'",
-      "side_effects": ["router.push('/empresa/carreras')"]
+      "side_effects": [
+        "router.push('/empresa/carreras')"
+      ]
     },
     "FLW-R001.C015-cta-press": {
       "from": "R001.C015",
       "to": "R001.C022",
       "trigger": "click CTA Prensa",
-      "side_effects": ["router.push('/press')"]
+      "side_effects": [
+        "router.push('/press')"
+      ]
     },
     "FLW-R001.C016-job-detail": {
       "from": "R001.C016",
       "to": "R001.C017",
       "trigger": "click JobCard",
-      "side_effects": ["router.push('/empresa/carreras/[slug]')"]
+      "side_effects": [
+        "router.push('/empresa/carreras/[slug]')"
+      ]
     },
     "FLW-R001.C016-filter-by-area": {
       "from": "R001.C016",
       "to": "R001.C016",
       "trigger": "select area chip",
-      "side_effects": ["client filter"]
+      "side_effects": [
+        "client filter"
+      ]
     },
     "FLW-R001.C017-apply-mailto": {
       "from": "R001.C017",
       "to": "external email",
       "trigger": "click 'Aplicar'",
-      "side_effects": ["window.location.href = mailto:carreras@trainingview.com?subject=…"]
+      "side_effects": [
+        "window.location.href = mailto:carreras@trainingview.com?subject=…"
+      ]
     },
     "FLW-R001.C018-search": {
       "from": "R001.C018",
       "to": "R001.C018",
       "trigger": "input search query",
-      "side_effects": ["filter articles client-side"]
+      "side_effects": [
+        "filter articles client-side"
+      ]
     },
     "FLW-R001.C018-category-click": {
       "from": "R001.C018",
       "to": "R001.C018",
       "trigger": "click category card",
-      "side_effects": ["scroll to articles section + filter"]
+      "side_effects": [
+        "scroll to articles section + filter"
+      ]
     },
     "FLW-R001.C018-cta-contact": {
       "from": "R001.C018",
       "to": "R001.C005",
       "trigger": "click '¿No encuentras lo que buscas?'",
-      "side_effects": ["router.push('/contact')"]
+      "side_effects": [
+        "router.push('/contact')"
+      ]
     },
     "FLW-R001.C019-post-detail": {
       "from": "R001.C019",
       "to": "R001.C020",
       "trigger": "click BlogPostCard",
-      "side_effects": ["router.push('/blog/[slug]')"]
+      "side_effects": [
+        "router.push('/blog/[slug]')"
+      ]
     },
     "FLW-R001.C019-category-filter": {
       "from": "R001.C019",
       "to": "R001.C019",
       "trigger": "click category chip",
-      "side_effects": ["client filter"]
+      "side_effects": [
+        "client filter"
+      ]
     },
     "FLW-R001.C019-newsletter-subscribe": {
       "from": "R001.C019",
       "to": "R001.C019",
       "trigger": "submit email newsletter",
-      "side_effects": ["POST /public/newsletter/subscribe (deferred)", "show confirmation"]
+      "side_effects": [
+        "POST /public/newsletter/subscribe (deferred)",
+        "show confirmation"
+      ]
     },
     "FLW-R001.C020-share-social": {
       "from": "R001.C020",
       "to": "external social",
       "trigger": "click share button (Twitter/LinkedIn/Copy link)",
-      "side_effects": ["open share intent URL or copy to clipboard"]
+      "side_effects": [
+        "open share intent URL or copy to clipboard"
+      ]
     },
     "FLW-R001.C020-related-click": {
       "from": "R001.C020",
       "to": "R001.C020",
       "trigger": "click related post",
-      "side_effects": ["router.push('/blog/[slug]')"]
+      "side_effects": [
+        "router.push('/blog/[slug]')"
+      ]
     },
     "FLW-R001.C021-cta-demo": {
       "from": "R001.C021",
       "to": "R001.C012",
       "trigger": "click 'Pide una demo'",
-      "side_effects": ["router.push('/contact?reason=demo')"]
+      "side_effects": [
+        "router.push('/contact?reason=demo')"
+      ]
     },
     "FLW-R001.C021-caso-detail": {
       "from": "R001.C021",
       "to": "R001.C021",
       "trigger": "expand CasoCard",
-      "side_effects": ["accordion expand"]
+      "side_effects": [
+        "accordion expand"
+      ]
     },
     "FLW-R001.C022-download-kit": {
       "from": "R001.C022",
       "to": "external file",
       "trigger": "click 'Descargar kit prensa'",
-      "side_effects": ["download ZIP /press/kit.zip"]
+      "side_effects": [
+        "download ZIP /press/kit.zip"
+      ]
     },
     "FLW-R001.C022-mailto-press": {
       "from": "R001.C022",
       "to": "external email",
       "trigger": "click 'Contacto prensa'",
-      "side_effects": ["window.location.href = mailto:prensa@trainingview.com"]
+      "side_effects": [
+        "window.location.href = mailto:prensa@trainingview.com"
+      ]
     },
     "FLW-R001.C026-reopen-cookie-banner": {
       "from": "R001.C026",
       "to": "R001.C026",
       "trigger": "click 'Reabrir banner cookies'",
-      "side_effects": ["clear tv_consent cookie + reload"]
+      "side_effects": [
+        "clear tv_consent cookie + reload"
+      ]
+    },
+    "FLW-R011.C001-create-session": {
+      "from": "R011.C001",
+      "to": "R011.C001",
+      "trigger": "click '+ Nueva sesión' o slot vacío del calendario",
+      "side_effects": [
+        "abre NewSessionModal step=browse",
+        "selección deporte/salud/biblio → step=form con prefill",
+        "submit → POST /planning/session (deferred backend) + cierre modal + render session-card en slot"
+      ]
+    },
+    "FLW-R011.C001-reschedule-session": {
+      "from": "R011.C001",
+      "to": "R011.C001",
+      "trigger": "drag session-card a otro slot",
+      "side_effects": [
+        "PATCH /planning/session/:id/reschedule (deferred backend)",
+        "optimistic update en calendar-store",
+        "rollback si error"
+      ]
+    },
+    "FLW-R011.C001-open-actividades-catalog": {
+      "from": "R011.C001",
+      "to": "R011.C002",
+      "trigger": "click 'Ver biblioteca completa' en NewSessionModal o link 'Catálogo de actividades' en CalendarToolbar",
+      "side_effects": [
+        "navigate /planning/actividades?date=YYYY-MM-DD&from=calendar"
+      ]
+    },
+    "FLW-R011.C001-reorder-panels": {
+      "from": "R011.C001",
+      "to": "R011.C001",
+      "trigger": "drag GripVertical de un ReorderablePanel a otra posición",
+      "side_effects": [
+        "usePanelOrder.setOrder() reordena en local state",
+        "persist en localStorage clave 'planning-panel-order'"
+      ]
+    },
+    "FLW-R011.C002-search-activity": {
+      "from": "R011.C002",
+      "to": "R011.C002",
+      "trigger": "input change en search bar del catálogo",
+      "side_effects": [
+        "filter normalizedQuery en label + description + facet de cada activity",
+        "renderiza solo categorías con items.length > 0"
+      ]
+    },
+    "FLW-R011.C002-filter-by-category": {
+      "from": "R011.C002",
+      "to": "R011.C002",
+      "trigger": "click categoría en nav lateral sticky",
+      "side_effects": [
+        "setActiveCategory(id) filtra a sección única o 'all' restaura"
+      ]
+    },
+    "FLW-R011.C002-select-activity-return-calendar": {
+      "from": "R011.C002",
+      "to": "R011.C001",
+      "trigger": "click sobre ActivityCard en catálogo",
+      "side_effects": [
+        "navigate /planning/calendario?date=<returnDate>&prefill=<activity.id>",
+        "calendar abre NewSessionModal step=form con prefill"
+      ]
+    },
+    "FLW-R011-day-add-via-catalog": {
+      "from": "R011.C001",
+      "to": "R011.C001",
+      "trigger": "DayCell '+' → modal browse → 'Ver todas las actividades' → catálogo → ActivityCard click → vuelta a calendar",
+      "side_effects": [
+        "DayCell '+' abre NewSessionModal en step=browse",
+        "click 'Ver todas las actividades' → router.push('/planning/actividades?date=YYYY-MM-DD&from=calendar')",
+        "click ActivityCard en catálogo → router.push('/planning/calendario?newSession=1&prefill=<activity.id>&date=YYYY-MM-DD')",
+        "Calendar detecta query params y abre NewSessionModal con initialActivity prerellenado en step=form",
+        "submit añade sesión al día originario (preservado vía date param)"
+      ],
+      "notes": "Flujo cross-page que preserva el día originario en query state. initialActivity prop del modal hace auto-skip a step=form."
+    },
+    "FLW-R011-lane-restricted-add": {
+      "from": "R011.C001",
+      "to": "R011.C001",
+      "trigger": "click '+' ghost-slot dentro de un DayLaneCell concreto (lane=0|1|2)",
+      "side_effects": [
+        "abre NewSessionModal con prop restrictToLane=<lane>",
+        "modal filtra SPORTS / HEALTH_ITEMS / LIBRARY mostrando solo categorías compatibles con el carril",
+        "HEALTH_LANE_BY_ID resuelve casos donde tests vs suplementación comparten ActivityType",
+        "submit añade sesión al carril originario"
+      ],
+      "notes": "Affordance ghost-slot (h-0 opacity-0 → group-hover/lane:h-7 opacity-100) revela el botón '+' sólo en hover sobre el carril. Mantiene grid denso sin distraer."
+    },
+    "FLW-R013-reorder-panels": {
+      "from": "R013.C001",
+      "to": "R013.C001",
+      "trigger": "drag desde GripVertical handle de un ReorderablePanel hacia otra posición del stack",
+      "side_effects": [
+        "ReorderablePanel emite drag events con refs sincronizados (draggingIdRef, dropPositionRef)",
+        "drop indicator visible (before|after) durante el drag",
+        "usePanelOrder.setOrder() actualiza array local",
+        "persist localStorage clave por contenedor (p.ej. 'planning-panel-order' en /planning/calendario y 'seasons-panel-order' en /planning/temporadas)"
+      ],
+      "notes": "Wrapper genérico CMP-R013-ReorderablePanel + hook tipado usePanelOrder<TId>. Reutilizado en R011.C001 (calendar) y R013.C001 (temporadas)."
+    },
+    "FLW-R012.C001-siku-generate-session": {
+      "from": "R012.C001",
+      "to": "R012.C001",
+      "trigger": "user envía prompt en CHAT-Panel con sport/specific_sport seleccionados → click sendMessage",
+      "side_effects": [
+        "useSessionEditorStore.appendChat({ author:'user', text, status:'sent' })",
+        "useSessionEditorStore.appendChat({ author:'siku', text:'…', status:'thinking' })",
+        "API-POST-siku-generate (mock determinista MSW · contract Zod r012-siku.contract.ts)",
+        "blocks recibidos → useSessionEditorStore.replaceBlocks(blocks)",
+        "draft.dirty = true (cloud icon highlight en Header)"
+      ],
+      "notes": "Flow primario del editor SIKU. Si usuario está en tab≠'training', el panel mantiene chat visible y se mantiene draft consistency."
+    },
+    "FLW-R012.C001-siku-refine-blocks": {
+      "from": "R012.C001",
+      "to": "R012.C001",
+      "trigger": "user envía prompt de refinamiento con bloques ya existentes (draft.blocks.length > 0)",
+      "side_effects": [
+        "API-POST-siku-refine con current_blocks → respuesta refinada",
+        "useSessionEditorStore.replaceBlocks(newBlocks)",
+        "appendChat con respuesta SIKU explicando cambios",
+        "draft.dirty = true"
+      ]
+    },
+    "FLW-R012.C001-edit-block-structure": {
+      "from": "R012.C001",
+      "to": "R012.C001",
+      "trigger": "user expande/edita un BlockCard en StructurePanel: cambio de label/detail, añadir/quitar steps, cambio kind",
+      "side_effects": [
+        "useSessionEditorStore.updateBlock(id, patch) | addBlock | removeBlock | duplicateBlock",
+        "draft.dirty = true",
+        "BlockCard re-renderiza con expanded persistente"
+      ]
+    },
+    "FLW-R012.C001-tab-switch": {
+      "from": "R012.C001",
+      "to": "R012.C001",
+      "trigger": "user click en SessionEditorTabs (Training/Activity/Exercises/Tracks/Report)",
+      "side_effects": [
+        "useSessionEditorStore.setActiveTab(t)",
+        "RightPanel body cambia (StructurePanel | TabPlaceholder según tab)",
+        "Chat SIKU se mantiene visible siempre (interlocución cross-tab)"
+      ]
+    },
+    "FLW-R012.C001-save-draft": {
+      "from": "R012.C001",
+      "to": "R012.C001",
+      "trigger": "user click cloud sync icon en Header, o auto-save cada N segundos si draft.dirty",
+      "side_effects": [
+        "API-POST-sessions-save con SessionDraft serializado",
+        "draft.dirty = false al éxito",
+        "toast confirmación + cloud icon vuelve a estado idle"
+      ],
+      "notes": "Conecta con calendar R011.C001: sesión guardada aparece en /planning/calendario en la fecha indicada."
+    },
+    "FLW-R016.C001-period-switch": {
+      "from": "R016.C001",
+      "to": "R016.C001",
+      "trigger": "user click en chip de PERFORMANCE_PERIODS (7d/28d/90d/6m/1y/all/custom)",
+      "side_effects": [
+        "estado local periodId cambia → buildPMC(period) + buildEvolutionSeries(period) + buildWeeklySeries(period)",
+        "charts SVG re-renderizan con nuevo dataset",
+        "URL query param ?period=<id> sincronizado (deferred)"
+      ]
+    },
+    "FLW-R016.C001-tab-switch": {
+      "from": "R016.C001",
+      "to": "R016.C001",
+      "trigger": "user click en TABS performance/zones/goals/achievements",
+      "side_effects": [
+        "estado local activeTab cambia",
+        "render condicional del tab correspondiente"
+      ]
+    },
+    "FLW-R016.C001-sport-filter": {
+      "from": "R016.C001",
+      "to": "R016.C001",
+      "trigger": "user selecciona deporte específico en sport filter (SportIcon chip)",
+      "side_effects": [
+        "estado local sportFilter cambia",
+        "BEST_EFFORTS_BY_SPORT[sport] · ZONE_DISTRIBUTION_BY_SPORT[sport] · KPI_BAND_BY_SPORT[sport] aplicados",
+        "charts y KPIs re-renderizan filtrados"
+      ]
+    },
+    "FLW-R016.C001-edit-goal": {
+      "from": "R016.C001",
+      "to": "R016.C001",
+      "trigger": "user click pencil/edit en una goal card del tab Objetivos",
+      "side_effects": [
+        "modal/sheet inline con form (sport, target_event_id?, target_metric, target_value, target_date)",
+        "API-PATCH-performance-goal (deferred · contract pendiente)",
+        "MOCK-r016-mock-goals actualizado en store local"
+      ]
+    },
+    "FLW-R016.C001-pmc-zoom": {
+      "from": "R016.C001",
+      "to": "R016.C001",
+      "trigger": "user hover sobre PMC chart muestra tooltip por día (CTL/ATL/TSB/TSS) y selección de rango activa zoom",
+      "side_effects": [
+        "tooltip SVG nativo sobre datapoint",
+        "rango seleccionado → buildPMC(custom range) sustituye dataset visible"
+      ]
     }
   },
   "changelog": [
+    {
+      "date": "2026-05-03",
+      "scope": "R012.C001-session-editor + R016.C001-performance + sync-integral",
+      "type": "feat + sync",
+      "summary": "Sesión integral de sync: nuevos R012.C001 Session Editor SIKU (`/planning/sesiones/editor`) + R016.C001 Performance (`/planning/performance`) + corrección mapping registry (`/planning/performance` antes mal asociado a R012 → R016 canónico PRD). Editor SIKU implementa 8 componentes con doctrina API-ready (contract Zod + Zustand store + mocks tipados). Performance overview SVG charts in-house (PMC CTL/ATL/TSB + zone distribution + KPI bands + goals + achievements + streak).",
+      "changes": [
+        "R012.C001 Session Editor SIKU NEW: PAGE-R012.C001-session-editor + 8 CMPs (EDITOR-Header · EDITOR-SportProfileBar · EDITOR-Tabs · EDITOR-RightPanel · EDITOR-StructurePanel · EDITOR-BlockCard · EDITOR-TabPlaceholder · CHAT-Panel). Layout 2-col: Chat SIKU (interlocución cross-tab) + RightPanel der (Tabs Training/Activity/Exercises/Tracks/Report).",
+        "R012 contract Zod NEW: `lib/api/contracts/r012-siku.contract.ts` con SessionDraftSchema · SessionBlockSchema · SikuGenerateRequest/Response · SikuRefineRequest/Response · SaveSessionRequest/Response. Endpoints: API-POST-siku-generate · API-POST-siku-refine · API-POST-sessions-save.",
+        "R012 store + types + mocks NEW: lib/data/session-editor-{store,types,mocks}.ts. Zustand state con draft (athlete · season · date · time · sport · blocks · chat · status · dirty) + activeTab + acciones tipadas (setAthlete · setSport · updateBlock · appendChat · replaceBlocks · etc.).",
+        "5 flows R012 nuevos: FLW-R012.C001-siku-generate-session · siku-refine-blocks · edit-block-structure · tab-switch · save-draft.",
+        "R016.C001 Performance NEW: PAGE-R016.C001-performance-overview + 4 tabs (Rendimiento · Zonas y perfil · Objetivos · Logros). Charts SVG in-house: PMC (CTL/ATL/TSB) · evolution series · weekly volume · adherencia · best efforts × deporte · zone distribution × deporte · streak · KPI bands.",
+        "R016 mocks NEW: 15 mocks tipados en `lib/data/performance-mocks.ts` (606 líneas) — PERFORMANCE_PERIODS · ADHERENCE_DATA · BEST_EFFORTS_BY_SPORT · INTENSITY_PROFILES · KPI_BAND_BY_SPORT · MOCK_ACHIEVEMENTS · MOCK_GOALS · SPORT_PROFILE_BY_SPORT · STREAK_BEST · STREAK_DAYS · ZONE_DISTRIBUTION_BY_SPORT · ZONE_SETS_BY_SPORT + builders (buildPMC · buildEvolutionSeries · buildWeeklySeries).",
+        "5 flows R016 nuevos: FLW-R016.C001-period-switch · tab-switch · sport-filter · edit-goal · pmc-zoom.",
+        "CMP-ICN-TrailShoe NEW: `frontend/components/icons/trail-shoe.tsx` icono custom para sub-modalidad trail.",
+        "CORRECCIÓN routes: `/planning/performance` antes apuntaba a `PAGE-R012.C001-performance-overview` (mal mapeado). Ahora correctamente `PAGE-R016.C001-performance-overview`. R012 queda exclusivamente para Session Editor SIKU.",
+        "Doctrina API-ready conservada: ningún componente embebe mocks; consume vía contract Zod o mock tipado.",
+        "Theme-token compliance: tokens-only (NO hex literales · NO bg-white)."
+      ],
+      "files": [
+        "frontend/app/(app)/planning/sesiones/editor/page.tsx (NEW · ruta App Router)",
+        "frontend/components/sesiones/session-editor-page.tsx (NEW · orquestador)",
+        "frontend/components/sesiones/session-editor-header.tsx (NEW)",
+        "frontend/components/sesiones/session-editor-tabs.tsx (NEW)",
+        "frontend/components/sesiones/sport-profile-bar.tsx (NEW)",
+        "frontend/components/sesiones/session-structure-panel.tsx (NEW)",
+        "frontend/components/sesiones/session-block-card.tsx (NEW)",
+        "frontend/components/sesiones/session-tab-placeholder.tsx (NEW)",
+        "frontend/components/sesiones/siku-chat-panel.tsx (NEW)",
+        "frontend/lib/data/session-editor-store.ts (NEW · Zustand)",
+        "frontend/lib/data/session-editor-types.ts (NEW)",
+        "frontend/lib/data/session-editor-mocks.ts (NEW)",
+        "frontend/lib/api/contracts/r012-siku.contract.ts (NEW · Zod schemas)",
+        "frontend/components/performance/performance-page.tsx (NEW · 4 tabs + SVG charts)",
+        "frontend/lib/data/performance-mocks.ts (NEW · 606 líneas mocks)",
+        "frontend/app/(app)/planning/performance/page.tsx (refactor consume PerformancePage)",
+        "frontend/app/(app)/planning/sesiones/page.tsx (link a /editor desde lista)",
+        "frontend/components/icons/trail-shoe.tsx (NEW)",
+        "frontend/components/nav/app-shell.tsx (route entries planning/sesiones/editor)",
+        "frontend/components/nav/header.tsx",
+        "frontend/components/planning/calendar/calendar-header.tsx",
+        "frontend/components/planning/calendar/calendar-page.tsx",
+        "frontend/components/planning/calendar/calendar-toolbar.tsx",
+        "frontend/components/planning/planning-chart-frame.tsx",
+        "frontend/components/planning/planning-editor.tsx",
+        "frontend/components/planning/planning-schedule-page.tsx",
+        "frontend/components/planning/reorderable-panel.tsx",
+        "frontend/components/planning/season-roadmap.tsx",
+        "frontend/lib/data/planning-store.ts",
+        "frontend/docs/registry.json (NEW R012.C001 + R016.C001 frames · 3 contracts SIKU · 9 DTOs · 10 flows · changelog · route correction)",
+        "frontend/docs/registry-changelog.md (append bloques 2026-05-02 + 2026-05-03)",
+        "frontend/docs/R011_DOSSIER.md (sync §6.1)",
+        "frontend/docs/R012_DOSSIER.md (NEW · plantilla replicable Session Editor)",
+        "frontend/docs/THEME_TOKEN_COMPLIANCE.md (sync)",
+        "frontend/docs/BRAND_SYSTEM.md (sync)"
+      ],
+      "open_questions": [
+        "OQ-R012-01: handlers MSW para API-POST-siku-generate / refine / save — pendiente generar mocks deterministas.",
+        "OQ-R012-02: integración Calendar (R011.C001) ↔ Editor (R012.C001): después de save-draft la sesión debe aparecer en calendar — wiring pendiente vía planning-store.",
+        "OQ-R012-03: persistencia draft local (localStorage) si user navega fuera del editor sin guardar — UX TBD.",
+        "OQ-R016-01: contract Zod `r016.contract.ts` pendiente generar (mientras tanto solo mocks tipados).",
+        "OQ-R016-02: edit-goal flow requiere modal/sheet inline — diseño Figma pendiente.",
+        "OQ-R016-03: PMC tooltip/zoom interaction final TBD."
+      ],
+      "skills_used": [
+        "/ui-ux-pro-max (composición editor 2-col · chat persistente)",
+        "/frontend-design (StructurePanel block kinds · BlockCard expand/collapse)",
+        "/typescript-expert (Zod schemas + Zustand selectors + types ChatMessage/SessionBlock)",
+        "/react-state-management (Zustand store con selectors granulares)",
+        "/api-security-best-practices (Zod runtime validation request+response)",
+        "/data-visualization (charts SVG in-house PMC + zones + best efforts)",
+        "/impeccable (motion + tokens-only + a11y aria-label / role tablist)",
+        "/code-reviewer + /typescript-reviewer (sweep post-implementación)"
+      ]
+    },
+    {
+      "date": "2026-05-01",
+      "scope": "R011-3-lane-calendar+R011.C002-card-horizontal+R013-chart-restructure",
+      "type": "feat-refactor",
+      "summary": "R011.C001 Calendar pasa a 3 carriles paralelos por día (lane=0 deportes · lane=1 recuperación+profesional · lane=2 nutrición). DayCell DEPRECATED → DayHeader + 3× DayLaneCell con data-lane y botón '+' ghost-slot revealed-on-hover. NewSessionModal añade props initialActivity (auto-prefill cross-page) y restrictToLane (filtrado por carril). R011.C002 ActivityCard a layout horizontal compacto (~41px). R013 limpia leyenda Familias del SeasonRoadmap, restructura INTERACTIVE-CHART con fondos por microciclo opacity 0.22 + separadores token, y envuelve los 3 paneles del PlanningSchedulePage en <ReorderablePanelsStack> con orden persistido. 3 flows nuevos.",
+      "changes": [
+        "R011.C001: DayCell legacy DEPRECATED. Nuevo CMP-R011.C001-CAL-DayHeader (LUN 27 + TSS + barra intensidad). Nuevo CMP-R011.C001-CAL-DayLaneCell (1 carril × 1 día) con data-lane='0|1|2'. Botones '+' por carril usan patrón ghost-slot: h-0 opacity-0 → group-hover/lane:h-7 opacity-100 + transition.",
+        "NewSessionModal: nuevas props initialActivity?: {type, label} (auto-skip a step=form pre-rellenado al volver del catálogo) y restrictToLane?: 0|1|2 (filtra SPORTS / HEALTH_ITEMS / LIBRARY al carril activo). Mapa HEALTH_LANE_BY_ID resuelve casos donde tests vs suplementación comparten ActivityType.",
+        "R011.C002 ActivityCard refactor a layout horizontal compacto (~41px alt vs 100-120px previo). Border-left 2px + icon tint con color único por actividad vía ACTIVITY_COLOR_BY_ID (Map module-level golden-ratio OKLCH 137.508° hue + L/C rotación · 70 actividades únicas). Eliminadas etiquetas facet y footer hover (densidad informacional).",
+        "R011.C002 ActivitiesCatalogPage: useSearchParams() lee `date`+`from`; subtítulo contextual; helper formatReturnDate(iso); calendarHref preserva fecha en botón Volver.",
+        "R013 SeasonRoadmap: eliminada leyenda Familias (clutter cromático innecesario; colores ahora autoexplicativos por bloque).",
+        "R013 INTERACTIVE-CHART (VolumeTimeChart): fondo por microciclo con opacity 0.22 + separadores `var(--color-surface)` (mejor lectura cross-tema; antes era flat color-coded sin separación visual).",
+        "R013 PlanningSchedulePage: añade <ReorderablePanelsStack> envolviendo los 3 paneles principales con orden persistido en localStorage (clave por contenedor).",
+        "ReorderablePanel: drop indicator before/after + handle GripVertical lateral izquierdo + refs sincronizados (draggingIdRef, dropPositionRef) para evitar stale closures durante el drag.",
+        "3 flows nuevos: FLW-R011-day-add-via-catalog (DayCell + → modal browse → catálogo → calendar prefill) · FLW-R011-lane-restricted-add (+ ghost-slot por carril → modal con restrictToLane) · FLW-R013-reorder-panels (drag handle → setOrder → localStorage)."
+      ],
+      "files": [
+        "frontend/components/planning/calendar/views.tsx (DayHeader + DayLaneCell + grid 3-lane)",
+        "frontend/components/planning/calendar/new-session-modal.tsx (initialActivity + restrictToLane + HEALTH_LANE_BY_ID)",
+        "frontend/components/planning/calendar/calendar-page.tsx (passthrough lane props + query-state newSession+prefill+date)",
+        "frontend/components/planning/activities-catalog/activities-catalog-page.tsx (ACT-Card horizontal + useSearchParams + ACTIVITY_COLOR_BY_ID)",
+        "frontend/components/planning/season-roadmap.tsx (legend Familias removed)",
+        "frontend/components/planning/planning-chart-frame.tsx (microcycle backgrounds opacity 0.22 + token separators)",
+        "frontend/components/planning/planning-schedule-page.tsx (ReorderablePanelsStack wrapping 3 panels)",
+        "frontend/components/planning/reorderable-panel.tsx (refs sync + drop indicator before/after + GripVertical handle)",
+        "frontend/docs/registry.json (R011.C001 + R011.C002 + R013.C001 entries updated · 3 new flows · changelog entries)",
+        "frontend/docs/registry-changelog.md (NEW · operational changelog)",
+        "frontend/docs/R011_DOSSIER.md (sección 2026-05-01 cambios destacados)",
+        "frontend/docs/THEME_TOKEN_COMPLIANCE.md (patrón ghost-slot añadido como excepción permitida)",
+        "frontend/docs/BRAND_SYSTEM.md (nota ACTIVITY_COLOR_BY_ID en sección sport tags)"
+      ],
+      "skills_applied": [
+        "/ui-ux-pro-max",
+        "/frontend-design",
+        "/ui-review",
+        "/impeccable",
+        "/code-reviewer",
+        "/typescript-reviewer",
+        "/react-component-performance",
+        "/doc-updater",
+        "/documentation"
+      ]
+    },
+    {
+      "date": "2026-05-01",
+      "scope": "R011-planning-calendar+actividades+R013-seasons",
+      "type": "feat",
+      "summary": "Implementación R011 Calendar + R011.C002 Activities Catalog + R013 Seasons Editor + componente reutilizable ReorderablePanel. Refactor profundo NewSessionModal a 2-step (browse 8 deportes + salud/tests/biblio personal con tabs → form). Eliminado race-countdown.tsx (descartado del flujo calendar).",
+      "changes": [
+        "Nueva ruta /planning/actividades (R011.C002): catálogo de 70 actividades en 5 categorías (sports/health-fitness/professional/recovery/nutrition) con search, nav lateral sticky, golden-ratio color distribution (137.508° hue + L/C rotación), query state ?date=&from=calendar para devolución con pre-selección.",
+        "Nueva ruta /planning/calendario (R011.C001): calendario semanal con drag&drop reschedule, weekly summary, planning chart frame, season roadmap, micro-day board.",
+        "Nueva ruta /planning/temporadas (R013.C001): editor temporadas con planning chart + season roadmap (commit 288ce06 + R013 contract Zod).",
+        "Nuevo CMP-R013-ReorderablePanel: wrapper draggable con grip handle GripVertical (6 puntos) + hook usePanelOrder con persist localStorage para reordenar paneles dentro de un contenedor común.",
+        "Refactor new-session-modal.tsx (127→821 líneas): 2-step (browse → form). Browse muestra 8 deportes (cards circulares avatar+letra), 6 píldoras salud/tests/suplementación, biblioteca personal con 4 tabs (mis sesiones · favoritas · compartidas coach · plantillas SIKU). CTA footer 'Ver biblioteca completa' → /planning/actividades.",
+        "Refactor calendar-header/toolbar/page/session-card/weekly-summary acompañando el rediseño 2026-05-01.",
+        "Lib data activities-catalog.ts: 70 actividades + 5 categorías + helpers getCategoryActivities/getActivityById + mapping a ActivityType del calendar-store.",
+        "Eliminado components/planning/calendar/race-countdown.tsx (descartado del MVP calendar)."
+      ],
+      "files": [
+        "frontend/app/(app)/planning/actividades/page.tsx (NEW)",
+        "frontend/app/(app)/planning/calendario/page.tsx",
+        "frontend/app/(app)/planning/temporadas/page.tsx",
+        "frontend/components/planning/activities-catalog/{activities-catalog-page.tsx,page.tsx} (NEW)",
+        "frontend/components/planning/calendar/{calendar-header,calendar-page,calendar-toolbar,new-session-modal,session-card,weekly-summary}.tsx (modified)",
+        "frontend/components/planning/calendar/race-countdown.tsx (DELETED)",
+        "frontend/components/planning/reorderable-panel.tsx (NEW)",
+        "frontend/components/planning/{planning-chart-frame,planning-schedule-page,season-roadmap}.tsx (modified)",
+        "frontend/lib/data/activities-catalog.ts (NEW)",
+        "frontend/docs/registry.json (R011.C001 + R011.C002 + R013.C001 + 7 flows nuevos + routes.protected planning expandido)",
+        "frontend/docs/ROUTES.md (sección /planning/* expandida con sub-rutas implementadas)",
+        "frontend/docs/JIRA_ROUTE_EPICS.md (TV-110 actualizada con avance + sub-Story R011.C002)"
+      ],
+      "skills_applied": [
+        "/ui-ux-pro-max",
+        "/frontend-design",
+        "/ui-review",
+        "/impeccable",
+        "/code-reviewer",
+        "/typescript-reviewer",
+        "/react-component-performance",
+        "/doc-updater",
+        "/documentation"
+      ]
+    },
     {
       "date": "2026-04-26",
       "scope": "R004-onboarding-impl-v1",
@@ -1815,7 +2978,10 @@
         "routes.public: removed duplicate legal/* (4 lines)",
         "Nomenclatura legacy R01.Cnn preservada (refactor R001.Cnnn = TV-25 Fase 3, NO ahora)"
       ],
-      "files": ["frontend/docs/registry.json", "frontend/docs/R001_DOSSIER_FLOWS.md (NEW)"],
+      "files": [
+        "frontend/docs/registry.json",
+        "frontend/docs/R001_DOSSIER_FLOWS.md (NEW)"
+      ],
       "open_questions": [
         "OQ-FLOW-01..12 documentados en R001_DOSSIER_FLOWS.md §7 — 3xP0, 6xP1, 3xP2",
         "Frames Figma R004 pendientes diseño (Spike Figma R004 propuesto)",
