@@ -23,12 +23,15 @@ test.describe('R025 · Admin login estricto', () => {
     await page.getByLabel(/Password/i).fill('Test1234!');
     await page.locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]').click();
 
-    // → 2FA
+    // → 2FA · ahora con componente AdminTotpInput (6 cells navegables)
     await expect(page).toHaveURL(/\/admin\/login\/2fa/);
     await expect(page.getByRole('heading', { name: 'Verifica tu código' })).toBeVisible();
 
-    await page.getByLabel(/Código TOTP/i).fill('123456');
-    await page.getByRole('button', { name: 'Verificar' }).click();
+    const cells = page.locator('[data-component-id="CMP-R-admin.C002-AdminTotpInput"] input');
+    await expect(cells).toHaveCount(6);
+    const code = '123456';
+    for (let i = 0; i < 6; i++) await cells.nth(i).fill(code[i] ?? '');
+    // onComplete dispara auto-submit al alcanzar 6 cells
 
     // → Dashboard con shell completo
     await expect(page).toHaveURL('/admin/dashboard');

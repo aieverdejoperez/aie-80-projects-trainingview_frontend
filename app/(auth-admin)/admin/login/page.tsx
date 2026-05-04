@@ -17,9 +17,11 @@ export default function AdminLoginPage() {
   const fromLogout = searchParams.get('logout') === '1';
   const sessionExpired = searchParams.get('reason') === 'session_expired';
   const continueTo = searchParams.get('continue') ?? '/admin/dashboard';
+  const isStepUp = searchParams.get('stepUp') === 'true';
+  const stepUpEmail = searchParams.get('email') ?? '';
 
-  // Dev helper · click credencial mock prefill email
-  const [prefillEmail, setPrefillEmail] = useState<string>('');
+  // Dev helper · click credencial mock prefill email · también acepta stepUp.
+  const [prefillEmail, setPrefillEmail] = useState<string>(stepUpEmail);
 
   useEffect(() => {
     const theme = getThemeById('data-executive');
@@ -119,6 +121,16 @@ export default function AdminLoginPage() {
                 className="mb-4 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] text-[color:var(--color-text-muted)]"
               >
                 Tu sesión 2FA caducó. Vuelve a identificarte.
+              </div>
+            )}
+            {isStepUp && (
+              <div
+                role="status"
+                className="mb-4 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] text-[color:var(--color-text-muted)]"
+                data-component-id="CMP-R-admin.C001-StepUpBanner"
+              >
+                Continuación de tu sesión global. Confirma tus credenciales admin para
+                acceder al backoffice.
               </div>
             )}
 

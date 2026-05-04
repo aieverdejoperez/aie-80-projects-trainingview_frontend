@@ -131,8 +131,14 @@ export const AdminRecoveryRequestSchema = z.object({
 });
 export type AdminRecoveryRequest = z.infer<typeof AdminRecoveryRequestSchema>;
 
+const AdminRecoverySuccessSchema = Admin2FAVerifySuccessSchema.extend({
+  /** Códigos de recuperación restantes tras consumir este. <=2 muestra warning UI. */
+  remaining_codes: z.number().int().min(0),
+});
+export type AdminRecoverySuccess = z.infer<typeof AdminRecoverySuccessSchema>;
+
 export const AdminRecoveryResponseSchema = z.discriminatedUnion('ok', [
-  Admin2FAVerifySuccessSchema, // misma success shape (con remaining_codes opcional)
+  AdminRecoverySuccessSchema,
   AdminAuthErrorSchema,
 ]);
 export type AdminRecoveryResponse = z.infer<typeof AdminRecoveryResponseSchema>;

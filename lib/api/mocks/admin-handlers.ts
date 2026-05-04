@@ -76,6 +76,66 @@ function consumeChallenge(challengeId: string): { email: string } | null {
   return { email: rec.email };
 }
 
+// ─── 2FA lockout · 5 fallos código → 24h locked (clave: email_lower) ──
+const TFA_MAX_ATTEMPTS = 5;
+const TFA_LOCKOUT_MS = 24 * 60 * 60 * 1000; // 24h
+
+interface TfaAttemptRecord {
+  count: number;
+  lockedUntil: number | null;
+}
+
+const tfaAttempts = new Map<string, TfaAttemptRecord>();
+
+function tfaAttemptKey(email: string): string {
+  return `tfa:${email.toLowerCase()}`;
+}
+
+function checkTfaLockout(key: string): { locked: boolean; retryAfterSeconds?: number } {
+  const rec = tfaAttempts.get(key);
+  if (!rec) return { locked: false };
+  const now = Date.now();
+  if (rec.lockedUntil && rec.lockedUntil > now) {
+    return { locked: true, retryAfterSeconds: Math.ceil((rec.lockedUntil - now) / 1000) };
+  }
+  return { locked: false };
+}
+
+function registerTfaFailure(key: string): TfaAttemptRecord {
+  const rec = tfaAttempts.get(key) ?? { count: 0, lockedUntil: null };
+  rec.count += 1;
+  if (rec.count >= TFA_MAX_ATTEMPTS) {
+    rec.lockedUntil = Date.now() + TFA_LOCKOUT_MS;
+  }
+  tfaAttempts.set(key, rec);
+  return rec;
+}
+
+function clearTfaAttempts(key: string): void {
+  tfaAttempts.delete(key);
+}
+
+// ─── Recovery codes · contador por email (10 inicial · decrementa al usar) ──
+const recoveryRemaining = new Map<string, number>();
+const RECOVERY_INITIAL = 10;
+
+function getRecoveryRemaining(email: string): number {
+  const key = email.toLowerCase();
+  if (!recoveryRemaining.has(key)) {
+    recoveryRemaining.set(key, RECOVERY_INITIAL);
+  }
+  return recoveryRemaining.get(key) ?? 0;
+}
+
+function consumeRecoveryCode(email: string): number {
+  const key = email.toLowerCase();
+  const current = getRecoveryRemaining(email);
+  if (current <= 0) return 0;
+  const next = current - 1;
+  recoveryRemaining.set(key, next);
+  return next;
+}
+
 // ─── HANDLERS ───────────────────────────────────────────────────────
 
 export const adminAuthHandlers = [
@@ -153,8 +213,8 @@ export const adminAuthHandlers = [
     });
   }),
 
-  // ─── API-POST-auth-admin-2fa-verify (stub EJ-03) ──────────────────
-  // Mock: code === '123456' acepta. EJ-03 implementa flow completo + componentes.
+  // ─── API-POST-auth-admin-2fa-verify (EJ-03 · lockout 5 fallos → 24h) ──
+  // Mock: code === '123456' acepta. Tras 5 fallos → two_factor_locked 24h.
   http.post(`${API}/auth/admin/2fa/verify`, async ({ request }) => {
     const body = (await request.json()) as { challenge?: string; code?: string };
     if (!body?.challenge || !body?.code) {
@@ -170,7 +230,33 @@ export const adminAuthHandlers = [
         { status: 401 },
       );
     }
+    const tfaKey = tfaAttemptKey(ch.email);
+    // Pre-check lockout
+    const lockout = checkTfaLockout(tfaKey);
+    if (lockout.locked) {
+      return HttpResponse.json(
+        {
+          ok: false,
+          code: 'two_factor_locked',
+          message: 'Verificación 2FA bloqueada por demasiados intentos.',
+          retry_after_seconds: lockout.retryAfterSeconds,
+        },
+        { status: 401 },
+      );
+    }
     if (body.code !== '123456') {
+      const after = registerTfaFailure(tfaKey);
+      if (after.lockedUntil) {
+        return HttpResponse.json(
+          {
+            ok: false,
+            code: 'two_factor_locked',
+            message: 'Verificación 2FA bloqueada por demasiados intentos.',
+            retry_after_seconds: Math.ceil((after.lockedUntil - Date.now()) / 1000),
+          },
+          { status: 401 },
+        );
+      }
       return HttpResponse.json(
         { ok: false, code: 'two_factor_invalid', message: 'Código no válido.' },
         { status: 401 },
@@ -183,6 +269,7 @@ export const adminAuthHandlers = [
         { status: 401 },
       );
     }
+    clearTfaAttempts(tfaKey);
     return HttpResponse.json({
       ok: true,
       user: {
@@ -194,7 +281,7 @@ export const adminAuthHandlers = [
     });
   }),
 
-  // ─── API-POST-auth-admin-recovery (stub EJ-03) ───────────────────
+  // ─── API-POST-auth-admin-recovery (EJ-03 · contador codes restantes) ──
   http.post(`${API}/auth/admin/recovery`, async ({ request }) => {
     const body = (await request.json()) as { challenge?: string; code?: string };
     if (!body?.challenge || !body?.code || !/^[A-Z0-9]{8}$/.test(body.code)) {
@@ -210,6 +297,17 @@ export const adminAuthHandlers = [
         { status: 401 },
       );
     }
+    const remaining = getRecoveryRemaining(ch.email);
+    if (remaining <= 0) {
+      return HttpResponse.json(
+        {
+          ok: false,
+          code: 'recovery_exhausted',
+          message: 'No quedan códigos de recuperación disponibles.',
+        },
+        { status: 401 },
+      );
+    }
     const user = findMockAdmin(ch.email);
     if (!user) {
       return HttpResponse.json(
@@ -217,6 +315,10 @@ export const adminAuthHandlers = [
         { status: 401 },
       );
     }
+    // Mock: cualquier código 8-chars uppercase es válido. Decrementa contador.
+    const left = consumeRecoveryCode(ch.email);
+    // Si fue el último código, también limpia 2FA lockout (admin re-genera codes después).
+    if (left === 0) clearTfaAttempts(tfaAttemptKey(ch.email));
     return HttpResponse.json({
       ok: true,
       user: {
@@ -225,6 +327,7 @@ export const adminAuthHandlers = [
         name: user.name,
         role: user.role,
       },
+      remaining_codes: left,
     });
   }),
 

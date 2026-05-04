@@ -49,6 +49,10 @@ const ADMIN_PUBLIC_PATHS = ['/admin/login', '/admin/login/2fa', '/admin/login/re
 const ADMIN_MOCK_COOKIE = 'tv_admin_mock';
 const ADMIN_HOSTS = ['admin.trainingview.com', 'admin.trainingview.dev'];
 
+// Step-up auth: cuando user llega de sesión global app principal con cookie tv_mock_auth
+// pero SIN tv_admin_mock → redirect a /admin/login?stepUp=true (login skip password si email coincide).
+// Para EJ-03: detectamos query param ?stepUp=true e indicamos al login que muestre solo 2FA si email match admin.
+
 // 301 alias: PRD §21 usa `/help` mientras CLAUDE.md y frontend usan `/soporte`.
 // Resolución 2026-04-25: `/soporte` canónica, `/help/*` redirect 301 a `/soporte/*`.
 const ALIAS_REDIRECTS_301: Record<string, string> = {
