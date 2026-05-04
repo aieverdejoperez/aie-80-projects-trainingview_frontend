@@ -3,6 +3,7 @@
 
 import { http, HttpResponse } from 'msw';
 import { findMockAdmin, MOCK_ADMIN_PASSWORD } from '@/lib/admin/mock-fixtures';
+import { filterModerationQueue, MOCK_MODERATION_QUEUE } from './admin-moderation-fixtures';
 import { getMockUserDetail, MOCK_USERS_DATASET } from './admin-users-fixtures';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
@@ -510,6 +511,32 @@ export const adminAuthHandlers = [
     return HttpResponse.json({ ok: true });
   }),
   http.post(`${API}/admin/users/bulk`, () => HttpResponse.json({ ok: true })),
+
+  // ─── API-GET-admin-moderation-queue (R025.C03 EJ-07) ──────────
+  http.get(`${API}/admin/moderation/queue`, ({ request }) => {
+    const url = new URL(request.url);
+    const items = filterModerationQueue({
+      category: url.searchParams.get('category') ?? undefined,
+      severity: url.searchParams.get('severity') ?? undefined,
+      status: url.searchParams.get('status') ?? undefined,
+      slaFilter: (url.searchParams.get('sla') as 'breach' | 'warning' | 'ok' | null) ?? undefined,
+    });
+    return HttpResponse.json({
+      items,
+      totalCount: items.length,
+    });
+  }),
+
+  // ─── API-POST-admin-moderation-decide ─────────────────────────
+  // Mock: NO muta el queue array (los tests E2E necesitan estado idéntico
+  // por tests). El cliente actualiza la UI optimistically con setItems().
+  http.post(`${API}/admin/moderation/:id/decide`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as { decision?: string } | null;
+    if (!body?.decision) {
+      return HttpResponse.json({ ok: false, code: 'invalid_decision' }, { status: 400 });
+    }
+    return HttpResponse.json({ ok: true });
+  }),
 ];
 
 // ─── Dashboard fixture builder (mock realista · 30 puntos sparkline) ───
