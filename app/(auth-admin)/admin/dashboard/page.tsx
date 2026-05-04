@@ -1,100 +1,312 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { AdminAlertCard } from '@/components/admin/admin-alert-card';
+import {
+  AdminPartnerPipeline,
+  AdminPayoutAging,
+  AdminSystemHealth,
+  AdminTopAdvertisers,
+} from '@/components/admin/admin-dashboard-blocks';
+import { AdminKpiCard } from '@/components/admin/admin-kpi-card';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { Icon } from '@/components/ui/icon';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
+import {
+  type AdminDashboardMetricsResponse,
+  type AdminDashboardRange,
+  fetchAdminDashboardMetrics,
+} from '@/lib/api/contracts/admin-dashboard.contract';
+import { cn } from '@/lib/utils/cn';
 
-// PAGE-R025.C01-dashboard-default — stub EJECUCIÓN 01.
-// Dashboard real con KPIs + Recharts + alertas: EJECUCIÓN 05.
+// PAGE-R025.C01-dashboard-default — Dashboard plataforma con 8 KPIs + alertas + bloques.
+// Detalle: R025_BACKOFFICE_SPEC.md §4.1 + PRD §22.3.1.
+
+const RANGE_OPTIONS: Array<{ value: AdminDashboardRange; label: string }> = [
+  { value: '7d', label: '7 días' },
+  { value: '30d', label: '30 días' },
+  { value: '90d', label: '90 días' },
+];
 
 export default function AdminDashboardPage() {
-  const router = useRouter();
   const user = useAdminSessionStore((s) => s.user);
-  const isHydrated = useAdminSessionStore((s) => s.isHydrated);
+  const [range, setRange] = useState<AdminDashboardRange>('30d');
+  const [metrics, setMetrics] = useState<AdminDashboardMetricsResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Defensa client-side: middleware ya redirige sin cookie, pero por si acaso.
+  const loadMetrics = useCallback(async (r: AdminDashboardRange) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await fetchAdminDashboardMetrics(r);
+      setMetrics(data);
+    } catch (err) {
+      console.error('[admin-dashboard] error:', err);
+      setError('No se pudieron cargar las métricas. Reintenta en unos segundos.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    if (isHydrated && !user) router.replace('/admin/login');
-  }, [isHydrated, user, router]);
+    void loadMetrics(range);
+  }, [range, loadMetrics]);
+
+  function exportCsv() {
+    if (!metrics) return;
+    const rows = [
+      ['kpi', 'value', 'delta_pct'],
+      ['mau', metrics.kpis.mau.value, metrics.kpis.mau.deltaPct ?? ''],
+      ['dau', metrics.kpis.dau.value, metrics.kpis.dau.deltaPct ?? ''],
+      ['mrr_eur', metrics.kpis.mrr.value, metrics.kpis.mrr.deltaPct ?? ''],
+      ['churn_monthly_pct', metrics.kpis.churnMonthly.value, metrics.kpis.churnMonthly.deltaPct ?? ''],
+      ['fill_rate_pct', metrics.kpis.fillRate.value, metrics.kpis.fillRate.deltaPct ?? ''],
+      ['review_backlog', metrics.kpis.reviewBacklog.value, metrics.kpis.reviewBacklog.deltaPct ?? ''],
+      ['time_to_approve_min', metrics.kpis.timeToApproveMinutes.value, metrics.kpis.timeToApproveMinutes.deltaPct ?? ''],
+      ['fraud_rate_pct', metrics.kpis.fraudRate.value, metrics.kpis.fraudRate.deltaPct ?? ''],
+    ];
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tv-admin-dashboard-${range}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
-    <AdminShell pageTitle="Dashboard plataforma" crumb="R025 · C01">
-      <div className="flex flex-col gap-4">
-        <div
-          className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-sm)]"
-          data-component-id="CMP-R025.C01-DashboardStub"
-        >
-          <div className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
-            EJECUCIÓN 01 · Foundation
-          </div>
-          <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
-            Backoffice operativo · stub dashboard
-          </h2>
-          <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-[color:var(--color-text-muted)]">
-            Foundation verificada: middleware redirige <code className="rounded bg-[color:var(--color-surface-muted)] px-1 py-0.5 font-mono text-[12px]">/admin/*</code>{' '}
-            sin sesión a <code className="rounded bg-[color:var(--color-surface-muted)] px-1 py-0.5 font-mono text-[12px]">/admin/login</code>. Theme{' '}
-            <strong>data-executive</strong> aplicado. AdminShell + Sidebar (19 items) + TopHeader OK.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Tag>Theme: data-executive</Tag>
-            <Tag>Routing: path-based dev / subdomain staging</Tag>
-            <Tag>Auth: mocks MSW (Spike TV-276 deferred)</Tag>
-            <Tag>Charts: Recharts (EJ 05)</Tag>
-            <Tag>i18n: next-intl es/en (EJ 02+)</Tag>
-          </div>
-        </div>
+    <AdminShell
+      pageTitle="Dashboard plataforma"
+      crumb={`R025 · C01${user?.name ? ` · Hola ${user.name.split(' ')[0]}` : ''}`}
+    >
+      <div className="flex flex-col gap-5">
+        <Toolbar
+          range={range}
+          onRangeChange={setRange}
+          onExport={exportCsv}
+          disabled={loading || !metrics}
+        />
 
-        <div className="grid grid-cols-3 gap-4">
-          {STUB_KPIS.map((kpi) => (
-            <div
-              key={kpi.label}
-              className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)]"
+        {loading && !metrics && <DashboardSkeleton />}
+
+        {error && !loading && (
+          <div
+            role="alert"
+            className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-3 text-[12.5px] text-[color:var(--color-text)]"
+            data-component-id="CMP-R025.C01-DashboardError"
+          >
+            {error}{' '}
+            <button
+              type="button"
+              onClick={() => void loadMetrics(range)}
+              className="ml-2 underline-offset-2 hover:underline"
             >
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
-                {kpi.label}
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {metrics && (
+          <>
+            <div className="grid grid-cols-12 gap-4">
+              <div className="col-span-12 lg:col-span-9">
+                <div
+                  className="grid grid-cols-2 gap-3 md:grid-cols-4"
+                  data-component-id="CMP-R025.C01-KpisGrid"
+                >
+                  <AdminKpiCard
+                    label="MAU"
+                    value={metrics.kpis.mau.value}
+                    deltaPct={metrics.kpis.mau.deltaPct}
+                    sparkline={metrics.kpis.mau.sparkline}
+                    href="/admin/users"
+                    hint="usuarios activos"
+                  />
+                  <AdminKpiCard
+                    label="DAU"
+                    value={metrics.kpis.dau.value}
+                    deltaPct={metrics.kpis.dau.deltaPct}
+                    sparkline={metrics.kpis.dau.sparkline}
+                    href="/admin/users"
+                  />
+                  <AdminKpiCard
+                    label="MRR"
+                    value={metrics.kpis.mrr.value}
+                    format="currency"
+                    deltaPct={metrics.kpis.mrr.deltaPct}
+                    sparkline={metrics.kpis.mrr.sparkline}
+                    href="/admin/billing"
+                  />
+                  <AdminKpiCard
+                    label="Churn mensual"
+                    value={metrics.kpis.churnMonthly.value}
+                    format="percent"
+                    deltaPct={metrics.kpis.churnMonthly.deltaPct}
+                    invertDeltaTone
+                    sparkline={metrics.kpis.churnMonthly.sparkline}
+                    href="/admin/billing"
+                  />
+                  <AdminKpiCard
+                    label="Fill rate"
+                    value={metrics.kpis.fillRate.value}
+                    format="percent"
+                    deltaPct={metrics.kpis.fillRate.deltaPct}
+                    sparkline={metrics.kpis.fillRate.sparkline}
+                  />
+                  <AdminKpiCard
+                    label="Review backlog"
+                    value={metrics.kpis.reviewBacklog.value}
+                    deltaPct={metrics.kpis.reviewBacklog.deltaPct}
+                    invertDeltaTone
+                    sparkline={metrics.kpis.reviewBacklog.sparkline}
+                    href="/admin/moderation"
+                  />
+                  <AdminKpiCard
+                    label="Time-to-approve"
+                    value={metrics.kpis.timeToApproveMinutes.value}
+                    format="minutes"
+                    deltaPct={metrics.kpis.timeToApproveMinutes.deltaPct}
+                    invertDeltaTone
+                    sparkline={metrics.kpis.timeToApproveMinutes.sparkline}
+                  />
+                  <AdminKpiCard
+                    label="Fraud rate"
+                    value={metrics.kpis.fraudRate.value}
+                    format="percent"
+                    deltaPct={metrics.kpis.fraudRate.deltaPct}
+                    invertDeltaTone
+                    sparkline={metrics.kpis.fraudRate.sparkline}
+                  />
+                </div>
               </div>
-              <div className="mt-1 font-[family-name:var(--font-display)] text-[28px] font-semibold tracking-[-0.025em] text-[color:var(--color-text-strong)]">
-                —
+
+              <aside
+                className="col-span-12 lg:col-span-3"
+                aria-label="Alertas activas"
+                data-component-id="CMP-R025.C01-AlertsCol"
+              >
+                <div className="sticky top-3 flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
+                  <div>
+                    <h3 className="font-[family-name:var(--font-display)] text-[14.5px] font-semibold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                      Alertas activas
+                    </h3>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                      Últimas 24h · ordenadas por severidad
+                    </p>
+                  </div>
+                  {metrics.alerts.length === 0 ? (
+                    <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-4 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                      Sin alertas activas
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      {metrics.alerts.map((a) => (
+                        <AdminAlertCard key={a.id} {...a} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </aside>
+            </div>
+
+            <div className="grid grid-cols-12 gap-4">
+              <div className="col-span-12 lg:col-span-7">
+                <AdminTopAdvertisers items={metrics.topAdvertisers} />
               </div>
-              <div className="mt-1 text-[11.5px] text-[color:var(--color-text-muted)]">
-                {kpi.note}
+              <div className="col-span-12 lg:col-span-5">
+                <AdminPartnerPipeline stages={metrics.partnerPipeline} />
               </div>
             </div>
-          ))}
-        </div>
 
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-5">
-          <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
-            Próximas EJECUCIONES
-          </div>
-          <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-[12.5px] text-[color:var(--color-text-muted)]">
-            <li>EJ 02 · Login estricto anti-enum (R-admin.C001)</li>
-            <li>EJ 03 · 2FA TOTP + recovery + step-up</li>
-            <li>EJ 04 · Permission sys + audit emitter + impersonate</li>
-            <li>EJ 05 · R25.C01 Dashboard real (Recharts + 8 KPIs)</li>
-            <li>EJ 06 · R25.C02 Users (tabla virtualizada + drawer)</li>
-            <li>EJ 07–15 · R25.C03–C19 (13 sesiones)</li>
-            <li>EJ 16 · E2E + visual regression + a11y</li>
-            <li>EJ 17 · Audit security + RGPD + perf</li>
-            <li>EJ 18 · Docs + Jira bulk + PR + Excel</li>
-          </ul>
-        </div>
+            <div className="grid grid-cols-12 gap-4">
+              <div className="col-span-12 lg:col-span-5">
+                <AdminPayoutAging buckets={metrics.payoutAging} />
+              </div>
+              <div className="col-span-12 lg:col-span-7">
+                <AdminSystemHealth health={metrics.systemHealth} />
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </AdminShell>
   );
 }
 
-const STUB_KPIS: ReadonlyArray<{ label: string; note: string }> = [
-  { label: 'MAU', note: 'Pendiente API GET /api/v1/admin/metrics/dashboard' },
-  { label: 'MRR €', note: 'Pendiente integración Billing' },
-  { label: 'Review backlog', note: 'Pendiente cola moderación' },
-];
-
-function Tag({ children }: { children: React.ReactNode }) {
+function Toolbar({
+  range,
+  onRangeChange,
+  onExport,
+  disabled,
+}: {
+  range: AdminDashboardRange;
+  onRangeChange: (r: AdminDashboardRange) => void;
+  onExport: () => void;
+  disabled: boolean;
+}) {
   return (
-    <span className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
-      {children}
-    </span>
+    <div
+      className="flex items-center justify-between gap-3"
+      data-component-id="CMP-R025.C01-Toolbar"
+    >
+      <div
+        role="group"
+        aria-label="Rango temporal"
+        className="inline-flex rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-0.5"
+      >
+        {RANGE_OPTIONS.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => onRangeChange(opt.value)}
+            className={cn(
+              'rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors',
+              range === opt.value
+                ? 'bg-[color:var(--color-primary)]'
+                : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
+            )}
+            style={range === opt.value ? { color: 'rgb(255 255 255)' } : undefined}
+            aria-pressed={range === opt.value}
+            data-component-id={`CMP-R025.C01-RangeBtn-${opt.value}`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={onExport}
+        disabled={disabled}
+        className="flex items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+        data-component-id="CMP-R025.C01-ExportCsvBtn"
+      >
+        <Icon name="download" size={12} strokeWidth={2.25} />
+        Export CSV
+      </button>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div
+      className="flex flex-col gap-3"
+      aria-busy="true"
+      aria-live="polite"
+      data-component-id="CMP-R025.C01-DashboardSkeleton"
+    >
+      <div className="grid grid-cols-4 gap-3">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div
+            // biome-ignore lint/suspicious/noArrayIndexKey: skeleton fixed
+            key={i}
+            className="h-[120px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
+          />
+        ))}
+      </div>
+    </div>
   );
 }

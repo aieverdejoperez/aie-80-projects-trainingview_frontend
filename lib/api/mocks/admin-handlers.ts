@@ -402,7 +402,149 @@ export const adminAuthHandlers = [
 
   // ─── API-POST-admin-impersonate-end ──────────────────────────────
   http.post(`${API}/admin/impersonate/end`, () => HttpResponse.json({ ok: true })),
+
+  // ─── API-GET-admin-metrics-dashboard (R025.C01 EJ-05) ────────────
+  http.get(`${API}/admin/metrics/dashboard`, ({ request }) => {
+    const url = new URL(request.url);
+    const range = (url.searchParams.get('range') ?? '30d') as '7d' | '30d' | '90d' | 'custom';
+    return HttpResponse.json(buildDashboardFixture(range));
+  }),
 ];
+
+// ─── Dashboard fixture builder (mock realista · 30 puntos sparkline) ───
+function buildDashboardFixture(range: '7d' | '30d' | '90d' | 'custom') {
+  const now = Date.now();
+  const fromMs =
+    range === '7d'
+      ? now - 7 * 24 * 60 * 60 * 1000
+      : range === '90d'
+        ? now - 90 * 24 * 60 * 60 * 1000
+        : now - 30 * 24 * 60 * 60 * 1000;
+
+  const sparkline = (base: number, variance: number, trend: number = 0) =>
+    Array.from({ length: 30 }, (_, i) => {
+      const t = i / 29;
+      const noise = (Math.sin(i * 1.7) + Math.cos(i * 2.3)) * variance * 0.3;
+      return Math.max(0, base + trend * t + noise);
+    });
+
+  return {
+    range: {
+      from: new Date(fromMs).toISOString(),
+      to: new Date(now).toISOString(),
+    },
+    kpis: {
+      mau: {
+        value: 48230,
+        deltaPct: 8.4,
+        sparkline: sparkline(45000, 2500, 4000),
+      },
+      dau: {
+        value: 12480,
+        deltaPct: 3.1,
+        sparkline: sparkline(12000, 800, 600),
+      },
+      mrr: {
+        value: 184500, // EUR
+        deltaPct: 12.7,
+        sparkline: sparkline(165000, 8000, 22000),
+      },
+      churnMonthly: {
+        value: 2.4, // %
+        deltaPct: -0.6,
+        sparkline: sparkline(3.0, 0.4, -0.7),
+      },
+      fillRate: {
+        value: 87.2, // %
+        deltaPct: 2.1,
+        sparkline: sparkline(85, 3, 3),
+      },
+      reviewBacklog: {
+        value: 23, // creatividades pending
+        deltaPct: -18.5,
+        sparkline: sparkline(35, 8, -15),
+      },
+      timeToApproveMinutes: {
+        value: 47, // median
+        deltaPct: -12.3,
+        sparkline: sparkline(60, 10, -15),
+      },
+      fraudRate: {
+        value: 0.34, // %
+        deltaPct: 5.0,
+        sparkline: sparkline(0.32, 0.06, 0.04),
+      },
+    },
+    alerts: [
+      {
+        id: 'alert-001',
+        severity: 'CRITICAL' as const,
+        title: 'Brecha de seguridad abierta · Bloque 18.6',
+        countdownSeconds: 64 * 3600, // 64h restantes de plazo 72h AEPD
+        href: '/admin/security/breaches',
+      },
+      {
+        id: 'alert-002',
+        severity: 'HIGH' as const,
+        title: '3 DSR (Art.15) próximos a vencer SLA 30d',
+        countdownSeconds: 48 * 3600,
+        href: '/admin/security/dsr',
+      },
+      {
+        id: 'alert-003',
+        severity: 'HIGH' as const,
+        title: 'Payouts >30d pendientes liquidación',
+        countdownSeconds: null,
+        href: '/admin/billing',
+      },
+      {
+        id: 'alert-004',
+        severity: 'MEDIUM' as const,
+        title: 'KYC backlog: 12 profesionales >72h',
+        countdownSeconds: null,
+        href: '/admin/kyc',
+      },
+      {
+        id: 'alert-005',
+        severity: 'MEDIUM' as const,
+        title: 'DPAs próximos a vencer (<60d): Veriff, Stripe',
+        countdownSeconds: null,
+        href: '/admin/security/dpa-providers',
+      },
+    ],
+    topAdvertisers: [
+      { id: 'adv-001', name: 'TrailRunners Co', revenue30d: 24500 },
+      { id: 'adv-002', name: 'Garmin España', revenue30d: 18200 },
+      { id: 'adv-003', name: 'Polar Iberia', revenue30d: 14800 },
+      { id: 'adv-004', name: 'Maurten Nutrition', revenue30d: 11200 },
+      { id: 'adv-005', name: 'Salomon Sports', revenue30d: 9800 },
+      { id: 'adv-006', name: 'Asics Running', revenue30d: 8400 },
+      { id: 'adv-007', name: 'Suunto Watches', revenue30d: 7100 },
+      { id: 'adv-008', name: 'Wahoo Fitness', revenue30d: 6300 },
+      { id: 'adv-009', name: 'NamedSport', revenue30d: 5400 },
+      { id: 'adv-010', name: 'Compressport', revenue30d: 4800 },
+    ],
+    partnerPipeline: [
+      { stage: 'Lead', count: 84 },
+      { stage: 'Qualified', count: 47 },
+      { stage: 'KYC pending', count: 23 },
+      { stage: 'KYC approved', count: 18 },
+      { stage: 'Active', count: 142 },
+      { stage: 'Churned', count: 9 },
+    ],
+    payoutAging: [
+      { bucket: '<30d' as const, amountEur: 28400 },
+      { bucket: '30-60d' as const, amountEur: 4800 },
+      { bucket: '60-90d' as const, amountEur: 1200 },
+      { bucket: '>90d' as const, amountEur: 600 },
+    ],
+    systemHealth: {
+      uptimePct: 99.94,
+      error5xxRate: 0.0008,
+      latencyP95Ms: 184,
+    },
+  };
+}
 
 // ─── Mock targets impersonate (provisional EJ-04 · sustituye lookup users tabla EJ-06) ─
 const MOCK_IMPERSONATE_TARGETS = [
