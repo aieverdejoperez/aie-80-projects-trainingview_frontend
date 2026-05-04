@@ -3,6 +3,7 @@
 
 import { http, HttpResponse } from 'msw';
 import { findMockAdmin, MOCK_ADMIN_PASSWORD } from '@/lib/admin/mock-fixtures';
+import { getMockUserDetail, MOCK_USERS_DATASET } from './admin-users-fixtures';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
@@ -372,9 +373,19 @@ export const adminAuthHandlers = [
         { status: 400 },
       );
     }
-    // Mock: target lookup. Si target_user_id matchea un mock admin con role super_admin → forbidden.
-    const targets = MOCK_IMPERSONATE_TARGETS;
-    const target = targets.find((t) => t.id === body.target_user_id);
+    // Mock target lookup: combina MOCK_IMPERSONATE_TARGETS (admins/super_admin) + MOCK_USERS_DATASET (200 users EJ-06).
+    const adminTarget = MOCK_IMPERSONATE_TARGETS.find((t) => t.id === body.target_user_id);
+    const userTarget = MOCK_USERS_DATASET.find((u) => u.id === body.target_user_id);
+    const target = adminTarget
+      ? adminTarget
+      : userTarget
+        ? {
+            id: userTarget.id,
+            email: userTarget.email,
+            name: userTarget.name,
+            role: userTarget.roles[0] ?? 'athlete',
+          }
+        : null;
     if (!target) {
       return HttpResponse.json(
         { ok: false, code: 'invalid_target', message: 'Usuario no encontrado.' },
@@ -409,6 +420,96 @@ export const adminAuthHandlers = [
     const range = (url.searchParams.get('range') ?? '30d') as '7d' | '30d' | '90d' | 'custom';
     return HttpResponse.json(buildDashboardFixture(range));
   }),
+
+  // ─── API-GET-admin-users (R025.C02 EJ-06 · cursor pagination + filtros) ──
+  http.get(`${API}/admin/users`, ({ request }) => {
+    const url = new URL(request.url);
+    const cursor = url.searchParams.get('cursor');
+    const limit = Math.min(100, Number(url.searchParams.get('limit') ?? 50));
+    const q = url.searchParams.get('q')?.toLowerCase() ?? '';
+    const role = url.searchParams.get('role');
+    const status = url.searchParams.get('status');
+    const country = url.searchParams.get('country');
+    const kyc = url.searchParams.get('kyc');
+    const twoFA = url.searchParams.get('twoFA');
+    const sort = url.searchParams.get('sort') ?? 'created_desc';
+
+    let filtered = MOCK_USERS_DATASET.filter((u) => {
+      if (q && !u.email.toLowerCase().includes(q) && !u.name.toLowerCase().includes(q) && !u.id.includes(q)) return false;
+      if (role && !u.roles.includes(role)) return false;
+      if (status === 'active' && !u.isActive) return false;
+      if (status === 'suspended' && u.isActive) return false;
+      if (country && u.country !== country) return false;
+      if (kyc && u.kycStatus !== kyc) return false;
+      if (twoFA === 'true' && !u.is2faEnabled) return false;
+      if (twoFA === 'false' && u.is2faEnabled) return false;
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      switch (sort) {
+        case 'created_asc':
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        case 'last_login_desc':
+          return new Date(b.lastLoginAt ?? 0).getTime() - new Date(a.lastLoginAt ?? 0).getTime();
+        case 'email_asc':
+          return a.email.localeCompare(b.email);
+        default:
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      }
+    });
+
+    const startIdx = cursor ? parseInt(cursor, 10) : 0;
+    const items = filtered.slice(startIdx, startIdx + limit);
+    const nextCursor = startIdx + limit < filtered.length ? String(startIdx + limit) : null;
+
+    return HttpResponse.json({
+      items,
+      nextCursor,
+      totalCount: filtered.length,
+    });
+  }),
+
+  // ─── API-GET-admin-users-:id (drawer detail) ──────────────────
+  http.get(`${API}/admin/users/:id`, ({ params }) => {
+    const detail = getMockUserDetail(params.id as string);
+    if (!detail) {
+      return HttpResponse.json({ ok: false, code: 'not_found' }, { status: 404 });
+    }
+    return HttpResponse.json(detail);
+  }),
+
+  // ─── API-POST-admin-users-:id-suspend ─────────────────────────
+  http.post(`${API}/admin/users/:id/suspend`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as { reason?: string } | null;
+    if (!body?.reason || body.reason.length < 10) {
+      return HttpResponse.json(
+        { ok: false, code: 'reason_too_short' },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── Otras mutations admin users (mocked OK) ──────────────────
+  http.post(`${API}/admin/users/:id/reactivate`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/admin/users/:id/force-2fa-reset`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/admin/users/:id/force-logout`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/admin/users/:id/export-rgpd`, () =>
+    HttpResponse.json({
+      ok: true,
+      job_id: crypto.randomUUID(),
+      estimated_minutes: 15,
+    }),
+  ),
+  http.post(`${API}/admin/users/:id/anonymize`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as { reason?: string } | null;
+    if (!body?.reason || body.reason.length < 10) {
+      return HttpResponse.json({ ok: false, code: 'reason_too_short' }, { status: 400 });
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+  http.post(`${API}/admin/users/bulk`, () => HttpResponse.json({ ok: true })),
 ];
 
 // ─── Dashboard fixture builder (mock realista · 30 puntos sparkline) ───

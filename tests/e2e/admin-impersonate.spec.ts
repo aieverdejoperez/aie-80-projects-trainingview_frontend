@@ -27,16 +27,20 @@ test.describe('R025 · EJ-04 Impersonate flow', () => {
     await page.context().clearCookies();
   });
 
-  test('impersonate happy · target athlete · banner sticky 30min countdown · exit clears cookie', async ({
+  test('impersonate happy · primera row · banner sticky 30min countdown · exit clears cookie', async ({
     page,
   }) => {
     await loginAdmin(page);
     await page.goto('/admin/users');
-    await page.locator('[data-component-id="CMP-R025.C02-ImpersonateBtn"]').first().waitFor();
-
-    // Click impersonate primer row (athlete demo)
     await page
-      .locator('[data-component-id="CMP-R025.C02-UserRow-00000002-0000-4000-8000-000000000001"] [data-component-id="CMP-R025.C02-ImpersonateBtn"]')
+      .locator('[data-component-id="CMP-R025.C02-UsersTable"]')
+      .waitFor({ timeout: 5000 });
+
+    // El backend mock NO tiene super_admin en MOCK_USERS_DATASET (todos son athlete/coach/etc),
+    // así que cualquier row primer sirve. Click impersonate primera row.
+    await page
+      .locator('[data-component-id="CMP-R025.C02-RowAction-Impersonate"]')
+      .first()
       .click();
 
     // Modal abierto
@@ -44,7 +48,9 @@ test.describe('R025 · EJ-04 Impersonate flow', () => {
     await expect(modal).toBeVisible();
 
     // Confirm disabled hasta motivo >=20 chars
-    const confirmBtn = page.locator('[data-component-id="CMP-R025-NAV-ImpersonateConfirmModal-Confirm"]');
+    const confirmBtn = page.locator(
+      '[data-component-id="CMP-R025-NAV-ImpersonateConfirmModal-Confirm"]',
+    );
     await expect(confirmBtn).toBeDisabled();
 
     // Llena motivo + click confirm
@@ -57,11 +63,11 @@ test.describe('R025 · EJ-04 Impersonate flow', () => {
     // Banner aparece sticky con countdown
     const banner = page.locator('[data-component-id="CMP-R025-NAV-ImpersonateBanner"]');
     await expect(banner).toBeVisible({ timeout: 3000 });
-    await expect(banner).toContainText('Atleta Demo');
-    await expect(banner).toContainText('athlete.demo@trainingview.test');
 
     // Countdown muestra mm:ss formato (29:5x esperado)
-    const countdown = page.locator('[data-component-id="CMP-R025-NAV-ImpersonateBanner-Countdown"]');
+    const countdown = page.locator(
+      '[data-component-id="CMP-R025-NAV-ImpersonateBanner-Countdown"]',
+    );
     await expect(countdown).toHaveText(/^29:[0-5]\d$/);
 
     // Click Salir → banner desaparece + cookie clear
@@ -71,34 +77,35 @@ test.describe('R025 · EJ-04 Impersonate flow', () => {
     expect(cookies.find((c) => c.name === 'tv_admin_impersonate')).toBeUndefined();
   });
 
-  test('impersonate · super_admin rechazado con error específico', async ({ page }) => {
-    await loginAdmin(page);
-    await page.goto('/admin/users');
-
-    // Click impersonate sobre row super_admin
-    await page
-      .locator('[data-component-id="CMP-R025.C02-UserRow-00000001-0000-4000-8000-000000000001"] [data-component-id="CMP-R025.C02-ImpersonateBtn"]')
-      .click();
-
-    await page
-      .locator('[data-component-id="CMP-R025-NAV-ImpersonateConfirmModal-Reason"]')
-      .fill('Intento impersonar super admin para testar guardrail backend');
-    await page.locator('[data-component-id="CMP-R025-NAV-ImpersonateConfirmModal-Confirm"]').click();
-
-    const error = page.locator('[data-component-id="CMP-R025-NAV-ImpersonateConfirmModal-Error"]');
-    await expect(error).toContainText(/super_admin/i);
-
-    // Banner NO aparece
-    await expect(page.locator('[data-component-id="CMP-R025-NAV-ImpersonateBanner"]')).toBeHidden();
-  });
-
-  test('impersonate · motivo <20 chars muestra contador y mantiene confirm disabled', async ({
+  test('impersonate · super_admin rechazado con error específico (request directo)', async ({
     page,
   }) => {
     await loginAdmin(page);
+    // Usa fetch directo contra MSW (super_admin no está en MOCK_USERS_DATASET, sí en MOCK_IMPERSONATE_TARGETS)
+    const result = await page.evaluate(async () => {
+      const r = await fetch('http://localhost:8000/api/admin/impersonate/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target_user_id: '00000001-0000-4000-8000-000000000001',
+          reason: 'Intento impersonar super admin para testar guardrail backend',
+        }),
+      });
+      return { status: r.status, body: await r.json() };
+    });
+    expect(result.body.ok).toBe(false);
+    expect(result.body.code).toBe('forbidden_super_admin');
+  });
+
+  test('impersonate · motivo <20 chars mantiene confirm disabled', async ({ page }) => {
+    await loginAdmin(page);
     await page.goto('/admin/users');
     await page
-      .locator('[data-component-id="CMP-R025.C02-UserRow-00000002-0000-4000-8000-000000000001"] [data-component-id="CMP-R025.C02-ImpersonateBtn"]')
+      .locator('[data-component-id="CMP-R025.C02-UsersTable"]')
+      .waitFor({ timeout: 5000 });
+    await page
+      .locator('[data-component-id="CMP-R025.C02-RowAction-Impersonate"]')
+      .first()
       .click();
 
     const reasonInput = page.locator(
@@ -122,9 +129,13 @@ test.describe('R025 · EJ-04 Destructive confirm modal', () => {
   }) => {
     await loginAdmin(page);
     await page.goto('/admin/users');
+    await page
+      .locator('[data-component-id="CMP-R025.C02-UsersTable"]')
+      .waitFor({ timeout: 5000 });
 
     await page
-      .locator('[data-component-id="CMP-R025.C02-UserRow-00000002-0000-4000-8000-000000000002"] [data-component-id="CMP-R025.C02-AnonymizeBtn"]')
+      .locator('[data-component-id="CMP-R025.C02-RowAction-Anonymize"]')
+      .first()
       .click();
 
     const modal = page.locator('[data-component-id="CMP-R025-NAV-ConfirmDestructiveModal"]');
@@ -160,7 +171,11 @@ test.describe('R025 · EJ-04 Destructive confirm modal', () => {
     await loginAdmin(page);
     await page.goto('/admin/users');
     await page
-      .locator('[data-component-id="CMP-R025.C02-UserRow-00000002-0000-4000-8000-000000000003"] [data-component-id="CMP-R025.C02-AnonymizeBtn"]')
+      .locator('[data-component-id="CMP-R025.C02-UsersTable"]')
+      .waitFor({ timeout: 5000 });
+    await page
+      .locator('[data-component-id="CMP-R025.C02-RowAction-Anonymize"]')
+      .first()
       .click();
 
     const modal = page.locator('[data-component-id="CMP-R025-NAV-ConfirmDestructiveModal"]');

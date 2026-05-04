@@ -1,176 +1,362 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
 import { AdminImpersonateConfirmModal } from '@/components/admin/admin-impersonate-confirm-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { AdminUserBulkToolbar } from '@/components/admin/admin-user-bulk-toolbar';
+import { AdminUserDrawer } from '@/components/admin/admin-user-drawer';
+import {
+  AdminUserFilterBar,
+  EMPTY_FILTERS,
+  type UserFilters,
+} from '@/components/admin/admin-user-filter-bar';
+import { AdminUsersTable } from '@/components/admin/admin-users-table';
+import { Icon } from '@/components/ui/icon';
 import { emitAudit } from '@/lib/admin/audit-client';
-import { MOCK_IMPERSONATE_TARGETS } from '@/lib/api/mocks/admin-handlers';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import {
+  type AdminUserListItem,
+  type AdminUserListResponse,
+  adminUserAnonymize,
+  adminUserBulk,
+  adminUserExportRgpd,
+  adminUserSuspend,
+  fetchAdminUserList,
+} from '@/lib/api/contracts/admin-users.contract';
+import { cn } from '@/lib/utils/cn';
 
-// PAGE-R025.C02-users-stub — stub EJ-04 para validar flujo impersonate + destructive modal.
-// EJ-06 reemplaza con tabla virtualizada + drawer + bulk actions reales.
+// PAGE-R025.C02-users-list — Gestión usuarios real (reemplaza stub EJ-04).
+// Detalle: R025_BACKOFFICE_SPEC.md §4.2 + PRD §22.3.2.
 
-type Target = (typeof MOCK_IMPERSONATE_TARGETS)[number];
-
-export default function AdminUsersStubPage() {
+export default function AdminUsersPage() {
   useRequirePermission('users.read');
 
-  const [impersonateOpen, setImpersonateOpen] = useState(false);
-  const [impersonateTarget, setImpersonateTarget] = useState<Target | null>(null);
-  const [destructiveOpen, setDestructiveOpen] = useState(false);
-  const [destructiveTarget, setDestructiveTarget] = useState<Target | null>(null);
+  const [filters, setFilters] = useState<UserFilters>(EMPTY_FILTERS);
+  const [response, setResponse] = useState<AdminUserListResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [drawerUserId, setDrawerUserId] = useState<string | null>(null);
+  const [impersonateTarget, setImpersonateTarget] = useState<AdminUserListItem | null>(null);
+  const [suspendTarget, setSuspendTarget] = useState<AdminUserListItem | null>(null);
+  const [anonymizeTarget, setAnonymizeTarget] = useState<AdminUserListItem | null>(null);
 
-  function openImpersonate(t: Target) {
-    setImpersonateTarget(t);
-    setImpersonateOpen(true);
-  }
+  const loadUsers = useCallback(
+    async (cursor: string | null = null) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchAdminUserList({
+          cursor,
+          limit: 50,
+          q: filters.q || undefined,
+          role: (filters.role as never) ?? undefined,
+          status: (filters.status as never) ?? undefined,
+          country: filters.country ?? undefined,
+          kyc: (filters.kyc as never) ?? undefined,
+          twoFA: filters.twoFA ?? undefined,
+          sort: 'created_desc',
+        });
+        setResponse(data);
+      } catch (err) {
+        console.error('[admin-users] error:', err);
+        setError('No se pudieron cargar los usuarios.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [filters],
+  );
 
-  function openAnonymize(t: Target) {
-    setDestructiveTarget(t);
-    setDestructiveOpen(true);
-  }
+  useEffect(() => {
+    void loadUsers(null);
+    setSelectedIds(new Set());
+  }, [loadUsers]);
 
-  async function handleAnonymize() {
-    if (!destructiveTarget) return;
-    await emitAudit({
-      action: 'admin.users.anonymize',
-      entity: { type: 'user', id: destructiveTarget.id },
-      severity: 'CRITICAL',
-      reason: 'mock anonymize from stub users page',
-      before: { email: destructiveTarget.email, name: destructiveTarget.name },
-      after: { email: '[anonymized]', name: '[anonymized]' },
+  function toggleSelect(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
     });
   }
 
-  return (
-    <AdminShell pageTitle="Gestión de usuarios" crumb="R025 · C02 (stub)">
-      <div className="flex flex-col gap-4">
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-4">
-          <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
-            EJ-04 · stub validación impersonate + destructive
-          </div>
-          <p className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
-            EJ-06 reemplaza esta página con tabla virtualizada real, drawer detalle,
-            bulk actions, RGPD export. Por ahora valida los flujos de modales y
-            audit emit.
-          </p>
-        </div>
+  function toggleSelectAll() {
+    if (!response) return;
+    setSelectedIds((prev) => {
+      const allVisible = response.items.every((i) => prev.has(i.id));
+      if (allVisible) return new Set();
+      return new Set(response.items.map((i) => i.id));
+    });
+  }
 
-        <table className="w-full overflow-hidden rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] text-[12.5px]">
-          <thead className="bg-[color:var(--color-surface-muted)]">
-            <tr>
-              <Th>Email</Th>
-              <Th>Nombre</Th>
-              <Th>Rol</Th>
-              <Th>Acciones</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {MOCK_IMPERSONATE_TARGETS.map((t) => (
-              <tr
-                key={t.id}
-                className="border-t border-[color:var(--color-border-soft)] hover:bg-[color:var(--color-surface-muted)]"
-                data-component-id={`CMP-R025.C02-UserRow-${t.id}`}
-              >
-                <Td>
-                  <span className="font-mono text-[12px]">{t.email}</span>
-                </Td>
-                <Td>{t.name}</Td>
-                <Td>
-                  <span
-                    className="rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em]"
-                    style={{
-                      background:
-                        t.role === 'super_admin'
-                          ? 'color-mix(in srgb, var(--color-primary-deep) 12%, transparent)'
-                          : 'var(--color-surface-muted)',
-                      color:
-                        t.role === 'super_admin'
-                          ? 'var(--color-primary-deep)'
-                          : 'var(--color-text-muted)',
-                    }}
-                  >
-                    {t.role}
-                  </span>
-                </Td>
-                <Td>
-                  <div className="flex gap-2">
-                    <ActionButton
-                      onClick={() => openImpersonate(t)}
-                      data-component-id="CMP-R025.C02-ImpersonateBtn"
-                    >
-                      Impersonate
-                    </ActionButton>
-                    <ActionButton
-                      tone="danger"
-                      onClick={() => openAnonymize(t)}
-                      data-component-id="CMP-R025.C02-AnonymizeBtn"
-                    >
-                      Anonimizar
-                    </ActionButton>
-                  </div>
-                </Td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+  async function handleSuspendConfirm() {
+    if (!suspendTarget) return;
+    await adminUserSuspend(suspendTarget.id, 'Suspendido desde panel admin · motivo mock');
+    await emitAudit({
+      action: 'admin.users.suspend',
+      entity: { type: 'user', id: suspendTarget.id },
+      severity: 'WARN',
+      reason: 'Suspendido desde panel admin',
+      before: { isActive: true },
+      after: { isActive: false },
+    });
+    void loadUsers(null);
+  }
+
+  async function handleAnonymizeConfirm() {
+    if (!anonymizeTarget) return;
+    await adminUserAnonymize(anonymizeTarget.id, 'Anonimizado por solicitud RGPD Art.17');
+    await emitAudit({
+      action: 'admin.users.anonymize',
+      entity: { type: 'user', id: anonymizeTarget.id },
+      severity: 'CRITICAL',
+      reason: 'RGPD Art.17 deletion',
+      before: { email: anonymizeTarget.email, name: anonymizeTarget.name },
+      after: { email: '[anonymized]', name: '[anonymized]' },
+    });
+    void loadUsers(null);
+  }
+
+  async function handleBulkSuspend() {
+    if (selectedIds.size === 0) return;
+    await adminUserBulk({
+      user_ids: Array.from(selectedIds),
+      action: 'suspend',
+    });
+    await emitAudit({
+      action: 'admin.users.bulk_suspend',
+      entity: { type: 'user_bulk', id: `${selectedIds.size}_users` },
+      severity: 'WARN',
+      reason: `Bulk suspend ${selectedIds.size} usuarios`,
+    });
+    setSelectedIds(new Set());
+    void loadUsers(null);
+  }
+
+  async function handleBulkBroadcast() {
+    if (selectedIds.size === 0) return;
+    await adminUserBulk({
+      user_ids: Array.from(selectedIds),
+      action: 'broadcast_inapp',
+      payload: { template: 'mock-template-id' },
+    });
+    await emitAudit({
+      action: 'admin.users.bulk_broadcast',
+      entity: { type: 'user_bulk', id: `${selectedIds.size}_users` },
+      severity: 'INFO',
+    });
+    setSelectedIds(new Set());
+  }
+
+  async function handleBulkExport() {
+    if (selectedIds.size === 0 || !response) return;
+    const rows = [
+      ['id', 'email', 'name', 'plan', 'country', 'is_active', 'is_2fa', 'kyc'],
+      ...response.items
+        .filter((i) => selectedIds.has(i.id))
+        .map((i) => [
+          i.id,
+          i.email,
+          i.name,
+          i.plan,
+          i.country,
+          String(i.isActive),
+          String(i.is2faEnabled),
+          i.kycStatus,
+        ]),
+    ];
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tv-admin-users-export-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    await emitAudit({
+      action: 'admin.users.bulk_export',
+      entity: { type: 'user_bulk', id: `${selectedIds.size}_users` },
+      severity: 'INFO',
+    });
+  }
+
+  async function handleRowExportRgpd(item: AdminUserListItem) {
+    const result = await adminUserExportRgpd(item.id);
+    await emitAudit({
+      action: 'admin.users.export_rgpd',
+      entity: { type: 'user', id: item.id },
+      severity: 'INFO',
+      reason: `Job ${result.job_id} ETA ${result.estimated_minutes}min`,
+    });
+    alert(
+      `Export RGPD iniciado · job_id ${result.job_id} · ETA ${result.estimated_minutes}min · email cuando listo.`,
+    );
+  }
+
+  return (
+    <AdminShell pageTitle="Gestión de usuarios" crumb="R025 · C02">
+      <div className="flex flex-col gap-4">
+        <AdminUserFilterBar
+          filters={filters}
+          onChange={setFilters}
+          totalCount={response?.totalCount ?? 0}
+        />
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px]"
+          >
+            {error}
+            <button
+              type="button"
+              onClick={() => void loadUsers(null)}
+              className="ml-2 underline hover:text-[color:var(--color-primary)]"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        <AdminUsersTable
+          items={response?.items ?? []}
+          selectedIds={selectedIds}
+          onToggleSelect={toggleSelect}
+          onToggleSelectAll={toggleSelectAll}
+          onRowClick={(id) => setDrawerUserId(id)}
+          onImpersonate={(item) => setImpersonateTarget(item)}
+          onSuspend={(item) => setSuspendTarget(item)}
+          onAnonymize={(item) => setAnonymizeTarget(item)}
+          loading={loading}
+        />
+
+        {response && (
+          <Pagination
+            response={response}
+            loading={loading}
+            onPrev={() => void loadUsers(null)}
+            onNext={() => void loadUsers(response.nextCursor)}
+          />
+        )}
       </div>
+
+      <AdminUserBulkToolbar
+        selectedCount={selectedIds.size}
+        onClear={() => setSelectedIds(new Set())}
+        onSuspend={() => void handleBulkSuspend()}
+        onBroadcast={() => void handleBulkBroadcast()}
+        onExport={() => void handleBulkExport()}
+      />
+
+      <AdminUserDrawer
+        userId={drawerUserId}
+        open={drawerUserId !== null}
+        onOpenChange={(open) => !open && setDrawerUserId(null)}
+      />
 
       {impersonateTarget && (
         <AdminImpersonateConfirmModal
-          open={impersonateOpen}
-          onOpenChange={setImpersonateOpen}
-          target={impersonateTarget}
+          open={impersonateTarget !== null}
+          onOpenChange={(open) => !open && setImpersonateTarget(null)}
+          target={{
+            id: impersonateTarget.id,
+            email: impersonateTarget.email,
+            name: impersonateTarget.name,
+            role: impersonateTarget.roles[0] ?? 'athlete',
+          }}
         />
       )}
 
-      {destructiveTarget && (
+      {suspendTarget && (
         <AdminConfirmDestructiveModal
-          open={destructiveOpen}
-          onOpenChange={setDestructiveOpen}
-          title="Anonimizar usuario"
-          description={`Esta acción es irreversible. PII de ${destructiveTarget.email} se elimina, reseñas se anonimizan, y el evento se registra en audit_log.`}
+          open={suspendTarget !== null}
+          onOpenChange={(open) => !open && setSuspendTarget(null)}
+          title={`Suspender a ${suspendTarget.name}`}
+          description={`La cuenta ${suspendTarget.email} dejará de poder iniciar sesión. La acción es reversible (botón "Reactivar"). Queda registrada en audit_log.`}
+          confirmWord="SUSPENDER"
+          confirmLabel="Suspender cuenta"
+          tone="warning"
+          onConfirm={handleSuspendConfirm}
+        />
+      )}
+
+      {anonymizeTarget && (
+        <AdminConfirmDestructiveModal
+          open={anonymizeTarget !== null}
+          onOpenChange={(open) => !open && setAnonymizeTarget(null)}
+          title={`Anonimizar a ${anonymizeTarget.name}`}
+          description={`Esta acción es IRREVERSIBLE. PII de ${anonymizeTarget.email} se elimina (Art.17 RGPD), reseñas se anonimizan, audit log conserva trazabilidad técnica.`}
           confirmWord="ANONIMIZAR"
           confirmLabel="Anonimizar usuario"
-          onConfirm={handleAnonymize}
+          tone="danger"
+          onConfirm={handleAnonymizeConfirm}
         />
       )}
     </AdminShell>
   );
 }
 
-function Th({ children }: { children: React.ReactNode }) {
+interface PaginationProps {
+  response: AdminUserListResponse;
+  loading: boolean;
+  onPrev: () => void;
+  onNext: () => void;
+}
+
+function Pagination({ response, loading, onPrev, onNext }: PaginationProps) {
+  const showingFrom = response.items.length === 0 ? 0 : 1;
+  const showingTo = response.items.length;
   return (
-    <th className="px-3 py-2 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-      {children}
-    </th>
+    <div
+      className="flex items-center justify-between rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2"
+      data-component-id="CMP-R025.C02-Pagination"
+    >
+      <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+        Mostrando {showingFrom}–{showingTo} de {response.totalCount.toLocaleString('es-ES')}
+      </span>
+      <div className="flex gap-1">
+        <PaginationButton onClick={onPrev} disabled={loading} icon="chevron" rotate label="Inicio" />
+        <PaginationButton
+          onClick={onNext}
+          disabled={loading || response.nextCursor === null}
+          icon="chevron"
+          label="Siguiente"
+          dataId="CMP-R025.C02-Pagination-Next"
+        />
+      </div>
+    </div>
   );
 }
 
-function Td({ children }: { children: React.ReactNode }) {
-  return <td className="px-3 py-2 text-[color:var(--color-text)]">{children}</td>;
-}
-
-interface ActionButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  tone?: 'default' | 'danger';
-}
-
-function ActionButton({ tone = 'default', children, ...rest }: ActionButtonProps) {
+function PaginationButton({
+  onClick,
+  disabled,
+  icon,
+  label,
+  rotate,
+  dataId,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+  icon: 'chevron';
+  label: string;
+  rotate?: boolean;
+  dataId?: string;
+}) {
   return (
     <button
       type="button"
-      {...rest}
-      className="flex h-7 items-center rounded-md border px-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] transition-colors"
-      style={{
-        borderColor:
-          tone === 'danger' ? 'var(--color-primary-deep)' : 'var(--color-border)',
-        color:
-          tone === 'danger' ? 'var(--color-primary-deep)' : 'var(--color-text-muted)',
-        background: 'var(--color-surface)',
-      }}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      data-component-id={dataId}
+      className="flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11px] font-semibold transition-colors hover:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
     >
-      {children}
+      <Icon name={icon} size={11} strokeWidth={2.25} className={cn(rotate && 'rotate-180')} />
+      {label}
     </button>
   );
 }
