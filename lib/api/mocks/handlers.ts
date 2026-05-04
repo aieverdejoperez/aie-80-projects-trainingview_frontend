@@ -14,9 +14,7 @@ import ssoCallbackMicrosoft from './fixtures/auth/sso-callback-microsoft.json';
 import ssoCompleteSuccess from './fixtures/auth/sso-complete-success.json';
 import ssoLoginSuccess from './fixtures/auth/sso-login-success.json';
 import registerSuccess from './fixtures/auth/register-success.json';
-import verifyEmailSuccess from './fixtures/auth/verify-email-success.json';
 import recoverySent from './fixtures/auth/recovery-sent.json';
-import recoveryConfirmSuccess from './fixtures/auth/recovery-confirm-success.json';
 import twoFaVerifySuccess from './fixtures/auth/2fa-verify-success.json';
 import onboardingProgressEmpty from './fixtures/onboarding/progress-empty.json';
 import onboardingSaveStep from './fixtures/onboarding/save-step-success.json';
@@ -186,11 +184,11 @@ export const handlers = [
   http.post(`${API}/auth/sso/complete`, async ({ request }) => {
     const body = (await request.json()) as {
       signup_token?: string;
-      full_name?: string;
+      username?: string;
       accepted_terms?: boolean;
       accepted_privacy?: boolean;
     };
-    if (!body?.signup_token || !body?.full_name) {
+    if (!body?.signup_token || !body?.username) {
       return HttpResponse.json({ error: 'invalid_credentials' }, { status: 400 });
     }
     if (!body.accepted_terms || !body.accepted_privacy) {
@@ -198,7 +196,7 @@ export const handlers = [
     }
     return HttpResponse.json({
       ...ssoCompleteSuccess,
-      user: { ...ssoCompleteSuccess.user, display_name: body.full_name },
+      user: { ...ssoCompleteSuccess.user, display_name: body.username },
     });
   }),
 
@@ -209,7 +207,7 @@ export const handlers = [
     const body = (await request.json()) as {
       email?: string;
       password?: string;
-      full_name?: string;
+      username?: string;
       initial_intent?: 'athlete' | 'pro' | 'business';
     };
     if (!body?.email || !body?.password) {
@@ -293,10 +291,7 @@ export const handlers = [
     if (!body?.code || body.code === '000000') {
       return HttpResponse.json({ error: 'invalid_code' }, { status: 400 });
     }
-    return HttpResponse.json({
-      ...verifyEmailSuccess,
-      user: { ...verifyEmailSuccess.user, email: body.email ?? verifyEmailSuccess.user.email },
-    });
+    return HttpResponse.json({ success: true });
   }),
 
   // ─── API-POST-auth-resend-verification ───────────────────────────────
@@ -305,18 +300,22 @@ export const handlers = [
   ),
 
   // ─── API-POST-auth-recovery-request ──────────────────────────────────
-  http.post(`${API}/auth/recovery/request`, () => HttpResponse.json(recoverySent)),
+  http.post(`${API}/auth/forgot-password`, () => HttpResponse.json(recoverySent)),
 
   // ─── API-POST-auth-recovery-confirm ──────────────────────────────────
-  http.post(`${API}/auth/recovery/confirm`, async ({ request }) => {
-    const body = (await request.json()) as { token?: string };
-    if (!body?.token || body.token.length < 10) {
-      return HttpResponse.json({ error: 'invalid_token' }, { status: 400 });
+  http.post(`${API}/auth/reset-password`, async ({ request }) => {
+    const body = (await request.json()) as {
+      email?: string;
+      temporary_password?: string;
+      new_password?: string;
+    };
+    if (!body?.email || !body?.temporary_password || !body?.new_password) {
+      return HttpResponse.json({ error: 'invalid_recovery_secret' }, { status: 400 });
     }
-    if (body.token.startsWith('expired')) {
-      return HttpResponse.json({ error: 'token_expired' }, { status: 410 });
+    if (body.temporary_password.startsWith('expired')) {
+      return HttpResponse.json({ error: 'invalid_recovery_secret' }, { status: 400 });
     }
-    return HttpResponse.json(recoveryConfirmSuccess);
+    return HttpResponse.json({ success: true });
   }),
 
   // ─── API-POST-auth-2fa-verify ────────────────────────────────────────
@@ -342,6 +341,21 @@ export const handlers = [
   // ═══════════════════════════════════════════════════════════════════════
 
   // ─── API-GET-onboarding-progress ─────────────────────────────────────
+  http.put(`${API}/users/me/profile`, async ({ request }) => {
+    const body = (await request.json()) as {
+      first_name?: string;
+      last_name?: string;
+      birthdate?: string;
+      phone?: string | null;
+      avatar_url?: string | null;
+      time_zone?: string;
+    };
+    if (!body?.first_name || !body?.last_name || !body?.birthdate || !body?.time_zone) {
+      return HttpResponse.json({ error: 'invalid_credentials' }, { status: 400 });
+    }
+    return HttpResponse.json({ success: true });
+  }),
+
   http.get(`${API}/onboarding/progress`, () => HttpResponse.json(onboardingProgressEmpty)),
 
   // ─── API-PUT-onboarding-step/:step ───────────────────────────────────

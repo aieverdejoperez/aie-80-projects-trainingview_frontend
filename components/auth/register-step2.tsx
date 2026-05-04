@@ -24,8 +24,8 @@ import { AuthSplitShell } from './auth-split-shell';
 export function RegisterStep2() {
   const router = useRouter();
   const t = useDict(REGISTER_DICTIONARIES);
+  const { email, username, verification_code, reset } = useRegisterStore();
   const login = useAuthStore((s) => s.login);
-  const { email, full_name, reset } = useRegisterStore();
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<'invalid' | 'expired' | null>(null);
@@ -41,9 +41,9 @@ export function RegisterStep2() {
     setSubmitting(true);
     setError(null);
     try {
-      const response = await verifyEmailRequest({ email, code: value });
-      login(response.user.email);
-      // No reset — Step 3 (welcome) lee `email` y `full_name` del store.
+      await verifyEmailRequest({ email, code: value });
+      login(email);
+      // No reset — Step 3 (welcome) lee `email` y `username` del store.
       router.push('/register/welcome');
     } catch (err) {
       const message = (err as { message?: string })?.message ?? '';
@@ -76,8 +76,8 @@ export function RegisterStep2() {
 
   if (!email) return null;
 
-  // Suppress unused warning — full_name disponible para futura personalización del subtitle
-  void full_name;
+  // Suppress unused warning — username disponible para futura personalización del subtitle
+  void username;
 
   return (
     <AuthSplitShell
@@ -137,6 +137,12 @@ export function RegisterStep2() {
       )}
 
       <div className="flex flex-col gap-5" data-component-id="CMP-R002.C007-AUTH-VerifyForm">
+        {verification_code && (
+          <Alert tone="info" className="mb-1">
+            Código de prueba: <span className="font-semibold">{verification_code}</span>
+          </Alert>
+        )}
+
         <div className="flex justify-center">
           <OtpInput
             value={code}

@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Alert } from '@/components/ui/alert';
@@ -14,17 +15,16 @@ import {
   recoveryRequestRequest,
 } from '@/lib/api/contracts/auth.contract';
 
-// CMP-R01.C16-AUTH-RecoveryRequestForm — anti-enumeration compliant.
+// CMP-R01.C16-AUTH-RecoveryRequestForm - anti-enumeration compliant.
 
 export function RecoveryRequestForm() {
-  const [sent, setSent] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
+  const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    getValues,
     formState: { errors },
   } = useForm<AuthRecoveryRequest>({
     resolver: zodResolver(AuthRecoveryRequestSchema),
@@ -33,48 +33,16 @@ export function RecoveryRequestForm() {
 
   async function onSubmit(values: AuthRecoveryRequest) {
     setSubmitting(true);
+    setErrorMessage(null);
     try {
-      const response = await recoveryRequestRequest(values);
-      setSent(true);
-      setCooldown(response.cooldown_seconds);
-      const tick = setInterval(() => {
-        setCooldown((prev) => {
-          if (prev <= 1) {
-            clearInterval(tick);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
+      await recoveryRequestRequest(values);
+      router.push(`/recovery/confirm?email=${encodeURIComponent(values.email)}`);
+      router.refresh();
+    } catch {
+      setErrorMessage('No hemos podido procesar la solicitud. Intentalo de nuevo.');
     } finally {
       setSubmitting(false);
     }
-  }
-
-  if (sent) {
-    return (
-      <div className="flex flex-col gap-4" data-component-id="CMP-R01.C16-AUTH-RecoverySent">
-        <Alert tone="success" title="Si el email existe, recibirás un enlace">
-          Hemos enviado instrucciones para restablecer la contraseña a{' '}
-          <span className="font-semibold">{getValues('email')}</span>. Revisa tu bandeja de entrada
-          y el spam.
-        </Alert>
-        <Button
-          variant="secondary"
-          full
-          disabled={cooldown > 0 || submitting}
-          onClick={() => onSubmit(getValues())}
-        >
-          {cooldown > 0 ? `Reenviar en ${cooldown}s` : 'Reenviar enlace'}
-        </Button>
-        <Link
-          href="/login"
-          className="text-center text-[13px] font-medium text-[color:var(--color-primary)] hover:underline"
-        >
-          Volver a iniciar sesión
-        </Link>
-      </div>
-    );
   }
 
   return (
@@ -84,11 +52,17 @@ export function RecoveryRequestForm() {
       noValidate
       data-component-id="CMP-R01.C16-AUTH-RecoveryRequestForm"
     >
+      {errorMessage && (
+        <Alert tone="danger" title="No hemos podido enviar el correo">
+          {errorMessage}
+        </Alert>
+      )}
+
       <FormField
         label="Email"
         htmlFor="rec-email"
         required
-        hint="Te enviaremos un enlace para restablecer tu contraseña."
+        hint="Te enviaremos una contraseña temporal para validar el cambio."
         error={errors.email && 'Introduce un email válido.'}
       >
         <Input
@@ -101,7 +75,7 @@ export function RecoveryRequestForm() {
       </FormField>
 
       <Button type="submit" full disabled={submitting}>
-        {submitting ? 'Enviando…' : 'Enviar enlace de recuperación'}
+        {submitting ? 'Enviando...' : 'Enviar contraseña temporal'}
       </Button>
 
       <Link

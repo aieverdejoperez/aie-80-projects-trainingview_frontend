@@ -7,6 +7,7 @@ import {
   saveOnboardingStep,
   type PerfilStep,
 } from '@/lib/api/contracts/onboarding.contract';
+import { updateProfileRequest } from '@/lib/api/contracts/user-profile.contract';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
@@ -15,7 +16,7 @@ import { AvatarUpload } from './avatar-upload';
 import { WizardShell } from './wizard-shell';
 
 // CMP-R004.C010-OBR-PerfilForm — Step 2 Perfil. PASO OBLIGATORIO (mandatory).
-// Captura: display_name, birthdate, gender, country (req) + bio + phone + avatar (opt).
+// Captura: first_name, last_name, birthdate, gender, country (req) + bio + phone + avatar (opt).
 // Validación inline async (R004.C011 estado validating) y skip-warning bloqueante (R004.C012).
 //
 // Skills: /ui-ux-pro-max + /frontend-design + /ui-a11y + /impeccable + /brand-guidelines.
@@ -51,7 +52,8 @@ export function StepPerfil() {
   const saveStep = useOnboardingStore((s) => s.saveStep);
 
   const [form, setForm] = useState<Partial<PerfilStep>>({
-    display_name: draft?.display_name ?? '',
+    first_name: draft?.first_name ?? '',
+    last_name: draft?.last_name ?? '',
     birthdate: draft?.birthdate ?? '',
     gender: draft?.gender ?? undefined,
     country: draft?.country ?? 'ES',
@@ -61,6 +63,7 @@ export function StepPerfil() {
   });
   const [validating, setValidating] = useState(false);
   const [touched, setTouched] = useState<Partial<Record<keyof PerfilStep, boolean>>>({});
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
 
   function update<K extends keyof PerfilStep>(key: K, value: PerfilStep[K] | null | undefined) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -75,7 +78,8 @@ export function StepPerfil() {
 
   const errors = useMemo(() => {
     const e: Partial<Record<keyof PerfilStep, string>> = {};
-    if (!form.display_name || form.display_name.trim().length < 2) e.display_name = t.perfil.error_required;
+    if (!form.first_name || form.first_name.trim().length < 2) e.first_name = t.perfil.error_required;
+    if (!form.last_name || form.last_name.trim().length < 2) e.last_name = t.perfil.error_required;
     if (!form.birthdate || !/^\d{4}-\d{2}-\d{2}$/.test(form.birthdate))
       e.birthdate = t.perfil.error_required;
     else if (age !== null && age < 14) e.birthdate = t.perfil.error_min_age;
@@ -88,7 +92,8 @@ export function StepPerfil() {
 
   async function handleSave(): Promise<boolean> {
     const parsed = PerfilStepSchema.safeParse({
-      display_name: form.display_name?.trim(),
+      first_name: form.first_name?.trim(),
+      last_name: form.last_name?.trim(),
       birthdate: form.birthdate,
       gender: form.gender,
       country: form.country,
@@ -97,12 +102,20 @@ export function StepPerfil() {
       avatar_url: form.avatar_url ?? null,
     });
     if (!parsed.success) {
-      setTouched({ display_name: true, birthdate: true, gender: true, country: true });
+      setTouched({ first_name: true, last_name: true, birthdate: true, gender: true, country: true });
       return false;
     }
     setValidating(true);
     try {
       await saveOnboardingStep({ step: 'perfil', data: parsed.data });
+      await updateProfileRequest({
+        first_name: parsed.data.first_name,
+        last_name: parsed.data.last_name,
+        birthdate: parsed.data.birthdate,
+        phone: parsed.data.phone ?? null,
+        avatar_url: parsed.data.avatar_url ?? null,
+        time_zone: timeZone,
+      });
       saveStep('perfil', parsed.data);
       return true;
     } finally {
@@ -142,18 +155,41 @@ export function StepPerfil() {
           changeLabel={t.perfil.avatar_change}
         />
 
-        <Field label={t.perfil.field_display_name_label} error={touched.display_name ? errors.display_name : undefined} required>
-          <input
-            type="text"
-            value={form.display_name ?? ''}
-            onChange={(e) => update('display_name', e.target.value)}
-            onBlur={() => markTouched('display_name')}
-            placeholder={t.perfil.field_display_name_placeholder}
-            aria-invalid={!!(touched.display_name && errors.display_name)}
-            className={inputClass(!!(touched.display_name && errors.display_name))}
-            autoComplete="name"
-          />
-        </Field>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Field
+            label={t.perfil.field_first_name_label}
+            error={touched.first_name ? errors.first_name : undefined}
+            required
+          >
+            <input
+              type="text"
+              value={form.first_name ?? ''}
+              onChange={(e) => update('first_name', e.target.value)}
+              onBlur={() => markTouched('first_name')}
+              placeholder={t.perfil.field_first_name_placeholder}
+              aria-invalid={!!(touched.first_name && errors.first_name)}
+              className={inputClass(!!(touched.first_name && errors.first_name))}
+              autoComplete="given-name"
+            />
+          </Field>
+
+          <Field
+            label={t.perfil.field_last_name_label}
+            error={touched.last_name ? errors.last_name : undefined}
+            required
+          >
+            <input
+              type="text"
+              value={form.last_name ?? ''}
+              onChange={(e) => update('last_name', e.target.value)}
+              onBlur={() => markTouched('last_name')}
+              placeholder={t.perfil.field_last_name_placeholder}
+              aria-invalid={!!(touched.last_name && errors.last_name)}
+              className={inputClass(!!(touched.last_name && errors.last_name))}
+              autoComplete="family-name"
+            />
+          </Field>
+        </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field label={t.perfil.field_birthdate_label} error={touched.birthdate ? errors.birthdate : undefined} required helper={age != null && age >= 14 ? `${age} años` : t.perfil.field_birthdate_help}>

@@ -28,7 +28,7 @@ const CARDS: ReadonlyArray<{
 export function RegisterStep3() {
   const router = useRouter();
   const t = useDict(REGISTER_DICTIONARIES);
-  const { email, full_name, initial_intent, setInitialIntent, reset } = useRegisterStore();
+  const { email, username, initial_intent, setInitialIntent } = useRegisterStore();
   const [selected, setSelected] = useState<AuthInitialIntent>(initial_intent ?? 'athlete');
   const [submitting, setSubmitting] = useState(false);
 
@@ -45,17 +45,13 @@ export function RegisterStep3() {
     // antes del Dashboard. CRITICO: navegar PRIMERO y luego limpiar el store; si
     // resetamos antes, el useEffect detecta `!email` y dispara router.replace('/register'),
     // que combinado con la cookie auth termina aterrizando en /inicio (bug observado).
-    setTimeout(() => {
-      router.push('/onboarding/bienvenida');
-      router.refresh();
-      // Reset diferido tras pintar la nueva ruta para evitar la race condition.
-      setTimeout(() => reset(), 600);
-    }, 200);
+    router.push('/onboarding/bienvenida');
+    router.refresh();
   }
 
   if (!email) return null;
 
-  const greeting = full_name ? full_name.split(' ')[0] : null;
+  const greeting = username ? username.split(' ')[0] : null;
   const titleSuffix = greeting ? `, ${greeting}` : '';
 
   return (

@@ -63,16 +63,17 @@ export function RegisterForm() {
       setAfterRegister({
         email: response.email,
         user_id: response.user_id,
-        verification_expires_at: response.verification_expires_at,
+        verification_code: response.verification_code,
       });
       router.push('/register/verify');
     } catch (error) {
-      const message = (error as { message?: string })?.message ?? '';
-      if (message.includes('409')) {
+      const apiError = error as { code?: string; status?: number; message?: string };
+      if (apiError.code === 'duplicate_email' || apiError.status === 409) {
         setErrorMessage('Ya existe una cuenta con este email. Inicia sesión.');
-      } else {
-        setErrorMessage('No hemos podido completar el registro. Inténtalo de nuevo.');
+        return;
       }
+
+      setErrorMessage(apiError.message ?? 'No hemos podido completar el registro. Inténtalo de nuevo.');
     } finally {
       setSubmitting(false);
     }

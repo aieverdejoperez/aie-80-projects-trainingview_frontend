@@ -129,7 +129,7 @@ export const useOnboardingStore = create<OnboardingState>()(
     {
       name: 'tv_onboarding_v1',
       storage: createJSONStorage(() => localStorage),
-      version: 1,
+      version: 2,
     },
   ),
 );

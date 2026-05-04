@@ -79,11 +79,16 @@ export function LoginSplit() {
     try {
       const response = await loginRequest({ ...values, initial_intent: intent });
       if (response.requires_2fa) {
-        const params = new URLSearchParams({ challenge: response.token.access });
+        const challenge = response.challenge_token;
+        if (!challenge) {
+          setErrorKind('generic');
+          return;
+        }
+        const params = new URLSearchParams({ challenge });
         router.push(`/login/2fa?${params.toString()}`);
         return;
       }
-      login(response.user.email);
+      login(values.email);
       const from = searchParams.get('from') ?? '/inicio';
       router.push(from);
       router.refresh();

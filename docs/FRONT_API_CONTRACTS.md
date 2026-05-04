@@ -30,8 +30,8 @@ Citado textualmente del Audio 1 (ingenieros, 2026-04-22):
 | `API-POST-auth-register` | POST | `/auth/register` | `AuthRegisterRequest` | `AuthRegisterResponse` | R01.C07 |
 | `API-POST-auth-verify-email` | POST | `/auth/verify-email` | `AuthVerifyEmailRequest` | `AuthVerifyEmailResponse` | R01.C08 |
 | `API-POST-auth-resend-verification` | POST | `/auth/resend-verification` | `{ email }` | `{ sent, cooldown_seconds }` | R01.C08 |
-| `API-POST-auth-recovery-request` | POST | `/auth/recovery/request` | `AuthRecoveryRequest` | `AuthRecoveryRequestResponse` | R01.C16 |
-| `API-POST-auth-recovery-confirm` | POST | `/auth/recovery/confirm` | `AuthRecoveryConfirmRequest` | `AuthRecoveryConfirmResponse` | R01.C17 |
+| `API-POST-auth-recovery-request` | POST | `/auth/forgot-password` | `AuthRecoveryRequest` | `AuthRecoveryRequestResponse` | R01.C16 |
+| `API-POST-auth-recovery-confirm` | POST | `/auth/reset-password` | `AuthRecoveryConfirmRequest` | `AuthRecoveryConfirmResponse` | R01.C17 |
 | `API-POST-auth-2fa-verify` | POST | `/auth/2fa/verify` | `Auth2faVerifyRequest` | `Auth2faVerifyResponse` | R01.C04 |
 | `API-POST-auth-2fa-recovery` | POST | `/auth/2fa/recovery` | `Auth2faRecoveryRequest` | `Auth2faVerifyResponse` | R01.C04 |
 
@@ -55,12 +55,12 @@ Cuando haya backend real, `/logout` hará además `fetch('POST /api/auth/logout'
 
 ### Anti-enumeración
 
-Los endpoints `magic-link`, `recovery/request` y `register` **deben devolver la misma respuesta** independientemente de si el email existe o no en base de datos. El `AuthErrorSchema` centraliza los códigos de error permitidos.
+Los endpoints `magic-link`, `forgot-password` y `register` **deben devolver la misma respuesta** independientemente de si el email existe o no en base de datos. El `AuthErrorSchema` centraliza los códigos de error permitidos.
 
 ### Rate limiting
 
 - **Login** bloquea cuenta tras 5 intentos en 15 minutos.
-- **Magic-link / recovery-request** cooldown 60s entre envíos por email.
+- **Magic-link / forgot-password** cooldown 60s entre envíos por email.
 - **Resend verification** cooldown 60s.
 - **2FA** máximo 5 intentos antes de invalidar el challenge.
 
@@ -73,7 +73,7 @@ Los endpoints `magic-link`, `recovery/request` y `register` **deben devolver la 
 
 ### Códigos de error estandarizados
 
-Ver `AuthError` en el contract. Valores: `invalid_credentials` · `account_blocked` · `account_suspended` · `too_many_attempts` · `captcha_required` · `invalid_token` · `token_expired` · `email_already_registered` · `invalid_code` · `code_expired` · `cooldown_active` · `oauth_failed`.
+Ver `AuthError` en el contract. Valores: `invalid_credentials` · `account_blocked` · `account_suspended` · `too_many_attempts` · `captcha_required` · `invalid_token` · `token_expired` · `invalid_recovery_secret` · `email_already_registered` · `invalid_code` · `code_expired` · `cooldown_active` · `oauth_failed`.
 
 ### Compliance
 

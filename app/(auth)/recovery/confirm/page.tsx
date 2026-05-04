@@ -13,12 +13,12 @@ export default function RecoveryConfirmPage() {
       <AuthCard
         eyebrow="PAGE-R01.C17"
         title="Nueva contraseña"
-        subtitle="Elige una contraseña nueva para tu cuenta."
+        subtitle="Introduce la contraseña temporal y define una nueva."
         frameId="R01.C17"
         footer={
           <>
-            Mock: token empezando por <span className="font-mono">expired</span> → caducado · token
-            &lt; 10 chars → inválido.
+            La clave temporal llega por email. Si falla, solicita una nueva desde la pantalla
+            anterior.
           </>
         }
       >

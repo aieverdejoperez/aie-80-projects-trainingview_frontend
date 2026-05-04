@@ -17,8 +17,8 @@ import { useRegisterStore } from '@/lib/auth/register-store';
 
 export function VerifyEmailForm() {
   const router = useRouter();
+  const { email } = useRegisterStore();
   const login = useAuthStore((s) => s.login);
-  const { email, reset } = useRegisterStore();
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,10 +34,9 @@ export function VerifyEmailForm() {
     setSubmitting(true);
     setError(null);
     try {
-      const response = await verifyEmailRequest({ email, code: value });
-      login(response.user.email);
-      reset();
-      router.push('/inicio');
+      await verifyEmailRequest({ email, code: value });
+      login(email);
+      router.push('/register/welcome');
       router.refresh();
     } catch {
       setError('Código incorrecto o caducado. Revisa tu email.');

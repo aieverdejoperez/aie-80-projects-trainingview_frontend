@@ -12,7 +12,7 @@ export default function RecoveryPage() {
       <AuthCard
         eyebrow="PAGE-R01.C16"
         title="Recupera tu contraseña"
-        subtitle="Te enviaremos un enlace por email."
+        subtitle="Te enviaremos una contraseña temporal por email."
         frameId="R01.C16"
       >
         <RecoveryRequestForm />

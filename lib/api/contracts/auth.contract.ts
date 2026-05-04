@@ -45,6 +45,49 @@ export const AuthTokenSchema = z.object({
 });
 export type AuthToken = z.infer<typeof AuthTokenSchema>;
 
+export const AuthLoginTokenEnvelopeSchema = z
+  .object({
+    userId: z.string().uuid().optional(),
+    sessionId: z.string().uuid().optional(),
+    accessToken: z.string().min(1).optional(),
+    refreshToken: z.string().min(1).optional(),
+    accessTokenExpiresAt: z.string().min(1).optional(),
+    refreshTokenExpiresAt: z.string().min(1).optional(),
+    emailVerificationToken: z.string().nullable().optional(),
+    passwordResetToken: z.string().nullable().optional(),
+    // Legacy mock compatibility.
+    user: AuthCurrentUserResponseSchema.optional(),
+    token: AuthTokenSchema.optional(),
+    requires_2fa: z.boolean().optional(),
+  })
+  .passthrough();
+
+export type AuthLoginResponse = {
+  user_id: string;
+  session_id: string | null;
+  access_token: string;
+  refresh_token: string;
+  access_token_expires_at: string;
+  refresh_token_expires_at: string;
+  email_verification_token: string | null;
+  password_reset_token: string | null;
+  requires_2fa: boolean;
+  challenge_token: string | null;
+};
+
+function normalizeDateTime(value: string | undefined): string {
+  if (!value) {
+    throw new Error('Invalid login response');
+  }
+
+  const parsed = new Date(value);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toISOString();
+  }
+
+  return value;
+}
+
 // Generic anti-enumeration error body. Backend MUST use this exact shape
 // for credential-related errors to avoid leaking account existence.
 export const AuthErrorSchema = z.object({
@@ -56,7 +99,13 @@ export const AuthErrorSchema = z.object({
     'captcha_required',
     'invalid_token',
     'token_expired',
+    'invalid_recovery_secret',
     'email_already_registered',
+    'password_invalid',
+    'duplicate_email',
+    'duplicate_username',
+    'terms_required',
+    'username_required',
     'invalid_code',
     'code_expired',
     'cooldown_active',
@@ -66,6 +115,54 @@ export const AuthErrorSchema = z.object({
   retry_after_seconds: z.number().int().nonnegative().optional(),
 });
 export type AuthError = z.infer<typeof AuthErrorSchema>;
+
+export type AuthApiError = Error & {
+  code?: string;
+  status?: number;
+  details?: unknown;
+};
+
+async function readResponseJson(response: Response): Promise<unknown> {
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/json')) {
+    return undefined;
+  }
+
+  try {
+    return await response.json();
+  } catch {
+    return undefined;
+  }
+}
+
+function isHttpError(error: unknown): error is { response: Response } {
+  return typeof error === 'object' && error !== null && 'response' in error;
+}
+
+async function toAuthApiError(error: unknown): Promise<AuthApiError> {
+  if (!isHttpError(error)) {
+    return error instanceof Error ? error : new Error('request_failed');
+  }
+
+  const response = error.response;
+  const body = await readResponseJson(response);
+  const parsedBody = body && typeof body === 'object' ? (body as Record<string, unknown>) : undefined;
+  const code =
+    (parsedBody?.errorCode as string | undefined) ??
+    (parsedBody?.error as string | undefined) ??
+    (parsedBody?.error_code as string | undefined) ??
+    'request_failed';
+  const message =
+    (parsedBody?.errorMessage as string | undefined) ??
+    (parsedBody?.message as string | undefined) ??
+    'No hemos podido completar la operación.';
+
+  const authError = new Error(message) as AuthApiError;
+  authError.code = code;
+  authError.status = response.status;
+  authError.details = parsedBody;
+  return authError;
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AuthInitialIntent — segmento elegido en R002.C001 (login) o R001.C006 (register).
@@ -88,12 +185,45 @@ export const AuthLoginRequestSchema = z.object({
 });
 export type AuthLoginRequest = z.infer<typeof AuthLoginRequestSchema>;
 
-export const AuthLoginResponseSchema = z.object({
-  user: AuthCurrentUserResponseSchema,
-  token: AuthTokenSchema,
-  requires_2fa: z.boolean(),
+export const AuthLoginResponseSchema = AuthLoginTokenEnvelopeSchema.transform((response) => {
+  if (response.user && response.token) {
+    return {
+      user_id: response.user.id,
+      session_id: null,
+      access_token: response.token.access,
+      refresh_token: response.token.refresh,
+      access_token_expires_at: normalizeDateTime(response.token.expires_at),
+      refresh_token_expires_at: normalizeDateTime(response.token.expires_at),
+      email_verification_token: null,
+      password_reset_token: null,
+      requires_2fa: response.requires_2fa ?? false,
+      challenge_token: response.requires_2fa ? response.token.access : null,
+    } satisfies AuthLoginResponse;
+  }
+
+  const user_id = response.userId ?? response.user_id;
+  const access_token = response.accessToken ?? response.access_token;
+  const refresh_token = response.refreshToken ?? response.refresh_token;
+  const access_token_expires_at = response.accessTokenExpiresAt ?? response.access_token_expires_at;
+  const refresh_token_expires_at = response.refreshTokenExpiresAt ?? response.refresh_token_expires_at;
+
+  if (!user_id || !access_token || !refresh_token || !access_token_expires_at || !refresh_token_expires_at) {
+    throw new Error('Invalid login response');
+  }
+
+  return {
+    user_id,
+    session_id: response.sessionId ?? response.session_id ?? null,
+    access_token,
+    refresh_token,
+    access_token_expires_at: normalizeDateTime(access_token_expires_at),
+    refresh_token_expires_at: normalizeDateTime(refresh_token_expires_at),
+    email_verification_token: response.emailVerificationToken ?? response.email_verification_token ?? null,
+    password_reset_token: response.passwordResetToken ?? response.password_reset_token ?? null,
+    requires_2fa: response.requires_2fa ?? false,
+    challenge_token: response.requires_2fa ? access_token : null,
+  } satisfies AuthLoginResponse;
 });
-export type AuthLoginResponse = z.infer<typeof AuthLoginResponseSchema>;
 
 export async function loginRequest(body: AuthLoginRequest): Promise<AuthLoginResponse> {
   const parsed = AuthLoginRequestSchema.parse(body);
@@ -242,7 +372,7 @@ export async function ssoCallbackRequest(
 
 export const AuthSsoCompleteRequestSchema = z.object({
   signup_token: z.string().min(10),
-  full_name: z.string().trim().min(2).max(80),
+  username: z.string().trim().min(3).max(40),
   initial_intent: AuthInitialIntentSchema.optional(),
   accepted_terms: z.literal(true),
   accepted_privacy: z.literal(true),
@@ -281,6 +411,7 @@ export const AuthRegisterRequestSchema = z
     email: z.string().email(),
     password: z.string().min(8).max(128),
     password_confirm: z.string().min(8).max(128),
+    username: z.string().trim().min(3).max(40).optional(),
     full_name: z.string().trim().min(2).max(80).optional(),
     initial_intent: AuthInitialIntentSchema.optional(),
     /** @deprecated — RN-A-000: backend ignora este campo, todos nacen athlete. */
@@ -295,21 +426,64 @@ export const AuthRegisterRequestSchema = z
   .refine((data) => data.password === data.password_confirm, {
     message: 'passwords_do_not_match',
     path: ['password_confirm'],
+  })
+  .refine((data) => Boolean(data.username || data.full_name), {
+    message: 'username_required',
+    path: ['username'],
   });
 export type AuthRegisterRequest = z.infer<typeof AuthRegisterRequestSchema>;
 
-export const AuthRegisterResponseSchema = z.object({
-  // No token here — user must verify email first.
-  user_id: z.string().uuid(),
-  email: z.string().email(),
-  verification_required: z.literal(true),
-  verification_expires_at: z.string().datetime(),
+const AuthRegisterResponseRawSchema = z
+  .object({
+    email: z.string().email(),
+    user_id: z.string().uuid().optional(),
+    userId: z.string().uuid().optional(),
+    verification_required: z.literal(true).optional(),
+    verificationRequired: z.literal(true).optional(),
+    verification_expires_at: z.string().datetime().optional(),
+    accessTokenExpiresAt: z.string().datetime().optional(),
+    verification_code: z.string().min(6).max(6).optional(),
+    verificationCode: z.string().min(6).max(6).optional(),
+  })
+  .passthrough();
+
+export const AuthRegisterResponseSchema = AuthRegisterResponseRawSchema.transform((response) => {
+  const user_id = response.user_id ?? response.userId;
+  if (!user_id) {
+    throw new Error('Invalid register response');
+  }
+
+  return {
+    user_id,
+    email: response.email,
+    verification_required: true as const,
+    verification_code: response.verification_code ?? response.verificationCode ?? null,
+  };
 });
 export type AuthRegisterResponse = z.infer<typeof AuthRegisterResponseSchema>;
 
 export async function registerRequest(body: AuthRegisterRequest): Promise<AuthRegisterResponse> {
   const parsed = AuthRegisterRequestSchema.parse(body);
-  const response = await apiClient.post('auth/register', { json: parsed }).json();
+  const username = (parsed.username?.trim() || parsed.full_name?.trim() || parsed.email.split('@')[0] || 'usuario').trim();
+
+  const backendBody = {
+    username,
+    email: parsed.email,
+    password: parsed.password,
+    initialIntent: parsed.initial_intent ?? 'athlete',
+    acceptedTerms: true,
+    acceptedCommercialCommunications: parsed.marketing_opt_in,
+  };
+
+  let response: Record<string, unknown> | undefined;
+  try {
+    response = (await apiClient.post('auth/register', { json: backendBody }).json()) as
+      | Record<string, unknown>
+      | undefined;
+  } catch (error) {
+    throw await toAuthApiError(error);
+  }
+
   return AuthRegisterResponseSchema.parse(response);
 }
 
@@ -369,12 +543,8 @@ export const AuthVerifyEmailRequestSchema = z.object({
 });
 export type AuthVerifyEmailRequest = z.infer<typeof AuthVerifyEmailRequestSchema>;
 
-export const AuthVerifyEmailResponseSchema = z.object({
-  verified: z.literal(true),
-  user: AuthCurrentUserResponseSchema,
-  token: AuthTokenSchema,
-});
-export type AuthVerifyEmailResponse = z.infer<typeof AuthVerifyEmailResponseSchema>;
+export const AuthVerifyEmailResponseSchema = AuthLoginResponseSchema;
+export type AuthVerifyEmailResponse = AuthLoginResponse;
 
 export async function verifyEmailRequest(
   body: AuthVerifyEmailRequest,
@@ -423,7 +593,7 @@ export async function recoveryRequestRequest(
   body: AuthRecoveryRequest,
 ): Promise<AuthRecoveryRequestResponse> {
   const parsed = AuthRecoveryRequestSchema.parse(body);
-  const response = await apiClient.post('auth/recovery/request', { json: parsed }).json();
+  const response = await apiClient.post('auth/forgot-password', { json: parsed }).json();
   return AuthRecoveryRequestResponseSchema.parse(response);
 }
 
@@ -433,7 +603,8 @@ export async function recoveryRequestRequest(
 
 export const AuthRecoveryConfirmRequestSchema = z
   .object({
-    token: z.string().min(10),
+    email: z.string().email(),
+    temporary_password: z.string().min(4).max(64),
     new_password: z.string().min(8).max(128),
     new_password_confirm: z.string().min(8).max(128),
   })
@@ -444,9 +615,7 @@ export const AuthRecoveryConfirmRequestSchema = z
 export type AuthRecoveryConfirmRequest = z.infer<typeof AuthRecoveryConfirmRequestSchema>;
 
 export const AuthRecoveryConfirmResponseSchema = z.object({
-  reset: z.literal(true),
-  user: AuthCurrentUserResponseSchema,
-  token: AuthTokenSchema,
+  success: z.literal(true),
 });
 export type AuthRecoveryConfirmResponse = z.infer<typeof AuthRecoveryConfirmResponseSchema>;
 
@@ -454,7 +623,13 @@ export async function recoveryConfirmRequest(
   body: AuthRecoveryConfirmRequest,
 ): Promise<AuthRecoveryConfirmResponse> {
   const parsed = AuthRecoveryConfirmRequestSchema.parse(body);
-  const response = await apiClient.post('auth/recovery/confirm', { json: parsed }).json();
+  const response = await apiClient.post('auth/reset-password', {
+    json: {
+      email: parsed.email,
+      temporaryPassword: parsed.temporary_password,
+      newPassword: parsed.new_password,
+    },
+  }).json();
   return AuthRecoveryConfirmResponseSchema.parse(response);
 }
 

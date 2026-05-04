@@ -8,29 +8,24 @@ import { useForm } from 'react-hook-form';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
+import { Input } from '@/components/ui/input';
 import { PasswordField } from '@/components/ui/password-field';
 import {
   AuthRecoveryConfirmRequestSchema,
   type AuthRecoveryConfirmRequest,
   recoveryConfirmRequest,
 } from '@/lib/api/contracts/auth.contract';
-import { useAuthStore } from '@/lib/auth/store';
 
-// CMP-R01.C17-AUTH-RecoveryConfirmForm — set new password from recovery link.
+// CMP-R01.C17-AUTH-RecoveryConfirmForm - set new password using temporary credential.
 
-type ErrorKind = 'invalid_token' | 'token_expired' | 'generic';
+type ErrorKind = 'invalid_secret' | 'generic';
 
 function errorCopy(kind: ErrorKind): { title: string; body: string } {
   switch (kind) {
-    case 'invalid_token':
+    case 'invalid_secret':
       return {
-        title: 'Enlace no válido',
-        body: 'El enlace de recuperación no es correcto. Solicita uno nuevo.',
-      };
-    case 'token_expired':
-      return {
-        title: 'Enlace caducado',
-        body: 'Este enlace ya no es válido. Solicita uno nuevo desde la pantalla anterior.',
+        title: 'Clave temporal no válida',
+        body: 'La clave temporal no es correcta o ya ha caducado. Solicita una nueva.',
       };
     default:
       return {
@@ -43,8 +38,7 @@ function errorCopy(kind: ErrorKind): { title: string; body: string } {
 export function RecoveryConfirmForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const login = useAuthStore((s) => s.login);
-  const token = searchParams.get('token') ?? '';
+  const email = searchParams.get('email') ?? '';
   const [submitting, setSubmitting] = useState(false);
   const [errorKind, setErrorKind] = useState<ErrorKind | null>(null);
 
@@ -55,7 +49,8 @@ export function RecoveryConfirmForm() {
   } = useForm<AuthRecoveryConfirmRequest>({
     resolver: zodResolver(AuthRecoveryConfirmRequestSchema),
     defaultValues: {
-      token,
+      email,
+      temporary_password: '',
       new_password: '',
       new_password_confirm: '',
     },
@@ -65,34 +60,19 @@ export function RecoveryConfirmForm() {
     setSubmitting(true);
     setErrorKind(null);
     try {
-      const response = await recoveryConfirmRequest(values);
-      login(response.user.email);
-      router.push('/inicio');
+      await recoveryConfirmRequest(values);
+      router.push('/login');
       router.refresh();
     } catch (error) {
       const message = (error as { message?: string })?.message ?? '';
-      if (message.includes('410')) setErrorKind('token_expired');
-      else if (message.includes('400')) setErrorKind('invalid_token');
-      else setErrorKind('generic');
+      if (message.includes('invalid_recovery_secret') || message.includes('400')) {
+        setErrorKind('invalid_secret');
+      } else {
+        setErrorKind('generic');
+      }
     } finally {
       setSubmitting(false);
     }
-  }
-
-  if (!token) {
-    return (
-      <div className="flex flex-col gap-4">
-        <Alert tone="danger" title="Falta el token">
-          El enlace de recuperación está incompleto. Solicita uno nuevo.
-        </Alert>
-        <Link
-          href="/recovery"
-          className="text-center text-[13px] font-medium text-[color:var(--color-primary)] hover:underline"
-        >
-          Volver a recuperación
-        </Link>
-      </div>
-    );
   }
 
   const err = errorKind && errorCopy(errorKind);
@@ -110,7 +90,35 @@ export function RecoveryConfirmForm() {
         </Alert>
       )}
 
-      <input type="hidden" {...register('token')} />
+      <FormField
+        label="Email"
+        htmlFor="recovery-email"
+        required
+        error={errors.email && 'Introduce un email válido.'}
+      >
+        <Input
+          id="recovery-email"
+          type="email"
+          autoComplete="email"
+          invalid={!!errors.email}
+          {...register('email')}
+        />
+      </FormField>
+
+      <FormField
+        label="Contraseña temporal"
+        htmlFor="temporary-password"
+        required
+        hint="Es la clave que te hemos enviado por email."
+        error={errors.temporary_password && 'Introduce la clave temporal.'}
+      >
+        <PasswordField
+          id="temporary-password"
+          autoComplete="one-time-code"
+          invalid={!!errors.temporary_password}
+          {...register('temporary_password')}
+        />
+      </FormField>
 
       <FormField
         label="Nueva contraseña"
@@ -142,8 +150,15 @@ export function RecoveryConfirmForm() {
       </FormField>
 
       <Button type="submit" full disabled={submitting}>
-        {submitting ? 'Guardando…' : 'Cambiar contraseña'}
+        {submitting ? 'Guardando...' : 'Cambiar contraseña'}
       </Button>
+
+      <Link
+        href="/recovery"
+        className="text-center text-[13px] font-medium text-[color:var(--color-primary)] hover:underline"
+      >
+        Volver
+      </Link>
     </form>
   );
 }

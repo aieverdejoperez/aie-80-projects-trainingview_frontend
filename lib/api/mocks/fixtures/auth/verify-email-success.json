@@ -1,17 +1,5 @@
 {
   "_mock_id": "MOCK-auth-verify-email-success",
   "_contract": "DTO-AuthVerifyEmailResponse",
-  "verified": true,
-  "user": {
-    "id": "22222222-2222-4222-8222-222222222222",
-    "email": "nuevo@trainingview.dev",
-    "display_name": "Nuevo Atleta",
-    "role": "atleta",
-    "avatar_url": null
-  },
-  "token": {
-    "access": "mock-access-token-verified",
-    "refresh": "mock-refresh-token-verified",
-    "expires_at": "2030-01-01T00:00:00Z"
-  }
+  "success": true
 }

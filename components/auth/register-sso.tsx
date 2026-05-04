@@ -51,7 +51,7 @@ const INTENTS: ReadonlyArray<{ value: AuthInitialIntent; key: 'intent_athlete' |
 ];
 
 const FormSchema = z.object({
-  full_name: z.string().trim().min(2).max(80),
+  username: z.string().trim().min(3).max(40),
   accepted_terms: z.boolean().refine((v) => v === true, { message: 'required' }),
   accepted_privacy: z.boolean().refine((v) => v === true, { message: 'required' }),
   marketing_opt_in: z.boolean().default(false),
@@ -60,6 +60,15 @@ type FormValues = z.infer<typeof FormSchema>;
 
 function providerLabel(provider: AuthSsoProvider): string {
   return provider === 'google' ? 'Google' : provider === 'apple' ? 'Apple' : 'Microsoft';
+}
+
+function toUsername(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40);
 }
 
 export function RegisterSsoFlow() {
@@ -90,7 +99,7 @@ export function RegisterSsoFlow() {
   } = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      full_name: '',
+      username: '',
       accepted_terms: false,
       accepted_privacy: false,
       marketing_opt_in: false,
@@ -119,9 +128,11 @@ export function RegisterSsoFlow() {
         setTimeout(() => {
           if (response.status === 'needs_completion') {
             setPhase({ kind: 'completing', data: response });
-            // Pre-fill name del provider profile.
+            // Pre-fill username del provider profile.
             if (response.provider_profile.full_name) {
-              setValue('full_name', response.provider_profile.full_name);
+              setValue('username', toUsername(response.provider_profile.full_name));
+            } else {
+              setValue('username', toUsername(response.provider_profile.email.split('@')[0] ?? ''));
             }
           } else if (response.status === 'logged_in') {
             login(response.user.email);
@@ -146,7 +157,7 @@ export function RegisterSsoFlow() {
     try {
       const response = await ssoCompleteRequest({
         signup_token: phase.data.signup_token,
-        full_name: values.full_name,
+        username: values.username,
         initial_intent: intent,
         accepted_terms: true,
         accepted_privacy: true,
@@ -163,7 +174,7 @@ export function RegisterSsoFlow() {
         email: response.user.email,
         user_id: response.user.id,
         verification_expires_at: response.token.expires_at,
-        full_name: values.full_name,
+        username: values.username,
         initial_intent: intent,
         applied_promo: appliedPromo,
       });
@@ -361,10 +372,10 @@ export function RegisterSsoFlow() {
         className="flex flex-col gap-3.5"
         data-component-id="CMP-R002.C009-AUTH-CompleteForm"
       >
-        {/* NAME (prefilled, editable) */}
+        {/* USERNAME (prefilled, editable) */}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="sso-name" className="text-[12px] font-semibold text-[color:var(--color-text)]">
-            {t.step1.name_label}
+            Username
           </label>
           <div className="relative">
             <User
@@ -375,23 +386,23 @@ export function RegisterSsoFlow() {
             <input
               id="sso-name"
               type="text"
-              autoComplete="name"
-              placeholder={t.step1.name_placeholder}
-              aria-invalid={!!errors.full_name || undefined}
-              aria-describedby={errors.full_name ? 'sso-name-error' : 'sso-name-hint'}
+              autoComplete="username"
+              placeholder="Tu username"
+              aria-invalid={!!errors.username || undefined}
+              aria-describedby={errors.username ? 'sso-name-error' : 'sso-name-hint'}
               className={cn(
                 'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pl-10 pr-3.5 text-[15px] outline-none transition',
                 'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
-                errors.full_name &&
+                errors.username &&
                   'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)] focus:ring-[color-mix(in_oklch,var(--color-danger)_20%,transparent)]',
               )}
               data-component-id="CMP-R002.C009-AUTH-NameField"
-              {...register('full_name')}
+              {...register('username')}
             />
           </div>
-          {errors.full_name ? (
+          {errors.username ? (
             <span id="sso-name-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
-              {t.step1.name_invalid}
+              Introduce un username válido.
             </span>
           ) : (
             <span id="sso-name-hint" className="text-[11px] text-[color:var(--color-text-faint)]">

@@ -1146,7 +1146,7 @@
     },
     "API-POST-auth-recovery-request": {
       "method": "POST",
-      "path": "/auth/recovery/request",
+    "path": "/auth/forgot-password",
       "request": "DTO-AuthRecoveryRequest",
       "response": "DTO-AuthRecoveryRequestResponse",
       "mock": "MOCK-auth-recovery-sent",
@@ -1155,7 +1155,7 @@
     },
     "API-POST-auth-recovery-confirm": {
       "method": "POST",
-      "path": "/auth/recovery/confirm",
+    "path": "/auth/reset-password",
       "request": "DTO-AuthRecoveryConfirmRequest",
       "response": "DTO-AuthRecoveryConfirmResponse",
       "mock": "MOCK-auth-recovery-confirm-success",
@@ -1198,7 +1198,7 @@
     "DTO-AuthResendVerificationResponse": "{ sent, cooldown_seconds }",
     "DTO-AuthRecoveryRequest": "{ email }",
     "DTO-AuthRecoveryRequestResponse": "{ sent, cooldown_seconds }",
-    "DTO-AuthRecoveryConfirmRequest": "{ token, new_password, new_password_confirm }",
+    "DTO-AuthRecoveryConfirmRequest": "{ email, temporary_password, new_password, new_password_confirm }",
     "DTO-AuthRecoveryConfirmResponse": "{ reset, user, token }",
     "DTO-Auth2faVerifyRequest": "{ challenge_token, code(6 digits) }",
     "DTO-Auth2faVerifyResponse": "{ verified, user, token }",

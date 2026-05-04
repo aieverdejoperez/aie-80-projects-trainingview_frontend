@@ -33,8 +33,10 @@ export interface OnboardingDictionary {
     title: string;
     subtitle: string;
     mandatory_note: string;
-    field_display_name_label: string;
-    field_display_name_placeholder: string;
+    field_first_name_label: string;
+    field_first_name_placeholder: string;
+    field_last_name_label: string;
+    field_last_name_placeholder: string;
     field_birthdate_label: string;
     field_birthdate_help: string;
     field_gender_label: string;
@@ -195,8 +197,10 @@ const es: OnboardingDictionary = {
       'Estos datos básicos nos permiten ajustar la IA, las zonas de intensidad y la comunidad a tu perfil.',
     mandatory_note:
       'Este es el único paso obligatorio del onboarding — el resto los puedes saltar y completar más tarde.',
-    field_display_name_label: 'Nombre visible',
-    field_display_name_placeholder: 'Tu nombre o alias deportivo',
+    field_first_name_label: 'Nombre',
+    field_first_name_placeholder: 'Tu nombre',
+    field_last_name_label: 'Apellidos',
+    field_last_name_placeholder: 'Tus apellidos',
     field_birthdate_label: 'Fecha de nacimiento',
     field_birthdate_help: 'Sólo usada para zonas de intensidad y filtros de competición. Edad mínima 14.',
     field_gender_label: 'Género',

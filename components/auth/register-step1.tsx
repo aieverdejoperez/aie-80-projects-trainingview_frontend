@@ -43,7 +43,7 @@ const INTENTS: ReadonlyArray<{ value: AuthInitialIntent; key: 'intent_athlete' |
 // Schema cliente — RHF only. El submit final usa AuthRegisterRequestSchema del contrato.
 const FormSchema = z
   .object({
-    full_name: z.string().trim().min(2).max(80),
+    username: z.string().trim().min(3).max(40),
     email: z.string().email(),
     password: z.string().min(8).max(128),
     password_confirm: z.string().min(8).max(128),
@@ -69,6 +69,7 @@ export function RegisterStep1() {
   const [submitting, setSubmitting] = useState(false);
   const [ssoLoading, setSsoLoading] = useState<SocialProvider | null>(null);
   const [errorKind, setErrorKind] = useState<'email_exists' | 'generic' | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const {
     register,
@@ -78,7 +79,7 @@ export function RegisterStep1() {
   } = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      full_name: '',
+      username: '',
       email: '',
       password: '',
       password_confirm: '',
@@ -100,12 +101,13 @@ export function RegisterStep1() {
   async function onSubmit(values: FormValues) {
     setSubmitting(true);
     setErrorKind(null);
+    setErrorMessage(null);
     try {
       const response = await registerRequest({
         email: values.email,
         password: values.password,
         password_confirm: values.password_confirm,
-        full_name: values.full_name,
+        username: values.username,
         accepted_terms: true,
         accepted_privacy: true,
         marketing_opt_in: values.marketing_opt_in,
@@ -119,16 +121,22 @@ export function RegisterStep1() {
       setAfterRegister({
         email: response.email,
         user_id: response.user_id,
-        verification_expires_at: response.verification_expires_at,
-        full_name: values.full_name,
+        username: values.username,
         initial_intent: intent,
         applied_promo: appliedPromo,
+        verification_code: response.verification_code,
       });
       router.push('/register/verify');
     } catch (error) {
-      const message = (error as { message?: string })?.message ?? '';
-      if (message.includes('409')) setErrorKind('email_exists');
-      else setErrorKind('generic');
+      const apiError = error as { code?: string; status?: number; message?: string };
+      const message = apiError.message ?? '';
+      if (apiError.code === 'duplicate_email' || apiError.status === 409 || message.includes('409')) {
+        setErrorKind('email_exists');
+        return;
+      }
+
+      setErrorKind('generic');
+      setErrorMessage(message || t.step1.error_generic_body);
     } finally {
       setSubmitting(false);
     }
@@ -253,7 +261,7 @@ export function RegisterStep1() {
       )}
       {errorKind === 'generic' && (
         <Alert tone="danger" title={t.step1.error_generic_title} className="mb-4">
-          {t.step1.error_generic_body}
+          {errorMessage ?? t.step1.error_generic_body}
         </Alert>
       )}
 
@@ -266,7 +274,7 @@ export function RegisterStep1() {
         {/* NAME */}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="reg-name" className="text-[12px] font-semibold text-[color:var(--color-text)]">
-            {t.step1.name_label}
+            Username
           </label>
           <div className="relative">
             <User
@@ -277,23 +285,23 @@ export function RegisterStep1() {
             <input
               id="reg-name"
               type="text"
-              autoComplete="name"
-              placeholder={t.step1.name_placeholder}
-              aria-invalid={!!errors.full_name || undefined}
-              aria-describedby={errors.full_name ? 'reg-name-error' : undefined}
+              autoComplete="username"
+              placeholder="Tu username"
+              aria-invalid={!!errors.username || undefined}
+              aria-describedby={errors.username ? 'reg-name-error' : undefined}
               className={cn(
                 'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pl-10 pr-3.5 text-[15px] outline-none transition',
                 'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
-                errors.full_name &&
+                errors.username &&
                   'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)] focus:ring-[color-mix(in_oklch,var(--color-danger)_20%,transparent)]',
               )}
               data-component-id="CMP-R002.C006-AUTH-NameField"
-              {...register('full_name')}
+              {...register('username')}
             />
           </div>
-          {errors.full_name && (
+          {errors.username && (
             <span id="reg-name-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
-              {t.step1.name_invalid}
+              Introduce un username válido.
             </span>
           )}
         </div>

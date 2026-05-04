@@ -153,10 +153,10 @@ R01.C01 → click "Recibe un enlace por email" → push /login/magic-link → R0
 
 ```
 R01.C01 → click "¿Olvidaste la contraseña?" → push /recovery → R01.C16
-  └─ submit email → POST /auth/recovery/request → 200 { sent:true, cooldown_seconds:60 } (anti-enum)
+└─ submit email → POST /auth/forgot-password → 200 { sent:true, cooldown_seconds:60 } (anti-enum)
        └─► email inbox → click link → /recovery/confirm?token=… → R01.C17
             ├─ válido + new_password=new_password_confirm + ≥8 chars
-            │   └─► POST /auth/recovery/confirm → 200 { reset:true, user, token } → push /inicio
+│   └─► POST /auth/reset-password → 200 { success:true } → push /login
             ├─ token <10 chars → 400 invalid_token → error genérico
             ├─ token starts with 'expired' → 410 token_expired → CTA "Pedir otro enlace"
             └─ passwords mismatch → client validation error en campo
@@ -360,8 +360,8 @@ admin.trainingview.dev (subdomain rewrite Vercel/CDN → app/(auth-admin)/)
 | `/auth/register` | POST | `users` (insert), `verification_tokens` | Email provider | — |
 | `/auth/verify-email` | POST | `users` (update email_verified_at), `user_role_assignments` insert (RN-A-000) | — | — |
 | `/auth/resend-verification` | POST | `verification_tokens` | Email provider | — |
-| `/auth/recovery/request` | POST | `password_reset_tokens` | Email provider | — |
-| `/auth/recovery/confirm` | POST | `users` (update password_hash), `user_sessions` (delete all) | — | — |
+| `/auth/forgot-password` | POST | `password_recovery_secrets` | Email provider | — |
+| `/auth/reset-password` | POST | `users` (update password_hash) | — | — |
 | `/auth/2fa/verify` | POST | `users.totp_secret`, `mfa_challenge_tokens` | — | — |
 | `/auth/2fa/recovery` | POST | `users.totp_recovery_codes[]` (mark consumed) | — | — |
 

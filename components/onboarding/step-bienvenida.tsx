@@ -24,7 +24,7 @@ export function StepBienvenida() {
   const t = useDict(ONBOARDING_DICTIONARIES);
   const goTo = useOnboardingStore((s) => s.goTo);
   const authEmail = useAuthStore((s) => s.email);
-  const registerName = useRegisterStore((s) => s.full_name);
+  const registerName = useRegisterStore((s) => s.username);
   const [submitting, setSubmitting] = useState(false);
 
   const greetingName = registerName?.split(' ')[0] ?? authEmail?.split('@')[0] ?? null;

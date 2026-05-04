@@ -57,9 +57,10 @@ export type OnboardingStep = z.infer<typeof OnboardingStepSchema>;
 // Step payloads — guardados como `responses` JSONB en user_onboarding_progress
 // ═══════════════════════════════════════════════════════════════════════════
 
-// Step 2 — Perfil (mandatory). RN: requiere display_name + birthdate + gender.
+// Step 2 — Perfil (mandatory). RN: requiere first_name + last_name + birthdate + gender.
 export const PerfilStepSchema = z.object({
-  display_name: z.string().trim().min(2, 'min_2').max(80, 'max_80'),
+  first_name: z.string().trim().min(2, 'min_2').max(80, 'max_80'),
+  last_name: z.string().trim().min(2, 'min_2').max(80, 'max_80'),
   birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'invalid_date'),
   gender: z.enum(['male', 'female', 'prefer_not_say']),
   country: z.string().trim().min(2).max(2),

@@ -12,10 +12,11 @@ interface RegisterDraft {
   /** @deprecated — RN-A-000: usar initial_intent. Preservado para retrocompat. */
   role: UserRole | null;
   initial_intent: AuthInitialIntent | null;
-  full_name: string | null;
+  username: string | null;
   email: string | null;
   user_id: string | null;
   verification_expires_at: string | null;
+  verification_code: string | null;
   applied_promo: AppliedPromo | null;
 }
 
@@ -25,10 +26,11 @@ interface RegisterState extends RegisterDraft {
   setAfterRegister: (data: {
     email: string;
     user_id: string;
-    verification_expires_at: string;
-    full_name?: string | null;
+    username?: string | null;
     initial_intent?: AuthInitialIntent | null;
     applied_promo?: AppliedPromo | null;
+    verification_expires_at?: string | null;
+    verification_code?: string | null;
   }) => void;
   setAppliedPromo: (promo: AppliedPromo | null) => void;
   reset: () => void;
@@ -37,10 +39,11 @@ interface RegisterState extends RegisterDraft {
 const initial: RegisterDraft = {
   role: null,
   initial_intent: null,
-  full_name: null,
+  username: null,
   email: null,
   user_id: null,
   verification_expires_at: null,
+  verification_code: null,
   applied_promo: null,
 };
 
@@ -52,8 +55,9 @@ export const useRegisterStore = create<RegisterState>((set) => ({
     set({
       email: data.email,
       user_id: data.user_id,
-      verification_expires_at: data.verification_expires_at,
-      full_name: data.full_name ?? null,
+      verification_expires_at: data.verification_expires_at ?? null,
+      verification_code: data.verification_code ?? null,
+      username: data.username ?? null,
       initial_intent: data.initial_intent ?? null,
       applied_promo: data.applied_promo ?? null,
     }),
