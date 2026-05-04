@@ -16,6 +16,7 @@ import {
   MOCK_SECURITY_EVENTS,
 } from './admin-audit-security-fixtures';
 import { buildDisputeDetail, filterDisputes } from './admin-disputes-fixtures';
+import { MOCK_DICTIONARIES, MOCK_FEATURE_FLAGS } from './admin-flags-dicts-fixtures';
 import { filterModerationQueue, MOCK_MODERATION_QUEUE } from './admin-moderation-fixtures';
 import { getMockUserDetail, MOCK_USERS_DATASET } from './admin-users-fixtures';
 
@@ -623,6 +624,46 @@ export const adminAuthHandlers = [
   // Acciones (purga manual, etc.)
   http.post(`${API}/admin/security/retention/:category/purge`, () =>
     HttpResponse.json({ ok: true, purgedRecords: 0 }),
+  ),
+
+  // ─── R025.C07 Feature flags (EJ-10) ───────────────────────────
+  http.get(`${API}/admin/feature-flags`, () => HttpResponse.json(MOCK_FEATURE_FLAGS)),
+  http.patch(`${API}/admin/feature-flags/:id`, async ({ request, params }) => {
+    const body = (await request.json().catch(() => null)) as
+      | { status?: string; rolloutPct?: number; killSwitch?: boolean }
+      | null;
+    if (!body) return HttpResponse.json({ ok: false }, { status: 400 });
+    // Mutación in-memory para testing visible (los tests recargan lista tras patch)
+    const flag = MOCK_FEATURE_FLAGS.find((f) => f.id === params.id);
+    if (flag) {
+      if (body.status) flag.status = body.status as never;
+      if (typeof body.rolloutPct === 'number') flag.rolloutPct = body.rolloutPct;
+      flag.updatedAt = new Date().toISOString();
+      flag.history = [
+        ...flag.history,
+        {
+          at: flag.updatedAt,
+          actor: 'platform.admin',
+          change: body.killSwitch
+            ? `Kill switch · status=${body.status ?? flag.status}`
+            : `Patch · status=${body.status ?? flag.status} · rollout=${body.rolloutPct ?? flag.rolloutPct}%`,
+        },
+      ];
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C08 Dictionaries (EJ-10) ────────────────────────────
+  http.get(`${API}/admin/dictionaries/:type`, ({ params }) => {
+    const type = params.type as keyof typeof MOCK_DICTIONARIES;
+    return HttpResponse.json(MOCK_DICTIONARIES[type] ?? []);
+  }),
+  http.patch(`${API}/admin/dictionaries/:type/:id`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/admin/dictionaries/user_custom_exercises/:id/approve`, () =>
+    HttpResponse.json({ ok: true }),
+  ),
+  http.post(`${API}/admin/dictionaries/user_custom_exercises/:id/reject`, () =>
+    HttpResponse.json({ ok: true }),
   ),
 ];
 
