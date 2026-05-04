@@ -333,4 +333,104 @@ export const adminAuthHandlers = [
 
   // ─── API-POST-auth-admin-logout ──────────────────────────────────
   http.post(`${API}/auth/admin/logout`, () => HttpResponse.json({ ok: true })),
+
+  // ─── API-POST-admin-audit-log ────────────────────────────────────
+  // Mock acepta · backend prod persiste en audit_logs Postgres + alerta CRITICAL.
+  http.post(`${API}/admin/audit-log`, async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    if (!body || typeof body !== 'object' || !('action' in body)) {
+      return HttpResponse.json({ ok: false, error: 'invalid_body' }, { status: 400 });
+    }
+    return HttpResponse.json({
+      ok: true,
+      audit_id: crypto.randomUUID(),
+      recorded_at: new Date().toISOString(),
+    });
+  }),
+
+  // ─── API-POST-admin-impersonate-start (ADR admin-003) ────────────
+  // Validaciones: target existe · NO super_admin · motivo >=20 chars.
+  // Sub-roles aún sin scoping fino en mock (EJ-06 lo añadirá con context users real).
+  http.post(`${API}/admin/impersonate/start`, async ({ request }) => {
+    const body = (await request.json()) as {
+      target_user_id?: string;
+      reason?: string;
+    };
+    if (!body?.target_user_id || !body?.reason) {
+      return HttpResponse.json(
+        { ok: false, code: 'invalid_target', message: 'Datos incompletos.' },
+        { status: 400 },
+      );
+    }
+    if (body.reason.length < 20) {
+      return HttpResponse.json(
+        {
+          ok: false,
+          code: 'reason_too_short',
+          message: 'El motivo debe tener al menos 20 caracteres.',
+        },
+        { status: 400 },
+      );
+    }
+    // Mock: target lookup. Si target_user_id matchea un mock admin con role super_admin → forbidden.
+    const targets = MOCK_IMPERSONATE_TARGETS;
+    const target = targets.find((t) => t.id === body.target_user_id);
+    if (!target) {
+      return HttpResponse.json(
+        { ok: false, code: 'invalid_target', message: 'Usuario no encontrado.' },
+        { status: 404 },
+      );
+    }
+    if (target.role === 'super_admin') {
+      return HttpResponse.json(
+        {
+          ok: false,
+          code: 'forbidden_super_admin',
+          message: 'No puedes impersonar a un super_admin.',
+        },
+        { status: 403 },
+      );
+    }
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    return HttpResponse.json({
+      ok: true,
+      scoped_token: `mock-impersonate-${crypto.randomUUID()}`,
+      expires_at: expiresAt,
+      target,
+    });
+  }),
+
+  // ─── API-POST-admin-impersonate-end ──────────────────────────────
+  http.post(`${API}/admin/impersonate/end`, () => HttpResponse.json({ ok: true })),
 ];
+
+// ─── Mock targets impersonate (provisional EJ-04 · sustituye lookup users tabla EJ-06) ─
+const MOCK_IMPERSONATE_TARGETS = [
+  {
+    id: '00000002-0000-4000-8000-000000000001',
+    email: 'athlete.demo@trainingview.test',
+    name: 'Atleta Demo',
+    role: 'athlete',
+  },
+  {
+    id: '00000002-0000-4000-8000-000000000002',
+    email: 'coach.demo@trainingview.test',
+    name: 'Coach Demo',
+    role: 'coach',
+  },
+  {
+    id: '00000002-0000-4000-8000-000000000003',
+    email: 'org.demo@trainingview.test',
+    name: 'Org Demo',
+    role: 'org_admin',
+  },
+  {
+    id: '00000001-0000-4000-8000-000000000001', // super_admin (debe rechazarse)
+    email: 'super.admin@trainingview.test',
+    name: 'Super Admin',
+    role: 'super_admin',
+  },
+];
+
+/** Export para usarse desde test fixtures + futura integración EJ-06 users page. */
+export { MOCK_IMPERSONATE_TARGETS };

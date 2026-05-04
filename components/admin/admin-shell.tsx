@@ -2,10 +2,12 @@
 
 import { type ReactNode, useEffect } from 'react';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
+import { AdminImpersonateBanner } from './admin-impersonate-banner';
 import { AdminSidebarNav } from './admin-sidebar-nav';
 import { AdminTopHeader } from './admin-top-header';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { useImpersonateStore } from '@/lib/admin/impersonate-store';
 
 // CMP-R025-NAV-AdminShell — orquesta Sidebar + TopHeader + main content.
 // Aplica theme `data-executive` en mount. Hidrata session + permission stores.
@@ -22,6 +24,7 @@ export function AdminShell({ children, pageTitle, crumb }: AdminShellProps) {
   const user = useAdminSessionStore((s) => s.user);
   const isHydrated = useAdminSessionStore((s) => s.isHydrated);
   const setRole = useAdminPermissionStore((s) => s.setRole);
+  const hydrateImpersonate = useImpersonateStore((s) => s.hydrate);
 
   // Aplicar theme admin (data-executive) al montar el shell.
   useEffect(() => {
@@ -29,10 +32,11 @@ export function AdminShell({ children, pageTitle, crumb }: AdminShellProps) {
     if (theme) applyTheme(theme);
   }, []);
 
-  // Hidratar sesión desde cookie tv_admin_mock.
+  // Hidratar sesión + impersonate desde cookies.
   useEffect(() => {
     hydrate();
-  }, [hydrate]);
+    hydrateImpersonate();
+  }, [hydrate, hydrateImpersonate]);
 
   // Sincronizar rol con permission store cuando llega user.
   useEffect(() => {
@@ -65,6 +69,7 @@ export function AdminShell({ children, pageTitle, crumb }: AdminShellProps) {
     >
       <AdminSidebarNav />
       <main id="main" className="flex min-w-0 flex-1 flex-col">
+        <AdminImpersonateBanner />
         <AdminTopHeader pageTitle={pageTitle} crumb={crumb} />
         <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
       </main>
