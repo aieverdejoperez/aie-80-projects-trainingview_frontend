@@ -1,0 +1,233 @@
+// MSW handlers · Admin auth (R025) — extraídos de handlers.ts para aislar el surface admin.
+// Doctrine: lockout/2FA state vive aquí en Maps en memoria (sustituye Redis backend hasta cableo).
+
+import { http, HttpResponse } from 'msw';
+import { findMockAdmin, MOCK_ADMIN_PASSWORD } from '@/lib/admin/mock-fixtures';
+
+const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+
+// ─── Lockout state (Map en memoria · clave: ip:email_lower) ──────────
+// Reset al recargar (HMR) — coherente con backend Redis TTL real.
+const LOCKOUT_MAX_ATTEMPTS = 5;
+const LOCKOUT_WINDOW_MS = 15 * 60 * 1000; // 15min sliding
+const LOCKOUT_RETRY_AFTER_MS = 15 * 60 * 1000;
+
+interface AttemptRecord {
+  count: number;
+  windowStart: number;
+  lockedUntil: number | null;
+}
+
+const attempts = new Map<string, AttemptRecord>();
+
+function attemptKey(req: Request, email: string): string {
+  // Dev: ip no disponible cliente · usar email_lower como key suficiente (unicast).
+  return `mock:${email.toLowerCase()}`;
+}
+
+function checkLockout(key: string): { locked: boolean; retryAfterSeconds?: number } {
+  const rec = attempts.get(key);
+  if (!rec) return { locked: false };
+  const now = Date.now();
+  if (rec.lockedUntil && rec.lockedUntil > now) {
+    return { locked: true, retryAfterSeconds: Math.ceil((rec.lockedUntil - now) / 1000) };
+  }
+  // Expired window → cleanup
+  if (now - rec.windowStart > LOCKOUT_WINDOW_MS) {
+    attempts.delete(key);
+  }
+  return { locked: false };
+}
+
+function registerFailure(key: string): void {
+  const now = Date.now();
+  const rec = attempts.get(key);
+  if (!rec || now - rec.windowStart > LOCKOUT_WINDOW_MS) {
+    attempts.set(key, { count: 1, windowStart: now, lockedUntil: null });
+    return;
+  }
+  rec.count += 1;
+  if (rec.count >= LOCKOUT_MAX_ATTEMPTS) {
+    rec.lockedUntil = now + LOCKOUT_RETRY_AFTER_MS;
+  }
+}
+
+function clearAttempts(key: string): void {
+  attempts.delete(key);
+}
+
+// ─── Challenges 2FA · Map clave→email (efímero hasta /verify) ────────
+const challenges = new Map<string, { email: string; createdAt: number }>();
+const CHALLENGE_TTL_MS = 5 * 60 * 1000;
+
+function issueChallenge(email: string): string {
+  const id = `mock-challenge-${crypto.randomUUID()}`;
+  challenges.set(id, { email, createdAt: Date.now() });
+  return id;
+}
+
+function consumeChallenge(challengeId: string): { email: string } | null {
+  const rec = challenges.get(challengeId);
+  if (!rec) return null;
+  if (Date.now() - rec.createdAt > CHALLENGE_TTL_MS) {
+    challenges.delete(challengeId);
+    return null;
+  }
+  return { email: rec.email };
+}
+
+// ─── HANDLERS ───────────────────────────────────────────────────────
+
+export const adminAuthHandlers = [
+  // ─── API-POST-auth-admin-login ───────────────────────────────────
+  http.post(`${API}/auth/admin/login`, async ({ request }) => {
+    const body = (await request.json()) as {
+      email?: string;
+      password?: string;
+      remember_device?: boolean;
+    };
+
+    // Valida shape mínimo (Zod cliente ya validó pero defensa server)
+    if (!body?.email || !body?.password) {
+      return HttpResponse.json(
+        {
+          ok: false,
+          code: 'invalid_credentials',
+          message: 'Credenciales no válidas.',
+        },
+        { status: 401 },
+      );
+    }
+
+    const key = attemptKey(request, body.email);
+
+    // Lockout check
+    const lockout = checkLockout(key);
+    if (lockout.locked) {
+      return HttpResponse.json(
+        {
+          ok: false,
+          code: 'account_locked',
+          message: 'Cuenta bloqueada temporalmente.',
+          retry_after_seconds: lockout.retryAfterSeconds,
+        },
+        { status: 401 },
+      );
+    }
+
+    // Anti-enum: misma respuesta genérica para email-no-existe / password-mal / rol-no-admin.
+    const user = findMockAdmin(body.email);
+    if (!user || body.password !== MOCK_ADMIN_PASSWORD) {
+      registerFailure(key);
+      const after = checkLockout(key);
+      if (after.locked) {
+        return HttpResponse.json(
+          {
+            ok: false,
+            code: 'account_locked',
+            message: 'Cuenta bloqueada temporalmente.',
+            retry_after_seconds: after.retryAfterSeconds,
+          },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json(
+        {
+          ok: false,
+          code: 'invalid_credentials',
+          message: 'Credenciales no válidas.',
+        },
+        { status: 401 },
+      );
+    }
+
+    // Éxito → emitir challenge 2FA · clear attempts
+    clearAttempts(key);
+    const challenge = issueChallenge(user.email);
+
+    return HttpResponse.json({
+      ok: true,
+      requires_2fa: true,
+      challenge,
+      email_canonical: user.email.toLowerCase(),
+    });
+  }),
+
+  // ─── API-POST-auth-admin-2fa-verify (stub EJ-03) ──────────────────
+  // Mock: code === '123456' acepta. EJ-03 implementa flow completo + componentes.
+  http.post(`${API}/auth/admin/2fa/verify`, async ({ request }) => {
+    const body = (await request.json()) as { challenge?: string; code?: string };
+    if (!body?.challenge || !body?.code) {
+      return HttpResponse.json(
+        { ok: false, code: 'two_factor_invalid', message: 'Código no válido.' },
+        { status: 401 },
+      );
+    }
+    const ch = consumeChallenge(body.challenge);
+    if (!ch) {
+      return HttpResponse.json(
+        { ok: false, code: 'session_expired', message: 'Sesión 2FA caducada.' },
+        { status: 401 },
+      );
+    }
+    if (body.code !== '123456') {
+      return HttpResponse.json(
+        { ok: false, code: 'two_factor_invalid', message: 'Código no válido.' },
+        { status: 401 },
+      );
+    }
+    const user = findMockAdmin(ch.email);
+    if (!user) {
+      return HttpResponse.json(
+        { ok: false, code: 'invalid_credentials', message: 'Credenciales no válidas.' },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      ok: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      },
+    });
+  }),
+
+  // ─── API-POST-auth-admin-recovery (stub EJ-03) ───────────────────
+  http.post(`${API}/auth/admin/recovery`, async ({ request }) => {
+    const body = (await request.json()) as { challenge?: string; code?: string };
+    if (!body?.challenge || !body?.code || !/^[A-Z0-9]{8}$/.test(body.code)) {
+      return HttpResponse.json(
+        { ok: false, code: 'recovery_invalid', message: 'Código de recuperación inválido.' },
+        { status: 401 },
+      );
+    }
+    const ch = consumeChallenge(body.challenge);
+    if (!ch) {
+      return HttpResponse.json(
+        { ok: false, code: 'session_expired', message: 'Sesión caducada.' },
+        { status: 401 },
+      );
+    }
+    const user = findMockAdmin(ch.email);
+    if (!user) {
+      return HttpResponse.json(
+        { ok: false, code: 'recovery_invalid', message: 'Código de recuperación inválido.' },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      ok: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      },
+    });
+  }),
+
+  // ─── API-POST-auth-admin-logout ──────────────────────────────────
+  http.post(`${API}/auth/admin/logout`, () => HttpResponse.json({ ok: true })),
+];

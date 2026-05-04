@@ -3,6 +3,7 @@
 // Error scenarios are triggered by convention (see per-handler comments).
 
 import { http, HttpResponse } from 'msw';
+import { adminAuthHandlers } from './admin-handlers';
 import loginSuccess from './fixtures/auth/login-success.json';
 import loginRequires2fa from './fixtures/auth/login-requires-2fa.json';
 import currentUser from './fixtures/auth/current-user.json';
@@ -396,4 +397,7 @@ export const handlers = [
       state: `mock-${body?.provider ?? 'garmin'}-${Date.now().toString(36)}`,
     });
   }),
+
+  // ─── ADMIN AUTH (R025) — handlers separados en admin-handlers.ts ─────
+  ...adminAuthHandlers,
 ];

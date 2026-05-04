@@ -10,7 +10,7 @@ export const MOCK_ADMIN_PASSWORD = 'Test1234!';
 
 export const MOCK_ADMIN_USERS: ReadonlyArray<AdminUser> = [
   {
-    id: 'mock-admin-super-uuid-0001',
+    id: '00000001-0000-4000-8000-000000000001',
     email: 'super.admin@trainingview.test',
     name: 'Super Admin',
     role: 'super_admin',
@@ -19,7 +19,7 @@ export const MOCK_ADMIN_USERS: ReadonlyArray<AdminUser> = [
     avatarUrl: null,
   },
   {
-    id: 'mock-admin-platform-uuid-0002',
+    id: '00000001-0000-4000-8000-000000000002',
     email: 'platform.admin@trainingview.test',
     name: 'Carles Siles',
     role: 'platform_admin',
@@ -28,7 +28,7 @@ export const MOCK_ADMIN_USERS: ReadonlyArray<AdminUser> = [
     avatarUrl: null,
   },
   {
-    id: 'mock-admin-platform-uuid-0003',
+    id: '00000001-0000-4000-8000-000000000003',
     email: 'pedro.admin@trainingview.test',
     name: 'Pedro González',
     role: 'platform_admin',
@@ -37,7 +37,7 @@ export const MOCK_ADMIN_USERS: ReadonlyArray<AdminUser> = [
     avatarUrl: null,
   },
   {
-    id: 'mock-admin-compliance-uuid-0004',
+    id: '00000001-0000-4000-8000-000000000004',
     email: 'compliance@trainingview.test',
     name: 'Compliance Officer',
     role: 'compliance_officer',
