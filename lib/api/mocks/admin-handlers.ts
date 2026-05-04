@@ -3,6 +3,7 @@
 
 import { http, HttpResponse } from 'msw';
 import { findMockAdmin, MOCK_ADMIN_PASSWORD } from '@/lib/admin/mock-fixtures';
+import { buildDisputeDetail, filterDisputes } from './admin-disputes-fixtures';
 import { filterModerationQueue, MOCK_MODERATION_QUEUE } from './admin-moderation-fixtures';
 import { getMockUserDetail, MOCK_USERS_DATASET } from './admin-users-fixtures';
 
@@ -537,6 +538,42 @@ export const adminAuthHandlers = [
     }
     return HttpResponse.json({ ok: true });
   }),
+
+  // ─── API-GET-admin-disputes (R025.C04 EJ-08) ───────────────────
+  http.get(`${API}/admin/disputes`, ({ request }) => {
+    const url = new URL(request.url);
+    const items = filterDisputes({
+      status: (url.searchParams.get('status') as never) ?? undefined,
+      aging: (url.searchParams.get('aging') as never) ?? undefined,
+    });
+    return HttpResponse.json({ items, totalCount: items.length });
+  }),
+  http.get(`${API}/admin/disputes/:id`, ({ params }) => {
+    const detail = buildDisputeDetail(params.id as string);
+    if (!detail) return HttpResponse.json({ ok: false }, { status: 404 });
+    return HttpResponse.json(detail);
+  }),
+  http.post(`${API}/admin/disputes/:id/resolve`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as
+      | { compensationPct?: number; reason?: string }
+      | null;
+    if (!body?.reason || body.reason.length < 20) {
+      return HttpResponse.json(
+        { ok: false, code: 'reason_too_short', message: 'Motivo debe tener ≥20 chars.' },
+        { status: 400 },
+      );
+    }
+    // Maker-checker se dispara cuando compensación absoluta >500€.
+    // Para simplicidad mock asumimos amountDisputed=1000€ · si compensationPct >50 → >500€.
+    const requiresApproval = (body.compensationPct ?? 0) > 50;
+    return HttpResponse.json({
+      ok: true,
+      requiresApproval,
+      newStatus: requiresApproval ? 'pending_approval' : 'resolved',
+    });
+  }),
+  http.post(`${API}/admin/disputes/:id/approve`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/admin/disputes/:id/escalate`, () => HttpResponse.json({ ok: true })),
 ];
 
 // ─── Dashboard fixture builder (mock realista · 30 puntos sparkline) ───
