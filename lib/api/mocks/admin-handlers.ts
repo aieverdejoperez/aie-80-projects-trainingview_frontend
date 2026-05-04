@@ -17,6 +17,11 @@ import {
 } from './admin-audit-security-fixtures';
 import { buildDisputeDetail, filterDisputes } from './admin-disputes-fixtures';
 import { MOCK_DICTIONARIES, MOCK_FEATURE_FLAGS } from './admin-flags-dicts-fixtures';
+import {
+  MOCK_I18N,
+  MOCK_SIKU_CONFIG,
+  MOCK_THEMES_ADMIN,
+} from './admin-product-config-fixtures';
 import { filterModerationQueue, MOCK_MODERATION_QUEUE } from './admin-moderation-fixtures';
 import { getMockUserDetail, MOCK_USERS_DATASET } from './admin-users-fixtures';
 
@@ -665,6 +670,44 @@ export const adminAuthHandlers = [
   http.post(`${API}/admin/dictionaries/user_custom_exercises/:id/reject`, () =>
     HttpResponse.json({ ok: true }),
   ),
+
+  // ─── R025.C09 SIKU config (EJ-11) ──────────────────────────────
+  http.get(`${API}/admin/siku/config`, () => HttpResponse.json(MOCK_SIKU_CONFIG)),
+  http.patch(`${API}/admin/siku/config`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      defaultModel?: string;
+      killSwitchActive?: boolean;
+      globalDailyLimitTokens?: number;
+    } | null;
+    if (body?.defaultModel) MOCK_SIKU_CONFIG.defaultModel = body.defaultModel as never;
+    if (typeof body?.killSwitchActive === 'boolean')
+      MOCK_SIKU_CONFIG.killSwitchActive = body.killSwitchActive;
+    if (typeof body?.globalDailyLimitTokens === 'number')
+      MOCK_SIKU_CONFIG.globalDailyLimitTokens = body.globalDailyLimitTokens;
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C10 Themes admin (EJ-11) ─────────────────────────────
+  http.get(`${API}/admin/themes`, () => HttpResponse.json(MOCK_THEMES_ADMIN)),
+  http.patch(`${API}/admin/themes/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as { isActive?: boolean } | null;
+    const theme = MOCK_THEMES_ADMIN.find((t) => t.id === params.id);
+    if (theme && typeof body?.isActive === 'boolean') theme.isActive = body.isActive;
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C11 i18n editor (EJ-11) ──────────────────────────────
+  http.get(`${API}/admin/i18n`, () => HttpResponse.json(MOCK_I18N)),
+  http.patch(`${API}/admin/i18n/:key`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as
+      | { locale?: string; value?: string }
+      | null;
+    if (body?.locale && body?.value) {
+      const entry = MOCK_I18N.entries.find((e) => e.key === decodeURIComponent(params.key as string));
+      if (entry) entry.values[body.locale] = body.value;
+    }
+    return HttpResponse.json({ ok: true });
+  }),
 ];
 
 // ─── Dashboard fixture builder (mock realista · 30 puntos sparkline) ───
