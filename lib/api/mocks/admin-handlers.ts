@@ -15,6 +15,10 @@ import {
   MOCK_SECURITY_DASHBOARD,
   MOCK_SECURITY_EVENTS,
 } from './admin-audit-security-fixtures';
+import {
+  MOCK_BILLING_ADMIN,
+  MOCK_NOTIFICATIONS_ADMIN,
+} from './admin-comm-billing-fixtures';
 import { buildDisputeDetail, filterDisputes } from './admin-disputes-fixtures';
 import { MOCK_DICTIONARIES, MOCK_FEATURE_FLAGS } from './admin-flags-dicts-fixtures';
 import {
@@ -705,6 +709,60 @@ export const adminAuthHandlers = [
     if (body?.locale && body?.value) {
       const entry = MOCK_I18N.entries.find((e) => e.key === decodeURIComponent(params.key as string));
       if (entry) entry.values[body.locale] = body.value;
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C12 Notifications admin (EJ-12) ──────────────────────
+  http.get(`${API}/admin/notifications`, () => HttpResponse.json(MOCK_NOTIFICATIONS_ADMIN)),
+  http.patch(`${API}/admin/notifications/:eventCode/template`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      channel?: string;
+      locale?: string;
+      subject?: string | null;
+      templateBody?: string;
+    } | null;
+    const event = MOCK_NOTIFICATIONS_ADMIN.eventTypes.find(
+      (e) => e.eventCode === decodeURIComponent(params.eventCode as string),
+    );
+    if (event && body?.channel && body?.locale && typeof body?.templateBody === 'string') {
+      const tpl = event.templates.find(
+        (t) => t.channel === body.channel && t.locale === body.locale,
+      );
+      if (tpl) {
+        tpl.body = body.templateBody;
+        if (typeof body.subject !== 'undefined') tpl.subject = body.subject;
+      }
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+  http.post(`${API}/admin/notifications/broadcast/:id/send`, ({ params }) => {
+    const draft = MOCK_NOTIFICATIONS_ADMIN.broadcasts.find((b) => b.id === params.id);
+    if (draft) draft.status = 'sent';
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C13 Billing admin (EJ-12) ────────────────────────────
+  http.get(`${API}/admin/billing`, () => HttpResponse.json(MOCK_BILLING_ADMIN)),
+  http.post(`${API}/admin/billing/refunds/:id/decide`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      decision?: 'approve' | 'reject';
+      reason?: string;
+    } | null;
+    const refund = MOCK_BILLING_ADMIN.refunds.find((r) => r.id === params.id);
+    if (refund && body?.decision) {
+      refund.status = body.decision === 'approve' ? 'approved' : 'rejected';
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+  http.post(`${API}/admin/billing/subscriptions/:id/override`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      newPlan?: string;
+      reason?: string;
+    } | null;
+    const sub = MOCK_BILLING_ADMIN.subscriptions.find((s) => s.id === params.id);
+    if (sub && body?.newPlan) {
+      sub.plan = body.newPlan as never;
     }
     return HttpResponse.json({ ok: true });
   }),
