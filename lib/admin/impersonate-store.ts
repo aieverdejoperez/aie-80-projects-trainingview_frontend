@@ -37,12 +37,15 @@ function readCookie(name: string): string | undefined {
 
 function writeCookie(name: string, value: string, maxAgeSeconds: number) {
   if (typeof document === 'undefined') return;
-  document.cookie = `${name}=${value}; path=/admin; max-age=${maxAgeSeconds}; samesite=lax`;
+  // Secure flag cuando HTTPS · evita downgrade en staging/prod (R025 EJ-17 audit P1).
+  const secure = typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
+  document.cookie = `${name}=${value}; path=/admin; max-age=${maxAgeSeconds}; samesite=lax${secure}`;
 }
 
 function clearCookie(name: string) {
   if (typeof document === 'undefined') return;
-  document.cookie = `${name}=; path=/admin; max-age=0; samesite=lax`;
+  const secure = typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
+  document.cookie = `${name}=; path=/admin; max-age=0; samesite=lax${secure}`;
 }
 
 export const useImpersonateStore = create<ImpersonateState>((set, get) => ({
