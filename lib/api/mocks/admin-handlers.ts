@@ -19,6 +19,10 @@ import {
   MOCK_BILLING_ADMIN,
   MOCK_NOTIFICATIONS_ADMIN,
 } from './admin-comm-billing-fixtures';
+import {
+  MOCK_COUPONS_ADMIN,
+  MOCK_KYC_ADMIN,
+} from './admin-promo-kyc-fixtures';
 import { buildDisputeDetail, filterDisputes } from './admin-disputes-fixtures';
 import { MOCK_DICTIONARIES, MOCK_FEATURE_FLAGS } from './admin-flags-dicts-fixtures';
 import {
@@ -763,6 +767,41 @@ export const adminAuthHandlers = [
     const sub = MOCK_BILLING_ADMIN.subscriptions.find((s) => s.id === params.id);
     if (sub && body?.newPlan) {
       sub.plan = body.newPlan as never;
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C14 Coupons admin (EJ-13) ────────────────────────────
+  http.get(`${API}/admin/coupons`, () => HttpResponse.json(MOCK_COUPONS_ADMIN)),
+  http.post(`${API}/admin/coupons`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body || typeof body.code !== 'string') {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+    return HttpResponse.json({ ok: true, id: `cp-${Date.now()}` });
+  }),
+  http.patch(`${API}/admin/coupons/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as { status?: 'active' | 'paused' } | null;
+    const code = MOCK_COUPONS_ADMIN.codes.find((c) => c.id === params.id);
+    if (code && body?.status) code.status = body.status;
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C15 KYC / KYB admin (EJ-13) ──────────────────────────
+  http.get(`${API}/admin/kyc`, () => HttpResponse.json(MOCK_KYC_ADMIN)),
+  http.post(`${API}/admin/kyc/:id/decide`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      decision?: 'approve' | 'reject' | 'request_info';
+      reason?: string;
+    } | null;
+    const kyc = MOCK_KYC_ADMIN.cases.find((c) => c.id === params.id);
+    if (kyc && body?.decision) {
+      kyc.status =
+        body.decision === 'approve'
+          ? 'approved'
+          : body.decision === 'reject'
+            ? 'rejected'
+            : 'info_requested';
     }
     return HttpResponse.json({ ok: true });
   }),
