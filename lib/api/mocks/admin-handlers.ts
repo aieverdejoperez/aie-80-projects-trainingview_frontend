@@ -20,6 +20,10 @@ import {
   MOCK_NOTIFICATIONS_ADMIN,
 } from './admin-comm-billing-fixtures';
 import {
+  MOCK_KB_ADMIN,
+  MOCK_TICKETS_ADMIN,
+} from './admin-kb-tickets-fixtures';
+import {
   MOCK_COUPONS_ADMIN,
   MOCK_KYC_ADMIN,
 } from './admin-promo-kyc-fixtures';
@@ -802,6 +806,60 @@ export const adminAuthHandlers = [
           : body.decision === 'reject'
             ? 'rejected'
             : 'info_requested';
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C16 KB admin (EJ-14) ─────────────────────────────────
+  http.get(`${API}/admin/kb`, () => HttpResponse.json(MOCK_KB_ADMIN)),
+  http.patch(`${API}/admin/kb/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      title?: string;
+      body?: string;
+      metaDescription?: string;
+      status?: 'draft' | 'published' | 'archived';
+    } | null;
+    const article = MOCK_KB_ADMIN.articles.find((a) => a.id === params.id);
+    if (article && body) {
+      if (typeof body.title === 'string') article.title = body.title;
+      if (typeof body.body === 'string') article.body = body.body;
+      if (typeof body.metaDescription === 'string') article.metaDescription = body.metaDescription;
+      if (body.status) article.status = body.status;
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C17 Tickets admin (EJ-14) ────────────────────────────
+  http.get(`${API}/admin/tickets`, () => HttpResponse.json(MOCK_TICKETS_ADMIN)),
+  http.post(`${API}/admin/tickets/:id/reply`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      body?: string;
+      templateId?: string | null;
+    } | null;
+    const ticket = MOCK_TICKETS_ADMIN.tickets.find((t) => t.id === params.id);
+    if (ticket && body?.body) {
+      ticket.messages.push({
+        id: `msg-${Date.now()}`,
+        authorType: 'admin',
+        authorEmail: 'platform.admin@trainingview.test',
+        body: body.body,
+        createdAt: new Date().toISOString(),
+      });
+      ticket.updatedAt = new Date().toISOString();
+      if (ticket.status === 'new') ticket.status = 'open';
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+  http.patch(`${API}/admin/tickets/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      status?: string;
+      assignedTo?: string | null;
+    } | null;
+    const ticket = MOCK_TICKETS_ADMIN.tickets.find((t) => t.id === params.id);
+    if (ticket && body) {
+      if (body.status) ticket.status = body.status as never;
+      if (body.assignedTo !== undefined) ticket.assignedTo = body.assignedTo;
+      ticket.updatedAt = new Date().toISOString();
     }
     return HttpResponse.json({ ok: true });
   }),
