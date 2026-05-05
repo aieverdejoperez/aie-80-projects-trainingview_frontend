@@ -20,6 +20,11 @@ import {
   MOCK_NOTIFICATIONS_ADMIN,
 } from './admin-comm-billing-fixtures';
 import {
+  MOCK_EVENTS_ADMIN,
+  MOCK_MARKETPLACE_ADMIN,
+  MOCK_TOKENS_ADMIN,
+} from './admin-events-tokens-fixtures';
+import {
   MOCK_KB_ADMIN,
   MOCK_TICKETS_ADMIN,
 } from './admin-kb-tickets-fixtures';
@@ -860,6 +865,44 @@ export const adminAuthHandlers = [
       if (body.status) ticket.status = body.status as never;
       if (body.assignedTo !== undefined) ticket.assignedTo = body.assignedTo;
       ticket.updatedAt = new Date().toISOString();
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C18 Events admin (EJ-15) ─────────────────────────────
+  http.get(`${API}/admin/events`, () => HttpResponse.json(MOCK_EVENTS_ADMIN)),
+  http.post(`${API}/admin/events/:id/decide`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      decision?: 'approve' | 'reject';
+      reason?: string;
+    } | null;
+    const evt = MOCK_EVENTS_ADMIN.events.find((e) => e.id === params.id);
+    if (evt && body?.decision) {
+      evt.status = body.decision === 'approve' ? 'approved' : 'rejected';
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C19 Tokens admin (EJ-15) ─────────────────────────────
+  http.get(`${API}/admin/tokens`, () => HttpResponse.json(MOCK_TOKENS_ADMIN)),
+  http.post(`${API}/admin/tokens/mint/:id/approve`, ({ params }) => {
+    const req = MOCK_TOKENS_ADMIN.pendingMintRequests.find((m) => m.id === params.id);
+    if (req && !req.approvals.includes('super.admin@trainingview.test')) {
+      req.approvals.push('super.admin@trainingview.test');
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ─── R025.C19 Marketplace admin (EJ-15) ────────────────────────
+  http.get(`${API}/admin/marketplace`, () => HttpResponse.json(MOCK_MARKETPLACE_ADMIN)),
+  http.post(`${API}/admin/marketplace/products/:id/decide`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      decision?: 'approve' | 'reject';
+      reason?: string;
+    } | null;
+    const product = MOCK_MARKETPLACE_ADMIN.pendingProducts.find((p) => p.id === params.id);
+    if (product && body?.decision) {
+      product.status = body.decision === 'approve' ? 'approved' : 'rejected';
     }
     return HttpResponse.json({ ok: true });
   }),
