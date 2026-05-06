@@ -1,0 +1,57 @@
+import { getApiBaseUrl } from '@/lib/api/base-url';
+import { useAuthStore } from './store';
+import { setAccessToken } from './session';
+
+type RefreshResponse = {
+  accessToken?: string;
+  access_token?: string;
+};
+
+let refreshInFlight: Promise<boolean> | null = null;
+
+export async function refreshSession(): Promise<boolean> {
+  if (refreshInFlight) {
+    return refreshInFlight;
+  }
+
+  refreshInFlight = refreshSessionInternal().finally(() => {
+    refreshInFlight = null;
+  });
+
+  return refreshInFlight;
+}
+
+async function refreshSessionInternal(): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+
+  const baseUrl = getApiBaseUrl().replace(/\/$/, '');
+  const response = await fetch(`${baseUrl}/auth/refresh`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'X-TV-Client': 'frontend-web',
+    },
+  });
+
+  if (!response.ok) {
+    useAuthStore.getState().logout();
+    const loginUrl = new URL('/login', window.location.origin);
+    const from = `${window.location.pathname}${window.location.search}`;
+    if (from !== '/login') {
+      loginUrl.searchParams.set('from', from);
+    }
+    window.location.assign(loginUrl.toString());
+    return false;
+  }
+
+  const payload = (await response.json().catch(() => null)) as RefreshResponse | null;
+  const accessToken = payload?.accessToken ?? payload?.access_token ?? null;
+  if (!accessToken) {
+    useAuthStore.getState().logout();
+    window.location.assign('/login');
+    return false;
+  }
+
+  setAccessToken(accessToken);
+  return true;
+}

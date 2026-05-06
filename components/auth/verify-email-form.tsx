@@ -22,6 +22,7 @@ export function VerifyEmailForm() {
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [resending, setResending] = useState(false);
 
@@ -33,9 +34,10 @@ export function VerifyEmailForm() {
     if (!email) return;
     setSubmitting(true);
     setError(null);
+    setSuccessMessage(null);
     try {
-      await verifyEmailRequest({ email, code: value });
-      login(email);
+      const response = await verifyEmailRequest({ email, code: value });
+      login(email, response.access_token, response.session_id);
       router.push('/register/welcome');
       router.refresh();
     } catch {
@@ -49,9 +51,11 @@ export function VerifyEmailForm() {
   async function resend() {
     if (!email || cooldown > 0) return;
     setResending(true);
+    setSuccessMessage(null);
     try {
       const response = await resendVerificationRequest({ email });
       setCooldown(response.cooldown_seconds);
+      setSuccessMessage('Nuevo código enviado');
       const tick = setInterval(() => {
         setCooldown((prev) => {
           if (prev <= 1) {
@@ -70,6 +74,12 @@ export function VerifyEmailForm() {
 
   return (
     <div className="flex flex-col gap-5" data-component-id="CMP-R01.C08-AUTH-VerifyEmailForm">
+      {successMessage && (
+        <Alert tone="success" title={successMessage}>
+          Revisa tu bandeja de entrada. Puedes solicitar otro código cuando termine el temporizador.
+        </Alert>
+      )}
+
       <p className="text-center text-[13.5px] text-[color:var(--color-text-muted)]">
         Te hemos enviado un código de 6 dígitos a{' '}
         <span className="font-semibold text-[color:var(--color-text-strong)]">{email}</span>.

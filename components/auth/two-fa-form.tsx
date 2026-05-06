@@ -30,7 +30,9 @@ export function TwoFaForm() {
     setError(null);
     try {
       const response = await twoFaVerifyRequest({ challenge_token: challenge, code: value });
-      login(response.user.email);
+      const accessToken = response.access_token ?? response.accessToken ?? response.token.access;
+      const sessionId = response.session_id ?? response.sessionId ?? null;
+      login(response.user.email, accessToken, sessionId);
       router.push('/inicio');
       router.refresh();
     } catch {

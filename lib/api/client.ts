@@ -2,15 +2,53 @@
 // browser network layer and the requests resolve against local JSON mocks.
 
 import ky from 'ky';
+import { getApiBaseUrl } from './base-url';
+import { refreshSession } from '@/lib/auth/refresh-session';
+import { getAccessToken } from '@/lib/auth/session';
+
+function shouldSkipRefresh(request: Request): boolean {
+  const url = new URL(request.url);
+  return [
+    '/api/v1/auth/login',
+    '/api/v1/auth/register',
+    '/api/v1/auth/refresh',
+    '/api/v1/auth/verify-email',
+    '/api/v1/auth/resend-verification',
+    '/api/v1/auth/forgot-password',
+    '/api/v1/auth/reset-password',
+  ].some((path) => url.pathname === path);
+}
 
 export const apiClient = ky.create({
-  prefixUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api',
+  prefixUrl: getApiBaseUrl(),
   retry: 0,
   timeout: 10_000,
+  credentials: 'include',
   hooks: {
     beforeRequest: [
       (request) => {
         request.headers.set('X-TV-Client', 'frontend-web');
+        const accessToken = getAccessToken();
+        if (accessToken) {
+          request.headers.set('Authorization', `Bearer ${accessToken}`);
+        }
+      },
+    ],
+    afterResponse: [
+      async (request, options, response) => {
+        if (response.status !== 401 || request.headers.get('X-TV-Auth-Retry') === '1' || shouldSkipRefresh(request)) {
+          return response;
+        }
+
+        const refreshed = await refreshSession();
+        if (!refreshed) {
+          return response;
+        }
+
+        const retryHeaders = new Headers(request.headers);
+        retryHeaders.set('X-TV-Auth-Retry', '1');
+        const retryRequest = new Request(request, { headers: retryHeaders });
+        return apiClient(retryRequest, options);
       },
     ],
   },

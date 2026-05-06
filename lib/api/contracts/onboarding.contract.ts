@@ -53,6 +53,22 @@ export const OnboardingStepSchema = z.enum([
 ]);
 export type OnboardingStep = z.infer<typeof OnboardingStepSchema>;
 
+const ONBOARDING_STEP_ORDER: OnboardingStep[] = [
+  'bienvenida',
+  'perfil',
+  'deportes',
+  'nivel',
+  'objetivos',
+  'preferencias',
+];
+
+function stepToNumber(step?: OnboardingStep | number | null): number {
+  if (typeof step === 'number') return step;
+  if (!step) return 1;
+  const index = ONBOARDING_STEP_ORDER.indexOf(step);
+  return index >= 0 ? index + 1 : 1;
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // Step payloads — guardados como `responses` JSONB en user_onboarding_progress
 // ═══════════════════════════════════════════════════════════════════════════
@@ -146,20 +162,38 @@ export type OnboardingStepPayload = z.infer<typeof OnboardingStepPayloadSchema>;
 // API-GET-onboarding-progress
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const OnboardingProgressResponseSchema = z.object({
-  current_step: OnboardingStepSchema,
-  total_steps: z.literal(6),
-  is_completed: z.boolean(),
-  skipped_at: z.string().datetime().nullable(),
-  completed_at: z.string().datetime().nullable(),
-  responses: z.object({
-    perfil: PerfilStepSchema.partial().nullable(),
-    deportes: DeportesStepSchema.partial().nullable(),
-    nivel: NivelStepSchema.partial().nullable(),
-    objetivos: ObjetivosStepSchema.partial().nullable(),
-    preferencias: PreferenciasStepSchema.partial().nullable(),
-  }),
+const OnboardingProgressBackendSchema = z.object({
+  onboardingType: z.string(),
+  currentStep: z.number().int(),
+  totalSteps: z.number().int(),
+  isCompleted: z.boolean(),
+  isSkipped: z.boolean(),
+  responses: z.record(z.string(), z.unknown()),
 });
+
+const OnboardingProgressLegacySchema = z
+  .object({
+    onboarding_type: z.string().optional(),
+    current_step: z.union([OnboardingStepSchema, z.number().int()]).optional(),
+    total_steps: z.number().int().optional(),
+    is_completed: z.boolean().optional(),
+    is_skipped: z.boolean().optional(),
+    skipped_at: z.string().datetime().nullable().optional(),
+    completed_at: z.string().datetime().nullable().optional(),
+    responses: z.record(z.string(), z.unknown()).optional(),
+  })
+  .passthrough();
+
+export const OnboardingProgressResponseSchema = z
+  .union([OnboardingProgressBackendSchema, OnboardingProgressLegacySchema])
+  .transform((response) => ({
+    onboardingType: 'onboardingType' in response ? response.onboardingType : response.onboarding_type ?? 'athlete',
+    currentStep: 'currentStep' in response ? response.currentStep : stepToNumber(response.current_step),
+    totalSteps: 'totalSteps' in response ? response.totalSteps : response.total_steps ?? 6,
+    isCompleted: 'isCompleted' in response ? response.isCompleted : response.is_completed ?? false,
+    isSkipped: 'isSkipped' in response ? response.isSkipped : response.is_skipped ?? false,
+    responses: 'responses' in response ? response.responses : {},
+  }));
 export type OnboardingProgressResponse = z.infer<typeof OnboardingProgressResponseSchema>;
 
 export async function getOnboardingProgress(): Promise<OnboardingProgressResponse> {
@@ -171,17 +205,41 @@ export async function getOnboardingProgress(): Promise<OnboardingProgressRespons
 // API-PUT-onboarding-step
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const OnboardingSaveStepResponseSchema = z.object({
-  saved: z.literal(true),
-  step: OnboardingStepSchema,
-  next_step: OnboardingStepSchema.nullable(),
-  awarded_badges: z.array(
-    z.object({
-      code: z.enum(['welcome', 'profile_complete', 'ready_to_train']),
-      points: z.number().int().positive(),
-    }),
-  ),
+const OnboardingSaveStepBackendSchema = z.object({
+  onboardingType: z.string(),
+  currentStep: z.number().int(),
+  totalSteps: z.number().int(),
+  isCompleted: z.boolean(),
+  isSkipped: z.boolean(),
+  responses: z.record(z.string(), z.unknown()),
 });
+
+const OnboardingSaveStepLegacySchema = z
+  .object({
+    saved: z.literal(true).optional(),
+    step: OnboardingStepSchema.optional(),
+    next_step: OnboardingStepSchema.nullable().optional(),
+    awarded_badges: z
+      .array(
+        z.object({
+          code: z.enum(['welcome', 'profile_complete', 'ready_to_train']),
+          points: z.number().int().positive(),
+        }),
+      )
+      .optional(),
+  })
+  .passthrough();
+
+export const OnboardingSaveStepResponseSchema = z
+  .union([OnboardingSaveStepBackendSchema, OnboardingSaveStepLegacySchema])
+  .transform((response) => ({
+    onboardingType: 'onboardingType' in response ? response.onboardingType : 'athlete',
+    currentStep: 'currentStep' in response ? response.currentStep : stepToNumber(response.step),
+    totalSteps: 'totalSteps' in response ? response.totalSteps : 6,
+    isCompleted: 'isCompleted' in response ? response.isCompleted : false,
+    isSkipped: 'isSkipped' in response ? response.isSkipped : false,
+    responses: 'responses' in response ? response.responses : {},
+  }));
 export type OnboardingSaveStepResponse = z.infer<typeof OnboardingSaveStepResponseSchema>;
 
 export async function saveOnboardingStep(

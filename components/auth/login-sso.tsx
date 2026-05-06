@@ -74,9 +74,11 @@ export function LoginSsoFlow() {
         const remaining = Math.max(0, minDelay - elapsed);
         setTimeout(() => {
           if (response.status === 'logged_in') {
-            login(response.user.email);
+            const accessToken = response.access_token ?? response.accessToken ?? response.token.access;
+            const sessionId = response.session_id ?? response.sessionId ?? null;
+            login(response.user.email, accessToken, sessionId);
             if (response.requires_2fa) {
-              const params = new URLSearchParams({ challenge: response.token.access });
+              const params = new URLSearchParams({ challenge: accessToken });
               router.push(`/login/2fa?${params.toString()}`);
             } else {
               setPhase({ kind: 'logged_in_redirect' });

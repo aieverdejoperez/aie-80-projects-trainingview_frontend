@@ -45,12 +45,11 @@ export const AuthTokenSchema = z.object({
 });
 export type AuthToken = z.infer<typeof AuthTokenSchema>;
 
-export const AuthLoginTokenEnvelopeSchema = z
+const AuthSessionEnvelopeSchema = z
   .object({
     userId: z.string().uuid().optional(),
     sessionId: z.string().uuid().optional(),
     accessToken: z.string().min(1).optional(),
-    refreshToken: z.string().min(1).optional(),
     accessTokenExpiresAt: z.string().min(1).optional(),
     refreshTokenExpiresAt: z.string().min(1).optional(),
     emailVerificationToken: z.string().nullable().optional(),
@@ -62,17 +61,22 @@ export const AuthLoginTokenEnvelopeSchema = z
   })
   .passthrough();
 
+type AuthSessionEnvelope = z.infer<typeof AuthSessionEnvelopeSchema>;
+
+export const AuthLoginTokenEnvelopeSchema = AuthSessionEnvelopeSchema;
+
 export type AuthLoginResponse = {
   user_id: string;
   session_id: string | null;
   access_token: string;
-  refresh_token: string;
   access_token_expires_at: string;
   refresh_token_expires_at: string;
   email_verification_token: string | null;
   password_reset_token: string | null;
   requires_2fa: boolean;
   challenge_token: string | null;
+  user: AuthCurrentUser | null;
+  token: AuthToken | null;
 };
 
 function normalizeDateTime(value: string | undefined): string {
@@ -86,6 +90,47 @@ function normalizeDateTime(value: string | undefined): string {
   }
 
   return value;
+}
+
+function normalizeSessionEnvelope(response: AuthSessionEnvelope): AuthLoginResponse {
+  if (response.user && response.token) {
+    return {
+      user_id: response.user.id,
+      session_id: response.sessionId ?? response.session_id ?? null,
+      access_token: response.token.access,
+      access_token_expires_at: normalizeDateTime(response.token.expires_at),
+      refresh_token_expires_at: normalizeDateTime(response.token.expires_at),
+      email_verification_token: null,
+      password_reset_token: null,
+      requires_2fa: response.requires_2fa ?? false,
+      challenge_token: response.requires_2fa ? response.token.access : null,
+      user: response.user,
+      token: response.token,
+    };
+  }
+
+  const user_id = response.userId ?? response.user_id;
+  const access_token = response.accessToken ?? response.access_token;
+  const access_token_expires_at = response.accessTokenExpiresAt ?? response.access_token_expires_at;
+  const refresh_token_expires_at = response.refreshTokenExpiresAt ?? response.refresh_token_expires_at;
+
+  if (!user_id || !access_token || !access_token_expires_at || !refresh_token_expires_at) {
+    throw new Error('Invalid login response');
+  }
+
+  return {
+    user_id,
+    session_id: response.sessionId ?? response.session_id ?? null,
+    access_token,
+    access_token_expires_at: normalizeDateTime(access_token_expires_at),
+    refresh_token_expires_at: normalizeDateTime(refresh_token_expires_at),
+    email_verification_token: response.emailVerificationToken ?? response.email_verification_token ?? null,
+    password_reset_token: response.passwordResetToken ?? response.password_reset_token ?? null,
+    requires_2fa: response.requires_2fa ?? false,
+    challenge_token: response.requires_2fa ? access_token : null,
+    user: response.user ?? null,
+    token: response.token ?? null,
+  };
 }
 
 // Generic anti-enumeration error body. Backend MUST use this exact shape
@@ -185,45 +230,7 @@ export const AuthLoginRequestSchema = z.object({
 });
 export type AuthLoginRequest = z.infer<typeof AuthLoginRequestSchema>;
 
-export const AuthLoginResponseSchema = AuthLoginTokenEnvelopeSchema.transform((response) => {
-  if (response.user && response.token) {
-    return {
-      user_id: response.user.id,
-      session_id: null,
-      access_token: response.token.access,
-      refresh_token: response.token.refresh,
-      access_token_expires_at: normalizeDateTime(response.token.expires_at),
-      refresh_token_expires_at: normalizeDateTime(response.token.expires_at),
-      email_verification_token: null,
-      password_reset_token: null,
-      requires_2fa: response.requires_2fa ?? false,
-      challenge_token: response.requires_2fa ? response.token.access : null,
-    } satisfies AuthLoginResponse;
-  }
-
-  const user_id = response.userId ?? response.user_id;
-  const access_token = response.accessToken ?? response.access_token;
-  const refresh_token = response.refreshToken ?? response.refresh_token;
-  const access_token_expires_at = response.accessTokenExpiresAt ?? response.access_token_expires_at;
-  const refresh_token_expires_at = response.refreshTokenExpiresAt ?? response.refresh_token_expires_at;
-
-  if (!user_id || !access_token || !refresh_token || !access_token_expires_at || !refresh_token_expires_at) {
-    throw new Error('Invalid login response');
-  }
-
-  return {
-    user_id,
-    session_id: response.sessionId ?? response.session_id ?? null,
-    access_token,
-    refresh_token,
-    access_token_expires_at: normalizeDateTime(access_token_expires_at),
-    refresh_token_expires_at: normalizeDateTime(refresh_token_expires_at),
-    email_verification_token: response.emailVerificationToken ?? response.email_verification_token ?? null,
-    password_reset_token: response.passwordResetToken ?? response.password_reset_token ?? null,
-    requires_2fa: response.requires_2fa ?? false,
-    challenge_token: response.requires_2fa ? access_token : null,
-  } satisfies AuthLoginResponse;
-});
+export const AuthLoginResponseSchema = AuthSessionEnvelopeSchema.transform(normalizeSessionEnvelope);
 
 export async function loginRequest(body: AuthLoginRequest): Promise<AuthLoginResponse> {
   const parsed = AuthLoginRequestSchema.parse(body);
@@ -260,8 +267,23 @@ export type AuthMagicLinkRequest = z.infer<typeof AuthMagicLinkRequestSchema>;
 export const AuthMagicLinkResponseSchema = z.object({
   sent: z.literal(true),
   // Backend MUST return same response whether email exists or not (anti-enum).
-  expires_at: z.string().datetime(),
-  cooldown_seconds: z.number().int().positive(),
+  expires_at: z.string().datetime().optional(),
+  expiresAt: z.string().datetime().optional(),
+  cooldown_seconds: z.number().int().positive().optional(),
+  cooldownSeconds: z.number().int().positive().optional(),
+}).transform((response) => {
+  const expires_at = response.expires_at ?? response.expiresAt;
+  const cooldown_seconds = response.cooldown_seconds ?? response.cooldownSeconds;
+
+  if (!expires_at || !cooldown_seconds) {
+    throw new Error('Invalid magic link response');
+  }
+
+  return {
+    sent: true as const,
+    expires_at,
+    cooldown_seconds,
+  };
 });
 export type AuthMagicLinkResponse = z.infer<typeof AuthMagicLinkResponseSchema>;
 
@@ -333,6 +355,14 @@ export const AuthSsoCallbackResponseSchema = z.discriminatedUnion('status', [
     status: z.literal('logged_in'),
     user: AuthCurrentUserResponseSchema,
     token: AuthTokenSchema,
+    sessionId: z.string().uuid().optional(),
+    session_id: z.string().uuid().optional(),
+    accessToken: z.string().min(1).optional(),
+    access_token: z.string().min(1).optional(),
+    accessTokenExpiresAt: z.string().min(1).optional(),
+    access_token_expires_at: z.string().min(1).optional(),
+    refreshTokenExpiresAt: z.string().min(1).optional(),
+    refresh_token_expires_at: z.string().min(1).optional(),
     requires_2fa: z.boolean(),
   }),
   // Nuevo user para registro — necesita completar T&C, intent, etc. (intent=register only)
@@ -386,6 +416,14 @@ export type AuthSsoCompleteRequest = z.infer<typeof AuthSsoCompleteRequestSchema
 export const AuthSsoCompleteResponseSchema = z.object({
   user: AuthCurrentUserResponseSchema,
   token: AuthTokenSchema,
+  sessionId: z.string().uuid().optional(),
+  session_id: z.string().uuid().optional(),
+  accessToken: z.string().min(1).optional(),
+  access_token: z.string().min(1).optional(),
+  accessTokenExpiresAt: z.string().min(1).optional(),
+  access_token_expires_at: z.string().min(1).optional(),
+  refreshTokenExpiresAt: z.string().min(1).optional(),
+  refresh_token_expires_at: z.string().min(1).optional(),
   requires_2fa: z.boolean(),
 });
 export type AuthSsoCompleteResponse = z.infer<typeof AuthSsoCompleteResponseSchema>;
@@ -442,8 +480,8 @@ const AuthRegisterResponseRawSchema = z
     verificationRequired: z.literal(true).optional(),
     verification_expires_at: z.string().datetime().optional(),
     accessTokenExpiresAt: z.string().datetime().optional(),
-    verification_code: z.string().min(6).max(6).optional(),
-    verificationCode: z.string().min(6).max(6).optional(),
+    verification_code: z.string().min(6).max(6).optional().nullable(),
+    verificationCode: z.string().min(6).max(6).optional().nullable(),
   })
   .passthrough();
 
@@ -561,7 +599,19 @@ export type AuthResendVerificationRequest = z.infer<typeof AuthResendVerificatio
 
 export const AuthResendVerificationResponseSchema = z.object({
   sent: z.literal(true),
-  cooldown_seconds: z.number().int().positive(),
+  cooldown_seconds: z.number().int().positive().optional(),
+  cooldownSeconds: z.number().int().positive().optional(),
+}).transform((response) => {
+  const cooldown_seconds = response.cooldown_seconds ?? response.cooldownSeconds;
+
+  if (!cooldown_seconds) {
+    throw new Error('Invalid resend verification response');
+  }
+
+  return {
+    sent: true as const,
+    cooldown_seconds,
+  };
 });
 export type AuthResendVerificationResponse = z.infer<typeof AuthResendVerificationResponseSchema>;
 
@@ -585,7 +635,19 @@ export type AuthRecoveryRequest = z.infer<typeof AuthRecoveryRequestSchema>;
 export const AuthRecoveryRequestResponseSchema = z.object({
   sent: z.literal(true),
   // Same response whether email exists (anti-enum).
-  cooldown_seconds: z.number().int().positive(),
+  cooldown_seconds: z.number().int().positive().optional(),
+  cooldownSeconds: z.number().int().positive().optional(),
+}).transform((response) => {
+  const cooldown_seconds = response.cooldown_seconds ?? response.cooldownSeconds;
+
+  if (!cooldown_seconds) {
+    throw new Error('Invalid recovery request response');
+  }
+
+  return {
+    sent: true as const,
+    cooldown_seconds,
+  };
 });
 export type AuthRecoveryRequestResponse = z.infer<typeof AuthRecoveryRequestResponseSchema>;
 
@@ -648,6 +710,14 @@ export const Auth2faVerifyResponseSchema = z.object({
   verified: z.literal(true),
   user: AuthCurrentUserResponseSchema,
   token: AuthTokenSchema,
+  sessionId: z.string().uuid().optional(),
+  session_id: z.string().uuid().optional(),
+  accessToken: z.string().min(1).optional(),
+  access_token: z.string().min(1).optional(),
+  accessTokenExpiresAt: z.string().min(1).optional(),
+  access_token_expires_at: z.string().min(1).optional(),
+  refreshTokenExpiresAt: z.string().min(1).optional(),
+  refresh_token_expires_at: z.string().min(1).optional(),
 });
 export type Auth2faVerifyResponse = z.infer<typeof Auth2faVerifyResponseSchema>;
 

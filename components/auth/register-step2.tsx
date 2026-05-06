@@ -29,6 +29,7 @@ export function RegisterStep2() {
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<'invalid' | 'expired' | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [resending, setResending] = useState(false);
 
@@ -40,9 +41,10 @@ export function RegisterStep2() {
     if (!email) return;
     setSubmitting(true);
     setError(null);
+    setSuccessMessage(null);
     try {
-      await verifyEmailRequest({ email, code: value });
-      login(email);
+      const response = await verifyEmailRequest({ email, code: value });
+      login(email, response.access_token, response.session_id);
       // No reset — Step 3 (welcome) lee `email` y `username` del store.
       router.push('/register/welcome');
     } catch (err) {
@@ -57,9 +59,11 @@ export function RegisterStep2() {
   async function resend() {
     if (!email || cooldown > 0) return;
     setResending(true);
+    setSuccessMessage(null);
     try {
       const response = await resendVerificationRequest({ email });
       setCooldown(response.cooldown_seconds);
+      setSuccessMessage('Nuevo código enviado');
       const tick = setInterval(() => {
         setCooldown((prev) => {
           if (prev <= 1) {
@@ -133,6 +137,12 @@ export function RegisterStep2() {
       {error && (
         <Alert tone="danger" className="mb-4">
           {error === 'expired' ? t.step2.error_expired : t.step2.error_invalid}
+        </Alert>
+      )}
+
+      {successMessage && (
+        <Alert tone="success" className="mb-4" title={successMessage}>
+          Revisa tu bandeja de entrada. Podrás volver a solicitarlo cuando termine el tiempo de espera.
         </Alert>
       )}
 

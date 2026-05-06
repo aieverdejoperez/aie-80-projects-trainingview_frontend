@@ -135,7 +135,9 @@ export function RegisterSsoFlow() {
               setValue('username', toUsername(response.provider_profile.email.split('@')[0] ?? ''));
             }
           } else if (response.status === 'logged_in') {
-            login(response.user.email);
+            const accessToken = response.access_token ?? response.accessToken ?? response.token.access;
+            const sessionId = response.session_id ?? response.sessionId ?? null;
+            login(response.user.email, accessToken, sessionId);
             setPhase({ kind: 'logged_in_redirect' });
             router.push('/inicio');
             router.refresh();
@@ -167,13 +169,15 @@ export function RegisterSsoFlow() {
         locale,
       });
       // Set auth cookie + register store para Step 3 (welcome).
-      login(response.user.email);
+      const accessToken = response.access_token ?? response.accessToken ?? response.token.access;
+      const sessionId = response.session_id ?? response.sessionId ?? null;
+      login(response.user.email, accessToken, sessionId);
       setInitialIntent(intent);
       setAppliedPromo(appliedPromo);
       setAfterRegister({
         email: response.user.email,
         user_id: response.user.id,
-        verification_expires_at: response.token.expires_at,
+        verification_expires_at: response.access_token_expires_at ?? response.accessTokenExpiresAt ?? response.token.expires_at,
         username: values.username,
         initial_intent: intent,
         applied_promo: appliedPromo,

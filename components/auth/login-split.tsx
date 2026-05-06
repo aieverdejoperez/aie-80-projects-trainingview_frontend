@@ -88,7 +88,7 @@ export function LoginSplit() {
         router.push(`/login/2fa?${params.toString()}`);
         return;
       }
-      login(values.email);
+      login(values.email, response.access_token, response.session_id);
       const from = searchParams.get('from') ?? '/inicio';
       router.push(from);
       router.refresh();
