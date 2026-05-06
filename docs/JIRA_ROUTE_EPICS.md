@@ -1,18 +1,17 @@
 # JIRA Route Epics — Mapa ejecutivo
 
-**Status:** vinculante a partir de Daily 2026-04-29. Reset JIRA from-scratch ejecutado 2026-04-30. Sync profundo 2026-05-01 incorpora avance R011 Calendar + R011.C002 Activities Catalog + R013 Seasons Editor. Sync 2026-05-02 incorpora sport-icons system cross-app.
+**Status:** vinculante a partir de Daily 2026-04-29. Reset JIRA from-scratch ejecutado 2026-04-30. Sync profundo 2026-05-01 incorpora avance R011 Calendar + R011.C002 Activities Catalog + R013 Seasons Editor. Sync 2026-05-02 incorpora sport-icons system cross-app. Sync 2026-05-05 incorpora R025 Backoffice/Admin (1 Epic + 15 Stories + 30 Subtareas).
 **Fuente:** `JIRA_TASK_SPEC.md` §15 + `ROUTES.md` + Daily transcript 2026-04-29.
 **Audiencia:** cualquier dev nuevo (front o back) debe poder leer este archivo y saber **qué épicas existen, qué se ha hecho, qué queda, qué está bloqueado por qué, y por dónde continuar**.
 
-**Estado tablero TV (snapshot 2026-05-02 post-sync):**
-- Epics: 38 (TV-91 a TV-128) · todos en `Borrador` (sin cambios estructura)
-- Stories: 67 base + 4 sync 2026-05-01 + 2 sync 2026-05-02 → **TV-322** (Editor R013 Seasons) + **TV-325** (Catálogo actividades R011.C002) + **TV-326** (Biblioteca personal 4 tabs R011.C020) + **TV-327** (ReorderablePanel reusable) + **TV-336** (Sport icons system /planning) + **TV-337** (Sport icons en onboarding)
-- Subtareas: 123 base + 6 sync 2026-05-01 (TV-323/324 Seasons FE+BE · TV-328 Catálogo FE · TV-329/330 Library FE+BE · TV-331 ReorderablePanel FE)
+**Estado tablero TV (snapshot 2026-05-05 post-sync R025):**
+- Epics: 39 (TV-91..TV-128 + **TV-364**) · todos en `Borrador`
+- Stories: 67 base + 4 sync 2026-05-01 + 2 sync 2026-05-02 + 4 sync 2026-05-03 (R012 V6 + R016 performance) + **15 sync 2026-05-05 (R025 EJ-01 a EJ-15 → TV-365..TV-379)**
+- Subtareas: 123 base + 6 sync 2026-05-01 + 14 sync 2026-05-03 (R012/R016 FE+BE) + **30 sync 2026-05-05 (R025 FE+BE → TV-380..TV-409)**
 - Spikes: 1 (TV-276 super-admin model)
-- Enablers: 3 (TV-319..TV-321 Testing Infra)
+- Enablers: 3 (TV-319..TV-321 Testing Infra) + 1 (TV-363 Confluence Roadmap)
 - Blocks links: 17 + Relates: 1 (TV-336 ↔ TV-337)
-- **Avance frontend desbloqueado 2026-05-01:** R011.C001 Calendar implementado fase-4 (drag&drop + modal 2-step + 5 panels reordenables) · R011.C002 Activities Catalog implementado fase-4 (70 actividades · 5 categorías · search) · R013.C001 Seasons Editor implementado fase-4 (commit 288ce06).
-- **Sync sport-icons 2026-05-02:** Sistema unificado de iconos de actividad (10 SVG flat-sticker + componentes `<SportIcon>` y `<ActivityIcon>` + registries CUSTOM_ICONS · 12 sites migrados cross-app · NewSessionModal cards simétricas con catalog · doc canónica `SPORT_ICONS.md`). Stories TV-336 + TV-337 vinculadas con "Relates". Regla durable CLAUDE.md §10.
+- **Avance frontend 2026-05-04/05:** R025 Backoffice completado FE → 15 EJECUCIONES (Foundation · Login estricto · 2FA · Permission system · Dashboard · Users · Moderation · Disputes · Audit+Security · Feature flags+Dictionaries · SIKU+Themes+i18n · Notifications+Billing · Coupons+KYC · KB+Tickets · Events+Tokens+Marketplace) · 16 commits 2026-05-04→2026-05-05 en rama `destrozos_marti` pusheados a Repo A.
 
 ---
 
@@ -76,11 +75,12 @@
 | **TV-120** | `/settings   --->   (Configuración cuenta + activación pro)` | `/settings/*` | 💤 | — | Settings + activación perfil profesional (RN-A-000). |
 | **TV-121** | `/perfil   --->   (Perfil público usuario)` | `/perfil/*` | 💤 | — | Perfil público usuario (R021). |
 
-### 2.3 Admin Portal — subdomain `admin.trainingview.dev` (1 épica)
+### 2.3 Admin Portal — subdomain `admin.trainingview.dev` (2 épicas)
 
 | TV-key | Epic | Ruta | Estado | Stories | Notas |
 |---|---|---|---|---|---|
-| **TV-122** | `/admin/login   --->   (Admin login estricto anti-enum)` | `/admin/login` | ⏳ priority | TV-238 + Spike TV-276 | **Bloquea TV-109 admin/users.** Login estricto anti-enum + super-admin via DB seed. Spike TV-276 (`/admin/login   --->   (Spike super-admin model UserRoleSchema + DB seed script)`) timebox 2 días. |
+| **TV-122** | `/admin/login   --->   (Admin login estricto anti-enum)` | `/admin/login` | 🚧 frontend ✅ via TV-364 | TV-238 + Spike TV-276 | **Bloquea TV-109 admin/users.** Login estricto anti-enum + super-admin via DB seed. Spike TV-276 timebox 2 días. **Stories de implementación FE viven en TV-364 (R025) → TV-366 EJ-02 + TV-367 EJ-03.** |
+| **TV-364** | `/admin   --->   (R025 Backoffice subdomain · foundation + 19 secciones + auth admin + permission system)` | `/admin/*` (path-based dev · subdomain prod) | 🚧 frontend ✅ priority backend | TV-365..TV-379 (15 Stories EJ-01..EJ-15) + 30 Subtareas TV-380..TV-409 | **R025 completo FE.** Foundation (subdomain routing + AdminShell + theme `data-executive`) · Login estricto + 2FA + recovery + locked + step-up · Permission system + audit emitter + impersonate read-only 30min · 19 secciones (Dashboard · Users · Moderation · Disputes · Audit · Security 10-tabs · Feature flags · Dictionaries · SIKU AI · Themes · i18n · Notifications · Billing · Coupons · KYC/KYB · KB · Tickets · Events · Tokens · Marketplace). Mock fixtures completos (3 cuentas test super_admin/platform_admin/compliance_officer). E2E Playwright suites por sección. **Backend pending:** todos los endpoints `/api/v1/admin/*` (15 contratos Zod en frontend) + RBAC + audit + JWT impersonate temporal + maker-checker workflow. Bloqueado por: Spike TV-276 (super-admin model). Decisión Daily 2026-05-04 §2.10: frontend admin separado del frontend usuario · datos detrás del MISMO backend. |
 
 ### 2.4 Infraestructura — sin ruta URL (6 épicas)
 
@@ -154,7 +154,10 @@ Cadena Blocks visible en JIRA: TV-130 + TV-233 → TV-159 (Dashboard); TV-238 �
 
 | Fecha | Cambio |
 |---|---|
-| 2026-05-01 | **Sync profundo.** Avance R011 Calendar + R011.C002 Activities Catalog + R013 Seasons Editor + ReorderablePanel reflejado en TV-110. 5 Stories nuevas creadas dentro EPIC /planning (TV-NEW-*) + Subtareas FE/BE asociadas. race-countdown descartado en JIRA. |
+| 2026-05-05 | **Sync R025 Backoffice.** 1 Epic + 15 Stories + 30 Subtareas creadas para reflejar implementación FE completada 2026-05-04/05 (16 commits ej-01 a ej-15 pusheados a Repo A en rama `destrozos_marti`). Epic TV-364 cuelga las 15 Stories EJ-01..EJ-15 (TV-365..TV-379) con 2 Subtareas cada una (frontend ✅ done + backend ⏳ pending). Total +46 issues. |
+| 2026-05-03 | Sync R012 V6 exercise tree + R016 Performance overview. 4 Stories nuevas (TV-358..TV-361) + 14 Subtareas (TV-349..TV-362). Naming convention reforzada en todos los nuevos. |
+| 2026-05-02 | Sync sport-icons system cross-app. 2 Stories TV-336 (planning) + TV-337 (onboarding) vinculadas con Relates. |
+| 2026-05-01 | **Sync profundo.** Avance R011 Calendar + R011.C002 Activities Catalog + R013 Seasons Editor + ReorderablePanel reflejado en TV-110. 5 Stories nuevas creadas dentro EPIC /planning + Subtareas FE/BE asociadas. race-countdown descartado en JIRA. |
 | 2026-04-30 | **Reset from-scratch.** 89 issues legacy → DISCARDED. 38 epics nuevas (TV-91..TV-128) por ruta URL canónica per Daily 2026-04-29. 67 Stories + 123 Subtareas + 1 Spike + 3 Enablers + 17 Blocks links. Total 232 issues + 17 deps. |
 | 2026-04-26 | (Legacy) Reorg por R-block: 6 epics TV-1, TV-10, TV-20, TV-67, TV-68, TV-69. **Superseded por reset 2026-04-30.** |
 | 2026-04-22 | Workflow 10 estados configurado (`Borrador → REFINEMENT BACKLOG → ... → RELEASED` + ramas Discarded/NO DEV CLOSED/PRODUCT REVIEW). |
