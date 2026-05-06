@@ -2,11 +2,13 @@
 
 import { Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Alert } from '@/components/ui/alert';
 import {
   DeportesStepSchema,
   saveOnboardingStep,
   type SportSlug,
 } from '@/lib/api/contracts/onboarding.contract';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
@@ -32,6 +34,7 @@ export function StepDeportes() {
   const [primary, setPrimary] = useState<SportSlug | null>(draft?.primary_sport ?? null);
   const [saving, setSaving] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   function toggle(slug: SportSlug) {
     const wasSelected = selected.includes(slug);
@@ -71,10 +74,15 @@ export function StepDeportes() {
     const parsed = DeportesStepSchema.safeParse({ sports: selected, primary_sport: primary });
     if (!parsed.success) return false;
     setSaving(true);
+    setErrorMessage(null);
     try {
       await saveOnboardingStep({ step: 'deportes', data: parsed.data });
       saveStep('deportes', parsed.data);
       return true;
+    } catch (error) {
+      const apiError = await normalizeApiError(error);
+      setErrorMessage(apiError.message || 'No hemos podido guardar tus deportes. Inténtalo de nuevo.');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -90,6 +98,12 @@ export function StepDeportes() {
       onNext={handleNext}
       showSkipStep
     >
+      {errorMessage && (
+        <Alert tone="danger" className="mb-4">
+          {errorMessage}
+        </Alert>
+      )}
+
       <header className="mb-6 flex flex-col gap-2">
         <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           {t.deportes.title}

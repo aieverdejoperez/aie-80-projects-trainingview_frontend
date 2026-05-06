@@ -9,6 +9,7 @@
 
 import { z } from 'zod';
 import { apiClient } from '../client';
+import { normalizeApiError, type NormalizedApiError } from '../api-error';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SHARED DTOs
@@ -161,53 +162,7 @@ export const AuthErrorSchema = z.object({
 });
 export type AuthError = z.infer<typeof AuthErrorSchema>;
 
-export type AuthApiError = Error & {
-  code?: string;
-  status?: number;
-  details?: unknown;
-};
-
-async function readResponseJson(response: Response): Promise<unknown> {
-  const contentType = response.headers.get('content-type') ?? '';
-  if (!contentType.includes('application/json')) {
-    return undefined;
-  }
-
-  try {
-    return await response.json();
-  } catch {
-    return undefined;
-  }
-}
-
-function isHttpError(error: unknown): error is { response: Response } {
-  return typeof error === 'object' && error !== null && 'response' in error;
-}
-
-async function toAuthApiError(error: unknown): Promise<AuthApiError> {
-  if (!isHttpError(error)) {
-    return error instanceof Error ? error : new Error('request_failed');
-  }
-
-  const response = error.response;
-  const body = await readResponseJson(response);
-  const parsedBody = body && typeof body === 'object' ? (body as Record<string, unknown>) : undefined;
-  const code =
-    (parsedBody?.errorCode as string | undefined) ??
-    (parsedBody?.error as string | undefined) ??
-    (parsedBody?.error_code as string | undefined) ??
-    'request_failed';
-  const message =
-    (parsedBody?.errorMessage as string | undefined) ??
-    (parsedBody?.message as string | undefined) ??
-    'No hemos podido completar la operación.';
-
-  const authError = new Error(message) as AuthApiError;
-  authError.code = code;
-  authError.status = response.status;
-  authError.details = parsedBody;
-  return authError;
-}
+export type AuthApiError = NormalizedApiError;
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AuthInitialIntent — segmento elegido en R002.C001 (login) o R001.C006 (register).
@@ -234,8 +189,12 @@ export const AuthLoginResponseSchema = AuthSessionEnvelopeSchema.transform(norma
 
 export async function loginRequest(body: AuthLoginRequest): Promise<AuthLoginResponse> {
   const parsed = AuthLoginRequestSchema.parse(body);
-  const response = await apiClient.post('auth/login', { json: parsed }).json();
-  return AuthLoginResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/login', { json: parsed }).json();
+    return AuthLoginResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -289,8 +248,12 @@ export type AuthMagicLinkResponse = z.infer<typeof AuthMagicLinkResponseSchema>;
 
 export async function magicLinkRequest(body: AuthMagicLinkRequest): Promise<AuthMagicLinkResponse> {
   const parsed = AuthMagicLinkRequestSchema.parse(body);
-  const response = await apiClient.post('auth/magic-link', { json: parsed }).json();
-  return AuthMagicLinkResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/magic-link', { json: parsed }).json();
+    return AuthMagicLinkResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -318,8 +281,12 @@ export type AuthSsoStartResponse = z.infer<typeof AuthSsoStartResponseSchema>;
 
 export async function ssoStartRequest(body: AuthSsoStartRequest): Promise<AuthSsoStartResponse> {
   const parsed = AuthSsoStartRequestSchema.parse(body);
-  const response = await apiClient.post('auth/sso/start', { json: parsed }).json();
-  return AuthSsoStartResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/sso/start', { json: parsed }).json();
+    return AuthSsoStartResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -390,8 +357,12 @@ export async function ssoCallbackRequest(
   body: AuthSsoCallbackRequest,
 ): Promise<AuthSsoCallbackResponse> {
   const parsed = AuthSsoCallbackRequestSchema.parse(body);
-  const response = await apiClient.post('auth/sso/callback', { json: parsed }).json();
-  return AuthSsoCallbackResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/sso/callback', { json: parsed }).json();
+    return AuthSsoCallbackResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -432,8 +403,12 @@ export async function ssoCompleteRequest(
   body: AuthSsoCompleteRequest,
 ): Promise<AuthSsoCompleteResponse> {
   const parsed = AuthSsoCompleteRequestSchema.parse(body);
-  const response = await apiClient.post('auth/sso/complete', { json: parsed }).json();
-  return AuthSsoCompleteResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/sso/complete', { json: parsed }).json();
+    return AuthSsoCompleteResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -519,7 +494,7 @@ export async function registerRequest(body: AuthRegisterRequest): Promise<AuthRe
       | Record<string, unknown>
       | undefined;
   } catch (error) {
-    throw await toAuthApiError(error);
+    throw await normalizeApiError(error);
   }
 
   return AuthRegisterResponseSchema.parse(response);
@@ -567,8 +542,12 @@ export async function validatePromoRequest(
   body: AuthValidatePromoRequest,
 ): Promise<AuthValidatePromoResponse> {
   const parsed = AuthValidatePromoRequestSchema.parse(body);
-  const response = await apiClient.post('auth/validate-promo', { json: parsed }).json();
-  return AuthValidatePromoResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/validate-promo', { json: parsed }).json();
+    return AuthValidatePromoResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -588,8 +567,12 @@ export async function verifyEmailRequest(
   body: AuthVerifyEmailRequest,
 ): Promise<AuthVerifyEmailResponse> {
   const parsed = AuthVerifyEmailRequestSchema.parse(body);
-  const response = await apiClient.post('auth/verify-email', { json: parsed }).json();
-  return AuthVerifyEmailResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/verify-email', { json: parsed }).json();
+    return AuthVerifyEmailResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 export const AuthResendVerificationRequestSchema = z.object({
@@ -619,8 +602,12 @@ export async function resendVerificationRequest(
   body: AuthResendVerificationRequest,
 ): Promise<AuthResendVerificationResponse> {
   const parsed = AuthResendVerificationRequestSchema.parse(body);
-  const response = await apiClient.post('auth/resend-verification', { json: parsed }).json();
-  return AuthResendVerificationResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/resend-verification', { json: parsed }).json();
+    return AuthResendVerificationResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -655,8 +642,12 @@ export async function recoveryRequestRequest(
   body: AuthRecoveryRequest,
 ): Promise<AuthRecoveryRequestResponse> {
   const parsed = AuthRecoveryRequestSchema.parse(body);
-  const response = await apiClient.post('auth/forgot-password', { json: parsed }).json();
-  return AuthRecoveryRequestResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/forgot-password', { json: parsed }).json();
+    return AuthRecoveryRequestResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -685,14 +676,18 @@ export async function recoveryConfirmRequest(
   body: AuthRecoveryConfirmRequest,
 ): Promise<AuthRecoveryConfirmResponse> {
   const parsed = AuthRecoveryConfirmRequestSchema.parse(body);
-  const response = await apiClient.post('auth/reset-password', {
-    json: {
-      email: parsed.email,
-      temporaryPassword: parsed.temporary_password,
-      newPassword: parsed.new_password,
-    },
-  }).json();
-  return AuthRecoveryConfirmResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/reset-password', {
+      json: {
+        email: parsed.email,
+        temporaryPassword: parsed.temporary_password,
+        newPassword: parsed.new_password,
+      },
+    }).json();
+    return AuthRecoveryConfirmResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -725,8 +720,12 @@ export async function twoFaVerifyRequest(
   body: Auth2faVerifyRequest,
 ): Promise<Auth2faVerifyResponse> {
   const parsed = Auth2faVerifyRequestSchema.parse(body);
-  const response = await apiClient.post('auth/2fa/verify', { json: parsed }).json();
-  return Auth2faVerifyResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/2fa/verify', { json: parsed }).json();
+    return Auth2faVerifyResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 export const Auth2faRecoveryRequestSchema = z.object({
@@ -739,6 +738,10 @@ export async function twoFaRecoveryRequest(
   body: Auth2faRecoveryRequest,
 ): Promise<Auth2faVerifyResponse> {
   const parsed = Auth2faRecoveryRequestSchema.parse(body);
-  const response = await apiClient.post('auth/2fa/recovery', { json: parsed }).json();
-  return Auth2faVerifyResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/2fa/recovery', { json: parsed }).json();
+    return Auth2faVerifyResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }

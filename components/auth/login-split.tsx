@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Logo } from '@/components/ui/logo';
 import { PasswordField } from '@/components/ui/password-field';
 import { SocialButton, type SocialProvider } from '@/components/ui/social-button';
+import { normalizeApiError } from '@/lib/api/api-error';
 import {
   AuthLoginRequestSchema,
   type AuthLoginRequest,
@@ -93,10 +94,23 @@ export function LoginSplit() {
       router.push(from);
       router.refresh();
     } catch (error) {
-      const message = (error as { message?: string })?.message ?? '';
-      if (message.includes('401')) setErrorKind('invalid_credentials');
-      else if (message.includes('429')) setErrorKind('account_blocked');
-      else setErrorKind('generic');
+      const apiError = await normalizeApiError(error);
+      if (
+        apiError.status === 401 ||
+        apiError.code === 'invalid_credentials' ||
+        apiError.code === 'invalid_token'
+      ) {
+        setErrorKind('invalid_credentials');
+      } else if (
+        apiError.status === 429 ||
+        apiError.code === 'account_blocked' ||
+        apiError.code === 'too_many_attempts' ||
+        apiError.code === 'rate_limited'
+      ) {
+        setErrorKind('account_blocked');
+      } else {
+        setErrorKind('generic');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -107,8 +121,18 @@ export function LoginSplit() {
     try {
       const { redirect_url } = await ssoStartRequest({ provider, intent: 'login', initial_intent: intent });
       window.location.href = redirect_url;
-    } catch {
-      setErrorKind('generic');
+    } catch (error) {
+      const apiError = await normalizeApiError(error);
+      if (
+        apiError.status === 429 ||
+        apiError.code === 'account_blocked' ||
+        apiError.code === 'too_many_attempts' ||
+        apiError.code === 'rate_limited'
+      ) {
+        setErrorKind('account_blocked');
+      } else {
+        setErrorKind('generic');
+      }
       setSsoLoading(null);
     }
   }

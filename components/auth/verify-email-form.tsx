@@ -10,6 +10,7 @@ import {
   resendVerificationRequest,
   verifyEmailRequest,
 } from '@/lib/api/contracts/auth.contract';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { useAuthStore } from '@/lib/auth/store';
 import { useRegisterStore } from '@/lib/auth/register-store';
 
@@ -23,6 +24,7 @@ export function VerifyEmailForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [resendError, setResendError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [resending, setResending] = useState(false);
 
@@ -40,8 +42,11 @@ export function VerifyEmailForm() {
       login(email, response.access_token, response.session_id);
       router.push('/register/welcome');
       router.refresh();
-    } catch {
-      setError('Código incorrecto o caducado. Revisa tu email.');
+    } catch (err) {
+      const apiError = await normalizeApiError(err);
+      setError(apiError.status === 410 || apiError.code === 'code_expired' || apiError.code === 'token_expired'
+        ? 'Código caducado. Solicita uno nuevo.'
+        : apiError.message || 'Código incorrecto o caducado. Revisa tu email.');
       setCode('');
     } finally {
       setSubmitting(false);
@@ -52,6 +57,7 @@ export function VerifyEmailForm() {
     if (!email || cooldown > 0) return;
     setResending(true);
     setSuccessMessage(null);
+    setResendError(null);
     try {
       const response = await resendVerificationRequest({ email });
       setCooldown(response.cooldown_seconds);
@@ -64,7 +70,16 @@ export function VerifyEmailForm() {
           }
           return prev - 1;
         });
-      }, 1000);
+        }, 1000);
+    } catch (err) {
+      const apiError = await normalizeApiError(err);
+      if (apiError.retryAfterSeconds) {
+        setCooldown(apiError.retryAfterSeconds);
+      }
+      const retryMessage = apiError.retryAfterSeconds
+        ? `Espera ${apiError.retryAfterSeconds}s antes de volver a intentarlo.`
+        : null;
+      setResendError(retryMessage || apiError.message || 'No hemos podido reenviar el código.');
     } finally {
       setResending(false);
     }
@@ -77,6 +92,12 @@ export function VerifyEmailForm() {
       {successMessage && (
         <Alert tone="success" title={successMessage}>
           Revisa tu bandeja de entrada. Puedes solicitar otro código cuando termine el temporizador.
+        </Alert>
+      )}
+
+      {resendError && (
+        <Alert tone="danger">
+          {resendError}
         </Alert>
       )}
 

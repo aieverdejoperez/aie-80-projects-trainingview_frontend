@@ -3,6 +3,7 @@
 import { Apple, Cable, Check, ChevronRight, Heart, ShieldCheck, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Alert } from '@/components/ui/alert';
 import {
   completeOnboarding,
   PreferenciasStepSchema,
@@ -11,6 +12,7 @@ import {
   type IntegrationProvider,
   type SessionDuration,
 } from '@/lib/api/contracts/onboarding.contract';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
@@ -71,6 +73,7 @@ export function StepPreferencias() {
     draft?.siku_tone ?? 'friendly',
   );
   const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   function toggleSlot(day: number, slot: SlotKey) {
     const hour = slot === 'morning' ? 9 : slot === 'midday' ? 14 : 19;
@@ -89,9 +92,10 @@ export function StepPreferencias() {
 
   async function handleConnect(provider: IntegrationProvider) {
     setIntegrations((p) => ({ ...p, [provider]: 'connecting' }));
+    setErrorMessage(null);
     try {
       // Mock OAuth — backend real abriría popup. Aquí simulamos delay 800ms.
-      await startIntegrationOAuth({ provider, return_to: '/onboarding/preferencias' }).catch(() => null);
+      await startIntegrationOAuth({ provider, return_to: '/onboarding/preferencias' });
       await new Promise((r) => setTimeout(r, 700));
       const next = { ...integrations, [provider]: 'connected' as IntegrationStatus };
       setIntegrations(next);
@@ -102,13 +106,16 @@ export function StepPreferencias() {
           apple_health: next.apple_health === 'connected',
         },
       });
-    } catch {
-      setIntegrations({ ...integrations, [provider]: 'idle' });
+    } catch (error) {
+      setIntegrations((p) => ({ ...p, [provider]: 'idle' }));
+      const apiError = await normalizeApiError(error);
+      setErrorMessage(apiError.message || 'No hemos podido conectar la integración. Inténtalo de nuevo.');
     }
   }
 
   async function handleNext(): Promise<boolean> {
     setSaving(true);
+    setErrorMessage(null);
     try {
       const availability = Object.entries(matrix)
         .filter(([, v]) => v)
@@ -134,12 +141,16 @@ export function StepPreferencias() {
       saveStep('preferencias', payload.data);
       // Último paso del wizard → POST /onboarding/complete y redirect a Dashboard.
       // RN-01-041: tras completar onboarding, push a /inicio con flag de bienvenida tour.
-      const result = await completeOnboarding().catch(() => null);
-      const target = result?.redirect_to ?? '/inicio';
+      const result = await completeOnboarding();
+      const target = result.redirect_to ?? '/inicio';
       resetOnboarding();
       router.push(`${target}?onboarding_completed=1`);
       router.refresh();
       return false; // evita doble navegación: WizardShell no debe push (no hay next).
+    } catch (error) {
+      const apiError = await normalizeApiError(error);
+      setErrorMessage(apiError.message || 'No hemos podido completar el onboarding. Inténtalo de nuevo.');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -155,6 +166,12 @@ export function StepPreferencias() {
       onNext={handleNext}
       nextLabel={t.shell.finish}
     >
+      {errorMessage && (
+        <Alert tone="danger" className="mb-4">
+          {errorMessage}
+        </Alert>
+      )}
+
       <header className="mb-6 flex flex-col gap-2">
         <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           {t.preferencias.title}

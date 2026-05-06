@@ -17,6 +17,7 @@ import {
   registerRequest,
   ssoStartRequest,
 } from '@/lib/api/contracts/auth.contract';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { useLocale } from '@/lib/i18n/provider';
 import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
 import { useDict } from '@/lib/i18n/provider';
@@ -75,6 +76,7 @@ export function RegisterStep1() {
     register,
     handleSubmit,
     watch,
+    setError,
     formState: { errors, isSubmitted },
   } = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
@@ -128,15 +130,33 @@ export function RegisterStep1() {
       });
       router.push('/register/verify');
     } catch (error) {
-      const apiError = error as { code?: string; status?: number; message?: string };
-      const message = apiError.message ?? '';
-      if (apiError.code === 'duplicate_email' || apiError.status === 409 || message.includes('409')) {
+      const apiError = await normalizeApiError(error);
+
+      if (apiError.fieldErrors) {
+        for (const [field, messages] of Object.entries(apiError.fieldErrors)) {
+          const message = messages[0];
+          if (!message) continue;
+
+          if (
+            field === 'username' ||
+            field === 'email' ||
+            field === 'password' ||
+            field === 'password_confirm' ||
+            field === 'accepted_terms' ||
+            field === 'accepted_privacy'
+          ) {
+            setError(field as keyof FormValues, { type: 'server', message });
+          }
+        }
+      }
+
+      if (apiError.code === 'duplicate_email' || apiError.status === 409 || apiError.code === 'email_already_registered') {
         setErrorKind('email_exists');
         return;
       }
 
       setErrorKind('generic');
-      setErrorMessage(message || t.step1.error_generic_body);
+      setErrorMessage(apiError.message || t.step1.error_generic_body);
     } finally {
       setSubmitting(false);
     }
@@ -151,8 +171,10 @@ export function RegisterStep1() {
         initial_intent: intent,
       });
       window.location.href = redirect_url;
-    } catch {
+    } catch (error) {
+      const apiError = await normalizeApiError(error);
       setErrorKind('generic');
+      setErrorMessage(apiError.message || t.step1.error_generic_body);
       setSsoLoading(null);
     }
   }

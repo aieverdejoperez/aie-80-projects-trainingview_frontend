@@ -10,6 +10,7 @@ import {
   resendVerificationRequest,
   verifyEmailRequest,
 } from '@/lib/api/contracts/auth.contract';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { useAuthStore } from '@/lib/auth/store';
 import { useRegisterStore } from '@/lib/auth/register-store';
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
@@ -30,6 +31,7 @@ export function RegisterStep2() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<'invalid' | 'expired' | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [resendError, setResendError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [resending, setResending] = useState(false);
 
@@ -48,8 +50,8 @@ export function RegisterStep2() {
       // No reset — Step 3 (welcome) lee `email` y `username` del store.
       router.push('/register/welcome');
     } catch (err) {
-      const message = (err as { message?: string })?.message ?? '';
-      setError(message.includes('410') ? 'expired' : 'invalid');
+      const apiError = await normalizeApiError(err);
+      setError(apiError.status === 410 || apiError.code === 'code_expired' || apiError.code === 'token_expired' ? 'expired' : 'invalid');
       setCode('');
     } finally {
       setSubmitting(false);
@@ -60,6 +62,7 @@ export function RegisterStep2() {
     if (!email || cooldown > 0) return;
     setResending(true);
     setSuccessMessage(null);
+    setResendError(null);
     try {
       const response = await resendVerificationRequest({ email });
       setCooldown(response.cooldown_seconds);
@@ -73,6 +76,15 @@ export function RegisterStep2() {
           return prev - 1;
         });
       }, 1000);
+    } catch (err) {
+      const apiError = await normalizeApiError(err);
+      if (apiError.retryAfterSeconds) {
+        setCooldown(apiError.retryAfterSeconds);
+      }
+      const retryMessage = apiError.retryAfterSeconds
+        ? `Espera ${apiError.retryAfterSeconds}s antes de volver a intentarlo.`
+        : null;
+      setResendError(retryMessage || apiError.message || 'No hemos podido reenviar el código.');
     } finally {
       setResending(false);
     }
@@ -143,6 +155,12 @@ export function RegisterStep2() {
       {successMessage && (
         <Alert tone="success" className="mb-4" title={successMessage}>
           Revisa tu bandeja de entrada. Podrás volver a solicitarlo cuando termine el tiempo de espera.
+        </Alert>
+      )}
+
+      {resendError && (
+        <Alert tone="danger" className="mb-4">
+          {resendError}
         </Alert>
       )}
 

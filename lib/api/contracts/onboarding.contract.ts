@@ -9,6 +9,7 @@
 
 import { z } from 'zod';
 import { apiClient } from '../client';
+import { normalizeApiError } from '../api-error';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Shared enums — alineados con dict_sports y user_sport_profiles (Capa 7-8)
@@ -246,10 +247,14 @@ export async function saveOnboardingStep(
   payload: OnboardingStepPayload,
 ): Promise<OnboardingSaveStepResponse> {
   const parsed = OnboardingStepPayloadSchema.parse(payload);
-  const response = await apiClient
-    .put(`onboarding/step/${parsed.step}`, { json: parsed.data })
-    .json();
-  return OnboardingSaveStepResponseSchema.parse(response);
+  try {
+    const response = await apiClient
+      .put(`onboarding/step/${parsed.step}`, { json: parsed.data })
+      .json();
+    return OnboardingSaveStepResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -263,8 +268,12 @@ export const OnboardingSkipResponseSchema = z.object({
 export type OnboardingSkipResponse = z.infer<typeof OnboardingSkipResponseSchema>;
 
 export async function skipOnboarding(): Promise<OnboardingSkipResponse> {
-  const response = await apiClient.post('onboarding/skip').json();
-  return OnboardingSkipResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('onboarding/skip').json();
+    return OnboardingSkipResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -287,31 +296,60 @@ export async function skipOnboardingStep(
   body: OnboardingSkipStepRequest,
 ): Promise<OnboardingSkipStepResponse> {
   const parsed = OnboardingSkipStepRequestSchema.parse(body);
-  const response = await apiClient
-    .post('onboarding/skip-step', { json: parsed })
-    .json();
-  return OnboardingSkipStepResponseSchema.parse(response);
+  try {
+    const response = await apiClient
+      .post('onboarding/skip-step', { json: parsed })
+      .json();
+    return OnboardingSkipStepResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
 // API-POST-onboarding-complete
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const OnboardingCompleteResponseSchema = z.object({
-  completed: z.literal(true),
-  awarded_badges: z.array(
-    z.object({
-      code: z.enum(['welcome', 'profile_complete', 'ready_to_train']),
-      points: z.number().int().positive(),
-    }),
-  ),
-  redirect_to: z.string().min(1),
+const OnboardingCompleteBackendSchema = z.object({
+  onboardingType: z.string(),
+  currentStep: z.number().int(),
+  totalSteps: z.number().int(),
+  isCompleted: z.boolean(),
+  isSkipped: z.boolean(),
+  responses: z.record(z.string(), z.unknown()),
 });
+
+const OnboardingCompleteLegacySchema = z
+  .object({
+    completed: z.literal(true),
+    awarded_badges: z
+      .array(
+        z.object({
+          code: z.enum(['welcome', 'profile_complete', 'ready_to_train']),
+          points: z.number().int().positive(),
+        }),
+      )
+      .optional(),
+    redirect_to: z.string().min(1).optional(),
+  })
+  .passthrough();
+
+export const OnboardingCompleteResponseSchema = z
+  .union([OnboardingCompleteBackendSchema, OnboardingCompleteLegacySchema])
+  .transform((response) => ({
+    completed: 'completed' in response ? response.completed : response.isCompleted,
+    awarded_badges: 'awarded_badges' in response ? response.awarded_badges ?? [] : [],
+    redirect_to: 'redirect_to' in response ? response.redirect_to ?? '/inicio' : '/inicio',
+  }));
 export type OnboardingCompleteResponse = z.infer<typeof OnboardingCompleteResponseSchema>;
 
 export async function completeOnboarding(): Promise<OnboardingCompleteResponse> {
-  const response = await apiClient.post('onboarding/complete').json();
-  return OnboardingCompleteResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('onboarding/complete').json();
+    return OnboardingCompleteResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -338,8 +376,12 @@ export async function startIntegrationOAuth(
   body: IntegrationOAuthStartRequest,
 ): Promise<IntegrationOAuthStartResponse> {
   const parsed = IntegrationOAuthStartRequestSchema.parse(body);
-  const response = await apiClient
-    .post('onboarding/integrations/oauth-start', { json: parsed })
-    .json();
-  return IntegrationOAuthStartResponseSchema.parse(response);
+  try {
+    const response = await apiClient
+      .post('onboarding/integrations/oauth-start', { json: parsed })
+      .json();
+    return IntegrationOAuthStartResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }

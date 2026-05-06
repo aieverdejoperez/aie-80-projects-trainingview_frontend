@@ -13,6 +13,7 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { PasswordField } from '@/components/ui/password-field';
 import { SocialButton } from '@/components/ui/social-button';
+import { normalizeApiError } from '@/lib/api/api-error';
 import {
   AuthRegisterRequestSchema,
   type AuthRegisterRequest,
@@ -41,6 +42,7 @@ export function RegisterForm() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<AuthRegisterRequest>({
     resolver: zodResolver(AuthRegisterRequestSchema),
@@ -67,8 +69,34 @@ export function RegisterForm() {
       });
       router.push('/register/verify');
     } catch (error) {
-      const apiError = error as { code?: string; status?: number; message?: string };
-      if (apiError.code === 'duplicate_email' || apiError.status === 409) {
+      const apiError = await normalizeApiError(error);
+
+      if (apiError.fieldErrors) {
+        for (const [field, messages] of Object.entries(apiError.fieldErrors)) {
+          const message = messages[0];
+          if (!message) continue;
+
+          if (
+            field === 'email' ||
+            field === 'password' ||
+            field === 'password_confirm' ||
+            field === 'username' ||
+            field === 'full_name' ||
+            field === 'accepted_terms' ||
+            field === 'accepted_privacy' ||
+            field === 'coupon_code' ||
+            field === 'license_code'
+          ) {
+            setError(field as keyof AuthRegisterRequest, { type: 'server', message });
+          }
+        }
+      }
+
+      if (
+        apiError.code === 'duplicate_email' ||
+        apiError.code === 'email_already_registered' ||
+        apiError.status === 409
+      ) {
         setErrorMessage('Ya existe una cuenta con este email. Inicia sesión.');
         return;
       }
@@ -84,8 +112,9 @@ export function RegisterForm() {
     try {
       const { redirect_url } = await ssoStartRequest({ provider, intent: 'register' });
       window.location.href = redirect_url;
-    } catch {
-      setErrorMessage('No hemos podido iniciar el acceso con ' + provider + '.');
+    } catch (error) {
+      const apiError = await normalizeApiError(error);
+      setErrorMessage(apiError.message || 'No hemos podido iniciar el acceso con ' + provider + '.');
       setSsoLoading(null);
     }
   }

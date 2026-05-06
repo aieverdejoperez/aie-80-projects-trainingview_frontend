@@ -13,6 +13,7 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { PasswordField } from '@/components/ui/password-field';
 import { SocialButton } from '@/components/ui/social-button';
+import { normalizeApiError } from '@/lib/api/api-error';
 import {
   AuthLoginRequestSchema,
   type AuthLoginRequest,
@@ -92,10 +93,23 @@ export function LoginForm() {
       router.push(from);
       router.refresh();
     } catch (error) {
-      const message = (error as { message?: string })?.message ?? '';
-      if (message.includes('401')) setErrorKind('invalid_credentials');
-      else if (message.includes('429')) setErrorKind('account_blocked');
-      else setErrorKind('generic');
+      const apiError = await normalizeApiError(error);
+      if (
+        apiError.status === 401 ||
+        apiError.code === 'invalid_credentials' ||
+        apiError.code === 'invalid_token'
+      ) {
+        setErrorKind('invalid_credentials');
+      } else if (
+        apiError.status === 429 ||
+        apiError.code === 'account_blocked' ||
+        apiError.code === 'too_many_attempts' ||
+        apiError.code === 'rate_limited'
+      ) {
+        setErrorKind('account_blocked');
+      } else {
+        setErrorKind('generic');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -106,8 +120,18 @@ export function LoginForm() {
     try {
       const { redirect_url } = await ssoStartRequest({ provider, intent: 'login' });
       window.location.href = redirect_url;
-    } catch {
-      setErrorKind('generic');
+    } catch (error) {
+      const apiError = await normalizeApiError(error);
+      if (
+        apiError.status === 429 ||
+        apiError.code === 'account_blocked' ||
+        apiError.code === 'too_many_attempts' ||
+        apiError.code === 'rate_limited'
+      ) {
+        setErrorKind('account_blocked');
+      } else {
+        setErrorKind('generic');
+      }
       setSsoLoading(null);
     }
   }

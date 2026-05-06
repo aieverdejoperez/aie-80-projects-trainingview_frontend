@@ -2,12 +2,14 @@
 
 import { CalendarDays, Loader2, Phone } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Alert } from '@/components/ui/alert';
 import {
   PerfilStepSchema,
   saveOnboardingStep,
   type PerfilStep,
 } from '@/lib/api/contracts/onboarding.contract';
 import { updateProfileRequest } from '@/lib/api/contracts/user-profile.contract';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
@@ -62,6 +64,7 @@ export function StepPerfil() {
     avatar_url: draft?.avatar_url ?? null,
   });
   const [validating, setValidating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [touched, setTouched] = useState<Partial<Record<keyof PerfilStep, boolean>>>({});
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
 
@@ -106,6 +109,7 @@ export function StepPerfil() {
       return false;
     }
     setValidating(true);
+    setErrorMessage(null);
     try {
       await saveOnboardingStep({ step: 'perfil', data: parsed.data });
       await updateProfileRequest({
@@ -118,6 +122,10 @@ export function StepPerfil() {
       });
       saveStep('perfil', parsed.data);
       return true;
+    } catch (error) {
+      const apiError = await normalizeApiError(error);
+      setErrorMessage(apiError.message || 'No hemos podido guardar tu perfil. Inténtalo de nuevo.');
+      return false;
     } finally {
       setValidating(false);
     }
@@ -132,6 +140,12 @@ export function StepPerfil() {
       saving={validating}
       onNext={handleSave}
     >
+      {errorMessage && (
+        <Alert tone="danger" className="mb-4">
+          {errorMessage}
+        </Alert>
+      )}
+
       <header className="mb-6 flex flex-col gap-2">
         <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           {t.perfil.title}
