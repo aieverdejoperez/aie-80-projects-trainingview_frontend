@@ -54,18 +54,24 @@ export function RecoveryRequestForm() {
   if (sent) {
     return (
       <div className="flex flex-col gap-4" data-component-id="CMP-R01.C16-AUTH-RecoverySent">
-        <Alert tone="success" title="Si el email existe, recibirás un enlace">
-          Hemos enviado instrucciones para restablecer la contraseña a{' '}
-          <span className="font-semibold">{getValues('email')}</span>. Revisa tu bandeja de entrada
-          y el spam.
+        <Alert tone="success" title="Si el email existe, recibirás una contraseña temporal">
+          Hemos enviado una contraseña temporal a{' '}
+          <span className="font-semibold">{getValues('email')}</span>. Cuando la tengas, pulsa
+          "Tengo mi contraseña temporal" y elige una nueva (la temporal caduca en pocos minutos).
         </Alert>
+        <Link
+          href={`/recovery/confirm?temp=true&email=${encodeURIComponent(getValues('email'))}`}
+          className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[color:var(--color-primary)] text-[14px] font-semibold text-white shadow-[var(--shadow-cta)] hover:bg-[color:var(--color-primary-deep)]"
+        >
+          Tengo mi contraseña temporal →
+        </Link>
         <Button
           variant="secondary"
           full
           disabled={cooldown > 0 || submitting}
           onClick={() => onSubmit(getValues())}
         >
-          {cooldown > 0 ? `Reenviar en ${cooldown}s` : 'Reenviar enlace'}
+          {cooldown > 0 ? `Reenviar en ${cooldown}s` : 'Reenviar contraseña temporal'}
         </Button>
         <Link
           href="/login"
@@ -88,7 +94,7 @@ export function RecoveryRequestForm() {
         label="Email"
         htmlFor="rec-email"
         required
-        hint="Te enviaremos un enlace para restablecer tu contraseña."
+        hint="Te enviaremos una contraseña temporal para restablecer tu acceso."
         error={errors.email && 'Introduce un email válido.'}
       >
         <Input
@@ -101,7 +107,7 @@ export function RecoveryRequestForm() {
       </FormField>
 
       <Button type="submit" full disabled={submitting}>
-        {submitting ? 'Enviando…' : 'Enviar enlace de recuperación'}
+        {submitting ? 'Enviando…' : 'Enviarme contraseña temporal'}
       </Button>
 
       <Link

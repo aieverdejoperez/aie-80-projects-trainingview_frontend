@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -17,11 +17,28 @@ import { useRegisterStore } from '@/lib/auth/register-store';
 
 export function VerifyEmailForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const login = useAuthStore((s) => s.login);
-  const { email, reset } = useRegisterStore();
+  const { email: storeEmail, reset, setAfterRegister } = useRegisterStore();
+  // §2.1 SÍNTESIS — si llegamos via reentry temporal con ?email=, hidratar store
+  const queryEmail = searchParams.get('email');
+  const email = storeEmail ?? queryEmail;
+  useEffect(() => {
+    if (!storeEmail && queryEmail) {
+      setAfterRegister({
+        email: queryEmail,
+        user_id: 'reentry-temp',
+        verification_expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+        full_name: null,
+        initial_intent: null,
+        applied_promo: null,
+      });
+    }
+  }, [storeEmail, queryEmail, setAfterRegister]);
+
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<'invalid' | 'expired' | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [resending, setResending] = useState(false);
 
@@ -32,15 +49,16 @@ export function VerifyEmailForm() {
   async function submit(value: string) {
     if (!email) return;
     setSubmitting(true);
-    setError(null);
+    setErrorKind(null);
     try {
       const response = await verifyEmailRequest({ email, code: value });
       login(response.user.email);
       reset();
       router.push('/inicio');
       router.refresh();
-    } catch {
-      setError('Código incorrecto o caducado. Revisa tu email.');
+    } catch (e) {
+      const msg = (e as { message?: string })?.message ?? '';
+      setErrorKind(msg.includes('410') ? 'expired' : 'invalid');
       setCode('');
     } finally {
       setSubmitting(false);
@@ -76,7 +94,16 @@ export function VerifyEmailForm() {
         <span className="font-semibold text-[color:var(--color-text-strong)]">{email}</span>.
       </p>
 
-      {error && <Alert tone="danger">{error}</Alert>}
+      {errorKind === 'expired' && (
+        <Alert tone="warn" title="Código caducado">
+          Este código ya no es válido. Solicita uno nuevo con el botón "Reenviar código".
+        </Alert>
+      )}
+      {errorKind === 'invalid' && (
+        <Alert tone="danger" title="Código incorrecto">
+          Revisa los 6 dígitos enviados a tu email e introdúcelos de nuevo.
+        </Alert>
+      )}
 
       <div className="flex justify-center">
         <OtpInput
@@ -84,7 +111,7 @@ export function VerifyEmailForm() {
           onChange={setCode}
           onComplete={submit}
           autoFocus
-          invalid={!!error}
+          invalid={!!errorKind}
           disabled={submitting}
         />
       </div>

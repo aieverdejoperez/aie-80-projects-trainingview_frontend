@@ -1,0 +1,21 @@
+{
+  "_mock_id": "MOCK-users-public-profile",
+  "handle": "marti-verdejo",
+  "display_name": "Martí Verdejo",
+  "avatar_url": null,
+  "bio": "Owner & CEO de TrainingView. Atleta amateur de ciclismo y running.",
+  "city": "Palma de Mallorca",
+  "country": "ES",
+  "followers_count": 248,
+  "following_count": 73,
+  "workouts_count": 412,
+  "is_following": false,
+  "is_self": true,
+  "badges": [
+    { "code": "early_adopter", "label": "Early adopter", "icon": "rocket" },
+    { "code": "200_workouts", "label": "200 entrenos", "icon": "trophy" }
+  ],
+  "primary_sports": ["cycling", "running"],
+  "joined_at": "2026-04-22T08:30:00.000Z",
+  "visibility": "public"
+}

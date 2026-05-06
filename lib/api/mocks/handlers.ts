@@ -4,6 +4,7 @@
 
 import { http, HttpResponse } from 'msw';
 import { adminAuthHandlers } from './admin-handlers';
+import { accountHandlers } from './account-handlers';
 import loginSuccess from './fixtures/auth/login-success.json';
 import loginRequires2fa from './fixtures/auth/login-requires-2fa.json';
 import currentUser from './fixtures/auth/current-user.json';
@@ -29,11 +30,19 @@ import onboardingOauthGarmin from './fixtures/onboarding/oauth-start-garmin.json
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
 // Mock conventions for triggering error scenarios:
-//   email starts with "blocked@"   → account_blocked
-//   email starts with "wrong@"     → invalid_credentials
+//   email starts with "blocked@"   → account_blocked (locked, requires unlock email)
+//   email starts with "wrong@"     → invalid_credentials con counter de intentos
+//   email starts with "ratelimit@" → too_many_attempts (429 con retry_after_seconds)
 //   email starts with "2fa@"       → requires_2fa
 //   code "000000"                  → invalid_code
+//   code "expired" en verify-email → code_expired (410)
 //   code "999999"                  → success
+//
+// Login attempts counter: en memoria, por email. 5 fallos consecutivos → too_many_attempts.
+
+// Counter en memoria de intentos fallidos consecutivos por email
+const loginAttempts = new Map<string, number>();
+const MAX_ATTEMPTS_BEFORE_RATELIMIT = 5;
 
 export const handlers = [
   // ─── API-POST-auth-login ─────────────────────────────────────────────
@@ -42,21 +51,52 @@ export const handlers = [
     if (!body?.email || !body?.password) {
       return HttpResponse.json({ error: 'invalid_credentials' }, { status: 400 });
     }
-    if (body.email.startsWith('wrong@')) {
-      return HttpResponse.json({ error: 'invalid_credentials' }, { status: 401 });
-    }
-    if (body.email.startsWith('blocked@')) {
+    const emailLc = body.email.toLowerCase();
+
+    // Lockout permanente (cuenta bloqueada por seguridad)
+    if (emailLc.startsWith('blocked@')) {
       return HttpResponse.json(
         { error: 'account_blocked', retry_after_seconds: 900 },
+        { status: 423 },
+      );
+    }
+
+    // Rate-limit forzado (429)
+    if (emailLc.startsWith('ratelimit@')) {
+      return HttpResponse.json(
+        { error: 'too_many_attempts', retry_after_seconds: 60 },
         { status: 429 },
       );
     }
-    if (body.email.startsWith('2fa@')) {
+
+    // Credenciales incorrectas con counter
+    if (emailLc.startsWith('wrong@')) {
+      const current = (loginAttempts.get(emailLc) ?? 0) + 1;
+      loginAttempts.set(emailLc, current);
+      if (current >= MAX_ATTEMPTS_BEFORE_RATELIMIT) {
+        loginAttempts.delete(emailLc);
+        return HttpResponse.json(
+          { error: 'too_many_attempts', retry_after_seconds: 60, attempts: current },
+          { status: 429 },
+        );
+      }
+      return HttpResponse.json(
+        { error: 'invalid_credentials', attempts: current, max_attempts: MAX_ATTEMPTS_BEFORE_RATELIMIT },
+        { status: 401 },
+      );
+    }
+
+    // 2FA required
+    if (emailLc.startsWith('2fa@')) {
+      loginAttempts.delete(emailLc);
       return HttpResponse.json({
         ...loginRequires2fa,
         user: { ...loginRequires2fa.user, email: body.email },
       });
     }
+
+    // Login OK
+    loginAttempts.delete(emailLc);
     return HttpResponse.json({
       ...loginSuccess,
       user: { ...loginSuccess.user, email: body.email },
@@ -289,10 +329,17 @@ export const handlers = [
   }),
 
   // ─── API-POST-auth-verify-email ──────────────────────────────────────
+  // Convención mock:
+  //   "000000" → invalid_code (400)
+  //   "111111" → code_expired (410) — diferenciado para R002.C020 redesign
+  //   resto    → success
   http.post(`${API}/auth/verify-email`, async ({ request }) => {
     const body = (await request.json()) as { email?: string; code?: string };
     if (!body?.code || body.code === '000000') {
       return HttpResponse.json({ error: 'invalid_code' }, { status: 400 });
+    }
+    if (body.code === '111111') {
+      return HttpResponse.json({ error: 'code_expired' }, { status: 410 });
     }
     return HttpResponse.json({
       ...verifyEmailSuccess,
@@ -400,4 +447,7 @@ export const handlers = [
 
   // ─── ADMIN AUTH (R025) — handlers separados en admin-handlers.ts ─────
   ...adminAuthHandlers,
+
+  // ─── ACCOUNT (R047-R052) — perfil + seguridad + privacidad + ... ─────
+  ...accountHandlers,
 ];
