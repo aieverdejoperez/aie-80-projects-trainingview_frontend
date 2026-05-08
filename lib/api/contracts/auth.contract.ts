@@ -30,12 +30,33 @@ export const UserRoleSchema = z.enum([
 ]);
 export type UserRole = z.infer<typeof UserRoleSchema>;
 
-export const AuthCurrentUserResponseSchema = z.object({
-  id: z.string().uuid(),
-  email: z.string().email(),
-  display_name: z.string(),
-  role: UserRoleSchema,
-  avatar_url: z.string().url().nullable(),
+const AuthCurrentUserResponseRawSchema = z
+  .object({
+    id: z.string().uuid().optional(),
+    userId: z.string().uuid().optional(),
+    username: z.string().min(1).optional(),
+    email: z.string().email(),
+    role: UserRoleSchema.optional(),
+    avatar_url: z.string().url().nullable().optional(),
+    // Legacy compatibility while the backend/mocks converge on username.
+    display_name: z.string().optional(),
+  })
+  .passthrough();
+
+export const AuthCurrentUserResponseSchema = AuthCurrentUserResponseRawSchema.transform((response) => {
+  const id = response.id ?? response.userId;
+  if (!id) {
+    throw new Error('Invalid current user response');
+  }
+
+  return {
+    id,
+    username: response.username,
+    email: response.email,
+    role: response.role,
+    avatar_url: response.avatar_url ?? null,
+    display_name: response.display_name,
+  };
 });
 export type AuthCurrentUser = z.infer<typeof AuthCurrentUserResponseSchema>;
 
@@ -190,7 +211,14 @@ export const AuthLoginResponseSchema = AuthSessionEnvelopeSchema.transform(norma
 export async function loginRequest(body: AuthLoginRequest): Promise<AuthLoginResponse> {
   const parsed = AuthLoginRequestSchema.parse(body);
   try {
-    const response = await apiClient.post('auth/login', { json: parsed }).json();
+    const response = await apiClient.post('auth/login', {
+      json: {
+        email: parsed.email,
+        password: parsed.password,
+        remember: parsed.remember,
+        initialIntent: parsed.initial_intent ?? 'athlete',
+      },
+    }).json();
     return AuthLoginResponseSchema.parse(response);
   } catch (error) {
     throw await normalizeApiError(error);

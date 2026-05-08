@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -20,6 +21,7 @@ import {
   loginRequest,
   ssoStartRequest,
 } from '@/lib/api/contracts/auth.contract';
+import { AUTH_ME_QUERY_KEY } from '@/lib/api/queries/auth-me.query';
 import { useAuthStore } from '@/lib/auth/store';
 
 // CMP-R01.C01-AUTH-LoginForm — covers R002.C001..C007 redesign:
@@ -80,6 +82,7 @@ function getErrorMessage(state: LoginErrorState): { title: string; body: string 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const login = useAuthStore((s) => s.login);
   const [submitting, setSubmitting] = useState(false);
   const [ssoLoading, setSsoLoading] = useState<'google' | 'apple' | null>(null);
@@ -128,9 +131,11 @@ export function LoginForm() {
         return;
       }
       login(values.email, response.access_token, response.session_id);
+      if (response.user) {
+        queryClient.setQueryData(AUTH_ME_QUERY_KEY, response.user);
+      }
       const from = searchParams.get('from') ?? '/inicio';
       router.push(from);
-      router.refresh();
     } catch (error) {
       const apiError = await normalizeApiError(error);
       const details = apiError.details as { attempts?: number; max_attempts?: number } | undefined;

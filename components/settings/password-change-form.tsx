@@ -10,10 +10,10 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { PasswordField } from '@/components/ui/password-field';
+import { normalizeApiError } from '@/lib/api/api-error';
 import {
   ChangePasswordRequestSchema,
   changePasswordRequest,
-  revokeOtherSessions,
 } from '@/lib/api/contracts/account.contract';
 import { SettingsCard } from './settings-shell';
 
@@ -68,7 +68,6 @@ export function PasswordChangeForm() {
   const [submitting, setSubmitting] = useState(false);
   const [errorKind, setErrorKind] = useState<ErrorKind | null>(null);
   const [success, setSuccess] = useState<{ revoked: number } | null>(null);
-  const [revokeOthers, setRevokeOthers] = useState(true);
 
   const {
     register,
@@ -108,28 +107,14 @@ export function PasswordChangeForm() {
 
     try {
       const response = await changePasswordRequest(values);
-      let totalRevoked = response.sessions_invalidated;
-
-      // Si el usuario marcó la opción → llamar revoke-others para cubrir el resto.
-      // (El endpoint change-password ya invalida sesiones por defecto en el backend real;
-      // aquí lo replicamos explícitamente desde MSW para dar feedback exacto.)
-      if (revokeOthers) {
-        try {
-          const r = await revokeOtherSessions();
-          totalRevoked = Math.max(totalRevoked, r.revoked);
-        } catch {
-          /* opcional, no bloquea */
-        }
-      }
-
-      setSuccess({ revoked: totalRevoked });
+      setSuccess({ revoked: response.sessions_invalidated });
       reset({ current_password: '', new_password: '', new_password_confirm: '' });
       // Auto-ocultar el banner success tras 6s.
       setTimeout(() => setSuccess(null), 6000);
     } catch (error) {
-      const message = (error as { message?: string })?.message ?? '';
-      if (message.includes('401')) setErrorKind('invalid_credentials');
-      else if (message.includes('400')) setErrorKind('weak');
+      const apiError = await normalizeApiError(error);
+      if (apiError.code === 'invalid_credentials') setErrorKind('invalid_credentials');
+      else if (apiError.code === 'password_invalid') setErrorKind('weak');
       else setErrorKind('generic');
     } finally {
       setSubmitting(false);
@@ -236,19 +221,6 @@ export function PasswordChangeForm() {
             {...register('new_password_confirm')}
           />
         </FormField>
-
-        <label className="-mt-1 flex items-start gap-2.5 text-[12.5px] leading-[1.5] text-[color:var(--color-text-muted)]">
-          <input
-            type="checkbox"
-            checked={revokeOthers}
-            onChange={(e) => setRevokeOthers(e.target.checked)}
-            className="mt-0.5 h-4 w-4 cursor-pointer accent-[color:var(--color-primary)]"
-          />
-          <span>
-            <strong className="text-[color:var(--color-text)]">Cerrar sesión en otros dispositivos.</strong> Recomendado.
-            Tendrás que iniciar sesión de nuevo donde estés conectado.
-          </span>
-        </label>
 
         <div className="-mt-1 flex items-center justify-end gap-2">
           <Button

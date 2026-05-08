@@ -4,31 +4,41 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, type IconName } from '@/components/ui/icon';
+import type { AuthCurrentUser } from '@/lib/api/contracts/auth.contract';
+import type { UserProfile } from '@/lib/api/contracts/account.contract';
 import { NAV, NAV_ICON_COLORS, type NavItem, type NavLeaf, type NavSection } from '@/lib/nav/config';
 import { cn } from '@/lib/utils/cn';
 
 interface SidebarProps {
+  authUser: AuthCurrentUser | null;
+  profile: UserProfile | null;
   onOpenAvMenu: (anchor: HTMLElement) => void;
 }
 
-// CMP-R06-NAV-Sidebar — brand-aligned (signature variant): navy #1e3575 + teal color:var(--color-accent).
-// Soporta modo colapsado (icon-only) persistido en localStorage. El toggle vive como
-// botón flotante en el borde derecho, siempre visible (también en estado colapsado).
-
 const COLLAPSE_KEY = 'tv_sidebar_collapsed';
 
-export function Sidebar({ onOpenAvMenu }: SidebarProps) {
+export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-
   const [collapsed, setCollapsed] = useState(false);
+  const avRef = useRef<HTMLButtonElement>(null);
+  const displayName = authUser?.username?.trim() || authUser?.email?.trim() || authUser?.display_name?.trim() || 'Usuario';
+  const email = authUser?.email ?? '';
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() || displayName.slice(0, 2).toUpperCase() || 'TV';
 
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem(COLLAPSE_KEY);
       if (stored === 'true') setCollapsed(true);
     } catch {
-      /* localStorage indisponible */
+      /* ignore */
     }
   }, []);
 
@@ -67,11 +77,6 @@ export function Sidebar({ onOpenAvMenu }: SidebarProps) {
     }
   }, [pathname]);
 
-  const toggle = (id: string) =>
-    setExpanded((e) => (e.includes(id) ? e.filter((x) => x !== id) : [...e, id]));
-
-  const avRef = useRef<HTMLButtonElement>(null);
-
   return (
     <aside
       className={cn(
@@ -82,7 +87,6 @@ export function Sidebar({ onOpenAvMenu }: SidebarProps) {
       data-component-id="CMP-R06-NAV-Sidebar"
       data-collapsed={collapsed ? 'true' : 'false'}
     >
-      {/* Toggle colapsar/expandir — siempre visible (incluso en modo colapsado) */}
       <button
         type="button"
         onClick={toggleCollapsed}
@@ -100,7 +104,6 @@ export function Sidebar({ onOpenAvMenu }: SidebarProps) {
         />
       </button>
 
-      {/* Brand header */}
       <div
         className={cn(
           'mb-2 flex items-center pb-3',
@@ -110,8 +113,7 @@ export function Sidebar({ onOpenAvMenu }: SidebarProps) {
         <div
           className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] text-[12px] font-extrabold tracking-tight text-white shadow-[var(--shadow-md)]"
           style={{
-            background:
-              'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+            background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
           }}
         >
           <span className="relative z-10">TV</span>
@@ -139,19 +141,17 @@ export function Sidebar({ onOpenAvMenu }: SidebarProps) {
               <NavItemRow
                 key={it.id}
                 item={it}
-                section={sec}
                 pathname={pathname}
                 expanded={expanded.includes(it.id)}
                 collapsed={collapsed}
-                onToggle={() => toggle(it.id)}
-                onNavigate={(r) => router.push(r)}
+                onToggle={() => setExpanded((e) => (e.includes(it.id) ? e.filter((x) => x !== it.id) : [...e, it.id]))}
+                onNavigate={(route) => router.push(route)}
               />
             ))}
           </div>
         ))}
       </nav>
 
-      {/* User trigger */}
       <div
         className={cn(
           'mt-2.5 border-t border-[color:var(--color-border)] pt-2.5',
@@ -162,21 +162,28 @@ export function Sidebar({ onOpenAvMenu }: SidebarProps) {
           type="button"
           ref={avRef}
           onClick={() => avRef.current && onOpenAvMenu(avRef.current)}
+          title={displayName}
           className={cn(
             'group flex items-center rounded-xl text-left transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)]',
             collapsed ? 'p-1' : 'w-full gap-2.5 p-1.5',
           )}
-          title={collapsed ? 'Martí Verdejo · Plan Gratuito' : undefined}
           data-component-id="CMP-R06-NAV-UserTrigger"
         >
           <div
             className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full text-[13px] font-bold text-white shadow-[var(--shadow-md)] ring-2 ring-[color:var(--color-surface)]"
             style={{
-              background:
-                'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+              background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
             }}
           >
-            <span className="relative z-10">MV</span>
+            {profile?.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt={displayName}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              <span className="relative z-10">{initials}</span>
+            )}
             <span
               className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-[color:var(--color-accent)] ring-2 ring-[color:var(--color-surface)]"
               aria-hidden="true"
@@ -186,10 +193,10 @@ export function Sidebar({ onOpenAvMenu }: SidebarProps) {
             <>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="truncate text-[13.5px] font-semibold text-[color:var(--color-text)]">
-                  Martí Verdejo
+                  {displayName}
                 </div>
-                <div className="font-mono text-[10.5px] tracking-[0.04em] text-[color:var(--color-text-faint)]">
-                  Plan Gratuito
+                <div className="truncate font-mono text-[10.5px] tracking-[0.04em] text-[color:var(--color-text-faint)]">
+                  {email}
                 </div>
               </div>
               <Icon
@@ -239,7 +246,6 @@ function SectionHeader({ section, collapsed }: { section: NavSection; collapsed:
 
 interface NavItemRowProps {
   item: NavItem;
-  section: NavSection;
   pathname: string;
   expanded: boolean;
   collapsed: boolean;
@@ -247,15 +253,7 @@ interface NavItemRowProps {
   onNavigate: (route: string) => void;
 }
 
-function NavItemRow({
-  item,
-  section: _section,
-  pathname,
-  expanded,
-  collapsed,
-  onToggle,
-  onNavigate,
-}: NavItemRowProps) {
+function NavItemRow({ item, pathname, expanded, collapsed, onToggle, onNavigate }: NavItemRowProps) {
   const isActive = pathname === item.route;
   const hasChildren = !!item.children?.length;
   const childActive = hasChildren && !!item.children?.some((c) => pathname.startsWith(c.route));
@@ -264,7 +262,6 @@ function NavItemRow({
 
   function handleClick() {
     if (collapsed) {
-      // En modo icon-only: navegar directo (al item o al primer hijo si tiene children)
       if (hasChildren) onNavigate(item.children![0]!.route);
       else onNavigate(item.route);
       return;
@@ -272,9 +269,9 @@ function NavItemRow({
     if (hasChildren) {
       onToggle();
       if (!expanded && !childActive) onNavigate(item.children![0]!.route);
-    } else {
-      onNavigate(item.route);
+      return;
     }
+    onNavigate(item.route);
   }
 
   return (
@@ -303,9 +300,7 @@ function NavItemRow({
         <span
           className={cn(
             'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-150',
-            headerActive
-              ? 'shadow-[var(--shadow-md)]'
-              : 'group-hover:scale-[1.05]',
+            headerActive ? 'shadow-[var(--shadow-md)]' : 'group-hover:scale-[1.05]',
           )}
           style={{ background: `${tint}14`, color: tint }}
         >
@@ -337,7 +332,6 @@ function NavItemRow({
             )}
           </>
         )}
-        {/* Indicador de active en modo colapsado */}
         {collapsed && headerActive && (
           <span
             className="absolute right-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-l-full bg-[color:var(--color-primary)]"

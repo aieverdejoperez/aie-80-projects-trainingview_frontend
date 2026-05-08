@@ -3,21 +3,33 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
+import type { AuthCurrentUser } from '@/lib/api/contracts/auth.contract';
+import type { UserProfile } from '@/lib/api/contracts/account.contract';
 import { useAuthStore } from '@/lib/auth/store';
 import { cn } from '@/lib/utils/cn';
 
-// CMP-R06-FLOAT-AvatarMenu — profile dropdown with settings + logout.
-
 interface AvatarMenuProps {
+  authUser: AuthCurrentUser | null;
+  profile: UserProfile | null;
   anchor: HTMLElement | null;
   onClose: () => void;
 }
 
-export function AvatarMenu({ anchor, onClose }: AvatarMenuProps) {
+export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuProps) {
   const router = useRouter();
   const logout = useAuthStore((s) => s.logout);
   const menuRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ top: 0, left: 0 });
+  const displayName = authUser?.username?.trim() || authUser?.email?.trim() || authUser?.display_name?.trim() || 'Usuario';
+  const email = authUser?.email ?? '';
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() || displayName.slice(0, 2).toUpperCase() || 'TV';
 
   useEffect(() => {
     if (!anchor) return;
@@ -34,11 +46,7 @@ export function AvatarMenu({ anchor, onClose }: AvatarMenuProps) {
     if (!anchor) return;
     function onDoc(e: MouseEvent) {
       const target = e.target as Node | null;
-      if (
-        target &&
-        !menuRef.current?.contains(target) &&
-        !anchor?.contains(target)
-      ) {
+      if (target && !menuRef.current?.contains(target) && !anchor?.contains(target)) {
         onClose();
       }
     }
@@ -61,8 +69,6 @@ export function AvatarMenu({ anchor, onClose }: AvatarMenuProps) {
   function handleLogout() {
     logout();
     onClose();
-    // Use server-side /logout route to guarantee cookie is cleared before
-    // the Landing renders (client-side cookie clear can race with middleware).
     window.location.href = '/logout';
   }
 
@@ -73,25 +79,29 @@ export function AvatarMenu({ anchor, onClose }: AvatarMenuProps) {
       ref={menuRef}
       role="dialog"
       aria-label="Menú de usuario"
-      className={cn(
-        'fixed z-[120] w-[260px] overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xl',
-      )}
+      className={cn('fixed z-[120] w-[260px] overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xl')}
       style={{ top: pos.top, left: pos.left }}
       data-component-id="CMP-R06-FLOAT-AvatarMenu"
     >
       <div className="flex items-center gap-3 border-b border-[color:var(--color-border)] p-4">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[image:linear-gradient(135deg,var(--color-primary),var(--color-primary-deep))] text-[15px] font-bold text-white">
-          MV
+        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-[image:linear-gradient(135deg,var(--color-primary),var(--color-primary-deep))] text-[15px] font-bold text-white">
+          {profile?.avatar_url ? (
+            <img src={profile.avatar_url} alt={displayName} className="h-full w-full rounded-full object-cover" />
+          ) : (
+            initials
+          )}
         </div>
-        <div className="flex flex-col gap-0.5">
-          <div className="text-[14px] font-semibold">Martí Verdejo</div>
-          <div className="text-[12px] text-[color:var(--color-text-faint)]">
-            marti@trainingview.dev
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="truncate text-[14px] font-semibold text-[color:var(--color-text-strong)]">
+            {displayName}
+          </div>
+          <div className="truncate text-[12px] text-[color:var(--color-text-faint)]">
+            {email}
           </div>
         </div>
       </div>
       <ul className="p-1.5">
-        <MenuRow icon="profile" label="Ver mi perfil" onClick={() => go('/perfil/marti-verdejo')} />
+        <MenuRow icon="profile" label="Ver mi perfil" onClick={() => go(profile?.handle ? `/perfil/${profile.handle}` : '/settings/perfil')} />
         <MenuRow icon="cog" label="Configuración" onClick={() => go('/settings/perfil')} />
         <MenuRow icon="switch" label="Cambiar contexto" onClick={() => go('/settings/suscripcion')} />
         <MenuRow icon="help" label="Centro de ayuda" onClick={() => go('/soporte')} />

@@ -128,7 +128,7 @@ export const accountHandlers = [
       return HttpResponse.json({ error: 'invalid_credentials' }, { status: 401 });
     }
     if (body.new_password.length < 8) {
-      return HttpResponse.json({ error: 'weak_password' }, { status: 400 });
+      return HttpResponse.json({ error: 'password_invalid' }, { status: 400 });
     }
     return HttpResponse.json({ ok: true, sessions_invalidated: 2 });
   }),

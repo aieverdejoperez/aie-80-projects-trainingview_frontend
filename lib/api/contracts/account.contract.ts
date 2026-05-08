@@ -19,25 +19,80 @@ import { AuthCurrentUserResponseSchema } from './auth.contract';
 // API-GET-users-me  · API-PATCH-users-me   (R047 — Perfil)
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const UserProfileSchema = z.object({
-  id: z.string().uuid(),
-  email: z.string().email(),
-  email_verified: z.boolean(),
-  first_name: z.string().min(0).max(40),
-  last_name: z.string().min(0).max(40),
-  display_name: z.string(),
-  handle: z.string().regex(/^[a-z0-9_-]{3,30}$/),
-  avatar_url: z.string().url().nullable(),
-  bio: z.string().max(500),
-  date_of_birth: z.string().nullable(),
-  city: z.string().max(80),
-  country: z.string().length(2).nullable(),
-  timezone: z.string(),
-  locale: z.string().min(2).max(8),
-  oauth_provider: z.enum(['google', 'apple', 'microsoft']).nullable(),
-  is_minor: z.boolean(),
-  two_factor_enabled: z.boolean(),
-  created_at: z.string().datetime(),
+const UserProfileRawSchema = z
+  .object({
+    id: z.string().uuid().optional(),
+    userId: z.string().uuid().optional(),
+    email: z.string().email().optional(),
+    emailVerified: z.boolean().optional(),
+    email_verified: z.boolean().optional(),
+    firstName: z.string().min(0).max(40).optional(),
+    first_name: z.string().min(0).max(40).optional(),
+    lastName: z.string().min(0).max(40).optional(),
+    last_name: z.string().min(0).max(40).optional(),
+    displayName: z.string().optional(),
+    display_name: z.string().optional(),
+    handle: z.string().optional(),
+    avatarUrl: z.string().url().nullable().optional(),
+    avatar_url: z.string().url().nullable().optional(),
+    bio: z.string().max(500).optional(),
+    phone: z.string().max(24).nullable().optional(),
+    birthDate: z.string().nullable().optional(),
+    birth_date: z.string().nullable().optional(),
+    dateOfBirth: z.string().nullable().optional(),
+    date_of_birth: z.string().nullable().optional(),
+    city: z.string().max(80).optional(),
+    country: z.string().length(2).nullable().optional(),
+    timeZone: z.string().optional(),
+    timezone: z.string().optional(),
+    locale: z.string().min(2).max(8).optional(),
+    oauthProvider: z.enum(['google', 'apple', 'microsoft']).nullable().optional(),
+    oauth_provider: z.enum(['google', 'apple', 'microsoft']).nullable().optional(),
+    isMinor: z.boolean().optional(),
+    is_minor: z.boolean().optional(),
+    twoFactorEnabled: z.boolean().optional(),
+    two_factor_enabled: z.boolean().optional(),
+    createdAt: z.string().datetime().optional(),
+    created_at: z.string().datetime().optional(),
+    sports: z.array(z.unknown()).optional(),
+  })
+  .passthrough();
+
+export const UserProfileSchema = UserProfileRawSchema.transform((response) => {
+  const id = response.id ?? response.userId;
+  if (!id) {
+    throw new Error('Invalid profile response');
+  }
+
+  const firstName = response.firstName ?? response.first_name ?? '';
+  const lastName = response.lastName ?? response.last_name ?? '';
+  const displayName = response.displayName ?? response.display_name ?? `${firstName} ${lastName}`.trim();
+  const email = response.email ?? '';
+  const timeZone = response.timeZone ?? response.timezone ?? 'Europe/Madrid';
+
+  return {
+    id,
+    email,
+    email_verified: response.emailVerified ?? response.email_verified ?? false,
+    first_name: firstName,
+    last_name: lastName,
+    display_name: displayName || email,
+    handle: response.handle ?? '',
+    avatar_url: response.avatarUrl ?? response.avatar_url ?? null,
+    bio: response.bio ?? '',
+    phone: response.phone ?? null,
+    date_of_birth:
+      response.birthDate ?? response.birth_date ?? response.dateOfBirth ?? response.date_of_birth ?? null,
+    city: response.city ?? '',
+    country: response.country ?? null,
+    timezone: timeZone,
+    locale: response.locale ?? 'es-ES',
+    oauth_provider: response.oauthProvider ?? response.oauth_provider ?? null,
+    is_minor: response.isMinor ?? response.is_minor ?? false,
+    two_factor_enabled: response.twoFactorEnabled ?? response.two_factor_enabled ?? false,
+    created_at: response.createdAt ?? response.created_at ?? new Date(0).toISOString(),
+    sports: response.sports ?? [],
+  };
 });
 export type UserProfile = z.infer<typeof UserProfileSchema>;
 
@@ -133,7 +188,12 @@ export async function changePasswordRequest(
   body: ChangePasswordRequest,
 ): Promise<ChangePasswordResponse> {
   const parsed = ChangePasswordRequestSchema.parse(body);
-  const response = await apiClient.post('auth/change-password', { json: parsed }).json();
+  const response = await apiClient.post('auth/change-password', {
+    json: {
+      currentPassword: parsed.current_password,
+      newPassword: parsed.new_password,
+    },
+  }).json();
   return ChangePasswordResponseSchema.parse(response);
 }
 

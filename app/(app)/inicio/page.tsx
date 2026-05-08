@@ -1,12 +1,18 @@
+'use client';
+
 import { StatCard } from '@/components/dashboard/stat-card';
 import { WidgetCard } from '@/components/dashboard/widget-card';
 import { Icon } from '@/components/ui/icon';
+import { getProfileFullName, useMeProfileQuery } from '@/lib/api/queries/me-profile.query';
 
 // PAGE-R007-home-default — Home/Dashboard. Fase 2 migration from bundle.
 // Widget data is still placeholder; will be wired to API contracts in Fase 4+.
 // Route: /inicio (post-auth). Public landing lives in app/(landing)/page.tsx at /.
 
 export default function HomePage() {
+  const { data: profile } = useMeProfileQuery();
+  const greetingName = getProfileFullName(profile);
+
   return (
     <div data-page-id="PAGE-R07-home-default" data-figma-frame="R07">
       <header className="mb-8 flex flex-col gap-3.5">
@@ -22,7 +28,7 @@ export default function HomePage() {
           className="font-[family-name:var(--font-display)] text-[52px] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--color-text-strong)]"
           style={{ textTransform: 'var(--display-transform)' as 'none' }}
         >
-          Bienvenido de nuevo, Martí
+          Bienvenido de nuevo, {greetingName}
         </h2>
         <p className="max-w-[640px] text-[15px] leading-[1.6] text-[color:var(--color-text-muted)]">
           Tu panel personal. Últimas métricas, sesiones planificadas y notificaciones del equipo.

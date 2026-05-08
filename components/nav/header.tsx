@@ -4,8 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { ThemePicker } from '@/components/nav/theme-picker';
+import type { AuthCurrentUser } from '@/lib/api/contracts/auth.contract';
+import type { UserProfile } from '@/lib/api/contracts/account.contract';
 
 interface HeaderProps {
+  authUser: AuthCurrentUser | null;
+  profile: UserProfile | null;
   crumb: string;
   title: string;
   onOpenSearch: () => void;
@@ -13,11 +17,28 @@ interface HeaderProps {
   onOpenAvMenu: (anchor: HTMLElement) => void;
 }
 
-// CMP-R06-NAV-Header — global header with breadcrumb, search trigger, actions.
+// CMP-R06-NAV-Header â€” global header with breadcrumb, search trigger, actions.
 
-export function Header({ crumb, title, onOpenSearch, onOpenNotif, onOpenAvMenu }: HeaderProps) {
+export function Header({
+  authUser,
+  profile,
+  crumb: _crumb,
+  title,
+  onOpenSearch,
+  onOpenNotif,
+  onOpenAvMenu,
+}: HeaderProps) {
   const router = useRouter();
   const avRef = useRef<HTMLButtonElement>(null);
+  const displayName = authUser?.username?.trim() || authUser?.email?.trim() || authUser?.display_name?.trim() || 'Usuario';
+  const email = authUser?.email ?? '';
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || displayName.slice(0, 2).toUpperCase() || 'TV';
 
   return (
     <header
@@ -47,14 +68,14 @@ export function Header({ crumb, title, onOpenSearch, onOpenNotif, onOpenAvMenu }
           className="text-[color:var(--color-text-muted)] transition-colors group-hover:text-[color:var(--color-primary)]"
         />
         <span className="flex-1 text-left text-[13.5px] text-[color:var(--color-text-faint)]">
-          Buscar sesiones, atletas, rutas, eventos…
+          Buscar sesiones, atletas, rutas, eventosâ€¦
         </span>
         <span
           className="flex h-7 shrink-0 items-center gap-1 rounded-full bg-[color:var(--color-surface)] px-2 ring-1 ring-[color:var(--color-border)]"
           aria-hidden="true"
         >
           <kbd className="inline-flex h-3.5 w-3.5 items-center justify-center font-mono text-[12px] font-semibold leading-none text-[color:var(--color-text-muted)]">
-            ⌘
+            âŒ˜
           </kbd>
           <span className="h-3 w-px bg-[color:var(--color-border)]" />
           <kbd className="inline-flex h-3.5 w-3.5 items-center justify-center font-mono text-[11px] font-semibold leading-none text-[color:var(--color-text-muted)]">
@@ -104,14 +125,34 @@ export function Header({ crumb, title, onOpenSearch, onOpenNotif, onOpenAvMenu }
           type="button"
           onClick={() => avRef.current && onOpenAvMenu(avRef.current)}
           aria-label="Menú de usuario"
-          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[color:var(--color-surface)] text-[13px] font-bold text-white shadow-[0_0_0_1px_var(--color-border)]"
-          style={{
-            background:
-              'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
-          }}
+          className="flex min-h-10 items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 pr-3 text-left transition hover:bg-[color:var(--color-surface)]"
           data-component-id="CMP-R06-HEADER-UserTrigger"
         >
-          MV
+          <span
+            className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12px] font-bold text-white shadow-[0_0_0_1px_var(--color-border)]"
+            style={{
+              background:
+                'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+            }}
+          >
+            {profile?.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt={displayName}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              initials
+            )}
+          </span>
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+              {displayName}
+            </span>
+            <span className="truncate text-[11px] text-[color:var(--color-text-faint)]">
+              {email}
+            </span>
+          </span>
         </button>
       </div>
     </header>
