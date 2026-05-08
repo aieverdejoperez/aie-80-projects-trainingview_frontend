@@ -1,10 +1,10 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock, Mail, User } from 'lucide-react';
+import { Check, Lock, Mail, User } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Alert } from '@/components/ui/alert';
@@ -18,6 +18,7 @@ import {
   ssoStartRequest,
 } from '@/lib/api/contracts/auth.contract';
 import { normalizeApiError } from '@/lib/api/api-error';
+import { checkEmailStatus, type EmailStatus } from '@/lib/api/contracts/account.contract';
 import { useLocale } from '@/lib/i18n/provider';
 import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
 import { useDict } from '@/lib/i18n/provider';
@@ -71,6 +72,11 @@ export function RegisterStep1() {
   const [ssoLoading, setSsoLoading] = useState<SocialProvider | null>(null);
   const [errorKind, setErrorKind] = useState<'email_exists' | 'generic' | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Estado del email onBlur (3 colores · §2.2 SÍNTESIS)
+  const [emailStatus, setEmailStatus] = useState<
+    null | { status: EmailStatus['status']; checking: false } | { status: null; checking: true }
+  >(null);
+  const emailCheckSeq = useRef(0);
 
   const {
     register,
@@ -99,6 +105,24 @@ export function RegisterStep1() {
   }, [searchParams]);
 
   const passwordValue = watch('password');
+
+  async function handleEmailBlur(value: string) {
+    const trimmed = value.trim().toLowerCase();
+    if (!trimmed || !/^\S+@\S+\.\S+$/.test(trimmed)) {
+      setEmailStatus(null);
+      return;
+    }
+    const seq = ++emailCheckSeq.current;
+    setEmailStatus({ status: null, checking: true });
+    try {
+      const res = await checkEmailStatus(trimmed);
+      if (seq !== emailCheckSeq.current) return; // descarta respuestas obsoletas
+      setEmailStatus({ status: res.status, checking: false });
+    } catch {
+      if (seq !== emailCheckSeq.current) return;
+      setEmailStatus(null);
+    }
+  }
 
   async function onSubmit(values: FormValues) {
     setSubmitting(true);
@@ -151,6 +175,10 @@ export function RegisterStep1() {
       }
 
       if (apiError.code === 'duplicate_email' || apiError.status === 409 || apiError.code === 'email_already_registered') {
+        if (emailStatus?.status === 'pending_verification') {
+          router.push(`/register/verify?email=${encodeURIComponent(values.email)}`);
+          return;
+        }
         setErrorKind('email_exists');
         return;
       }
@@ -328,7 +356,7 @@ export function RegisterStep1() {
           )}
         </div>
 
-        {/* EMAIL */}
+        {/* EMAIL — onBlur 3 estados · §2.2 SÍNTESIS */}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="reg-email" className="text-[12px] font-semibold text-[color:var(--color-text)]">
             {t.step1.email_label}
@@ -339,26 +367,83 @@ export function RegisterStep1() {
               className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[color:var(--color-text-muted)]"
               aria-hidden="true"
             />
+            {emailStatus && !emailStatus.checking && emailStatus.status === 'available' && (
+              <Check
+                size={16}
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#16a34a]"
+                aria-hidden="true"
+              />
+            )}
             <input
               id="reg-email"
               type="email"
               autoComplete="email"
               placeholder={t.step1.email_placeholder}
               aria-invalid={!!errors.email || undefined}
-              aria-describedby={errors.email ? 'reg-email-error' : undefined}
+              aria-describedby={
+                errors.email ? 'reg-email-error' : emailStatus ? 'reg-email-status' : undefined
+              }
               className={cn(
-                'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pl-10 pr-3.5 text-[15px] outline-none transition',
+                'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pl-10 pr-10 text-[15px] outline-none transition',
                 'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
+                emailStatus?.status === 'available' &&
+                  'border-[#16a34a] focus:border-[#16a34a] focus:ring-[rgb(220,252,231)]',
+                emailStatus?.status === 'pending_verification' &&
+                  'border-[#d97706] focus:border-[#d97706] focus:ring-[rgb(254,243,199)]',
+                emailStatus?.status === 'registered' &&
+                  'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)] focus:ring-[color-mix(in_oklch,var(--color-danger)_20%,transparent)]',
                 errors.email &&
                   'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)] focus:ring-[color-mix(in_oklch,var(--color-danger)_20%,transparent)]',
               )}
               data-component-id="CMP-R002.C006-AUTH-EmailField"
-              {...register('email')}
+              data-email-status={emailStatus?.status ?? undefined}
+              {...register('email', {
+                onBlur: (e) => handleEmailBlur(e.target.value),
+                onChange: () => {
+                  if (emailStatus) setEmailStatus(null);
+                },
+              })}
             />
           </div>
           {errors.email && (
             <span id="reg-email-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
               {t.step1.email_invalid}
+            </span>
+          )}
+          {!errors.email && emailStatus?.status === 'available' && (
+            <span id="reg-email-status" className="text-[11px] font-medium text-[#16a34a]">
+              Email disponible · puedes continuar.
+            </span>
+          )}
+          {!errors.email && emailStatus?.status === 'pending_verification' && (
+            <div
+              id="reg-email-status"
+              className="flex items-center gap-2 text-[11px] font-medium text-[#92400e]"
+            >
+              <span>Ya empezaste el registro pero falta validar el email.</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const v = (document.getElementById('reg-email') as HTMLInputElement)?.value;
+                  if (v) router.push(`/register/verify?email=${encodeURIComponent(v)}`);
+                }}
+                className="font-semibold text-[#92400e] underline-offset-4 hover:underline"
+              >
+                Completar validación →
+              </button>
+            </div>
+          )}
+          {!errors.email && emailStatus?.status === 'registered' && (
+            <span id="reg-email-status" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+              Este email ya tiene cuenta.{' '}
+              <Link href="/login" className="font-semibold underline-offset-4 hover:underline">
+                Inicia sesión →
+              </Link>
+            </span>
+          )}
+          {emailStatus?.checking && (
+            <span id="reg-email-status" className="text-[11px] text-[color:var(--color-text-muted)]">
+              Comprobando…
             </span>
           )}
         </div>

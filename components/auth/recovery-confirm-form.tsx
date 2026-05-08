@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { PasswordField } from '@/components/ui/password-field';
+import { normalizeApiError } from '@/lib/api/api-error';
 import {
   AuthRecoveryConfirmRequestSchema,
   type AuthRecoveryConfirmRequest,
@@ -45,6 +47,7 @@ export function RecoveryConfirmForm() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<AuthRecoveryConfirmRequest>({
     resolver: zodResolver(AuthRecoveryConfirmRequestSchema),
@@ -64,8 +67,8 @@ export function RecoveryConfirmForm() {
       router.push('/login');
       router.refresh();
     } catch (error) {
-      const message = (error as { message?: string })?.message ?? '';
-      if (message.includes('invalid_recovery_secret') || message.includes('400')) {
+      const apiError = await normalizeApiError(error);
+      if (apiError.code === 'invalid_recovery_secret' || apiError.status === 400) {
         setErrorKind('invalid_secret');
       } else {
         setErrorKind('generic');
@@ -76,6 +79,7 @@ export function RecoveryConfirmForm() {
   }
 
   const err = errorKind && errorCopy(errorKind);
+  const newPwd = watch('new_password');
 
   return (
     <form
@@ -131,9 +135,14 @@ export function RecoveryConfirmForm() {
           id="new-password"
           autoComplete="new-password"
           invalid={!!errors.new_password}
+          leadingIcon={<Lock size={16} aria-hidden="true" />}
           {...register('new_password')}
         />
       </FormField>
+
+      <div className="text-[12px] text-[color:var(--color-text-muted)]">
+        Fortaleza actual: <span className="font-semibold text-[color:var(--color-text-strong)]">{newPwd.length}</span> caracteres
+      </div>
 
       <FormField
         label="Confirma la contraseña"
@@ -145,6 +154,7 @@ export function RecoveryConfirmForm() {
           id="new-password-confirm"
           autoComplete="new-password"
           invalid={!!errors.new_password_confirm}
+          leadingIcon={<Lock size={16} aria-hidden="true" />}
           {...register('new_password_confirm')}
         />
       </FormField>

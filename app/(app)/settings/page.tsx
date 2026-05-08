@@ -1,17 +1,12 @@
-import { StubPage } from '@/components/dashboard/stub-page';
+import { redirect } from 'next/navigation';
+
+// PAGE-R047-settings-hub — la entrada raíz redirige a Perfil (sección por defecto).
+// El "hub" visual es el sidebar que SettingsShell renderiza alrededor.
 
 export const metadata = {
-  title: 'Configuracion · TrainingView',
+  title: 'Configuración · TrainingView',
 };
 
 export default function Page() {
-  return (
-    <StubPage
-      frameId="R047"
-      title="Configuracion"
-      subtitle="Perfil, privacidad, notifs, integraciones, suscripcion, preferencias."
-      icon="cog"
-      phase="Fase 5"
-    />
-  );
+  redirect('/settings/perfil');
 }

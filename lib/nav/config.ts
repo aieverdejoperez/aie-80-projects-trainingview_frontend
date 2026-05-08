@@ -138,6 +138,7 @@ export const NAV: NavSection[] = [
 
 export const SETTINGS_NAV: NavLeaf[] = [
   { id: 'perfil', label: 'Perfil', icon: 'profile', route: '/settings/perfil', rId: 'R047' },
+  { id: 'seguridad', label: 'Seguridad', icon: 'shield', route: '/settings/seguridad', rId: 'R24.C02' },
   { id: 'privacidad', label: 'Privacidad', icon: 'privacy', route: '/settings/privacidad', rId: 'R048' },
   { id: 'notificaciones', label: 'Notificaciones', icon: 'bell', route: '/settings/notificaciones', rId: 'R049' },
   { id: 'integraciones', label: 'Integraciones', icon: 'plug', route: '/settings/integraciones', rId: 'R050' },

@@ -1,0 +1,9 @@
+{
+  "_mock_id": "MOCK-users-me-notifications",
+  "workout_reminders": { "push": true, "email": false, "sms": false },
+  "social_interactions": { "push": true, "email": true, "sms": false },
+  "coach_messages": { "push": true, "email": true, "sms": false },
+  "marketing": { "push": false, "email": false, "sms": false },
+  "security_alerts": { "push": true, "email": true, "sms": true },
+  "product_updates": { "push": false, "email": true, "sms": false }
+}

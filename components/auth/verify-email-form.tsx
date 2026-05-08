@@ -44,9 +44,11 @@ export function VerifyEmailForm() {
       router.refresh();
     } catch (err) {
       const apiError = await normalizeApiError(err);
-      setError(apiError.status === 410 || apiError.code === 'code_expired' || apiError.code === 'token_expired'
-        ? 'Código caducado. Solicita uno nuevo.'
-        : apiError.message || 'Código incorrecto o caducado. Revisa tu email.');
+      setError(
+        apiError.status === 410 || apiError.code === 'code_expired' || apiError.code === 'token_expired'
+          ? 'Código caducado. Solicita uno nuevo.'
+          : apiError.message || 'Código incorrecto o caducado. Revisa tu email.',
+      );
       setCode('');
     } finally {
       setSubmitting(false);
@@ -70,7 +72,7 @@ export function VerifyEmailForm() {
           }
           return prev - 1;
         });
-        }, 1000);
+      }, 1000);
     } catch (err) {
       const apiError = await normalizeApiError(err);
       if (apiError.retryAfterSeconds) {
@@ -95,18 +97,18 @@ export function VerifyEmailForm() {
         </Alert>
       )}
 
-      {resendError && (
-        <Alert tone="danger">
-          {resendError}
-        </Alert>
-      )}
+      {resendError && <Alert tone="danger">{resendError}</Alert>}
 
       <p className="text-center text-[13.5px] text-[color:var(--color-text-muted)]">
         Te hemos enviado un código de 6 dígitos a{' '}
         <span className="font-semibold text-[color:var(--color-text-strong)]">{email}</span>.
       </p>
 
-      {error && <Alert tone="danger">{error}</Alert>}
+      {error && (
+        <Alert tone="danger" title={error.includes('caducado') ? 'Código caducado' : 'Código incorrecto'}>
+          {error}
+        </Alert>
+      )}
 
       <div className="flex justify-center">
         <OtpInput
@@ -125,7 +127,7 @@ export function VerifyEmailForm() {
         disabled={code.length !== 6 || submitting}
         onClick={() => submit(code)}
       >
-        {submitting ? 'Verificando…' : 'Verificar email'}
+        {submitting ? 'Verificando...' : 'Verificar email'}
       </Button>
 
       <div className="flex flex-col items-center gap-1 text-[13px]">

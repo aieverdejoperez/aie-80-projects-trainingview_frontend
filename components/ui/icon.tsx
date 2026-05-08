@@ -118,6 +118,7 @@ const ICON_MAP = {
   // Settings + meta
   profile: User,
   privacy: Shield,
+  shield: Shield,
   bell: Bell,
   plug: Plug,
   star: Star,

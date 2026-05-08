@@ -1,20 +1,12 @@
-import { StubPage } from '@/components/dashboard/stub-page';
+import { ProfileForm } from '@/components/settings/profile-form';
+
+// PAGE-R047-profile · Frame Figma R24.C01
+// Compromiso explícito Pedro+Martí Daily 2026-05-05 (§2.23) → entregable 2026-05-06.
 
 export const metadata = {
   title: 'Perfil · TrainingView',
 };
 
 export default function Page() {
-  return (
-    <StubPage
-      frameId="R047"
-      title="Perfil"
-      subtitle="Datos personales, bio, avatar, handle."
-      icon="profile"
-      phase="Fase 5"
-      artifacts={[
-        'PAGE-R047-Profile',
-      ]}
-    />
-  );
+  return <ProfileForm />;
 }
