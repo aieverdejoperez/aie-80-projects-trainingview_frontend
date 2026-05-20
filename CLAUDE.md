@@ -1,28 +1,150 @@
-> **Memoria unificada · CLAUDE.md raíz como SSoT.**
-> Decisión vinculante 2026-04-25: el contenido completo (identidad, estado, fuentes, protocolo, convenciones, RN, dev frontend, JIRA, estilo, updates globales) vive en `../CLAUDE.md` (raíz del proyecto `Trainingview_2_AIE/`). Este archivo es **solo un puntero** para evitar drift entre las dos copias.
->
-> Cuando se trabaja desde `frontend/` el archivo raíz se carga vía contexto de proyecto. Si algo aquí contradice al raíz → el raíz gana. Si necesitas añadir/cambiar algo durable → edita `../CLAUDE.md` (regla §10 "Updates globales") y deja este puntero intacto.
+# Frontend · TrainingView
 
----
+Single source of truth for engineering decisions in this repository. Workspace-wide rules live in `../CLAUDE.md`; when this file and the root file disagree about a frontend-specific concern, this file wins.
 
-## Anclas rápidas (frontend-specific) — todo el detalle en raíz
+## 1. What this codebase is
 
-- **Stack:** Next.js 15 App Router + TS strict + Tailwind 4 + TanStack Query + Zustand + Zod + MSW + Radix + next-intl. (`../CLAUDE.md` §1)
-- **Repo A (este):** `TrainingView/frontend` rama `destrozos_marti`. Push tras review backend. (`../CLAUDE.md` §2 + §10 doble destino Git 2026-05-01)
-- **Dev server:** http://localhost:3100/
-- **Doctrina API-ready:** sin mocks en componentes; `lib/api/contracts/<r>.contract.ts` con Zod request+response; MSW intercepta. Cambio front↔back = `NEXT_PUBLIC_MOCK_API=false`. (`../CLAUDE.md` §7)
-- **Doctrina componentes:** Tailwind 4 + cva + tokens propios (NO shadcn/ui). 19 themes brand · `applyTheme()` setea CSS vars. (`../CLAUDE.md` §7 + `docs/BRAND_SYSTEM.md`)
-- **Theme-token compliance:** vinculante. NUNCA hex literales / `bg-white` / hardcoded shadows. Usar `var(--color-*)` / `var(--radius-*)` / `var(--shadow-*)`. Pre-commit `npm run tokens:audit` bloquea ERRORs. (`docs/THEME_TOKEN_COMPLIANCE.md`)
-- **Security:** continuo (matchers en sub-tarea) + on-demand (`/security-audit` o `npm run security:audit`). Custom rules `tv-no-inline-mocks` · `tv-cookie-security` · `tv-no-hardcoded-secret` en `semgrep.yml`. (`docs/SECURITY_PROTOCOL.md`)
-- **Routes:** matriz pública/protegida + mock triggers + logout server route en `docs/ROUTES.md`. Logout SIEMPRE → `/logout` → `/?logout=1` → Landing.
-- **JIRA:** proyecto TV (id 10035). Épicas = rutas URL canónicas (Daily 2026-04-29). Detalle `docs/JIRA_TASK_SPEC.md` + `docs/JIRA_ROUTE_EPICS.md`. (`../CLAUDE.md` §8)
-- **IDs canónicos:** `PAGE-R001.C001-home-default` · `CMP-R001.C001-LND-Hero` · `API-POST-auth-login` · `DTO-AuthLoginRequest` · `MOCK-auth-login-success` · `FLW-R001.C001-to-login`. Detalle `docs/FRONTEND_ID_SCHEMA.md`.
+Product-facing web client for TrainingView. Next.js 15 App Router, TypeScript strict, server-rendered or client-rendered per route. The backend is a separate repository (`../backend/`) split into two .NET 10 hosts: `AppApi` (product-facing) and `BackofficeApi` (internal/admin). Communication is HTTP/JSON over a typed contract layer; there is no direct module coupling across repositories.
 
----
+## 2. Stack
 
-## Apuntes operativos frontend (no duplicar reglas del raíz)
+| Concern | Choice |
+|---|---|
+| Framework | Next.js 15 (App Router, Turbopack dev) + React 19 |
+| Language | TypeScript strict |
+| Styling | Tailwind 4 + Class Variance Authority + Radix Primitives + Lucide icons (no shadcn) |
+| State | TanStack Query (server) · Zustand (client) · nuqs (URL) |
+| Validation | Zod + react-hook-form |
+| HTTP | ky |
+| i18n | next-intl |
+| Mocks (dev) | MSW intercepting at the network layer |
+| Tests | Vitest (unit) · Playwright (e2e) |
+| Lint/format | Biome (`npm run lint`) |
+| Security scan | Semgrep + custom rules in `semgrep.yml` |
 
-- **Bundle estático obsoleto:** `../trainingview-app/` (puertos 3000/5173) — referencia visual post-Fase 2, NO desarrollo activo.
-- **Staging:** auto-deploy en `trainingview./staging` por cada push a `destrozos_marti` (responsable Carles).
-- **Backend integración futura:** cuando exista, cuelga al mismo dominio. Pedro arranca local con `git pull` + `npm install` + `npm run dev`; conexión real al backend = `NEXT_PUBLIC_MOCK_API=false`.
-- **Mobile post-desktop:** empaquetado web responsive vía Capacitor/equivalente, NO reescritura nativa. NO se duplican tareas Jira mobile vs desktop.
+Authoritative manifest: [package.json](./package.json). When the stack drifts, this section is wrong and should be updated.
+
+## 3. Run
+
+```bash
+npm install
+npm run dev         # http://localhost:3100 — Turbopack, MSW active when NEXT_PUBLIC_MOCK_API=true
+npm run build       # production bundle
+npm run typecheck   # tsc --noEmit
+npm run test        # vitest
+npm run lint        # biome check
+npm run tokens:audit  # blocks pre-commit if hex literals / hardcoded shadows / static bg-* classes appear
+```
+
+Dev port is fixed at **3100**. Do not change without updating the backend CORS allow-list (`backend/src/Apps/AppApi/appsettings.Development.json`).
+
+## 4. Backend integration
+
+The backend is real for: auth (login, register, refresh, change-password, forgot/reset password, verify-email, sessions), user profile (read/update/sports/zones), onboarding (progress/step/skip/complete/sport-questionnaire), user contracts (visibility, rules), training-session activities, backoffice (operator login, user list, audits, sports catalog, coupons). Everything else is currently exposed as **transport-only mock endpoints** in the backend per `backend/docs/skills/transport-mock-endpoints/SKILL.md`. The mock surface mirrors the real one so the frontend works against a single base URL regardless of which endpoints are wired to a database.
+
+### Base URLs (development)
+
+| Host | URL |
+|---|---|
+| `AppApi` | `http://localhost:5174` (HTTPS: `https://localhost:7163`) |
+| `BackofficeApi` | `http://localhost:5274` (HTTPS: `https://localhost:7263`) |
+
+All backend routes are prefixed `/api/v1/...`. The frontend client adds that prefix once via `NEXT_PUBLIC_API_BASE_URL`. Authoritative source: `backend/src/Apps/<App>/Properties/launchSettings.json`.
+
+### Mode switch
+
+| `NEXT_PUBLIC_MOCK_API` | Behaviour |
+|---|---|
+| `true` (default) | MSW intercepts every fetch and replies from `lib/api/mocks/`. Backend can be down. |
+| `false` | Requests reach the real backend at `NEXT_PUBLIC_API_BASE_URL`. CORS, JWT, and cookies become live. |
+
+For local integration, run the backend (`docker compose up -d` then `dotnet run --project src/Apps/AppApi/...`) and set `NEXT_PUBLIC_MOCK_API=false` plus `NEXT_PUBLIC_API_BASE_URL=http://localhost:5174/api/v1`.
+
+### Contract layer (mandatory pattern)
+
+Every backend call goes through `lib/api/contracts/<feature>.contract.ts`. Each file declares:
+
+1. A Zod schema for the request body (when applicable).
+2. A Zod schema for the response — strict, no `.passthrough()` unless the backend response is explicitly tolerated for legacy reasons.
+3. A typed async function that calls `apiClient` (ky), parses the response, and returns the inferred type.
+
+Components never call `fetch`, `ky`, or invent ad-hoc URLs. They consume the contract function. MSW handlers live in `lib/api/mocks/` and match the same URL the contract uses, so swapping between mock and real mode is a single env flag.
+
+### JSON casing
+
+The backend host serializes camelCase by default. Frontend contracts may demand snake_case (historical), in which case the backend record annotates each property with `[JsonPropertyName("snake_case")]`. When you add a new contract, decide casing once and use it consistently in the Zod schema. Prefer snake_case for fields that carry meaningful underscores (`access_token`, `expires_at`), camelCase for everything else.
+
+### Adding a new endpoint
+
+1. Write the Zod schema in `lib/api/contracts/<feature>.contract.ts`.
+2. Add an MSW handler in `lib/api/mocks/<feature>-handlers.ts` so the UI can be developed offline.
+3. Ask the backend repo to expose the route per `backend/docs/skills/transport-mock-endpoints/SKILL.md`. Three outcomes:
+   - real endpoint already exists → point the contract at it,
+   - close real endpoint exists → backend adds a transport-only mock that matches the frontend shape,
+   - nothing exists → backend creates a transport-only mock now, real implementation later.
+4. Once the backend mock is up, flip `NEXT_PUBLIC_MOCK_API=false` and verify the contract parses the live response.
+
+Never duplicate business logic on the frontend that belongs in the backend. The Zod schema is a transport contract, not a domain model.
+
+## 5. Repository layout
+
+```
+app/                  Next.js App Router routes
+  (app)/              authenticated product area
+  (auth)/             login, register, recovery, magic-link, SSO, 2FA
+  (auth-admin)/       backoffice operator area
+components/           reusable UI primitives + composed components
+lib/
+  api/
+    client.ts         ky instance, auth header, 401 refresh hook
+    base-url.ts       NEXT_PUBLIC_API_BASE_URL resolver
+    contracts/        Zod schemas + typed call functions (the integration contract)
+    mocks/            MSW handlers + fixtures
+    queries/          TanStack Query hooks built on contracts
+  auth/               session storage, refresh-token logic
+  theme/              applyTheme + brand palettes
+hooks/                shared client hooks
+docs/                 engineering documents (BRAND_SYSTEM, ROUTES, etc.)
+scripts/              tokens audit, security audit, registry validator
+```
+
+## 6. Engineering rules
+
+| Rule | Why |
+|---|---|
+| No mocks in components | Components must be agnostic of dev/prod mode. Mocks live exclusively in `lib/api/mocks/`. |
+| No hex literals, no hardcoded shadows, no static `bg-white`/`text-black` | Tokens are the only way to keep 19 brand themes coherent. `npm run tokens:audit` enforces this in pre-commit. |
+| Use `var(--color-*)`, `var(--radius-*)`, `var(--shadow-*)` | Brand theme variables are set by `applyTheme()` and switched at runtime. |
+| Validation at the boundary only | Zod parses on the way in (network response) and on the way out (form submission). Inner functions trust their types. |
+| Logout always goes through `/logout` server route | Cookie deletion happens server-side; client then lands on `/?logout=1`. Single exit path. |
+| `getAccessToken` is the only place that reads the token | Avoid scattering token access; refresh logic lives in `apiClient.afterResponse`. |
+| Type-check before pushing | `npm run typecheck` is part of CI and pre-push. |
+| Tests for contracts and utilities | E2E covers golden paths; unit covers parsing, transforms, and edge cases. |
+
+## 7. Security baseline
+
+- Custom Semgrep rules in `semgrep.yml`: `tv-no-inline-mocks`, `tv-cookie-security`, `tv-no-hardcoded-secret`.
+- Continuous scan via pre-commit + on-demand `npm run security:audit`.
+- Cookies set by the server route are HttpOnly, Secure (in HTTPS), SameSite=Lax.
+- Access tokens live in memory, never in localStorage.
+- The refresh handshake is a single retry per 401, gated by `X-TV-Auth-Retry` to prevent loops.
+
+## 8. Known cross-stack gaps to track
+
+These are the integration items that need closure before declaring the frontend production-ready against the real backend. Update or remove this section as gaps close.
+
+| Gap | Owner |
+|---|---|
+| Some admin contracts call `/admin/*` while the canonical backend prefix for backoffice is `/api/v1/backoffice/*`. Backend now exposes both via mocks; align frontend on `backoffice/*` when wiring the real backoffice flow. | Frontend |
+| `PATCH /users/me/profile` is mocked while the real backend only exposes `PUT`. Decide whether profile updates remain full-replace (PUT) or partial (PATCH) and align both sides. | Frontend + Backend |
+| Several public auth flows (SSO, magic-link, validate-promo, 2FA verify/recovery) hit transport-only backend mocks. Real implementations land in the `IdentityAccess` module; contracts are stable. | Backend |
+
+## 9. References
+
+- `../CLAUDE.md` — workspace doctrine (separation of concerns, sync protocol).
+- `../backend/CLAUDE.md` — backend doctrine (modular monolith, vertical slices).
+- `../backend/docs/skills/transport-mock-endpoints/SKILL.md` — how backend mock endpoints are produced.
+- `docs/BRAND_SYSTEM.md` — themes, tokens, runtime switch.
+- `docs/THEME_TOKEN_COMPLIANCE.md` — what the audit script enforces.
+- `docs/ROUTES.md` — public vs protected route matrix and logout flow.
+- `docs/SECURITY_PROTOCOL.md` — security scanning workflow.
