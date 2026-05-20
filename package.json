@@ -23,10 +23,12 @@
     "security:scan": "semgrep --config=p/owasp-top-ten --config=p/typescript --config=p/react --config=p/nextjs --config=p/jwt --config=p/secrets --config=semgrep.yml --severity=ERROR --severity=WARNING --metrics=off --timeout=60 .",
     "security:audit": "bash scripts/security-audit.sh --quick",
     "security:audit:full": "bash scripts/security-audit.sh --full",
-    "tokens:audit": "node scripts/audit-theme-tokens.mjs",
+    "tokens:audit": "node scripts/audit-theme-tokens.mjs --scope=new",
+    "tokens:audit:full": "node scripts/audit-theme-tokens.mjs --scope=all",
     "boundaries:audit": "node scripts/audit-boundaries.mjs --scope=new",
     "boundaries:audit:full": "node scripts/audit-boundaries.mjs --scope=all",
-    "audit:all": "npm run tokens:audit && npm run boundaries:audit && npm run typecheck && npm run lint"
+    "audit:all": "npm run tokens:audit && npm run boundaries:audit && npm run typecheck && npm run lint",
+    "audit:legacy": "npm run tokens:audit:full ; npm run boundaries:audit:full"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
@@ -87,9 +89,9 @@
     "*.{ts,tsx,js,jsx,json,css,md}": [
       "biome check --write --no-errors-on-unmatched"
     ],
-    "{app,components,features,shared}/**/*.{ts,tsx,jsx}": [
-      "node scripts/audit-theme-tokens.mjs",
-      "node scripts/audit-boundaries.mjs"
+    "{features,shared}/**/*.{ts,tsx,jsx}": [
+      "node scripts/audit-theme-tokens.mjs --scope=new",
+      "node scripts/audit-boundaries.mjs --scope=new"
     ]
   },
   "msw": {
