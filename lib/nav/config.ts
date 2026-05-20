@@ -147,21 +147,21 @@ export const SETTINGS_NAV: NavLeaf[] = [
 ];
 
 export const NAV_ICON_COLORS: Record<string, string> = {
-  inicio: '#3859F7', feed: '#0EA5E9', mensajes: '#8B5CF6',
-  planning: '#3859F7', calendario: '#3859F7', sesiones: '#F59E0B',
-  temporadas: '#06B6D4', 'mis-coaches': '#10B981', 'mi-equipo': '#6366F1',
-  performance: '#EF4444', biblioteca: '#F97316',
-  monitoring: '#0FB882', outdoor: '#10B981', indoor: '#F59E0B',
-  test: '#EF4444', dispositivos: '#6366F1', streaming: '#EC4899',
-  'social-training': '#0FB882', grupos: '#3B82F6', retos: '#F59E0B',
-  rutas: '#10B981', eventos: '#EC4899', gamificacion: '#8B5CF6',
-  negocio: '#8C5CF5', 'neg-dashboard': '#3859F7', 'neg-clientes': '#10B981',
-  'neg-servicios': '#F59E0B', 'neg-facturacion': '#EF4444',
-  'neg-reportes': '#06B6D4', 'neg-marketing': '#EC4899',
-  'train-link': '#8C5CF5', 'tl-network': '#3B82F6', 'tl-propuestas': '#F59E0B',
-  'tl-contratos': '#10B981', 'tl-pagos': '#06B6D4', 'tl-reviews': '#F97316',
-  'tl-config': '#6B7280',
-  marketplace: '#8C5CF5',
+  inicio: 'var(--color-primary-light)', feed: 'var(--color-info)', mensajes: 'var(--color-bussines)',
+  planning: 'var(--color-primary-light)', calendario: 'var(--color-primary-light)', sesiones: 'var(--color-warn)',
+  temporadas: 'var(--color-sport-triathlon)', 'mis-coaches': 'var(--color-success)', 'mi-equipo': 'var(--color-primary-light)',
+  performance: 'var(--color-sport-running)', biblioteca: 'var(--color-warn)',
+  monitoring: 'var(--color-training)', outdoor: 'var(--color-success)', indoor: 'var(--color-warn)',
+  test: 'var(--color-sport-running)', dispositivos: 'var(--color-primary-light)', streaming: 'var(--color-sport-yoga)',
+  'social-training': 'var(--color-training)', grupos: 'var(--color-info)', retos: 'var(--color-warn)',
+  rutas: 'var(--color-success)', eventos: 'var(--color-sport-yoga)', gamificacion: 'var(--color-bussines)',
+  negocio: 'var(--color-bussines)', 'neg-dashboard': 'var(--color-primary-light)', 'neg-clientes': 'var(--color-success)',
+  'neg-servicios': 'var(--color-warn)', 'neg-facturacion': 'var(--color-sport-running)',
+  'neg-reportes': 'var(--color-sport-triathlon)', 'neg-marketing': 'var(--color-sport-yoga)',
+  'train-link': 'var(--color-bussines)', 'tl-network': 'var(--color-info)', 'tl-propuestas': 'var(--color-warn)',
+  'tl-contratos': 'var(--color-success)', 'tl-pagos': 'var(--color-sport-triathlon)', 'tl-reviews': 'var(--color-warn)',
+  'tl-config': 'var(--color-text-muted)',
+  marketplace: 'var(--color-bussines)',
 };
 
 // Flat lookup: route → section + parent + leaf

@@ -1,5 +1,5 @@
 // CMP-R001.C001-LND-SportsStrip — réplica fiel del Figma 8454:6 / 8458:137 Sports.
-// h=280 · bg-white · py-72 px-80 · gap-32.
+// h=280 · bg-[var(--color-surface)] · py-72 px-80 · gap-32.
 // H2 28px bold navy centered + 8 cards 140×72 (bg #fbfbf9 border #e5e5e5 rounded-12, gap 24): emoji 24px + name 12px semibold navy.
 
 const SPORTS = [
@@ -16,25 +16,25 @@ const SPORTS = [
 export function SportsStrip() {
   return (
     <section
-      className="flex h-[280px] flex-col items-center gap-[32px] bg-white px-[80px] py-[72px]"
+      className="flex h-[280px] flex-col items-center gap-[32px] bg-[var(--color-surface)] px-[80px] py-[72px]"
       id="deportes"
       data-component-id="CMP-R001.C001-LND-SportsStrip"
       data-figma-node="8458:137"
       aria-label="Deportes soportados"
     >
-      <h2 className="h-[36px] w-[1280px] text-center font-[family-name:var(--font-display)] text-[28px] font-bold text-[#1e3575]">
+      <h2 className="h-[36px] w-[1280px] text-center font-[family-name:var(--font-display)] text-[28px] font-bold text-[var(--color-primary)]">
         8 deportes soportados al lanzamiento
       </h2>
       <ul className="flex h-[72px] w-[1280px] items-center justify-center gap-[24px]">
         {SPORTS.map((s) => (
           <li
             key={s.name}
-            className="flex h-[72px] w-[140px] flex-col items-center gap-[6px] rounded-[12px] border border-[#e5e5e5] bg-[#fbfbf9] pt-[12px]"
+            className="flex h-[72px] w-[140px] flex-col items-center gap-[6px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg)] pt-[12px]"
           >
             <span className="text-[24px]" aria-hidden="true">
               {s.emoji}
             </span>
-            <span className="text-[12px] font-semibold text-[#1e3575]">{s.name}</span>
+            <span className="text-[12px] font-semibold text-[var(--color-primary)]">{s.name}</span>
           </li>
         ))}
       </ul>

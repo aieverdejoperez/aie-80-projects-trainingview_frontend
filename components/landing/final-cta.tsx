@@ -7,7 +7,7 @@ import Link from 'next/link';
 export function FinalCta() {
   return (
     <section
-      className="flex h-[360px] flex-col items-center gap-[24px] bg-[#1e3575] px-[80px] py-[96px] text-white"
+      className="flex h-[360px] flex-col items-center gap-[24px] bg-[var(--color-primary)] px-[80px] py-[96px] text-white"
       data-component-id="CMP-R001.C001-LND-FinalCTA"
       data-figma-node="8458:220"
     >
@@ -20,13 +20,13 @@ export function FinalCta() {
       <div className="flex items-start gap-[12px]">
         <Link
           href="/register"
-          className="flex h-[56px] w-[220px] items-center justify-center rounded-[8px] bg-[#0d9488] text-[16px] font-semibold text-white transition-[filter] duration-150 ease-out hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d9488]/60"
+          className="flex h-[56px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-training)] text-[16px] font-semibold text-white transition-[filter] duration-150 ease-out hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-training)]/60"
         >
           Crea tu cuenta gratis
         </Link>
         <Link
           href="/contact?intent=demo"
-          className="flex h-[56px] w-[220px] items-center justify-center rounded-[8px] border-[1.5px] border-white text-[16px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="flex h-[56px] w-[220px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-surface)] text-[16px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           Solicita una demo
         </Link>

@@ -58,7 +58,7 @@ All backend routes are prefixed `/api/v1/...`. The frontend client adds that pre
 | `true` (default) | MSW intercepts every fetch and replies from `lib/api/mocks/`. Backend can be down. |
 | `false` | Requests reach the real backend at `NEXT_PUBLIC_API_BASE_URL`. CORS, JWT, and cookies become live. |
 
-For local integration, run the backend (`docker compose up -d` then `dotnet run --project src/Apps/AppApi/...`) and set `NEXT_PUBLIC_MOCK_API=false` plus `NEXT_PUBLIC_API_BASE_URL=http://localhost:5174/api/v1`.
+For local integration, start the backend Docker-first (PostgreSQL must be up before any API): `docker compose up -d` from the backend repo root, then `cd backend/src/Apps/AppApi && dotnet run`. Without Docker the database does not boot and neither API starts. Set `NEXT_PUBLIC_MOCK_API=false` plus `NEXT_PUBLIC_API_BASE_URL=http://localhost:5174/api/v1` in `.env.local` to point the frontend at the live host.
 
 ### Contract layer (mandatory pattern)
 
@@ -139,12 +139,32 @@ These are the integration items that need closure before declaring the frontend 
 | `PATCH /users/me/profile` is mocked while the real backend only exposes `PUT`. Decide whether profile updates remain full-replace (PUT) or partial (PATCH) and align both sides. | Frontend + Backend |
 | Several public auth flows (SSO, magic-link, validate-promo, 2FA verify/recovery) hit transport-only backend mocks. Real implementations land in the `IdentityAccess` module; contracts are stable. | Backend |
 
-## 9. References
+## 9. Governance scripts
 
-- `../CLAUDE.md` — workspace doctrine (separation of concerns, sync protocol).
-- `../backend/CLAUDE.md` — backend doctrine (modular monolith, vertical slices).
-- `../backend/docs/skills/transport-mock-endpoints/SKILL.md` — how backend mock endpoints are produced.
-- `docs/BRAND_SYSTEM.md` — themes, tokens, runtime switch.
-- `docs/THEME_TOKEN_COMPLIANCE.md` — what the audit script enforces.
-- `docs/ROUTES.md` — public vs protected route matrix and logout flow.
-- `docs/SECURITY_PROTOCOL.md` — security scanning workflow.
+Three custom audits guard the new architecture. CI runs them on every push.
+
+| Script | Purpose | Default scope |
+|---|---|---|
+| `npm run tokens:audit` | No hex literals, no `bg-white`, no `rounded-[12px]`, no `[#hex]` utilities | `features/` + `shared/` |
+| `npm run boundaries:audit` | No cross-feature imports, no raw `<button>`/`<input>`, no direct `useForm` | `features/` + `shared/` |
+| `npm run audit:all` | tokens + boundaries + typecheck + lint | same |
+| `npm run audit:legacy` | Same audits but across `components/` + `app/` + `lib/` for burndown tracking | full repo |
+| `node scripts/rewrite-tokens.mjs [--dry]` | Mechanical hex → token rewriter (used during the May 2026 mass cleanup that brought the legacy code from 696 violations to 0) | all |
+
+Pre-commit (`.husky/pre-commit`) runs lint-staged which applies Biome + the audits to staged files. Pre-push (`.husky/pre-push`) runs the full audit suite. CI workflow in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
+
+## 10. References
+
+- [`../CLAUDE.md`](../CLAUDE.md) — workspace doctrine (separation of concerns, sync protocol, command table, Supabase pointer).
+- [`../backend/CLAUDE.md`](../backend/CLAUDE.md) — backend doctrine (modular monolith, vertical slices, Supabase rules).
+- [`../backend/docs/skills/transport-mock-endpoints/SKILL.md`](../backend/docs/skills/transport-mock-endpoints/SKILL.md) — how backend mock endpoints are produced.
+- [`../backend/supabase/README.md`](../backend/supabase/README.md) — Supabase opt-in scaffold.
+- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — engineering workflow + PR checklist.
+- [`shared/design/DESIGN.md`](./shared/design/DESIGN.md) — design system contract (tokens, primitives, motion, z-index, breakpoints, a11y budget).
+- [`shared/analytics/ANALYTICS.md`](./shared/analytics/ANALYTICS.md) — event taxonomy + adapters + consent model.
+- [`features/auth/README.md`](./features/auth/README.md) — auth feature migration status table.
+- [`html-to-trainingview/README.md`](./html-to-trainingview/README.md) — HTML drop → component workflow.
+- [`docs/BRAND_SYSTEM.md`](./docs/BRAND_SYSTEM.md) — 19 brand themes, runtime switch, OKLCH rationale.
+- [`docs/THEME_TOKEN_COMPLIANCE.md`](./docs/THEME_TOKEN_COMPLIANCE.md) — what the tokens audit enforces.
+- [`docs/ROUTES.md`](./docs/ROUTES.md) — public vs protected route matrix and logout flow.
+- [`docs/SECURITY_PROTOCOL.md`](./docs/SECURITY_PROTOCOL.md) — security scanning workflow.

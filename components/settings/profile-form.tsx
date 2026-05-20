@@ -195,7 +195,7 @@ export function ProfileForm() {
             {savedAt && (
               <span
                 role="status"
-                className="rounded-full bg-[rgb(220,252,231)] px-3 py-1 text-[12px] font-semibold text-[#16a34a]"
+                className="rounded-full bg-[rgb(220,252,231)] px-3 py-1 text-[12px] font-semibold text-[var(--color-success)]"
               >
                 ✓ Guardado
               </span>

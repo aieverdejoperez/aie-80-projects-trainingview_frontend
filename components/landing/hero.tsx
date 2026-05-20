@@ -8,7 +8,7 @@ import Link from 'next/link';
 export function Hero() {
   return (
     <section
-      className="flex h-[680px] items-center gap-[64px] bg-[#fbfbf9] px-[80px] py-[96px]"
+      className="flex h-[680px] items-center gap-[64px] bg-[var(--color-bg)] px-[80px] py-[96px]"
       data-component-id="CMP-R001.C001-LND-Hero"
       data-figma-node="8458:18"
     >
@@ -21,17 +21,17 @@ export function Hero() {
 function HeroLeft() {
   return (
     <div className="flex h-[488px] w-[640px] flex-col gap-[24px] motion-safe:tv-hero-entrance">
-      <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#5eead4] px-[12px] py-[4px]">
-        <span className="h-[8px] w-[8px] rounded-[4px] bg-[#0d9488]" aria-hidden="true" />
-        <span className="text-[12px] font-semibold text-[#142452]">SIKU AI · Beta abierta</span>
+      <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-accent)] px-[12px] py-[4px]">
+        <span className="h-[8px] w-[8px] rounded-[4px] bg-[var(--color-training)]" aria-hidden="true" />
+        <span className="text-[12px] font-semibold text-[var(--color-primary-deep)]">SIKU AI · Beta abierta</span>
       </span>
 
-      <h1 className="font-[family-name:var(--font-display)] text-[56px] font-bold leading-[1.1] tracking-[-0.02em] text-[#1e3575]">
+      <h1 className="font-[family-name:var(--font-display)] text-[56px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--color-primary)]">
         Tu entrenamiento deportivo,<br />
         inteligente y conectado.
       </h1>
 
-      <p className="text-[18px] leading-[1.55] text-[#404040]">
+      <p className="text-[18px] leading-[1.55] text-[var(--color-text)]">
         Planifica, entrena, analiza y conecta con la primera plataforma deportiva que integra IA
         generativa, marketplace profesional y red social en un ecosistema multi-deporte.
       </p>
@@ -39,19 +39,19 @@ function HeroLeft() {
       <div className="flex items-start gap-[12px]">
         <Link
           href="/register"
-          className="flex h-[48px] w-[200px] items-center justify-center rounded-[8px] bg-[#1e3575] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#0F1E4D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+          className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Empieza gratis →
         </Link>
         <Link
           href="/contact?intent=demo"
-          className="flex h-[48px] w-[200px] items-center justify-center rounded-[8px] border-[1.5px] border-[#1e3575] bg-white px-[24px] text-[15px] font-semibold text-[#1e3575] transition-colors duration-150 ease-out hover:bg-[#1e3575]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+          className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-[24px] text-[15px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Solicita una demo
         </Link>
       </div>
 
-      <ul className="flex items-center gap-[16px] pt-[8px] text-[13px] font-medium text-[#737373]" aria-label="Garantías">
+      <ul className="flex items-center gap-[16px] pt-[8px] text-[13px] font-medium text-[var(--color-text-muted)]" aria-label="Garantías">
         <li>✓&nbsp;&nbsp;Sin tarjeta</li>
         <li>✓&nbsp;&nbsp;14 días Pro gratis</li>
         <li>✓&nbsp;&nbsp;Cancela cuando quieras</li>
@@ -63,21 +63,21 @@ function HeroLeft() {
 function HeroRight() {
   return (
     <div
-      className="flex h-[488px] w-[576px] flex-col gap-[16px] rounded-[20px] border border-[#e5e5e5] bg-white p-[24px] motion-safe:tv-hero-entrance"
+      className="flex h-[488px] w-[576px] flex-col gap-[16px] rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px] motion-safe:tv-hero-entrance"
       style={{ boxShadow: '0px 24px 48px 0px rgba(26, 38, 77, 0.08)' }}
       aria-hidden="true"
     >
       <div className="flex items-center gap-[8px]">
-        <span className="h-[12px] w-[12px] rounded-[6px] bg-[#ff5e57]" />
-        <span className="h-[12px] w-[12px] rounded-[6px] bg-[#ffbd2e]" />
-        <span className="h-[12px] w-[12px] rounded-[6px] bg-[#29c740]" />
-        <span className="ml-1 text-[11px] font-medium text-[#a3a3a3]">·&nbsp;&nbsp;app.trainingview.com/calendar</span>
+        <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-danger)]" />
+        <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-warn)]" />
+        <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-success)]" />
+        <span className="ml-1 text-[11px] font-medium text-[var(--color-text-faint)]">·&nbsp;&nbsp;app.trainingview.com/calendar</span>
       </div>
 
-      <div className="flex h-[400px] w-[528px] flex-col gap-[16px] rounded-[12px] bg-[#f5f5f5] p-[20px]">
+      <div className="flex h-[400px] w-[528px] flex-col gap-[16px] rounded-[var(--radius-lg)] bg-[var(--color-border-soft)] p-[20px]">
         <div className="flex items-center gap-[12px]">
-          <span className="text-[13px] font-bold text-[#1e3575]">Semana 14 · Abr</span>
-          <span className="text-[12px] text-[#737373]">Volumen 8h 32min · TSS 412</span>
+          <span className="text-[13px] font-bold text-[var(--color-primary)]">Semana 14 · Abr</span>
+          <span className="text-[12px] text-[var(--color-text-muted)]">Volumen 8h 32min · TSS 412</span>
         </div>
 
         <WeekCalendar />
@@ -93,12 +93,12 @@ function HeroRight() {
 }
 
 const WEEK_DAYS: { d: string; n: string; chip?: { label: string; tone: string } }[] = [
-  { d: 'L', n: '6', chip: { label: 'Z2 60min', tone: '#0d9488' } },
-  { d: 'M', n: '7', chip: { label: 'SIKU', tone: '#1e3575' } },
+  { d: 'L', n: '6', chip: { label: 'Z2 60min', tone: 'var(--color-training)' } },
+  { d: 'M', n: '7', chip: { label: 'SIKU', tone: 'var(--color-primary)' } },
   { d: 'X', n: '8' },
-  { d: 'J', n: '9', chip: { label: 'Z3 90min', tone: '#0d9488' } },
-  { d: 'V', n: '10', chip: { label: 'Test', tone: '#f59e0b' } },
-  { d: 'S', n: '11', chip: { label: 'Long 2h', tone: '#1e3575' } },
+  { d: 'J', n: '9', chip: { label: 'Z3 90min', tone: 'var(--color-training)' } },
+  { d: 'V', n: '10', chip: { label: 'Test', tone: 'var(--color-warn)' } },
+  { d: 'S', n: '11', chip: { label: 'Long 2h', tone: 'var(--color-primary)' } },
   { d: 'D', n: '12' },
 ];
 
@@ -108,10 +108,10 @@ function WeekCalendar() {
       {WEEK_DAYS.map((day) => (
         <div
           key={day.d + day.n}
-          className="flex h-[160px] w-[66px] flex-col gap-[6px] rounded-[8px] border border-[#e5e5e5] bg-white px-[8px] pt-[8px]"
+          className="flex h-[160px] w-[66px] flex-col gap-[6px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[8px] pt-[8px]"
         >
-          <span className="text-[11px] font-bold text-[#737373]">{day.d}</span>
-          <span className="text-[16px] font-bold text-[#1e3575]">{day.n}</span>
+          <span className="text-[11px] font-bold text-[var(--color-text-muted)]">{day.d}</span>
+          <span className="text-[16px] font-bold text-[var(--color-primary)]">{day.n}</span>
           {day.chip && (
             <span
               className="flex h-[60px] w-[50px] flex-col items-start rounded-[4px] pl-[6px] pt-[4px] text-[9px] font-semibold text-white"
@@ -128,10 +128,10 @@ function WeekCalendar() {
 
 function StatCard({ label, value, delta }: { label: string; value: string; delta: string }) {
   return (
-    <div className="flex h-[80px] w-[155px] flex-col gap-[4px] rounded-[8px] border border-[#e5e5e5] bg-white pl-[14px] pt-[12px]">
-      <span className="text-[11px] font-medium text-[#737373]">{label}</span>
-      <span className="text-[24px] font-bold text-[#1e3575]">{value}</span>
-      <span className="text-[11px] font-semibold text-[#16a34a]">{delta}</span>
+    <div className="flex h-[80px] w-[155px] flex-col gap-[4px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-[14px] pt-[12px]">
+      <span className="text-[11px] font-medium text-[var(--color-text-muted)]">{label}</span>
+      <span className="text-[24px] font-bold text-[var(--color-primary)]">{value}</span>
+      <span className="text-[11px] font-semibold text-[var(--color-success)]">{delta}</span>
     </div>
   );
 }

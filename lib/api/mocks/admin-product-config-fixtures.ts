@@ -104,20 +104,20 @@ export const MOCK_SIKU_CONFIG: SikuConfig = {
 // ─── Themes ─────────────────────────────────────────────────────
 
 export const MOCK_THEMES_ADMIN: ThemeAdminEntry[] = [
-  { id: 'signature', name: 'Signature', category: 'signature', description: 'Default canónico TrainingView', isActive: true, abCohort: null, adoptionPct: 38, wcagAaPass: true, primary: '#1e3575', accent: '#0D9488' },
-  { id: 'data-executive', name: 'Executive', category: 'data', description: 'Admin backoffice (panel)', isActive: true, abCohort: null, adoptionPct: 5, wcagAaPass: true, primary: '#1e3575', accent: '#475569' },
-  { id: 'athletic-track', name: 'Track', category: 'athletic', description: 'Pista atlética intensa', isActive: true, abCohort: 'cohort_runners', adoptionPct: 12, wcagAaPass: true, primary: '#DC2626', accent: '#F59E0B' },
-  { id: 'athletic-condensed', name: 'Condensed', category: 'athletic', description: 'Elite training dark', isActive: true, abCohort: null, adoptionPct: 8, wcagAaPass: true, primary: '#1e3575', accent: '#39FF14' },
-  { id: 'data-dense', name: 'Dense Dashboard', category: 'data', description: 'Maximum data visibility', isActive: true, abCohort: null, adoptionPct: 6, wcagAaPass: true, primary: '#1e3575', accent: '#0EA5E9' },
+  { id: 'signature', name: 'Signature', category: 'signature', description: 'Default canónico TrainingView', isActive: true, abCohort: null, adoptionPct: 38, wcagAaPass: true, primary: 'var(--color-primary)', accent: 'var(--color-training)' },
+  { id: 'data-executive', name: 'Executive', category: 'data', description: 'Admin backoffice (panel)', isActive: true, abCohort: null, adoptionPct: 5, wcagAaPass: true, primary: 'var(--color-primary)', accent: '#475569' },
+  { id: 'athletic-track', name: 'Track', category: 'athletic', description: 'Pista atlética intensa', isActive: true, abCohort: 'cohort_runners', adoptionPct: 12, wcagAaPass: true, primary: 'var(--color-danger)', accent: 'var(--color-warn)' },
+  { id: 'athletic-condensed', name: 'Condensed', category: 'athletic', description: 'Elite training dark', isActive: true, abCohort: null, adoptionPct: 8, wcagAaPass: true, primary: 'var(--color-primary)', accent: '#39FF14' },
+  { id: 'data-dense', name: 'Dense Dashboard', category: 'data', description: 'Maximum data visibility', isActive: true, abCohort: null, adoptionPct: 6, wcagAaPass: true, primary: 'var(--color-primary)', accent: 'var(--color-info)' },
   { id: 'nature-trail', name: 'Trail', category: 'nature', description: 'Outdoor sustainability', isActive: true, abCohort: null, adoptionPct: 7, wcagAaPass: true, primary: '#228B22', accent: '#8B4513' },
   { id: 'nature-zen', name: 'Zen', category: 'nature', description: 'Wellness recovery', isActive: true, abCohort: null, adoptionPct: 4, wcagAaPass: true, primary: '#7DD3FC', accent: '#F5A8B8' },
   { id: 'premium-eclipse', name: 'Eclipse', category: 'premium', description: 'Gold premium', isActive: true, abCohort: null, adoptionPct: 3, wcagAaPass: true, primary: '#0A0A0A', accent: '#EAB308' },
-  { id: 'premium-trust', name: 'Trust', category: 'premium', description: 'Healthcare KYC', isActive: true, abCohort: null, adoptionPct: 4, wcagAaPass: true, primary: '#0F1E4D', accent: '#A16207' },
-  { id: 'nocturnal-oled', name: 'OLED Dark', category: 'nocturnal', description: 'Night-mode', isActive: true, abCohort: null, adoptionPct: 9, wcagAaPass: true, primary: '#2B4A9F', accent: '#0D9488' },
+  { id: 'premium-trust', name: 'Trust', category: 'premium', description: 'Healthcare KYC', isActive: true, abCohort: null, adoptionPct: 4, wcagAaPass: true, primary: 'var(--color-primary-deep)', accent: '#A16207' },
+  { id: 'nocturnal-oled', name: 'OLED Dark', category: 'nocturnal', description: 'Night-mode', isActive: true, abCohort: null, adoptionPct: 9, wcagAaPass: true, primary: '#2B4A9F', accent: 'var(--color-training)' },
   { id: 'nocturnal-cyberpunk', name: 'Cyberpunk', category: 'nocturnal', description: 'Tech noir', isActive: false, abCohort: null, adoptionPct: 0, wcagAaPass: false, primary: '#00FFFF', accent: '#FF00FF' },
   { id: 'minimal-summit', name: 'Summit', category: 'minimal', description: 'Alpine cumbre (legacy)', isActive: true, abCohort: null, adoptionPct: 2, wcagAaPass: true, primary: '#1E40AF', accent: '#60A5FA' },
-  { id: 'liquid-glass', name: 'Liquid Glass', category: 'minimal', description: 'Iridescent premium', isActive: false, abCohort: 'cohort_premium_beta', adoptionPct: 1, wcagAaPass: false, primary: '#1e3575', accent: '#EC4899' },
-  { id: 'data-realtime', name: 'Realtime', category: 'data', description: 'Live monitoring', isActive: true, abCohort: null, adoptionPct: 1, wcagAaPass: true, primary: '#1e3575', accent: '#22C55E' },
+  { id: 'liquid-glass', name: 'Liquid Glass', category: 'minimal', description: 'Iridescent premium', isActive: false, abCohort: 'cohort_premium_beta', adoptionPct: 1, wcagAaPass: false, primary: 'var(--color-primary)', accent: 'var(--color-sport-yoga)' },
+  { id: 'data-realtime', name: 'Realtime', category: 'data', description: 'Live monitoring', isActive: true, abCohort: null, adoptionPct: 1, wcagAaPass: true, primary: 'var(--color-primary)', accent: '#22C55E' },
 ];
 
 // ─── i18n ───────────────────────────────────────────────────────

@@ -57,7 +57,7 @@ export default function AdminLoginPage() {
         >
           <div className="flex items-center gap-3">
             <div
-              className="flex h-10 w-10 items-center justify-center rounded-[12px] text-[14px] font-extrabold tracking-tight backdrop-blur"
+              className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-lg)] text-[14px] font-extrabold tracking-tight backdrop-blur"
               style={{ background: 'rgb(255 255 255 / 0.15)' }}
             >
               TV
