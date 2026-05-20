@@ -127,7 +127,7 @@ export async function fetchModerationQueue(
   if (params.status) search.set('status', params.status);
   if (params.slaFilter) search.set('sla', params.slaFilter);
   const response = await apiClient
-    .get(`admin/moderation/queue?${search.toString()}`, { throwHttpErrors: false })
+    .get(`backoffice/moderation/queue?${search.toString()}`, { throwHttpErrors: false })
     .json();
   return ModerationListResponseSchema.parse(response);
 }
@@ -159,7 +159,7 @@ export async function moderationDecide(
   body: ModerationDecideRequest,
 ): Promise<void> {
   const parsed = ModerationDecideRequestSchema.parse(body);
-  await apiClient.post(`admin/moderation/${itemId}/decide`, {
+  await apiClient.post(`backoffice/moderation/${itemId}/decide`, {
     json: parsed,
     throwHttpErrors: false,
   });

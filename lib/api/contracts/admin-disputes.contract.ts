@@ -99,7 +99,7 @@ export async function fetchAdminDisputeList(
   if (params.status) search.set('status', params.status);
   if (params.aging) search.set('aging', params.aging);
   const response = await apiClient
-    .get(`admin/disputes?${search.toString()}`, { throwHttpErrors: false })
+    .get(`backoffice/disputes?${search.toString()}`, { throwHttpErrors: false })
     .json();
   return AdminDisputeListResponseSchema.parse(response);
 }
@@ -108,7 +108,7 @@ export async function fetchAdminDisputeDetail(
   id: string,
 ): Promise<AdminDisputeDetail> {
   const response = await apiClient
-    .get(`admin/disputes/${id}`, { throwHttpErrors: false })
+    .get(`backoffice/disputes/${id}`, { throwHttpErrors: false })
     .json();
   return AdminDisputeDetailSchema.parse(response);
 }
@@ -146,20 +146,20 @@ export async function disputeResolveRequest(
 ): Promise<DisputeResolveResponse> {
   const parsed = DisputeResolveRequestSchema.parse(body);
   const response = await apiClient
-    .post(`admin/disputes/${id}/resolve`, { json: parsed, throwHttpErrors: false })
+    .post(`backoffice/disputes/${id}/resolve`, { json: parsed, throwHttpErrors: false })
     .json();
   return DisputeResolveResponseSchema.parse(response);
 }
 
 export async function disputeApproveRequest(id: string, reason: string): Promise<void> {
-  await apiClient.post(`admin/disputes/${id}/approve`, {
+  await apiClient.post(`backoffice/disputes/${id}/approve`, {
     json: { reason },
     throwHttpErrors: false,
   });
 }
 
 export async function disputeEscalateRequest(id: string, reason: string): Promise<void> {
-  await apiClient.post(`admin/disputes/${id}/escalate`, {
+  await apiClient.post(`backoffice/disputes/${id}/escalate`, {
     json: { reason },
     throwHttpErrors: false,
   });

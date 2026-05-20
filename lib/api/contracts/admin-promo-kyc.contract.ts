@@ -60,7 +60,7 @@ export type CouponsAdmin = z.infer<typeof CouponsAdminSchema>;
 
 export async function fetchCouponsAdmin(): Promise<CouponsAdmin> {
   const response = await apiClient
-    .get('admin/coupons', { throwHttpErrors: false })
+    .get('backoffice/coupons', { throwHttpErrors: false })
     .json();
   return CouponsAdminSchema.parse(response);
 }
@@ -79,14 +79,14 @@ export const CreatePromoCodeRequestSchema = z.object({
 export type CreatePromoCodeRequest = z.infer<typeof CreatePromoCodeRequestSchema>;
 
 export async function postCreatePromoCode(body: CreatePromoCodeRequest): Promise<void> {
-  await apiClient.post('admin/coupons', { json: body, throwHttpErrors: false });
+  await apiClient.post('backoffice/coupons', { json: body, throwHttpErrors: false });
 }
 
 export async function patchPromoCodeStatus(
   id: string,
   status: 'active' | 'paused',
 ): Promise<void> {
-  await apiClient.patch(`admin/coupons/${id}`, {
+  await apiClient.patch(`backoffice/coupons/${id}`, {
     json: { status },
     throwHttpErrors: false,
   });
@@ -155,7 +155,7 @@ export type KycAdmin = z.infer<typeof KycAdminSchema>;
 
 export async function fetchKycAdmin(): Promise<KycAdmin> {
   const response = await apiClient
-    .get('admin/kyc', { throwHttpErrors: false })
+    .get('backoffice/kyc', { throwHttpErrors: false })
     .json();
   return KycAdminSchema.parse(response);
 }
@@ -165,7 +165,7 @@ export async function postKycDecide(
   decision: 'approve' | 'reject' | 'request_info',
   reason: string,
 ): Promise<void> {
-  await apiClient.post(`admin/kyc/${id}/decide`, {
+  await apiClient.post(`backoffice/kyc/${id}/decide`, {
     json: { decision, reason },
     throwHttpErrors: false,
   });

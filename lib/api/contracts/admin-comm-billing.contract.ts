@@ -70,7 +70,7 @@ export type NotificationsAdmin = z.infer<typeof NotificationsAdminSchema>;
 
 export async function fetchNotificationsAdmin(): Promise<NotificationsAdmin> {
   const response = await apiClient
-    .get('admin/notifications', { throwHttpErrors: false })
+    .get('backoffice/notifications', { throwHttpErrors: false })
     .json();
   return NotificationsAdminSchema.parse(response);
 }
@@ -79,7 +79,7 @@ export async function patchNotificationTemplate(
   eventCode: string,
   body: { channel: NotificationChannel; locale: string; subject?: string | null; templateBody: string },
 ): Promise<void> {
-  await apiClient.patch(`admin/notifications/${encodeURIComponent(eventCode)}/template`, {
+  await apiClient.patch(`backoffice/notifications/${encodeURIComponent(eventCode)}/template`, {
     json: body,
     throwHttpErrors: false,
   });
@@ -89,7 +89,7 @@ export async function postBroadcastSend(
   id: string,
   reason: string,
 ): Promise<void> {
-  await apiClient.post(`admin/notifications/broadcast/${id}/send`, {
+  await apiClient.post(`backoffice/notifications/broadcast/${id}/send`, {
     json: { reason },
     throwHttpErrors: false,
   });
@@ -188,7 +188,7 @@ export type BillingAdmin = z.infer<typeof BillingAdminSchema>;
 
 export async function fetchBillingAdmin(): Promise<BillingAdmin> {
   const response = await apiClient
-    .get('admin/billing', { throwHttpErrors: false })
+    .get('backoffice/billing', { throwHttpErrors: false })
     .json();
   return BillingAdminSchema.parse(response);
 }
@@ -198,7 +198,7 @@ export async function postRefundDecide(
   decision: 'approve' | 'reject',
   reason: string,
 ): Promise<void> {
-  await apiClient.post(`admin/billing/refunds/${id}/decide`, {
+  await apiClient.post(`backoffice/billing/refunds/${id}/decide`, {
     json: { decision, reason },
     throwHttpErrors: false,
   });
@@ -208,7 +208,7 @@ export async function postSubscriptionOverride(
   id: string,
   body: { newPlan: BillingPlan; reason: string },
 ): Promise<void> {
-  await apiClient.post(`admin/billing/subscriptions/${id}/override`, {
+  await apiClient.post(`backoffice/billing/subscriptions/${id}/override`, {
     json: body,
     throwHttpErrors: false,
   });

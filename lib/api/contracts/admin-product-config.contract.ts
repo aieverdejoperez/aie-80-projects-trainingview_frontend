@@ -61,7 +61,7 @@ export type SikuConfig = z.infer<typeof SikuConfigSchema>;
 
 export async function fetchSikuConfig(): Promise<SikuConfig> {
   const response = await apiClient
-    .get('admin/siku/config', { throwHttpErrors: false })
+    .get('backoffice/siku/config', { throwHttpErrors: false })
     .json();
   return SikuConfigSchema.parse(response);
 }
@@ -73,7 +73,7 @@ export async function patchSikuConfig(
     globalDailyLimitTokens: number;
   }>,
 ): Promise<void> {
-  await apiClient.patch('admin/siku/config', { json: body, throwHttpErrors: false });
+  await apiClient.patch('backoffice/siku/config', { json: body, throwHttpErrors: false });
 }
 
 // ─── Themes admin ───────────────────────────────────────────────
@@ -98,13 +98,13 @@ export type ThemeAdminEntry = z.infer<typeof ThemeAdminEntrySchema>;
 
 export async function fetchThemesAdmin(): Promise<ThemeAdminEntry[]> {
   const response = await apiClient
-    .get('admin/themes', { throwHttpErrors: false })
+    .get('backoffice/themes', { throwHttpErrors: false })
     .json();
   return z.array(ThemeAdminEntrySchema).parse(response);
 }
 
 export async function patchTheme(id: string, body: { isActive?: boolean }): Promise<void> {
-  await apiClient.patch(`admin/themes/${id}`, { json: body, throwHttpErrors: false });
+  await apiClient.patch(`backoffice/themes/${id}`, { json: body, throwHttpErrors: false });
 }
 
 // ─── i18n editor ────────────────────────────────────────────────
@@ -127,7 +127,7 @@ export type I18nResponse = z.infer<typeof I18nResponseSchema>;
 
 export async function fetchI18n(): Promise<I18nResponse> {
   const response = await apiClient
-    .get('admin/i18n', { throwHttpErrors: false })
+    .get('backoffice/i18n', { throwHttpErrors: false })
     .json();
   return I18nResponseSchema.parse(response);
 }
@@ -137,7 +137,7 @@ export async function patchI18nEntry(
   locale: string,
   value: string,
 ): Promise<void> {
-  await apiClient.patch(`admin/i18n/${encodeURIComponent(key)}`, {
+  await apiClient.patch(`backoffice/i18n/${encodeURIComponent(key)}`, {
     json: { locale, value },
     throwHttpErrors: false,
   });

@@ -85,7 +85,7 @@ export async function fetchAdminDashboardMetrics(
   range: AdminDashboardRange = '30d',
 ): Promise<AdminDashboardMetricsResponse> {
   const response = await apiClient
-    .get(`admin/metrics/dashboard?range=${range}`, { throwHttpErrors: false })
+    .get(`backoffice/metrics/dashboard?range=${range}`, { throwHttpErrors: false })
     .json();
   return AdminDashboardMetricsResponseSchema.parse(response);
 }

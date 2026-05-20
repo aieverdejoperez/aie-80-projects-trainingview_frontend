@@ -66,7 +66,7 @@ export async function fetchAuditLog(
   if (params.dateFrom) search.set('dateFrom', params.dateFrom);
   if (params.dateTo) search.set('dateTo', params.dateTo);
   const response = await apiClient
-    .get(`admin/audit-log/query?${search.toString()}`, { throwHttpErrors: false })
+    .get(`backoffice/audit-log/query?${search.toString()}`, { throwHttpErrors: false })
     .json();
   return AuditLogQueryResponseSchema.parse(response);
 }

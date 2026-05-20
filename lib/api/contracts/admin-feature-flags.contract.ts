@@ -38,7 +38,7 @@ export type FeatureFlag = z.infer<typeof FeatureFlagSchema>;
 
 export async function fetchFeatureFlags(): Promise<FeatureFlag[]> {
   const response = await apiClient
-    .get('admin/feature-flags', { throwHttpErrors: false })
+    .get('backoffice/feature-flags', { throwHttpErrors: false })
     .json();
   return z.array(FeatureFlagSchema).parse(response);
 }
@@ -56,7 +56,7 @@ export async function patchFeatureFlag(
   id: string,
   body: FeatureFlagPatchRequest,
 ): Promise<void> {
-  await apiClient.patch(`admin/feature-flags/${id}`, {
+  await apiClient.patch(`backoffice/feature-flags/${id}`, {
     json: FeatureFlagPatchRequestSchema.parse(body),
     throwHttpErrors: false,
   });

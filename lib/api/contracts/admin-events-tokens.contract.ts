@@ -69,7 +69,7 @@ export type EventsAdmin = z.infer<typeof EventsAdminSchema>;
 
 export async function fetchEventsAdmin(): Promise<EventsAdmin> {
   const response = await apiClient
-    .get('admin/events', { throwHttpErrors: false })
+    .get('backoffice/events', { throwHttpErrors: false })
     .json();
   return EventsAdminSchema.parse(response);
 }
@@ -79,7 +79,7 @@ export async function postEventDecide(
   decision: 'approve' | 'reject',
   reason: string,
 ): Promise<void> {
-  await apiClient.post(`admin/events/${id}/decide`, {
+  await apiClient.post(`backoffice/events/${id}/decide`, {
     json: { decision, reason },
     throwHttpErrors: false,
   });
@@ -135,13 +135,13 @@ export type TokensAdmin = z.infer<typeof TokensAdminSchema>;
 
 export async function fetchTokensAdmin(): Promise<TokensAdmin> {
   const response = await apiClient
-    .get('admin/tokens', { throwHttpErrors: false })
+    .get('backoffice/tokens', { throwHttpErrors: false })
     .json();
   return TokensAdminSchema.parse(response);
 }
 
 export async function postMintApprove(id: string, reason: string): Promise<void> {
-  await apiClient.post(`admin/tokens/mint/${id}/approve`, {
+  await apiClient.post(`backoffice/tokens/mint/${id}/approve`, {
     json: { reason },
     throwHttpErrors: false,
   });
@@ -189,7 +189,7 @@ export type MarketplaceProduct = z.infer<typeof MarketplaceProductSchema>;
 
 export async function fetchMarketplaceAdmin(): Promise<MarketplaceAdmin> {
   const response = await apiClient
-    .get('admin/marketplace', { throwHttpErrors: false })
+    .get('backoffice/marketplace', { throwHttpErrors: false })
     .json();
   return MarketplaceAdminSchema.parse(response);
 }
@@ -199,7 +199,7 @@ export async function postProductDecide(
   decision: 'approve' | 'reject',
   reason: string,
 ): Promise<void> {
-  await apiClient.post(`admin/marketplace/products/${id}/decide`, {
+  await apiClient.post(`backoffice/marketplace/products/${id}/decide`, {
     json: { decision, reason },
     throwHttpErrors: false,
   });
