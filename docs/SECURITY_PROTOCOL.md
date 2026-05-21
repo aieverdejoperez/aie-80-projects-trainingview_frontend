@@ -113,3 +113,61 @@ Añadir nuevos patrones aquí cuando emerjan reglas durables del proyecto.
 ## 7. Workflow integración con CLAUDE.md
 
 Este protocolo se invoca desde el flujo principal documentado en CLAUDE.md §7 (Dev frontend) y §10 (Updates globales). Cualquier ejecución que toque dominios de §2 lleva auto su skill security en el set por sub-tarea.
+
+---
+
+## 8. Cadencia de auditorías de seguridad (vinculante · 2026-05-21)
+
+Las auditorías de seguridad **no son opcionales**. Tienen calendario fijo y triggers automáticos. Cada auditoría se materializa como un documento checkable en [`docs/audits/`](./audits/) con findings sorted por severidad y checkboxes que se marcan a medida que las PRs aterrizan.
+
+### 8.1 Cadencia
+
+| Trigger | Scope |
+|---|---|
+| **Trimestral** (calendario, ~90 días) | Full scan de los 14 vectores en §8.2 |
+| **Pre-release a staging** | Delta scan: todo lo modificado desde la última auditoría |
+| **Post-cambio en auth/session** | PR que toca `lib/auth/**`, `middleware.ts`, `features/auth/**`, `shared/analytics/consent.ts` → targeted scan auth |
+| **Post-integración 3rd-party** | PR que añade un SDK (Stripe, Veriff, social, payment, etc.) → targeted CSP + secrets + cookies + outbound origins |
+| **On-demand** | CTO / operador la solicita explícitamente |
+
+### 8.2 Vectores en un full scan
+
+1. `NEXT_PUBLIC_*` env vars — ¿filtran credenciales / PII al bundle cliente?
+2. Token storage — ¿access token en memoria, no en local/sessionStorage?
+3. Cookies — ¿todas con `httpOnly: true, secure: prod, sameSite: 'lax'` salvo excepciones documentadas?
+4. Refresh handshake — ¿single retry con `X-TV-Auth-Retry` guard?
+5. Console logs — ¿no se loguea PII / tokens / audit IDs en prod?
+6. CSP — ¿header presente con dominios mínimos?
+7. XSS sinks — ¿`dangerouslySetInnerHTML` ausente o sanitizado por DOMPurify?
+8. URL params — ¿no contienen tokens / passwords / secretos?
+9. Source maps en prod — ¿`productionBrowserSourceMaps: false` explícito?
+10. RBAC client-side — ¿no se usan checks client-side como única gate de autorización?
+11. Admin host enforcement — ¿`/admin/*` rechazado (404) desde host público en prod?
+12. Error pages — ¿stack traces / digest no se filtran al usuario en prod?
+13. Dependencies — `npm audit --omit=dev` sin Critical/High abierto?
+14. Headers HTTP — X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, HSTS, CSP (Report-Only o enforcing).
+
+### 8.3 Flujo de ejecución
+
+1. Copiar [`docs/audits/_TEMPLATE.md`](./audits/_TEMPLATE.md) → `docs/audits/SECURITY_AUDIT_<YYYY-MM-DD>.md`.
+2. Correr la batería tooling base:
+   ```bash
+   npm run security:audit:full
+   npm audit --omit=dev
+   npm run lint
+   npm run tokens:audit
+   npm run boundaries:audit
+   ```
+3. Inspección manual de los 14 vectores. Cada finding cita archivo + línea + fix sketch.
+4. Severity rubric: Critical / High / Medium / OK (ver [`audits/README.md`](./audits/README.md)).
+5. **Una PR por cluster de findings** (NO mezclar fixes no relacionados — facilita el review y permite roll-back quirúrgico).
+6. Marcar `[x]` en el doc cuando la PR aterriza en `main`.
+7. Cuando 0 findings abiertos → mover el documento a `docs/audits/archive/` y actualizar el status board en [`audits/README.md`](./audits/README.md).
+
+### 8.4 Status board vivo
+
+[`docs/audits/README.md`](./audits/README.md) mantiene el status de todas las auditorías históricas con sus severity counts. La auditoría más reciente vive siempre en root de `docs/audits/`; las cerradas en `archive/`.
+
+### 8.5 Auditoría abierta actualmente
+
+[`SECURITY_AUDIT_2026-05-21.md`](./audits/SECURITY_AUDIT_2026-05-21.md) · **12 findings** (3 Critical · 4 High · 5 Medium). Debe cerrarse antes del siguiente release a staging.

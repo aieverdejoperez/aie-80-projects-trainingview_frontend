@@ -125,9 +125,23 @@ scripts/              tokens audit, security audit, registry validator
 
 - Custom Semgrep rules in `semgrep.yml`: `tv-no-inline-mocks`, `tv-cookie-security`, `tv-no-hardcoded-secret`.
 - Continuous scan via pre-commit + on-demand `npm run security:audit`.
-- Cookies set by the server route are HttpOnly, Secure (in HTTPS), SameSite=Lax.
-- Access tokens live in memory, never in localStorage.
+- Cookies set by the server route should be HttpOnly, Secure (in HTTPS), SameSite=Lax. ⚠️ The `tv_mock_auth` cookie currently ships with `httpOnly: false` — tracked as finding C3 in [`docs/audits/SECURITY_AUDIT_2026-05-21.md`](./docs/audits/SECURITY_AUDIT_2026-05-21.md).
+- Access tokens should live in memory only. ⚠️ Currently persisted to `sessionStorage` — tracked as finding C2 in the same audit. Fix scheduled before next staging release.
 - The refresh handshake is a single retry per 401, gated by `X-TV-Auth-Retry` to prevent loops.
+
+### 7.1 Periodic security audits (mandatory)
+
+Security audits run on a fixed cadence — see [`docs/SECURITY_PROTOCOL.md §8`](./docs/SECURITY_PROTOCOL.md):
+
+| Trigger | Scope |
+|---|---|
+| Quarterly | Full scan of 14 vectors |
+| Pre-release to staging | Delta scan since last audit |
+| PR touching auth/session | Targeted auth scan |
+| PR adding a 3rd-party SDK | Targeted CSP + secrets + cookies |
+| On-demand | As requested |
+
+Index of historical audits + open audit: [`docs/audits/README.md`](./docs/audits/README.md). When you touch auth, session, cookies, CSP, or any 3rd-party SDK integration, **open or update the current audit doc** — do NOT silently fix a security issue without tracking it.
 
 ## 8. Known cross-stack gaps to track
 
