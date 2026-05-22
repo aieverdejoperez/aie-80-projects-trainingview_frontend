@@ -1,99 +1,131 @@
 # TrainingView Frontend
 
-Web-desktop application for TrainingView — Next.js 15 · TypeScript strict · Tailwind 4 · API-ready architecture.
+Web-desktop client for TrainingView. Next.js 15 App Router · TypeScript strict · Tailwind v4 · feature-first modular architecture.
 
-## Doctrina de desarrollo (resumen)
-
-1. **API-ready desde día 1.** Ningún mock vive dentro de un componente. Cada componente llama a una función de `lib/api/contracts/*.contract.ts`, que define su request/response con Zod y resuelve contra MSW en desarrollo. Cambiar a backend real = apagar MSW.
-2. **Trazabilidad Figma → Front → JIRA.** Cada frame de Figma tiene un ID (`R01.C01`). Todo artefacto deriva: página (`PAGE-R01.C01-*`), componentes (`CMP-R01.C01-AUTH-*`), endpoints (`API-POST-auth-login`), DTOs, mocks, flows, issue. Registro central: [`docs/registry.json`](./docs/registry.json).
-3. **Default entry = Home.** En dev, arrancar la app sin ruta específica lleva a `/` (Home), no a `/login`. Logout → `/login`. Ciclo completo simulado con mock auth que acepta cualquier email + password válido por formato. Regla completa en la memoria del proyecto (`feedback_dev_auth_ux.md`).
-4. **Web-desktop only en este sprint.** Mobile queda fuera de alcance.
-
-## Comandos
+## Quick start
 
 ```bash
-npm install              # primera vez
-npm run dev              # desarrollo en http://localhost:3100
-npm run build            # build prod
-npm run typecheck        # tsc --noEmit
-npm run lint             # biome check
-npm run lint:fix         # biome check --write
-npm run test             # vitest
-npm run test:e2e         # playwright
+npm install
+cp .env.example .env.local        # adjust NEXT_PUBLIC_MOCK_API if you want to hit the real backend
+npm run dev                       # http://localhost:3100 (Turbopack)
 ```
 
-## Estructura
+Most useful scripts:
 
-```
-app/
-  (landing)/       → / Landing público R001.C001 (Home público)
-  (auth)/          → login, register, recovery, 2fa — público
-  (app)/           → /inicio + todas las rutas protegidas (middleware)
-  logout/          → /logout route.ts (server-side cookie clear + redirect)
-components/
-  landing/         → Landing public components (Hero, Features, Footer, …)
-  auth/            → auth forms
-  nav/             → AppShell, Sidebar, Header, overlays
-  ui/              → primitives (Button, Input, …)
-  dashboard/       → StatCard, WidgetCard
-lib/
-  api/
-    client.ts            → ky wrapper
-    contracts/<r>.ts     → Zod schemas + fetch functions
-    mocks/               → MSW + fixtures
-  auth/
-    session.ts           → cookie helpers (mock)
-    store.ts             → Zustand
-  nav/
-    config.ts            → NAV tree tipado + buildCrumb
-  theme/
-    themes.ts            → 8 brand themes + applyTheme
-docs/
-  registry.json          → SSoT (v0.4.0)
-  FRONTEND_ID_SCHEMA.md  → naming convention
-  FRONT_API_CONTRACTS.md → detalle contratos + /logout server route
-  JIRA_TASK_SPEC.md      → plantillas y estados Jira
+```bash
+npm run dev                       # dev server, port 3100
+npm run build                     # next build
+npm run typecheck                 # tsc --noEmit
+npm run lint                      # biome check
+npm run test                      # vitest run (unit)
+npm run test:watch                # vitest watch
+npm run test:coverage             # v8 coverage report
+npm run test:e2e                  # playwright
+npm run tokens:audit              # design-token compliance (new arch)
+npm run boundaries:audit          # architectural boundaries (new arch)
+npm run audit:all                 # tokens + boundaries + typecheck + lint
+npm run audit:legacy              # same audits across legacy code (burndown)
 ```
 
-## Rutas
+## Architecture
 
-**Públicas** (no requieren auth):
-- `/` — Landing R001.C001 (Hero + Features + CTAs)
-- `/login`, `/register`, `/recovery` — Auth forms
+The codebase is undergoing a feature-first migration. Two surfaces coexist:
+
+```
+frontend/
+├── app/                          Next.js App Router — thin route orchestrators
+├── features/                     ⭐ New bounded-context modules (canonical going forward)
+│   └── auth/                     Reference implementation
+├── shared/                       ⭐ Cross-feature primitives, design system, analytics
+│   ├── design/                   Tokens (TS) + DESIGN.md contract + global.css coordination
+│   ├── ui/                       Primitives (Button, Input, Card, Text, Spinner, Label) + composites (FormField)
+│   ├── analytics/                Typed event registry + adapters (PostHog, GA4, debug)
+│   ├── forms/                    useTypedForm — single entry to react-hook-form
+│   ├── utils/                    cn (clsx + tailwind-merge)
+│   └── types/                    Cross-feature type aliases
+├── html-to-trainingview/         ⭐ Airlock for raw HTML/CSS drops to be adapted to the design system
+├── components/                   ⏳ Legacy — being migrated into features/ + shared/ui/
+├── lib/                          ⏳ Legacy — same
+└── tests/
+    ├── e2e/                      Playwright
+    └── shared/                   Vitest setup + renderWithProviders helper
+```
+
+### Architectural rules (enforced by CI)
+
+| Rule | Where | Enforcement |
+|---|---|---|
+| Tokens-only styling on new code | `features/`, `shared/` | `npm run tokens:audit` blocks on any hex literal |
+| No cross-feature imports | `features/X` cannot import `features/Y` | `npm run boundaries:audit` blocks |
+| No raw `<button>` / `<input>` | Outside their `shared/ui/primitives/` primitive | `npm run boundaries:audit` blocks |
+| No direct `useForm` from react-hook-form | Outside `shared/forms/use-typed-form.ts` | `npm run boundaries:audit` blocks |
+| Every interactive primitive emits a typed event | Button requires `eventId: EventId` | TypeScript type system |
+
+Read [`shared/design/DESIGN.md`](./shared/design/DESIGN.md) for the visual contract and [`shared/analytics/ANALYTICS.md`](./shared/analytics/ANALYTICS.md) for the event taxonomy.
+
+## Backend integration
+
+The backend lives at `../backend/` (`.NET 10`, two hosts: `AppApi` on `localhost:5174`, `BackofficeApi` on `localhost:5274`, both prefixed `/api/v1/`). Endpoints not yet implemented in real modules are transport-only mocks per [`../backend/docs/skills/transport-mock-endpoints/SKILL.md`](../backend/docs/skills/transport-mock-endpoints/SKILL.md).
+
+| Mode | Behavior |
+|---|---|
+| `NEXT_PUBLIC_MOCK_API=true` (default dev) | MSW intercepts every fetch. Backend can be down. |
+| `NEXT_PUBLIC_MOCK_API=false` | Requests reach the real backend at `NEXT_PUBLIC_API_BASE_URL` |
+
+Contract pattern: every backend call goes through `lib/api/contracts/<feature>.contract.ts` (legacy) or `features/<feature>/api/contracts.ts` (new). Components never call `fetch` or `ky` directly.
+
+## Adding a new feature
+
+1. Create `features/<feature>/` with the standard layout (`api/`, `components/`, `pages/`, `index.ts`).
+2. Compose from `@/shared/ui` primitives.
+3. Drive forms with `useTypedForm` from `@/shared/forms`.
+4. Register events in `shared/analytics/events.ts`; tag every `<Button>` with its `eventId`.
+5. Wire the route from `app/(group)/<route>/page.tsx` by importing the feature's `Page` component.
+6. Add a unit test under `features/<feature>/tests/` covering happy path + a key error state.
+
+`features/auth/` is the reference. Copy its shape.
+
+## Importing raw HTML
+
+Drop the HTML in `html-to-trainingview/_inbox/` and ask the AI assistant to adapt it. The assistant maps colors to tokens, swaps HTML elements for `@/shared/ui` primitives, registers any missing analytics events, and produces the target React component in the matching feature folder. Full rules in [`html-to-trainingview/README.md`](./html-to-trainingview/README.md).
+
+## Routes
+
+**Public** (no auth):
+
+- `/` Landing
+- `/login`, `/register`, `/recovery`
 - `/login/magic-link`, `/login/2fa`, `/register/form`, `/register/verify`, `/recovery/confirm`
-- `/logout` — server route: limpia cookie + redirect a `/?logout=1`
+- `/logout` (server route — clears cookie, redirects to `/?logout=1`)
 
-**Protegidas** (middleware redirige a `/login` si no auth):
-- `/inicio` — Home Dashboard (R07)
-- `/feed`, `/mensajes`, `/planning/*`, `/monitoring/*`, `/social-training/*`, `/negocio/*`, `/train-link/*`, `/marketplace`, `/settings/*`, `/perfil/*` — **stubs pendientes fases siguientes**
+**Protected** (middleware redirects to `/login`):
 
-## Flujo auth end-to-end
+- `/inicio`, `/feed`, `/mensajes`
+- `/planning/*`, `/monitoring/*`, `/social-training/*`
+- `/negocio/*`, `/train-link/*`, `/marketplace`
+- `/settings/*`, `/perfil/*`
 
-1. **Primera visita** → middleware seed `tv_mock_auth=true` → redirect a `/inicio` (Dashboard).
-2. **Logout** (botón Cerrar sesión) → `/logout` route → cookie=false → `/?logout=1` → Landing.
-3. **Landing** → "Iniciar sesión" → `/login` → submit → `/inicio`.
-4. **Landing** → "Empieza gratis" → `/register` → flujo registro → `/inicio`.
+**Backoffice** (operator-only):
 
-Ver [`docs/FRONTEND_ID_SCHEMA.md`](./docs/FRONTEND_ID_SCHEMA.md) y `feedback_dev_auth_ux.md` (memoria proyecto) para detalle.
+- `/admin/*` — auth-admin gated
 
 ## Stack
 
-- **Next.js 15** App Router + **TypeScript** strict + **Tailwind 4**
-- **TanStack Query** (server state) · **Zustand** (client state) · **nuqs** (URL state)
-- **Zod** (validation/DTOs) · **react-hook-form** (forms) · **ky** (HTTP)
-- **MSW** (mock at network level) · **next-intl** (i18n)
-- **Radix Primitives** + **class-variance-authority** + **lucide-react** (UI)
-- **Biome** (lint + format) · **Husky** + **commitlint**
-- **Vitest** + **Testing Library** (unit) · **Playwright** (E2E)
+Next.js 15 · React 19 · TypeScript strict · Tailwind v4 (`@theme` directive, OKLCH colors) · TanStack Query · Zustand · nuqs · Zod · react-hook-form · ky · MSW · next-intl · Radix Primitives · class-variance-authority · lucide-react · Biome · Husky · Vitest · Playwright.
 
-## Ramas
+## CI
 
-- `main` — release. Merge solo desde PR aprobado.
-- `destrozos_marti` — rama de Martí. Trabajo en curso.
+GitHub Actions workflow in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs typecheck, lint, both audits, and unit tests on every push and PR. Pre-commit (lint-staged) and pre-push hooks under `.husky/` mirror what CI enforces so failures surface locally.
 
-## Documentación relacionada
+## Further reading
 
-- [`docs/FRONTEND_ID_SCHEMA.md`](./docs/FRONTEND_ID_SCHEMA.md) — naming convention completo.
-- [`docs/FRONT_API_CONTRACTS.md`](./docs/FRONT_API_CONTRACTS.md) — contratos activos + pendientes.
-- `../TrainingView_Frontend_Registry.xlsx` — registro operativo (sincronizado con `docs/registry.json`).
-- Confluence `trainingview.atlassian.net` — espejo pulido para stakeholders (auto-sync via CI).
+- [`shared/design/DESIGN.md`](./shared/design/DESIGN.md) — design system contract.
+- [`shared/analytics/ANALYTICS.md`](./shared/analytics/ANALYTICS.md) — event taxonomy.
+- [`features/auth/README.md`](./features/auth/README.md) — feature migration status.
+- [`html-to-trainingview/README.md`](./html-to-trainingview/README.md) — HTML import workflow.
+- [`docs/BRAND_SYSTEM.md`](./docs/BRAND_SYSTEM.md) — 19 brand themes + rationale.
+- [`docs/THEME_TOKEN_COMPLIANCE.md`](./docs/THEME_TOKEN_COMPLIANCE.md) — what `tokens:audit` enforces.
+- [`docs/ROUTES.md`](./docs/ROUTES.md) — public vs protected route matrix.
+- [`docs/SECURITY_PROTOCOL.md`](./docs/SECURITY_PROTOCOL.md) — security scanning workflow.
+- [`../backend/CLAUDE.md`](../backend/CLAUDE.md) — backend doctrine.
+- [`../backend/docs/skills/transport-mock-endpoints/SKILL.md`](../backend/docs/skills/transport-mock-endpoints/SKILL.md) — how backend mocks are produced.

@@ -20,7 +20,7 @@ export type SecurityDashboardKpis = z.infer<typeof SecurityDashboardKpisSchema>;
 
 export async function fetchSecurityDashboard(): Promise<SecurityDashboardKpis> {
   const response = await apiClient
-    .get('admin/security/dashboard', { throwHttpErrors: false })
+    .get('backoffice/security/dashboard', { throwHttpErrors: false })
     .json();
   return SecurityDashboardKpisSchema.parse(response);
 }
@@ -50,7 +50,7 @@ export type BreachItem = z.infer<typeof BreachItemSchema>;
 
 export async function fetchBreaches(): Promise<BreachItem[]> {
   const response = await apiClient
-    .get('admin/security/breaches', { throwHttpErrors: false })
+    .get('backoffice/security/breaches', { throwHttpErrors: false })
     .json();
   return z.array(BreachItemSchema).parse(response);
 }
@@ -83,7 +83,7 @@ export type DsrRequest = z.infer<typeof DsrRequestSchema>;
 
 export async function fetchDsrRequests(): Promise<DsrRequest[]> {
   const response = await apiClient
-    .get('admin/security/dsr', { throwHttpErrors: false })
+    .get('backoffice/security/dsr', { throwHttpErrors: false })
     .json();
   return z.array(DsrRequestSchema).parse(response);
 }
@@ -104,7 +104,7 @@ export type RetentionCategory = z.infer<typeof RetentionCategorySchema>;
 
 export async function fetchRetention(): Promise<RetentionCategory[]> {
   const response = await apiClient
-    .get('admin/security/retention', { throwHttpErrors: false })
+    .get('backoffice/security/retention', { throwHttpErrors: false })
     .json();
   return z.array(RetentionCategorySchema).parse(response);
 }
@@ -122,7 +122,7 @@ export type RateLimitItem = z.infer<typeof RateLimitItemSchema>;
 
 export async function fetchRateLimits(): Promise<RateLimitItem[]> {
   const response = await apiClient
-    .get('admin/security/rate-limits', { throwHttpErrors: false })
+    .get('backoffice/security/rate-limits', { throwHttpErrors: false })
     .json();
   return z.array(RateLimitItemSchema).parse(response);
 }
@@ -140,7 +140,7 @@ export type DpaProvider = z.infer<typeof DpaProviderSchema>;
 
 export async function fetchDpaProviders(): Promise<DpaProvider[]> {
   const response = await apiClient
-    .get('admin/security/dpa-providers', { throwHttpErrors: false })
+    .get('backoffice/security/dpa-providers', { throwHttpErrors: false })
     .json();
   return z.array(DpaProviderSchema).parse(response);
 }
@@ -158,7 +158,7 @@ export type DataProcessingEntry = z.infer<typeof DataProcessingEntrySchema>;
 
 export async function fetchDataProcessing(): Promise<DataProcessingEntry[]> {
   const response = await apiClient
-    .get('admin/security/data-processing', { throwHttpErrors: false })
+    .get('backoffice/security/data-processing', { throwHttpErrors: false })
     .json();
   return z.array(DataProcessingEntrySchema).parse(response);
 }
@@ -185,7 +185,7 @@ export type SecurityEvent = z.infer<typeof SecurityEventSchema>;
 
 export async function fetchSecurityEvents(): Promise<SecurityEvent[]> {
   const response = await apiClient
-    .get('admin/security/events', { throwHttpErrors: false })
+    .get('backoffice/security/events', { throwHttpErrors: false })
     .json();
   return z.array(SecurityEventSchema).parse(response);
 }

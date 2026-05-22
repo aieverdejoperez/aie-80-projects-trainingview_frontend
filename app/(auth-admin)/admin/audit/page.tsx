@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { Icon } from '@/components/ui/icon';
+import { Button } from '@/shared/ui';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type AuditLogEntry,
@@ -96,9 +97,16 @@ export default function AdminAuditPage() {
         {error && (
           <div role="alert" className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px]">
             {error}
-            <button type="button" onClick={() => void loadEntries(null)} className="ml-2 underline">
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              eventId="nav.cmd.open"
+              onClick={() => void loadEntries(null)}
+              className="ml-2"
+            >
               Reintentar
-            </button>
+            </Button>
           </div>
         )}
 

@@ -59,7 +59,7 @@ export type KbAdmin = z.infer<typeof KbAdminSchema>;
 
 export async function fetchKbAdmin(): Promise<KbAdmin> {
   const response = await apiClient
-    .get('admin/kb', { throwHttpErrors: false })
+    .get('backoffice/kb', { throwHttpErrors: false })
     .json();
   return KbAdminSchema.parse(response);
 }
@@ -68,7 +68,7 @@ export async function patchKbArticle(
   id: string,
   body: Partial<{ title: string; body: string; metaDescription: string; status: 'draft' | 'published' | 'archived' }>,
 ): Promise<void> {
-  await apiClient.patch(`admin/kb/${id}`, { json: body, throwHttpErrors: false });
+  await apiClient.patch(`backoffice/kb/${id}`, { json: body, throwHttpErrors: false });
 }
 
 // ─── Tickets ────────────────────────────────────────────────────
@@ -148,7 +148,7 @@ export type TicketsAdmin = z.infer<typeof TicketsAdminSchema>;
 
 export async function fetchTicketsAdmin(): Promise<TicketsAdmin> {
   const response = await apiClient
-    .get('admin/tickets', { throwHttpErrors: false })
+    .get('backoffice/tickets', { throwHttpErrors: false })
     .json();
   return TicketsAdminSchema.parse(response);
 }
@@ -157,7 +157,7 @@ export async function postTicketReply(
   id: string,
   body: { body: string; templateId?: string | null },
 ): Promise<void> {
-  await apiClient.post(`admin/tickets/${id}/reply`, {
+  await apiClient.post(`backoffice/tickets/${id}/reply`, {
     json: body,
     throwHttpErrors: false,
   });
@@ -167,5 +167,5 @@ export async function patchTicketStatus(
   id: string,
   body: { status: TicketStatus; assignedTo?: string | null },
 ): Promise<void> {
-  await apiClient.patch(`admin/tickets/${id}`, { json: body, throwHttpErrors: false });
+  await apiClient.patch(`backoffice/tickets/${id}`, { json: body, throwHttpErrors: false });
 }

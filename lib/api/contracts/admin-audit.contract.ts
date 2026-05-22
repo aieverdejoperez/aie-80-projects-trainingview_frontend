@@ -38,7 +38,7 @@ export async function adminAuditEmitRequest(
 ): Promise<AdminAuditEmitResponse> {
   const parsed = AdminAuditEmitRequestSchema.parse(body);
   const response = await apiClient
-    .post('admin/audit-log', { json: parsed, throwHttpErrors: false })
+    .post('backoffice/audit-log', { json: parsed, throwHttpErrors: false })
     .json();
   return AdminAuditEmitResponseSchema.parse(response);
 }

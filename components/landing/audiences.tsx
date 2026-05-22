@@ -3,7 +3,7 @@ import Link from 'next/link';
 // CMP-R001.C001-LND-Audiences — réplica fiel del Figma 8454:6 / 8458:164 Segments.
 // h=640 · bg #fbfbf9 · py-120 px-80 · gap-48.
 // SGH (880×80): H2 36px bold navy + subhead 16px centered.
-// SGG (1280×332): 3 cards 410×332 bg-white rounded-20 p-32. Card: icon navy 64×64 + emoji blanco 32px,
+// SGG (1280×332): 3 cards 410×332 bg-[var(--color-surface)] rounded-20 p-32. Card: icon navy 64×64 + emoji blanco 32px,
 // title 24px bold navy, body 14px #404040 (h=84), CTA 346×48 navy text white.
 
 const AUDIENCES = [
@@ -33,15 +33,15 @@ const AUDIENCES = [
 export function Audiences() {
   return (
     <section
-      className="flex h-[640px] flex-col items-center gap-[48px] bg-[#fbfbf9] px-[80px] py-[120px]"
+      className="flex h-[640px] flex-col items-center gap-[48px] bg-[var(--color-bg)] px-[80px] py-[120px]"
       data-component-id="CMP-R001.C001-LND-Audiences"
       data-figma-node="8458:164"
     >
       <header className="flex w-[880px] flex-col items-center gap-[12px]">
-        <h2 className="text-[36px] font-bold text-[#1e3575]">
+        <h2 className="text-[36px] font-bold text-[var(--color-primary)]">
           Hecho para cada actor del ecosistema
         </h2>
-        <p className="h-[24px] w-[880px] text-center text-[16px] text-[#404040]">
+        <p className="h-[24px] w-[880px] text-center text-[16px] text-[var(--color-text)]">
           Una plataforma, múltiples roles. Cada uno con su flujo, sus métricas, su valor.
         </p>
       </header>
@@ -50,22 +50,22 @@ export function Audiences() {
         {AUDIENCES.map((a) => (
           <article
             key={a.title}
-            className="flex h-[332px] w-[410px] flex-col gap-[16px] rounded-[20px] border border-[#e5e5e5] bg-white p-[32px]"
+            className="flex h-[332px] w-[410px] flex-col gap-[16px] rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[32px]"
           >
             <span
-              className="flex h-[64px] w-[64px] items-center justify-center rounded-[16px] bg-[#1e3575] text-[32px] text-white"
+              className="flex h-[64px] w-[64px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-[32px] text-white"
               aria-hidden="true"
             >
               {a.icon}
             </span>
-            <h3 className="text-[24px] font-bold text-[#1e3575]">{a.title}</h3>
-            <p className="h-[84px] w-[346px] text-[14px] leading-[1.55] text-[#404040]">
+            <h3 className="text-[24px] font-bold text-[var(--color-primary)]">{a.title}</h3>
+            <p className="h-[84px] w-[346px] text-[14px] leading-[1.55] text-[var(--color-text)]">
               {a.desc}
             </p>
             <div className="h-[8px] w-px" />
             <Link
               href={a.href}
-              className="flex h-[48px] w-[346px] items-center justify-center rounded-[8px] bg-[#1e3575] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#0F1E4D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+              className="flex h-[48px] w-[346px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               {a.cta}
             </Link>

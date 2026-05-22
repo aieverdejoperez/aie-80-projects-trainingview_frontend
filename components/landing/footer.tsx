@@ -52,7 +52,7 @@ const SOCIALS = [
 export function Footer() {
   return (
     <footer
-      className="flex h-[460px] flex-col bg-[#142452] px-[80px] pb-[32px] pt-[64px] text-white"
+      className="flex h-[460px] flex-col bg-[var(--color-primary-deep)] px-[80px] pb-[32px] pt-[64px] text-white"
       data-component-id="CMP-R001.C001-LND-Footer"
       data-figma-node="8458:228"
     >
@@ -71,7 +71,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={s.label}
-                className="relative flex h-[44px] w-[44px] items-center justify-center rounded-[6px] bg-white/15 text-[10px] font-bold text-white transition-colors duration-150 ease-out hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                className="relative flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-sm)] bg-white/15 text-[10px] font-bold text-white transition-colors duration-150 ease-out hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 {s.code}
               </a>

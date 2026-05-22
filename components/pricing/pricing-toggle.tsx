@@ -15,7 +15,7 @@ export function PricingMonthlyAnnualToggle({ interval, onChange }: PricingMonthl
     <div
       role="radiogroup"
       aria-label="Intervalo de facturación"
-      className="flex h-[52px] w-[360px] items-center gap-0 rounded-[26px] border border-[#e5e5e5] bg-[#fbfbf9] p-[6px]"
+      className="flex h-[52px] w-[360px] items-center gap-0 rounded-[26px] border border-[var(--color-border)] bg-[var(--color-bg)] p-[6px]"
       data-component-id="CMP-R001.C002-PricingMonthlyAnnualToggle"
     >
       <button
@@ -25,9 +25,9 @@ export function PricingMonthlyAnnualToggle({ interval, onChange }: PricingMonthl
         onClick={() => onChange('monthly')}
         className={`flex h-[40px] w-[160px] items-center justify-center rounded-[20px] text-[14px] font-semibold transition-colors duration-150 ease-out ${
           interval === 'monthly'
-            ? 'bg-[#1e3575] text-white'
-            : 'text-[#404040] hover:text-[#1e3575]'
-        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40`}
+            ? 'bg-[var(--color-primary)] text-white'
+            : 'text-[var(--color-text)] hover:text-[var(--color-primary)]'
+        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40`}
       >
         Mensual
       </button>
@@ -38,14 +38,14 @@ export function PricingMonthlyAnnualToggle({ interval, onChange }: PricingMonthl
         onClick={() => onChange('annual')}
         className={`flex h-[40px] w-[180px] items-center justify-center gap-2 rounded-[20px] text-[14px] font-semibold transition-colors duration-150 ease-out ${
           interval === 'annual'
-            ? 'bg-[#1e3575] text-white'
-            : 'text-[#404040] hover:text-[#1e3575]'
-        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40`}
+            ? 'bg-[var(--color-primary)] text-white'
+            : 'text-[var(--color-text)] hover:text-[var(--color-primary)]'
+        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40`}
       >
         Anual
         <span
           className={`flex h-[18px] items-center rounded-[9px] px-[8px] text-[10px] font-bold ${
-            interval === 'annual' ? 'bg-[#0d9488] text-white' : 'bg-[#5eead4] text-[#142452]'
+            interval === 'annual' ? 'bg-[var(--color-training)] text-white' : 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]'
           }`}
         >
           -17%

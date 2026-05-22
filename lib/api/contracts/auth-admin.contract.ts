@@ -72,7 +72,7 @@ export async function adminLoginRequest(body: AdminLoginRequest): Promise<AdminL
   const parsed = AdminLoginRequestSchema.parse(body);
   // apiClient envuelve ky · throwHttpErrors=false para que 401 retorne body parseable.
   const response = await apiClient
-    .post('auth/admin/login', { json: parsed, throwHttpErrors: false })
+    .post('backoffice/auth/login', { json: parsed, throwHttpErrors: false })
     .json();
   return AdminLoginResponseSchema.parse(response);
 }
@@ -116,7 +116,7 @@ export async function admin2FAVerifyRequest(
 ): Promise<Admin2FAVerifyResponse> {
   const parsed = Admin2FAVerifyRequestSchema.parse(body);
   const response = await apiClient
-    .post('auth/admin/2fa/verify', { json: parsed, throwHttpErrors: false })
+    .post('backoffice/auth/2fa/verify', { json: parsed, throwHttpErrors: false })
     .json();
   return Admin2FAVerifyResponseSchema.parse(response);
 }
@@ -148,7 +148,7 @@ export async function adminRecoveryRequest(
 ): Promise<AdminRecoveryResponse> {
   const parsed = AdminRecoveryRequestSchema.parse(body);
   const response = await apiClient
-    .post('auth/admin/recovery', { json: parsed, throwHttpErrors: false })
+    .post('backoffice/auth/recovery', { json: parsed, throwHttpErrors: false })
     .json();
   return AdminRecoveryResponseSchema.parse(response);
 }
@@ -158,7 +158,7 @@ export async function adminRecoveryRequest(
 // ═══════════════════════════════════════════════════════════════════════════
 
 export async function adminLogoutRequest(): Promise<void> {
-  await apiClient.post('auth/admin/logout', { throwHttpErrors: false });
+  await apiClient.post('backoffice/auth/logout', { throwHttpErrors: false });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

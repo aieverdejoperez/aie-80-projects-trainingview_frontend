@@ -178,7 +178,7 @@ function consumeRecoveryCode(email: string): number {
 
 export const adminAuthHandlers = [
   // ─── API-POST-auth-admin-login ───────────────────────────────────
-  http.post(`${API}/auth/admin/login`, async ({ request }) => {
+  http.post(`${API}/backoffice/auth/login`, async ({ request }) => {
     const body = (await request.json()) as {
       email?: string;
       password?: string;
@@ -253,7 +253,7 @@ export const adminAuthHandlers = [
 
   // ─── API-POST-auth-admin-2fa-verify (EJ-03 · lockout 5 fallos → 24h) ──
   // Mock: code === '123456' acepta. Tras 5 fallos → two_factor_locked 24h.
-  http.post(`${API}/auth/admin/2fa/verify`, async ({ request }) => {
+  http.post(`${API}/backoffice/auth/2fa/verify`, async ({ request }) => {
     const body = (await request.json()) as { challenge?: string; code?: string };
     if (!body?.challenge || !body?.code) {
       return HttpResponse.json(
@@ -320,7 +320,7 @@ export const adminAuthHandlers = [
   }),
 
   // ─── API-POST-auth-admin-recovery (EJ-03 · contador codes restantes) ──
-  http.post(`${API}/auth/admin/recovery`, async ({ request }) => {
+  http.post(`${API}/backoffice/auth/recovery`, async ({ request }) => {
     const body = (await request.json()) as { challenge?: string; code?: string };
     if (!body?.challenge || !body?.code || !/^[A-Z0-9]{8}$/.test(body.code)) {
       return HttpResponse.json(
@@ -370,11 +370,11 @@ export const adminAuthHandlers = [
   }),
 
   // ─── API-POST-auth-admin-logout ──────────────────────────────────
-  http.post(`${API}/auth/admin/logout`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/auth/logout`, () => HttpResponse.json({ ok: true })),
 
   // ─── API-POST-admin-audit-log ────────────────────────────────────
   // Mock acepta · backend prod persiste en audit_logs Postgres + alerta CRITICAL.
-  http.post(`${API}/admin/audit-log`, async ({ request }) => {
+  http.post(`${API}/backoffice/audit-log`, async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
     if (!body || typeof body !== 'object' || !('action' in body)) {
       return HttpResponse.json({ ok: false, error: 'invalid_body' }, { status: 400 });
@@ -389,7 +389,7 @@ export const adminAuthHandlers = [
   // ─── API-POST-admin-impersonate-start (ADR admin-003) ────────────
   // Validaciones: target existe · NO super_admin · motivo >=20 chars.
   // Sub-roles aún sin scoping fino en mock (EJ-06 lo añadirá con context users real).
-  http.post(`${API}/admin/impersonate/start`, async ({ request }) => {
+  http.post(`${API}/backoffice/impersonate/start`, async ({ request }) => {
     const body = (await request.json()) as {
       target_user_id?: string;
       reason?: string;
@@ -449,17 +449,17 @@ export const adminAuthHandlers = [
   }),
 
   // ─── API-POST-admin-impersonate-end ──────────────────────────────
-  http.post(`${API}/admin/impersonate/end`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/impersonate/end`, () => HttpResponse.json({ ok: true })),
 
   // ─── API-GET-admin-metrics-dashboard (R025.C01 EJ-05) ────────────
-  http.get(`${API}/admin/metrics/dashboard`, ({ request }) => {
+  http.get(`${API}/backoffice/metrics/dashboard`, ({ request }) => {
     const url = new URL(request.url);
     const range = (url.searchParams.get('range') ?? '30d') as '7d' | '30d' | '90d' | 'custom';
     return HttpResponse.json(buildDashboardFixture(range));
   }),
 
   // ─── API-GET-admin-users (R025.C02 EJ-06 · cursor pagination + filtros) ──
-  http.get(`${API}/admin/users`, ({ request }) => {
+  http.get(`${API}/backoffice/users`, ({ request }) => {
     const url = new URL(request.url);
     const cursor = url.searchParams.get('cursor');
     const limit = Math.min(100, Number(url.searchParams.get('limit') ?? 50));
@@ -508,7 +508,7 @@ export const adminAuthHandlers = [
   }),
 
   // ─── API-GET-admin-users-:id (drawer detail) ──────────────────
-  http.get(`${API}/admin/users/:id`, ({ params }) => {
+  http.get(`${API}/backoffice/users/:id`, ({ params }) => {
     const detail = getMockUserDetail(params.id as string);
     if (!detail) {
       return HttpResponse.json({ ok: false, code: 'not_found' }, { status: 404 });
@@ -517,7 +517,7 @@ export const adminAuthHandlers = [
   }),
 
   // ─── API-POST-admin-users-:id-suspend ─────────────────────────
-  http.post(`${API}/admin/users/:id/suspend`, async ({ request }) => {
+  http.post(`${API}/backoffice/users/:id/suspend`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as { reason?: string } | null;
     if (!body?.reason || body.reason.length < 10) {
       return HttpResponse.json(
@@ -529,27 +529,27 @@ export const adminAuthHandlers = [
   }),
 
   // ─── Otras mutations admin users (mocked OK) ──────────────────
-  http.post(`${API}/admin/users/:id/reactivate`, () => HttpResponse.json({ ok: true })),
-  http.post(`${API}/admin/users/:id/force-2fa-reset`, () => HttpResponse.json({ ok: true })),
-  http.post(`${API}/admin/users/:id/force-logout`, () => HttpResponse.json({ ok: true })),
-  http.post(`${API}/admin/users/:id/export-rgpd`, () =>
+  http.post(`${API}/backoffice/users/:id/reactivate`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/users/:id/force-2fa-reset`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/users/:id/force-logout`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/users/:id/export-rgpd`, () =>
     HttpResponse.json({
       ok: true,
       job_id: crypto.randomUUID(),
       estimated_minutes: 15,
     }),
   ),
-  http.post(`${API}/admin/users/:id/anonymize`, async ({ request }) => {
+  http.post(`${API}/backoffice/users/:id/anonymize`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as { reason?: string } | null;
     if (!body?.reason || body.reason.length < 10) {
       return HttpResponse.json({ ok: false, code: 'reason_too_short' }, { status: 400 });
     }
     return HttpResponse.json({ ok: true });
   }),
-  http.post(`${API}/admin/users/bulk`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/users/bulk`, () => HttpResponse.json({ ok: true })),
 
   // ─── API-GET-admin-moderation-queue (R025.C03 EJ-07) ──────────
-  http.get(`${API}/admin/moderation/queue`, ({ request }) => {
+  http.get(`${API}/backoffice/moderation/queue`, ({ request }) => {
     const url = new URL(request.url);
     const items = filterModerationQueue({
       category: url.searchParams.get('category') ?? undefined,
@@ -566,7 +566,7 @@ export const adminAuthHandlers = [
   // ─── API-POST-admin-moderation-decide ─────────────────────────
   // Mock: NO muta el queue array (los tests E2E necesitan estado idéntico
   // por tests). El cliente actualiza la UI optimistically con setItems().
-  http.post(`${API}/admin/moderation/:id/decide`, async ({ request }) => {
+  http.post(`${API}/backoffice/moderation/:id/decide`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as { decision?: string } | null;
     if (!body?.decision) {
       return HttpResponse.json({ ok: false, code: 'invalid_decision' }, { status: 400 });
@@ -575,7 +575,7 @@ export const adminAuthHandlers = [
   }),
 
   // ─── API-GET-admin-disputes (R025.C04 EJ-08) ───────────────────
-  http.get(`${API}/admin/disputes`, ({ request }) => {
+  http.get(`${API}/backoffice/disputes`, ({ request }) => {
     const url = new URL(request.url);
     const items = filterDisputes({
       status: (url.searchParams.get('status') as never) ?? undefined,
@@ -583,12 +583,12 @@ export const adminAuthHandlers = [
     });
     return HttpResponse.json({ items, totalCount: items.length });
   }),
-  http.get(`${API}/admin/disputes/:id`, ({ params }) => {
+  http.get(`${API}/backoffice/disputes/:id`, ({ params }) => {
     const detail = buildDisputeDetail(params.id as string);
     if (!detail) return HttpResponse.json({ ok: false }, { status: 404 });
     return HttpResponse.json(detail);
   }),
-  http.post(`${API}/admin/disputes/:id/resolve`, async ({ request }) => {
+  http.post(`${API}/backoffice/disputes/:id/resolve`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as
       | { compensationPct?: number; reason?: string }
       | null;
@@ -607,11 +607,11 @@ export const adminAuthHandlers = [
       newStatus: requiresApproval ? 'pending_approval' : 'resolved',
     });
   }),
-  http.post(`${API}/admin/disputes/:id/approve`, () => HttpResponse.json({ ok: true })),
-  http.post(`${API}/admin/disputes/:id/escalate`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/disputes/:id/approve`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/disputes/:id/escalate`, () => HttpResponse.json({ ok: true })),
 
   // ─── R025.C05 Audit log query (EJ-09) ─────────────────────────
-  http.get(`${API}/admin/audit-log/query`, ({ request }) => {
+  http.get(`${API}/backoffice/audit-log/query`, ({ request }) => {
     const url = new URL(request.url);
     const cursor = url.searchParams.get('cursor');
     const limit = Math.min(200, Number(url.searchParams.get('limit') ?? 100));
@@ -631,26 +631,26 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C06 Security panel (EJ-09) · 6 sub-resources ────────
-  http.get(`${API}/admin/security/dashboard`, () =>
+  http.get(`${API}/backoffice/security/dashboard`, () =>
     HttpResponse.json(MOCK_SECURITY_DASHBOARD),
   ),
-  http.get(`${API}/admin/security/breaches`, () => HttpResponse.json(MOCK_BREACHES)),
-  http.get(`${API}/admin/security/dsr`, () => HttpResponse.json(MOCK_DSR)),
-  http.get(`${API}/admin/security/retention`, () => HttpResponse.json(MOCK_RETENTION)),
-  http.get(`${API}/admin/security/rate-limits`, () => HttpResponse.json(MOCK_RATE_LIMITS)),
-  http.get(`${API}/admin/security/dpa-providers`, () => HttpResponse.json(MOCK_DPA)),
-  http.get(`${API}/admin/security/data-processing`, () =>
+  http.get(`${API}/backoffice/security/breaches`, () => HttpResponse.json(MOCK_BREACHES)),
+  http.get(`${API}/backoffice/security/dsr`, () => HttpResponse.json(MOCK_DSR)),
+  http.get(`${API}/backoffice/security/retention`, () => HttpResponse.json(MOCK_RETENTION)),
+  http.get(`${API}/backoffice/security/rate-limits`, () => HttpResponse.json(MOCK_RATE_LIMITS)),
+  http.get(`${API}/backoffice/security/dpa-providers`, () => HttpResponse.json(MOCK_DPA)),
+  http.get(`${API}/backoffice/security/data-processing`, () =>
     HttpResponse.json(MOCK_DATA_PROCESSING),
   ),
-  http.get(`${API}/admin/security/events`, () => HttpResponse.json(MOCK_SECURITY_EVENTS)),
+  http.get(`${API}/backoffice/security/events`, () => HttpResponse.json(MOCK_SECURITY_EVENTS)),
   // Acciones (purga manual, etc.)
-  http.post(`${API}/admin/security/retention/:category/purge`, () =>
+  http.post(`${API}/backoffice/security/retention/:category/purge`, () =>
     HttpResponse.json({ ok: true, purgedRecords: 0 }),
   ),
 
   // ─── R025.C07 Feature flags (EJ-10) ───────────────────────────
-  http.get(`${API}/admin/feature-flags`, () => HttpResponse.json(MOCK_FEATURE_FLAGS)),
-  http.patch(`${API}/admin/feature-flags/:id`, async ({ request, params }) => {
+  http.get(`${API}/backoffice/feature-flags`, () => HttpResponse.json(MOCK_FEATURE_FLAGS)),
+  http.patch(`${API}/backoffice/feature-flags/:id`, async ({ request, params }) => {
     const body = (await request.json().catch(() => null)) as
       | { status?: string; rolloutPct?: number; killSwitch?: boolean }
       | null;
@@ -676,21 +676,21 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C08 Dictionaries (EJ-10) ────────────────────────────
-  http.get(`${API}/admin/dictionaries/:type`, ({ params }) => {
+  http.get(`${API}/backoffice/dictionaries/:type`, ({ params }) => {
     const type = params.type as keyof typeof MOCK_DICTIONARIES;
     return HttpResponse.json(MOCK_DICTIONARIES[type] ?? []);
   }),
-  http.patch(`${API}/admin/dictionaries/:type/:id`, () => HttpResponse.json({ ok: true })),
-  http.post(`${API}/admin/dictionaries/user_custom_exercises/:id/approve`, () =>
+  http.patch(`${API}/backoffice/dictionaries/:type/:id`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/dictionaries/user_custom_exercises/:id/approve`, () =>
     HttpResponse.json({ ok: true }),
   ),
-  http.post(`${API}/admin/dictionaries/user_custom_exercises/:id/reject`, () =>
+  http.post(`${API}/backoffice/dictionaries/user_custom_exercises/:id/reject`, () =>
     HttpResponse.json({ ok: true }),
   ),
 
   // ─── R025.C09 SIKU config (EJ-11) ──────────────────────────────
-  http.get(`${API}/admin/siku/config`, () => HttpResponse.json(MOCK_SIKU_CONFIG)),
-  http.patch(`${API}/admin/siku/config`, async ({ request }) => {
+  http.get(`${API}/backoffice/siku/config`, () => HttpResponse.json(MOCK_SIKU_CONFIG)),
+  http.patch(`${API}/backoffice/siku/config`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as {
       defaultModel?: string;
       killSwitchActive?: boolean;
@@ -705,8 +705,8 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C10 Themes admin (EJ-11) ─────────────────────────────
-  http.get(`${API}/admin/themes`, () => HttpResponse.json(MOCK_THEMES_ADMIN)),
-  http.patch(`${API}/admin/themes/:id`, async ({ params, request }) => {
+  http.get(`${API}/backoffice/themes`, () => HttpResponse.json(MOCK_THEMES_ADMIN)),
+  http.patch(`${API}/backoffice/themes/:id`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as { isActive?: boolean } | null;
     const theme = MOCK_THEMES_ADMIN.find((t) => t.id === params.id);
     if (theme && typeof body?.isActive === 'boolean') theme.isActive = body.isActive;
@@ -714,8 +714,8 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C11 i18n editor (EJ-11) ──────────────────────────────
-  http.get(`${API}/admin/i18n`, () => HttpResponse.json(MOCK_I18N)),
-  http.patch(`${API}/admin/i18n/:key`, async ({ params, request }) => {
+  http.get(`${API}/backoffice/i18n`, () => HttpResponse.json(MOCK_I18N)),
+  http.patch(`${API}/backoffice/i18n/:key`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as
       | { locale?: string; value?: string }
       | null;
@@ -727,8 +727,8 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C12 Notifications admin (EJ-12) ──────────────────────
-  http.get(`${API}/admin/notifications`, () => HttpResponse.json(MOCK_NOTIFICATIONS_ADMIN)),
-  http.patch(`${API}/admin/notifications/:eventCode/template`, async ({ params, request }) => {
+  http.get(`${API}/backoffice/notifications`, () => HttpResponse.json(MOCK_NOTIFICATIONS_ADMIN)),
+  http.patch(`${API}/backoffice/notifications/:eventCode/template`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       channel?: string;
       locale?: string;
@@ -749,15 +749,15 @@ export const adminAuthHandlers = [
     }
     return HttpResponse.json({ ok: true });
   }),
-  http.post(`${API}/admin/notifications/broadcast/:id/send`, ({ params }) => {
+  http.post(`${API}/backoffice/notifications/broadcast/:id/send`, ({ params }) => {
     const draft = MOCK_NOTIFICATIONS_ADMIN.broadcasts.find((b) => b.id === params.id);
     if (draft) draft.status = 'sent';
     return HttpResponse.json({ ok: true });
   }),
 
   // ─── R025.C13 Billing admin (EJ-12) ────────────────────────────
-  http.get(`${API}/admin/billing`, () => HttpResponse.json(MOCK_BILLING_ADMIN)),
-  http.post(`${API}/admin/billing/refunds/:id/decide`, async ({ params, request }) => {
+  http.get(`${API}/backoffice/billing`, () => HttpResponse.json(MOCK_BILLING_ADMIN)),
+  http.post(`${API}/backoffice/billing/refunds/:id/decide`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       decision?: 'approve' | 'reject';
       reason?: string;
@@ -768,7 +768,7 @@ export const adminAuthHandlers = [
     }
     return HttpResponse.json({ ok: true });
   }),
-  http.post(`${API}/admin/billing/subscriptions/:id/override`, async ({ params, request }) => {
+  http.post(`${API}/backoffice/billing/subscriptions/:id/override`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       newPlan?: string;
       reason?: string;
@@ -781,15 +781,15 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C14 Coupons admin (EJ-13) ────────────────────────────
-  http.get(`${API}/admin/coupons`, () => HttpResponse.json(MOCK_COUPONS_ADMIN)),
-  http.post(`${API}/admin/coupons`, async ({ request }) => {
+  http.get(`${API}/backoffice/coupons`, () => HttpResponse.json(MOCK_COUPONS_ADMIN)),
+  http.post(`${API}/backoffice/coupons`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     if (!body || typeof body.code !== 'string') {
       return HttpResponse.json({ error: 'invalid' }, { status: 400 });
     }
     return HttpResponse.json({ ok: true, id: `cp-${Date.now()}` });
   }),
-  http.patch(`${API}/admin/coupons/:id`, async ({ params, request }) => {
+  http.patch(`${API}/backoffice/coupons/:id`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as { status?: 'active' | 'paused' } | null;
     const code = MOCK_COUPONS_ADMIN.codes.find((c) => c.id === params.id);
     if (code && body?.status) code.status = body.status;
@@ -797,8 +797,8 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C15 KYC / KYB admin (EJ-13) ──────────────────────────
-  http.get(`${API}/admin/kyc`, () => HttpResponse.json(MOCK_KYC_ADMIN)),
-  http.post(`${API}/admin/kyc/:id/decide`, async ({ params, request }) => {
+  http.get(`${API}/backoffice/kyc`, () => HttpResponse.json(MOCK_KYC_ADMIN)),
+  http.post(`${API}/backoffice/kyc/:id/decide`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       decision?: 'approve' | 'reject' | 'request_info';
       reason?: string;
@@ -816,8 +816,8 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C16 KB admin (EJ-14) ─────────────────────────────────
-  http.get(`${API}/admin/kb`, () => HttpResponse.json(MOCK_KB_ADMIN)),
-  http.patch(`${API}/admin/kb/:id`, async ({ params, request }) => {
+  http.get(`${API}/backoffice/kb`, () => HttpResponse.json(MOCK_KB_ADMIN)),
+  http.patch(`${API}/backoffice/kb/:id`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       title?: string;
       body?: string;
@@ -835,8 +835,8 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C17 Tickets admin (EJ-14) ────────────────────────────
-  http.get(`${API}/admin/tickets`, () => HttpResponse.json(MOCK_TICKETS_ADMIN)),
-  http.post(`${API}/admin/tickets/:id/reply`, async ({ params, request }) => {
+  http.get(`${API}/backoffice/tickets`, () => HttpResponse.json(MOCK_TICKETS_ADMIN)),
+  http.post(`${API}/backoffice/tickets/:id/reply`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       body?: string;
       templateId?: string | null;
@@ -855,7 +855,7 @@ export const adminAuthHandlers = [
     }
     return HttpResponse.json({ ok: true });
   }),
-  http.patch(`${API}/admin/tickets/:id`, async ({ params, request }) => {
+  http.patch(`${API}/backoffice/tickets/:id`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       status?: string;
       assignedTo?: string | null;
@@ -870,8 +870,8 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C18 Events admin (EJ-15) ─────────────────────────────
-  http.get(`${API}/admin/events`, () => HttpResponse.json(MOCK_EVENTS_ADMIN)),
-  http.post(`${API}/admin/events/:id/decide`, async ({ params, request }) => {
+  http.get(`${API}/backoffice/events`, () => HttpResponse.json(MOCK_EVENTS_ADMIN)),
+  http.post(`${API}/backoffice/events/:id/decide`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       decision?: 'approve' | 'reject';
       reason?: string;
@@ -884,8 +884,8 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C19 Tokens admin (EJ-15) ─────────────────────────────
-  http.get(`${API}/admin/tokens`, () => HttpResponse.json(MOCK_TOKENS_ADMIN)),
-  http.post(`${API}/admin/tokens/mint/:id/approve`, ({ params }) => {
+  http.get(`${API}/backoffice/tokens`, () => HttpResponse.json(MOCK_TOKENS_ADMIN)),
+  http.post(`${API}/backoffice/tokens/mint/:id/approve`, ({ params }) => {
     const req = MOCK_TOKENS_ADMIN.pendingMintRequests.find((m) => m.id === params.id);
     if (req && !req.approvals.includes('super.admin@trainingview.test')) {
       req.approvals.push('super.admin@trainingview.test');
@@ -894,8 +894,8 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C19 Marketplace admin (EJ-15) ────────────────────────
-  http.get(`${API}/admin/marketplace`, () => HttpResponse.json(MOCK_MARKETPLACE_ADMIN)),
-  http.post(`${API}/admin/marketplace/products/:id/decide`, async ({ params, request }) => {
+  http.get(`${API}/backoffice/marketplace`, () => HttpResponse.json(MOCK_MARKETPLACE_ADMIN)),
+  http.post(`${API}/backoffice/marketplace/products/:id/decide`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       decision?: 'approve' | 'reject';
       reason?: string;

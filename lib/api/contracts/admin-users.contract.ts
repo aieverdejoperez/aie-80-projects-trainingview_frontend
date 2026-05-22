@@ -91,7 +91,7 @@ export async function fetchAdminUserList(
   if (parsed.twoFA !== undefined) search.set('twoFA', String(parsed.twoFA));
   search.set('sort', parsed.sort);
   const response = await apiClient
-    .get(`admin/users?${search.toString()}`, { throwHttpErrors: false })
+    .get(`backoffice/users?${search.toString()}`, { throwHttpErrors: false })
     .json();
   return AdminUserListResponseSchema.parse(response);
 }
@@ -113,7 +113,7 @@ export type AdminUserDetail = z.infer<typeof AdminUserDetailSchema>;
 
 export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail> {
   const response = await apiClient
-    .get(`admin/users/${id}`, { throwHttpErrors: false })
+    .get(`backoffice/users/${id}`, { throwHttpErrors: false })
     .json();
   return AdminUserDetailSchema.parse(response);
 }
@@ -125,22 +125,22 @@ export const AdminUserSuspendRequestSchema = z.object({
 });
 
 export async function adminUserSuspend(id: string, reason: string): Promise<void> {
-  await apiClient.post(`admin/users/${id}/suspend`, {
+  await apiClient.post(`backoffice/users/${id}/suspend`, {
     json: { reason },
     throwHttpErrors: false,
   });
 }
 
 export async function adminUserReactivate(id: string): Promise<void> {
-  await apiClient.post(`admin/users/${id}/reactivate`, { throwHttpErrors: false });
+  await apiClient.post(`backoffice/users/${id}/reactivate`, { throwHttpErrors: false });
 }
 
 export async function adminUserForce2FAReset(id: string): Promise<void> {
-  await apiClient.post(`admin/users/${id}/force-2fa-reset`, { throwHttpErrors: false });
+  await apiClient.post(`backoffice/users/${id}/force-2fa-reset`, { throwHttpErrors: false });
 }
 
 export async function adminUserForceLogout(id: string): Promise<void> {
-  await apiClient.post(`admin/users/${id}/force-logout`, { throwHttpErrors: false });
+  await apiClient.post(`backoffice/users/${id}/force-logout`, { throwHttpErrors: false });
 }
 
 export const AdminUserExportRgpdResponseSchema = z.object({
@@ -153,13 +153,13 @@ export async function adminUserExportRgpd(
   id: string,
 ): Promise<z.infer<typeof AdminUserExportRgpdResponseSchema>> {
   const response = await apiClient
-    .post(`admin/users/${id}/export-rgpd`, { throwHttpErrors: false })
+    .post(`backoffice/users/${id}/export-rgpd`, { throwHttpErrors: false })
     .json();
   return AdminUserExportRgpdResponseSchema.parse(response);
 }
 
 export async function adminUserAnonymize(id: string, reason: string): Promise<void> {
-  await apiClient.post(`admin/users/${id}/anonymize`, {
+  await apiClient.post(`backoffice/users/${id}/anonymize`, {
     json: { reason },
     throwHttpErrors: false,
   });
@@ -183,5 +183,5 @@ export const AdminUserBulkRequestSchema = z.object({
 
 export async function adminUserBulk(body: z.infer<typeof AdminUserBulkRequestSchema>): Promise<void> {
   const parsed = AdminUserBulkRequestSchema.parse(body);
-  await apiClient.post('admin/users/bulk', { json: parsed, throwHttpErrors: false });
+  await apiClient.post('backoffice/users/bulk', { json: parsed, throwHttpErrors: false });
 }

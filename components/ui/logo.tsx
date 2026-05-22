@@ -24,9 +24,9 @@ const TONES: Record<LogoTone, { primary: string; accent: string; word1: string; 
     word2: 'var(--color-accent)',
   },
   inverse: {
-    primary: '#FFFFFF',
+    primary: 'var(--color-surface)',
     accent: 'var(--color-accent)',
-    word1: '#FFFFFF',
+    word1: 'var(--color-surface)',
     word2: 'var(--color-accent)',
   },
   mono: {

@@ -370,7 +370,7 @@ export function RegisterStep1() {
             {emailStatus && !emailStatus.checking && emailStatus.status === 'available' && (
               <Check
                 size={16}
-                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#16a34a]"
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--color-success)]"
                 aria-hidden="true"
               />
             )}
@@ -387,9 +387,9 @@ export function RegisterStep1() {
                 'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pl-10 pr-10 text-[15px] outline-none transition',
                 'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
                 emailStatus?.status === 'available' &&
-                  'border-[#16a34a] focus:border-[#16a34a] focus:ring-[rgb(220,252,231)]',
+                  'border-[var(--color-success)] focus:border-[var(--color-success)] focus:ring-[rgb(220,252,231)]',
                 emailStatus?.status === 'pending_verification' &&
-                  'border-[#d97706] focus:border-[#d97706] focus:ring-[rgb(254,243,199)]',
+                  'border-[var(--color-warn)] focus:border-[var(--color-warn)] focus:ring-[rgb(254,243,199)]',
                 emailStatus?.status === 'registered' &&
                   'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)] focus:ring-[color-mix(in_oklch,var(--color-danger)_20%,transparent)]',
                 errors.email &&
@@ -411,14 +411,14 @@ export function RegisterStep1() {
             </span>
           )}
           {!errors.email && emailStatus?.status === 'available' && (
-            <span id="reg-email-status" className="text-[11px] font-medium text-[#16a34a]">
+            <span id="reg-email-status" className="text-[11px] font-medium text-[var(--color-success)]">
               Email disponible · puedes continuar.
             </span>
           )}
           {!errors.email && emailStatus?.status === 'pending_verification' && (
             <div
               id="reg-email-status"
-              className="flex items-center gap-2 text-[11px] font-medium text-[#92400e]"
+              className="flex items-center gap-2 text-[11px] font-medium text-[var(--color-warn)]"
             >
               <span>Ya empezaste el registro pero falta validar el email.</span>
               <button
@@ -427,7 +427,7 @@ export function RegisterStep1() {
                   const v = (document.getElementById('reg-email') as HTMLInputElement)?.value;
                   if (v) router.push(`/register/verify?email=${encodeURIComponent(v)}`);
                 }}
-                className="font-semibold text-[#92400e] underline-offset-4 hover:underline"
+                className="font-semibold text-[var(--color-warn)] underline-offset-4 hover:underline"
               >
                 Completar validación →
               </button>

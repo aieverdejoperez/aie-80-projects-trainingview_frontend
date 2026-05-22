@@ -79,19 +79,19 @@ export function CookieBanner() {
         <div
           role="region"
           aria-label="Aviso de cookies"
-          className="flex h-[84px] w-[1280px] items-center gap-[24px] rounded-[16px] border border-[#e5e5e5] bg-white px-[24px] py-[20px]"
+          className="flex h-[84px] w-[1280px] items-center gap-[24px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[24px] py-[20px]"
           style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.15)' }}
         >
           <span aria-hidden="true" className="text-[24px]">
             🍪
           </span>
           <div className="flex flex-1 flex-col gap-[2px]">
-            <p className="text-[14px] font-bold text-[#1e3575]">Usamos solo cookies esenciales</p>
-            <p className="text-[12px] text-[#404040]">
+            <p className="text-[14px] font-bold text-[var(--color-primary)]">Usamos solo cookies esenciales</p>
+            <p className="text-[12px] text-[var(--color-text)]">
               Ni tracking, ni analítica con cookies. Plausible Analytics sin cookies.{' '}
               <Link
                 href="/legal/cookies"
-                className="text-[#0d9488] underline underline-offset-2 hover:text-[#0F7570]"
+                className="text-[var(--color-training)] underline underline-offset-2 hover:text-[var(--color-training)]"
               >
                 Lee nuestra política
               </Link>
@@ -102,20 +102,20 @@ export function CookieBanner() {
             <button
               type="button"
               onClick={handleAcceptEssentials}
-              className="flex h-[40px] w-[160px] items-center justify-center rounded-[8px] bg-[#1e3575] text-[13px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#0F1E4D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+              className="flex h-[40px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[13px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Aceptar esenciales
             </button>
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="flex h-[40px] w-[140px] items-center justify-center rounded-[8px] border border-[#e5e5e5] bg-white text-[13px] font-semibold text-[#1e3575] transition-colors duration-150 ease-out hover:border-[#1e3575]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[13px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Personalizar
             </button>
             <Link
               href="/legal/cookies"
-              className="flex h-[40px] w-[120px] items-center justify-center rounded-[8px] text-[13px] font-semibold text-[#1e3575] transition-colors duration-150 ease-out hover:bg-[#fbfbf9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+              className="flex h-[40px] w-[120px] items-center justify-center rounded-[var(--radius-md)] text-[13px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Más info →
             </Link>
@@ -166,18 +166,18 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
       data-figma-node="8454:30"
     >
       <div
-        className="flex w-[720px] max-w-full flex-col rounded-[20px] bg-white p-[32px]"
+        className="flex w-[720px] max-w-full flex-col rounded-[20px] bg-[var(--color-surface)] p-[32px]"
         style={{ boxShadow: '0 24px 64px rgba(0,0,0,0.20)' }}
       >
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-[4px]">
             <h2
               id="cookie-modal-title"
-              className="font-[family-name:var(--font-display)] text-[22px] font-bold text-[#1e3575]"
+              className="font-[family-name:var(--font-display)] text-[22px] font-bold text-[var(--color-primary)]"
             >
               Personaliza tus cookies
             </h2>
-            <p className="text-[13px] text-[#737373]">
+            <p className="text-[13px] text-[var(--color-text-muted)]">
               Actualmente solo usamos cookies esenciales.
             </p>
           </div>
@@ -185,7 +185,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[#fbfbf9] text-[14px] text-[#404040] transition-colors duration-150 ease-out hover:bg-[#e5e5e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+            className="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[var(--color-bg)] text-[14px] text-[var(--color-text)] transition-colors duration-150 ease-out hover:bg-[var(--color-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             ✕
           </button>
@@ -198,19 +198,19 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
             return (
               <li
                 key={cat.key}
-                className="flex items-center gap-[16px] rounded-[10px] bg-[#fbfbf9] p-[20px]"
+                className="flex items-center gap-[16px] rounded-[10px] bg-[var(--color-bg)] p-[20px]"
                 data-component-id="CMP-LND-CookieCategoryRow"
               >
                 <div className="flex flex-1 flex-col gap-[6px]">
                   <div className="flex items-center gap-[8px]">
-                    <span className="text-[14px] font-bold text-[#1e3575]">{cat.title}</span>
+                    <span className="text-[14px] font-bold text-[var(--color-primary)]">{cat.title}</span>
                     <span
-                      className={`flex h-[20px] items-center rounded-[10px] px-[8px] text-[10px] font-bold ${cat.badge.tone === 'mint' ? 'bg-[#5eead4] text-[#142452]' : 'bg-[#e5e5e5] text-[#404040]'}`}
+                      className={`flex h-[20px] items-center rounded-[10px] px-[8px] text-[10px] font-bold ${cat.badge.tone === 'mint' ? 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]' : 'bg-[var(--color-border)] text-[var(--color-text)]'}`}
                     >
                       {cat.badge.label}
                     </span>
                   </div>
-                  <p className="text-[12px] leading-[1.5] text-[#404040]">{cat.description}</p>
+                  <p className="text-[12px] leading-[1.5] text-[var(--color-text)]">{cat.description}</p>
                 </div>
                 <Toggle
                   state={isLocked ? 'locked' : isOn ? 'on' : 'off'}
@@ -228,7 +228,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
         <div className="mt-[24px] flex items-center justify-between">
           <Link
             href="/legal/cookies"
-            className="text-[12px] font-semibold text-[#1e3575] hover:underline"
+            className="text-[12px] font-semibold text-[var(--color-primary)] hover:underline"
           >
             Política cookies →
           </Link>
@@ -236,14 +236,14 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
             <button
               type="button"
               onClick={onRejectAll}
-              className="flex h-[40px] w-[140px] items-center justify-center rounded-[8px] border border-[#e5e5e5] bg-white text-[13px] font-semibold text-[#404040] transition-colors duration-150 ease-out hover:border-[#1e3575]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[13px] font-semibold text-[var(--color-text)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Rechazar todo
             </button>
             <button
               type="button"
               onClick={onSave}
-              className="flex h-[40px] w-[200px] items-center justify-center rounded-[8px] bg-[#1e3575] text-[13px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#0F1E4D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+              className="flex h-[40px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[13px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Guardar preferencias
             </button>
@@ -266,10 +266,10 @@ function Toggle({ state, onChange, ariaLabel }: { state: 'on' | 'off' | 'locked'
       aria-label={ariaLabel}
       onClick={() => onChange?.(!isOn)}
       disabled={isLocked}
-      className={`relative inline-flex h-[24px] w-[44px] shrink-0 items-center rounded-[12px] p-[2px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40 ${isOn ? 'bg-[#0d9488]' : 'bg-[#e5e5e5]'} ${isLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+      className={`relative inline-flex h-[24px] w-[44px] shrink-0 items-center rounded-[var(--radius-lg)] p-[2px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${isOn ? 'bg-[var(--color-training)]' : 'bg-[var(--color-border)]'} ${isLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
     >
       <span
-        className="block h-[20px] w-[20px] rounded-[10px] bg-white transition-transform duration-150 ease-out"
+        className="block h-[20px] w-[20px] rounded-[10px] bg-[var(--color-surface)] transition-transform duration-150 ease-out"
         style={{ transform: isOn ? 'translateX(20px)' : 'translateX(0)' }}
       />
     </button>

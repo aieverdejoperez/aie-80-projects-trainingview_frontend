@@ -420,7 +420,7 @@ function SubNavItem({
 function NavBadge({ badge }: { badge: string | { text: string; kind?: string } }) {
   if (typeof badge === 'string') {
     return (
-      <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#dc2626] px-1.5 text-[10px] font-bold leading-none text-white shadow-[0_1px_3px_rgba(220,38,38,0.4)]">
+      <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-danger)] px-1.5 text-[10px] font-bold leading-none text-white shadow-[0_1px_3px_rgba(220,38,38,0.4)]">
         {badge}
       </span>
     );
@@ -428,10 +428,10 @@ function NavBadge({ badge }: { badge: string | { text: string; kind?: string } }
   const isPro = badge.kind === 'pro';
   const isSoft = badge.kind === 'soft';
   const styles = isPro
-    ? 'bg-gradient-to-r from-[#f59e0b] to-[#f97316] text-white shadow-[0_1px_3px_rgba(245,158,11,0.4)]'
+    ? 'bg-gradient-to-r from-[var(--color-warn)] to-[var(--color-warn)] text-white shadow-[0_1px_3px_rgba(245,158,11,0.4)]'
     : isSoft
       ? 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]'
-      : 'bg-[#dc2626] text-white';
+      : 'bg-[var(--color-danger)] text-white';
   return (
     <span
       className={cn(

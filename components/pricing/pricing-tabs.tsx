@@ -15,7 +15,7 @@ export function PricingTabsBar({ active, onChange }: PricingTabsBarProps) {
     <div
       role="tablist"
       aria-label="Segmento de plan"
-      className="flex h-[48px] w-[880px] items-center gap-0 rounded-[24px] border border-[#e5e5e5] bg-[#fbfbf9] p-[6px]"
+      className="flex h-[48px] w-[880px] items-center gap-0 rounded-[24px] border border-[var(--color-border)] bg-[var(--color-bg)] p-[6px]"
       data-component-id="CMP-R001.C002-PricingTabsBar"
     >
       {SEGMENTS_ORDER.map((seg) => {
@@ -30,9 +30,9 @@ export function PricingTabsBar({ active, onChange }: PricingTabsBarProps) {
             onClick={() => onChange(seg)}
             className={`flex h-[36px] flex-1 items-center justify-center rounded-[18px] text-[13px] font-semibold transition-colors duration-150 ease-out ${
               isActive
-                ? 'bg-[#1e3575] text-white'
-                : 'bg-transparent text-[#404040] hover:text-[#1e3575]'
-            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40`}
+                ? 'bg-[var(--color-primary)] text-white'
+                : 'bg-transparent text-[var(--color-text)] hover:text-[var(--color-primary)]'
+            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40`}
           >
             {SEGMENT_LABELS[seg]}
           </button>

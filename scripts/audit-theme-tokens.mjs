@@ -23,8 +23,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
-// Carpetas a escanear (relativas a frontend/)
-const SCAN_DIRS = ['app', 'components'];
+// CLI: `--scope=new` restringe el escaneo a la superficie de la nueva arquitectura
+// (`features/` + `shared/`). Esta superficie DEBE estar limpia y CI bloquea sobre ella.
+// `--scope=all` (default) cubre la deuda legacy para tracking del burndown.
+const cliArgs = process.argv.slice(2);
+const scopeArg = cliArgs.find((a) => a.startsWith('--scope='))?.split('=')[1] ?? 'all';
+
+const SCAN_DIRS = scopeArg === 'new'
+  ? ['features', 'shared']
+  : ['app', 'components', 'features', 'shared'];
 // Extensiones
 const EXTS = new Set(['.tsx', '.ts', '.jsx', '.js']);
 // Carpetas/archivos excluidos

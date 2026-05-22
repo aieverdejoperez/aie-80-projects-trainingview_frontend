@@ -38,7 +38,7 @@ export type DictionaryEntry = z.infer<typeof DictionaryEntrySchema>;
 
 export async function fetchDictionary(type: DictionaryType): Promise<DictionaryEntry[]> {
   const response = await apiClient
-    .get(`admin/dictionaries/${type}`, { throwHttpErrors: false })
+    .get(`backoffice/dictionaries/${type}`, { throwHttpErrors: false })
     .json();
   return z.array(DictionaryEntrySchema).parse(response);
 }
@@ -48,14 +48,14 @@ export async function dictionaryToggleActive(
   id: string,
   isActive: boolean,
 ): Promise<void> {
-  await apiClient.patch(`admin/dictionaries/${type}/${id}`, {
+  await apiClient.patch(`backoffice/dictionaries/${type}/${id}`, {
     json: { isActive },
     throwHttpErrors: false,
   });
 }
 
 export async function dictionaryApproveCustom(id: string, approved: boolean): Promise<void> {
-  await apiClient.post(`admin/dictionaries/user_custom_exercises/${id}/${approved ? 'approve' : 'reject'}`, {
+  await apiClient.post(`backoffice/dictionaries/user_custom_exercises/${id}/${approved ? 'approve' : 'reject'}`, {
     throwHttpErrors: false,
   });
 }

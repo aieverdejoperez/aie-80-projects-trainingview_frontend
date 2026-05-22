@@ -130,17 +130,17 @@ export default function FeaturesPage() {
 function FeaturesHero() {
   return (
     <section
-      className="flex h-[360px] flex-col items-center justify-center gap-[16px] bg-[#fbfbf9] px-[80px]"
+      className="flex h-[360px] flex-col items-center justify-center gap-[16px] bg-[var(--color-bg)] px-[80px]"
       data-component-id="CMP-R001.C003-LND-FeaturesHero"
       data-figma-node="8458:557"
     >
-      <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-[#1e3575]">
+      <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
         Producto · 8 deportes · 1 plataforma
       </span>
-      <h1 className="max-w-[24ch] text-center font-[family-name:var(--font-display)] text-[44px] font-bold leading-[1.15] text-[#1e3575]">
+      <h1 className="max-w-[24ch] text-center font-[family-name:var(--font-display)] text-[44px] font-bold leading-[1.15] text-[var(--color-primary)]">
         Una plataforma única para todo tu flujo deportivo.
       </h1>
-      <p className="max-w-[80ch] text-center text-[15px] leading-[1.55] text-[#404040]">
+      <p className="max-w-[80ch] text-center text-[15px] leading-[1.55] text-[var(--color-text)]">
         Planificación con IA, registro multi-fuente, análisis de rendimiento, marketplace
         profesional y red social. Todo en uno.
       </p>
@@ -151,17 +151,17 @@ function FeaturesHero() {
 function FeaturesCta() {
   return (
     <section
-      className="flex h-[280px] flex-col items-center justify-center gap-[20px] bg-[#fbfbf9] px-[80px]"
+      className="flex h-[280px] flex-col items-center justify-center gap-[20px] bg-[var(--color-bg)] px-[80px]"
       data-component-id="CMP-R001.C003-LND-FeaturesCTA"
       data-figma-node="8458:723"
     >
-      <h2 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-[44px] font-bold leading-[1.15] text-[#1e3575]">
+      <h2 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-[44px] font-bold leading-[1.15] text-[var(--color-primary)]">
         Pruébalo. 14 días Pro gratis.
       </h2>
-      <p className="text-[15px] text-[#404040]">Sin tarjeta. Cancela cuando quieras.</p>
+      <p className="text-[15px] text-[var(--color-text)]">Sin tarjeta. Cancela cuando quieras.</p>
       <Link
         href="/register"
-        className="flex h-[52px] w-[200px] items-center justify-center rounded-[8px] bg-[#1e3575] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#0F1E4D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3575]/40"
+        className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
       >
         Empieza gratis
       </Link>

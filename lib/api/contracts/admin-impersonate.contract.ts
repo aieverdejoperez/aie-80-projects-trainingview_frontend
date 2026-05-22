@@ -47,14 +47,14 @@ export async function impersonateStartRequest(
 ): Promise<ImpersonateStartResponse> {
   const parsed = ImpersonateStartRequestSchema.parse(body);
   const response = await apiClient
-    .post('admin/impersonate/start', { json: parsed, throwHttpErrors: false })
+    .post('backoffice/impersonate/start', { json: parsed, throwHttpErrors: false })
     .json();
   return ImpersonateStartResponseSchema.parse(response);
 }
 
 export async function impersonateEndRequest(): Promise<{ ok: boolean }> {
   const response = (await apiClient
-    .post('admin/impersonate/end', { throwHttpErrors: false })
+    .post('backoffice/impersonate/end', { throwHttpErrors: false })
     .json()) as { ok: boolean };
   return response;
 }
