@@ -62,13 +62,18 @@ For local integration, start the backend Docker-first (PostgreSQL must be up bef
 
 ### Contract layer (mandatory pattern)
 
-Every backend call goes through `lib/api/contracts/<feature>.contract.ts`. Each file declares:
+Every backend call goes through a contract file. Each file declares:
 
 1. A Zod schema for the request body (when applicable).
 2. A Zod schema for the response — strict, no `.passthrough()` unless the backend response is explicitly tolerated for legacy reasons.
 3. A typed async function that calls `apiClient` (ky), parses the response, and returns the inferred type.
 
-Components never call `fetch`, `ky`, or invent ad-hoc URLs. They consume the contract function. MSW handlers live in `lib/api/mocks/` and match the same URL the contract uses, so swapping between mock and real mode is a single env flag.
+Components never call `fetch`, `ky`, or invent ad-hoc URLs. They consume the contract function. MSW handlers match the same URL the contract uses, so swapping between mock and real mode is a single env flag.
+
+**Location** — two surfaces during the active migration tracked in TV-526:
+
+- ⭐ **New canonical** (target state): `features/<feature>/api/contracts/<endpoint>.contract.ts`, one file per endpoint, co-located with the feature that consumes it. Same shape for `features/<feature>/api/mocks/<endpoint>.handlers.ts` and `features/<feature>/api/queries/use-<thing>.ts`. See §10 for the full pattern.
+- ⏳ **Legacy** (in migration): `lib/api/contracts/<feature>.contract.ts`, monolithic per-feature. New code MUST land in the new location. Legacy stays as transparent re-export until every importer points at the new path; then it is deleted (tracked in TV-533).
 
 ### JSON casing
 
@@ -112,7 +117,9 @@ scripts/              tokens audit, security audit, registry validator
 
 | Rule | Why |
 |---|---|
-| No mocks in components | Components must be agnostic of dev/prod mode. Mocks live exclusively in `lib/api/mocks/`. |
+| **View/container split for every screen-level component** | Re-exporting a design from Figma must not touch logic. The `*-view.tsx` is the regenerable visual surface; the `*-container.tsx` wires data and stays stable. See §10. |
+| **`*-view.tsx` MUST NOT import from `api/`** (own feature's or any other's) | The view is pure presentation; if it talks to the network its replaceability is lost. Enforced by `npm run boundaries:audit` (rule B8). |
+| No mocks in components | Components must be agnostic of dev/prod mode. Mocks live exclusively in `features/<x>/api/mocks/` (or legacy `lib/api/mocks/` during migration). |
 | No hex literals, no hardcoded shadows, no static `bg-white`/`text-black` | Tokens are the only way to keep 19 brand themes coherent. `npm run tokens:audit` enforces this in pre-commit. |
 | Use `var(--color-*)`, `var(--radius-*)`, `var(--shadow-*)` | Brand theme variables are set by `applyTheme()` and switched at runtime. |
 | Validation at the boundary only | Zod parses on the way in (network response) and on the way out (form submission). Inner functions trust their types. |
@@ -167,7 +174,104 @@ Three custom audits guard the new architecture. CI runs them on every push.
 
 Pre-commit (`.husky/pre-commit`) runs lint-staged which applies Biome + the audits to staged files. Pre-push (`.husky/pre-push`) runs the full audit suite. CI workflow in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
 
-## 10. References
+## 10. Component split (view/container) + vertical slicing `api/`
+
+Tracked in TV-526 + subtareas TV-527…TV-534. The canonical structure for every feature is:
+
+```text
+features/<feature>/
+  api/
+    contracts/
+      <endpoint>.contract.ts        ← one file per endpoint, Zod schemas + typed call fn
+      ...
+      index.ts                       (barrel)
+    mocks/
+      <endpoint>.handlers.ts        ← MSW handlers per endpoint
+      fixtures/                      (JSON snapshots)
+      index.ts                       (barrel exports the feature's handlers[])
+    queries/
+      use-<thing>-query.ts          ← TanStack Query hooks (queries + mutations)
+      use-<thing>-mutation.ts
+      index.ts
+  components/
+    <screen>-view.tsx               ← visual ONLY · props in / events out · no fetch · no hooks de datos
+    <screen>-container.tsx          ← wires queries/mutations + state · renders <ScreenView .../>
+  pages/                            ← route-level composition that renders the container
+  store.ts                          ← zustand state local al feature
+  index.ts                          ← barrel público de la feature
+```
+
+### Why split view from container
+
+A re-export from Figma (manual o vía Code Connect / Anima / Locofy) toca solo el `*-view.tsx`. El contract, el container, los hooks y los tests sobreviven. Sin split, cada rediseño obliga a rehacer la lógica.
+
+El contrato visual entre diseñador y dev son las `<ScreenViewProps>`: campos tipados que el container rellena. Ampliar las props es una decisión explícita; nunca aparece por sorpresa de un re-export.
+
+### Plantilla mínima
+
+```tsx
+// login-view.tsx — visual puro
+export interface LoginViewProps {
+  email: string;
+  password: string;
+  remember: boolean;
+  loading: boolean;
+  errorMessage?: string;
+  onEmailChange: (v: string) => void;
+  onPasswordChange: (v: string) => void;
+  onRememberChange: (v: boolean) => void;
+  onSubmit: () => void;
+  onSsoClick: (provider: 'google' | 'apple' | 'microsoft') => void;
+}
+
+export function LoginView(props: LoginViewProps) {
+  // JSX + tokens + primitivas. Sin imports de api/.
+}
+```
+
+```tsx
+// login-container.tsx — wiring estable
+'use client';
+import { useState } from 'react';
+import { useLoginMutation } from '../api/queries';
+import { LoginView } from './login-view';
+
+export function LoginContainer() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(false);
+  const mutation = useLoginMutation();
+
+  return (
+    <LoginView
+      email={email}
+      password={password}
+      remember={remember}
+      loading={mutation.isPending}
+      errorMessage={mutation.error?.message}
+      onEmailChange={setEmail}
+      onPasswordChange={setPassword}
+      onRememberChange={setRemember}
+      onSubmit={() => mutation.mutate({ email, password, remember })}
+      onSsoClick={(provider) => { /* delegado al hook correspondiente */ }}
+    />
+  );
+}
+```
+
+### Reglas de oro
+
+- `*-view.tsx` no importa nada de `@/features/*/api/` ni de `@/lib/api/`. Enforced por `npm run boundaries:audit` (B8 — añadida en TV-530).
+- Hooks de TanStack Query viven en `features/<x>/api/queries/`. El container los consume; el view nunca.
+- Tests del view se escriben pasando props mock directas — sin MSW, sin red, sin providers de query. Rápidos y deterministas.
+- Tests del container y del hook van por separado (mock del hook o setup MSW estándar).
+- Una sola pantalla = exactamente 1 view + 1 container. Si el container crece demasiado, extrae lógica a un custom hook en `api/queries/`, no rompas el split.
+
+### Migración feature por feature
+
+Cada feature legacy (`auth`, `account`, `onboarding`, `admin`, `r012-siku`, `r013`, `user-profile`) se migra en su propio Subtarea de TV-526. Durante la migración el `lib/api/contracts/<feature>.contract.ts` se mantiene como re-export transparente para no romper imports existentes; se borra al final (TV-533) cuando todos los importadores apuntan al nuevo path.
+
+## 11. References
 
 - [`../CLAUDE.md`](../CLAUDE.md) — workspace doctrine (separation of concerns, sync protocol, command table, Supabase pointer).
 - [`../backend/CLAUDE.md`](../backend/CLAUDE.md) — backend doctrine (modular monolith, vertical slices, Supabase rules).
