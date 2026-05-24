@@ -1,38 +1,7 @@
-import { z } from 'zod';
-import { apiClient } from '../client';
-import { normalizeApiError } from '../api-error';
+// Re-export legacy del contract de user-profile.
+//
+// El contenido vive ahora en `features/user-profile/api/contracts/` (TV-527).
+// Este archivo se mantiene como puente para no romper imports legacy
+// (profile-form, step-perfil). Se borra en TV-533.
 
-export const UpdateProfileRequestSchema = z.object({
-  first_name: z.string().trim().min(2).max(80),
-  last_name: z.string().trim().min(2).max(80),
-  birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  phone: z.string().trim().max(24).optional().nullable(),
-  avatar_url: z.string().url().optional().nullable(),
-  time_zone: z.string().min(2).max(80).optional(),
-  timezone: z.string().min(2).max(80).optional(),
-}).transform((response) => {
-  const timeZone = response.time_zone ?? response.timezone;
-  if (!timeZone) {
-    throw new Error('Invalid profile update payload');
-  }
-
-  return {
-    first_name: response.first_name,
-    last_name: response.last_name,
-    birthdate: response.birthdate,
-    phone: response.phone ?? null,
-    avatar_url: response.avatar_url ?? null,
-    time_zone: timeZone,
-  };
-});
-export type UpdateProfileRequest = z.input<typeof UpdateProfileRequestSchema>;
-export type UpdateProfileRequestPayload = z.output<typeof UpdateProfileRequestSchema>;
-
-export async function updateProfileRequest(body: UpdateProfileRequest): Promise<void> {
-  const parsed = UpdateProfileRequestSchema.parse(body);
-  try {
-    await apiClient.put('users/me/profile', { json: parsed }).json();
-  } catch (error) {
-    throw await normalizeApiError(error);
-  }
-}
+export * from '@/features/user-profile/api/contracts';

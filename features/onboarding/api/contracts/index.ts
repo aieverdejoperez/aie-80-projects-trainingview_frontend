@@ -1,0 +1,11 @@
+// Barrel de contracts del feature Onboarding atleta (R004).
+//
+// 6 endpoints + esquemas compartidos. Vertical slicing (TV-527).
+
+export * from './_shared';
+export * from './get-progress.contract';
+export * from './save-step.contract';
+export * from './skip-all.contract';
+export * from './skip-step.contract';
+export * from './complete.contract';
+export * from './integration-oauth-start.contract';
