@@ -10,6 +10,8 @@
 //   B5 raw <input> JSX outside shared/ui/primitives/input.tsx
 //   B6 `useForm(` from react-hook-form outside shared/forms/use-typed-form.ts
 //   B7 hex color literals outside shared/design/ (excludes tests + theme defs)
+//   B8 *-view.tsx files MUST NOT import from any api/ path
+//      — view layer is pure presentation, data wiring belongs in *-container.tsx
 //
 // Usage: node scripts/audit-boundaries.mjs
 
@@ -71,6 +73,9 @@ function scan(file) {
   const isDesignFile = rel.startsWith('shared/design/')
   const isThemeFile = rel === 'lib/theme/themes.ts'
   const isTestFile = /\.(test|spec)\.[tj]sx?$/.test(rel)
+  // B8: view files must stay pure presentation. Detect `*-view.tsx` and
+  // `*-view.ts` anywhere under features/ or shared/.
+  const isViewFile = (inFeatures || inShared) && /-view\.tsx?$/.test(rel)
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
@@ -104,6 +109,18 @@ function scan(file) {
         }
         if (target.startsWith('@/app/')) {
           record('B3', file, ln, `shared/ cannot depend on app/`)
+        }
+      }
+
+      // B8 view files must not import data layer (api/contracts/mocks/queries)
+      if (isViewFile && !isTestFile) {
+        // Match any import path that contains `/api/` (feature-local or lib).
+        // Examples blocked:
+        //   from '../api/contracts'
+        //   from '@/features/auth/api/queries'
+        //   from '@/lib/api/contracts/auth.contract'
+        if (/(^|\/)api(\/|$)/.test(target)) {
+          record('B8', file, ln, `view file imports from api/: ${target} — move the data wiring to the *-container.tsx`)
         }
       }
 
