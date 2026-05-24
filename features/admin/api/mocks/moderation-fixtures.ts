@@ -70,7 +70,8 @@ function makeAiScore(seed: number, dimensions: AiScoreOverrides): ModerationItem
     copyright: dimensions.copyright ?? rand() * 0.3,
     minor_safety: dimensions.minor_safety ?? rand() * 0.2,
     impersonation: dimensions.impersonation ?? rand() * 0.3,
-    explanation: dimensions.explanation ?? 'Detección automática AWS Comprehend · revisar contexto.',
+    explanation:
+      dimensions.explanation ?? 'Detección automática AWS Comprehend · revisar contexto.',
   };
 }
 
@@ -154,7 +155,10 @@ export const MOCK_MODERATION_QUEUE: ModerationItem[] = [
     reportedReasons: ['competitor_promo'],
     createdAt: new Date(NOW - 12 * 3600_000).toISOString(),
     slaSecondsRemaining: 36 * 3600,
-    aiScore: makeAiScore(201, { spam: 0.74, explanation: 'Mención competidor + invitación migración.' }),
+    aiScore: makeAiScore(201, {
+      spam: 0.74,
+      explanation: 'Mención competidor + invitación migración.',
+    }),
     reporterUserId: '00000005-0000-4000-8000-000000000003',
     authorUserId: '00000003-0000-4000-8000-000000000089',
     authorEmail: 'desencantado.user@trainingview.test',
@@ -220,7 +224,8 @@ export const MOCK_MODERATION_QUEUE: ModerationItem[] = [
     authorEmail: 'normal.user@trainingview.test',
     authorName: 'Normal User',
     body: CHAT_BODIES[1]!,
-    threadContextSnippet: '[anterior] Hola coach, vamos a empezar la semana? [user] Sí cuándo retomamos…',
+    threadContextSnippet:
+      '[anterior] Hola coach, vamos a empezar la semana? [user] Sí cuándo retomamos…',
   },
   // ─── Profile (3) ──────────────────────────────────────────────
   {
@@ -263,11 +268,18 @@ export const MOCK_MODERATION_QUEUE: ModerationItem[] = [
     authorEmail: 'copy.coach@trainingview.test',
     authorName: 'Copy Coach',
     exerciseName: 'Sentadillas Búlgaras Pro',
-    description: 'Realiza 4 series de 12 repeticiones con peso libre. (Texto sospechoso de plagio.)',
+    description:
+      'Realiza 4 series de 12 repeticiones con peso libre. (Texto sospechoso de plagio.)',
   },
   // ─── More items para volumen (low severity, varios contentType) ──
   ...Array.from({ length: 21 }, (_, i): ModerationItem => {
-    const types: Array<ModerationItem['contentType']> = ['review', 'post', 'chat_message', 'profile', 'exercise'];
+    const types: Array<ModerationItem['contentType']> = [
+      'review',
+      'post',
+      'chat_message',
+      'profile',
+      'exercise',
+    ];
     const ct = types[i % 5]!;
     const sev = SEVERITIES[i % 4]!;
     const id = uuidFromIndex('00000004', 10 + i);
@@ -277,7 +289,9 @@ export const MOCK_MODERATION_QUEUE: ModerationItem[] = [
       status: 'pending' as const,
       severity: sev,
       reportCount: (i % 3) + 1,
-      reportedReasons: REASONS_DICT[ct] ? [REASONS_DICT[ct]![i % REASONS_DICT[ct]!.length]!] : ['offensive'],
+      reportedReasons: REASONS_DICT[ct]
+        ? [REASONS_DICT[ct]![i % REASONS_DICT[ct]!.length]!]
+        : ['offensive'],
       createdAt: new Date(NOW - (i + 1) * 3600_000).toISOString(),
       slaSecondsRemaining: (48 - i * 2) * 3600,
       aiScore: makeAiScore(600 + i, { explanation: 'Score auto-generado mock.' }),
@@ -343,7 +357,8 @@ export function filterModerationQueue(params: {
     if (params.slaFilter) {
       const sla = item.slaSecondsRemaining;
       if (params.slaFilter === 'breach' && (sla === null || sla > 0)) return false;
-      if (params.slaFilter === 'warning' && (sla === null || sla > 24 * 3600 || sla <= 0)) return false;
+      if (params.slaFilter === 'warning' && (sla === null || sla > 24 * 3600 || sla <= 0))
+        return false;
       if (params.slaFilter === 'ok' && (sla === null || sla <= 24 * 3600)) return false;
     }
     return true;

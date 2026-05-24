@@ -1,19 +1,19 @@
 // MSW handlers — Account (perfil + seguridad + privacidad + notif + integraciones + suscripción + preferencias).
 // Doctrina API-ready: cada componente llama función tipada del contrato; MSW resuelve aquí.
 //
-// Cubre todos los endpoints declarados en lib/api/contracts/account.contract.ts.
+// Cubre todos los endpoints declarados en features/account/api/contracts/.
 // Stateful en memoria por sesión (el cliente verá el cambio reflejado tras un PATCH).
 
 import { http, HttpResponse } from 'msw';
-import userProfileFx from './fixtures/auth/user-profile.json';
-import sessionsFx from './fixtures/auth/sessions.json';
-import securityEventsFx from './fixtures/auth/security-events.json';
-import privacyFx from './fixtures/account/privacy.json';
-import notificationsFx from './fixtures/account/notifications.json';
-import integrationsFx from './fixtures/account/integrations.json';
-import subscriptionFx from './fixtures/account/subscription.json';
-import preferencesFx from './fixtures/account/preferences.json';
-import publicProfileFx from './fixtures/account/public-profile.json';
+import integrationsFx from './fixtures/integrations.json';
+import notificationsFx from './fixtures/notifications.json';
+import preferencesFx from './fixtures/preferences.json';
+import privacyFx from './fixtures/privacy.json';
+import publicProfileFx from './fixtures/public-profile.json';
+import securityEventsFx from './fixtures/security-events.json';
+import sessionsFx from './fixtures/sessions.json';
+import subscriptionFx from './fixtures/subscription.json';
+import userProfileFx from './fixtures/user-profile.json';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
@@ -99,7 +99,11 @@ export const accountHandlers = [
     return HttpResponse.json({
       handle,
       available: false,
-      suggestions: [`${handle}-tv`, `${handle}_${Math.floor(Math.random() * 99) + 1}`, `${handle}.es`],
+      suggestions: [
+        `${handle}-tv`,
+        `${handle}_${Math.floor(Math.random() * 99) + 1}`,
+        `${handle}.es`,
+      ],
     });
   }),
 

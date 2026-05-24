@@ -1,9 +1,6 @@
 // Mock fixtures · Knowledge Base + Tickets admin (R025.C16 + R025.C17).
 
-import type {
-  KbAdmin,
-  TicketsAdmin,
-} from '@/lib/api/contracts/admin-kb-tickets.contract';
+import type { KbAdmin, TicketsAdmin } from '@/lib/api/contracts/admin-kb-tickets.contract';
 
 const NOW = Date.now();
 
@@ -37,7 +34,8 @@ export const MOCK_KB_ADMIN: KbAdmin = {
       body: '# Bienvenido a TrainingView\n\nEsta guía te ayudará a configurar tu cuenta y crear tu primer plan.\n\n## Paso 1 · Crea tu perfil\n\nCompleta tu perfil deportivo en /onboarding.\n\n## Paso 2 · Conecta dispositivos\n\nVe a Ajustes → Integraciones para conectar Garmin, Strava, etc.',
       locale: 'es',
       version: '2.1.0',
-      metaDescription: 'Guía paso a paso para empezar con TrainingView · onboarding + integraciones + primer plan',
+      metaDescription:
+        'Guía paso a paso para empezar con TrainingView · onboarding + integraciones + primer plan',
       canonicalUrl: null,
       reads: 8420,
       helpfulVotes: 412,
@@ -109,7 +107,8 @@ export const MOCK_KB_ADMIN: KbAdmin = {
       body: '# Garmin Connect\n\n## Pasos\n\n1. Ve a Ajustes → Integraciones.\n2. Click "Conectar Garmin".\n3. Autoriza en la web Garmin.\n4. Espera ~5 minutos para sincronización inicial.',
       locale: 'es',
       version: '2.0.1',
-      metaDescription: 'Conecta Garmin Connect a TrainingView · sincronización automática actividades',
+      metaDescription:
+        'Conecta Garmin Connect a TrainingView · sincronización automática actividades',
       canonicalUrl: null,
       reads: 2840,
       helpfulVotes: 142,
@@ -127,7 +126,8 @@ export const MOCK_KB_ADMIN: KbAdmin = {
       body: '# Periodización\n\nTrainingView soporta 3 niveles:\n\n- **Macrociclos**: temporada completa.\n- **Mesociclos**: bloques 4-8 semanas.\n- **Microciclos**: semanas individuales.',
       locale: 'es',
       version: '1.2.0',
-      metaDescription: 'Periodización macro/meso/micro · planificación temporada deportiva en TrainingView',
+      metaDescription:
+        'Periodización macro/meso/micro · planificación temporada deportiva en TrainingView',
       canonicalUrl: null,
       reads: 1320,
       helpfulVotes: 84,
@@ -145,7 +145,8 @@ export const MOCK_KB_ADMIN: KbAdmin = {
       body: '# Diagnóstico\n\n## Checklist\n\n1. ¿La integración está activa? (Ajustes → Integraciones)\n2. ¿La cuenta del proveedor sigue autorizada?\n3. ¿El reloj subió la sesión a la app del proveedor?',
       locale: 'es',
       version: '0.9.0',
-      metaDescription: 'Soluciona problemas sincronización sesiones desde reloj · Garmin/Strava/Suunto',
+      metaDescription:
+        'Soluciona problemas sincronización sesiones desde reloj · Garmin/Strava/Suunto',
       canonicalUrl: null,
       reads: 0,
       helpfulVotes: 0,
@@ -163,7 +164,8 @@ export const MOCK_KB_ADMIN: KbAdmin = {
       body: '# Para distribuidores\n\n## Onboarding\n\n1. Firma contrato + KYB.\n2. Stripe Connect onboarding.\n3. Recibe códigos cupón.\n\n## Comisiones\n\nReglas del fee según tipo cliente.',
       locale: 'es',
       version: '0.1.0',
-      metaDescription: 'Manual onboarding distribuidor TrainingView · KYB + Stripe Connect + comisiones',
+      metaDescription:
+        'Manual onboarding distribuidor TrainingView · KYB + Stripe Connect + comisiones',
       canonicalUrl: null,
       reads: 0,
       helpfulVotes: 0,

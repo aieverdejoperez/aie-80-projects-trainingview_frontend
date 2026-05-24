@@ -217,7 +217,8 @@ export const MOCK_TOKENS_ADMIN: TokensAdmin = {
       amount: 1_200,
       blockNumber: 18_456_812,
       timestamp: new Date(NOW - ageMs(0.5)).toISOString(),
-      blockchainExplorerUrl: 'https://etherscan.io/tx/0x9f8e7d6c5b4a39281706f5e4d3c2b1a09e8d7c6b5a49382716f5e4d3c2b1a098',
+      blockchainExplorerUrl:
+        'https://etherscan.io/tx/0x9f8e7d6c5b4a39281706f5e4d3c2b1a09e8d7c6b5a49382716f5e4d3c2b1a098',
     },
     {
       id: 'tx-002',
@@ -228,7 +229,8 @@ export const MOCK_TOKENS_ADMIN: TokensAdmin = {
       amount: 5_000,
       blockNumber: 18_456_780,
       timestamp: new Date(NOW - ageMs(2)).toISOString(),
-      blockchainExplorerUrl: 'https://etherscan.io/tx/0x8e7d6c5b4a39281706f5e4d3c2b1a09e8d7c6b5a49382716f5e4d3c2b1a09f8e',
+      blockchainExplorerUrl:
+        'https://etherscan.io/tx/0x8e7d6c5b4a39281706f5e4d3c2b1a09e8d7c6b5a49382716f5e4d3c2b1a09f8e',
     },
     {
       id: 'tx-003',
@@ -239,7 +241,8 @@ export const MOCK_TOKENS_ADMIN: TokensAdmin = {
       amount: 500_000,
       blockNumber: 18_452_011,
       timestamp: new Date(NOW - ageMs(72)).toISOString(),
-      blockchainExplorerUrl: 'https://etherscan.io/tx/0x7d6c5b4a39281706f5e4d3c2b1a09e8d7c6b5a49382716f5e4d3c2b1a098e7d6',
+      blockchainExplorerUrl:
+        'https://etherscan.io/tx/0x7d6c5b4a39281706f5e4d3c2b1a09e8d7c6b5a49382716f5e4d3c2b1a098e7d6',
     },
     {
       id: 'tx-004',
@@ -250,7 +253,8 @@ export const MOCK_TOKENS_ADMIN: TokensAdmin = {
       amount: 100_000,
       blockNumber: 18_445_672,
       timestamp: new Date(NOW - ageMs(168)).toISOString(),
-      blockchainExplorerUrl: 'https://etherscan.io/tx/0x6c5b4a39281706f5e4d3c2b1a09e8d7c6b5a49382716f5e4d3c2b1a098e7d6c5',
+      blockchainExplorerUrl:
+        'https://etherscan.io/tx/0x6c5b4a39281706f5e4d3c2b1a09e8d7c6b5a49382716f5e4d3c2b1a098e7d6c5',
     },
     {
       id: 'tx-005',
@@ -261,7 +265,8 @@ export const MOCK_TOKENS_ADMIN: TokensAdmin = {
       amount: 800,
       blockNumber: 18_456_715,
       timestamp: new Date(NOW - ageMs(4)).toISOString(),
-      blockchainExplorerUrl: 'https://etherscan.io/tx/0x5b4a39281706f5e4d3c2b1a09e8d7c6b5a49382716f5e4d3c2b1a098e7d6c5b4',
+      blockchainExplorerUrl:
+        'https://etherscan.io/tx/0x5b4a39281706f5e4d3c2b1a09e8d7c6b5a49382716f5e4d3c2b1a098e7d6c5b4',
     },
   ],
   pendingMintRequests: [
@@ -294,11 +299,46 @@ export const MOCK_MARKETPLACE_ADMIN: MarketplaceAdmin = {
     gmvEur30d: 28_400,
   },
   categories: [
-    { id: 'mc-01', name: 'Planes entrenamiento', slug: 'planes', commissionPct: 20, productCount: 64, active: true },
-    { id: 'mc-02', name: 'Coaching online', slug: 'coaching', commissionPct: 15, productCount: 28, active: true },
-    { id: 'mc-03', name: 'Equipamiento', slug: 'equipamiento', commissionPct: 10, productCount: 32, active: true },
-    { id: 'mc-04', name: 'Nutrición', slug: 'nutricion', commissionPct: 12, productCount: 18, active: true },
-    { id: 'mc-05', name: 'Eventos clínicos', slug: 'clinicos', commissionPct: 18, productCount: 0, active: false },
+    {
+      id: 'mc-01',
+      name: 'Planes entrenamiento',
+      slug: 'planes',
+      commissionPct: 20,
+      productCount: 64,
+      active: true,
+    },
+    {
+      id: 'mc-02',
+      name: 'Coaching online',
+      slug: 'coaching',
+      commissionPct: 15,
+      productCount: 28,
+      active: true,
+    },
+    {
+      id: 'mc-03',
+      name: 'Equipamiento',
+      slug: 'equipamiento',
+      commissionPct: 10,
+      productCount: 32,
+      active: true,
+    },
+    {
+      id: 'mc-04',
+      name: 'Nutrición',
+      slug: 'nutricion',
+      commissionPct: 12,
+      productCount: 18,
+      active: true,
+    },
+    {
+      id: 'mc-05',
+      name: 'Eventos clínicos',
+      slug: 'clinicos',
+      commissionPct: 18,
+      productCount: 0,
+      active: false,
+    },
   ],
   pendingProducts: [
     {
@@ -308,7 +348,8 @@ export const MOCK_MARKETPLACE_ADMIN: MarketplaceAdmin = {
       sellerName: 'Coach Marc Vidal',
       categorySlug: 'planes',
       priceEur: 49,
-      description: 'Plan progresivo 12 semanas para preparar primer ultra. Volumen creciente macro/meso/micro.',
+      description:
+        'Plan progresivo 12 semanas para preparar primer ultra. Volumen creciente macro/meso/micro.',
       imagesCount: 4,
       status: 'pending_review',
       submittedAt: new Date(NOW - ageMs(18)).toISOString(),
@@ -347,7 +388,8 @@ export const MOCK_MARKETPLACE_ADMIN: MarketplaceAdmin = {
       sellerName: 'Dra. Elena Ramos',
       categorySlug: 'nutricion',
       priceEur: 95,
-      description: 'Plan nutrición individualizado para deportistas endurance · 4 weeks follow-up incluido.',
+      description:
+        'Plan nutrición individualizado para deportistas endurance · 4 weeks follow-up incluido.',
       imagesCount: 3,
       status: 'pending_review',
       submittedAt: new Date(NOW - ageMs(60)).toISOString(),

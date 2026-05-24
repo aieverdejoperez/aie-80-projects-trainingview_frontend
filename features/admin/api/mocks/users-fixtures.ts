@@ -3,17 +3,69 @@
 import type { AdminUserListItem } from '@/lib/api/contracts/admin-users.contract';
 
 const FIRST_NAMES = [
-  'Marta', 'Carlos', 'Lucía', 'Pablo', 'Ana', 'Javier', 'Elena', 'David',
-  'Sara', 'Miguel', 'Laura', 'Adrián', 'Andrea', 'Hugo', 'Paula', 'Daniel',
-  'Beatriz', 'Roberto', 'Cristina', 'Iván', 'Natalia', 'Sergio', 'Patricia',
-  'Diego', 'Marina', 'Álvaro', 'Carmen', 'Raúl', 'Sofía', 'Manuel',
+  'Marta',
+  'Carlos',
+  'Lucía',
+  'Pablo',
+  'Ana',
+  'Javier',
+  'Elena',
+  'David',
+  'Sara',
+  'Miguel',
+  'Laura',
+  'Adrián',
+  'Andrea',
+  'Hugo',
+  'Paula',
+  'Daniel',
+  'Beatriz',
+  'Roberto',
+  'Cristina',
+  'Iván',
+  'Natalia',
+  'Sergio',
+  'Patricia',
+  'Diego',
+  'Marina',
+  'Álvaro',
+  'Carmen',
+  'Raúl',
+  'Sofía',
+  'Manuel',
 ];
 
 const LAST_NAMES = [
-  'García', 'Pérez', 'López', 'Martínez', 'Sánchez', 'Rodríguez', 'Fernández',
-  'Gómez', 'Martín', 'Jiménez', 'Ruiz', 'Hernández', 'Díaz', 'Moreno', 'Álvarez',
-  'Romero', 'Alonso', 'Gutiérrez', 'Navarro', 'Torres', 'Domínguez', 'Vázquez',
-  'Ramos', 'Gil', 'Ramírez', 'Serrano', 'Blanco', 'Suárez', 'Molina', 'Morales',
+  'García',
+  'Pérez',
+  'López',
+  'Martínez',
+  'Sánchez',
+  'Rodríguez',
+  'Fernández',
+  'Gómez',
+  'Martín',
+  'Jiménez',
+  'Ruiz',
+  'Hernández',
+  'Díaz',
+  'Moreno',
+  'Álvarez',
+  'Romero',
+  'Alonso',
+  'Gutiérrez',
+  'Navarro',
+  'Torres',
+  'Domínguez',
+  'Vázquez',
+  'Ramos',
+  'Gil',
+  'Ramírez',
+  'Serrano',
+  'Blanco',
+  'Suárez',
+  'Molina',
+  'Morales',
 ];
 
 const COUNTRIES = ['ES', 'FR', 'IT', 'PT', 'DE', 'GB', 'US', 'MX', 'AR', 'BR'];
@@ -25,7 +77,15 @@ const ROLES = [
   ['athlete', 'business_owner'],
   ['athlete', 'distributor'],
 ];
-const PLANS = ['free', 'athlete_basic', 'athlete_premium', 'coach_basic', 'coach_pro', 'coach_elite', 'club_basic'];
+const PLANS = [
+  'free',
+  'athlete_basic',
+  'athlete_premium',
+  'coach_basic',
+  'coach_pro',
+  'coach_elite',
+  'club_basic',
+];
 const KYC_STATUSES: AdminUserListItem['kycStatus'][] = ['verified', 'pending', 'rejected', 'na'];
 
 // Hash determinista para reproducibilidad de mocks
@@ -51,10 +111,7 @@ export function buildMockUsers(count: number): AdminUserListItem[] {
     const fn = FIRST_NAMES[Math.floor(rand() * FIRST_NAMES.length)] ?? 'User';
     const ln = LAST_NAMES[Math.floor(rand() * LAST_NAMES.length)] ?? 'Anonymous';
     const name = `${fn} ${ln}`;
-    const emailLocal = `${fn}.${ln}${i}`
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '');
+    const emailLocal = `${fn}.${ln}${i}`.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
     const email = `${emailLocal}@trainingview.test`;
     const roles = ROLES[Math.floor(rand() * ROLES.length)] ?? ['athlete'];
     const plan = PLANS[Math.floor(rand() * PLANS.length)] ?? 'free';
@@ -64,9 +121,8 @@ export function buildMockUsers(count: number): AdminUserListItem[] {
     const isActive = rand() > 0.05;
     const createdDaysAgo = Math.floor(rand() * 720);
     const lastLoginDaysAgo = Math.floor(rand() * Math.max(createdDaysAgo, 1));
-    const lastLoginAt = rand() > 0.1
-      ? new Date(now - lastLoginDaysAgo * 24 * 60 * 60 * 1000).toISOString()
-      : null;
+    const lastLoginAt =
+      rand() > 0.1 ? new Date(now - lastLoginDaysAgo * 24 * 60 * 60 * 1000).toISOString() : null;
 
     items.push({
       id: uuidFromIndex(i + 1),

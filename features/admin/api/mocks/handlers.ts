@@ -1,11 +1,9 @@
 // MSW handlers · Admin auth (R025) — extraídos de handlers.ts para aislar el surface admin.
 // Doctrine: lockout/2FA state vive aquí en Maps en memoria (sustituye Redis backend hasta cableo).
 
+import { MOCK_ADMIN_PASSWORD, findMockAdmin } from '@/lib/admin/mock-fixtures';
 import { http, HttpResponse } from 'msw';
-import { findMockAdmin, MOCK_ADMIN_PASSWORD } from '@/lib/admin/mock-fixtures';
 import {
-  filterAuditLog,
-  MOCK_AUDIT_LOG,
   MOCK_BREACHES,
   MOCK_DATA_PROCESSING,
   MOCK_DPA,
@@ -14,33 +12,21 @@ import {
   MOCK_RETENTION,
   MOCK_SECURITY_DASHBOARD,
   MOCK_SECURITY_EVENTS,
-} from './admin-audit-security-fixtures';
-import {
-  MOCK_BILLING_ADMIN,
-  MOCK_NOTIFICATIONS_ADMIN,
-} from './admin-comm-billing-fixtures';
+  filterAuditLog,
+} from './audit-security-fixtures';
+import { MOCK_BILLING_ADMIN, MOCK_NOTIFICATIONS_ADMIN } from './comm-billing-fixtures';
+import { buildDisputeDetail, filterDisputes } from './disputes-fixtures';
 import {
   MOCK_EVENTS_ADMIN,
   MOCK_MARKETPLACE_ADMIN,
   MOCK_TOKENS_ADMIN,
-} from './admin-events-tokens-fixtures';
-import {
-  MOCK_KB_ADMIN,
-  MOCK_TICKETS_ADMIN,
-} from './admin-kb-tickets-fixtures';
-import {
-  MOCK_COUPONS_ADMIN,
-  MOCK_KYC_ADMIN,
-} from './admin-promo-kyc-fixtures';
-import { buildDisputeDetail, filterDisputes } from './admin-disputes-fixtures';
-import { MOCK_DICTIONARIES, MOCK_FEATURE_FLAGS } from './admin-flags-dicts-fixtures';
-import {
-  MOCK_I18N,
-  MOCK_SIKU_CONFIG,
-  MOCK_THEMES_ADMIN,
-} from './admin-product-config-fixtures';
-import { filterModerationQueue, MOCK_MODERATION_QUEUE } from './admin-moderation-fixtures';
-import { getMockUserDetail, MOCK_USERS_DATASET } from './admin-users-fixtures';
+} from './events-tokens-fixtures';
+import { MOCK_DICTIONARIES, MOCK_FEATURE_FLAGS } from './flags-dicts-fixtures';
+import { MOCK_KB_ADMIN, MOCK_TICKETS_ADMIN } from './kb-tickets-fixtures';
+import { filterModerationQueue } from './moderation-fixtures';
+import { MOCK_I18N, MOCK_SIKU_CONFIG, MOCK_THEMES_ADMIN } from './product-config-fixtures';
+import { MOCK_COUPONS_ADMIN, MOCK_KYC_ADMIN } from './promo-kyc-fixtures';
+import { MOCK_USERS_DATASET, getMockUserDetail } from './users-fixtures';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
@@ -58,7 +44,7 @@ interface AttemptRecord {
 
 const attempts = new Map<string, AttemptRecord>();
 
-function attemptKey(req: Request, email: string): string {
+function attemptKey(_req: Request, email: string): string {
   // Dev: ip no disponible cliente · usar email_lower como key suficiente (unicast).
   return `mock:${email.toLowerCase()}`;
 }
@@ -471,8 +457,14 @@ export const adminAuthHandlers = [
     const twoFA = url.searchParams.get('twoFA');
     const sort = url.searchParams.get('sort') ?? 'created_desc';
 
-    let filtered = MOCK_USERS_DATASET.filter((u) => {
-      if (q && !u.email.toLowerCase().includes(q) && !u.name.toLowerCase().includes(q) && !u.id.includes(q)) return false;
+    const filtered = MOCK_USERS_DATASET.filter((u) => {
+      if (
+        q &&
+        !u.email.toLowerCase().includes(q) &&
+        !u.name.toLowerCase().includes(q) &&
+        !u.id.includes(q)
+      )
+        return false;
       if (role && !u.roles.includes(role)) return false;
       if (status === 'active' && !u.isActive) return false;
       if (status === 'suspended' && u.isActive) return false;
@@ -496,7 +488,7 @@ export const adminAuthHandlers = [
       }
     });
 
-    const startIdx = cursor ? parseInt(cursor, 10) : 0;
+    const startIdx = cursor ? Number.parseInt(cursor, 10) : 0;
     const items = filtered.slice(startIdx, startIdx + limit);
     const nextCursor = startIdx + limit < filtered.length ? String(startIdx + limit) : null;
 
@@ -520,10 +512,7 @@ export const adminAuthHandlers = [
   http.post(`${API}/backoffice/users/:id/suspend`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as { reason?: string } | null;
     if (!body?.reason || body.reason.length < 10) {
-      return HttpResponse.json(
-        { ok: false, code: 'reason_too_short' },
-        { status: 400 },
-      );
+      return HttpResponse.json({ ok: false, code: 'reason_too_short' }, { status: 400 });
     }
     return HttpResponse.json({ ok: true });
   }),
@@ -589,9 +578,10 @@ export const adminAuthHandlers = [
     return HttpResponse.json(detail);
   }),
   http.post(`${API}/backoffice/disputes/:id/resolve`, async ({ request }) => {
-    const body = (await request.json().catch(() => null)) as
-      | { compensationPct?: number; reason?: string }
-      | null;
+    const body = (await request.json().catch(() => null)) as {
+      compensationPct?: number;
+      reason?: string;
+    } | null;
     if (!body?.reason || body.reason.length < 20) {
       return HttpResponse.json(
         { ok: false, code: 'reason_too_short', message: 'Motivo debe tener ≥20 chars.' },
@@ -624,7 +614,7 @@ export const adminAuthHandlers = [
       dateFrom: url.searchParams.get('dateFrom') ?? undefined,
       dateTo: url.searchParams.get('dateTo') ?? undefined,
     });
-    const startIdx = cursor ? parseInt(cursor, 10) : 0;
+    const startIdx = cursor ? Number.parseInt(cursor, 10) : 0;
     const items = filtered.slice(startIdx, startIdx + limit);
     const nextCursor = startIdx + limit < filtered.length ? String(startIdx + limit) : null;
     return HttpResponse.json({ items, nextCursor, totalCount: filtered.length });
@@ -651,9 +641,11 @@ export const adminAuthHandlers = [
   // ─── R025.C07 Feature flags (EJ-10) ───────────────────────────
   http.get(`${API}/backoffice/feature-flags`, () => HttpResponse.json(MOCK_FEATURE_FLAGS)),
   http.patch(`${API}/backoffice/feature-flags/:id`, async ({ request, params }) => {
-    const body = (await request.json().catch(() => null)) as
-      | { status?: string; rolloutPct?: number; killSwitch?: boolean }
-      | null;
+    const body = (await request.json().catch(() => null)) as {
+      status?: string;
+      rolloutPct?: number;
+      killSwitch?: boolean;
+    } | null;
     if (!body) return HttpResponse.json({ ok: false }, { status: 400 });
     // Mutación in-memory para testing visible (los tests recargan lista tras patch)
     const flag = MOCK_FEATURE_FLAGS.find((f) => f.id === params.id);
@@ -716,11 +708,14 @@ export const adminAuthHandlers = [
   // ─── R025.C11 i18n editor (EJ-11) ──────────────────────────────
   http.get(`${API}/backoffice/i18n`, () => HttpResponse.json(MOCK_I18N)),
   http.patch(`${API}/backoffice/i18n/:key`, async ({ params, request }) => {
-    const body = (await request.json().catch(() => null)) as
-      | { locale?: string; value?: string }
-      | null;
+    const body = (await request.json().catch(() => null)) as {
+      locale?: string;
+      value?: string;
+    } | null;
     if (body?.locale && body?.value) {
-      const entry = MOCK_I18N.entries.find((e) => e.key === decodeURIComponent(params.key as string));
+      const entry = MOCK_I18N.entries.find(
+        (e) => e.key === decodeURIComponent(params.key as string),
+      );
       if (entry) entry.values[body.locale] = body.value;
     }
     return HttpResponse.json({ ok: true });
@@ -790,7 +785,9 @@ export const adminAuthHandlers = [
     return HttpResponse.json({ ok: true, id: `cp-${Date.now()}` });
   }),
   http.patch(`${API}/backoffice/coupons/:id`, async ({ params, request }) => {
-    const body = (await request.json().catch(() => null)) as { status?: 'active' | 'paused' } | null;
+    const body = (await request.json().catch(() => null)) as {
+      status?: 'active' | 'paused';
+    } | null;
     const code = MOCK_COUPONS_ADMIN.codes.find((c) => c.id === params.id);
     if (code && body?.status) code.status = body.status;
     return HttpResponse.json({ ok: true });
@@ -918,7 +915,7 @@ function buildDashboardFixture(range: '7d' | '30d' | '90d' | 'custom') {
         ? now - 90 * 24 * 60 * 60 * 1000
         : now - 30 * 24 * 60 * 60 * 1000;
 
-  const sparkline = (base: number, variance: number, trend: number = 0) =>
+  const sparkline = (base: number, variance: number, trend = 0) =>
     Array.from({ length: 30 }, (_, i) => {
       const t = i / 29;
       const noise = (Math.sin(i * 1.7) + Math.cos(i * 2.3)) * variance * 0.3;

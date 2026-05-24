@@ -1,9 +1,6 @@
 // Mock fixtures · Coupons + KYC/KYB admin (R025.C14 + R025.C15).
 
-import type {
-  CouponsAdmin,
-  KycAdmin,
-} from '@/lib/api/contracts/admin-promo-kyc.contract';
+import type { CouponsAdmin, KycAdmin } from '@/lib/api/contracts/admin-promo-kyc.contract';
 
 // ─── Coupons ────────────────────────────────────────────────────
 
@@ -224,7 +221,11 @@ export const MOCK_KYC_ADMIN: KycAdmin = {
         vatNumber: 'B-87654321',
       },
       riskScore: { level: 'low', score: 12, flags: [] },
-      documentUrls: ['https://veriff.com/sessions/vrf_5cQ8KjL/doc-front', 'https://veriff.com/sessions/vrf_5cQ8KjL/doc-back', 'https://veriff.com/sessions/vrf_5cQ8KjL/selfie'],
+      documentUrls: [
+        'https://veriff.com/sessions/vrf_5cQ8KjL/doc-front',
+        'https://veriff.com/sessions/vrf_5cQ8KjL/doc-back',
+        'https://veriff.com/sessions/vrf_5cQ8KjL/selfie',
+      ],
     },
     // Professional · medium risk · 36h
     {

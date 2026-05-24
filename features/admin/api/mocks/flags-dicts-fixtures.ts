@@ -1,10 +1,10 @@
 // Mock fixtures · Feature flags (12) + Dictionaries (8 tipos · 5-15 entries cada uno).
 
-import type { FeatureFlag } from '@/lib/api/contracts/admin-feature-flags.contract';
 import type {
   DictionaryEntry,
   DictionaryType,
 } from '@/lib/api/contracts/admin-dictionaries.contract';
+import type { FeatureFlag } from '@/lib/api/contracts/admin-feature-flags.contract';
 
 const NOW = new Date().toISOString();
 
@@ -25,7 +25,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     history: [
       { at: '2026-04-12T09:00:00Z', actor: 'pedro.admin', change: 'Created · status=off · 0%' },
       { at: '2026-04-25T11:15:00Z', actor: 'pedro.admin', change: 'Status off→staged · 5%' },
-      { at: '2026-05-01T14:32:00Z', actor: 'super.admin', change: 'Status staged→on · rollout 100%' },
+      {
+        at: '2026-05-01T14:32:00Z',
+        actor: 'super.admin',
+        change: 'Status staged→on · rollout 100%',
+      },
     ],
   },
   {
@@ -62,7 +66,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedBy: 'super.admin@trainingview.test',
     history: [
       { at: '2026-03-01T12:00:00Z', actor: 'super.admin', change: 'Created · global · off' },
-      { at: '2026-04-15T18:00:00Z', actor: 'super.admin', change: 'Kill switch activado · evidencia abuso scraping' },
+      {
+        at: '2026-04-15T18:00:00Z',
+        actor: 'super.admin',
+        change: 'Kill switch activado · evidencia abuso scraping',
+      },
     ],
   },
   {
@@ -79,7 +87,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-05-01T10:00:00Z',
     updatedBy: 'platform.admin@trainingview.test',
     history: [
-      { at: '2026-04-05T08:00:00Z', actor: 'platform.admin', change: 'Created · region=ES · staged 100%' },
+      {
+        at: '2026-04-05T08:00:00Z',
+        actor: 'platform.admin',
+        change: 'Created · region=ES · staged 100%',
+      },
       { at: '2026-05-01T10:00:00Z', actor: 'platform.admin', change: 'Status staged→on' },
     ],
   },
@@ -97,7 +109,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-05-02T15:00:00Z',
     updatedBy: 'pedro.admin@trainingview.test',
     history: [
-      { at: '2026-04-22T11:00:00Z', actor: 'pedro.admin', change: 'Created · cohort=early_access · off' },
+      {
+        at: '2026-04-22T11:00:00Z',
+        actor: 'pedro.admin',
+        change: 'Created · cohort=early_access · off',
+      },
       { at: '2026-05-02T15:00:00Z', actor: 'pedro.admin', change: 'Status off→staged · 5%' },
     ],
   },
@@ -116,7 +132,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedBy: 'super.admin@trainingview.test',
     history: [
       { at: '2026-02-15T09:00:00Z', actor: 'super.admin', change: 'Created · global · staged 50%' },
-      { at: '2026-02-20T14:00:00Z', actor: 'super.admin', change: 'Status staged→on · rollout 100%' },
+      {
+        at: '2026-02-20T14:00:00Z',
+        actor: 'super.admin',
+        change: 'Status staged→on · rollout 100%',
+      },
     ],
   },
   {
@@ -133,8 +153,16 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-04-18T16:00:00Z',
     updatedBy: 'platform.admin@trainingview.test',
     history: [
-      { at: '2026-04-10T10:00:00Z', actor: 'platform.admin', change: 'Created · global · staged 20%' },
-      { at: '2026-04-18T16:00:00Z', actor: 'platform.admin', change: 'Status staged→on · rollout 100%' },
+      {
+        at: '2026-04-10T10:00:00Z',
+        actor: 'platform.admin',
+        change: 'Created · global · staged 20%',
+      },
+      {
+        at: '2026-04-18T16:00:00Z',
+        actor: 'platform.admin',
+        change: 'Status staged→on · rollout 100%',
+      },
     ],
   },
   {
@@ -151,7 +179,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-01-15T10:00:00Z',
     updatedBy: 'super.admin@trainingview.test',
     history: [
-      { at: '2026-01-01T00:00:00Z', actor: 'super.admin', change: 'Created · ES · on (regulatorio)' },
+      {
+        at: '2026-01-01T00:00:00Z',
+        actor: 'super.admin',
+        change: 'Created · ES · on (regulatorio)',
+      },
     ],
   },
   {
@@ -185,9 +217,7 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     createdAt: '2026-04-01T10:00:00Z',
     updatedAt: '2026-04-08T15:00:00Z',
     updatedBy: 'pedro.admin@trainingview.test',
-    history: [
-      { at: '2026-04-01T10:00:00Z', actor: 'pedro.admin', change: 'Created · user · on' },
-    ],
+    history: [{ at: '2026-04-01T10:00:00Z', actor: 'pedro.admin', change: 'Created · user · on' }],
   },
   {
     id: 'flag-011',
@@ -203,7 +233,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-04-02T11:00:00Z',
     updatedBy: 'platform.admin@trainingview.test',
     history: [
-      { at: '2026-03-20T09:00:00Z', actor: 'platform.admin', change: 'Created · global · staged 30%' },
+      {
+        at: '2026-03-20T09:00:00Z',
+        actor: 'platform.admin',
+        change: 'Created · global · staged 30%',
+      },
       { at: '2026-04-02T11:00:00Z', actor: 'platform.admin', change: 'Status staged→on' },
     ],
   },
@@ -221,7 +255,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-05-02T14:00:00Z',
     updatedBy: 'platform.admin@trainingview.test',
     history: [
-      { at: '2026-04-28T10:00:00Z', actor: 'platform.admin', change: 'Created · plan=premium+ · staged 20%' },
+      {
+        at: '2026-04-28T10:00:00Z',
+        actor: 'platform.admin',
+        change: 'Created · plan=premium+ · staged 20%',
+      },
       { at: '2026-05-02T14:00:00Z', actor: 'platform.admin', change: 'Rollout 20%→50%' },
     ],
   },
@@ -229,15 +267,73 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
 
 // ─── Dictionaries fixtures ─────────────────────────────────────
 
-const SPORTS = ['Running', 'Cycling', 'Swimming', 'Trail Running', 'Triathlon', 'Strength', 'Hiking', 'Kayak'];
-const EXERCISES = ['Squat', 'Bench Press', 'Deadlift', 'Pull-up', 'Plank', 'Burpee', 'Lunge', 'Push-up', 'Row', 'Press'];
-const EQUIPMENT = ['Mancuernas', 'Barra olímpica', 'Banca', 'Kettlebell', 'TRX', 'Foam roller', 'Cinta elástica', 'Bicicleta estática'];
-const METRICS = ['Heart rate', 'Power (W)', 'Pace', 'Cadence', 'Distance', 'Elevation', 'VO2max', 'TSS'];
-const INTENSITY_ZONES = ['Z1 Recovery', 'Z2 Endurance', 'Z3 Tempo', 'Z4 Threshold', 'Z5 VO2max', 'Z6 Anaerobic'];
+const SPORTS = [
+  'Running',
+  'Cycling',
+  'Swimming',
+  'Trail Running',
+  'Triathlon',
+  'Strength',
+  'Hiking',
+  'Kayak',
+];
+const EXERCISES = [
+  'Squat',
+  'Bench Press',
+  'Deadlift',
+  'Pull-up',
+  'Plank',
+  'Burpee',
+  'Lunge',
+  'Push-up',
+  'Row',
+  'Press',
+];
+const EQUIPMENT = [
+  'Mancuernas',
+  'Barra olímpica',
+  'Banca',
+  'Kettlebell',
+  'TRX',
+  'Foam roller',
+  'Cinta elástica',
+  'Bicicleta estática',
+];
+const METRICS = [
+  'Heart rate',
+  'Power (W)',
+  'Pace',
+  'Cadence',
+  'Distance',
+  'Elevation',
+  'VO2max',
+  'TSS',
+];
+const INTENSITY_ZONES = [
+  'Z1 Recovery',
+  'Z2 Endurance',
+  'Z3 Tempo',
+  'Z4 Threshold',
+  'Z5 VO2max',
+  'Z6 Anaerobic',
+];
 const TEST_PROTOCOLS = ['FTP 20-min', 'Cooper test', 'Bruce protocol', 'YoYo IR1', 'RAMP test'];
-const CHIPS = ['Sin equipamiento', 'En casa', 'Outdoor', 'Indoor', 'Recovery', 'Velocidad', 'Fuerza', 'Resistencia'];
+const CHIPS = [
+  'Sin equipamiento',
+  'En casa',
+  'Outdoor',
+  'Indoor',
+  'Recovery',
+  'Velocidad',
+  'Fuerza',
+  'Resistencia',
+];
 
-function buildDict(type: DictionaryType, names: string[], category: string | null = null): DictionaryEntry[] {
+function buildDict(
+  type: DictionaryType,
+  names: string[],
+  category: string | null = null,
+): DictionaryEntry[] {
   return names.map((name, i) => ({
     id: `${type}-${i + 1}`,
     type,
@@ -299,7 +395,8 @@ const CUSTOM_EXERCISES_PENDING: DictionaryEntry[] = [
     name: 'Ejercicio peligroso ⚠',
     slug: 'ejercicio-peligroso',
     category: null,
-    description: 'Protocolo de ayuno extremo + entrenamiento HIIT 4h. NO recomendable sin supervisión médica.',
+    description:
+      'Protocolo de ayuno extremo + entrenamiento HIIT 4h. NO recomendable sin supervisión médica.',
     isActive: true,
     isApproved: false,
     authorEmail: 'usuario.peligroso@trainingview.test',

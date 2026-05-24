@@ -200,16 +200,31 @@ const PLAN_PRICES: Record<string, number> = {
 function makeSubscriptions() {
   const now = Date.now();
   const seed = [
-    { plan: 'athlete_premium', status: 'active', email: 'lucia.martinez@example.com', daysAgo: 120 },
+    {
+      plan: 'athlete_premium',
+      status: 'active',
+      email: 'lucia.martinez@example.com',
+      daysAgo: 120,
+    },
     { plan: 'coach_pro', status: 'active', email: 'sergio.rodriguez@example.com', daysAgo: 240 },
     { plan: 'athlete_basic', status: 'trial', email: 'maria.lopez@example.com', daysAgo: 5 },
     { plan: 'club_premium', status: 'active', email: 'admin@cn-barcelona.cat', daysAgo: 480 },
     { plan: 'coach_elite', status: 'past_due', email: 'jorge.fernandez@example.com', daysAgo: 380 },
-    { plan: 'athlete_premium', status: 'cancelled', email: 'pablo.garcia@example.com', daysAgo: 90 },
+    {
+      plan: 'athlete_premium',
+      status: 'cancelled',
+      email: 'pablo.garcia@example.com',
+      daysAgo: 90,
+    },
     { plan: 'health_pro', status: 'active', email: 'dra.castillo@clinicasport.es', daysAgo: 150 },
     { plan: 'center_premium', status: 'active', email: 'sales@centrofit.es', daysAgo: 600 },
     { plan: 'coach_basic', status: 'paused', email: 'ana.silva@example.com', daysAgo: 60 },
-    { plan: 'athlete_premium', status: 'active', email: 'roberto.gimenez@example.com', daysAgo: 30 },
+    {
+      plan: 'athlete_premium',
+      status: 'active',
+      email: 'roberto.gimenez@example.com',
+      daysAgo: 30,
+    },
     { plan: 'coach_pro', status: 'incomplete', email: 'team@runclubsalou.cat', daysAgo: 2 },
     { plan: 'athlete_basic', status: 'active', email: 'isabel.cano@example.com', daysAgo: 200 },
   ];
@@ -227,8 +242,7 @@ function makeSubscriptions() {
         s.status === 'cancelled' || s.status === 'paused'
           ? null
           : new Date(now + 30 * 86400000).toISOString(),
-      cancelledAt:
-        s.status === 'cancelled' ? new Date(now - 7 * 86400000).toISOString() : null,
+      cancelledAt: s.status === 'cancelled' ? new Date(now - 7 * 86400000).toISOString() : null,
     };
   });
 }

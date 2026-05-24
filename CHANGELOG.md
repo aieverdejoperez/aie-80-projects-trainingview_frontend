@@ -1,0 +1,60 @@
+# Changelog · Frontend TrainingView
+
+Bitácora cronológica de cambios en el frontend. Cada entrada incluye:
+
+- **Fecha** (ISO).
+- **Autor** (humano que aprobó / dirigió).
+- **Ticket(s) Jira** o marca `· sin ticket` si no hubo (lo que **no** debería pasar — todo cambio debería tener ticket).
+- **Resumen** corto de qué cambió.
+- **Por qué** (1 línea con la motivación o decisión que lo origina).
+
+> Formato: ver [Keep a Changelog 1.1](https://keepachangelog.com/en/1.1.0/). Versionado SemVer cuando aplique (todavía pre-1.0).
+
+> **Norma:** todo PR debe añadir su entrada aquí antes del merge a `staging`. Si un cambio se mete sin ticket, registrarlo igualmente y abrir el ticket retroactivamente.
+
+---
+
+## [Unreleased]
+
+### 2026-05-24 · Carles Siles
+
+- **TV-529** — Migración de mocks MSW al patrón vertical slicing.
+  - Movidos `lib/api/mocks/account-handlers.ts` → `features/account/api/mocks/handlers.ts`.
+  - Movidos `lib/api/mocks/admin-handlers.ts` + 10 fixtures admin → `features/admin/api/mocks/`.
+  - Split de `lib/api/mocks/handlers.ts` → `features/auth/api/mocks/handlers.ts` + `features/onboarding/api/mocks/handlers.ts`.
+  - JSON fixtures relocados a `features/<x>/api/mocks/fixtures/` (auth: 15, account: 9, onboarding: 6).
+  - `lib/api/mocks/handlers.ts` reducido a barrel combinador (a borrar en TV-533).
+  - `scripts/audit-boundaries.mjs`: actualizada whitelist de `product-config-fixtures.ts` con nueva ruta.
+  - Por qué: cada feature gestiona su contrato + sus mocks juntos; refactor TV-526 vertical slicing.
+
+### 2026-05-24 · Carles Siles
+
+- **TV-528** — Migración de queries TanStack al patrón vertical slicing.
+  - `lib/api/queries/auth-me.query.ts` → `features/auth/api/queries/use-current-user-query.ts`.
+  - `lib/api/queries/me-profile.query.ts` → `features/account/api/queries/use-me-profile-query.ts`.
+  - Legacy queda como re-export transparente (a borrar en TV-533).
+  - Por qué: hooks de datos cohabitan con el contrato que consumen.
+
+### 2026-05-24 · Carles Siles
+
+- **TV-527** — Migración masiva de contratos Zod al patrón vertical slicing.
+  - 57 archivos `*.contract.ts` movidos desde `lib/api/contracts/` a `features/<x>/api/contracts/`.
+  - Features afectadas: `auth` (12 contratos), `account` (10), `onboarding` (8), `admin` (16), `r012-siku` (5), `r013` (4), `user-profile` (2).
+  - Legacy queda como re-export transparente (a borrar en TV-533).
+  - Por qué: ~4073 LOC reorganizadas para que cada feature sea autocontenida.
+
+### 2026-05-24 · Carles Siles
+
+- **TV-532** — Documentación del patrón view/container + vertical slicing `api/` en `frontend/CLAUDE.md` §10.
+- **TV-531** — Migración de pantallas auth (login/register) al patrón view + container.
+- **TV-530** — Regla B8 del audit de boundaries: `*-view.tsx` no puede importar desde `api/`.
+- **TV-504** — Checkbox "Recordarme" en el formulario de login (primitiva `<Checkbox>` añadida a `@/shared/ui`).
+
+---
+
+## Convenciones
+
+- **Una entrada por ticket** (no por commit). Si un ticket genera varios PRs, agrupar bajo la misma entrada.
+- **Squash a `staging` cuenta como un cambio**, aunque haya N commits intermedios.
+- **Backend (`backend/`) tiene su propio CHANGELOG**; este archivo solo registra cambios en `frontend/`.
+- **Cambios sin ticket** se etiquetan con `· sin ticket` y deben justificarse (idealmente abrir ticket retro). Ejemplos válidos limitados: hotfix de seguridad fuera de horas, ajuste tipográfico trivial. Si dudas, abre ticket.

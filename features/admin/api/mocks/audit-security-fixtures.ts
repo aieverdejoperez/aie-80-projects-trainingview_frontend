@@ -41,10 +41,12 @@ const ACTIONS = [
 
 const ENTITIES = ['user', 'moderation_item', 'dispute', 'feature_flag', 'breach', 'dsr_request'];
 
-const SEVERITIES: AuditLogSeverity[] = ['DEBUG', 'INFO', 'WARN', 'ERROR', 'CRITICAL'];
-
 function sevForAction(action: string): AuditLogSeverity {
-  if (action.includes('anonymize') || action.includes('breach') || action.includes('sanction_ban')) {
+  if (
+    action.includes('anonymize') ||
+    action.includes('breach') ||
+    action.includes('sanction_ban')
+  ) {
     return 'CRITICAL';
   }
   if (action.includes('escalate') || action.includes('approve')) return 'WARN';
@@ -61,10 +63,26 @@ function seedRand(seed: number) {
 }
 
 const ADMIN_ACTORS = [
-  { id: '00000001-0000-4000-8000-000000000001', email: 'super.admin@trainingview.test', role: 'super_admin' },
-  { id: '00000001-0000-4000-8000-000000000002', email: 'platform.admin@trainingview.test', role: 'platform_admin' },
-  { id: '00000001-0000-4000-8000-000000000003', email: 'pedro.admin@trainingview.test', role: 'platform_admin' },
-  { id: '00000001-0000-4000-8000-000000000004', email: 'compliance@trainingview.test', role: 'compliance_officer' },
+  {
+    id: '00000001-0000-4000-8000-000000000001',
+    email: 'super.admin@trainingview.test',
+    role: 'super_admin',
+  },
+  {
+    id: '00000001-0000-4000-8000-000000000002',
+    email: 'platform.admin@trainingview.test',
+    role: 'platform_admin',
+  },
+  {
+    id: '00000001-0000-4000-8000-000000000003',
+    email: 'pedro.admin@trainingview.test',
+    role: 'platform_admin',
+  },
+  {
+    id: '00000001-0000-4000-8000-000000000004',
+    email: 'compliance@trainingview.test',
+    role: 'compliance_officer',
+  },
 ];
 
 export const MOCK_AUDIT_LOG: AuditLogEntry[] = (() => {
@@ -84,9 +102,10 @@ export const MOCK_AUDIT_LOG: AuditLogEntry[] = (() => {
       severity: sevForAction(action),
       ipAddress: `192.168.${Math.floor(rand() * 255)}.${Math.floor(rand() * 255)}`,
       userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3) Chrome/121',
-      diff: action.includes('suspend') || action.includes('approve')
-        ? { before: { isActive: true }, after: { isActive: false } }
-        : null,
+      diff:
+        action.includes('suspend') || action.includes('approve')
+          ? { before: { isActive: true }, after: { isActive: false } }
+          : null,
     };
   });
 })();
@@ -101,7 +120,8 @@ export function filterAuditLog(params: {
   dateTo?: string;
 }): AuditLogEntry[] {
   return MOCK_AUDIT_LOG.filter((e) => {
-    if (params.actorEmail && !e.actorEmail?.toLowerCase().includes(params.actorEmail.toLowerCase())) return false;
+    if (params.actorEmail && !e.actorEmail?.toLowerCase().includes(params.actorEmail.toLowerCase()))
+      return false;
     if (params.action && e.action !== params.action) return false;
     if (params.entityType && e.entity.type !== params.entityType) return false;
     if (params.severity && e.severity !== params.severity) return false;
@@ -256,41 +276,185 @@ export const MOCK_RETENTION: RetentionCategory[] = [
 // ─── Rate limits ───────────────────────────────────────────────
 
 export const MOCK_RATE_LIMITS: RateLimitItem[] = [
-  { endpoint: '/api/v1/auth/login', method: 'POST', limit: 5, windowSeconds: 60, violationsLast24h: 12 },
-  { endpoint: '/api/v1/auth/admin/login', method: 'POST', limit: 5, windowSeconds: 900, violationsLast24h: 0 },
-  { endpoint: '/api/v1/admin/users', method: 'GET', limit: 200, windowSeconds: 60, violationsLast24h: 0 },
-  { endpoint: '/api/v1/auth/recovery', method: 'POST', limit: 3, windowSeconds: 3600, violationsLast24h: 4 },
-  { endpoint: '/api/v1/sessions', method: 'POST', limit: 30, windowSeconds: 60, violationsLast24h: 1 },
-  { endpoint: '/api/v1/social/posts', method: 'POST', limit: 60, windowSeconds: 3600, violationsLast24h: 8 },
+  {
+    endpoint: '/api/v1/auth/login',
+    method: 'POST',
+    limit: 5,
+    windowSeconds: 60,
+    violationsLast24h: 12,
+  },
+  {
+    endpoint: '/api/v1/auth/admin/login',
+    method: 'POST',
+    limit: 5,
+    windowSeconds: 900,
+    violationsLast24h: 0,
+  },
+  {
+    endpoint: '/api/v1/admin/users',
+    method: 'GET',
+    limit: 200,
+    windowSeconds: 60,
+    violationsLast24h: 0,
+  },
+  {
+    endpoint: '/api/v1/auth/recovery',
+    method: 'POST',
+    limit: 3,
+    windowSeconds: 3600,
+    violationsLast24h: 4,
+  },
+  {
+    endpoint: '/api/v1/sessions',
+    method: 'POST',
+    limit: 30,
+    windowSeconds: 60,
+    violationsLast24h: 1,
+  },
+  {
+    endpoint: '/api/v1/social/posts',
+    method: 'POST',
+    limit: 60,
+    windowSeconds: 3600,
+    violationsLast24h: 8,
+  },
 ];
 
 // ─── DPA Providers ─────────────────────────────────────────────
 
 export const MOCK_DPA: DpaProvider[] = [
-  { id: 'dpa-001', name: 'Veriff', category: 'KYC', expiresAt: new Date(NOW + 45 * 24 * 3600_000).toISOString(), daysUntilExpiry: 45 },
-  { id: 'dpa-002', name: 'Stripe Connect', category: 'Pagos', expiresAt: new Date(NOW + 58 * 24 * 3600_000).toISOString(), daysUntilExpiry: 58 },
-  { id: 'dpa-003', name: 'AWS Comprehend', category: 'Moderación AI', expiresAt: new Date(NOW + 180 * 24 * 3600_000).toISOString(), daysUntilExpiry: 180 },
-  { id: 'dpa-004', name: 'SendGrid', category: 'Email', expiresAt: new Date(NOW + 200 * 24 * 3600_000).toISOString(), daysUntilExpiry: 200 },
-  { id: 'dpa-005', name: 'Sumsub', category: 'KYC', expiresAt: new Date(NOW + 320 * 24 * 3600_000).toISOString(), daysUntilExpiry: 320 },
+  {
+    id: 'dpa-001',
+    name: 'Veriff',
+    category: 'KYC',
+    expiresAt: new Date(NOW + 45 * 24 * 3600_000).toISOString(),
+    daysUntilExpiry: 45,
+  },
+  {
+    id: 'dpa-002',
+    name: 'Stripe Connect',
+    category: 'Pagos',
+    expiresAt: new Date(NOW + 58 * 24 * 3600_000).toISOString(),
+    daysUntilExpiry: 58,
+  },
+  {
+    id: 'dpa-003',
+    name: 'AWS Comprehend',
+    category: 'Moderación AI',
+    expiresAt: new Date(NOW + 180 * 24 * 3600_000).toISOString(),
+    daysUntilExpiry: 180,
+  },
+  {
+    id: 'dpa-004',
+    name: 'SendGrid',
+    category: 'Email',
+    expiresAt: new Date(NOW + 200 * 24 * 3600_000).toISOString(),
+    daysUntilExpiry: 200,
+  },
+  {
+    id: 'dpa-005',
+    name: 'Sumsub',
+    category: 'KYC',
+    expiresAt: new Date(NOW + 320 * 24 * 3600_000).toISOString(),
+    daysUntilExpiry: 320,
+  },
 ];
 
 // ─── Data processing (Art.30) ──────────────────────────────────
 
 export const MOCK_DATA_PROCESSING: DataProcessingEntry[] = [
-  { id: 'dp-001', purpose: 'Autenticación y gestión cuentas', legalBasis: 'Ejecución contrato (Art.6.1.b)', dataCategories: ['email', 'password_hash', 'phone'], retention: 'Mientras cuenta activa + 1 año' },
-  { id: 'dp-002', purpose: 'Procesamiento pagos', legalBasis: 'Ejecución contrato (Art.6.1.b)', dataCategories: ['nombre', 'IBAN', 'NIF'], retention: '7 años (LGT)' },
-  { id: 'dp-003', purpose: 'Marketing por email', legalBasis: 'Consentimiento (Art.6.1.a)', dataCategories: ['email', 'preferencias'], retention: 'Hasta retirar consentimiento' },
-  { id: 'dp-004', purpose: 'Análisis comportamiento', legalBasis: 'Interés legítimo (Art.6.1.f)', dataCategories: ['cookie_id', 'IP', 'navigation'], retention: '13 meses' },
-  { id: 'dp-005', purpose: 'Audit log compliance', legalBasis: 'Obligación legal (Art.6.1.c)', dataCategories: ['user_id', 'action', 'ip', 'timestamp'], retention: '7 años' },
+  {
+    id: 'dp-001',
+    purpose: 'Autenticación y gestión cuentas',
+    legalBasis: 'Ejecución contrato (Art.6.1.b)',
+    dataCategories: ['email', 'password_hash', 'phone'],
+    retention: 'Mientras cuenta activa + 1 año',
+  },
+  {
+    id: 'dp-002',
+    purpose: 'Procesamiento pagos',
+    legalBasis: 'Ejecución contrato (Art.6.1.b)',
+    dataCategories: ['nombre', 'IBAN', 'NIF'],
+    retention: '7 años (LGT)',
+  },
+  {
+    id: 'dp-003',
+    purpose: 'Marketing por email',
+    legalBasis: 'Consentimiento (Art.6.1.a)',
+    dataCategories: ['email', 'preferencias'],
+    retention: 'Hasta retirar consentimiento',
+  },
+  {
+    id: 'dp-004',
+    purpose: 'Análisis comportamiento',
+    legalBasis: 'Interés legítimo (Art.6.1.f)',
+    dataCategories: ['cookie_id', 'IP', 'navigation'],
+    retention: '13 meses',
+  },
+  {
+    id: 'dp-005',
+    purpose: 'Audit log compliance',
+    legalBasis: 'Obligación legal (Art.6.1.c)',
+    dataCategories: ['user_id', 'action', 'ip', 'timestamp'],
+    retention: '7 años',
+  },
 ];
 
 // ─── Security events ───────────────────────────────────────────
 
 export const MOCK_SECURITY_EVENTS: SecurityEvent[] = [
-  { id: 'sec-001', timestamp: new Date(NOW - 30 * 60_000).toISOString(), category: 'auth_anomaly', severity: 'WARN', description: 'Login desde IP inusual · usuario X · Madrid → Singapur en 10min', actorEmail: 'usuario1@trainingview.test', ipAddress: '203.0.113.42' },
-  { id: 'sec-002', timestamp: new Date(NOW - 2 * 3600_000).toISOString(), category: 'permission_change', severity: 'CRITICAL', description: 'Asignación de rol platform_admin a nueva cuenta', actorEmail: 'super.admin@trainingview.test', ipAddress: '192.168.1.10' },
-  { id: 'sec-003', timestamp: new Date(NOW - 4 * 3600_000).toISOString(), category: 'pii_access', severity: 'INFO', description: 'Bulk export RGPD ejecutado · 47 usuarios', actorEmail: 'compliance@trainingview.test', ipAddress: '192.168.1.4' },
-  { id: 'sec-004', timestamp: new Date(NOW - 6 * 3600_000).toISOString(), category: 'rate_limit_breach', severity: 'WARN', description: 'IP 198.51.100.5 superó rate limit /auth/login (5/min) 12 veces', actorEmail: null, ipAddress: '198.51.100.5' },
-  { id: 'sec-005', timestamp: new Date(NOW - 9 * 3600_000).toISOString(), category: 'csp_violation', severity: 'WARN', description: 'CSP report-uri 14 violaciones en /admin/dashboard · script-src inline blocked', actorEmail: null, ipAddress: null },
-  { id: 'sec-006', timestamp: new Date(NOW - 18 * 3600_000).toISOString(), category: 'config_change', severity: 'WARN', description: 'Feature flag "new_billing_flow" activado al 100%', actorEmail: 'pedro.admin@trainingview.test', ipAddress: '192.168.1.3' },
+  {
+    id: 'sec-001',
+    timestamp: new Date(NOW - 30 * 60_000).toISOString(),
+    category: 'auth_anomaly',
+    severity: 'WARN',
+    description: 'Login desde IP inusual · usuario X · Madrid → Singapur en 10min',
+    actorEmail: 'usuario1@trainingview.test',
+    ipAddress: '203.0.113.42',
+  },
+  {
+    id: 'sec-002',
+    timestamp: new Date(NOW - 2 * 3600_000).toISOString(),
+    category: 'permission_change',
+    severity: 'CRITICAL',
+    description: 'Asignación de rol platform_admin a nueva cuenta',
+    actorEmail: 'super.admin@trainingview.test',
+    ipAddress: '192.168.1.10',
+  },
+  {
+    id: 'sec-003',
+    timestamp: new Date(NOW - 4 * 3600_000).toISOString(),
+    category: 'pii_access',
+    severity: 'INFO',
+    description: 'Bulk export RGPD ejecutado · 47 usuarios',
+    actorEmail: 'compliance@trainingview.test',
+    ipAddress: '192.168.1.4',
+  },
+  {
+    id: 'sec-004',
+    timestamp: new Date(NOW - 6 * 3600_000).toISOString(),
+    category: 'rate_limit_breach',
+    severity: 'WARN',
+    description: 'IP 198.51.100.5 superó rate limit /auth/login (5/min) 12 veces',
+    actorEmail: null,
+    ipAddress: '198.51.100.5',
+  },
+  {
+    id: 'sec-005',
+    timestamp: new Date(NOW - 9 * 3600_000).toISOString(),
+    category: 'csp_violation',
+    severity: 'WARN',
+    description: 'CSP report-uri 14 violaciones en /admin/dashboard · script-src inline blocked',
+    actorEmail: null,
+    ipAddress: null,
+  },
+  {
+    id: 'sec-006',
+    timestamp: new Date(NOW - 18 * 3600_000).toISOString(),
+    category: 'config_change',
+    severity: 'WARN',
+    description: 'Feature flag "new_billing_flow" activado al 100%',
+    actorEmail: 'pedro.admin@trainingview.test',
+    ipAddress: '192.168.1.3',
+  },
 ];

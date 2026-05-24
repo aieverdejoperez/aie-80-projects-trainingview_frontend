@@ -165,7 +165,7 @@ function scan(file) {
     // B7 hex literals outside design/theme/tests + theme-picker fixtures.
     // The fixture below contains hex values as DATA (palette swatches shown in
     // the admin theme picker), not as styling — they must remain literal.
-    const isThemePickerFixture = rel === 'lib/api/mocks/admin-product-config-fixtures.ts'
+    const isThemePickerFixture = rel === 'features/admin/api/mocks/product-config-fixtures.ts'
     if (!isDesignFile && !isThemeFile && !isTestFile && !isThemePickerFixture && rel !== 'app/globals.css') {
       // exclude data-* attributes, http URLs, and explicit "//" comments
       const stripped = line.replace(/\/\/.*$/, '').replace(/https?:\/\/\S+/g, '')
