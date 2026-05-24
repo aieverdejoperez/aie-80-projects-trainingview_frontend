@@ -7,7 +7,7 @@
 //   B2 app/** MUST NOT import from features/X/internal paths (must use barrel)
 //   B3 shared/** MUST NOT import from features/** or app/**
 //   B4 raw <button> JSX outside shared/ui/primitives/button.tsx
-//   B5 raw <input> JSX outside shared/ui/primitives/input.tsx
+//   B5 raw <input> JSX outside shared/ui/primitives/{input,checkbox}.tsx
 //   B6 `useForm(` from react-hook-form outside shared/forms/use-typed-form.ts
 //   B7 hex color literals outside shared/design/ (excludes tests + theme defs)
 //   B8 *-view.tsx files MUST NOT import from any api/ path
@@ -68,7 +68,7 @@ function scan(file) {
   const inApp = rel.startsWith('app/')
   const inShared = rel.startsWith('shared/')
   const isButtonPrimitive = rel === 'shared/ui/primitives/button.tsx'
-  const isInputPrimitive = rel === 'shared/ui/primitives/input.tsx'
+  const isInputPrimitive = rel === 'shared/ui/primitives/input.tsx' || rel === 'shared/ui/primitives/checkbox.tsx'
   const isTypedFormFile = rel === 'shared/forms/use-typed-form.ts'
   const isDesignFile = rel.startsWith('shared/design/')
   const isThemeFile = rel === 'lib/theme/themes.ts'
