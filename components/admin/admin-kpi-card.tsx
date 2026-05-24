@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { cn } from '@/lib/utils/cn';
+import Link from 'next/link';
 
 // CMP-R025.C01-DashboardKpiCard — KPI card con sparkline SVG inline + delta % + drill-down click.
 
@@ -54,7 +54,8 @@ export function AdminKpiCard({
       {...(wrapperProps as { href: string })}
       className={cn(
         'group flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-all',
-        href && 'cursor-pointer hover:border-[color:var(--color-primary)] hover:shadow-[var(--shadow-md)]',
+        href &&
+          'cursor-pointer hover:border-[color:var(--color-primary)] hover:shadow-[var(--shadow-md)]',
       )}
       data-component-id="CMP-R025.C01-KpiCard"
     >
@@ -62,18 +63,14 @@ export function AdminKpiCard({
         <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
           {label}
         </span>
-        {deltaPct !== null && (
-          <DeltaBadge deltaPct={deltaPct} tone={positiveTone} />
-        )}
+        {deltaPct !== null && <DeltaBadge deltaPct={deltaPct} tone={positiveTone} />}
       </div>
 
       <div className="flex items-baseline gap-1.5">
         <span className="font-[family-name:var(--font-display)] text-[26px] font-semibold leading-none tracking-[-0.025em] text-[color:var(--color-text-strong)] tabular-nums">
           {formatValue(value, format)}
         </span>
-        {hint && (
-          <span className="text-[11px] text-[color:var(--color-text-faint)]">{hint}</span>
-        )}
+        {hint && <span className="text-[11px] text-[color:var(--color-text-faint)]">{hint}</span>}
       </div>
 
       <Sparkline data={sparkline} tone={positiveTone} />

@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 /* TrainingView — tokens base del tema signature.
  * applyTheme() (lib/theme/themes.ts) sobrescribe estos valores en :root style
@@ -10,7 +10,7 @@
   --color-bg: oklch(99% 0.005 265);
   --color-surface: oklch(99.5% 0.003 265);
   --color-surface-muted: oklch(97% 0.008 265);
-  --color-surface-inset: oklch(95% 0.010 265);
+  --color-surface-inset: oklch(95% 0.01 265);
 
   /* Borders */
   --color-border: oklch(92% 0.008 265);
@@ -18,45 +18,45 @@
 
   /* Text */
   --color-text-strong: oklch(15% 0.025 265);
-  --color-text: oklch(25% 0.020 265);
+  --color-text: oklch(25% 0.02 265);
   --color-text-muted: oklch(50% 0.015 265);
   --color-text-faint: oklch(65% 0.012 265);
 
   /* Brand — OKLCH equivalentes a navy #1e3575 + teal #0D9488 */
   --color-primary: oklch(31% 0.12 265);
-  --color-primary-deep: oklch(20% 0.10 265);
+  --color-primary-deep: oklch(20% 0.1 265);
   --color-primary-light: oklch(40% 0.13 265);
-  --color-primary-soft: oklch(96% 0.020 265);
+  --color-primary-soft: oklch(96% 0.02 265);
   --color-primary-accent: oklch(56% 0.12 185);
   --color-accent: oklch(56% 0.12 185);
-  --color-accent-soft: oklch(94% 0.040 185);
+  --color-accent-soft: oklch(94% 0.04 185);
 
   /* Domain accents (invariantes — no cambian con tema) */
-  --color-training: #0D9488;
+  --color-training: #0d9488;
   --color-training-soft: #ccfbf1;
-  --color-bussines: #8C5CF5;
-  --color-bussines-soft: #EDE9FE;
+  --color-bussines: #8c5cf5;
+  --color-bussines-soft: #ede9fe;
 
   /* Semantic (invariantes) */
-  --color-danger: #DC2626;
-  --color-warn: #F59E0B;
-  --color-success: #16A34A;
-  --color-info: #0EA5E9;
+  --color-danger: #dc2626;
+  --color-warn: #f59e0b;
+  --color-success: #16a34a;
+  --color-info: #0ea5e9;
 
   /* Sport (invariantes) */
-  --color-sport-swimming: #0EA5E9;
-  --color-sport-running: #EF4444;
-  --color-sport-cycling: #F59E0B;
-  --color-sport-strength: #8B5CF6;
-  --color-sport-trail: #7C3AED;
-  --color-sport-yoga: #EC4899;
-  --color-sport-triathlon: #06B6D4;
-  --color-sport-climbing: #14B8A6;
+  --color-sport-swimming: #0ea5e9;
+  --color-sport-running: #ef4444;
+  --color-sport-cycling: #f59e0b;
+  --color-sport-strength: #8b5cf6;
+  --color-sport-trail: #7c3aed;
+  --color-sport-yoga: #ec4899;
+  --color-sport-triathlon: #06b6d4;
+  --color-sport-climbing: #14b8a6;
 
   /* Typography */
-  --font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
 
   --display-weight: 700;
   --display-track: -0.02em;
@@ -109,20 +109,27 @@ body {
   font-weight: var(--body-weight);
   letter-spacing: var(--body-track);
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'ss01', 'cv11';
+  font-feature-settings: "ss01", "cv11";
   transition: background-color 200ms ease-out, color 200ms ease-out;
 }
 
 /* Variante dark — invierte algunos behaviours */
-html[data-theme-dark='true'] {
+html[data-theme-dark="true"] {
   color-scheme: dark;
 }
 
 /* Body backdrop sutil — solo en temas no-dark */
-html[data-theme-dark='false'] body {
-  background-image:
-    radial-gradient(circle at 18% 0%, color-mix(in oklch, var(--color-primary) 6%, transparent), transparent 45%),
-    radial-gradient(circle at 92% 100%, color-mix(in oklch, var(--color-accent) 6%, transparent), transparent 40%);
+html[data-theme-dark="false"] body {
+  background-image: radial-gradient(
+      circle at 18% 0%,
+      color-mix(in oklch, var(--color-primary) 6%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 92% 100%,
+      color-mix(in oklch, var(--color-accent) 6%, transparent),
+      transparent 40%
+    );
 }
 
 /* Focus-visible universal */
@@ -176,12 +183,24 @@ html[data-theme-dark='false'] body {
 }
 
 /* Stagger helpers para grids — aplicar inline-style animation-delay según índice */
-.tv-stagger-1 { animation-delay: 60ms; }
-.tv-stagger-2 { animation-delay: 120ms; }
-.tv-stagger-3 { animation-delay: 180ms; }
-.tv-stagger-4 { animation-delay: 240ms; }
-.tv-stagger-5 { animation-delay: 300ms; }
-.tv-stagger-6 { animation-delay: 360ms; }
+.tv-stagger-1 {
+  animation-delay: 60ms;
+}
+.tv-stagger-2 {
+  animation-delay: 120ms;
+}
+.tv-stagger-3 {
+  animation-delay: 180ms;
+}
+.tv-stagger-4 {
+  animation-delay: 240ms;
+}
+.tv-stagger-5 {
+  animation-delay: 300ms;
+}
+.tv-stagger-6 {
+  animation-delay: 360ms;
+}
 
 /* R013 Periodización — micromotions del creador de planning */
 @keyframes tv-row-in {
@@ -231,20 +250,20 @@ html[data-theme-dark='false'] body {
 }
 
 /* Radix data-state animations sin tailwindcss-animate */
-[data-state='open'].tv-anim-popover,
-[data-state='open'][data-side] {
+[data-state="open"].tv-anim-popover,
+[data-state="open"][data-side] {
   animation: tv-pop-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* R011 Calendar — drop zone affordance global mientras hay un drag de sesión activo */
-body[data-dragging='session'] [data-component-id^='CMP-R011.C001-CAL-DayCell'],
-body[data-dragging='session'] [data-component-id$='-MonthDayCell'] {
+body[data-dragging="session"] [data-component-id^="CMP-R011.C001-CAL-DayCell"],
+body[data-dragging="session"] [data-component-id$="-MonthDayCell"] {
   outline: 1px dashed color-mix(in oklch, var(--color-primary) 30%, transparent);
   outline-offset: -2px;
   border-radius: 6px;
 }
-body[data-dragging='session'] [data-component-id^='CMP-R011.C001-CAL-DayCell']:hover,
-body[data-dragging='session'] [data-component-id$='-MonthDayCell']:hover {
+body[data-dragging="session"] [data-component-id^="CMP-R011.C001-CAL-DayCell"]:hover,
+body[data-dragging="session"] [data-component-id$="-MonthDayCell"]:hover {
   outline: 2px solid var(--color-primary);
   background: color-mix(in oklch, var(--color-primary) 6%, var(--color-surface)) !important;
   transition: outline 80ms ease-out, background 80ms ease-out;

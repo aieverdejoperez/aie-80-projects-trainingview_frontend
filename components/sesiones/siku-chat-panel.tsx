@@ -4,15 +4,12 @@
 // Lista mensajes (user vs siku) + composer con attachments + send.
 // Sugerencias rápidas (chips) cuando el chat está vacío.
 
-import { ArrowUp, Loader2, Paperclip, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import {
-  INITIAL_BLOCKS,
-  SIKU_QUICK_PROMPTS,
-} from '@/lib/data/session-editor-mocks';
+import { INITIAL_BLOCKS, SIKU_QUICK_PROMPTS } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { ChatMessage } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
+import { ArrowUp, Loader2, Paperclip, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 function MessageBubble({ msg }: { msg: ChatMessage }) {
   const isUser = msg.author === 'user';
@@ -27,9 +24,7 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
       <div
         className={cn(
           'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ring-2 ring-[color:var(--color-surface-muted)]',
-          isUser
-            ? 'bg-[color:var(--color-primary)] text-white'
-            : 'text-white',
+          isUser ? 'bg-[color:var(--color-primary)] text-white' : 'text-white',
         )}
         style={
           isUser
@@ -141,7 +136,10 @@ export function SikuChatPanel() {
           </div>
         </div>
         <span className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-success)]/10 px-2 py-0.5 text-[10px] font-semibold text-[color:var(--color-success)]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--color-success)]" aria-hidden />
+          <span
+            className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--color-success)]"
+            aria-hidden
+          />
           ONLINE
         </span>
       </header>
@@ -161,7 +159,8 @@ export function SikuChatPanel() {
             <div className="flex flex-col items-center gap-3 py-8 text-center">
               <Sparkles className="h-6 w-6 text-[color:var(--color-accent)]" aria-hidden />
               <p className="text-[13px] text-[color:var(--color-text-muted)]">
-                Cuéntale a SIKU cómo quieres tu sesión y la generaremos respetando tus zonas y material.
+                Cuéntale a SIKU cómo quieres tu sesión y la generaremos respetando tus zonas y
+                material.
               </p>
               <div className="flex flex-wrap justify-center gap-2 px-2">
                 {SIKU_QUICK_PROMPTS.map((p) => (

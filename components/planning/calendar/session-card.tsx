@@ -78,7 +78,13 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
         data-component-id="CMP-R011.C001-CAL-SessionPill"
         title={`${session.title} · ${STATUS_LABEL[session.status]}`}
       >
-        <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={11} className="shrink-0" strokeWidth={2.25} />
+        <ActivityIcon
+          icon={meta.icon}
+          customSportIcon={meta.customSportIcon}
+          size={11}
+          className="shrink-0"
+          strokeWidth={2.25}
+        />
         <span className="truncate">{session.title}</span>
         {session.status !== 'planned' && (
           <span
@@ -112,7 +118,12 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
           className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
           style={{ background: meta.surface, color: meta.color }}
         >
-          <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={12} strokeWidth={2} />
+          <ActivityIcon
+            icon={meta.icon}
+            customSportIcon={meta.customSportIcon}
+            size={12}
+            strokeWidth={2}
+          />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex items-center gap-1.5">
@@ -169,7 +180,13 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
           className="flex w-[52px] shrink-0 items-center justify-center self-stretch rounded-md"
           style={{ background: meta.surface, color: meta.color }}
         >
-          <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} fill size={22} strokeWidth={2.25} />
+          <ActivityIcon
+            icon={meta.icon}
+            customSportIcon={meta.customSportIcon}
+            fill
+            size={22}
+            strokeWidth={2.25}
+          />
         </span>
 
         {/* 3 líneas: distancia · tiempo · carga + indicadores */}

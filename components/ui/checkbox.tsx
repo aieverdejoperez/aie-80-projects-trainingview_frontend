@@ -1,8 +1,8 @@
 'use client';
 
-import { Check } from 'lucide-react';
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
+import { Check } from 'lucide-react';
+import { type InputHTMLAttributes, type ReactNode, forwardRef } from 'react';
 
 interface CheckboxProps extends InputHTMLAttributes<HTMLInputElement> {
   label: ReactNode;

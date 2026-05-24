@@ -1,5 +1,5 @@
-import { forwardRef, type SVGAttributes } from 'react';
 import { cn } from '@/lib/utils/cn';
+import { type SVGAttributes, forwardRef } from 'react';
 
 // CMP-LOGO-TRAININGVIEW — official mark + wordmark.
 // Concept: T crossbar (training foundation) + ascending sparkline (progression) +

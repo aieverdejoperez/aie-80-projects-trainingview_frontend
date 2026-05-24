@@ -1,14 +1,14 @@
 'use client';
 
-import * as Dialog from '@radix-ui/react-dialog';
-import { AlertTriangle } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { skipOnboarding } from '@/lib/api/contracts/onboarding.contract';
+import { skipOnboarding } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { cn } from '@/lib/utils/cn';
+import * as Dialog from '@radix-ui/react-dialog';
+import { AlertTriangle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 // CMP-R004.C120-OBR-SkipAllModal — confirmación destructiva al saltar el wizard completo.
 // RN-01-042: skip-able · RN-01-043 reminder card 7 días en /inicio post-skip.
@@ -42,9 +42,7 @@ export function SkipModal({ open, onOpenChange }: SkipModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay
-          className="fixed inset-0 z-40 bg-[color:var(--color-text-strong)]/55 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0"
-        />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-[color:var(--color-text-strong)]/55 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0" />
         <Dialog.Content
           className={cn(
             'fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-lg)]',
@@ -56,9 +54,15 @@ export function SkipModal({ open, onOpenChange }: SkipModalProps) {
           <div className="mb-4 flex items-start gap-3">
             <span
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-              style={{ background: 'color-mix(in oklch, var(--color-warn) 18%, var(--color-surface))' }}
+              style={{
+                background: 'color-mix(in oklch, var(--color-warn) 18%, var(--color-surface))',
+              }}
             >
-              <AlertTriangle size={18} className="text-[color:var(--color-warn)]" aria-hidden="true" />
+              <AlertTriangle
+                size={18}
+                className="text-[color:var(--color-warn)]"
+                aria-hidden="true"
+              />
             </span>
             <div className="flex flex-col gap-1">
               <Dialog.Title className="font-[family-name:var(--font-display)] text-[19px] font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">

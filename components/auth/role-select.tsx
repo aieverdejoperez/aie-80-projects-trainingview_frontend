@@ -1,11 +1,11 @@
 'use client';
 
+import type { UserRole } from '@/features/auth/api/contracts';
+import { useRegisterStore } from '@/lib/auth/register-store';
+import { cn } from '@/lib/utils/cn';
 import { Briefcase, Building2, User } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { UserRole } from '@/lib/api/contracts/auth.contract';
-import { useRegisterStore } from '@/lib/auth/register-store';
-import { cn } from '@/lib/utils/cn';
 
 // CMP-R01.C06-AUTH-RoleSelect — three cards (atleta / coach / org).
 

@@ -1,13 +1,14 @@
-import Link from 'next/link';
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { CASES, HERO_STATS } from '@/lib/data/company';
+import Link from 'next/link';
 
 // PAGE-R001.C021-casos-default — réplica fiel del Figma 8455:14.
 
 export const metadata = {
   title: 'TrainingView — Casos de éxito',
-  description: 'Equipos reales, resultados reales. Club Náutico Levante, Carlos M. Coaching, Federación Española de Piragüismo.',
+  description:
+    'Equipos reales, resultados reales. Club Náutico Levante, Carlos M. Coaching, Federación Española de Piragüismo.',
 };
 
 export default function CasosPage() {
@@ -33,11 +34,16 @@ export default function CasosPage() {
         >
           <ul className="grid w-[1280px] grid-cols-4 gap-[24px]">
             {HERO_STATS.map((s) => (
-              <li key={s.label} className="flex flex-col items-center gap-[6px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px]">
+              <li
+                key={s.label}
+                className="flex flex-col items-center gap-[6px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px]"
+              >
                 <span className="font-[family-name:var(--font-display)] text-[40px] font-bold leading-none text-[var(--color-primary)]">
                   {s.value}
                 </span>
-                <span className="text-center text-[12px] text-[var(--color-text-muted)]">{s.label}</span>
+                <span className="text-center text-[12px] text-[var(--color-text-muted)]">
+                  {s.label}
+                </span>
               </li>
             ))}
           </ul>
@@ -63,14 +69,19 @@ export default function CasosPage() {
                   </h2>
                   <p className="text-[13px] text-[var(--color-text-muted)]">{c.sport}</p>
                 </div>
-                <div className="flex flex-col gap-[6px] rounded-[var(--radius-lg)] bg-[var(--color-accent)]/30 p-[20px]" data-component-id="CMP-LND-MetricBadge">
+                <div
+                  className="flex flex-col gap-[6px] rounded-[var(--radius-lg)] bg-[var(--color-accent)]/30 p-[20px]"
+                  data-component-id="CMP-LND-MetricBadge"
+                >
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-primary-deep)]">
                     Resultado clave
                   </span>
                   <span className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-none text-[var(--color-training)]">
                     {c.metric}
                   </span>
-                  <span className="text-[12px] text-[var(--color-primary-deep)]">{c.metricLabel}</span>
+                  <span className="text-[12px] text-[var(--color-primary-deep)]">
+                    {c.metricLabel}
+                  </span>
                 </div>
               </div>
               <div className="flex flex-1 flex-col gap-[24px]">
@@ -83,8 +94,14 @@ export default function CasosPage() {
                   </span>
                   <ul className="flex flex-col gap-[8px]">
                     {c.bullets.map((b) => (
-                      <li key={b} className="flex items-start gap-[10px] text-[13px] leading-[1.5] text-[var(--color-text)]">
-                        <span className="mt-[8px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-training)]" aria-hidden="true" />
+                      <li
+                        key={b}
+                        className="flex items-start gap-[10px] text-[13px] leading-[1.5] text-[var(--color-text)]"
+                      >
+                        <span
+                          className="mt-[8px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-training)]"
+                          aria-hidden="true"
+                        />
                         <span>{b}</span>
                       </li>
                     ))}

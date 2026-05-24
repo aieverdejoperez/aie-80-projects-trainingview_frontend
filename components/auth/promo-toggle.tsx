@@ -1,14 +1,14 @@
 'use client';
 
-import { CheckCircle2, Tag, Ticket, X } from 'lucide-react';
-import { useState } from 'react';
 import {
   type AuthValidatePromoResponse,
   validatePromoRequest,
-} from '@/lib/api/contracts/auth.contract';
+} from '@/features/auth/api/contracts';
 import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
+import { CheckCircle2, Tag, Ticket, X } from 'lucide-react';
+import { useState } from 'react';
 
 // CMP-R002.C006-AUTH-PromoToggle — coupon o license validados inline.
 // Mejora del feature original "+ Tengo un cupón / + Tengo una licencia gratuita":
@@ -46,7 +46,13 @@ export function PromoToggle({ onApply }: PromoToggleProps) {
       } else {
         setApplied(null);
         onApply(null);
-        setError(response.reason === 'expired' ? 'expired' : response.reason === 'used' ? 'used' : 'invalid');
+        setError(
+          response.reason === 'expired'
+            ? 'expired'
+            : response.reason === 'used'
+              ? 'used'
+              : 'invalid',
+        );
       }
     } catch {
       setError('invalid');
@@ -70,11 +76,18 @@ export function PromoToggle({ onApply }: PromoToggleProps) {
         data-component-id="CMP-R002.C006-AUTH-PromoApplied"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <CheckCircle2 size={18} className="shrink-0 text-[color:var(--color-success)]" aria-hidden="true" />
+          <CheckCircle2
+            size={18}
+            className="shrink-0 text-[color:var(--color-success)]"
+            aria-hidden="true"
+          />
           <div className="flex min-w-0 flex-col">
             <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
-              {applied.type === 'coupon' ? t.step1.promo_label_coupon : t.step1.promo_label_license} ·{' '}
-              <span className="font-semibold text-[color:var(--color-success)]">{code.toUpperCase()}</span>
+              {applied.type === 'coupon' ? t.step1.promo_label_coupon : t.step1.promo_label_license}{' '}
+              ·{' '}
+              <span className="font-semibold text-[color:var(--color-success)]">
+                {code.toUpperCase()}
+              </span>
             </span>
             <span className="truncate text-[13px] font-medium text-[color:var(--color-text-strong)]">
               {applied.label}
@@ -156,7 +169,11 @@ export function PromoToggle({ onApply }: PromoToggleProps) {
               )}
               data-component-id={`CMP-R002.C006-AUTH-PromoTab-${kind}`}
             >
-              {kind === 'coupon' ? <Ticket size={12} aria-hidden="true" /> : <Tag size={12} aria-hidden="true" />}
+              {kind === 'coupon' ? (
+                <Ticket size={12} aria-hidden="true" />
+              ) : (
+                <Tag size={12} aria-hidden="true" />
+              )}
               {kind === 'coupon' ? t.step1.promo_toggle_coupon : t.step1.promo_toggle_license}
             </button>
           );
@@ -218,7 +235,11 @@ export function PromoToggle({ onApply }: PromoToggleProps) {
 
       {error && (
         <p role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
-          {error === 'expired' ? t.step1.promo_expired : error === 'used' ? t.step1.promo_used : t.step1.promo_invalid}
+          {error === 'expired'
+            ? t.step1.promo_expired
+            : error === 'used'
+              ? t.step1.promo_used
+              : t.step1.promo_invalid}
         </p>
       )}
     </div>

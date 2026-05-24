@@ -1,8 +1,8 @@
 'use client';
 
+import { CONTACT_REASONS, type ContactReason } from '@/lib/data/contact';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
-import { type ContactReason, CONTACT_REASONS } from '@/lib/data/contact';
 
 // CMP-R001.C005-LND-ContactForm — réplica fiel del Figma 8454:22 form 640×920.
 // Anti-spam: honeypot invisible + rate-limit cliente (deferido server) + email RFC 5322.
@@ -209,7 +209,10 @@ export function ContactForm() {
         />
         <span>
           Acepto la{' '}
-          <Link href="/legal/privacy" className="text-[var(--color-primary)] underline underline-offset-2 hover:text-[var(--color-primary-deep)]">
+          <Link
+            href="/legal/privacy"
+            className="text-[var(--color-primary)] underline underline-offset-2 hover:text-[var(--color-primary-deep)]"
+          >
             política de privacidad
           </Link>{' '}
           y el tratamiento de mis datos según RGPD.

@@ -1,6 +1,6 @@
 // Mock fixtures · Coupons + KYC/KYB admin (R025.C14 + R025.C15).
 
-import type { CouponsAdmin, KycAdmin } from '@/lib/api/contracts/admin-promo-kyc.contract';
+import type { CouponsAdmin, KycAdmin } from '@/features/admin/api/contracts/promo-kyc.contract';
 
 // ─── Coupons ────────────────────────────────────────────────────
 

@@ -89,7 +89,13 @@ export interface OnboardingDictionary {
     title: string;
     subtitle: string;
     goal_options: Record<
-      'performance' | 'weight_loss' | 'strength_gain' | 'competition_prep' | 'maintenance' | 'injury_recovery' | 'fun',
+      | 'performance'
+      | 'weight_loss'
+      | 'strength_gain'
+      | 'competition_prep'
+      | 'maintenance'
+      | 'injury_recovery'
+      | 'fun',
       string
     >;
     target_event_eyebrow: string;
@@ -202,7 +208,8 @@ const es: OnboardingDictionary = {
     field_last_name_label: 'Apellidos',
     field_last_name_placeholder: 'Tus apellidos',
     field_birthdate_label: 'Fecha de nacimiento',
-    field_birthdate_help: 'Sólo usada para zonas de intensidad y filtros de competición. Edad mínima 14.',
+    field_birthdate_help:
+      'Sólo usada para zonas de intensidad y filtros de competición. Edad mínima 14.',
     field_gender_label: 'Género',
     field_gender_options: {
       male: 'Hombre',

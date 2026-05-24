@@ -1,10 +1,10 @@
 // HTTP client wrapper. When NEXT_PUBLIC_MOCK_API=true, MSW intercepts at the
 // browser network layer and the requests resolve against local JSON mocks.
 
-import ky from 'ky';
-import { getApiBaseUrl } from './base-url';
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessToken } from '@/lib/auth/session';
+import ky from 'ky';
+import { getApiBaseUrl } from './base-url';
 
 function shouldSkipRefresh(request: Request): boolean {
   const url = new URL(request.url);
@@ -36,7 +36,11 @@ export const apiClient = ky.create({
     ],
     afterResponse: [
       async (request, options, response) => {
-        if (response.status !== 401 || request.headers.get('X-TV-Auth-Retry') === '1' || shouldSkipRefresh(request)) {
+        if (
+          response.status !== 401 ||
+          request.headers.get('X-TV-Auth-Retry') === '1' ||
+          shouldSkipRefresh(request)
+        ) {
           return response;
         }
 

@@ -1,19 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
-  type Ticket,
   type TicketPriority,
   type TicketStatus,
   type TicketsAdmin,
   fetchTicketsAdmin,
   patchTicketStatus,
   postTicketReply,
-} from '@/lib/api/contracts/admin-kb-tickets.contract';
+} from '@/features/admin/api/contracts/kb-tickets.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C17-tickets — Bandeja tickets con SLA timer + plantillas + link KB + escalar dev.
 
@@ -175,7 +174,8 @@ export default function AdminTicketsPage() {
             data-component-id="CMP-R025.C17-Inbox"
           >
             {filteredTickets.map((t) => {
-              const slaState = t.slaRemainingMs < 0 ? 'red' : t.slaRemainingMs < 6 * 3600000 ? 'yellow' : 'green';
+              const slaState =
+                t.slaRemainingMs < 0 ? 'red' : t.slaRemainingMs < 6 * 3600000 ? 'yellow' : 'green';
               return (
                 <li key={t.id}>
                   <button
@@ -296,7 +296,11 @@ export default function AdminTicketsPage() {
                     >
                       <div className="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
                         <span>
-                          {m.authorType === 'admin' ? '🛠 ' : m.authorType === 'system' ? '⚙ ' : '👤 '}
+                          {m.authorType === 'admin'
+                            ? '🛠 '
+                            : m.authorType === 'system'
+                              ? '⚙ '
+                              : '👤 '}
                           {m.authorEmail}
                         </span>
                         <time>{new Date(m.createdAt).toLocaleString('es-ES')}</time>

@@ -6,6 +6,30 @@
 // Backend conectado vía MSW · contratos Zod en `lib/api/contracts/r016.contract.ts`
 // (pendiente — los datos vienen de `lib/data/performance-mocks.ts` mientras tanto).
 
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { SportIcon } from '@/components/ui/sport-icon';
+import type { SportSlug } from '@/features/onboarding/api/contracts';
+import {
+  ADHERENCE_DATA,
+  BEST_EFFORTS_BY_SPORT,
+  INTENSITY_PROFILES,
+  KPI_BAND_BY_SPORT,
+  MOCK_ACHIEVEMENTS,
+  MOCK_GOALS,
+  PERFORMANCE_PERIODS,
+  type PerformancePeriodId,
+  SPORT_PROFILE_BY_SPORT,
+  STREAK_BEST,
+  STREAK_DAYS,
+  ZONE_DISTRIBUTION_BY_SPORT,
+  ZONE_MATRIX_BY_SPORT,
+  buildEvolutionSeries,
+  buildPMC,
+  buildWeeklySeries,
+} from '@/lib/data/performance-mocks';
+import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
+import { cn } from '@/lib/utils/cn';
 import {
   Activity,
   AlertTriangle,
@@ -30,30 +54,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { SportIcon } from '@/components/ui/sport-icon';
-import type { SportSlug } from '@/lib/api/contracts/onboarding.contract';
-import {
-  ADHERENCE_DATA,
-  BEST_EFFORTS_BY_SPORT,
-  buildEvolutionSeries,
-  buildPMC,
-  buildWeeklySeries,
-  INTENSITY_PROFILES,
-  KPI_BAND_BY_SPORT,
-  MOCK_ACHIEVEMENTS,
-  MOCK_GOALS,
-  PERFORMANCE_PERIODS,
-  type PerformancePeriodId,
-  SPORT_PROFILE_BY_SPORT,
-  STREAK_BEST,
-  STREAK_DAYS,
-  ZONE_DISTRIBUTION_BY_SPORT,
-  ZONE_MATRIX_BY_SPORT,
-} from '@/lib/data/performance-mocks';
-import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
-import { cn } from '@/lib/utils/cn';
 
 const TABS = [
   { id: 'performance', label: 'Rendimiento', icon: TrendingUp },
@@ -184,11 +184,7 @@ function SportPicker({
         aria-expanded={open}
         className="group/sport inline-flex h-9 items-center gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] font-medium text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]"
       >
-        {current ? (
-          <SportIcon sport={current.slug} />
-        ) : (
-          <Activity className="h-3.5 w-3.5" />
-        )}
+        {current ? <SportIcon sport={current.slug} /> : <Activity className="h-3.5 w-3.5" />}
         <span className="capitalize">{labelForSport(sport)}</span>
         <ChevronDown
           className={cn(
@@ -199,11 +195,7 @@ function SportPicker({
       </button>
       {open && (
         <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setOpen(false)}
-            aria-hidden
-          />
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden />
           <ul
             role="listbox"
             className="absolute right-0 top-[calc(100%+4px)] z-50 flex w-[200px] flex-col gap-0.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
@@ -397,13 +389,19 @@ function PerformanceTab({
         </Card>
       </div>
 
-      <Card title="Performance Management Chart" subtitle="CTL (fitness) · ATL (fatiga) · TSB (forma) · 90 días">
+      <Card
+        title="Performance Management Chart"
+        subtitle="CTL (fitness) · ATL (fatiga) · TSB (forma) · 90 días"
+      >
         <PMCChart points={pmc} />
       </Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <Card title="Evolución por distancia" subtitle="Mejor esfuerzo continuo en cada actividad">
+          <Card
+            title="Evolución por distancia"
+            subtitle="Mejor esfuerzo continuo en cada actividad"
+          >
             <EvolutionChartCard sport={sport} />
           </Card>
         </div>
@@ -415,7 +413,18 @@ function PerformanceTab({
   );
 }
 
-function KPIBand({ kpis }: { kpis: { label: string; value: string; unit?: string; delta?: number; trend?: 'up' | 'down' | 'flat'; hint?: string }[] }) {
+function KPIBand({
+  kpis,
+}: {
+  kpis: {
+    label: string;
+    value: string;
+    unit?: string;
+    delta?: number;
+    trend?: 'up' | 'down' | 'flat';
+    hint?: string;
+  }[];
+}) {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
       {kpis.map((kpi) => {
@@ -455,9 +464,7 @@ function KPIBand({ kpis }: { kpis: { label: string; value: string; unit?: string
                   {kpi.delta}%
                 </span>
               )}
-              {kpi.hint && (
-                <span className="text-[color:var(--color-text-faint)]">{kpi.hint}</span>
-              )}
+              {kpi.hint && <span className="text-[color:var(--color-text-faint)]">{kpi.hint}</span>}
             </div>
           </div>
         );
@@ -513,7 +520,12 @@ function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> 
 
   return (
     <div className="overflow-hidden">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-[180px] w-full" role="img" aria-label="Volumen semanal">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="h-[180px] w-full"
+        role="img"
+        aria-label="Volumen semanal"
+      >
         {ticks.map((tick, i) => {
           const y = padT + innerH - (tick / max) * innerH;
           return (
@@ -579,7 +591,11 @@ function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> 
 function LoadACWRChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> }) {
   const lastAcwr = weekly[weekly.length - 1]?.acwr ?? 1;
   const acwrColor =
-    lastAcwr >= 1.5 ? 'var(--color-danger)' : lastAcwr >= 1.3 ? 'var(--color-warning)' : 'var(--color-success)';
+    lastAcwr >= 1.5
+      ? 'var(--color-danger)'
+      : lastAcwr >= 1.3
+        ? 'var(--color-warning)'
+        : 'var(--color-success)';
   const max = Math.max(1, ...weekly.map((w) => w.loadScore));
   const W = 360;
   const H = 160;
@@ -594,13 +610,7 @@ function LoadACWRChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_140px]">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-[160px] w-full">
-        <line
-          x1={padL}
-          x2={W - padR}
-          y1={H - padB}
-          y2={H - padB}
-          stroke="var(--color-border)"
-        />
+        <line x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} stroke="var(--color-border)" />
         {weekly.map((w, i) => {
           const h = (w.loadScore / max) * innerH;
           const x = padL + (innerW / weekly.length) * i + 2;
@@ -679,14 +689,18 @@ function ACWRGauge({ value, color }: { value: number; color: string }) {
       <span className="font-[family-name:var(--font-display)] text-[20px] font-bold leading-none text-[color:var(--color-text-strong)]">
         {value.toFixed(2)}
       </span>
-      <span className="text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">ACWR</span>
+      <span className="text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+        ACWR
+      </span>
     </div>
   );
 }
 
 // ─── Zone distribution donut ────────────────────────────────────────────────
 
-function ZoneDonut({ zones }: { zones: { id: string; label: string; pct: number; colorVar: string }[] }) {
+function ZoneDonut({
+  zones,
+}: { zones: { id: string; label: string; pct: number; colorVar: string }[] }) {
   const cx = 80;
   const cy = 80;
   const r = 60;
@@ -711,13 +725,7 @@ function ZoneDonut({ zones }: { zones: { id: string; label: string; pct: number;
               strokeWidth={stroke}
             />
           ))}
-          <text
-            x={cx}
-            y={cy - 4}
-            textAnchor="middle"
-            fontSize="11"
-            fill="var(--color-text-muted)"
-          >
+          <text x={cx} y={cy - 4} textAnchor="middle" fontSize="11" fill="var(--color-text-muted)">
             tiempo
           </text>
           <text
@@ -814,7 +822,11 @@ function SemiGauge({ label, pct, accent }: { label: string; pct: number; accent:
   );
 }
 
-function Stat({ label, value, accent }: { label: string; value: number | string; accent?: 'success' | 'danger' }) {
+function Stat({
+  label,
+  value,
+  accent,
+}: { label: string; value: number | string; accent?: 'success' | 'danger' }) {
   return (
     <li className="flex flex-col gap-0.5 rounded-sm border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2">
       <span className="text-[10px] uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
@@ -878,16 +890,20 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
                 stroke="var(--color-border-soft)"
                 strokeDasharray={v === 0 ? undefined : '2 4'}
               />
-              <text x={padL - 6} y={yy + 3} fontSize="9" textAnchor="end" fill="var(--color-text-muted)">
+              <text
+                x={padL - 6}
+                y={yy + 3}
+                fontSize="9"
+                textAnchor="end"
+                fill="var(--color-text-muted)"
+              >
                 {v.toFixed(0)}
               </text>
             </g>
           );
         })}
         {series.map((s) => {
-          const d = points
-            .map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p[s.key])}`)
-            .join(' ');
+          const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p[s.key])}`).join(' ');
           return (
             <g key={s.key}>
               <path d={d} fill="none" stroke={s.color} strokeWidth={2} />
@@ -978,7 +994,9 @@ function EvolutionChartCard({ sport }: { sport: SportSlug }) {
   );
 }
 
-function EvolutionLineChart({ points }: { points: { date: string; value: number; isPR?: boolean }[] }) {
+function EvolutionLineChart({
+  points,
+}: { points: { date: string; value: number; isPR?: boolean }[] }) {
   const W = 600;
   const H = 200;
   const padL = 36;
@@ -1030,8 +1048,22 @@ function EvolutionLineChart({ points }: { points: { date: string; value: number;
       {points.map((p, i) =>
         p.isPR ? (
           <g key={i}>
-            <circle cx={x(i)} cy={y(p.value)} r={5} fill="var(--color-warning)" stroke="var(--color-surface)" strokeWidth={2} />
-            <text x={x(i)} y={y(p.value) - 8} fontSize="9" textAnchor="middle" fill="var(--color-warning)" fontWeight="700">
+            <circle
+              cx={x(i)}
+              cy={y(p.value)}
+              r={5}
+              fill="var(--color-warning)"
+              stroke="var(--color-surface)"
+              strokeWidth={2}
+            />
+            <text
+              x={x(i)}
+              y={y(p.value) - 8}
+              fontSize="9"
+              textAnchor="middle"
+              fill="var(--color-warning)"
+              fontWeight="700"
+            >
               PR
             </text>
           </g>
@@ -1067,7 +1099,19 @@ function EvolutionLineChart({ points }: { points: { date: string; value: number;
 
 // ─── PR widget ──────────────────────────────────────────────────────────────
 
-function PRWidget({ efforts }: { efforts: { id: string; distance: string; bestTime: string; bestPace?: string; date: string; source: 'activity' | 'manual'; delta?: number }[] }) {
+function PRWidget({
+  efforts,
+}: {
+  efforts: {
+    id: string;
+    distance: string;
+    bestTime: string;
+    bestPace?: string;
+    date: string;
+    source: 'activity' | 'manual';
+    delta?: number;
+  }[];
+}) {
   if (efforts.length === 0) {
     return (
       <div className="flex h-[180px] items-center justify-center text-[12px] text-[color:var(--color-text-muted)]">
@@ -1091,9 +1135,15 @@ function PRWidget({ efforts }: { efforts: { id: string; distance: string; bestTi
                 {e.distance}
               </span>
               {e.source === 'activity' ? (
-                <ShieldCheck className="h-3 w-3 text-[color:var(--color-success)]" aria-label="Verificado" />
+                <ShieldCheck
+                  className="h-3 w-3 text-[color:var(--color-success)]"
+                  aria-label="Verificado"
+                />
               ) : (
-                <Edit3 className="h-3 w-3 text-[color:var(--color-text-faint)]" aria-label="Manual" />
+                <Edit3
+                  className="h-3 w-3 text-[color:var(--color-text-faint)]"
+                  aria-label="Manual"
+                />
               )}
             </div>
             <span className="text-[10.5px] text-[color:var(--color-text-muted)]">
@@ -1275,9 +1325,7 @@ function ProfileDropdown({
                       <CheckCircle2
                         className={cn(
                           'h-3.5 w-3.5 shrink-0',
-                          isActive
-                            ? 'text-[color:var(--color-primary)]'
-                            : 'text-transparent',
+                          isActive ? 'text-[color:var(--color-primary)]' : 'text-transparent',
                         )}
                       />
                       <span
@@ -1290,9 +1338,7 @@ function ProfileDropdown({
                       >
                         {p.name}
                       </span>
-                      {p.isDefault && (
-                        <Badge variant="secondary">Defecto</Badge>
-                      )}
+                      {p.isDefault && <Badge variant="secondary">Defecto</Badge>}
                     </div>
                     {p.description && (
                       <span className="ml-5 text-[10.5px] text-[color:var(--color-text-muted)]">
@@ -1301,8 +1347,7 @@ function ProfileDropdown({
                     )}
                     <span className="ml-5 text-[10px] font-mono tabular-nums text-[color:var(--color-text-faint)]">
                       {p.sportsConfigured.length} deporte
-                      {p.sportsConfigured.length !== 1 ? 's' : ''} · editado{' '}
-                      {p.updatedAt}
+                      {p.sportsConfigured.length !== 1 ? 's' : ''} · editado {p.updatedAt}
                     </span>
                   </button>
                 </li>
@@ -1324,16 +1369,20 @@ function ProfileDropdown({
   );
 }
 
-function ZonesTab({ sport, onSportChange }: { sport: SportSlug; onSportChange: (s: SportSlug) => void }) {
+function ZonesTab({
+  sport,
+  onSportChange,
+}: { sport: SportSlug; onSportChange: (s: SportSlug) => void }) {
   const profile = SPORT_PROFILE_BY_SPORT[sport] ?? [];
   const zoneMatrix = ZONE_MATRIX_BY_SPORT[sport];
   const [profileId, setProfileId] = useState<string>(
     INTENSITY_PROFILES.find((p) => p.isDefault)?.id ?? INTENSITY_PROFILES[0]!.id,
   );
-  const activeProfile = INTENSITY_PROFILES.find((p) => p.id === profileId) ?? INTENSITY_PROFILES[0]!;
+  const activeProfile =
+    INTENSITY_PROFILES.find((p) => p.id === profileId) ?? INTENSITY_PROFILES[0]!;
   const profileSports = activeProfile.sportsConfigured;
   // Si el deporte actual no está configurado en este perfil, salta al primero del perfil.
-  const effectiveSport = profileSports.includes(sport) ? sport : profileSports[0] ?? sport;
+  const effectiveSport = profileSports.includes(sport) ? sport : (profileSports[0] ?? sport);
 
   return (
     <IntensityProfileHeader
@@ -1422,7 +1471,9 @@ function ZonesTab({ sport, onSportChange }: { sport: SportSlug; onSportChange: (
                     )}
                   </div>
                   {f.hint && (
-                    <span className="text-[10px] text-[color:var(--color-text-faint)]">{f.hint}</span>
+                    <span className="text-[10px] text-[color:var(--color-text-faint)]">
+                      {f.hint}
+                    </span>
                   )}
                 </li>
               ))}
@@ -1433,9 +1484,27 @@ function ZonesTab({ sport, onSportChange }: { sport: SportSlug; onSportChange: (
         <Card title="Tests recientes" subtitle="Cooper · FTP · CSS · 1RM">
           <ul className="flex flex-col gap-1.5">
             <TestRow icon={Zap} title="FTP test 20’" date="2026-04-04" value="282 W" delta="+4 W" />
-            <TestRow icon={Activity} title="Cooper 12’" date="2026-03-21" value="3 240 m" delta="+120 m" />
-            <TestRow icon={Activity} title="Test CSS 400+200" date="2026-03-28" value="1:32 /100m" delta="-2 s" />
-            <TestRow icon={Activity} title="Squat 1RM" date="2026-02-08" value="142 kg" delta="+6 kg" />
+            <TestRow
+              icon={Activity}
+              title="Cooper 12’"
+              date="2026-03-21"
+              value="3 240 m"
+              delta="+120 m"
+            />
+            <TestRow
+              icon={Activity}
+              title="Test CSS 400+200"
+              date="2026-03-28"
+              value="1:32 /100m"
+              delta="-2 s"
+            />
+            <TestRow
+              icon={Activity}
+              title="Squat 1RM"
+              date="2026-02-08"
+              value="142 kg"
+              delta="+6 kg"
+            />
           </ul>
           <button
             type="button"
@@ -1539,10 +1608,7 @@ function ZoneMatrixTable({
               )}
             </div>
             {matrix.metrics.map((m) => (
-              <div
-                key={m.key}
-                className="border-l border-[color:var(--color-border-soft)] px-1.5"
-              >
+              <div key={m.key} className="border-l border-[color:var(--color-border-soft)] px-1.5">
                 <EditableCell
                   value={row.values[m.key] ?? '—'}
                   ariaLabel={`${row.label} · ${m.label}${m.unit ? ` (${m.unit})` : ''}`}
@@ -1613,22 +1679,11 @@ function EditableCell({
 
   return (
     <div className="flex min-w-0 items-center justify-center gap-0">
-      <EditablePart
-        value={parsed.min}
-        ariaLabel={`${ariaLabel} · mínimo`}
-        onCommit={commitMin}
-      />
-      <span
-        aria-hidden
-        className="select-none text-[10px] text-[color:var(--color-text-faint)]"
-      >
+      <EditablePart value={parsed.min} ariaLabel={`${ariaLabel} · mínimo`} onCommit={commitMin} />
+      <span aria-hidden className="select-none text-[10px] text-[color:var(--color-text-faint)]">
         {parsed.sep === '-' ? '–' : '→'}
       </span>
-      <EditablePart
-        value={parsed.max}
-        ariaLabel={`${ariaLabel} · máximo`}
-        onCommit={commitMax}
-      />
+      <EditablePart value={parsed.max} ariaLabel={`${ariaLabel} · máximo`} onCommit={commitMax} />
     </div>
   );
 }
@@ -1728,7 +1783,9 @@ function TestRow({
         <Icon className="h-3.5 w-3.5" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">{title}</span>
+        <span className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+          {title}
+        </span>
         <span className="text-[10.5px] text-[color:var(--color-text-muted)]">{date}</span>
       </div>
       <span className="font-mono text-[13px] font-bold tabular-nums text-[color:var(--color-text-strong)]">
@@ -1801,7 +1858,9 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
             </span>
             {entry && <SportIcon sport={entry.slug} />}
           </div>
-          <span className="text-[11px] text-[color:var(--color-text-muted)]">{goal.description}</span>
+          <span className="text-[11px] text-[color:var(--color-text-muted)]">
+            {goal.description}
+          </span>
         </div>
         <Badge variant={goal.source === 'platform' ? 'outline' : 'secondary'}>
           {goal.source === 'platform' ? 'Reto' : goal.source === 'coach' ? 'Coach' : 'Personal'}
@@ -1814,7 +1873,8 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
             {goal.currentValue}
           </span>
           <span className="text-[11.5px] text-[color:var(--color-text-muted)]">
-            de <strong className="text-[color:var(--color-text)]">{goal.targetValue}</strong> · {goal.deadline}
+            de <strong className="text-[color:var(--color-text)]">{goal.targetValue}</strong> ·{' '}
+            {goal.deadline}
           </span>
         </div>
         <div className="relative h-2 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
@@ -1831,13 +1891,19 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
   );
 }
 
-function ChallengeCard({ title, sport, period }: { title: string; sport: SportSlug; period: string }) {
+function ChallengeCard({
+  title,
+  sport,
+  period,
+}: { title: string; sport: SportSlug; period: string }) {
   const entry = SPORTS_CATALOG.find((e) => e.slug === sport);
   return (
     <li className="flex flex-col gap-2 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 p-3 transition-colors hover:bg-[color:var(--color-surface)]">
       <div className="flex items-center gap-1.5">
         {entry && <SportIcon sport={entry.slug} />}
-        <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">{title}</span>
+        <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+          {title}
+        </span>
       </div>
       <span className="text-[10.5px] text-[color:var(--color-text-muted)]">{period}</span>
       <button
@@ -1863,7 +1929,9 @@ function AchievementsTab() {
             <span className="font-[family-name:var(--font-display)] text-[36px] font-bold leading-none text-[color:var(--color-text-strong)]">
               {unlocked.length}
             </span>
-            <span className="text-[12px] text-[color:var(--color-text-muted)]">/ {MOCK_ACHIEVEMENTS.length}</span>
+            <span className="text-[12px] text-[color:var(--color-text-muted)]">
+              / {MOCK_ACHIEVEMENTS.length}
+            </span>
           </div>
           <span className="text-[11px] text-[color:var(--color-text-muted)]">
             Sigue entrenando para desbloquear más insignias.
@@ -1874,7 +1942,9 @@ function AchievementsTab() {
             <span className="font-[family-name:var(--font-display)] text-[36px] font-bold leading-none text-[color:var(--color-text-strong)]">
               12
             </span>
-            <span className="text-[12px] text-[color:var(--color-text-muted)]">· Atleta veterano</span>
+            <span className="text-[12px] text-[color:var(--color-text-muted)]">
+              · Atleta veterano
+            </span>
           </div>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
             <div className="h-full w-3/4 bg-[color:var(--color-primary)]" />
@@ -1885,7 +1955,10 @@ function AchievementsTab() {
         </Card>
       </div>
 
-      <Card title="Catálogo de logros" subtitle={`${MOCK_ACHIEVEMENTS.length} insignias · filtra por categoría`}>
+      <Card
+        title="Catálogo de logros"
+        subtitle={`${MOCK_ACHIEVEMENTS.length} insignias · filtra por categoría`}
+      >
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {MOCK_ACHIEVEMENTS.map((a) => (
             <AchievementBadge key={a.id} achievement={a} />
@@ -1927,7 +2000,8 @@ function StreakCard() {
         <span className="text-[12px] text-[color:var(--color-text-muted)]">días</span>
       </div>
       <span className="text-[10.5px] text-[color:var(--color-text-muted)]">
-        Mejor racha histórica · <strong className="text-[color:var(--color-text)]">{STREAK_BEST} días</strong>
+        Mejor racha histórica ·{' '}
+        <strong className="text-[color:var(--color-text)]">{STREAK_BEST} días</strong>
       </span>
     </div>
   );

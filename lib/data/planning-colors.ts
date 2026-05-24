@@ -23,8 +23,8 @@
 const MACRO_HUES = [
   265, // navy brand
   185, // teal accent
-  25,  // running red
-  45,  // cycling amber
+  25, // running red
+  45, // cycling amber
   280, // strength purple
   200, // sky info
   150, // success green
@@ -64,14 +64,10 @@ export function mesoColor(macroIdx: number, mesoIdx: number): string {
  * índice del micro dentro del meso: lightness 68%-78%, chroma 0.09-0.11.
  * Sigue siendo legible sobre fondos claros y se distingue de los mesos.
  */
-export function microColor(
-  macroIdx: number,
-  _mesoIdx: number,
-  microIdx: number,
-): string {
+export function microColor(macroIdx: number, _mesoIdx: number, microIdx: number): string {
   const h = macroHue(macroIdx);
   const lSteps = [68, 72, 76, 70, 74, 78, 72] as const;
-  const cSteps = [0.11, 0.10, 0.09, 0.11, 0.10, 0.09, 0.10] as const;
+  const cSteps = [0.11, 0.1, 0.09, 0.11, 0.1, 0.09, 0.1] as const;
   const l = lSteps[microIdx % lSteps.length]!;
   const c = cSteps[microIdx % cSteps.length]!;
   return `oklch(${l}% ${c} ${h})`;

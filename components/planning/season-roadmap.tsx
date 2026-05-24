@@ -17,6 +17,14 @@
 // store. Aquí solo posicionamos absolutamente cada bloque sobre el eje X común
 // de la temporada (0 → seasonDays).
 
+import { Badge } from '@/components/ui/badge';
+import type { MesoType, Mesocycle, MicroFocus, Microcycle } from '@/features/r013/api/contracts';
+import {
+  macroColor as macroPaletteColor,
+  mesoColor as mesoPaletteColor,
+  microColor as microPaletteColor,
+} from '@/lib/data/planning-colors';
+import { usePlanningStore } from '@/lib/data/planning-store';
 import {
   addDays,
   differenceInCalendarMonths,
@@ -29,19 +37,6 @@ import {
 import { es } from 'date-fns/locale';
 import { CalendarRange } from 'lucide-react';
 import { useMemo } from 'react';
-import { Badge } from '@/components/ui/badge';
-import type {
-  MesoType,
-  Mesocycle,
-  MicroFocus,
-  Microcycle,
-} from '@/lib/api/contracts/r013.contract';
-import {
-  macroColor as macroPaletteColor,
-  mesoColor as mesoPaletteColor,
-  microColor as microPaletteColor,
-} from '@/lib/data/planning-colors';
-import { usePlanningStore } from '@/lib/data/planning-store';
 import { PanelDragHandle } from './reorderable-panel';
 
 // Labels semánticos (tipo de mesociclo, focus de microciclo) — solo para
@@ -110,8 +105,7 @@ export function SeasonRoadmap() {
     const years = Math.floor(months / 12);
     const remMonths = months % 12;
     if (years === 0) return `${months} ${months === 1 ? 'mes' : 'meses'}`;
-    if (remMonths === 0)
-      return `${years} ${years === 1 ? 'año' : 'años'}`;
+    if (remMonths === 0) return `${years} ${years === 1 ? 'año' : 'años'}`;
     return `${years} ${years === 1 ? 'año' : 'años'} ${remMonths} ${
       remMonths === 1 ? 'mes' : 'meses'
     }`;
@@ -188,7 +182,9 @@ export function SeasonRoadmap() {
         {/* Eje de meses (cabecera). Cambios de año marcados con divisor más
             prominente y etiqueta del año embebida. */}
         <div className="flex items-center">
-          <span className={`${LABEL_COL} pr-3 text-right text-[10px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]`}>
+          <span
+            className={`${LABEL_COL} pr-3 text-right text-[10px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]`}
+          >
             Meses
           </span>
           <div className="relative h-6 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
@@ -272,7 +268,6 @@ export function SeasonRoadmap() {
           )}
         </Row>
       </div>
-
     </div>
   );
 }
@@ -322,8 +317,7 @@ function EmptyHint({ text }: { text: string }) {
 // Anillo de selección compartido por las 3 barras. Se aplica como
 // outline para que NO altere el ancho/alto de la barra (que está
 // posicionada en porcentajes calculados sobre la temporada).
-const SELECTED_RING =
-  'outline outline-2 outline-offset-2 outline-[color:var(--color-primary)]';
+const SELECTED_RING = 'outline outline-2 outline-offset-2 outline-[color:var(--color-primary)]';
 
 function MacroBar({
   macro,
@@ -458,13 +452,7 @@ function MicroBar({
   return (
     <button
       type="button"
-      onClick={() =>
-        selectMicro(
-          macroId,
-          mesoId,
-          isSelected ? null : micro.id,
-        )
-      }
+      onClick={() => selectMicro(macroId, mesoId, isSelected ? null : micro.id)}
       className={`tv-bar-grow group absolute top-0 h-full min-w-[8px] cursor-pointer overflow-hidden rounded-[2px] shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
         isSelected ? SELECTED_RING : ''
       }`}
@@ -492,22 +480,14 @@ function FamilySwatch({ name, macroIdx }: { name: string; macroIdx: number }) {
   return (
     <div className="inline-flex items-center gap-1.5">
       <div className="inline-flex h-4 overflow-hidden rounded-sm shadow-[var(--shadow-sm)]">
-        <span
-          className="block w-2.5"
-          style={{ backgroundColor: macroPaletteColor(macroIdx) }}
-        />
-        <span
-          className="block w-2.5"
-          style={{ backgroundColor: mesoPaletteColor(macroIdx, 0) }}
-        />
+        <span className="block w-2.5" style={{ backgroundColor: macroPaletteColor(macroIdx) }} />
+        <span className="block w-2.5" style={{ backgroundColor: mesoPaletteColor(macroIdx, 0) }} />
         <span
           className="block w-2.5"
           style={{ backgroundColor: microPaletteColor(macroIdx, 0, 0) }}
         />
       </div>
-      <span className="text-[10px] font-medium text-[color:var(--color-text-muted)]">
-        {name}
-      </span>
+      <span className="text-[10px] font-medium text-[color:var(--color-text-muted)]">{name}</span>
     </div>
   );
 }
@@ -525,9 +505,7 @@ function positionInSeason(
 ): { offsetPct: number; widthPct: number } {
   const start = parseISO(startISO);
   const end = parseISO(endISO);
-  const offsetPct = clampPct(
-    (differenceInDays(start, seasonStart) / seasonDays) * 100,
-  );
+  const offsetPct = clampPct((differenceInDays(start, seasonStart) / seasonDays) * 100);
   const widthPct = Math.max(
     minWidthPct,
     clampPct((Math.max(1, differenceInDays(end, start)) / seasonDays) * 100),
@@ -599,4 +577,3 @@ function buildMonthMarkers(start: Date, end: Date): MonthMarker[] {
   }
   return filtered;
 }
-

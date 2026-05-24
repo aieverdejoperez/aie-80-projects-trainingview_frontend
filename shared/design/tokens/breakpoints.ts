@@ -13,9 +13,9 @@ export const breakpoints = {
   xl: 1280,
   /** Large desktop. */
   '2xl': 1536,
-} as const
+} as const;
 
-export type BreakpointKey = keyof typeof breakpoints
+export type BreakpointKey = keyof typeof breakpoints;
 
 export const media = {
   sm: `(min-width: ${breakpoints.sm}px)`,
@@ -25,4 +25,4 @@ export const media = {
   '2xl': `(min-width: ${breakpoints['2xl']}px)`,
   reducedMotion: '(prefers-reduced-motion: reduce)',
   dark: '(prefers-color-scheme: dark)',
-} as const
+} as const;

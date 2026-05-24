@@ -2,8 +2,6 @@
 // (RN-01-044 retomable desde Configuración + UIUX §8 retoma cross-device).
 // Backend real persistirá vía PUT /onboarding/step/{n}; este store es la copia cliente.
 
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
 import type {
   DeportesStep,
   NivelStep,
@@ -11,7 +9,9 @@ import type {
   OnboardingStep,
   PerfilStep,
   PreferenciasStep,
-} from '@/lib/api/contracts/onboarding.contract';
+} from '@/features/onboarding/api/contracts';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 export const ONBOARDING_STEPS: ReadonlyArray<OnboardingStep> = [
   'bienvenida',
@@ -53,7 +53,10 @@ interface OnboardingState {
   /** Setter al enviar paso correctamente. */
   saveStep: <K extends keyof OnboardingDraft>(key: K, data: OnboardingDraft[K]) => void;
   /** Setter parcial (form draft on change). */
-  patchStep: <K extends keyof OnboardingDraft>(key: K, partial: Partial<OnboardingDraft[K]>) => void;
+  patchStep: <K extends keyof OnboardingDraft>(
+    key: K,
+    partial: Partial<OnboardingDraft[K]>,
+  ) => void;
   /** Marca current_step + actualiza highest_visited. */
   goTo: (step: OnboardingStep) => void;
   /** Marca paso skipped (excluye perfil mandatory). */
@@ -137,11 +140,11 @@ export const useOnboardingStore = create<OnboardingState>()(
 /** Helper — devuelve el siguiente paso secuencial o null si ya está en preferencias. */
 export function nextStepOf(step: OnboardingStep): OnboardingStep | null {
   const idx = STEP_INDEX[step];
-  return idx < ONBOARDING_STEPS.length - 1 ? ONBOARDING_STEPS[idx + 1] ?? null : null;
+  return idx < ONBOARDING_STEPS.length - 1 ? (ONBOARDING_STEPS[idx + 1] ?? null) : null;
 }
 
 /** Helper — devuelve el paso anterior o null si ya está en bienvenida. */
 export function prevStepOf(step: OnboardingStep): OnboardingStep | null {
   const idx = STEP_INDEX[step];
-  return idx > 0 ? ONBOARDING_STEPS[idx - 1] ?? null : null;
+  return idx > 0 ? (ONBOARDING_STEPS[idx - 1] ?? null) : null;
 }

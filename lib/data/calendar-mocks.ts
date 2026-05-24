@@ -90,7 +90,14 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'trail',
         'Trail · Cuestas D+',
-        { distanceKm: 8.4, durationMin: 54, intensityZone: 'Z4', tss: 75, elevationM: 320, laps: '10×30"' },
+        {
+          distanceKm: 8.4,
+          durationMin: 54,
+          intensityZone: 'Z4',
+          tss: 75,
+          elevationM: 320,
+          laps: '10×30"',
+        },
         'planned',
         'siku',
       ),

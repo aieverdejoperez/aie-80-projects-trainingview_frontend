@@ -12,10 +12,7 @@ export default function Page() {
       subtitle="Garmin, Strava, Polar, Wahoo, Apple Health (iOS)."
       icon="device"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R021-Devices',
-        'API-POST-device-pair',
-      ]}
+      artifacts={['PAGE-R021-Devices', 'API-POST-device-pair']}
     />
   );
 }

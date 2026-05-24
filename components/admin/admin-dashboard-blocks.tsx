@@ -1,8 +1,6 @@
 'use client';
 
-import type {
-  AdminDashboardMetricsResponse,
-} from '@/lib/api/contracts/admin-dashboard.contract';
+import type { AdminDashboardMetricsResponse } from '@/features/admin/api/contracts/dashboard.contract';
 
 // Bloques visuales ad-hoc del dashboard R025.C01:
 //  · AdminTopAdvertisers (tabla compact top 10)
@@ -137,10 +135,7 @@ export function AdminPayoutAging({ buckets }: { buckets: Metrics['payoutAging'] 
 export function AdminSystemHealth({ health }: { health: Metrics['systemHealth'] }) {
   return (
     <BlockCard title="Salud del sistema" subtitle="Últimas 24h">
-      <div
-        className="grid grid-cols-3 gap-3"
-        data-component-id="CMP-R025.C01-SystemHealth"
-      >
+      <div className="grid grid-cols-3 gap-3" data-component-id="CMP-R025.C01-SystemHealth">
         <Stat
           label="Uptime"
           value={`${health.uptimePct.toFixed(2)}%`}
@@ -204,10 +199,7 @@ function Stat({
       <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
         {label}
       </span>
-      <span
-        className="font-mono text-[14.5px] font-semibold tabular-nums"
-        style={{ color }}
-      >
+      <span className="font-mono text-[14.5px] font-semibold tabular-nums" style={{ color }}>
         {value}
       </span>
     </div>

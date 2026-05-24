@@ -1,13 +1,13 @@
 // Label — pairs with Input via FormField. Standalone usable when a custom
 // composite is built. Renders a real <label> so click-to-focus works.
 
-import * as React from 'react'
+import * as React from 'react';
 
-import { cn } from '@/shared/utils/cn'
+import { cn } from '@/shared/utils/cn';
 
 export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
   /** Show an asterisk for required fields (visual only — required is on the input). */
-  required?: boolean
+  required?: boolean;
 }
 
 export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(function Label(
@@ -31,5 +31,5 @@ export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(function Lab
         </span>
       )}
     </label>
-  )
-})
+  );
+});

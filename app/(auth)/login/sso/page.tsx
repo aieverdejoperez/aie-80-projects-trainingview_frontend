@@ -1,5 +1,5 @@
-import { Suspense } from 'react';
 import { LoginSsoFlow } from '@/components/auth/login-sso';
+import { Suspense } from 'react';
 
 export const metadata = {
   title: 'Iniciando sesión · TrainingView',

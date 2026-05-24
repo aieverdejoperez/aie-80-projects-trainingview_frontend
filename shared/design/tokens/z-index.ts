@@ -16,6 +16,6 @@ export const zIndex = {
   tooltip: 70,
   /** Top-level dev tools (React Query devtools, debug overlays). */
   devtools: 9999,
-} as const
+} as const;
 
-export type ZLayer = keyof typeof zIndex
+export type ZLayer = keyof typeof zIndex;

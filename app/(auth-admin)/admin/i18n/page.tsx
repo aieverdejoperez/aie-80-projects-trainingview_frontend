@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type I18nEntry,
   type I18nResponse,
   fetchI18n,
   patchI18nEntry,
-} from '@/lib/api/contracts/admin-product-config.contract';
+} from '@/features/admin/api/contracts/product-config.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C11-i18n — Editor diccionario i18n · 6 locales · highlight missing values.
 
@@ -21,7 +21,9 @@ export default function AdminI18nPage() {
   const [filter, setFilter] = useState('');
   const [showOnlyMissing, setShowOnlyMissing] = useState(false);
   const [activeLocale, setActiveLocale] = useState<string | null>(null);
-  const [editing, setEditing] = useState<{ key: string; locale: string; value: string } | null>(null);
+  const [editing, setEditing] = useState<{ key: string; locale: string; value: string } | null>(
+    null,
+  );
 
   async function reload() {
     setLoading(true);
@@ -63,8 +65,7 @@ export default function AdminI18nPage() {
   }, [entries, locales]);
 
   const totalMissing = useMemo(
-    () =>
-      entries.reduce((sum, e) => sum + locales.filter((l) => !e.values[l]).length, 0),
+    () => entries.reduce((sum, e) => sum + locales.filter((l) => !e.values[l]).length, 0),
     [entries, locales],
   );
 
@@ -105,7 +106,11 @@ export default function AdminI18nPage() {
           <Metric label="Claves totales" value={`${entries.length}`} />
           <Metric label="Locales soportados" value={`${locales.length}`} />
           <Metric label="Locale default" value={data.defaultLocale.toUpperCase()} />
-          <Metric label="Traducciones missing" value={`${totalMissing}`} tone={totalMissing > 0 ? 'warning' : 'neutral'} />
+          <Metric
+            label="Traducciones missing"
+            value={`${totalMissing}`}
+            tone={totalMissing > 0 ? 'warning' : 'neutral'}
+          />
         </div>
 
         {/* Cobertura por locale */}
@@ -120,7 +125,11 @@ export default function AdminI18nPage() {
             {locales.map((l) => {
               const pct = completionByLocale[l] ?? 0;
               return (
-                <li key={l} className="flex flex-col gap-1" data-component-id={`CMP-R025.C11-Locale-${l}`}>
+                <li
+                  key={l}
+                  className="flex flex-col gap-1"
+                  data-component-id={`CMP-R025.C11-Locale-${l}`}
+                >
                   <div className="flex items-center justify-between">
                     <code className="font-mono text-[11px] font-semibold uppercase">{l}</code>
                     <span className="font-mono text-[10.5px] tabular-nums text-[color:var(--color-text-muted)]">
@@ -132,11 +141,12 @@ export default function AdminI18nPage() {
                       className="h-full rounded-md"
                       style={{
                         width: `${pct}%`,
-                        background: pct === 100
-                          ? 'var(--color-accent)'
-                          : pct >= 80
-                            ? 'var(--color-primary)'
-                            : 'var(--color-primary-deep)',
+                        background:
+                          pct === 100
+                            ? 'var(--color-accent)'
+                            : pct >= 80
+                              ? 'var(--color-primary)'
+                              : 'var(--color-primary-deep)',
                       }}
                     />
                   </div>

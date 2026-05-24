@@ -4,6 +4,7 @@
 //
 // Spec UIUX §8.3 + Q&A old (los 8 deportes canónicos del MVP).
 
+import type { SportSlug } from '@/features/onboarding/api/contracts';
 import type { LucideIcon } from 'lucide-react';
 import {
   Bike,
@@ -15,7 +16,6 @@ import {
   Triangle,
   Waves,
 } from 'lucide-react';
-import type { SportSlug } from '@/lib/api/contracts/onboarding.contract';
 
 export interface SportEntry {
   slug: SportSlug;

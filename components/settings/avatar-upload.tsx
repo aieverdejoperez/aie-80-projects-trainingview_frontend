@@ -1,9 +1,9 @@
 'use client';
 
-import { Camera, Trash2, Upload } from 'lucide-react';
-import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
+import { Camera, Trash2, Upload } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
 
 // CMP-R047-AvatarUpload — avatar 96px circular + overlay editable + crop modal 1:1.
 // R24.C01 spec UIUX: editable con botón overlay "Cambiar foto" · upload local sin subir
@@ -114,11 +114,7 @@ export function AvatarUpload({ value, fallbackInitials, onChange, size = 96 }: A
       </div>
 
       {previewUrl && (
-        <CropModal
-          src={previewUrl}
-          onCancel={() => setPreviewUrl(null)}
-          onConfirm={confirmCrop}
-        />
+        <CropModal src={previewUrl} onCancel={() => setPreviewUrl(null)} onConfirm={confirmCrop} />
       )}
     </div>
   );

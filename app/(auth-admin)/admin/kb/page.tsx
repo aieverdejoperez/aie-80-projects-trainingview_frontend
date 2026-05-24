@@ -1,17 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type KbAdmin,
   type KbArticle,
   type KbCategory,
   fetchKbAdmin,
   patchKbArticle,
-} from '@/lib/api/contracts/admin-kb-tickets.contract';
+} from '@/features/admin/api/contracts/kb-tickets.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C16-kb — Editor MDX + categorías + métricas + publish/unpublish.
 
@@ -40,7 +40,11 @@ export default function AdminKbPage() {
   const [filterStatus, setFilterStatus] = useState<'all' | KbArticle['status']>('all');
   const [filterText, setFilterText] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [editing, setEditing] = useState<{ title: string; body: string; metaDescription: string } | null>(null);
+  const [editing, setEditing] = useState<{
+    title: string;
+    body: string;
+    metaDescription: string;
+  } | null>(null);
 
   async function reload() {
     setLoading(true);
@@ -63,7 +67,12 @@ export default function AdminKbPage() {
     return data.articles.filter((a) => {
       if (filterCategory !== 'all' && a.category !== filterCategory) return false;
       if (filterStatus !== 'all' && a.status !== filterStatus) return false;
-      if (filterText && !a.title.toLowerCase().includes(filterText.toLowerCase()) && !a.slug.toLowerCase().includes(filterText.toLowerCase())) return false;
+      if (
+        filterText &&
+        !a.title.toLowerCase().includes(filterText.toLowerCase()) &&
+        !a.slug.toLowerCase().includes(filterText.toLowerCase())
+      )
+        return false;
       return true;
     });
   }, [data, filterCategory, filterStatus, filterText]);
@@ -90,7 +99,12 @@ export default function AdminKbPage() {
   async function handleStatusChange(article: KbArticle, status: KbArticle['status']) {
     await patchKbArticle(article.id, { status });
     await emitAudit({
-      action: status === 'published' ? 'admin.kb.publish' : status === 'archived' ? 'admin.kb.archive' : 'admin.kb.unpublish',
+      action:
+        status === 'published'
+          ? 'admin.kb.publish'
+          : status === 'archived'
+            ? 'admin.kb.archive'
+            : 'admin.kb.unpublish',
       entity: { type: 'kb_article', id: article.id },
       severity: 'INFO',
       reason: `KB ${article.slug} → ${status}`,
@@ -439,21 +453,30 @@ function MdxPreview({ src }: { src: string }) {
     if (line.startsWith('# ')) {
       flushList(idx);
       elements.push(
-        <h1 key={idx} className="mt-3 text-[16px] font-bold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+        <h1
+          key={idx}
+          className="mt-3 text-[16px] font-bold tracking-[-0.015em] text-[color:var(--color-text-strong)]"
+        >
           {line.slice(2)}
         </h1>,
       );
     } else if (line.startsWith('## ')) {
       flushList(idx);
       elements.push(
-        <h2 key={idx} className="mt-3 text-[14px] font-semibold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+        <h2
+          key={idx}
+          className="mt-3 text-[14px] font-semibold tracking-[-0.01em] text-[color:var(--color-text-strong)]"
+        >
           {line.slice(3)}
         </h2>,
       );
     } else if (line.startsWith('### ')) {
       flushList(idx);
       elements.push(
-        <h3 key={idx} className="mt-2 text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+        <h3
+          key={idx}
+          className="mt-2 text-[12.5px] font-semibold text-[color:var(--color-text-strong)]"
+        >
           {line.slice(4)}
         </h3>,
       );

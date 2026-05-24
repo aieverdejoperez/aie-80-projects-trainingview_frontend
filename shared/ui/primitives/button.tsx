@@ -11,16 +11,16 @@
 //      Button's variant + size as default props, merged with caller-provided
 //      `eventProps`.
 
-'use client'
+'use client';
 
-import { Slot } from '@radix-ui/react-slot'
-import { cva, type VariantProps } from 'class-variance-authority'
-import * as React from 'react'
+import { Slot } from '@radix-ui/react-slot';
+import { type VariantProps, cva } from 'class-variance-authority';
+import * as React from 'react';
 
-import { useTrack, type EventId } from '@/shared/analytics'
-import { cn } from '@/shared/utils/cn'
+import { type EventId, useTrack } from '@/shared/analytics';
+import { cn } from '@/shared/utils/cn';
 
-import { Spinner } from './spinner'
+import { Spinner } from './spinner';
 
 const buttonStyles = cva(
   // Base — applies to every variant. Token references only.
@@ -49,14 +49,8 @@ const buttonStyles = cva(
           'border border-[var(--color-border)]',
           'hover:bg-[var(--color-surface-muted)]',
         ],
-        ghost: [
-          'bg-transparent text-[var(--color-text)]',
-          'hover:bg-[var(--color-surface-muted)]',
-        ],
-        danger: [
-          'bg-[var(--color-danger)] text-white',
-          'hover:opacity-90',
-        ],
+        ghost: ['bg-transparent text-[var(--color-text)]', 'hover:bg-[var(--color-surface-muted)]'],
+        danger: ['bg-[var(--color-danger)] text-white', 'hover:opacity-90'],
         link: [
           'bg-transparent text-[var(--color-primary)] underline-offset-4',
           'hover:underline',
@@ -85,27 +79,27 @@ const buttonStyles = cva(
       fullWidth: false,
     },
   },
-)
+);
 
-export type ButtonVariant = NonNullable<VariantProps<typeof buttonStyles>['variant']>
-export type ButtonSize = NonNullable<VariantProps<typeof buttonStyles>['size']>
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonStyles>['variant']>;
+export type ButtonSize = NonNullable<VariantProps<typeof buttonStyles>['size']>;
 
 export interface ButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'>,
     VariantProps<typeof buttonStyles> {
   /** Required typed analytics id. See `shared/analytics/events.ts`. */
-  eventId: EventId
+  eventId: EventId;
   /** Extra payload merged into the emitted event. */
-  eventProps?: Record<string, unknown>
+  eventProps?: Record<string, unknown>;
   /** Show spinner and block interaction. */
-  loading?: boolean
+  loading?: boolean;
   /** Icon rendered before the label. Hidden while loading. */
-  iconLeft?: React.ReactNode
+  iconLeft?: React.ReactNode;
   /** Icon rendered after the label. Hidden while loading. */
-  iconRight?: React.ReactNode
+  iconRight?: React.ReactNode;
   /** Render the child element via Radix Slot — used for polymorphism, e.g. <Button asChild><Link/></Button>. */
-  asChild?: boolean
-  children?: React.ReactNode
+  asChild?: boolean;
+  children?: React.ReactNode;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -128,27 +122,27 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   },
   ref,
 ) {
-  const track = useTrack()
-  const Comp = asChild ? Slot : 'button'
-  const isLocked = loading || disabled
-  const spinnerSize = size ?? 'md'
+  const track = useTrack();
+  const Comp = asChild ? Slot : 'button';
+  const isLocked = loading || disabled;
+  const spinnerSize = size ?? 'md';
 
   const handleClick = React.useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
       if (isLocked) {
-        event.preventDefault()
-        return
+        event.preventDefault();
+        return;
       }
-      track(eventId, { variant: variant ?? 'primary', size: size ?? 'md', ...eventProps })
-      onClick?.(event)
+      track(eventId, { variant: variant ?? 'primary', size: size ?? 'md', ...eventProps });
+      onClick?.(event);
     },
     [isLocked, track, eventId, variant, size, eventProps, onClick],
-  )
+  );
 
   return (
     <Comp
       ref={ref}
-      type={asChild ? undefined : type ?? 'button'}
+      type={asChild ? undefined : (type ?? 'button')}
       data-event-id={eventId}
       data-variant={variant ?? 'primary'}
       data-size={size ?? 'md'}
@@ -168,5 +162,5 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       {children}
       {!loading && iconRight && <span className="inline-flex shrink-0">{iconRight}</span>}
     </Comp>
-  )
-})
+  );
+});

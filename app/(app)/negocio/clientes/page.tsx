@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="CRM coach: atletas activos, plan progress."
       icon="client"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R030-Clients',
-      ]}
+      artifacts={['PAGE-R030-Clients']}
     />
   );
 }

@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/ui/icon';
-import { useImpersonateStore } from '@/lib/admin/impersonate-store';
+import { impersonateEndRequest } from '@/features/admin/api/contracts/impersonate.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
-import { impersonateEndRequest } from '@/lib/api/contracts/admin-impersonate.contract';
+import { useImpersonateStore } from '@/lib/admin/impersonate-store';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 // CMP-R025-NAV-AdminImpersonateBanner — sticky top rojo · countdown 30:00 · CTA salir.
 // Detalle: ADR admin-003 + R025_BACKOFFICE_SPEC.md §6.2.
@@ -94,10 +94,7 @@ export function AdminImpersonateBanner() {
           </span>
           <span className="text-[13px] font-semibold leading-tight">
             {target.name}{' '}
-            <span
-              className="font-mono"
-              style={{ color: 'rgb(255 255 255 / 0.7)' }}
-            >
+            <span className="font-mono" style={{ color: 'rgb(255 255 255 / 0.7)' }}>
               ({target.email})
             </span>
           </span>
@@ -117,7 +114,11 @@ export function AdminImpersonateBanner() {
           </span>
           <span
             className="font-mono text-[14.5px] font-bold tabular-nums"
-            style={isWarning ? { color: 'rgb(255 255 255)', textShadow: '0 0 12px rgb(255 255 255 / 0.4)' } : undefined}
+            style={
+              isWarning
+                ? { color: 'rgb(255 255 255)', textShadow: '0 0 12px rgb(255 255 255 / 0.4)' }
+                : undefined
+            }
             data-component-id="CMP-R025-NAV-ImpersonateBanner-Countdown"
           >
             {formatCountdown(seconds)}

@@ -93,10 +93,12 @@ export async function normalizeApiError(
 
   const response = error.response;
   const body = await readResponseJson(response);
-  const parsedBody = body && typeof body === 'object' ? (body as Record<string, unknown>) : undefined;
+  const parsedBody =
+    body && typeof body === 'object' ? (body as Record<string, unknown>) : undefined;
   const status = response.status;
   const rawStatus = parsedBody?.status;
-  const bodyStatus = typeof rawStatus === 'number' && Number.isFinite(rawStatus) ? rawStatus : undefined;
+  const bodyStatus =
+    typeof rawStatus === 'number' && Number.isFinite(rawStatus) ? rawStatus : undefined;
   const fieldErrors = extractFieldErrors(parsedBody?.errors);
   const hasProblemDetails = Boolean(parsedBody?.title || parsedBody?.detail || parsedBody?.errors);
   const rawRetryAfterSeconds = parsedBody?.retry_after_seconds ?? parsedBody?.retryAfterSeconds;
@@ -111,14 +113,13 @@ export async function normalizeApiError(
       parsedBody?.error,
       parsedBody?.code,
       parsedBody?.reason,
-    ) ?? (fieldErrors ? 'validation_error' : hasProblemDetails ? `problem_${status}` : `http_${status}`);
+    ) ??
+    (fieldErrors ? 'validation_error' : hasProblemDetails ? `problem_${status}` : `http_${status}`);
   const title = firstString(parsedBody?.title, parsedBody?.message, parsedBody?.errorMessage);
   const detail = firstString(parsedBody?.detail);
 
   const normalized = new Error(
-    fieldErrors
-      ? title ?? 'Hay errores de validación.'
-      : detail ?? title ?? fallbackMessage,
+    fieldErrors ? (title ?? 'Hay errores de validación.') : (detail ?? title ?? fallbackMessage),
   ) as NormalizedApiError;
 
   normalized.code = code;

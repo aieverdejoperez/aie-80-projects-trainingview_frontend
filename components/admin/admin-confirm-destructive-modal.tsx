@@ -1,9 +1,9 @@
 'use client';
 
-import * as Dialog from '@radix-ui/react-dialog';
-import { useEffect, useId, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils/cn';
+import * as Dialog from '@radix-ui/react-dialog';
+import { useEffect, useId, useState } from 'react';
 
 // CMP-R025-NAV-AdminConfirmDestructiveModal — modal genérico para acciones irreversibles.
 // User debe teclear EXACTAMENTE el confirmWord (ej. "ELIMINAR") + checkbox "entiendo".
@@ -141,8 +141,8 @@ export function AdminConfirmDestructiveModal({
                   data-component-id="CMP-R025-NAV-ConfirmDestructiveModal-Checkbox"
                 />
                 <span>
-                  Entiendo que esta acción es <strong>irreversible</strong> y queda
-                  registrada en audit_log con mi cuenta como actor.
+                  Entiendo que esta acción es <strong>irreversible</strong> y queda registrada en
+                  audit_log con mi cuenta como actor.
                 </span>
               </label>
             )}

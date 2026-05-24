@@ -1,10 +1,5 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -13,14 +8,19 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { PasswordField } from '@/components/ui/password-field';
 import { SocialButton } from '@/components/ui/social-button';
-import { normalizeApiError } from '@/lib/api/api-error';
 import {
-  AuthRegisterRequestSchema,
   type AuthRegisterRequest,
+  AuthRegisterRequestSchema,
   registerRequest,
   ssoStartRequest,
-} from '@/lib/api/contracts/auth.contract';
+} from '@/features/auth/api/contracts';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
+import { zodResolver } from '@hookform/resolvers/zod';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 // CMP-R01.C07-AUTH-RegisterForm — email + password + role (from previous step) + T&C.
 // Handles R01.C12 (cupón) and R01.C13 (license KYC) inline with optional fields.
@@ -101,7 +101,9 @@ export function RegisterForm() {
         return;
       }
 
-      setErrorMessage(apiError.message ?? 'No hemos podido completar el registro. Inténtalo de nuevo.');
+      setErrorMessage(
+        apiError.message ?? 'No hemos podido completar el registro. Inténtalo de nuevo.',
+      );
     } finally {
       setSubmitting(false);
     }
@@ -114,7 +116,9 @@ export function RegisterForm() {
       window.location.href = redirect_url;
     } catch (error) {
       const apiError = await normalizeApiError(error);
-      setErrorMessage(apiError.message || 'No hemos podido iniciar el acceso con ' + provider + '.');
+      setErrorMessage(
+        apiError.message || 'No hemos podido iniciar el acceso con ' + provider + '.',
+      );
       setSsoLoading(null);
     }
   }

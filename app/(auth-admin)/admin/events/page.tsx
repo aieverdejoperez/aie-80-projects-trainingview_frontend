@@ -1,16 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
-  type EventCard,
   type EventsAdmin,
   fetchEventsAdmin,
   postEventDecide,
-} from '@/lib/api/contracts/admin-events-tokens.contract';
+} from '@/features/admin/api/contracts/events-tokens.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C18-events — Cola eventos pending review · KYC organizer · capacity · revenue · risk.
 
@@ -57,7 +56,7 @@ export default function AdminEventsPage() {
   }, []);
 
   const pending = useMemo(
-    () => (data?.events.filter((e) => e.status === 'pending_review') ?? []),
+    () => data?.events.filter((e) => e.status === 'pending_review') ?? [],
     [data],
   );
   const selected = data?.events.find((e) => e.id === selectedId) ?? null;
@@ -91,9 +90,16 @@ export default function AdminEventsPage() {
       <div className="flex flex-col gap-4">
         {/* Métricas */}
         <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C18-Metrics">
-          <Metric label="Pending review" value={`${data.metrics.pendingReview}`} tone={data.metrics.pendingReview > 5 ? 'warning' : 'neutral'} />
+          <Metric
+            label="Pending review"
+            value={`${data.metrics.pendingReview}`}
+            tone={data.metrics.pendingReview > 5 ? 'warning' : 'neutral'}
+          />
           <Metric label="Live count" value={`${data.metrics.liveCount}`} />
-          <Metric label="Registrations 30d" value={data.metrics.totalRegistrations30d.toLocaleString('es-ES')} />
+          <Metric
+            label="Registrations 30d"
+            value={data.metrics.totalRegistrations30d.toLocaleString('es-ES')}
+          />
           <Metric label="GMV 30d" value={`€${(data.metrics.totalGmvEur30d / 1000).toFixed(0)}k`} />
         </div>
 
@@ -107,7 +113,8 @@ export default function AdminEventsPage() {
               {pending.length} pending review
             </li>
             {pending.map((e) => {
-              const slaState = e.ageMs > 72 * 3600000 ? 'red' : e.ageMs > 24 * 3600000 ? 'yellow' : 'green';
+              const slaState =
+                e.ageMs > 72 * 3600000 ? 'red' : e.ageMs > 24 * 3600000 ? 'yellow' : 'green';
               return (
                 <li key={e.id}>
                   <button
@@ -139,7 +146,8 @@ export default function AdminEventsPage() {
                       {e.organizerName} · {e.location.city}, {e.location.country}
                     </div>
                     <div className="font-mono text-[10px] text-[color:var(--color-text-faint)]">
-                      📅 {new Date(e.startDate).toLocaleDateString('es-ES')} · 👥 cap {e.capacity} · €{e.expectedRevenueEur.toLocaleString('es-ES')}
+                      📅 {new Date(e.startDate).toLocaleDateString('es-ES')} · 👥 cap {e.capacity} ·
+                      €{e.expectedRevenueEur.toLocaleString('es-ES')}
                     </div>
                   </button>
                 </li>
@@ -166,8 +174,7 @@ export default function AdminEventsPage() {
                       {selected.name}
                     </h3>
                     <p className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
-                      {selected.organizerName} ·{' '}
-                      <KycBadge status={selected.organizerKycStatus} />
+                      {selected.organizerName} · <KycBadge status={selected.organizerKycStatus} />
                     </p>
                   </div>
                 </header>
@@ -177,14 +184,27 @@ export default function AdminEventsPage() {
                   className="grid grid-cols-3 gap-2 rounded-md bg-[color:var(--color-surface-muted)] p-3"
                   data-component-id="CMP-R025.C18-EventFacts"
                 >
-                  <Fact label="Fecha" value={new Date(selected.startDate).toLocaleDateString('es-ES')} />
-                  <Fact label="Lugar" value={`${selected.location.city}, ${selected.location.country}`} />
+                  <Fact
+                    label="Fecha"
+                    value={new Date(selected.startDate).toLocaleDateString('es-ES')}
+                  />
+                  <Fact
+                    label="Lugar"
+                    value={`${selected.location.city}, ${selected.location.country}`}
+                  />
                   <Fact label="Venue" value={selected.location.venueType} />
                   <Fact label="Capacidad" value={selected.capacity.toLocaleString('es-ES')} />
                   <Fact label="Precio ticket" value={`€${selected.ticketPriceEur}`} />
-                  <Fact label="Revenue esperado" value={`€${selected.expectedRevenueEur.toLocaleString('es-ES')}`} />
+                  <Fact
+                    label="Revenue esperado"
+                    value={`€${selected.expectedRevenueEur.toLocaleString('es-ES')}`}
+                  />
                   <Fact label="Refund policy" value={selected.refundPolicy} />
-                  <Fact label="Seguro" value={selected.hasInsurance ? 'Sí' : '✗ NO'} tone={selected.hasInsurance ? 'ok' : 'danger'} />
+                  <Fact
+                    label="Seguro"
+                    value={selected.hasInsurance ? 'Sí' : '✗ NO'}
+                    tone={selected.hasInsurance ? 'ok' : 'danger'}
+                  />
                   <Fact label="Documentos" value={`${selected.documentsCount}`} />
                 </div>
 
@@ -195,8 +215,13 @@ export default function AdminEventsPage() {
                     role="alert"
                     data-component-id="CMP-R025.C18-RiskAlert"
                   >
-                    <strong className="font-mono text-[10px] uppercase tracking-[0.12em]">⚠ Alto riesgo</strong>
-                    <p>Deporte con alto riesgo (mountain/trail/etc). Verifica seguro responsabilidad civil + permisos federación + plan rescate antes de aprobar.</p>
+                    <strong className="font-mono text-[10px] uppercase tracking-[0.12em]">
+                      ⚠ Alto riesgo
+                    </strong>
+                    <p>
+                      Deporte con alto riesgo (mountain/trail/etc). Verifica seguro responsabilidad
+                      civil + permisos federación + plan rescate antes de aprobar.
+                    </p>
                   </div>
                 )}
                 {selected.organizerKycStatus !== 'verified' && (
@@ -205,8 +230,13 @@ export default function AdminEventsPage() {
                     role="alert"
                     data-component-id="CMP-R025.C18-KycAlert"
                   >
-                    <strong className="font-mono text-[10px] uppercase tracking-[0.12em]">⚠ KYC organizer pendiente</strong>
-                    <p>El organizador no ha completado KYC. Aprobar este evento antes de KYC contradice política. Considera "Solicitar KYC" o rechazar.</p>
+                    <strong className="font-mono text-[10px] uppercase tracking-[0.12em]">
+                      ⚠ KYC organizer pendiente
+                    </strong>
+                    <p>
+                      El organizador no ha completado KYC. Aprobar este evento antes de KYC
+                      contradice política. Considera "Solicitar KYC" o rechazar.
+                    </p>
                   </div>
                 )}
 
@@ -302,7 +332,10 @@ function SlaBadge({ state, ageMs }: { state: 'green' | 'yellow' | 'red'; ageMs: 
   );
 }
 
-function RiskBadge({ level, large = false }: { level: 'low' | 'medium' | 'high'; large?: boolean }) {
+function RiskBadge({
+  level,
+  large = false,
+}: { level: 'low' | 'medium' | 'high'; large?: boolean }) {
   const tone = RISK_TONE[level];
   return (
     <span
@@ -318,7 +351,12 @@ function RiskBadge({ level, large = false }: { level: 'low' | 'medium' | 'high';
 }
 
 function KycBadge({ status }: { status: 'verified' | 'pending' | 'failed' }) {
-  const color = status === 'verified' ? 'var(--color-accent)' : status === 'pending' ? 'var(--color-primary)' : 'var(--color-primary-deep)';
+  const color =
+    status === 'verified'
+      ? 'var(--color-accent)'
+      : status === 'pending'
+        ? 'var(--color-primary)'
+        : 'var(--color-primary-deep)';
   return (
     <span
       className="rounded-sm px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.06em]"

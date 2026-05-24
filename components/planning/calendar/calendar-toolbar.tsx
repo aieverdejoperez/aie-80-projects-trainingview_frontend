@@ -226,7 +226,12 @@ export function CalendarToolbarRow() {
                     style={active ? { background: m.surface, color: m.color } : undefined}
                     aria-pressed={active}
                   >
-                    <ActivityIcon icon={m.icon} customSportIcon={m.customSportIcon} size={12} strokeWidth={2} />
+                    <ActivityIcon
+                      icon={m.icon}
+                      customSportIcon={m.customSportIcon}
+                      size={12}
+                      strokeWidth={2}
+                    />
                     <span className="truncate">{m.label}</span>
                   </button>
                 );
@@ -265,7 +270,12 @@ export function CalendarFiltersBar() {
             style={{ background: m.surface, color: m.color }}
             aria-label={`Quitar filtro ${m.label}`}
           >
-            <ActivityIcon icon={m.icon} customSportIcon={m.customSportIcon} size={10} strokeWidth={2} />
+            <ActivityIcon
+              icon={m.icon}
+              customSportIcon={m.customSportIcon}
+              size={10}
+              strokeWidth={2}
+            />
             {m.label}
             <span className="ml-1 text-[12px] leading-none opacity-60">×</span>
           </button>

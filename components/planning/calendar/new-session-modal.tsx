@@ -76,14 +76,70 @@ interface SportDef {
 }
 
 const SPORTS: ReadonlyArray<SportDef> = [
-  { id: 'swimming', label: 'Natación', description: 'Piscina o aguas abiertas', letter: 'N', color: 'oklch(0.62 0.16 240)', mapsTo: 'swimming' },
-  { id: 'cycling', label: 'Ciclismo ruta', description: 'Bici de carretera', letter: 'C', color: 'oklch(0.72 0.17 55)', mapsTo: 'cycling-road' },
-  { id: 'running', label: 'Carrera', description: 'Asfalto y pista', letter: 'R', color: 'oklch(0.62 0.21 25)', mapsTo: 'running' },
-  { id: 'strength', label: 'Fuerza', description: 'Gym, home o crossfit', letter: 'F', color: 'oklch(0.58 0.22 295)', mapsTo: 'strength' },
-  { id: 'triathlon', label: 'Triatlón', description: 'Brick / simulacros', letter: 'T', color: 'oklch(0.66 0.13 200)', mapsTo: 'brick' },
-  { id: 'trail', label: 'Trail running', description: 'Carrera por montaña', letter: 'L', color: 'oklch(0.45 0.07 60)', mapsTo: 'trail' },
-  { id: 'kayak', label: 'Kayak', description: 'Aguas tranquilas o bravas', letter: 'K', color: 'oklch(0.55 0.12 195)', mapsTo: 'swimming' },
-  { id: 'hiking', label: 'Senderismo', description: 'Caminata por terreno natural', letter: 'S', color: 'oklch(0.62 0.15 145)', mapsTo: 'mobility' },
+  {
+    id: 'swimming',
+    label: 'Natación',
+    description: 'Piscina o aguas abiertas',
+    letter: 'N',
+    color: 'oklch(0.62 0.16 240)',
+    mapsTo: 'swimming',
+  },
+  {
+    id: 'cycling',
+    label: 'Ciclismo ruta',
+    description: 'Bici de carretera',
+    letter: 'C',
+    color: 'oklch(0.72 0.17 55)',
+    mapsTo: 'cycling-road',
+  },
+  {
+    id: 'running',
+    label: 'Carrera',
+    description: 'Asfalto y pista',
+    letter: 'R',
+    color: 'oklch(0.62 0.21 25)',
+    mapsTo: 'running',
+  },
+  {
+    id: 'strength',
+    label: 'Fuerza',
+    description: 'Gym, home o crossfit',
+    letter: 'F',
+    color: 'oklch(0.58 0.22 295)',
+    mapsTo: 'strength',
+  },
+  {
+    id: 'triathlon',
+    label: 'Triatlón',
+    description: 'Brick / simulacros',
+    letter: 'T',
+    color: 'oklch(0.66 0.13 200)',
+    mapsTo: 'brick',
+  },
+  {
+    id: 'trail',
+    label: 'Trail running',
+    description: 'Carrera por montaña',
+    letter: 'L',
+    color: 'oklch(0.45 0.07 60)',
+    mapsTo: 'trail',
+  },
+  {
+    id: 'kayak',
+    label: 'Kayak',
+    description: 'Aguas tranquilas o bravas',
+    letter: 'K',
+    color: 'oklch(0.55 0.12 195)',
+    mapsTo: 'swimming',
+  },
+  {
+    id: 'hiking',
+    label: 'Senderismo',
+    description: 'Caminata por terreno natural',
+    letter: 'S',
+    color: 'oklch(0.62 0.15 145)',
+    mapsTo: 'mobility',
+  },
 ];
 
 interface HealthDef {
@@ -99,12 +155,50 @@ interface HealthDef {
 }
 
 const HEALTH_ITEMS: ReadonlyArray<HealthDef> = [
-  { id: 'physio', label: 'Fisioterapia', description: 'Sesión con profesional', color: 'oklch(0.62 0.21 25)', mapsTo: 'physio' },
-  { id: 'recovery', label: 'Recovery', description: 'Masaje, sauna o baño frío', color: 'oklch(0.66 0.13 200)', mapsTo: 'recovery' },
-  { id: 'test', label: 'Test fisiológico', description: 'VO2max, FTP, lactato', color: 'oklch(0.58 0.22 295)', mapsTo: 'rest' },
-  { id: 'blood', label: 'Análisis sangre', description: 'Marcadores hematológicos', color: 'oklch(0.62 0.21 25)', mapsTo: 'rest' },
-  { id: 'nutrition', label: 'Alimentación', description: 'Pauta semanal personalizada', color: 'oklch(0.62 0.15 145)', mapsTo: 'nutrition', customIconId: 'alimentacion' },
-  { id: 'supplement', label: 'Suplementación', description: 'Pre / intra / post entreno', color: 'oklch(0.72 0.17 55)', mapsTo: 'nutrition', customIconId: 'supplementation' },
+  {
+    id: 'physio',
+    label: 'Fisioterapia',
+    description: 'Sesión con profesional',
+    color: 'oklch(0.62 0.21 25)',
+    mapsTo: 'physio',
+  },
+  {
+    id: 'recovery',
+    label: 'Recovery',
+    description: 'Masaje, sauna o baño frío',
+    color: 'oklch(0.66 0.13 200)',
+    mapsTo: 'recovery',
+  },
+  {
+    id: 'test',
+    label: 'Test fisiológico',
+    description: 'VO2max, FTP, lactato',
+    color: 'oklch(0.58 0.22 295)',
+    mapsTo: 'rest',
+  },
+  {
+    id: 'blood',
+    label: 'Análisis sangre',
+    description: 'Marcadores hematológicos',
+    color: 'oklch(0.62 0.21 25)',
+    mapsTo: 'rest',
+  },
+  {
+    id: 'nutrition',
+    label: 'Alimentación',
+    description: 'Pauta semanal personalizada',
+    color: 'oklch(0.62 0.15 145)',
+    mapsTo: 'nutrition',
+    customIconId: 'alimentacion',
+  },
+  {
+    id: 'supplement',
+    label: 'Suplementación',
+    description: 'Pre / intra / post entreno',
+    color: 'oklch(0.72 0.17 55)',
+    mapsTo: 'nutrition',
+    customIconId: 'supplementation',
+  },
 ];
 
 interface LibraryItem {
@@ -187,24 +281,24 @@ const LIBRARY: ReadonlyArray<LibraryItem> = [
   // Favoritas
   {
     id: 'lib-fav-1',
-    title: 'Tempo 40\'',
+    title: "Tempo 40'",
     type: 'running',
     source: 'favorite',
     durationMin: 45,
     distanceKm: 9,
     zone: 'Z3',
-    description: '10\' wu · 25\' tempo · 10\' cd',
+    description: "10' wu · 25' tempo · 10' cd",
     metaShort: 'Carrera · 45 min · Z3',
   },
   {
     id: 'lib-fav-2',
-    title: 'Sweet Spot 3×15\'',
+    title: "Sweet Spot 3×15'",
     type: 'cycling',
     source: 'favorite',
     durationMin: 80,
     distanceKm: 32,
     zone: 'Z3',
-    description: '3×15\' SST · 5\' rec',
+    description: "3×15' SST · 5' rec",
     metaShort: 'Ciclismo · 80 min · 32 km',
   },
   {
@@ -243,7 +337,7 @@ const LIBRARY: ReadonlyArray<LibraryItem> = [
   // SIKU
   {
     id: 'lib-siku-1',
-    title: 'Auto · Umbral 4×8\'',
+    title: "Auto · Umbral 4×8'",
     type: 'cycling',
     source: 'siku',
     durationMin: 80,
@@ -325,17 +419,14 @@ export function NewSessionModal({
   );
 
   const visibleSports = useMemo(
-    () =>
-      restrictToLane === undefined || restrictToLane === 0 ? SPORTS : [],
+    () => (restrictToLane === undefined || restrictToLane === 0 ? SPORTS : []),
     [restrictToLane],
   );
   const visibleHealth = useMemo(
     () =>
       restrictToLane === undefined
         ? HEALTH_ITEMS
-        : HEALTH_ITEMS.filter(
-            (h) => HEALTH_LANE_BY_ID[h.id] === restrictToLane,
-          ),
+        : HEALTH_ITEMS.filter((h) => HEALTH_LANE_BY_ID[h.id] === restrictToLane),
     [restrictToLane],
   );
 
@@ -505,21 +596,25 @@ function BrowseStep({
   // Los sports vienen ya filtrados desde el padre por restrictToLane (si aplica).
   // health combina lane 1 + lane 2 — los separamos aquí por HEALTH_LANE_BY_ID.
   const sportsMRU = sports.slice(0, MRU_SPORTS_LIMIT);
-  const healthLane1 = health.filter((h) => (HEALTH_LANE_BY_ID[h.id] ?? 1) === 1).slice(0, MRU_HEALTH_LIMIT);
-  const healthLane2 = health.filter((h) => HEALTH_LANE_BY_ID[h.id] === 2).slice(0, MRU_HEALTH_LIMIT);
+  const healthLane1 = health
+    .filter((h) => (HEALTH_LANE_BY_ID[h.id] ?? 1) === 1)
+    .slice(0, MRU_HEALTH_LIMIT);
+  const healthLane2 = health
+    .filter((h) => HEALTH_LANE_BY_ID[h.id] === 2)
+    .slice(0, MRU_HEALTH_LIMIT);
 
   // Library: filtro por buscador + cap 5. Filtra por título e (si aplica) descripción.
   const filteredLibrary = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const filtered = q
-      ? tabItems.filter((it) => it.title.toLowerCase().includes(q))
-      : tabItems;
+    const filtered = q ? tabItems.filter((it) => it.title.toLowerCase().includes(q)) : tabItems;
     return filtered.slice(0, LIBRARY_LIMIT);
   }, [tabItems, searchQuery]);
 
-  const hasMoreLibrary = (searchQuery.trim()
-    ? tabItems.filter((it) => it.title.toLowerCase().includes(searchQuery.trim().toLowerCase())).length
-    : tabItems.length) > LIBRARY_LIMIT;
+  const hasMoreLibrary =
+    (searchQuery.trim()
+      ? tabItems.filter((it) => it.title.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+          .length
+      : tabItems.length) > LIBRARY_LIMIT;
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -566,9 +661,7 @@ function BrowseStep({
         {/* NUTRICIÓN · SUPLEMENTACIÓN (lane 2) */}
         {healthLane2.length > 0 && (
           <section className="border-t border-[color:var(--color-border-soft)] pt-4 first:border-t-0 first:pt-0">
-            <SectionLabel count={healthLane2.length}>
-              Nutrición · Suplementación
-            </SectionLabel>
+            <SectionLabel count={healthLane2.length}>Nutrición · Suplementación</SectionLabel>
             <div className="grid grid-cols-3 gap-2">
               {healthLane2.map((item) => (
                 <HealthPill key={item.id} item={item} onPick={onPickHealth} />
@@ -823,7 +916,13 @@ function FormStep({
           className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] px-3 py-2"
           style={{ background: meta.surface }}
         >
-          <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={14} strokeWidth={2} style={{ color: meta.color }} />
+          <ActivityIcon
+            icon={meta.icon}
+            customSportIcon={meta.customSportIcon}
+            size={14}
+            strokeWidth={2}
+            style={{ color: meta.color }}
+          />
           <span className="text-[12.5px] font-semibold" style={{ color: meta.color }}>
             {meta.label}
           </span>

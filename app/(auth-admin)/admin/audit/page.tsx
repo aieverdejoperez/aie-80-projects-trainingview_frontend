@@ -1,17 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { Icon } from '@/components/ui/icon';
-import { Button } from '@/shared/ui';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type AuditLogEntry,
   type AuditLogQueryRequest,
   type AuditLogSeverity,
   fetchAuditLog,
-} from '@/lib/api/contracts/admin-audit-log.contract';
+} from '@/features/admin/api/contracts/audit-log.contract';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { Button } from '@/shared/ui';
+import { useCallback, useEffect, useState } from 'react';
 
 // PAGE-R025.C05-audit-log — visor audit_log con filtros + export CSV/JSON.
 
@@ -28,21 +28,24 @@ export default function AdminAuditPage() {
   const [error, setError] = useState<string | null>(null);
   const [expandedDiffId, setExpandedDiffId] = useState<string | null>(null);
 
-  const loadEntries = useCallback(async (cursor: string | null = null) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await fetchAuditLog({ ...filters, cursor, limit: 100 });
-      setItems(data.items);
-      setNextCursor(data.nextCursor);
-      setTotalCount(data.totalCount);
-    } catch (err) {
-      console.error('[audit] error:', err);
-      setError('No se pudo cargar el audit log.');
-    } finally {
-      setLoading(false);
-    }
-  }, [filters]);
+  const loadEntries = useCallback(
+    async (cursor: string | null = null) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchAuditLog({ ...filters, cursor, limit: 100 });
+        setItems(data.items);
+        setNextCursor(data.nextCursor);
+        setTotalCount(data.totalCount);
+      } catch (err) {
+        console.error('[audit] error:', err);
+        setError('No se pudo cargar el audit log.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [filters],
+  );
 
   useEffect(() => {
     void loadEntries(null);
@@ -50,7 +53,16 @@ export default function AdminAuditPage() {
 
   function exportCsv() {
     const rows = [
-      ['timestamp', 'actor_email', 'actor_role', 'action', 'entity_type', 'entity_id', 'severity', 'ip'],
+      [
+        'timestamp',
+        'actor_email',
+        'actor_role',
+        'action',
+        'entity_type',
+        'entity_id',
+        'severity',
+        'ip',
+      ],
       ...items.map((e) => [
         e.timestamp,
         e.actorEmail ?? '',
@@ -62,15 +74,14 @@ export default function AdminAuditPage() {
         e.ipAddress ?? '',
       ]),
     ];
-    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const csv = rows
+      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
     downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'csv');
   }
 
   function exportJson() {
-    downloadBlob(
-      new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' }),
-      'json',
-    );
+    downloadBlob(new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' }), 'json');
   }
 
   function downloadBlob(blob: Blob, ext: string) {
@@ -95,7 +106,10 @@ export default function AdminAuditPage() {
         />
 
         {error && (
-          <div role="alert" className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px]">
+          <div
+            role="alert"
+            className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px]"
+          >
             {error}
             <Button
               type="button"
@@ -129,7 +143,10 @@ export default function AdminAuditPage() {
             <tbody>
               {loading && items.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                  <td
+                    colSpan={7}
+                    className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+                  >
                     Cargando…
                   </td>
                 </tr>
@@ -139,14 +156,15 @@ export default function AdminAuditPage() {
                   key={e.id}
                   entry={e}
                   expanded={expandedDiffId === e.id}
-                  onToggle={() =>
-                    setExpandedDiffId((prev) => (prev === e.id ? null : e.id))
-                  }
+                  onToggle={() => setExpandedDiffId((prev) => (prev === e.id ? null : e.id))}
                 />
               ))}
               {!loading && items.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                  <td
+                    colSpan={7}
+                    className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+                  >
                     Sin resultados con los filtros aplicados
                   </td>
                 </tr>
@@ -186,10 +204,7 @@ function FilterBar({
   disabled,
 }: FilterBarProps) {
   return (
-    <div
-      className="flex flex-wrap items-center gap-2"
-      data-component-id="CMP-R025.C05-FilterBar"
-    >
+    <div className="flex flex-wrap items-center gap-2" data-component-id="CMP-R025.C05-FilterBar">
       <input
         type="search"
         placeholder="Actor email…"
@@ -208,9 +223,7 @@ function FilterBar({
       />
       <select
         value={filters.severity ?? ''}
-        onChange={(e) =>
-          onChange({ ...filters, severity: (e.target.value || undefined) as never })
-        }
+        onChange={(e) => onChange({ ...filters, severity: (e.target.value || undefined) as never })}
         className="h-7 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11.5px]"
         data-component-id="CMP-R025.C05-FilterSeverity"
       >

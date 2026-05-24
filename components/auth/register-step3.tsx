@@ -1,13 +1,13 @@
 'use client';
 
-import { ArrowRight, Briefcase, Building2, Info, Sparkles, User } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import type { AuthInitialIntent } from '@/lib/api/contracts/auth.contract';
+import type { AuthInitialIntent } from '@/features/auth/api/contracts';
 import { useRegisterStore } from '@/lib/auth/register-store';
 import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
+import { ArrowRight, Briefcase, Building2, Info, Sparkles, User } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { AuthSplitShell } from './auth-split-shell';
 
 // CMP-R002.C008-AUTH-RegisterStep3 — Welcome personalisation. Reemplaza el legacy R01.C06
@@ -22,7 +22,12 @@ const CARDS: ReadonlyArray<{
 }> = [
   { intent: 'athlete', icon: User, titleKey: 'card_athlete_title', bodyKey: 'card_athlete_body' },
   { intent: 'pro', icon: Briefcase, titleKey: 'card_pro_title', bodyKey: 'card_pro_body' },
-  { intent: 'business', icon: Building2, titleKey: 'card_business_title', bodyKey: 'card_business_body' },
+  {
+    intent: 'business',
+    icon: Building2,
+    titleKey: 'card_business_title',
+    bodyKey: 'card_business_body',
+  },
 ];
 
 export function RegisterStep3() {
@@ -63,7 +68,12 @@ export function RegisterStep3() {
       cardComponentId="CMP-R002.C008-AUTH-WelcomeCard"
     >
       <div className="mb-6 flex flex-col gap-2 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full" style={{ background: 'color-mix(in oklch, var(--color-accent) 14%, var(--color-surface))' }}>
+        <div
+          className="mx-auto flex h-12 w-12 items-center justify-center rounded-full"
+          style={{
+            background: 'color-mix(in oklch, var(--color-accent) 14%, var(--color-surface))',
+          }}
+        >
           <Sparkles size={20} className="text-[color:var(--color-accent)]" aria-hidden="true" />
         </div>
         <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
@@ -106,7 +116,9 @@ export function RegisterStep3() {
                 <span
                   className={cn(
                     'text-[15px] font-bold transition',
-                    active ? 'text-[color:var(--color-primary)]' : 'text-[color:var(--color-text-strong)]',
+                    active
+                      ? 'text-[color:var(--color-primary)]'
+                      : 'text-[color:var(--color-text-strong)]',
                   )}
                 >
                   {t.step3[card.titleKey]}
@@ -133,7 +145,11 @@ export function RegisterStep3() {
 
       {/* RN-A-000 explanation */}
       <div className="mt-4 flex items-start gap-2.5 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3">
-        <Info size={14} className="mt-0.5 shrink-0 text-[color:var(--color-text-muted)]" aria-hidden="true" />
+        <Info
+          size={14}
+          className="mt-0.5 shrink-0 text-[color:var(--color-text-muted)]"
+          aria-hidden="true"
+        />
         <div className="flex flex-col gap-0.5 text-[12px] leading-[1.5]">
           <span className="font-semibold text-[color:var(--color-text-strong)]">
             {t.step3.intent_explanation}

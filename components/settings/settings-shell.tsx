@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/ui/icon';
 import { SETTINGS_NAV } from '@/lib/nav/config';
 import { cn } from '@/lib/utils/cn';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 // CMP-R24-SHELL-SettingsShell — sidebar interno + content area.
 // Spec UIUX Master R24: nav vertical lateral fija con todas las secciones de Settings.
@@ -124,7 +124,9 @@ export function SettingsCard({
         <h2
           className={cn(
             'mb-1 text-[16px] font-semibold tracking-[-0.01em]',
-            tone === 'danger' ? 'text-[color:var(--color-danger)]' : 'text-[color:var(--color-text-strong)]',
+            tone === 'danger'
+              ? 'text-[color:var(--color-danger)]'
+              : 'text-[color:var(--color-text-strong)]',
           )}
         >
           {title}

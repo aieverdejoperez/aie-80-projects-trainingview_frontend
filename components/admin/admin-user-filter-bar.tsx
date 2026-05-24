@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useState } from 'react';
 
 // CMP-R025.C02-FilterBar — search fuzzy + chips de filtros aplicados.
 
@@ -50,10 +50,7 @@ export function AdminUserFilterBar({ filters, onChange, totalCount }: FilterBarP
     activeChips.push({ key: 'twoFA', label: filters.twoFA ? '2FA: ON' : '2FA: OFF' });
 
   return (
-    <div
-      className="flex flex-col gap-2"
-      data-component-id="CMP-R025.C02-FilterBar"
-    >
+    <div className="flex flex-col gap-2" data-component-id="CMP-R025.C02-FilterBar">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[280px] flex-1">
           <Icon
@@ -109,9 +106,7 @@ export function AdminUserFilterBar({ filters, onChange, totalCount }: FilterBarP
         <FilterSelect
           label="2FA"
           value={filters.twoFA === null ? null : String(filters.twoFA)}
-          onChange={(v) =>
-            onChange({ ...filters, twoFA: v === null ? null : v === 'true' })
-          }
+          onChange={(v) => onChange({ ...filters, twoFA: v === null ? null : v === 'true' })}
           options={[
             { value: 'true', label: 'ON' },
             { value: 'false', label: 'OFF' },

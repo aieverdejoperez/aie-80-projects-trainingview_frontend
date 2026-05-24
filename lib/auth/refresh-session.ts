@@ -1,6 +1,6 @@
 import { getApiBaseUrl } from '@/lib/api/base-url';
-import { useAuthStore } from './store';
 import { setAccessToken } from './session';
+import { useAuthStore } from './store';
 
 type RefreshResponse = {
   accessToken?: string;

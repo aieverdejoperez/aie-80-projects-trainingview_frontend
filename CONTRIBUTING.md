@@ -28,10 +28,10 @@ Husky pre-commit runs Biome + new-arch audits on staged files. Husky pre-push ru
 | A composite of primitives | `shared/ui/composites/` |
 | A feature page (login, profile, ...) | `features/<feature>/pages/<page>.tsx` |
 | A feature-internal component | `features/<feature>/components/` |
-| A Zod schema + typed API call | `features/<feature>/api/contracts.ts` (new) or `lib/api/contracts/<feature>.contract.ts` (legacy) |
-| A TanStack Query hook | `features/<feature>/api/queries.ts` |
+| A Zod schema + typed API call | `features/<feature>/api/contracts/<endpoint>.contract.ts` (uno por endpoint) |
+| A TanStack Query hook | `features/<feature>/api/queries/use-<thing>-query.ts` |
 | Zustand client state | `features/<feature>/store.ts` |
-| MSW mock handler | `features/<feature>/api/mocks.ts` (new) or `lib/api/mocks/<feature>-handlers.ts` (legacy) |
+| MSW mock handler | `features/<feature>/api/mocks/handlers.ts` (+ `fixtures/<n>.json` por endpoint) |
 | Analytics event | `shared/analytics/events.ts` (add an entry to the typed registry) |
 | Cross-feature utility | `shared/utils/` or `shared/hooks/` |
 | Design token | `shared/design/tokens/<category>.ts` + `app/globals.css` `@theme` block + table in `DESIGN.md` §1 |
@@ -105,6 +105,66 @@ Targets:
 - [ ] Documentation cross-references updated when a public surface changes
 - [ ] No hex literals, no raw `<button>` / `<input>`, no direct `useForm`
 - [ ] Routes that render new UI declare `'use client'` only at the leaf component that actually needs interactivity
+
+## Crear un feature nuevo (vertical slice completo)
+
+Plantilla canónica tras TV-526 (contracts + mocks + queries por feature). Cada feature es autocontenida.
+
+### 1. Esqueleto
+
+```text
+features/<feature>/
+  api/
+    contracts/
+      <endpoint>.contract.ts       ← Zod request + Zod response + función tipada
+      _shared.ts                   ← (opcional) enums/types compartidos entre endpoints
+      index.ts                     ← barrel
+    mocks/
+      handlers.ts                  ← array `<feature>Handlers` exportado
+      fixtures/<n>.json            ← snapshot JSON por endpoint
+      index.ts                     ← `export { <feature>Handlers } from './handlers'`
+    queries/
+      use-<thing>-query.ts         ← TanStack useQuery
+      use-<thing>-mutation.ts      ← TanStack useMutation
+      index.ts                     ← barrel
+  components/
+    <screen>-view.tsx              ← visual puro · props in / events out · NO importa api/
+    <screen>-container.tsx         ← wiring queries + state · renderiza <ScreenView .../>
+  pages/<screen>-page.tsx          ← composición a nivel ruta
+  store.ts                         ← zustand local al feature
+  index.ts                         ← barrel público del feature
+  README.md                        ← estado migración + decisiones del feature
+```
+
+### 2. Pasos
+
+1. **Contracts** — un archivo Zod por endpoint en `api/contracts/`. Función tipada que llama a `apiClient`.
+2. **Mocks** — handler MSW correspondiente en `api/mocks/handlers.ts` con fixtures en `api/mocks/fixtures/`. Exporta `<feature>Handlers` y añádelo al barrel.
+3. **Queries** — hook `useQuery` / `useMutation` que consume el contrato. Una query/mutation por archivo.
+4. **View** — componente puro que recibe props + emite events. Sin `useState` (lo trae el container) más allá de UI interna trivial.
+5. **Container** — `'use client'`. Llama los hooks de `../api/queries`, mantiene state local, pasa todo al view.
+6. **Page** — render del container desde `app/(area)/.../page.tsx`. Server component por defecto; mete `'use client'` solo donde toca interactividad.
+7. **Barrel del feature** (`features/<x>/index.ts`) — exporta lo que otros features o pages puedan necesitar (típicamente solo el page-level container).
+8. **Registrar handlers en MSW** — añadir `<feature>Handlers` al combinador `lib/api/mocks/handlers.ts` (hasta TV-533 que lo sustituye por wiring directo en `browser.ts`).
+
+### 3. Reglas inviolables (audit las bloquea)
+
+- `*-view.tsx` no importa de `api/` (propio ni ajeno). Boundaries B8.
+- Componentes nunca llaman `fetch` / `ky` directo. Siempre vía contrato.
+- Cero hex literales / `bg-white` / shadows hardcoded — tokens `var(--color-*)`.
+- Cero `<button>` / `<input>` HTML — usar `@/shared/ui`.
+- Cero `useForm` directo de RHF — usar `useTypedForm` de `@/shared/forms`.
+- Cero imports cruzados entre features.
+- Cada `<Button>` con `eventId` registrado en `shared/analytics/events.ts`.
+
+### 4. Checklist al abrir PR del feature
+
+- [ ] `npm run audit:all` verde
+- [ ] Tests del view con props mocked (sin MSW, sin red, sin providers de query)
+- [ ] Tests del container con MSW o hook mockeado
+- [ ] Tests del contrato (parse golden + parse error)
+- [ ] `README.md` del feature actualizado con estado migración
+- [ ] CHANGELOG.md con entrada por ticket Jira
 
 ## Importing HTML drops
 

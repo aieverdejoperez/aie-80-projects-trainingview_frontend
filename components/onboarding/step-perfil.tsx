@@ -1,19 +1,19 @@
 'use client';
 
-import { CalendarDays, Loader2, Phone } from 'lucide-react';
-import { useMemo, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import {
+  type PerfilStep,
   PerfilStepSchema,
   saveOnboardingStep,
-  type PerfilStep,
-} from '@/lib/api/contracts/onboarding.contract';
-import { updateProfileRequest } from '@/lib/api/contracts/user-profile.contract';
+} from '@/features/onboarding/api/contracts';
+import { updateProfileRequest } from '@/features/user-profile/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { cn } from '@/lib/utils/cn';
+import { CalendarDays, Loader2, Phone } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { AvatarUpload } from './avatar-upload';
 import { WizardShell } from './wizard-shell';
 
@@ -81,7 +81,8 @@ export function StepPerfil() {
 
   const errors = useMemo(() => {
     const e: Partial<Record<keyof PerfilStep, string>> = {};
-    if (!form.first_name || form.first_name.trim().length < 2) e.first_name = t.perfil.error_required;
+    if (!form.first_name || form.first_name.trim().length < 2)
+      e.first_name = t.perfil.error_required;
     if (!form.last_name || form.last_name.trim().length < 2) e.last_name = t.perfil.error_required;
     if (!form.birthdate || !/^\d{4}-\d{2}-\d{2}$/.test(form.birthdate))
       e.birthdate = t.perfil.error_required;
@@ -105,7 +106,13 @@ export function StepPerfil() {
       avatar_url: form.avatar_url ?? null,
     });
     if (!parsed.success) {
-      setTouched({ first_name: true, last_name: true, birthdate: true, gender: true, country: true });
+      setTouched({
+        first_name: true,
+        last_name: true,
+        birthdate: true,
+        gender: true,
+        country: true,
+      });
       return false;
     }
     setValidating(true);
@@ -150,7 +157,9 @@ export function StepPerfil() {
         <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           {t.perfil.title}
         </h1>
-        <p className="text-[14px] leading-[1.5] text-[color:var(--color-text-muted)]">{t.perfil.subtitle}</p>
+        <p className="text-[14px] leading-[1.5] text-[color:var(--color-text-muted)]">
+          {t.perfil.subtitle}
+        </p>
         <p
           className="mt-1 flex items-start gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)]/20 bg-[color:var(--color-primary-soft)] px-3 py-2 text-[12.5px] leading-[1.45] text-[color:var(--color-primary-deep)]"
           data-component-id="CMP-R004.C010-OBR-MandatoryNote"
@@ -206,7 +215,12 @@ export function StepPerfil() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field label={t.perfil.field_birthdate_label} error={touched.birthdate ? errors.birthdate : undefined} required helper={age != null && age >= 14 ? `${age} años` : t.perfil.field_birthdate_help}>
+          <Field
+            label={t.perfil.field_birthdate_label}
+            error={touched.birthdate ? errors.birthdate : undefined}
+            required
+            helper={age != null && age >= 14 ? `${age} años` : t.perfil.field_birthdate_help}
+          >
             <div className="relative">
               <input
                 type="date"
@@ -217,11 +231,19 @@ export function StepPerfil() {
                 className={cn(inputClass(!!(touched.birthdate && errors.birthdate)), 'pr-10')}
                 max="2026-04-26"
               />
-              <CalendarDays size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[color:var(--color-text-muted)]" />
+              <CalendarDays
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[color:var(--color-text-muted)]"
+              />
             </div>
           </Field>
 
-          <Field label={t.perfil.field_country_label} error={touched.country ? errors.country : undefined} required>
+          <Field
+            label={t.perfil.field_country_label}
+            error={touched.country ? errors.country : undefined}
+            required
+          >
             <select
               value={form.country ?? 'ES'}
               onChange={(e) => update('country', e.target.value)}
@@ -237,9 +259,17 @@ export function StepPerfil() {
           </Field>
         </div>
 
-        <Field label={t.perfil.field_gender_label} error={touched.gender ? errors.gender : undefined} required>
+        <Field
+          label={t.perfil.field_gender_label}
+          error={touched.gender ? errors.gender : undefined}
+          required
+        >
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup">
-            {(Object.keys(t.perfil.field_gender_options) as Array<keyof typeof t.perfil.field_gender_options>).map((g) => {
+            {(
+              Object.keys(t.perfil.field_gender_options) as Array<
+                keyof typeof t.perfil.field_gender_options
+              >
+            ).map((g) => {
               const active = form.gender === g;
               return (
                 <button
@@ -276,14 +306,18 @@ export function StepPerfil() {
               className={cn(inputClass(false), 'min-h-[88px] resize-y pr-14')}
             />
             <span className="pointer-events-none absolute bottom-2 right-3 font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
-              {(form.bio?.length ?? 0)}/280
+              {form.bio?.length ?? 0}/280
             </span>
           </div>
         </Field>
 
         <Field label={t.perfil.field_phone_label} helper={t.perfil.field_phone_helper}>
           <div className="relative">
-            <Phone size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--color-text-muted)]" />
+            <Phone
+              size={15}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--color-text-muted)]"
+            />
             <input
               type="tel"
               value={form.phone ?? ''}
@@ -303,7 +337,11 @@ export function StepPerfil() {
             role="status"
             aria-live="polite"
           >
-            <Loader2 size={14} className="animate-spin text-[color:var(--color-primary)]" aria-hidden="true" />
+            <Loader2
+              size={14}
+              className="animate-spin text-[color:var(--color-primary)]"
+              aria-hidden="true"
+            />
             Validando datos…
           </p>
         )}

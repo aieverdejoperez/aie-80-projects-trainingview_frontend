@@ -1,18 +1,15 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { OtpInput } from '@/components/ui/otp-input';
-import {
-  resendVerificationRequest,
-  verifyEmailRequest,
-} from '@/lib/api/contracts/auth.contract';
+import { resendVerificationRequest, verifyEmailRequest } from '@/features/auth/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
-import { useAuthStore } from '@/lib/auth/store';
 import { useRegisterStore } from '@/lib/auth/register-store';
+import { useAuthStore } from '@/lib/auth/store';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 // CMP-R01.C08-AUTH-VerifyEmailForm — enter 6-digit code + resend with cooldown.
 
@@ -45,7 +42,9 @@ export function VerifyEmailForm() {
     } catch (err) {
       const apiError = await normalizeApiError(err);
       setError(
-        apiError.status === 410 || apiError.code === 'code_expired' || apiError.code === 'token_expired'
+        apiError.status === 410 ||
+          apiError.code === 'code_expired' ||
+          apiError.code === 'token_expired'
           ? 'Código caducado. Solicita uno nuevo.'
           : apiError.message || 'Código incorrecto o caducado. Revisa tu email.',
       );
@@ -105,7 +104,10 @@ export function VerifyEmailForm() {
       </p>
 
       {error && (
-        <Alert tone="danger" title={error.includes('caducado') ? 'Código caducado' : 'Código incorrecto'}>
+        <Alert
+          tone="danger"
+          title={error.includes('caducado') ? 'Código caducado' : 'Código incorrecto'}
+        >
           {error}
         </Alert>
       )}

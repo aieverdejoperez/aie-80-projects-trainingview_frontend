@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-04 · Impersonate flow + destructive modal + permission gating + audit emit.
 // Detalle: ADRs admin-001/002/003 + R025_BACKOFFICE_SPEC.md §6.
@@ -32,16 +32,11 @@ test.describe('R025 · EJ-04 Impersonate flow', () => {
   }) => {
     await loginAdmin(page);
     await page.goto('/admin/users');
-    await page
-      .locator('[data-component-id="CMP-R025.C02-UsersTable"]')
-      .waitFor({ timeout: 5000 });
+    await page.locator('[data-component-id="CMP-R025.C02-UsersTable"]').waitFor({ timeout: 5000 });
 
     // El backend mock NO tiene super_admin en MOCK_USERS_DATASET (todos son athlete/coach/etc),
     // así que cualquier row primer sirve. Click impersonate primera row.
-    await page
-      .locator('[data-component-id="CMP-R025.C02-RowAction-Impersonate"]')
-      .first()
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C02-RowAction-Impersonate"]').first().click();
 
     // Modal abierto
     const modal = page.locator('[data-component-id="CMP-R025-NAV-ImpersonateConfirmModal"]');
@@ -100,13 +95,8 @@ test.describe('R025 · EJ-04 Impersonate flow', () => {
   test('impersonate · motivo <20 chars mantiene confirm disabled', async ({ page }) => {
     await loginAdmin(page);
     await page.goto('/admin/users');
-    await page
-      .locator('[data-component-id="CMP-R025.C02-UsersTable"]')
-      .waitFor({ timeout: 5000 });
-    await page
-      .locator('[data-component-id="CMP-R025.C02-RowAction-Impersonate"]')
-      .first()
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C02-UsersTable"]').waitFor({ timeout: 5000 });
+    await page.locator('[data-component-id="CMP-R025.C02-RowAction-Impersonate"]').first().click();
 
     const reasonInput = page.locator(
       '[data-component-id="CMP-R025-NAV-ImpersonateConfirmModal-Reason"]',
@@ -129,14 +119,9 @@ test.describe('R025 · EJ-04 Destructive confirm modal', () => {
   }) => {
     await loginAdmin(page);
     await page.goto('/admin/users');
-    await page
-      .locator('[data-component-id="CMP-R025.C02-UsersTable"]')
-      .waitFor({ timeout: 5000 });
+    await page.locator('[data-component-id="CMP-R025.C02-UsersTable"]').waitFor({ timeout: 5000 });
 
-    await page
-      .locator('[data-component-id="CMP-R025.C02-RowAction-Anonymize"]')
-      .first()
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C02-RowAction-Anonymize"]').first().click();
 
     const modal = page.locator('[data-component-id="CMP-R025-NAV-ConfirmDestructiveModal"]');
     await expect(modal).toBeVisible();
@@ -170,13 +155,8 @@ test.describe('R025 · EJ-04 Destructive confirm modal', () => {
   test('destructive · cancelar mantiene estado original', async ({ page }) => {
     await loginAdmin(page);
     await page.goto('/admin/users');
-    await page
-      .locator('[data-component-id="CMP-R025.C02-UsersTable"]')
-      .waitFor({ timeout: 5000 });
-    await page
-      .locator('[data-component-id="CMP-R025.C02-RowAction-Anonymize"]')
-      .first()
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C02-UsersTable"]').waitFor({ timeout: 5000 });
+    await page.locator('[data-component-id="CMP-R025.C02-RowAction-Anonymize"]').first().click();
 
     const modal = page.locator('[data-component-id="CMP-R025-NAV-ConfirmDestructiveModal"]');
     await expect(modal).toBeVisible();

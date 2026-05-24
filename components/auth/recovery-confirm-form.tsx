@@ -1,22 +1,22 @@
 'use client';
 
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { FormField } from '@/components/ui/form-field';
+import { Input } from '@/components/ui/input';
+import { PasswordField } from '@/components/ui/password-field';
+import {
+  type AuthRecoveryConfirmRequest,
+  AuthRecoveryConfirmRequestSchema,
+  recoveryConfirmRequest,
+} from '@/features/auth/api/contracts';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { FormField } from '@/components/ui/form-field';
-import { Input } from '@/components/ui/input';
-import { PasswordField } from '@/components/ui/password-field';
-import { normalizeApiError } from '@/lib/api/api-error';
-import {
-  AuthRecoveryConfirmRequestSchema,
-  type AuthRecoveryConfirmRequest,
-  recoveryConfirmRequest,
-} from '@/lib/api/contracts/auth.contract';
 
 // CMP-R01.C17-AUTH-RecoveryConfirmForm - set new password using temporary credential.
 
@@ -141,7 +141,9 @@ export function RecoveryConfirmForm() {
       </FormField>
 
       <div className="text-[12px] text-[color:var(--color-text-muted)]">
-        Fortaleza actual: <span className="font-semibold text-[color:var(--color-text-strong)]">{newPwd.length}</span> caracteres
+        Fortaleza actual:{' '}
+        <span className="font-semibold text-[color:var(--color-text-strong)]">{newPwd.length}</span>{' '}
+        caracteres
       </div>
 
       <FormField

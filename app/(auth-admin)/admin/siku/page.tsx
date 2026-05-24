@@ -1,18 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { Icon } from '@/components/ui/icon';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type SikuConfig,
   type SikuModel,
   fetchSikuConfig,
   patchSikuConfig,
-} from '@/lib/api/contracts/admin-product-config.contract';
+} from '@/features/admin/api/contracts/product-config.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useState } from 'react';
 
 // PAGE-R025.C09-siku — Config IA SIKU (modelo, prompts versionados, kill switch, métricas).
 
@@ -128,10 +128,21 @@ export default function AdminSikuPage() {
 
         {/* Métricas 24h */}
         <div className="grid grid-cols-5 gap-3" data-component-id="CMP-R025.C09-Metrics">
-          <Metric label="Requests 24h" value={config.metrics24h.requestsTotal.toLocaleString('es-ES')} />
+          <Metric
+            label="Requests 24h"
+            value={config.metrics24h.requestsTotal.toLocaleString('es-ES')}
+          />
           <Metric label="Latency avg" value={`${config.metrics24h.avgLatencyMs} ms`} />
-          <Metric label="Latency p95" value={`${config.metrics24h.p95LatencyMs} ms`} tone={config.metrics24h.p95LatencyMs > 3000 ? 'warning' : 'neutral'} />
-          <Metric label="Error rate" value={`${(config.metrics24h.errorRate * 100).toFixed(2)}%`} tone={config.metrics24h.errorRate > 0.02 ? 'danger' : 'neutral'} />
+          <Metric
+            label="Latency p95"
+            value={`${config.metrics24h.p95LatencyMs} ms`}
+            tone={config.metrics24h.p95LatencyMs > 3000 ? 'warning' : 'neutral'}
+          />
+          <Metric
+            label="Error rate"
+            value={`${(config.metrics24h.errorRate * 100).toFixed(2)}%`}
+            tone={config.metrics24h.errorRate > 0.02 ? 'danger' : 'neutral'}
+          />
           <Metric label="Coste/request" value={`$${config.metrics24h.avgCostUsd.toFixed(4)}`} />
         </div>
 
@@ -184,7 +195,8 @@ export default function AdminSikuPage() {
                     className="h-full rounded-md"
                     style={{
                       width: `${Math.min(100, usagePct)}%`,
-                      background: usagePct > 80 ? 'var(--color-primary-deep)' : 'var(--color-accent)',
+                      background:
+                        usagePct > 80 ? 'var(--color-primary-deep)' : 'var(--color-accent)',
                     }}
                   />
                 </div>
@@ -224,21 +236,33 @@ export default function AdminSikuPage() {
             </p>
             <ul className="mt-3 flex flex-col gap-1.5" data-component-id="CMP-R025.C09-PlanLimits">
               {config.perPlanLimits.map((l) => {
-                const pct = l.dailyLimitTokens > 0 ? (l.currentUsageTokens / l.dailyLimitTokens) * 100 : 0;
+                const pct =
+                  l.dailyLimitTokens > 0 ? (l.currentUsageTokens / l.dailyLimitTokens) * 100 : 0;
                 return (
-                  <li key={l.plan} className="grid grid-cols-[120px_1fr_120px] items-center gap-2 text-[12px]">
-                    <span className="font-mono text-[10.5px] uppercase tracking-[0.06em]">{l.plan}</span>
+                  <li
+                    key={l.plan}
+                    className="grid grid-cols-[120px_1fr_120px] items-center gap-2 text-[12px]"
+                  >
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.06em]">
+                      {l.plan}
+                    </span>
                     <div className="h-2 overflow-hidden rounded-md bg-[color:var(--color-surface-muted)]">
                       <div
                         className="h-full rounded-md"
                         style={{
                           width: `${Math.min(100, pct)}%`,
-                          background: pct > 90 ? 'var(--color-primary-deep)' : pct > 70 ? 'var(--color-primary)' : 'var(--color-accent)',
+                          background:
+                            pct > 90
+                              ? 'var(--color-primary-deep)'
+                              : pct > 70
+                                ? 'var(--color-primary)'
+                                : 'var(--color-accent)',
                         }}
                       />
                     </div>
                     <span className="text-right font-mono text-[10.5px] tabular-nums text-[color:var(--color-text-muted)]">
-                      {(l.currentUsageTokens / 1000).toFixed(0)}k/{(l.dailyLimitTokens / 1000).toFixed(0)}k
+                      {(l.currentUsageTokens / 1000).toFixed(0)}k/
+                      {(l.dailyLimitTokens / 1000).toFixed(0)}k
                     </span>
                   </li>
                 );
@@ -296,17 +320,24 @@ export default function AdminSikuPage() {
                       <div className="flex items-center gap-2">
                         <code className="font-mono text-[12px] font-semibold">{v.version}</code>
                         {v.isActive && (
-                          <span className="rounded-sm bg-[color:var(--color-accent)] px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em]" style={{ color: 'rgb(255 255 255)' }}>
+                          <span
+                            className="rounded-sm bg-[color:var(--color-accent)] px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em]"
+                            style={{ color: 'rgb(255 255 255)' }}
+                          >
                             ACTIVO
                           </span>
                         )}
                         {v.isAbTesting && (
-                          <span className="rounded-sm bg-[color:var(--color-primary)] px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em]" style={{ color: 'rgb(255 255 255)' }}>
+                          <span
+                            className="rounded-sm bg-[color:var(--color-primary)] px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em]"
+                            style={{ color: 'rgb(255 255 255)' }}
+                          >
                             A/B {v.trafficPct}%
                           </span>
                         )}
                         <span className="ml-auto font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
-                          {new Date(v.createdAt).toLocaleDateString('es-ES')} · {v.createdBy.split('@')[0]}
+                          {new Date(v.createdAt).toLocaleDateString('es-ES')} ·{' '}
+                          {v.createdBy.split('@')[0]}
                         </span>
                       </div>
                       <pre className="mt-2 max-h-32 overflow-auto rounded-md bg-[color:var(--color-surface-muted)] p-2 font-mono text-[10.5px] leading-relaxed text-[color:var(--color-text)]">
@@ -323,7 +354,12 @@ export default function AdminSikuPage() {
         <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
           <Icon name="link" size={11} strokeWidth={2} className="mr-1 inline-block align-middle" />
           Tracing detallado disponible en{' '}
-          <a className="text-[color:var(--color-primary)] underline-offset-2 hover:underline" href="https://langfuse.example.com" target="_blank" rel="noopener noreferrer">
+          <a
+            className="text-[color:var(--color-primary)] underline-offset-2 hover:underline"
+            href="https://langfuse.example.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Langfuse dashboard ↗
           </a>
         </div>

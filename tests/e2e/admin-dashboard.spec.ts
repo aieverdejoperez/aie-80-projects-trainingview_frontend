@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-05 · Dashboard plataforma (R025.C01).
 // Cubre: render 8 KPIs + 5 alertas · sparklines SVG · drill-down click · range switch.
@@ -40,18 +40,10 @@ test.describe('R025 · EJ-05 Dashboard plataforma', () => {
     await expect(alerts).toHaveCount(5);
 
     // Bloques
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C01-TopAdvertisers"]'),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C01-PartnerPipeline"]'),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C01-PayoutAging"]'),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C01-SystemHealth"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C01-TopAdvertisers"]')).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C01-PartnerPipeline"]')).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C01-PayoutAging"]')).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C01-SystemHealth"]')).toBeVisible();
   });
 
   test('range switcher · 30d default → 7d cambia aria-pressed', async ({ page }) => {
@@ -67,10 +59,7 @@ test.describe('R025 · EJ-05 Dashboard plataforma', () => {
   test('drill-down · click MAU KPI navega a /admin/users', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C01-KpisGrid"]').waitFor();
     // El primer KPI card es MAU con href=/admin/users
-    await page
-      .locator('[data-component-id="CMP-R025.C01-KpiCard"]')
-      .first()
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C01-KpiCard"]').first().click();
     await expect(page).toHaveURL('/admin/users');
   });
 

@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Contratos TL-YYYY-NNNN + cool-off + desintermediation regex."
       icon="contract"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R038-Contracts',
-      ]}
+      artifacts={['PAGE-R038-Contracts']}
     />
   );
 }

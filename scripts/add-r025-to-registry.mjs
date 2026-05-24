@@ -27,7 +27,8 @@ const FRAMES = {
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-dashboard',
     status: 'fase-3-ej-01-cerrado-2026-05-04',
-    notes: 'AdminShell + sidebar + topheader · KPIs grid 5 widgets · alerts col + sparkline 30 puntos · range 7d/30d/90d · export CSV.',
+    notes:
+      'AdminShell + sidebar + topheader · KPIs grid 5 widgets · alerts col + sparkline 30 puntos · range 7d/30d/90d · export CSV.',
   },
   'R025.C02': {
     name: 'Users management — 200 mock users + filtros + drawer + bulk + RGPD',
@@ -39,14 +40,20 @@ const FRAMES = {
       'CMP-R025.C02-UserDrawer',
       'CMP-R025.C02-BulkActions',
     ],
-    apis: ['API-GET-admin-users', 'API-PATCH-admin-user', 'API-POST-admin-user-impersonate', 'API-POST-admin-user-anonymize'],
+    apis: [
+      'API-GET-admin-users',
+      'API-PATCH-admin-user',
+      'API-POST-admin-user-impersonate',
+      'API-POST-admin-user-anonymize',
+    ],
     mocks: ['MOCK-admin-users-200', 'MOCK-admin-user-detail'],
     flows: ['FLW-R025.C02-impersonate', 'FLW-R025.C02-anonymize-rgpd', 'FLW-R025.C02-bulk-suspend'],
     jira: ['EJ-06', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-users',
     status: 'fase-3-ej-06-cerrado-2026-05-05',
-    notes: '200 mock users · filtros multi-criterio · drawer detalle · acciones bulk · impersonate banner sticky 30min · RGPD anonymize.',
+    notes:
+      '200 mock users · filtros multi-criterio · drawer detalle · acciones bulk · impersonate banner sticky 30min · RGPD anonymize.',
   },
   'R025.C03': {
     name: 'Moderation queue — split-screen master-detail + AI score 7-dim + j/k shortcuts',
@@ -65,7 +72,8 @@ const FRAMES = {
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-moderation',
     status: 'fase-3-ej-07-cerrado-2026-05-05',
-    notes: 'Split master-detail · 5 contentType (review/post/chat/profile/exercise) · AI score 7 dimensiones · keyboard j/k a/r · escalate flow.',
+    notes:
+      'Split master-detail · 5 contentType (review/post/chat/profile/exercise) · AI score 7 dimensiones · keyboard j/k a/r · escalate flow.',
   },
   'R025.C04': {
     name: 'Disputes — timeline + evidence + resolve compensation slider + maker-checker >€500',
@@ -78,14 +86,19 @@ const FRAMES = {
       'CMP-R025.C04-Action-Resolve',
       'CMP-R025.C04-Action-Escalate',
     ],
-    apis: ['API-GET-admin-disputes', 'API-POST-admin-disputes-resolve', 'API-POST-admin-disputes-escalate'],
+    apis: [
+      'API-GET-admin-disputes',
+      'API-POST-admin-disputes-resolve',
+      'API-POST-admin-disputes-escalate',
+    ],
     mocks: ['MOCK-admin-disputes', 'MOCK-admin-dispute-detail'],
     flows: ['FLW-R025.C04-resolve', 'FLW-R025.C04-maker-checker-500'],
     jira: ['EJ-08', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-disputes',
     status: 'fase-3-ej-08-cerrado-2026-05-05',
-    notes: 'Timeline mensajes + evidence (system-uploaded enum) · compensation slider €0-€2k · maker-checker reusable modal · escalate flow.',
+    notes:
+      'Timeline mensajes + evidence (system-uploaded enum) · compensation slider €0-€2k · maker-checker reusable modal · escalate flow.',
   },
   'R025.C05': {
     name: 'Audit log visor — filtros + paginación + export CSV/JSON',
@@ -108,7 +121,8 @@ const FRAMES = {
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-audit',
     status: 'fase-3-ej-09-cerrado-2026-05-05',
-    notes: 'Audit log con filtros actor/action/severity · paginación · export CSV + JSON · contract AuditLogQueryRequest con limit Partial.',
+    notes:
+      'Audit log con filtros actor/action/severity · paginación · export CSV + JSON · contract AuditLogQueryRequest con limit Partial.',
   },
   'R025.C06': {
     name: 'Security panel — 10 tabs internas (DSR/breaches/retention/rate limits/DPA/processing/etc)',
@@ -124,14 +138,33 @@ const FRAMES = {
       'CMP-R025.C06-DpaList',
       'CMP-R025.C06-ProcessingList',
     ],
-    apis: ['API-GET-admin-security-dashboard', 'API-GET-admin-security-events', 'API-GET-admin-security-breaches', 'API-GET-admin-security-dsr', 'API-GET-admin-security-retention', 'API-GET-admin-security-rate-limits', 'API-GET-admin-security-dpa', 'API-GET-admin-security-processing'],
-    mocks: ['MOCK-admin-security-dashboard', 'MOCK-admin-security-events', 'MOCK-admin-breaches', 'MOCK-admin-dsr', 'MOCK-admin-retention', 'MOCK-admin-rate-limits', 'MOCK-admin-dpa', 'MOCK-admin-processing'],
+    apis: [
+      'API-GET-admin-security-dashboard',
+      'API-GET-admin-security-events',
+      'API-GET-admin-security-breaches',
+      'API-GET-admin-security-dsr',
+      'API-GET-admin-security-retention',
+      'API-GET-admin-security-rate-limits',
+      'API-GET-admin-security-dpa',
+      'API-GET-admin-security-processing',
+    ],
+    mocks: [
+      'MOCK-admin-security-dashboard',
+      'MOCK-admin-security-events',
+      'MOCK-admin-breaches',
+      'MOCK-admin-dsr',
+      'MOCK-admin-retention',
+      'MOCK-admin-rate-limits',
+      'MOCK-admin-dpa',
+      'MOCK-admin-processing',
+    ],
     flows: ['FLW-R025.C06-dsr-decide', 'FLW-R025.C06-breach-disclose'],
     jira: ['EJ-09', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-security',
     status: 'fase-3-ej-09-cerrado-2026-05-05',
-    notes: 'Radix Tabs internas (10 sub-tabs) en lugar de nested routes · DSR Art.15-22 · breaches reporting · retention scheduler · DPA registry · rate limits config.',
+    notes:
+      'Radix Tabs internas (10 sub-tabs) en lugar de nested routes · DSR Art.15-22 · breaches reporting · retention scheduler · DPA registry · rate limits config.',
   },
   'R025.C07': {
     name: 'Feature flags — 12 flags + scope filter + rollout slider + kill switch + history',
@@ -146,14 +179,19 @@ const FRAMES = {
       'CMP-R025.C07-FilterScope',
       'CMP-R025.C07-History',
     ],
-    apis: ['API-GET-admin-feature-flags', 'API-PATCH-admin-feature-flag-rollout', 'API-POST-admin-feature-flag-kill'],
+    apis: [
+      'API-GET-admin-feature-flags',
+      'API-PATCH-admin-feature-flag-rollout',
+      'API-POST-admin-feature-flag-kill',
+    ],
     mocks: ['MOCK-admin-feature-flags-12'],
     flows: ['FLW-R025.C07-rollout-apply', 'FLW-R025.C07-kill-switch'],
     jira: ['EJ-10', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-feature-flags',
     status: 'fase-3-ej-10-cerrado-2026-05-05',
-    notes: '12 flags con scope global/tenant/user · rollout slider 0-100% · kill switch instantáneo · history audit · filter scope.',
+    notes:
+      '12 flags con scope global/tenant/user · rollout slider 0-100% · kill switch instantáneo · history audit · filter scope.',
   },
   'R025.C08': {
     name: 'Dictionaries deportivos — 8 tabs (sports/exercises/equipment/zones/etc) + custom queue moderación',
@@ -167,14 +205,20 @@ const FRAMES = {
       'CMP-R025.C08-ApproveBtn',
       'CMP-R025.C08-ToggleBtn',
     ],
-    apis: ['API-GET-admin-dictionaries', 'API-POST-admin-dictionaries-approve', 'API-POST-admin-dictionaries-reject', 'API-PATCH-admin-dictionaries-toggle'],
+    apis: [
+      'API-GET-admin-dictionaries',
+      'API-POST-admin-dictionaries-approve',
+      'API-POST-admin-dictionaries-reject',
+      'API-PATCH-admin-dictionaries-toggle',
+    ],
     mocks: ['MOCK-admin-dictionaries-8'],
     flows: ['FLW-R025.C08-approve-custom', 'FLW-R025.C08-toggle-active'],
     jira: ['EJ-10', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-dictionaries',
     status: 'fase-3-ej-10-cerrado-2026-05-05',
-    notes: '8 dict types (sports · exercise_types · equipment · metrics · intensity_zones · test_protocols · chip_categories · user_custom_exercises) · cola moderación user-submitted · approve/reject/toggle.',
+    notes:
+      '8 dict types (sports · exercise_types · equipment · metrics · intensity_zones · test_protocols · chip_categories · user_custom_exercises) · cola moderación user-submitted · approve/reject/toggle.',
   },
   'R025.C09': {
     name: 'SIKU AI config — kill switch + 5 LLM models + per-plan token limits + prompts versionados A/B',
@@ -196,7 +240,8 @@ const FRAMES = {
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-siku',
     status: 'fase-3-ej-11-cerrado-2026-05-05',
-    notes: 'Kill switch CRITICAL · 5 modelos (Claude Opus/Sonnet/Haiku · GPT-5/mini) · per-plan limits + progress bars · prompts versionados con A/B traffic split.',
+    notes:
+      'Kill switch CRITICAL · 5 modelos (Claude Opus/Sonnet/Haiku · GPT-5/mini) · per-plan limits + progress bars · prompts versionados con A/B traffic split.',
   },
   'R025.C10': {
     name: 'Themes admin — 14 themes preview + WCAG AA validator + activate toggle + adoption %',
@@ -218,7 +263,8 @@ const FRAMES = {
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-themes',
     status: 'fase-3-ej-11-cerrado-2026-05-05',
-    notes: '14 themes con primary/accent swatch + filter category (signature/data/athletic/nature/premium/nocturnal/minimal) + WCAG AA pass/fail + adoption %.',
+    notes:
+      '14 themes con primary/accent swatch + filter category (signature/data/athletic/nature/premium/nocturnal/minimal) + WCAG AA pass/fail + adoption %.',
   },
   'R025.C11': {
     name: 'i18n editor — 12 keys × 6 locales + cobertura % + missing highlight + edit modal',
@@ -238,7 +284,8 @@ const FRAMES = {
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-i18n',
     status: 'fase-3-ej-11-cerrado-2026-05-05',
-    notes: '12 entries × 6 locales (es/en/fr/it/pt/de) · cobertura por locale · filtro solo missing · modal edit con referencia locale default.',
+    notes:
+      '12 entries × 6 locales (es/en/fr/it/pt/de) · cobertura por locale · filtro solo missing · modal edit con referencia locale default.',
   },
   'R025.C12': {
     name: 'Notifications admin — 5 event types + templates editables + broadcasts maker-checker >100K',
@@ -253,14 +300,19 @@ const FRAMES = {
       'CMP-R025.C12-TemplateEditor',
       'CMP-R025.C12-BroadcastList',
     ],
-    apis: ['API-GET-admin-notifications', 'API-PATCH-admin-notifications-template', 'API-POST-admin-notifications-broadcast-send'],
+    apis: [
+      'API-GET-admin-notifications',
+      'API-PATCH-admin-notifications-template',
+      'API-POST-admin-notifications-broadcast-send',
+    ],
     mocks: ['MOCK-admin-notifications-admin'],
     flows: ['FLW-R025.C12-template-edit', 'FLW-R025.C12-broadcast-4eyes'],
     jira: ['EJ-12', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-notifications',
     status: 'fase-3-ej-12-cerrado-2026-05-05',
-    notes: '5 event types con templates por canal (push/email/in_app/sms) × locale · A/B variants · broadcasts list con maker-checker auto-flag >100K destinatarios.',
+    notes:
+      '5 event types con templates por canal (push/email/in_app/sms) × locale · A/B variants · broadcasts list con maker-checker auto-flag >100K destinatarios.',
   },
   'R025.C13': {
     name: 'Billing admin — MRR/ARR sparkline + 12 subs + refunds 4-eyes + Stripe Connect 4 orgs',
@@ -273,14 +325,23 @@ const FRAMES = {
       'CMP-R025.C13-Subscriptions',
       'CMP-R025.C13-Connect',
     ],
-    apis: ['API-GET-admin-billing', 'API-POST-admin-billing-refund-decide', 'API-POST-admin-billing-subscription-override'],
+    apis: [
+      'API-GET-admin-billing',
+      'API-POST-admin-billing-refund-decide',
+      'API-POST-admin-billing-subscription-override',
+    ],
     mocks: ['MOCK-admin-billing-admin'],
-    flows: ['FLW-R025.C13-refund-quick', 'FLW-R025.C13-refund-maker-checker', 'FLW-R025.C13-subscription-override'],
+    flows: [
+      'FLW-R025.C13-refund-quick',
+      'FLW-R025.C13-refund-maker-checker',
+      'FLW-R025.C13-subscription-override',
+    ],
     jira: ['EJ-12', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-billing',
     status: 'fase-3-ej-12-cerrado-2026-05-05',
-    notes: 'MRR/ARR métricas + sparkline 30d inline SVG · 12 subs filtrables · cola refunds (>€100 → maker-checker 4-eyes) · Stripe Connect 4 orgs · PCI hint.',
+    notes:
+      'MRR/ARR métricas + sparkline 30d inline SVG · 12 subs filtrables · cola refunds (>€100 → maker-checker 4-eyes) · Stripe Connect 4 orgs · PCI hint.',
   },
   'R025.C14': {
     name: 'Coupons CRUD — 7 promo codes + 4 tipos + filtros + métricas redención',
@@ -294,14 +355,19 @@ const FRAMES = {
       'CMP-R025.C14-Table',
       'CMP-R025.C14-CreateModal',
     ],
-    apis: ['API-GET-admin-coupons', 'API-POST-admin-coupons-create', 'API-PATCH-admin-coupons-status'],
+    apis: [
+      'API-GET-admin-coupons',
+      'API-POST-admin-coupons-create',
+      'API-PATCH-admin-coupons-status',
+    ],
     mocks: ['MOCK-admin-coupons-7'],
     flows: ['FLW-R025.C14-create', 'FLW-R025.C14-toggle-status'],
     jira: ['EJ-13', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-coupons',
     status: 'fase-3-ej-13-cerrado-2026-05-05',
-    notes: '7 promo codes · 4 tipos (percentage/fixed/trial_extend/bundle_unlock) · filtro status · toggle pause/active · modal crear · ROI €18.4k 30d.',
+    notes:
+      '7 promo codes · 4 tipos (percentage/fixed/trial_extend/bundle_unlock) · filtro status · toggle pause/active · modal crear · ROI €18.4k 30d.',
   },
   'R025.C15': {
     name: 'KYC / KYB queue — 4 sub-colas + SLA timer + Veriff/Sumsub + risk scorecard',
@@ -321,12 +387,17 @@ const FRAMES = {
     ],
     apis: ['API-GET-admin-kyc', 'API-POST-admin-kyc-decide'],
     mocks: ['MOCK-admin-kyc-8'],
-    flows: ['FLW-R025.C15-approve-pro', 'FLW-R025.C15-approve-kyb-stripe-connect', 'FLW-R025.C15-reject-high-risk'],
+    flows: [
+      'FLW-R025.C15-approve-pro',
+      'FLW-R025.C15-approve-kyb-stripe-connect',
+      'FLW-R025.C15-reject-high-risk',
+    ],
     jira: ['EJ-13', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-kyc',
     status: 'fase-3-ej-13-cerrado-2026-05-05',
-    notes: '4 sub-colas (Profesionales/Distribuidores/Anunciantes/KYB Orgs) · SLA timer 3 colores (verde<24h, amarillo<72h, rojo>72h) · risk scorecard 0-100 con flags PEP/adverse media · approve KYB triggers Stripe Connect onboarding.',
+    notes:
+      '4 sub-colas (Profesionales/Distribuidores/Anunciantes/KYB Orgs) · SLA timer 3 colores (verde<24h, amarillo<72h, rojo>72h) · risk scorecard 0-100 con flags PEP/adverse media · approve KYB triggers Stripe Connect onboarding.',
   },
   'R025.C16': {
     name: 'Knowledge Base — editor MDX preview live + 8 artículos + categorías + status workflow',
@@ -348,7 +419,8 @@ const FRAMES = {
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-kb',
     status: 'fase-3-ej-14-cerrado-2026-05-05',
-    notes: 'Editor MDX con preview live (mini renderer h1/h2/h3/ul/ol/strong/code) · 8 artículos versionados · 8 categorías · workflow draft→published→archived · métricas reads/votes/deflection rate (avg 34%).',
+    notes:
+      'Editor MDX con preview live (mini renderer h1/h2/h3/ul/ol/strong/code) · 8 artículos versionados · 8 categorías · workflow draft→published→archived · métricas reads/votes/deflection rate (avg 34%).',
   },
   'R025.C17': {
     name: 'Tickets inbox — 10 tickets + SLA timer + 4 plantillas + linked KB/dev issues',
@@ -365,14 +437,25 @@ const FRAMES = {
       'CMP-R025.C17-SendReplyBtn',
       'CMP-R025.C17-ResolveBtn',
     ],
-    apis: ['API-GET-admin-tickets', 'API-POST-admin-tickets-reply', 'API-PATCH-admin-tickets-status'],
+    apis: [
+      'API-GET-admin-tickets',
+      'API-POST-admin-tickets-reply',
+      'API-PATCH-admin-tickets-status',
+    ],
     mocks: ['MOCK-admin-tickets-10'],
-    flows: ['FLW-R025.C17-reply', 'FLW-R025.C17-template-apply', 'FLW-R025.C17-resolve', 'FLW-R025.C17-link-kb', 'FLW-R025.C17-escalate-dev'],
+    flows: [
+      'FLW-R025.C17-reply',
+      'FLW-R025.C17-template-apply',
+      'FLW-R025.C17-resolve',
+      'FLW-R025.C17-link-kb',
+      'FLW-R025.C17-escalate-dev',
+    ],
     jira: ['EJ-14', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-tickets',
     status: 'fase-3-ej-14-cerrado-2026-05-05',
-    notes: 'Bandeja 10 tickets · SLA timer 3 colores (rojo si breach) · 4 priorities (P1-P4) · 4 plantillas respuesta · linked KB articles + linked dev issues (Linear/Jira) · status workflow new→open→resolved.',
+    notes:
+      'Bandeja 10 tickets · SLA timer 3 colores (rojo si breach) · 4 priorities (P1-P4) · 4 plantillas respuesta · linked KB articles + linked dev issues (Linear/Jira) · status workflow new→open→resolved.',
   },
   'R025.C18': {
     name: 'Events approval — 5 pending + risk badge + KYC organizer + facts grid + reason ≥20 chars',
@@ -391,12 +474,17 @@ const FRAMES = {
     ],
     apis: ['API-GET-admin-events', 'API-POST-admin-events-decide'],
     mocks: ['MOCK-admin-events-5'],
-    flows: ['FLW-R025.C18-approve', 'FLW-R025.C18-reject-high-risk', 'FLW-R025.C18-kyc-pending-block'],
+    flows: [
+      'FLW-R025.C18-approve',
+      'FLW-R025.C18-reject-high-risk',
+      'FLW-R025.C18-kyc-pending-block',
+    ],
     jira: ['EJ-15', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-events',
     status: 'fase-3-ej-15-cerrado-2026-05-05',
-    notes: '5 eventos pending review · SLA timer + risk badge (low/med/high) · KYC organizer status · facts grid (capacity/revenue/refund/insurance/docs) · alerts contextuales high-risk + KYC pending · decisión approve/reject reason ≥20 chars.',
+    notes:
+      '5 eventos pending review · SLA timer + risk badge (low/med/high) · KYC organizer status · facts grid (capacity/revenue/refund/insurance/docs) · alerts contextuales high-risk + KYC pending · decisión approve/reject reason ≥20 chars.',
   },
   'R025.C19': {
     name: 'Tokens $HST + Marketplace — 2 tabs internas (super_admin mints + product approval)',
@@ -413,14 +501,24 @@ const FRAMES = {
       'CMP-R025.C19-ProductQueue',
       'CMP-R025.C19-ProductDetail',
     ],
-    apis: ['API-GET-admin-tokens', 'API-POST-admin-tokens-mint-approve', 'API-GET-admin-marketplace', 'API-POST-admin-marketplace-product-decide'],
+    apis: [
+      'API-GET-admin-tokens',
+      'API-POST-admin-tokens-mint-approve',
+      'API-GET-admin-marketplace',
+      'API-POST-admin-marketplace-product-decide',
+    ],
     mocks: ['MOCK-admin-tokens-admin', 'MOCK-admin-marketplace-admin'],
-    flows: ['FLW-R025.C19-mint-2of2', 'FLW-R025.C19-product-approve', 'FLW-R025.C19-product-dispute-alert'],
+    flows: [
+      'FLW-R025.C19-mint-2of2',
+      'FLW-R025.C19-product-approve',
+      'FLW-R025.C19-product-dispute-alert',
+    ],
     jira: ['EJ-15', 'TV-69'],
     figma: 'YYxnM1ZL3VM9VXW3c0NPYj',
     figma_node: 'TBD-admin-tokens-mkt',
     status: 'fase-3-ej-15-cerrado-2026-05-05',
-    notes: 'Tabs internas: Tokens (supply $HST · 8 holders · 5 tx + search hash · 2 pending mints super_admin 2-of-2 · explorer links) · Marketplace (5 categorías · 4 productos pending · dispute alerts).',
+    notes:
+      'Tabs internas: Tokens (supply $HST · 8 holders · 5 tx + search hash · 2 pending mints super_admin 2-of-2 · explorer links) · Marketplace (5 categorías · 4 productos pending · dispute alerts).',
   },
 };
 
@@ -433,7 +531,8 @@ for (const [key, value] of Object.entries(FRAMES)) {
 const NEW_CHANGELOG = {
   date: '2026-05-05',
   type: 'feat-r025-backoffice-complete-c01-c19',
-  summary: 'R025 Backoffice administrativo completo (19 frames C01-C19) construido en EJ-01..EJ-18: AdminShell + sidebar + topheader + login flow 5 estados + 19 páginas admin (dashboard, users, moderation, disputes, audit, security 10-tabs, feature-flags, dictionaries 8-tabs, siku, themes, i18n, notifications, billing, coupons, kyc, kb, tickets, events, tokens+marketplace) + 60+ permisos granulares + 7 admin roles (super_admin/platform_admin/compliance_officer/dpo/media_ops/partner_ops/sales_internal) + maker-checker reusable modal (4-eyes >€500/€100) + impersonate banner sticky 30min + 8 contracts Zod admin (~45 endpoints) + MSW handlers stateful (45+ routes) + audit emit fire-and-forget + 19 visual regression baselines + 213 tests E2E Playwright (160 admin · 53 cross-page+a11y+visual) + audit security/RGPD/perf doc R025_AUDIT_REPORT.md (1 P0 + 3 P1 fixed inline · next.config security headers + Secure cookies HTTPS-conditional). Doctrina API-ready preservada · doctrina componentes (Tailwind 4 + Radix Primitives directos · NO shadcn/ui) · theme data-executive aplicado como override admin-only. Detalle dossier `frontend/docs/R025_DOSSIER.md`.',
+  summary:
+    'R025 Backoffice administrativo completo (19 frames C01-C19) construido en EJ-01..EJ-18: AdminShell + sidebar + topheader + login flow 5 estados + 19 páginas admin (dashboard, users, moderation, disputes, audit, security 10-tabs, feature-flags, dictionaries 8-tabs, siku, themes, i18n, notifications, billing, coupons, kyc, kb, tickets, events, tokens+marketplace) + 60+ permisos granulares + 7 admin roles (super_admin/platform_admin/compliance_officer/dpo/media_ops/partner_ops/sales_internal) + maker-checker reusable modal (4-eyes >€500/€100) + impersonate banner sticky 30min + 8 contracts Zod admin (~45 endpoints) + MSW handlers stateful (45+ routes) + audit emit fire-and-forget + 19 visual regression baselines + 213 tests E2E Playwright (160 admin · 53 cross-page+a11y+visual) + audit security/RGPD/perf doc R025_AUDIT_REPORT.md (1 P0 + 3 P1 fixed inline · next.config security headers + Secure cookies HTTPS-conditional). Doctrina API-ready preservada · doctrina componentes (Tailwind 4 + Radix Primitives directos · NO shadcn/ui) · theme data-executive aplicado como override admin-only. Detalle dossier `frontend/docs/R025_DOSSIER.md`.',
 };
 
 reg._meta.changelog.unshift(NEW_CHANGELOG);
@@ -446,4 +545,6 @@ reg._meta.related.r025_audit_report = './R025_AUDIT_REPORT.md';
 reg._meta.related.r025_jira_plan = './R025_JIRA_PLAN.md';
 
 writeFileSync(REG_PATH, JSON.stringify(reg, null, 2) + '\n', 'utf-8');
-console.log(`✓ Added ${Object.keys(FRAMES).length} R025 frames to registry.json (v${reg._meta.version})`);
+console.log(
+  `✓ Added ${Object.keys(FRAMES).length} R025 frames to registry.json (v${reg._meta.version})`,
+);

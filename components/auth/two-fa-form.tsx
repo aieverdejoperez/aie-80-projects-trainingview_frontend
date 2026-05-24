@@ -1,13 +1,13 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { OtpInput } from '@/components/ui/otp-input';
-import { twoFaVerifyRequest } from '@/lib/api/contracts/auth.contract';
+import { twoFaVerifyRequest } from '@/features/auth/api/contracts';
 import { useAuthStore } from '@/lib/auth/store';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 
 // CMP-R01.C04-AUTH-TwoFaForm — R01.C04 2FA Input + error state.
 

@@ -30,7 +30,9 @@ export function FeatureBlock({
       data-component-id="CMP-R001.C003-LND-FeatureBlock"
       data-feature-id={id}
     >
-      <div className={`flex w-full max-w-[1280px] mx-auto items-center gap-[80px] ${isVisualLeft ? 'flex-row-reverse' : ''}`}>
+      <div
+        className={`flex w-full max-w-[1280px] mx-auto items-center gap-[80px] ${isVisualLeft ? 'flex-row-reverse' : ''}`}
+      >
         <div className="flex h-[360px] w-[520px] flex-col gap-[28px]">
           <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
             {eyebrow}
@@ -41,7 +43,10 @@ export function FeatureBlock({
           <p className="text-[15px] leading-[1.55] text-[var(--color-text)]">{body}</p>
           <ul className="flex flex-col gap-[10px]">
             {bullets.map((b) => (
-              <li key={b} className="flex items-start gap-[10px] text-[13px] leading-[1.5] text-[var(--color-text)]">
+              <li
+                key={b}
+                className="flex items-start gap-[10px] text-[13px] leading-[1.5] text-[var(--color-text)]"
+              >
                 <span
                   className="mt-[6px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-training)]"
                   aria-hidden="true"
@@ -60,7 +65,9 @@ export function FeatureBlock({
             <span className="h-[10px] w-[10px] rounded-full bg-[var(--color-danger)]" />
             <span className="h-[10px] w-[10px] rounded-full bg-[var(--color-warn)]" />
             <span className="h-[10px] w-[10px] rounded-full bg-[var(--color-success)]" />
-            <span className="ml-1 text-[11px] font-medium text-[var(--color-text-faint)]">{visualLabel}</span>
+            <span className="ml-1 text-[11px] font-medium text-[var(--color-text-faint)]">
+              {visualLabel}
+            </span>
           </div>
           <div
             className="flex h-[284px] w-full items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-border-soft)]"

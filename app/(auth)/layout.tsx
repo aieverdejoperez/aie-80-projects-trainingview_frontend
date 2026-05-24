@@ -5,7 +5,10 @@ import type { ReactNode } from 'react';
 // patrón centrado vía AuthCenterContainer cuando aplique).
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-[color:var(--color-surface-muted)]" data-component-id="CMP-R002-AUTH-Shell">
+    <div
+      className="min-h-screen bg-[color:var(--color-surface-muted)]"
+      data-component-id="CMP-R002-AUTH-Shell"
+    >
       {children}
     </div>
   );

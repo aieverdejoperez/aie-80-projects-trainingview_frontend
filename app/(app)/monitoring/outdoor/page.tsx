@@ -12,10 +12,7 @@ export default function Page() {
       subtitle="GPS, mapas, pace/power/HR en tiempo real."
       icon="outdoor"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R018-Outdoor',
-        'CMP-R018-MAP-Live',
-      ]}
+      artifacts={['PAGE-R018-Outdoor', 'CMP-R018-MAP-Live']}
     />
   );
 }

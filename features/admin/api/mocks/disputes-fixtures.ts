@@ -4,7 +4,7 @@ import type {
   AdminDisputeDetail,
   AdminDisputeListItem,
   DisputeStatus,
-} from '@/lib/api/contracts/admin-disputes.contract';
+} from '@/features/admin/api/contracts/disputes.contract';
 
 const NOW = Date.now();
 

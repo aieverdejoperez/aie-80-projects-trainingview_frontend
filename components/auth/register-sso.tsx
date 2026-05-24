@@ -1,12 +1,5 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, Loader2, ShieldAlert, User } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { Alert } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -16,12 +9,19 @@ import {
   type AuthValidatePromoResponse,
   ssoCallbackRequest,
   ssoCompleteRequest,
-} from '@/lib/api/contracts/auth.contract';
-import { useAuthStore } from '@/lib/auth/store';
+} from '@/features/auth/api/contracts';
 import { useRegisterStore } from '@/lib/auth/register-store';
+import { useAuthStore } from '@/lib/auth/store';
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { useDict, useLocale } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CheckCircle2, Loader2, ShieldAlert, User } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { AuthSplitShell } from './auth-split-shell';
 import { PromoToggle } from './promo-toggle';
 
@@ -44,7 +44,10 @@ type SsoPhase =
   | { kind: 'logged_in_redirect' } // existing user — short flash before /inicio
   | { kind: 'error'; reason: CallbackError['reason'] };
 
-const INTENTS: ReadonlyArray<{ value: AuthInitialIntent; key: 'intent_athlete' | 'intent_pro' | 'intent_business' }> = [
+const INTENTS: ReadonlyArray<{
+  value: AuthInitialIntent;
+  key: 'intent_athlete' | 'intent_pro' | 'intent_business';
+}> = [
   { value: 'athlete', key: 'intent_athlete' },
   { value: 'pro', key: 'intent_pro' },
   { value: 'business', key: 'intent_business' },
@@ -135,7 +138,8 @@ export function RegisterSsoFlow() {
               setValue('username', toUsername(response.provider_profile.email.split('@')[0] ?? ''));
             }
           } else if (response.status === 'logged_in') {
-            const accessToken = response.access_token ?? response.accessToken ?? response.token.access;
+            const accessToken =
+              response.access_token ?? response.accessToken ?? response.token.access;
             const sessionId = response.session_id ?? response.sessionId ?? null;
             login(response.user.email, accessToken, sessionId);
             setPhase({ kind: 'logged_in_redirect' });
@@ -177,7 +181,10 @@ export function RegisterSsoFlow() {
       setAfterRegister({
         email: response.user.email,
         user_id: response.user.id,
-        verification_expires_at: response.access_token_expires_at ?? response.accessTokenExpiresAt ?? response.token.expires_at,
+        verification_expires_at:
+          response.access_token_expires_at ??
+          response.accessTokenExpiresAt ??
+          response.token.expires_at,
         username: values.username,
         initial_intent: intent,
         applied_promo: appliedPromo,
@@ -220,7 +227,8 @@ export function RegisterSsoFlow() {
             <span
               className="relative flex h-14 w-14 items-center justify-center rounded-full"
               style={{
-                background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+                background:
+                  'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
               }}
             >
               <Loader2 size={26} className="animate-spin text-white" aria-hidden="true" />
@@ -247,7 +255,9 @@ export function RegisterSsoFlow() {
       token_expired: 'error_token_expired',
       provider_unavailable: 'error_provider_unavailable',
     };
-    const reasonText = tInterpolate(t.sso[reasonKeyMap[phase.reason]] as string, { provider: providerName });
+    const reasonText = tInterpolate(t.sso[reasonKeyMap[phase.reason]] as string, {
+      provider: providerName,
+    });
     return (
       <AuthSplitShell
         pageId="PAGE-R002.C009-register-sso"
@@ -260,9 +270,15 @@ export function RegisterSsoFlow() {
         <div className="flex flex-col items-center gap-5 py-6 text-center">
           <span
             className="flex h-14 w-14 items-center justify-center rounded-full"
-            style={{ background: 'color-mix(in oklch, var(--color-danger) 14%, var(--color-surface))' }}
+            style={{
+              background: 'color-mix(in oklch, var(--color-danger) 14%, var(--color-surface))',
+            }}
           >
-            <ShieldAlert size={26} className="text-[color:var(--color-danger)]" aria-hidden="true" />
+            <ShieldAlert
+              size={26}
+              className="text-[color:var(--color-danger)]"
+              aria-hidden="true"
+            />
           </span>
           <div className="flex flex-col gap-1">
             <h1 className="font-[family-name:var(--font-display)] text-[22px] font-bold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
@@ -378,7 +394,10 @@ export function RegisterSsoFlow() {
       >
         {/* USERNAME (prefilled, editable) */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="sso-name" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+          <label
+            htmlFor="sso-name"
+            className="text-[12px] font-semibold text-[color:var(--color-text)]"
+          >
             Username
           </label>
           <div className="relative">
@@ -405,7 +424,11 @@ export function RegisterSsoFlow() {
             />
           </div>
           {errors.username ? (
-            <span id="sso-name-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+            <span
+              id="sso-name-error"
+              role="alert"
+              className="text-[11px] font-medium text-[color:var(--color-danger)]"
+            >
               Introduce un username válido.
             </span>
           ) : (
@@ -500,10 +523,22 @@ function ProviderIcon({ provider }: { provider: AuthSsoProvider }) {
   if (provider === 'google') {
     return (
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.24 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A10.99 10.99 0 0012 23z" fill="#34A853" />
-        <path d="M5.84 14.11A6.6 6.6 0 015.5 12c0-.73.13-1.44.34-2.11V7.05H2.18A10.99 10.99 0 001 12c0 1.77.42 3.45 1.18 4.95l3.66-2.84z" fill="#FBBC05" />
-        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z" fill="#EA4335" />
+        <path
+          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z"
+          fill="#4285F4"
+        />
+        <path
+          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.24 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A10.99 10.99 0 0012 23z"
+          fill="#34A853"
+        />
+        <path
+          d="M5.84 14.11A6.6 6.6 0 015.5 12c0-.73.13-1.44.34-2.11V7.05H2.18A10.99 10.99 0 001 12c0 1.77.42 3.45 1.18 4.95l3.66-2.84z"
+          fill="#FBBC05"
+        />
+        <path
+          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
+          fill="#EA4335"
+        />
       </svg>
     );
   }

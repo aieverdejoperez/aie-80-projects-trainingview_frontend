@@ -28,7 +28,13 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthProps) {
   const t = useDict(REGISTER_DICTIONARIES);
   const score = evaluatePassword(password);
 
-  const labels = ['', t.step1.password_strength_weak, t.step1.password_strength_fair, t.step1.password_strength_good, t.step1.password_strength_strong];
+  const labels = [
+    '',
+    t.step1.password_strength_weak,
+    t.step1.password_strength_fair,
+    t.step1.password_strength_good,
+    t.step1.password_strength_strong,
+  ];
   const colors = [
     'bg-[color:var(--color-border)]',
     'bg-[color:var(--color-danger)]',

@@ -10,7 +10,13 @@ import { createLucideIcon } from 'lucide-react';
 
 export const TrailShoe = createLucideIcon('TrailShoe', [
   // Silueta zapatilla — upper + suela
-  ['path', { d: 'M2 17h19a1 1 0 0 0 1-1.05c-.16-2.4-1.7-3.7-4.4-4.05l-3.5-.4-2.4-2.6a3 3 0 0 0-2.2-.9H6.2a2 2 0 0 0-1.97 1.66L3.4 14.5 2 15v2Z', key: 'shoe' }],
+  [
+    'path',
+    {
+      d: 'M2 17h19a1 1 0 0 0 1-1.05c-.16-2.4-1.7-3.7-4.4-4.05l-3.5-.4-2.4-2.6a3 3 0 0 0-2.2-.9H6.2a2 2 0 0 0-1.97 1.66L3.4 14.5 2 15v2Z',
+      key: 'shoe',
+    },
+  ],
   // Línea de cordones
   ['path', { d: 'M9 10.2 11.4 13', key: 'lace1' }],
   ['path', { d: 'M11 9.6 13.4 12.4', key: 'lace2' }],

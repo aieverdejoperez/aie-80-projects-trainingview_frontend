@@ -12,10 +12,7 @@ export default function Page() {
       subtitle="Stripe Connect + VeriFactu + invoices TV-YYYY-NNNN."
       icon="bill"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R032-Billing',
-        'API-POST-stripe-checkout',
-      ]}
+      artifacts={['PAGE-R032-Billing', 'API-POST-stripe-checkout']}
     />
   );
 }

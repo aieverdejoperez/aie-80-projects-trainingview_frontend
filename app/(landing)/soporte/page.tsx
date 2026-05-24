@@ -1,13 +1,14 @@
-import Link from 'next/link';
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { HELP_CATEGORIES, POPULAR_ARTICLES } from '@/lib/data/helphub';
+import Link from 'next/link';
 
 // PAGE-R001.C018-soporte-helphub — réplica fiel del Figma 8455:2.
 
 export const metadata = {
   title: 'TrainingView — Centro de ayuda',
-  description: 'Encuentra tutoriales, guías y soluciones para empezar, integrar Garmin/Strava, usar SIKU AI y más.',
+  description:
+    'Encuentra tutoriales, guías y soluciones para empezar, integrar Garmin/Strava, usar SIKU AI y más.',
 };
 
 export default function SoportePage() {
@@ -33,7 +34,9 @@ export default function SoportePage() {
             method="get"
             className="flex h-[56px] w-[640px] items-center gap-[8px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-[20px] pr-[8px]"
           >
-            <span aria-hidden="true" className="text-[18px] text-[var(--color-text-muted)]">🔍</span>
+            <span aria-hidden="true" className="text-[18px] text-[var(--color-text-muted)]">
+              🔍
+            </span>
             <input
               type="search"
               name="q"
@@ -65,10 +68,14 @@ export default function SoportePage() {
                 className="flex h-[208px] w-[410px] flex-col gap-[12px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 data-component-id="CMP-LND-HelpCategoryCard"
               >
-                <span className="text-[40px]" aria-hidden="true">{c.emoji}</span>
+                <span className="text-[40px]" aria-hidden="true">
+                  {c.emoji}
+                </span>
                 <h3 className="text-[18px] font-bold text-[var(--color-primary)]">{c.title}</h3>
                 <p className="flex-1 text-[13px] text-[var(--color-text)]">{c.desc}</p>
-                <span className="text-[12px] font-semibold text-[var(--color-training)]">{c.count} artículos →</span>
+                <span className="text-[12px] font-semibold text-[var(--color-training)]">
+                  {c.count} artículos →
+                </span>
               </Link>
             ))}
           </div>
@@ -89,12 +96,16 @@ export default function SoportePage() {
                   className="flex items-center justify-between gap-[16px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[24px] py-[16px] transition-[border-color] duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 >
                   <div className="flex flex-col gap-[4px]">
-                    <span className="text-[15px] font-semibold text-[var(--color-primary)]">{a.title}</span>
+                    <span className="text-[15px] font-semibold text-[var(--color-primary)]">
+                      {a.title}
+                    </span>
                     <span className="text-[12px] text-[var(--color-text-muted)]">
                       {a.category} · {a.readMin} min lectura
                     </span>
                   </div>
-                  <span className="text-[12px] font-semibold text-[var(--color-training)]">{a.views} vistas →</span>
+                  <span className="text-[12px] font-semibold text-[var(--color-training)]">
+                    {a.views} vistas →
+                  </span>
                 </Link>
               </li>
             ))}

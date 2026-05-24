@@ -1,12 +1,8 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Logo } from '@/components/ui/logo';
 import { LocaleSwitcher } from '@/components/auth/locale-switcher';
-import type { OnboardingStep } from '@/lib/api/contracts/onboarding.contract';
+import { Logo } from '@/components/ui/logo';
+import type { OnboardingStep } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import {
@@ -18,6 +14,10 @@ import {
   useOnboardingStore,
 } from '@/lib/onboarding/onboarding-store';
 import { cn } from '@/lib/utils/cn';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { SkipModal } from './skip-modal';
 import { SkipStepWarningModal } from './skip-step-warning-modal';
 
@@ -159,9 +159,12 @@ export function WizardShell({
                   <span
                     className={cn(
                       'flex h-3.5 w-3.5 items-center justify-center rounded-full transition',
-                      s.active && 'bg-[color:var(--color-primary)] ring-4 ring-[color:var(--color-primary)]/15',
+                      s.active &&
+                        'bg-[color:var(--color-primary)] ring-4 ring-[color:var(--color-primary)]/15',
                       s.completed && 'bg-[color:var(--color-accent)]',
-                      !s.active && !s.completed && 'bg-[color:var(--color-surface)] ring-1 ring-inset ring-[color:var(--color-border)]',
+                      !s.active &&
+                        !s.completed &&
+                        'bg-[color:var(--color-surface)] ring-1 ring-inset ring-[color:var(--color-border)]',
                     )}
                     aria-hidden="true"
                   />

@@ -5,7 +5,7 @@ import type {
   I18nResponse,
   SikuConfig,
   ThemeAdminEntry,
-} from '@/lib/api/contracts/admin-product-config.contract';
+} from '@/features/admin/api/contracts/product-config.contract';
 
 // ─── SIKU ───────────────────────────────────────────────────────
 

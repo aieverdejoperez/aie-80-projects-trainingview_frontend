@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
+import type { ReactNode } from 'react';
 
 interface FormFieldProps {
   label: string;
@@ -11,15 +11,20 @@ interface FormFieldProps {
   className?: string;
 }
 
-export function FormField({ label, htmlFor, error, hint, required, children, className }: FormFieldProps) {
+export function FormField({
+  label,
+  htmlFor,
+  error,
+  hint,
+  required,
+  children,
+  className,
+}: FormFieldProps) {
   const hintId = htmlFor ? `${htmlFor}-hint` : undefined;
   const errorId = htmlFor ? `${htmlFor}-error` : undefined;
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label
-        htmlFor={htmlFor}
-        className="text-[12px] font-semibold text-[color:var(--color-text)]"
-      >
+      <label htmlFor={htmlFor} className="text-[12px] font-semibold text-[color:var(--color-text)]">
         {label}
         {required && <span className="ml-0.5 text-[color:var(--color-danger)]">*</span>}
       </label>

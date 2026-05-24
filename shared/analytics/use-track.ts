@@ -1,8 +1,8 @@
-'use client'
+'use client';
 
-import { useCallback } from 'react'
-import { track } from './track'
-import type { EventId } from './events'
+import { useCallback } from 'react';
+import type { EventId } from './events';
+import { track } from './track';
 
 /**
  * React hook that returns a stable `track` function. Use this from components.
@@ -10,5 +10,5 @@ import type { EventId } from './events'
  * to pass to `useEffect` dependency arrays or to memoized children.
  */
 export function useTrack(): (id: EventId, props?: Record<string, unknown>) => void {
-  return useCallback((id, props) => track(id, props), [])
+  return useCallback((id, props) => track(id, props), []);
 }

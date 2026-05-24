@@ -1,10 +1,6 @@
 'use client';
 
-import * as Tabs from '@radix-ui/react-tabs';
-import { useEffect, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@/components/ui/icon';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type BreachItem,
   type DsrRequest,
@@ -19,8 +15,11 @@ import {
   fetchRetention,
   fetchSecurityDashboard,
   fetchSecurityEvents,
-} from '@/lib/api/contracts/admin-security.contract';
+} from '@/features/admin/api/contracts/security.contract';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import * as Tabs from '@radix-ui/react-tabs';
+import { useEffect, useState } from 'react';
 
 // PAGE-R025.C06-security-panel — Bloque 18.14 PRD · 10 tabs internos.
 
@@ -43,7 +42,11 @@ export default function AdminSecurityPage() {
 
   return (
     <AdminShell pageTitle="Seguridad y compliance" crumb="R025 · C06">
-      <Tabs.Root value={tab} onValueChange={(v) => setTab(v as never)} className="flex flex-col gap-4">
+      <Tabs.Root
+        value={tab}
+        onValueChange={(v) => setTab(v as never)}
+        className="flex flex-col gap-4"
+      >
         <Tabs.List
           aria-label="Sub-secciones panel seguridad"
           className="flex gap-1 overflow-x-auto rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-1"
@@ -113,13 +116,36 @@ function DashboardTab() {
   if (!data) return <SectionLoading />;
   return (
     <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C06-DashboardTab">
-      <Kpi label="DSR pendientes" value={data.dsrPendingCount} hint="Plazo 30d Art.15-22" tone={data.dsrSlaCriticalCount > 0 ? 'danger' : 'neutral'} />
+      <Kpi
+        label="DSR pendientes"
+        value={data.dsrPendingCount}
+        hint="Plazo 30d Art.15-22"
+        tone={data.dsrSlaCriticalCount > 0 ? 'danger' : 'neutral'}
+      />
       <Kpi label="DSR <7d SLA" value={data.dsrSlaCriticalCount} hint="Críticos" tone="danger" />
-      <Kpi label="Brechas abiertas" value={data.breachesOpenCount} hint={data.breachesWithin72hCount > 0 ? `${data.breachesWithin72hCount} en plazo 72h AEPD` : 'Ninguna en plazo crítico'} tone={data.breachesOpenCount > 0 ? 'danger' : 'neutral'} />
-      <Kpi label="DPAs <60d" value={data.dpaProvidersExpiringSoonCount} hint="Vencimiento próximo" tone={data.dpaProvidersExpiringSoonCount > 0 ? 'warning' : 'neutral'} />
+      <Kpi
+        label="Brechas abiertas"
+        value={data.breachesOpenCount}
+        hint={
+          data.breachesWithin72hCount > 0
+            ? `${data.breachesWithin72hCount} en plazo 72h AEPD`
+            : 'Ninguna en plazo crítico'
+        }
+        tone={data.breachesOpenCount > 0 ? 'danger' : 'neutral'}
+      />
+      <Kpi
+        label="DPAs <60d"
+        value={data.dpaProvidersExpiringSoonCount}
+        hint="Vencimiento próximo"
+        tone={data.dpaProvidersExpiringSoonCount > 0 ? 'warning' : 'neutral'}
+      />
       <Kpi label="Alertas CRITICAL 24h" value={data.alertsCriticalLast24hCount} tone="danger" />
       <Kpi label="Alertas HIGH 24h" value={data.alertsHighLast24hCount} tone="warning" />
-      <Kpi label="Categorías purga pendiente" value={data.retentionPurgePendingCategories} tone={data.retentionPurgePendingCategories > 0 ? 'warning' : 'neutral'} />
+      <Kpi
+        label="Categorías purga pendiente"
+        value={data.retentionPurgePendingCategories}
+        tone={data.retentionPurgePendingCategories > 0 ? 'warning' : 'neutral'}
+      />
     </div>
   );
 }
@@ -170,8 +196,7 @@ function AuditPlaceholder() {
         >
           /admin/audit
         </a>{' '}
-        (R025.C05). Esta tab existe en el panel para descubribilidad pero re-usa la
-        misma vista.
+        (R025.C05). Esta tab existe en el panel para descubribilidad pero re-usa la misma vista.
       </p>
     </SectionPanel>
   );
@@ -200,9 +225,7 @@ function EventsTab() {
                     ? 'color-mix(in srgb, var(--color-primary-deep) 14%, transparent)'
                     : 'color-mix(in srgb, var(--color-primary) 14%, transparent)',
                 color:
-                  e.severity === 'CRITICAL'
-                    ? 'var(--color-primary-deep)'
-                    : 'var(--color-primary)',
+                  e.severity === 'CRITICAL' ? 'var(--color-primary-deep)' : 'var(--color-primary)',
               }}
             >
               {e.severity}
@@ -270,10 +293,7 @@ const BREACH_STAGES = [
 function BreachTimeline({ status }: { status: BreachItem['status'] }) {
   const idx = BREACH_STAGES.findIndex((s) => s.id === status);
   return (
-    <ol
-      className="mt-3 flex items-center gap-1"
-      data-component-id="CMP-R025.C06-BreachTimeline"
-    >
+    <ol className="mt-3 flex items-center gap-1" data-component-id="CMP-R025.C06-BreachTimeline">
       {BREACH_STAGES.map((s, i) => {
         const reached = i <= idx;
         return (
@@ -287,14 +307,18 @@ function BreachTimeline({ status }: { status: BreachItem['status'] }) {
             >
               {i + 1}
             </div>
-            <span className="hidden font-mono text-[10px] uppercase tracking-[0.06em] md:block" style={{ color: reached ? 'var(--color-text)' : 'var(--color-text-faint)' }}>
+            <span
+              className="hidden font-mono text-[10px] uppercase tracking-[0.06em] md:block"
+              style={{ color: reached ? 'var(--color-text)' : 'var(--color-text-faint)' }}
+            >
               {s.label}
             </span>
             {i < BREACH_STAGES.length - 1 && (
               <span
                 className="h-[2px] flex-1 rounded-full"
                 style={{
-                  background: reached && i < idx ? 'var(--color-primary)' : 'var(--color-border-soft)',
+                  background:
+                    reached && i < idx ? 'var(--color-primary)' : 'var(--color-border-soft)',
                 }}
               />
             )}
@@ -329,7 +353,10 @@ function SlaBadge({ seconds }: { seconds: number }) {
     );
   }
   const h = Math.floor(seconds / 3600);
-  const tone = h < 24 ? 'text-[color:var(--color-primary-deep)] font-bold' : 'text-[color:var(--color-text-muted)]';
+  const tone =
+    h < 24
+      ? 'text-[color:var(--color-primary-deep)] font-bold'
+      : 'text-[color:var(--color-text-muted)]';
   return <span className={cn('font-mono text-[10.5px]', tone)}>{h}h restantes plazo AEPD</span>;
 }
 
@@ -341,10 +368,7 @@ function DsrTab() {
     void fetchDsrRequests().then(setData);
   }, []);
   return (
-    <SectionPanel
-      title="Solicitudes DSR"
-      subtitle="Workflow Art.15-22 RGPD · SLA 30 días"
-    >
+    <SectionPanel title="Solicitudes DSR" subtitle="Workflow Art.15-22 RGPD · SLA 30 días">
       <ul className="flex flex-col gap-2" data-component-id="CMP-R025.C06-DsrList">
         {data.map((r) => (
           <li
@@ -368,10 +392,19 @@ function DsrTab() {
 
 function DsrSlaBadge({ seconds }: { seconds: number }) {
   if (seconds <= 0) {
-    return <span className="font-mono text-[10.5px] font-bold text-[color:var(--color-primary-deep)]">SLA vencido</span>;
+    return (
+      <span className="font-mono text-[10.5px] font-bold text-[color:var(--color-primary-deep)]">
+        SLA vencido
+      </span>
+    );
   }
   const days = Math.floor(seconds / (24 * 3600));
-  const tone = days < 7 ? 'text-[color:var(--color-primary-deep)] font-bold' : days < 14 ? 'text-[color:var(--color-primary)]' : 'text-[color:var(--color-text-muted)]';
+  const tone =
+    days < 7
+      ? 'text-[color:var(--color-primary-deep)] font-bold'
+      : days < 14
+        ? 'text-[color:var(--color-primary)]'
+        : 'text-[color:var(--color-text-muted)]';
   return <span className={cn('font-mono text-[10.5px]', tone)}>{days}d restantes</span>;
 }
 
@@ -383,7 +416,10 @@ function RetentionTab() {
     void fetchRetention().then(setData);
   }, []);
   return (
-    <SectionPanel title="Retención de datos" subtitle="Hot 90d · Cold 7 años · purga manual super_admin">
+    <SectionPanel
+      title="Retención de datos"
+      subtitle="Hot 90d · Cold 7 años · purga manual super_admin"
+    >
       <table className="w-full text-[12px]" data-component-id="CMP-R025.C06-RetentionTable">
         <thead className="bg-[color:var(--color-surface-muted)]">
           <tr>
@@ -420,7 +456,14 @@ function RetentionTab() {
               <td className="px-3 py-2 text-right font-mono text-[10.5px] tabular-nums">
                 {r.currentVolumeRecords.toLocaleString('es-ES')} ({r.currentVolumeMb} MB)
               </td>
-              <td className="px-3 py-2 text-right font-mono text-[10.5px] tabular-nums" style={{ color: r.pendingPurgeRecords > 0 ? 'var(--color-primary)' : 'var(--color-text-muted)', fontWeight: r.pendingPurgeRecords > 0 ? 600 : 400 }}>
+              <td
+                className="px-3 py-2 text-right font-mono text-[10.5px] tabular-nums"
+                style={{
+                  color:
+                    r.pendingPurgeRecords > 0 ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                  fontWeight: r.pendingPurgeRecords > 0 ? 600 : 400,
+                }}
+              >
                 {r.pendingPurgeRecords.toLocaleString('es-ES')}
               </td>
               <td className="px-3 py-2 text-right font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
@@ -448,16 +491,29 @@ function RateLimitsTab() {
       <table className="w-full text-[12px]" data-component-id="CMP-R025.C06-RateLimitsTable">
         <thead className="bg-[color:var(--color-surface-muted)]">
           <tr>
-            <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em]">Endpoint</th>
-            <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em]">Method</th>
-            <th className="px-3 py-2 text-right font-mono text-[9.5px] uppercase tracking-[0.12em]">Limit</th>
-            <th className="px-3 py-2 text-right font-mono text-[9.5px] uppercase tracking-[0.12em]">Ventana</th>
-            <th className="px-3 py-2 text-right font-mono text-[9.5px] uppercase tracking-[0.12em]">Violations 24h</th>
+            <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em]">
+              Endpoint
+            </th>
+            <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em]">
+              Method
+            </th>
+            <th className="px-3 py-2 text-right font-mono text-[9.5px] uppercase tracking-[0.12em]">
+              Limit
+            </th>
+            <th className="px-3 py-2 text-right font-mono text-[9.5px] uppercase tracking-[0.12em]">
+              Ventana
+            </th>
+            <th className="px-3 py-2 text-right font-mono text-[9.5px] uppercase tracking-[0.12em]">
+              Violations 24h
+            </th>
           </tr>
         </thead>
         <tbody>
           {data.map((r) => (
-            <tr key={`${r.method}-${r.endpoint}`} className="border-t border-[color:var(--color-border-soft)]">
+            <tr
+              key={`${r.method}-${r.endpoint}`}
+              className="border-t border-[color:var(--color-border-soft)]"
+            >
               <td className="px-3 py-2 font-mono text-[11px]">{r.endpoint}</td>
               <td className="px-3 py-2 font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
                 {r.method}
@@ -468,7 +524,14 @@ function RateLimitsTab() {
               <td className="px-3 py-2 text-right font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
                 {r.windowSeconds}s
               </td>
-              <td className="px-3 py-2 text-right font-mono text-[10.5px] tabular-nums" style={{ color: r.violationsLast24h > 5 ? 'var(--color-primary)' : 'var(--color-text-muted)', fontWeight: r.violationsLast24h > 5 ? 600 : 400 }}>
+              <td
+                className="px-3 py-2 text-right font-mono text-[10.5px] tabular-nums"
+                style={{
+                  color:
+                    r.violationsLast24h > 5 ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                  fontWeight: r.violationsLast24h > 5 ? 600 : 400,
+                }}
+              >
                 {r.violationsLast24h}
               </td>
             </tr>
@@ -487,7 +550,10 @@ function DpaTab() {
     void fetchDpaProviders().then(setData);
   }, []);
   return (
-    <SectionPanel title="DPA Proveedores" subtitle="Acuerdos Encargados de Tratamiento · alertas <60d">
+    <SectionPanel
+      title="DPA Proveedores"
+      subtitle="Acuerdos Encargados de Tratamiento · alertas <60d"
+    >
       <ul className="grid grid-cols-2 gap-2" data-component-id="CMP-R025.C06-DpaList">
         {data.map((d) => (
           <li
@@ -504,9 +570,7 @@ function DpaTab() {
               className="font-mono text-[11px] tabular-nums"
               style={{
                 color:
-                  d.daysUntilExpiry < 60
-                    ? 'var(--color-primary-deep)'
-                    : 'var(--color-text-muted)',
+                  d.daysUntilExpiry < 60 ? 'var(--color-primary-deep)' : 'var(--color-text-muted)',
                 fontWeight: d.daysUntilExpiry < 60 ? 700 : 400,
               }}
             >
@@ -569,11 +633,10 @@ function ConfigTab() {
       subtitle="super_admin only · gestión rol compliance_officer + DPO contact"
     >
       <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-4 text-[12.5px] text-[color:var(--color-text-muted)]">
-        Asignación de rol <strong>compliance_officer</strong>, configuración de
-        umbrales de alertas, contacto DPO y políticas de retención. Implementación
-        completa requiere endpoint{' '}
-        <code className="font-mono">PUT /admin/security/config</code> que se cabela con
-        backend en EJ-18.
+        Asignación de rol <strong>compliance_officer</strong>, configuración de umbrales de alertas,
+        contacto DPO y políticas de retención. Implementación completa requiere endpoint{' '}
+        <code className="font-mono">PUT /admin/security/config</code> que se cabela con backend en
+        EJ-18.
       </div>
     </SectionPanel>
   );

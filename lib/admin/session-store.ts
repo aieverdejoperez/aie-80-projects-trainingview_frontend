@@ -20,9 +20,7 @@ type AdminSessionState = {
 
 function readCookie(name: string): string | undefined {
   if (typeof document === 'undefined') return undefined;
-  const m = document.cookie
-    .split('; ')
-    .find((c) => c.startsWith(`${name}=`));
+  const m = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`));
   return m ? m.split('=').slice(1).join('=') : undefined;
 }
 
@@ -30,14 +28,16 @@ function writeCookie(name: string, value: string, maxAgeSeconds: number) {
   if (typeof document === 'undefined') return;
   const path = '/admin';
   // Secure flag cuando HTTPS · evita downgrade en staging/prod (R025 EJ-17 audit P1).
-  const secure = typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
+  const secure =
+    typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
   document.cookie = `${name}=${value}; path=${path}; max-age=${maxAgeSeconds}; samesite=lax${secure}`;
 }
 
 function clearCookie(name: string) {
   if (typeof document === 'undefined') return;
   const path = '/admin';
-  const secure = typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
+  const secure =
+    typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
   document.cookie = `${name}=; path=${path}; max-age=0; samesite=lax${secure}`;
 }
 

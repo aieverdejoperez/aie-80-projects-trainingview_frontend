@@ -6,18 +6,12 @@
 //   2. Body opcional con detail · steps · groups · preview (visualización).
 // Tokens-only.
 
-import {
-  ChevronDown,
-  Copy,
-  GripVertical,
-  MoreHorizontal,
-  Trash2,
-} from 'lucide-react';
-import * as Popover from '@radix-ui/react-popover';
-import { useMemo } from 'react';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { SessionBlock, V6ExerciseNode } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
+import * as Popover from '@radix-ui/react-popover';
+import { ChevronDown, Copy, GripVertical, MoreHorizontal, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
 import { BlockHeaderRow, SessionBlockTree } from './session-block-tree';
 
 const KIND_LABEL: Record<SessionBlock['kind'], string> = {
@@ -29,7 +23,10 @@ const KIND_LABEL: Record<SessionBlock['kind'], string> = {
   notes: 'Resumen',
 };
 
-const TONE_VAR: Record<NonNullable<NonNullable<SessionBlock['preview']>['bars']>[number]['tone'] & string, string> = {
+const TONE_VAR: Record<
+  NonNullable<NonNullable<SessionBlock['preview']>['bars']>[number]['tone'] & string,
+  string
+> = {
   primary: 'var(--color-primary)',
   accent: 'var(--color-accent)',
   warn: 'var(--color-warn)',
@@ -191,7 +188,10 @@ export function SessionBlockCard({ block, index, total }: Props) {
           className="flex h-7 w-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)] active:scale-[0.92]"
         >
           <ChevronDown
-            className={cn('h-4 w-4 transition-transform duration-200', block.expanded && 'rotate-180')}
+            className={cn(
+              'h-4 w-4 transition-transform duration-200',
+              block.expanded && 'rotate-180',
+            )}
             aria-hidden
           />
         </button>
@@ -203,9 +203,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
           id={`block-body-${block.id}`}
           className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-4 py-3"
         >
-          {bodyNodes.length > 0 && (
-            <SessionBlockTree blockId={block.id} nodes={bodyNodes} />
-          )}
+          {bodyNodes.length > 0 && <SessionBlockTree blockId={block.id} nodes={bodyNodes} />}
 
           {!block.nodes && block.detail && (
             <p className="text-[12.5px] text-[color:var(--color-text)] leading-relaxed font-mono">

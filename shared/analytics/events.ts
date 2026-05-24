@@ -6,15 +6,15 @@
 // Naming convention: `<domain>.<feature>.<action>` (lowercase, dot-separated).
 // Documented in shared/design/DESIGN.md §10.
 
-import type { EventCategory } from './consent'
+import type { EventCategory } from './consent';
 
 interface EventSpec {
   /** Consent bucket the event falls under. */
-  category: EventCategory
+  category: EventCategory;
   /** Free-text description for the analytics dashboard. */
-  description: string
+  description: string;
   /** Optional schema of allowed `eventProps` keys (informational; not enforced at runtime yet). */
-  props?: Record<string, string | readonly string[]>
+  props?: Record<string, string | readonly string[]>;
 }
 
 export const Events = {
@@ -28,11 +28,19 @@ export const Events = {
   'auth.login.error': {
     category: 'necessary',
     description: 'Login failed.',
-    props: { reason: ['invalid_credentials', 'account_blocked', 'too_many_attempts', 'captcha_required'] },
+    props: {
+      reason: ['invalid_credentials', 'account_blocked', 'too_many_attempts', 'captcha_required'],
+    },
   },
-  'auth.register.submit': { category: 'analytics', description: 'User submitted the registration form.' },
+  'auth.register.submit': {
+    category: 'analytics',
+    description: 'User submitted the registration form.',
+  },
   'auth.register.success': { category: 'analytics', description: 'Registration succeeded.' },
-  'auth.magic_link.send': { category: 'analytics', description: 'User requested a magic-link email.' },
+  'auth.magic_link.send': {
+    category: 'analytics',
+    description: 'User requested a magic-link email.',
+  },
   'auth.sso.start': {
     category: 'analytics',
     description: 'User initiated an SSO login.',
@@ -41,12 +49,21 @@ export const Events = {
   'auth.2fa.verify': { category: 'necessary', description: '2FA TOTP code verified.' },
   'auth.2fa.recovery': { category: 'necessary', description: '2FA recovery code used.' },
   'auth.password.change': { category: 'necessary', description: 'User changed their password.' },
-  'auth.password.recovery': { category: 'necessary', description: 'User requested password recovery.' },
+  'auth.password.recovery': {
+    category: 'necessary',
+    description: 'User requested password recovery.',
+  },
   'auth.logout': { category: 'necessary', description: 'User logged out.' },
 
   // ── Landing / marketing ─────────────────────────────────────────────
-  'landing.hero.cta.primary.click': { category: 'marketing', description: 'Hero primary CTA clicked.' },
-  'landing.hero.cta.secondary.click': { category: 'marketing', description: 'Hero secondary CTA clicked.' },
+  'landing.hero.cta.primary.click': {
+    category: 'marketing',
+    description: 'Hero primary CTA clicked.',
+  },
+  'landing.hero.cta.secondary.click': {
+    category: 'marketing',
+    description: 'Hero secondary CTA clicked.',
+  },
   'landing.pricing.plan.select': {
     category: 'marketing',
     description: 'A pricing plan card was clicked.',
@@ -70,8 +87,14 @@ export const Events = {
   'landing.faq.expand': { category: 'analytics', description: 'A FAQ entry was expanded.' },
 
   // ── Onboarding ──────────────────────────────────────────────────────
-  'onboarding.step.next': { category: 'analytics', description: 'User advanced to the next onboarding step.' },
-  'onboarding.step.skip': { category: 'analytics', description: 'User skipped an onboarding step.' },
+  'onboarding.step.next': {
+    category: 'analytics',
+    description: 'User advanced to the next onboarding step.',
+  },
+  'onboarding.step.skip': {
+    category: 'analytics',
+    description: 'User skipped an onboarding step.',
+  },
   'onboarding.complete': { category: 'analytics', description: 'Onboarding completed.' },
 
   // ── Account / settings ──────────────────────────────────────────────
@@ -81,8 +104,14 @@ export const Events = {
     description: 'A privacy toggle was switched.',
     props: { field: 'string' },
   },
-  'settings.notifications.update': { category: 'analytics', description: 'Notification preferences updated.' },
-  'settings.preferences.update': { category: 'analytics', description: 'User preferences updated.' },
+  'settings.notifications.update': {
+    category: 'analytics',
+    description: 'Notification preferences updated.',
+  },
+  'settings.preferences.update': {
+    category: 'analytics',
+    description: 'User preferences updated.',
+  },
   'settings.subscription.pause': { category: 'analytics', description: 'Subscription paused.' },
   'settings.subscription.cancel': { category: 'analytics', description: 'Subscription canceled.' },
   'settings.integration.connect': {
@@ -90,16 +119,40 @@ export const Events = {
     description: 'External integration connected.',
     props: { provider: ['garmin', 'strava', 'apple_health', 'google_fit', 'polar', 'wahoo'] },
   },
-  'settings.integration.disconnect': { category: 'analytics', description: 'External integration disconnected.' },
-  'settings.data.export.request': { category: 'necessary', description: 'GDPR data export requested.' },
-  'settings.account.delete.request': { category: 'necessary', description: 'Account deletion requested.' },
+  'settings.integration.disconnect': {
+    category: 'analytics',
+    description: 'External integration disconnected.',
+  },
+  'settings.data.export.request': {
+    category: 'necessary',
+    description: 'GDPR data export requested.',
+  },
+  'settings.account.delete.request': {
+    category: 'necessary',
+    description: 'Account deletion requested.',
+  },
 
   // ── Planning ────────────────────────────────────────────────────────
-  'planning.session.create': { category: 'analytics', description: 'A training session was created.' },
-  'planning.session.duplicate': { category: 'analytics', description: 'A training session was duplicated.' },
-  'planning.session.delete': { category: 'analytics', description: 'A training session was deleted.' },
-  'planning.season.create': { category: 'analytics', description: 'A new season plan was created.' },
-  'planning.calendar.drag': { category: 'analytics', description: 'A session was dragged on the calendar.' },
+  'planning.session.create': {
+    category: 'analytics',
+    description: 'A training session was created.',
+  },
+  'planning.session.duplicate': {
+    category: 'analytics',
+    description: 'A training session was duplicated.',
+  },
+  'planning.session.delete': {
+    category: 'analytics',
+    description: 'A training session was deleted.',
+  },
+  'planning.season.create': {
+    category: 'analytics',
+    description: 'A new season plan was created.',
+  },
+  'planning.calendar.drag': {
+    category: 'analytics',
+    description: 'A session was dragged on the calendar.',
+  },
 
   // ── Social training ─────────────────────────────────────────────────
   'social.follow': { category: 'analytics', description: 'User followed another user.' },
@@ -109,13 +162,25 @@ export const Events = {
 
   // ── Marketplace / commerce ──────────────────────────────────────────
   'marketplace.product.view': { category: 'marketing', description: 'Marketplace product viewed.' },
-  'marketplace.product.purchase': { category: 'marketing', description: 'Marketplace product purchased.' },
+  'marketplace.product.purchase': {
+    category: 'marketing',
+    description: 'Marketplace product purchased.',
+  },
 
   // ── Backoffice ──────────────────────────────────────────────────────
   'backoffice.user.suspend': { category: 'necessary', description: 'Operator suspended a user.' },
-  'backoffice.user.reactivate': { category: 'necessary', description: 'Operator reactivated a user.' },
-  'backoffice.moderation.decide': { category: 'necessary', description: 'Operator resolved a moderation item.' },
-  'backoffice.impersonate.start': { category: 'necessary', description: 'Operator started impersonation.' },
+  'backoffice.user.reactivate': {
+    category: 'necessary',
+    description: 'Operator reactivated a user.',
+  },
+  'backoffice.moderation.decide': {
+    category: 'necessary',
+    description: 'Operator resolved a moderation item.',
+  },
+  'backoffice.impersonate.start': {
+    category: 'necessary',
+    description: 'Operator started impersonation.',
+  },
 
   // ── Navigation (used by SidebarNav, BreadCrumb, etc.) ───────────────
   'nav.sidebar.item.click': {
@@ -124,12 +189,12 @@ export const Events = {
     props: { target: 'string' },
   },
   'nav.cmd.open': { category: 'analytics', description: 'Command palette opened.' },
-} as const satisfies Record<string, EventSpec>
+} as const satisfies Record<string, EventSpec>;
 
-export type EventId = keyof typeof Events
-export type { EventSpec }
+export type EventId = keyof typeof Events;
+export type { EventSpec };
 
 /** Runtime lookup — returns `undefined` if the id is not registered. */
 export function eventSpec(id: EventId): EventSpec {
-  return Events[id]
+  return Events[id];
 }

@@ -3,7 +3,7 @@
 import type {
   ModerationItem,
   ModerationSeverity,
-} from '@/lib/api/contracts/admin-moderation.contract';
+} from '@/features/admin/api/contracts/moderation.contract';
 
 function seedRand(seed: number) {
   let s = seed;

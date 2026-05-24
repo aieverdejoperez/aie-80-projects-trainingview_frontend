@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Tests laboratorio: VO2max, FTP, lactato, escalonado."
       icon="test"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R020-Test',
-      ]}
+      artifacts={['PAGE-R020-Test']}
     />
   );
 }

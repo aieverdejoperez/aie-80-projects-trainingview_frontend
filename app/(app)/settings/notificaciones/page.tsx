@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Email, push, SMS (Twilio 10/dia), WhatsApp."
       icon="bell"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R049-Notifs',
-      ]}
+      artifacts={['PAGE-R049-Notifs']}
     />
   );
 }

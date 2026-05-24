@@ -1,21 +1,25 @@
 // Spinner — used by Button when loading. Pure SVG, no JS animation.
 // Sizes map to the Button size scale.
 
-import { cn } from '@/shared/utils/cn'
+import { cn } from '@/shared/utils/cn';
 
 interface SpinnerProps {
-  size?: 'sm' | 'md' | 'lg'
-  className?: string
-  'aria-label'?: string
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+  'aria-label'?: string;
 }
 
 const sizeMap: Record<NonNullable<SpinnerProps['size']>, string> = {
   sm: 'h-4 w-4',
   md: 'h-5 w-5',
   lg: 'h-6 w-6',
-}
+};
 
-export function Spinner({ size = 'md', className, 'aria-label': ariaLabel = 'Cargando' }: SpinnerProps) {
+export function Spinner({
+  size = 'md',
+  className,
+  'aria-label': ariaLabel = 'Cargando',
+}: SpinnerProps) {
   return (
     <svg
       className={cn('animate-spin', sizeMap[size], className)}
@@ -33,5 +37,5 @@ export function Spinner({ size = 'md', className, 'aria-label': ariaLabel = 'Car
         fill="none"
       />
     </svg>
-  )
+  );
 }

@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Trainer, cinta, Concept2, ergometros."
       icon="indoor"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R019-Indoor',
-      ]}
+      artifacts={['PAGE-R019-Indoor']}
     />
   );
 }

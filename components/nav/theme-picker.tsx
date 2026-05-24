@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import {
-  applyTheme,
-  getStoredTheme,
   TV_THEMES,
   TV_THEME_CATEGORIES,
   type TvTheme,
+  applyTheme,
+  getStoredTheme,
 } from '@/lib/theme/themes';
+import { useEffect, useRef, useState } from 'react';
 
 // CMP-R06-FLOAT-ThemePicker — grid 19 themes (4 cols × 5 rows). Cada tile renderiza una
 // preview real del tema (primary, accent, surface, sombras) y aplica TODOS los tokens
@@ -204,10 +204,7 @@ function ThemeTile({
         style={{ background: theme.surface }}
       >
         {/* Banda primary (top) */}
-        <div
-          className="absolute inset-x-0 top-0 h-[14px]"
-          style={{ background: theme.primary }}
-        />
+        <div className="absolute inset-x-0 top-0 h-[14px]" style={{ background: theme.primary }} />
         {/* Linea acento */}
         <div
           className="absolute left-0 right-0 top-[14px] h-[3px]"
@@ -234,7 +231,16 @@ function ThemeTile({
             style={{ background: theme.primary }}
             aria-hidden="true"
           >
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              width="10"
+              height="10"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <polyline points="20 6 9 17 4 12" />
             </svg>
           </span>

@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="KPIs MRR, churn, retencion, NPS."
       icon="dashboard"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R029-BizDashboard',
-      ]}
+      artifacts={['PAGE-R029-BizDashboard']}
     />
   );
 }

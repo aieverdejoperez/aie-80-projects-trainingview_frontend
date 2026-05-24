@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { FeatureBlock } from '@/components/marketing/feature-block';
+import Link from 'next/link';
 
 // PAGE-R001.C003-features-default — réplica fiel del Figma 8454:14.
 // Hero + 6 FeatureBlock alternados + CTA final.
@@ -18,8 +18,7 @@ const FEATURES = [
     direction: 'text-left' as const,
     eyebrow: 'SIKU AI',
     title: 'IA generativa nativa para entrenamiento',
-    body:
-      'Genera sesiones estructuradas a partir de lenguaje natural. SIKU entiende periodización, zonas de intensidad, notación técnica y especificidades de cada deporte. Crea bloques en segundos, ajusta cargas según tu CTL/ATL/TSB y propone progresiones inteligentes.',
+    body: 'Genera sesiones estructuradas a partir de lenguaje natural. SIKU entiende periodización, zonas de intensidad, notación técnica y especificidades de cada deporte. Crea bloques en segundos, ajusta cargas según tu CTL/ATL/TSB y propone progresiones inteligentes.',
     bullets: [
       'Lenguaje natural ES/EN/CA',
       'Comprende todas las zonas',
@@ -34,8 +33,7 @@ const FEATURES = [
     direction: 'visual-left' as const,
     eyebrow: 'Calendario inteligente',
     title: 'Planifica, registra y visualiza',
-    body:
-      'Vista semanal, mensual y de macrociclo. Drag-and-drop entre días. Sincronización automática con Garmin Connect y Strava. Edición rápida de sesiones, comentarios contextuales y alertas inteligentes de carga.',
+    body: 'Vista semanal, mensual y de macrociclo. Drag-and-drop entre días. Sincronización automática con Garmin Connect y Strava. Edición rápida de sesiones, comentarios contextuales y alertas inteligentes de carga.',
     bullets: [
       'Vista S/M/Macro flexible',
       'Sync bidireccional Garmin/Strava',
@@ -50,8 +48,7 @@ const FEATURES = [
     direction: 'text-left' as const,
     eyebrow: 'Performance Analytics',
     title: 'Toda la telemetría que necesitas',
-    body:
-      'CTL · ATL · TSB · ACWR · PRs por deporte. Gráficas interactivas. Comparativas semana/mes/año. Detección automática de PR. Análisis de tendencia y alertas de sobrecarga.',
+    body: 'CTL · ATL · TSB · ACWR · PRs por deporte. Gráficas interactivas. Comparativas semana/mes/año. Detección automática de PR. Análisis de tendencia y alertas de sobrecarga.',
     bullets: [
       'CTL/ATL/TSB en tiempo real',
       'PRs automáticos por deporte',
@@ -66,8 +63,7 @@ const FEATURES = [
     direction: 'visual-left' as const,
     eyebrow: 'Train-Link Marketplace',
     title: 'Marketplace profesional integrado',
-    body:
-      'Encuentra entrenadores, fisios, nutricionistas, psicólogos, podólogos certificados. Filtra por especialidad, ubicación y precio. Pagos seguros con Stripe Connect. Comisión 5%.',
+    body: 'Encuentra entrenadores, fisios, nutricionistas, psicólogos, podólogos certificados. Filtra por especialidad, ubicación y precio. Pagos seguros con Stripe Connect. Comisión 5%.',
     bullets: [
       'Profesionales verificados (KYC)',
       'Filtros avanzados',
@@ -82,8 +78,7 @@ const FEATURES = [
     direction: 'text-left' as const,
     eyebrow: 'Red social deportiva',
     title: 'Comunidad sin ruido',
-    body:
-      'Comparte rutas, logros y entrenamientos. Sigue a otros atletas, comenta, da kudos. Grupos públicos y privados. Sin algoritmo de engagement adictivo: solo deporte.',
+    body: 'Comparte rutas, logros y entrenamientos. Sigue a otros atletas, comenta, da kudos. Grupos públicos y privados. Sin algoritmo de engagement adictivo: solo deporte.',
     bullets: [
       'Feed cronológico (sin algoritmo)',
       'Grupos públicos y privados',
@@ -98,8 +93,7 @@ const FEATURES = [
     direction: 'visual-left' as const,
     eyebrow: 'Multi-deporte real',
     title: '8 deportes desde el día 1',
-    body:
-      'Modelo de datos unificado. Métricas específicas por deporte (potencia, swolf, vert). Exportación FIT estándar. Integración nativa con Garmin, Strava, Apple Health, Zwift, Elitechip.',
+    body: 'Modelo de datos unificado. Métricas específicas por deporte (potencia, swolf, vert). Exportación FIT estándar. Integración nativa con Garmin, Strava, Apple Health, Zwift, Elitechip.',
     bullets: [
       '8 deportes al lanzamiento',
       'Métricas específicas por deporte',

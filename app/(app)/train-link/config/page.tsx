@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Tarifas, disponibilidad, payment methods."
       icon="cog"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R041-TLConfig',
-      ]}
+      artifacts={['PAGE-R041-TLConfig']}
     />
   );
 }

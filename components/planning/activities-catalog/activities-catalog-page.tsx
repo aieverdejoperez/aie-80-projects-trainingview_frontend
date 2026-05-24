@@ -28,8 +28,8 @@ const ACTIVITY_COLOR_BY_ID: ReadonlyMap<string, string> = (() => {
   const out = new Map<string, string>();
   CATALOG_ACTIVITIES.forEach((a, idx) => {
     const hue = (idx * 137.508) % 360;
-    const l = 0.56 + ((idx % 5) * 0.04); // 0.56, 0.60, 0.64, 0.68, 0.72
-    const c = 0.16 + ((idx % 3) * 0.02); // 0.16, 0.18, 0.20
+    const l = 0.56 + (idx % 5) * 0.04; // 0.56, 0.60, 0.64, 0.68, 0.72
+    const c = 0.16 + (idx % 3) * 0.02; // 0.16, 0.18, 0.20
     out.set(a.id, `oklch(${l.toFixed(2)} ${c.toFixed(2)} ${hue.toFixed(1)})`);
   });
   return out;
@@ -65,9 +65,7 @@ export function ActivitiesCatalogPage() {
     if (activeCategory === 'all') {
       return filteredByCategory.filter((s) => s.items.length > 0);
     }
-    return filteredByCategory.filter(
-      (s) => s.cat.id === activeCategory && s.items.length > 0,
-    );
+    return filteredByCategory.filter((s) => s.cat.id === activeCategory && s.items.length > 0);
   }, [filteredByCategory, activeCategory]);
 
   const totalFiltered = visibleSections.reduce((acc, s) => acc + s.items.length, 0);
@@ -287,12 +285,7 @@ function CategorySection({
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {items.map((a) => (
-          <ActivityCard
-            key={a.id}
-            activity={a}
-            highlight={query}
-            returnDate={returnDate}
-          />
+          <ActivityCard key={a.id} activity={a} highlight={query} returnDate={returnDate} />
         ))}
       </div>
     </section>

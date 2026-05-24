@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="XP, niveles, logros, leaderboard."
       icon="game"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R027-Gamification',
-      ]}
+      artifacts={['PAGE-R027-Gamification']}
     />
   );
 }

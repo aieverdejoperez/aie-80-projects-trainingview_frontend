@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { Icon } from '@/components/ui/icon';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type FeatureFlag,
   fetchFeatureFlags,
   patchFeatureFlag,
-} from '@/lib/api/contracts/admin-feature-flags.contract';
+} from '@/features/admin/api/contracts/feature-flags.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useState } from 'react';
 
 // PAGE-R025.C07-feature-flags — CRUD flags + scope + rollout % + kill-switch + history.
 
@@ -40,8 +40,7 @@ export default function AdminFeatureFlagsPage() {
 
   const filtered = flags.filter(
     (f) =>
-      (!scopeFilter || f.scope === scopeFilter) &&
-      (!statusFilter || f.status === statusFilter),
+      (!scopeFilter || f.scope === scopeFilter) && (!statusFilter || f.status === statusFilter),
   );
   const selected = flags.find((f) => f.id === selectedId) ?? null;
 
@@ -137,10 +136,7 @@ function FilterBar({
   loading: boolean;
 }) {
   return (
-    <div
-      className="flex items-center gap-3"
-      data-component-id="CMP-R025.C07-FilterBar"
-    >
+    <div className="flex items-center gap-3" data-component-id="CMP-R025.C07-FilterBar">
       <select
         value={scopeFilter}
         onChange={(e) => setScopeFilter(e.target.value)}
@@ -262,7 +258,10 @@ function FlagDetail({
   }, [flag.id, flag.rolloutPct]);
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto" data-component-id="CMP-R025.C07-FlagDetail">
+    <div
+      className="flex h-full flex-col overflow-y-auto"
+      data-component-id="CMP-R025.C07-FlagDetail"
+    >
       <header className="border-b border-[color:var(--color-border-soft)] px-5 py-3.5">
         <div className="flex items-center gap-2">
           <StatusBadge status={flag.status} />
@@ -361,11 +360,7 @@ function FlagDetail({
           Status
         </h4>
         <div className="flex gap-2">
-          <StatusBtn
-            status="off"
-            current={flag.status}
-            onClick={() => onStatusChange(flag, 'off')}
-          >
+          <StatusBtn status="off" current={flag.status} onClick={() => onStatusChange(flag, 'off')}>
             Off
           </StatusBtn>
           <StatusBtn
@@ -375,11 +370,7 @@ function FlagDetail({
           >
             Staged
           </StatusBtn>
-          <StatusBtn
-            status="on"
-            current={flag.status}
-            onClick={() => onStatusChange(flag, 'on')}
-          >
+          <StatusBtn status="on" current={flag.status} onClick={() => onStatusChange(flag, 'on')}>
             On
           </StatusBtn>
           <button
@@ -399,24 +390,24 @@ function FlagDetail({
         <h4 className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-muted)]">
           Historial
         </h4>
-        <ol
-          className="flex flex-col gap-2 text-[12px]"
-          data-component-id="CMP-R025.C07-History"
-        >
-          {flag.history.slice().reverse().map((h, i) => (
-            <li
-              // biome-ignore lint/suspicious/noArrayIndexKey: history index estable
-              key={i}
-              className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-1.5"
-            >
-              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-[color:var(--color-text-faint)]">
-                <span>{new Date(h.at).toLocaleString('es-ES')}</span>
-                <span>·</span>
-                <span>{h.actor}</span>
-              </div>
-              <div className="mt-0.5 text-[12px] text-[color:var(--color-text)]">{h.change}</div>
-            </li>
-          ))}
+        <ol className="flex flex-col gap-2 text-[12px]" data-component-id="CMP-R025.C07-History">
+          {flag.history
+            .slice()
+            .reverse()
+            .map((h, i) => (
+              <li
+                // biome-ignore lint/suspicious/noArrayIndexKey: history index estable
+                key={i}
+                className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-1.5"
+              >
+                <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-[color:var(--color-text-faint)]">
+                  <span>{new Date(h.at).toLocaleString('es-ES')}</span>
+                  <span>·</span>
+                  <span>{h.actor}</span>
+                </div>
+                <div className="mt-0.5 text-[12px] text-[color:var(--color-text)]">{h.change}</div>
+              </li>
+            ))}
         </ol>
       </section>
     </div>

@@ -1,21 +1,20 @@
 'use client';
 
-import { CalendarDays, MessageSquare, Plus, Sparkles, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
 import {
   ObjetivosStepSchema,
-  TargetEventSchema,
-  saveOnboardingStep,
   type SportSlug,
+  type TargetEventSchema,
   type TrainingGoal,
-} from '@/lib/api/contracts/onboarding.contract';
+  saveOnboardingStep,
+} from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
-import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
-import { WizardShell } from './wizard-shell';
+import { CalendarDays, MessageSquare, Plus, Sparkles, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import type { z } from 'zod';
+import { WizardShell } from './wizard-shell';
 
 // CMP-R004.C040-OBR-Objetivos — Step 5 objetivos. Variantes:
 // C040 chips multi-select · C041 IA chat refinement · C042 target event form.
@@ -187,12 +186,19 @@ export function StepObjetivos() {
                 className="flex h-9 w-9 items-center justify-center rounded-full"
                 style={{ background: 'var(--color-primary-soft)' }}
               >
-                <CalendarDays size={15} className="text-[color:var(--color-primary)]" aria-hidden="true" />
+                <CalendarDays
+                  size={15}
+                  className="text-[color:var(--color-primary)]"
+                  aria-hidden="true"
+                />
               </span>
               <div className="flex flex-col">
-                <span className="text-[13.5px] font-semibold text-[color:var(--color-text-strong)]">{event.name}</span>
+                <span className="text-[13.5px] font-semibold text-[color:var(--color-text-strong)]">
+                  {event.name}
+                </span>
                 <span className="text-[11.5px] text-[color:var(--color-text-muted)]">
-                  {event.date} · {t.deportes.sport_labels[event.sport]} {event.distance_km ? `· ${event.distance_km} km` : ''}
+                  {event.date} · {t.deportes.sport_labels[event.sport]}{' '}
+                  {event.distance_km ? `· ${event.distance_km} km` : ''}
                 </span>
               </div>
             </div>
@@ -241,7 +247,10 @@ export function StepObjetivos() {
         data-figma-frame="R004.C041"
       >
         <div className="mb-2 flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--color-accent)]" aria-hidden="true">
+          <span
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--color-accent)]"
+            aria-hidden="true"
+          >
             <Sparkles size={12} className="text-white" />
           </span>
           <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
@@ -324,12 +333,16 @@ function EventForm({ initial, sports, sportLabels, labels, onCancel, onSave }: E
           className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[13px] focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
         >
           {sports.map((s) => (
-            <option key={s} value={s}>{sportLabels[s]}</option>
+            <option key={s} value={s}>
+              {sportLabels[s]}
+            </option>
           ))}
         </select>
       </label>
       <label className="flex flex-col gap-1 text-[12px]">
-        <span className="font-semibold text-[color:var(--color-text-strong)]">{labels.distance}</span>
+        <span className="font-semibold text-[color:var(--color-text-strong)]">
+          {labels.distance}
+        </span>
         <input
           type="number"
           min={0}

@@ -12,10 +12,7 @@ export default function Page() {
       subtitle="Vista coach: 12 atletas, MRR, plan progress, SIKU scores."
       icon="team"
       phase="Fase 4"
-      artifacts={[
-        'PAGE-R015-MyTeam',
-        'CMP-R015-TEAM-Roster',
-      ]}
+      artifacts={['PAGE-R015-MyTeam', 'CMP-R015-TEAM-Roster']}
     />
   );
 }

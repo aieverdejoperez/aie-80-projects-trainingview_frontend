@@ -5,36 +5,35 @@
 //
 // Spec: shared/design/DESIGN.md §2.4 and §11.
 
-import * as React from 'react'
+import * as React from 'react';
 
-import { cn } from '@/shared/utils/cn'
+import { cn } from '@/shared/utils/cn';
 
-import { Input, type InputProps } from '../primitives/input'
-import { Label } from '../primitives/label'
+import { Input, type InputProps } from '../primitives/input';
+import { Label } from '../primitives/label';
 
 export interface FormFieldProps extends Omit<InputProps, 'id'> {
   /** Unique field id — used for label htmlFor + ARIA description ids. */
-  name: string
+  name: string;
   /** Visible label text. */
-  label: string
+  label: string;
   /** Mark field as required (visual + aria-required). */
-  required?: boolean
+  required?: boolean;
   /** Helper text under the field — hidden when an error is shown. */
-  hint?: string
+  hint?: string;
   /** Error message — when present, the field switches to the error state. */
-  error?: string
+  error?: string;
   /** Wrapper className. */
-  containerClassName?: string
+  containerClassName?: string;
 }
 
 export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(function FormField(
   { name, label, required, hint, error, className, containerClassName, ...inputProps },
   ref,
 ) {
-  const hintId = hint ? `${name}-hint` : undefined
-  const errorId = error ? `${name}-error` : undefined
-  const describedBy =
-    [hintId, errorId].filter(Boolean).join(' ') || inputProps['aria-describedby']
+  const hintId = hint ? `${name}-hint` : undefined;
+  const errorId = error ? `${name}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || inputProps['aria-describedby'];
 
   return (
     <div className={cn('flex flex-col gap-1.5', containerClassName)}>
@@ -57,14 +56,10 @@ export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(func
         </span>
       )}
       {error && (
-        <span
-          id={errorId}
-          role="alert"
-          className="text-xs font-medium text-[var(--color-danger)]"
-        >
+        <span id={errorId} role="alert" className="text-xs font-medium text-[var(--color-danger)]">
           {error}
         </span>
       )}
     </div>
-  )
-})
+  );
+});

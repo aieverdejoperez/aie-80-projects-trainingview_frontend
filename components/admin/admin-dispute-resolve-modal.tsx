@@ -1,9 +1,9 @@
 'use client';
 
-import * as Dialog from '@radix-ui/react-dialog';
-import { useEffect, useId, useMemo, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils/cn';
+import * as Dialog from '@radix-ui/react-dialog';
+import { useEffect, useId, useMemo, useState } from 'react';
 
 // CMP-R025.C04-DisputeResolveModal — slider compensación 0-100% + motivo.
 // Si compensationPct >50% (~ >500€ sobre disputa €1000+) → trigger maker-checker (mock simplification).
@@ -76,9 +76,8 @@ export function AdminDisputeResolveModal({
               Resolver disputa con compensación
             </Dialog.Title>
             <Dialog.Description className="text-[12.5px] leading-relaxed text-[color:var(--color-text-muted)]">
-              Cantidad disputada:{' '}
-              <strong>€{amountEur.toLocaleString('es-ES')}</strong>. Selecciona el porcentaje
-              a compensar al cliente y justifica la resolución.
+              Cantidad disputada: <strong>€{amountEur.toLocaleString('es-ES')}</strong>. Selecciona
+              el porcentaje a compensar al cliente y justifica la resolución.
             </Dialog.Description>
           </div>
 

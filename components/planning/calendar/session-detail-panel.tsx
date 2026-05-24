@@ -80,7 +80,12 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
               className="flex h-9 w-9 items-center justify-center rounded-lg"
               style={{ background: meta.surface, color: meta.color }}
             >
-              <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={17} strokeWidth={2} />
+              <ActivityIcon
+                icon={meta.icon}
+                customSportIcon={meta.customSportIcon}
+                size={17}
+                strokeWidth={2}
+              />
             </span>
             <div className="flex flex-col gap-0.5">
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">

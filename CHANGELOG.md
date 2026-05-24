@@ -18,6 +18,16 @@ Bitácora cronológica de cambios en el frontend. Cada entrada incluye:
 
 ### 2026-05-24 · Carles Siles
 
+- **TV-533** — Eliminados los re-exports legacy de `lib/api/`.
+  - Borrados 21 archivos `lib/api/contracts/*.contract.ts` + 2 `lib/api/queries/*.query.ts` + `lib/api/mocks/handlers.ts`.
+  - 92 importadores reescritos vía sed regex masivo a `@/features/<x>/api/...`.
+  - `lib/api/contracts/auth-admin.contract.ts` (que era un contract real, no shim) movido a `features/admin/api/contracts/` + añadido al barrel.
+  - `lib/api/mocks/browser.ts` ahora combina handlers directo de cada feature (sin barrel intermedio).
+  - Eliminado re-export muerto `AuthCurrentUser` en `features/account/api/contracts/index.ts` (rompía cross-feature import).
+  - Por qué: cierre del refactor TV-526. Cero indirección legacy, cada feature autocontenida.
+
+- **TV-534** — Documentación: añadida sección "Crear un feature nuevo (vertical slice completo)" en `CONTRIBUTING.md` con esqueleto + pasos + reglas + checklist PR. Actualizada tabla "Where things go" con paths canónicos (sin legacy).
+
 - **TV-529** — Migración de mocks MSW al patrón vertical slicing.
   - Movidos `lib/api/mocks/account-handlers.ts` → `features/account/api/mocks/handlers.ts`.
   - Movidos `lib/api/mocks/admin-handlers.ts` + 10 fixtures admin → `features/admin/api/mocks/`.

@@ -1,7 +1,7 @@
 'use client';
 
-import { type ButtonHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils/cn';
+import type { ButtonHTMLAttributes } from 'react';
 
 export type SocialProvider = 'google' | 'apple' | 'microsoft';
 

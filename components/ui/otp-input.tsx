@@ -1,14 +1,14 @@
 'use client';
 
+import { cn } from '@/lib/utils/cn';
 import {
   type ClipboardEvent,
-  forwardRef,
   type KeyboardEvent,
+  forwardRef,
   useEffect,
   useImperativeHandle,
   useRef,
 } from 'react';
-import { cn } from '@/lib/utils/cn';
 
 interface OtpInputProps {
   value: string;
@@ -45,7 +45,10 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(function Otp
   const chars = value.padEnd(length, ' ').split('').slice(0, length);
 
   function updateAt(index: number, char: string) {
-    const next = chars.map((c, i) => (i === index ? char : c)).join('').trim();
+    const next = chars
+      .map((c, i) => (i === index ? char : c))
+      .join('')
+      .trim();
     onChange(next);
     if (next.length === length && onComplete) onComplete(next);
   }
@@ -113,7 +116,8 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(function Otp
           className={cn(
             'h-12 w-11 rounded-lg border bg-[color:var(--color-surface)] text-center font-mono text-[18px] font-semibold outline-none transition',
             'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
-            invalid && 'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)]',
+            invalid &&
+              'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)]',
           )}
         />
       ))}

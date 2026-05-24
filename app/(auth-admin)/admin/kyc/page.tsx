@@ -1,17 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type KycAdmin,
-  type KycCase,
   type KycQueueType,
   fetchKycAdmin,
   postKycDecide,
-} from '@/lib/api/contracts/admin-promo-kyc.contract';
+} from '@/features/admin/api/contracts/promo-kyc.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C15-kyc — Cola KYC/KYB con SLA timer + Veriff/Sumsub iframe + scorecard riesgo + decisión.
 // IDOR-safe: el server enforce ownership · UI solo enseña casos asignados al rol del admin.
@@ -95,11 +94,19 @@ export default function AdminKycPage() {
         {/* Métricas globales */}
         <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C15-Metrics">
           <Metric label="Casos totales" value={`${totalCases}`} />
-          <Metric label="SLA breach (>72h)" value={`${data.slaBreachCount}`} tone={data.slaBreachCount > 0 ? 'danger' : 'neutral'} />
+          <Metric
+            label="SLA breach (>72h)"
+            value={`${data.slaBreachCount}`}
+            tone={data.slaBreachCount > 0 ? 'danger' : 'neutral'}
+          />
           <Metric
             label="High risk"
             value={`${data.cases.filter((c) => c.riskScore.level === 'high').length}`}
-            tone={data.cases.filter((c) => c.riskScore.level === 'high').length > 0 ? 'danger' : 'neutral'}
+            tone={
+              data.cases.filter((c) => c.riskScore.level === 'high').length > 0
+                ? 'danger'
+                : 'neutral'
+            }
           />
           <Metric
             label="Pending"
@@ -138,7 +145,8 @@ export default function AdminKycPage() {
                 <span
                   className="rounded-sm px-1 font-mono text-[9px] tabular-nums"
                   style={{
-                    background: activeQueue === q ? 'rgba(255,255,255,0.2)' : 'var(--color-surface-muted)',
+                    background:
+                      activeQueue === q ? 'rgba(255,255,255,0.2)' : 'var(--color-surface-muted)',
                   }}
                 >
                   {count}
@@ -160,7 +168,8 @@ export default function AdminKycPage() {
               </li>
             )}
             {filteredCases.map((c) => {
-              const slaState = c.ageMs > 72 * 3600000 ? 'red' : c.ageMs > 24 * 3600000 ? 'yellow' : 'green';
+              const slaState =
+                c.ageMs > 72 * 3600000 ? 'red' : c.ageMs > 24 * 3600000 ? 'yellow' : 'green';
               const isSelected = (selected?.id ?? null) === c.id;
               return (
                 <li key={c.id}>
@@ -215,7 +224,11 @@ export default function AdminKycPage() {
                       {selected.userEmail} · case {selected.id}
                     </p>
                   </div>
-                  <RiskBadge level={selected.riskScore.level} score={selected.riskScore.score} large />
+                  <RiskBadge
+                    level={selected.riskScore.level}
+                    score={selected.riskScore.score}
+                    large
+                  />
                 </header>
 
                 {/* Datos extraídos */}
@@ -223,7 +236,10 @@ export default function AdminKycPage() {
                   className="grid grid-cols-2 gap-2 rounded-md bg-[color:var(--color-surface-muted)] p-3"
                   data-component-id="CMP-R025.C15-ExtractedData"
                 >
-                  <Row label="Documento" value={`${selected.extractedData.documentType.toUpperCase()} · ${selected.extractedData.documentNumber}`} />
+                  <Row
+                    label="Documento"
+                    value={`${selected.extractedData.documentType.toUpperCase()} · ${selected.extractedData.documentNumber}`}
+                  />
                   <Row label="País" value={selected.extractedData.country} />
                   <Row label="Fecha nac." value={selected.extractedData.dateOfBirth ?? '—'} />
                   <Row label="Provider" value={selected.provider} />
@@ -289,7 +305,8 @@ export default function AdminKycPage() {
                     {selected.documentUrls.length} documento(s) · {selected.provider}
                   </div>
                   <p className="mt-1">
-                    Iframe Veriff/Sumsub se monta aquí en producción · solo render mock dev (CSP frame-src restringido).
+                    Iframe Veriff/Sumsub se monta aquí en producción · solo render mock dev (CSP
+                    frame-src restringido).
                   </p>
                   <ul className="mt-1.5 space-y-0.5">
                     {selected.documentUrls.map((u, i) => (
@@ -377,7 +394,8 @@ export default function AdminKycPage() {
                   </div>
                 ) : (
                   <div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
-                    Estado actual: <strong>{selected.status}</strong> · cerrado para nuevas decisiones
+                    Estado actual: <strong>{selected.status}</strong> · cerrado para nuevas
+                    decisiones
                   </div>
                 )}
               </>

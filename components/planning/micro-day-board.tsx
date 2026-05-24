@@ -4,11 +4,7 @@
 // Tablero semanal: 7 días en columna como mini-cards. Cada día con sus sesiones inline.
 // Crear sesión inline + editar nombre/duración/intensidad sin abrir modal.
 
-import { format, parseISO } from 'date-fns';
-import { es } from 'date-fns/locale';
-import { Activity, Plus, Trash2, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -17,14 +13,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type {
-  Macrocycle,
-  Mesocycle,
-  Microcycle,
-  Session,
-} from '@/lib/api/contracts/r013.contract';
+import type { Macrocycle, Mesocycle, Microcycle, Session } from '@/features/r013/api/contracts';
 import { usePlanningStore } from '@/lib/data/planning-store';
 import { cn } from '@/lib/utils/cn';
+import { format, parseISO } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { Activity, Plus, Trash2, X } from 'lucide-react';
 
 const SESSION_TYPES: Array<{ value: string; label: string; color: string }> = [
   { value: 'endurance', label: 'Resistencia', color: 'var(--color-sport-running)' },
@@ -87,9 +81,14 @@ export function MicroDayBoard({
             <p className="text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
               {micro.days.length} días
               <span className="mx-1.5 text-[color:var(--color-border)]">·</span>
-              <strong className="font-semibold text-[color:var(--color-text)]">{totalSessions}</strong> sesiones
+              <strong className="font-semibold text-[color:var(--color-text)]">
+                {totalSessions}
+              </strong>{' '}
+              sesiones
               <span className="mx-1.5 text-[color:var(--color-border)]">·</span>
-              <strong className="font-semibold text-[color:var(--color-text)]">{Math.round(totalMin / 60)}h {totalMin % 60}m</strong>
+              <strong className="font-semibold text-[color:var(--color-text)]">
+                {Math.round(totalMin / 60)}h {totalMin % 60}m
+              </strong>
             </p>
           </div>
         </div>
@@ -145,7 +144,7 @@ export function MicroDayBoard({
                 type="button"
                 onClick={() => addSession(macro.id, meso.id, micro.id, day.id)}
                 className="mt-auto inline-flex h-8 items-center justify-center gap-1 rounded-md border border-dashed border-[color:var(--color-border)] text-[11px] font-medium text-[color:var(--color-text-muted)] transition-[border-color,color,background-color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]"
-                aria-label={`Añadir sesión al ${format(date, "EEE d", { locale: es })}`}
+                aria-label={`Añadir sesión al ${format(date, 'EEE d', { locale: es })}`}
               >
                 <Plus className="h-3 w-3" /> Sesión
               </button>
@@ -166,8 +165,7 @@ function SessionCard({
   onUpdate: (patch: Partial<Session>) => void;
   onRemove: () => void;
 }) {
-  const typeMeta =
-    SESSION_TYPES.find((t) => t.value === session.type) ?? SESSION_TYPES[0]!;
+  const typeMeta = SESSION_TYPES.find((t) => t.value === session.type) ?? SESSION_TYPES[0]!;
 
   return (
     <div className="group/sess tv-pop-in relative flex flex-col gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2 transition-[border-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-sm)]">
@@ -194,10 +192,7 @@ function SessionCard({
       </div>
 
       <div className="flex items-center gap-1">
-        <Select
-          value={session.type}
-          onValueChange={(v: string) => onUpdate({ type: v })}
-        >
+        <Select value={session.type} onValueChange={(v: string) => onUpdate({ type: v })}>
           <SelectTrigger className="h-6 flex-1 border-0 bg-[color:var(--color-surface-muted)] px-1.5 text-[10px] [&>svg]:h-3 [&>svg]:w-3">
             <SelectValue />
           </SelectTrigger>
@@ -227,9 +222,7 @@ function SessionCard({
       <div className="flex items-center justify-between">
         <Select
           value={session.intensity}
-          onValueChange={(v: string) =>
-            onUpdate({ intensity: v as Session['intensity'] })
-          }
+          onValueChange={(v: string) => onUpdate({ intensity: v as Session['intensity'] })}
         >
           <SelectTrigger
             aria-label="Intensidad"

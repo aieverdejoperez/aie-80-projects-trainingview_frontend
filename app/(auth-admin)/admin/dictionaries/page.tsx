@@ -1,19 +1,19 @@
 'use client';
 
-import * as Tabs from '@radix-ui/react-tabs';
-import { useEffect, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { Icon } from '@/components/ui/icon';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type DictionaryEntry,
   type DictionaryType,
   dictionaryApproveCustom,
   dictionaryToggleActive,
   fetchDictionary,
-} from '@/lib/api/contracts/admin-dictionaries.contract';
+} from '@/features/admin/api/contracts/dictionaries.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import * as Tabs from '@radix-ui/react-tabs';
+import { useEffect, useState } from 'react';
 
 // PAGE-R025.C08-dictionaries — 8 diccionarios canónicos + moderación user_custom_exercises.
 
@@ -34,7 +34,11 @@ export default function AdminDictionariesPage() {
 
   return (
     <AdminShell pageTitle="Diccionarios deportivos" crumb="R025 · C08">
-      <Tabs.Root value={tab} onValueChange={(v) => setTab(v as DictionaryType)} className="flex flex-col gap-4">
+      <Tabs.Root
+        value={tab}
+        onValueChange={(v) => setTab(v as DictionaryType)}
+        className="flex flex-col gap-4"
+      >
         <Tabs.List
           className="flex flex-wrap gap-1 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-1"
           data-component-id="CMP-R025.C08-TabsList"
@@ -97,8 +101,11 @@ function DictionaryTable({ type }: { type: DictionaryType }) {
     });
   }
 
-  const filtered = entries.filter((e) =>
-    !search || e.name.toLowerCase().includes(search.toLowerCase()) || e.slug.includes(search.toLowerCase()),
+  const filtered = entries.filter(
+    (e) =>
+      !search ||
+      e.name.toLowerCase().includes(search.toLowerCase()) ||
+      e.slug.includes(search.toLowerCase()),
   );
 
   return (
@@ -130,18 +137,31 @@ function DictionaryTable({ type }: { type: DictionaryType }) {
         <table className="w-full text-[12px]" data-component-id={`CMP-R025.C08-Table-${type}`}>
           <thead className="bg-[color:var(--color-surface-muted)]">
             <tr>
-              <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">Nombre</th>
-              <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">Slug</th>
-              <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">Categoría</th>
-              <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">Estado</th>
-              <th className="px-3 py-2 text-right font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">Acciones</th>
+              <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                Nombre
+              </th>
+              <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                Slug
+              </th>
+              <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                Categoría
+              </th>
+              <th className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                Estado
+              </th>
+              <th className="px-3 py-2 text-right font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                Acciones
+              </th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((e) => (
               <tr
                 key={e.id}
-                className={cn('border-t border-[color:var(--color-border-soft)]', !e.isActive && 'opacity-60')}
+                className={cn(
+                  'border-t border-[color:var(--color-border-soft)]',
+                  !e.isActive && 'opacity-60',
+                )}
               >
                 <td className="px-3 py-2 font-semibold text-[color:var(--color-text-strong)]">
                   {e.name}
@@ -179,7 +199,10 @@ function DictionaryTable({ type }: { type: DictionaryType }) {
             ))}
             {filtered.length === 0 && !loading && (
               <tr>
-                <td colSpan={5} className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                <td
+                  colSpan={5}
+                  className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+                >
                   Sin resultados
                 </td>
               </tr>
@@ -221,17 +244,15 @@ function CustomExercisesQueue() {
   }
 
   return (
-    <div
-      className="flex flex-col gap-3"
-      data-component-id="CMP-R025.C08-CustomExercisesQueue"
-    >
+    <div className="flex flex-col gap-3" data-component-id="CMP-R025.C08-CustomExercisesQueue">
       <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3 text-[12.5px]">
         <strong className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--color-primary)]">
           Cola moderación
         </strong>
         <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
-          Ejercicios creados por usuarios marcados <code className="font-mono">visibility=marketplace</code>{' '}
-          requieren aprobación admin antes de ser visibles en el catálogo público (PRD §16.RN-16-006).
+          Ejercicios creados por usuarios marcados{' '}
+          <code className="font-mono">visibility=marketplace</code> requieren aprobación admin antes
+          de ser visibles en el catálogo público (PRD §16.RN-16-006).
         </p>
       </div>
 
@@ -260,9 +281,7 @@ function CustomExercisesQueue() {
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-[12px] text-[color:var(--color-text)]">
-                  {e.description}
-                </p>
+                <p className="mt-1 text-[12px] text-[color:var(--color-text)]">{e.description}</p>
                 <div className="mt-1 font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
                   Autor: {e.authorEmail} · {new Date(e.createdAt).toLocaleString('es-ES')}
                 </div>

@@ -1,8 +1,8 @@
 'use client';
 
-import { Eye, EyeOff } from 'lucide-react';
-import { forwardRef, type InputHTMLAttributes, type ReactNode, useState } from 'react';
 import { cn } from '@/lib/utils/cn';
+import { Eye, EyeOff } from 'lucide-react';
+import { type InputHTMLAttributes, type ReactNode, forwardRef, useState } from 'react';
 
 export interface PasswordFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
@@ -13,7 +13,14 @@ export interface PasswordFieldProps extends InputHTMLAttributes<HTMLInputElement
 
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordField(
-    { className, invalid, showLabel = 'Mostrar contraseña', hideLabel = 'Ocultar contraseña', leadingIcon, ...props },
+    {
+      className,
+      invalid,
+      showLabel = 'Mostrar contraseña',
+      hideLabel = 'Ocultar contraseña',
+      leadingIcon,
+      ...props
+    },
     ref,
   ) {
     const [visible, setVisible] = useState(false);

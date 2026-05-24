@@ -3,6 +3,10 @@
 // CMP-R012.C001-EDITOR-StructurePanel — panel derecho de la sesión.
 // Cabecera (título + totales) + lista de SessionBlockCard + composer "añadir bloque".
 
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { selectTotals, useSessionEditorStore } from '@/lib/data/session-editor-store';
+import type { BlockKind } from '@/lib/data/session-editor-types';
+import { cn } from '@/lib/utils/cn';
 import {
   ChevronDown,
   CircleDashed,
@@ -18,19 +22,31 @@ import {
   StickyNote,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { selectTotals, useSessionEditorStore } from '@/lib/data/session-editor-store';
-import type { BlockKind } from '@/lib/data/session-editor-types';
-import { cn } from '@/lib/utils/cn';
 import { SessionBlockCard } from './session-block-card';
 
 const KIND_PRESETS: ReadonlyArray<{ id: BlockKind; label: string; icon: React.ReactNode }> = [
   { id: 'warmup', label: 'Calentamiento', icon: <Flame className="h-3.5 w-3.5" aria-hidden /> },
-  { id: 'mainset', label: 'Bloque principal', icon: <ListChecks className="h-3.5 w-3.5" aria-hidden /> },
-  { id: 'block', label: 'Bloques múltiples', icon: <Repeat2 className="h-3.5 w-3.5" aria-hidden /> },
-  { id: 'cooldown', label: 'Vuelta a la calma', icon: <CircleDashed className="h-3.5 w-3.5" aria-hidden /> },
+  {
+    id: 'mainset',
+    label: 'Bloque principal',
+    icon: <ListChecks className="h-3.5 w-3.5" aria-hidden />,
+  },
+  {
+    id: 'block',
+    label: 'Bloques múltiples',
+    icon: <Repeat2 className="h-3.5 w-3.5" aria-hidden />,
+  },
+  {
+    id: 'cooldown',
+    label: 'Vuelta a la calma',
+    icon: <CircleDashed className="h-3.5 w-3.5" aria-hidden />,
+  },
   { id: 'rest', label: 'Descanso', icon: <Coffee className="h-3.5 w-3.5" aria-hidden /> },
-  { id: 'notes', label: 'Notas / Resumen', icon: <StickyNote className="h-3.5 w-3.5" aria-hidden /> },
+  {
+    id: 'notes',
+    label: 'Notas / Resumen',
+    icon: <StickyNote className="h-3.5 w-3.5" aria-hidden />,
+  },
 ];
 
 function formatDuration(min: number): string {
@@ -172,7 +188,12 @@ function StructureActionsDropdown() {
     icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
     hint?: string;
   }> = [
-    { id: 'recalc', label: 'Recalcular totales', icon: RefreshCcw, hint: 'Actualiza distancia · duración · TSS' },
+    {
+      id: 'recalc',
+      label: 'Recalcular totales',
+      icon: RefreshCcw,
+      hint: 'Actualiza distancia · duración · TSS',
+    },
     { id: 'duplicate', label: 'Duplicar sesión', icon: Copy },
     { id: 'export', label: 'Exportar (.pdf / .fit)', icon: Download },
     { id: 'share', label: 'Compartir enlace', icon: Share2 },
@@ -208,9 +229,13 @@ function StructureActionsDropdown() {
                   aria-hidden
                 />
                 <span className="flex flex-col leading-tight">
-                  <span className="text-[12.5px] font-medium text-[color:var(--color-text)]">{label}</span>
+                  <span className="text-[12.5px] font-medium text-[color:var(--color-text)]">
+                    {label}
+                  </span>
                   {hint && (
-                    <span className="mt-0.5 text-[10.5px] text-[color:var(--color-text-faint)]">{hint}</span>
+                    <span className="mt-0.5 text-[10.5px] text-[color:var(--color-text-faint)]">
+                      {hint}
+                    </span>
                   )}
                 </span>
               </button>

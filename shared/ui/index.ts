@@ -6,5 +6,5 @@
 // Import from the top of the layer you need. Cross-layer imports are allowed
 // upward only (composites can use primitives, but not the other way around).
 
-export * from './primitives'
-export * from './composites'
+export * from './primitives';
+export * from './composites';

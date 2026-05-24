@@ -2,12 +2,12 @@
 // Decide entre asset SVG custom (ilustración multicolor con paleta fija) y fallback lucide-react.
 // Los iconos NO consumen --color-sport-*: son ilustraciones con identidad cromática propia.
 
-import Image from 'next/image';
-import type { LucideIcon } from 'lucide-react';
-import type { SportSlug } from '@/lib/api/contracts/onboarding.contract';
+import type { SportSlug } from '@/features/onboarding/api/contracts';
 import { CUSTOM_ICONS, SPORT_CUSTOM_ICONS } from '@/lib/onboarding/sport-icon-assets';
 import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
+import type { LucideIcon } from 'lucide-react';
+import Image from 'next/image';
 
 interface SportIconProps {
   sport: SportSlug;
@@ -153,4 +153,3 @@ export function ActivityIcon({
     />
   );
 }
-

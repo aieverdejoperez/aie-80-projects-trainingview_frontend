@@ -12,10 +12,7 @@ export default function Page() {
       subtitle="Coaches activos, pasados, propuestas pendientes."
       icon="coach"
       phase="Fase 4"
-      artifacts={[
-        'PAGE-R014-MyCoaches',
-        'CMP-R014-COACH-Card',
-      ]}
+      artifacts={['PAGE-R014-MyCoaches', 'CMP-R014-COACH-Card']}
     />
   );
 }

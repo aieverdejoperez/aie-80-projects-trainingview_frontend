@@ -1,9 +1,9 @@
 'use client';
 
-import * as Dialog from '@radix-ui/react-dialog';
-import { useEffect, useId, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils/cn';
+import * as Dialog from '@radix-ui/react-dialog';
+import { useEffect, useId, useState } from 'react';
 
 // CMP-R025-NAV-AdminMakerCheckerModal — modal genérico para acciones que requieren
 // segundo aprobador (maker-checker). Primer admin lanza acción → estado pending_approval
@@ -115,8 +115,9 @@ export function AdminMakerCheckerModal({
                 Maker-checker · 4-eyes principle
               </div>
               <p className="text-[11.5px] text-[color:var(--color-text-muted)]">
-                Tu acción quedará en estado <strong>pending_approval</strong>. Otro admin con permiso
-                aprobador recibirá notificación y deberá confirmar antes de aplicar el cambio.
+                Tu acción quedará en estado <strong>pending_approval</strong>. Otro admin con
+                permiso aprobador recibirá notificación y deberá confirmar antes de aplicar el
+                cambio.
               </p>
             </div>
 

@@ -1,22 +1,22 @@
 'use client';
 
-import { Apple, Cable, Check, ChevronRight, Heart, ShieldCheck, Sparkles } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import {
-  completeOnboarding,
+  type IntegrationProvider,
   PreferenciasStepSchema,
+  type SessionDuration,
+  completeOnboarding,
   saveOnboardingStep,
   startIntegrationOAuth,
-  type IntegrationProvider,
-  type SessionDuration,
-} from '@/lib/api/contracts/onboarding.contract';
+} from '@/features/onboarding/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { cn } from '@/lib/utils/cn';
+import { Apple, Cable, Check, ChevronRight, Heart, ShieldCheck, Sparkles } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { WizardShell } from './wizard-shell';
 
 // CMP-R004.C050-OBR-Preferencias — Step 6 (final). Combina UIUX:
@@ -68,7 +68,9 @@ export function StepPreferencias() {
     strava: draft?.integrations?.strava ? 'connected' : 'idle',
     apple_health: draft?.integrations?.apple_health ? 'connected' : 'idle',
   }));
-  const [healthConsent, setHealthConsent] = useState<boolean>(draft?.health?.consent_given ?? false);
+  const [healthConsent, setHealthConsent] = useState<boolean>(
+    draft?.health?.consent_given ?? false,
+  );
   const [sikuTone, setSikuTone] = useState<'friendly' | 'pro' | 'strict'>(
     draft?.siku_tone ?? 'friendly',
   );
@@ -109,7 +111,9 @@ export function StepPreferencias() {
     } catch (error) {
       setIntegrations((p) => ({ ...p, [provider]: 'idle' }));
       const apiError = await normalizeApiError(error);
-      setErrorMessage(apiError.message || 'No hemos podido conectar la integración. Inténtalo de nuevo.');
+      setErrorMessage(
+        apiError.message || 'No hemos podido conectar la integración. Inténtalo de nuevo.',
+      );
     }
   }
 
@@ -149,7 +153,9 @@ export function StepPreferencias() {
       return false; // evita doble navegación: WizardShell no debe push (no hay next).
     } catch (error) {
       const apiError = await normalizeApiError(error);
-      setErrorMessage(apiError.message || 'No hemos podido completar el onboarding. Inténtalo de nuevo.');
+      setErrorMessage(
+        apiError.message || 'No hemos podido completar el onboarding. Inténtalo de nuevo.',
+      );
       return false;
     } finally {
       setSaving(false);
@@ -188,7 +194,10 @@ export function StepPreferencias() {
             {t.preferencias.sessions_label}
           </span>
           <span className="font-mono text-[14px] font-bold text-[color:var(--color-primary)]">
-            {weekly} {weekly === 1 ? t.preferencias.sessions_unit_singular : t.preferencias.sessions_unit_plural}
+            {weekly}{' '}
+            {weekly === 1
+              ? t.preferencias.sessions_unit_singular
+              : t.preferencias.sessions_unit_plural}
           </span>
         </div>
         <input
@@ -245,7 +254,11 @@ export function StepPreferencias() {
       </section>
 
       {/* Disponibilidad horaria */}
-      <section className="mb-7" data-component-id="CMP-R004.C051-OBR-AvailabilityGrid" data-figma-frame="R004.C051">
+      <section
+        className="mb-7"
+        data-component-id="CMP-R004.C051-OBR-AvailabilityGrid"
+        data-figma-frame="R004.C051"
+      >
         <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">
           {t.preferencias.availability_eyebrow}
         </p>
@@ -255,7 +268,10 @@ export function StepPreferencias() {
         <div className="grid grid-cols-[80px_repeat(7,1fr)] gap-1 overflow-x-auto rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2">
           <span aria-hidden="true" />
           {t.preferencias.availability_days.map((d) => (
-            <span key={d} className="text-center font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-muted)]">
+            <span
+              key={d}
+              className="text-center font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-muted)]"
+            >
               {d}
             </span>
           ))}
@@ -322,7 +338,11 @@ export function StepPreferencias() {
       </section>
 
       {/* Salud disclaimer + consent (R004.C060) */}
-      <section className="mb-7" data-component-id="CMP-R004.C060-OBR-HealthConsent" data-figma-frame="R004.C060">
+      <section
+        className="mb-7"
+        data-component-id="CMP-R004.C060-OBR-HealthConsent"
+        data-figma-frame="R004.C060"
+      >
         <p className="mb-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">
           {t.preferencias.health_eyebrow}
         </p>
@@ -355,7 +375,11 @@ export function StepPreferencias() {
               {t.preferencias.health_consent_body}
             </span>
           </div>
-          <ShieldCheck size={14} className="ml-auto mt-0.5 text-[color:var(--color-text-muted)]" aria-hidden="true" />
+          <ShieldCheck
+            size={14}
+            className="ml-auto mt-0.5 text-[color:var(--color-text-muted)]"
+            aria-hidden="true"
+          />
         </label>
       </section>
 
@@ -369,7 +393,9 @@ export function StepPreferencias() {
           {t.preferencias.siku_tone_label}
         </p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {(Object.keys(t.preferencias.siku_tone_options) as Array<'friendly' | 'pro' | 'strict'>).map((tone) => {
+          {(
+            Object.keys(t.preferencias.siku_tone_options) as Array<'friendly' | 'pro' | 'strict'>
+          ).map((tone) => {
             const active = sikuTone === tone;
             return (
               <button
@@ -409,7 +435,9 @@ interface RowSlotProps {
 function RowSlot({ label, days, hour, matrix, onToggle }: RowSlotProps) {
   return (
     <>
-      <span className="self-center text-[11px] font-medium text-[color:var(--color-text-muted)]">{label}</span>
+      <span className="self-center text-[11px] font-medium text-[color:var(--color-text-muted)]">
+        {label}
+      </span>
       {Array.from({ length: days }).map((_, day) => {
         const active = matrix[`${day}-${hour}`];
         return (
@@ -470,10 +498,15 @@ function IntegrationCard({
       data-component-id={`CMP-R004.C070-OBR-IntegrationCard-${provider}`}
     >
       <div className="flex items-center gap-2.5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]" aria-hidden="true">
+        <span
+          className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
+          aria-hidden="true"
+        >
           <Icon size={15} />
         </span>
-        <span className="flex-1 text-[13px] font-semibold text-[color:var(--color-text-strong)]">{title}</span>
+        <span className="flex-1 text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+          {title}
+        </span>
         {isConnected && (
           <Check size={15} className="text-[color:var(--color-accent)]" aria-hidden="true" />
         )}

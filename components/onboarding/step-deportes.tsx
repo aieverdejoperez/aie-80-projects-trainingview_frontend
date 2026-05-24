@@ -1,19 +1,19 @@
 'use client';
 
-import { Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import {
   DeportesStepSchema,
-  saveOnboardingStep,
   type SportSlug,
-} from '@/lib/api/contracts/onboarding.contract';
+  saveOnboardingStep,
+} from '@/features/onboarding/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
+import { Sparkles } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { SportChip } from './sport-chip';
 import { WizardShell } from './wizard-shell';
 
@@ -42,7 +42,7 @@ export function StepDeportes() {
     // Auto-asigna principal al primero seleccionado.
     const newPrimary = wasSelected
       ? primary === slug
-        ? next[0] ?? null
+        ? (next[0] ?? null)
         : primary
       : selected.length === 0
         ? slug
@@ -81,7 +81,9 @@ export function StepDeportes() {
       return true;
     } catch (error) {
       const apiError = await normalizeApiError(error);
-      setErrorMessage(apiError.message || 'No hemos podido guardar tus deportes. Inténtalo de nuevo.');
+      setErrorMessage(
+        apiError.message || 'No hemos podido guardar tus deportes. Inténtalo de nuevo.',
+      );
       return false;
     } finally {
       setSaving(false);
@@ -169,7 +171,9 @@ export function StepDeportes() {
           )}
           data-component-id="CMP-R004.C022-OBR-NoSelectionError"
           data-figma-frame="R004.C022"
-          style={{ background: 'color-mix(in oklch, var(--color-danger) 8%, var(--color-surface))' }}
+          style={{
+            background: 'color-mix(in oklch, var(--color-danger) 8%, var(--color-surface))',
+          }}
         >
           {t.deportes.select_at_least_one}
         </p>

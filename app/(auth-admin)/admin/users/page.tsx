@@ -1,6 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
 import { AdminImpersonateConfirmModal } from '@/components/admin/admin-impersonate-confirm-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
@@ -13,8 +12,6 @@ import {
 } from '@/components/admin/admin-user-filter-bar';
 import { AdminUsersTable } from '@/components/admin/admin-users-table';
 import { Icon } from '@/components/ui/icon';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type AdminUserListItem,
   type AdminUserListResponse,
@@ -23,8 +20,11 @@ import {
   adminUserExportRgpd,
   adminUserSuspend,
   fetchAdminUserList,
-} from '@/lib/api/contracts/admin-users.contract';
+} from '@/features/admin/api/contracts/users.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useCallback, useEffect, useState } from 'react';
 
 // PAGE-R025.C02-users-list — Gestión usuarios real (reemplaza stub EJ-04).
 // Detalle: R025_BACKOFFICE_SPEC.md §4.2 + PRD §22.3.2.
@@ -318,7 +318,13 @@ function Pagination({ response, loading, onPrev, onNext }: PaginationProps) {
         Mostrando {showingFrom}–{showingTo} de {response.totalCount.toLocaleString('es-ES')}
       </span>
       <div className="flex gap-1">
-        <PaginationButton onClick={onPrev} disabled={loading} icon="chevron" rotate label="Inicio" />
+        <PaginationButton
+          onClick={onPrev}
+          disabled={loading}
+          icon="chevron"
+          rotate
+          label="Inicio"
+        />
         <PaginationButton
           onClick={onNext}
           disabled={loading || response.nextCursor === null}

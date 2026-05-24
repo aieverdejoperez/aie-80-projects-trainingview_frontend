@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Plan actual, upgrade/downgrade, billing history (TV-YYYY-NNNN)."
       icon="star"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R051-Subscription',
-      ]}
+      artifacts={['PAGE-R051-Subscription']}
     />
   );
 }

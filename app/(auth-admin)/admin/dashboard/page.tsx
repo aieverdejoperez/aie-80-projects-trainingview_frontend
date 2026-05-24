@@ -1,6 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
 import { AdminAlertCard } from '@/components/admin/admin-alert-card';
 import {
   AdminPartnerPipeline,
@@ -11,13 +10,14 @@ import {
 import { AdminKpiCard } from '@/components/admin/admin-kpi-card';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { Icon } from '@/components/ui/icon';
-import { useAdminSessionStore } from '@/lib/admin/session-store';
 import {
   type AdminDashboardMetricsResponse,
   type AdminDashboardRange,
   fetchAdminDashboardMetrics,
-} from '@/lib/api/contracts/admin-dashboard.contract';
+} from '@/features/admin/api/contracts/dashboard.contract';
+import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { cn } from '@/lib/utils/cn';
+import { useCallback, useEffect, useState } from 'react';
 
 // PAGE-R025.C01-dashboard-default — Dashboard plataforma con 8 KPIs + alertas + bloques.
 // Detalle: R025_BACKOFFICE_SPEC.md §4.1 + PRD §22.3.1.
@@ -60,10 +60,22 @@ export default function AdminDashboardPage() {
       ['mau', metrics.kpis.mau.value, metrics.kpis.mau.deltaPct ?? ''],
       ['dau', metrics.kpis.dau.value, metrics.kpis.dau.deltaPct ?? ''],
       ['mrr_eur', metrics.kpis.mrr.value, metrics.kpis.mrr.deltaPct ?? ''],
-      ['churn_monthly_pct', metrics.kpis.churnMonthly.value, metrics.kpis.churnMonthly.deltaPct ?? ''],
+      [
+        'churn_monthly_pct',
+        metrics.kpis.churnMonthly.value,
+        metrics.kpis.churnMonthly.deltaPct ?? '',
+      ],
       ['fill_rate_pct', metrics.kpis.fillRate.value, metrics.kpis.fillRate.deltaPct ?? ''],
-      ['review_backlog', metrics.kpis.reviewBacklog.value, metrics.kpis.reviewBacklog.deltaPct ?? ''],
-      ['time_to_approve_min', metrics.kpis.timeToApproveMinutes.value, metrics.kpis.timeToApproveMinutes.deltaPct ?? ''],
+      [
+        'review_backlog',
+        metrics.kpis.reviewBacklog.value,
+        metrics.kpis.reviewBacklog.deltaPct ?? '',
+      ],
+      [
+        'time_to_approve_min',
+        metrics.kpis.timeToApproveMinutes.value,
+        metrics.kpis.timeToApproveMinutes.deltaPct ?? '',
+      ],
       ['fraud_rate_pct', metrics.kpis.fraudRate.value, metrics.kpis.fraudRate.deltaPct ?? ''],
     ];
     const csv = rows.map((r) => r.join(',')).join('\n');

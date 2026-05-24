@@ -1,14 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
 import { AdminDisputeDetailView } from '@/components/admin/admin-dispute-detail';
 import { AdminDisputeResolveModal } from '@/components/admin/admin-dispute-resolve-modal';
 import { AdminDisputesList } from '@/components/admin/admin-disputes-list';
 import { AdminMakerCheckerModal } from '@/components/admin/admin-maker-checker-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { Icon } from '@/components/ui/icon';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type AdminDisputeDetail,
   type AdminDisputeListItem,
@@ -18,8 +15,10 @@ import {
   disputeResolveRequest,
   fetchAdminDisputeDetail,
   fetchAdminDisputeList,
-} from '@/lib/api/contracts/admin-disputes.contract';
-import { cn } from '@/lib/utils/cn';
+} from '@/features/admin/api/contracts/disputes.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { useCallback, useEffect, useState } from 'react';
 
 // PAGE-R025.C04-disputes — gestión disputas service_agreement.
 // Detalle: R025_BACKOFFICE_SPEC.md §4.4 + PRD §22.3 maker-checker.
@@ -116,9 +115,7 @@ export default function AdminDisputesPage() {
       severity: 'CRITICAL',
       reason: params.reason,
     });
-    setItems((prev) =>
-      prev.map((i) => (i.id === detail.id ? { ...i, status: 'escalated' } : i)),
-    );
+    setItems((prev) => prev.map((i) => (i.id === detail.id ? { ...i, status: 'escalated' } : i)));
   }
 
   return (
@@ -132,11 +129,7 @@ export default function AdminDisputesPage() {
             className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px]"
           >
             {error}
-            <button
-              type="button"
-              onClick={() => void loadList()}
-              className="ml-2 underline"
-            >
+            <button type="button" onClick={() => void loadList()} className="ml-2 underline">
               Reintentar
             </button>
           </div>
@@ -148,11 +141,7 @@ export default function AdminDisputesPage() {
           data-component-id="CMP-R025.C04-SplitScreen"
         >
           <div className="border-r border-[color:var(--color-border-soft)]">
-            <AdminDisputesList
-              items={items}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-            />
+            <AdminDisputesList items={items} selectedId={selectedId} onSelect={setSelectedId} />
           </div>
           <div className="flex flex-col">
             <AdminDisputeDetailView detail={detail} loading={loadingDetail} />
@@ -198,15 +187,10 @@ interface FilterBarProps {
 
 function FilterBar({ filters, onChange, totalCount }: FilterBarProps) {
   return (
-    <div
-      className="flex flex-wrap items-center gap-3"
-      data-component-id="CMP-R025.C04-FilterBar"
-    >
+    <div className="flex flex-wrap items-center gap-3" data-component-id="CMP-R025.C04-FilterBar">
       <select
         value={filters.status ?? ''}
-        onChange={(e) =>
-          onChange({ ...filters, status: (e.target.value || undefined) as never })
-        }
+        onChange={(e) => onChange({ ...filters, status: (e.target.value || undefined) as never })}
         className="h-7 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11.5px]"
         aria-label="Filtrar por estado"
         data-component-id="CMP-R025.C04-FilterStatus"
@@ -220,9 +204,7 @@ function FilterBar({ filters, onChange, totalCount }: FilterBarProps) {
       </select>
       <select
         value={filters.aging ?? ''}
-        onChange={(e) =>
-          onChange({ ...filters, aging: (e.target.value || undefined) as never })
-        }
+        onChange={(e) => onChange({ ...filters, aging: (e.target.value || undefined) as never })}
         className="h-7 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11.5px]"
         aria-label="Filtrar por antigüedad"
       >

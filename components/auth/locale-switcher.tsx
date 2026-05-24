@@ -1,10 +1,10 @@
 'use client';
 
-import { Globe, Check, ChevronDown } from 'lucide-react';
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from '@/lib/i18n/locales';
-import { useLocale } from '@/lib/i18n/provider';
 import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
+import { LOCALE_LABELS, type Locale, SUPPORTED_LOCALES } from '@/lib/i18n/locales';
+import { useLocale } from '@/lib/i18n/provider';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import { Check, ChevronDown, Globe } from 'lucide-react';
 
 // CMP-AUTH-LocaleSwitcher — dropdown 7 idiomas. Persiste cookie tv_locale.
 export function LocaleSwitcher() {
@@ -49,7 +49,13 @@ export function LocaleSwitcher() {
                     {meta.code}
                   </span>
                 </span>
-                {active && <Check size={14} className="text-[color:var(--color-primary)]" aria-hidden="true" />}
+                {active && (
+                  <Check
+                    size={14}
+                    className="text-[color:var(--color-primary)]"
+                    aria-hidden="true"
+                  />
+                )}
               </DropdownMenu.Item>
             );
           })}

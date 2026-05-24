@@ -1,7 +1,7 @@
 // Root-level streaming fallback. Rendered by Next.js while the matched route's
 // server work is in flight. Keep it tiny — it ships in every initial response.
 
-import { Spinner } from '@/shared/ui'
+import { Spinner } from '@/shared/ui';
 
 export default function RootLoading() {
   return (
@@ -12,5 +12,5 @@ export default function RootLoading() {
     >
       <Spinner size="lg" />
     </div>
-  )
+  );
 }

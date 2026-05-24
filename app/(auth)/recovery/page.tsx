@@ -1,5 +1,5 @@
-import { AuthCard } from '@/components/ui/form-field';
 import { RecoveryRequestForm } from '@/components/auth/recovery-request-form';
+import { AuthCard } from '@/components/ui/form-field';
 
 export const metadata = {
   title: 'Recuperar contraseña · TrainingView',

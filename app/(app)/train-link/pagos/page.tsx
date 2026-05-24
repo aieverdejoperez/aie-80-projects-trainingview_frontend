@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Stripe Connect + holdback 60d + payout >=50EUR."
       icon="pay"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R039-Payments',
-      ]}
+      artifacts={['PAGE-R039-Payments']}
     />
   );
 }

@@ -1,17 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type NotificationChannel,
   type NotificationsAdmin,
   fetchNotificationsAdmin,
   patchNotificationTemplate,
   postBroadcastSend,
-} from '@/lib/api/contracts/admin-comm-billing.contract';
+} from '@/features/admin/api/contracts/comm-billing.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C12-notifications — Catálogo events + templates editables + broadcast con doble aprobación.
 
@@ -233,7 +233,10 @@ export default function AdminNotificationsPage() {
                   </div>
 
                   {/* Selector template (channel × locale) */}
-                  <div className="flex flex-wrap gap-1.5" data-component-id="CMP-R025.C12-TemplateTabs">
+                  <div
+                    className="flex flex-wrap gap-1.5"
+                    data-component-id="CMP-R025.C12-TemplateTabs"
+                  >
                     {selectedEvent.templates.map((t, i) => (
                       <button
                         key={`${t.channel}-${t.locale}-${i}`}
@@ -262,7 +265,10 @@ export default function AdminNotificationsPage() {
 
                   {/* Editor template */}
                   {selectedTemplate && (
-                    <div className="flex flex-col gap-2" data-component-id="CMP-R025.C12-TemplateEditor">
+                    <div
+                      className="flex flex-col gap-2"
+                      data-component-id="CMP-R025.C12-TemplateEditor"
+                    >
                       {selectedTemplate.subject !== null && (
                         <div className="flex flex-col gap-1">
                           <label className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">

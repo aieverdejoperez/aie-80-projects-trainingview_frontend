@@ -1,11 +1,5 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -14,15 +8,21 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { PasswordField } from '@/components/ui/password-field';
 import { SocialButton } from '@/components/ui/social-button';
-import { normalizeApiError } from '@/lib/api/api-error';
 import {
-  AuthLoginRequestSchema,
   type AuthLoginRequest,
+  AuthLoginRequestSchema,
   loginRequest,
   ssoStartRequest,
-} from '@/lib/api/contracts/auth.contract';
-import { AUTH_ME_QUERY_KEY } from '@/lib/api/queries/auth-me.query';
+} from '@/features/auth/api/contracts';
+import { AUTH_ME_QUERY_KEY } from '@/features/auth/api/queries';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { useAuthStore } from '@/lib/auth/store';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 // CMP-R01.C01-AUTH-LoginForm — covers R002.C001..C007 redesign:
 //   C001 default · C002 filled-pre-submit · C003 submitting · C004 bad-cred (counter)
@@ -149,7 +149,11 @@ export function LoginForm() {
           attempts: details?.attempts,
           max_attempts: details?.max_attempts,
         });
-      } else if (apiError.status === 429 || apiError.code === 'too_many_attempts' || apiError.code === 'rate_limited') {
+      } else if (
+        apiError.status === 429 ||
+        apiError.code === 'too_many_attempts' ||
+        apiError.code === 'rate_limited'
+      ) {
         const retry = apiError.retryAfterSeconds ?? 60;
         setErrorState({ kind: 'too_many_attempts', retry_after_seconds: retry });
         setRetryCountdown(retry);
@@ -168,7 +172,7 @@ export function LoginForm() {
     const email = (document.getElementById('email') as HTMLInputElement)?.value;
     if (!email) return;
     try {
-      const { recoveryRequestRequest } = await import('@/lib/api/contracts/auth.contract');
+      const { recoveryRequestRequest } = await import('@/features/auth/api/contracts');
       await recoveryRequestRequest({ email });
     } catch {
       /* anti-enum: silent */
@@ -288,7 +292,10 @@ export function LoginForm() {
           disabled={submitting}
           {...register('remember')}
         />
-        <Link href="/recovery" className="text-[13px] font-medium text-[color:var(--color-primary)] hover:underline">
+        <Link
+          href="/recovery"
+          className="text-[13px] font-medium text-[color:var(--color-primary)] hover:underline"
+        >
           ¿Has olvidado tu contraseña?
         </Link>
       </div>

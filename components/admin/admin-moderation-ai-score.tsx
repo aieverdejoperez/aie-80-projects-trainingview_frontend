@@ -1,6 +1,6 @@
 'use client';
 
-import type { ModerationAiScore } from '@/lib/api/contracts/admin-moderation.contract';
+import type { ModerationAiScore } from '@/features/admin/api/contracts/moderation.contract';
 
 // CMP-R025.C03-AiScorePanel — 7 dimensiones con barras horizontales + explanation.
 

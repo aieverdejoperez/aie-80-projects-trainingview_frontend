@@ -4,7 +4,7 @@ import type {
   EventsAdmin,
   MarketplaceAdmin,
   TokensAdmin,
-} from '@/lib/api/contracts/admin-events-tokens.contract';
+} from '@/features/admin/api/contracts/events-tokens.contract';
 
 const NOW = Date.now();
 const ageMs = (h: number) => h * 3600000;

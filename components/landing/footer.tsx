@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { Logo } from '@/components/ui/logo';
+import Link from 'next/link';
 
 // CMP-R001.C001-LND-Footer — réplica fiel del Figma 8454:6 / 8458:228.
 // h=460 · bg deep navy #142452 · pt-64 pb-32 px-80.
@@ -80,7 +80,11 @@ export function Footer() {
         </div>
 
         {COLS.map((col) => (
-          <nav key={col.title} aria-label={col.title} className="flex h-[260px] w-[200px] flex-col gap-[14px]">
+          <nav
+            key={col.title}
+            aria-label={col.title}
+            className="flex h-[260px] w-[200px] flex-col gap-[14px]"
+          >
             <p className="text-[13px] font-bold text-white">{col.title}</p>
             {col.links.map((l) => (
               <Link

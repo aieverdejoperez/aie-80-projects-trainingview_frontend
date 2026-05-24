@@ -1,6 +1,6 @@
 // Mock fixtures · Knowledge Base + Tickets admin (R025.C16 + R025.C17).
 
-import type { KbAdmin, TicketsAdmin } from '@/lib/api/contracts/admin-kb-tickets.contract';
+import type { KbAdmin, TicketsAdmin } from '@/features/admin/api/contracts/kb-tickets.contract';
 
 const NOW = Date.now();
 

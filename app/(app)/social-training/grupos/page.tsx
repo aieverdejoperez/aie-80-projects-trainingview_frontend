@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Comunidades por deporte/ciudad/equipo."
       icon="group"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R023-Groups',
-      ]}
+      artifacts={['PAGE-R023-Groups']}
     />
   );
 }

@@ -5,7 +5,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { emptyDraft, INITIAL_BLOCKS } from './session-editor-mocks';
+import { INITIAL_BLOCKS, emptyDraft } from './session-editor-mocks';
 import type {
   ChatMessage,
   EditorTab,
@@ -38,11 +38,7 @@ interface SessionEditorState {
   duplicateBlock: (id: string) => void;
   resetBlocks: () => void;
   /** Edición granular de un nodo del árbol V6 (zona, volumen, descanso, etc). */
-  updateNodeField: (
-    blockId: string,
-    nodeId: string,
-    patch: Partial<V6ExerciseNode>,
-  ) => void;
+  updateNodeField: (blockId: string, nodeId: string, patch: Partial<V6ExerciseNode>) => void;
   /** Chat. */
   sendUserMessage: (text: string) => void;
   receiveSikuMessage: (text: string) => void;
@@ -87,9 +83,7 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       ...s,
       draft: {
         ...s.draft,
-        blocks: s.draft.blocks.map((b) =>
-          b.id === id ? { ...b, expanded: !b.expanded } : b,
-        ),
+        blocks: s.draft.blocks.map((b) => (b.id === id ? { ...b, expanded: !b.expanded } : b)),
       },
     })),
 
@@ -98,9 +92,7 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       ...s,
       draft: {
         ...s.draft,
-        blocks: s.draft.blocks.map((b) =>
-          b.id === id ? { ...b, selected: !b.selected } : b,
-        ),
+        blocks: s.draft.blocks.map((b) => (b.id === id ? { ...b, selected: !b.selected } : b)),
       },
     })),
 
@@ -117,9 +109,7 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
     }),
 
   removeBlock: (id) =>
-    set((s) =>
-      withDirty(s, { blocks: s.draft.blocks.filter((b) => b.id !== id) }),
-    ),
+    set((s) => withDirty(s, { blocks: s.draft.blocks.filter((b) => b.id !== id) })),
 
   moveBlock: (id, dir) =>
     set((s) => {
@@ -152,14 +142,11 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       return withDirty(s, { blocks });
     }),
 
-  resetBlocks: () =>
-    set((s) => withDirty(s, { blocks: [...INITIAL_BLOCKS] })),
+  resetBlocks: () => set((s) => withDirty(s, { blocks: [...INITIAL_BLOCKS] })),
 
   updateNodeField: (blockId, nodeId, patch) =>
     set((s) => {
-      const patchNodes = (
-        nodes: ReadonlyArray<V6ExerciseNode>,
-      ): V6ExerciseNode[] =>
+      const patchNodes = (nodes: ReadonlyArray<V6ExerciseNode>): V6ExerciseNode[] =>
         nodes.map((n) => {
           if (n.id === nodeId) return { ...n, ...patch };
           if (n.children && n.children.length > 0) {
@@ -210,8 +197,7 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       };
     }),
 
-  save: () =>
-    set((s) => ({ ...s, draft: { ...s.draft, dirty: false, status: 'planned' } })),
+  save: () => set((s) => ({ ...s, draft: { ...s.draft, dirty: false, status: 'planned' } })),
 
   reset: () => set({ draft: emptyDraft(), activeTab: 'training' }),
 }));

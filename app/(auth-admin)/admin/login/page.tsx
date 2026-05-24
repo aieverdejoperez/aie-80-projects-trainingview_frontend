@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { AdminLoginForm } from '@/components/admin/admin-login-form';
 import { MOCK_ADMIN_PASSWORD, MOCK_ADMIN_USERS } from '@/lib/admin/mock-fixtures';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 // PAGE-R-admin.C001-login-strict — login estricto anti-enumeración (EJ-02).
 // Consume AdminLoginForm que emite contract real /auth/admin/login con MSW.
@@ -50,8 +50,7 @@ export default function AdminLoginPage() {
         <aside
           className="hidden flex-col justify-between p-10 lg:flex"
           style={{
-            background:
-              'linear-gradient(160deg, var(--color-primary-deep), var(--color-primary))',
+            background: 'linear-gradient(160deg, var(--color-primary-deep), var(--color-primary))',
             color: 'rgb(255 255 255 / 0.95)',
           }}
         >
@@ -91,8 +90,7 @@ export default function AdminLoginPage() {
               className="mt-3 max-w-sm text-[13.5px] leading-relaxed"
               style={{ color: 'rgb(255 255 255 / 0.85)' }}
             >
-              Solo personal autorizado. 2FA obligatorio. Toda acción queda
-              registrada en audit log.
+              Solo personal autorizado. 2FA obligatorio. Toda acción queda registrada en audit log.
             </p>
           </div>
 
@@ -129,8 +127,8 @@ export default function AdminLoginPage() {
                 className="mb-4 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] text-[color:var(--color-text-muted)]"
                 data-component-id="CMP-R-admin.C001-StepUpBanner"
               >
-                Continuación de tu sesión global. Confirma tus credenciales admin para
-                acceder al backoffice.
+                Continuación de tu sesión global. Confirma tus credenciales admin para acceder al
+                backoffice.
               </div>
             )}
 

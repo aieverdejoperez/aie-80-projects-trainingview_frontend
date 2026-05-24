@@ -38,13 +38,15 @@ function readCookie(name: string): string | undefined {
 function writeCookie(name: string, value: string, maxAgeSeconds: number) {
   if (typeof document === 'undefined') return;
   // Secure flag cuando HTTPS · evita downgrade en staging/prod (R025 EJ-17 audit P1).
-  const secure = typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
+  const secure =
+    typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
   document.cookie = `${name}=${value}; path=/admin; max-age=${maxAgeSeconds}; samesite=lax${secure}`;
 }
 
 function clearCookie(name: string) {
   if (typeof document === 'undefined') return;
-  const secure = typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
+  const secure =
+    typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
   document.cookie = `${name}=; path=/admin; max-age=0; samesite=lax${secure}`;
 }
 
@@ -83,9 +85,7 @@ export const useImpersonateStore = create<ImpersonateState>((set, get) => ({
 
   start(target, scopedToken, expiresAtIso, reason) {
     const expiresAt = new Date(expiresAtIso).getTime();
-    const payload = encodeURIComponent(
-      JSON.stringify({ target, scopedToken, expiresAt, reason }),
-    );
+    const payload = encodeURIComponent(JSON.stringify({ target, scopedToken, expiresAt, reason }));
     const ttlSeconds = Math.max(60, Math.floor((expiresAt - Date.now()) / 1000));
     writeCookie(IMPERSONATE_COOKIE, payload, ttlSeconds);
     set({ active: true, target, scopedToken, expiresAt, reason });

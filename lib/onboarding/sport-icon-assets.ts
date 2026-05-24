@@ -22,7 +22,7 @@
  * - Teñir el icono con `--color-sport-*`: el icono custom tiene paleta propia FIJA.
  */
 
-import type { SportSlug } from '@/lib/api/contracts/onboarding.contract';
+import type { SportSlug } from '@/features/onboarding/api/contracts';
 
 /**
  * Registry: `icon-id` → ruta del asset SVG en `/public/sport-icons/`.

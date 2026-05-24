@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-16 · Visual regression · 19 admin pages.
 // Snapshots vía Playwright `toHaveScreenshot()` (parte de @playwright/test).
@@ -17,25 +17,120 @@ interface AdminVisualRoute {
 }
 
 const VISUAL_ROUTES: AdminVisualRoute[] = [
-  { id: 'C01-dashboard', route: '/admin/dashboard', pageMarker: '[data-component-id="CMP-R025.C01-Toolbar"]', settleMs: 500 },
-  { id: 'C02-users', route: '/admin/users', pageMarker: '[data-component-id="CMP-R025.C02-Pagination"]', settleMs: 300 },
-  { id: 'C03-moderation', route: '/admin/moderation', pageMarker: '[data-component-id="CMP-R025.C03-FilterBar"]', settleMs: 300 },
-  { id: 'C04-disputes', route: '/admin/disputes', pageMarker: '[data-component-id="CMP-R025.C04-FilterBar"]', settleMs: 300 },
-  { id: 'C05-audit', route: '/admin/audit', pageMarker: '[data-component-id="CMP-R025.C05-AuditLogTable"]', settleMs: 300 },
-  { id: 'C06-security', route: '/admin/security', pageMarker: '[data-component-id="CMP-R025.C06-TabsList"]', settleMs: 300 },
-  { id: 'C07-feature-flags', route: '/admin/feature-flags', pageMarker: '[data-component-id="CMP-R025.C07-FlagList"]', settleMs: 300 },
-  { id: 'C08-dictionaries', route: '/admin/dictionaries', pageMarker: '[data-component-id="CMP-R025.C08-TabsList"]', settleMs: 300 },
-  { id: 'C09-siku', route: '/admin/siku', pageMarker: '[data-component-id="CMP-R025.C09-Metrics"]', settleMs: 300 },
-  { id: 'C10-themes', route: '/admin/themes', pageMarker: '[data-component-id="CMP-R025.C10-Summary"]', settleMs: 300 },
-  { id: 'C11-i18n', route: '/admin/i18n', pageMarker: '[data-component-id="CMP-R025.C11-Metrics"]', settleMs: 300 },
-  { id: 'C12-notifications', route: '/admin/notifications', pageMarker: '[data-component-id="CMP-R025.C12-Metrics"]', settleMs: 300 },
-  { id: 'C13-billing', route: '/admin/billing', pageMarker: '[data-component-id="CMP-R025.C13-Metrics"]', settleMs: 500 },
-  { id: 'C14-coupons', route: '/admin/coupons', pageMarker: '[data-component-id="CMP-R025.C14-Metrics"]', settleMs: 300 },
-  { id: 'C15-kyc', route: '/admin/kyc', pageMarker: '[data-component-id="CMP-R025.C15-Metrics"]', settleMs: 300 },
-  { id: 'C16-kb', route: '/admin/kb', pageMarker: '[data-component-id="CMP-R025.C16-Metrics"]', settleMs: 300 },
-  { id: 'C17-tickets', route: '/admin/tickets', pageMarker: '[data-component-id="CMP-R025.C17-Metrics"]', settleMs: 300 },
-  { id: 'C18-events', route: '/admin/events', pageMarker: '[data-component-id="CMP-R025.C18-Metrics"]', settleMs: 300 },
-  { id: 'C19-tokens-mkt', route: '/admin/tokens', pageMarker: '[data-component-id="CMP-R025.C19-Tabs"]', settleMs: 300 },
+  {
+    id: 'C01-dashboard',
+    route: '/admin/dashboard',
+    pageMarker: '[data-component-id="CMP-R025.C01-Toolbar"]',
+    settleMs: 500,
+  },
+  {
+    id: 'C02-users',
+    route: '/admin/users',
+    pageMarker: '[data-component-id="CMP-R025.C02-Pagination"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C03-moderation',
+    route: '/admin/moderation',
+    pageMarker: '[data-component-id="CMP-R025.C03-FilterBar"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C04-disputes',
+    route: '/admin/disputes',
+    pageMarker: '[data-component-id="CMP-R025.C04-FilterBar"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C05-audit',
+    route: '/admin/audit',
+    pageMarker: '[data-component-id="CMP-R025.C05-AuditLogTable"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C06-security',
+    route: '/admin/security',
+    pageMarker: '[data-component-id="CMP-R025.C06-TabsList"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C07-feature-flags',
+    route: '/admin/feature-flags',
+    pageMarker: '[data-component-id="CMP-R025.C07-FlagList"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C08-dictionaries',
+    route: '/admin/dictionaries',
+    pageMarker: '[data-component-id="CMP-R025.C08-TabsList"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C09-siku',
+    route: '/admin/siku',
+    pageMarker: '[data-component-id="CMP-R025.C09-Metrics"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C10-themes',
+    route: '/admin/themes',
+    pageMarker: '[data-component-id="CMP-R025.C10-Summary"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C11-i18n',
+    route: '/admin/i18n',
+    pageMarker: '[data-component-id="CMP-R025.C11-Metrics"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C12-notifications',
+    route: '/admin/notifications',
+    pageMarker: '[data-component-id="CMP-R025.C12-Metrics"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C13-billing',
+    route: '/admin/billing',
+    pageMarker: '[data-component-id="CMP-R025.C13-Metrics"]',
+    settleMs: 500,
+  },
+  {
+    id: 'C14-coupons',
+    route: '/admin/coupons',
+    pageMarker: '[data-component-id="CMP-R025.C14-Metrics"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C15-kyc',
+    route: '/admin/kyc',
+    pageMarker: '[data-component-id="CMP-R025.C15-Metrics"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C16-kb',
+    route: '/admin/kb',
+    pageMarker: '[data-component-id="CMP-R025.C16-Metrics"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C17-tickets',
+    route: '/admin/tickets',
+    pageMarker: '[data-component-id="CMP-R025.C17-Metrics"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C18-events',
+    route: '/admin/events',
+    pageMarker: '[data-component-id="CMP-R025.C18-Metrics"]',
+    settleMs: 300,
+  },
+  {
+    id: 'C19-tokens-mkt',
+    route: '/admin/tokens',
+    pageMarker: '[data-component-id="CMP-R025.C19-Tabs"]',
+    settleMs: 300,
+  },
 ];
 
 async function loginAdmin(page: Page) {

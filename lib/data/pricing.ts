@@ -278,11 +278,41 @@ export interface PricingAddon {
 }
 
 export const ADDONS: PricingAddon[] = [
-  { slug: 'coach-pack', emoji: '🎯', name: 'Coach Pack', desc: 'Gestión de cartera de atletas + Train-Link Pro + facturación.', pricePerMonth: 19 },
-  { slug: 'club-pack', emoji: '🏛️', name: 'Club Pack', desc: 'Gestión de equipos + cuotas + reporting agregado multi-equipo.', pricePerMonth: 29 },
-  { slug: 'health-pack', emoji: '🩺', name: 'Health Pack', desc: 'KYC verificado + RGPD Art. 9 + AES-256 + facturación profesional.', pricePerMonth: 15 },
-  { slug: 'siku-extra', emoji: '🤖', name: 'SIKU Extra', desc: '+500 generaciones IA/mes adicionales sobre tu cuota base.', pricePerMonth: 9 },
-  { slug: 'train-link-pro', emoji: '🛒', name: 'Train-Link Pro', desc: 'Comisión reducida 3% + perfil destacado + analytics ventas.', pricePerMonth: 12 },
+  {
+    slug: 'coach-pack',
+    emoji: '🎯',
+    name: 'Coach Pack',
+    desc: 'Gestión de cartera de atletas + Train-Link Pro + facturación.',
+    pricePerMonth: 19,
+  },
+  {
+    slug: 'club-pack',
+    emoji: '🏛️',
+    name: 'Club Pack',
+    desc: 'Gestión de equipos + cuotas + reporting agregado multi-equipo.',
+    pricePerMonth: 29,
+  },
+  {
+    slug: 'health-pack',
+    emoji: '🩺',
+    name: 'Health Pack',
+    desc: 'KYC verificado + RGPD Art. 9 + AES-256 + facturación profesional.',
+    pricePerMonth: 15,
+  },
+  {
+    slug: 'siku-extra',
+    emoji: '🤖',
+    name: 'SIKU Extra',
+    desc: '+500 generaciones IA/mes adicionales sobre tu cuota base.',
+    pricePerMonth: 9,
+  },
+  {
+    slug: 'train-link-pro',
+    emoji: '🛒',
+    name: 'Train-Link Pro',
+    desc: 'Comisión reducida 3% + perfil destacado + analytics ventas.',
+    pricePerMonth: 12,
+  },
 ];
 
 // ──────────────────────────────────────────────────────────────────────
@@ -299,8 +329,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   {
     id: 'FAQ-PR-001',
     question: '¿Necesito tarjeta para empezar?',
-    answer:
-      'No. El plan Free no requiere tarjeta. Para Pro/Elite hay 14 días de prueba sin cargo.',
+    answer: 'No. El plan Free no requiere tarjeta. Para Pro/Elite hay 14 días de prueba sin cargo.',
   },
   {
     id: 'FAQ-PR-002',
@@ -322,8 +351,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   {
     id: 'FAQ-PR-005',
     question: '¿Hay descuentos para clubs/educación?',
-    answer:
-      'Sí. Contacta para volúmenes >50 cuentas o instituciones educativas/federativas.',
+    answer: 'Sí. Contacta para volúmenes >50 cuentas o instituciones educativas/federativas.',
   },
 ];
 
@@ -361,12 +389,21 @@ export function getPriceSuffix(plan: PricingPlan, interval: BillingInterval): st
   return interval === 'annual' ? '/mes (anual)' : '/mes';
 }
 
-export const SEGMENT_HERO: Record<PricingSegment, { kicker: string; h1: string; sub: string; finalCtaH2: string; finalCtaSub: string; finalCtaSource: string }> = {
+export const SEGMENT_HERO: Record<
+  PricingSegment,
+  {
+    kicker: string;
+    h1: string;
+    sub: string;
+    finalCtaH2: string;
+    finalCtaSub: string;
+    finalCtaSource: string;
+  }
+> = {
   athlete: {
     kicker: 'Precios simples · sin sorpresas',
     h1: '3 planes universales. Paga solo lo que necesitas.',
-    sub:
-      'Empieza gratis. Escala con add-ons modulares cuando los necesites. IVA incluido. Cancela cuando quieras.',
+    sub: 'Empieza gratis. Escala con add-ons modulares cuando los necesites. IVA incluido. Cancela cuando quieras.',
     finalCtaH2: '¿Quieres ver una demo personalizada?',
     finalCtaSub: 'Te explicamos cómo TrainingView se adapta a tu modelo de negocio.',
     finalCtaSource: 'pricing_athlete',
@@ -374,8 +411,7 @@ export const SEGMENT_HERO: Record<PricingSegment, { kicker: string; h1: string; 
   coach: {
     kicker: 'PARA ENTRENADORES',
     h1: 'Planes para entrenadores profesionales',
-    sub:
-      'Gestiona tu cartera de atletas, monetiza con Train-Link y aprovecha SIKU AI Pro para acelerar tus programas.',
+    sub: 'Gestiona tu cartera de atletas, monetiza con Train-Link y aprovecha SIKU AI Pro para acelerar tus programas.',
     finalCtaH2: '¿Quieres ver una demo personalizada?',
     finalCtaSub: 'Te explicamos cómo TrainingView se adapta a tu modelo de negocio.',
     finalCtaSource: 'pricing_coach',
@@ -383,8 +419,7 @@ export const SEGMENT_HERO: Record<PricingSegment, { kicker: string; h1: string; 
   health: {
     kicker: 'PARA PROFESIONALES DE SALUD',
     h1: 'Health Pro · KYC verificado · RGPD Art. 9',
-    sub:
-      'Plan único especializado para fisios, nutricionistas, psicólogos, médicos del deporte y podólogos. Cumplimiento RGPD Art. 9 garantizado.',
+    sub: 'Plan único especializado para fisios, nutricionistas, psicólogos, médicos del deporte y podólogos. Cumplimiento RGPD Art. 9 garantizado.',
     finalCtaH2: '¿Quieres ver una demo personalizada?',
     finalCtaSub: 'Te explicamos cómo TrainingView se adapta a tu modelo de negocio.',
     finalCtaSource: 'pricing_health',
@@ -392,8 +427,7 @@ export const SEGMENT_HERO: Record<PricingSegment, { kicker: string; h1: string; 
   org: {
     kicker: 'PARA CLUBS Y CENTROS',
     h1: 'Planes para clubs deportivos y centros',
-    sub:
-      'Gestiona equipos, temporadas, cuotas y reporting agregado. ROI claro: <2h/mes de gestión por equipo.',
+    sub: 'Gestiona equipos, temporadas, cuotas y reporting agregado. ROI claro: <2h/mes de gestión por equipo.',
     finalCtaH2: '¿Quieres ver una demo personalizada?',
     finalCtaSub: 'Te explicamos cómo TrainingView se adapta a tu modelo de negocio.',
     finalCtaSource: 'pricing_org',
@@ -404,7 +438,7 @@ export const SEGMENT_FOOTNOTE: Record<PricingSegment, string> = {
   athlete: '',
   coach:
     'Comisión TrainingView 5% (3% en Elite) + Stripe 1,5% + 0,25€ por transacción Train-Link. IVA no incluido para B2B.',
-  health: 'KYC obligatorio: titulación oficial + ID + registro profesional. Activación 24-72h. Onboarding 1:1 incluido.',
-  org:
-    'Comisión TrainingView 4% (3% Enterprise) sobre transacciones de cuotas y servicios. ROI calculator disponible bajo demanda.',
+  health:
+    'KYC obligatorio: titulación oficial + ID + registro profesional. Activación 24-72h. Onboarding 1:1 incluido.',
+  org: 'Comisión TrainingView 4% (3% Enterprise) sobre transacciones de cuotas y servicios. ROI calculator disponible bajo demanda.',
 };

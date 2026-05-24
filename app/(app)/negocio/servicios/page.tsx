@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Catalogo de servicios + pricing tiers."
       icon="service"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R031-Services',
-      ]}
+      artifacts={['PAGE-R031-Services']}
     />
   );
 }

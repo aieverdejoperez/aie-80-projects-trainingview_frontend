@@ -1,29 +1,29 @@
-'use client'
+'use client';
 
 // Root-level error boundary. Next.js mounts this whenever a child segment
 // throws during rendering or a server action throws. Logs to the analytics
 // pipeline so production errors are visible without owning a Sentry SDK here.
 
-import { useEffect } from 'react'
+import { useEffect } from 'react';
 
-import { track } from '@/shared/analytics'
-import { Button, Card, CardDescription, CardTitle, Text } from '@/shared/ui'
+import { track } from '@/shared/analytics';
+import { Button, Card, CardDescription, CardTitle, Text } from '@/shared/ui';
 
 interface RootErrorProps {
-  error: Error & { digest?: string }
-  reset: () => void
+  error: Error & { digest?: string };
+  reset: () => void;
 }
 
 export default function RootError({ error, reset }: RootErrorProps) {
   useEffect(() => {
     // Best-effort logging — adapters drain on visibilitychange/pagehide.
     if (process.env.NODE_ENV !== 'production') {
-      console.error('[tv-error-boundary]', error)
+      console.error('[tv-error-boundary]', error);
     }
     // Reuse a generic error event id; specific call sites can emit narrower
     // events before re-throwing if needed.
-    track('auth.login.error', { reason: 'invalid_credentials', digest: error.digest })
-  }, [error])
+    track('auth.login.error', { reason: 'invalid_credentials', digest: error.digest });
+  }, [error]);
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
@@ -54,5 +54,5 @@ export default function RootError({ error, reset }: RootErrorProps) {
         </div>
       </Card>
     </main>
-  )
+  );
 }

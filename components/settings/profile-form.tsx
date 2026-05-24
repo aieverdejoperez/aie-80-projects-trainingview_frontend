@@ -1,17 +1,17 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
-import { updateProfileRequest } from '@/lib/api/contracts/user-profile.contract';
-import { useAuthMeQuery } from '@/lib/api/queries/auth-me.query';
-import { ME_PROFILE_QUERY_KEY, useMeProfileQuery } from '@/lib/api/queries/me-profile.query';
+import { ME_PROFILE_QUERY_KEY, useMeProfileQuery } from '@/features/account/api/queries';
+import { useAuthMeQuery } from '@/features/auth/api/queries';
+import { updateProfileRequest } from '@/features/user-profile/api/contracts';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { AvatarUpload } from './avatar-upload';
 import { SettingsCard, SettingsSectionHeader } from './settings-shell';
 
@@ -25,7 +25,12 @@ const FormSchema = z.object({
   last_name: z.string().trim().max(40),
   birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   phone: z.string().trim().max(24).optional().nullable(),
-  handle: z.string().regex(/^[a-z0-9_-]{3,30}$/).or(z.literal('')).optional().nullable(),
+  handle: z
+    .string()
+    .regex(/^[a-z0-9_-]{3,30}$/)
+    .or(z.literal(''))
+    .optional()
+    .nullable(),
   bio: z.string().max(500).or(z.literal('')).optional().nullable(),
   city: z.string().trim().max(80).or(z.literal('')).optional().nullable(),
   country: z.string().length(2).or(z.literal('')).optional().nullable(),
@@ -125,7 +130,10 @@ export function ProfileForm() {
         last_name: values.last_name,
         birthdate: values.birthdate,
         phone: values.phone?.trim() ? values.phone.trim() : null,
-        avatar_url: typeof values.avatar_url === 'string' && values.avatar_url !== '' ? values.avatar_url : null,
+        avatar_url:
+          typeof values.avatar_url === 'string' && values.avatar_url !== ''
+            ? values.avatar_url
+            : null,
         timezone: values.timezone,
       });
       await queryClient.invalidateQueries({ queryKey: ME_PROFILE_QUERY_KEY });
@@ -180,7 +188,8 @@ export function ProfileForm() {
   }
 
   const initials =
-    (profile.first_name?.[0] ?? '') + (profile.last_name?.[0] ?? '') || profile.email[0].toUpperCase();
+    (profile.first_name?.[0] ?? '') + (profile.last_name?.[0] ?? '') ||
+    profile.email[0].toUpperCase();
   const accessUsername =
     authUser?.username?.trim() || authUser?.display_name?.trim() || profile.handle || 'Usuario';
 
@@ -200,7 +209,12 @@ export function ProfileForm() {
                 ✓ Guardado
               </span>
             )}
-            <Button type="button" variant="ghost" disabled={!isDirty || saving} onClick={discardChanges}>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={!isDirty || saving}
+              onClick={discardChanges}
+            >
               Descartar
             </Button>
             <Button type="submit" form="profile-form" disabled={!isDirty || saving}>
@@ -216,7 +230,12 @@ export function ProfileForm() {
         </Alert>
       )}
 
-      <form id="profile-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col" noValidate>
+      <form
+        id="profile-form"
+        onSubmit={handleSubmit(onSubmit)}
+        className="flex flex-col"
+        noValidate
+      >
         <SettingsCard title="Foto e identidad">
           <AvatarUpload
             value={profile.avatar_url}
@@ -224,13 +243,27 @@ export function ProfileForm() {
             onChange={(url) => setValue('avatar_url', url, { shouldDirty: true })}
           />
           <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <FormField label="Nombre" htmlFor="first_name" required={false} error={errors.first_name?.message}>
+            <FormField
+              label="Nombre"
+              htmlFor="first_name"
+              required={false}
+              error={errors.first_name?.message}
+            >
               <Input id="first_name" autoComplete="given-name" {...register('first_name')} />
             </FormField>
-            <FormField label="Apellidos" htmlFor="last_name" required={false} error={errors.last_name?.message}>
+            <FormField
+              label="Apellidos"
+              htmlFor="last_name"
+              required={false}
+              error={errors.last_name?.message}
+            >
               <Input id="last_name" autoComplete="family-name" {...register('last_name')} />
             </FormField>
-            <FormField label="Fecha de nacimiento" htmlFor="birthdate" error={errors.birthdate?.message}>
+            <FormField
+              label="Fecha de nacimiento"
+              htmlFor="birthdate"
+              error={errors.birthdate?.message}
+            >
               <Input id="birthdate" type="date" autoComplete="bday" {...register('birthdate')} />
             </FormField>
             <FormField label="Teléfono" htmlFor="phone" error={errors.phone?.message}>
@@ -297,7 +330,11 @@ export function ProfileForm() {
         </SettingsCard>
 
         <SettingsCard title="Cuenta">
-          <FormField label="Email de acceso" htmlFor="email" hint="No se puede modificar desde aquí.">
+          <FormField
+            label="Email de acceso"
+            htmlFor="email"
+            hint="No se puede modificar desde aquí."
+          >
             <Input
               id="email"
               type="email"
@@ -307,12 +344,26 @@ export function ProfileForm() {
               className="opacity-90"
             />
           </FormField>
-          <FormField label="Nombre de usuario" htmlFor="username" hint="Identificador de acceso. No editable.">
-            <Input id="username" type="text" value={accessUsername} readOnly disabled className="opacity-90" />
+          <FormField
+            label="Nombre de usuario"
+            htmlFor="username"
+            hint="Identificador de acceso. No editable."
+          >
+            <Input
+              id="username"
+              type="text"
+              value={accessUsername}
+              readOnly
+              disabled
+              className="opacity-90"
+            />
           </FormField>
         </SettingsCard>
 
-        <SettingsCard title="Localización" description="Ajuste de hora local para el entrenamiento y la app.">
+        <SettingsCard
+          title="Localización"
+          description="Ajuste de hora local para el entrenamiento y la app."
+        >
           <FormField label="Zona horaria" htmlFor="timezone" error={errors.timezone?.message}>
             <select
               id="timezone"

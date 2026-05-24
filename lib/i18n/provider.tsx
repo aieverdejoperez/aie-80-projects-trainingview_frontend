@@ -1,7 +1,15 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, type Locale } from './locales';
+import {
+  type ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { DEFAULT_LOCALE, LOCALE_COOKIE, type Locale, isLocale } from './locales';
 
 type LocaleContextValue = {
   locale: Locale;

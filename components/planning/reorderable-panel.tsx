@@ -6,9 +6,9 @@
 // en el padre vía hook `usePanelOrder` para persistir en localStorage y
 // preparar la futura ampliación a N paneles.
 
+import { cn } from '@/lib/utils/cn';
 import { GripVertical } from 'lucide-react';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { cn } from '@/lib/utils/cn';
 
 export type DropPosition = 'before' | 'after';
 
@@ -82,8 +82,7 @@ export function usePanelOrder<TId extends string>(
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
     const rect = e.currentTarget.getBoundingClientRect();
-    const next: DropPosition =
-      e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+    const next: DropPosition = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
     dropPositionRef.current = next;
     setDragOverId((prev) => (prev === id ? prev : id));
     setDropPosition((prev) => (prev === next ? prev : next));

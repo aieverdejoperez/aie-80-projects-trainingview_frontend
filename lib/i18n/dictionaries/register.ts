@@ -159,7 +159,8 @@ const es: RegisterDict = {
     error_oauth_failed: 'La autenticación con {provider} falló. Intenta de nuevo.',
     error_state_mismatch: 'La sesión ha expirado por seguridad. Vuelve a iniciar el proceso.',
     error_token_expired: 'El enlace de verificación ha caducado. Vuelve a empezar.',
-    error_provider_unavailable: '{provider} no está disponible en este momento. Prueba otra opción.',
+    error_provider_unavailable:
+      '{provider} no está disponible en este momento. Prueba otra opción.',
     back_to_register: 'Volver al registro',
   },
   brand_panel: {
@@ -392,7 +393,8 @@ const en: RegisterDict = {
     card_pro_body: 'Plan, assign workouts and manage athletes.',
     card_business_title: 'Business or Organisation',
     card_business_body: 'Club, federation, centre or company with multiple users.',
-    rn_note: 'You can activate professional profiles or create your organisation anytime from Settings.',
+    rn_note:
+      'You can activate professional profiles or create your organisation anytime from Settings.',
     submit: 'Get started',
     submit_loading: 'Preparing your space…',
     skip: 'Skip for now',
@@ -400,7 +402,12 @@ const en: RegisterDict = {
 };
 
 const ca: RegisterDict = {
-  steps: { label: 'Pas {current} de {total}', step1: 'Compte', step2: 'Verificació', step3: 'Personalització' },
+  steps: {
+    label: 'Pas {current} de {total}',
+    step1: 'Compte',
+    step2: 'Verificació',
+    step3: 'Personalització',
+  },
   sso: {
     brand_eyebrow: 'GAIREBÉ A PUNT',
     brand_headline_a: 'Connectat.',
@@ -520,7 +527,8 @@ const ca: RegisterDict = {
     card_pro_body: 'Planificar, assignar entrenaments i gestionar atletes.',
     card_business_title: 'Empresa o Organització',
     card_business_body: 'Club, federació, centre o empresa amb múltiples usuaris.',
-    rn_note: 'Pots activar perfils professionals o crear la teva organització en qualsevol moment des d’Ajustos.',
+    rn_note:
+      'Pots activar perfils professionals o crear la teva organització en qualsevol moment des d’Ajustos.',
     submit: 'Començar',
     submit_loading: 'Preparant el teu espai…',
     skip: 'Saltar per ara',
@@ -528,7 +536,12 @@ const ca: RegisterDict = {
 };
 
 const fr: RegisterDict = {
-  steps: { label: 'Étape {current} sur {total}', step1: 'Compte', step2: 'Vérification', step3: 'Personnalisation' },
+  steps: {
+    label: 'Étape {current} sur {total}',
+    step1: 'Compte',
+    step2: 'Vérification',
+    step3: 'Personnalisation',
+  },
   sso: {
     brand_eyebrow: 'PRESQUE FINI',
     brand_headline_a: 'Connecté.',
@@ -648,7 +661,8 @@ const fr: RegisterDict = {
     card_pro_body: 'Planifier, attribuer des entraînements et gérer des athlètes.',
     card_business_title: 'Entreprise ou Organisation',
     card_business_body: 'Club, fédération, centre ou société avec plusieurs utilisateurs.',
-    rn_note: 'Vous pouvez activer des profils professionnels ou créer votre organisation à tout moment depuis les Réglages.',
+    rn_note:
+      'Vous pouvez activer des profils professionnels ou créer votre organisation à tout moment depuis les Réglages.',
     submit: 'Commencer',
     submit_loading: 'Préparation de votre espace…',
     skip: 'Passer pour l’instant',
@@ -656,13 +670,17 @@ const fr: RegisterDict = {
 };
 
 const de: RegisterDict = {
-  steps: { label: 'Schritt {current} von {total}', step1: 'Konto', step2: 'Verifizierung', step3: 'Personalisierung' },
+  steps: {
+    label: 'Schritt {current} von {total}',
+    step1: 'Konto',
+    step2: 'Verifizierung',
+    step3: 'Personalisierung',
+  },
   sso: {
     brand_eyebrow: 'FAST FERTIG',
     brand_headline_a: 'Verbunden.',
     brand_headline_b: 'Nur ein paar Angaben.',
-    brand_subhead:
-      'Wir haben dein Konto mit {provider} verifiziert. Fertig in unter 30 Sekunden.',
+    brand_subhead: 'Wir haben dein Konto mit {provider} verifiziert. Fertig in unter 30 Sekunden.',
     verifying_title: 'Verifizierung mit {provider}',
     verifying_subtitle: 'Wir bestätigen deine Daten. Einen Moment…',
     completing_title: 'Registrierung abschließen',
@@ -693,7 +711,8 @@ const de: RegisterDict = {
     headline_step3_b: 'starten.',
     subhead_step1:
       'Registriere dich kostenlos und entdecke, wie SIKU AI, Train-Link und 8 Sportarten dein Training transformieren.',
-    subhead_step2: 'Wir haben einen 6-stelligen Code gesendet. Gib ihn ein, um dein Konto zu aktivieren.',
+    subhead_step2:
+      'Wir haben einen 6-stelligen Code gesendet. Gib ihn ein, um dein Konto zu aktivieren.',
     subhead_step3: 'Personalisiere deine Erfahrung — wir bauen mit dir.',
     bullet_1: '14 Tage Pro · keine Karte',
     bullet_2: '8 Sportarten · 11 Profile',
@@ -745,7 +764,8 @@ const de: RegisterDict = {
     accept_privacy_a: 'Ich habe die',
     accept_privacy_link: 'Datenschutzerklärung gelesen',
     accept_marketing: 'Updates per E-Mail erhalten (optional)',
-    accept_required_alert: 'Du musst die Nutzungsbedingungen und die Datenschutzerklärung akzeptieren.',
+    accept_required_alert:
+      'Du musst die Nutzungsbedingungen und die Datenschutzerklärung akzeptieren.',
     submit: 'Konto erstellen',
     submit_loading: 'Konto wird erstellt…',
     have_account_q: 'Hast du bereits ein Konto?',
@@ -776,7 +796,8 @@ const de: RegisterDict = {
     card_pro_body: 'Planen, Trainings zuweisen und Athleten verwalten.',
     card_business_title: 'Unternehmen oder Organisation',
     card_business_body: 'Verein, Verband, Zentrum oder Firma mit mehreren Nutzern.',
-    rn_note: 'Du kannst Profi-Profile aktivieren oder deine Organisation jederzeit in den Einstellungen erstellen.',
+    rn_note:
+      'Du kannst Profi-Profile aktivieren oder deine Organisation jederzeit in den Einstellungen erstellen.',
     submit: 'Loslegen',
     submit_loading: 'Bereite deinen Bereich vor…',
     skip: 'Vorerst überspringen',
@@ -784,7 +805,12 @@ const de: RegisterDict = {
 };
 
 const it: RegisterDict = {
-  steps: { label: 'Passo {current} di {total}', step1: 'Account', step2: 'Verifica', step3: 'Personalizzazione' },
+  steps: {
+    label: 'Passo {current} di {total}',
+    step1: 'Account',
+    step2: 'Verifica',
+    step3: 'Personalizzazione',
+  },
   sso: {
     brand_eyebrow: 'QUASI FATTO',
     brand_headline_a: 'Connesso.',
@@ -904,7 +930,8 @@ const it: RegisterDict = {
     card_pro_body: 'Pianificare, assegnare allenamenti e gestire atleti.',
     card_business_title: 'Azienda o Organizzazione',
     card_business_body: 'Club, federazione, centro o azienda con più utenti.',
-    rn_note: 'Puoi attivare profili professionali o creare la tua organizzazione in qualsiasi momento dalle Impostazioni.',
+    rn_note:
+      'Puoi attivare profili professionali o creare la tua organizzazione in qualsiasi momento dalle Impostazioni.',
     submit: 'Inizia',
     submit_loading: 'Preparando il tuo spazio…',
     skip: 'Salta per ora',
@@ -912,13 +939,17 @@ const it: RegisterDict = {
 };
 
 const pt: RegisterDict = {
-  steps: { label: 'Passo {current} de {total}', step1: 'Conta', step2: 'Verificação', step3: 'Personalização' },
+  steps: {
+    label: 'Passo {current} de {total}',
+    step1: 'Conta',
+    step2: 'Verificação',
+    step3: 'Personalização',
+  },
   sso: {
     brand_eyebrow: 'QUASE PRONTO',
     brand_headline_a: 'Conectado.',
     brand_headline_b: 'Só faltam alguns dados.',
-    brand_subhead:
-      'Verificámos a tua conta com {provider}. Termina em menos de 30 segundos.',
+    brand_subhead: 'Verificámos a tua conta com {provider}. Termina em menos de 30 segundos.',
     verifying_title: 'A verificar com {provider}',
     verifying_subtitle: 'A confirmar os teus dados. Um momento…',
     completing_title: 'Completa o teu registo',
@@ -1032,7 +1063,8 @@ const pt: RegisterDict = {
     card_pro_body: 'Planear, atribuir treinos e gerir atletas.',
     card_business_title: 'Empresa ou Organização',
     card_business_body: 'Clube, federação, centro ou empresa com múltiplos utilizadores.',
-    rn_note: 'Podes ativar perfis profissionais ou criar a tua organização a qualquer momento nas Definições.',
+    rn_note:
+      'Podes ativar perfis profissionais ou criar a tua organização a qualquer momento nas Definições.',
     submit: 'Começar',
     submit_loading: 'A preparar o teu espaço…',
     skip: 'Saltar por agora',

@@ -1,17 +1,17 @@
 'use client';
 
-import { ArrowRight, Brain, BarChart3, Cable, Sparkles, Users } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRegisterStore } from '@/lib/auth/register-store';
+import { useAuthStore } from '@/lib/auth/store';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
-import { useAuthStore } from '@/lib/auth/store';
-import { useRegisterStore } from '@/lib/auth/register-store';
 import { cn } from '@/lib/utils/cn';
-import { WizardShell } from './wizard-shell';
+import { ArrowRight, BarChart3, Brain, Cable, Sparkles, Users } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { ValueProp } from './value-prop';
+import { WizardShell } from './wizard-shell';
 
 // CMP-R004.C001-OBR-Welcome — Step 1 Bienvenida. Sin footer estándar (CTA propio).
 //
@@ -53,7 +53,9 @@ export function StepBienvenida() {
       <div className="flex flex-col items-center gap-3 text-center">
         <span
           className="flex h-12 w-12 items-center justify-center rounded-full"
-          style={{ background: 'color-mix(in oklch, var(--color-accent) 16%, var(--color-surface))' }}
+          style={{
+            background: 'color-mix(in oklch, var(--color-accent) 16%, var(--color-surface))',
+          }}
         >
           <Sparkles size={20} className="text-[color:var(--color-accent)]" aria-hidden="true" />
         </span>

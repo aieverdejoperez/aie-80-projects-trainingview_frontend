@@ -1,6 +1,9 @@
 // Mock fixtures · Audit log query (200 events) + Security panel data (6 sub-tabs).
 
-import type { AuditLogEntry, AuditLogSeverity } from '@/lib/api/contracts/admin-audit-log.contract';
+import type {
+  AuditLogEntry,
+  AuditLogSeverity,
+} from '@/features/admin/api/contracts/audit-log.contract';
 import type {
   BreachItem,
   DataProcessingEntry,
@@ -9,7 +12,7 @@ import type {
   RateLimitItem,
   RetentionCategory,
   SecurityEvent,
-} from '@/lib/api/contracts/admin-security.contract';
+} from '@/features/admin/api/contracts/security.contract';
 
 const NOW = Date.now();
 

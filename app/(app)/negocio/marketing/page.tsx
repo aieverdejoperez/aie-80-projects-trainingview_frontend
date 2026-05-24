@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Campanas, leads, conversion funnels."
       icon="marketing"
       phase="Post-MVP"
-      artifacts={[
-        'PAGE-R035-Marketing',
-      ]}
+      artifacts={['PAGE-R035-Marketing']}
     />
   );
 }

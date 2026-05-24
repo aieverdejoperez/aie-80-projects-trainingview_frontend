@@ -5,6 +5,20 @@
 // Estructura: top controls (selects + date range) → name input → PlanningEditor →
 // SeasonRoadmap → action buttons. Tokens TV + theme-aware. Castellanizado.
 
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import { Card, CardContent } from '@/components/ui/card';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import type { PlanningMode, Sport } from '@/features/r013/api/contracts';
+import { usePlanningStore } from '@/lib/data/planning-store';
+import { cn } from '@/lib/utils/cn';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
@@ -18,23 +32,6 @@ import {
   Share2,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
-import { Card, CardContent } from '@/components/ui/card';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  type PlanningMode,
-  type Sport,
-} from '@/lib/api/contracts/r013.contract';
-import { usePlanningStore } from '@/lib/data/planning-store';
-import { cn } from '@/lib/utils/cn';
 import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
 import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
@@ -77,10 +74,7 @@ export function PlanningSchedulePage() {
   const endDate = parseISO(planning.end_date);
 
   return (
-    <div
-      className="tv-fade-up space-y-6"
-      data-page-id="PAGE-R013-Seasons"
-    >
+    <div className="tv-fade-up space-y-6" data-page-id="PAGE-R013-Seasons">
       <Card className="overflow-hidden" data-component-id="CMP-R013-PlanningSchedulePage">
         <CardContent className="space-y-6 p-6">
           {/* Top Controls Row */}
@@ -124,10 +118,7 @@ export function PlanningSchedulePage() {
               </Select>
 
               {/* Sport selector */}
-              <Select
-                value={planning.sport}
-                onValueChange={(v: string) => setSport(v as Sport)}
-              >
+              <Select value={planning.sport} onValueChange={(v: string) => setSport(v as Sport)}>
                 <SelectTrigger aria-label="Deporte">
                   <SelectValue placeholder="Tipo de actividad" />
                 </SelectTrigger>
@@ -190,9 +181,7 @@ export function PlanningSchedulePage() {
                           setDatePopoverOpen(false);
                         }
                       }}
-                      disabled={(d) =>
-                        !pickingStart && draftStart ? d < draftStart : false
-                      }
+                      disabled={(d) => (!pickingStart && draftStart ? d < draftStart : false)}
                     />
                     <div className="flex gap-2">
                       <Button
@@ -263,21 +252,13 @@ export function PlanningSchedulePage() {
 }
 
 function ReorderablePanelsStack() {
-  const api = usePanelOrder<PanelId>(
-    DEFAULT_PANEL_ORDER,
-    'tv-planning-panel-order',
-  );
+  const api = usePanelOrder<PanelId>(DEFAULT_PANEL_ORDER, 'tv-planning-panel-order');
 
   const renderPanel = (id: PanelId) => {
     switch (id) {
       case 'roadmap':
         return (
-          <ReorderablePanel
-            key={id}
-            id={id}
-            api={api}
-            label="Línea temporal de la temporada"
-          >
+          <ReorderablePanel key={id} id={id} api={api} label="Línea temporal de la temporada">
             <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-5">
               <SeasonRoadmap />
             </div>
@@ -285,23 +266,13 @@ function ReorderablePanelsStack() {
         );
       case 'chart':
         return (
-          <ReorderablePanel
-            key={id}
-            id={id}
-            api={api}
-            label="Gráfica Volumen / Tiempo"
-          >
+          <ReorderablePanel key={id} id={id} api={api} label="Gráfica Volumen / Tiempo">
             <PlanningChartFrame />
           </ReorderablePanel>
         );
       case 'editor':
         return (
-          <ReorderablePanel
-            key={id}
-            id={id}
-            api={api}
-            label="Editor de periodización"
-          >
+          <ReorderablePanel key={id} id={id} api={api} label="Editor de periodización">
             <PlanningEditor />
           </ReorderablePanel>
         );
@@ -404,9 +375,7 @@ function PlanningSelector({
                   <Check
                     className={cn(
                       'h-3.5 w-3.5 shrink-0',
-                      isActive
-                        ? 'text-[color:var(--color-primary)]'
-                        : 'text-transparent',
+                      isActive ? 'text-[color:var(--color-primary)]' : 'text-transparent',
                     )}
                     aria-hidden
                   />

@@ -44,48 +44,48 @@ export function SessionEditorTabs() {
         aria-label="Secciones del editor de sesión"
         className="flex items-end gap-0.5"
       >
-      {TABS.map((tab) => {
-        const isActive = tab.id === active;
-        return (
-          <button
-            key={tab.id}
-            role="tab"
-            aria-selected={isActive}
-            aria-controls={`panel-${tab.id}`}
-            id={`tab-${tab.id}`}
-            tabIndex={isActive ? 0 : -1}
-            onClick={() => setActive(tab.id as EditorTab)}
-            className={cn(
-              'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-3 py-2.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] outline-none transition-colors',
-              isActive
-                ? 'text-[color:var(--color-primary)]'
-                : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]/50',
-              'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1',
-            )}
-          >
-            <span
-              aria-hidden
+        {TABS.map((tab) => {
+          const isActive = tab.id === active;
+          return (
+            <button
+              key={tab.id}
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`panel-${tab.id}`}
+              id={`tab-${tab.id}`}
+              tabIndex={isActive ? 0 : -1}
+              onClick={() => setActive(tab.id as EditorTab)}
               className={cn(
-                'inline-flex transition-[opacity,transform] duration-200',
-                isActive ? 'opacity-100' : 'opacity-50 group-hover:opacity-80',
+                'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-3 py-2.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] outline-none transition-colors',
+                isActive
+                  ? 'text-[color:var(--color-primary)]'
+                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]/50',
+                'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1',
               )}
             >
-              {tab.icon}
-            </span>
-            <span>{tab.label}</span>
-            {/* Underline animado · slide horizontal entre tabs */}
-            <span
-              aria-hidden
-              className={cn(
-                'pointer-events-none absolute inset-x-3 -bottom-px h-[2px] origin-center rounded-full bg-[color:var(--color-primary)] transition-[transform,opacity] duration-300 ease-out',
-                isActive
-                  ? 'scale-x-100 opacity-100'
-                  : 'scale-x-0 opacity-0 group-hover:scale-x-60 group-hover:opacity-40',
-              )}
-            />
-          </button>
-        );
-      })}
+              <span
+                aria-hidden
+                className={cn(
+                  'inline-flex transition-[opacity,transform] duration-200',
+                  isActive ? 'opacity-100' : 'opacity-50 group-hover:opacity-80',
+                )}
+              >
+                {tab.icon}
+              </span>
+              <span>{tab.label}</span>
+              {/* Underline animado · slide horizontal entre tabs */}
+              <span
+                aria-hidden
+                className={cn(
+                  'pointer-events-none absolute inset-x-3 -bottom-px h-[2px] origin-center rounded-full bg-[color:var(--color-primary)] transition-[transform,opacity] duration-300 ease-out',
+                  isActive
+                    ? 'scale-x-100 opacity-100'
+                    : 'scale-x-0 opacity-0 group-hover:scale-x-60 group-hover:opacity-40',
+                )}
+              />
+            </button>
+          );
+        })}
       </div>
 
       <div className="ml-auto flex items-center gap-1 px-1.5 pb-1.5">

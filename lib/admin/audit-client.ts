@@ -1,10 +1,10 @@
 'use client';
 
 import {
-  adminAuditEmitRequest,
   type AdminAuditEmitRequest,
   type AdminAuditSeverity,
-} from '@/lib/api/contracts/admin-audit.contract';
+  adminAuditEmitRequest,
+} from '@/features/admin/api/contracts/audit.contract';
 
 // Audit emitter cliente · best-effort fire-and-forget.
 // Cada mutation admin debe llamar a emitAudit(...) tras success.

@@ -1,5 +1,5 @@
-import { Suspense } from 'react';
 import { RegisterSsoFlow } from '@/components/auth/register-sso';
+import { Suspense } from 'react';
 
 export const metadata = {
   title: 'Verificando con tu proveedor · TrainingView',

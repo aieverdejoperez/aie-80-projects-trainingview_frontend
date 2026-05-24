@@ -1,7 +1,7 @@
 'use client';
 
 import { Icon } from '@/components/ui/icon';
-import type { AdminUserListItem } from '@/lib/api/contracts/admin-users.contract';
+import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
 import { cn } from '@/lib/utils/cn';
 
 // CMP-R025.C02-UsersTable — tabla densa con bulk select + row actions.
@@ -69,14 +69,20 @@ export function AdminUsersTable({
         <tbody>
           {loading && items.length === 0 && (
             <tr>
-              <td colSpan={11} className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              <td
+                colSpan={11}
+                className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+              >
                 Cargando…
               </td>
             </tr>
           )}
           {!loading && items.length === 0 && (
             <tr>
-              <td colSpan={11} className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              <td
+                colSpan={11}
+                className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+              >
                 Sin resultados con los filtros aplicados
               </td>
             </tr>
@@ -168,9 +174,11 @@ export function AdminUsersTable({
                 </Td>
                 <Td>
                   <span className="font-mono text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
-                    {item.lastLoginAt
-                      ? formatRelative(item.lastLoginAt)
-                      : <span className="text-[color:var(--color-text-faint)]">nunca</span>}
+                    {item.lastLoginAt ? (
+                      formatRelative(item.lastLoginAt)
+                    ) : (
+                      <span className="text-[color:var(--color-text-faint)]">nunca</span>
+                    )}
                   </span>
                 </Td>
                 <Td>

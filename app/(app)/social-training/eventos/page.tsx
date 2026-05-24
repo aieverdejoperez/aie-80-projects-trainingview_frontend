@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Carreras, gran fondos, triatlones cercanos."
       icon="event"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R026-Events',
-      ]}
+      artifacts={['PAGE-R026-Events']}
     />
   );
 }

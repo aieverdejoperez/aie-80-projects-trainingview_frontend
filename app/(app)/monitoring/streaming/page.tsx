@@ -12,11 +12,7 @@ export default function Page() {
       subtitle="Live tracking + comentarios coach en sesion."
       icon="stream"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R022-Streaming',
-        'CMP-R022-STREAM-WS',
-        'API-WS-streaming-live',
-      ]}
+      artifacts={['PAGE-R022-Streaming', 'CMP-R022-STREAM-WS', 'API-WS-streaming-live']}
     />
   );
 }

@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
 
 // PAGE-R-admin.C004-locked — cuenta bloqueada (5 fallos password o 5 fallos 2FA).
 // Mensaje + razón + CTA contacto super_admin. NO countdown (info dura).
@@ -57,14 +57,16 @@ export default function AdminLockedPage() {
             Cómo proceder
           </div>
           <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-4 text-[12.5px] text-[color:var(--color-text)]">
-            <li>Espera al final del periodo de bloqueo (15 minutos para password · 24 horas para 2FA).</li>
+            <li>
+              Espera al final del periodo de bloqueo (15 minutos para password · 24 horas para 2FA).
+            </li>
             <li>
               Si tienes códigos de recuperación, vuelve al login y usa el botón{' '}
               <strong>"Usar código de recuperación"</strong>.
             </li>
             <li>
-              Como último recurso, contacta con un <strong>super_admin</strong> para que
-              desbloquee tu cuenta y regenere los códigos de seguridad.
+              Como último recurso, contacta con un <strong>super_admin</strong> para que desbloquee
+              tu cuenta y regenere los códigos de seguridad.
             </li>
           </ol>
         </div>

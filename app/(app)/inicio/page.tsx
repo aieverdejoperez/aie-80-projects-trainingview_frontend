@@ -3,7 +3,7 @@
 import { StatCard } from '@/components/dashboard/stat-card';
 import { WidgetCard } from '@/components/dashboard/widget-card';
 import { Icon } from '@/components/ui/icon';
-import { getProfileFullName, useMeProfileQuery } from '@/lib/api/queries/me-profile.query';
+import { getProfileFullName, useMeProfileQuery } from '@/features/account/api/queries';
 
 // PAGE-R007-home-default — Home/Dashboard. Fase 2 migration from bundle.
 // Widget data is still placeholder; will be wired to API contracts in Fase 4+.
@@ -109,9 +109,7 @@ export default function HomePage() {
             </li>
             <li className="flex items-center justify-between">
               <span>Lunes · Fuerza tren inf.</span>
-              <span className="font-mono text-[12px] text-[color:var(--color-text-muted)]">
-                —
-              </span>
+              <span className="font-mono text-[12px] text-[color:var(--color-text-muted)]">—</span>
             </li>
           </ul>
         </WidgetCard>

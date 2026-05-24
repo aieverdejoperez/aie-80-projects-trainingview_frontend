@@ -1,9 +1,9 @@
 'use client';
 
-import { Check, Crown } from 'lucide-react';
 import { SportIcon } from '@/components/ui/sport-icon';
 import type { SportEntry } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
+import { Check, Crown } from 'lucide-react';
 
 // CMP-R004.C020-OBR-SportChip — chip de deporte con border-left 4px en color sport.
 // Estados: default, selected, primary (corona). Multi-select con click; primary = first selected.
@@ -17,7 +17,14 @@ interface SportChipProps {
   onMakePrimary?: () => void;
 }
 
-export function SportChip({ sport, label, selected, isPrimary, onToggle, onMakePrimary }: SportChipProps) {
+export function SportChip({
+  sport,
+  label,
+  selected,
+  isPrimary,
+  onToggle,
+  onMakePrimary,
+}: SportChipProps) {
   return (
     <div
       className={cn(

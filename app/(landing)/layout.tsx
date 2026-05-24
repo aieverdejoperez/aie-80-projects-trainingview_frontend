@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { CookieBanner } from '@/components/marketing/cookie-banner';
+import type { ReactNode } from 'react';
 
 export default function LandingLayout({ children }: { children: ReactNode }) {
   return (

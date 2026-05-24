@@ -1,28 +1,28 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, Mail, Lock } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { Alert } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Logo } from '@/components/ui/logo';
 import { PasswordField } from '@/components/ui/password-field';
 import { SocialButton, type SocialProvider } from '@/components/ui/social-button';
-import { normalizeApiError } from '@/lib/api/api-error';
 import {
-  AuthLoginRequestSchema,
-  type AuthLoginRequest,
   type AuthInitialIntent,
+  type AuthLoginRequest,
+  AuthLoginRequestSchema,
   loginRequest,
   ssoStartRequest,
-} from '@/lib/api/contracts/auth.contract';
+} from '@/features/auth/api/contracts';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { useAuthStore } from '@/lib/auth/store';
 import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Check, Lock, Mail } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { LocaleSwitcher } from './locale-switcher';
 
 // CMP-R002.C001-AUTH-LoginSplit — réplica fiel del Figma del usuario (split-screen)
@@ -31,7 +31,10 @@ import { LocaleSwitcher } from './locale-switcher';
 
 type LoginErrorKind = 'invalid_credentials' | 'account_blocked' | 'generic';
 
-const INTENTS: ReadonlyArray<{ value: AuthInitialIntent; key: 'intent_athlete' | 'intent_pro' | 'intent_business' }> = [
+const INTENTS: ReadonlyArray<{
+  value: AuthInitialIntent;
+  key: 'intent_athlete' | 'intent_pro' | 'intent_business';
+}> = [
   { value: 'athlete', key: 'intent_athlete' },
   { value: 'pro', key: 'intent_pro' },
   { value: 'business', key: 'intent_business' },
@@ -119,7 +122,11 @@ export function LoginSplit() {
   async function handleSso(provider: SocialProvider) {
     setSsoLoading(provider);
     try {
-      const { redirect_url } = await ssoStartRequest({ provider, intent: 'login', initial_intent: intent });
+      const { redirect_url } = await ssoStartRequest({
+        provider,
+        intent: 'login',
+        initial_intent: intent,
+      });
       window.location.href = redirect_url;
     } catch (error) {
       const apiError = await normalizeApiError(error);
@@ -216,23 +223,25 @@ export function LoginSplit() {
             </p>
 
             <ul className="mt-8 space-y-3">
-              {[t.brand_panel.bullet_siku, t.brand_panel.bullet_scope, t.brand_panel.bullet_trainlink].map(
-                (label, i) => (
-                  <li
-                    key={label}
-                    className={cn('flex items-center gap-3 tv-fade-up', `tv-stagger-${i + 3}`)}
+              {[
+                t.brand_panel.bullet_siku,
+                t.brand_panel.bullet_scope,
+                t.brand_panel.bullet_trainlink,
+              ].map((label, i) => (
+                <li
+                  key={label}
+                  className={cn('flex items-center gap-3 tv-fade-up', `tv-stagger-${i + 3}`)}
+                >
+                  <span
+                    className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full"
+                    style={{ background: 'var(--color-accent)' }}
+                    aria-hidden="true"
                   >
-                    <span
-                      className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full"
-                      style={{ background: 'var(--color-accent)' }}
-                      aria-hidden="true"
-                    >
-                      <Check size={12} strokeWidth={3} className="text-white" />
-                    </span>
-                    <span className="text-[14px] font-medium text-white/90">{label}</span>
-                  </li>
-                ),
-              )}
+                    <Check size={12} strokeWidth={3} className="text-white" />
+                  </span>
+                  <span className="text-[14px] font-medium text-white/90">{label}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </aside>
@@ -337,7 +346,10 @@ export function LoginSplit() {
             >
               {/* EMAIL */}
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="email" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+                <label
+                  htmlFor="email"
+                  className="text-[12px] font-semibold text-[color:var(--color-text)]"
+                >
                   {t.card.email_label}
                 </label>
                 <div className="relative">
@@ -364,7 +376,11 @@ export function LoginSplit() {
                   />
                 </div>
                 {errors.email && (
-                  <span id="email-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+                  <span
+                    id="email-error"
+                    role="alert"
+                    className="text-[11px] font-medium text-[color:var(--color-danger)]"
+                  >
                     {t.card.email_invalid}
                   </span>
                 )}
@@ -372,7 +388,10 @@ export function LoginSplit() {
 
               {/* PASSWORD */}
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="password" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+                <label
+                  htmlFor="password"
+                  className="text-[12px] font-semibold text-[color:var(--color-text)]"
+                >
                   {t.card.password_label}
                 </label>
                 <PasswordField
@@ -387,7 +406,11 @@ export function LoginSplit() {
                   {...register('password')}
                 />
                 {errors.password && (
-                  <span id="password-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+                  <span
+                    id="password-error"
+                    role="alert"
+                    className="text-[11px] font-medium text-[color:var(--color-danger)]"
+                  >
                     {t.card.password_required}
                   </span>
                 )}

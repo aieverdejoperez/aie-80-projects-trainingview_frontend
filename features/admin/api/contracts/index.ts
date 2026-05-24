@@ -1,8 +1,9 @@
 // Barrel de contracts del feature admin (backoffice).
-// 14 áreas mantienen su contract individual (TV-527).
+// 15 áreas mantienen su contract individual (TV-527 + auth-admin movido en TV-533).
 
 export * from './audit-log.contract';
 export * from './audit.contract';
+export * from './auth-admin.contract';
 export * from './comm-billing.contract';
 export * from './dashboard.contract';
 export * from './dictionaries.contract';

@@ -1,17 +1,17 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { type ReactNode, useEffect, useState } from 'react';
 import { AvatarMenu } from '@/components/nav/avatar-menu';
 import { CmdK } from '@/components/nav/cmdk';
 import { Header } from '@/components/nav/header';
 import { NotifPanel } from '@/components/nav/notif-panel';
 import { Sidebar } from '@/components/nav/sidebar';
-import { useAuthMeQuery } from '@/lib/api/queries/auth-me.query';
-import { useMeProfileQuery } from '@/lib/api/queries/me-profile.query';
+import { useMeProfileQuery } from '@/features/account/api/queries';
+import { useAuthMeQuery } from '@/features/auth/api/queries';
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessTokenExpiresAt } from '@/lib/auth/session';
 import { buildCrumb } from '@/lib/nav/config';
+import { usePathname } from 'next/navigation';
+import { type ReactNode, useEffect, useState } from 'react';
 
 // CMP-R06-NAV-AppShell — orchestrates Sidebar + Header + overlays. Only in protected routes.
 

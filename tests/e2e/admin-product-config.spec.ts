@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-11 · SIKU (R025.C09) + Themes (R025.C10) + i18n (R025.C11).
 
@@ -32,26 +32,20 @@ test.describe('R025 · EJ-11 SIKU AI (R025.C09)', () => {
     await expect(page.locator('[data-component-id="CMP-R025.C09-ModelSelector"]')).toBeVisible();
 
     // 5 modelos canónicos disponibles
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C09-Model-"]'),
-    ).toHaveCount(5);
+    await expect(page.locator('[data-component-id^="CMP-R025.C09-Model-"]')).toHaveCount(5);
 
     // Per-plan limits visible
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C09-PlanLimits"] li'),
-    ).toHaveCount(6);
+    await expect(page.locator('[data-component-id="CMP-R025.C09-PlanLimits"] li')).toHaveCount(6);
   });
 
   test('prompts versionados · selección + body visible', async ({ page }) => {
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C09-PromptItem-"]'),
-    ).toHaveCount(3);
+    await expect(page.locator('[data-component-id^="CMP-R025.C09-PromptItem-"]')).toHaveCount(3);
 
     // Click sobre prompt analysis_post_session
-    await page.locator('[data-component-id="CMP-R025.C09-PromptItem-analysis_post_session"]').click();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C09-PromptVersions"]'),
-    ).toBeVisible();
+    await page
+      .locator('[data-component-id="CMP-R025.C09-PromptItem-analysis_post_session"]')
+      .click();
+    await expect(page.locator('[data-component-id="CMP-R025.C09-PromptVersions"]')).toBeVisible();
   });
 
   test('kill switch · modal confirmación + word KILLSIKU', async ({ page }) => {
@@ -83,17 +77,13 @@ test.describe('R025 · EJ-11 Themes (R025.C10)', () => {
 
   test('render · 14 themes en grid + summary metrics', async ({ page }) => {
     await expect(page.locator('[data-component-id="CMP-R025.C10-Summary"]')).toBeVisible();
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C10-ThemeCard-"]'),
-    ).toHaveCount(14);
+    await expect(page.locator('[data-component-id^="CMP-R025.C10-ThemeCard-"]')).toHaveCount(14);
   });
 
   test('filter category=athletic · subset', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C10-CategoryBtn-athletic"]').click();
     await expect
-      .poll(async () =>
-        page.locator('[data-component-id^="CMP-R025.C10-ThemeCard-"]').count(),
-      )
+      .poll(async () => page.locator('[data-component-id^="CMP-R025.C10-ThemeCard-"]').count())
       .toBeLessThan(14);
   });
 
@@ -125,21 +115,15 @@ test.describe('R025 · EJ-11 i18n editor (R025.C11)', () => {
   });
 
   test('render · cobertura 6 locales + tabla con claves', async ({ page }) => {
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C11-Locale-"]'),
-    ).toHaveCount(6);
+    await expect(page.locator('[data-component-id^="CMP-R025.C11-Locale-"]')).toHaveCount(6);
 
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C11-Row-"]'),
-    ).toHaveCount(12);
+    await expect(page.locator('[data-component-id^="CMP-R025.C11-Row-"]')).toHaveCount(12);
   });
 
   test('filter por clave · subset', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C11-FilterInput"]').fill('auth.login');
     await expect
-      .poll(async () =>
-        page.locator('[data-component-id^="CMP-R025.C11-Row-"]').count(),
-      )
+      .poll(async () => page.locator('[data-component-id^="CMP-R025.C11-Row-"]').count())
       .toBeLessThan(12);
   });
 
@@ -154,9 +138,7 @@ test.describe('R025 · EJ-11 i18n editor (R025.C11)', () => {
 
   test('edit cell · modal + guardar', async ({ page }) => {
     // Click en una celda missing (de.common.button.save)
-    const cell = page.locator(
-      '[data-component-id="CMP-R025.C11-Cell-common.button.save-de"]',
-    );
+    const cell = page.locator('[data-component-id="CMP-R025.C11-Cell-common.button.save-de"]');
     await cell.click();
 
     const modal = page.locator('[data-component-id="CMP-R025.C11-EditModal"]');

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-09 · Audit log (R025.C05) + Security panel (R025.C06).
 // Cubre: audit visor + filtros + export · security 10 tabs · breaches timeline · DSR list · retention table.
@@ -31,15 +31,9 @@ test.describe('R025 · EJ-09 Audit log (R025.C05)', () => {
   });
 
   test('render · 100 audit entries + filter bar + pagination', async ({ page }) => {
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C05-AuditRow-"]'),
-    ).toHaveCount(100);
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C05-FilterBar"]'),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C05-Pagination"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-component-id^="CMP-R025.C05-AuditRow-"]')).toHaveCount(100);
+    await expect(page.locator('[data-component-id="CMP-R025.C05-FilterBar"]')).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C05-Pagination"]')).toBeVisible();
   });
 
   test('filter severity=CRITICAL · subset', async ({ page }) => {
@@ -48,9 +42,7 @@ test.describe('R025 · EJ-09 Audit log (R025.C05)', () => {
       .selectOption('CRITICAL');
 
     await expect
-      .poll(async () =>
-        page.locator('[data-component-id^="CMP-R025.C05-AuditRow-"]').count(),
-      )
+      .poll(async () => page.locator('[data-component-id^="CMP-R025.C05-AuditRow-"]').count())
       .toBeLessThan(100);
   });
 
@@ -65,44 +57,30 @@ test.describe('R025 · EJ-09 Security panel (R025.C06)', () => {
     await page.context().clearCookies();
     await loginAdmin(page);
     await page.goto('/admin/security');
-    await page
-      .locator('[data-component-id="CMP-R025.C06-TabsList"]')
-      .waitFor({ timeout: 5000 });
+    await page.locator('[data-component-id="CMP-R025.C06-TabsList"]').waitFor({ timeout: 5000 });
   });
 
   test('render · 10 tabs · dashboard activo por defecto con KPIs', async ({ page }) => {
     const tabs = page.locator('[data-component-id^="CMP-R025.C06-Tab-"]');
     await expect(tabs).toHaveCount(10);
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C06-DashboardTab"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C06-DashboardTab"]')).toBeVisible();
   });
 
   test('switch a breaches tab · timeline 5 stages render', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C06-Tab-breaches"]').click();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C06-BreachesList"]'),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C06-BreachTimeline"]'),
-    ).toHaveCount(2);
+    await expect(page.locator('[data-component-id="CMP-R025.C06-BreachesList"]')).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C06-BreachTimeline"]')).toHaveCount(2);
   });
 
   test('switch a DSR tab · 5 requests con SLA badges', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C06-Tab-dsr"]').click();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C06-DsrList"]'),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C06-DsrList"] li'),
-    ).toHaveCount(5);
+    await expect(page.locator('[data-component-id="CMP-R025.C06-DsrList"]')).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C06-DsrList"] li')).toHaveCount(5);
   });
 
   test('switch a retention tab · tabla 5 categorías', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C06-Tab-retention"]').click();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C06-RetentionTable"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C06-RetentionTable"]')).toBeVisible();
     await expect(
       page.locator('[data-component-id="CMP-R025.C06-RetentionTable"] tbody tr'),
     ).toHaveCount(5);
@@ -110,9 +88,7 @@ test.describe('R025 · EJ-09 Security panel (R025.C06)', () => {
 
   test('switch a rate-limits tab · tabla 6 endpoints', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C06-Tab-rate-limits"]').click();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C06-RateLimitsTable"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C06-RateLimitsTable"]')).toBeVisible();
     await expect(
       page.locator('[data-component-id="CMP-R025.C06-RateLimitsTable"] tbody tr'),
     ).toHaveCount(6);

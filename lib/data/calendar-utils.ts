@@ -1,5 +1,6 @@
 // R011 Calendar — helpers para fechas, formato y meta de tipos de actividad.
 
+import type { SportSlug } from '@/features/onboarding/api/contracts';
 import {
   Activity,
   Apple,
@@ -14,7 +15,6 @@ import {
   Waves,
   Wind,
 } from 'lucide-react';
-import type { SportSlug } from '@/lib/api/contracts/onboarding.contract';
 import type { ActivityType, IntensityZone, SessionStatus } from './calendar-types';
 
 export interface ActivityMeta {

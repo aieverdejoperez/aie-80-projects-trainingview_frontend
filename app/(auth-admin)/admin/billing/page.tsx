@@ -1,17 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { AdminMakerCheckerModal } from '@/components/admin/admin-maker-checker-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type BillingAdmin,
   type RefundRequest,
   fetchBillingAdmin,
   postRefundDecide,
-} from '@/lib/api/contracts/admin-comm-billing.contract';
+} from '@/features/admin/api/contracts/comm-billing.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C13-billing — Suscripciones + cola refunds + Stripe Connect status + MRR sparkline.
 // PCI compliance: NO recogemos datos de tarjeta. Stripe handles via webhooks.
@@ -54,7 +54,8 @@ export default function AdminBillingPage() {
   async function handleQuickRefundDecide(refund: RefundRequest, decision: 'approve' | 'reject') {
     await postRefundDecide(refund.id, decision, `Quick ${decision} desde admin panel`);
     await emitAudit({
-      action: decision === 'approve' ? 'admin.billing.refund_approve' : 'admin.billing.refund_reject',
+      action:
+        decision === 'approve' ? 'admin.billing.refund_approve' : 'admin.billing.refund_reject',
       entity: { type: 'refund', id: refund.id },
       severity: 'WARN',
       reason: `Refund ${refund.id} (€${refund.amountEur}) ${decision} para ${refund.userEmail}`,
@@ -254,9 +255,7 @@ export default function AdminBillingPage() {
                       {STATUS_TONE[s.status]?.label ?? s.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2 font-mono tabular-nums">
-                    €{s.mrrEur.toFixed(2)}
-                  </td>
+                  <td className="px-3 py-2 font-mono tabular-nums">€{s.mrrEur.toFixed(2)}</td>
                   <td className="px-3 py-2 font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
                     {s.renewsAt ? new Date(s.renewsAt).toLocaleDateString('es-ES') : '—'}
                   </td>
@@ -294,9 +293,18 @@ export default function AdminBillingPage() {
                     {c.stripeAccountId}
                   </code>
                 </div>
-                <ConnectBadge ok={c.detailsSubmitted} label={c.detailsSubmitted ? 'KYB ✓' : 'KYB ✗'} />
-                <ConnectBadge ok={c.chargesEnabled} label={c.chargesEnabled ? 'Charges ✓' : 'Charges ✗'} />
-                <ConnectBadge ok={c.payoutsEnabled} label={c.payoutsEnabled ? 'Payouts ✓' : 'Payouts ✗'} />
+                <ConnectBadge
+                  ok={c.detailsSubmitted}
+                  label={c.detailsSubmitted ? 'KYB ✓' : 'KYB ✗'}
+                />
+                <ConnectBadge
+                  ok={c.chargesEnabled}
+                  label={c.chargesEnabled ? 'Charges ✓' : 'Charges ✗'}
+                />
+                <ConnectBadge
+                  ok={c.payoutsEnabled}
+                  label={c.payoutsEnabled ? 'Payouts ✓' : 'Payouts ✗'}
+                />
               </li>
             ))}
           </ul>
@@ -304,14 +312,19 @@ export default function AdminBillingPage() {
 
         {/* PCI compliance hint */}
         <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
-          🔒 PCI-DSS: este panel NO accede a datos de tarjeta. Refunds y card edits via Stripe hosted checkout.
+          🔒 PCI-DSS: este panel NO accede a datos de tarjeta. Refunds y card edits via Stripe
+          hosted checkout.
         </div>
       </div>
 
       <AdminMakerCheckerModal
         open={refundModal !== null}
         onOpenChange={(o) => !o && setRefundModal(null)}
-        title={refundModal ? `Refund €${refundModal.amountEur.toFixed(2)} · ${refundModal.userEmail}` : ''}
+        title={
+          refundModal
+            ? `Refund €${refundModal.amountEur.toFixed(2)} · ${refundModal.userEmail}`
+            : ''
+        }
         description={
           refundModal
             ? `Aprobar refund implica devolución vía Stripe + ajuste VeriFactu hash chain. Requiere segundo aprobador. Motivo cliente: "${refundModal.reason}"`
@@ -383,9 +396,7 @@ function MrrChart({ series }: { series: Array<{ date: string; mrrEur: number }> 
         <span
           className={cn(
             'rounded-sm px-2 py-0.5 font-mono text-[10.5px] font-bold tabular-nums',
-            trend >= 0
-              ? 'bg-[color:var(--color-accent)]'
-              : 'bg-[color:var(--color-primary-deep)]',
+            trend >= 0 ? 'bg-[color:var(--color-accent)]' : 'bg-[color:var(--color-primary-deep)]',
           )}
           style={{ color: 'rgb(255 255 255)' }}
         >

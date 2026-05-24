@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-16 · A11y audit (WCAG 2.2 AA target).
 // Sin @axe-core/playwright (npm install denegado por harness): cobertura via
@@ -40,7 +40,9 @@ test.describe('R025 · EJ-16 A11y · Login flow (R025.C001)', () => {
 
   test('keyboard · Tab → email → password → submit', async ({ page }) => {
     await page.goto('/admin/login');
-    await page.locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]').waitFor({ timeout: 10000 });
+    await page
+      .locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]')
+      .waitFor({ timeout: 10000 });
     await page.keyboard.press('Tab');
     // El primer focusable suele ser el theme switcher / nav, así que avanzamos
     // hasta encontrar email input.
@@ -55,7 +57,9 @@ test.describe('R025 · EJ-16 A11y · Login flow (R025.C001)', () => {
 
   test('error generic · role alert anti-enumeración', async ({ page }) => {
     await page.goto('/admin/login');
-    await page.locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]').waitFor({ timeout: 10000 });
+    await page
+      .locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]')
+      .waitFor({ timeout: 10000 });
     await page.getByLabel(/Email/i).fill('nope@example.com');
     await page.getByLabel(/Password/i).fill('wrongpwd!');
     await page.locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]').click();
@@ -68,7 +72,9 @@ test.describe('R025 · EJ-16 A11y · Login flow (R025.C001)', () => {
 test.describe('R025 · EJ-16 A11y · 2FA cells (R025.C002)', () => {
   test('TOTP cells · 6 inputs con autocomplete one-time-code', async ({ page }) => {
     await page.goto('/admin/login');
-    await page.locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]').waitFor({ timeout: 10000 });
+    await page
+      .locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]')
+      .waitFor({ timeout: 10000 });
     await page.getByLabel(/Email/i).fill('platform.admin@trainingview.test');
     await page.getByLabel(/Password/i).fill(ADMIN_PWD);
     await page.locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]').click();
@@ -206,7 +212,9 @@ test.describe('R025 · EJ-16 A11y · Tables semantic markup', () => {
 
   test('audit log · table headers semánticos', async ({ page }) => {
     await page.goto('/admin/audit');
-    await page.locator('[data-component-id="CMP-R025.C05-AuditLogTable"]').waitFor({ timeout: 5000 });
+    await page
+      .locator('[data-component-id="CMP-R025.C05-AuditLogTable"]')
+      .waitFor({ timeout: 5000 });
     const ths = page.locator('[data-component-id="CMP-R025.C05-AuditLogTable"] thead th');
     expect(await ths.count()).toBeGreaterThanOrEqual(4);
   });

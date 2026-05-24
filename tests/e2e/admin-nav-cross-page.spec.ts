@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-16 · Cross-page navigation + layout consistency.
 // Verifies sidebar nav works to all 19 admin pages + AdminShell ubica title/crumb correctos.
@@ -14,25 +14,139 @@ interface AdminRoute {
 }
 
 const ADMIN_ROUTES: AdminRoute[] = [
-  { id: 'dashboard', route: '/admin/dashboard', navItem: 'CMP-R025-NAV-Item-dashboard', pageMarker: '[data-component-id="CMP-R025.C01-Toolbar"]', crumb: 'C01' },
-  { id: 'users', route: '/admin/users', navItem: 'CMP-R025-NAV-Item-users', pageMarker: '[data-component-id="CMP-R025.C02-Pagination"]', crumb: 'C02' },
-  { id: 'moderation', route: '/admin/moderation', navItem: 'CMP-R025-NAV-Item-moderation', pageMarker: '[data-component-id="CMP-R025.C03-FilterBar"]', crumb: 'C03' },
-  { id: 'disputes', route: '/admin/disputes', navItem: 'CMP-R025-NAV-Item-disputes', pageMarker: '[data-component-id="CMP-R025.C04-FilterBar"]', crumb: 'C04' },
-  { id: 'audit', route: '/admin/audit', navItem: 'CMP-R025-NAV-Item-audit', pageMarker: '[data-component-id="CMP-R025.C05-AuditLogTable"]', crumb: 'C05' },
-  { id: 'security', route: '/admin/security', navItem: 'CMP-R025-NAV-Item-security', pageMarker: '[data-component-id="CMP-R025.C06-TabsList"]', crumb: 'C06' },
-  { id: 'feature-flags', route: '/admin/feature-flags', navItem: 'CMP-R025-NAV-Item-feature-flags', pageMarker: '[data-component-id="CMP-R025.C07-FlagList"]', crumb: 'C07' },
-  { id: 'dictionaries', route: '/admin/dictionaries', navItem: 'CMP-R025-NAV-Item-dictionaries', pageMarker: '[data-component-id="CMP-R025.C08-TabsList"]', crumb: 'C08' },
-  { id: 'siku', route: '/admin/siku', navItem: 'CMP-R025-NAV-Item-siku', pageMarker: '[data-component-id="CMP-R025.C09-Metrics"]', crumb: 'C09' },
-  { id: 'themes', route: '/admin/themes', navItem: 'CMP-R025-NAV-Item-themes', pageMarker: '[data-component-id="CMP-R025.C10-Summary"]', crumb: 'C10' },
-  { id: 'i18n', route: '/admin/i18n', navItem: 'CMP-R025-NAV-Item-i18n', pageMarker: '[data-component-id="CMP-R025.C11-Metrics"]', crumb: 'C11' },
-  { id: 'notifications', route: '/admin/notifications', navItem: 'CMP-R025-NAV-Item-notifications', pageMarker: '[data-component-id="CMP-R025.C12-Metrics"]', crumb: 'C12' },
-  { id: 'billing', route: '/admin/billing', navItem: 'CMP-R025-NAV-Item-billing', pageMarker: '[data-component-id="CMP-R025.C13-Metrics"]', crumb: 'C13' },
-  { id: 'coupons', route: '/admin/coupons', navItem: 'CMP-R025-NAV-Item-coupons', pageMarker: '[data-component-id="CMP-R025.C14-Metrics"]', crumb: 'C14' },
-  { id: 'kyc', route: '/admin/kyc', navItem: 'CMP-R025-NAV-Item-kyc', pageMarker: '[data-component-id="CMP-R025.C15-Metrics"]', crumb: 'C15' },
-  { id: 'kb', route: '/admin/kb', navItem: 'CMP-R025-NAV-Item-kb', pageMarker: '[data-component-id="CMP-R025.C16-Metrics"]', crumb: 'C16' },
-  { id: 'tickets', route: '/admin/tickets', navItem: 'CMP-R025-NAV-Item-tickets', pageMarker: '[data-component-id="CMP-R025.C17-Metrics"]', crumb: 'C17' },
-  { id: 'events', route: '/admin/events', navItem: 'CMP-R025-NAV-Item-events', pageMarker: '[data-component-id="CMP-R025.C18-Metrics"]', crumb: 'C18' },
-  { id: 'tokens-mkt', route: '/admin/tokens', navItem: 'CMP-R025-NAV-Item-tokens-mkt', pageMarker: '[data-component-id="CMP-R025.C19-Tabs"]', crumb: 'C19' },
+  {
+    id: 'dashboard',
+    route: '/admin/dashboard',
+    navItem: 'CMP-R025-NAV-Item-dashboard',
+    pageMarker: '[data-component-id="CMP-R025.C01-Toolbar"]',
+    crumb: 'C01',
+  },
+  {
+    id: 'users',
+    route: '/admin/users',
+    navItem: 'CMP-R025-NAV-Item-users',
+    pageMarker: '[data-component-id="CMP-R025.C02-Pagination"]',
+    crumb: 'C02',
+  },
+  {
+    id: 'moderation',
+    route: '/admin/moderation',
+    navItem: 'CMP-R025-NAV-Item-moderation',
+    pageMarker: '[data-component-id="CMP-R025.C03-FilterBar"]',
+    crumb: 'C03',
+  },
+  {
+    id: 'disputes',
+    route: '/admin/disputes',
+    navItem: 'CMP-R025-NAV-Item-disputes',
+    pageMarker: '[data-component-id="CMP-R025.C04-FilterBar"]',
+    crumb: 'C04',
+  },
+  {
+    id: 'audit',
+    route: '/admin/audit',
+    navItem: 'CMP-R025-NAV-Item-audit',
+    pageMarker: '[data-component-id="CMP-R025.C05-AuditLogTable"]',
+    crumb: 'C05',
+  },
+  {
+    id: 'security',
+    route: '/admin/security',
+    navItem: 'CMP-R025-NAV-Item-security',
+    pageMarker: '[data-component-id="CMP-R025.C06-TabsList"]',
+    crumb: 'C06',
+  },
+  {
+    id: 'feature-flags',
+    route: '/admin/feature-flags',
+    navItem: 'CMP-R025-NAV-Item-feature-flags',
+    pageMarker: '[data-component-id="CMP-R025.C07-FlagList"]',
+    crumb: 'C07',
+  },
+  {
+    id: 'dictionaries',
+    route: '/admin/dictionaries',
+    navItem: 'CMP-R025-NAV-Item-dictionaries',
+    pageMarker: '[data-component-id="CMP-R025.C08-TabsList"]',
+    crumb: 'C08',
+  },
+  {
+    id: 'siku',
+    route: '/admin/siku',
+    navItem: 'CMP-R025-NAV-Item-siku',
+    pageMarker: '[data-component-id="CMP-R025.C09-Metrics"]',
+    crumb: 'C09',
+  },
+  {
+    id: 'themes',
+    route: '/admin/themes',
+    navItem: 'CMP-R025-NAV-Item-themes',
+    pageMarker: '[data-component-id="CMP-R025.C10-Summary"]',
+    crumb: 'C10',
+  },
+  {
+    id: 'i18n',
+    route: '/admin/i18n',
+    navItem: 'CMP-R025-NAV-Item-i18n',
+    pageMarker: '[data-component-id="CMP-R025.C11-Metrics"]',
+    crumb: 'C11',
+  },
+  {
+    id: 'notifications',
+    route: '/admin/notifications',
+    navItem: 'CMP-R025-NAV-Item-notifications',
+    pageMarker: '[data-component-id="CMP-R025.C12-Metrics"]',
+    crumb: 'C12',
+  },
+  {
+    id: 'billing',
+    route: '/admin/billing',
+    navItem: 'CMP-R025-NAV-Item-billing',
+    pageMarker: '[data-component-id="CMP-R025.C13-Metrics"]',
+    crumb: 'C13',
+  },
+  {
+    id: 'coupons',
+    route: '/admin/coupons',
+    navItem: 'CMP-R025-NAV-Item-coupons',
+    pageMarker: '[data-component-id="CMP-R025.C14-Metrics"]',
+    crumb: 'C14',
+  },
+  {
+    id: 'kyc',
+    route: '/admin/kyc',
+    navItem: 'CMP-R025-NAV-Item-kyc',
+    pageMarker: '[data-component-id="CMP-R025.C15-Metrics"]',
+    crumb: 'C15',
+  },
+  {
+    id: 'kb',
+    route: '/admin/kb',
+    navItem: 'CMP-R025-NAV-Item-kb',
+    pageMarker: '[data-component-id="CMP-R025.C16-Metrics"]',
+    crumb: 'C16',
+  },
+  {
+    id: 'tickets',
+    route: '/admin/tickets',
+    navItem: 'CMP-R025-NAV-Item-tickets',
+    pageMarker: '[data-component-id="CMP-R025.C17-Metrics"]',
+    crumb: 'C17',
+  },
+  {
+    id: 'events',
+    route: '/admin/events',
+    navItem: 'CMP-R025-NAV-Item-events',
+    pageMarker: '[data-component-id="CMP-R025.C18-Metrics"]',
+    crumb: 'C18',
+  },
+  {
+    id: 'tokens-mkt',
+    route: '/admin/tokens',
+    navItem: 'CMP-R025-NAV-Item-tokens-mkt',
+    pageMarker: '[data-component-id="CMP-R025.C19-Tabs"]',
+    crumb: 'C19',
+  },
 ];
 
 async function loginAdmin(page: Page) {
@@ -92,7 +206,7 @@ test.describe('R025 · EJ-16 Cross-page navigation', () => {
     await page.goto('/admin/dashboard');
     // Logout vive en TopHeader
     const logoutBtn = page.locator('[data-component-id="CMP-R-admin.NAV-Logout"]');
-    if (await logoutBtn.count() > 0) {
+    if ((await logoutBtn.count()) > 0) {
       await logoutBtn.first().click();
       await expect(page).toHaveURL(/\/$|\/\?logout=1/, { timeout: 5000 });
     } else {

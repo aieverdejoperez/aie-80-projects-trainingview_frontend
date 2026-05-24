@@ -94,7 +94,8 @@ export const TV_THEMES: TvTheme[] = [
     name: 'Signature',
     subtitle: 'TrainingView canónico',
     category: 'signature',
-    description: 'Por defecto. Navy + teal extraído del Figma R001-R002. Refinado con ui-ux-pro-max + impeccable. Neutros OKLCH tintados hacia navy (chroma 0.005-0.012, sin #000/#FFF puros).',
+    description:
+      'Por defecto. Navy + teal extraído del Figma R001-R002. Refinado con ui-ux-pro-max + impeccable. Neutros OKLCH tintados hacia navy (chroma 0.005-0.012, sin #000/#FFF puros).',
     primary: 'oklch(31% 0.12 265)',
     primaryDeep: 'oklch(20% 0.10 265)',
     primaryLight: 'oklch(40% 0.13 265)',

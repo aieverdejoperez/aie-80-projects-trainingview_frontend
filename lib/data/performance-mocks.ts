@@ -3,17 +3,10 @@
 // del PRD §3.14 / UIUX §19. Cuando llegue el backend se sustituyen por
 // llamadas a `/api/v1/performance/*` (ver registry · ON_DEMAND_SYNC.md).
 
-import type { SportSlug } from '@/lib/api/contracts/onboarding.contract';
+import type { SportSlug } from '@/features/onboarding/api/contracts';
 
 // ─── Period selector ────────────────────────────────────────────────────────
-export type PerformancePeriodId =
-  | '7d'
-  | '28d'
-  | '90d'
-  | '6m'
-  | '1y'
-  | 'all'
-  | 'custom';
+export type PerformancePeriodId = '7d' | '28d' | '90d' | '6m' | '1y' | 'all' | 'custom';
 
 export interface PerformancePeriodOption {
   id: PerformancePeriodId;
@@ -59,7 +52,14 @@ export const KPI_BAND_BY_SPORT: Partial<Record<SportSlug, KpiValue[]>> = {
     { label: 'Distancia', value: '24.6', unit: 'km', delta: 6, trend: 'up' },
     { label: 'Duración', value: '8h 50’', delta: 4, trend: 'up' },
     { label: 'Sesiones', value: '14', delta: 1, trend: 'up' },
-    { label: 'CSS pace', value: '1:32', unit: '/100m', delta: -2, trend: 'up', hint: 'menor es mejor' },
+    {
+      label: 'CSS pace',
+      value: '1:32',
+      unit: '/100m',
+      delta: -2,
+      trend: 'up',
+      hint: 'menor es mejor',
+    },
     { label: 'SWOLF', value: '38', delta: -1, trend: 'up' },
   ],
   triathlon: [
@@ -123,7 +123,8 @@ export function buildWeeklySeries(sport: SportSlug): WeeklyBucket[] {
   const out: WeeklyBucket[] = [];
   for (let i = 11; i >= 0; i--) {
     const d = weekStartFromOffset(i);
-    const base = sport === 'cycling' ? 110 : sport === 'running' ? 28 : sport === 'swimming' ? 4.2 : 12;
+    const base =
+      sport === 'cycling' ? 110 : sport === 'running' ? 28 : sport === 'swimming' ? 4.2 : 12;
     const wave = Math.sin((i + seed) * 0.6) * (base * 0.35);
     const trend = i < 3 ? -base * 0.18 : i < 6 ? base * 0.12 : 0;
     const distance_km = Math.max(0, base + wave + trend + (seed % 3));
@@ -213,11 +214,51 @@ export const ZONE_SETS_BY_SPORT: Partial<Record<SportSlug, SportZoneSet[]>> = {
       anchor: 'Threshold pace',
       anchorValue: '4:08 /km',
       zones: [
-        { id: 'r-pace-z1', label: 'Z1 · Easy', shortLabel: 'E', fromPct: 0, toPct: 75, colorVar: 'oklch(70% 0.10 220)', description: 'Recuperación activa' },
-        { id: 'r-pace-z2', label: 'Z2 · Marathon', shortLabel: 'M', fromPct: 75, toPct: 87, colorVar: 'oklch(72% 0.13 145)', description: 'Aeróbico extensivo' },
-        { id: 'r-pace-z3', label: 'Z3 · Threshold', shortLabel: 'T', fromPct: 87, toPct: 100, colorVar: 'oklch(80% 0.15 90)', description: 'Umbral lactato' },
-        { id: 'r-pace-z4', label: 'Z4 · Interval', shortLabel: 'I', fromPct: 100, toPct: 110, colorVar: 'oklch(70% 0.18 40)', description: 'VO2max' },
-        { id: 'r-pace-z5', label: 'Z5 · Repetition', shortLabel: 'R', fromPct: 110, toPct: 130, colorVar: 'oklch(58% 0.22 25)', description: 'Velocidad/economía' },
+        {
+          id: 'r-pace-z1',
+          label: 'Z1 · Easy',
+          shortLabel: 'E',
+          fromPct: 0,
+          toPct: 75,
+          colorVar: 'oklch(70% 0.10 220)',
+          description: 'Recuperación activa',
+        },
+        {
+          id: 'r-pace-z2',
+          label: 'Z2 · Marathon',
+          shortLabel: 'M',
+          fromPct: 75,
+          toPct: 87,
+          colorVar: 'oklch(72% 0.13 145)',
+          description: 'Aeróbico extensivo',
+        },
+        {
+          id: 'r-pace-z3',
+          label: 'Z3 · Threshold',
+          shortLabel: 'T',
+          fromPct: 87,
+          toPct: 100,
+          colorVar: 'oklch(80% 0.15 90)',
+          description: 'Umbral lactato',
+        },
+        {
+          id: 'r-pace-z4',
+          label: 'Z4 · Interval',
+          shortLabel: 'I',
+          fromPct: 100,
+          toPct: 110,
+          colorVar: 'oklch(70% 0.18 40)',
+          description: 'VO2max',
+        },
+        {
+          id: 'r-pace-z5',
+          label: 'Z5 · Repetition',
+          shortLabel: 'R',
+          fromPct: 110,
+          toPct: 130,
+          colorVar: 'oklch(58% 0.22 25)',
+          description: 'Velocidad/economía',
+        },
       ],
     },
     {
@@ -227,11 +268,46 @@ export const ZONE_SETS_BY_SPORT: Partial<Record<SportSlug, SportZoneSet[]>> = {
       anchor: 'FC máx',
       anchorValue: '188 lpm',
       zones: [
-        { id: 'r-hr-z1', label: 'Z1', shortLabel: 'Z1', fromPct: 50, toPct: 60, colorVar: 'oklch(70% 0.10 220)' },
-        { id: 'r-hr-z2', label: 'Z2', shortLabel: 'Z2', fromPct: 60, toPct: 70, colorVar: 'oklch(72% 0.13 145)' },
-        { id: 'r-hr-z3', label: 'Z3', shortLabel: 'Z3', fromPct: 70, toPct: 80, colorVar: 'oklch(80% 0.15 90)' },
-        { id: 'r-hr-z4', label: 'Z4', shortLabel: 'Z4', fromPct: 80, toPct: 90, colorVar: 'oklch(70% 0.18 40)' },
-        { id: 'r-hr-z5', label: 'Z5', shortLabel: 'Z5', fromPct: 90, toPct: 100, colorVar: 'oklch(58% 0.22 25)' },
+        {
+          id: 'r-hr-z1',
+          label: 'Z1',
+          shortLabel: 'Z1',
+          fromPct: 50,
+          toPct: 60,
+          colorVar: 'oklch(70% 0.10 220)',
+        },
+        {
+          id: 'r-hr-z2',
+          label: 'Z2',
+          shortLabel: 'Z2',
+          fromPct: 60,
+          toPct: 70,
+          colorVar: 'oklch(72% 0.13 145)',
+        },
+        {
+          id: 'r-hr-z3',
+          label: 'Z3',
+          shortLabel: 'Z3',
+          fromPct: 70,
+          toPct: 80,
+          colorVar: 'oklch(80% 0.15 90)',
+        },
+        {
+          id: 'r-hr-z4',
+          label: 'Z4',
+          shortLabel: 'Z4',
+          fromPct: 80,
+          toPct: 90,
+          colorVar: 'oklch(70% 0.18 40)',
+        },
+        {
+          id: 'r-hr-z5',
+          label: 'Z5',
+          shortLabel: 'Z5',
+          fromPct: 90,
+          toPct: 100,
+          colorVar: 'oklch(58% 0.22 25)',
+        },
       ],
     },
   ],
@@ -243,13 +319,62 @@ export const ZONE_SETS_BY_SPORT: Partial<Record<SportSlug, SportZoneSet[]>> = {
       anchor: 'FTP',
       anchorValue: '268 W',
       zones: [
-        { id: 'c-pwr-z1', label: 'Z1 · Active Recovery', shortLabel: 'AR', fromPct: 0, toPct: 55, colorVar: 'oklch(70% 0.10 220)' },
-        { id: 'c-pwr-z2', label: 'Z2 · Endurance', shortLabel: 'EN', fromPct: 56, toPct: 75, colorVar: 'oklch(72% 0.13 145)' },
-        { id: 'c-pwr-z3', label: 'Z3 · Tempo', shortLabel: 'TE', fromPct: 76, toPct: 90, colorVar: 'oklch(78% 0.15 110)' },
-        { id: 'c-pwr-z4', label: 'Z4 · Threshold', shortLabel: 'LT', fromPct: 91, toPct: 105, colorVar: 'oklch(80% 0.16 80)' },
-        { id: 'c-pwr-z5', label: 'Z5 · VO2max', shortLabel: 'V', fromPct: 106, toPct: 120, colorVar: 'oklch(70% 0.18 40)' },
-        { id: 'c-pwr-z6', label: 'Z6 · Anaerobic', shortLabel: 'A', fromPct: 121, toPct: 150, colorVar: 'oklch(60% 0.21 25)' },
-        { id: 'c-pwr-z7', label: 'Z7 · Neuromuscular', shortLabel: 'N', fromPct: 151, toPct: 200, colorVar: 'oklch(48% 0.20 15)' },
+        {
+          id: 'c-pwr-z1',
+          label: 'Z1 · Active Recovery',
+          shortLabel: 'AR',
+          fromPct: 0,
+          toPct: 55,
+          colorVar: 'oklch(70% 0.10 220)',
+        },
+        {
+          id: 'c-pwr-z2',
+          label: 'Z2 · Endurance',
+          shortLabel: 'EN',
+          fromPct: 56,
+          toPct: 75,
+          colorVar: 'oklch(72% 0.13 145)',
+        },
+        {
+          id: 'c-pwr-z3',
+          label: 'Z3 · Tempo',
+          shortLabel: 'TE',
+          fromPct: 76,
+          toPct: 90,
+          colorVar: 'oklch(78% 0.15 110)',
+        },
+        {
+          id: 'c-pwr-z4',
+          label: 'Z4 · Threshold',
+          shortLabel: 'LT',
+          fromPct: 91,
+          toPct: 105,
+          colorVar: 'oklch(80% 0.16 80)',
+        },
+        {
+          id: 'c-pwr-z5',
+          label: 'Z5 · VO2max',
+          shortLabel: 'V',
+          fromPct: 106,
+          toPct: 120,
+          colorVar: 'oklch(70% 0.18 40)',
+        },
+        {
+          id: 'c-pwr-z6',
+          label: 'Z6 · Anaerobic',
+          shortLabel: 'A',
+          fromPct: 121,
+          toPct: 150,
+          colorVar: 'oklch(60% 0.21 25)',
+        },
+        {
+          id: 'c-pwr-z7',
+          label: 'Z7 · Neuromuscular',
+          shortLabel: 'N',
+          fromPct: 151,
+          toPct: 200,
+          colorVar: 'oklch(48% 0.20 15)',
+        },
       ],
     },
     {
@@ -259,11 +384,46 @@ export const ZONE_SETS_BY_SPORT: Partial<Record<SportSlug, SportZoneSet[]>> = {
       anchor: 'FC umbral',
       anchorValue: '172 lpm',
       zones: [
-        { id: 'c-hr-z1', label: 'Z1', shortLabel: 'Z1', fromPct: 0, toPct: 81, colorVar: 'oklch(70% 0.10 220)' },
-        { id: 'c-hr-z2', label: 'Z2', shortLabel: 'Z2', fromPct: 82, toPct: 88, colorVar: 'oklch(72% 0.13 145)' },
-        { id: 'c-hr-z3', label: 'Z3', shortLabel: 'Z3', fromPct: 89, toPct: 93, colorVar: 'oklch(78% 0.15 110)' },
-        { id: 'c-hr-z4', label: 'Z4', shortLabel: 'Z4', fromPct: 94, toPct: 105, colorVar: 'oklch(80% 0.16 80)' },
-        { id: 'c-hr-z5', label: 'Z5', shortLabel: 'Z5', fromPct: 106, toPct: 130, colorVar: 'oklch(58% 0.22 25)' },
+        {
+          id: 'c-hr-z1',
+          label: 'Z1',
+          shortLabel: 'Z1',
+          fromPct: 0,
+          toPct: 81,
+          colorVar: 'oklch(70% 0.10 220)',
+        },
+        {
+          id: 'c-hr-z2',
+          label: 'Z2',
+          shortLabel: 'Z2',
+          fromPct: 82,
+          toPct: 88,
+          colorVar: 'oklch(72% 0.13 145)',
+        },
+        {
+          id: 'c-hr-z3',
+          label: 'Z3',
+          shortLabel: 'Z3',
+          fromPct: 89,
+          toPct: 93,
+          colorVar: 'oklch(78% 0.15 110)',
+        },
+        {
+          id: 'c-hr-z4',
+          label: 'Z4',
+          shortLabel: 'Z4',
+          fromPct: 94,
+          toPct: 105,
+          colorVar: 'oklch(80% 0.16 80)',
+        },
+        {
+          id: 'c-hr-z5',
+          label: 'Z5',
+          shortLabel: 'Z5',
+          fromPct: 106,
+          toPct: 130,
+          colorVar: 'oklch(58% 0.22 25)',
+        },
       ],
     },
   ],
@@ -275,11 +435,46 @@ export const ZONE_SETS_BY_SPORT: Partial<Record<SportSlug, SportZoneSet[]>> = {
       anchor: 'CSS',
       anchorValue: '1:32 /100m',
       zones: [
-        { id: 's-pace-z1', label: 'Z1 · Easy', shortLabel: 'E', fromPct: 0, toPct: 80, colorVar: 'oklch(70% 0.10 220)' },
-        { id: 's-pace-z2', label: 'Z2 · Endurance', shortLabel: 'EN', fromPct: 80, toPct: 90, colorVar: 'oklch(72% 0.13 175)' },
-        { id: 's-pace-z3', label: 'Z3 · Threshold', shortLabel: 'TH', fromPct: 90, toPct: 100, colorVar: 'oklch(80% 0.15 90)' },
-        { id: 's-pace-z4', label: 'Z4 · VO2max', shortLabel: 'V', fromPct: 100, toPct: 110, colorVar: 'oklch(70% 0.18 40)' },
-        { id: 's-pace-z5', label: 'Z5 · Sprint', shortLabel: 'S', fromPct: 110, toPct: 130, colorVar: 'oklch(58% 0.22 25)' },
+        {
+          id: 's-pace-z1',
+          label: 'Z1 · Easy',
+          shortLabel: 'E',
+          fromPct: 0,
+          toPct: 80,
+          colorVar: 'oklch(70% 0.10 220)',
+        },
+        {
+          id: 's-pace-z2',
+          label: 'Z2 · Endurance',
+          shortLabel: 'EN',
+          fromPct: 80,
+          toPct: 90,
+          colorVar: 'oklch(72% 0.13 175)',
+        },
+        {
+          id: 's-pace-z3',
+          label: 'Z3 · Threshold',
+          shortLabel: 'TH',
+          fromPct: 90,
+          toPct: 100,
+          colorVar: 'oklch(80% 0.15 90)',
+        },
+        {
+          id: 's-pace-z4',
+          label: 'Z4 · VO2max',
+          shortLabel: 'V',
+          fromPct: 100,
+          toPct: 110,
+          colorVar: 'oklch(70% 0.18 40)',
+        },
+        {
+          id: 's-pace-z5',
+          label: 'Z5 · Sprint',
+          shortLabel: 'S',
+          fromPct: 110,
+          toPct: 130,
+          colorVar: 'oklch(58% 0.22 25)',
+        },
       ],
     },
   ],
@@ -418,19 +613,67 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
   cycling: {
     sport: 'cycling',
     metrics: [
-      { key: 'pace', label: 'Ritmo', unit: 'min/km', anchor: 'Velocidad expresada como pace · mm:ss', invertScale: true },
+      {
+        key: 'pace',
+        label: 'Ritmo',
+        unit: 'min/km',
+        anchor: 'Velocidad expresada como pace · mm:ss',
+        invertScale: true,
+      },
       { key: 'pwr', label: 'Potencia', unit: 'W', anchor: 'FTP 268 W' },
       { key: 'hr', label: 'FC', unit: 'lpm', anchor: 'FC umbral 172 lpm' },
       { key: 'cad', label: 'Cadencia', unit: 'rpm', anchor: 'Óptimo 90 rpm' },
     ],
     rows: [
-      { id: 'c-z1', shortLabel: 'AR', label: 'Z1 · Active Recovery', colorVar: 'oklch(70% 0.10 220)', values: { pace: '> 2:24', pwr: '< 147', hr: '< 139', cad: '70-80' } },
-      { id: 'c-z2', shortLabel: 'EN', label: 'Z2 · Endurance', colorVar: 'oklch(72% 0.13 145)', values: { pace: '2:00 → 2:24', pwr: '150 → 201', hr: '141 → 151', cad: '80-95' } },
-      { id: 'c-z3', shortLabel: 'TE', label: 'Z3 · Tempo', colorVar: 'oklch(78% 0.15 110)', values: { pace: '1:46 → 2:00', pwr: '203 → 241', hr: '153 → 160', cad: '85-95' } },
-      { id: 'c-z4', shortLabel: 'LT', label: 'Z4 · Threshold', colorVar: 'oklch(80% 0.16 80)', values: { pace: '1:35 → 1:46', pwr: '244 → 281', hr: '162 → 181', cad: '90-100' } },
-      { id: 'c-z5', shortLabel: 'V', label: 'Z5 · VO₂max', colorVar: 'oklch(70% 0.18 40)', values: { pace: '1:26 → 1:35', pwr: '284 → 322', hr: '> 182', cad: '95-105' } },
-      { id: 'c-z6', shortLabel: 'A', label: 'Z6 · Anaerobic', colorVar: 'oklch(60% 0.21 25)', values: { pace: '1:15 → 1:26', pwr: '324 → 402', hr: '— máx', cad: '100-110' } },
-      { id: 'c-z7', shortLabel: 'N', label: 'Z7 · Neuromuscular', colorVar: 'oklch(48% 0.20 15)', values: { pace: '< 1:15', pwr: '> 405', hr: '— máx', cad: '> 110' } },
+      {
+        id: 'c-z1',
+        shortLabel: 'AR',
+        label: 'Z1 · Active Recovery',
+        colorVar: 'oklch(70% 0.10 220)',
+        values: { pace: '> 2:24', pwr: '< 147', hr: '< 139', cad: '70-80' },
+      },
+      {
+        id: 'c-z2',
+        shortLabel: 'EN',
+        label: 'Z2 · Endurance',
+        colorVar: 'oklch(72% 0.13 145)',
+        values: { pace: '2:00 → 2:24', pwr: '150 → 201', hr: '141 → 151', cad: '80-95' },
+      },
+      {
+        id: 'c-z3',
+        shortLabel: 'TE',
+        label: 'Z3 · Tempo',
+        colorVar: 'oklch(78% 0.15 110)',
+        values: { pace: '1:46 → 2:00', pwr: '203 → 241', hr: '153 → 160', cad: '85-95' },
+      },
+      {
+        id: 'c-z4',
+        shortLabel: 'LT',
+        label: 'Z4 · Threshold',
+        colorVar: 'oklch(80% 0.16 80)',
+        values: { pace: '1:35 → 1:46', pwr: '244 → 281', hr: '162 → 181', cad: '90-100' },
+      },
+      {
+        id: 'c-z5',
+        shortLabel: 'V',
+        label: 'Z5 · VO₂max',
+        colorVar: 'oklch(70% 0.18 40)',
+        values: { pace: '1:26 → 1:35', pwr: '284 → 322', hr: '> 182', cad: '95-105' },
+      },
+      {
+        id: 'c-z6',
+        shortLabel: 'A',
+        label: 'Z6 · Anaerobic',
+        colorVar: 'oklch(60% 0.21 25)',
+        values: { pace: '1:15 → 1:26', pwr: '324 → 402', hr: '— máx', cad: '100-110' },
+      },
+      {
+        id: 'c-z7',
+        shortLabel: 'N',
+        label: 'Z7 · Neuromuscular',
+        colorVar: 'oklch(48% 0.20 15)',
+        values: { pace: '< 1:15', pwr: '> 405', hr: '— máx', cad: '> 110' },
+      },
     ],
   },
   swimming: {
@@ -442,11 +685,43 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
       { key: 'swolf', label: 'SWOLF', anchor: 'Objetivo 36' },
     ],
     rows: [
-      { id: 's-z1', shortLabel: 'E', label: 'Z1 · Easy', description: 'Técnica · soltura', colorVar: 'oklch(70% 0.10 220)', values: { pace: '> 1:55', hr: '< 124', stroke: '18-22', swolf: '< 38' } },
-      { id: 's-z2', shortLabel: 'EN', label: 'Z2 · Endurance', colorVar: 'oklch(72% 0.13 175)', values: { pace: '1:42 → 1:55', hr: '124 → 142', stroke: '20-23', swolf: '38 → 42' } },
-      { id: 's-z3', shortLabel: 'TH', label: 'Z3 · Threshold', description: 'Umbral CSS', colorVar: 'oklch(80% 0.15 90)', values: { pace: '1:32 → 1:42', hr: '142 → 160', stroke: '21-24', swolf: '42 → 46' } },
-      { id: 's-z4', shortLabel: 'V', label: 'Z4 · VO₂max', colorVar: 'oklch(70% 0.18 40)', values: { pace: '1:23 → 1:32', hr: '160 → 169', stroke: '22-26', swolf: '46 → 50' } },
-      { id: 's-z5', shortLabel: 'S', label: 'Z5 · Sprint', colorVar: 'oklch(58% 0.22 25)', values: { pace: '< 1:23', hr: '> 169', stroke: '24-28', swolf: '> 50' } },
+      {
+        id: 's-z1',
+        shortLabel: 'E',
+        label: 'Z1 · Easy',
+        description: 'Técnica · soltura',
+        colorVar: 'oklch(70% 0.10 220)',
+        values: { pace: '> 1:55', hr: '< 124', stroke: '18-22', swolf: '< 38' },
+      },
+      {
+        id: 's-z2',
+        shortLabel: 'EN',
+        label: 'Z2 · Endurance',
+        colorVar: 'oklch(72% 0.13 175)',
+        values: { pace: '1:42 → 1:55', hr: '124 → 142', stroke: '20-23', swolf: '38 → 42' },
+      },
+      {
+        id: 's-z3',
+        shortLabel: 'TH',
+        label: 'Z3 · Threshold',
+        description: 'Umbral CSS',
+        colorVar: 'oklch(80% 0.15 90)',
+        values: { pace: '1:32 → 1:42', hr: '142 → 160', stroke: '21-24', swolf: '42 → 46' },
+      },
+      {
+        id: 's-z4',
+        shortLabel: 'V',
+        label: 'Z4 · VO₂max',
+        colorVar: 'oklch(70% 0.18 40)',
+        values: { pace: '1:23 → 1:32', hr: '160 → 169', stroke: '22-26', swolf: '46 → 50' },
+      },
+      {
+        id: 's-z5',
+        shortLabel: 'S',
+        label: 'Z5 · Sprint',
+        colorVar: 'oklch(58% 0.22 25)',
+        values: { pace: '< 1:23', hr: '> 169', stroke: '24-28', swolf: '> 50' },
+      },
     ],
   },
   triathlon: {
@@ -458,11 +733,56 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
       { key: 'hr', label: 'FC', unit: 'lpm' },
     ],
     rows: [
-      { id: 't-z1', shortLabel: 'E', label: 'Z1 · Easy', colorVar: 'oklch(70% 0.10 220)', values: { pace_run: '> 5:30', pwr_bike: '< 147', pace_swim: '> 1:55', hr: '< 113' } },
-      { id: 't-z2', shortLabel: 'EN', label: 'Z2 · Endurance', colorVar: 'oklch(72% 0.13 145)', values: { pace_run: '4:55 → 5:30', pwr_bike: '150 → 201', pace_swim: '1:42 → 1:55', hr: '113 → 132' } },
-      { id: 't-z3', shortLabel: 'TH', label: 'Z3 · Threshold', colorVar: 'oklch(80% 0.15 90)', values: { pace_run: '4:25 → 4:55', pwr_bike: '244 → 281', pace_swim: '1:32 → 1:42', hr: '132 → 150' } },
-      { id: 't-z4', shortLabel: 'V', label: 'Z4 · VO₂max', colorVar: 'oklch(70% 0.18 40)', values: { pace_run: '4:00 → 4:25', pwr_bike: '284 → 322', pace_swim: '1:23 → 1:32', hr: '150 → 169' } },
-      { id: 't-z5', shortLabel: 'R', label: 'Z5 · Repetition', colorVar: 'oklch(58% 0.22 25)', values: { pace_run: '< 4:00', pwr_bike: '> 405', pace_swim: '< 1:23', hr: '> 169' } },
+      {
+        id: 't-z1',
+        shortLabel: 'E',
+        label: 'Z1 · Easy',
+        colorVar: 'oklch(70% 0.10 220)',
+        values: { pace_run: '> 5:30', pwr_bike: '< 147', pace_swim: '> 1:55', hr: '< 113' },
+      },
+      {
+        id: 't-z2',
+        shortLabel: 'EN',
+        label: 'Z2 · Endurance',
+        colorVar: 'oklch(72% 0.13 145)',
+        values: {
+          pace_run: '4:55 → 5:30',
+          pwr_bike: '150 → 201',
+          pace_swim: '1:42 → 1:55',
+          hr: '113 → 132',
+        },
+      },
+      {
+        id: 't-z3',
+        shortLabel: 'TH',
+        label: 'Z3 · Threshold',
+        colorVar: 'oklch(80% 0.15 90)',
+        values: {
+          pace_run: '4:25 → 4:55',
+          pwr_bike: '244 → 281',
+          pace_swim: '1:32 → 1:42',
+          hr: '132 → 150',
+        },
+      },
+      {
+        id: 't-z4',
+        shortLabel: 'V',
+        label: 'Z4 · VO₂max',
+        colorVar: 'oklch(70% 0.18 40)',
+        values: {
+          pace_run: '4:00 → 4:25',
+          pwr_bike: '284 → 322',
+          pace_swim: '1:23 → 1:32',
+          hr: '150 → 169',
+        },
+      },
+      {
+        id: 't-z5',
+        shortLabel: 'R',
+        label: 'Z5 · Repetition',
+        colorVar: 'oklch(58% 0.22 25)',
+        values: { pace_run: '< 4:00', pwr_bike: '> 405', pace_swim: '< 1:23', hr: '> 169' },
+      },
     ],
   },
 };
@@ -484,7 +804,14 @@ export const SPORT_PROFILE_BY_SPORT: Partial<Record<SportSlug, SportProfileField
     { key: 'hr_max', label: 'FC máxima', value: 188, unit: 'lpm', editable: true },
     { key: 'hr_rest', label: 'FC reposo', value: 48, unit: 'lpm', editable: true },
     { key: 'weight', label: 'Peso', value: 72, unit: 'kg', editable: true },
-    { key: 'vo2max', label: 'VO₂max estimado', value: 58.4, unit: 'ml/kg/min', hint: 'Calculado · Cooper', editable: false },
+    {
+      key: 'vo2max',
+      label: 'VO₂max estimado',
+      value: 58.4,
+      unit: 'ml/kg/min',
+      hint: 'Calculado · Cooper',
+      editable: false,
+    },
   ],
   cycling: [
     { key: 'ftp', label: 'FTP', value: 268, unit: 'W', editable: true },
@@ -517,7 +844,14 @@ export const SPORT_PROFILE_BY_SPORT: Partial<Record<SportSlug, SportProfileField
   ],
   trail: [
     { key: 'thr_pace', label: 'Threshold pace', value: '4:48', unit: '/km', editable: true },
-    { key: 'gap_thr', label: 'Threshold GAP', value: '4:18', unit: '/km', hint: 'Pace ajustado a desnivel', editable: false },
+    {
+      key: 'gap_thr',
+      label: 'Threshold GAP',
+      value: '4:18',
+      unit: '/km',
+      hint: 'Pace ajustado a desnivel',
+      editable: false,
+    },
     { key: 'fthr', label: 'FC umbral', value: 172, unit: 'lpm', editable: true },
     { key: 'weight', label: 'Peso', value: 72, unit: 'kg', editable: true },
     { key: 'pole_use', label: 'Uso de bastones', value: 'Subidas largas', editable: true },
@@ -538,23 +872,119 @@ export interface BestEffort {
 
 export const BEST_EFFORTS_BY_SPORT: Partial<Record<SportSlug, BestEffort[]>> = {
   running: [
-    { id: 'r-1k', distance: '1K', bestTime: '3:14', bestPace: '3:14 /km', date: '2026-04-08', source: 'activity', delta: -2 },
-    { id: 'r-5k', distance: '5K', bestTime: '17:42', bestPace: '3:32 /km', date: '2026-03-21', source: 'activity', delta: -8 },
-    { id: 'r-10k', distance: '10K', bestTime: '37:08', bestPace: '3:43 /km', date: '2026-04-12', source: 'activity', delta: -22 },
-    { id: 'r-21k', distance: 'Media maratón', bestTime: '1:23:56', bestPace: '3:58 /km', date: '2025-11-09', source: 'manual', delta: -45 },
-    { id: 'r-42k', distance: 'Maratón', bestTime: '2:58:41', bestPace: '4:14 /km', date: '2025-04-21', source: 'manual', delta: -180 },
+    {
+      id: 'r-1k',
+      distance: '1K',
+      bestTime: '3:14',
+      bestPace: '3:14 /km',
+      date: '2026-04-08',
+      source: 'activity',
+      delta: -2,
+    },
+    {
+      id: 'r-5k',
+      distance: '5K',
+      bestTime: '17:42',
+      bestPace: '3:32 /km',
+      date: '2026-03-21',
+      source: 'activity',
+      delta: -8,
+    },
+    {
+      id: 'r-10k',
+      distance: '10K',
+      bestTime: '37:08',
+      bestPace: '3:43 /km',
+      date: '2026-04-12',
+      source: 'activity',
+      delta: -22,
+    },
+    {
+      id: 'r-21k',
+      distance: 'Media maratón',
+      bestTime: '1:23:56',
+      bestPace: '3:58 /km',
+      date: '2025-11-09',
+      source: 'manual',
+      delta: -45,
+    },
+    {
+      id: 'r-42k',
+      distance: 'Maratón',
+      bestTime: '2:58:41',
+      bestPace: '4:14 /km',
+      date: '2025-04-21',
+      source: 'manual',
+      delta: -180,
+    },
   ],
   cycling: [
-    { id: 'c-5min', distance: '5 min power', bestTime: '378 W', date: '2026-03-30', source: 'activity', delta: 6 },
-    { id: 'c-20min', distance: '20 min power', bestTime: '282 W', date: '2026-04-04', source: 'activity', delta: 4 },
-    { id: 'c-60min', distance: '60 min power', bestTime: '244 W', date: '2026-03-17', source: 'activity', delta: 2 },
-    { id: 'c-distance', distance: 'Distancia (1d)', bestTime: '178 km', date: '2025-09-12', source: 'manual', delta: 0 },
+    {
+      id: 'c-5min',
+      distance: '5 min power',
+      bestTime: '378 W',
+      date: '2026-03-30',
+      source: 'activity',
+      delta: 6,
+    },
+    {
+      id: 'c-20min',
+      distance: '20 min power',
+      bestTime: '282 W',
+      date: '2026-04-04',
+      source: 'activity',
+      delta: 4,
+    },
+    {
+      id: 'c-60min',
+      distance: '60 min power',
+      bestTime: '244 W',
+      date: '2026-03-17',
+      source: 'activity',
+      delta: 2,
+    },
+    {
+      id: 'c-distance',
+      distance: 'Distancia (1d)',
+      bestTime: '178 km',
+      date: '2025-09-12',
+      source: 'manual',
+      delta: 0,
+    },
   ],
   swimming: [
-    { id: 's-100', distance: '100m', bestTime: '1:09', date: '2026-04-15', source: 'activity', delta: -1 },
-    { id: 's-200', distance: '200m', bestTime: '2:34', date: '2026-04-02', source: 'activity', delta: -2 },
-    { id: 's-400', distance: '400m', bestTime: '5:36', date: '2026-03-28', source: 'activity', delta: -4 },
-    { id: 's-1500', distance: '1500m', bestTime: '22:18', date: '2025-12-10', source: 'manual', delta: -28 },
+    {
+      id: 's-100',
+      distance: '100m',
+      bestTime: '1:09',
+      date: '2026-04-15',
+      source: 'activity',
+      delta: -1,
+    },
+    {
+      id: 's-200',
+      distance: '200m',
+      bestTime: '2:34',
+      date: '2026-04-02',
+      source: 'activity',
+      delta: -2,
+    },
+    {
+      id: 's-400',
+      distance: '400m',
+      bestTime: '5:36',
+      date: '2026-03-28',
+      source: 'activity',
+      delta: -4,
+    },
+    {
+      id: 's-1500',
+      distance: '1500m',
+      bestTime: '22:18',
+      date: '2025-12-10',
+      source: 'manual',
+      delta: -28,
+    },
   ],
 };
 
@@ -580,10 +1010,7 @@ export function buildEvolutionSeries(distance: string): EvolutionPoint[] {
     });
   }
   // Marcar el mínimo como PR
-  const minIdx = points.reduce(
-    (acc, p, i) => (p.value < points[acc]!.value ? i : acc),
-    0,
-  );
+  const minIdx = points.reduce((acc, p, i) => (p.value < points[acc]!.value ? i : acc), 0);
   points[minIdx]!.isPR = true;
   return points;
 }
@@ -710,14 +1137,78 @@ export interface Achievement {
 }
 
 export const MOCK_ACHIEVEMENTS: Achievement[] = [
-  { id: 'a1', category: 'onboarding', title: 'Bienvenido', description: 'Completa el onboarding', tier: 'unique', unlocked: true, unlockedAt: '2025-09-01' },
-  { id: 'a2', category: 'training', title: 'Maratoniano', description: 'Completa 42.2 km en una sesión', tier: 'gold', unlocked: true, unlockedAt: '2025-04-21' },
-  { id: 'a3', category: 'training', title: '100 sesiones', description: 'Completa 100 sesiones planificadas', tier: 'silver', unlocked: true, unlockedAt: '2026-01-14' },
-  { id: 'a4', category: 'training', title: 'Streak 30 días', description: 'Entrena 30 días consecutivos', tier: 'gold', unlocked: false, progressPct: 76 },
-  { id: 'a5', category: 'integration', title: 'Conectado', description: 'Sincroniza Garmin/Strava', tier: 'unique', unlocked: true, unlockedAt: '2025-09-02' },
-  { id: 'a6', category: 'social', title: 'Embajador', description: 'Invita a 5 atletas', tier: 'silver', unlocked: false, progressPct: 40 },
-  { id: 'a7', category: 'competition', title: 'Sub-3 maratón', description: 'Completa una maratón en menos de 3:00', tier: 'diamond', unlocked: true, unlockedAt: '2025-04-21' },
-  { id: 'a8', category: 'training', title: 'FTP +5%', description: 'Mejora tu FTP un 5% en 4 semanas', tier: 'bronze', unlocked: true, unlockedAt: '2026-02-08' },
+  {
+    id: 'a1',
+    category: 'onboarding',
+    title: 'Bienvenido',
+    description: 'Completa el onboarding',
+    tier: 'unique',
+    unlocked: true,
+    unlockedAt: '2025-09-01',
+  },
+  {
+    id: 'a2',
+    category: 'training',
+    title: 'Maratoniano',
+    description: 'Completa 42.2 km en una sesión',
+    tier: 'gold',
+    unlocked: true,
+    unlockedAt: '2025-04-21',
+  },
+  {
+    id: 'a3',
+    category: 'training',
+    title: '100 sesiones',
+    description: 'Completa 100 sesiones planificadas',
+    tier: 'silver',
+    unlocked: true,
+    unlockedAt: '2026-01-14',
+  },
+  {
+    id: 'a4',
+    category: 'training',
+    title: 'Streak 30 días',
+    description: 'Entrena 30 días consecutivos',
+    tier: 'gold',
+    unlocked: false,
+    progressPct: 76,
+  },
+  {
+    id: 'a5',
+    category: 'integration',
+    title: 'Conectado',
+    description: 'Sincroniza Garmin/Strava',
+    tier: 'unique',
+    unlocked: true,
+    unlockedAt: '2025-09-02',
+  },
+  {
+    id: 'a6',
+    category: 'social',
+    title: 'Embajador',
+    description: 'Invita a 5 atletas',
+    tier: 'silver',
+    unlocked: false,
+    progressPct: 40,
+  },
+  {
+    id: 'a7',
+    category: 'competition',
+    title: 'Sub-3 maratón',
+    description: 'Completa una maratón en menos de 3:00',
+    tier: 'diamond',
+    unlocked: true,
+    unlockedAt: '2025-04-21',
+  },
+  {
+    id: 'a8',
+    category: 'training',
+    title: 'FTP +5%',
+    description: 'Mejora tu FTP un 5% en 4 semanas',
+    tier: 'bronze',
+    unlocked: true,
+    unlockedAt: '2026-02-08',
+  },
 ];
 
 // ─── Adherence / consistency ────────────────────────────────────────────────

@@ -4,12 +4,12 @@
 // Three sizes, three states, optional icon slots, accessible by default.
 // Integrates with FormField (composite) which feeds it the `id` + ARIA wiring.
 
-'use client'
+'use client';
 
-import { cva, type VariantProps } from 'class-variance-authority'
-import * as React from 'react'
+import { type VariantProps, cva } from 'class-variance-authority';
+import * as React from 'react';
 
-import { cn } from '@/shared/utils/cn'
+import { cn } from '@/shared/utils/cn';
 
 const inputStyles = cva(
   [
@@ -66,24 +66,24 @@ const inputStyles = cva(
       hasIconRight: false,
     },
   },
-)
+);
 
 export interface InputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'>,
     Pick<VariantProps<typeof inputStyles>, 'size' | 'state'> {
   /** Icon rendered inside the input, left side. */
-  iconLeft?: React.ReactNode
+  iconLeft?: React.ReactNode;
   /** Icon rendered inside the input, right side. */
-  iconRight?: React.ReactNode
+  iconRight?: React.ReactNode;
   /** Mark as invalid — shorthand for `state="error"`. Wins over `state` when both set. */
-  invalid?: boolean
+  invalid?: boolean;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
   { className, size, state, iconLeft, iconRight, invalid, ...rest },
   ref,
 ) {
-  const resolvedState = invalid ? 'error' : state
+  const resolvedState = invalid ? 'error' : state;
   const inputEl = (
     <input
       ref={ref}
@@ -100,9 +100,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
       data-state={resolvedState}
       {...rest}
     />
-  )
+  );
 
-  if (!iconLeft && !iconRight) return inputEl
+  if (!iconLeft && !iconRight) return inputEl;
 
   return (
     <div className="relative">
@@ -134,5 +134,5 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         </span>
       )}
     </div>
-  )
-})
+  );
+});

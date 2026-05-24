@@ -1,16 +1,15 @@
 'use client';
 
-import { cva, type VariantProps } from 'class-variance-authority';
-import { forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils/cn';
+import { type VariantProps, cva } from 'class-variance-authority';
+import { type HTMLAttributes, forwardRef } from 'react';
 
 const badgeVariants = cva(
   'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition',
   {
     variants: {
       variant: {
-        default:
-          'bg-[color:var(--color-primary)] text-white',
+        default: 'bg-[color:var(--color-primary)] text-white',
         secondary:
           'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)] border border-[color:var(--color-border)]',
         outline:
@@ -35,9 +34,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   { className, variant, ...props },
   ref,
 ) {
-  return (
-    <span ref={ref} className={cn(badgeVariants({ variant }), className)} {...props} />
-  );
+  return <span ref={ref} className={cn(badgeVariants({ variant }), className)} {...props} />;
 });
 
 export { badgeVariants };

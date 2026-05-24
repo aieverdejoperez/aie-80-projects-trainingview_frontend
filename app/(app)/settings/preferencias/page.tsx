@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Idioma, tema, unidades (km/mi), zonas horarias."
       icon="sliders"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R052-Preferences',
-      ]}
+      artifacts={['PAGE-R052-Preferences']}
     />
   );
 }

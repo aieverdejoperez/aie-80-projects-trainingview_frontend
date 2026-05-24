@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from '@/lib/utils/cn';
 import {
   addDays,
   addMonths,
@@ -16,7 +17,6 @@ import {
 import { es } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { cn } from '@/lib/utils/cn';
 
 export interface CalendarProps {
   selected?: Date;
@@ -88,15 +88,11 @@ export function Calendar({ selected, onSelect, disabled, className }: CalendarPr
               className={cn(
                 'relative inline-flex h-8 w-8 items-center justify-center rounded-md text-[12px] transition',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
-                inMonth
-                  ? 'text-[color:var(--color-text)]'
-                  : 'text-[color:var(--color-text-faint)]',
+                inMonth ? 'text-[color:var(--color-text)]' : 'text-[color:var(--color-text-faint)]',
                 !isSelected && !isDisabled && 'hover:bg-[color:var(--color-surface-muted)]',
                 isSelected &&
                   'bg-[color:var(--color-primary)] text-white hover:bg-[color:var(--color-primary-deep)]',
-                isToday &&
-                  !isSelected &&
-                  'ring-1 ring-inset ring-[color:var(--color-primary)]',
+                isToday && !isSelected && 'ring-1 ring-inset ring-[color:var(--color-primary)]',
                 isDisabled && 'cursor-not-allowed opacity-40',
               )}
             >
@@ -127,4 +123,3 @@ function buildGrid(viewDate: Date): Date[] {
   }
   return cells.slice(0, 42);
 }
-

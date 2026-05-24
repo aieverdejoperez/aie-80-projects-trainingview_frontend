@@ -3,10 +3,10 @@
 //
 // Spec: shared/design/DESIGN.md §4.
 
-import { cva, type VariantProps } from 'class-variance-authority'
-import * as React from 'react'
+import { type VariantProps, cva } from 'class-variance-authority';
+import * as React from 'react';
 
-import { cn } from '@/shared/utils/cn'
+import { cn } from '@/shared/utils/cn';
 
 const textStyles = cva('', {
   variants: {
@@ -57,21 +57,34 @@ const textStyles = cva('', {
     align: 'left',
     truncate: false,
   },
-})
+});
 
-type AllowedElement = 'p' | 'span' | 'div' | 'label' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'small' | 'strong' | 'em'
+type AllowedElement =
+  | 'p'
+  | 'span'
+  | 'div'
+  | 'label'
+  | 'h1'
+  | 'h2'
+  | 'h3'
+  | 'h4'
+  | 'h5'
+  | 'h6'
+  | 'small'
+  | 'strong'
+  | 'em';
 
 export interface TextProps
   extends Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
     VariantProps<typeof textStyles> {
-  as?: AllowedElement
+  as?: AllowedElement;
 }
 
 export const Text = React.forwardRef<HTMLElement, TextProps>(function Text(
   { as = 'p', className, size, weight, tone, family, align, truncate, children, ...rest },
   ref,
 ) {
-  const Comp = as as 'p'
+  const Comp = as as 'p';
   return (
     <Comp
       ref={ref as React.Ref<HTMLParagraphElement>}
@@ -80,12 +93,15 @@ export const Text = React.forwardRef<HTMLElement, TextProps>(function Text(
     >
       {children}
     </Comp>
-  )
-})
+  );
+});
 
 /** Convenience wrappers for the most common heading + body shapes. */
-export function Heading({ level = 1, ...rest }: { level?: 1 | 2 | 3 | 4 | 5 | 6 } & Omit<TextProps, 'as'>) {
-  const sizeByLevel = { 1: '4xl', 2: '3xl', 3: '2xl', 4: 'xl', 5: 'lg', 6: 'base' } as const
+export function Heading({
+  level = 1,
+  ...rest
+}: { level?: 1 | 2 | 3 | 4 | 5 | 6 } & Omit<TextProps, 'as'>) {
+  const sizeByLevel = { 1: '4xl', 2: '3xl', 3: '2xl', 4: 'xl', 5: 'lg', 6: 'base' } as const;
   return (
     <Text
       as={`h${level}` as AllowedElement}
@@ -95,5 +111,5 @@ export function Heading({ level = 1, ...rest }: { level?: 1 | 2 | 3 | 4 | 5 | 6 
       size={rest.size ?? sizeByLevel[level]}
       {...rest}
     />
-  )
+  );
 }

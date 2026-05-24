@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-08 · Disputes (R025.C04).
 // Cubre: render list 12 + filtros · detalle con timeline + evidence · resolve <500€ vs >500€ maker-checker · escalate.
@@ -34,9 +34,9 @@ test.describe('R025 · EJ-08 Disputes', () => {
     const items = page.locator('[data-component-id^="CMP-R025.C04-DisputeItem-"]');
     await expect(items).toHaveCount(12);
 
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C04-DisputeDetail"]'),
-    ).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('[data-component-id="CMP-R025.C04-DisputeDetail"]')).toBeVisible({
+      timeout: 5000,
+    });
 
     await expect(
       page.locator('[data-component-id="CMP-R025.C04-DisputeTimeline"] li'),
@@ -44,27 +44,19 @@ test.describe('R025 · EJ-08 Disputes', () => {
   });
 
   test('filter status=open · sólo disputas abiertas', async ({ page }) => {
-    await page
-      .locator('[data-component-id="CMP-R025.C04-FilterStatus"]')
-      .selectOption('open');
+    await page.locator('[data-component-id="CMP-R025.C04-FilterStatus"]').selectOption('open');
 
     await expect
-      .poll(async () =>
-        page.locator('[data-component-id^="CMP-R025.C04-DisputeItem-"]').count(),
-      )
+      .poll(async () => page.locator('[data-component-id^="CMP-R025.C04-DisputeItem-"]').count())
       .toBeLessThan(12);
     await expect
-      .poll(async () =>
-        page.locator('[data-component-id^="CMP-R025.C04-DisputeItem-"]').count(),
-      )
+      .poll(async () => page.locator('[data-component-id^="CMP-R025.C04-DisputeItem-"]').count())
       .toBeGreaterThan(0);
   });
 
   test('resolve <500€ · slider 25% sobre €240 NO dispara maker-checker', async ({ page }) => {
     // Dispute-001 (€240) primer item
-    await page
-      .locator('[data-component-id="CMP-R025.C04-DisputeItem-dispute-001"]')
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C04-DisputeItem-dispute-001"]').click();
 
     await page
       .locator('[data-component-id="CMP-R025.C04-Action-Resolve"]')
@@ -81,9 +73,7 @@ test.describe('R025 · EJ-08 Disputes', () => {
       page.locator('[data-component-id="CMP-R025.C04-MakerCheckerWarning"]'),
     ).toBeHidden();
 
-    const confirmBtn = page.locator(
-      '[data-component-id="CMP-R025.C04-ResolveModal-Confirm"]',
-    );
+    const confirmBtn = page.locator('[data-component-id="CMP-R025.C04-ResolveModal-Confirm"]');
     await expect(confirmBtn).toContainText('Aplicar resolución');
   });
 
@@ -91,9 +81,7 @@ test.describe('R025 · EJ-08 Disputes', () => {
     page,
   }) => {
     // Dispute-012 (€1850)
-    await page
-      .locator('[data-component-id="CMP-R025.C04-DisputeItem-dispute-012"]')
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C04-DisputeItem-dispute-012"]').click();
 
     await page
       .locator('[data-component-id="CMP-R025.C04-Action-Resolve"]')
@@ -106,16 +94,12 @@ test.describe('R025 · EJ-08 Disputes', () => {
     const warning = page.locator('[data-component-id="CMP-R025.C04-MakerCheckerWarning"]');
     await expect(warning).toBeVisible();
 
-    const confirmBtn = page.locator(
-      '[data-component-id="CMP-R025.C04-ResolveModal-Confirm"]',
-    );
+    const confirmBtn = page.locator('[data-component-id="CMP-R025.C04-ResolveModal-Confirm"]');
     await expect(confirmBtn).toContainText(/Lanzar pending approval/);
   });
 
   test('resolve · motivo <20 chars mantiene confirm disabled', async ({ page }) => {
-    await page
-      .locator('[data-component-id="CMP-R025.C04-DisputeItem-dispute-001"]')
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C04-DisputeItem-dispute-001"]').click();
     await page
       .locator('[data-component-id="CMP-R025.C04-Action-Resolve"]')
       .waitFor({ timeout: 3000 });
@@ -130,9 +114,7 @@ test.describe('R025 · EJ-08 Disputes', () => {
   });
 
   test('escalate · maker-checker modal con motivo ≥20 chars', async ({ page }) => {
-    await page
-      .locator('[data-component-id="CMP-R025.C04-DisputeItem-dispute-001"]')
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C04-DisputeItem-dispute-001"]').click();
     await page
       .locator('[data-component-id="CMP-R025.C04-Action-Escalate"]')
       .waitFor({ timeout: 3000 });
@@ -141,9 +123,7 @@ test.describe('R025 · EJ-08 Disputes', () => {
     const modal = page.locator('[data-component-id="CMP-R025-NAV-MakerCheckerModal"]');
     await expect(modal).toBeVisible();
 
-    const confirmBtn = page.locator(
-      '[data-component-id="CMP-R025-NAV-MakerCheckerModal-Confirm"]',
-    );
+    const confirmBtn = page.locator('[data-component-id="CMP-R025-NAV-MakerCheckerModal-Confirm"]');
     await expect(confirmBtn).toBeDisabled();
 
     await page

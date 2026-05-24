@@ -45,7 +45,12 @@ const AUTH_COOKIE = 'tv_mock_auth';
 // Backoffice (R025) — ADRs admin-001/002. Path-based dev / subdomain staging+prod.
 // Detalle frontend/docs/adrs/admin-001-routing-strategy.md.
 const ADMIN_PREFIX = '/admin';
-const ADMIN_PUBLIC_PATHS = ['/admin/login', '/admin/login/2fa', '/admin/login/recovery', '/admin/login/locked'];
+const ADMIN_PUBLIC_PATHS = [
+  '/admin/login',
+  '/admin/login/2fa',
+  '/admin/login/recovery',
+  '/admin/login/locked',
+];
 const ADMIN_MOCK_COOKIE = 'tv_admin_mock';
 const ADMIN_HOSTS = ['admin.trainingview.com', 'admin.trainingview.dev'];
 
@@ -63,11 +68,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get('host') ?? '';
 
-  if (
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/api') ||
-    pathname.includes('.')
-  ) {
+  if (pathname.startsWith('/_next') || pathname.startsWith('/api') || pathname.includes('.')) {
     return NextResponse.next();
   }
 

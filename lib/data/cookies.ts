@@ -24,7 +24,8 @@ export const COOKIE_CATEGORIES: CookieCategory[] = [
     key: 'necessary',
     title: 'Estrictamente necesarias',
     badge: { label: 'Siempre activas', tone: 'mint' },
-    description: 'Sesión (tv_session), consent (tv_consent), idioma (tv_locale), atribución UTM (tv_attribution).',
+    description:
+      'Sesión (tv_session), consent (tv_consent), idioma (tv_locale), atribución UTM (tv_attribution).',
     defaultOn: true,
     locked: true,
   },

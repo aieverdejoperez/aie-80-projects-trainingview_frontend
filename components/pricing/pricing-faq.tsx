@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { PRICING_FAQ } from '@/lib/data/pricing';
+import { useState } from 'react';
 
 // CMP-R001.C002-PricingFAQ — accordion 5 items 880×72 gap 12 (Figma 8458:469).
 

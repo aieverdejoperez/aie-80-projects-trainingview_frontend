@@ -1,21 +1,18 @@
 'use client';
 
+import { Alert } from '@/components/ui/alert';
+import { OtpInput } from '@/components/ui/otp-input';
+import { resendVerificationRequest, verifyEmailRequest } from '@/features/auth/api/contracts';
+import { normalizeApiError } from '@/lib/api/api-error';
+import { useRegisterStore } from '@/lib/auth/register-store';
+import { useAuthStore } from '@/lib/auth/store';
+import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
+import { useDict } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils/cn';
 import { Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Alert } from '@/components/ui/alert';
-import { OtpInput } from '@/components/ui/otp-input';
-import {
-  resendVerificationRequest,
-  verifyEmailRequest,
-} from '@/lib/api/contracts/auth.contract';
-import { normalizeApiError } from '@/lib/api/api-error';
-import { useAuthStore } from '@/lib/auth/store';
-import { useRegisterStore } from '@/lib/auth/register-store';
-import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
-import { useDict } from '@/lib/i18n/provider';
-import { cn } from '@/lib/utils/cn';
 import { AuthSplitShell } from './auth-split-shell';
 
 // CMP-R002.C007-AUTH-RegisterStep2 — Email verification (6-digit OTP).
@@ -51,7 +48,13 @@ export function RegisterStep2() {
       router.push('/register/welcome');
     } catch (err) {
       const apiError = await normalizeApiError(err);
-      setError(apiError.status === 410 || apiError.code === 'code_expired' || apiError.code === 'token_expired' ? 'expired' : 'invalid');
+      setError(
+        apiError.status === 410 ||
+          apiError.code === 'code_expired' ||
+          apiError.code === 'token_expired'
+          ? 'expired'
+          : 'invalid',
+      );
       setCode('');
     } finally {
       setSubmitting(false);
@@ -154,7 +157,8 @@ export function RegisterStep2() {
 
       {successMessage && (
         <Alert tone="success" className="mb-4" title={successMessage}>
-          Revisa tu bandeja de entrada. Podrás volver a solicitarlo cuando termine el tiempo de espera.
+          Revisa tu bandeja de entrada. Podrás volver a solicitarlo cuando termine el tiempo de
+          espera.
         </Alert>
       )}
 
@@ -205,7 +209,9 @@ export function RegisterStep2() {
             className="font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-[color:var(--color-text-muted)] disabled:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
             data-component-id="CMP-R002.C007-AUTH-ResendButton"
           >
-            {cooldown > 0 ? tInterpolate(t.step2.resend_cooldown, { seconds: cooldown }) : t.step2.resend}
+            {cooldown > 0
+              ? tInterpolate(t.step2.resend_cooldown, { seconds: cooldown })
+              : t.step2.resend}
           </button>
           <Link
             href="/register"

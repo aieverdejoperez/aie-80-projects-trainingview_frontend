@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { ADMIN_NAV, ADMIN_SECTION_COLORS, type AdminNavLeaf } from '@/lib/admin/nav-config';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { cn } from '@/lib/utils/cn';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 // CMP-R025-NAV-Sidebar — admin sidebar 19 secciones agrupadas (Plataforma · Seguridad · Producto · Negocio).
 // Tema admin = data-executive. NO collapsible (admin desktop only ≥1280px).
@@ -26,8 +26,7 @@ export function AdminSidebarNav() {
         <div
           className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] text-[12px] font-extrabold tracking-tight text-white shadow-[var(--shadow-md)]"
           style={{
-            background:
-              'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+            background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
           }}
         >
           <span className="relative z-10">TV</span>
@@ -65,9 +64,7 @@ export function AdminSidebarNav() {
       {/* Nav */}
       <nav className="-mx-1 flex-1 overflow-y-auto px-1">
         {ADMIN_NAV.map((sec) => {
-          const visibleItems = sec.items.filter(
-            (it) => !it.requires || has(it.requires),
-          );
+          const visibleItems = sec.items.filter((it) => !it.requires || has(it.requires));
           if (visibleItems.length === 0) return null;
           return (
             <div key={sec.section}>

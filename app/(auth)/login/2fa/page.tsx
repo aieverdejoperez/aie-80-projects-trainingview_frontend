@@ -1,6 +1,6 @@
-import { Suspense } from 'react';
-import { AuthCard } from '@/components/ui/form-field';
 import { TwoFaForm } from '@/components/auth/two-fa-form';
+import { AuthCard } from '@/components/ui/form-field';
+import { Suspense } from 'react';
 
 export const metadata = {
   title: 'Verificación en dos pasos · TrainingView',
@@ -17,7 +17,8 @@ export default function TwoFaPage() {
         frameId="R01.C04"
         footer={
           <>
-            Código válido: cualquier 6 dígitos distintos de <span className="font-mono">000000</span>.
+            Código válido: cualquier 6 dígitos distintos de{' '}
+            <span className="font-mono">000000</span>.
           </>
         }
       >

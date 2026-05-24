@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-import { useMemo, useState } from 'react';
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
-import { type BlogCategory, BLOG_CATEGORIES, BLOG_POSTS, FEATURED_POST } from '@/lib/data/blog';
+import { BLOG_CATEGORIES, BLOG_POSTS, type BlogCategory, FEATURED_POST } from '@/lib/data/blog';
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
 
 // PAGE-R001.C019-blog-hub — réplica fiel del Figma 8455:6.
 
@@ -33,7 +33,11 @@ export default function BlogHubPage() {
         </section>
 
         <section className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] py-[24px]">
-          <ul role="tablist" aria-label="Filtrar por categoría" className="flex flex-wrap items-center justify-center gap-[8px]">
+          <ul
+            role="tablist"
+            aria-label="Filtrar por categoría"
+            className="flex flex-wrap items-center justify-center gap-[8px]"
+          >
             {BLOG_CATEGORIES.map((c) => {
               const isActive = c.id === active;
               return (
@@ -69,7 +73,9 @@ export default function BlogHubPage() {
               <span className="absolute left-[16px] top-[16px] rounded-[4px] bg-[var(--color-primary)] px-[10px] py-[4px] text-[10px] font-bold uppercase tracking-[0.08em] text-white">
                 Destacado
               </span>
-              <span className="text-[14px] text-[var(--color-text-faint)]">Cover image placeholder</span>
+              <span className="text-[14px] text-[var(--color-text-faint)]">
+                Cover image placeholder
+              </span>
             </div>
             <div className="flex flex-1 flex-col gap-[16px]">
               <span className="text-[12px] font-semibold text-[var(--color-training)]">
@@ -78,7 +84,9 @@ export default function BlogHubPage() {
               <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold leading-[1.2] text-[var(--color-primary)]">
                 {FEATURED_POST.title}
               </h2>
-              <p className="text-[14px] leading-[1.55] text-[var(--color-text)]">{FEATURED_POST.excerpt}</p>
+              <p className="text-[14px] leading-[1.55] text-[var(--color-text)]">
+                {FEATURED_POST.excerpt}
+              </p>
               <p className="text-[12px] text-[var(--color-text-muted)]">
                 {FEATURED_POST.author} · {FEATURED_POST.date}
               </p>
@@ -108,11 +116,15 @@ export default function BlogHubPage() {
                   <span className="text-[12px] text-[var(--color-text-faint)]">Cover</span>
                 </div>
                 <div className="flex flex-1 flex-col gap-[8px] p-[16px]">
-                  <h3 className="text-[18px] font-bold leading-[1.3] text-[var(--color-primary)]">{p.title}</h3>
+                  <h3 className="text-[18px] font-bold leading-[1.3] text-[var(--color-primary)]">
+                    {p.title}
+                  </h3>
                   <p className="text-[12px] text-[var(--color-text-muted)]">
                     {p.author} · {p.date} · {p.readMin} min
                   </p>
-                  <span className="mt-auto text-[13px] font-semibold text-[var(--color-training)]">Leer artículo →</span>
+                  <span className="mt-auto text-[13px] font-semibold text-[var(--color-training)]">
+                    Leer artículo →
+                  </span>
                 </div>
               </Link>
             ))}

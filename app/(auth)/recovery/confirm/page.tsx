@@ -1,6 +1,6 @@
-import { Suspense } from 'react';
-import { AuthCard } from '@/components/ui/form-field';
 import { RecoveryConfirmForm } from '@/components/auth/recovery-confirm-form';
+import { AuthCard } from '@/components/ui/form-field';
+import { Suspense } from 'react';
 
 export const metadata = {
   title: 'Nueva contraseña · TrainingView',

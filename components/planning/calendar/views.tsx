@@ -3,6 +3,7 @@
 // R011 Calendar — todas las vistas (Multi-week, Day, Week single, Month, Year, List)
 // renderizadas a partir de la sesión filtrada del store. SessionCard maneja drag/select.
 
+import { ActivityIcon } from '@/components/ui/sport-icon';
 import { getWeekSummary } from '@/lib/data/calendar-mocks';
 import { applyFilters, useCalendarStore } from '@/lib/data/calendar-store';
 import type { ActivityType, CalendarSession } from '@/lib/data/calendar-types';
@@ -23,7 +24,6 @@ import {
   startOfWeek,
 } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
-import { ActivityIcon } from '@/components/ui/sport-icon';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { SessionCard } from './session-card';
@@ -136,10 +136,7 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
       });
       for (const s of sortedItems) lanes[getLane(s.type)]!.push(s);
       const dayTss = dayItems.reduce((acc, s) => acc + (s.metrics.tss ?? 0), 0);
-      const dayDuration = dayItems.reduce(
-        (acc, s) => acc + (s.metrics.durationMin ?? 0),
-        0,
-      );
+      const dayDuration = dayItems.reduce((acc, s) => acc + (s.metrics.durationMin ?? 0), 0);
       return { day, dateISO, lanes, dayTss, dayDuration };
     });
   }, [days, sessionsByDate]);
@@ -178,30 +175,28 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
       {/* Filas 1-3 — un carril por categoría. Cada carril es un grid-cols-7
           → todas las celdas de ese carril comparten altura (alineación
           horizontal simétrica entre los 7 días). */}
-      {Array.from({ length: LANE_COUNT }, (_, laneIdx) => laneIdx as Lane).map(
-        (laneIdx) => (
-          <div
-            key={`lane-${laneIdx}`}
-            className={cn(
-              'group/lane grid grid-cols-7 divide-x divide-[color:var(--color-border-soft)]',
-              laneIdx > 0 && 'border-t border-[color:var(--color-border-soft)]',
-            )}
-          >
-            {dayData.map(({ day, dateISO, lanes }) => (
-              <DayLaneCell
-                key={`${dateISO}-l${laneIdx}`}
-                day={day}
-                dateISO={dateISO}
-                lane={laneIdx}
-                items={lanes[laneIdx]!}
-                display={display}
-                onMove={onMove}
-                onCreate={onCreate}
-              />
-            ))}
-          </div>
-        ),
-      )}
+      {Array.from({ length: LANE_COUNT }, (_, laneIdx) => laneIdx as Lane).map((laneIdx) => (
+        <div
+          key={`lane-${laneIdx}`}
+          className={cn(
+            'group/lane grid grid-cols-7 divide-x divide-[color:var(--color-border-soft)]',
+            laneIdx > 0 && 'border-t border-[color:var(--color-border-soft)]',
+          )}
+        >
+          {dayData.map(({ day, dateISO, lanes }) => (
+            <DayLaneCell
+              key={`${dateISO}-l${laneIdx}`}
+              day={day}
+              dateISO={dateISO}
+              lane={laneIdx}
+              items={lanes[laneIdx]!}
+              display={display}
+              onMove={onMove}
+              onCreate={onCreate}
+            />
+          ))}
+        </div>
+      ))}
     </article>
   );
 }
@@ -307,15 +302,7 @@ interface DayLaneCellProps {
   onCreate: (dateISO: string, lane?: Lane) => void;
 }
 
-function DayLaneCell({
-  day,
-  dateISO,
-  lane,
-  items,
-  display,
-  onMove,
-  onCreate,
-}: DayLaneCellProps) {
+function DayLaneCell({ day, dateISO, lane, items, display, onMove, onCreate }: DayLaneCellProps) {
   const today = isToday(day);
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -707,7 +694,12 @@ export function ListView() {
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md"
                       style={{ background: meta.surface, color: meta.color }}
                     >
-                      <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={15} strokeWidth={2} />
+                      <ActivityIcon
+                        icon={meta.icon}
+                        customSportIcon={meta.customSportIcon}
+                        size={15}
+                        strokeWidth={2}
+                      />
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-[14px] font-semibold text-[color:var(--color-text-strong)]">

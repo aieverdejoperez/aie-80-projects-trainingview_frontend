@@ -1,19 +1,19 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import {
-  AuthRecoveryRequestSchema,
   type AuthRecoveryRequest,
+  AuthRecoveryRequestSchema,
   recoveryRequestRequest,
-} from '@/lib/api/contracts/auth.contract';
+} from '@/features/auth/api/contracts';
+import { zodResolver } from '@hookform/resolvers/zod';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 // CMP-R01.C16-AUTH-RecoveryRequestForm - anti-enumeration compliant.
 

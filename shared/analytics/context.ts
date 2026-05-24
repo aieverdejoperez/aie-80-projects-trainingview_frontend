@@ -2,27 +2,27 @@
 // Resolved lazily on each call so route / theme / viewport stay current.
 
 export interface EventContext {
-  ts: number
-  route: string
-  theme: string | null
-  viewport: { w: number; h: number } | null
-  locale: string | null
+  ts: number;
+  route: string;
+  theme: string | null;
+  viewport: { w: number; h: number } | null;
+  locale: string | null;
   /** Stable per-tab session id (sessionStorage). */
-  sessionId: string
+  sessionId: string;
   /** Anonymous device id (localStorage). Empty string when not yet generated. */
-  deviceId: string
+  deviceId: string;
 }
 
-const SESSION_KEY = 'tv_session_id'
-const DEVICE_KEY = 'tv_device_id'
+const SESSION_KEY = 'tv_session_id';
+const DEVICE_KEY = 'tv_device_id';
 
 function ensureId(storage: Storage, key: string): string {
-  let id = storage.getItem(key)
+  let id = storage.getItem(key);
   if (!id) {
-    id = crypto.randomUUID()
-    storage.setItem(key, id)
+    id = crypto.randomUUID();
+    storage.setItem(key, id);
   }
-  return id
+  return id;
 }
 
 export function getContext(): EventContext {
@@ -35,7 +35,7 @@ export function getContext(): EventContext {
       locale: null,
       sessionId: '',
       deviceId: '',
-    }
+    };
   }
 
   return {
@@ -46,5 +46,5 @@ export function getContext(): EventContext {
     locale: document.documentElement.lang || null,
     sessionId: ensureId(window.sessionStorage, SESSION_KEY),
     deviceId: ensureId(window.localStorage, DEVICE_KEY),
-  }
+  };
 }

@@ -1,7 +1,7 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
 import { AdminShell } from '@/components/admin/admin-shell';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 // PAGE-R025-forbidden — sin permisos para acceder a una sección.
 // Llega vía useRequirePermission cuando el rol del user no tiene el permiso requerido.
@@ -24,8 +24,8 @@ export default function AdminForbiddenPage() {
           Tu rol no tiene permisos para esta sección
         </h2>
         <p className="text-[13.5px] leading-relaxed text-[color:var(--color-text-muted)]">
-          Si crees que se trata de un error, contacta con un{' '}
-          <strong>super_admin</strong> para revisar tu set de permisos.
+          Si crees que se trata de un error, contacta con un <strong>super_admin</strong> para
+          revisar tu set de permisos.
         </p>
         {missing && (
           <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2">

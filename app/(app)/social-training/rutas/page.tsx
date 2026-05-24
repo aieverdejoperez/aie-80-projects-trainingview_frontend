@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Rutas compartidas + heatmap + segmentos."
       icon="route"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R025-Routes',
-      ]}
+      artifacts={['PAGE-R025-Routes']}
     />
   );
 }

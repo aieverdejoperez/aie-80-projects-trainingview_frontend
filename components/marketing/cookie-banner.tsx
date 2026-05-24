@@ -1,14 +1,14 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import {
+  COOKIE_CATEGORIES,
   type ConsentState,
   type CookieKey,
-  COOKIE_CATEGORIES,
   DEFAULT_CONSENT,
   REJECT_ALL_CONSENT,
 } from '@/lib/data/cookies';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 // CMP-LND-CookieBanner — réplica fiel del Figma 8454:26 (default) + 8454:30 (expanded modal).
 // Banner: 1280×84 fixed bottom-center z-60. Modal: 720×620 centered z-70 con overlay.
@@ -86,7 +86,9 @@ export function CookieBanner() {
             🍪
           </span>
           <div className="flex flex-1 flex-col gap-[2px]">
-            <p className="text-[14px] font-bold text-[var(--color-primary)]">Usamos solo cookies esenciales</p>
+            <p className="text-[14px] font-bold text-[var(--color-primary)]">
+              Usamos solo cookies esenciales
+            </p>
             <p className="text-[12px] text-[var(--color-text)]">
               Ni tracking, ni analítica con cookies. Plausible Analytics sin cookies.{' '}
               <Link
@@ -203,14 +205,18 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
               >
                 <div className="flex flex-1 flex-col gap-[6px]">
                   <div className="flex items-center gap-[8px]">
-                    <span className="text-[14px] font-bold text-[var(--color-primary)]">{cat.title}</span>
+                    <span className="text-[14px] font-bold text-[var(--color-primary)]">
+                      {cat.title}
+                    </span>
                     <span
                       className={`flex h-[20px] items-center rounded-[10px] px-[8px] text-[10px] font-bold ${cat.badge.tone === 'mint' ? 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]' : 'bg-[var(--color-border)] text-[var(--color-text)]'}`}
                     >
                       {cat.badge.label}
                     </span>
                   </div>
-                  <p className="text-[12px] leading-[1.5] text-[var(--color-text)]">{cat.description}</p>
+                  <p className="text-[12px] leading-[1.5] text-[var(--color-text)]">
+                    {cat.description}
+                  </p>
                 </div>
                 <Toggle
                   state={isLocked ? 'locked' : isOn ? 'on' : 'off'}
@@ -254,7 +260,11 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
   );
 }
 
-function Toggle({ state, onChange, ariaLabel }: { state: 'on' | 'off' | 'locked'; onChange?: (next: boolean) => void; ariaLabel: string }) {
+function Toggle({
+  state,
+  onChange,
+  ariaLabel,
+}: { state: 'on' | 'off' | 'locked'; onChange?: (next: boolean) => void; ariaLabel: string }) {
   const isOn = state === 'on' || state === 'locked';
   const isLocked = state === 'locked';
   return (

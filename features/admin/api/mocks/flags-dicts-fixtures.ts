@@ -3,8 +3,8 @@
 import type {
   DictionaryEntry,
   DictionaryType,
-} from '@/lib/api/contracts/admin-dictionaries.contract';
-import type { FeatureFlag } from '@/lib/api/contracts/admin-feature-flags.contract';
+} from '@/features/admin/api/contracts/dictionaries.contract';
+import type { FeatureFlag } from '@/features/admin/api/contracts/feature-flags.contract';
 
 const NOW = new Date().toISOString();
 

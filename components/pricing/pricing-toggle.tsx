@@ -10,7 +10,10 @@ interface PricingMonthlyAnnualToggleProps {
   onChange: (i: BillingInterval) => void;
 }
 
-export function PricingMonthlyAnnualToggle({ interval, onChange }: PricingMonthlyAnnualToggleProps) {
+export function PricingMonthlyAnnualToggle({
+  interval,
+  onChange,
+}: PricingMonthlyAnnualToggleProps) {
   return (
     <div
       role="radiogroup"
@@ -45,7 +48,9 @@ export function PricingMonthlyAnnualToggle({ interval, onChange }: PricingMonthl
         Anual
         <span
           className={`flex h-[18px] items-center rounded-[9px] px-[8px] text-[10px] font-bold ${
-            interval === 'annual' ? 'bg-[var(--color-training)] text-white' : 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]'
+            interval === 'annual'
+              ? 'bg-[var(--color-training)] text-white'
+              : 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]'
           }`}
         >
           -17%

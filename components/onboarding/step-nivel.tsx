@@ -1,22 +1,22 @@
 'use client';
 
-import { Brain, ChevronRight, Hand, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
 import { SportIcon } from '@/components/ui/sport-icon';
 import {
+  type ExperienceLevel,
   ExperienceLevelSchema,
   NivelStepSchema,
-  saveOnboardingStep,
-  type ExperienceLevel,
   type SportSlug,
-} from '@/lib/api/contracts/onboarding.contract';
+  saveOnboardingStep,
+} from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
-import { WizardShell } from './wizard-shell';
+import { Brain, ChevronRight, Hand, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import type { z } from 'zod';
+import { WizardShell } from './wizard-shell';
 
 // CMP-R004.C030-OBR-Nivel — Step 4 nivel por deporte. Variantes:
 // C030 manual selector · C031 auto-calibración intro · C032 quiz · C033 result.
@@ -71,7 +71,12 @@ export function StepNivel() {
       experience_years: e.experience_years ?? 0,
       ai_calibrated: e.ai_calibrated ?? false,
     })) ??
-    sports.map((s) => ({ sport: s, level: 'intermediate' as ExperienceLevel, experience_years: 1, ai_calibrated: false }));
+    sports.map((s) => ({
+      sport: s,
+      level: 'intermediate' as ExperienceLevel,
+      experience_years: 1,
+      ai_calibrated: false,
+    }));
 
   const [mode, setMode] = useState<Mode>('choose');
   const [entries, setEntries] = useState<NivelEntry[]>(initialEntries);
@@ -157,11 +162,17 @@ export function StepNivel() {
       </header>
 
       {sports.length === 0 ? (
-        <p className="rounded-[var(--radius-md)] border border-[color:var(--color-warn)]/25 bg-[color:var(--color-warn)]/8 px-3 py-2 text-[12.5px] text-[color:var(--color-text)]" style={{ background: 'color-mix(in oklch, var(--color-warn) 8%, var(--color-surface))' }}>
+        <p
+          className="rounded-[var(--radius-md)] border border-[color:var(--color-warn)]/25 bg-[color:var(--color-warn)]/8 px-3 py-2 text-[12.5px] text-[color:var(--color-text)]"
+          style={{ background: 'color-mix(in oklch, var(--color-warn) 8%, var(--color-surface))' }}
+        >
           Selecciona algún deporte en el paso anterior para definir nivel.
         </p>
       ) : mode === 'choose' ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-component-id="CMP-R004.C030-OBR-ModeSelector">
+        <div
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          data-component-id="CMP-R004.C030-OBR-ModeSelector"
+        >
           <ModeCard
             icon={Hand}
             title={t.nivel.manual_card_title}
@@ -193,7 +204,9 @@ export function StepNivel() {
                 <div className="mb-3 flex items-center gap-2.5">
                   <span
                     className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)]"
-                    style={{ background: `color-mix(in oklch, ${sport.cssVar} 16%, var(--color-surface))` }}
+                    style={{
+                      background: `color-mix(in oklch, ${sport.cssVar} 16%, var(--color-surface))`,
+                    }}
                   >
                     <SportIcon sport={entry.sport} size={15} style={{ color: sport.cssVar }} />
                   </span>
@@ -231,7 +244,10 @@ export function StepNivel() {
                 </div>
 
                 <div className="mt-3 flex items-center gap-2 text-[12px]">
-                  <label className="text-[color:var(--color-text-muted)]" htmlFor={`exp-${entry.sport}`}>
+                  <label
+                    className="text-[color:var(--color-text-muted)]"
+                    htmlFor={`exp-${entry.sport}`}
+                  >
                     {t.nivel.experience_label}:
                   </label>
                   <input
@@ -240,10 +256,18 @@ export function StepNivel() {
                     min={0}
                     max={60}
                     value={entry.experience_years}
-                    onChange={(e) => updateEntry(entry.sport, 'experience_years', Math.max(0, Math.min(60, Number(e.target.value) || 0)))}
+                    onChange={(e) =>
+                      updateEntry(
+                        entry.sport,
+                        'experience_years',
+                        Math.max(0, Math.min(60, Number(e.target.value) || 0)),
+                      )
+                    }
                     className="h-8 w-16 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[12.5px] focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
                   />
-                  <span className="text-[color:var(--color-text-muted)]">{t.nivel.experience_unit}</span>
+                  <span className="text-[color:var(--color-text-muted)]">
+                    {t.nivel.experience_unit}
+                  </span>
                 </div>
               </div>
             );
@@ -259,8 +283,15 @@ export function StepNivel() {
       )}
 
       {mode === 'ai_intro' && (
-        <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/25 bg-[color:var(--color-accent-soft)] p-5 text-center" data-component-id="CMP-R004.C031-OBR-AIIntro" data-figma-frame="R004.C031">
-          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-accent)]" aria-hidden="true">
+        <div
+          className="rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/25 bg-[color:var(--color-accent-soft)] p-5 text-center"
+          data-component-id="CMP-R004.C031-OBR-AIIntro"
+          data-figma-frame="R004.C031"
+        >
+          <span
+            className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-accent)]"
+            aria-hidden="true"
+          >
             <Sparkles size={20} className="text-white" />
           </span>
           <h3 className="font-[family-name:var(--font-display)] text-[20px] font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
@@ -301,7 +332,11 @@ export function StepNivel() {
       )}
 
       {mode === 'ai_quiz' && (
-        <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5" data-component-id="CMP-R004.C032-OBR-AIQuiz" data-figma-frame="R004.C032">
+        <div
+          className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5"
+          data-component-id="CMP-R004.C032-OBR-AIQuiz"
+          data-figma-frame="R004.C032"
+        >
           <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
             {t.nivel.ai_quiz_progress.replace('{n}', String(quizIdx + 1))}
           </p>
@@ -324,10 +359,19 @@ export function StepNivel() {
       )}
 
       {mode === 'ai_result' && aiResult && (
-        <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/30 bg-[color:var(--color-accent-soft)] p-5" data-component-id="CMP-R004.C033-OBR-AIResult" data-figma-frame="R004.C033">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[color:var(--color-accent)]">SIKU calibración</p>
+        <div
+          className="rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/30 bg-[color:var(--color-accent-soft)] p-5"
+          data-component-id="CMP-R004.C033-OBR-AIResult"
+          data-figma-frame="R004.C033"
+        >
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+            SIKU calibración
+          </p>
           <h3 className="mt-1 font-[family-name:var(--font-display)] text-[24px] font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
-            {t.nivel.ai_result_title} <span className="text-[color:var(--color-accent)]">{t.nivel.level_options[aiResult]}</span>
+            {t.nivel.ai_result_title}{' '}
+            <span className="text-[color:var(--color-accent)]">
+              {t.nivel.level_options[aiResult]}
+            </span>
           </h3>
           <p className="mt-2 text-[13px] leading-[1.5] text-[color:var(--color-text)]">
             {t.nivel.ai_result_body}
@@ -402,10 +446,19 @@ function ModeCard({ icon: Icon, title, body, onSelect, tone, badge }: ModeCardPr
         </span>
       )}
       <span className="text-[15px] font-bold text-[color:var(--color-text-strong)]">{title}</span>
-      <span className="text-[12.5px] leading-[1.5] text-[color:var(--color-text-muted)]">{body}</span>
-      <span className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold" style={{ color: tonePrimary ? 'var(--color-primary)' : 'var(--color-accent)' }}>
+      <span className="text-[12.5px] leading-[1.5] text-[color:var(--color-text-muted)]">
+        {body}
+      </span>
+      <span
+        className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold"
+        style={{ color: tonePrimary ? 'var(--color-primary)' : 'var(--color-accent)' }}
+      >
         Elegir
-        <ChevronRight size={13} aria-hidden="true" className="transition group-hover:translate-x-0.5" />
+        <ChevronRight
+          size={13}
+          aria-hidden="true"
+          className="transition group-hover:translate-x-0.5"
+        />
       </span>
     </button>
   );

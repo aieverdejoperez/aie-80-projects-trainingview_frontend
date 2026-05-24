@@ -15,7 +15,7 @@
  * Whitelist: hex / rgb tolerados se listan al final del archivo.
  */
 
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,9 +29,8 @@ const ROOT = path.resolve(__dirname, '..');
 const cliArgs = process.argv.slice(2);
 const scopeArg = cliArgs.find((a) => a.startsWith('--scope='))?.split('=')[1] ?? 'all';
 
-const SCAN_DIRS = scopeArg === 'new'
-  ? ['features', 'shared']
-  : ['app', 'components', 'features', 'shared'];
+const SCAN_DIRS =
+  scopeArg === 'new' ? ['features', 'shared'] : ['app', 'components', 'features', 'shared'];
 // Extensiones
 const EXTS = new Set(['.tsx', '.ts', '.jsx', '.js']);
 // Carpetas/archivos excluidos
@@ -61,7 +60,8 @@ const RULES = [
   {
     id: 'tv-no-indigo-gradient',
     severity: 'ERROR',
-    pattern: /(?:from|to|via)-\[rgb\(\s*79\s*,\s*99\s*,\s*245\s*\)\]|(?:from|to|via)-\[rgb\(\s*56\s*,\s*89\s*,\s*247\s*\)\]/g,
+    pattern:
+      /(?:from|to|via)-\[rgb\(\s*79\s*,\s*99\s*,\s*245\s*\)\]|(?:from|to|via)-\[rgb\(\s*56\s*,\s*89\s*,\s*247\s*\)\]/g,
     message:
       'Gradient indigo legacy hardcoded. Usa `style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))" }}`.',
   },
@@ -92,7 +92,8 @@ const RULES = [
     id: 'tv-no-hardcoded-radius-12',
     severity: 'WARNING',
     pattern: /\brounded-\[12px\]/g,
-    message: 'Radius literal 12px. Usa `rounded-[var(--radius-lg)]` para respetar Editorial 0px / Track 6px.',
+    message:
+      'Radius literal 12px. Usa `rounded-[var(--radius-lg)]` para respetar Editorial 0px / Track 6px.',
   },
 ];
 
@@ -194,7 +195,9 @@ async function main() {
   console.log(`${DIM}Scanned ${stats.filesScanned} files in [${SCAN_DIRS.join(', ')}]${RESET}\n`);
 
   if (violations.length === 0) {
-    console.log(`${GREEN}✓ Sin violaciones. Todos los componentes consumen tokens del tema.${RESET}\n`);
+    console.log(
+      `${GREEN}✓ Sin violaciones. Todos los componentes consumen tokens del tema.${RESET}\n`,
+    );
     process.exit(0);
   }
 

@@ -1,9 +1,9 @@
 'use client';
 
+import { cn } from '@/lib/utils/cn';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown } from 'lucide-react';
-import { forwardRef, type ComponentPropsWithoutRef, type ElementRef } from 'react';
-import { cn } from '@/lib/utils/cn';
+import { type ComponentPropsWithoutRef, type ElementRef, forwardRef } from 'react';
 
 export const Select = SelectPrimitive.Root;
 export const SelectGroup = SelectPrimitive.Group;

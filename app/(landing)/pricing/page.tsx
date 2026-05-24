@@ -1,22 +1,22 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { PricingAddons } from '@/components/pricing/pricing-addons';
 import { PricingCard } from '@/components/pricing/pricing-card';
 import { PricingComparatorTease } from '@/components/pricing/pricing-comparator-tease';
 import { PricingFAQ } from '@/components/pricing/pricing-faq';
-import { PricingMonthlyAnnualToggle } from '@/components/pricing/pricing-toggle';
 import { PricingTabsBar } from '@/components/pricing/pricing-tabs';
+import { PricingMonthlyAnnualToggle } from '@/components/pricing/pricing-toggle';
 import {
   type BillingInterval,
-  getPlansForSegment,
   type PricingSegment,
   SEGMENT_FOOTNOTE,
   SEGMENT_HERO,
+  getPlansForSegment,
 } from '@/lib/data/pricing';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 // PAGE-R001.C002-pricing-default — réplica fiel decisión user 'Figma fiel' 2026-04-25.
 // Render por segment:
@@ -65,7 +65,9 @@ export default function PricingPage() {
 
         <section
           className={`flex flex-col items-center gap-[16px] bg-[var(--color-bg)] px-[80px] py-[80px]`}
-          data-component-id={isHealthSingle ? 'CMP-R001.C013-PCardsSingle' : 'CMP-R001.C002-PricingCardsGrid'}
+          data-component-id={
+            isHealthSingle ? 'CMP-R001.C013-PCardsSingle' : 'CMP-R001.C002-PricingCardsGrid'
+          }
         >
           <div
             className={`flex w-[1280px] items-stretch ${isHealthSingle ? 'justify-center' : 'justify-between'} gap-[24px]`}
@@ -118,11 +120,18 @@ interface PricingHeroProps {
   interval: BillingInterval;
   onSegmentChange: (s: PricingSegment) => void;
   onIntervalChange: (i: BillingInterval) => void;
-  hero: typeof SEGMENT_HERO['athlete'];
+  hero: (typeof SEGMENT_HERO)['athlete'];
   showTabs: boolean;
 }
 
-function PricingHero({ segment, interval, onSegmentChange, onIntervalChange, hero, showTabs }: PricingHeroProps) {
+function PricingHero({
+  segment,
+  interval,
+  onSegmentChange,
+  onIntervalChange,
+  hero,
+  showTabs,
+}: PricingHeroProps) {
   return (
     <section
       className="flex h-[360px] flex-col items-center gap-[20px] bg-[var(--color-bg)] px-[80px] py-[64px]"
@@ -146,7 +155,10 @@ function PricingHero({ segment, interval, onSegmentChange, onIntervalChange, her
   );
 }
 
-function PricingFinalDemoCta({ hero, segment }: { hero: typeof SEGMENT_HERO['athlete']; segment: PricingSegment }) {
+function PricingFinalDemoCta({
+  hero,
+  segment,
+}: { hero: (typeof SEGMENT_HERO)['athlete']; segment: PricingSegment }) {
   return (
     <section
       className="flex flex-col items-center gap-[20px] bg-[var(--color-surface)] px-[80px] py-[80px]"

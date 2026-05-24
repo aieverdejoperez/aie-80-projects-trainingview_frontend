@@ -1,7 +1,8 @@
 'use client';
-
-import { Icon } from '@/components/ui/icon';
-import type { ModerationItem, ModerationSeverity } from '@/lib/api/contracts/admin-moderation.contract';
+import type {
+  ModerationItem,
+  ModerationSeverity,
+} from '@/features/admin/api/contracts/moderation.contract';
 import { cn } from '@/lib/utils/cn';
 
 // CMP-R025.C03-ModerationQueue — lista izquierda (300px) con items.
@@ -102,11 +103,7 @@ function SlaBadge({ seconds }: { seconds: number | null }) {
   const h = Math.floor(seconds / 3600);
   const tone =
     h < 24 ? 'text-[color:var(--color-primary)]' : 'text-[color:var(--color-text-muted)]';
-  return (
-    <span className={cn('font-mono text-[10px] tabular-nums', tone)}>
-      {h}h restantes
-    </span>
-  );
+  return <span className={cn('font-mono text-[10px] tabular-nums', tone)}>{h}h restantes</span>;
 }
 
 function labelForType(t: ModerationItem['contentType']): string {

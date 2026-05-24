@@ -1,7 +1,7 @@
 'use client';
 
 import { Icon } from '@/components/ui/icon';
-import type { ModerationItem } from '@/lib/api/contracts/admin-moderation.contract';
+import type { ModerationItem } from '@/features/admin/api/contracts/moderation.contract';
 
 // CMP-R025.C03-ModerationDetail — preview detalle del item seleccionado.
 
@@ -114,7 +114,9 @@ function ContentPreview({ item }: { item: ModerationItem }) {
       return (
         <div className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4">
           <div className="mb-1 text-[14px] font-semibold">{item.exerciseName}</div>
-          <p className="text-[12.5px] leading-relaxed text-[color:var(--color-text)]">{item.description}</p>
+          <p className="text-[12.5px] leading-relaxed text-[color:var(--color-text)]">
+            {item.description}
+          </p>
         </div>
       );
   }
@@ -130,7 +132,9 @@ function Stars({ n }: { n: number }) {
           name="star"
           size={11}
           strokeWidth={2}
-          className={i < n ? 'text-[color:var(--color-accent)]' : 'text-[color:var(--color-border)]'}
+          className={
+            i < n ? 'text-[color:var(--color-accent)]' : 'text-[color:var(--color-border)]'
+          }
         />
       ))}
     </span>

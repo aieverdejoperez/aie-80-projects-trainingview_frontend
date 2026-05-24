@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { cn } from '@/lib/utils/cn';
+import type { ReactNode } from 'react';
 
 interface WidgetCardProps {
   title: string;

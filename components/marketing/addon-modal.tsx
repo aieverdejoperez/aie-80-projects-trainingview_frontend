@@ -53,11 +53,17 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
       >
         <div className="flex items-start justify-between gap-[16px]">
           <div className="flex items-start gap-[16px]">
-            <span className="flex h-[56px] w-[56px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-accent)]/30 text-[28px]" aria-hidden="true">
+            <span
+              className="flex h-[56px] w-[56px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-accent)]/30 text-[28px]"
+              aria-hidden="true"
+            >
               {addon.emoji}
             </span>
             <div className="flex flex-col gap-[4px]">
-              <h2 id="addon-modal-title" className="font-[family-name:var(--font-display)] text-[26px] font-bold text-[var(--color-primary)]">
+              <h2
+                id="addon-modal-title"
+                className="font-[family-name:var(--font-display)] text-[26px] font-bold text-[var(--color-primary)]"
+              >
                 {addon.name}
               </h2>
               <p className="text-[14px] text-[var(--color-text-muted)]">{addon.subtitle}</p>
@@ -73,16 +79,24 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
           </button>
         </div>
 
-        <p className="mt-[16px] text-[14px] leading-[1.6] text-[var(--color-text)]">{addon.description}</p>
+        <p className="mt-[16px] text-[14px] leading-[1.6] text-[var(--color-text)]">
+          {addon.description}
+        </p>
 
         <div className="mt-[20px] flex items-center justify-between rounded-[var(--radius-lg)] bg-[var(--color-bg)] p-[20px]">
           <div className="flex items-baseline gap-[6px]">
             <span className="font-[family-name:var(--font-display)] text-[32px] font-bold text-[var(--color-primary)]">
               +€{addon.pricePerMonth}
             </span>
-            <span className="text-[12px] text-[var(--color-text-muted)]">/mes sobre tu plan base</span>
+            <span className="text-[12px] text-[var(--color-text-muted)]">
+              /mes sobre tu plan base
+            </span>
           </div>
-          <div role="radiogroup" aria-label="Intervalo facturación" className="flex items-center gap-[6px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[4px]">
+          <div
+            role="radiogroup"
+            aria-label="Intervalo facturación"
+            className="flex items-center gap-[6px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[4px]"
+          >
             <button
               type="button"
               role="radio"
@@ -99,14 +113,20 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
               onClick={() => setInterval('annual')}
               className={`h-[28px] rounded-[var(--radius-lg)] px-[12px] text-[12px] font-semibold transition-colors duration-150 ${interval === 'annual' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-text)]'}`}
             >
-              Anual <span className="ml-1 rounded-full bg-[var(--color-accent)] px-[6px] py-[1px] text-[9px] text-[var(--color-primary-deep)]">-17%</span>
+              Anual{' '}
+              <span className="ml-1 rounded-full bg-[var(--color-accent)] px-[6px] py-[1px] text-[9px] text-[var(--color-primary-deep)]">
+                -17%
+              </span>
             </button>
           </div>
         </div>
 
         <ul className="mt-[20px] flex flex-col gap-[10px]">
           {addon.features.map((f) => (
-            <li key={f} className="flex items-start gap-[10px] text-[13px] leading-[1.5] text-[var(--color-text)]">
+            <li
+              key={f}
+              className="flex items-start gap-[10px] text-[13px] leading-[1.5] text-[var(--color-text)]"
+            >
               <span
                 className="mt-[3px] flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--color-training)]/12 text-[var(--color-training)]"
                 aria-hidden="true"

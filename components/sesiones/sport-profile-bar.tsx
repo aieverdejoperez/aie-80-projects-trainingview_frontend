@@ -4,19 +4,6 @@
 // Sport · Specific Sport · Intensity Zones Profile · Material Profile.
 // Patrón: avatar de deporte (color invariante --color-sport-*) + 4 pill-selects.
 
-import * as Popover from '@radix-ui/react-popover';
-import {
-  Check,
-  ChevronDown,
-  Bike,
-  Dumbbell,
-  Footprints,
-  MoveDiagonal,
-  Waves,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react';
-import { useMemo } from 'react';
 import { ActivityIcon } from '@/components/ui/sport-icon';
 import {
   INTENSITY_PROFILES,
@@ -26,6 +13,19 @@ import {
 } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import { cn } from '@/lib/utils/cn';
+import * as Popover from '@radix-ui/react-popover';
+import {
+  Bike,
+  Check,
+  ChevronDown,
+  Dumbbell,
+  Footprints,
+  type LucideIcon,
+  MoveDiagonal,
+  Waves,
+  Zap,
+} from 'lucide-react';
+import { useMemo } from 'react';
 
 const SPORT_VAR: Record<string, string> = {
   swimming: 'var(--color-sport-swimming)',
@@ -145,7 +145,9 @@ function Item({ selected, onSelect, primary, secondary, swatch }: ItemProps) {
   );
 }
 
-export function SportProfileBar({ variant = 'standalone' }: { variant?: 'standalone' | 'embedded' } = {}) {
+export function SportProfileBar({
+  variant = 'standalone',
+}: { variant?: 'standalone' | 'embedded' } = {}) {
   const draft = useSessionEditorStore((s) => s.draft);
   const setSport = useSessionEditorStore((s) => s.setSport);
   const setSpecific = useSessionEditorStore((s) => s.setSpecificSport);

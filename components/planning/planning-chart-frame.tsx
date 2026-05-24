@@ -6,11 +6,6 @@
 // muestra la estructura macro/meso en el fondo y los microciclos como columnas
 // verticales con altura proporcional al volumen total de sesiones.
 
-import { differenceInDays, format, parseISO } from 'date-fns';
-import { es } from 'date-fns/locale';
-import { BarChart3, ChevronDown } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { cn } from '@/lib/utils/cn';
 import {
   Select,
   SelectContent,
@@ -20,6 +15,11 @@ import {
 } from '@/components/ui/select';
 import { mesoColor, microColor } from '@/lib/data/planning-colors';
 import { usePlanningStore } from '@/lib/data/planning-store';
+import { cn } from '@/lib/utils/cn';
+import { differenceInDays, format, parseISO } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { BarChart3, ChevronDown } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { PanelDragHandle } from './reorderable-panel';
 
 type ChartType = 'volume_time' | 'distance_time' | 'load_time';
@@ -50,10 +50,7 @@ export function PlanningChartFrame() {
         <PanelDragHandle />
 
         <div className="w-[180px]">
-          <Select
-            value={chartType}
-            onValueChange={(v: string) => setChartType(v as ChartType)}
-          >
+          <Select value={chartType} onValueChange={(v: string) => setChartType(v as ChartType)}>
             <SelectTrigger
               aria-label="Seleccionar tipo de gráfica"
               className="h-7 rounded-md px-2.5 text-[12px]"
@@ -118,14 +115,8 @@ const PLOT_LEFT_PX = 80;
 function VolumeTimeChart() {
   const planning = usePlanningStore((s) => s.active);
 
-  const seasonStart = useMemo(
-    () => parseISO(planning.start_date),
-    [planning.start_date],
-  );
-  const seasonEnd = useMemo(
-    () => parseISO(planning.end_date),
-    [planning.end_date],
-  );
+  const seasonStart = useMemo(() => parseISO(planning.start_date), [planning.start_date]);
+  const seasonEnd = useMemo(() => parseISO(planning.end_date), [planning.end_date]);
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart));
 
   // Volumen total de cada micro (suma de duration_min de todas sus sesiones)
@@ -146,14 +137,10 @@ function VolumeTimeChart() {
         meso.microcycles.forEach((micro, microIdx) => {
           const start = parseISO(micro.start_date);
           const end = parseISO(micro.end_date);
-          const offsetPct = clampPct(
-            (differenceInDays(start, seasonStart) / seasonDays) * 100,
-          );
+          const offsetPct = clampPct((differenceInDays(start, seasonStart) / seasonDays) * 100);
           const widthPct = Math.max(
             0.8,
-            clampPct(
-              (Math.max(1, differenceInDays(end, start)) / seasonDays) * 100,
-            ),
+            clampPct((Math.max(1, differenceInDays(end, start)) / seasonDays) * 100),
           );
           const volume = micro.days.reduce(
             (acc, d) => acc + d.sessions.reduce((a, s) => a + s.duration_min, 0),
@@ -198,18 +185,10 @@ function VolumeTimeChart() {
           macroIdx,
           mesoIdx,
           offsetPct: clampPct(
-            (differenceInDays(parseISO(meso.start_date), seasonStart) /
-              seasonDays) *
-              100,
+            (differenceInDays(parseISO(meso.start_date), seasonStart) / seasonDays) * 100,
           ),
           widthPct: clampPct(
-            (Math.max(
-              1,
-              differenceInDays(
-                parseISO(meso.end_date),
-                parseISO(meso.start_date),
-              ),
-            ) /
+            (Math.max(1, differenceInDays(parseISO(meso.end_date), parseISO(meso.start_date))) /
               seasonDays) *
               100,
           ),
@@ -223,8 +202,7 @@ function VolumeTimeChart() {
     return (
       <div className="flex min-h-[180px] items-center justify-center rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-4 py-8 text-center">
         <p className="max-w-[320px] text-[12px] leading-snug text-[color:var(--color-text-muted)]">
-          Crea un macrociclo para ver el volumen de entrenamiento distribuido en
-          el tiempo.
+          Crea un macrociclo para ver el volumen de entrenamiento distribuido en el tiempo.
         </p>
       </div>
     );
@@ -240,16 +218,10 @@ function VolumeTimeChart() {
 
   return (
     <div className="space-y-3">
-      <div
-        className="relative w-full"
-        style={{ height: `${CHART_HEIGHT}px` }}
-      >
+      <div className="relative w-full" style={{ height: `${CHART_HEIGHT}px` }}>
         {/* Eje Y — labels y gridlines. Mismo ancho que el label lateral del
             SeasonRoadmap (80px) con pr-3 interno para el espaciado del texto. */}
-        <div
-          className="absolute inset-y-0 left-0 pr-3"
-          style={{ width: `${PLOT_LEFT_PX}px` }}
-        >
+        <div className="absolute inset-y-0 left-0 pr-3" style={{ width: `${PLOT_LEFT_PX}px` }}>
           {yTicks.map(({ value, pct }) => (
             <div
               key={pct}
@@ -322,10 +294,7 @@ function VolumeTimeChart() {
       </div>
 
       {/* Eje X — meses (alineado con plot area, mismo offset que el plot) */}
-      <div
-        className="relative h-5 overflow-hidden"
-        style={{ marginLeft: `${PLOT_LEFT_PX}px` }}
-      >
+      <div className="relative h-5 overflow-hidden" style={{ marginLeft: `${PLOT_LEFT_PX}px` }}>
         {buildMonthLabels(seasonStart, seasonEnd).map((m, idx) => (
           <span
             key={`xlabel-${idx}`}
@@ -369,12 +338,10 @@ function PendingChart({ label }: { label: string }) {
   return (
     <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-4 py-10 text-center">
       <BarChart3 className="h-6 w-6 text-[color:var(--color-text-faint)]" />
-      <p className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
-        {label}
-      </p>
+      <p className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">{label}</p>
       <p className="max-w-[320px] text-[12px] leading-snug text-[color:var(--color-text-muted)]">
-        Esta gráfica todavía no está disponible. La diseñaremos próximamente
-        con la misma lógica jerárquica macro / meso / micro.
+        Esta gráfica todavía no está disponible. La diseñaremos próximamente con la misma lógica
+        jerárquica macro / meso / micro.
       </p>
     </div>
   );
@@ -398,10 +365,7 @@ function formatMinutes(min: number): string {
   return `${hours}h${remM}m`;
 }
 
-function buildMonthLabels(
-  start: Date,
-  end: Date,
-): Array<{ label: string; pct: number }> {
+function buildMonthLabels(start: Date, end: Date): Array<{ label: string; pct: number }> {
   const totalDays = Math.max(1, differenceInDays(end, start));
   const out: Array<{ label: string; pct: number }> = [];
   const cursor = new Date(start.getFullYear(), start.getMonth(), 1);

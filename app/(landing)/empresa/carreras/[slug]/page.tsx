@@ -1,8 +1,8 @@
-import { notFound } from 'next/navigation';
-import Link from 'next/link';
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { JOBS } from '@/lib/data/company';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
 // PAGE-R001.C017-carreras-detail — réplica fiel del Figma 8454:70.
 
@@ -25,9 +25,13 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
         >
           <div className="flex w-[1280px] flex-col gap-[16px]">
             <nav aria-label="Breadcrumb" className="text-[12px] text-[var(--color-text-muted)]">
-              <Link href="/" className="hover:text-[var(--color-primary)]">Empresa</Link>
+              <Link href="/" className="hover:text-[var(--color-primary)]">
+                Empresa
+              </Link>
               <span aria-hidden="true"> › </span>
-              <Link href="/empresa/carreras" className="hover:text-[var(--color-primary)]">Carreras</Link>
+              <Link href="/empresa/carreras" className="hover:text-[var(--color-primary)]">
+                Carreras
+              </Link>
               <span aria-hidden="true"> › </span>
               <span className="font-semibold text-[var(--color-primary)]">{job.title}</span>
             </nav>
@@ -53,7 +57,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 <h2 className="font-[family-name:var(--font-display)] text-[24px] font-bold text-[var(--color-primary)]">
                   Sobre el rol
                 </h2>
-                <p className="text-[15px] leading-[1.6] text-[var(--color-text)]">{job.description}</p>
+                <p className="text-[15px] leading-[1.6] text-[var(--color-text)]">
+                  {job.description}
+                </p>
               </div>
 
               <Section title="Qué harás" items={job.responsibilities} />
@@ -97,8 +103,14 @@ function Section({ title, items }: { title: string; items: string[] }) {
       </h2>
       <ul className="flex flex-col gap-[10px]">
         {items.map((it) => (
-          <li key={it} className="flex items-start gap-[12px] text-[14px] leading-[1.55] text-[var(--color-text)]">
-            <span className="mt-[8px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
+          <li
+            key={it}
+            className="flex items-start gap-[12px] text-[14px] leading-[1.55] text-[var(--color-text)]"
+          >
+            <span
+              className="mt-[8px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-primary)]"
+              aria-hidden="true"
+            />
             <span>{it}</span>
           </li>
         ))}

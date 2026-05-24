@@ -11,8 +11,8 @@
 // Layout responsive desktop-first; en <1024px los paneles colapsan a stack vertical.
 // Cumple THEME_TOKEN_COMPLIANCE (sólo var() tokens).
 
-import { Activity, BarChart3, Dumbbell, Map as MapIcon } from 'lucide-react';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
+import { Activity, BarChart3, Dumbbell, Map as MapIcon } from 'lucide-react';
 import { SessionEditorHeader } from './session-editor-header';
 import { SessionEditorTabs } from './session-editor-tabs';
 import { SessionStructurePanel } from './session-structure-panel';

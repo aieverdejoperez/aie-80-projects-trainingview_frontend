@@ -1,5 +1,5 @@
-import { AuthCard } from '@/components/ui/form-field';
 import { MagicLinkForm } from '@/components/auth/magic-link-form';
+import { AuthCard } from '@/components/ui/form-field';
 
 export const metadata = {
   title: 'Acceso sin contraseña · TrainingView',

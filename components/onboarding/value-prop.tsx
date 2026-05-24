@@ -1,5 +1,5 @@
-import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import type { LucideIcon } from 'lucide-react';
 
 // CMP-R004.C001-OBR-ValueProp — bullet de valor del Welcome.
 
@@ -27,8 +27,12 @@ export function ValueProp({ icon: Icon, title, body, delay = 1 }: ValuePropProps
         <Icon size={16} className="text-[color:var(--color-accent)]" aria-hidden="true" />
       </span>
       <div className="flex flex-col gap-0.5">
-        <span className="text-[13.5px] font-semibold text-[color:var(--color-text-strong)]">{title}</span>
-        <span className="text-[12.5px] leading-[1.45] text-[color:var(--color-text-muted)]">{body}</span>
+        <span className="text-[13.5px] font-semibold text-[color:var(--color-text-strong)]">
+          {title}
+        </span>
+        <span className="text-[12.5px] leading-[1.45] text-[color:var(--color-text-muted)]">
+          {body}
+        </span>
       </div>
     </div>
   );

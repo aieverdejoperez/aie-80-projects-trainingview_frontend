@@ -4,17 +4,20 @@
 
 const QUOTES = [
   {
-    quote: '"SIKU AI me ahorra literalmente horas cada semana generando sesiones para mis atletas. La integración con Garmin es impecable."',
+    quote:
+      '"SIKU AI me ahorra literalmente horas cada semana generando sesiones para mis atletas. La integración con Garmin es impecable."',
     author: 'Carlos M.',
     role: 'Entrenador de Triatlón',
   },
   {
-    quote: '"Por fin no tengo que saltar entre tres apps. Calendario, datos y chat con mi fisio en un mismo sitio."',
+    quote:
+      '"Por fin no tengo que saltar entre tres apps. Calendario, datos y chat con mi fisio en un mismo sitio."',
     author: 'Laura S.',
     role: 'Nadadora máster',
   },
   {
-    quote: '"Hemos pasado de Excel + WhatsApp + Calendar a una sola herramienta. Reporting agregado, comunicación clara."',
+    quote:
+      '"Hemos pasado de Excel + WhatsApp + Calendar a una sola herramienta. Reporting agregado, comunicación clara."',
     author: 'Club Náutico Levante',
     role: 'Gestor multi-equipo',
   },
@@ -37,7 +40,10 @@ export function Testimonials() {
             key={q.author}
             className="flex h-[260px] w-[410px] flex-col gap-[16px] rounded-[var(--radius-xl)] bg-[var(--color-bg)] p-[28px]"
           >
-            <span className="text-[14px] font-bold text-[var(--color-warn)]" aria-label="5 de 5 estrellas">
+            <span
+              className="text-[14px] font-bold text-[var(--color-warn)]"
+              aria-label="5 de 5 estrellas"
+            >
               ★ ★ ★ ★ ★
             </span>
             <blockquote className="h-[84px] w-[354px] text-[14px] leading-[1.55] text-[var(--color-text-strong)]">
@@ -49,7 +55,9 @@ export function Testimonials() {
                 aria-hidden="true"
               />
               <span className="flex flex-col">
-                <span className="text-[13px] font-bold text-[var(--color-primary)]">{q.author}</span>
+                <span className="text-[13px] font-bold text-[var(--color-primary)]">
+                  {q.author}
+                </span>
                 <span className="text-[12px] text-[var(--color-text-muted)]">{q.role}</span>
               </span>
             </figcaption>

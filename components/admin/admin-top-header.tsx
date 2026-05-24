@@ -1,10 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/ui/icon';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { cn } from '@/lib/utils/cn';
+import { useRouter } from 'next/navigation';
 
 // CMP-R025-NAV-TopHeader — header admin con brand · breadcrumb · status badges · UserMenu.
 // 56px de alto · borde inferior. Banner dev "modo path-based" si NODE_ENV !== production.

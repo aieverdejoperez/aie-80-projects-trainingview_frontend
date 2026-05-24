@@ -1,14 +1,14 @@
 'use client';
 
+import { Logo } from '@/components/ui/logo';
+import type { AuthSsoProvider } from '@/features/auth/api/contracts';
+import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
+import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
+import { useLocale } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils/cn';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Logo } from '@/components/ui/logo';
-import type { AuthSsoProvider } from '@/lib/api/contracts/auth.contract';
-import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
-import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
-import { useDict, useLocale } from '@/lib/i18n/provider';
-import { cn } from '@/lib/utils/cn';
 import { LocaleSwitcher } from './locale-switcher';
 
 // CMP-AUTH-SplitShell — compartido R002.C001 (Login) + R002.C006/C007/C008 (Register flow).
@@ -72,8 +72,16 @@ export function AuthSplitShell({
   } as const;
 
   const headlineMap = {
-    login: [authT.brand_panel.headline_a, authT.brand_panel.headline_b, authT.brand_panel.headline_c],
-    register_1: [regT.brand_panel.headline_step1_a, regT.brand_panel.headline_step1_b, regT.brand_panel.headline_step1_c],
+    login: [
+      authT.brand_panel.headline_a,
+      authT.brand_panel.headline_b,
+      authT.brand_panel.headline_c,
+    ],
+    register_1: [
+      regT.brand_panel.headline_step1_a,
+      regT.brand_panel.headline_step1_b,
+      regT.brand_panel.headline_step1_c,
+    ],
     register_2: [regT.brand_panel.headline_step2_a, regT.brand_panel.headline_step2_b],
     register_3: [regT.brand_panel.headline_step3_a, regT.brand_panel.headline_step3_b],
   } as const;
@@ -86,7 +94,9 @@ export function AuthSplitShell({
   } as const;
 
   const variantKey: keyof typeof headlineMap =
-    variant === 'login' ? 'login' : (`register_${step ?? 1}` as 'register_1' | 'register_2' | 'register_3');
+    variant === 'login'
+      ? 'login'
+      : (`register_${step ?? 1}` as 'register_1' | 'register_2' | 'register_3');
 
   const providerName = ssoProvider ? PROVIDER_NAMES[ssoProvider] : null;
 
@@ -103,7 +113,11 @@ export function AuthSplitShell({
     : subheadMap[variantKey];
   const bullets =
     variant === 'login'
-      ? [authT.brand_panel.bullet_siku, authT.brand_panel.bullet_scope, authT.brand_panel.bullet_trainlink]
+      ? [
+          authT.brand_panel.bullet_siku,
+          authT.brand_panel.bullet_scope,
+          authT.brand_panel.bullet_trainlink,
+        ]
       : [regT.brand_panel.bullet_1, regT.brand_panel.bullet_2, regT.brand_panel.bullet_3];
 
   return (
@@ -164,7 +178,9 @@ export function AuthSplitShell({
                 </span>
               ))}
             </h2>
-            <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-white/85">{subhead}</p>
+            <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-white/85">
+              {subhead}
+            </p>
 
             <ul className="mt-8 space-y-3">
               {bullets.map((label, i) => (
@@ -236,7 +252,9 @@ export function AuthSplitShell({
                           'flex-1 text-center text-[10px] uppercase tracking-[0.14em] transition',
                           active && 'font-bold text-[color:var(--color-primary)]',
                           completed && 'font-medium text-[color:var(--color-text-muted)]',
-                          !completed && !active && 'font-medium text-[color:var(--color-text-faint)]',
+                          !completed &&
+                            !active &&
+                            'font-medium text-[color:var(--color-text-faint)]',
                         )}
                       >
                         {regT.steps[labelKey]}

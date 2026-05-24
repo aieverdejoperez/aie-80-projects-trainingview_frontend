@@ -12,10 +12,7 @@ export default function Page() {
       subtitle="Ejercicios, plantillas, colecciones, favoritos."
       icon="library"
       phase="Fase 4"
-      artifacts={[
-        'PAGE-R017-Library',
-        'CMP-R017-LIB-ExerciseCard',
-      ]}
+      artifacts={['PAGE-R017-Library', 'CMP-R017-LIB-ExerciseCard']}
     />
   );
 }

@@ -8,6 +8,7 @@
 // - Tendencia 6 semanas (TSS|Distancia|Horas)
 // - Progreso temporada (objetivo + 3 deportes)
 
+import { ActivityIcon } from '@/components/ui/sport-icon';
 import {
   getCaloriesByDay,
   getSeasonProgress,
@@ -16,7 +17,6 @@ import {
   getTrend6Weeks,
   getZoneDistribution,
 } from '@/lib/data/calendar-mocks';
-import { ActivityIcon } from '@/components/ui/sport-icon';
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import type { ActivityType, MetricsRange } from '@/lib/data/calendar-types';
 import { formatDuration, getActivityMeta, startOfWeek, zoneColor } from '@/lib/data/calendar-utils';
@@ -251,7 +251,12 @@ export function MetricsPanel() {
                       className="flex h-6 w-6 items-center justify-center rounded-md"
                       style={{ background: meta.surface, color: meta.color }}
                     >
-                      <ActivityIcon icon={meta.icon} customSportIcon={meta.customSportIcon} size={11} strokeWidth={2} />
+                      <ActivityIcon
+                        icon={meta.icon}
+                        customSportIcon={meta.customSportIcon}
+                        size={11}
+                        strokeWidth={2}
+                      />
                     </span>
                     <span className="text-[12.5px] font-medium text-[color:var(--color-text-strong)]">
                       {p.label}

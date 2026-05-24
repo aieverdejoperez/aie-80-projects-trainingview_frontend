@@ -4,12 +4,36 @@
 // FG (1280×520): 2 rows × 3 cards × 410×248. Card: bg-[var(--color-surface)] border #e5e5e5 rounded-16 p-32, icon teal 56×56 + title 20px + body 14px.
 
 const FEATURES = [
-  { icon: '🤖', title: 'SIKU AI', desc: 'Genera sesiones personalizadas con lenguaje natural. Entiende periodización, zonas y notación técnica.' },
-  { icon: '📅', title: 'Calendario inteligente', desc: 'Planifica, registra y visualiza tus entrenamientos en una vista semanal/mensual flexible.' },
-  { icon: '📊', title: 'Performance Analytics', desc: 'CTL · ATL · TSB · ACWR · PRs. Toda la telemetría que necesitas para mejorar.' },
-  { icon: '🛒', title: 'Train-Link Marketplace', desc: 'Encuentra entrenadores, fisios y nutricionistas certificados. Pagos integrados con Stripe Connect.' },
-  { icon: '👥', title: 'Red social deportiva', desc: 'Comparte rutas, logros y conecta con la comunidad sin ruido externo.' },
-  { icon: '🌐', title: 'Multi-deporte real', desc: '8 deportes desde el lanzamiento, modelo de datos unificado, integración con wearables y FIT export.' },
+  {
+    icon: '🤖',
+    title: 'SIKU AI',
+    desc: 'Genera sesiones personalizadas con lenguaje natural. Entiende periodización, zonas y notación técnica.',
+  },
+  {
+    icon: '📅',
+    title: 'Calendario inteligente',
+    desc: 'Planifica, registra y visualiza tus entrenamientos en una vista semanal/mensual flexible.',
+  },
+  {
+    icon: '📊',
+    title: 'Performance Analytics',
+    desc: 'CTL · ATL · TSB · ACWR · PRs. Toda la telemetría que necesitas para mejorar.',
+  },
+  {
+    icon: '🛒',
+    title: 'Train-Link Marketplace',
+    desc: 'Encuentra entrenadores, fisios y nutricionistas certificados. Pagos integrados con Stripe Connect.',
+  },
+  {
+    icon: '👥',
+    title: 'Red social deportiva',
+    desc: 'Comparte rutas, logros y conecta con la comunidad sin ruido externo.',
+  },
+  {
+    icon: '🌐',
+    title: 'Multi-deporte real',
+    desc: '8 deportes desde el lanzamiento, modelo de datos unificado, integración con wearables y FIT export.',
+  },
 ];
 
 export function Features() {

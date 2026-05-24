@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Kanban: borrador -> negociacion -> firma -> activo."
       icon="proposal"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R037-Proposals',
-      ]}
+      artifacts={['PAGE-R037-Proposals']}
     />
   );
 }

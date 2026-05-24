@@ -1,15 +1,15 @@
 'use client';
 
-import * as Dialog from '@radix-ui/react-dialog';
-import { useEffect, useId, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
+import {
+  ImpersonateStartRequestSchema,
+  impersonateStartRequest,
+} from '@/features/admin/api/contracts/impersonate.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useImpersonateStore } from '@/lib/admin/impersonate-store';
-import {
-  impersonateStartRequest,
-  ImpersonateStartRequestSchema,
-} from '@/lib/api/contracts/admin-impersonate.contract';
 import { cn } from '@/lib/utils/cn';
+import * as Dialog from '@radix-ui/react-dialog';
+import { useEffect, useId, useState } from 'react';
 
 // CMP-R025-NAV-AdminImpersonateConfirmModal — modal previo a iniciar impersonate.
 // Requiere motivo libre ≥20 chars · audita start · activa store + cookie.
@@ -112,9 +112,7 @@ export function AdminImpersonateConfirmModal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay
-          className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/40 backdrop-blur-[2px]"
-        />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/40 backdrop-blur-[2px]" />
         <Dialog.Content
           aria-labelledby={titleId}
           className="fixed left-1/2 top-1/2 z-50 w-full max-w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-lg)]"
@@ -141,12 +139,11 @@ export function AdminImpersonateConfirmModal({
               <Dialog.Description className="text-[12.5px] leading-relaxed text-[color:var(--color-text-muted)]">
                 Vas a actuar como{' '}
                 <strong>
-                  {target.name}{' '}
-                  <span className="font-mono">({target.email})</span>
+                  {target.name} <span className="font-mono">({target.email})</span>
                 </strong>
-                . Solo podrás <strong>leer</strong> · cualquier mutation será rechazada
-                con 403. La sesión caduca a los 30 minutos. Cada acción queda
-                registrada en audit_log con tu cuenta como actor.
+                . Solo podrás <strong>leer</strong> · cualquier mutation será rechazada con 403. La
+                sesión caduca a los 30 minutos. Cada acción queda registrada en audit_log con tu
+                cuenta como actor.
               </Dialog.Description>
             </div>
           </div>

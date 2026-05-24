@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  adminRecoveryRequest,
   AdminRecoveryRequestSchema,
-} from '@/lib/api/contracts/auth-admin.contract';
+  adminRecoveryRequest,
+} from '@/features/admin/api/contracts/auth-admin.contract';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
 import { cn } from '@/lib/utils/cn';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useId, useRef, useState } from 'react';
 
 // PAGE-R-admin.C003-recovery — código de recuperación 8 chars uppercase.
 // Single-use · backend decrementa contador. <=2 restantes → warning UI.
@@ -85,8 +85,7 @@ export default function AdminRecoveryPage() {
       if (response.code === 'recovery_exhausted') {
         setState({
           kind: 'error',
-          message:
-            'No quedan códigos de recuperación. Contacta con super_admin para regenerar.',
+          message: 'No quedan códigos de recuperación. Contacta con super_admin para regenerar.',
         });
         return;
       }
@@ -139,7 +138,14 @@ export default function AdminRecoveryPage() {
               required
               value={code}
               disabled={isSubmitting || !!successInfo}
-              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8))}
+              onChange={(e) =>
+                setCode(
+                  e.target.value
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9]/g, '')
+                    .slice(0, 8),
+                )
+              }
               className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-3 text-center font-mono text-[18px] tracking-[0.3em] text-[color:var(--color-text-strong)] outline-none ring-2 ring-transparent transition-all focus:border-[color:var(--color-primary)] focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60"
               aria-invalid={!!errorMessage}
               aria-describedby={errorMessage ? errorId : undefined}
@@ -166,12 +172,12 @@ export default function AdminRecoveryPage() {
               className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px] text-[color:var(--color-text)]"
               data-component-id="CMP-R-admin.C003-RecoverySuccess"
             >
-              Código aceptado. {successInfo.remaining > 0 ? (
+              Código aceptado.{' '}
+              {successInfo.remaining > 0 ? (
                 <>
                   Quedan{' '}
                   <strong>
-                    {successInfo.remaining}{' '}
-                    {successInfo.remaining === 1 ? 'código' : 'códigos'}
+                    {successInfo.remaining} {successInfo.remaining === 1 ? 'código' : 'códigos'}
                   </strong>{' '}
                   restantes.{' '}
                   {successInfo.remaining <= 2 && (

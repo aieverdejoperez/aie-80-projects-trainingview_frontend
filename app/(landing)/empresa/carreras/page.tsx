@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-import { useMemo, useState } from 'react';
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
-import { JOB_AREAS, JOBS } from '@/lib/data/company';
+import { JOBS, JOB_AREAS } from '@/lib/data/company';
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
 
 // PAGE-R001.C016-carreras-list — réplica fiel del Figma 8454:66.
 
@@ -33,8 +33,8 @@ export default function CarrerasPage() {
             Construye con nosotros la plataforma deportiva del futuro.
           </h1>
           <p className="max-w-[80ch] text-center text-[15px] leading-[1.55] text-[var(--color-text)]">
-            Buscamos talento sport-tech remoto y on-site (Valencia). Equity, autonomía radical y
-            una misión que importa.
+            Buscamos talento sport-tech remoto y on-site (Valencia). Equity, autonomía radical y una
+            misión que importa.
           </p>
         </section>
 
@@ -42,7 +42,11 @@ export default function CarrerasPage() {
           className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] py-[24px]"
           data-component-id="CMP-LND-FilterChip"
         >
-          <ul role="tablist" aria-label="Filtrar por área" className="flex flex-wrap items-center justify-center gap-[8px]">
+          <ul
+            role="tablist"
+            aria-label="Filtrar por área"
+            className="flex flex-wrap items-center justify-center gap-[8px]"
+          >
             {JOB_AREAS.map((a) => {
               const isActive = a.id === active;
               return (
@@ -91,7 +95,9 @@ export default function CarrerasPage() {
                     </div>
                     <p className="text-[13px] text-[var(--color-text)]">{j.meta}</p>
                   </div>
-                  <span className="text-[14px] font-semibold text-[var(--color-primary)]">Ver detalle →</span>
+                  <span className="text-[14px] font-semibold text-[var(--color-primary)]">
+                    Ver detalle →
+                  </span>
                 </Link>
               </li>
             ))}

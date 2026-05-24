@@ -3,7 +3,7 @@
 import type {
   AdminDisputeListItem,
   DisputeStatus,
-} from '@/lib/api/contracts/admin-disputes.contract';
+} from '@/features/admin/api/contracts/disputes.contract';
 import { cn } from '@/lib/utils/cn';
 
 // CMP-R025.C04-DisputesList — lista lateral con item compacto.
@@ -51,7 +51,9 @@ export function AdminDisputesList({ items, selectedId, onSelect }: AdminDisputes
                 {d.reasonShort}
               </span>
               <div className="flex items-center justify-between font-mono text-[10px] text-[color:var(--color-text-muted)]">
-                <span>{d.client.name} ↔ {d.professional.name}</span>
+                <span>
+                  {d.client.name} ↔ {d.professional.name}
+                </span>
                 <AgingBadge days={d.ageDays} />
               </div>
             </button>
@@ -88,9 +90,7 @@ function StatusBadge({ status }: { status: DisputeStatus }) {
 function AgingBadge({ days }: { days: number }) {
   if (days <= 7) {
     return (
-      <span className="font-mono text-[10px] text-[color:var(--color-text-muted)]">
-        {days}d
-      </span>
+      <span className="font-mono text-[10px] text-[color:var(--color-text-muted)]">{days}d</span>
     );
   }
   if (days <= 30) {

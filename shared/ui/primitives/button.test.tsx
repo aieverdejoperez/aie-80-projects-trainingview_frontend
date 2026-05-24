@@ -1,44 +1,44 @@
 // Button — covers render, variants, accessibility, and analytics emission.
 
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest';
 
-import { fireEvent, renderWithProviders, screen } from '@/tests/shared/render'
-import { registerAdapter, type EventAdapter } from '@/shared/analytics'
+import { type EventAdapter, registerAdapter } from '@/shared/analytics';
+import { fireEvent, renderWithProviders, screen } from '@/tests/shared/render';
 
-import { Button } from './button'
+import { Button } from './button';
 
 describe('Button', () => {
   it('renders its label', () => {
-    renderWithProviders(<Button eventId="auth.login.submit">Iniciar sesión</Button>)
-    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument()
-  })
+    renderWithProviders(<Button eventId="auth.login.submit">Iniciar sesión</Button>);
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
+  });
 
   it('reflects loading state on the DOM', () => {
     renderWithProviders(
       <Button eventId="auth.login.submit" loading>
         Iniciar sesión
       </Button>,
-    )
-    const button = screen.getByRole('button')
-    expect(button).toHaveAttribute('aria-busy', 'true')
-    expect(button).toHaveAttribute('data-loading', 'true')
-    expect(button).toBeDisabled()
-  })
+    );
+    const button = screen.getByRole('button');
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).toHaveAttribute('data-loading', 'true');
+    expect(button).toBeDisabled();
+  });
 
   it('reflects variant and size on data attributes', () => {
     renderWithProviders(
       <Button eventId="auth.login.submit" variant="danger" size="lg">
         Borrar
       </Button>,
-    )
-    const button = screen.getByRole('button')
-    expect(button).toHaveAttribute('data-variant', 'danger')
-    expect(button).toHaveAttribute('data-size', 'lg')
-  })
+    );
+    const button = screen.getByRole('button');
+    expect(button).toHaveAttribute('data-variant', 'danger');
+    expect(button).toHaveAttribute('data-size', 'lg');
+  });
 
   it('emits the typed event on click with default + custom props', () => {
-    const spy: EventAdapter = vi.fn()
-    registerAdapter(spy)
+    const spy: EventAdapter = vi.fn();
+    registerAdapter(spy);
 
     renderWithProviders(
       <Button
@@ -49,36 +49,36 @@ describe('Button', () => {
       >
         Premium
       </Button>,
-    )
+    );
 
-    fireEvent.click(screen.getByRole('button'))
+    fireEvent.click(screen.getByRole('button'));
 
     // Adapters receive a batch on flush. Force the queue to drain.
     // (The queue auto-flushes within 5 s; tests cannot wait that long.)
     // Trigger a synthetic visibilitychange.
-    Object.defineProperty(document, 'visibilityState', { value: 'hidden', writable: true })
-    document.dispatchEvent(new Event('visibilitychange'))
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', writable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
 
-    expect(spy).toHaveBeenCalled()
-    const [batch] = (spy as unknown as { mock: { calls: unknown[][] } }).mock.calls.at(-1) ?? []
-    expect(batch).toBeDefined()
-  })
+    expect(spy).toHaveBeenCalled();
+    const [batch] = (spy as unknown as { mock: { calls: unknown[][] } }).mock.calls.at(-1) ?? [];
+    expect(batch).toBeDefined();
+  });
 
   it('does not emit when disabled', () => {
-    const spy: EventAdapter = vi.fn()
-    registerAdapter(spy)
+    const spy: EventAdapter = vi.fn();
+    registerAdapter(spy);
 
     renderWithProviders(
       <Button eventId="auth.login.submit" disabled>
         Acceder
       </Button>,
-    )
-    fireEvent.click(screen.getByRole('button'))
-    expect(spy).not.toHaveBeenCalled()
-  })
+    );
+    fireEvent.click(screen.getByRole('button'));
+    expect(spy).not.toHaveBeenCalled();
+  });
 
   it('exposes data-event-id for analytics tooling', () => {
-    renderWithProviders(<Button eventId="auth.login.submit">Acceder</Button>)
-    expect(screen.getByRole('button')).toHaveAttribute('data-event-id', 'auth.login.submit')
-  })
-})
+    renderWithProviders(<Button eventId="auth.login.submit">Acceder</Button>);
+    expect(screen.getByRole('button')).toHaveAttribute('data-event-id', 'auth.login.submit');
+  });
+});

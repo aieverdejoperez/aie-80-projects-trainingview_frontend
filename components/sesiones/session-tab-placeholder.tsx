@@ -3,9 +3,9 @@
 // CMP-R012.C001-EDITOR-TabPlaceholder — placeholder para tabs no implementados
 // (Activity, Exercises, Tracks, Report). Diseñado para no romper la jerarquía visual.
 
+import { cn } from '@/lib/utils/cn';
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { cn } from '@/lib/utils/cn';
 
 interface Props {
   title: string;
@@ -54,7 +54,10 @@ export function SessionTabPlaceholder({
         <ul className="relative mt-4 grid w-full max-w-[520px] gap-1.5 text-left text-[12.5px] text-[color:var(--color-text)]">
           {bullets.map((b) => (
             <li key={b} className="flex items-start gap-2">
-              <span className="mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--color-primary)]" aria-hidden />
+              <span
+                className="mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--color-primary)]"
+                aria-hidden
+              />
               <span>{b}</span>
             </li>
           ))}

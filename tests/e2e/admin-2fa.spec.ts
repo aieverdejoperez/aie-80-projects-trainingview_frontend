@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 · 2FA + Recovery + Lockout + Locked page + Step-up banner.
 // Detalle: R025_BACKOFFICE_SPEC.md §4.1 + ADRs admin-001/002.

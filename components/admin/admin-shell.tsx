@@ -1,13 +1,13 @@
 'use client';
 
-import { type ReactNode, useEffect } from 'react';
+import { useImpersonateStore } from '@/lib/admin/impersonate-store';
+import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
+import { type ReactNode, useEffect } from 'react';
 import { AdminImpersonateBanner } from './admin-impersonate-banner';
 import { AdminSidebarNav } from './admin-sidebar-nav';
 import { AdminTopHeader } from './admin-top-header';
-import { useAdminSessionStore } from '@/lib/admin/session-store';
-import { useAdminPermissionStore } from '@/lib/admin/permission-store';
-import { useImpersonateStore } from '@/lib/admin/impersonate-store';
 
 // CMP-R025-NAV-AdminShell — orquesta Sidebar + TopHeader + main content.
 // Aplica theme `data-executive` en mount. Hidrata session + permission stores.

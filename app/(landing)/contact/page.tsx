@@ -8,7 +8,8 @@ import { CONTACT_CHANNELS } from '@/lib/data/contact';
 
 export const metadata = {
   title: 'TrainingView — Contacto',
-  description: 'Comercial, demos, partners, prensa, soporte: te respondemos en menos de 24h laborables.',
+  description:
+    'Comercial, demos, partners, prensa, soporte: te respondemos en menos de 24h laborables.',
 };
 
 export default function ContactPage() {
@@ -38,7 +39,9 @@ export default function ContactPage() {
                     {c.icon}
                   </span>
                   <span className="flex flex-1 flex-col gap-[4px]">
-                    <span className="text-[13px] font-bold text-[var(--color-primary)]">{c.title}</span>
+                    <span className="text-[13px] font-bold text-[var(--color-primary)]">
+                      {c.title}
+                    </span>
                     <span className="text-[13px] text-[var(--color-primary)]">{c.email}</span>
                     <span className="text-[11px] text-[var(--color-text-muted)]">{c.helper}</span>
                   </span>

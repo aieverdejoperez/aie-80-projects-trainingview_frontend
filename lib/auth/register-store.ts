@@ -3,8 +3,12 @@
 // RN-A-000: `role` legacy preservado para retrocompat con código viejo, pero el nuevo flujo
 // sólo usa `initial_intent` (athlete|pro|business). Backend siempre crea athlete.
 
+import type {
+  AuthInitialIntent,
+  AuthValidatePromoResponse,
+  UserRole,
+} from '@/features/auth/api/contracts';
 import { create } from 'zustand';
-import type { AuthInitialIntent, AuthValidatePromoResponse, UserRole } from '@/lib/api/contracts/auth.contract';
 
 type AppliedPromo = Extract<AuthValidatePromoResponse, { valid: true }>;
 

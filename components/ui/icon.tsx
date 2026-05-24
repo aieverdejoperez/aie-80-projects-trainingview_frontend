@@ -1,6 +1,7 @@
 // Icon library — wrapper sobre lucide-react manteniendo API <Icon name="..." size={...} />.
 // Mapeo de nombres internos a componentes Lucide (1900+ iconos profesionales y consistentes).
 
+import { cn } from '@/lib/utils/cn';
 import {
   Activity,
   ArrowLeftRight,
@@ -35,7 +36,6 @@ import {
   Link2,
   LogOut,
   type LucideProps,
-  MapPin,
   Megaphone,
   MessageCircle,
   Mic,
@@ -70,8 +70,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { forwardRef, type SVGAttributes } from 'react';
-import { cn } from '@/lib/utils/cn';
+import { type SVGAttributes, forwardRef } from 'react';
 
 const ICON_MAP = {
   // App nav

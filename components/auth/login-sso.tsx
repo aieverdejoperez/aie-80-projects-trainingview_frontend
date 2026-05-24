@@ -1,18 +1,18 @@
 'use client';
 
-import { ArrowRight, CheckCircle2, Loader2, ShieldAlert, UserPlus } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
 import {
   type AuthSsoCallbackResponse,
   type AuthSsoProvider,
   ssoCallbackRequest,
-} from '@/lib/api/contracts/auth.contract';
+} from '@/features/auth/api/contracts';
 import { useAuthStore } from '@/lib/auth/store';
 import { AUTH_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/auth';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
+import { ArrowRight, CheckCircle2, Loader2, ShieldAlert, UserPlus } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { AuthSplitShell } from './auth-split-shell';
 
 // CMP-R002.C010-AUTH-LoginSso — flow SSO de inicio de sesión: callback exchange +
@@ -74,7 +74,8 @@ export function LoginSsoFlow() {
         const remaining = Math.max(0, minDelay - elapsed);
         setTimeout(() => {
           if (response.status === 'logged_in') {
-            const accessToken = response.access_token ?? response.accessToken ?? response.token.access;
+            const accessToken =
+              response.access_token ?? response.accessToken ?? response.token.access;
             const sessionId = response.session_id ?? response.sessionId ?? null;
             login(response.user.email, accessToken, sessionId);
             if (response.requires_2fa) {
@@ -125,7 +126,8 @@ export function LoginSsoFlow() {
             <span
               className="relative flex h-14 w-14 items-center justify-center rounded-full"
               style={{
-                background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+                background:
+                  'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
               }}
             >
               <Loader2 size={26} className="animate-spin text-white" aria-hidden="true" />
@@ -135,7 +137,9 @@ export function LoginSsoFlow() {
             <h1 className="font-[family-name:var(--font-display)] text-[22px] font-bold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
               {tInterpolate(t.sso.verifying_title, { provider: providerName })}
             </h1>
-            <p className="text-[13.5px] text-[color:var(--color-text-muted)]">{t.sso.verifying_subtitle}</p>
+            <p className="text-[13.5px] text-[color:var(--color-text-muted)]">
+              {t.sso.verifying_subtitle}
+            </p>
           </div>
         </div>
       </AuthSplitShell>
@@ -164,7 +168,9 @@ export function LoginSsoFlow() {
           <div className="flex flex-col items-center gap-3 text-center">
             <span
               className="flex h-14 w-14 items-center justify-center rounded-full"
-              style={{ background: 'color-mix(in oklch, var(--color-warn) 14%, var(--color-surface))' }}
+              style={{
+                background: 'color-mix(in oklch, var(--color-warn) 14%, var(--color-surface))',
+              }}
             >
               <UserPlus size={24} className="text-[color:var(--color-warn)]" aria-hidden="true" />
             </span>
@@ -232,7 +238,9 @@ export function LoginSsoFlow() {
     token_expired: 'error_token_expired',
     provider_unavailable: 'error_provider_unavailable',
   };
-  const reasonText = tInterpolate(t.sso[reasonKeyMap[phase.reason]] as string, { provider: providerName });
+  const reasonText = tInterpolate(t.sso[reasonKeyMap[phase.reason]] as string, {
+    provider: providerName,
+  });
   return (
     <AuthSplitShell
       pageId="PAGE-R002.C010-login-sso"
@@ -243,7 +251,9 @@ export function LoginSsoFlow() {
       <div className="flex flex-col items-center gap-5 py-6 text-center">
         <span
           className="flex h-14 w-14 items-center justify-center rounded-full"
-          style={{ background: 'color-mix(in oklch, var(--color-danger) 14%, var(--color-surface))' }}
+          style={{
+            background: 'color-mix(in oklch, var(--color-danger) 14%, var(--color-surface))',
+          }}
         >
           <ShieldAlert size={26} className="text-[color:var(--color-danger)]" aria-hidden="true" />
         </span>
@@ -270,10 +280,22 @@ function ProviderIcon({ provider }: { provider: AuthSsoProvider }) {
   if (provider === 'google') {
     return (
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.24 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A10.99 10.99 0 0012 23z" fill="#34A853" />
-        <path d="M5.84 14.11A6.6 6.6 0 015.5 12c0-.73.13-1.44.34-2.11V7.05H2.18A10.99 10.99 0 001 12c0 1.77.42 3.45 1.18 4.95l3.66-2.84z" fill="#FBBC05" />
-        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z" fill="#EA4335" />
+        <path
+          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z"
+          fill="#4285F4"
+        />
+        <path
+          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.24 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A10.99 10.99 0 0012 23z"
+          fill="#34A853"
+        />
+        <path
+          d="M5.84 14.11A6.6 6.6 0 015.5 12c0-.73.13-1.44.34-2.11V7.05H2.18A10.99 10.99 0 001 12c0 1.77.42 3.45 1.18 4.95l3.66-2.84z"
+          fill="#FBBC05"
+        />
+        <path
+          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
+          fill="#EA4335"
+        />
       </svg>
     );
   }

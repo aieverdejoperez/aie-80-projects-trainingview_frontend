@@ -12,10 +12,7 @@ export default function Page() {
       subtitle="Challenges semanales/mensuales con XP + badges."
       icon="trophy"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R024-Challenges',
-        'CMP-R024-CHAL-Card',
-      ]}
+      artifacts={['PAGE-R024-Challenges', 'CMP-R024-CHAL-Card']}
     />
   );
 }

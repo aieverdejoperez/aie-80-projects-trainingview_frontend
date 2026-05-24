@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-07 · Moderation queue (R025.C03).
 // Cubre: split-screen render · filtros · decide approve/remove · AI score · shortcuts j/k a/r.
@@ -36,12 +36,8 @@ test.describe('R025 · EJ-07 Moderation queue', () => {
     const queue = page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]');
     await expect(queue).toHaveCount(30);
 
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C03-ModerationDetail"]'),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C03-AiScorePanel"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C03-ModerationDetail"]')).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C03-AiScorePanel"]')).toBeVisible();
 
     // 7 actions visibles
     const actions = page.locator('[data-component-id^="CMP-R025.C03-Action-"]');
@@ -49,9 +45,7 @@ test.describe('R025 · EJ-07 Moderation queue', () => {
   });
 
   test('filter · category=review filtra a subset', async ({ page }) => {
-    await page
-      .locator('[data-component-id="CMP-R025.C03-FilterCategory"]')
-      .selectOption('review');
+    await page.locator('[data-component-id="CMP-R025.C03-FilterCategory"]').selectOption('review');
 
     await expect
       .poll(async () => page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]').count())
@@ -68,28 +62,24 @@ test.describe('R025 · EJ-07 Moderation queue', () => {
 
     // Esperar a que el filtrado tome efecto (count cambia de 30)
     await expect
-      .poll(async () =>
-        page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]').count(),
-      )
+      .poll(async () => page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]').count())
       .toBeLessThan(30);
-    const count = await page
-      .locator('[data-component-id^="CMP-R025.C03-QueueItem-"]')
-      .count();
+    const count = await page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]').count();
     expect(count).toBeGreaterThan(0);
   });
 
   test('decide approve · primer item aprobado se elimina de la cola', async ({ page }) => {
     // Esperar count estable
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]'),
-    ).toHaveCount(30, { timeout: 5000 });
+    await expect(page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]')).toHaveCount(30, {
+      timeout: 5000,
+    });
 
     await page.locator('[data-component-id="CMP-R025.C03-Action-approve"]').click();
 
     // Cola se reduce a 29
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]'),
-    ).toHaveCount(29, { timeout: 5000 });
+    await expect(page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]')).toHaveCount(29, {
+      timeout: 5000,
+    });
   });
 
   test('shortcut j · navega al siguiente item', async ({ page }) => {
@@ -109,15 +99,15 @@ test.describe('R025 · EJ-07 Moderation queue', () => {
   });
 
   test('shortcut a · aprueba item seleccionado y reduce cola', async ({ page }) => {
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]'),
-    ).toHaveCount(30, { timeout: 5000 });
+    await expect(page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]')).toHaveCount(30, {
+      timeout: 5000,
+    });
 
     await page.keyboard.press('a');
 
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]'),
-    ).toHaveCount(29, { timeout: 5000 });
+    await expect(page.locator('[data-component-id^="CMP-R025.C03-QueueItem-"]')).toHaveCount(29, {
+      timeout: 5000,
+    });
   });
 
   test('AI score panel · muestra 7 dimensiones con barras', async ({ page }) => {

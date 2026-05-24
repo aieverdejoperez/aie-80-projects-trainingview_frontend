@@ -1,11 +1,11 @@
 'use client';
 
+import { ThemePicker } from '@/components/nav/theme-picker';
+import { Icon } from '@/components/ui/icon';
+import type { UserProfile } from '@/features/account/api/contracts';
+import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
-import { Icon } from '@/components/ui/icon';
-import { ThemePicker } from '@/components/nav/theme-picker';
-import type { AuthCurrentUser } from '@/lib/api/contracts/auth.contract';
-import type { UserProfile } from '@/lib/api/contracts/account.contract';
 
 interface HeaderProps {
   authUser: AuthCurrentUser | null;
@@ -30,15 +30,22 @@ export function Header({
 }: HeaderProps) {
   const router = useRouter();
   const avRef = useRef<HTMLButtonElement>(null);
-  const displayName = authUser?.username?.trim() || authUser?.email?.trim() || authUser?.display_name?.trim() || 'Usuario';
+  const displayName =
+    authUser?.username?.trim() ||
+    authUser?.email?.trim() ||
+    authUser?.display_name?.trim() ||
+    'Usuario';
   const email = authUser?.email ?? '';
-  const initials = displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase() || displayName.slice(0, 2).toUpperCase() || 'TV';
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() ||
+    displayName.slice(0, 2).toUpperCase() ||
+    'TV';
 
   return (
     <header

@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Visibility, RGPD export, delete account."
       icon="privacy"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R048-Privacy',
-      ]}
+      artifacts={['PAGE-R048-Privacy']}
     />
   );
 }

@@ -9,10 +9,30 @@ export interface TeamMember {
 }
 
 export const TEAM: TeamMember[] = [
-  { initials: 'MV', name: 'Marti Verdejo', role: 'Founder & CEO', bio: 'Sport scientist · Tech entrepreneur. 12 años en el sector deportivo profesional.' },
-  { initials: 'CL', name: 'Co-Lead Tech', role: 'CTO', bio: 'Arquitectura backend y SIKU AI. Antes en proyectos LLM aplicados.' },
-  { initials: 'MD', name: 'Marketing Lead', role: 'Marketing & Growth', bio: 'Posicionamiento, partnerships con federaciones y clubes top.' },
-  { initials: 'DS', name: 'Design Lead', role: 'Design & UX', bio: 'UI/UX, design system, accesibilidad WCAG AA.' },
+  {
+    initials: 'MV',
+    name: 'Marti Verdejo',
+    role: 'Founder & CEO',
+    bio: 'Sport scientist · Tech entrepreneur. 12 años en el sector deportivo profesional.',
+  },
+  {
+    initials: 'CL',
+    name: 'Co-Lead Tech',
+    role: 'CTO',
+    bio: 'Arquitectura backend y SIKU AI. Antes en proyectos LLM aplicados.',
+  },
+  {
+    initials: 'MD',
+    name: 'Marketing Lead',
+    role: 'Marketing & Growth',
+    bio: 'Posicionamiento, partnerships con federaciones y clubes top.',
+  },
+  {
+    initials: 'DS',
+    name: 'Design Lead',
+    role: 'Design & UX',
+    bio: 'UI/UX, design system, accesibilidad WCAG AA.',
+  },
 ];
 
 export interface Pillar {
@@ -22,9 +42,21 @@ export interface Pillar {
 }
 
 export const PILLARS: Pillar[] = [
-  { emoji: '🤖', title: 'Inteligencia aplicada', body: 'SIKU AI no es un chatbot. Es un agente entrenado en periodización, zonas de intensidad, notación técnica y especificidades de cada deporte. Convierte lenguaje natural en sesiones estructuradas.' },
-  { emoji: '🌐', title: 'Ecosistema conectado', body: 'Train-Link, red social, chat contextual, gamificación, gestión de equipos. No es una herramienta más: es donde convergen todos los actores del ecosistema deportivo.' },
-  { emoji: '🏗️', title: 'Multi-deporte real', body: 'Modelo de datos unificado desde el origen. Soporta 8 deportes al lanzamiento con métricas específicas. Integraciones nativas con Garmin, Strava, Apple Health, Zwift.' },
+  {
+    emoji: '🤖',
+    title: 'Inteligencia aplicada',
+    body: 'SIKU AI no es un chatbot. Es un agente entrenado en periodización, zonas de intensidad, notación técnica y especificidades de cada deporte. Convierte lenguaje natural en sesiones estructuradas.',
+  },
+  {
+    emoji: '🌐',
+    title: 'Ecosistema conectado',
+    body: 'Train-Link, red social, chat contextual, gamificación, gestión de equipos. No es una herramienta más: es donde convergen todos los actores del ecosistema deportivo.',
+  },
+  {
+    emoji: '🏗️',
+    title: 'Multi-deporte real',
+    body: 'Modelo de datos unificado desde el origen. Soporta 8 deportes al lanzamiento con métricas específicas. Integraciones nativas con Garmin, Strava, Apple Health, Zwift.',
+  },
 ];
 
 export interface Job {
@@ -92,8 +124,18 @@ export const JOBS: Job[] = [
     meta: 'Python · LLM fine-tuning · vector DBs · 4+ años',
     salary: '€60-80k + equity',
     description: 'Lidera la pipeline de SIKU AI: fine-tuning, RAG, agentes especializados.',
-    responsibilities: ['Fine-tuning modelos open-source', 'RAG sobre corpus deportivo', 'Agentes razonadores periodización', 'Evaluación rigurosa con jueces humanos'],
-    requirements: ['Python avanzado', 'Experiencia LLM fine-tuning', 'Vector DBs', 'ML sistemas en producción'],
+    responsibilities: [
+      'Fine-tuning modelos open-source',
+      'RAG sobre corpus deportivo',
+      'Agentes razonadores periodización',
+      'Evaluación rigurosa con jueces humanos',
+    ],
+    requirements: [
+      'Python avanzado',
+      'Experiencia LLM fine-tuning',
+      'Vector DBs',
+      'ML sistemas en producción',
+    ],
     benefits: ['€60-80k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
   },
   {
@@ -107,8 +149,18 @@ export const JOBS: Job[] = [
     meta: 'Next.js 15 · TypeScript · Design Systems · 6+ años',
     salary: '€60-80k + equity',
     description: 'Lidera la frontend stack. Design system, performance, accessibility.',
-    responsibilities: ['Lead arquitectura frontend', 'Design system', 'Performance (LCP, INP, CLS)', 'Accesibilidad WCAG AA'],
-    requirements: ['6+ años React/Next.js', 'Design systems profundo', 'Performance', 'Lead técnico'],
+    responsibilities: [
+      'Lead arquitectura frontend',
+      'Design system',
+      'Performance (LCP, INP, CLS)',
+      'Accesibilidad WCAG AA',
+    ],
+    requirements: [
+      '6+ años React/Next.js',
+      'Design systems profundo',
+      'Performance',
+      'Lead técnico',
+    ],
     benefits: ['€60-80k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
   },
   {
@@ -122,8 +174,18 @@ export const JOBS: Job[] = [
     meta: 'Figma · Design Systems · WCAG · 5+ años',
     salary: '€50-65k + equity',
     description: 'Senior Designer con foco en producto deportivo complejo.',
-    responsibilities: ['Diseño features críticos', 'Mantener design system', 'Investigación con coaches/atletas', 'Accesibilidad WCAG AA'],
-    requirements: ['5+ años Product Design', 'Figma avanzado', 'Design systems', 'Investigación cualitativa'],
+    responsibilities: [
+      'Diseño features críticos',
+      'Mantener design system',
+      'Investigación con coaches/atletas',
+      'Accesibilidad WCAG AA',
+    ],
+    requirements: [
+      '5+ años Product Design',
+      'Figma avanzado',
+      'Design systems',
+      'Investigación cualitativa',
+    ],
     benefits: ['€50-65k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
   },
   {
@@ -137,8 +199,18 @@ export const JOBS: Job[] = [
     meta: 'Periodización · 8 deportes · investigación · 4+ años',
     salary: '€40-55k + equity',
     description: 'Content lead deportivo. Plantillas SIKU, validación científica, blog.',
-    responsibilities: ['Plantillas SIKU por deporte', 'Validación científica de outputs', 'Blog y artículos técnicos', 'Investigación con federaciones'],
-    requirements: ['Doctorado o Máster Ciencias del Deporte', 'Periodización avanzada', 'Conocimiento 8 deportes', 'Inglés científico'],
+    responsibilities: [
+      'Plantillas SIKU por deporte',
+      'Validación científica de outputs',
+      'Blog y artículos técnicos',
+      'Investigación con federaciones',
+    ],
+    requirements: [
+      'Doctorado o Máster Ciencias del Deporte',
+      'Periodización avanzada',
+      'Conocimiento 8 deportes',
+      'Inglés científico',
+    ],
     benefits: ['€40-55k + equity', 'Híbrido Valencia', 'Setup + formación', '30 días vacaciones'],
   },
   {
@@ -152,8 +224,18 @@ export const JOBS: Job[] = [
     meta: 'SaaS B2B · clubs/federaciones · ES/EN · 3+ años',
     salary: '€35-50k + equity',
     description: 'CSM B2B para clubs, federaciones y centros.',
-    responsibilities: ['Onboarding clubs y federaciones', 'QBRs trimestrales', 'NPS y churn prevention', 'Feedback loop con producto'],
-    requirements: ['3+ años CSM SaaS B2B', 'ES/EN fluido', 'Stakeholder management', 'Bonus: sport-tech'],
+    responsibilities: [
+      'Onboarding clubs y federaciones',
+      'QBRs trimestrales',
+      'NPS y churn prevention',
+      'Feedback loop con producto',
+    ],
+    requirements: [
+      '3+ años CSM SaaS B2B',
+      'ES/EN fluido',
+      'Stakeholder management',
+      'Bonus: sport-tech',
+    ],
     benefits: ['€35-50k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
   },
   {
@@ -167,7 +249,12 @@ export const JOBS: Job[] = [
     meta: 'SEO · paid acquisition · CRO · sport-tech · 4+ años',
     salary: '€45-60k + equity',
     description: 'Growth lead. SEO programático, paid, CRO, partnerships.',
-    responsibilities: ['SEO programático y de contenido', 'Paid acquisition (Meta, Google, TikTok)', 'CRO y experimentos', 'Partnerships con federaciones'],
+    responsibilities: [
+      'SEO programático y de contenido',
+      'Paid acquisition (Meta, Google, TikTok)',
+      'CRO y experimentos',
+      'Partnerships con federaciones',
+    ],
     requirements: ['4+ años Growth SaaS', 'SEO técnico', 'Paid multicanal', 'Bonus: sport-tech'],
     benefits: ['€45-60k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
   },
@@ -182,9 +269,24 @@ export const JOBS: Job[] = [
     meta: 'SaaS deportivo · clubs/federaciones · 5+ años',
     salary: '€55-70k OTE + equity',
     description: 'Sales lead B2B para clubs, federaciones y centros.',
-    responsibilities: ['Pipeline B2B clubs/federaciones', 'Demos personalizadas', 'Negociación contratos', 'Partner ecosystem'],
-    requirements: ['5+ años SaaS B2B', 'Sport industry network', 'Negociación enterprise', 'ES/EN fluido'],
-    benefits: ['€55-70k OTE + equity', 'Híbrido Valencia', 'Setup + formación', '30 días vacaciones'],
+    responsibilities: [
+      'Pipeline B2B clubs/federaciones',
+      'Demos personalizadas',
+      'Negociación contratos',
+      'Partner ecosystem',
+    ],
+    requirements: [
+      '5+ años SaaS B2B',
+      'Sport industry network',
+      'Negociación enterprise',
+      'ES/EN fluido',
+    ],
+    benefits: [
+      '€55-70k OTE + equity',
+      'Híbrido Valencia',
+      'Setup + formación',
+      '30 días vacaciones',
+    ],
   },
 ];
 
@@ -206,11 +308,31 @@ export interface PressAsset {
 }
 
 export const PRESS_ASSETS: PressAsset[] = [
-  { emoji: '📦', title: 'Logo pack (SVG + PNG)', desc: 'Logos full-color, monocromo, sobre fondo claro y oscuro. ZIP 4MB.' },
-  { emoji: '📸', title: 'Screenshots producto (8 capturas HD)', desc: 'Calendario, dashboard, SIKU AI, Train-Link, móvil. ZIP 28MB.' },
-  { emoji: '📄', title: 'Fact sheet (PDF)', desc: 'Datos de producto, modelo de negocio, hitos. PDF 3MB.' },
-  { emoji: '👥', title: 'Biografías equipo y founder', desc: 'CVs cortos del equipo fundador con foto profesional. ZIP 6MB.' },
-  { emoji: '🎨', title: 'Guía de marca', desc: 'Colores, tipografías, tono de voz, dos and donts. PDF 12MB.' },
+  {
+    emoji: '📦',
+    title: 'Logo pack (SVG + PNG)',
+    desc: 'Logos full-color, monocromo, sobre fondo claro y oscuro. ZIP 4MB.',
+  },
+  {
+    emoji: '📸',
+    title: 'Screenshots producto (8 capturas HD)',
+    desc: 'Calendario, dashboard, SIKU AI, Train-Link, móvil. ZIP 28MB.',
+  },
+  {
+    emoji: '📄',
+    title: 'Fact sheet (PDF)',
+    desc: 'Datos de producto, modelo de negocio, hitos. PDF 3MB.',
+  },
+  {
+    emoji: '👥',
+    title: 'Biografías equipo y founder',
+    desc: 'CVs cortos del equipo fundador con foto profesional. ZIP 6MB.',
+  },
+  {
+    emoji: '🎨',
+    title: 'Guía de marca',
+    desc: 'Colores, tipografías, tono de voz, dos and donts. PDF 12MB.',
+  },
 ];
 
 export const PRESS_BOILERPLATE =
@@ -235,7 +357,8 @@ export const CASES: CaseStudy[] = [
     sport: 'Natación · 320 socios',
     metric: '70%',
     metricLabel: 'Reducción tiempo gestión',
-    quote: 'Pasamos de Excel + WhatsApp + Calendar a una sola plataforma. La generación de planes con SIKU nos ahorra 8h/semana al cuerpo técnico.',
+    quote:
+      'Pasamos de Excel + WhatsApp + Calendar a una sola plataforma. La generación de planes con SIKU nos ahorra 8h/semana al cuerpo técnico.',
     bullets: [
       'Calendario compartido multi-equipo',
       'Planes generados por SIKU + revisión coach',
@@ -250,7 +373,8 @@ export const CASES: CaseStudy[] = [
     sport: 'Triatlón · 28 atletas',
     metric: '13h/sem',
     metricLabel: 'Ahorro tiempo administrativo',
-    quote: 'Tenía mi negocio paralizado por el tiempo administrativo. Train-Link y SIKU me devolvieron las tardes para programar de verdad.',
+    quote:
+      'Tenía mi negocio paralizado por el tiempo administrativo. Train-Link y SIKU me devolvieron las tardes para programar de verdad.',
     bullets: [
       'SIKU draft inicial · revisión coach',
       'Stripe Connect cobros automáticos',
@@ -265,7 +389,8 @@ export const CASES: CaseStudy[] = [
     sport: 'Piragüismo · 6 clubes federados',
     metric: '0',
     metricLabel: 'Formularios manuales',
-    quote: 'Necesitábamos vista cross-club para programa nacional sub-23. TrainingView nos da datos consolidados sin pedir a cada club que rellene formularios.',
+    quote:
+      'Necesitábamos vista cross-club para programa nacional sub-23. TrainingView nos da datos consolidados sin pedir a cada club que rellene formularios.',
     bullets: [
       'Multi-tenant federación',
       'Permisos granulares por club',

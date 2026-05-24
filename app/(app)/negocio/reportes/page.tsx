@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Analytics + exports CSV/PDF."
       icon="report"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R034-Reports',
-      ]}
+      artifacts={['PAGE-R034-Reports']}
     />
   );
 }

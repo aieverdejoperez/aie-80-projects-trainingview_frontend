@@ -1,13 +1,19 @@
 'use client';
 
+import { Icon, type IconName } from '@/components/ui/icon';
+import type { UserProfile } from '@/features/account/api/contracts';
+import type { AuthCurrentUser } from '@/features/auth/api/contracts';
+import {
+  NAV,
+  NAV_ICON_COLORS,
+  type NavItem,
+  type NavLeaf,
+  type NavSection,
+} from '@/lib/nav/config';
+import { cn } from '@/lib/utils/cn';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Icon, type IconName } from '@/components/ui/icon';
-import type { AuthCurrentUser } from '@/lib/api/contracts/auth.contract';
-import type { UserProfile } from '@/lib/api/contracts/account.contract';
-import { NAV, NAV_ICON_COLORS, type NavItem, type NavLeaf, type NavSection } from '@/lib/nav/config';
-import { cn } from '@/lib/utils/cn';
 
 interface SidebarProps {
   authUser: AuthCurrentUser | null;
@@ -22,7 +28,11 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const avRef = useRef<HTMLButtonElement>(null);
-  const displayName = authUser?.username?.trim() || authUser?.email?.trim() || authUser?.display_name?.trim() || 'Usuario';
+  const displayName =
+    authUser?.username?.trim() ||
+    authUser?.email?.trim() ||
+    authUser?.display_name?.trim() ||
+    'Usuario';
   const email = authUser?.email ?? '';
   const initials =
     displayName
@@ -31,7 +41,9 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
       .map((part) => part[0])
       .slice(0, 2)
       .join('')
-      .toUpperCase() || displayName.slice(0, 2).toUpperCase() || 'TV';
+      .toUpperCase() ||
+    displayName.slice(0, 2).toUpperCase() ||
+    'TV';
 
   useEffect(() => {
     try {
@@ -144,7 +156,11 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
                 pathname={pathname}
                 expanded={expanded.includes(it.id)}
                 collapsed={collapsed}
-                onToggle={() => setExpanded((e) => (e.includes(it.id) ? e.filter((x) => x !== it.id) : [...e, it.id]))}
+                onToggle={() =>
+                  setExpanded((e) =>
+                    e.includes(it.id) ? e.filter((x) => x !== it.id) : [...e, it.id],
+                  )
+                }
                 onNavigate={(route) => router.push(route)}
               />
             ))}
@@ -172,7 +188,8 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
           <div
             className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full text-[13px] font-bold text-white shadow-[var(--shadow-md)] ring-2 ring-[color:var(--color-surface)]"
             style={{
-              background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+              background:
+                'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
             }}
           >
             {profile?.avatar_url ? (
@@ -253,7 +270,14 @@ interface NavItemRowProps {
   onNavigate: (route: string) => void;
 }
 
-function NavItemRow({ item, pathname, expanded, collapsed, onToggle, onNavigate }: NavItemRowProps) {
+function NavItemRow({
+  item,
+  pathname,
+  expanded,
+  collapsed,
+  onToggle,
+  onNavigate,
+}: NavItemRowProps) {
   const isActive = pathname === item.route;
   const hasChildren = !!item.children?.length;
   const childActive = hasChildren && !!item.children?.some((c) => pathname.startsWith(c.route));

@@ -8,6 +8,6 @@ export const radii = {
   xl: '16px',
   '2xl': '20px',
   full: '9999px',
-} as const
+} as const;
 
-export type RadiusKey = keyof typeof radii
+export type RadiusKey = keyof typeof radii;

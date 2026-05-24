@@ -17,6 +17,14 @@
 //
 // Tokens-only · cumple THEME_TOKEN_COMPLIANCE · respeta prefers-reduced-motion.
 
+import { useSessionEditorStore } from '@/lib/data/session-editor-store';
+import type {
+  V6ExerciseNode,
+  V6InfoPrefix,
+  V6Level,
+  V6RestMode,
+} from '@/lib/data/session-editor-types';
+import { cn } from '@/lib/utils/cn';
 import * as Popover from '@radix-ui/react-popover';
 import {
   ChevronDown,
@@ -30,15 +38,7 @@ import {
   Timer,
   Waves,
 } from 'lucide-react';
-import { forwardRef, useState, useMemo } from 'react';
-import { useSessionEditorStore } from '@/lib/data/session-editor-store';
-import type {
-  V6ExerciseNode,
-  V6InfoPrefix,
-  V6Level,
-  V6RestMode,
-} from '@/lib/data/session-editor-types';
-import { cn } from '@/lib/utils/cn';
+import { forwardRef, useMemo, useState } from 'react';
 
 // ─── Símbolo y color por nivel jerárquico (V6 §3.2) ────────────────
 const LEVEL_SYMBOL: Record<V6Level, string> = {
@@ -63,8 +63,8 @@ const ZONE_HUE: Record<string, { fg: string; bg: string; ring: string }> = {
   Z1: { fg: 'oklch(48% 0.10 235)', bg: 'oklch(94% 0.04 235)', ring: 'oklch(72% 0.10 235)' },
   Z2: { fg: 'oklch(48% 0.12 195)', bg: 'oklch(93% 0.05 195)', ring: 'oklch(72% 0.12 195)' },
   Z3: { fg: 'oklch(50% 0.13 130)', bg: 'oklch(94% 0.06 130)', ring: 'oklch(72% 0.13 130)' },
-  Z4: { fg: 'oklch(52% 0.16 60)',  bg: 'oklch(95% 0.06 60)',  ring: 'oklch(74% 0.14 60)'  },
-  Z5: { fg: 'oklch(50% 0.20 25)',  bg: 'oklch(95% 0.05 25)',  ring: 'oklch(72% 0.16 25)'  },
+  Z4: { fg: 'oklch(52% 0.16 60)', bg: 'oklch(95% 0.06 60)', ring: 'oklch(74% 0.14 60)' },
+  Z5: { fg: 'oklch(50% 0.20 25)', bg: 'oklch(95% 0.05 25)', ring: 'oklch(72% 0.16 25)' },
 };
 
 function resolveZone(zone: string) {
@@ -97,10 +97,10 @@ function splitStyleAndMaterial(raw: string): { strokes: string[]; embeddedMateri
 }
 
 const INFO_ICON: Record<V6InfoPrefix, React.ComponentType<{ className?: string }>> = {
-  'Variación': Layers,
-  'Patrón': Repeat,
+  Variación: Layers,
+  Patrón: Repeat,
   'Patrón progresivo': Repeat,
-  'Nota': StickyNote,
+  Nota: StickyNote,
   'Bucle continuo': Waves,
 };
 
@@ -110,14 +110,14 @@ const INFO_ICON: Record<V6InfoPrefix, React.ComponentType<{ className?: string }
 function parseMeters(volume?: string): number {
   if (!volume) return 0;
   const m = volume.match(/^(\d+(?:\.\d+)?)\s*m$/);
-  return m ? parseFloat(m[1]!) : 0;
+  return m ? Number.parseFloat(m[1]!) : 0;
 }
 
 /** Parsea "8x", "12x", "3x" → 8/12/3. */
 function parseMultiplier(mult?: string): number {
   if (!mult) return 1;
   const m = mult.match(/^(\d+)x$/);
-  return m ? parseInt(m[1]!, 10) : 1;
+  return m ? Number.parseInt(m[1]!, 10) : 1;
 }
 
 /**
@@ -146,8 +146,7 @@ function computeTotalMeters(node: V6ExerciseNode): number {
 
   // Si todos los children son info Variación, ya enumeran las reps → no multiplicar
   const allVariations =
-    children.length > 0 &&
-    children.every((c) => c.kind === 'info' && c.prefix === 'Variación');
+    children.length > 0 && children.every((c) => c.kind === 'info' && c.prefix === 'Variación');
 
   return allVariations ? childrenSum : childrenSum * ownMult;
 }
@@ -169,9 +168,7 @@ function variationSerialIndex(
 ): { index: number; total: number } | null {
   if (node.kind !== 'info' || node.prefix !== 'Variación') return null;
   // Solo numerar si hay 2+ variaciones consecutivas en el grupo
-  const variationSiblings = siblings.filter(
-    (s) => s.kind === 'info' && s.prefix === 'Variación',
-  );
+  const variationSiblings = siblings.filter((s) => s.kind === 'info' && s.prefix === 'Variación');
   if (variationSiblings.length < 2) return null;
   const index = variationSiblings.findIndex((s) => s.id === node.id) + 1;
   return { index, total: variationSiblings.length };
@@ -243,7 +240,8 @@ function ZoneEditor({
               className={cn(
                 'flex flex-col items-start gap-0.5 rounded-md px-2 py-1.5 text-left transition-colors duration-100',
                 'hover:brightness-95 focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]',
-                active && 'ring-2 ring-[color:var(--color-primary)] ring-offset-1 ring-offset-[color:var(--color-surface)]',
+                active &&
+                  'ring-2 ring-[color:var(--color-primary)] ring-offset-1 ring-offset-[color:var(--color-surface)]',
               )}
               style={{ backgroundColor: c.bg, color: c.fg, boxShadow: `inset 0 0 0 1px ${c.ring}` }}
             >
@@ -276,7 +274,7 @@ function NumberStepperEditor({
   onChange: (value: string) => void;
 }) {
   const numericMatch = current.match(/^(\d+(?:\.\d+)?)/);
-  const initialNumber = numericMatch ? parseFloat(numericMatch[1]!) : min;
+  const initialNumber = numericMatch ? Number.parseFloat(numericMatch[1]!) : min;
   const [value, setValue] = useState<number>(initialNumber);
   const commit = (v: number) => {
     const clamped = Math.max(min, Math.min(max, v));
@@ -303,10 +301,12 @@ function NumberStepperEditor({
             value={value}
             min={min}
             max={max}
-            onChange={(e) => commit(parseFloat(e.target.value) || min)}
+            onChange={(e) => commit(Number.parseFloat(e.target.value) || min)}
             className="w-full bg-transparent px-2 py-1.5 text-right font-mono text-[14px] font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none"
           />
-          <span className="px-2 font-mono text-[11px] font-medium text-[color:var(--color-text-muted)]">{unit}</span>
+          <span className="px-2 font-mono text-[11px] font-medium text-[color:var(--color-text-muted)]">
+            {unit}
+          </span>
         </div>
         <button
           type="button"
@@ -369,7 +369,8 @@ function RestEditor({
         className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-center font-mono text-[13px] font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
       />
       <p className="px-1 text-[10px] text-[color:var(--color-text-faint)]">
-        Formato: <code className="font-mono">30''</code> · <code className="font-mono">1'</code> · <code className="font-mono">1'30''</code>
+        Formato: <code className="font-mono">30''</code> · <code className="font-mono">1'</code> ·{' '}
+        <code className="font-mono">1'30''</code>
       </p>
     </div>
   );
@@ -400,7 +401,8 @@ function PaceEditor({
         className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-center font-mono text-[13px] font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
       />
       <p className="px-1 text-[10px] text-[color:var(--color-text-faint)]">
-        Formato: <code className="font-mono">1'35/100</code> · <code className="font-mono">3:05-3:10</code>
+        Formato: <code className="font-mono">1'35/100</code> ·{' '}
+        <code className="font-mono">3:05-3:10</code>
       </p>
     </div>
   );
@@ -505,12 +507,7 @@ function CanonSlot({
 
 /** Pipe vertical V6 (separador entre grupos canónicos · §10.1). */
 function GroupPipe() {
-  return (
-    <span
-      aria-hidden
-      className="mx-0.5 h-3.5 w-px shrink-0 bg-[color:var(--color-border)]"
-    />
-  );
+  return <span aria-hidden className="mx-0.5 h-3.5 w-px shrink-0 bg-[color:var(--color-border)]" />;
 }
 
 /** Marca el slot de Zona como "no especificada" para mantener la columna. */
@@ -547,10 +544,10 @@ function TypeBadge({ value }: { value: string }) {
     value === 'Sprint'
       ? 'oklch(50% 0.20 25)'
       : value === 'Tec'
-      ? 'oklch(50% 0.12 280)'
-      : value === 'Prog'
-      ? 'oklch(52% 0.14 60)'
-      : 'oklch(54% 0.06 235)';
+        ? 'oklch(50% 0.12 280)'
+        : value === 'Prog'
+          ? 'oklch(52% 0.14 60)'
+          : 'oklch(54% 0.06 235)';
   return (
     <span
       className="inline-flex h-5 items-center rounded-md px-1.5 text-[10px] font-bold uppercase tracking-[0.06em]"
@@ -640,12 +637,12 @@ function SerialIndexChip({ index, total }: { index: number; total: number }) {
 
 interface FlatRow {
   node: V6ExerciseNode;
-  depth: number;                 // 0-based (level 1 → depth 0)
+  depth: number; // 0-based (level 1 → depth 0)
   hasChildren: boolean;
   isOpen: boolean;
   serialIndex: { index: number; total: number } | null;
   totalMeters: number | null;
-  ancestorBranches: number[];   // depths donde un ancestor sigue teniendo siblings → pintar guía vertical
+  ancestorBranches: number[]; // depths donde un ancestor sigue teniendo siblings → pintar guía vertical
   isLastChild: boolean;
 }
 
@@ -765,31 +762,31 @@ function GutterCell({
 // Anchos fijos en TODAS las columnas → simetría auténtica entre bloques.
 // Compactos para caber en panel ~520px sin scroll horizontal.
 // Sin símbolos jerárquicos · gutter solo aloja chevron + indent guides (depth × 12 + 14).
-const TREE_GRID_COLUMNS =
-  '32px 44px 26px 40px 48px 0px 2px 28px 50px 2px 54px 64px 1fr 50px';
+const TREE_GRID_COLUMNS = '32px 44px 26px 40px 48px 0px 2px 28px 50px 2px 54px 64px 1fr 50px';
 //   gutter range mult vol style type | zone material | rest pace _ total
 
 /** Wrapper clickable que añade ring + cursor al chip cuando es editable.
  *  Usa forwardRef para que Radix Popover.Trigger asChild reenvíe correctamente
  *  ref + onClick + data-state + aria-expanded. */
-const EditableChip = forwardRef<HTMLButtonElement, { children: React.ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>>(
-  function EditableChip({ children, className, ...props }, ref) {
-    return (
-      <button
-        ref={ref}
-        type="button"
-        title="Editar (click)"
-        {...props}
-        className={cn(
-          'inline-flex items-center rounded-md outline-none transition-shadow duration-100 hover:ring-2 hover:ring-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary)]',
-          className,
-        )}
-      >
-        {children}
-      </button>
-    );
-  },
-);
+const EditableChip = forwardRef<
+  HTMLButtonElement,
+  { children: React.ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>
+>(function EditableChip({ children, className, ...props }, ref) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      title="Editar (click)"
+      {...props}
+      className={cn(
+        'inline-flex items-center rounded-md outline-none transition-shadow duration-100 hover:ring-2 hover:ring-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary)]',
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+});
 
 function ExerciseRowCells({
   row,
@@ -801,8 +798,7 @@ function ExerciseRowCells({
   onToggle: () => void;
 }) {
   const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
-  const setField = (patch: Partial<V6ExerciseNode>) =>
-    updateNodeField(blockId, row.node.id, patch);
+  const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, row.node.id, patch);
   const { node, hasChildren, isOpen, serialIndex, totalMeters } = row;
   const totalChip = totalMeters != null && totalMeters > 0 ? formatMeters(totalMeters) : null;
 
@@ -824,7 +820,9 @@ function ExerciseRowCells({
             {node.prefix}:
           </span>
           {node.text && (
-            <span className="font-mono text-[11.5px] text-[color:var(--color-text)]">{node.text}</span>
+            <span className="font-mono text-[11.5px] text-[color:var(--color-text)]">
+              {node.text}
+            </span>
           )}
         </div>
         <div className="flex justify-end">{totalChip && <TotalChip value={totalChip} />}</div>
@@ -833,10 +831,7 @@ function ExerciseRowCells({
   }
 
   const styleParts = node.style ? splitStyleAndMaterial(node.style) : null;
-  const allMaterial = [
-    ...(styleParts?.embeddedMaterial ?? []),
-    ...(node.material ?? []),
-  ];
+  const allMaterial = [...(styleParts?.embeddedMaterial ?? []), ...(node.material ?? [])];
 
   return (
     <div
@@ -853,7 +848,11 @@ function ExerciseRowCells({
         {node.multiplier && (
           <EditPopover
             width={200}
-            trigger={<EditableChip><MultiplierChip value={node.multiplier} /></EditableChip>}
+            trigger={
+              <EditableChip>
+                <MultiplierChip value={node.multiplier} />
+              </EditableChip>
+            }
           >
             <NumberStepperEditor
               label="Multiplicador (repeticiones)"
@@ -871,7 +870,11 @@ function ExerciseRowCells({
         {node.volume && (
           <EditPopover
             width={220}
-            trigger={<EditableChip><VolumeText value={node.volume} /></EditableChip>}
+            trigger={
+              <EditableChip>
+                <VolumeText value={node.volume} />
+              </EditableChip>
+            }
           >
             <NumberStepperEditor
               label={node.volume.endsWith('m') ? 'Volumen (metros)' : 'Volumen (tiempo)'}
@@ -887,7 +890,9 @@ function ExerciseRowCells({
       </div>
       {/* style · no editable por ahora */}
       <div className="flex items-center gap-1">
-        {styleParts?.strokes.map((s) => <StyleChip key={s} name={s} />)}
+        {styleParts?.strokes.map((s) => (
+          <StyleChip key={s} name={s} />
+        ))}
       </div>
       {/* type */}
       <div className="flex items-center">
@@ -902,7 +907,11 @@ function ExerciseRowCells({
         {node.zone && (
           <EditPopover
             width={240}
-            trigger={<EditableChip><ZoneChip zone={node.zone} /></EditableChip>}
+            trigger={
+              <EditableChip>
+                <ZoneChip zone={node.zone} />
+              </EditableChip>
+            }
           >
             <ZoneEditor current={node.zone} onChange={(v) => setField({ zone: v })} />
           </EditPopover>
@@ -910,7 +919,9 @@ function ExerciseRowCells({
       </div>
       {/* material · no editable por ahora */}
       <div className="flex items-center gap-1">
-        {allMaterial.map((m) => <MaterialChip key={m} name={m} />)}
+        {allMaterial.map((m) => (
+          <MaterialChip key={m} name={m} />
+        ))}
       </div>
       {/* pipe2 */}
       <div className="flex items-center justify-center">
@@ -921,7 +932,11 @@ function ExerciseRowCells({
         {node.rest && (
           <EditPopover
             width={220}
-            trigger={<EditableChip><RestTag mode={node.rest.mode} value={node.rest.value} /></EditableChip>}
+            trigger={
+              <EditableChip>
+                <RestTag mode={node.rest.mode} value={node.rest.value} />
+              </EditableChip>
+            }
           >
             <RestEditor current={node.rest} onChange={(v) => setField({ rest: v })} />
           </EditPopover>
@@ -932,7 +947,11 @@ function ExerciseRowCells({
         {node.pace && (
           <EditPopover
             width={220}
-            trigger={<EditableChip><PaceTag value={node.pace} /></EditableChip>}
+            trigger={
+              <EditableChip>
+                <PaceTag value={node.pace} />
+              </EditableChip>
+            }
           >
             <PaceEditor current={node.pace} onChange={(v) => setField({ pace: v })} />
           </EditPopover>
@@ -961,8 +980,7 @@ export function BlockHeaderRow({
   node: V6ExerciseNode;
 }) {
   const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
-  const setField = (patch: Partial<V6ExerciseNode>) =>
-    updateNodeField(blockId, node.id, patch);
+  const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, node.id, patch);
 
   if (node.kind === 'info') {
     const Icon = node.prefix ? INFO_ICON[node.prefix] : Sparkles;
@@ -978,13 +996,9 @@ export function BlockHeaderRow({
   }
 
   const styleParts = node.style ? splitStyleAndMaterial(node.style) : null;
-  const allMaterial = [
-    ...(styleParts?.embeddedMaterial ?? []),
-    ...(node.material ?? []),
-  ];
+  const allMaterial = [...(styleParts?.embeddedMaterial ?? []), ...(node.material ?? [])];
   const total = computeTotalMeters(node);
-  const totalChip =
-    total > 0 && total !== parseMeters(node.volume) ? formatMeters(total) : null;
+  const totalChip = total > 0 && total !== parseMeters(node.volume) ? formatMeters(total) : null;
 
   return (
     <div className="flex flex-1 flex-wrap items-center gap-1.5">
@@ -992,7 +1006,11 @@ export function BlockHeaderRow({
       {node.multiplier && (
         <EditPopover
           width={200}
-          trigger={<EditableChip><MultiplierChip value={node.multiplier} /></EditableChip>}
+          trigger={
+            <EditableChip>
+              <MultiplierChip value={node.multiplier} />
+            </EditableChip>
+          }
         >
           <NumberStepperEditor
             label="Multiplicador (repeticiones)"
@@ -1007,7 +1025,11 @@ export function BlockHeaderRow({
       {node.volume && (
         <EditPopover
           width={220}
-          trigger={<EditableChip><VolumeText value={node.volume} /></EditableChip>}
+          trigger={
+            <EditableChip>
+              <VolumeText value={node.volume} />
+            </EditableChip>
+          }
         >
           <NumberStepperEditor
             label={node.volume.endsWith('m') ? 'Volumen (metros)' : 'Volumen (tiempo)'}
@@ -1020,21 +1042,33 @@ export function BlockHeaderRow({
           />
         </EditPopover>
       )}
-      {styleParts?.strokes.map((s) => <StyleChip key={s} name={s} />)}
+      {styleParts?.strokes.map((s) => (
+        <StyleChip key={s} name={s} />
+      ))}
       {node.exerciseType && <TypeBadge value={node.exerciseType} />}
       {node.zone && (
         <EditPopover
           width={240}
-          trigger={<EditableChip><ZoneChip zone={node.zone} /></EditableChip>}
+          trigger={
+            <EditableChip>
+              <ZoneChip zone={node.zone} />
+            </EditableChip>
+          }
         >
           <ZoneEditor current={node.zone} onChange={(v) => setField({ zone: v })} />
         </EditPopover>
       )}
-      {allMaterial.map((m) => <MaterialChip key={m} name={m} />)}
+      {allMaterial.map((m) => (
+        <MaterialChip key={m} name={m} />
+      ))}
       {node.rest && (
         <EditPopover
           width={220}
-          trigger={<EditableChip><RestTag mode={node.rest.mode} value={node.rest.value} /></EditableChip>}
+          trigger={
+            <EditableChip>
+              <RestTag mode={node.rest.mode} value={node.rest.value} />
+            </EditableChip>
+          }
         >
           <RestEditor current={node.rest} onChange={(v) => setField({ rest: v })} />
         </EditPopover>
@@ -1042,12 +1076,20 @@ export function BlockHeaderRow({
       {node.pace && (
         <EditPopover
           width={220}
-          trigger={<EditableChip><PaceTag value={node.pace} /></EditableChip>}
+          trigger={
+            <EditableChip>
+              <PaceTag value={node.pace} />
+            </EditableChip>
+          }
         >
           <PaceEditor current={node.pace} onChange={(v) => setField({ pace: v })} />
         </EditPopover>
       )}
-      {totalChip && <span className="ml-auto"><TotalChip value={totalChip} /></span>}
+      {totalChip && (
+        <span className="ml-auto">
+          <TotalChip value={totalChip} />
+        </span>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
+import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqCategory, type FaqItem } from '@/lib/data/faq';
 import { useMemo, useState } from 'react';
-import { type FaqCategory, FAQ_CATEGORIES, FAQ_ITEMS, type FaqItem } from '@/lib/data/faq';
 
 // CMP-R001.C004-LND-FAQ* — réplica fiel del Figma 8454:18.
 // SearchBar 640×56 + Filter chips strip + accordion 12 items.
@@ -50,9 +50,7 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
       const matchCat = activeCategory === 'all' || item.category === activeCategory;
       if (!matchCat) return false;
       if (!q) return true;
-      return (
-        item.question.toLowerCase().includes(q) || item.answer.toLowerCase().includes(q)
-      );
+      return item.question.toLowerCase().includes(q) || item.answer.toLowerCase().includes(q);
     });
   }, [query, activeCategory]);
 
@@ -90,7 +88,11 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
         className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] py-[24px]"
         data-component-id="CMP-R001.C004-LND-FAQCategoryChips"
       >
-        <ul role="tablist" aria-label="Filtrar por categoría" className="flex w-full max-w-[1280px] flex-wrap items-center justify-center gap-[8px]">
+        <ul
+          role="tablist"
+          aria-label="Filtrar por categoría"
+          className="flex w-full max-w-[1280px] flex-wrap items-center justify-center gap-[8px]"
+        >
           {FAQ_CATEGORIES.map((c) => {
             const active = c.id === activeCategory;
             return (
@@ -120,8 +122,8 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
       >
         {filtered.length === 0 ? (
           <p className="max-w-[60ch] text-center text-[14px] text-[var(--color-text-muted)]">
-            No se han encontrado preguntas para «{query}». Prueba con otra palabra o cambia
-            la categoría.
+            No se han encontrado preguntas para «{query}». Prueba con otra palabra o cambia la
+            categoría.
           </p>
         ) : (
           <ul className="flex w-full max-w-[1280px] flex-col gap-[12px]">
@@ -140,7 +142,11 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
   );
 }
 
-function FaqItemRow({ item, isOpen, onToggle }: { item: FaqItem; isOpen: boolean; onToggle: () => void }) {
+function FaqItemRow({
+  item,
+  isOpen,
+  onToggle,
+}: { item: FaqItem; isOpen: boolean; onToggle: () => void }) {
   return (
     <li
       className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]"
@@ -157,7 +163,9 @@ function FaqItemRow({ item, isOpen, onToggle }: { item: FaqItem; isOpen: boolean
         <span className="flex h-[20px] w-[52px] shrink-0 items-center justify-center rounded-[4px] bg-[var(--color-accent)] text-[12px] font-bold text-[var(--color-primary-deep)]">
           {CATEGORY_LABEL[item.category]}
         </span>
-        <span className="flex-1 text-[17px] font-bold text-[var(--color-primary)]">{item.question}</span>
+        <span className="flex-1 text-[17px] font-bold text-[var(--color-primary)]">
+          {item.question}
+        </span>
         <span
           className="text-[24px] font-bold text-[var(--color-primary)] transition-transform duration-200 ease-out"
           style={{ transform: isOpen ? 'rotate(45deg)' : 'rotate(0)' }}

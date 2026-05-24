@@ -3,7 +3,7 @@
 import type {
   BillingAdmin,
   NotificationsAdmin,
-} from '@/lib/api/contracts/admin-comm-billing.contract';
+} from '@/features/admin/api/contracts/comm-billing.contract';
 
 // ─── Notifications ──────────────────────────────────────────────
 

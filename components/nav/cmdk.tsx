@@ -1,9 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { SEARCH_ROUTES } from '@/lib/nav/config';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 // CMP-R06-FLOAT-CommandPalette — Cmd+K global search.
 

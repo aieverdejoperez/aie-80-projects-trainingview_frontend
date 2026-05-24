@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-06 · Users management (R025.C02).
 // Cubre: render 200 users · search · filter · drawer · paginación · destructive modals.
@@ -25,42 +25,33 @@ test.describe('R025 · EJ-06 Users management', () => {
     await page.context().clearCookies();
     await loginAdmin(page);
     await page.goto('/admin/users');
-    await page
-      .locator('[data-component-id="CMP-R025.C02-UsersTable"]')
-      .waitFor({ timeout: 5000 });
+    await page.locator('[data-component-id="CMP-R025.C02-UsersTable"]').waitFor({ timeout: 5000 });
   });
 
   test('render · 200 users dataset · 50 rows visibles · pagination + filter bar', async ({
     page,
   }) => {
-    const rows = page.locator(
-      '[data-component-id^="CMP-R025.C02-UsersTable-Row-"]',
-    );
+    const rows = page.locator('[data-component-id^="CMP-R025.C02-UsersTable-Row-"]');
     await expect(rows).toHaveCount(50);
 
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C02-FilterBar"]'),
-    ).toContainText('200 usuarios');
+    await expect(page.locator('[data-component-id="CMP-R025.C02-FilterBar"]')).toContainText(
+      '200 usuarios',
+    );
 
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C02-Pagination"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C02-Pagination"]')).toBeVisible();
   });
 
   test('search debounce · "marta" filtra a subset', async ({ page }) => {
-    await page
-      .locator('[data-component-id="CMP-R025.C02-FilterBar-Search"]')
-      .fill('marta');
+    await page.locator('[data-component-id="CMP-R025.C02-FilterBar-Search"]').fill('marta');
 
     // Espera debounce 300ms + fetch
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C02-FilterBar"]'),
-    ).toContainText(/^.*[1-9]\d?\s+usuarios.*$/, { timeout: 2000 });
+    await expect(page.locator('[data-component-id="CMP-R025.C02-FilterBar"]')).toContainText(
+      /^.*[1-9]\d?\s+usuarios.*$/,
+      { timeout: 2000 },
+    );
 
     // Verificar que el total bajó respecto a 200
-    const total = await page
-      .locator('[data-component-id="CMP-R025.C02-FilterBar"]')
-      .textContent();
+    const total = await page.locator('[data-component-id="CMP-R025.C02-FilterBar"]').textContent();
     const match = total?.match(/(\d+)\s+usuarios/);
     expect(Number(match?.[1])).toBeLessThan(200);
     expect(Number(match?.[1])).toBeGreaterThan(0);
@@ -89,12 +80,8 @@ test.describe('R025 · EJ-06 Users management', () => {
     await expect(drawer).toBeHidden();
   });
 
-  test('bulk select · checkbox header marca todas + toolbar muestra contador', async ({
-    page,
-  }) => {
-    await page
-      .locator('[data-component-id="CMP-R025.C02-UsersTable-SelectAll"]')
-      .check();
+  test('bulk select · checkbox header marca todas + toolbar muestra contador', async ({ page }) => {
+    await page.locator('[data-component-id="CMP-R025.C02-UsersTable-SelectAll"]').check();
 
     const toolbar = page.locator('[data-component-id="CMP-R025.C02-BulkToolbar"]');
     await expect(toolbar).toBeVisible();
@@ -104,10 +91,7 @@ test.describe('R025 · EJ-06 Users management', () => {
   test('row action · suspender abre destructive modal con confirmWord SUSPENDER', async ({
     page,
   }) => {
-    await page
-      .locator('[data-component-id="CMP-R025.C02-RowAction-Suspend"]')
-      .first()
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C02-RowAction-Suspend"]').first().click();
 
     const modal = page.locator('[data-component-id="CMP-R025-NAV-ConfirmDestructiveModal"]');
     await expect(modal).toBeVisible();
@@ -135,10 +119,7 @@ test.describe('R025 · EJ-06 Users management', () => {
   });
 
   test('row action · impersonate abre confirm modal con motivo', async ({ page }) => {
-    await page
-      .locator('[data-component-id="CMP-R025.C02-RowAction-Impersonate"]')
-      .first()
-      .click();
+    await page.locator('[data-component-id="CMP-R025.C02-RowAction-Impersonate"]').first().click();
 
     const modal = page.locator('[data-component-id="CMP-R025-NAV-ImpersonateConfirmModal"]');
     await expect(modal).toBeVisible();
@@ -148,14 +129,12 @@ test.describe('R025 · EJ-06 Users management', () => {
   });
 
   test('pagination · siguiente carga next batch', async ({ page }) => {
-    const nextBtn = page.locator(
-      '[data-component-id="CMP-R025.C02-Pagination-Next"]',
-    );
+    const nextBtn = page.locator('[data-component-id="CMP-R025.C02-Pagination-Next"]');
     await expect(nextBtn).toBeEnabled();
     await nextBtn.click();
     // El total se mantiene 200, pero el "Mostrando X-Y" cambia.
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C02-Pagination"]'),
-    ).toContainText(/Mostrando \d/);
+    await expect(page.locator('[data-component-id="CMP-R025.C02-Pagination"]')).toContainText(
+      /Mostrando \d/,
+    );
   });
 });

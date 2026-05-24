@@ -1,19 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type MarketplaceAdmin,
-  type MarketplaceProduct,
   type TokensAdmin,
   fetchMarketplaceAdmin,
   fetchTokensAdmin,
   postMintApprove,
   postProductDecide,
-} from '@/lib/api/contracts/admin-events-tokens.contract';
+} from '@/features/admin/api/contracts/events-tokens.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C19-tokens-marketplace — Tokens $HST (super_admin) + Marketplace approval queue.
 
@@ -120,7 +119,10 @@ function TokensSection({ data, onReload }: { data: TokensAdmin; onReload: () => 
       {/* Supply metrics */}
       <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C19-TokensSupply">
         <Metric label="Total supply" value={`${(data.supply.totalSupply / 1e6).toFixed(0)}M`} />
-        <Metric label="Circulating" value={`${(data.supply.circulatingSupply / 1e6).toFixed(1)}M`} />
+        <Metric
+          label="Circulating"
+          value={`${(data.supply.circulatingSupply / 1e6).toFixed(1)}M`}
+        />
         <Metric label="Burned" value={`${(data.supply.burned / 1e6).toFixed(2)}M`} />
         <Metric label="Treasury" value={`${(data.supply.treasury / 1e6).toFixed(0)}M`} />
       </div>
@@ -164,7 +166,8 @@ function TokensSection({ data, onReload }: { data: TokensAdmin; onReload: () => 
                       </span>
                     </div>
                     <p className="mt-0.5 text-[12px] text-[color:var(--color-text-muted)]">
-                      Requested by {m.requestedBy.split('@')[0]} · {new Date(m.requestedAt).toLocaleString('es-ES')}
+                      Requested by {m.requestedBy.split('@')[0]} ·{' '}
+                      {new Date(m.requestedAt).toLocaleString('es-ES')}
                     </p>
                     <p className="mt-0.5 text-[11.5px] text-[color:var(--color-text)]">
                       Razón: {m.reason}
@@ -223,9 +226,7 @@ function TokensSection({ data, onReload }: { data: TokensAdmin; onReload: () => 
                   )}
                 </div>
                 <div className="text-right font-mono tabular-nums">
-                  <div className="text-[11.5px] font-semibold">
-                    {(h.balance / 1e6).toFixed(2)}M
-                  </div>
+                  <div className="text-[11.5px] font-semibold">{(h.balance / 1e6).toFixed(2)}M</div>
                   <div className="text-[9.5px] text-[color:var(--color-text-muted)]">
                     {h.percentOfSupply.toFixed(2)}%
                   </div>
@@ -289,7 +290,8 @@ function TokensSection({ data, onReload }: { data: TokensAdmin; onReload: () => 
                 </code>
                 <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] text-[color:var(--color-text-faint)]">
                   <span className="truncate">
-                    {t.fromAddress ? `${t.fromAddress.slice(0, 12)}…` : '—'} → {t.toAddress.slice(0, 12)}…
+                    {t.fromAddress ? `${t.fromAddress.slice(0, 12)}…` : '—'} →{' '}
+                    {t.toAddress.slice(0, 12)}…
                   </span>
                   <a
                     href={t.blockchainExplorerUrl}
@@ -482,11 +484,15 @@ function MarketplaceSection({
                   role="alert"
                 >
                   <strong className="font-mono text-[10px] uppercase tracking-[0.12em]">
-                    ⚠ {selected.openDisputes} dispute{selected.openDisputes > 1 ? 's' : ''} pendientes
+                    ⚠ {selected.openDisputes} dispute{selected.openDisputes > 1 ? 's' : ''}{' '}
+                    pendientes
                   </strong>
                   <p className="mt-1">
                     Existen disputas abiertas relacionadas con este vendedor. Revisar en{' '}
-                    <a className="underline" href="/admin/disputes">/admin/disputes</a> antes de aprobar.
+                    <a className="underline" href="/admin/disputes">
+                      /admin/disputes
+                    </a>{' '}
+                    antes de aprobar.
                   </p>
                 </div>
               )}

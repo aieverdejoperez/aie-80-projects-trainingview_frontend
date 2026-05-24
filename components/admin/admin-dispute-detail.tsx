@@ -1,7 +1,7 @@
 'use client';
 
 import { Icon } from '@/components/ui/icon';
-import type { AdminDisputeDetail } from '@/lib/api/contracts/admin-disputes.contract';
+import type { AdminDisputeDetail } from '@/features/admin/api/contracts/disputes.contract';
 import { cn } from '@/lib/utils/cn';
 
 // CMP-R025.C04-DisputeDetail — header + parties + timeline + evidence + resolution.
@@ -60,10 +60,7 @@ export function AdminDisputeDetailView({ detail, loading }: AdminDisputeDetailPr
         <h4 className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-muted)]">
           Timeline
         </h4>
-        <ol
-          className="flex flex-col gap-3"
-          data-component-id="CMP-R025.C04-DisputeTimeline"
-        >
+        <ol className="flex flex-col gap-3" data-component-id="CMP-R025.C04-DisputeTimeline">
           {detail.timeline.map((entry) => (
             <li
               key={entry.id}
@@ -117,7 +114,12 @@ export function AdminDisputeDetailView({ detail, loading }: AdminDisputeDetailPr
               key={ev.id}
               className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2 py-1.5 text-[12px]"
             >
-              <Icon name="report" size={12} strokeWidth={2} className="text-[color:var(--color-text-muted)]" />
+              <Icon
+                name="report"
+                size={12}
+                strokeWidth={2}
+                className="text-[color:var(--color-text-muted)]"
+              />
               <span className="font-mono">{ev.filename}</span>
               <span className="font-mono text-[10.5px] uppercase text-[color:var(--color-text-faint)]">
                 {ev.mime}
@@ -163,9 +165,7 @@ export function AdminDisputeDetailView({ detail, loading }: AdminDisputeDetailPr
 function PartyCard({ party }: { party: AdminDisputeDetail['client'] }) {
   const isClient = party.role === 'client';
   return (
-    <div
-      className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2"
-    >
+    <div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2">
       <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
         {isClient ? 'Cliente' : 'Profesional'}
       </div>

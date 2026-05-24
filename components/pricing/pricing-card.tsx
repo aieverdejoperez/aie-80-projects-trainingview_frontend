@@ -1,10 +1,10 @@
-import Link from 'next/link';
 import {
   type BillingInterval,
+  type PricingPlan,
   formatPrice,
   getPriceSuffix,
-  type PricingPlan,
 } from '@/lib/data/pricing';
+import Link from 'next/link';
 
 // CMP-R001.C002-PricingCard — réplica fiel de las cards Figma 8458:301/334/373 (etc).
 // Layout: 410×720 radius xl padding 32. Featured: border 2px navy + scale 1.02 + shadow-lg + badge top-right.
@@ -65,7 +65,10 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
 
       <ul className="flex flex-col gap-[12px]">
         {plan.features.map((f) => (
-          <li key={f} className="flex items-start gap-[10px] text-[13px] leading-[18px] text-[var(--color-text)]">
+          <li
+            key={f}
+            className="flex items-start gap-[10px] text-[13px] leading-[18px] text-[var(--color-text)]"
+          >
             <span
               className="mt-[2px] flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--color-training)]/12 text-[var(--color-training)]"
               aria-hidden="true"

@@ -12,7 +12,14 @@ interface StubPageProps {
 // Reusable stub for sidebar routes not yet implemented.
 // Keeps the AppShell visible so users don't lose context.
 
-export function StubPage({ frameId, title, subtitle, icon = 'square', phase, artifacts }: StubPageProps) {
+export function StubPage({
+  frameId,
+  title,
+  subtitle,
+  icon = 'square',
+  phase,
+  artifacts,
+}: StubPageProps) {
   return (
     <div data-page-id={`PAGE-${frameId}-stub`} data-figma-frame={frameId}>
       <div className="mb-8 flex items-center gap-3">

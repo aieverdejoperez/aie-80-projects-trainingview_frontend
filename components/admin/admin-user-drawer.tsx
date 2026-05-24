@@ -1,13 +1,13 @@
 'use client';
 
-import * as Dialog from '@radix-ui/react-dialog';
-import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import {
   type AdminUserDetail,
   fetchAdminUserDetail,
-} from '@/lib/api/contracts/admin-users.contract';
+} from '@/features/admin/api/contracts/users.contract';
 import { cn } from '@/lib/utils/cn';
+import * as Dialog from '@radix-ui/react-dialog';
+import { useEffect, useState } from 'react';
 
 // CMP-R025.C02-UserDrawer — drawer lateral 600px con tabs (Perfil · Suscripciones · Audit · Notas).
 
@@ -109,7 +109,10 @@ export function AdminUserDrawer({ userId, open, onOpenChange }: AdminUserDrawerP
               </div>
             )}
             {error && !loading && (
-              <div role="alert" className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px]">
+              <div
+                role="alert"
+                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px]"
+              >
                 {error}
               </div>
             )}
@@ -169,22 +172,20 @@ function ProfileTab({ detail }: { detail: AdminUserDetail }) {
         {detail.isActive ? (
           <span className="font-semibold text-[color:var(--color-accent)]">Activo</span>
         ) : (
-          <span className="font-semibold text-[color:var(--color-primary-deep)]">
-            Suspendido
-          </span>
+          <span className="font-semibold text-[color:var(--color-primary-deep)]">Suspendido</span>
         )}
       </Field>
       <Field label="2FA">{detail.is2faEnabled ? 'Activado' : 'Desactivado'}</Field>
       <Field label="KYC">{detail.kycStatus}</Field>
       <Field label="Menor de edad">{detail.isMinor ? 'Sí' : 'No'}</Field>
       <Field label="Last login">
-        {detail.lastLoginAt
-          ? new Date(detail.lastLoginAt).toLocaleString('es-ES')
-          : <span className="text-[color:var(--color-text-faint)]">nunca</span>}
+        {detail.lastLoginAt ? (
+          new Date(detail.lastLoginAt).toLocaleString('es-ES')
+        ) : (
+          <span className="text-[color:var(--color-text-faint)]">nunca</span>
+        )}
       </Field>
-      <Field label="Creado">
-        {new Date(detail.createdAt).toLocaleDateString('es-ES')}
-      </Field>
+      <Field label="Creado">{new Date(detail.createdAt).toLocaleDateString('es-ES')}</Field>
       <Field label="Reseñas">{detail.reviewsReceived}</Field>
       <Field label="Reportes">{detail.reportsReceived}</Field>
     </dl>

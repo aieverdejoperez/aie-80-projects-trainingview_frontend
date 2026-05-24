@@ -1,17 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type CouponsAdmin,
   type PromoCode,
   fetchCouponsAdmin,
   patchPromoCodeStatus,
   postCreatePromoCode,
-} from '@/lib/api/contracts/admin-promo-kyc.contract';
-import { cn } from '@/lib/utils/cn';
+} from '@/features/admin/api/contracts/promo-kyc.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C14-coupons — CRUD promo_codes + métricas redención + ROI.
 
@@ -116,8 +115,14 @@ export default function AdminCouponsPage() {
         {/* Métricas */}
         <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C14-Metrics">
           <Metric label="Active codes" value={`${data.metrics.activeCodes}`} />
-          <Metric label="Redenciones 30d" value={data.metrics.totalRedemptions30d.toLocaleString('es-ES')} />
-          <Metric label="Discount 30d" value={`€${data.metrics.totalDiscountEur30d.toLocaleString('es-ES')}`} />
+          <Metric
+            label="Redenciones 30d"
+            value={data.metrics.totalRedemptions30d.toLocaleString('es-ES')}
+          />
+          <Metric
+            label="Discount 30d"
+            value={`€${data.metrics.totalDiscountEur30d.toLocaleString('es-ES')}`}
+          />
           <Metric
             label="Avg redemption"
             value={`${(data.metrics.avgRedemptionRate * 100).toFixed(1)}%`}

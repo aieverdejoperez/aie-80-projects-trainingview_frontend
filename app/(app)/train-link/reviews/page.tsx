@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Bidirectional reviews + dispute resolution."
       icon="review"
       phase="Fase 6"
-      artifacts={[
-        'PAGE-R040-Reviews',
-      ]}
+      artifacts={['PAGE-R040-Reviews']}
     />
   );
 }

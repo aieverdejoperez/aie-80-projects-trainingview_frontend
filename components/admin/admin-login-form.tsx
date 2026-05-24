@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
 import {
   ADMIN_LOGIN_GENERIC_ERROR,
   AdminLoginRequestSchema,
   adminLoginRequest,
   formatLockoutMessage,
   isAdminLoginSuccess,
-} from '@/lib/api/contracts/auth-admin.contract';
+} from '@/features/admin/api/contracts/auth-admin.contract';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useId, useRef, useState } from 'react';
 
 // CMP-R-admin.C001-AdminLoginForm — form login estricto anti-enum.
 // Mensaje genérico: el usuario NO sabe si falló email/password/rol.

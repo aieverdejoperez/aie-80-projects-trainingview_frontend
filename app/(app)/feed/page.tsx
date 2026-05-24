@@ -12,11 +12,7 @@ export default function Page() {
       subtitle="Tu timeline de actividad. Sigue a atletas, comparte sesiones, reacciona a logros."
       icon="users"
       phase="Fase 5"
-      artifacts={[
-        'CMP-R009-FEED-Timeline',
-        'CMP-R009-FEED-PostCard',
-        'API-GET-feed-timeline',
-      ]}
+      artifacts={['CMP-R009-FEED-Timeline', 'CMP-R009-FEED-PostCard', 'API-GET-feed-timeline']}
     />
   );
 }

@@ -1,8 +1,8 @@
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { BLOG_POSTS, FEATURED_POST, FEATURED_POST_TOC } from '@/lib/data/blog';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
 // PAGE-R001.C020-blog-article — réplica fiel del Figma 8455:10.
 // Article example: "Por qué construimos SIKU desde cero en lugar de usar ChatGPT".
@@ -15,8 +15,7 @@ const SECTIONS = [
   {
     id: 'el-problema',
     title: '1. El problema',
-    body:
-      'Cuando empezamos TrainingView, evaluamos seriamente apoyarnos en GPT-4 para generar las sesiones de entrenamiento. Es lo barato, lo rápido y lo que todo el mundo hace. Sin embargo, tras 6 meses de pruebas con entrenadores reales descubrimos algo: GPT-4 falla en lo que más importa.',
+    body: 'Cuando empezamos TrainingView, evaluamos seriamente apoyarnos en GPT-4 para generar las sesiones de entrenamiento. Es lo barato, lo rápido y lo que todo el mundo hace. Sin embargo, tras 6 meses de pruebas con entrenadores reales descubrimos algo: GPT-4 falla en lo que más importa.',
     body2:
       'Una sesión de entrenamiento estructurada no es texto creativo. Es una secuencia precisa de bloques con zonas de intensidad, duraciones, repeticiones y propósitos fisiológicos específicos. GPT-4 entiende el lenguaje, pero no entiende periodización.',
     quote:
@@ -25,32 +24,27 @@ const SECTIONS = [
   {
     id: 'por-que-no-gpt4',
     title: '2. Por qué no GPT-4 directo',
-    body:
-      'Tres razones técnicas: (1) inconsistencia en notación deportiva, (2) falta de razonamiento sobre CTL/ATL/TSB, (3) ausencia de restricciones específicas por deporte (potencia ciclismo vs swolf natación vs zonas FC running).',
+    body: 'Tres razones técnicas: (1) inconsistencia en notación deportiva, (2) falta de razonamiento sobre CTL/ATL/TSB, (3) ausencia de restricciones específicas por deporte (potencia ciclismo vs swolf natación vs zonas FC running).',
   },
   {
     id: 'arquitectura-siku',
     title: '3. Arquitectura SIKU',
-    body:
-      'SIKU tiene 4 piezas: parser semántico (entiende prompt deportivo), razonador periodización (Banister + PMC), generador validado (output schemes JSON), validador seguridad fisiológica (limita VO2max según edad/FCMax/historial).',
+    body: 'SIKU tiene 4 piezas: parser semántico (entiende prompt deportivo), razonador periodización (Banister + PMC), generador validado (output schemes JSON), validador seguridad fisiológica (limita VO2max según edad/FCMax/historial).',
   },
   {
     id: 'datos-entrenamiento',
     title: '4. Datos y entrenamiento',
-    body:
-      'Corpus curado: +12 entrenadores certificados (UCI, RFEN, RFEA), 8.400 sesiones reales validadas, 2.100 mesociclos, 480 macrociclos. Fine-tuning sobre Llama 3.1-70B con LoRA + RLHF.',
+    body: 'Corpus curado: +12 entrenadores certificados (UCI, RFEN, RFEA), 8.400 sesiones reales validadas, 2.100 mesociclos, 480 macrociclos. Fine-tuning sobre Llama 3.1-70B con LoRA + RLHF.',
   },
   {
     id: 'resultados-q1',
     title: '5. Resultados primer trimestre',
-    body:
-      '67% de coaches reportan >5h/semana ahorradas. 84% de sesiones generadas se aceptan sin edición. 0 incidentes de seguridad fisiológica detectados. NPS +62.',
+    body: '67% de coaches reportan >5h/semana ahorradas. 84% de sesiones generadas se aceptan sin edición. 0 incidentes de seguridad fisiológica detectados. NPS +62.',
   },
   {
     id: 'roadmap',
     title: '6. Roadmap',
-    body:
-      'Q3-2026: integración Garmin tiempo real (sesiones live ajustables). Q4-2026: SIKU natación con análisis de vídeo. 2027: deportes de equipo (fútbol, baloncesto) con planning táctico.',
+    body: 'Q3-2026: integración Garmin tiempo real (sesiones live ajustables). Q4-2026: SIKU natación con análisis de vídeo. 2027: deportes de equipo (fútbol, baloncesto) con planning táctico.',
   },
 ];
 
@@ -70,7 +64,9 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           data-component-id="CMP-LND-ArticleHero"
         >
           <nav aria-label="Breadcrumb" className="text-[12px] text-[var(--color-text-muted)]">
-            <Link href="/blog" className="hover:text-[var(--color-primary)]">Blog</Link>
+            <Link href="/blog" className="hover:text-[var(--color-primary)]">
+              Blog
+            </Link>
             <span aria-hidden="true"> › </span>
             <span className="font-semibold text-[var(--color-primary)]">{post.categoryLabel}</span>
           </nav>
@@ -88,7 +84,9 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
         <section className="flex justify-center bg-[var(--color-surface)] px-[80px] py-[40px]">
           <div className="flex h-[420px] w-[1280px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-bg)]">
-            <span className="text-[14px] text-[var(--color-text-faint)]">Cover image placeholder</span>
+            <span className="text-[14px] text-[var(--color-text-faint)]">
+              Cover image placeholder
+            </span>
           </div>
         </section>
 
@@ -105,7 +103,10 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                 <ul className="flex flex-col gap-[8px]">
                   {FEATURED_POST_TOC.map((t) => (
                     <li key={t.id}>
-                      <a href={`#${t.id}`} className="text-[14px] text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]">
+                      <a
+                        href={`#${t.id}`}
+                        className="text-[14px] text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]"
+                      >
                         {t.label}
                       </a>
                     </li>
@@ -114,21 +115,27 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
               </aside>
             )}
             <article className="flex w-[720px] flex-col gap-[40px]">
-              {(isFeatured ? SECTIONS : [{ id: 'lead', title: post.title, body: post.excerpt }]).map((s, i) => (
+              {(isFeatured
+                ? SECTIONS
+                : [{ id: 'lead', title: post.title, body: post.excerpt }]
+              ).map((s, i) => (
                 <section key={s.id} id={s.id} className="flex flex-col gap-[16px]">
                   <h2 className="font-[family-name:var(--font-display)] text-[26px] font-bold text-[var(--color-primary)]">
                     {s.title}
                   </h2>
                   <p className="text-[15px] leading-[1.7] text-[var(--color-text)]">{s.body}</p>
-                  {('body2' in s && s.body2) && (
+                  {'body2' in s && s.body2 && (
                     <p className="text-[15px] leading-[1.7] text-[var(--color-text)]">{s.body2}</p>
                   )}
-                  {('quote' in s && s.quote) && (
+                  {'quote' in s && s.quote && (
                     <blockquote
                       className="rounded-[var(--radius-lg)] border border-[var(--color-accent)] bg-[var(--color-accent)]/15 p-[24px] text-[16px] italic leading-[1.55] text-[var(--color-primary)]"
                       data-component-id="CMP-MDX-Quote"
                     >
-                      <span className="mb-[8px] block text-[20px] text-[var(--color-training)]" aria-hidden="true">
+                      <span
+                        className="mb-[8px] block text-[20px] text-[var(--color-training)]"
+                        aria-hidden="true"
+                      >
                         “
                       </span>
                       {s.quote}
@@ -159,8 +166,12 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                   <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--color-training)]">
                     {p.categoryLabel}
                   </span>
-                  <h3 className="text-[15px] font-bold leading-[1.3] text-[var(--color-primary)]">{p.title}</h3>
-                  <span className="mt-auto text-[12px] text-[var(--color-text-muted)]">{p.readMin} min lectura</span>
+                  <h3 className="text-[15px] font-bold leading-[1.3] text-[var(--color-primary)]">
+                    {p.title}
+                  </h3>
+                  <span className="mt-auto text-[12px] text-[var(--color-text-muted)]">
+                    {p.readMin} min lectura
+                  </span>
                 </div>
               </Link>
             ))}

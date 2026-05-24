@@ -1,8 +1,8 @@
 'use client';
 
+import { Logo } from '@/components/ui/logo';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Logo } from '@/components/ui/logo';
 
 // CMP-R001.C001-LND-TopBar — réplica fiel del frame Figma 8454:6 / 8458:2 LandingHeader.
 // h=72px · bg-[var(--color-surface)] · border-b #e5e5e5 · px-80 · justify-between.
@@ -88,7 +88,9 @@ export function TopBar() {
                     }`}
                   >
                     <span>{l.label}</span>
-                    <span className="font-mono text-[11px] text-[var(--color-text-faint)]">{l.code}</span>
+                    <span className="font-mono text-[11px] text-[var(--color-text-faint)]">
+                      {l.code}
+                    </span>
                   </button>
                 </li>
               ))}

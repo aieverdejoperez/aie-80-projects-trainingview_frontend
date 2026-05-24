@@ -1,13 +1,14 @@
-import Link from 'next/link';
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { PILLARS, TEAM } from '@/lib/data/company';
+import Link from 'next/link';
 
 // PAGE-R001.C015-empresa-about — réplica fiel del Figma 8454:62.
 
 export const metadata = {
   title: 'TrainingView — Sobre nosotros',
-  description: 'Construimos la plataforma deportiva que siempre quisimos usar. Conoce VERDEJO PEREZ AIE.',
+  description:
+    'Construimos la plataforma deportiva que siempre quisimos usar. Conoce VERDEJO PEREZ AIE.',
 };
 
 export default function EmpresaPage() {
@@ -26,8 +27,8 @@ export default function EmpresaPage() {
             Construimos la plataforma deportiva que siempre quisimos usar.
           </h1>
           <p className="max-w-[80ch] text-center text-[15px] leading-[1.55] text-[var(--color-text)]">
-            Somos VERDEJO PEREZ AIE. Una agrupación de profesionales del deporte y la tecnología
-            que decidió arreglar la fragmentación del entrenamiento digital.
+            Somos VERDEJO PEREZ AIE. Una agrupación de profesionales del deporte y la tecnología que
+            decidió arreglar la fragmentación del entrenamiento digital.
           </p>
         </section>
 
@@ -38,7 +39,9 @@ export default function EmpresaPage() {
               registrar, otra para planificar, un Excel del entrenador, un WhatsApp del equipo.
               Decidimos eliminar esa fragmentación.»
             </p>
-            <footer className="text-[13px] text-[var(--color-text-muted)]">— Marti Verdejo, founder & CEO</footer>
+            <footer className="text-[13px] text-[var(--color-text-muted)]">
+              — Marti Verdejo, founder & CEO
+            </footer>
           </blockquote>
         </section>
 

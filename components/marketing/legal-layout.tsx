@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import type { LegalDoc } from '@/lib/data/legal';
+import Link from 'next/link';
 
 // CMP-LND-LegalLayout — réplica fiel layout C024-C027 legal docs.
 // Hero (titulo + version-chip) + body 2 cols (TOC sticky + main sections) + contact CTA.

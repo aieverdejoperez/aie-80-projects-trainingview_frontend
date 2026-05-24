@@ -1,10 +1,7 @@
 // R012 SIKU Session Editor — fixtures + catálogos in-memory.
 // Cuando el backend esté listo, esto se sustituye por respuestas tipadas del contrato.
 
-import type {
-  AthleteOption,
-  SeasonOption,
-} from './calendar-types';
+import type { AthleteOption, SeasonOption } from './calendar-types';
 import type {
   ChatMessage,
   IntensityZoneProfile,
@@ -16,7 +13,12 @@ import type {
 
 // ─── Atletas / temporadas (subset coherente con calendar-mocks) ─────
 export const MOCK_ATHLETES: ReadonlyArray<AthleteOption> = [
-  { id: 'marti', name: 'Marti Verdejo Amengual', role: 'Atleta', avatarColor: 'oklch(62% 0.18 245)' },
+  {
+    id: 'marti',
+    name: 'Marti Verdejo Amengual',
+    role: 'Atleta',
+    avatarColor: 'oklch(62% 0.18 245)',
+  },
   { id: 'laia', name: 'Laia Roca', role: 'Atleta', avatarColor: 'oklch(64% 0.16 145)' },
   { id: 'nico', name: 'Nico Vidal', role: 'Atleta', avatarColor: 'oklch(66% 0.16 55)' },
 ];
@@ -109,7 +111,11 @@ export const INTENSITY_PROFILES: ReadonlyArray<IntensityZoneProfile> = [
 ];
 
 export const MATERIAL_PROFILES: ReadonlyArray<MaterialProfile> = [
-  { id: 'swim-default', label: 'Material Natación', items: ['Pull', 'Tabla', 'Aletas', 'Manopla', 'Bañador'] },
+  {
+    id: 'swim-default',
+    label: 'Material Natación',
+    items: ['Pull', 'Tabla', 'Aletas', 'Manopla', 'Bañador'],
+  },
   { id: 'swim-tech', label: 'Material Técnica', items: ['Snorkel', 'Tabla', 'Pull'] },
   { id: 'swim-race', label: 'Material Competición', items: ['Wetsuit', 'Gafas claras'] },
 ];
@@ -162,9 +168,33 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
             kind: 'info',
             prefix: 'Variación',
             children: [
-              { id: 'm1-1-var-a', level: 3, kind: 'exercise', text: '[1º-4º]', style: 'Estilos', zone: 'Z1', rest: { mode: 'd', value: "10''" } },
-              { id: 'm1-1-var-b', level: 3, kind: 'exercise', text: '[5º-10º]', style: 'Crol', zone: 'Z2', rest: { mode: 'd', value: "20''" } },
-              { id: 'm1-1-var-c', level: 3, kind: 'exercise', text: '[11º-12º]', style: 'Crol', zone: 'Z3', rest: { mode: 'd', value: "30''" } },
+              {
+                id: 'm1-1-var-a',
+                level: 3,
+                kind: 'exercise',
+                text: '[1º-4º]',
+                style: 'Estilos',
+                zone: 'Z1',
+                rest: { mode: 'd', value: "10''" },
+              },
+              {
+                id: 'm1-1-var-b',
+                level: 3,
+                kind: 'exercise',
+                text: '[5º-10º]',
+                style: 'Crol',
+                zone: 'Z2',
+                rest: { mode: 'd', value: "20''" },
+              },
+              {
+                id: 'm1-1-var-c',
+                level: 3,
+                kind: 'exercise',
+                text: '[11º-12º]',
+                style: 'Crol',
+                zone: 'Z3',
+                rest: { mode: 'd', value: "30''" },
+              },
             ],
           },
         ],
@@ -195,7 +225,17 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
             prefix: 'Variación',
             text: '1º BLOQUE',
             children: [
-              { id: 'm2-b1-1', level: 3, kind: 'exercise', multiplier: '4x', volume: '100m', style: 'Crol', zone: 'Z2', rest: { mode: 'd', value: "30''" }, pace: "1'40/100" },
+              {
+                id: 'm2-b1-1',
+                level: 3,
+                kind: 'exercise',
+                multiplier: '4x',
+                volume: '100m',
+                style: 'Crol',
+                zone: 'Z2',
+                rest: { mode: 'd', value: "30''" },
+                pace: "1'40/100",
+              },
               { id: 'm2-b1-2', level: 3, kind: 'exercise', volume: '50m', zone: 'Z0' },
             ],
           },
@@ -206,7 +246,17 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
             prefix: 'Variación',
             text: '2º BLOQUE',
             children: [
-              { id: 'm2-b2-1', level: 3, kind: 'exercise', multiplier: '4x', volume: '100m', style: 'Crol', zone: 'Z3', rest: { mode: 'd', value: "35''" }, pace: "1'35/100" },
+              {
+                id: 'm2-b2-1',
+                level: 3,
+                kind: 'exercise',
+                multiplier: '4x',
+                volume: '100m',
+                style: 'Crol',
+                zone: 'Z3',
+                rest: { mode: 'd', value: "35''" },
+                pace: "1'35/100",
+              },
               { id: 'm2-b2-2', level: 3, kind: 'exercise', volume: '50m', zone: 'Z0' },
             ],
           },
@@ -217,7 +267,17 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
             prefix: 'Variación',
             text: '3º BLOQUE',
             children: [
-              { id: 'm2-b3-1', level: 3, kind: 'exercise', multiplier: '4x', volume: '100m', style: 'Crol', zone: 'Z4', rest: { mode: 'd', value: "40''" }, pace: "1'30/100" },
+              {
+                id: 'm2-b3-1',
+                level: 3,
+                kind: 'exercise',
+                multiplier: '4x',
+                volume: '100m',
+                style: 'Crol',
+                zone: 'Z4',
+                rest: { mode: 'd', value: "40''" },
+                pace: "1'30/100",
+              },
               { id: 'm2-b3-2', level: 3, kind: 'exercise', volume: '50m', zone: 'Z0' },
             ],
           },
@@ -243,7 +303,13 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
         exerciseType: 'Suave',
         zone: 'Z0',
         children: [
-          { id: 'cd-1-note', level: 2, kind: 'info', prefix: 'Nota', text: 'Respiración controlada · recuperación completa' },
+          {
+            id: 'cd-1-note',
+            level: 2,
+            kind: 'info',
+            prefix: 'Nota',
+            text: 'Respiración controlada · recuperación completa',
+          },
         ],
       },
     ],
@@ -277,8 +343,7 @@ export const INITIAL_CHAT: ReadonlyArray<ChatMessage> = [
     id: 'm1',
     author: 'user',
     time: '09:12',
-    text:
-      '¿Puedes crear esta sesión de natación?\n• Calentamiento: 800m (200crol/100pies/100pull)\n• 12×100m\n  · Impares Estilos / Pares Crol\n  · 1-4 Z1 d./10″\n  · 5-10 Z2 d./20″\n  · 11-12 Z3 d./30″\n• 3× Bloques · descanso 1′\n  · 4×100m crol · d./30, 35, 40\n  · 1º a 1\'40 / 2º a 1\'35 / 3º a 1\'30\n  · 50m suave\n• 200m vuelta a la calma',
+    text: "¿Puedes crear esta sesión de natación?\n• Calentamiento: 800m (200crol/100pies/100pull)\n• 12×100m\n  · Impares Estilos / Pares Crol\n  · 1-4 Z1 d./10″\n  · 5-10 Z2 d./20″\n  · 11-12 Z3 d./30″\n• 3× Bloques · descanso 1′\n  · 4×100m crol · d./30, 35, 40\n  · 1º a 1'40 / 2º a 1'35 / 3º a 1'30\n  · 50m suave\n• 200m vuelta a la calma",
   },
   {
     id: 'm2',

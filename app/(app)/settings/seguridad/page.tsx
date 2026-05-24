@@ -1,6 +1,6 @@
-import type { Metadata } from 'next';
 import { PasswordChangeForm } from '@/components/settings/password-change-form';
 import { SettingsSectionHeader } from '@/components/settings/settings-shell';
+import type { Metadata } from 'next';
 
 // PAGE-R24.C02-settings-seguridad — cambio contraseña + 2FA + sesiones + security events.
 // Compromiso Pedro+Martí Daily 2026-05-05 §2.23 → entregable 2026-05-06.

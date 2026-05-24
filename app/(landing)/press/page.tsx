@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { PRESS_ASSETS, PRESS_BOILERPLATE, QUICK_FACTS } from '@/lib/data/company';
+import { useState } from 'react';
 
 // PAGE-R001.C022-press-kit — réplica fiel del Figma 8455:18.
 
@@ -68,16 +68,22 @@ export default function PressPage() {
                 data-component-id="CMP-LND-PressAssetRow"
               >
                 <div className="flex items-start gap-[16px]">
-                  <span className="text-[28px]" aria-hidden="true">{a.emoji}</span>
+                  <span className="text-[28px]" aria-hidden="true">
+                    {a.emoji}
+                  </span>
                   <div className="flex flex-col gap-[2px]">
-                    <span className="text-[15px] font-bold text-[var(--color-primary)]">{a.title}</span>
+                    <span className="text-[15px] font-bold text-[var(--color-primary)]">
+                      {a.title}
+                    </span>
                     <span className="text-[12px] text-[var(--color-text-muted)]">{a.desc}</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   className="flex h-[36px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-[12px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
-                  onClick={() => alert('Descarga signed URL pendiente — POST /api/v1/press/assets/[id]')}
+                  onClick={() =>
+                    alert('Descarga signed URL pendiente — POST /api/v1/press/assets/[id]')
+                  }
                 >
                   ↓ Descargar
                 </button>
@@ -87,7 +93,10 @@ export default function PressPage() {
         </section>
 
         <section className="flex justify-center bg-[var(--color-surface)] px-[80px] py-[80px]">
-          <div className="flex w-[1080px] flex-col gap-[20px]" data-component-id="CMP-LND-BoilerplateBlock">
+          <div
+            className="flex w-[1080px] flex-col gap-[20px]"
+            data-component-id="CMP-LND-BoilerplateBlock"
+          >
             <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold text-[var(--color-primary)]">
               Boilerplate corporativo
             </h2>

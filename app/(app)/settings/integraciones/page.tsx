@@ -12,9 +12,7 @@ export default function Page() {
       subtitle="Garmin, Strava, Polar, Wahoo, Apple Health, Google Calendar."
       icon="plug"
       phase="Fase 5"
-      artifacts={[
-        'PAGE-R050-Integrations',
-      ]}
+      artifacts={['PAGE-R050-Integrations']}
     />
   );
 }

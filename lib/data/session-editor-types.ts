@@ -39,13 +39,7 @@ export interface MaterialProfile {
 // BLOQUES DE LA SESIÓN
 // ─────────────────────────────────────────────────────────────
 
-export type BlockKind =
-  | 'warmup'
-  | 'mainset'
-  | 'block'
-  | 'cooldown'
-  | 'rest'
-  | 'notes';
+export type BlockKind = 'warmup' | 'mainset' | 'block' | 'cooldown' | 'rest' | 'notes';
 
 export interface SeriesStep {
   id: string;
@@ -94,17 +88,17 @@ export interface V6ExerciseNode {
   level: V6Level;
   kind: V6NodeKind;
   // Campos tipo exercise (V6 §4 · orden vinculante)
-  multiplier?: string;            // "8x", "3x", "2x"
-  volume?: string;                // "100m", "30''", "45'"
-  style?: string;                 // "Crol", "Esp+PB", "PiesCrol+Tab", "Estilos"
-  exerciseType?: V6ExerciseType;  // Tec / Suave / Prog / Sprint
-  zone?: string;                  // "Z1" .. "Z5", "Z2-Z4", "Z1a", "Z3b"
+  multiplier?: string; // "8x", "3x", "2x"
+  volume?: string; // "100m", "30''", "45'"
+  style?: string; // "Crol", "Esp+PB", "PiesCrol+Tab", "Estilos"
+  exerciseType?: V6ExerciseType; // Tec / Suave / Prog / Sprint
+  zone?: string; // "Z1" .. "Z5", "Z2-Z4", "Z1a", "Z3b"
   material?: ReadonlyArray<string>; // ['PB','Pal'] · ['Tab','Alet']
-  rest?: { mode: V6RestMode; value: string };  // d./30'' · c./1'30''
-  pace?: string;                  // "1:35/100"
+  rest?: { mode: V6RestMode; value: string }; // d./30'' · c./1'30''
+  pace?: string; // "1:35/100"
   // Campos tipo info
   prefix?: V6InfoPrefix;
-  text?: string;                  // contenido del info ("(2 Crol / 2 Esp / ...)", "[1º-4º | Z2 | Crol]")
+  text?: string; // contenido del info ("(2 Crol / 2 Esp / ...)", "[1º-4º | Z2 | Crol]")
   // Hijos (cualquier nivel hasta 5)
   children?: ReadonlyArray<V6ExerciseNode>;
 }
@@ -130,7 +124,11 @@ export interface SessionBlock {
   preview?: {
     title: string;
     subtitle?: string;
-    bars?: ReadonlyArray<{ label: string; value: number; tone?: 'primary' | 'accent' | 'warn' | 'training' }>;
+    bars?: ReadonlyArray<{
+      label: string;
+      value: number;
+      tone?: 'primary' | 'accent' | 'warn' | 'training';
+    }>;
   };
   duration_min?: number;
   distance_m?: number;

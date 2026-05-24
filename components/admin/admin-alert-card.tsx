@@ -1,9 +1,9 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
+import type { AdminDashboardAlertSeverity } from '@/features/admin/api/contracts/dashboard.contract';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Icon } from '@/components/ui/icon';
-import type { AdminDashboardAlertSeverity } from '@/lib/api/contracts/admin-dashboard.contract';
 
 // CMP-R025.C01-AlertCard — alert con severity badge + countdown opcional + drill-down click.
 
@@ -15,7 +15,13 @@ interface AdminAlertCardProps {
   href: string;
 }
 
-export function AdminAlertCard({ id, severity, title, countdownSeconds, href }: AdminAlertCardProps) {
+export function AdminAlertCard({
+  id,
+  severity,
+  title,
+  countdownSeconds,
+  href,
+}: AdminAlertCardProps) {
   const [seconds, setSeconds] = useState(countdownSeconds);
 
   useEffect(() => {
@@ -78,10 +84,7 @@ export function AdminAlertCard({ id, severity, title, countdownSeconds, href }: 
   );
 }
 
-const SEVERITY_TONE: Record<
-  AdminDashboardAlertSeverity,
-  { color: string; icon: string }
-> = {
+const SEVERITY_TONE: Record<AdminDashboardAlertSeverity, { color: string; icon: string }> = {
   CRITICAL: { color: 'var(--color-primary-deep)', icon: 'privacy' },
   HIGH: { color: 'var(--color-primary)', icon: 'bell' },
   MEDIUM: { color: 'var(--color-accent)', icon: 'bell' },

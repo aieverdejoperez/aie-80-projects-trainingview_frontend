@@ -1,18 +1,18 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { AdminTotpInput } from '@/components/admin/admin-totp-input';
 import {
-  admin2FAVerifyRequest,
   Admin2FAVerifyRequestSchema,
+  admin2FAVerifyRequest,
   formatLockoutMessage,
-} from '@/lib/api/contracts/auth-admin.contract';
+} from '@/features/admin/api/contracts/auth-admin.contract';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
 import { cn } from '@/lib/utils/cn';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useId, useState } from 'react';
 
 // PAGE-R-admin.C002-2fa-verify — TOTP 6 dígitos · auto-advance · lockout 24h.
 // Step-up: ?stepUp=true viene de sesión global app principal sin re-pedir password.
@@ -148,8 +148,7 @@ export default function Admin2FAPage() {
           </p>
           {process.env.NODE_ENV !== 'production' && (
             <p className="mt-2 rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2.5 py-1.5 font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
-              Dev · code TOTP:{' '}
-              <strong className="text-[color:var(--color-text)]">123456</strong>
+              Dev · code TOTP: <strong className="text-[color:var(--color-text)]">123456</strong>
             </p>
           )}
         </div>

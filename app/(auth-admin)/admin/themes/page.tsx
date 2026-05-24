@@ -1,19 +1,27 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type ThemeAdminEntry,
   fetchThemesAdmin,
   patchTheme,
-} from '@/lib/api/contracts/admin-product-config.contract';
+} from '@/features/admin/api/contracts/product-config.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C10-themes — Editor 19 themes brand · WCAG AA validator · A/B activation por cohorte.
 
-const CATEGORIES = ['signature', 'data', 'athletic', 'nature', 'premium', 'nocturnal', 'minimal'] as const;
+const CATEGORIES = [
+  'signature',
+  'data',
+  'athletic',
+  'nature',
+  'premium',
+  'nocturnal',
+  'minimal',
+] as const;
 type Category = (typeof CATEGORIES)[number] | 'all';
 
 export default function AdminThemesPage() {
@@ -76,7 +84,11 @@ export default function AdminThemesPage() {
         <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C10-Summary">
           <Metric label="Themes totales" value={`${themes.length}`} />
           <Metric label="Activos" value={`${activeCount}`} />
-          <Metric label="WCAG AA fail" value={`${wcagFailCount}`} tone={wcagFailCount > 0 ? 'danger' : 'neutral'} />
+          <Metric
+            label="WCAG AA fail"
+            value={`${wcagFailCount}`}
+            tone={wcagFailCount > 0 ? 'danger' : 'neutral'}
+          />
           <Metric label="Cobertura adopción" value={`${totalAdoption.toFixed(0)}%`} />
         </div>
 
@@ -108,10 +120,7 @@ export default function AdminThemesPage() {
 
         <div className="grid grid-cols-[1fr_360px] gap-4">
           {/* Grid de themes */}
-          <div
-            className="grid grid-cols-3 gap-3"
-            data-component-id="CMP-R025.C10-ThemeGrid"
-          >
+          <div className="grid grid-cols-3 gap-3" data-component-id="CMP-R025.C10-ThemeGrid">
             {filtered.map((t) => (
               <button
                 key={t.id}
@@ -210,7 +219,10 @@ export default function AdminThemesPage() {
                       Primary
                     </span>
                     <div className="flex items-center gap-2">
-                      <div className="h-6 w-6 rounded ring-1 ring-[color:var(--color-border-soft)]" style={{ background: selected.primary }} />
+                      <div
+                        className="h-6 w-6 rounded ring-1 ring-[color:var(--color-border-soft)]"
+                        style={{ background: selected.primary }}
+                      />
                       <code className="font-mono text-[11px] tabular-nums">{selected.primary}</code>
                     </div>
                   </div>
@@ -219,7 +231,10 @@ export default function AdminThemesPage() {
                       Accent
                     </span>
                     <div className="flex items-center gap-2">
-                      <div className="h-6 w-6 rounded ring-1 ring-[color:var(--color-border-soft)]" style={{ background: selected.accent }} />
+                      <div
+                        className="h-6 w-6 rounded ring-1 ring-[color:var(--color-border-soft)]"
+                        style={{ background: selected.accent }}
+                      />
                       <code className="font-mono text-[11px] tabular-nums">{selected.accent}</code>
                     </div>
                   </div>
@@ -227,12 +242,17 @@ export default function AdminThemesPage() {
 
                 <div className="flex flex-col gap-1.5 rounded-md bg-[color:var(--color-surface-muted)] p-3">
                   <Row label="Categoría" value={selected.category} />
-                  <Row label="Estado" value={selected.isActive ? 'Activo (escogible)' : 'Inactivo'} />
+                  <Row
+                    label="Estado"
+                    value={selected.isActive ? 'Activo (escogible)' : 'Inactivo'}
+                  />
                   <Row label="A/B cohort" value={selected.abCohort ?? '—'} />
                   <Row label="Adopción" value={`${selected.adoptionPct}% usuarios`} />
                   <Row
                     label="WCAG AA"
-                    value={selected.wcagAaPass ? 'PASS contraste 4.5:1+' : 'FAIL contraste insuficiente'}
+                    value={
+                      selected.wcagAaPass ? 'PASS contraste 4.5:1+' : 'FAIL contraste insuficiente'
+                    }
                     tone={selected.wcagAaPass ? 'ok' : 'danger'}
                   />
                 </div>
@@ -261,13 +281,16 @@ export default function AdminThemesPage() {
                       ⚠ WCAG AA fail
                     </strong>
                     <p className="mt-1 leading-snug">
-                      Contraste insuficiente en pares text/bg críticos. Activar puede vulnerar accesibilidad legal.
+                      Contraste insuficiente en pares text/bg críticos. Activar puede vulnerar
+                      accesibilidad legal.
                     </p>
                   </div>
                 )}
               </>
             ) : (
-              <span className="text-[12px] text-[color:var(--color-text-muted)]">Selecciona un tema…</span>
+              <span className="text-[12px] text-[color:var(--color-text-muted)]">
+                Selecciona un tema…
+              </span>
             )}
           </aside>
         </div>

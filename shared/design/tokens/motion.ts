@@ -11,9 +11,9 @@ export const motionDuration = {
   slow: 400,
   /** Long expressive transitions (use sparingly). */
   expressive: 600,
-} as const
+} as const;
 
-export type MotionDuration = keyof typeof motionDuration
+export type MotionDuration = keyof typeof motionDuration;
 
 export const motionEasing = {
   /** Default UI easing — exponential ease-out. */
@@ -26,9 +26,9 @@ export const motionEasing = {
   accelerate: 'cubic-bezier(0.3, 0, 1, 1)',
   /** Linear — only for progress indicators. */
   linear: 'linear',
-} as const
+} as const;
 
-export type MotionEasing = keyof typeof motionEasing
+export type MotionEasing = keyof typeof motionEasing;
 
 /** Canonical CSS animation strings used by `.tv-*` classes in global.css. */
 export const motionPresets = {
@@ -37,4 +37,4 @@ export const motionPresets = {
   rowIn: `240ms ${motionEasing.standard} both`,
   barGrow: `380ms ${motionEasing.standard} both`,
   popIn: `180ms ${motionEasing.standard} both`,
-} as const
+} as const;

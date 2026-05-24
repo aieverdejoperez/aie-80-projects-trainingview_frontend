@@ -1,20 +1,20 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { PasswordStrengthMeter, evaluatePassword } from '@/components/auth/password-strength';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { PasswordField } from '@/components/ui/password-field';
-import { normalizeApiError } from '@/lib/api/api-error';
 import {
   ChangePasswordRequestSchema,
   changePasswordRequest,
-} from '@/lib/api/contracts/account.contract';
+} from '@/features/account/api/contracts';
+import { normalizeApiError } from '@/lib/api/api-error';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import type { z } from 'zod';
 import { SettingsCard } from './settings-shell';
 
 // CMP-R24.C02-PASSWORD-ChangeForm — cambio contraseña dentro del panel.

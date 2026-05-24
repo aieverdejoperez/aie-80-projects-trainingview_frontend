@@ -1,6 +1,6 @@
 // Mock fixture builder · 200 users con distribución realista (roles, planes, países, KYC, 2FA).
 
-import type { AdminUserListItem } from '@/lib/api/contracts/admin-users.contract';
+import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
 
 const FIRST_NAMES = [
   'Marta',

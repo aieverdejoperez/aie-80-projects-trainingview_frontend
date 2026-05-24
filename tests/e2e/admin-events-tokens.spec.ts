@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-15 · Events (R025.C18) + Tokens + Marketplace (R025.C19).
 
@@ -29,25 +29,19 @@ test.describe('R025 · EJ-15 Events (R025.C18)', () => {
 
   test('render · 5 eventos pending + métricas + detail', async ({ page }) => {
     await expect(page.locator('[data-component-id="CMP-R025.C18-Metrics"]')).toBeVisible();
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C18-EventItem-"]'),
-    ).toHaveCount(5);
+    await expect(page.locator('[data-component-id^="CMP-R025.C18-EventItem-"]')).toHaveCount(5);
     await expect(page.locator('[data-component-id="CMP-R025.C18-EventDetail"]')).toBeVisible();
     await expect(page.locator('[data-component-id="CMP-R025.C18-EventFacts"]')).toBeVisible();
   });
 
   test('high risk event · alert visible (evt-001 trail Ibiza)', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C18-EventItem-evt-001"]').click();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C18-RiskAlert"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C18-RiskAlert"]')).toBeVisible();
   });
 
   test('KYC pending · alert visible (evt-004 organizer KYC pending)', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C18-EventItem-evt-004"]').click();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C18-KycAlert"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-component-id="CMP-R025.C18-KycAlert"]')).toBeVisible();
   });
 
   test('approve flow · reason ≥20 chars unlocks confirm', async ({ page }) => {
@@ -75,25 +69,19 @@ test.describe('R025 · EJ-15 Tokens · Marketplace (R025.C19)', () => {
     await page.locator('[data-component-id="CMP-R025.C19-Tabs"]').waitFor({ timeout: 5000 });
   });
 
-  test('render tokens tab · supply + 8 holders + 5 transactions + 2 mints pending', async ({ page }) => {
+  test('render tokens tab · supply + 8 holders + 5 transactions + 2 mints pending', async ({
+    page,
+  }) => {
     await expect(page.locator('[data-component-id="CMP-R025.C19-TokensSupply"]')).toBeVisible();
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C19-Holder-"]'),
-    ).toHaveCount(8);
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C19-Tx-"]'),
-    ).toHaveCount(5);
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C19-MintItem-"]'),
-    ).toHaveCount(2);
+    await expect(page.locator('[data-component-id^="CMP-R025.C19-Holder-"]')).toHaveCount(8);
+    await expect(page.locator('[data-component-id^="CMP-R025.C19-Tx-"]')).toHaveCount(5);
+    await expect(page.locator('[data-component-id^="CMP-R025.C19-MintItem-"]')).toHaveCount(2);
   });
 
   test('search tx · filtro por hash', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C19-TxSearch"]').fill('0x9f8e');
     await expect
-      .poll(async () =>
-        page.locator('[data-component-id^="CMP-R025.C19-Tx-"]').count(),
-      )
+      .poll(async () => page.locator('[data-component-id^="CMP-R025.C19-Tx-"]').count())
       .toBeLessThan(5);
   });
 
@@ -107,15 +95,9 @@ test.describe('R025 · EJ-15 Tokens · Marketplace (R025.C19)', () => {
 
   test('switch tab marketplace · categorías + 4 productos pending', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C19-Tab-marketplace"]').click();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C19-MarketMetrics"]'),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C19-Category-"]'),
-    ).toHaveCount(5);
-    await expect(
-      page.locator('[data-component-id^="CMP-R025.C19-ProductItem-"]'),
-    ).toHaveCount(4);
+    await expect(page.locator('[data-component-id="CMP-R025.C19-MarketMetrics"]')).toBeVisible();
+    await expect(page.locator('[data-component-id^="CMP-R025.C19-Category-"]')).toHaveCount(5);
+    await expect(page.locator('[data-component-id^="CMP-R025.C19-ProductItem-"]')).toHaveCount(4);
   });
 
   test('marketplace product approve · reason flow', async ({ page }) => {
@@ -138,8 +120,8 @@ test.describe('R025 · EJ-15 Tokens · Marketplace (R025.C19)', () => {
   test('marketplace product mp-004 · open dispute alert', async ({ page }) => {
     await page.locator('[data-component-id="CMP-R025.C19-Tab-marketplace"]').click();
     await page.locator('[data-component-id="CMP-R025.C19-ProductItem-mp-004"]').click();
-    await expect(
-      page.locator('[data-component-id="CMP-R025.C19-ProductDetail"]'),
-    ).toContainText(/dispute/i);
+    await expect(page.locator('[data-component-id="CMP-R025.C19-ProductDetail"]')).toContainText(
+      /dispute/i,
+    );
   });
 });

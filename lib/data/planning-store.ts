@@ -4,9 +4,6 @@
 // Persistencia: localStorage (clave 'tv:planning:v1'). Cambio a backend = swap del setter
 // por API call tipada (lib/api/contracts/r013.contract.ts), nada más.
 
-import { addDays, differenceInDays, format, isAfter, parseISO } from 'date-fns';
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import type {
   Day,
   Macrocycle,
@@ -16,7 +13,10 @@ import type {
   PlanningMode,
   Session,
   Sport,
-} from '@/lib/api/contracts/r013.contract';
+} from '@/features/r013/api/contracts';
+import { addDays, differenceInDays, format, isAfter, parseISO } from 'date-fns';
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 const STORAGE_KEY = 'tv:planning:v1';
 
@@ -58,11 +58,7 @@ export interface PlanningState {
 
   // === MESOCYCLES ===
   addMesocycle: (macroId: string) => void;
-  updateMesocycle: (
-    macroId: string,
-    mesoId: string,
-    patch: Partial<Mesocycle>,
-  ) => void;
+  updateMesocycle: (macroId: string, mesoId: string, patch: Partial<Mesocycle>) => void;
   removeMesocycle: (macroId: string, mesoId: string) => void;
 
   // === MICROCYCLES ===
@@ -78,12 +74,7 @@ export interface PlanningState {
   // === DAYS ===
   // Límites canónicos: micro tiene mínimo 2 días y máximo 21 días.
   addDay: (macroId: string, mesoId: string, microId: string) => void;
-  removeDay: (
-    macroId: string,
-    mesoId: string,
-    microId: string,
-    dayId: string,
-  ) => void;
+  removeDay: (macroId: string, mesoId: string, microId: string, dayId: string) => void;
   updateDay: (
     macroId: string,
     mesoId: string,
@@ -93,12 +84,7 @@ export interface PlanningState {
   ) => void;
 
   // === SESSIONS ===
-  addSession: (
-    macroId: string,
-    mesoId: string,
-    microId: string,
-    dayId: string,
-  ) => void;
+  addSession: (macroId: string, mesoId: string, microId: string, dayId: string) => void;
   updateSession: (
     macroId: string,
     mesoId: string,
@@ -212,9 +198,10 @@ function rebuild(planning: Planning): Planning {
       });
 
       // Meso end: con micros → último micro · sin micros → declared
-      const mesoEnd = micros.length > 0
-        ? parseISO(micros[micros.length - 1]!.end_date)
-        : addDays(mesoStart, mesoDeclaredDuration);
+      const mesoEnd =
+        micros.length > 0
+          ? parseISO(micros[micros.length - 1]!.end_date)
+          : addDays(mesoStart, mesoDeclaredDuration);
 
       mesoCursor = addDays(mesoEnd, 1);
 
@@ -227,9 +214,10 @@ function rebuild(planning: Planning): Planning {
     });
 
     // Macro end: con mesos → último meso · sin mesos → declared
-    const macroEnd = mesos.length > 0
-      ? parseISO(mesos[mesos.length - 1]!.end_date)
-      : addDays(macroStart, macroDeclaredDuration);
+    const macroEnd =
+      mesos.length > 0
+        ? parseISO(mesos[mesos.length - 1]!.end_date)
+        : addDays(macroStart, macroDeclaredDuration);
 
     seasonCursor = addDays(macroEnd, 1);
 
@@ -243,9 +231,8 @@ function rebuild(planning: Planning): Planning {
 
   // Season end: solo se expande sobre lo declarado, nunca contrae
   const declaredSeasonEnd = parseISO(planning.end_date);
-  const childrenSeasonEnd = macros.length > 0
-    ? parseISO(macros[macros.length - 1]!.end_date)
-    : declaredSeasonEnd;
+  const childrenSeasonEnd =
+    macros.length > 0 ? parseISO(macros[macros.length - 1]!.end_date) : declaredSeasonEnd;
   const seasonEnd = isAfter(childrenSeasonEnd, declaredSeasonEnd)
     ? childrenSeasonEnd
     : declaredSeasonEnd;
@@ -324,16 +311,13 @@ export const usePlanningStore = create<PlanningState>()(
           // Si el planning renombrado es el activo, también actualizamos
           // `active.name` para reflejar el cambio en toda la UI sin tener
           // que recargar.
-          active:
-            s.active.id === planningId ? { ...s.active, name } : s.active,
+          active: s.active.id === planningId ? { ...s.active, name } : s.active,
           availablePlannings: s.availablePlannings.map((p) =>
             p.id === planningId ? { ...p, name } : p,
           ),
         })),
-      setSport: (sport) =>
-        set((s) => ({ active: { ...s.active, sport } })),
-      setMode: (mode) =>
-        set((s) => ({ active: { ...s.active, mode } })),
+      setSport: (sport) => set((s) => ({ active: { ...s.active, sport } })),
+      setMode: (mode) => set((s) => ({ active: { ...s.active, mode } })),
       setRange: (startISO, endISO) =>
         set((s) => ({
           active: rebuild({
@@ -371,9 +355,7 @@ export const usePlanningStore = create<PlanningState>()(
         set((s) => ({
           active: rebuild({
             ...s.active,
-            macrocycles: s.active.macrocycles.map((m) =>
-              m.id === id ? { ...m, ...patch } : m,
-            ),
+            macrocycles: s.active.macrocycles.map((m) => (m.id === id ? { ...m, ...patch } : m)),
           }),
         })),
 
@@ -510,9 +492,7 @@ export const usePlanningStore = create<PlanningState>()(
                   if (meso.id !== mesoId) return meso;
                   return {
                     ...meso,
-                    microcycles: meso.microcycles.filter(
-                      (micro) => micro.id !== microId,
-                    ),
+                    microcycles: meso.microcycles.filter((micro) => micro.id !== microId),
                   };
                 }),
               };
@@ -536,9 +516,10 @@ export const usePlanningStore = create<PlanningState>()(
                       if (micro.id !== microId) return micro;
                       // Cap superior: 21 días por microciclo
                       if (micro.days.length >= 21) return micro;
-                      const lastDate = micro.days.length > 0
-                        ? parseISO(micro.days[micro.days.length - 1]!.date)
-                        : parseISO(micro.start_date);
+                      const lastDate =
+                        micro.days.length > 0
+                          ? parseISO(micro.days[micro.days.length - 1]!.date)
+                          : parseISO(micro.start_date);
                       const newDate = addDays(lastDate, 1);
                       return {
                         ...micro,
@@ -585,9 +566,8 @@ export const usePlanningStore = create<PlanningState>()(
                         ...day,
                         date: isoDate(addDays(start, idx)),
                       }));
-                      const newEnd = reseq.length > 0
-                        ? reseq[reseq.length - 1]!.date
-                        : micro.start_date;
+                      const newEnd =
+                        reseq.length > 0 ? reseq[reseq.length - 1]!.date : micro.start_date;
                       return {
                         ...micro,
                         end_date: newEnd,
@@ -723,9 +703,7 @@ export const usePlanningStore = create<PlanningState>()(
                           if (day.id !== dayId) return day;
                           return {
                             ...day,
-                            sessions: day.sessions.filter(
-                              (sess) => sess.id !== sessionId,
-                            ),
+                            sessions: day.sessions.filter((sess) => sess.id !== sessionId),
                           };
                         }),
                       };

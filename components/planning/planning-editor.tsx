@@ -4,6 +4,24 @@
 // CRUD jerárquico macro→meso→micro. Tres columnas con drill-in jerárquico.
 // Estado vive en `usePlanningStore` (lib/data/planning-store.ts).
 
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import type { MesoType, MicroFocus } from '@/features/r013/api/contracts';
+import {
+  macroColor as macroPaletteColor,
+  softColor as macroSoftColor,
+  mesoColor as mesoPaletteColor,
+  microColor as microPaletteColor,
+} from '@/lib/data/planning-colors';
+import { usePlanningStore } from '@/lib/data/planning-store';
+import { cn } from '@/lib/utils/cn';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
@@ -17,28 +35,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  type MesoType,
-  type MicroFocus,
-} from '@/lib/api/contracts/r013.contract';
-import {
-  macroColor as macroPaletteColor,
-  mesoColor as mesoPaletteColor,
-  microColor as microPaletteColor,
-  softColor as macroSoftColor,
-} from '@/lib/data/planning-colors';
-import { usePlanningStore } from '@/lib/data/planning-store';
-import { cn } from '@/lib/utils/cn';
 import { MicroDayBoard } from './micro-day-board';
 import { PanelDragHandle } from './reorderable-panel';
 
@@ -116,10 +112,7 @@ export function PlanningEditor() {
   }, [selectedMacro, selectedMesoId, selectMeso]);
 
   const selectedMesoIdx = useMemo(
-    () =>
-      selectedMacro
-        ? selectedMacro.mesocycles.findIndex((m) => m.id === selectedMesoId)
-        : -1,
+    () => (selectedMacro ? selectedMacro.mesocycles.findIndex((m) => m.id === selectedMesoId) : -1),
     [selectedMacro, selectedMesoId],
   );
   const selectedMeso = useMemo(
@@ -141,8 +134,7 @@ export function PlanningEditor() {
 
   const totalMeso = macrocycles.reduce((acc, m) => acc + m.mesocycles.length, 0);
   const totalMicro = macrocycles.reduce(
-    (acc, m) =>
-      acc + m.mesocycles.reduce((a, ms) => a + ms.microcycles.length, 0),
+    (acc, m) => acc + m.mesocycles.reduce((a, ms) => a + ms.microcycles.length, 0),
     0,
   );
 
@@ -162,18 +154,24 @@ export function PlanningEditor() {
           Editor de periodización
         </h3>
         <span className="text-[11px] leading-none tabular-nums text-[color:var(--color-text-muted)]">
-          <strong className="font-semibold text-[color:var(--color-text)]">{macrocycles.length}</strong> macro
+          <strong className="font-semibold text-[color:var(--color-text)]">
+            {macrocycles.length}
+          </strong>{' '}
+          macro
           <span className="mx-1.5 text-[color:var(--color-border)]">·</span>
           <strong className="font-semibold text-[color:var(--color-text)]">{totalMeso}</strong> meso
           <span className="mx-1.5 text-[color:var(--color-border)]">·</span>
-          <strong className="font-semibold text-[color:var(--color-text)]">{totalMicro}</strong> micro
+          <strong className="font-semibold text-[color:var(--color-text)]">{totalMicro}</strong>{' '}
+          micro
         </span>
         <button
           type="button"
           onClick={() => setCollapsed((c) => !c)}
           aria-expanded={!collapsed}
           aria-controls="planning-editor-body"
-          aria-label={collapsed ? 'Expandir editor de periodización' : 'Colapsar editor de periodización'}
+          aria-label={
+            collapsed ? 'Expandir editor de periodización' : 'Colapsar editor de periodización'
+          }
           title={collapsed ? 'Expandir' : 'Colapsar'}
           className="ml-auto inline-flex h-6 w-6 items-center justify-center rounded text-[color:var(--color-text-muted)] outline-none transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
         >
@@ -188,380 +186,354 @@ export function PlanningEditor() {
       </header>
 
       {!collapsed && (
-      <div id="planning-editor-body">
-      <div
-        className={cn(
-          'grid grid-cols-1 gap-0',
-          showDaysColumn ? 'md:grid-cols-4' : 'md:grid-cols-3',
-        )}
-      >
-        {/* Columna 1: Macrociclos */}
-        <Column
-          title="Macrociclos"
-          empty={
-            macrocycles.length === 0
-              ? 'Empieza creando tu primer macrociclo. Define el bloque temporal y los objetivos.'
-              : null
-          }
-          emptyAction={
-            macrocycles.length === 0 ? (
-              <Button size="sm" variant="primary" onClick={addMacrocycle}>
-                <Plus className="h-3.5 w-3.5" /> Crear macrociclo
-              </Button>
-            ) : null
-          }
-          headerAction={
-            <Button size="sm" variant="secondary" onClick={addMacrocycle}>
-              <Plus className="h-3.5 w-3.5" /> Macro
-            </Button>
-          }
-        >
-          {macrocycles.map((macro, macroIdx) => (
-            <CycleRow
-              key={macro.id}
-              selected={macro.id === selectedMacroId}
-              onSelect={() => selectMacro(macro.id)}
-              onRename={(name) => updateMacrocycle(macro.id, { name })}
-              dotColor={macroPaletteColor(macroIdx)}
-              ringColor={macroSoftColor(macroIdx)}
-              title={macro.name}
-              meta={formatRange(macro.start_date, macro.end_date)}
-              onRemove={() => {
-                if (confirm(`¿Eliminar macrociclo «${macro.name}»?`)) {
-                  removeMacrocycle(macro.id);
-                }
-              }}
-            />
-          ))}
-        </Column>
-
-        {/* Columna 2: Mesociclos */}
-        <Column
-          title="Mesociclos"
-          empty={
-            !selectedMacro
-              ? 'Selecciona un macrociclo'
-              : selectedMacro.mesocycles.length === 0
-                ? 'Sin mesociclos en este macro'
-                : null
-          }
-          headerAction={
-            selectedMacro ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => addMesocycle(selectedMacro.id)}
-              >
-                <Plus className="h-3.5 w-3.5" /> Meso
-              </Button>
-            ) : null
-          }
-        >
-          {selectedMacro?.mesocycles.map((meso, mesoIdx) => (
-            <CycleRow
-              key={meso.id}
-              selected={meso.id === selectedMesoId}
-              onSelect={() => selectMeso(selectedMacro.id, meso.id)}
-              onRename={(name) =>
-                updateMesocycle(selectedMacro.id, meso.id, { name })
-              }
-              dotColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
-              ringColor={macroSoftColor(selectedMacroIdx)}
-              title={meso.name}
-              meta={formatRange(meso.start_date, meso.end_date)}
-              onRemove={() => {
-                if (confirm(`¿Eliminar mesociclo «${meso.name}»?`)) {
-                  removeMesocycle(selectedMacro.id, meso.id);
-                }
-              }}
-            />
-          ))}
-        </Column>
-
-        {/* Columna 3: Microciclos */}
-        <Column
-          title="Microciclos"
-          empty={
-            !selectedMeso
-              ? 'Selecciona un mesociclo'
-              : selectedMeso.microcycles.length === 0
-                ? 'Sin microciclos'
-                : null
-          }
-          headerAction={
-            selectedMacro && selectedMeso ? (
-              <div className="flex items-center gap-1.5">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
-                >
-                  <Plus className="h-3.5 w-3.5" /> Micro
-                </Button>
-                <DayToggle
-                  on={showDaysColumn}
-                  onToggle={() => setShowDaysColumn((v) => !v)}
-                />
-              </div>
-            ) : null
-          }
-        >
-          {selectedMeso?.microcycles.map((micro, microIdx) => {
-            const sessionCount = micro.days.reduce(
-              (acc, d) => acc + d.sessions.length,
-              0,
-            );
-            return (
-              <CycleRow
-                key={micro.id}
-                selected={micro.id === selectedMicroId}
-                onSelect={() =>
-                  selectMicro(
-                    selectedMacro!.id,
-                    selectedMeso!.id,
-                    selectedMicroId === micro.id ? null : micro.id,
-                  )
-                }
-                onRename={(name) =>
-                  updateMicrocycle(
-                    selectedMacro!.id,
-                    selectedMeso!.id,
-                    micro.id,
-                    { name },
-                  )
-                }
-                dotColor={microPaletteColor(
-                  selectedMacroIdx,
-                  selectedMesoIdx,
-                  microIdx,
-                )}
-                ringColor={macroSoftColor(selectedMacroIdx)}
-                title={micro.name}
-                meta={`${MICRO_FOCUS_LABELS[micro.focus]} · ${formatRange(
-                  micro.start_date,
-                  micro.end_date,
-                )}${sessionCount > 0 ? ` · ${sessionCount} ses.` : ''}`}
-                onRemove={() => {
-                  if (selectedMacro && confirm(`¿Eliminar microciclo «${micro.name}»?`)) {
-                    removeMicrocycle(selectedMacro.id, selectedMeso.id, micro.id);
-                  }
-                }}
-              />
-            );
-          })}
-        </Column>
-
-        {/* Columna 4: Días — visible solo cuando el toggle "D" está on */}
-        {showDaysColumn && (
-          <Column
-            title="Días"
-            empty={
-              !selectedMicro
-                ? 'Selecciona un microciclo'
-                : selectedMicro.days.length === 0
-                  ? 'Sin días'
-                  : null
-            }
-            headerAction={
-              selectedMacro && selectedMeso && selectedMicro ? (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={selectedMicro.days.length >= 21}
-                  onClick={() =>
-                    addDay(selectedMacro.id, selectedMeso.id, selectedMicro.id)
-                  }
-                  title={
-                    selectedMicro.days.length >= 21
-                      ? 'Máximo 21 días por microciclo'
-                      : 'Añadir día'
-                  }
-                >
-                  <Plus className="h-3.5 w-3.5" /> Día
-                </Button>
-              ) : null
-            }
+        <div id="planning-editor-body">
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-0',
+              showDaysColumn ? 'md:grid-cols-4' : 'md:grid-cols-3',
+            )}
           >
-            {selectedMicro?.days.map((day, idx) => {
-              const date = parseISO(day.date);
-              const dayLabel = format(date, "EEE d MMM", { locale: es });
-              const sessionsLabel =
-                day.sessions.length === 0
-                  ? 'Sin sesiones'
-                  : `${day.sessions.length} ${
-                      day.sessions.length === 1 ? 'sesión' : 'sesiones'
-                    }`;
-              const canRemove = selectedMicro.days.length > 2;
-              return (
+            {/* Columna 1: Macrociclos */}
+            <Column
+              title="Macrociclos"
+              empty={
+                macrocycles.length === 0
+                  ? 'Empieza creando tu primer macrociclo. Define el bloque temporal y los objetivos.'
+                  : null
+              }
+              emptyAction={
+                macrocycles.length === 0 ? (
+                  <Button size="sm" variant="primary" onClick={addMacrocycle}>
+                    <Plus className="h-3.5 w-3.5" /> Crear macrociclo
+                  </Button>
+                ) : null
+              }
+              headerAction={
+                <Button size="sm" variant="secondary" onClick={addMacrocycle}>
+                  <Plus className="h-3.5 w-3.5" /> Macro
+                </Button>
+              }
+            >
+              {macrocycles.map((macro, macroIdx) => (
                 <CycleRow
-                  key={day.id}
-                  selected={false}
-                  onSelect={() => undefined}
-                  dotColor={macroSoftColor(selectedMacroIdx)}
-                  ringColor={macroSoftColor(selectedMacroIdx)}
-                  title={`Día ${idx + 1} · ${dayLabel}`}
-                  meta={sessionsLabel}
+                  key={macro.id}
+                  selected={macro.id === selectedMacroId}
+                  onSelect={() => selectMacro(macro.id)}
+                  onRename={(name) => updateMacrocycle(macro.id, { name })}
+                  dotColor={macroPaletteColor(macroIdx)}
+                  ringColor={macroSoftColor(macroIdx)}
+                  title={macro.name}
+                  meta={formatRange(macro.start_date, macro.end_date)}
                   onRemove={() => {
-                    if (!canRemove) return;
-                    if (
-                      selectedMacro &&
-                      confirm(`¿Eliminar el día ${idx + 1} (${dayLabel})?`)
-                    ) {
-                      removeDay(
-                        selectedMacro.id,
-                        selectedMeso.id,
-                        selectedMicro.id,
-                        day.id,
-                      );
+                    if (confirm(`¿Eliminar macrociclo «${macro.name}»?`)) {
+                      removeMacrocycle(macro.id);
                     }
                   }}
-                  removable={canRemove}
                 />
-              );
-            })}
-          </Column>
-        )}
-      </div>
+              ))}
+            </Column>
 
-      {/* Detail panel */}
-      {selectedMacro && (
-        <section
-          key={`${selectedMacro.id}-${selectedMeso?.id ?? 'macro'}`}
-          className="tv-fade-up border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-5"
-        >
-          <div className="mb-4 flex items-center gap-1.5 text-[12px]">
-            <Target className="h-3.5 w-3.5 text-[color:var(--color-primary)]" />
-            <span className="font-semibold text-[color:var(--color-text-strong)]">
-              {selectedMacro.name}
-            </span>
-            {selectedMeso && (
-              <>
-                <ChevronRight className="h-3.5 w-3.5 text-[color:var(--color-text-faint)]" />
-                <span className="font-semibold text-[color:var(--color-accent)]">
-                  {selectedMeso.name}
-                </span>
-              </>
+            {/* Columna 2: Mesociclos */}
+            <Column
+              title="Mesociclos"
+              empty={
+                !selectedMacro
+                  ? 'Selecciona un macrociclo'
+                  : selectedMacro.mesocycles.length === 0
+                    ? 'Sin mesociclos en este macro'
+                    : null
+              }
+              headerAction={
+                selectedMacro ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => addMesocycle(selectedMacro.id)}
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Meso
+                  </Button>
+                ) : null
+              }
+            >
+              {selectedMacro?.mesocycles.map((meso, mesoIdx) => (
+                <CycleRow
+                  key={meso.id}
+                  selected={meso.id === selectedMesoId}
+                  onSelect={() => selectMeso(selectedMacro.id, meso.id)}
+                  onRename={(name) => updateMesocycle(selectedMacro.id, meso.id, { name })}
+                  dotColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
+                  ringColor={macroSoftColor(selectedMacroIdx)}
+                  title={meso.name}
+                  meta={formatRange(meso.start_date, meso.end_date)}
+                  onRemove={() => {
+                    if (confirm(`¿Eliminar mesociclo «${meso.name}»?`)) {
+                      removeMesocycle(selectedMacro.id, meso.id);
+                    }
+                  }}
+                />
+              ))}
+            </Column>
+
+            {/* Columna 3: Microciclos */}
+            <Column
+              title="Microciclos"
+              empty={
+                !selectedMeso
+                  ? 'Selecciona un mesociclo'
+                  : selectedMeso.microcycles.length === 0
+                    ? 'Sin microciclos'
+                    : null
+              }
+              headerAction={
+                selectedMacro && selectedMeso ? (
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Micro
+                    </Button>
+                    <DayToggle on={showDaysColumn} onToggle={() => setShowDaysColumn((v) => !v)} />
+                  </div>
+                ) : null
+              }
+            >
+              {selectedMeso?.microcycles.map((micro, microIdx) => {
+                const sessionCount = micro.days.reduce((acc, d) => acc + d.sessions.length, 0);
+                return (
+                  <CycleRow
+                    key={micro.id}
+                    selected={micro.id === selectedMicroId}
+                    onSelect={() =>
+                      selectMicro(
+                        selectedMacro!.id,
+                        selectedMeso!.id,
+                        selectedMicroId === micro.id ? null : micro.id,
+                      )
+                    }
+                    onRename={(name) =>
+                      updateMicrocycle(selectedMacro!.id, selectedMeso!.id, micro.id, { name })
+                    }
+                    dotColor={microPaletteColor(selectedMacroIdx, selectedMesoIdx, microIdx)}
+                    ringColor={macroSoftColor(selectedMacroIdx)}
+                    title={micro.name}
+                    meta={`${MICRO_FOCUS_LABELS[micro.focus]} · ${formatRange(
+                      micro.start_date,
+                      micro.end_date,
+                    )}${sessionCount > 0 ? ` · ${sessionCount} ses.` : ''}`}
+                    onRemove={() => {
+                      if (selectedMacro && confirm(`¿Eliminar microciclo «${micro.name}»?`)) {
+                        removeMicrocycle(selectedMacro.id, selectedMeso.id, micro.id);
+                      }
+                    }}
+                  />
+                );
+              })}
+            </Column>
+
+            {/* Columna 4: Días — visible solo cuando el toggle "D" está on */}
+            {showDaysColumn && (
+              <Column
+                title="Días"
+                empty={
+                  !selectedMicro
+                    ? 'Selecciona un microciclo'
+                    : selectedMicro.days.length === 0
+                      ? 'Sin días'
+                      : null
+                }
+                headerAction={
+                  selectedMacro && selectedMeso && selectedMicro ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={selectedMicro.days.length >= 21}
+                      onClick={() => addDay(selectedMacro.id, selectedMeso.id, selectedMicro.id)}
+                      title={
+                        selectedMicro.days.length >= 21
+                          ? 'Máximo 21 días por microciclo'
+                          : 'Añadir día'
+                      }
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Día
+                    </Button>
+                  ) : null
+                }
+              >
+                {selectedMicro?.days.map((day, idx) => {
+                  const date = parseISO(day.date);
+                  const dayLabel = format(date, 'EEE d MMM', { locale: es });
+                  const sessionsLabel =
+                    day.sessions.length === 0
+                      ? 'Sin sesiones'
+                      : `${day.sessions.length} ${
+                          day.sessions.length === 1 ? 'sesión' : 'sesiones'
+                        }`;
+                  const canRemove = selectedMicro.days.length > 2;
+                  return (
+                    <CycleRow
+                      key={day.id}
+                      selected={false}
+                      onSelect={() => undefined}
+                      dotColor={macroSoftColor(selectedMacroIdx)}
+                      ringColor={macroSoftColor(selectedMacroIdx)}
+                      title={`Día ${idx + 1} · ${dayLabel}`}
+                      meta={sessionsLabel}
+                      onRemove={() => {
+                        if (!canRemove) return;
+                        if (
+                          selectedMacro &&
+                          confirm(`¿Eliminar el día ${idx + 1} (${dayLabel})?`)
+                        ) {
+                          removeDay(selectedMacro.id, selectedMeso.id, selectedMicro.id, day.id);
+                        }
+                      }}
+                      removable={canRemove}
+                    />
+                  );
+                })}
+              </Column>
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field label="Nombre del macrociclo">
-              <Input
-                value={selectedMacro.name}
-                onChange={(e) =>
-                  updateMacrocycle(selectedMacro.id, { name: e.target.value })
-                }
-              />
-            </Field>
-            <Field label="Objetivos del macrociclo">
-              <Input
-                value={selectedMacro.objectives}
-                onChange={(e) =>
-                  updateMacrocycle(selectedMacro.id, {
-                    objectives: e.target.value,
-                  })
-                }
-                placeholder="Ej. preparar Cto. España junio"
-              />
-            </Field>
-            <Field
-              label="Inicio"
-              hint={`Temporada: ${planningStart} → ${planningEnd} (se expande si te sales)`}
+          {/* Detail panel */}
+          {selectedMacro && (
+            <section
+              key={`${selectedMacro.id}-${selectedMeso?.id ?? 'macro'}`}
+              className="tv-fade-up border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-5"
             >
-              <Input
-                type="date"
-                value={selectedMacro.start_date}
-                onChange={(e) =>
-                  updateMacrocycle(selectedMacro.id, { start_date: e.target.value })
-                }
-              />
-            </Field>
-            <Field label="Fin">
-              <Input
-                type="date"
-                value={selectedMacro.end_date}
-                onChange={(e) =>
-                  updateMacrocycle(selectedMacro.id, { end_date: e.target.value })
-                }
-              />
-            </Field>
-          </div>
+              <div className="mb-4 flex items-center gap-1.5 text-[12px]">
+                <Target className="h-3.5 w-3.5 text-[color:var(--color-primary)]" />
+                <span className="font-semibold text-[color:var(--color-text-strong)]">
+                  {selectedMacro.name}
+                </span>
+                {selectedMeso && (
+                  <>
+                    <ChevronRight className="h-3.5 w-3.5 text-[color:var(--color-text-faint)]" />
+                    <span className="font-semibold text-[color:var(--color-accent)]">
+                      {selectedMeso.name}
+                    </span>
+                  </>
+                )}
+              </div>
 
-          {selectedMeso && (
-            <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[color:var(--color-border-soft)] pt-4 md:grid-cols-2">
-              <Field label="Nombre del mesociclo">
-                <Input
-                  value={selectedMeso.name}
-                  onChange={(e) =>
-                    updateMesocycle(selectedMacro.id, selectedMeso.id, {
-                      name: e.target.value,
-                    })
-                  }
-                />
-              </Field>
-              <Field label="Tipo de mesociclo">
-                <Select
-                  value={selectedMeso.type}
-                  onValueChange={(value: string) =>
-                    updateMesocycle(selectedMacro.id, selectedMeso.id, {
-                      type: value as MesoType,
-                    })
-                  }
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <Field label="Nombre del macrociclo">
+                  <Input
+                    value={selectedMacro.name}
+                    onChange={(e) => updateMacrocycle(selectedMacro.id, { name: e.target.value })}
+                  />
+                </Field>
+                <Field label="Objetivos del macrociclo">
+                  <Input
+                    value={selectedMacro.objectives}
+                    onChange={(e) =>
+                      updateMacrocycle(selectedMacro.id, {
+                        objectives: e.target.value,
+                      })
+                    }
+                    placeholder="Ej. preparar Cto. España junio"
+                  />
+                </Field>
+                <Field
+                  label="Inicio"
+                  hint={`Temporada: ${planningStart} → ${planningEnd} (se expande si te sales)`}
                 >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(MESO_TYPE_LABELS) as MesoType[]).map((t) => (
-                      <SelectItem key={t} value={t}>
-                        {MESO_TYPE_LABELS[t]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field
-                label="Inicio meso"
-                hint={`Macro: ${selectedMacro.start_date} → ${selectedMacro.end_date} (se expande si te sales)`}
-              >
-                <Input
-                  type="date"
-                  value={selectedMeso.start_date}
-                  onChange={(e) =>
-                    updateMesocycle(selectedMacro.id, selectedMeso.id, {
-                      start_date: e.target.value,
-                    })
-                  }
-                />
-              </Field>
-              <Field label="Fin meso">
-                <Input
-                  type="date"
-                  value={selectedMeso.end_date}
-                  onChange={(e) =>
-                    updateMesocycle(selectedMacro.id, selectedMeso.id, {
-                      end_date: e.target.value,
-                    })
-                  }
-                />
-              </Field>
-            </div>
-          )}
+                  <Input
+                    type="date"
+                    value={selectedMacro.start_date}
+                    onChange={(e) =>
+                      updateMacrocycle(selectedMacro.id, { start_date: e.target.value })
+                    }
+                  />
+                </Field>
+                <Field label="Fin">
+                  <Input
+                    type="date"
+                    value={selectedMacro.end_date}
+                    onChange={(e) =>
+                      updateMacrocycle(selectedMacro.id, { end_date: e.target.value })
+                    }
+                  />
+                </Field>
+              </div>
 
-          {/* Micro day board: aparece al hacer click en un micro */}
-          {selectedMacro && selectedMeso && selectedMicro && (
-            <div className="mt-5 border-t border-[color:var(--color-border-soft)] pt-5">
-              <MicroDayBoard
-                macro={selectedMacro}
-                meso={selectedMeso}
-                micro={selectedMicro}
-                onClose={() => selectMicro(selectedMacro.id, selectedMeso.id, null)}
-              />
-            </div>
+              {selectedMeso && (
+                <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[color:var(--color-border-soft)] pt-4 md:grid-cols-2">
+                  <Field label="Nombre del mesociclo">
+                    <Input
+                      value={selectedMeso.name}
+                      onChange={(e) =>
+                        updateMesocycle(selectedMacro.id, selectedMeso.id, {
+                          name: e.target.value,
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="Tipo de mesociclo">
+                    <Select
+                      value={selectedMeso.type}
+                      onValueChange={(value: string) =>
+                        updateMesocycle(selectedMacro.id, selectedMeso.id, {
+                          type: value as MesoType,
+                        })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.keys(MESO_TYPE_LABELS) as MesoType[]).map((t) => (
+                          <SelectItem key={t} value={t}>
+                            {MESO_TYPE_LABELS[t]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  <Field
+                    label="Inicio meso"
+                    hint={`Macro: ${selectedMacro.start_date} → ${selectedMacro.end_date} (se expande si te sales)`}
+                  >
+                    <Input
+                      type="date"
+                      value={selectedMeso.start_date}
+                      onChange={(e) =>
+                        updateMesocycle(selectedMacro.id, selectedMeso.id, {
+                          start_date: e.target.value,
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field label="Fin meso">
+                    <Input
+                      type="date"
+                      value={selectedMeso.end_date}
+                      onChange={(e) =>
+                        updateMesocycle(selectedMacro.id, selectedMeso.id, {
+                          end_date: e.target.value,
+                        })
+                      }
+                    />
+                  </Field>
+                </div>
+              )}
+
+              {/* Micro day board: aparece al hacer click en un micro */}
+              {selectedMacro && selectedMeso && selectedMicro && (
+                <div className="mt-5 border-t border-[color:var(--color-border-soft)] pt-5">
+                  <MicroDayBoard
+                    macro={selectedMacro}
+                    meso={selectedMeso}
+                    micro={selectedMicro}
+                    onClose={() => selectMicro(selectedMacro.id, selectedMeso.id, null)}
+                  />
+                </div>
+              )}
+            </section>
           )}
-        </section>
-      )}
-      </div>
+        </div>
       )}
     </div>
   );
@@ -671,7 +643,7 @@ function CycleRow({
       )}
       style={
         selected
-          ? { backgroundColor: ringColor, '--tw-ring-color': dotColor } as React.CSSProperties
+          ? ({ backgroundColor: ringColor, '--tw-ring-color': dotColor } as React.CSSProperties)
           : undefined
       }
     >
@@ -680,10 +652,7 @@ function CycleRow({
         onClick={editing ? undefined : onSelect}
         className="flex flex-1 items-center gap-2.5 text-left outline-none focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
       >
-        <CircleDot
-          className="h-3.5 w-3.5 shrink-0 transition-colors"
-          style={{ color: dotColor }}
-        />
+        <CircleDot className="h-3.5 w-3.5 shrink-0 transition-colors" style={{ color: dotColor }} />
         <div className="min-w-0 flex-1">
           {editing ? (
             <input

@@ -1,14 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminModerationAiScore } from '@/components/admin/admin-moderation-ai-score';
 import { AdminModerationDetail } from '@/components/admin/admin-moderation-detail';
 import { AdminModerationQueue } from '@/components/admin/admin-moderation-queue';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@/components/ui/icon';
-import { Button } from '@/shared/ui';
-import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import {
   type ModerationContentType,
   type ModerationDecision,
@@ -17,14 +12,24 @@ import {
   type ModerationSeverity,
   fetchModerationQueue,
   moderationDecide,
-} from '@/lib/api/contracts/admin-moderation.contract';
+} from '@/features/admin/api/contracts/moderation.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { Button } from '@/shared/ui';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C03-moderation — Cola moderación split-screen master-detail.
 // Shortcuts: j/k navegar · a aprobar · r eliminar · s sancionar warning · ? cheatsheet.
 
 const SEVERITY_OPTIONS: ModerationSeverity[] = ['critical', 'high', 'medium', 'low'];
-const CATEGORY_OPTIONS: ModerationContentType[] = ['review', 'post', 'chat_message', 'profile', 'exercise'];
+const CATEGORY_OPTIONS: ModerationContentType[] = [
+  'review',
+  'post',
+  'chat_message',
+  'profile',
+  'exercise',
+];
 
 export default function AdminModerationPage() {
   useRequirePermission('moderation.read');
@@ -157,7 +162,10 @@ export default function AdminModerationPage() {
         />
 
         {error && (
-          <div role="alert" className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px]">
+          <div
+            role="alert"
+            className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px]"
+          >
             {error}
             <Button
               type="button"
@@ -178,20 +186,13 @@ export default function AdminModerationPage() {
           data-component-id="CMP-R025.C03-SplitScreen"
         >
           <div className="border-r border-[color:var(--color-border-soft)]">
-            <AdminModerationQueue
-              items={items}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-            />
+            <AdminModerationQueue items={items} selectedId={selectedId} onSelect={setSelectedId} />
           </div>
 
           <div className="flex flex-col">
             <AdminModerationDetail item={selectedItem} />
             {selectedItem && (
-              <ActionsBar
-                onDecide={(d, reason) => void decide(d, reason)}
-                disabled={submitting}
-              />
+              <ActionsBar onDecide={(d, reason) => void decide(d, reason)} disabled={submitting} />
             )}
           </div>
 
@@ -221,10 +222,7 @@ interface FilterBarProps {
 
 function FilterBar({ filters, onChange, totalCount, loading }: FilterBarProps) {
   return (
-    <div
-      className="flex flex-wrap items-center gap-3"
-      data-component-id="CMP-R025.C03-FilterBar"
-    >
+    <div className="flex flex-wrap items-center gap-3" data-component-id="CMP-R025.C03-FilterBar">
       <select
         value={filters.category ?? ''}
         onChange={(e) =>
@@ -268,8 +266,7 @@ function FilterBar({ filters, onChange, totalCount, loading }: FilterBarProps) {
         onChange={(e) =>
           onChange({
             ...filters,
-            slaFilter:
-              (e.target.value || undefined) as 'breach' | 'warning' | 'ok' | undefined,
+            slaFilter: (e.target.value || undefined) as 'breach' | 'warning' | 'ok' | undefined,
           })
         }
         className="h-7 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11.5px]"

@@ -1,5 +1,22 @@
 'use client';
 
+import { Alert } from '@/components/ui/alert';
+import { Checkbox } from '@/components/ui/checkbox';
+import { PasswordField } from '@/components/ui/password-field';
+import { SocialButton, type SocialProvider } from '@/components/ui/social-button';
+import { type EmailStatus, checkEmailStatus } from '@/features/account/api/contracts';
+import {
+  type AuthInitialIntent,
+  type AuthValidatePromoResponse,
+  registerRequest,
+  ssoStartRequest,
+} from '@/features/auth/api/contracts';
+import { normalizeApiError } from '@/lib/api/api-error';
+import { useRegisterStore } from '@/lib/auth/register-store';
+import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
+import { useLocale } from '@/lib/i18n/provider';
+import { useDict } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils/cn';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Lock, Mail, User } from 'lucide-react';
 import Link from 'next/link';
@@ -7,23 +24,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Alert } from '@/components/ui/alert';
-import { Checkbox } from '@/components/ui/checkbox';
-import { PasswordField } from '@/components/ui/password-field';
-import { SocialButton, type SocialProvider } from '@/components/ui/social-button';
-import {
-  type AuthInitialIntent,
-  type AuthValidatePromoResponse,
-  registerRequest,
-  ssoStartRequest,
-} from '@/lib/api/contracts/auth.contract';
-import { normalizeApiError } from '@/lib/api/api-error';
-import { checkEmailStatus, type EmailStatus } from '@/lib/api/contracts/account.contract';
-import { useLocale } from '@/lib/i18n/provider';
-import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
-import { useDict } from '@/lib/i18n/provider';
-import { useRegisterStore } from '@/lib/auth/register-store';
-import { cn } from '@/lib/utils/cn';
 import { AuthSplitShell } from './auth-split-shell';
 import { PasswordStrengthMeter } from './password-strength';
 import { PromoToggle } from './promo-toggle';
@@ -36,7 +36,10 @@ import { PromoToggle } from './promo-toggle';
 
 type AppliedPromo = Extract<AuthValidatePromoResponse, { valid: true }>;
 
-const INTENTS: ReadonlyArray<{ value: AuthInitialIntent; key: 'intent_athlete' | 'intent_pro' | 'intent_business' }> = [
+const INTENTS: ReadonlyArray<{
+  value: AuthInitialIntent;
+  key: 'intent_athlete' | 'intent_pro' | 'intent_business';
+}> = [
   { value: 'athlete', key: 'intent_athlete' },
   { value: 'pro', key: 'intent_pro' },
   { value: 'business', key: 'intent_business' },
@@ -174,7 +177,11 @@ export function RegisterStep1() {
         }
       }
 
-      if (apiError.code === 'duplicate_email' || apiError.status === 409 || apiError.code === 'email_already_registered') {
+      if (
+        apiError.code === 'duplicate_email' ||
+        apiError.status === 409 ||
+        apiError.code === 'email_already_registered'
+      ) {
         if (emailStatus?.status === 'pending_verification') {
           router.push(`/register/verify?email=${encodeURIComponent(values.email)}`);
           return;
@@ -323,7 +330,10 @@ export function RegisterStep1() {
       >
         {/* NAME */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="reg-name" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+          <label
+            htmlFor="reg-name"
+            className="text-[12px] font-semibold text-[color:var(--color-text)]"
+          >
             Username
           </label>
           <div className="relative">
@@ -350,7 +360,11 @@ export function RegisterStep1() {
             />
           </div>
           {errors.username && (
-            <span id="reg-name-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+            <span
+              id="reg-name-error"
+              role="alert"
+              className="text-[11px] font-medium text-[color:var(--color-danger)]"
+            >
               Introduce un username válido.
             </span>
           )}
@@ -358,7 +372,10 @@ export function RegisterStep1() {
 
         {/* EMAIL — onBlur 3 estados · §2.2 SÍNTESIS */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="reg-email" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+          <label
+            htmlFor="reg-email"
+            className="text-[12px] font-semibold text-[color:var(--color-text)]"
+          >
             {t.step1.email_label}
           </label>
           <div className="relative">
@@ -406,12 +423,19 @@ export function RegisterStep1() {
             />
           </div>
           {errors.email && (
-            <span id="reg-email-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+            <span
+              id="reg-email-error"
+              role="alert"
+              className="text-[11px] font-medium text-[color:var(--color-danger)]"
+            >
               {t.step1.email_invalid}
             </span>
           )}
           {!errors.email && emailStatus?.status === 'available' && (
-            <span id="reg-email-status" className="text-[11px] font-medium text-[var(--color-success)]">
+            <span
+              id="reg-email-status"
+              className="text-[11px] font-medium text-[var(--color-success)]"
+            >
               Email disponible · puedes continuar.
             </span>
           )}
@@ -434,7 +458,10 @@ export function RegisterStep1() {
             </div>
           )}
           {!errors.email && emailStatus?.status === 'registered' && (
-            <span id="reg-email-status" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+            <span
+              id="reg-email-status"
+              className="text-[11px] font-medium text-[color:var(--color-danger)]"
+            >
               Este email ya tiene cuenta.{' '}
               <Link href="/login" className="font-semibold underline-offset-4 hover:underline">
                 Inicia sesión →
@@ -442,7 +469,10 @@ export function RegisterStep1() {
             </span>
           )}
           {emailStatus?.checking && (
-            <span id="reg-email-status" className="text-[11px] text-[color:var(--color-text-muted)]">
+            <span
+              id="reg-email-status"
+              className="text-[11px] text-[color:var(--color-text-muted)]"
+            >
               Comprobando…
             </span>
           )}
@@ -450,7 +480,10 @@ export function RegisterStep1() {
 
         {/* PASSWORD + STRENGTH METER */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="reg-password" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+          <label
+            htmlFor="reg-password"
+            className="text-[12px] font-semibold text-[color:var(--color-text)]"
+          >
             {t.step1.password_label}
           </label>
           <PasswordField
@@ -465,7 +498,11 @@ export function RegisterStep1() {
             {...register('password')}
           />
           {errors.password && (
-            <span id="reg-password-error" role="alert" className="text-[11px] font-medium text-[color:var(--color-danger)]">
+            <span
+              id="reg-password-error"
+              role="alert"
+              className="text-[11px] font-medium text-[color:var(--color-danger)]"
+            >
               {t.step1.password_min}
             </span>
           )}
@@ -474,7 +511,10 @@ export function RegisterStep1() {
 
         {/* PASSWORD CONFIRM */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="reg-password-confirm" className="text-[12px] font-semibold text-[color:var(--color-text)]">
+          <label
+            htmlFor="reg-password-confirm"
+            className="text-[12px] font-semibold text-[color:var(--color-text)]"
+          >
             {t.step1.password_confirm_label}
           </label>
           <PasswordField

@@ -22,12 +22,18 @@ function HeroLeft() {
   return (
     <div className="flex h-[488px] w-[640px] flex-col gap-[24px] motion-safe:tv-hero-entrance">
       <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-accent)] px-[12px] py-[4px]">
-        <span className="h-[8px] w-[8px] rounded-[4px] bg-[var(--color-training)]" aria-hidden="true" />
-        <span className="text-[12px] font-semibold text-[var(--color-primary-deep)]">SIKU AI · Beta abierta</span>
+        <span
+          className="h-[8px] w-[8px] rounded-[4px] bg-[var(--color-training)]"
+          aria-hidden="true"
+        />
+        <span className="text-[12px] font-semibold text-[var(--color-primary-deep)]">
+          SIKU AI · Beta abierta
+        </span>
       </span>
 
       <h1 className="font-[family-name:var(--font-display)] text-[56px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--color-primary)]">
-        Tu entrenamiento deportivo,<br />
+        Tu entrenamiento deportivo,
+        <br />
         inteligente y conectado.
       </h1>
 
@@ -51,7 +57,10 @@ function HeroLeft() {
         </Link>
       </div>
 
-      <ul className="flex items-center gap-[16px] pt-[8px] text-[13px] font-medium text-[var(--color-text-muted)]" aria-label="Garantías">
+      <ul
+        className="flex items-center gap-[16px] pt-[8px] text-[13px] font-medium text-[var(--color-text-muted)]"
+        aria-label="Garantías"
+      >
         <li>✓&nbsp;&nbsp;Sin tarjeta</li>
         <li>✓&nbsp;&nbsp;14 días Pro gratis</li>
         <li>✓&nbsp;&nbsp;Cancela cuando quieras</li>
@@ -71,13 +80,17 @@ function HeroRight() {
         <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-danger)]" />
         <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-warn)]" />
         <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-success)]" />
-        <span className="ml-1 text-[11px] font-medium text-[var(--color-text-faint)]">·&nbsp;&nbsp;app.trainingview.com/calendar</span>
+        <span className="ml-1 text-[11px] font-medium text-[var(--color-text-faint)]">
+          ·&nbsp;&nbsp;app.trainingview.com/calendar
+        </span>
       </div>
 
       <div className="flex h-[400px] w-[528px] flex-col gap-[16px] rounded-[var(--radius-lg)] bg-[var(--color-border-soft)] p-[20px]">
         <div className="flex items-center gap-[12px]">
           <span className="text-[13px] font-bold text-[var(--color-primary)]">Semana 14 · Abr</span>
-          <span className="text-[12px] text-[var(--color-text-muted)]">Volumen 8h 32min · TSS 412</span>
+          <span className="text-[12px] text-[var(--color-text-muted)]">
+            Volumen 8h 32min · TSS 412
+          </span>
         </div>
 
         <WeekCalendar />
