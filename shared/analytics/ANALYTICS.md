@@ -21,8 +21,8 @@ Contract for every interaction that produces a measurable signal. Strings are no
 | [`batch.ts`](./batch.ts) | Queue + flush. Flushes every 5 s, on `pagehide`, on `visibilitychange:hidden`, or when 200 events accumulate. |
 | [`types.ts`](./types.ts) | Shared payload + adapter types. |
 | [`adapters/debug.ts`](./adapters/debug.ts) | Console adapter used in dev. |
-| [`adapters/posthog.ts`](./adapters/) | Pending — PR #5b. |
-| [`adapters/ga4.ts`](./adapters/) | Pending — PR #5b. |
+| `adapters/posthog.ts` | Removed in TV-539 (dep `posthog-js` no instalada; analytics PostHog se reintroduce con ticket dedicado cuando PostHog vuelva a roadmap). |
+| `adapters/ga4.ts` | Pending — PR #5b. |
 
 ## How a Button emits
 
@@ -63,12 +63,14 @@ Register an adapter at app boot, typically in the root provider:
 
 ```ts
 import { registerAdapter } from '@/shared/analytics'
-import { posthogAdapter } from '@/shared/analytics/adapters/posthog'
+import { debugAdapter } from '@/shared/analytics/adapters/debug'
 
 if (typeof window !== 'undefined') {
-  registerAdapter(posthogAdapter)
+  registerAdapter(debugAdapter)
 }
 ```
+
+> El adapter de PostHog fue removido en TV-539. Cuando se reintroduzca, registrar siguiendo el mismo patrón.
 
 Adapter contract:
 

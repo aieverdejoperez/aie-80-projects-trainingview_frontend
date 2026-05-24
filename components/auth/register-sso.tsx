@@ -124,7 +124,13 @@ export function RegisterSsoFlow() {
     const minDelay = 1100;
     const startTime = Date.now();
 
-    ssoCallbackRequest({ provider, code, state, initial_intent: initialIntentParam ?? undefined })
+    ssoCallbackRequest({
+      provider,
+      code,
+      state,
+      intent: 'register',
+      initial_intent: initialIntentParam ?? undefined,
+    })
       .then((response) => {
         const elapsed = Date.now() - startTime;
         const remaining = Math.max(0, minDelay - elapsed);
@@ -145,8 +151,12 @@ export function RegisterSsoFlow() {
             setPhase({ kind: 'logged_in_redirect' });
             router.push('/inicio');
             router.refresh();
-          } else {
+          } else if (response.status === 'error') {
             setPhase({ kind: 'error', reason: response.reason });
+          } else {
+            // status === 'no_account' (defensive: con intent='register' el backend
+            // no debería devolverlo, pero el contract lo declara como posibilidad).
+            setPhase({ kind: 'error', reason: 'oauth_failed' });
           }
         }, remaining);
       })

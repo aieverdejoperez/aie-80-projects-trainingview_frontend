@@ -238,15 +238,15 @@ const MONTHS_ES_SHORT = [
 ] as const;
 
 export function shortWeekday(date: Date): string {
-  return SHORT_WEEKDAYS_ES[date.getDay()];
+  return SHORT_WEEKDAYS_ES[date.getDay()] ?? '';
 }
 
 export function longWeekday(date: Date): string {
-  return LONG_WEEKDAYS_ES[date.getDay()];
+  return LONG_WEEKDAYS_ES[date.getDay()] ?? '';
 }
 
 export function monthName(date: Date, short = false): string {
-  return short ? MONTHS_ES_SHORT[date.getMonth()] : MONTHS_ES[date.getMonth()];
+  return (short ? MONTHS_ES_SHORT[date.getMonth()] : MONTHS_ES[date.getMonth()]) ?? '';
 }
 
 export function isoDate(d: Date): string {
@@ -255,6 +255,9 @@ export function isoDate(d: Date): string {
 
 export function parseISODate(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
+  if (y === undefined || m === undefined || d === undefined) {
+    return new Date(NaN);
+  }
   return new Date(y, m - 1, d);
 }
 
@@ -345,5 +348,5 @@ export function formatTotalsHours(min: number): string {
 
 export function dayKey(d: Date): 'L' | 'M' | 'X' | 'J' | 'V' | 'S' | 'D' {
   const i = d.getDay();
-  return (['D', 'L', 'M', 'X', 'J', 'V', 'S'] as const)[i];
+  return (['D', 'L', 'M', 'X', 'J', 'V', 'S'] as const)[i] ?? 'L';
 }

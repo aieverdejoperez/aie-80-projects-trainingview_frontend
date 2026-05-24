@@ -376,6 +376,7 @@ export function PlanningEditor() {
                       key={day.id}
                       selected={false}
                       onSelect={() => undefined}
+                      onRename={() => undefined}
                       dotColor={macroSoftColor(selectedMacroIdx)}
                       ringColor={macroSoftColor(selectedMacroIdx)}
                       title={`Día ${idx + 1} · ${dayLabel}`}
@@ -384,6 +385,7 @@ export function PlanningEditor() {
                         if (!canRemove) return;
                         if (
                           selectedMacro &&
+                          selectedMeso &&
                           confirm(`¿Eliminar el día ${idx + 1} (${dayLabel})?`)
                         ) {
                           removeDay(selectedMacro.id, selectedMeso.id, selectedMicro.id, day.id);

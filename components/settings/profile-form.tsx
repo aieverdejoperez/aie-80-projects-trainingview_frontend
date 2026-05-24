@@ -189,7 +189,7 @@ export function ProfileForm() {
 
   const initials =
     (profile.first_name?.[0] ?? '') + (profile.last_name?.[0] ?? '') ||
-    profile.email[0].toUpperCase();
+    (profile.email[0]?.toUpperCase() ?? '?');
   const accessUsername =
     authUser?.username?.trim() || authUser?.display_name?.trim() || profile.handle || 'Usuario';
 

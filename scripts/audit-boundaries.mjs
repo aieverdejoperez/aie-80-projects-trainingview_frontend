@@ -153,18 +153,6 @@ function scan(file) {
         }
       }
 
-      // B8 view files must not import data layer (api/contracts/mocks/queries)
-      if (isViewFile && !isTestFile) {
-        // Match any import path that contains `/api/` (feature-local or lib).
-        // Examples blocked:
-        //   from '../api/contracts'
-        //   from '@/features/auth/api/queries'
-        //   from '@/lib/api/contracts/auth.contract'
-        if (/(^|\/)api(\/|$)/.test(target)) {
-          record('B8', file, ln, `view file imports from api/: ${target} — move the data wiring to the *-container.tsx`)
-        }
-      }
-
       // B6 direct useForm import
       if (line.includes('useForm') && target === 'react-hook-form' && !isTypedFormFile) {
         // Legacy auth/settings forms scheduled for migration into

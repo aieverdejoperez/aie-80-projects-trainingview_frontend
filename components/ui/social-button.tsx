@@ -2,6 +2,7 @@
 
 import { cn } from '@/lib/utils/cn';
 import type { ButtonHTMLAttributes } from 'react';
+import type React from 'react';
 
 export type SocialProvider = 'google' | 'apple' | 'microsoft';
 
@@ -30,7 +31,7 @@ export function SocialButton({ provider, className, children, ...props }: Social
   );
 }
 
-const ICONS: Record<SocialProvider, () => JSX.Element> = {
+const ICONS: Record<SocialProvider, () => React.JSX.Element> = {
   google: GoogleIcon,
   apple: AppleIcon,
   microsoft: MicrosoftIcon,

@@ -402,7 +402,7 @@ export function getSessionsForRange(
   let cursor = monday;
   let weekIdx = 0;
   while (cursor <= end) {
-    const pattern = WEEK_PATTERN[weekIdx % WEEK_PATTERN.length];
+    const pattern = WEEK_PATTERN[weekIdx % WEEK_PATTERN.length] ?? [];
     pattern.forEach((daySessions, dayOffset) => {
       const date = addDays(cursor, dayOffset);
       daySessions.forEach((seed, sIdx) => {
@@ -428,14 +428,14 @@ export function getWeekSummary(weekStart: Date): CalendarWeekSummary {
     (weekStart.getTime() - startOfWeek(new Date()).getTime()) / (7 * 24 * 60 * 60 * 1000),
   );
   const safeIdx = ((weekIdx % WEEK_PATTERN.length) + WEEK_PATTERN.length) % WEEK_PATTERN.length;
-  const pattern = WEEK_PATTERN[safeIdx];
+  const pattern = WEEK_PATTERN[safeIdx] ?? [];
 
   let durationMin = 0;
   let distanceKm = 0;
   let sessions = 0;
   let tss = 0;
   const distribution = (['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const).map((day, i) => {
-    const total = pattern[i].reduce((sum, s) => sum + (s.metrics.tss ?? 0), 0);
+    const total = (pattern[i] ?? []).reduce((sum, s) => sum + (s.metrics.tss ?? 0), 0);
     return { day, tss: total };
   });
 
@@ -470,11 +470,11 @@ export function getSportLoadByDay(weekStart: Date): SportLoadByDay[] {
     (weekStart.getTime() - startOfWeek(new Date()).getTime()) / (7 * 24 * 60 * 60 * 1000),
   );
   const safeIdx = ((weekIdx % WEEK_PATTERN.length) + WEEK_PATTERN.length) % WEEK_PATTERN.length;
-  const pattern = WEEK_PATTERN[safeIdx];
+  const pattern = WEEK_PATTERN[safeIdx] ?? [];
   return (['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const).map((day, i) => {
     const bySport: Partial<Record<CalendarSession['type'], number>> = {};
     let tss = 0;
-    for (const s of pattern[i]) {
+    for (const s of pattern[i] ?? []) {
       const v = s.metrics.tss ?? 0;
       tss += v;
       bySport[s.type] = (bySport[s.type] ?? 0) + v;

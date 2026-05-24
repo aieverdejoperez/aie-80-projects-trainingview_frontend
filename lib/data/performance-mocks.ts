@@ -83,18 +83,6 @@ export const KPI_BAND_BY_SPORT: Partial<Record<SportSlug, KpiValue[]>> = {
     { label: 'Sesiones', value: '7', delta: 0, trend: 'flat' },
     { label: 'GAP medio', value: '5:12', unit: '/km', delta: -3, trend: 'up' },
   ],
-  yoga: [
-    { label: 'Sesiones', value: '14', delta: 2, trend: 'up' },
-    { label: 'Duración', value: '8h 12’', delta: 6, trend: 'up' },
-    { label: 'Streak', value: '23', unit: 'd', delta: 5, trend: 'up' },
-    { label: 'RPE medio', value: '4.6', delta: 0, trend: 'flat' },
-  ],
-  climbing: [
-    { label: 'Sesiones', value: '9', delta: 1, trend: 'up' },
-    { label: 'Duración', value: '14h 30’', delta: 4, trend: 'up' },
-    { label: 'Grado máx', value: '7a+', delta: 0, trend: 'flat' },
-    { label: 'RPE medio', value: '7.8', delta: 0.2, trend: 'up' },
-  ],
 };
 
 // ─── Volume chart (semanal · 12 semanas) ────────────────────────────────────

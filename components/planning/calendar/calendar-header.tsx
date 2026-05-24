@@ -41,9 +41,11 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
 
   const athletes = getAthletes();
   const seasons = getSeasons();
-  if (athletes.length === 0 || seasons.length === 0) return null;
-  const athlete = athletes.find((a) => a.id === athleteId) ?? athletes[0];
-  const season = seasons.find((s) => s.id === seasonId) ?? seasons[0];
+  const firstAthlete = athletes[0];
+  const firstSeason = seasons[0];
+  if (!firstAthlete || !firstSeason) return null;
+  const athlete = athletes.find((a) => a.id === athleteId) ?? firstAthlete;
+  const season = seasons.find((s) => s.id === seasonId) ?? firstSeason;
   const initials = athlete.name
     .split(' ')
     .slice(0, 2)

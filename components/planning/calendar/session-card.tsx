@@ -237,7 +237,7 @@ function formatPrimaryMetric(session: CalendarSession): string | null {
   if (session.description) {
     // Captura "12 ejercicios", "6×400", "3 series" del comienzo de la descripción.
     const match = session.description.match(/^(\d+(?:[×x]\d+)?\s*\S+)/);
-    if (match) return match[1];
+    if (match?.[1]) return match[1];
   }
   return null;
 }

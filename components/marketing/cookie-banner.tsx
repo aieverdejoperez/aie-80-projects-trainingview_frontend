@@ -20,7 +20,7 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 function readConsent(): ConsentState | null {
   if (typeof document === 'undefined') return null;
   const m = document.cookie.match(new RegExp(`(?:^|; )${COOKIE_NAME}=([^;]*)`));
-  if (!m) return null;
+  if (!m || !m[1]) return null;
   try {
     return JSON.parse(decodeURIComponent(m[1])) as ConsentState;
   } catch {

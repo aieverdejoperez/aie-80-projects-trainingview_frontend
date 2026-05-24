@@ -18,6 +18,14 @@ Bitácora cronológica de cambios en el frontend. Cada entrada incluye:
 
 ### 2026-05-24 · Carles Siles
 
+- **TV-535** — Limpieza de 39 errores TypeScript legacy que bloqueaban pre-push. typecheck devuelve 0 errores; próximo push del frontend ya no necesita `--no-verify`.
+  - **TV-539** (4 errores · deps + typos + React 19): eliminado `shared/analytics/adapters/posthog.ts` (dep `posthog-js` no instalada); typo `Macrocycle` añadido al import desde `@/features/r013/api/contracts` en season-roadmap; `JSX.Element` → `React.JSX.Element` en social-button; reparación cabecera de import rota por biome auto-fix en `flags-dicts-fixtures.ts`.
+  - **TV-538** (2 errores · SSO callback drift): añadido `intent: 'register'` al payload `ssoCallbackRequest` + branch para todos los casos de la discriminated union de respuesta en `register-sso.tsx`.
+  - **TV-537** (4 errores · SportType enum drift): purgados `yoga` y `climbing` de `performance-page.tsx` (SPORTS_WITH_DATA + SPORT_LABELS) y `performance-mocks.ts` (Partial<Record>). Decisión: no están en catálogo MVP; si vuelven se reintroducen con ticket dedicado coordinando enum DB con backend.
+  - **TV-536** (30 errores · array nullsafety): guards + null coalescing en 8 archivos (`session.ts`, `cookie-banner`, `profile-form`, `session-card`, `planning-editor`, `calendar-header`, `performance-page`, `calendar-mocks`, `calendar-utils`). Cero cambios de comportamiento runtime — solo tipado.
+
+### 2026-05-24 · Carles Siles
+
 - **TV-533** — Eliminados los re-exports legacy de `lib/api/`.
   - Borrados 21 archivos `lib/api/contracts/*.contract.ts` + 2 `lib/api/queries/*.query.ts` + `lib/api/mocks/handlers.ts`.
   - 92 importadores reescritos vía sed regex masivo a `@/features/<x>/api/...`.

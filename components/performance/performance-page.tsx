@@ -71,8 +71,6 @@ const SPORTS_WITH_DATA: SportSlug[] = [
   'triathlon',
   'strength',
   'trail',
-  'yoga',
-  'climbing',
 ];
 
 export function PerformancePage() {
@@ -1634,17 +1632,21 @@ function parseRangeValue(raw: string): { min: string; max: string; sep: ' → ' 
   const v = (raw ?? '').trim();
   if (!v || v === '—') return { min: '', max: '', sep: ' → ' };
   const gt = v.match(/^>\s*(.+)$/);
-  if (gt) return { min: gt[1].trim(), max: '', sep: ' → ' };
+  if (gt?.[1]) return { min: gt[1].trim(), max: '', sep: ' → ' };
   const lt = v.match(/^<\s*(.+)$/);
-  if (lt) return { min: '', max: lt[1].trim(), sep: ' → ' };
+  if (lt?.[1]) return { min: '', max: lt[1].trim(), sep: ' → ' };
   if (v.includes('→')) {
     const [a, b] = v.split('→');
     return { min: (a ?? '').trim(), max: (b ?? '').trim(), sep: ' → ' };
   }
   const dashRange = v.match(/^([0-9]+(?:[.,][0-9]+)?)\s*-\s*([0-9]+(?:[.,][0-9]+)?)$/);
-  if (dashRange) return { min: dashRange[1], max: dashRange[2], sep: '-' };
+  if (dashRange?.[1] && dashRange[2]) {
+    return { min: dashRange[1], max: dashRange[2], sep: '-' };
+  }
   const tokens = v.split(/\s+/);
-  if (tokens.length === 2) return { min: tokens[0], max: tokens[1], sep: ' → ' };
+  if (tokens.length === 2 && tokens[0] && tokens[1]) {
+    return { min: tokens[0], max: tokens[1], sep: ' → ' };
+  }
   return { min: v, max: '', sep: ' → ' };
 }
 
@@ -2083,8 +2085,8 @@ const SPORT_LABELS: Record<SportSlug, string> = {
   triathlon: 'Triatlón',
   strength: 'Fuerza',
   trail: 'Trail',
-  yoga: 'Yoga',
-  climbing: 'Escalada',
+  kayak: 'Kayak',
+  hiking: 'Senderismo',
 };
 
 function labelForSport(s: SportSlug): string {
