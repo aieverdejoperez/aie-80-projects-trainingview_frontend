@@ -1,14 +1,14 @@
-// LoginPage — the route-level composition. App router `app/(auth)/login/page.tsx`
-// renders this component. Keeping page composition here (inside the feature)
-// instead of inline in `app/` means the route file stays one line and the
-// feature owns its own layout decisions.
+// LoginPage — composición a nivel de ruta. El App Router
+// (`app/(auth)/login/page.tsx`) renderiza este componente. La página solo
+// se ocupa del layout del shell; toda la lógica vive en LoginContainer,
+// que a su vez delega la presentación a LoginView (piloto split TV-531).
 
-import { LoginForm } from '../components/login-form'
+import { LoginContainer } from '../components/login-container';
 
 export function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4 py-10">
-      <LoginForm />
+      <LoginContainer />
     </main>
-  )
+  );
 }
