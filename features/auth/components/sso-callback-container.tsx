@@ -1,0 +1,158 @@
+// SsoCallbackContainer — wiring de /login/sso (callback exchange).
+//
+// State machine 4 fases: verifying → logged_in_redirect / no_account / error.
+// Envuelve el view con AuthSplitShell legacy (pendiente TV-552). En éxito hace
+// login store + push según requires_2fa.
+//
+// TV-174 — Fase 2A migración UI auth.
+
+'use client';
+
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+
+import { AuthSplitShell } from '@/components/auth/auth-split-shell';
+import {
+  type AuthSsoCallbackResponse,
+  type AuthSsoProvider,
+  ssoCallbackRequest,
+} from '@/features/auth/api/contracts';
+import { useAuthStore } from '@/lib/auth/store';
+import { AUTH_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/auth';
+import { useDict } from '@/lib/i18n/provider';
+
+import { type SsoCallbackPhase, type SsoCallbackTexts, SsoCallbackView } from './sso-callback-view';
+
+type CallbackError = Extract<AuthSsoCallbackResponse, { status: 'error' }>;
+
+const PROVIDER_NAMES: Record<AuthSsoProvider, string> = {
+  google: 'Google',
+  apple: 'Apple',
+  microsoft: 'Microsoft',
+};
+
+const ERROR_REASON_KEY_MAP: Record<CallbackError['reason'], string> = {
+  oauth_failed: 'error_oauth_failed',
+  state_mismatch: 'error_state_mismatch',
+  token_expired: 'error_token_expired',
+  provider_unavailable: 'error_provider_unavailable',
+};
+
+const MIN_VERIFY_DELAY_MS = 1100;
+
+export function SsoCallbackContainer() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const t = useDict(AUTH_DICTIONARIES);
+  const login = useAuthStore((s) => s.login);
+
+  const provider = (searchParams.get('provider') as AuthSsoProvider | null) ?? null;
+  const code = searchParams.get('code');
+  const state = searchParams.get('state');
+
+  const [phase, setPhase] = useState<SsoCallbackPhase>({ kind: 'verifying' });
+  const callbackFiredRef = useRef(false);
+
+  useEffect(() => {
+    if (callbackFiredRef.current) return;
+    callbackFiredRef.current = true;
+
+    if (!provider || !code || !state) {
+      setPhase({ kind: 'error', reasonText: errorReasonText(t, 'oauth_failed', '—') });
+      return;
+    }
+
+    const providerName = PROVIDER_NAMES[provider];
+    const startTime = Date.now();
+
+    ssoCallbackRequest({ provider, code, state, intent: 'login' })
+      .then((response) => {
+        const remaining = Math.max(0, MIN_VERIFY_DELAY_MS - (Date.now() - startTime));
+        setTimeout(() => {
+          if (response.status === 'logged_in') {
+            const accessToken =
+              response.access_token ?? response.accessToken ?? response.token.access;
+            const sessionId = response.session_id ?? response.sessionId ?? null;
+            login(response.user.email, accessToken, sessionId);
+            if (response.requires_2fa) {
+              const params = new URLSearchParams({ challenge: accessToken });
+              router.push(`/login/2fa?${params.toString()}`);
+            } else {
+              setPhase({ kind: 'logged_in_redirect' });
+              router.push('/inicio');
+              router.refresh();
+            }
+          } else if (response.status === 'no_account') {
+            const registerParams = new URLSearchParams({
+              provider: response.provider_profile.provider,
+              intent: 'register',
+              code: code ?? '',
+              state: state ?? '',
+            });
+            setPhase({
+              kind: 'no_account',
+              profile: {
+                provider: response.provider_profile.provider,
+                email: response.provider_profile.email,
+              },
+              registerHref: `/register/sso?${registerParams.toString()}`,
+            });
+          } else if (response.status === 'error') {
+            setPhase({
+              kind: 'error',
+              reasonText: errorReasonText(t, response.reason, providerName),
+            });
+          } else {
+            // status === 'needs_completion' — fallback graceful (no debería pasar para intent=login)
+            setPhase({
+              kind: 'error',
+              reasonText: errorReasonText(t, 'oauth_failed', providerName),
+            });
+          }
+        }, remaining);
+      })
+      .catch(() => {
+        setPhase({ kind: 'error', reasonText: errorReasonText(t, 'oauth_failed', providerName) });
+      });
+  }, [provider, code, state, login, router, t]);
+
+  const providerName = provider ? PROVIDER_NAMES[provider] : '—';
+
+  const texts: SsoCallbackTexts = {
+    verifyingTitle: t.sso.verifying_title,
+    verifyingSubtitle: t.sso.verifying_subtitle,
+    noAccountTitle: t.sso.no_account_title,
+    noAccountBody: t.sso.no_account_body,
+    noAccountEmailLabel: t.sso.no_account_email_label,
+    noAccountCreateCta: t.sso.no_account_create_cta,
+    noAccountBack: t.sso.no_account_back,
+    errorTitle: t.sso.error_title,
+    backToLogin: t.sso.back_to_login,
+  };
+
+  const cardComponentId =
+    phase.kind === 'no_account'
+      ? 'CMP-R002.C010-AUTH-SsoNoAccountCard'
+      : phase.kind === 'error'
+        ? 'CMP-R002.C010-AUTH-SsoErrorCard'
+        : 'CMP-R002.C010-AUTH-SsoVerifyCard';
+
+  return (
+    <AuthSplitShell
+      pageId="PAGE-R002.C010-login-sso"
+      figmaFrame="R002.C010"
+      variant="login"
+      cardComponentId={cardComponentId}
+    >
+      <SsoCallbackView phase={phase} providerName={providerName} texts={texts} />
+    </AuthSplitShell>
+  );
+}
+
+type AuthT = (typeof AUTH_DICTIONARIES)[keyof typeof AUTH_DICTIONARIES];
+
+function errorReasonText(t: AuthT, reason: CallbackError['reason'], providerName: string): string {
+  const key = ERROR_REASON_KEY_MAP[reason];
+  const template = (t.sso as unknown as Record<string, string>)[key] ?? t.sso.error_oauth_failed;
+  return tInterpolate(template, { provider: providerName });
+}

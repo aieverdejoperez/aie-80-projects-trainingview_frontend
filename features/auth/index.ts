@@ -11,6 +11,7 @@ export { RecoveryConfirmPage } from './pages/recovery-confirm-page';
 export { TwoFaPage } from './pages/two-fa-page';
 export { TwoFaRecoveryPage } from './pages/two-fa-recovery-page';
 export { RegisterVerifyPage } from './pages/register-verify-page';
+export { SsoCallbackPage } from './pages/sso-callback-page';
 
 // ── Components ───────────────────────────────────────────────────────
 // Cada flow expone container (entry point) + view (para tests + codegen Figma).
@@ -44,6 +45,15 @@ export type {
   RegisterVerifyViewProps,
   RegisterVerifyTexts,
 } from './components/register-verify-view';
+
+export { SsoCallbackContainer } from './components/sso-callback-container';
+export { SsoCallbackView } from './components/sso-callback-view';
+export type {
+  SsoCallbackViewProps,
+  SsoCallbackPhase,
+  SsoCallbackTexts,
+  SsoCallbackProviderProfile,
+} from './components/sso-callback-view';
 
 // ── API ──────────────────────────────────────────────────────────────
 export * from './api/contracts';

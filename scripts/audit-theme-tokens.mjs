@@ -102,6 +102,8 @@ const RULES = [
 const LINE_WHITELIST = [
   // Logos/SVG hardcoded (Google brand colors, Apple)
   /fill="#4285F4"|fill="#34A853"|fill="#FBBC05"|fill="#EA4335"/,
+  // Microsoft brand tiles (4 colores oficiales del logo cuadrado)
+  /fill="#F25022"|fill="#7FBA00"|fill="#00A4EF"|fill="#FFB900"/,
   // Theme tile previews — los hex vienen del objeto theme (preview real)
   /style=\{\{[^}]*background:[^}]*theme\./,
   // Footer landing tiene navy fixed (hero brand splash) — TODO refactorizar Fase 4
