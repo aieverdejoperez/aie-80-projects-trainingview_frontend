@@ -1,6 +1,11 @@
+// OtpInput — N-digit one-time-code primitive.
+//
+// Una sola fila de N inputs de 1 caracter cada uno (default N=6). Auto-avance,
+// paste handler, backspace navega atrás. Único campo del primer input con
+// `autoComplete="one-time-code"` para el iOS keyboard hint.
+
 'use client';
 
-import { cn } from '@/lib/utils/cn';
 import {
   type ClipboardEvent,
   type KeyboardEvent,
@@ -10,7 +15,9 @@ import {
   useRef,
 } from 'react';
 
-interface OtpInputProps {
+import { cn } from '@/shared/utils/cn';
+
+export interface OtpInputProps {
   value: string;
   onChange: (value: string) => void;
   onComplete?: (value: string) => void;
@@ -113,10 +120,9 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(function Otp
           aria-label={`Dígito ${i + 1} de ${length}`}
           aria-invalid={invalid || undefined}
           className={cn(
-            'h-12 w-11 rounded-lg border bg-[color:var(--color-surface)] text-center font-mono text-[18px] font-semibold outline-none transition',
-            'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
-            invalid &&
-              'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)]',
+            'h-12 w-11 rounded-lg border bg-[var(--color-surface)] text-center font-mono text-[18px] font-semibold outline-none transition',
+            'border-[var(--color-border)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]',
+            invalid && 'border-[var(--color-danger)] focus:border-[var(--color-danger)]',
           )}
         />
       ))}

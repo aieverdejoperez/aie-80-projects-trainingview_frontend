@@ -2,11 +2,11 @@
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { OtpInput } from '@/components/ui/otp-input';
 import { resendVerificationRequest, verifyEmailRequest } from '@/features/auth/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
 import { useAuthStore } from '@/lib/auth/store';
+import { OtpInput } from '@/shared/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';

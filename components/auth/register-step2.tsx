@@ -1,7 +1,6 @@
 'use client';
 
 import { Alert } from '@/components/ui/alert';
-import { OtpInput } from '@/components/ui/otp-input';
 import { resendVerificationRequest, verifyEmailRequest } from '@/features/auth/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
@@ -9,6 +8,7 @@ import { useAuthStore } from '@/lib/auth/store';
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
+import { OtpInput } from '@/shared/ui';
 import { Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

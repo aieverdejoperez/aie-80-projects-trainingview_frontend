@@ -23,3 +23,6 @@ export type { CardProps } from './card';
 
 export { Alert } from './alert';
 export type { AlertProps, AlertTone } from './alert';
+
+export { OtpInput } from './otp-input';
+export type { OtpInputProps } from './otp-input';

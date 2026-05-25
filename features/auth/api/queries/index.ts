@@ -12,3 +12,5 @@ export { useRecoveryRequestMutation } from './use-recovery-request-mutation';
 export type { UseRecoveryRequestMutationOptions } from './use-recovery-request-mutation';
 export { useRecoveryConfirmMutation } from './use-recovery-confirm-mutation';
 export type { UseRecoveryConfirmMutationOptions } from './use-recovery-confirm-mutation';
+export { useTwoFaVerifyMutation } from './use-two-fa-verify-mutation';
+export type { UseTwoFaVerifyMutationOptions } from './use-two-fa-verify-mutation';

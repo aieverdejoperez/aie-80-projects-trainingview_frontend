@@ -1,0 +1,82 @@
+// TwoFaContainer — wiring de /login/2fa (TOTP).
+//
+// Lee `challenge` desde query string (lo deja el login cuando requires_2fa).
+// En éxito: login store + push /inicio. En error: mensaje + decrementa intentos.
+//
+// TV-170 — Fase 2A migración UI auth.
+
+'use client';
+
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+
+import { useAuthStore } from '@/lib/auth/store';
+import { useTrack } from '@/shared/analytics';
+
+import { useTwoFaVerifyMutation } from '../api/queries';
+import { TwoFaView } from './two-fa-view';
+
+interface ErrorState {
+  title: string;
+  body: string;
+}
+
+const CHALLENGE_EXPIRED: ErrorState = {
+  title: 'Sesión caducada',
+  body: 'Tu intento de login ha caducado. Vuelve a iniciar sesión.',
+};
+
+const CODE_INVALID: ErrorState = {
+  title: 'Verificación fallida',
+  body: 'Código incorrecto. Revisa tu app de autenticación.',
+};
+
+export function TwoFaContainer() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const track = useTrack();
+  const login = useAuthStore((s) => s.login);
+  const challenge = searchParams.get('challenge') ?? '';
+
+  const [code, setCode] = useState('');
+  const [errorState, setErrorState] = useState<ErrorState | undefined>();
+  const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
+
+  const mutation = useTwoFaVerifyMutation({
+    onSuccess: (response) => {
+      const accessToken = response.access_token ?? response.accessToken ?? response.token.access;
+      const sessionId = response.session_id ?? response.sessionId ?? null;
+      login(response.user.email, accessToken, sessionId);
+      track('auth.2fa.verify', {});
+      router.push('/inicio');
+      router.refresh();
+    },
+    onError: () => {
+      setErrorState(CODE_INVALID);
+      setAttemptsLeft((prev) => (prev === null ? 4 : prev - 1));
+      setCode('');
+    },
+  });
+
+  function submit(value: string) {
+    if (!challenge) {
+      setErrorState(CHALLENGE_EXPIRED);
+      return;
+    }
+    setErrorState(undefined);
+    mutation.mutate({ challenge_token: challenge, code: value });
+  }
+
+  return (
+    <TwoFaView
+      code={code}
+      errorTitle={errorState?.title}
+      errorBody={errorState?.body}
+      attemptsLeft={attemptsLeft}
+      loading={mutation.isPending}
+      onCodeChange={setCode}
+      onSubmit={() => submit(code)}
+      onComplete={submit}
+    />
+  );
+}
