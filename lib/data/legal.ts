@@ -241,7 +241,7 @@ export const LEGAL_DOCS: Record<LegalDoc['slug'], LegalDoc> = {
     title: 'Aviso legal',
     version: '1.0',
     updatedAt: '24 de abril de 2026',
-    lead: `Información legal del prestador del servicio TrainingView, conforme a la Ley 34/2002 de Servicios de la Sociedad de la Información y Comercio Electrónico (LSSI-CE).`,
+    lead: 'Información legal del prestador del servicio TrainingView, conforme a la Ley 34/2002 de Servicios de la Sociedad de la Información y Comercio Electrónico (LSSI-CE).',
     alert:
       'Documento legal vinculante. Este texto es un placeholder estructural pendiente de revisión legal final.',
     toc: [

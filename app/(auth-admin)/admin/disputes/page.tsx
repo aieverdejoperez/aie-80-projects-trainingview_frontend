@@ -30,7 +30,7 @@ export default function AdminDisputesPage() {
   const [items, setItems] = useState<AdminDisputeListItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<AdminDisputeDetail | null>(null);
-  const [loadingList, setLoadingList] = useState(true);
+  const [_loadingList, setLoadingList] = useState(true);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resolveOpen, setResolveOpen] = useState(false);
@@ -45,7 +45,7 @@ export default function AdminDisputesPage() {
       if (selectedId && !data.items.find((i) => i.id === selectedId)) {
         setSelectedId(data.items[0]?.id ?? null);
       } else if (!selectedId && data.items.length > 0) {
-        setSelectedId(data.items[0]!.id);
+        setSelectedId(data.items[0]?.id ?? null);
       }
     } catch (err) {
       console.error('[disputes] error:', err);
@@ -168,7 +168,7 @@ export default function AdminDisputesPage() {
         <AdminMakerCheckerModal
           open={escalateOpen}
           onOpenChange={setEscalateOpen}
-          title={`Escalar disputa a Director Comercial`}
+          title={'Escalar disputa a Director Comercial'}
           description={`La disputa ${detail.id} se moverá a estado "escalated" y se notificará a Director Comercial. Acción crítica · queda registrada en audit_log.`}
           confirmLabel="Escalar"
           destructive

@@ -59,7 +59,6 @@ export function Features() {
 
       <div className="flex w-[1280px] flex-col gap-[24px]">
         {[FEATURES.slice(0, 3), FEATURES.slice(3, 6)].map((row, rowIdx) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: rows are static partition
           <div key={rowIdx} className="flex h-[248px] w-[1280px] gap-[24px]">
             {row.map((f, colIdx) => (
               <article

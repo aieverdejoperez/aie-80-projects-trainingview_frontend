@@ -96,7 +96,6 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(function Otp
     <div className="flex gap-2" role="group" aria-describedby={ariaDescribedBy}>
       {Array.from({ length }).map((_, i) => (
         <input
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length positional inputs
           key={i}
           ref={(el) => {
             inputsRef.current[i] = el;

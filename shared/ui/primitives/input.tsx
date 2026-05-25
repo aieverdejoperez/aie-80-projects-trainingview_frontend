@@ -83,7 +83,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
   { className, size, state, iconLeft, iconRight, invalid, ...rest },
   ref,
 ) {
-  const resolvedState = invalid ? 'error' : state;
+  const resolvedState = invalid ? 'error' : (state ?? 'default');
   const inputEl = (
     <input
       ref={ref}

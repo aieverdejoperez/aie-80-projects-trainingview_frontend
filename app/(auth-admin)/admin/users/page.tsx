@@ -183,7 +183,7 @@ export default function AdminUsersPage() {
     });
   }
 
-  async function handleRowExportRgpd(item: AdminUserListItem) {
+  async function _handleRowExportRgpd(item: AdminUserListItem) {
     const result = await adminUserExportRgpd(item.id);
     await emitAudit({
       action: 'admin.users.export_rgpd',

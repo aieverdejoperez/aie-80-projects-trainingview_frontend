@@ -27,7 +27,7 @@ export default function AdminLockedPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const reason = searchParams.get('reason') ?? 'default';
-  const copy = REASON_COPY[reason] ?? REASON_COPY['default']!;
+  const copy = REASON_COPY[reason] ?? REASON_COPY.default!;
 
   useEffect(() => {
     const theme = getThemeById('data-executive');

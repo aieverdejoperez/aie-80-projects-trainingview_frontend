@@ -94,7 +94,6 @@ export function AdminTotpInput({
       </span>
       {cells.map((_, idx) => (
         <input
-          // biome-ignore lint/suspicious/noArrayIndexKey: cells fijas, índice estable
           key={idx}
           ref={(el) => {
             refs.current[idx] = el;

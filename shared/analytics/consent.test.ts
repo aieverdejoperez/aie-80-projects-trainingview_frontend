@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { grant, isConsented } from './consent';
 
 function clearCookies() {
-  document.cookie.split('; ').forEach((c) => {
+  for (const c of document.cookie.split('; ')) {
     const name = c.split('=')[0];
     if (name) document.cookie = `${name}=; Path=/; Max-Age=0`;
-  });
+  }
 }
 
 describe('consent', () => {

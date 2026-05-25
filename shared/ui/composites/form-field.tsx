@@ -31,7 +31,8 @@ export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(func
   { name, label, required, hint, error, className, containerClassName, ...inputProps },
   ref,
 ) {
-  const hintId = hint ? `${name}-hint` : undefined;
+  // Hint se oculta cuando hay error → aria-describedby NO debe referirlo.
+  const hintId = hint && !error ? `${name}-hint` : undefined;
   const errorId = error ? `${name}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || inputProps['aria-describedby'];
 

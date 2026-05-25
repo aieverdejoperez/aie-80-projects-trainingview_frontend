@@ -118,7 +118,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
               {(isFeatured
                 ? SECTIONS
                 : [{ id: 'lead', title: post.title, body: post.excerpt }]
-              ).map((s, i) => (
+              ).map((s, _i) => (
                 <section key={s.id} id={s.id} className="flex flex-col gap-[16px]">
                   <h2 className="font-[family-name:var(--font-display)] text-[26px] font-bold text-[var(--color-primary)]">
                     {s.title}

@@ -22,7 +22,7 @@ type AuthState = {
 export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   email: null,
-  login: (email, accessToken = null, sessionId = null) => {
+  login: (email, accessToken = null, _sessionId = null) => {
     setMockAuth(true);
     setAccessToken(accessToken);
     set({ isAuthenticated: true, email });

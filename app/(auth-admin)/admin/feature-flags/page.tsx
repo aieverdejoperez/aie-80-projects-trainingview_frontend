@@ -396,7 +396,6 @@ function FlagDetail({
             .reverse()
             .map((h, i) => (
               <li
-                // biome-ignore lint/suspicious/noArrayIndexKey: history index estable
                 key={i}
                 className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-1.5"
               >

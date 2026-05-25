@@ -116,9 +116,7 @@ export function RegisterForm() {
       window.location.href = redirect_url;
     } catch (error) {
       const apiError = await normalizeApiError(error);
-      setErrorMessage(
-        apiError.message || 'No hemos podido iniciar el acceso con ' + provider + '.',
-      );
+      setErrorMessage(apiError.message || `No hemos podido iniciar el acceso con ${provider}.`);
       setSsoLoading(null);
     }
   }

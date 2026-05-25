@@ -37,8 +37,6 @@ export async function emitAudit(params: EmitAuditParams): Promise<string | null>
   try {
     const response = await adminAuditEmitRequest(body);
     if (process.env.NODE_ENV !== 'production') {
-      // eslint-disable-next-line no-console
-      console.info('[audit]', body.action, '→', response.audit_id);
     }
     return response.audit_id;
   } catch (err) {

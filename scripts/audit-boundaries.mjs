@@ -117,10 +117,10 @@ function scan(file) {
       // B3 shared -> features/app
       if (inShared) {
         if (target.startsWith('@/features/')) {
-          record('B3', file, ln, `shared/ cannot depend on features/`);
+          record('B3', file, ln, 'shared/ cannot depend on features/');
         }
         if (target.startsWith('@/app/')) {
-          record('B3', file, ln, `shared/ cannot depend on app/`);
+          record('B3', file, ln, 'shared/ cannot depend on app/');
         }
       }
 
@@ -149,7 +149,12 @@ function scan(file) {
         //   from '@/features/auth/api/queries'
         //   from '@/lib/api/contracts/auth.contract'
         if (/(^|\/)api(\/|$)/.test(target)) {
-          record('B8', file, ln, `view file imports from api/: ${target} — move the data wiring to the *-container.tsx`)
+          record(
+            'B8',
+            file,
+            ln,
+            `view file imports from api/: ${target} — move the data wiring to the *-container.tsx`,
+          );
         }
       }
 
@@ -185,7 +190,7 @@ function scan(file) {
     if (/<button[\s>]/.test(line) && !isButtonPrimitive && !isTestFile) {
       // allow legacy components/ui/button.tsx while migration is in flight
       if (rel !== 'components/ui/button.tsx') {
-        record('B4', file, ln, `raw <button> element — import Button from @/shared/ui`);
+        record('B4', file, ln, 'raw <button> element — import Button from @/shared/ui');
       }
     }
 
@@ -197,7 +202,7 @@ function scan(file) {
         rel !== 'components/ui/otp-input.tsx' &&
         rel !== 'components/ui/password-field.tsx'
       ) {
-        record('B5', file, ln, `raw <input> element — import Input from @/shared/ui`);
+        record('B5', file, ln, 'raw <input> element — import Input from @/shared/ui');
       }
     }
 
@@ -254,7 +259,6 @@ for (const dir of SCAN_DIRS) {
 }
 
 if (violations.length === 0) {
-  console.log('✅ boundaries clean — 0 violations');
   exit(0);
 }
 

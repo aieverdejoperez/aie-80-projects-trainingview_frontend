@@ -313,7 +313,6 @@ function DashboardSkeleton() {
       <div className="grid grid-cols-4 gap-3">
         {Array.from({ length: 8 }).map((_, i) => (
           <div
-            // biome-ignore lint/suspicious/noArrayIndexKey: skeleton fixed
             key={i}
             className="h-[120px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
           />

@@ -64,7 +64,9 @@ export default function PricingPage() {
         />
 
         <section
-          className={`flex flex-col items-center gap-[16px] bg-[var(--color-bg)] px-[80px] py-[80px]`}
+          className={
+            'flex flex-col items-center gap-[16px] bg-[var(--color-bg)] px-[80px] py-[80px]'
+          }
           data-component-id={
             isHealthSingle ? 'CMP-R001.C013-PCardsSingle' : 'CMP-R001.C002-PricingCardsGrid'
           }

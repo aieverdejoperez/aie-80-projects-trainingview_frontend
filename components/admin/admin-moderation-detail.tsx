@@ -127,7 +127,6 @@ function Stars({ n }: { n: number }) {
     <span aria-label={`${n} estrellas`} className="flex gap-0.5">
       {Array.from({ length: 5 }).map((_, i) => (
         <Icon
-          // biome-ignore lint/suspicious/noArrayIndexKey: stars index estable
           key={i}
           name="star"
           size={11}

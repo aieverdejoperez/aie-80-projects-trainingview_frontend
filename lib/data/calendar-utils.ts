@@ -256,7 +256,7 @@ export function isoDate(d: Date): string {
 export function parseISODate(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
   if (y === undefined || m === undefined || d === undefined) {
-    return new Date(NaN);
+    return new Date(Number.NaN);
   }
   return new Date(y, m - 1, d);
 }

@@ -91,10 +91,8 @@ export const useImpersonateStore = create<ImpersonateState>((set, get) => ({
     set({ active: true, target, scopedToken, expiresAt, reason });
   },
 
-  end(why) {
+  end(_why) {
     if (process.env.NODE_ENV !== 'production') {
-      // eslint-disable-next-line no-console
-      console.info('[impersonate] end', why);
     }
     clearCookie(IMPERSONATE_COOKIE);
     set({ active: false, target: null, scopedToken: null, expiresAt: null, reason: null });
