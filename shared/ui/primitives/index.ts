@@ -20,3 +20,6 @@ export type { TextProps } from './text';
 
 export { Card, CardHeader, CardTitle, CardDescription, CardBody, CardFooter } from './card';
 export type { CardProps } from './card';
+
+export { Alert } from './alert';
+export type { AlertProps, AlertTone } from './alert';

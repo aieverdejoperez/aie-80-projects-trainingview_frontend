@@ -41,6 +41,18 @@ export const Events = {
     category: 'analytics',
     description: 'User requested a magic-link email.',
   },
+  'auth.magic_link.success': {
+    category: 'analytics',
+    description: 'Magic-link request returned success (email sent or anti-enum match).',
+  },
+  'auth.magic_link.error': {
+    category: 'analytics',
+    description: 'Magic-link request failed (network or 5xx).',
+  },
+  'auth.magic_link.resend': {
+    category: 'analytics',
+    description: 'User clicked resend on the magic-link sent screen.',
+  },
   'auth.sso.start': {
     category: 'analytics',
     description: 'User initiated an SSO login.',

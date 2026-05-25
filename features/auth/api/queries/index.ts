@@ -6,3 +6,5 @@
 export * from './use-current-user-query';
 export { useLoginMutation } from './use-login-mutation';
 export type { UseLoginMutationOptions } from './use-login-mutation';
+export { useMagicLinkMutation } from './use-magic-link-mutation';
+export type { UseMagicLinkMutationOptions } from './use-magic-link-mutation';
