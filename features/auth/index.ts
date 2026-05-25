@@ -6,6 +6,8 @@
 // ── Pages ────────────────────────────────────────────────────────────
 export { LoginPage } from './pages/login-page';
 export { MagicLinkPage } from './pages/magic-link-page';
+export { RecoveryRequestPage } from './pages/recovery-request-page';
+export { RecoveryConfirmPage } from './pages/recovery-confirm-page';
 
 // ── Components ───────────────────────────────────────────────────────
 // Cada flow expone container (entry point) + view (para tests + codegen Figma).
@@ -16,6 +18,14 @@ export type { LoginViewProps, SsoProvider } from './components/login-view';
 export { MagicLinkContainer } from './components/magic-link-container';
 export { MagicLinkView } from './components/magic-link-view';
 export type { MagicLinkViewProps } from './components/magic-link-view';
+
+export { RecoveryRequestContainer } from './components/recovery-request-container';
+export { RecoveryRequestView } from './components/recovery-request-view';
+export type { RecoveryRequestViewProps } from './components/recovery-request-view';
+
+export { RecoveryConfirmContainer } from './components/recovery-confirm-container';
+export { RecoveryConfirmView } from './components/recovery-confirm-view';
+export type { RecoveryConfirmViewProps } from './components/recovery-confirm-view';
 
 // Legacy components (pendientes de migrar en Fase 2A del plan SDD).
 export { TwoFaForm } from './components/two-fa-form';

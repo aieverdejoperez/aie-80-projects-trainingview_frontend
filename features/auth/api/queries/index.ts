@@ -8,3 +8,7 @@ export { useLoginMutation } from './use-login-mutation';
 export type { UseLoginMutationOptions } from './use-login-mutation';
 export { useMagicLinkMutation } from './use-magic-link-mutation';
 export type { UseMagicLinkMutationOptions } from './use-magic-link-mutation';
+export { useRecoveryRequestMutation } from './use-recovery-request-mutation';
+export type { UseRecoveryRequestMutationOptions } from './use-recovery-request-mutation';
+export { useRecoveryConfirmMutation } from './use-recovery-confirm-mutation';
+export type { UseRecoveryConfirmMutationOptions } from './use-recovery-confirm-mutation';
