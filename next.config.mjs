@@ -29,6 +29,27 @@ const securityHeaders = [
         },
       ]
     : []),
+  // CSP Report-Only (TV-544/H2). Audit 2026-05-21.
+  // Dejar 2 semanas en staging observando violations en /api/csp-report antes
+  // de promover a 'Content-Security-Policy' (enforcing). PostHog removido en
+  // TV-539 → no en allowlist; reañadir cuando vuelva al roadmap.
+  {
+    key: 'Content-Security-Policy-Report-Only',
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.googletagmanager.com https://js.stripe.com",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https:",
+      "font-src 'self' data:",
+      "connect-src 'self' http://localhost:5174 http://localhost:5274 https://*.supabase.co https://api.stripe.com",
+      "frame-src 'self' https://js.stripe.com",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "object-src 'none'",
+      "report-uri /api/csp-report",
+    ].join('; '),
+  },
 ];
 
 const nextConfig = {

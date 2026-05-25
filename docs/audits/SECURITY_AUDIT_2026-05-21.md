@@ -19,7 +19,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
 
 ## 🔴 Critical
 
-### [ ] C1 · Hardcoded dev credentials shipping in the production bundle
+### [x] C1 · Hardcoded dev credentials shipping in the production bundle · ✅ FIXED en TV-541 (2026-05-24)
 
 - **Files:**
   - [`components/auth/login-form.tsx:101-102`](../../components/auth/login-form.tsx#L101-L102)
@@ -37,7 +37,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
   Tree-shaker removes the branch in production. Also strip hardcoded values from `.env.example`.
 - **PR title:** `fix(security): gate dev prefill credentials behind NODE_ENV`
 
-### [ ] C2 · Access token persisted in `sessionStorage` (XSS-readable)
+### [x] C2 · Access token persisted in `sessionStorage` (XSS-readable) · ✅ FIXED en TV-542 (2026-05-24)
 
 - **Files:** [`lib/auth/session.ts:69-87`](../../lib/auth/session.ts#L69-L87)
 - **What leaks:** the JWT access token is written to `sessionStorage` under `tv_access_token` plus its expiry under `tv_access_token_expires_at`. Any successful XSS reads them with `sessionStorage.getItem('tv_access_token')` and exfiltrates the bearer.
@@ -46,7 +46,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
 - **Fix sketch:** keep the token only inside the Zustand store (memory). On hard refresh, `refresh-session.ts` already calls `/auth/refresh` with `credentials: 'include'` and the HttpOnly refresh cookie hands back a fresh access token. Delete all `sessionStorage.*ACCESS_TOKEN*` calls; replace with module-scoped `let` plus `setState`.
 - **PR title:** `fix(security): move access token out of sessionStorage into memory`
 
-### [ ] C3 · Auth cookies set with `httpOnly: false`
+### [x] C3 · Auth cookies set with `httpOnly: false` · ✅ FIXED en TV-543 (2026-05-24) para `tv_mock_auth`. `tv_admin_mock` requiere refactor server-side flow admin login → ticket dedicado TV-545.
 
 - **Files:**
   - [`middleware.ts:130-134`](../../middleware.ts#L130) — seed of `tv_mock_auth`
@@ -76,7 +76,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
 - **Fix sketch:** apply the C3 fix everywhere the cookie is set. Add a Semgrep rule that fails any `cookies.set('tv_*', ..., { httpOnly: false })`.
 - **PR title:** rolled into C3.
 
-### [ ] H2 · Content-Security-Policy header is absent
+### [x] H2 · Content-Security-Policy header is absent · ✅ FIXED en TV-544 (2026-05-24) modo Report-Only. Promover a enforcing tras 2 semanas observando `/api/csp-report` en staging sin violations.
 
 - **Files:** [`next.config.mjs`](../../next.config.mjs) — the comment in `securityHeaders` mentions CSP report-only "para staging" but no CSP header is actually emitted.
 - **Risk:** no defence-in-depth against XSS. CSP is the line of defence that limits damage when other layers fail.

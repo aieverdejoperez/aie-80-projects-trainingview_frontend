@@ -7,10 +7,12 @@ export function GET(request: Request) {
   const url = new URL('/', request.url);
   url.searchParams.set('logout', '1');
   const response = NextResponse.redirect(url);
+  // SECURITY (TV-543/C3): httpOnly + secure. Audit 2026-05-21.
   response.cookies.set('tv_mock_auth', 'false', {
     path: '/',
     sameSite: 'lax',
-    httpOnly: false,
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
     maxAge: 60 * 60 * 24 * 30,
   });
   return response;

@@ -97,9 +97,12 @@ export function LoginForm() {
 
   // Dev-only prefill — flujo circular Landing → /login (campos ya rellenados) → /inicio.
   // Mismo patrón que NEXT_PUBLIC_MOCK_AUTH_DEFAULT: activo salvo opt-out explícito.
-  const devPrefill = process.env.NEXT_PUBLIC_DEV_PREFILL_LOGIN !== 'false';
-  const devEmail = process.env.NEXT_PUBLIC_DEV_PREFILL_EMAIL ?? 'marti.verdejo@trainingview.es';
-  const devPassword = process.env.NEXT_PUBLIC_DEV_PREFILL_PASSWORD ?? '123456789';
+  // SECURITY (TV-541/C1): gate detrás de NODE_ENV !== 'production' para que tree-shaker
+  // elimine los literales en build de prod. Sin fallback hardcoded (audit 2026-05-21).
+  const isDev = process.env.NODE_ENV !== 'production';
+  const devPrefill = isDev && process.env.NEXT_PUBLIC_DEV_PREFILL_LOGIN !== 'false';
+  const devEmail = devPrefill ? (process.env.NEXT_PUBLIC_DEV_PREFILL_EMAIL ?? '') : '';
+  const devPassword = devPrefill ? (process.env.NEXT_PUBLIC_DEV_PREFILL_PASSWORD ?? '') : '';
 
   const {
     register,

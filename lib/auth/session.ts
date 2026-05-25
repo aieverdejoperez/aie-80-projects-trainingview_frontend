@@ -1,11 +1,19 @@
 // Mock session helpers — client-side.
 // Writes cookie consumed by middleware.ts. When real backend lands,
 // replace setMockAuth with a real login mutation + token handler.
+//
+// SECURITY (TV-542/C2): el access token vive SOLO en memoria del módulo (este
+// archivo), NO en sessionStorage ni localStorage. Sobrevive HMR del lado del
+// cliente porque el módulo solo se reinicia en hard refresh. En hard refresh el
+// callsite debe llamar a `/auth/refresh` (cookie HttpOnly) para obtener uno nuevo.
+// Audit doc 2026-05-21 finding C2.
 
 const AUTH_COOKIE = 'tv_mock_auth';
-const ACCESS_TOKEN_KEY = 'tv_access_token';
-const ACCESS_TOKEN_EXPIRES_AT_KEY = 'tv_access_token_expires_at';
 const AUTH_SESSION_UPDATED_EVENT = 'tv-auth-session-updated';
+
+// In-memory storage (NO sessionStorage / localStorage para evitar XSS exfiltration).
+let accessTokenInMemory: string | null = null;
+let accessTokenExpiresAtInMemory: string | null = null;
 
 function notifyAuthSessionUpdated(): void {
   if (typeof window === 'undefined') return;
@@ -60,37 +68,33 @@ export function clearMockAuth(): void {
 export function setAccessToken(token: string | null): string | null {
   if (typeof window === 'undefined') return null;
   if (!token) {
-    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
-    sessionStorage.removeItem(ACCESS_TOKEN_EXPIRES_AT_KEY);
+    accessTokenInMemory = null;
+    accessTokenExpiresAtInMemory = null;
     notifyAuthSessionUpdated();
     return null;
   }
 
-  sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
+  accessTokenInMemory = token;
   const expiresAt = getJwtExpiresAt(token);
-  if (expiresAt) {
-    sessionStorage.setItem(ACCESS_TOKEN_EXPIRES_AT_KEY, expiresAt);
-  } else {
-    sessionStorage.removeItem(ACCESS_TOKEN_EXPIRES_AT_KEY);
-  }
+  accessTokenExpiresAtInMemory = expiresAt;
   notifyAuthSessionUpdated();
   return expiresAt;
 }
 
 export function getAccessToken(): string | null {
   if (typeof window === 'undefined') return null;
-  return sessionStorage.getItem(ACCESS_TOKEN_KEY);
+  return accessTokenInMemory;
 }
 
 export function getAccessTokenExpiresAt(): string | null {
   if (typeof window === 'undefined') return null;
-  return sessionStorage.getItem(ACCESS_TOKEN_EXPIRES_AT_KEY);
+  return accessTokenExpiresAtInMemory;
 }
 
 export function clearAccessToken(): void {
   if (typeof window === 'undefined') return;
-  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
-  sessionStorage.removeItem(ACCESS_TOKEN_EXPIRES_AT_KEY);
+  accessTokenInMemory = null;
+  accessTokenExpiresAtInMemory = null;
   notifyAuthSessionUpdated();
 }
 

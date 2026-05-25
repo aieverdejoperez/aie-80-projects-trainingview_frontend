@@ -128,10 +128,14 @@ export function middleware(request: NextRequest) {
       pathname === '/' && defaultAuth && !fromLogout
         ? NextResponse.redirect(new URL('/inicio', request.url))
         : NextResponse.next();
+    // SECURITY (TV-543/C3): httpOnly + secure para que XSS no pueda setear la cookie
+    // y bypass-ear el auth middleware. Componentes cliente que necesiten saber
+    // "estoy logueado" leen el Zustand session store, no la cookie. Audit 2026-05-21.
     response.cookies.set(AUTH_COOKIE, String(fromLogout ? false : defaultAuth), {
       path: '/',
       sameSite: 'lax',
-      httpOnly: false,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
     });
     return response;
   }
