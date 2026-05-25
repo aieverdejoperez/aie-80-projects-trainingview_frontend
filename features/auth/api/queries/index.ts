@@ -16,3 +16,7 @@ export { useTwoFaVerifyMutation } from './use-two-fa-verify-mutation';
 export type { UseTwoFaVerifyMutationOptions } from './use-two-fa-verify-mutation';
 export { useTwoFaRecoveryMutation } from './use-two-fa-recovery-mutation';
 export type { UseTwoFaRecoveryMutationOptions } from './use-two-fa-recovery-mutation';
+export { useVerifyEmailMutation } from './use-verify-email-mutation';
+export type { UseVerifyEmailMutationOptions } from './use-verify-email-mutation';
+export { useResendVerificationMutation } from './use-resend-verification-mutation';
+export type { UseResendVerificationMutationOptions } from './use-resend-verification-mutation';

@@ -10,6 +10,7 @@ export { RecoveryRequestPage } from './pages/recovery-request-page';
 export { RecoveryConfirmPage } from './pages/recovery-confirm-page';
 export { TwoFaPage } from './pages/two-fa-page';
 export { TwoFaRecoveryPage } from './pages/two-fa-recovery-page';
+export { RegisterVerifyPage } from './pages/register-verify-page';
 
 // ── Components ───────────────────────────────────────────────────────
 // Cada flow expone container (entry point) + view (para tests + codegen Figma).
@@ -36,6 +37,13 @@ export type { TwoFaViewProps } from './components/two-fa-view';
 export { TwoFaRecoveryContainer } from './components/two-fa-recovery-container';
 export { TwoFaRecoveryView } from './components/two-fa-recovery-view';
 export type { TwoFaRecoveryViewProps } from './components/two-fa-recovery-view';
+
+export { RegisterVerifyContainer } from './components/register-verify-container';
+export { RegisterVerifyView } from './components/register-verify-view';
+export type {
+  RegisterVerifyViewProps,
+  RegisterVerifyTexts,
+} from './components/register-verify-view';
 
 // ── API ──────────────────────────────────────────────────────────────
 export * from './api/contracts';

@@ -37,6 +37,14 @@ export const Events = {
     description: 'User submitted the registration form.',
   },
   'auth.register.success': { category: 'analytics', description: 'Registration succeeded.' },
+  'auth.register.verify_email': {
+    category: 'necessary',
+    description: 'User submitted the email verification OTP after registration.',
+  },
+  'auth.register.resend_code': {
+    category: 'analytics',
+    description: 'User requested a new email verification code.',
+  },
   'auth.magic_link.send': {
     category: 'analytics',
     description: 'User requested a magic-link email.',
