@@ -9,6 +9,7 @@ export { MagicLinkPage } from './pages/magic-link-page';
 export { RecoveryRequestPage } from './pages/recovery-request-page';
 export { RecoveryConfirmPage } from './pages/recovery-confirm-page';
 export { TwoFaPage } from './pages/two-fa-page';
+export { TwoFaRecoveryPage } from './pages/two-fa-recovery-page';
 
 // ── Components ───────────────────────────────────────────────────────
 // Cada flow expone container (entry point) + view (para tests + codegen Figma).
@@ -31,6 +32,10 @@ export type { RecoveryConfirmViewProps } from './components/recovery-confirm-vie
 export { TwoFaContainer } from './components/two-fa-container';
 export { TwoFaView } from './components/two-fa-view';
 export type { TwoFaViewProps } from './components/two-fa-view';
+
+export { TwoFaRecoveryContainer } from './components/two-fa-recovery-container';
+export { TwoFaRecoveryView } from './components/two-fa-recovery-view';
+export type { TwoFaRecoveryViewProps } from './components/two-fa-recovery-view';
 
 // ── API ──────────────────────────────────────────────────────────────
 export * from './api/contracts';
