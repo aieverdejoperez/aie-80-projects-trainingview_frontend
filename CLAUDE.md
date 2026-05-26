@@ -2,6 +2,12 @@
 
 Single source of truth for engineering decisions in this repository. Workspace-wide rules live in `../CLAUDE.md`; when this file and the root file disagree about a frontend-specific concern, this file wins.
 
+## 0. Personal operator layer (opcional)
+
+Si la sesión de Claude corre en una máquina donde `gh auth status` reporta el GitHub user **`carlescsb1990`**, o `git config user.email` devuelve **`71840321+carlescsb1990@users.noreply.github.com`** (o equivalente personal), entonces existe un layer operativo adicional en `../carles.md` (workspace root, fuera del repo). Ese archivo no se commitea — si no existe, ignora esta sección.
+
+Cuando existe, complementa (no sustituye) las reglas de este documento.
+
 ## 1. What this codebase is
 
 Product-facing web client for TrainingView. Next.js 15 App Router, TypeScript strict, server-rendered or client-rendered per route. The backend is a separate repository (`../backend/`) split into two .NET 10 hosts: `AppApi` (product-facing) and `BackofficeApi` (internal/admin). Communication is HTTP/JSON over a typed contract layer; there is no direct module coupling across repositories.
@@ -132,13 +138,13 @@ scripts/              tokens audit, security audit, registry validator
 
 - Custom Semgrep rules in `semgrep.yml`: `tv-no-inline-mocks`, `tv-cookie-security`, `tv-no-hardcoded-secret`.
 - Continuous scan via pre-commit + on-demand `npm run security:audit`.
-- Cookies set by the server route should be HttpOnly, Secure (in HTTPS), SameSite=Lax. ⚠️ The `tv_mock_auth` cookie currently ships with `httpOnly: false` — tracked as finding C3 in [`docs/audits/SECURITY_AUDIT_2026-05-21.md`](./docs/audits/SECURITY_AUDIT_2026-05-21.md).
-- Access tokens should live in memory only. ⚠️ Currently persisted to `sessionStorage` — tracked as finding C2 in the same audit. Fix scheduled before next staging release.
+- Cookies set by the server route should be HttpOnly, Secure (in HTTPS), SameSite=Lax. Open findings are tracked internally; do not silently fix a cookie/CSP issue without an audit entry.
+- Access tokens should live in memory only. Any deviation from this rule must be tracked as a security finding.
 - The refresh handshake is a single retry per 401, gated by `X-TV-Auth-Retry` to prevent loops.
 
 ### 7.1 Periodic security audits (mandatory)
 
-Security audits run on a fixed cadence — see [`docs/SECURITY_PROTOCOL.md §8`](./docs/SECURITY_PROTOCOL.md):
+Security audits run on a fixed cadence — see [`docs/SECURITY_PROTOCOL.md`](./docs/SECURITY_PROTOCOL.md):
 
 | Trigger | Scope |
 |---|---|
@@ -148,7 +154,7 @@ Security audits run on a fixed cadence — see [`docs/SECURITY_PROTOCOL.md §8`]
 | PR adding a 3rd-party SDK | Targeted CSP + secrets + cookies |
 | On-demand | As requested |
 
-Index of historical audits + open audit: [`docs/audits/README.md`](./docs/audits/README.md). When you touch auth, session, cookies, CSP, or any 3rd-party SDK integration, **open or update the current audit doc** — do NOT silently fix a security issue without tracking it.
+When you touch auth, session, cookies, CSP, or any 3rd-party SDK integration, **open or update the current audit entry** — do NOT silently fix a security issue without tracking it.
 
 ## 8. Known cross-stack gaps to track
 
