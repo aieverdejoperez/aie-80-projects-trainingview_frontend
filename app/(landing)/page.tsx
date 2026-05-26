@@ -1,8 +1,11 @@
+import { Suspense } from 'react';
+
 import { Audiences } from '@/components/landing/audiences';
 import { Features } from '@/components/landing/features';
 import { FinalCta } from '@/components/landing/final-cta';
 import { Footer } from '@/components/landing/footer';
 import { Hero } from '@/components/landing/hero';
+import { LogoutToast } from '@/components/landing/logout-toast';
 import { SocialProof } from '@/components/landing/social-proof';
 import { SportsStrip } from '@/components/landing/sports-strip';
 import { Testimonials } from '@/components/landing/testimonials';
@@ -19,6 +22,9 @@ export const metadata = {
 export default function LandingPage() {
   return (
     <div data-page-id="PAGE-R001.C001-home-default" data-figma-frame="R001.C001">
+      <Suspense fallback={null}>
+        <LogoutToast />
+      </Suspense>
       <TopBar />
       <main>
         <Hero />

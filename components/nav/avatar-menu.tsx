@@ -2,6 +2,7 @@
 
 import { Icon } from '@/components/ui/icon';
 import type { UserProfile } from '@/features/account/api/contracts';
+import { useLogoutMutation } from '@/features/auth';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import { useAuthStore } from '@/lib/auth/store';
 import { cn } from '@/lib/utils/cn';
@@ -18,6 +19,10 @@ interface AvatarMenuProps {
 export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuProps) {
   const router = useRouter();
   const logout = useAuthStore((s) => s.logout);
+  // TV-142: notifica al backend para revocar el refresh-token. Es idempotente:
+  // si la red falla o el token ya estaba revocado, igualmente continuamos con el
+  // server-route /logout que borra la cookie y redirige a /?logout=1.
+  const logoutMutation = useLogoutMutation();
   const menuRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const displayName =
@@ -72,9 +77,17 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
     onClose();
   }
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
     onClose();
+    // Mejor esfuerzo de revoke: ignoramos el error porque el server-route
+    // /logout sigue borrando la cookie y redirigiendo a la landing pase lo
+    // que pase. La sesión queda muerta cliente-side sí o sí.
+    try {
+      await logoutMutation.mutateAsync();
+    } catch {
+      // idempotente — sigue al cleanup local + redirect
+    }
+    logout();
     window.location.href = '/logout';
   }
 

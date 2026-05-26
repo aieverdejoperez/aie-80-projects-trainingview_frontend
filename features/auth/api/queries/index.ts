@@ -24,3 +24,5 @@ export { useRegisterMutation } from './use-register-mutation';
 export type { UseRegisterMutationOptions } from './use-register-mutation';
 export { useValidatePromoMutation } from './use-validate-promo-mutation';
 export type { UseValidatePromoMutationOptions } from './use-validate-promo-mutation';
+export { useLogoutMutation } from './use-logout-mutation';
+export type { UseLogoutMutationOptions } from './use-logout-mutation';
