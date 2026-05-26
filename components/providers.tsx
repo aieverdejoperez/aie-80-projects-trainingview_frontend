@@ -2,8 +2,40 @@
 
 import { LocaleProvider } from '@/lib/i18n/provider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
+
+// Devtools fuera del chunk inicial; en prod el import nunca se evalúa.
+const ReactQueryDevtools =
+  process.env.NODE_ENV === 'development'
+    ? dynamic(() => import('@tanstack/react-query-devtools').then((m) => m.ReactQueryDevtools), {
+        ssr: false,
+      })
+    : () => null;
+
+const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK_API === 'true';
+
+function MswBootSplash() {
+  // Fallback minimalista mientras el worker arranca. Sin assets, sin layout
+  // shift visible. Usa tokens semánticos para respetar tema activo.
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        minHeight: '100vh',
+        display: 'grid',
+        placeItems: 'center',
+        background: 'var(--color-bg, #fff)',
+        color: 'var(--color-text-muted, #6b7280)',
+        font: '13px/1.4 system-ui, sans-serif',
+      }}
+    >
+      Cargando…
+    </div>
+  );
+}
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -18,17 +50,43 @@ export function Providers({ children }: { children: ReactNode }) {
       }),
   );
 
-  const [mswReady, setMswReady] = useState(process.env.NEXT_PUBLIC_MOCK_API !== 'true');
+  const [mswReady, setMswReady] = useState(!MOCK_ENABLED);
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_MOCK_API !== 'true') return;
-    import('@/lib/api/mocks/browser').then(async ({ worker }) => {
-      await worker.start({ onUnhandledRequest: 'bypass' });
+    if (!MOCK_ENABLED) return;
+    let cancelled = false;
+    void (async () => {
+      const { getWorker, ensureAdminHandlers } = await import('@/lib/api/mocks/browser');
+      if (cancelled) return;
+      await getWorker().start({ onUnhandledRequest: 'bypass', quiet: true });
+      if (cancelled) return;
+      if (pathname?.startsWith('/admin')) {
+        await ensureAdminHandlers();
+      }
       setMswReady(true);
-    });
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Sólo arranque inicial; la inyección admin se gestiona en el siguiente effect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!mswReady) return null;
+  useEffect(() => {
+    if (!MOCK_ENABLED || !mswReady) return;
+    if (!pathname?.startsWith('/admin')) return;
+    let cancelled = false;
+    void (async () => {
+      const { ensureAdminHandlers } = await import('@/lib/api/mocks/browser');
+      if (!cancelled) await ensureAdminHandlers();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [mswReady, pathname]);
+
+  if (!mswReady) return <MswBootSplash />;
 
   return (
     <QueryClientProvider client={queryClient}>

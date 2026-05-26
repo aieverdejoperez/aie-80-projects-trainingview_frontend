@@ -56,7 +56,9 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: {
-    typedRoutes: true,
+    // typedRoutes regenera tipos en cada cambio (overhead alto con 100+ rutas).
+    // En dev se desactiva por defecto; CI/build siguen generándolos.
+    typedRoutes: process.env.NODE_ENV !== 'development',
   },
   async headers() {
     return [

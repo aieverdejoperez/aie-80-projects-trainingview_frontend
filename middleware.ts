@@ -182,5 +182,10 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  // Excluye TODO el árbol /_next/* (chunks, HMR, data, prefetch) y assets
+  // estáticos comunes. Antes solo se excluían static+image, así que cada
+  // chunk JS/HMR pagaba el ciclo middleware en dev. Ver TV-567.
+  matcher: [
+    '/((?!_next/|favicon.ico|mockServiceWorker.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|woff2?|ttf)).*)',
+  ],
 };

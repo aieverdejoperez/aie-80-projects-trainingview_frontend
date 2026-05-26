@@ -1,15 +1,35 @@
-// MSW — browser-side service worker. Enabled only when NEXT_PUBLIC_MOCK_API=true.
-// Combina los handlers de todas las features (vertical slicing TV-526).
+// MSW browser worker (dev only). Split por superficie para reducir el chunk
+// inicial: el árbol admin se carga solo cuando el usuario entra a /admin.
+// Métricas en frontend/docs/PERFORMANCE.md.
 
 import { accountHandlers } from '@/features/account/api/mocks';
-import { adminAuthHandlers } from '@/features/admin/api/mocks';
 import { authHandlers } from '@/features/auth/api/mocks';
 import { onboardingHandlers } from '@/features/onboarding/api/mocks';
-import { setupWorker } from 'msw/browser';
+import { type SetupWorker, setupWorker } from 'msw/browser';
 
-export const worker = setupWorker(
-  ...authHandlers,
-  ...onboardingHandlers,
-  ...adminAuthHandlers,
-  ...accountHandlers,
-);
+const APP_HANDLERS = [...authHandlers, ...onboardingHandlers, ...accountHandlers];
+
+let workerInstance: SetupWorker | null = null;
+let adminLoaded = false;
+
+export function getWorker(): SetupWorker {
+  if (!workerInstance) {
+    workerInstance = setupWorker(...APP_HANDLERS);
+  }
+  return workerInstance;
+}
+
+export async function ensureAdminHandlers(): Promise<void> {
+  if (adminLoaded) return;
+  const worker = getWorker();
+  const { adminAuthHandlers } = await import('@/features/admin/api/mocks');
+  worker.use(...adminAuthHandlers);
+  adminLoaded = true;
+}
+
+/** Backwards-compat export: legacy code que importaba `worker` directo. */
+export const worker = new Proxy({} as SetupWorker, {
+  get(_target, prop) {
+    return Reflect.get(getWorker(), prop);
+  },
+});
