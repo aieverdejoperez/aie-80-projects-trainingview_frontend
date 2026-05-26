@@ -15,3 +15,4 @@ export * from './validate-promo.contract';
 export * from './verify-email.contract';
 export * from './recovery.contract';
 export * from './two-fa.contract';
+export * from './email-status.contract';

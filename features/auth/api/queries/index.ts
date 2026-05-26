@@ -20,3 +20,7 @@ export { useVerifyEmailMutation } from './use-verify-email-mutation';
 export type { UseVerifyEmailMutationOptions } from './use-verify-email-mutation';
 export { useResendVerificationMutation } from './use-resend-verification-mutation';
 export type { UseResendVerificationMutationOptions } from './use-resend-verification-mutation';
+export { useRegisterMutation } from './use-register-mutation';
+export type { UseRegisterMutationOptions } from './use-register-mutation';
+export { useValidatePromoMutation } from './use-validate-promo-mutation';
+export type { UseValidatePromoMutationOptions } from './use-validate-promo-mutation';

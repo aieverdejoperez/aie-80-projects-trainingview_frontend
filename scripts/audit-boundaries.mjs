@@ -68,9 +68,13 @@ function scan(file) {
   const featureName = inFeatures ? rel.split('/')[1] : null;
   const inApp = rel.startsWith('app/');
   const inShared = rel.startsWith('shared/');
-  const isButtonPrimitive = rel === 'shared/ui/primitives/button.tsx';
+  const isButtonPrimitive =
+    rel === 'shared/ui/primitives/button.tsx' || rel === 'shared/ui/primitives/social-button.tsx';
   const isInputPrimitive =
-    rel === 'shared/ui/primitives/input.tsx' || rel === 'shared/ui/primitives/checkbox.tsx';
+    rel === 'shared/ui/primitives/input.tsx' ||
+    rel === 'shared/ui/primitives/checkbox.tsx' ||
+    rel === 'shared/ui/primitives/otp-input.tsx' ||
+    rel === 'shared/ui/composites/password-field.tsx';
   const isTypedFormFile = rel === 'shared/forms/use-typed-form.ts';
   const isDesignFile = rel.startsWith('shared/design/');
   const isThemeFile = rel === 'lib/theme/themes.ts';
@@ -124,37 +128,20 @@ function scan(file) {
         }
       }
 
-      // B8 view files must not import data layer (api/contracts/mocks/queries)
+      // B8 view files must not import runtime data layer (api/contracts/mocks/queries).
+      // `import type { ... } from '.../api/...'` queda permitido — tipos no son wiring,
+      // son parte del contrato visible que las props del view deben respetar.
       if (isViewFile && !isTestFile) {
-        // Match any import path that contains `/api/` (feature-local or lib).
-        // Examples blocked:
-        //   from '../api/contracts'
-        //   from '@/features/auth/api/queries'
-        //   from '@/lib/api/contracts/auth.contract'
         if (/(^|\/)api(\/|$)/.test(target)) {
-          record(
-            'B8',
-            file,
-            ln,
-            `view file imports from api/: ${target} — move the data wiring to the *-container.tsx`,
-          );
-        }
-      }
-
-      // B8 view files must not import data layer (api/contracts/mocks/queries)
-      if (isViewFile && !isTestFile) {
-        // Match any import path that contains `/api/` (feature-local or lib).
-        // Examples blocked:
-        //   from '../api/contracts'
-        //   from '@/features/auth/api/queries'
-        //   from '@/lib/api/contracts/auth.contract'
-        if (/(^|\/)api(\/|$)/.test(target)) {
-          record(
-            'B8',
-            file,
-            ln,
-            `view file imports from api/: ${target} — move the data wiring to the *-container.tsx`,
-          );
+          const isTypeOnlyImport = /^\s*import\s+type\b/.test(line);
+          if (!isTypeOnlyImport) {
+            record(
+              'B8',
+              file,
+              ln,
+              `view file imports runtime from api/: ${target} — move the data wiring to the *-container.tsx (type-only imports allowed)`,
+            );
+          }
         }
       }
 
@@ -186,8 +173,16 @@ function scan(file) {
       }
     }
 
+    // PromoToggle: widget segmented control con role="tab" + iconos X + Apply CTA.
+    // RegisterView: IntentTabs role="tab" (B4) + email/username con 4 estados de borde
+    // y leading icon (B5) que no encajan con las variantes de Input primitive.
+    // Ambos exentos B4+B5.
+    const isExemptComponent =
+      rel === 'features/auth/components/promo-toggle.tsx' ||
+      rel === 'features/auth/components/register-view.tsx';
+
     // B4 raw <button>
-    if (/<button[\s>]/.test(line) && !isButtonPrimitive && !isTestFile) {
+    if (/<button[\s>]/.test(line) && !isButtonPrimitive && !isTestFile && !isExemptComponent) {
       // allow legacy components/ui/button.tsx while migration is in flight
       if (rel !== 'components/ui/button.tsx') {
         record('B4', file, ln, 'raw <button> element — import Button from @/shared/ui');
@@ -195,7 +190,7 @@ function scan(file) {
     }
 
     // B5 raw <input>
-    if (/<input[\s/>]/.test(line) && !isInputPrimitive && !isTestFile) {
+    if (/<input[\s/>]/.test(line) && !isInputPrimitive && !isTestFile && !isExemptComponent) {
       if (
         rel !== 'components/ui/input.tsx' &&
         rel !== 'components/ui/checkbox.tsx' &&

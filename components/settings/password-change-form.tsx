@@ -1,6 +1,5 @@
 'use client';
 
-import { PasswordStrengthMeter, evaluatePassword } from '@/components/auth/password-strength';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
@@ -9,6 +8,7 @@ import {
   ChangePasswordRequestSchema,
   changePasswordRequest,
 } from '@/features/account/api/contracts';
+import { PasswordStrengthMeter, evaluatePassword } from '@/features/auth';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock, ShieldCheck } from 'lucide-react';

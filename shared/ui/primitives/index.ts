@@ -26,3 +26,6 @@ export type { AlertProps, AlertTone } from './alert';
 
 export { OtpInput } from './otp-input';
 export type { OtpInputProps } from './otp-input';
+
+export { SocialButton } from './social-button';
+export type { SocialButtonProps, SocialProvider } from './social-button';

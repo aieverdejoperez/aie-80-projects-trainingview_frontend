@@ -2,6 +2,7 @@
 
 import { Alert } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
+import { PromoToggle } from '@/features/auth';
 import {
   type AuthInitialIntent,
   type AuthSsoCallbackResponse,
@@ -23,7 +24,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AuthSplitShell } from './auth-split-shell';
-import { PromoToggle } from './promo-toggle';
 
 // CMP-R002.C009-AUTH-RegisterSso — flow SSO completo: callback exchange +
 // completion form. Skills: /ui-ux-pro-max + /ui-ux-designer + /frontend-design + /impeccable.
@@ -449,7 +449,23 @@ export function RegisterSsoFlow() {
         </div>
 
         {/* PROMO TOGGLE */}
-        <PromoToggle onApply={setLocalPromo} />
+        <PromoToggle
+          onApply={setLocalPromo}
+          texts={{
+            toggleCoupon: t.step1.promo_toggle_coupon,
+            toggleLicense: t.step1.promo_toggle_license,
+            labelCoupon: t.step1.promo_label_coupon,
+            labelLicense: t.step1.promo_label_license,
+            placeholderCoupon: t.step1.promo_placeholder_coupon,
+            placeholderLicense: t.step1.promo_placeholder_license,
+            validate: t.step1.promo_validate,
+            validating: t.step1.promo_validating,
+            remove: t.step1.promo_remove,
+            invalid: t.step1.promo_invalid,
+            expired: t.step1.promo_expired,
+            used: t.step1.promo_used,
+          }}
+        />
 
         {/* ACCEPTANCE */}
         <div className="flex flex-col gap-2.5 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3">
