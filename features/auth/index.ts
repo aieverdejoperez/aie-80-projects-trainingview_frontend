@@ -75,6 +75,8 @@ export {
 } from './components/password-strength';
 export { PromoToggle, type AppliedPromo, type PromoToggleTexts } from './components/promo-toggle';
 
+export { AuthSplitShell, type RegisterStep } from './components/auth-split-shell';
+
 // ── API ──────────────────────────────────────────────────────────────
 export * from './api/contracts';
 export * from './api/queries';

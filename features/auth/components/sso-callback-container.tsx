@@ -11,7 +11,6 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { AuthSplitShell } from '@/components/auth/auth-split-shell';
 import {
   type AuthSsoCallbackResponse,
   type AuthSsoProvider,
@@ -20,6 +19,7 @@ import {
 import { useAuthStore } from '@/lib/auth/store';
 import { AUTH_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/auth';
 import { useDict } from '@/lib/i18n/provider';
+import { AuthSplitShell } from './auth-split-shell';
 
 import { type SsoCallbackPhase, type SsoCallbackTexts, SsoCallbackView } from './sso-callback-view';
 

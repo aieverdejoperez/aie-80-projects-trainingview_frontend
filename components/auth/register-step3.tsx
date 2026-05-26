@@ -1,5 +1,6 @@
 'use client';
 
+import { AuthSplitShell } from '@/features/auth';
 import type { AuthInitialIntent } from '@/features/auth/api/contracts';
 import { useRegisterStore } from '@/lib/auth/register-store';
 import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
@@ -8,7 +9,6 @@ import { cn } from '@/lib/utils/cn';
 import { ArrowRight, Briefcase, Building2, Info, Sparkles, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { AuthSplitShell } from './auth-split-shell';
 
 // CMP-R002.C008-AUTH-RegisterStep3 — Welcome personalisation. Reemplaza el legacy R01.C06
 // "Role Picker" (que confundía con role-assignment); ahora es solo guía de onboarding.

@@ -2,7 +2,7 @@
 
 import { Alert } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
-import { PromoToggle } from '@/features/auth';
+import { AuthSplitShell, PromoToggle } from '@/features/auth';
 import {
   type AuthInitialIntent,
   type AuthSsoCallbackResponse,
@@ -23,7 +23,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { AuthSplitShell } from './auth-split-shell';
 
 // CMP-R002.C009-AUTH-RegisterSso — flow SSO completo: callback exchange +
 // completion form. Skills: /ui-ux-pro-max + /ui-ux-designer + /frontend-design + /impeccable.

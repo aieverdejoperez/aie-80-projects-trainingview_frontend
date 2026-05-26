@@ -12,12 +12,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { AuthSplitShell } from '@/components/auth/auth-split-shell';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
 import { useAuthStore } from '@/lib/auth/store';
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { useDict } from '@/lib/i18n/provider';
+import { AuthSplitShell } from './auth-split-shell';
 
 import { useResendVerificationMutation, useVerifyEmailMutation } from '../api/queries';
 import { RegisterVerifyView } from './register-verify-view';

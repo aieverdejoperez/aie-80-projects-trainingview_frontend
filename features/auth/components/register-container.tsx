@@ -11,12 +11,12 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { AuthSplitShell } from '@/components/auth/auth-split-shell';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
 import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
 import { useDict, useLocale } from '@/lib/i18n/provider';
 import { useTypedForm } from '@/shared/forms';
+import { AuthSplitShell } from './auth-split-shell';
 
 import {
   type AuthEmailStatus,

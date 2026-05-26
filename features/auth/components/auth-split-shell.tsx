@@ -1,15 +1,17 @@
 'use client';
 
-import { Logo } from '@/components/ui/logo';
-import type { AuthSsoProvider } from '@/features/auth/api/contracts';
-import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
-import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
-import { useLocale } from '@/lib/i18n/provider';
-import { cn } from '@/lib/utils/cn';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { LocaleSwitcher } from './locale-switcher';
+
+import { LocaleSwitcher } from '@/components/auth/locale-switcher';
+import { Logo } from '@/components/ui/logo';
+import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
+import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
+import { useLocale } from '@/lib/i18n/provider';
+import { cn } from '@/shared/utils/cn';
+
+import type { AuthSsoProvider } from '../api/contracts';
 
 // CMP-AUTH-SplitShell — compartido R002.C001 (Login) + R002.C006/C007/C008 (Register flow).
 // Garantiza consistencia visual: TopBar 72px + split 50/50 lg+ con brand panel gradient navy.
