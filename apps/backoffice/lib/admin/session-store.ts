@@ -4,8 +4,14 @@
 
 'use client';
 
+import { clearAccessToken } from '@/lib/auth/session';
 import { create } from 'zustand';
-import { ADMIN_MOCK_COOKIE, decodeAdminMockCookie, encodeAdminMockCookie } from './cookie';
+import {
+  ADMIN_MOCK_COOKIE,
+  ADMIN_SESSION_COOKIE,
+  decodeAdminMockCookie,
+  encodeAdminMockCookie,
+} from './cookie';
 import type { AdminUser } from './types';
 
 type AdminSessionState = {
@@ -13,7 +19,7 @@ type AdminSessionState = {
   twoFactorVerified: boolean;
   isHydrated: boolean;
   hydrate(): void;
-  login(user: AdminUser, twoFactorVerified: boolean): void;
+  login(user: AdminUser, twoFactorVerified: boolean, persistAs?: 'mock' | 'session'): void;
   setTwoFactorVerified(verified: boolean): void;
   logout(): void;
 };
@@ -47,7 +53,7 @@ export const useAdminSessionStore = create<AdminSessionState>((set, get) => ({
   isHydrated: false,
   hydrate() {
     if (get().isHydrated) return;
-    const raw = readCookie(ADMIN_MOCK_COOKIE);
+    const raw = readCookie(ADMIN_SESSION_COOKIE) ?? readCookie(ADMIN_MOCK_COOKIE);
     const payload = decodeAdminMockCookie(raw);
     if (payload) {
       set({
@@ -59,13 +65,19 @@ export const useAdminSessionStore = create<AdminSessionState>((set, get) => ({
       set({ isHydrated: true });
     }
   },
-  login(user, twoFactorVerified) {
+  login(user, twoFactorVerified, persistAs = 'mock') {
     const payload = {
       user: { ...user, twoFactorVerified },
       twoFactorVerified,
       setAt: new Date().toISOString(),
     };
-    writeCookie(ADMIN_MOCK_COOKIE, encodeAdminMockCookie(payload), 60 * 60 * 8); // 8h
+    if (persistAs === 'session') {
+      clearCookie(ADMIN_MOCK_COOKIE);
+      writeCookie(ADMIN_SESSION_COOKIE, encodeAdminMockCookie(payload), 60 * 60 * 8); // 8h
+    } else {
+      clearCookie(ADMIN_SESSION_COOKIE);
+      writeCookie(ADMIN_MOCK_COOKIE, encodeAdminMockCookie(payload), 60 * 60 * 8); // 8h
+    }
     set({ user: payload.user, twoFactorVerified });
   },
   setTwoFactorVerified(verified) {
@@ -80,7 +92,9 @@ export const useAdminSessionStore = create<AdminSessionState>((set, get) => ({
     set({ twoFactorVerified: verified });
   },
   logout() {
+    clearAccessToken();
     clearCookie(ADMIN_MOCK_COOKIE);
+    clearCookie(ADMIN_SESSION_COOKIE);
     set({ user: null, twoFactorVerified: false });
   },
 }));

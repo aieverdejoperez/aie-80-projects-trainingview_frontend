@@ -9,6 +9,16 @@ type RefreshResponse = {
 
 let refreshInFlight: Promise<boolean> | null = null;
 
+function clearBackofficeSessionCookies(): void {
+  if (typeof document === 'undefined' || !window.location.pathname.startsWith('/admin')) {
+    return;
+  }
+
+  for (const name of ['tv_admin_session', 'tv_admin_mock']) {
+    document.cookie = `${name}=; path=/admin; max-age=0; samesite=lax`;
+  }
+}
+
 export async function refreshSession(): Promise<boolean> {
   if (refreshInFlight) {
     return refreshInFlight;
@@ -35,9 +45,11 @@ async function refreshSessionInternal(): Promise<boolean> {
 
   if (!response.ok) {
     useAuthStore.getState().logout();
-    const loginUrl = new URL('/login', window.location.origin);
+    clearBackofficeSessionCookies();
+    const loginPath = window.location.pathname.startsWith('/admin') ? '/admin/login' : '/login';
+    const loginUrl = new URL(loginPath, window.location.origin);
     const from = `${window.location.pathname}${window.location.search}`;
-    if (from !== '/login') {
+    if (from !== loginPath) {
       loginUrl.searchParams.set('from', from);
     }
     window.location.assign(loginUrl.toString());
@@ -48,7 +60,10 @@ async function refreshSessionInternal(): Promise<boolean> {
   const accessToken = payload?.accessToken ?? payload?.access_token ?? null;
   if (!accessToken) {
     useAuthStore.getState().logout();
-    window.location.assign('/login');
+    clearBackofficeSessionCookies();
+    window.location.assign(
+      window.location.pathname.startsWith('/admin') ? '/admin/login' : '/login',
+    );
     return false;
   }
 

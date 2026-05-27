@@ -1,6 +1,7 @@
 'use client';
 
 import { AdminLoginForm } from '@/components/admin/admin-login-form';
+import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { MOCK_ADMIN_PASSWORD, MOCK_ADMIN_USERS } from '@/lib/admin/mock-fixtures';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -19,6 +20,7 @@ export default function AdminLoginPage() {
   const continueTo = searchParams.get('continue') ?? '/admin/dashboard';
   const isStepUp = searchParams.get('stepUp') === 'true';
   const stepUpEmail = searchParams.get('email') ?? '';
+  const isMockApi = isMockAdminApi();
 
   // Dev helper · click credencial mock prefill email · también acepta stepUp.
   const [prefillEmail, setPrefillEmail] = useState<string>(stepUpEmail);
@@ -90,7 +92,9 @@ export default function AdminLoginPage() {
               className="mt-3 max-w-sm text-[13.5px] leading-relaxed"
               style={{ color: 'rgb(255 255 255 / 0.85)' }}
             >
-              Solo personal autorizado. 2FA obligatorio. Toda acción queda registrada en audit log.
+              {isMockApi
+                ? 'Solo personal autorizado. 2FA obligatorio. Toda acción queda registrada en audit log.'
+                : 'Solo personal autorizado. Acceso directo contra backend real con sesión HTTP segura.'}
             </p>
           </div>
 
@@ -121,7 +125,7 @@ export default function AdminLoginPage() {
                 Tu sesión 2FA caducó. Vuelve a identificarte.
               </div>
             )}
-            {isStepUp && (
+            {isStepUp && isMockApi && (
               <div
                 role="status"
                 className="mb-4 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] text-[color:var(--color-text-muted)]"
@@ -140,7 +144,9 @@ export default function AdminLoginPage() {
                 Identifícate
               </h2>
               <p className="mt-1 text-[13px] text-[color:var(--color-text-muted)]">
-                Rechazamos no-admins con error genérico (anti-enumeración).
+                {isMockApi
+                  ? 'Rechazamos no-admins con error genérico (anti-enumeración).'
+                  : 'Backoffice real: usa cualquiera de las 3 cuentas por defecto para validar el login.'}
               </p>
             </div>
 
@@ -151,7 +157,7 @@ export default function AdminLoginPage() {
             />
 
             {/* Dev helper · solo NODE_ENV !== production */}
-            {process.env.NODE_ENV !== 'production' && (
+            {process.env.NODE_ENV !== 'production' && isMockApi && (
               <div className="mt-6 rounded-lg border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3">
                 <div className="mb-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
                   Dev · credenciales mock
@@ -182,9 +188,44 @@ export default function AdminLoginPage() {
                 </div>
               </div>
             )}
+            {process.env.NODE_ENV !== 'production' && !isMockApi && (
+              <div className="mt-6 rounded-lg border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3">
+                <div className="mb-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+                  Dev · credenciales backend real
+                </div>
+                <ul className="flex flex-col gap-1 font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                  {REAL_ADMIN_USERS.map((u) => (
+                    <li key={u.email}>
+                      <button
+                        type="button"
+                        className="block w-full text-left transition-colors hover:text-[color:var(--color-primary)]"
+                        onClick={() => setPrefillEmail(u.email)}
+                      >
+                        <span className="font-semibold text-[color:var(--color-text)]">
+                          {u.role}
+                        </span>{' '}
+                        · {u.email}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-2 text-[10.5px] text-[color:var(--color-text-faint)]">
+                  Password (todos):{' '}
+                  <code className="rounded bg-[color:var(--color-surface)] px-1">
+                    {MOCK_ADMIN_PASSWORD}
+                  </code>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </div>
     </div>
   );
 }
+
+const REAL_ADMIN_USERS = [
+  { email: 'super.admin@trainingview.test', role: 'super_admin' },
+  { email: 'platform.admin@trainingview.test', role: 'platform_admin' },
+  { email: 'compliance@trainingview.test', role: 'compliance' },
+] as const;

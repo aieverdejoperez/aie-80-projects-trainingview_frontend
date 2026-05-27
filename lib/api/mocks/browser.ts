@@ -1,5 +1,6 @@
-// MSW browser worker (dev only). Split por superficie para reducir el chunk
-// inicial: el árbol admin se carga solo cuando el usuario entra a /admin.
+// MSW browser worker (dev only). El frontend producto sólo necesita handlers
+// de auth + account + onboarding. El backoffice corre como app independiente
+// (apps/backoffice/) con su propio worker MSW que incluye admin handlers.
 // Métricas en frontend/docs/PERFORMANCE.md.
 
 import { accountHandlers } from '@/features/account/api/mocks';
@@ -10,7 +11,6 @@ import { type SetupWorker, setupWorker } from 'msw/browser';
 const APP_HANDLERS = [...authHandlers, ...onboardingHandlers, ...accountHandlers];
 
 let workerInstance: SetupWorker | null = null;
-let adminLoaded = false;
 
 export function getWorker(): SetupWorker {
   if (!workerInstance) {
@@ -19,17 +19,19 @@ export function getWorker(): SetupWorker {
   return workerInstance;
 }
 
-export async function ensureAdminHandlers(): Promise<void> {
-  if (adminLoaded) return;
-  const worker = getWorker();
-  const { adminAuthHandlers } = await import('@/features/admin/api/mocks');
-  worker.use(...adminAuthHandlers);
-  adminLoaded = true;
-}
-
 /** Backwards-compat export: legacy code que importaba `worker` directo. */
 export const worker = new Proxy({} as SetupWorker, {
   get(_target, prop) {
     return Reflect.get(getWorker(), prop);
   },
 });
+
+/**
+ * @deprecated El backoffice ahora es app separada (`apps/backoffice/`). Esta
+ * función queda como no-op para preservar backwards-compat con código legacy
+ * que la importe; eliminar cuando todos los callers desaparezcan.
+ */
+export async function ensureAdminHandlers(): Promise<void> {
+  // No-op: admin handlers viven en apps/backoffice/features/admin/api/mocks/
+  // y se cargan automáticamente en el worker MSW del backoffice app.
+}

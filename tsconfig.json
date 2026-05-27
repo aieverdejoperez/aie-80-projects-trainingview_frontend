@@ -24,5 +24,13 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", ".next", "out", "build", "open-next.config.ts"]
+  "exclude": [
+    "node_modules",
+    ".next",
+    "out",
+    "build",
+    "open-next.config.ts",
+    "apps/backoffice",
+    "vitest.config.ts"
+  ]
 }

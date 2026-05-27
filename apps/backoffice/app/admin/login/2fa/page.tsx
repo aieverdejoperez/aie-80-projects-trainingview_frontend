@@ -6,6 +6,7 @@ import {
   admin2FAVerifyRequest,
   formatLockoutMessage,
 } from '@/features/admin/api/contracts/auth-admin.contract';
+import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
@@ -31,6 +32,7 @@ export default function Admin2FAPage() {
   const continueTo = searchParams.get('continue') ?? '/admin/dashboard';
   const emailHint = searchParams.get('email') ?? '';
   const isStepUp = searchParams.get('stepUp') === 'true';
+  const isMockApi = isMockAdminApi();
 
   const sessionLogin = useAdminSessionStore((s) => s.login);
   const setRole = useAdminPermissionStore((s) => s.setRole);
@@ -49,6 +51,11 @@ export default function Admin2FAPage() {
   useEffect(() => {
     if (!challenge) router.replace('/admin/login');
   }, [challenge, router]);
+
+  useEffect(() => {
+    if (isMockApi) return;
+    router.replace('/admin/login');
+  }, [isMockApi, router]);
 
   // Lockout countdown timer.
   useEffect(() => {

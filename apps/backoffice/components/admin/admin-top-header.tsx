@@ -1,6 +1,8 @@
 'use client';
 
 import { Icon } from '@/components/ui/icon';
+import { backofficeLogoutRequest } from '@/features/admin/api/contracts/backoffice-auth.contract';
+import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { cn } from '@/lib/utils/cn';
@@ -20,10 +22,18 @@ export function AdminTopHeader({ pageTitle, crumb }: AdminTopHeaderProps) {
   const twoFactorVerified = useAdminSessionStore((s) => s.twoFactorVerified);
   const logout = useAdminSessionStore((s) => s.logout);
   const setRole = useAdminPermissionStore((s) => s.setRole);
+  const isMockApi = isMockAdminApi();
 
   const isDev = process.env.NODE_ENV !== 'production';
 
-  function handleLogout() {
+  async function handleLogout() {
+    if (!isMockApi) {
+      try {
+        await backofficeLogoutRequest();
+      } catch (error) {
+        console.warn('[admin-top-header] backoffice logout failed:', error);
+      }
+    }
     logout();
     setRole(null);
     router.push('/admin/login?logout=1');
@@ -56,13 +66,16 @@ export function AdminTopHeader({ pageTitle, crumb }: AdminTopHeaderProps) {
           </Badge>
         )}
         {!twoFactorVerified && (
-          <Badge tone="warn" title="2FA no verificado en esta sesión">
-            2FA OFF
+          <Badge
+            tone="warn"
+            title={isMockApi ? '2FA no verificado en esta sesión' : 'Sesión no verificada'}
+          >
+            {isMockApi ? '2FA OFF' : 'AUTH OFF'}
           </Badge>
         )}
         {twoFactorVerified && (
-          <Badge tone="success" title="2FA verificado">
-            2FA ✓
+          <Badge tone="success" title={isMockApi ? '2FA verificado' : 'Sesión activa'}>
+            {isMockApi ? '2FA ✓' : 'AUTH ✓'}
           </Badge>
         )}
       </div>

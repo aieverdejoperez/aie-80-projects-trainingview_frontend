@@ -25,7 +25,7 @@ export default defineConfig({
 
   // Reusa el dev server si ya está vivo en :3100; si no, lo arranca.
   webServer: {
-    command: 'npm run dev',
+    command: 'npm run dev:all',
     url: 'http://localhost:3100',
     reuseExistingServer: true,
     timeout: 120_000,

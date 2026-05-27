@@ -64,13 +64,14 @@ Matriz canónica de rutas Next.js + reglas de auth + convenciones mock. Referenc
 
 ---
 
-## 4. Subdomain admin (no implementado, futuro)
+## 4. Backoffice separado
 
-- `admin.trainingview.dev` — portal separado para `platform_admin` y super-admin.
-- Login estricto rechaza no-admins con error genérico (anti-enumeración).
-- Super-admin único, insertado vía script init DB. Puede crear/eliminar otros admins.
-- Monorepo único, ruta `app/(auth-admin)/`. Bloqueante: requiere frames Figma R-admin + Epic Jira dedicado.
-- Backoffice admin = desktop only, no variantes mobile.
+- El backoffice vive como app independiente en `apps/backoffice`.
+- La app p�blica no sirve `/admin/*`; el backoffice se abre por su propia URL/subdominio y su propio entorno.
+- El entrypoint de desarrollo recomendado es `npm run dev:all` para levantar web + backoffice a la vez.
+- `admin.trainingview.dev` y `admin.trainingview.com` apuntan al backoffice, con login estricto y desktop only.
+- Login estricto rechaza no-admins con error gen�rico (anti-enumeraci�n).
+- Super-admin �nico, insertado v�a script init DB. Puede crear/eliminar otros admins.
 
 ---
 
@@ -100,3 +101,4 @@ NEXT_PUBLIC_MOCK_API=false
 ```
 
 Nada más cambia — los componentes consumen `lib/api/contracts/<r>.contract.ts` con Zod, MSW solo intercepta cuando está activo.
+

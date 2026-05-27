@@ -4,6 +4,7 @@
 import type { AdminUser } from './types';
 
 export const ADMIN_MOCK_COOKIE = 'tv_admin_mock';
+export const ADMIN_SESSION_COOKIE = 'tv_admin_session';
 
 export interface AdminMockCookiePayload {
   user: AdminUser;

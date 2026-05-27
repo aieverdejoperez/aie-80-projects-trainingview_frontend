@@ -16,6 +16,12 @@ function shouldSkipRefresh(request: Request): boolean {
     '/api/v1/auth/resend-verification',
     '/api/v1/auth/forgot-password',
     '/api/v1/auth/reset-password',
+    '/api/v1/backoffice/auth/login',
+    '/api/v1/backoffice/auth/refresh',
+    '/api/v1/backoffice/auth/logout',
+    '/api/v1/backoffice/auth/2fa/verify',
+    '/api/v1/backoffice/auth/recovery',
+    '/api/v1/backoffice/me',
   ].some((path) => url.pathname === path);
 }
 

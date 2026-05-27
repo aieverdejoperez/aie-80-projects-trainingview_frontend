@@ -79,8 +79,14 @@ export type AdminDashboardMetricsResponse = z.infer<typeof AdminDashboardMetrics
 export async function fetchAdminDashboardMetrics(
   range: AdminDashboardRange = '30d',
 ): Promise<AdminDashboardMetricsResponse> {
-  const response = await apiClient
-    .get(`backoffice/metrics/dashboard?range=${range}`, { throwHttpErrors: false })
-    .json();
-  return AdminDashboardMetricsResponseSchema.parse(response);
+  const response = await apiClient.get(`backoffice/metrics/dashboard?range=${range}`, {
+    throwHttpErrors: false,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Dashboard metrics unavailable (${response.status})`);
+  }
+
+  const payload = await response.json();
+  return AdminDashboardMetricsResponseSchema.parse(payload);
 }

@@ -123,6 +123,29 @@ El backend vive en el repo hermano `backend/` (`.NET 10`, dos hosts: `AppApi` en
 
 ---
 
+## 🔀 Workflow de Git (frontend)
+
+Desde 2026-05-25 el frontend trabaja directo a `main` (sin escala en staging):
+
+```text
+task/TV-NNN_<slug>  ──merge --squash──>  main  ──>  Deploy PRO
+```
+
+1. Crear `task/TV-NNN_<slug>` desde `main` actualizada.
+2. Trabajar + commits con `user.name="Carles Siles"` + email de noreply de GitHub.
+3. Pre-push verde (`audit:all` + `vitest`).
+4. Checkout `main`, `git pull --ff-only origin main`, `git merge --squash task/TV-NNN_<slug>`, commit, push.
+
+El staging queda solo para emergencias o features grandes que requieran QA prolongado. Backend mantiene su propio flujo (Pedro decide los merges).
+
+### Convención de nombres de commits + tickets
+
+- Prefijo obligatorio: `frontend:` o `backend:`
+- Cuando aplica a una ruta concreta, incluye el path completo en inglés: `frontend: /login/2fa migrar a view/container (TV-549)`
+- Descripciones y títulos en español; URLs e identificadores en inglés.
+
+---
+
 ## 🧩 Repositorios hermanos del workspace
 
 Este frontend forma parte de un workspace con **cuatro repositorios** que se mantienen alineados. Si entras solo a este repo, conviene clonar también los otros tres en la misma carpeta padre:

@@ -7,7 +7,18 @@ import {
   formatLockoutMessage,
   isAdminLoginSuccess,
 } from '@/features/admin/api/contracts/auth-admin.contract';
+import {
+  backofficeLoginRequest,
+  backofficeLogoutRequest,
+  backofficeMeRequest,
+} from '@/features/admin/api/contracts/backoffice-auth.contract';
+import { isMockAdminApi } from '@/lib/admin/auth-mode';
+import { mapBackofficeMeToAdminUser } from '@/lib/admin/backoffice-session';
+import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { useAdminSessionStore } from '@/lib/admin/session-store';
+import { clearAccessToken, setAccessToken } from '@/lib/auth/session';
 import { cn } from '@/lib/utils/cn';
+import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 
 // CMP-R-admin.C001-AdminLoginForm — form login estricto anti-enum.
@@ -42,6 +53,9 @@ export function AdminLoginForm({
 
   const errorId = useId();
   const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  const sessionLogin = useAdminSessionStore((s) => s.login);
+  const setRole = useAdminPermissionStore((s) => s.setRole);
 
   // Sync defaultEmail (dev helper que cambia tras click en credencial mock).
   useEffect(() => {
@@ -92,29 +106,51 @@ export function AdminLoginForm({
     setState({ kind: 'submitting' });
 
     try {
-      const response = await adminLoginRequest(parsed.data);
-      if (isAdminLoginSuccess(response)) {
-        onSuccess?.({
-          challenge: response.challenge,
-          email: response.email_canonical,
-          continueTo,
-        });
+      if (isMockAdminApi()) {
+        const response = await adminLoginRequest(parsed.data);
+        if (isAdminLoginSuccess(response)) {
+          onSuccess?.({
+            challenge: response.challenge,
+            email: response.email_canonical,
+            continueTo,
+          });
+          return;
+        }
+        // Error tipado anti-enum
+        if (response.code === 'account_locked') {
+          const seconds = response.retry_after_seconds ?? 900;
+          setState({
+            kind: 'locked',
+            message: formatLockoutMessage(seconds),
+            retryAfterSeconds: seconds,
+          });
+          return;
+        }
+        setState({ kind: 'error', message: ADMIN_LOGIN_GENERIC_ERROR });
+      } else {
+        const response = await backofficeLoginRequest(parsed.data);
+        if ('errorCode' in response) {
+          setState({ kind: 'error', message: ADMIN_LOGIN_GENERIC_ERROR });
+          return;
+        }
+
+        setAccessToken(response.accessToken);
+        const me = await backofficeMeRequest();
+        const user = mapBackofficeMeToAdminUser(me, response.accessTokenExpiresAt);
+        sessionLogin(user, true, 'session');
+        setRole(user.role);
+        router.push(continueTo);
         return;
       }
-      // Error tipado anti-enum
-      if (response.code === 'account_locked') {
-        const seconds = response.retry_after_seconds ?? 900;
-        setState({
-          kind: 'locked',
-          message: formatLockoutMessage(seconds),
-          retryAfterSeconds: seconds,
-        });
-        return;
-      }
-      setState({ kind: 'error', message: ADMIN_LOGIN_GENERIC_ERROR });
     } catch (err) {
       // Network error / parse error → mensaje genérico.
       console.error('[admin-login] error:', err);
+      if (!isMockAdminApi()) {
+        await backofficeLogoutRequest().catch((logoutError) => {
+          console.warn('[admin-login] cleanup logout failed:', logoutError);
+        });
+      }
+      clearAccessToken();
       setState({ kind: 'error', message: ADMIN_LOGIN_GENERIC_ERROR });
     }
   }
