@@ -2,7 +2,43 @@
 
 Single source of truth for engineering decisions in this repository. Workspace-wide rules live in `../CLAUDE.md`; when this file and the root file disagree about a frontend-specific concern, this file wins.
 
-## 0. Personal operator layer (opcional)
+## 0. Repositorios hermanos del workspace
+
+Aunque hayas entrado solo a este repositorio, el código frontend forma parte de un workspace con **cuatro repos** que se mantienen alineados. Conviene clonarlos todos en la misma carpeta padre:
+
+```text
+TRAININGVIEW/
+├── frontend/   ← este repo (Next.js 15 — producto)
+├── backend/    ← API .NET 10 + PostgreSQL (producto, repo hermano)
+├── handbook/   ← reglas operativas del equipo (workflow Jira, naming, capacidades AI)
+└── skills/     ← procedimientos técnicos reutilizables (conectores MCP, runners, importers)
+```
+
+### Por qué te interesan los otros tres
+
+- **`backend/`** define los contratos HTTP que consume este frontend. Si tocas un contrato Zod en `features/<x>/api/contracts/`, verifica que el endpoint real existe en `backend/src/Apps/AppApi/` o avisa al equipo backend.
+- **`handbook/`** ([github.com/TrainingView/handbook](https://github.com/TrainingView/handbook)) es la fuente de verdad para nombrar ramas, escribir commits, gestionar tickets Jira y entender qué puede hacer un asistente de IA en este proyecto. Léelo **antes** de proponer cambios en Jira o naming.
+- **`skills/`** ([github.com/TrainingView/skills](https://github.com/TrainingView/skills)) contiene los procedimientos operativos: cómo conectar el MCP de Jira, cómo lanzar un runner, cómo importar desde Figma. Si necesitas configurar algo de tu entorno y no encuentras la guía, mira ahí primero.
+
+### Si no tienes acceso
+
+Los cuatro repos son privados de la organización **TrainingView** en GitHub. Si al clonar recibes un error de autenticación o un `404`:
+
+1. Verifica que tu usuario GitHub está añadido como `Member` de la organización **TrainingView**.
+2. Verifica que tu *Personal Access Token* (fine-grained) tiene scope mínimo de lectura para los repos que necesitas.
+3. Si lo anterior no resuelve, **solicita acceso al CTO Carles Siles** (`carles.siles@aieverdejoperez.com`).
+
+### Sincronización
+
+El script `../sync.ps1` en la raíz del workspace mantiene los cuatro repos en sus respectivos `main` con un solo comando:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\sync.ps1
+```
+
+Ejecútalo al iniciar cada sesión para asegurar que trabajas sobre la doctrina vigente.
+
+## 0.1. Personal operator layer (opcional)
 
 Si la sesión de Claude corre en una máquina donde `gh auth status` reporta el GitHub user **`carlescsb1990`**, o `git config user.email` devuelve **`71840321+carlescsb1990@users.noreply.github.com`** (o equivalente personal), entonces existe un layer operativo adicional en `../carles.md` (workspace root, fuera del repo). Ese archivo no se commitea — si no existe, ignora esta sección.
 
