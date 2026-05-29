@@ -6,20 +6,47 @@
 
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import type { ActivityType } from '@/lib/data/calendar-types';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { CalendarHeader } from './calendar-header';
 import { MetricsPanel } from './metrics-panel';
-import { NewSessionModal } from './new-session-modal';
-import { SessionDetailPanel } from './session-detail-panel';
 import { useCalendarShortcuts } from './use-calendar-shortcuts';
-import { DayView, ListView, MonthView, MultiWeekView, YearView } from './views';
+import { MultiWeekView } from './views';
 import { WeeklySummaryStack } from './weekly-summary';
+
+// Vistas no-default: cargan solo cuando el usuario las elige desde el header.
+// MultiWeekView (week, la default) se importa eager para que el primer render
+// no requiera roundtrip de chunk.
+const DayView = dynamic(() => import('./views').then((m) => ({ default: m.DayView })), {
+  ssr: false,
+});
+const MonthView = dynamic(() => import('./views').then((m) => ({ default: m.MonthView })), {
+  ssr: false,
+});
+const YearView = dynamic(() => import('./views').then((m) => ({ default: m.YearView })), {
+  ssr: false,
+});
+const ListView = dynamic(() => import('./views').then((m) => ({ default: m.ListView })), {
+  ssr: false,
+});
+
+// Modal + drawer: solo se renderiza cuando el usuario los abre. Hasta entonces,
+// no entra al bundle inicial.
+const NewSessionModal = dynamic(
+  () => import('./new-session-modal').then((m) => ({ default: m.NewSessionModal })),
+  { ssr: false },
+);
+const SessionDetailPanel = dynamic(
+  () => import('./session-detail-panel').then((m) => ({ default: m.SessionDetailPanel })),
+  { ssr: false },
+);
 
 export function CalendarPage() {
   const view = useCalendarStore((s) => s.view);
   const hydrate = useCalendarStore((s) => s.hydrate);
   const hydrated = useCalendarStore((s) => s.hydrated);
+  const selectedSessionId = useCalendarStore((s) => s.selectedSessionId);
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [creatorDate, setCreatorDate] = useState<string | undefined>(undefined);
   const [creatorLane, setCreatorLane] = useState<0 | 1 | 2 | undefined>(undefined);
@@ -106,18 +133,22 @@ export function CalendarPage() {
         </>
       )}
 
-      <SessionDetailPanel />
-      <NewSessionModal
-        open={creatorOpen}
-        initialDate={creatorDate}
-        initialActivity={creatorActivity}
-        restrictToLane={creatorLane}
-        onClose={() => {
-          setCreatorOpen(false);
-          setCreatorActivity(undefined);
-          setCreatorLane(undefined);
-        }}
-      />
+      {/* Conditional render: SessionDetailPanel + NewSessionModal solo entran
+          al DOM (y disparan import del chunk) cuando el usuario los abre. */}
+      {selectedSessionId !== null && <SessionDetailPanel />}
+      {creatorOpen && (
+        <NewSessionModal
+          open={creatorOpen}
+          initialDate={creatorDate}
+          initialActivity={creatorActivity}
+          restrictToLane={creatorLane}
+          onClose={() => {
+            setCreatorOpen(false);
+            setCreatorActivity(undefined);
+            setCreatorLane(undefined);
+          }}
+        />
+      )}
     </div>
   );
 }
