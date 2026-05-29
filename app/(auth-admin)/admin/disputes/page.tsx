@@ -18,6 +18,7 @@ import {
 } from '@/features/admin/api/contracts/disputes.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { Button } from '@/shared/ui';
 import { useCallback, useEffect, useState } from 'react';
 
 // PAGE-R025.C04-disputes — gestión disputas service_agreement.
@@ -129,9 +130,16 @@ export default function AdminDisputesPage() {
             className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px]"
           >
             {error}
-            <button type="button" onClick={() => void loadList()} className="ml-2 underline">
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              eventId="nav.cmd.open"
+              onClick={() => void loadList()}
+              className="ml-2"
+            >
               Reintentar
-            </button>
+            </Button>
           </div>
         )}
 
