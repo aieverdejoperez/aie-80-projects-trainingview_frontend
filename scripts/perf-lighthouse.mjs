@@ -16,11 +16,11 @@
 // hot reload + sin tree-shaking). Comparar siempre run-a-run, no contra
 // los thresholds de producción.
 
-import { launch } from 'chrome-launcher';
-import lighthouse from 'lighthouse';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd, exit } from 'node:process';
+import { launch } from 'chrome-launcher';
+import lighthouse from 'lighthouse';
 
 const BASE = 'http://localhost:3100';
 const arg = process.argv[2] ?? '/inicio';
