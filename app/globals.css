@@ -32,26 +32,26 @@
   --color-accent-soft: oklch(94% 0.04 185);
 
   /* Domain accents (invariantes — no cambian con tema) */
-  --color-training: #0d9488;
-  --color-training-soft: #ccfbf1;
-  --color-bussines: #8c5cf5;
-  --color-bussines-soft: #ede9fe;
+  --color-training: oklch(60% 0.118 185); /* teal-600 (~#0d9488) */
+  --color-training-soft: oklch(94% 0.04 185); /* teal-100 (~#ccfbf1) */
+  --color-bussines: oklch(60% 0.25 293); /* violet-500 (~#8c5cf5) */
+  --color-bussines-soft: oklch(94% 0.03 280); /* violet-100 (~#ede9fe) */
 
   /* Semantic (invariantes) */
-  --color-danger: #dc2626;
-  --color-warn: #f59e0b;
-  --color-success: #16a34a;
-  --color-info: #0ea5e9;
+  --color-danger: oklch(58% 0.245 27); /* red-600 (~#dc2626) */
+  --color-warn: oklch(77% 0.188 70); /* amber-500 (~#f59e0b) */
+  --color-success: oklch(63% 0.194 149); /* green-600 (~#16a34a) */
+  --color-info: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
 
   /* Sport (invariantes) */
-  --color-sport-swimming: #0ea5e9;
-  --color-sport-running: #ef4444;
-  --color-sport-cycling: #f59e0b;
-  --color-sport-strength: #8b5cf6;
-  --color-sport-trail: #7c3aed;
-  --color-sport-yoga: #ec4899;
-  --color-sport-triathlon: #06b6d4;
-  --color-sport-climbing: #14b8a6;
+  --color-sport-swimming: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
+  --color-sport-running: oklch(64% 0.237 25); /* red-500 (~#ef4444) */
+  --color-sport-cycling: oklch(77% 0.188 70); /* amber-500 (~#f59e0b) */
+  --color-sport-strength: oklch(60% 0.25 293); /* violet-500 (~#8b5cf6) */
+  --color-sport-trail: oklch(54% 0.281 293); /* violet-600 (~#7c3aed) */
+  --color-sport-yoga: oklch(66% 0.241 354); /* pink-500 (~#ec4899) */
+  --color-sport-triathlon: oklch(72% 0.143 215); /* cyan-500 (~#06b6d4) */
+  --color-sport-climbing: oklch(70% 0.14 182); /* teal-500 (~#14b8a6) */
 
   /* Typography */
   --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
