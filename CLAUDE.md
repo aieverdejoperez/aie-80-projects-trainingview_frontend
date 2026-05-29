@@ -218,6 +218,8 @@ Pre-commit (`.husky/pre-commit`) runs lint-staged which applies Biome + the audi
 
 ## 10. Component split (view/container) + vertical slicing `api/`
 
+> ⭐ **Para importar un diseño nuevo** (Figma, HTML, capturas), lee primero [`docs/DESIGN_IMPORT_GUIDE.md`](./docs/DESIGN_IMPORT_GUIDE.md). Es la referencia operativa concreta de qué tocar y qué NO tocar. Esta sección §10 explica el patrón canónico; la guía de import lo aplica paso a paso.
+
 Tracked in TV-526 + subtareas TV-527…TV-534. The canonical structure for every feature is:
 
 ```text
@@ -319,6 +321,7 @@ Cada feature legacy (`auth`, `account`, `onboarding`, `admin`, `r012-siku`, `r01
 - [`../backend/CLAUDE.md`](../backend/CLAUDE.md) — backend doctrine (modular monolith, vertical slices, Supabase rules).
 - [`../backend/docs/skills/transport-mock-endpoints/SKILL.md`](../backend/docs/skills/transport-mock-endpoints/SKILL.md) — how backend mock endpoints are produced.
 - [`../backend/supabase/README.md`](../backend/supabase/README.md) — Supabase opt-in scaffold.
+- ⭐ [`docs/DESIGN_IMPORT_GUIDE.md`](./docs/DESIGN_IMPORT_GUIDE.md) — **referencia obligatoria** antes de importar cualquier diseño nuevo (Figma, HTML, capturas). Explica qué tocar, qué NO tocar, mapping primitivas, antipatterns y checklist pre-PR.
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) — engineering workflow + PR checklist.
 - [`shared/design/DESIGN.md`](./shared/design/DESIGN.md) — design system contract (tokens, primitives, motion, z-index, breakpoints, a11y budget).
 - [`shared/analytics/ANALYTICS.md`](./shared/analytics/ANALYTICS.md) — event taxonomy + adapters + consent model.
