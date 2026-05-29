@@ -55,11 +55,10 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  experimental: {
-    // typedRoutes regenera tipos en cada cambio (overhead alto con 100+ rutas).
-    // En dev se desactiva por defecto; CI/build siguen generándolos.
-    typedRoutes: process.env.NODE_ENV !== 'development',
-  },
+  // typedRoutes regenera tipos en cada cambio (overhead alto con 100+ rutas).
+  // En dev se desactiva por defecto; CI/build siguen generándolos.
+  // Movido fuera de experimental.* en Next 15.5 (la flag se promocionó a top-level).
+  typedRoutes: process.env.NODE_ENV !== 'development',
   async headers() {
     return [
       {

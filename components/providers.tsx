@@ -45,6 +45,13 @@ export function Providers({ children }: { children: ReactNode }) {
           queries: {
             staleTime: 60 * 1000,
             refetchOnWindowFocus: false,
+            // En dev, fail-fast: si MSW no captura un endpoint, no esperar 3
+            // reintentos × backoff exponencial (~5s extra). Hace que los
+            // 404 sean inmediatos y visibles en consola para debug.
+            retry: process.env.NODE_ENV === 'development' ? 0 : 3,
+          },
+          mutations: {
+            retry: process.env.NODE_ENV === 'development' ? 0 : 1,
           },
         },
       }),

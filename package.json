@@ -18,6 +18,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "prepare": "husky || true",
+    "postinstall": "node scripts/ensure-env-local.mjs",
+    "setup": "node scripts/ensure-env-local.mjs",
     "docs:sync": "tsx scripts/sync-confluence.ts",
     "registry:validate": "tsx scripts/validate-registry.ts",
     "security:scan": "semgrep --config=p/owasp-top-ten --config=p/typescript --config=p/react --config=p/nextjs --config=p/jwt --config=p/secrets --config=semgrep.yml --severity=ERROR --severity=WARNING --metrics=off --timeout=60 .",
