@@ -16,6 +16,10 @@ Bitácora cronológica de cambios en el frontend. Cada entrada incluye:
 
 ## [Unreleased]
 
+### 2026-05-30 · Carles Siles
+
+- **· sin ticket** — update: `CLAUDE.md` añade index a docs SDD del producto en `handbook/` (Charter, Constitution, Spec, Roadmap, doctrina Jira/branches/commits, vision, capabilities AI, constraints) + tabla de docs locales del repo + tabla de repos hermanos. Por qué: single source of truth en `handbook` (no duplicación entre repos), workflow SDD-docs-handbook-centric. Cambio meta-doctrinal iniciado por Carles, sin ticket Jira por convención (ver memoria `feedback_no_tickets_meta_doctrine`).
+
 ### 2026-05-24 · Carles Siles
 
 - **TV-535** — Limpieza de 39 errores TypeScript legacy que bloqueaban pre-push. typecheck devuelve 0 errores; próximo push del frontend ya no necesita `--no-verify`.

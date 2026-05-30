@@ -44,6 +44,43 @@ Si la sesión de Claude corre en una máquina donde `gh auth status` reporta el 
 
 Cuando existe, complementa (no sustituye) las reglas de este documento.
 
+## Documentos SDD del producto TrainingView (single source of truth en handbook)
+
+> **Principio SDD aplicado**: los docs Charter/Constitution/Spec/Roadmap NO se duplican entre repos. Viven en el repo `handbook` como un set unico para todo el producto TrainingView. Este repo (producto) solo tiene CLAUDE.md (instrucciones propias) + CHANGELOG.md (historial propio).
+
+Tabla SDD del producto (single source of truth, repo hermano `handbook`):
+
+| Doc | Donde vive | Para que sirve |
+|---|---|---|
+| Charter | `../handbook/PROJECT_CHARTER.md` | 8 fases SDD del producto + semaforo estado |
+| Constitution | `../handbook/CONSTITUTION.md` | Stack, principios, estandares, quality gates de FE + BE |
+| Spec resumen | `../handbook/SPEC.md` | TLDR + pointer a spec ejecutable |
+| Spec ejecutable | `../handbook/docs/specs/spec.md` | QUE construye el producto (cross-repo) |
+| Roadmap | `../handbook/ROADMAP.md` | Estado + proximos pasos producto |
+| Doctrina Jira / branches / commits | `../handbook/specs/03-constraints/jira-task-methodology.md` | Workflow obligatorio para tickets + ramas + commits |
+| Vision producto | `../handbook/specs/00-vision/product-vision.md` | Que es y que NO es TrainingView |
+| Capabilities AI | `../handbook/specs/01-core-capabilities/` | Que puede hacer el asistente IA en cada area |
+| Constraints | `../handbook/specs/03-constraints/` | Reglas duras cross-stack (RGPD, API conventions, etc) |
+
+Tabla docs LOCALES de este repo (instrucciones especificas):
+
+| Doc | Path | Para que sirve |
+|---|---|---|
+| Instrucciones repo | `CLAUDE.md` (este archivo) | Stack repo, comandos, estructura, reglas especificas |
+| Historial propio | `CHANGELOG.md` | Cambios significativos en este repo |
+| README publico | `README.md` | Onboarding tecnico para devs externos |
+
+Tabla repos hermanos para consultar info externa:
+
+| Repo | URL | Para que |
+|---|---|---|
+| handbook | https://github.com/TrainingView/handbook | Doctrina TrainingView (incluye los 5 docs SDD del producto) |
+| skills | https://github.com/TrainingView/skills | Procedimientos operativos reutilizables (conectores MCP, runners) |
+| backend | https://github.com/TrainingView/backend | El otro lado del HTTP |
+| aieverdejo handbook | https://github.com/AIE-VERDEJO-PEREZ/aie-handbook | Handbook empresa madre AIE (corporativo, no producto) |
+
+**Regla operativa**: antes de cualquier tarea, el agente IA o ingeniero verifica que los docs SDD del handbook estan actualizados. Si encuentra drift entre handbook y realidad codigo, abrir PR de update al handbook antes de continuar.
+
 ## 1. What this codebase is
 
 Product-facing web client for TrainingView. Next.js 15 App Router, TypeScript strict, server-rendered or client-rendered per route. The backend is a separate repository (`../backend/`) split into two .NET 10 hosts: `AppApi` (product-facing) and `BackofficeApi` (internal/admin). Communication is HTTP/JSON over a typed contract layer; there is no direct module coupling across repositories.
