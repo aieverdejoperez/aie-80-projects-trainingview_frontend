@@ -1,3 +1,5 @@
-import { defineCloudflareConfig } from "@opennextjs/cloudflare";
+// @ts-nocheck
+// eslint-disable-next-line
+const { defineCloudflareConfig } = require("@opennextjs/cloudflare");
 
-export default defineCloudflareConfig();
+module.exports = defineCloudflareConfig();
