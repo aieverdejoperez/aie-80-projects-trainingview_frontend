@@ -272,7 +272,7 @@ export function LoginView(props: LoginViewProps) {
               loading={loading}
               className={buttonV2PrimaryClassName}
             >
-              {loading ? 'Entrando…' : 'Acceder'}
+              Acceder{loading ? '…' : ''}
             </Button>
 
             {/* LINKS */}
