@@ -71,9 +71,16 @@
    * Tamaños en px segun el branding (no rem) para fidelidad con Figma.
    * ------------------------------------------------------------------------ */
 
-  /* Families */
-  --brand-v2-font-family-display: "Montserrat", system-ui, sans-serif;
-  --brand-v2-font-family-body: "Hanken Grotesk", system-ui, sans-serif;
+  /* Families
+   * Las CSS vars `--brand-v2-font-montserrat` y `--brand-v2-font-hanken` las
+   * inyecta next/font/google en `app/layout.tsx` (subsets latin, display swap).
+   * Fallback a "Montserrat"/"Hanken Grotesk" literal por si el layout no se
+   * monta (SSR error / tests jsdom) o el FOUT muestra la familia nombrada.
+   * TODO futuro: si se decide consolidar a una sola familia o cambiar a
+   * alternativas mas ligeras, actualizar AQUI + `app/layout.tsx`. */
+  --brand-v2-font-family-display: var(--brand-v2-font-montserrat, "Montserrat"), system-ui,
+    sans-serif;
+  --brand-v2-font-family-body: var(--brand-v2-font-hanken, "Hanken Grotesk"), system-ui, sans-serif;
 
   /* Wordmark */
   --brand-v2-text-wordmark-font: var(--brand-v2-font-family-display);

@@ -279,6 +279,35 @@ A partir de aquí el branding v2 es simplemente "el branding".
 
 **Notas para revisores (Laurent / Carles):**
 
-- §2 marca `text-secondary` y `text-caption` con el mismo valor `#454934` por fidelidad a los nodos Figma. **Confirmar con Laurent** si es intencional o falta un token de caption más claro.
-- §7.9 deja `success` e `info` sin definir. **Decisión necesaria de Laurent** antes de cerrar Ola 3.
-- §7.10 deja huérfanos los tokens de dominio (`sport-*`, `training`, `bussines`). **Decisión de Carles**: ¿se replantean en v2 o conviven con la paleta neutra?
+- §2 marca `text-secondary` y `text-caption` con el mismo valor `#454934` por fidelidad a los nodos Figma. **Confirmar con Laurent** si es intencional o falta un token de caption más claro. → resuelto §11.
+- §7.9 deja `success` e `info` sin definir. **Decisión necesaria de Laurent** antes de cerrar Ola 3. → deferred §11.
+- §7.10 deja huérfanos los tokens de dominio (`sport-*`, `training`, `bussines`). **Decisión de Carles**: ¿se replantean en v2 o conviven con la paleta neutra? → deferred §11.
+
+---
+
+## 11. Decisiones cerradas (2026-06-01)
+
+Decisiones de Carles tras revisión del primer piloto `/login` migrado. Resuelven 2 de las 4 dudas abiertas; las otras 2 quedan **deferred** porque dependen de mockups que Laurent aún no ha entregado:
+
+| # | Tema | Decisión | Estado |
+| --- | --- | --- | --- |
+| 1 | **Fonts Montserrat + Hanken** | Se cargan ambas vía `next/font/google` en `app/layout.tsx` (Montserrat 400/700/800 normal+italic, Hanken Grotesk 400/500/600/700). Inter legacy se deprecia paulatinamente página-a-página. | ✅ Implementado |
+| 2 | **text-secondary == text-caption (`#454934`)** | Mismo valor hoy = mismo color querido. **Tokens separados** se mantienen porque la semántica (caption tipográfica vs body secundario) puede divergir en futuras iteraciones del branding sin obligar a touchear todos los consumidores. | ✅ Implementado |
+| 3 | **success / info v2** | **Deferred**: branding aún no ha entregado estos estados. Páginas que los necesiten siguen consumiendo `--color-success` / `--color-info` legacy hasta que Laurent entregue equivalentes v2. Migración pantalla-a-pantalla resuelve gradualmente. | ⏳ Pendiente Laurent |
+| 4 | **Sport colors (sport-*, training, bussines)** | **Deferred**: branding aún no ha replanteado la paleta de dominio. Páginas que los necesiten siguen consumiendo los tokens v1 invariantes. Decisión final cuando Laurent entregue mockups de Planning/Calendario/Sesiones (donde el color-código por deporte es crítico). | ⏳ Pendiente Laurent |
+
+### TODO futuro (post-MVP)
+
+Buscar alternativas más ligeras a Montserrat + Hanken Grotesk si el bundle inicial crece demasiado:
+
+- Evaluar fuentes variable equivalentes (1 archivo woff2 por familia en lugar de 6+).
+- Evaluar consolidación a una sola familia (e.g. Inter o Geist) si la dualidad display/body deja de aportar valor visible.
+- Si Laurent encuentra una alternativa similar en Google Fonts con mejor peso → actualizar en bloque `montserrat` / `hankenGrotesk` de `app/layout.tsx` + tokens de `branding-v2-tokens.css`.
+
+### Filosofía: branding incompleto + migración página-a-página
+
+El branding v2 **no está cerrado todavía**. Esto es intencional: la migración pantalla-a-pantalla absorbe nuevos tokens conforme Laurent los entrega. Mientras tanto:
+
+- Pages migradas a v2 usan `--brand-v2-*` para los tokens que existen + fallback a `--color-*` legacy para los que no.
+- Cuando aparezca un nuevo grupo de mockups Figma con tokens nuevos, se anexa al `branding-v2-tokens.css` + se actualiza §2 de este guide + se sigue migrando.
+- El cutover formal (§9) solo se ejecuta cuando los 4 estados de §11 estén en ✅.
