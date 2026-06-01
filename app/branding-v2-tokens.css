@@ -89,12 +89,20 @@
   --brand-v2-text-wordmark-line-height: normal;
   --brand-v2-text-wordmark-letter-spacing: -0.8px;
 
-  /* Display hero */
+  /* Display hero
+   * Desktop = nodos Figma desktop (64/56/-2px). Mobile = nodos Figma mobile
+   * 9405:59 etc. (26/32/-0.5px). Cambio mediante Tailwind responsive prefix
+   * en el consumidor: `text-[length:var(--...mobile)] lg:text-[length:var(--...)]`.
+   * Mantener un solo CSS para 100 % responsive — sin breakpoint hardcoded en
+   * el token (la decisión de breakpoint vive en el JSX). */
   --brand-v2-text-display-hero-font: var(--brand-v2-font-family-display);
   --brand-v2-text-display-hero-weight: 800;
   --brand-v2-text-display-hero-size: 64px;
   --brand-v2-text-display-hero-line-height: 56px;
   --brand-v2-text-display-hero-letter-spacing: -2px;
+  --brand-v2-text-display-hero-size-mobile: 26px;
+  --brand-v2-text-display-hero-line-height-mobile: 32px;
+  --brand-v2-text-display-hero-letter-spacing-mobile: -0.5px;
 
   /* Title H1 */
   --brand-v2-text-title-h1-font: var(--brand-v2-font-family-display);
@@ -171,11 +179,16 @@
    * porque comparten origen (medidas en px del branding consolidado).
    * ------------------------------------------------------------------------ */
 
-  /* Hero layout */
+  /* Hero layout
+   * Desktop: padding lateral 72px + vertical 60px en hero-left, 64px en hero-right.
+   * Mobile: padding lateral 28px + vertical 32px (medidas Figma nodos 9405:*).
+   * Aplicar mobile-first en el consumidor con responsive prefix Tailwind. */
   --brand-v2-space-hero-x: 72px;
   --brand-v2-space-hero-y: 60px;
   --brand-v2-space-hero-right: 64px;
   --brand-v2-space-hero-stack: 16px;
+  --brand-v2-space-mobile-x: 28px;
+  --brand-v2-space-mobile-y: 32px;
 
   /* Form layout */
   --brand-v2-space-form-column-width: 420px;

@@ -1,4 +1,5 @@
-// MIGRADO A BRANDING V2 — 2026-05-31. Consume var(--brand-v2-*). No mezclar con tokens legacy.
+// MIGRADO A BRANDING V2 — 2026-05-31. Responsive 2026-06-01.
+// Consume var(--brand-v2-*). No mezclar con tokens legacy.
 //
 // LoginView — presentación pura del flujo de login en branding v2.
 //
@@ -7,9 +8,14 @@
 // Este archivo es el único que el re-export desde Figma puede tocar cuando se
 // rediseña la pantalla de login.
 //
-// Layout split-hero 50/50 según spec branding v2 (`docs/BRANDING_V2_GUIDE.md`):
-//   - HeroLeft: bg surface-hero-bg + px-72 py-60 + BrandBadge + AccentLine + Pill PERFORMANCE.
-//   - HeroRight: bg surface-page + columna fija 420px + form-stack 24 + OAuth row.
+// Layout 100 % responsive con un solo CSS (Tailwind responsive prefix `lg:`,
+// breakpoint 1024px). Spec branding v2 (`docs/BRANDING_V2_GUIDE.md` §11):
+//   - Mobile (< 1024px, nodos Figma 9405:59 etc.): stack vertical. Hero compacto
+//     arriba (bg-hero + BrandBadge + Pill + headline 26/32/-0.5px). Form abajo
+//     con padding mobile 28x32. Form column ocupa todo el ancho disponible.
+//   - Desktop (≥ 1024px, nodos Figma desktop): split-hero 50/50. HeroLeft px-72
+//     py-60 + BrandBadge + AccentLine + Pill. HeroRight bg-page + columna fija
+//     420px + form-stack 24 + OAuth row.
 //
 // Tipografía dual: Montserrat ExtraBold Italic (display) + Hanken Grotesk (body).
 // Sistema plano: cero shadows. Radius pill universal (inputs + buttons + socials).
@@ -125,12 +131,12 @@ export function LoginView(props: LoginViewProps) {
     <div
       data-brand="v2"
       data-page-id="PAGE-R002.C001-login-default"
-      className="grid min-h-screen grid-cols-1 lg:grid-cols-2"
+      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
     >
-      {/* HERO LEFT — 50% · BrandBadge + headline + AccentLine + Pill PERFORMANCE */}
+      {/* HERO — banner compacto en mobile, panel izquierdo 50% en desktop */}
       <aside
-        className="relative hidden flex-col justify-between bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-hero-x)] py-[var(--brand-v2-space-hero-y)] lg:flex"
-        data-component-id="CMP-AUTH-v2-HeroLeft"
+        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        data-component-id="CMP-AUTH-v2-Hero"
       >
         <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
           <BrandBadge tone="neutral" aria-label="TrainingView" />
@@ -140,7 +146,7 @@ export function LoginView(props: LoginViewProps) {
         </div>
 
         <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height)] tracking-[var(--brand-v2-text-display-hero-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
+          <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
             <span className="block">Accede</span>
             <span className="block">a tu</span>
             <span className="block">entrenamiento.</span>
@@ -152,13 +158,13 @@ export function LoginView(props: LoginViewProps) {
         </div>
       </aside>
 
-      {/* HERO RIGHT — 50% · columna fija 420px · form-stack 24 */}
+      {/* FORM — abajo en mobile (stack), panel derecho 50% en desktop */}
       <section
-        className="flex items-center justify-center bg-[var(--brand-v2-color-surface-page)] p-[var(--brand-v2-space-hero-right)]"
-        data-component-id="CMP-AUTH-v2-HeroRight"
+        className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]"
+        data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full max-w-[var(--brand-v2-space-form-column-width)] flex-col gap-[var(--brand-v2-space-form-stack)]"
+          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
           data-component-id="CMP-AUTH-v2-LoginColumn"
         >
           <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
