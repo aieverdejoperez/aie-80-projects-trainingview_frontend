@@ -18,6 +18,8 @@ Bitácora cronológica de cambios en el frontend. Cada entrada incluye:
 
 ### 2026-05-31 · Carles Siles
 
+- **· sin ticket** — feat(branding-v2): 5 primitivas nuevas + migrar /login a v2 (piloto). Primer login con lima neón + Montserrat/Hanken + pill radius. Tokens viejos intactos en otras paginas. workflow branding-v2-primitives-and-login-migration.
+
 - **· sin ticket** — docs: añadir nuevo branding v2 extraído de 32 nodos Figma. `app/branding-v2-tokens.css` + `docs/BRANDING_V2_GUIDE.md` + update `docs/DESIGN_IMPORT_GUIDE.md`. Tokens coexisten con los viejos. Migración página-a-página. Workflow `figma-new-branding-extract`. Por qué: nueva paleta de marca lista para adoptarse incrementalmente sin romper pantallas existentes.
 
 ### 2026-05-30 · Carles Siles

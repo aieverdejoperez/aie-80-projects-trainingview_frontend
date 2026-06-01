@@ -29,3 +29,18 @@ export type { OtpInputProps } from './otp-input';
 
 export { SocialButton } from './social-button';
 export type { SocialButtonProps, SocialProvider } from './social-button';
+
+export { PasswordMeter } from './password-meter';
+export type { PasswordMeterProps, PasswordStrength } from './password-meter';
+
+export { AccentLine } from './accent-line';
+export type { AccentLineProps } from './accent-line';
+
+export { Pill } from './pill';
+export type { PillProps } from './pill';
+
+export { BrandBadge } from './brand-badge';
+export type { BrandBadgeProps } from './brand-badge';
+
+export { ProgressHint } from './progress-hint';
+export type { ProgressHintProps } from './progress-hint';

@@ -1,14 +1,15 @@
-import { LoginSplit } from '@/components/auth/login-split';
+import { LoginContainer } from '@/features/auth';
 
 export const metadata = {
   title: 'Iniciar sesión · TrainingView',
   description: 'Accede a tu plan, sesiones y datos en TrainingView.',
 };
 
-// PAGE-R002.C001-login-default — réplica fiel del Figma del usuario + skills aplicadas:
-// /ui-ux-pro-max + /impeccable + /frontend-design + /brand-guidelines.
-// Cubre R002.C001 default · R002.C002 error (state derivado del form) · R002.C003 SSO trio.
-// Reemplaza la legacy R01.C01 (decisión 2026-04-25 · CLAUDE.md §10 · refactor R0NN.Cnnn).
+// PAGE-R002.C001-login-default · MIGRADO A BRANDING V2 — 2026-05-31.
+// Consume `LoginContainer` (features/auth) que renderiza `LoginView` v2 con
+// layout split-hero 50/50, tokens var(--brand-v2-*) y primitivas v2
+// (BrandBadge, AccentLine, Pill, SocialButton). Reemplaza el legacy
+// `<LoginSplit />` de `components/auth/login-split.tsx` (branding v1).
 export default function LoginPage() {
-  return <LoginSplit />;
+  return <LoginContainer />;
 }
