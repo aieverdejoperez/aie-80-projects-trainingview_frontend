@@ -1,13 +1,12 @@
 // RegisterContainer — wiring de /register (paso 1 wizard registro).
 //
-// useTypedForm + mutation register + handlers SSO + email status onBlur +
-// AuthSplitShell wrap (legacy, pendiente TV-552).
+// useTypedForm + mutation register + handlers SSO + email status onBlur.
+// View incluye su propio shell v2 (rebrandeo 2026-06-01) — sin AuthSplitShell wrap.
 //
-// TV-176 — Fase 2A migración UI auth.
+// TV-176 (split inicial) + branding v2 (2026-06-01).
 
 'use client';
 
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
@@ -16,7 +15,6 @@ import { useRegisterStore } from '@/lib/auth/register-store';
 import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
 import { useDict, useLocale } from '@/lib/i18n/provider';
 import { useTypedForm } from '@/shared/forms';
-import { AuthSplitShell } from './auth-split-shell';
 
 import {
   type AuthEmailStatus,
@@ -246,44 +244,22 @@ export function RegisterContainer() {
   };
 
   return (
-    <AuthSplitShell
-      pageId="PAGE-R002.C006-register-account"
-      figmaFrame="R002.C006"
-      variant="register"
-      step={1}
-      cardComponentId="CMP-R002.C006-AUTH-RegisterCard"
-      topBarRight={
-        <>
-          <span className="hidden text-[13px] text-[var(--color-text-muted)] sm:inline">
-            {t.step1.have_account_q}
-          </span>
-          <Link
-            href="/login"
-            className="text-[14px] font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
-            data-component-id="CMP-R002.C006-AUTH-LoginLink-top"
-          >
-            {t.step1.login_link}
-          </Link>
-        </>
-      }
-    >
-      <RegisterView
-        formApi={formApi}
-        intent={intent}
-        emailStatus={emailStatus}
-        ssoLoading={ssoLoading}
-        submitting={registerMutation.isPending || formApi.formState.isSubmitting}
-        errorKind={errorKind}
-        errorMessage={errorMessage}
-        texts={texts}
-        onIntentChange={setIntent}
-        onEmailBlur={handleEmailBlur}
-        onEmailChangeReset={handleEmailChangeReset}
-        onEmailPendingContinue={handleEmailPendingContinue}
-        onSsoClick={handleSso}
-        onPromoApply={setLocalPromo}
-        onSubmit={formApi.submit}
-      />
-    </AuthSplitShell>
+    <RegisterView
+      formApi={formApi}
+      intent={intent}
+      emailStatus={emailStatus}
+      ssoLoading={ssoLoading}
+      submitting={registerMutation.isPending || formApi.formState.isSubmitting}
+      errorKind={errorKind}
+      errorMessage={errorMessage}
+      texts={texts}
+      onIntentChange={setIntent}
+      onEmailBlur={handleEmailBlur}
+      onEmailChangeReset={handleEmailChangeReset}
+      onEmailPendingContinue={handleEmailPendingContinue}
+      onSsoClick={handleSso}
+      onPromoApply={setLocalPromo}
+      onSubmit={formApi.submit}
+    />
   );
 }
