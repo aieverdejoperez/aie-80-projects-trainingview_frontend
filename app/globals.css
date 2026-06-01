@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./branding-v2-tokens.css";
 
 /* TrainingView — tokens base del tema signature.
  * applyTheme() (lib/theme/themes.ts) sobrescribe estos valores en :root style

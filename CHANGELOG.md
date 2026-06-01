@@ -16,6 +16,10 @@ Bitácora cronológica de cambios en el frontend. Cada entrada incluye:
 
 ## [Unreleased]
 
+### 2026-05-31 · Carles Siles
+
+- **· sin ticket** — docs: añadir nuevo branding v2 extraído de 32 nodos Figma. `app/branding-v2-tokens.css` + `docs/BRANDING_V2_GUIDE.md` + update `docs/DESIGN_IMPORT_GUIDE.md`. Tokens coexisten con los viejos. Migración página-a-página. Workflow `figma-new-branding-extract`. Por qué: nueva paleta de marca lista para adoptarse incrementalmente sin romper pantallas existentes.
+
 ### 2026-05-30 · Carles Siles
 
 - **· sin ticket** — update: `CLAUDE.md` añade index a docs SDD del producto en `handbook/` (Charter, Constitution, Spec, Roadmap, doctrina Jira/branches/commits, vision, capabilities AI, constraints) + tabla de docs locales del repo + tabla de repos hermanos. Por qué: single source of truth en `handbook` (no duplicación entre repos), workflow SDD-docs-handbook-centric. Cambio meta-doctrinal iniciado por Carles, sin ticket Jira por convención (ver memoria `feedback_no_tickets_meta_doctrine`).

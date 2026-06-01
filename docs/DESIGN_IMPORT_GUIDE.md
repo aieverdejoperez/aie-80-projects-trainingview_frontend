@@ -437,11 +437,23 @@ Antes de abrir un PR de import de diseño, confirma:
 
 ---
 
+## 12. Branding v2 (2026-05-31)
+
+Existe un nuevo branding extraido de 32 nodos Figma. Vive en `app/branding-v2-tokens.css` (tokens --brand-v2-*) y se aplica pagina-a-pagina segun migracion documentada en [`BRANDING_V2_GUIDE.md`](./BRANDING_V2_GUIDE.md).
+
+Reglas:
+- **Paginas ya migradas**: consumen `var(--brand-v2-*)`.
+- **Paginas no migradas**: siguen con `var(--color-*)` legacy en `globals.css`. NO tocar.
+- Al importar un diseno nuevo desde Figma, asume Branding v2 (consume --brand-v2-*) salvo que el diseno explicitamente sea de pagina legacy aun no migrada.
+
+---
+
 ## 11. Histórico de cambios doctrinales
 
 | Fecha | Autor | Cambio |
 |---|---|---|
 | 2026-05-29 | CS | Versión inicial. Consolida reglas dispersas de `CLAUDE.md`, `DESIGN.md`, `CONTRIBUTING.md` y memoria de sesiones en un único punto de entrada para import de diseños. Añade mapping Figma → primitiva, antipatterns y checklist pre-PR. |
+| 2026-05-31 | CS | Anadida §12 Branding v2 con pointer a BRANDING_V2_GUIDE.md |
 
 ---
 
