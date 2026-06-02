@@ -166,7 +166,7 @@ export function LoginView(props: LoginViewProps) {
 
       {/* FORM — abajo en mobile (stack), panel derecho 50% en desktop */}
       <section
-        className="relative z-10 flex flex-1 items-center justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-hero-stack)] lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
+        className="relative z-10 flex flex-1 items-end justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-hero-stack)] lg:items-center lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
