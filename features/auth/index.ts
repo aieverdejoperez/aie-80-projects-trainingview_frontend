@@ -14,6 +14,7 @@ export { RegisterVerifyPage } from './pages/register-verify-page';
 export { SsoCallbackPage } from './pages/sso-callback-page';
 export { RegisterPage } from './pages/register-page';
 export { RegisterWelcomePage } from './pages/register-welcome-page';
+export { RegisterSsoPage } from './pages/register-sso-page';
 
 // ── Components ───────────────────────────────────────────────────────
 // Cada flow expone container (entry point) + view (para tests + codegen Figma).
@@ -74,6 +75,16 @@ export type {
   RegisterWelcomeViewProps,
   RegisterWelcomeTexts,
 } from './components/register-welcome-view';
+
+export { RegisterSsoContainer } from './components/register-sso-container';
+export { RegisterSsoView } from './components/register-sso-view';
+export type {
+  RegisterSsoViewProps,
+  RegisterSsoTexts,
+  RegisterSsoPhase,
+  RegisterSsoFormValues,
+  RegisterSsoFormApi,
+} from './components/register-sso-view';
 
 export {
   PasswordStrengthMeter,
