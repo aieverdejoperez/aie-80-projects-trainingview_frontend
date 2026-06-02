@@ -207,6 +207,140 @@ Si recibes un drop de HTML o CSS (de Figma export, de una landing externa, etc.)
 
 - `/admin/*` — gated por auth-admin
 
+> ⚠️ El backoffice está en proceso de **extracción a una app Next.js independiente** (`apps/backoffice/` en puerto `:3200`). Ver §"Backoffice extraído" más abajo.
+
+---
+
+## 🏛️ Backoffice extraído (en curso)
+
+Pedro está liderando la separación del área admin en una **app Next.js independiente** que vive bajo `apps/backoffice/` y arranca en puerto `:3200`. Branch: [`TV-573_init-backoffice`](https://github.com/TrainingView/frontend/tree/TV-573_init-backoffice).
+
+### Por qué
+
+| Beneficio | Detalle |
+| --- | --- |
+| Aislamiento de blast-radius | Un bug en admin no afecta al producto público y viceversa |
+| Despliegue independiente | Cada app tiene su pipeline + dominio + CDN propio |
+| Bundle independiente | Producto no carga el código admin que el usuario público no usa |
+| Stack flexible | El admin puede divergir en versiones de deps si necesita (e.g. data-grid pesada) |
+
+### Estructura tras el merge
+
+```text
+frontend/
+├── app/                          Producto (puerto :3100)
+├── apps/
+│   └── backoffice/               ⭐ Backoffice independiente (puerto :3200)
+│       ├── app/admin/*           Pages admin (movidas desde app/(auth-admin)/)
+│       ├── features/
+│       ├── lib/
+│       └── package.json          Sub-app con sus propios scripts
+├── features/, shared/, lib/      Compartido entre las dos apps (workspace npm)
+└── package.json                  Workspace root con scripts dev:all
+```
+
+### Scripts una vez mergeado
+
+```bash
+npm run dev                       # solo producto (:3100)
+npm run dev:backoffice            # solo backoffice (:3200)
+npm run dev:all                   # ambos en paralelo
+npm run build:backoffice          # build admin standalone
+```
+
+### Conexión real al backend
+
+El backoffice se conecta al `BackofficeApi` real (HTTP `:5274`) en lugar de MSW cuando configuras `NEXT_PUBLIC_MOCK_API=false` en `apps/backoffice/.env.local`:
+
+```env
+NEXT_PUBLIC_MOCK_API=false
+NEXT_PUBLIC_API_BASE_URL=http://localhost:5274/api/v1
+BACKOFFICE_E2E_BASE_URL=http://localhost:3200
+```
+
+Cuentas reales de prueba (seed local — password común `Test1234!`):
+
+| Email | Rol |
+| --- | --- |
+| `super.admin@trainingview.test` | super_admin |
+| `platform.admin@trainingview.test` | platform_admin |
+| `compliance@trainingview.test` | compliance |
+
+Test E2E con backend real: `tests/e2e/admin-auth-backoffice-real.spec.ts` (skipped por defecto si `NEXT_PUBLIC_MOCK_API=true`).
+
+### Estado actual del merge
+
+Pedro va a empujar `TV-573_init-backoffice` próximamente. Su branch arrancó pre-branding-v2 + pre-URL-registry, así que **NO se mergea FF** — requiere rebase sobre `main` actual. Plan de integración:
+
+1. Pedro hace rebase de su branch sobre `main` (Carles le da soporte si hay conflictos)
+2. Se resuelven los conflictos en `app/(auth-admin)/` (Pedro borra, branding-v2 los tiene migrados)
+3. Merge a `main` con squash o merge commit
+4. Branding v2 del admin login (`apps/backoffice/app/admin/login/page.tsx`) **queda pendiente** — Pedro lo movió pero no lo migró visualmente
+
+---
+
+## 🎨 Branding v2 — estado de migración
+
+Migración a la nueva identidad visual (lima neon `#ccff00` + Montserrat ExtraBold Italic + Hanken Grotesk + sistema plano sin sombras + pill universal). Spec completa en [`docs/BRANDING_V2_GUIDE.md`](./docs/BRANDING_V2_GUIDE.md).
+
+| Page | Status v2 | Layout |
+| --- | --- | --- |
+| `/login` | ✅ | split-hero responsive |
+| `/register` | ✅ | split-hero responsive |
+| `/register/verify` | ✅ | split-hero responsive |
+| `/recovery` | ✅ | split-hero responsive |
+| `/recovery/confirm` | ✅ | split-hero responsive |
+| `/login/2fa` | ✅ | split-hero responsive |
+| `/login/2fa/recovery` | ✅ | split-hero responsive |
+| `/login/magic-link` | ✅ | split-hero responsive |
+| `/login/sso` (callback) | ✅ | centered card (transient) |
+| `/register/welcome` (step 3) | ⏳ legacy v1 | requiere TV-526 split primero |
+| `/register/sso` (callback) | ⏳ legacy v1 | requiere TV-526 split primero |
+| `/admin/login` + sub-pages | ⏳ legacy v1 | bloqueado en merge Pedro |
+
+**9/12 pages auth migradas.** Resto del producto (`/inicio`, `/planning/*`, `/settings/*`, etc) sin migrar todavía — esperará a que Laurent entregue mockups específicos.
+
+### Decisiones cerradas
+
+- **Fonts**: Montserrat + Hanken Grotesk cargadas vía `next/font/google` en `app/layout.tsx`
+- **Tokens v2**: archivo único `app/branding-v2-tokens.css` con prefijo `--brand-v2-*`. Coexiste con tokens legacy `--color-*` durante migración
+- **success / info v2**: deferred — pages que los necesiten usan `--color-success` / `--color-info` legacy hasta que Laurent entregue
+- **Sport colors**: deferred — mismo principio
+
+---
+
+## 🛣️ URL Registry schema-driven (Stage 1)
+
+Todas las URLs del producto están declaradas en **un solo archivo TypeScript** que genera constantes tipadas, JSON para backend, sitemap y matchers de middleware. Spec en handbook: [`url-routing-conventions.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/url-routing-conventions.md).
+
+```ts
+// lib/routes/config.ts — SoT
+export const routesConfig = {
+  modules: {
+    auth: { prefix: 'auth', pages: { login: { path: 'login', ... } } },
+    app:  { prefix: '',     pages: { home:  { path: 'inicio' } } },
+    // ...
+  },
+} as const;
+```
+
+```ts
+// Consumo en código
+import { ROUTES } from '@/lib/routes/gen';
+
+<Link href={ROUTES.auth.login()}>...        // → /auth/login
+<Link href={ROUTES.auth.signUp('es')}>...   // → /es/auth/sign-up (con locale)
+```
+
+```bash
+npm run routes:gen                 # regenera gen.ts + routes.json + sitemap
+npm run routes:gen:check           # CI: bloquea si hay drift config↔gen
+```
+
+**Para Pedro (BE):** `frontend/lib/routes/routes.json` está commited y contiene todas las URLs del frontend. Cuando construyas URLs absolutas para emails/SMS/push (e.g. magic-link, password reset), lee de ahí en vez de hardcodear. Hoy los emails de recovery/verify del backend NO usan URLs frontend (envían solo OTP code o contraseña temporal), pero cuando se implemente magic-link sí lo necesitarás.
+
+**Stage 2 (planificado, no hecho):** mover físicamente las páginas a `app/[locale]/auth/login/` etc. Requiere coordinar Pedro BE (emails) + actualizar callbacks SSO en consolas Google/Apple/Microsoft. Sesión dedicada.
+
 ---
 
 ## 🧰 Stack
@@ -227,4 +361,4 @@ Cualquier duda doctrinal sobre Jira workflow, naming, capacidades AI o convencio
 
 ---
 
-**Última actualización:** 2026-05-29 · Carles Siles (CTO).
+**Última actualización:** 2026-06-02 · Carles Siles (CTO).

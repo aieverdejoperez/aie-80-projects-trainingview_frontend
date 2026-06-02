@@ -311,3 +311,37 @@ El branding v2 **no está cerrado todavía**. Esto es intencional: la migración
 - Pages migradas a v2 usan `--brand-v2-*` para los tokens que existen + fallback a `--color-*` legacy para los que no.
 - Cuando aparezca un nuevo grupo de mockups Figma con tokens nuevos, se anexa al `branding-v2-tokens.css` + se actualiza §2 de este guide + se sigue migrando.
 - El cutover formal (§9) solo se ejecuta cuando los 4 estados de §11 estén en ✅.
+
+---
+
+## 12. Estado de migración pages auth (2026-06-02)
+
+| Page | URL actual | Status v2 | Layout | Notas |
+| --- | --- | --- | --- | --- |
+| Login | `/login` | ✅ | split-hero responsive | Piloto inicial |
+| Sign-up (register step 1) | `/register` | ✅ | split-hero responsive | Mantiene intent tabs + PromoToggle v1 inside |
+| Sign-up verify (step 2) | `/register/verify` | ✅ | split-hero responsive | OTP centrado + icon plate Mail |
+| Recovery request | `/recovery` | ✅ | split-hero responsive | |
+| Recovery confirm | `/recovery/confirm` | ✅ | split-hero responsive | 4 inputs (email + temp + new + confirm) |
+| 2FA TOTP | `/login/2fa` | ✅ | split-hero responsive | OTP 6 dígitos |
+| 2FA recovery code | `/login/2fa/recovery` | ✅ | split-hero responsive | Input alfanumérico uppercase |
+| Magic link | `/login/magic-link` | ✅ | split-hero responsive | 2 estados: form + sent |
+| SSO callback | `/login/sso` | ✅ | centered card (transient) | 3 fases: verifying / no_account / error |
+
+**Total: 9/12 auth pages migradas.**
+
+### Pages auth pendientes (legacy pre-TV-526 split + v1 tokens)
+
+| Page | URL actual | Bloqueador | Estimación |
+| --- | --- | --- | --- |
+| `/register/welcome` (step 3) | `app/(auth)/register/welcome/page.tsx` → `components/auth/register-step3.tsx` | No tiene split view/container hecho. Está en `components/` legacy folder. Requiere primero TV-526 split, luego v2 visual. | 1-2 h |
+| `/register/sso` (callback completion) | `app/(auth)/register/sso/page.tsx` → `components/auth/register-sso.tsx` | Mismo: legacy pre-split. Tiene Suspense wrapper. | 1-2 h |
+| `/admin/login` | Inline en `app/(auth-admin)/admin/login/page.tsx` + `components/admin/admin-login-form.tsx` | Migrada por Pedro en `TV-573_init-backoffice` como **app independiente** en `apps/backoffice/` (puerto :3200). El admin login sigue v1 navy gradient — aún sin migrar a v2. | 2-3 h (tras merge Pedro) |
+
+### Pages admin sub-auth (también pendientes)
+
+- `/admin/login/2fa` — token v1
+- `/admin/login/locked` — token v1
+- `/admin/login/recovery` — token v1
+
+Todas viven en `apps/backoffice/` tras el commit `a30d774` de Pedro. Migración v2 admin esperará a que ese branch llegue a `main`.
