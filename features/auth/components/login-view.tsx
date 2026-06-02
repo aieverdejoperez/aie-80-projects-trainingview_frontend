@@ -113,7 +113,7 @@ export function LoginView(props: LoginViewProps) {
 
       {/* HERO — cabecera compacta en mobile (sobre el backdrop), panel izq 50% en desktop */}
       <aside
-        className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-transparent px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:bg-[var(--brand-v2-color-surface-hero-bg)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-mobile-y)] pb-[var(--brand-v2-space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--brand-v2-color-surface-hero-bg)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
         {/* Foto del hero — solo DESKTOP (en móvil usa el backdrop superior) */}
@@ -147,8 +147,8 @@ export function LoginView(props: LoginViewProps) {
           <AccentLine orientation="horizontal" size="md" />
         </div>
 
-        {/* Caption inferior con icono rayo */}
-        <div className="relative z-10 flex items-center gap-[var(--brand-v2-space-checkbox-row)]">
+        {/* Caption inferior con icono rayo — solo desktop (en móvil va la fila de cifrado) */}
+        <div className="relative z-10 hidden items-center gap-[var(--brand-v2-space-checkbox-row)] lg:flex">
           <Zap
             aria-hidden="true"
             className="h-[var(--brand-v2-size-icon-md)] w-[var(--brand-v2-size-icon-md)] text-[var(--brand-v2-color-text-caption)]"
@@ -165,7 +165,7 @@ export function LoginView(props: LoginViewProps) {
 
       {/* FORM — abajo en mobile (stack), panel derecho 50% en desktop */}
       <section
-        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
+        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-mobile-y)] lg:items-center lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
@@ -174,11 +174,8 @@ export function LoginView(props: LoginViewProps) {
         >
           <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
             <h2 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
-              Bienvenido de nuevo
+              Bienvenido
             </h2>
-            <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-              Ingresa tus credenciales para acceder a tu panel.
-            </p>
           </header>
 
           <form
