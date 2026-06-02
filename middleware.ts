@@ -54,8 +54,10 @@ export function middleware(request: NextRequest) {
   }
 
   const authCookie = request.cookies.get(AUTH_COOKIE)?.value;
-  // Default is false: landing page shows unless explicitly opted-in via env var.
-  const defaultAuth = process.env.NEXT_PUBLIC_MOCK_AUTH_DEFAULT === 'true';
+  // En producción NUNCA auto-loguear vía mock cookie. La env var solo aplica en dev/staging
+  // — sin esto, un visitante anónimo en prod salta directo a /inicio (regresión 2026-06-02).
+  const defaultAuth =
+    process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_MOCK_AUTH_DEFAULT === 'true';
   const fromLogout = request.nextUrl.searchParams.get('logout') === '1';
 
   if (authCookie === undefined) {
