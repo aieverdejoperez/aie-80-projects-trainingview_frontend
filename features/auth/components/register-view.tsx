@@ -220,8 +220,9 @@ export function RegisterView(props: RegisterViewProps) {
           </p>
         </div>
 
-        {/* Bloque central: pill + titular + accent line */}
-        <div className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+        {/* Bloque central: pill + titular + accent — solo desktop (en móvil
+            recarga; se deja solo el logo + 'Crea tu cuenta'). */}
+        <div className="relative z-10 hidden flex-col gap-[var(--brand-v2-space-hero-stack)] lg:flex">
           <Pill variant="solid" tone="primary" className="self-start">
             Performance
           </Pill>
