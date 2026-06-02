@@ -134,8 +134,9 @@ export function LoginView(props: LoginViewProps) {
           </p>
         </div>
 
-        {/* Bloque central: pill + titular + accent line */}
-        <div className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+        {/* Bloque central: pill + titular + accent line — solo desktop (en móvil
+            recarga demasiado; se deja únicamente el logo + 'Bienvenido'). */}
+        <div className="relative z-10 hidden flex-col gap-[var(--brand-v2-space-hero-stack)] lg:flex">
           <Pill variant="solid" tone="primary" className="self-start">
             Performance
           </Pill>
@@ -228,6 +229,7 @@ export function LoginView(props: LoginViewProps) {
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   required
+                  placeholder="••••••••"
                   value={password}
                   onChange={(event) => onPasswordChange(event.target.value)}
                   invalid={Boolean(passwordError)}
