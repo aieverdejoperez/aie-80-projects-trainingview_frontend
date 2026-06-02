@@ -70,6 +70,7 @@ export interface RegisterTexts {
   ssoGoogle: string;
   ssoApple: string;
   ssoMicrosoft: string;
+  ssoFacebook: string;
   divider: string;
   emailExists: string;
   errorGenericTitle: string;
@@ -119,11 +120,12 @@ const INTENTS: ReadonlyArray<{
 
 const SSO_PROVIDERS: ReadonlyArray<{
   value: AuthSsoProvider;
-  key: 'ssoGoogle' | 'ssoApple' | 'ssoMicrosoft';
+  key: 'ssoGoogle' | 'ssoApple' | 'ssoMicrosoft' | 'ssoFacebook';
 }> = [
   { value: 'google', key: 'ssoGoogle' },
   { value: 'apple', key: 'ssoApple' },
   { value: 'microsoft', key: 'ssoMicrosoft' },
+  { value: 'facebook', key: 'ssoFacebook' },
 ];
 
 const inlineErrorClassName =
@@ -457,7 +459,7 @@ export function RegisterView(props: RegisterViewProps) {
             <PromoToggle onApply={onPromoApply} texts={texts.promoTexts} />
 
             {/* ACCEPTANCE */}
-            <div className="flex flex-col gap-[var(--brand-v2-space-checkbox-row)] rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]">
+            <div className="flex flex-col gap-[var(--brand-v2-space-checkbox-row)]">
               <label className="flex items-start gap-[var(--brand-v2-space-checkbox-row)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-checkbox-label-size)] text-[var(--brand-v2-color-text-primary)]">
                 <Checkbox
                   className="rounded-[var(--brand-v2-radius-checkbox)] border-[1.5px] border-[var(--brand-v2-color-border-checkbox)]"

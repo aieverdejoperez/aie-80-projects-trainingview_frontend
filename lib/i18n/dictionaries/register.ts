@@ -57,6 +57,7 @@ export type RegisterDict = {
     sso_google: string;
     sso_apple: string;
     sso_microsoft: string;
+    sso_facebook: string;
     divider: string;
     name_label: string;
     name_placeholder: string;
@@ -192,6 +193,7 @@ const es: RegisterDict = {
     sso_google: 'Regístrate con Google',
     sso_apple: 'Regístrate con Apple',
     sso_microsoft: 'Regístrate con Microsoft',
+    sso_facebook: 'Regístrate con Facebook',
     divider: 'o regístrate con email',
     name_label: 'Nombre completo',
     name_placeholder: 'Cómo te llamas',
@@ -325,6 +327,7 @@ const en: RegisterDict = {
     sso_google: 'Sign up with Google',
     sso_apple: 'Sign up with Apple',
     sso_microsoft: 'Sign up with Microsoft',
+    sso_facebook: 'Sign up with Facebook',
     divider: 'or sign up with email',
     name_label: 'Full name',
     name_placeholder: 'How shall we call you',
@@ -459,6 +462,7 @@ const ca: RegisterDict = {
     sso_google: 'Registra’t amb Google',
     sso_apple: 'Registra’t amb Apple',
     sso_microsoft: 'Registra’t amb Microsoft',
+    sso_facebook: 'Registra’t amb Facebook',
     divider: 'o registra’t amb email',
     name_label: 'Nom complet',
     name_placeholder: 'Com et dius',
@@ -593,6 +597,7 @@ const fr: RegisterDict = {
     sso_google: 'S’inscrire avec Google',
     sso_apple: 'S’inscrire avec Apple',
     sso_microsoft: 'S’inscrire avec Microsoft',
+    sso_facebook: 'S’inscrire avec Facebook',
     divider: 'ou s’inscrire avec email',
     name_label: 'Nom complet',
     name_placeholder: 'Comment vous appeler',
@@ -727,6 +732,7 @@ const de: RegisterDict = {
     sso_google: 'Mit Google registrieren',
     sso_apple: 'Mit Apple registrieren',
     sso_microsoft: 'Mit Microsoft registrieren',
+    sso_facebook: 'Mit Facebook registrieren',
     divider: 'oder mit E-Mail registrieren',
     name_label: 'Vollständiger Name',
     name_placeholder: 'Wie sollen wir dich nennen',
@@ -862,6 +868,7 @@ const it: RegisterDict = {
     sso_google: 'Registrati con Google',
     sso_apple: 'Registrati con Apple',
     sso_microsoft: 'Registrati con Microsoft',
+    sso_facebook: 'Registrati con Facebook',
     divider: 'oppure registrati con email',
     name_label: 'Nome completo',
     name_placeholder: 'Come ti chiami',
@@ -995,6 +1002,7 @@ const pt: RegisterDict = {
     sso_google: 'Regista-te com Google',
     sso_apple: 'Regista-te com Apple',
     sso_microsoft: 'Regista-te com Microsoft',
+    sso_facebook: 'Regista-te com Facebook',
     divider: 'ou regista-te com email',
     name_label: 'Nome completo',
     name_placeholder: 'Como te chamas',

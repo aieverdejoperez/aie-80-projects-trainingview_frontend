@@ -12,7 +12,7 @@
 export const inputV2ClassName = [
   'h-[var(--brand-v2-size-input-height)]',
   'rounded-[var(--brand-v2-radius-pill)]',
-  'border border-[var(--brand-v2-color-border-divider)]',
+  'border border-[var(--brand-v2-color-border-input)]',
   'bg-[var(--brand-v2-color-surface-muted)]',
   'text-[var(--brand-v2-color-text-primary)]',
   'text-[length:var(--brand-v2-text-input-value-size)]',

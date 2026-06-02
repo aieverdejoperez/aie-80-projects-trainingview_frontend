@@ -187,6 +187,7 @@ export function RegisterContainer() {
     ssoGoogle: t.step1.sso_google,
     ssoApple: t.step1.sso_apple,
     ssoMicrosoft: t.step1.sso_microsoft,
+    ssoFacebook: t.step1.sso_facebook,
     divider: t.step1.divider,
     emailExists: t.step1.email_exists,
     errorGenericTitle: t.step1.error_generic_title,

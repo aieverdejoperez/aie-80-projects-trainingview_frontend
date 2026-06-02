@@ -53,6 +53,9 @@
      (#f5f3f3). Mantener separado: rol semantico distinto (borde vs fondo). */
   --brand-v2-color-border-divider: #f5f3f3;
   --brand-v2-color-border-checkbox: #c6c9ae;
+  /* Borde sutil permanente de inputs (Figma mobile 9405). Visible en reposo
+     para que el foco solo lo recoloree a neón (no "aparece" un borde nuevo). */
+  --brand-v2-color-border-input: #e0e0e5;
 
   /* Danger */
   --brand-v2-color-danger: #e23c3e;
