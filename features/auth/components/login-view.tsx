@@ -1,4 +1,5 @@
 // MIGRADO A BRANDING V2 — 2026-05-31. Responsive 2026-06-01.
+// Rediseño fiel a Figma R002.C001 (Login-Default-Empty) — 2026-06-02.
 // Consume var(--brand-v2-*). No mezclar con tokens legacy.
 //
 // LoginView — presentación pura del flujo de login en branding v2.
@@ -8,14 +9,15 @@
 // Este archivo es el único que el re-export desde Figma puede tocar cuando se
 // rediseña la pantalla de login.
 //
+// Estado de UI puramente local permitido en el view: visibilidad de la
+// contraseña (showPassword). No es estado de datos — no toca container ni red.
+//
 // Layout 100 % responsive con un solo CSS (Tailwind responsive prefix `lg:`,
-// breakpoint 1024px). Spec branding v2 (`docs/BRANDING_V2_GUIDE.md` §11):
-//   - Mobile (< 1024px, nodos Figma 9405:59 etc.): stack vertical. Hero compacto
-//     arriba (bg-hero + BrandBadge + Pill + headline 26/32/-0.5px). Form abajo
-//     con padding mobile 28x32. Form column ocupa todo el ancho disponible.
-//   - Desktop (≥ 1024px, nodos Figma desktop): split-hero 50/50. HeroLeft px-72
-//     py-60 + BrandBadge + AccentLine + Pill. HeroRight bg-page + columna fija
-//     420px + form-stack 24 + OAuth row.
+// breakpoint 1024px):
+//   - Mobile (< 1024px): stack vertical. Hero compacto arriba, form abajo.
+//   - Desktop (≥ 1024px): split-hero 50/50 fiel a Figma. HeroLeft con foto de
+//     fondo (atleta, opacity 10%), wordmark arriba, titular + accent en medio,
+//     caption con icono rayo abajo. HeroRight con columna 420px centrada.
 //
 // Tipografía dual: Montserrat ExtraBold Italic (display) + Hanken Grotesk (body).
 // Sistema plano: cero shadows. Radius pill universal (inputs + buttons + socials).
@@ -24,21 +26,14 @@
 
 'use client';
 
+import { Eye, EyeOff, Zap } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 
-import {
-  AccentLine,
-  BrandBadge,
-  Button,
-  Checkbox,
-  Input,
-  Label,
-  Pill,
-  SocialButton,
-  Text,
-} from '@/shared/ui';
+import { AccentLine, Button, Checkbox, Input, Label, Pill, SocialButton, Text } from '@/shared/ui';
 
-export type SsoProvider = 'google' | 'apple' | 'microsoft';
+export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
 
 export interface LoginViewProps {
   email: string;
@@ -55,7 +50,12 @@ export interface LoginViewProps {
   onSsoClick: (provider: SsoProvider) => void;
 }
 
-const SSO_PROVIDERS = ['google', 'apple', 'microsoft'] as const satisfies readonly SsoProvider[];
+const SSO_PROVIDERS = [
+  'google',
+  'apple',
+  'microsoft',
+  'facebook',
+] as const satisfies readonly SsoProvider[];
 
 // Estilos v2 reutilizables sin variant Button/Input v2 todavía. Override className
 // con tokens v2 puros. Cuando button.tsx/input.tsx incorporen variant `v2`, se
@@ -63,7 +63,7 @@ const SSO_PROVIDERS = ['google', 'apple', 'microsoft'] as const satisfies readon
 const inputV2ClassName = [
   'h-[var(--brand-v2-size-input-height)]',
   'rounded-[var(--brand-v2-radius-pill)]',
-  'border-0',
+  'border border-[var(--brand-v2-color-border-divider)]',
   'bg-[var(--brand-v2-color-surface-muted)]',
   'text-[var(--brand-v2-color-text-primary)]',
   'text-[length:var(--brand-v2-text-input-value-size)]',
@@ -127,6 +127,8 @@ export function LoginView(props: LoginViewProps) {
     onSsoClick,
   } = props;
 
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
     <div
       data-brand="v2"
@@ -135,26 +137,50 @@ export function LoginView(props: LoginViewProps) {
     >
       {/* HERO — banner compacto en mobile, panel izquierdo 50% en desktop */}
       <aside
-        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <BrandBadge tone="neutral" aria-label="TrainingView" />
+        {/* Foto de fondo del atleta — decorativa, opacity 10%, desaturada */}
+        <Image
+          src="/auth-hero-performance.jpg"
+          alt=""
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="pointer-events-none select-none object-cover opacity-10 grayscale"
+        />
+
+        {/* Wordmark */}
+        <p className="relative z-10 font-[family-name:var(--brand-v2-text-wordmark-font)] text-[length:var(--brand-v2-text-wordmark-size)] font-[number:var(--brand-v2-text-wordmark-weight)] italic leading-[var(--brand-v2-text-wordmark-line-height)] tracking-[var(--brand-v2-text-wordmark-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
+          TRAININGVIEW
+        </p>
+
+        {/* Bloque central: pill + titular + accent line */}
+        <div className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
           <Pill variant="solid" tone="primary">
             Performance
           </Pill>
-        </div>
-
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
           <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
-            <span className="block">Accede</span>
-            <span className="block">a tu</span>
-            <span className="block">entrenamiento.</span>
+            <span className="block text-[var(--brand-v2-color-primary)]">Supera</span>
+            <span className="block">tus</span>
+            <span className="block">límites.</span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
-          <p className="max-w-[420px] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] font-[number:var(--brand-v2-text-body-weight)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-            Tu plan, tus sesiones y tus datos: todo conectado en TrainingView.
-          </p>
+        </div>
+
+        {/* Caption inferior con icono rayo */}
+        <div className="relative z-10 flex items-center gap-[var(--brand-v2-space-checkbox-row)]">
+          <Zap
+            aria-hidden="true"
+            className="h-[var(--brand-v2-size-icon-md)] w-[var(--brand-v2-size-icon-md)] text-[var(--brand-v2-color-text-caption)]"
+            fill="currentColor"
+          />
+          <Text
+            as="span"
+            className="font-[family-name:var(--brand-v2-text-caption-wide-font)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase leading-[var(--brand-v2-text-caption-wide-line-height)] tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-caption)]"
+          >
+            Optimización de alto rendimiento
+          </Text>
         </div>
       </aside>
 
@@ -169,10 +195,10 @@ export function LoginView(props: LoginViewProps) {
         >
           <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
             <h2 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
-              Iniciar sesión
+              Bienvenido de nuevo
             </h2>
             <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-              Accede a tu cuenta de TrainingView.
+              Ingresa tus credenciales para acceder a tu panel.
             </p>
           </header>
 
@@ -185,10 +211,10 @@ export function LoginView(props: LoginViewProps) {
             noValidate
             aria-busy={loading || undefined}
           >
-            {/* EMAIL */}
+            {/* USUARIO (email) */}
             <div className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
               <Label htmlFor="login-email" className={labelV2UppercaseClassName}>
-                Email
+                Usuario
               </Label>
               <Input
                 id="login-email"
@@ -196,6 +222,7 @@ export function LoginView(props: LoginViewProps) {
                 type="email"
                 autoComplete="email"
                 required
+                placeholder="usuario@trainingview.com"
                 value={email}
                 onChange={(event) => onEmailChange(event.target.value)}
                 invalid={Boolean(emailError)}
@@ -213,23 +240,47 @@ export function LoginView(props: LoginViewProps) {
               )}
             </div>
 
-            {/* PASSWORD */}
+            {/* CONTRASEÑA con toggle mostrar/ocultar */}
             <div className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
               <Label htmlFor="login-password" className={labelV2UppercaseClassName}>
                 Contraseña
               </Label>
-              <Input
-                id="login-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(event) => onPasswordChange(event.target.value)}
-                invalid={Boolean(passwordError)}
-                className={`${inputV2ClassName} ${passwordError ? inputV2ErrorClassName : ''}`.trim()}
-                aria-describedby={passwordError ? 'login-password-error' : undefined}
-              />
+              <div className="relative">
+                <Input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(event) => onPasswordChange(event.target.value)}
+                  invalid={Boolean(passwordError)}
+                  className={`${inputV2ClassName} pr-[var(--brand-v2-space-button-px)] ${passwordError ? inputV2ErrorClassName : ''}`.trim()}
+                  aria-describedby={passwordError ? 'login-password-error' : undefined}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  eventId="auth.login.toggle_password"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={showPassword}
+                  className="absolute right-1 top-1/2 h-auto -translate-y-1/2 bg-transparent p-2 text-[var(--brand-v2-color-text-secondary)] shadow-none hover:bg-transparent"
+                >
+                  {showPassword ? (
+                    <EyeOff
+                      aria-hidden="true"
+                      className="h-[var(--brand-v2-size-icon-md)] w-[var(--brand-v2-size-icon-md)]"
+                    />
+                  ) : (
+                    <Eye
+                      aria-hidden="true"
+                      className="h-[var(--brand-v2-size-icon-md)] w-[var(--brand-v2-size-icon-md)]"
+                    />
+                  )}
+                </Button>
+              </div>
               {passwordError && (
                 <span
                   id="login-password-error"
@@ -241,20 +292,28 @@ export function LoginView(props: LoginViewProps) {
               )}
             </div>
 
-            {/* REMEMBER */}
-            <div className="flex items-center gap-[var(--brand-v2-space-checkbox-row)]">
-              <Checkbox
-                id="login-remember"
-                checked={remember}
-                onChange={(event) => onRememberChange(event.target.checked)}
-                className="rounded-[var(--brand-v2-radius-checkbox)] border-[1.5px] border-[var(--brand-v2-color-border-checkbox)]"
-              />
-              <Label
-                htmlFor="login-remember"
-                className="cursor-pointer font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-checkbox-label-size)] font-[number:var(--brand-v2-text-checkbox-label-weight)] text-[var(--brand-v2-color-text-primary)]"
+            {/* REMEMBER + recuperar contraseña */}
+            <div className="flex items-center justify-between gap-[var(--brand-v2-space-checkbox-row)]">
+              <div className="flex items-center gap-[var(--brand-v2-space-checkbox-row)]">
+                <Checkbox
+                  id="login-remember"
+                  checked={remember}
+                  onChange={(event) => onRememberChange(event.target.checked)}
+                  className="rounded-[var(--brand-v2-radius-checkbox)] border-[1.5px] border-[var(--brand-v2-color-border-checkbox)]"
+                />
+                <Label
+                  htmlFor="login-remember"
+                  className="cursor-pointer font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-checkbox-label-size)] font-[number:var(--brand-v2-text-checkbox-label-weight)] text-[var(--brand-v2-color-text-primary)]"
+                >
+                  Mantener sesión activa por 24h
+                </Label>
+              </div>
+              <Link
+                href="/recovery"
+                className="shrink-0 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
               >
-                Recordarme durante 90 días
-              </Label>
+                ¿Olvidaste tu contraseña?
+              </Link>
             </div>
 
             {/* SERVER ERROR (alert banner v2) */}
@@ -278,28 +337,23 @@ export function LoginView(props: LoginViewProps) {
               loading={loading}
               className={buttonV2PrimaryClassName}
             >
-              Acceder{loading ? '…' : ''}
+              Entrar ahora{loading ? '…' : ''}
             </Button>
-
-            {/* LINKS */}
-            <div className="flex items-center justify-between">
-              <Link
-                href="/recovery"
-                className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
-              >
-                ¿Olvidaste tu contraseña?
-              </Link>
-              <Link
-                href="/register"
-                className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)] hover:text-[var(--brand-v2-color-text-primary)]"
-              >
-                Crear cuenta
-              </Link>
-            </div>
           </form>
 
           {/* DIVIDER + SSO ROW */}
           <SsoBlock onSsoClick={onSsoClick} />
+
+          {/* LINK REGISTRO */}
+          <p className="text-center font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
+            ¿No tienes cuenta?{' '}
+            <Link
+              href="/register"
+              className="font-[number:var(--brand-v2-text-wordmark-weight)] text-[var(--brand-v2-color-text-primary)] hover:underline"
+            >
+              Regístrate
+            </Link>
+          </p>
         </div>
       </section>
     </div>

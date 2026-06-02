@@ -1,5 +1,5 @@
 // API contract — SSO completo (start + callback + complete).
-// Google / Apple / Microsoft.
+// Google / Apple / Microsoft / Facebook.
 //
 // Migrado de `lib/api/contracts/auth.contract.ts` en TV-527.
 // Agrupa los 3 endpoints SSO en un solo archivo porque comparten enums y
@@ -13,7 +13,7 @@ import { apiClient } from '@/lib/api/client';
 import { AuthCurrentUserResponseSchema, AuthInitialIntentSchema, AuthTokenSchema } from './_shared';
 
 // ─── SHARED SSO TYPES ──────────────────────────────────────────────
-export const AuthSsoProviderSchema = z.enum(['google', 'apple', 'microsoft']);
+export const AuthSsoProviderSchema = z.enum(['google', 'apple', 'microsoft', 'facebook']);
 export type AuthSsoProvider = z.infer<typeof AuthSsoProviderSchema>;
 
 export const AuthSsoProviderProfileSchema = z.object({

@@ -29,6 +29,7 @@ const PROVIDER_NAMES: Record<AuthSsoProvider, string> = {
   google: 'Google',
   apple: 'Apple',
   microsoft: 'Microsoft',
+  facebook: 'Facebook',
 };
 
 const ERROR_REASON_KEY_MAP: Record<CallbackError['reason'], string> = {

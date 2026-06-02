@@ -25,18 +25,18 @@ function makeProps(overrides: Partial<LoginViewProps> = {}): LoginViewProps {
 }
 
 describe('LoginView', () => {
-  it('renderiza los campos email + contraseña + checkbox Recordarme', () => {
+  it('renderiza los campos usuario + contraseña + checkbox sesión activa', () => {
     renderWithProviders(<LoginView {...makeProps()} />);
-    expect(screen.getByLabelText(/^Email/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Usuario/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Contraseña/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Recordarme durante 90 días/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Mantener sesión activa por 24h/i)).toBeInTheDocument();
   });
 
-  it('llama a onEmailChange cuando el usuario teclea en email', async () => {
+  it('llama a onEmailChange cuando el usuario teclea en usuario', async () => {
     const user = userEvent.setup();
     const onEmailChange = vi.fn();
     renderWithProviders(<LoginView {...makeProps({ onEmailChange })} />);
-    await user.type(screen.getByLabelText(/^Email/i), 'a');
+    await user.type(screen.getByLabelText(/^Usuario/i), 'a');
     expect(onEmailChange).toHaveBeenCalledWith('a');
   });
 
@@ -44,8 +44,19 @@ describe('LoginView', () => {
     const user = userEvent.setup();
     const onRememberChange = vi.fn();
     renderWithProviders(<LoginView {...makeProps({ onRememberChange })} />);
-    await user.click(screen.getByLabelText(/Recordarme durante 90 días/i));
+    await user.click(screen.getByLabelText(/Mantener sesión activa por 24h/i));
     expect(onRememberChange).toHaveBeenCalledWith(true);
+  });
+
+  it('alterna la visibilidad de la contraseña con el botón mostrar/ocultar', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<LoginView {...makeProps({ password: 'secret' })} />);
+    const input = screen.getByLabelText(/^Contraseña/i);
+    expect(input).toHaveAttribute('type', 'password');
+    await user.click(screen.getByRole('button', { name: /Mostrar contraseña/i }));
+    expect(input).toHaveAttribute('type', 'text');
+    await user.click(screen.getByRole('button', { name: /Ocultar contraseña/i }));
+    expect(input).toHaveAttribute('type', 'password');
   });
 
   it('muestra el mensaje de error de servidor cuando se proporciona', () => {
@@ -55,9 +66,12 @@ describe('LoginView', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Email o contraseña incorrectos.');
   });
 
-  it('marca el botón Acceder como loading cuando loading=true', () => {
+  it('marca el botón Entrar ahora como loading cuando loading=true', () => {
     renderWithProviders(<LoginView {...makeProps({ loading: true })} />);
-    expect(screen.getByRole('button', { name: /Acceder/i })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: /Entrar ahora/i })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
   });
 
   it('llama a onSsoClick(provider) cuando se pulsa un botón SSO', async () => {
@@ -85,8 +99,8 @@ describe('LoginView', () => {
     renderWithProviders(
       <LoginView {...makeProps({ email: 'foo@bar.com', password: 'secret', remember: true })} />,
     );
-    expect(screen.getByLabelText(/^Email/i)).toHaveValue('foo@bar.com');
+    expect(screen.getByLabelText(/^Usuario/i)).toHaveValue('foo@bar.com');
     expect(screen.getByLabelText(/^Contraseña/i)).toHaveValue('secret');
-    expect(screen.getByLabelText(/Recordarme durante 90 días/i)).toBeChecked();
+    expect(screen.getByLabelText(/Mantener sesión activa por 24h/i)).toBeChecked();
   });
 });
