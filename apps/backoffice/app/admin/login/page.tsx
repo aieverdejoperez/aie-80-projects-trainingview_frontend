@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react';
 // PAGE-R-admin.C001-login-strict — login estricto anti-enumeración (EJ-02).
 // Consume AdminLoginForm que emite contract real /auth/admin/login con MSW.
 // Tras éxito → redirect /admin/login/2fa?challenge=...&email=...&continue=...
+// MIGRADO A BRANDING V2 — 2026-06-02. Mismo split-hero responsive que el
+// producto principal. Distinguido por badge "Backoffice" + copy admin-tone.
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -46,186 +48,137 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[color:var(--color-bg)]">
-      <div className="mx-auto grid min-h-screen max-w-6xl grid-cols-1 lg:grid-cols-2">
-        {/* Branding side · gradient navy fijo, color text inline (token-audit safe) */}
-        <aside
-          className="hidden flex-col justify-between p-10 lg:flex"
-          style={{
-            background: 'linear-gradient(160deg, var(--color-primary-deep), var(--color-primary))',
-            color: 'rgb(255 255 255 / 0.95)',
-          }}
-        >
+    <div
+      data-brand="v2"
+      data-page-id="PAGE-R-admin.C001-login-strict"
+      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+    >
+      <aside
+        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        data-component-id="CMP-AUTH-v2-Hero"
+      >
+        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
           <div className="flex items-center gap-3">
-            <div
-              className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-lg)] text-[14px] font-extrabold tracking-tight backdrop-blur"
-              style={{ background: 'rgb(255 255 255 / 0.15)' }}
-            >
+            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] font-[family-name:var(--brand-v2-font-family-display)] text-[14px] font-[number:var(--brand-v2-text-button-label-weight)] text-[var(--brand-v2-color-text-primary)]">
               TV
             </div>
             <div className="flex flex-col">
-              <span className="font-[family-name:var(--font-display)] text-[16px] font-bold leading-none tracking-[-0.02em]">
+              <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-wordmark-size)] font-[number:var(--brand-v2-text-wordmark-weight)] leading-[var(--brand-v2-text-wordmark-line-height)] tracking-[var(--brand-v2-text-wordmark-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
                 TRAININGVIEW
               </span>
-              <span
-                className="mt-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em]"
-                style={{ color: 'rgb(255 255 255 / 0.8)' }}
-              >
-                BACKOFFICE
+              <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-semibold uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
+                Backoffice
               </span>
             </div>
           </div>
+          <span className="inline-flex w-fit items-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-pill-px)] py-[var(--brand-v2-space-pill-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-caption-tight-size)] font-[number:var(--brand-v2-text-button-label-weight)] uppercase tracking-[var(--brand-v2-text-caption-tight-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
+            Acceso restringido
+          </span>
+        </div>
 
-          <div>
-            <div
-              className="mb-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em]"
-              style={{ color: 'rgb(255 255 255 / 0.7)' }}
-            >
-              Acceso restringido
-            </div>
-            <h1 className="font-[family-name:var(--font-display)] text-[36px] font-semibold leading-[1.1] tracking-[-0.025em]">
-              Portal de
-              <br />
-              administración.
-            </h1>
-            <p
-              className="mt-3 max-w-sm text-[13.5px] leading-relaxed"
-              style={{ color: 'rgb(255 255 255 / 0.85)' }}
-            >
-              {isMockApi
-                ? 'Solo personal autorizado. 2FA obligatorio. Toda acción queda registrada en audit log.'
-                : 'Solo personal autorizado. Acceso directo contra backend real con sesión HTTP segura.'}
-            </p>
-          </div>
-
-          <div
-            className="text-[10.5px] font-mono uppercase tracking-[0.14em]"
-            style={{ color: 'rgb(255 255 255 / 0.55)' }}
-          >
+        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+          <p className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
+            <span className="block">Portal de</span>
+            <span className="block">administración.</span>
+          </p>
+          <p className="max-w-[420px] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] font-[number:var(--brand-v2-text-body-weight)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+            Solo personal autorizado. 2FA obligatorio. Toda acción queda registrada en audit log.
+          </p>
+          <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
             R025 · executive-grade access
-          </div>
-        </aside>
+          </span>
+        </div>
+      </aside>
 
-        {/* Form side */}
-        <section className="flex items-center justify-center px-6 py-10">
-          <div className="w-full max-w-[400px]">
-            {fromLogout && (
-              <div
-                role="status"
-                className="mb-4 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] text-[color:var(--color-text-muted)]"
-              >
-                Sesión cerrada correctamente.
-              </div>
-            )}
-            {sessionExpired && (
-              <div
-                role="status"
-                className="mb-4 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] text-[color:var(--color-text-muted)]"
-              >
-                Tu sesión 2FA caducó. Vuelve a identificarte.
-              </div>
-            )}
-            {isStepUp && isMockApi && (
-              <div
-                role="status"
-                className="mb-4 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] text-[color:var(--color-text-muted)]"
-                data-component-id="CMP-R-admin.C001-StepUpBanner"
-              >
-                Continuación de tu sesión global. Confirma tus credenciales admin para acceder al
-                backoffice.
-              </div>
-            )}
-
-            <div className="mb-6">
-              <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
-                Backoffice · acceso
-              </div>
-              <h2 className="mt-1 font-[family-name:var(--font-display)] text-[26px] font-semibold tracking-[-0.025em] text-[color:var(--color-text-strong)]">
-                Identifícate
-              </h2>
-              <p className="mt-1 text-[13px] text-[color:var(--color-text-muted)]">
-                {isMockApi
-                  ? 'Rechazamos no-admins con error genérico (anti-enumeración).'
-                  : 'Backoffice real: usa cualquiera de las 3 cuentas por defecto para validar el login.'}
-              </p>
+      <section
+        className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]"
+        data-component-id="CMP-AUTH-v2-FormPanel"
+      >
+        <div
+          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
+          data-component-id="CMP-R-admin.C001-AdminLoginCard"
+        >
+          {fromLogout && (
+            <div
+              role="status"
+              className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]"
+            >
+              Sesión cerrada correctamente.
             </div>
+          )}
+          {sessionExpired && (
+            <div
+              role="status"
+              className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]"
+            >
+              Tu sesión 2FA caducó. Vuelve a identificarte.
+            </div>
+          )}
+          {isStepUp && (
+            <div
+              role="status"
+              className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]"
+              data-component-id="CMP-R-admin.C001-StepUpBanner"
+            >
+              Continuación de tu sesión global. Confirma tus credenciales admin para acceder al
+              backoffice.
+            </div>
+          )}
 
-            <AdminLoginForm
-              continueTo={continueTo}
-              onSuccess={handleLoginSuccess}
-              defaultEmail={prefillEmail}
-            />
+          <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
+            <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
+              Backoffice · acceso
+            </span>
+            <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
+              Identifícate
+            </h1>
+            <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+              Rechazamos no-admins con error genérico (anti-enumeración).
+            </p>
+          </header>
 
-            {/* Dev helper · solo NODE_ENV !== production */}
-            {process.env.NODE_ENV !== 'production' && isMockApi && (
-              <div className="mt-6 rounded-lg border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3">
-                <div className="mb-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
-                  Dev · credenciales mock
-                </div>
-                <ul className="flex flex-col gap-1 font-mono text-[11px] text-[color:var(--color-text-muted)]">
-                  {MOCK_ADMIN_USERS.map((u) => (
-                    <li key={u.id}>
-                      <button
-                        type="button"
-                        className="block w-full text-left transition-colors hover:text-[color:var(--color-primary)]"
-                        onClick={() => setPrefillEmail(u.email)}
-                      >
-                        <span className="font-semibold text-[color:var(--color-text)]">
-                          {u.role}
-                        </span>{' '}
-                        · {u.email}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-2 text-[10.5px] text-[color:var(--color-text-faint)]">
-                  Password (todos):{' '}
-                  <code className="rounded bg-[color:var(--color-surface)] px-1">
-                    {MOCK_ADMIN_PASSWORD}
-                  </code>{' '}
-                  · 2FA:{' '}
-                  <code className="rounded bg-[color:var(--color-surface)] px-1">123456</code>
-                </div>
+          <AdminLoginForm
+            continueTo={continueTo}
+            onSuccess={handleLoginSuccess}
+            defaultEmail={prefillEmail}
+          />
+
+          {process.env.NODE_ENV !== 'production' && (
+            <div className="flex flex-col gap-[var(--brand-v2-space-input-stack)] rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]">
+              <div className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-button-label-weight)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
+                Dev · credenciales mock
+                {!isMockApi && ' (backend real activo — solo informativas)'}
               </div>
-            )}
-            {process.env.NODE_ENV !== 'production' && !isMockApi && (
-              <div className="mt-6 rounded-lg border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3">
-                <div className="mb-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
-                  Dev · credenciales backend real
-                </div>
-                <ul className="flex flex-col gap-1 font-mono text-[11px] text-[color:var(--color-text-muted)]">
-                  {REAL_ADMIN_USERS.map((u) => (
-                    <li key={u.email}>
-                      <button
-                        type="button"
-                        className="block w-full text-left transition-colors hover:text-[color:var(--color-primary)]"
-                        onClick={() => setPrefillEmail(u.email)}
-                      >
-                        <span className="font-semibold text-[color:var(--color-text)]">
-                          {u.role}
-                        </span>{' '}
-                        · {u.email}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-2 text-[10.5px] text-[color:var(--color-text-faint)]">
-                  Password (todos):{' '}
-                  <code className="rounded bg-[color:var(--color-surface)] px-1">
-                    {MOCK_ADMIN_PASSWORD}
-                  </code>
-                </div>
+              <ul className="flex flex-col gap-1 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]">
+                {MOCK_ADMIN_USERS.map((u) => (
+                  <li key={u.id}>
+                    <button
+                      type="button"
+                      className="block w-full text-left transition-colors hover:text-[var(--brand-v2-color-text-primary)]"
+                      onClick={() => setPrefillEmail(u.email)}
+                    >
+                      <span className="font-semibold text-[var(--brand-v2-color-text-primary)]">
+                        {u.role}
+                      </span>{' '}
+                      · {u.email}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-text-secondary)]">
+                Password (todos):{' '}
+                <code className="rounded bg-[var(--brand-v2-color-surface-page)] px-1 font-mono">
+                  {MOCK_ADMIN_PASSWORD}
+                </code>{' '}
+                · 2FA:{' '}
+                <code className="rounded bg-[var(--brand-v2-color-surface-page)] px-1 font-mono">
+                  123456
+                </code>
               </div>
-            )}
-          </div>
-        </section>
-      </div>
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
-
-const REAL_ADMIN_USERS = [
-  { email: 'super.admin@trainingview.test', role: 'super_admin' },
-  { email: 'platform.admin@trainingview.test', role: 'platform_admin' },
-  { email: 'compliance@trainingview.test', role: 'compliance' },
-] as const;

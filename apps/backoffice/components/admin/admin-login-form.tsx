@@ -160,7 +160,7 @@ export function AdminLoginForm({
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
       data-component-id="CMP-R-admin.C001-AdminLoginForm"
     >
       <FormField label="Email" htmlFor="admin-email">
@@ -176,7 +176,7 @@ export function AdminLoginForm({
           value={email}
           disabled={isLocked || isSubmitting}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13.5px] text-[color:var(--color-text-strong)] outline-none ring-2 ring-transparent transition-all focus:border-[color:var(--color-primary)] focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60"
+          className={ADMIN_INPUT_CLASSNAME}
           aria-invalid={!!errorMessage}
           aria-describedby={errorMessage ? errorId : undefined}
         />
@@ -192,19 +192,19 @@ export function AdminLoginForm({
           value={password}
           disabled={isLocked || isSubmitting}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13.5px] text-[color:var(--color-text-strong)] outline-none ring-2 ring-transparent transition-all focus:border-[color:var(--color-primary)] focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60"
+          className={ADMIN_INPUT_CLASSNAME}
           aria-invalid={!!errorMessage}
           aria-describedby={errorMessage ? errorId : undefined}
         />
       </FormField>
 
-      <label className="mt-1 flex select-none items-center gap-2 text-[12.5px] text-[color:var(--color-text-muted)]">
+      <label className="flex select-none items-center gap-[var(--brand-v2-space-checkbox-row)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-checkbox-label-size)] text-[var(--brand-v2-color-text-primary)]">
         <input
           type="checkbox"
           checked={rememberDevice}
           disabled={isLocked || isSubmitting}
           onChange={(e) => setRememberDevice(e.target.checked)}
-          className="h-3.5 w-3.5 rounded border-[color:var(--color-border)] accent-[color:var(--color-primary)]"
+          className="h-4 w-4 rounded-[var(--brand-v2-radius-checkbox)] border-[1.5px] border-[var(--brand-v2-color-border-checkbox)] accent-[var(--brand-v2-color-primary)]"
         />
         Recordar este dispositivo (30 días)
       </label>
@@ -214,7 +214,7 @@ export function AdminLoginForm({
           id={errorId}
           role="alert"
           aria-live="polite"
-          className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px] text-[color:var(--color-text)]"
+          className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-danger-bg)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]"
           data-component-id="CMP-R-admin.C001-LoginError"
         >
           {isLocked && lockoutCountdown !== null
@@ -227,11 +227,12 @@ export function AdminLoginForm({
         type="submit"
         disabled={isLocked || isSubmitting}
         className={cn(
-          'mt-2 flex h-11 items-center justify-center rounded-md text-[13.5px] font-semibold tracking-tight text-[color:var(--color-text-strong)] shadow-[var(--shadow-cta)] transition-all',
-          'bg-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-deep)]',
-          'disabled:cursor-not-allowed disabled:opacity-60',
+          'h-auto rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
+          'font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)]',
+          'text-[var(--brand-v2-color-text-primary)] uppercase tracking-wide shadow-none transition-opacity',
+          'hover:bg-[var(--brand-v2-color-primary)] hover:opacity-95',
+          'disabled:cursor-not-allowed disabled:opacity-50',
         )}
-        style={{ color: 'rgb(255 255 255)' }}
         data-component-id="CMP-R-admin.C001-LoginSubmit"
       >
         {isSubmitting ? 'Verificando…' : isLocked ? 'Bloqueado' : 'Acceder'}
@@ -239,6 +240,18 @@ export function AdminLoginForm({
     </form>
   );
 }
+
+const ADMIN_INPUT_CLASSNAME = [
+  'h-[var(--brand-v2-size-input-height)]',
+  'rounded-[var(--brand-v2-radius-pill)]',
+  'border-0 bg-[var(--brand-v2-color-surface-muted)]',
+  'text-[var(--brand-v2-color-text-primary)] text-[length:var(--brand-v2-text-input-value-size)]',
+  'font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-input-value-weight)]',
+  'px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]',
+  'shadow-none outline-none transition-colors',
+  'focus:ring-2 focus:ring-[var(--brand-v2-color-primary)]',
+  'disabled:opacity-60',
+].join(' ');
 
 function FormField({
   label,
@@ -250,8 +263,8 @@ function FormField({
   children: React.ReactNode;
 }) {
   return (
-    <label htmlFor={htmlFor} className="flex flex-col gap-1.5">
-      <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
+    <label htmlFor={htmlFor} className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
+      <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-input-label-size)] font-[number:var(--brand-v2-text-input-label-weight)] uppercase tracking-wide text-[var(--brand-v2-color-text-primary)]">
         {label}
       </span>
       {children}
