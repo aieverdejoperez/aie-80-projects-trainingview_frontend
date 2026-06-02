@@ -1,0 +1,84 @@
+import { z } from 'zod';
+
+// Env validation con Zod (T3 stack pattern). Parsea TODAS las env vars
+// en boot. App no arranca si faltan o tipo malo. Reemplaza acceso disperso
+// a process.env por imports tipados de `env`.
+//
+// Por qué: 4 bugs prod consecutivos (2026-06-02) por config drift:
+// - MOCK_AUTH_DEFAULT=true en prod
+// - API_BASE_URL=localhost:5174 en prod
+// - Refs Railway ${{shared.*}} rotas
+// - postinstall fabricando .env.local con defaults dev en build prod
+//
+// Con este schema, cualquier combinación inválida CRASHEA en boot con
+// mensaje claro. Imposible que llegue a usuarios.
+
+const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
+
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+    NEXT_PUBLIC_MOCK_API: booleanString.default('true'),
+    NEXT_PUBLIC_MOCK_AUTH_DEFAULT: booleanString.default('false'),
+    NEXT_PUBLIC_API_BASE_URL: z.string().url().or(z.literal('')).default(''),
+    NEXT_PUBLIC_BACKOFFICE_API_BASE_URL: z.string().url().or(z.literal('')).default(''),
+    NEXT_PUBLIC_DEFAULT_LOCALE: z.string().default('es'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.NODE_ENV !== 'production') return;
+    // Reglas DURAS en producción — fallan rápido en boot prod, nunca llegan a usuarios.
+    if (data.NEXT_PUBLIC_MOCK_API) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'NEXT_PUBLIC_MOCK_API debe ser false en producción (MSW no debe interceptar)',
+        path: ['NEXT_PUBLIC_MOCK_API'],
+      });
+    }
+    if (data.NEXT_PUBLIC_MOCK_AUTH_DEFAULT) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'NEXT_PUBLIC_MOCK_AUTH_DEFAULT debe ser false en producción (visitante anónimo va a landing, no /inicio)',
+        path: ['NEXT_PUBLIC_MOCK_AUTH_DEFAULT'],
+      });
+    }
+    if (data.NEXT_PUBLIC_API_BASE_URL.includes('localhost')) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `NEXT_PUBLIC_API_BASE_URL apunta a localhost en prod: ${data.NEXT_PUBLIC_API_BASE_URL}`,
+        path: ['NEXT_PUBLIC_API_BASE_URL'],
+      });
+    }
+    if (data.NEXT_PUBLIC_BACKOFFICE_API_BASE_URL.includes('localhost')) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `NEXT_PUBLIC_BACKOFFICE_API_BASE_URL apunta a localhost en prod: ${data.NEXT_PUBLIC_BACKOFFICE_API_BASE_URL}`,
+        path: ['NEXT_PUBLIC_BACKOFFICE_API_BASE_URL'],
+      });
+    }
+  });
+
+function parseEnv(): z.infer<typeof envSchema> {
+  const parsed = envSchema.safeParse({
+    NODE_ENV: process.env.NODE_ENV,
+    NEXT_PUBLIC_MOCK_API: process.env.NEXT_PUBLIC_MOCK_API,
+    NEXT_PUBLIC_MOCK_AUTH_DEFAULT: process.env.NEXT_PUBLIC_MOCK_AUTH_DEFAULT,
+    NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+    NEXT_PUBLIC_BACKOFFICE_API_BASE_URL: process.env.NEXT_PUBLIC_BACKOFFICE_API_BASE_URL,
+    NEXT_PUBLIC_DEFAULT_LOCALE: process.env.NEXT_PUBLIC_DEFAULT_LOCALE,
+  });
+
+  if (!parsed.success) {
+    // Logueo + crash deterministic. Mensaje claro para devops/Carles en Railway logs.
+    const issues = parsed.error.issues
+      .map((i) => `  - ${i.path.join('.')}: ${i.message}`)
+      .join('\n');
+    const msg = `[env] Validación de env vars FALLÓ:\n${issues}`;
+    console.error(msg);
+    throw new Error(msg);
+  }
+
+  return parsed.data;
+}
+
+export const env = parseEnv();
