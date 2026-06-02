@@ -31,7 +31,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { AccentLine, Button, Checkbox, Input, Label, Pill, SocialButton, Text } from '@/shared/ui';
+import {
+  AccentLine,
+  BrandLogo,
+  Button,
+  Checkbox,
+  Input,
+  Label,
+  Pill,
+  SocialButton,
+  Text,
+} from '@/shared/ui';
 
 export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
 
@@ -100,6 +110,7 @@ const socialButtonV2ClassName = [
   'shadow-none',
   'p-0',
   '[&>span:last-child]:hidden', // SocialButton renderiza un <span> con label; en v2 solo icono.
+  '[&_svg]:brightness-0', // Iconos SSO monocromo negro (Figma R002.C001), no color de marca.
   'hover:bg-[var(--brand-v2-color-surface-muted)] hover:translate-y-0 hover:shadow-none',
 ].join(' ');
 
@@ -150,14 +161,17 @@ export function LoginView(props: LoginViewProps) {
           className="pointer-events-none select-none object-cover opacity-10 grayscale"
         />
 
-        {/* Wordmark */}
-        <p className="relative z-10 font-[family-name:var(--brand-v2-text-wordmark-font)] text-[length:var(--brand-v2-text-wordmark-size)] font-[number:var(--brand-v2-text-wordmark-weight)] italic leading-[var(--brand-v2-text-wordmark-line-height)] tracking-[var(--brand-v2-text-wordmark-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
-          TRAININGVIEW
-        </p>
+        {/* Lockup: isotipo + wordmark */}
+        <div className="relative z-10 flex items-center gap-2">
+          <BrandLogo aria-label="" className="h-7 w-7" />
+          <p className="font-[family-name:var(--brand-v2-text-wordmark-font)] text-[length:var(--brand-v2-text-wordmark-size)] font-[number:var(--brand-v2-text-wordmark-weight)] italic leading-[var(--brand-v2-text-wordmark-line-height)] tracking-[var(--brand-v2-text-wordmark-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
+            TRAININGVIEW
+          </p>
+        </div>
 
         {/* Bloque central: pill + titular + accent line */}
         <div className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <Pill variant="solid" tone="primary">
+          <Pill variant="solid" tone="primary" className="self-start">
             Performance
           </Pill>
           <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">

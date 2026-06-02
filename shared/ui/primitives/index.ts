@@ -42,5 +42,8 @@ export type { PillProps } from './pill';
 export { BrandBadge } from './brand-badge';
 export type { BrandBadgeProps } from './brand-badge';
 
+export { BrandLogo } from './brand-logo';
+export type { BrandLogoProps } from './brand-logo';
+
 export { ProgressHint } from './progress-hint';
 export type { ProgressHintProps } from './progress-hint';
