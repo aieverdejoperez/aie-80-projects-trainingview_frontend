@@ -1,0 +1,13 @@
+{
+  "_mock_id": "MOCK-auth-sso-callback-facebook-needs-completion",
+  "_contract": "DTO-AuthSsoCallbackResponse",
+  "status": "needs_completion",
+  "signup_token": "sso_signup_mock_facebook_Qw7nZx3LpV5tR1m8",
+  "provider_profile": {
+    "provider": "facebook",
+    "email": "marti.verdejo@facebook.com",
+    "email_verified": true,
+    "full_name": "Marti Verdejo",
+    "avatar_url": "https://graph.facebook.com/mock-facebook-avatar/picture"
+  }
+}

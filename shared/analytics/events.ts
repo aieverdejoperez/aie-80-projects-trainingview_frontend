@@ -24,6 +24,10 @@ export const Events = {
     description: 'User submitted the login form.',
     props: { method: ['password', 'magic_link', 'sso'] },
   },
+  'auth.login.toggle_password': {
+    category: 'necessary',
+    description: 'User toggled password visibility on the login form.',
+  },
   'auth.login.success': { category: 'necessary', description: 'Login succeeded.' },
   'auth.login.error': {
     category: 'necessary',
@@ -64,7 +68,7 @@ export const Events = {
   'auth.sso.start': {
     category: 'analytics',
     description: 'User initiated an SSO login.',
-    props: { provider: ['google', 'apple', 'microsoft'] },
+    props: { provider: ['google', 'apple', 'microsoft', 'facebook'] },
   },
   'auth.2fa.verify': { category: 'necessary', description: '2FA TOTP code verified.' },
   'auth.2fa.recovery': { category: 'necessary', description: '2FA recovery code used.' },

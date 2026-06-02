@@ -22,6 +22,7 @@ import magicLinkSent from './fixtures/magic-link-sent.json';
 import recoverySent from './fixtures/recovery-sent.json';
 import registerSuccess from './fixtures/register-success.json';
 import ssoCallbackApple from './fixtures/sso-callback-apple.json';
+import ssoCallbackFacebook from './fixtures/sso-callback-facebook.json';
 import ssoCallbackGoogle from './fixtures/sso-callback-google.json';
 import ssoCallbackMicrosoft from './fixtures/sso-callback-microsoft.json';
 import ssoCompleteSuccess from './fixtures/sso-complete-success.json';
@@ -134,7 +135,7 @@ export const authHandlers = [
   // ─── API-POST-auth-sso-callback ──────────────────────────────────────
   http.post(`${API}/auth/sso/callback`, async ({ request }) => {
     const body = (await request.json()) as {
-      provider?: 'google' | 'apple' | 'microsoft';
+      provider?: 'google' | 'apple' | 'microsoft' | 'facebook';
       code?: string;
       state?: string;
       intent?: 'login' | 'register';
@@ -157,6 +158,7 @@ export const authHandlers = [
       google: ssoCallbackGoogle,
       apple: ssoCallbackApple,
       microsoft: ssoCallbackMicrosoft,
+      facebook: ssoCallbackFacebook,
     } as const;
 
     if (intent === 'login') {

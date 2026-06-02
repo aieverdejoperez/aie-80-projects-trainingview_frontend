@@ -48,6 +48,7 @@ const PROVIDER_NAMES: Record<AuthSsoProvider, string> = {
   google: 'Google',
   apple: 'Apple',
   microsoft: 'Microsoft',
+  facebook: 'Facebook',
 };
 
 const REGISTER_STEPS: ReadonlyArray<RegisterStep> = [1, 2, 3];

@@ -233,6 +233,7 @@ function scan(file) {
               '#ffb900', // Microsoft
               '#000',
               '#000000', // Apple SSO mark
+              '#1877f2', // Facebook
             ]);
             if (SSO_BRAND_HEX.has(h.toLowerCase())) continue;
             record('B7', file, ln, `literal hex color ${h} — use var(--color-*) tokens`);
