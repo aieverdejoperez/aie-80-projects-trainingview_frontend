@@ -316,32 +316,29 @@ El branding v2 **no está cerrado todavía**. Esto es intencional: la migración
 
 ## 12. Estado de migración pages auth (2026-06-02)
 
-| Page | URL actual | Status v2 | Layout | Notas |
-| --- | --- | --- | --- | --- |
-| Login | `/login` | ✅ | split-hero responsive | Piloto inicial |
-| Sign-up (register step 1) | `/register` | ✅ | split-hero responsive | Mantiene intent tabs + PromoToggle v1 inside |
-| Sign-up verify (step 2) | `/register/verify` | ✅ | split-hero responsive | OTP centrado + icon plate Mail |
-| Recovery request | `/recovery` | ✅ | split-hero responsive | |
-| Recovery confirm | `/recovery/confirm` | ✅ | split-hero responsive | 4 inputs (email + temp + new + confirm) |
-| 2FA TOTP | `/login/2fa` | ✅ | split-hero responsive | OTP 6 dígitos |
-| 2FA recovery code | `/login/2fa/recovery` | ✅ | split-hero responsive | Input alfanumérico uppercase |
-| Magic link | `/login/magic-link` | ✅ | split-hero responsive | 2 estados: form + sent |
-| SSO callback | `/login/sso` | ✅ | centered card (transient) | 3 fases: verifying / no_account / error |
+**🎉 CIERRE COMPLETO — 12/12 pages auth en branding v2.**
 
-**Total: 9/12 auth pages migradas.**
+| # | Page | URL | App | Layout | Notas |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Login | `/login` | frontend :3100 | split-hero responsive | Piloto inicial |
+| 2 | Sign-up (step 1) | `/register` | frontend :3100 | split-hero responsive | Intent tabs + PromoToggle v1 inside |
+| 3 | Sign-up verify (step 2) | `/register/verify` | frontend :3100 | split-hero responsive | OTP centrado + icon plate Mail |
+| 4 | Sign-up welcome (step 3) | `/register/welcome` | frontend :3100 | split-hero responsive | 3 PersonaCards + RN-A-000 note |
+| 5 | Sign-up SSO callback | `/register/sso` | frontend :3100 | multi-phase (verifying / completing / error) | useTypedForm + provider chip + intent tabs |
+| 6 | Recovery request | `/recovery` | frontend :3100 | split-hero responsive | |
+| 7 | Recovery confirm | `/recovery/confirm` | frontend :3100 | split-hero responsive | 4 inputs (email + temp + new + confirm) |
+| 8 | 2FA TOTP | `/login/2fa` | frontend :3100 | split-hero responsive | OTP 6 dígitos |
+| 9 | 2FA recovery code | `/login/2fa/recovery` | frontend :3100 | split-hero responsive | Input alfanumérico uppercase |
+| 10 | Magic link | `/login/magic-link` | frontend :3100 | split-hero responsive | 2 estados: form + sent |
+| 11 | Login SSO callback | `/login/sso` | frontend :3100 | centered card (transient) | 3 fases: verifying / no_account / error |
+| 12 | Admin login | `/admin/login` | **backoffice :3200** | split-hero responsive | Pill "Acceso restringido" + copy admin-tone + dev helper credenciales |
 
-### Pages auth pendientes (legacy pre-TV-526 split + v1 tokens)
+### Notas operativas del cierre
 
-| Page | URL actual | Bloqueador | Estimación |
-| --- | --- | --- | --- |
-| `/register/welcome` (step 3) | `app/(auth)/register/welcome/page.tsx` → `components/auth/register-step3.tsx` | No tiene split view/container hecho. Está en `components/` legacy folder. Requiere primero TV-526 split, luego v2 visual. | 1-2 h |
-| `/register/sso` (callback completion) | `app/(auth)/register/sso/page.tsx` → `components/auth/register-sso.tsx` | Mismo: legacy pre-split. Tiene Suspense wrapper. | 1-2 h |
-| `/admin/login` | Inline en `app/(auth-admin)/admin/login/page.tsx` + `components/admin/admin-login-form.tsx` | Migrada por Pedro en `TV-573_init-backoffice` como **app independiente** en `apps/backoffice/` (puerto :3200). El admin login sigue v1 navy gradient — aún sin migrar a v2. | 2-3 h (tras merge Pedro) |
+- **Sub-componentes legacy v1 todavía visibles dentro de forms v2** (sin impacto funcional, solo visual): `PasswordStrengthMeter`, `PromoToggle`. Migración separada cuando Laurent entregue mockups específicos.
+- **`apps/backoffice` recibió su propia copia de `branding-v2-tokens.css`** + setup de `next/font/google` (Montserrat + Hanken Grotesk) en su `layout.tsx`. Las dos apps deben mantener sus copias de tokens sincronizadas hasta extraer a un shared package (TODO post-MVP).
+- **Pages admin sub-auth** (`/admin/login/2fa`, `/admin/login/locked`, `/admin/login/recovery`) **siguen v1** — no migradas en esta tanda. Su uso es residual (solo tras login admin OK).
 
-### Pages admin sub-auth (también pendientes)
+### Pendiente: success / info tokens v2
 
-- `/admin/login/2fa` — token v1
-- `/admin/login/locked` — token v1
-- `/admin/login/recovery` — token v1
-
-Todas viven en `apps/backoffice/` tras el commit `a30d774` de Pedro. Migración v2 admin esperará a que ese branch llegue a `main`.
+Como documenta §11, los estados `success` y `info` quedan **deferred** porque Laurent no ha entregado equivalentes v2 en Figma. Pages que los necesiten (e.g. magic-link `Alert tone="success"`) siguen usando `--color-success` / `--color-info` legacy hasta que aparezcan los tokens v2.

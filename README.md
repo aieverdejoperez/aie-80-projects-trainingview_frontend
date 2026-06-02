@@ -311,17 +311,19 @@ Migración a la nueva identidad visual (lima neon `#ccff00` + Montserrat ExtraBo
 | `/login` | ✅ | split-hero responsive |
 | `/register` | ✅ | split-hero responsive |
 | `/register/verify` | ✅ | split-hero responsive |
+| `/register/welcome` (step 3) | ✅ | split-hero responsive |
+| `/register/sso` (callback) | ✅ | multi-phase responsive |
 | `/recovery` | ✅ | split-hero responsive |
 | `/recovery/confirm` | ✅ | split-hero responsive |
 | `/login/2fa` | ✅ | split-hero responsive |
 | `/login/2fa/recovery` | ✅ | split-hero responsive |
 | `/login/magic-link` | ✅ | split-hero responsive |
 | `/login/sso` (callback) | ✅ | centered card (transient) |
-| `/register/welcome` (step 3) | ⏳ legacy v1 | requiere TV-526 split primero |
-| `/register/sso` (callback) | ⏳ legacy v1 | requiere TV-526 split primero |
-| `/admin/login` + sub-pages | ⏳ legacy v1 | bloqueado en merge Pedro |
+| `/admin/login` (`apps/backoffice` :3200) | ✅ | split-hero responsive |
 
-**9/12 pages auth migradas.** Resto del producto (`/inicio`, `/planning/*`, `/settings/*`, etc) sin migrar todavía — esperará a que Laurent entregue mockups específicos.
+**🎉 12/12 pages auth migradas — cierre completo.** Resto del producto (`/inicio`, `/planning/*`, `/settings/*`, etc) sin migrar todavía — esperará a que Laurent entregue mockups específicos.
+
+**Pages admin sub-auth** (`/admin/login/2fa`, `/admin/login/locked`, `/admin/login/recovery`) **siguen v1** — uso residual, migración separada cuando sea necesario.
 
 ### Decisiones cerradas
 
