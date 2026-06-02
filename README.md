@@ -112,14 +112,88 @@ features/<feature>/
 
 ## 🔌 Integración con backend
 
-El backend vive en el repo hermano `backend/` (`.NET 10`, dos hosts: `AppApi` en `localhost:5174`, `BackofficeApi` en `localhost:5274`, ambos prefijados `/api/v1/`).
+El backend vive en el repo hermano `backend/` (`.NET 10`, dos hosts: `AppApi` y `BackofficeApi`, ambos prefijados `/api/v1/`). El frontend nunca importa código del backend: la única vía de comunicación es HTTP/JSON contra contratos tipados.
 
-| Modo | Comportamiento |
+### Patrón de contratos (obligatorio)
+
+Cada llamada al backend pasa por `features/<x>/api/contracts/<endpoint>.contract.ts`. Los componentes **nunca** llaman `fetch` o `ky` directamente: consumen el `apiClient` (instancia ky en `lib/api/client.ts`) a través de la función tipada del contrato. Si un endpoint aún no existe en el backend real, se mockea con MSW hasta que el equipo backend lo implemente. Así, cambiar de mock a real (o de transporte público a privado) es un cambio de variable, no de código.
+
+### Dos ejes de configuración independientes
+
+El frontend resuelve **a quién** y **cómo** habla con el backend mediante dos variables ortogonales:
+
+**1. Origen de datos** — `NEXT_PUBLIC_MOCK_API`
+
+| Valor | Comportamiento |
 |---|---|
-| `NEXT_PUBLIC_MOCK_API=true` (default en dev) | **MSW** intercepta cada fetch. El backend puede estar caído. |
-| `NEXT_PUBLIC_MOCK_API=false` | Las peticiones llegan al backend real en `NEXT_PUBLIC_API_BASE_URL`. |
+| `true` (default en dev) | **MSW** intercepta cada fetch en el navegador. El backend puede estar caído; las respuestas salen de los fixtures locales. |
+| `false` | Las peticiones llegan al backend real. |
 
-**Patrón de contratos:** cada llamada al backend pasa por `features/<x>/api/contracts/<endpoint>.contract.ts`. Los componentes nunca llaman `fetch` o `ky` directamente. Si un endpoint aún no existe en el backend real, se mockea aquí vía MSW hasta que el equipo backend lo implemente.
+**2. Transporte** — `NEXT_PUBLIC_API_TRANSPORT` (solo aplica con `MOCK_API=false`)
+
+| Valor | Ruta de la petición | La API queda… |
+|---|---|---|
+| `direct` (default) | navegador → `NEXT_PUBLIC_API_BASE_URL` (API pública) | …expuesta a internet (protegida por el WAF de Cloudflare si el dominio está *proxied*) |
+| `proxy` | navegador → `/bff/api/v1/*` (mismo origen) → Next.js reenvía server-side por la red privada de Railway (`API_INTERNAL_ORIGIN`) | …**nunca** expuesta a internet |
+
+El conmutador vive en [`lib/api/base-url.ts`](./lib/api/base-url.ts). El proxy es un route handler catch-all en [`app/bff/[...path]/route.ts`](./app/bff/[...path]/route.ts) que reenvía método, headers, body, query y cookies `Set-Cookie` de forma transparente. Cambiar de un modo a otro = cambiar 1 variable + redeploy; cero cambios en contratos, queries ni componentes.
+
+```text
+direct:  [navegador] ──HTTPS──> api.trainingview.es/api/v1/...        (API pública)
+
+proxy:   [navegador] ──same-origin──> www.trainingview.es/bff/api/v1/...
+                                              │  (Next.js server)
+                                              └──red privada──> backend.railway.internal:8080/api/v1/...
+```
+
+### URLs por entorno
+
+| Entorno | Frontend | API producto (AppApi) | API admin (BackofficeApi) |
+|---|---|---|---|
+| **Local (dev)** | `http://localhost:3100` | `http://localhost:5174/api/v1` | `http://localhost:5274/api/v1` |
+| **Producción (Railway)** · pública | `https://www.trainingview.es` | `https://api.trainingview.es/api/v1` *(en proceso)* | `https://backoffice.trainingview.es/api/v1` *(en proceso)* |
+| **Producción (Railway)** · interna privada | — | `http://backend.railway.internal:8080` | *(nombre interno propio)* |
+| **Producción (Railway)** · dominio generado | `frontend-production-f935.up.railway.app` | `stg-app-api-trainingview.up.railway.app` | `stg-backoffice-api-trainingview.up.railway.app` |
+
+> Los dominios `*.up.railway.app` los genera Railway automáticamente y son siempre públicos. Los custom domains (`*.trainingview.es`) se enlazan en Railway y se verifican vía DNS en Cloudflare. La URL interna `*.railway.internal` solo es alcanzable desde dentro del proyecto Railway (private networking) y es la base del modo `proxy`.
+
+### Variables de entorno
+
+Copia `.env.example` a `.env.local` (lo hace `postinstall` automáticamente en dev; se omite en CI/Railway/Vercel). Todas las `NEXT_PUBLIC_*` se inyectan en el bundle del navegador y se validan en boot con Zod en [`lib/env.ts`](./lib/env.ts) — la app **no arranca** si la combinación es inválida (p. ej. `MOCK_API=true` en producción, o `transport=proxy` sin `API_INTERNAL_ORIGIN`).
+
+| Variable | Ámbito | Para qué |
+|---|---|---|
+| `NEXT_PUBLIC_MOCK_API` | navegador | `true` = MSW; `false` = backend real. En prod **debe** ser `false`. |
+| `NEXT_PUBLIC_MOCK_AUTH_DEFAULT` | navegador | `true` = simula sesión iniciada en dev. En prod **debe** ser `false` (el visitante anónimo ve la landing, no `/inicio`). |
+| `NEXT_PUBLIC_API_TRANSPORT` | navegador | `direct` o `proxy`. Default `direct`. |
+| `NEXT_PUBLIC_API_BASE_URL` | navegador | URL pública de AppApi. Solo se usa en `transport=direct`. |
+| `NEXT_PUBLIC_BACKOFFICE_API_BASE_URL` | navegador | URL pública de BackofficeApi (pantallas `/admin/*`). |
+| `API_INTERNAL_ORIGIN` | **solo servidor** | Origen interno privado para el modo `proxy` (ej. `http://backend.railway.internal:8080`). No es público; nunca lleva prefijo `NEXT_PUBLIC_`. |
+| `NEXT_PUBLIC_DEFAULT_LOCALE` | navegador | Locale por defecto (`es`). |
+
+### Configuración actual en Railway
+
+El proyecto Railway **TrainingView** (workspace AIE Verdejo Perez, región `europe-west4` · Amsterdam) tiene estos servicios en el environment `production`:
+
+| Servicio | Repo / rama | Builder | Puerto | Healthcheck |
+|---|---|---|---|---|
+| `frontend` | `TrainingView/frontend@main` | Nixpacks (`next build` / `next start -p 3100`) | 3100 | `/api/health` |
+| `app-api` | `TrainingView/backend@main` | Dockerfile (`src/Apps/AppApi/Dockerfile`) | 8080 | *(pendiente, TV-668)* |
+| `backoffice-api` | `TrainingView/backend@main-to-deploy-backoffice` | Dockerfile | 8080 | *(pendiente, TV-668)* |
+| `Postgres` | imagen `postgres-ssl:18` | — | 5432 (TCP proxy) | — |
+
+- **Estado de hosting:** Railway es el hosting **interino**. La decisión arquitectónica firmada (TV-619) plantea migrar a **Vercel** (frontend) + **AWS** (backend, silos por jurisdicción RGPD). El conmutador de transporte y el endpoint `/api/health` están diseñados para sobrevivir a esa migración sin cambios.
+- **Variables `NEXT_PUBLIC_*`** se configuran en el dashboard de cada servicio (Railway → service → Variables). Evitar referencias `${{servicio.var}}` a servicios inexistentes: se resuelven a `undefined` silenciosamente.
+- **DNS:** los custom domains se enlazan en Railway (service → Settings → Networking → Custom Domain) y se apuntan vía CNAME en Cloudflare. Para custom domains con SSL gestionado por Railway, usar Cloudflare en modo *DNS only* o SSL/TLS *Full (strict)*; *Flexible* rompe el handshake.
+- **Healthcheck:** `GET /api/health` ([`app/api/health/route.ts`](./app/api/health/route.ts)) devuelve la config efectiva del bundle desplegado (commit, modo mock, host de la API). Verificación post-deploy en 5 s: `curl https://www.trainingview.es/api/health`.
+
+### Para el equipo backend
+
+- **Prefijo global** `/api/v1/` en todas las rutas. El frontend lo añade una sola vez vía `NEXT_PUBLIC_API_BASE_URL` (modo `direct`) o vía el path `/bff/api/v1` (modo `proxy`), de modo que los paths de los contratos nunca lo incluyen.
+- **CORS:** en modo `direct` el navegador hace peticiones cross-origin (`www.trainingview.es` → `api.trainingview.es`). El backend debe permitir el origen `https://www.trainingview.es` (y `http://localhost:3100` en dev) con `Access-Control-Allow-Credentials: true`. En modo `proxy` no hay CORS: todo es same-origin.
+- **Cookies de auth:** en modo `proxy`, las cookies `Set-Cookie` viajan vía el BFF y el navegador las asocia al origen `www.trainingview.es`. El backend debe emitirlas **sin `Domain` fijo** (host-only) o coordinar el dominio para que el navegador las acepte.
+- **Endpoints reales vs mock:** lo que el backend aún no implementa se expone como *transport-only mock* (ver `backend/docs/skills/transport-mock-endpoints/SKILL.md`). El contrato Zod del frontend es la fuente de la forma esperada; alinear el DTO de C# con él.
+- **Healthcheck:** se pide `GET /health` (sin `/api/v1`, sin auth) que devuelva 200 con estado de la conexión a BD, para que Railway/Vercel/AWS detecten despliegues caídos (TV-668).
 
 ---
 
