@@ -8,6 +8,8 @@ import { getApiBaseUrl } from './base-url';
 
 function shouldSkipRefresh(request: Request): boolean {
   const url = new URL(request.url);
+  // endsWith (no ===) para tolerar ambos transportes: en modo proxy el pathname
+  // es /bff/api/v1/auth/login; en modo direct es /api/v1/auth/login. Ver base-url.ts.
   return [
     '/api/v1/auth/login',
     '/api/v1/auth/register',
@@ -22,7 +24,7 @@ function shouldSkipRefresh(request: Request): boolean {
     '/api/v1/backoffice/auth/2fa/verify',
     '/api/v1/backoffice/auth/recovery',
     '/api/v1/backoffice/me',
-  ].some((path) => url.pathname === path);
+  ].some((path) => url.pathname.endsWith(path));
 }
 
 export const apiClient = ky.create({

@@ -23,8 +23,22 @@ const envSchema = z
     NEXT_PUBLIC_API_BASE_URL: z.string().url().or(z.literal('')).default(''),
     NEXT_PUBLIC_BACKOFFICE_API_BASE_URL: z.string().url().or(z.literal('')).default(''),
     NEXT_PUBLIC_DEFAULT_LOCALE: z.string().default('es'),
+    // Transporte API conmutable: direct = browser→API pública;
+    // proxy = browser→/bff→red privada (API_INTERNAL_ORIGIN). Ver base-url.ts.
+    NEXT_PUBLIC_API_TRANSPORT: z.enum(['direct', 'proxy']).default('direct'),
+    API_INTERNAL_ORIGIN: z.string().url().or(z.literal('')).default(''),
   })
   .superRefine((data, ctx) => {
+    // Regla independiente de entorno: modo proxy exige el origen interno.
+    if (data.NEXT_PUBLIC_API_TRANSPORT === 'proxy' && !data.API_INTERNAL_ORIGIN) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'NEXT_PUBLIC_API_TRANSPORT=proxy requiere API_INTERNAL_ORIGIN (ej: http://backend.railway.internal:8080)',
+        path: ['API_INTERNAL_ORIGIN'],
+      });
+    }
+
     if (data.NODE_ENV !== 'production') return;
     // Reglas DURAS en producción — fallan rápido en boot prod, nunca llegan a usuarios.
     if (data.NEXT_PUBLIC_MOCK_API) {
@@ -56,6 +70,16 @@ const envSchema = z
         path: ['NEXT_PUBLIC_BACKOFFICE_API_BASE_URL'],
       });
     }
+    // En modo direct prod la URL pública es obligatoria (sin ella el browser
+    // no tiene a dónde llamar). En modo proxy no aplica: usa /bff + red privada.
+    if (data.NEXT_PUBLIC_API_TRANSPORT === 'direct' && !data.NEXT_PUBLIC_API_BASE_URL) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'NEXT_PUBLIC_API_BASE_URL requerida en prod con transport=direct (o cambia a transport=proxy)',
+        path: ['NEXT_PUBLIC_API_BASE_URL'],
+      });
+    }
   });
 
 function parseEnv(): z.infer<typeof envSchema> {
@@ -66,6 +90,8 @@ function parseEnv(): z.infer<typeof envSchema> {
     NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
     NEXT_PUBLIC_BACKOFFICE_API_BASE_URL: process.env.NEXT_PUBLIC_BACKOFFICE_API_BASE_URL,
     NEXT_PUBLIC_DEFAULT_LOCALE: process.env.NEXT_PUBLIC_DEFAULT_LOCALE,
+    NEXT_PUBLIC_API_TRANSPORT: process.env.NEXT_PUBLIC_API_TRANSPORT,
+    API_INTERNAL_ORIGIN: process.env.API_INTERNAL_ORIGIN,
   });
 
   if (!parsed.success) {
