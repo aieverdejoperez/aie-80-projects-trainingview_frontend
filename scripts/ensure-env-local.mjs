@@ -12,7 +12,22 @@
 
 import { copyFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cwd } from 'node:process';
+import { cwd, env } from 'node:process';
+
+// Skip en CI/prod/Railway: el .env.example trae defaults de dev (MOCK_API=true,
+// MOCK_AUTH_DEFAULT=true, API_BASE_URL=localhost:5174) que en build prod
+// contaminan el bundle y hacen que la app desplegada corra como dev.
+// Detectores: NODE_ENV, CI, RAILWAY_*, VERCEL.
+const isCiOrProd =
+  env.NODE_ENV === 'production' ||
+  env.CI === 'true' ||
+  env.RAILWAY_ENVIRONMENT !== undefined ||
+  env.RAILWAY_PROJECT_ID !== undefined ||
+  env.VERCEL === '1';
+
+if (isCiOrProd) {
+  process.exit(0);
+}
 
 const root = cwd();
 const example = resolve(root, '.env.example');
