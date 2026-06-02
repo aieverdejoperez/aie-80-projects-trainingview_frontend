@@ -97,21 +97,33 @@ export function LoginView(props: LoginViewProps) {
     <div
       data-brand="v2"
       data-page-id="PAGE-R002.C001-login-default"
-      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--brand-v2-color-surface-page)] lg:grid lg:grid-cols-2 lg:bg-transparent"
     >
-      {/* HERO — banner compacto en mobile, panel izquierdo 50% en desktop */}
+      {/* Foto de fondo — solo MÓVIL: backdrop superior anclado arriba (Figma 9405),
+          sobre superficie blanca continua. En desktop la foto vive en el hero. */}
+      <Image
+        src="/auth-hero-performance.jpg"
+        alt=""
+        aria-hidden
+        width={480}
+        height={460}
+        priority
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[460px] w-full select-none object-cover object-top opacity-10 grayscale lg:hidden"
+      />
+
+      {/* HERO — cabecera compacta en mobile (sobre el backdrop), panel izq 50% en desktop */}
       <aside
-        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-transparent px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:bg-[var(--brand-v2-color-surface-hero-bg)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        {/* Foto de fondo del atleta — decorativa, opacity 10%, desaturada */}
+        {/* Foto del hero — solo DESKTOP (en móvil usa el backdrop superior) */}
         <Image
           src="/auth-hero-performance.jpg"
           alt=""
           fill
           priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="pointer-events-none select-none object-cover opacity-10 grayscale"
+          sizes="50vw"
+          className="pointer-events-none hidden select-none object-cover opacity-10 grayscale lg:block"
         />
 
         {/* Lockup: isotipo + wordmark */}
@@ -153,7 +165,7 @@ export function LoginView(props: LoginViewProps) {
 
       {/* FORM — abajo en mobile (stack), panel derecho 50% en desktop */}
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]"
+        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
