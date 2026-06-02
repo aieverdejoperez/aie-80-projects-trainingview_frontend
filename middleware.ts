@@ -110,6 +110,6 @@ export const config = {
   // estáticos comunes. Antes solo se excluían static+image, así que cada
   // chunk JS/HMR pagaba el ciclo middleware en dev. Ver TV-567.
   matcher: [
-    '/((?!_next/|favicon.ico|mockServiceWorker.js|.*\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|woff2?|ttf)).*)',
+    '/((?!_next/|favicon.ico|mockServiceWorker.js|.*.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|woff2?|ttf)).*)',
   ],
 };

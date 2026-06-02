@@ -13,6 +13,7 @@ export { TwoFaRecoveryPage } from './pages/two-fa-recovery-page';
 export { RegisterVerifyPage } from './pages/register-verify-page';
 export { SsoCallbackPage } from './pages/sso-callback-page';
 export { RegisterPage } from './pages/register-page';
+export { RegisterWelcomePage } from './pages/register-welcome-page';
 
 // ── Components ───────────────────────────────────────────────────────
 // Cada flow expone container (entry point) + view (para tests + codegen Figma).
@@ -66,6 +67,13 @@ export type {
   RegisterFormApi,
 } from './components/register-view';
 export { RegisterFormSchema, type RegisterFormValues } from './components/register-schema';
+
+export { RegisterWelcomeContainer } from './components/register-welcome-container';
+export { RegisterWelcomeView } from './components/register-welcome-view';
+export type {
+  RegisterWelcomeViewProps,
+  RegisterWelcomeTexts,
+} from './components/register-welcome-view';
 
 export {
   PasswordStrengthMeter,
