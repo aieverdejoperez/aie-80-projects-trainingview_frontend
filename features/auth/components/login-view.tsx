@@ -113,7 +113,7 @@ export function LoginView(props: LoginViewProps) {
 
       {/* HERO — cabecera compacta en mobile (sobre el backdrop), panel izq 50% en desktop */}
       <aside
-        className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-mobile-y)] pb-[var(--brand-v2-space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--brand-v2-color-surface-hero-bg)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--brand-v2-color-surface-hero-bg)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
         {/* Foto del hero — solo DESKTOP (en móvil usa el backdrop superior) */}
@@ -165,11 +165,11 @@ export function LoginView(props: LoginViewProps) {
 
       {/* FORM — abajo en mobile (stack), panel derecho 50% en desktop */}
       <section
-        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-mobile-y)] lg:items-center lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
+        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-hero-stack)] lg:items-center lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
+          className="flex w-full flex-col gap-[var(--brand-v2-space-title-gap)] lg:gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
           data-component-id="CMP-AUTH-v2-LoginColumn"
         >
           <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
@@ -183,7 +183,7 @@ export function LoginView(props: LoginViewProps) {
               event.preventDefault();
               onSubmit();
             }}
-            className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
+            className="flex flex-col gap-[var(--brand-v2-space-title-gap)] lg:gap-[var(--brand-v2-space-form-stack)]"
             noValidate
             aria-busy={loading || undefined}
           >
@@ -368,7 +368,7 @@ export function LoginView(props: LoginViewProps) {
 
 function SsoBlock({ onSsoClick }: { onSsoClick: (provider: SsoProvider) => void }) {
   return (
-    <div className="flex flex-col gap-[var(--brand-v2-space-form-stack)]">
+    <div className="flex flex-col gap-[var(--brand-v2-space-title-gap)] lg:gap-[var(--brand-v2-space-form-stack)]">
       {/* Divider con caption centrada */}
       <div
         className="flex items-center gap-[var(--brand-v2-space-divider-gap)]"
