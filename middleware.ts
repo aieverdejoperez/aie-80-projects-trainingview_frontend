@@ -54,7 +54,8 @@ export function middleware(request: NextRequest) {
   }
 
   const authCookie = request.cookies.get(AUTH_COOKIE)?.value;
-  const defaultAuth = process.env.NEXT_PUBLIC_MOCK_AUTH_DEFAULT !== 'false';
+  // Default is false: landing page shows unless explicitly opted-in via env var.
+  const defaultAuth = process.env.NEXT_PUBLIC_MOCK_AUTH_DEFAULT === 'true';
   const fromLogout = request.nextUrl.searchParams.get('logout') === '1';
 
   if (authCookie === undefined) {
@@ -109,6 +110,6 @@ export const config = {
   // estáticos comunes. Antes solo se excluían static+image, así que cada
   // chunk JS/HMR pagaba el ciclo middleware en dev. Ver TV-567.
   matcher: [
-    '/((?!_next/|favicon.ico|mockServiceWorker.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|woff2?|ttf)).*)',
+    '/((?!_next/|favicon.ico|mockServiceWorker.js|.*\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|woff2?|ttf)).*)',
   ],
 };
