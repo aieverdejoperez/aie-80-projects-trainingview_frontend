@@ -242,3 +242,20 @@
    * accidental. Si una futura iteracion los añade, declararlos aqui.
    * ------------------------------------------------------------------------ */
 }
+
+/* ============================================================================
+ * Foco accesible en paginas v2
+ * ----------------------------------------------------------------------------
+ * globals.css define un outline global `:focus-visible` con --color-primary
+ * (oscuro, tema legacy). Dentro de paginas v2 (`[data-brand="v2"]`) el foco
+ * debe ser neon. En los INPUTS el indicador es el propio borde neon (spec
+ * Figma "foco borde neon"), asi que ahi se quita el outline para no duplicar
+ * el efecto (un solo recuadro verde, sin recuadro oscuro de mas).
+ * ========================================================================== */
+[data-brand="v2"] :focus-visible {
+  outline-color: var(--brand-v2-color-primary);
+}
+
+[data-brand="v2"] input:focus-visible {
+  outline: none;
+}

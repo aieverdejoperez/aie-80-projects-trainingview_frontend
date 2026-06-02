@@ -43,6 +43,14 @@ import {
   Text,
 } from '@/shared/ui';
 
+import {
+  buttonV2PrimaryClassName,
+  inputV2ClassName,
+  inputV2ErrorClassName,
+  labelV2UppercaseClassName,
+  socialButtonV2ClassName,
+} from './auth-v2-styles';
+
 export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
 
 export interface LoginViewProps {
@@ -66,61 +74,6 @@ const SSO_PROVIDERS = [
   'microsoft',
   'facebook',
 ] as const satisfies readonly SsoProvider[];
-
-// Estilos v2 reutilizables sin variant Button/Input v2 todavía. Override className
-// con tokens v2 puros. Cuando button.tsx/input.tsx incorporen variant `v2`, se
-// retiran estas constantes y se pasa `variant="v2-primary"` etc.
-const inputV2ClassName = [
-  'h-[var(--brand-v2-size-input-height)]',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'border border-[var(--brand-v2-color-border-divider)]',
-  'bg-[var(--brand-v2-color-surface-muted)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'text-[length:var(--brand-v2-text-input-value-size)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-input-value-weight)]',
-  'px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]',
-  'shadow-none',
-  'focus-visible:border-[var(--brand-v2-color-primary)]',
-  'focus-visible:ring-[var(--brand-v2-color-primary)]',
-].join(' ');
-
-const inputV2ErrorClassName = 'border border-[var(--brand-v2-color-danger)]';
-
-const buttonV2PrimaryClassName = [
-  'h-auto',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-primary)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-button-label-weight)]',
-  'text-[length:var(--brand-v2-text-button-label-size)]',
-  'uppercase tracking-wide',
-  'shadow-none',
-  'hover:bg-[var(--brand-v2-color-primary)] hover:opacity-95',
-  'data-[loading]:opacity-[var(--brand-v2-opacity-button-loading)]',
-].join(' ');
-
-const socialButtonV2ClassName = [
-  'h-[var(--brand-v2-size-social)] w-[var(--brand-v2-size-social)]',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-surface-muted)]',
-  'border-0',
-  'shadow-none',
-  'p-0',
-  '[&>span:last-child]:hidden', // SocialButton renderiza un <span> con label; en v2 solo icono.
-  '[&_svg]:brightness-0', // Iconos SSO monocromo negro (Figma R002.C001), no color de marca.
-  'hover:bg-[var(--brand-v2-color-surface-muted)] hover:translate-y-0 hover:shadow-none',
-].join(' ');
-
-const labelV2UppercaseClassName = [
-  'font-[family-name:var(--brand-v2-font-family-display)]',
-  'text-[length:var(--brand-v2-text-input-label-size)]',
-  'font-[number:var(--brand-v2-text-input-label-weight)]',
-  'uppercase tracking-wide',
-  'text-[var(--brand-v2-color-text-primary)]',
-].join(' ');
 
 export function LoginView(props: LoginViewProps) {
   const {
