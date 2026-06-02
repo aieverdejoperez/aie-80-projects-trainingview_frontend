@@ -460,10 +460,27 @@ Workflow de GitHub Actions corre `typecheck`, `lint`, ambas auditorías y tests 
 
 ---
 
+## 🩺 Red de seguridad de configuración
+
+Dos mecanismos hacen que un fallo de configuración se detecte en el arranque, no en producción frente a un usuario:
+
+- **Validación de entorno en boot** ([`lib/env.ts`](./lib/env.ts)) — un esquema Zod parsea todas las variables al iniciar. La app **no arranca** si la combinación es inválida: `MOCK_API=true` en producción, `API_BASE_URL` apuntando a `localhost` en producción, `transport=proxy` sin `API_INTERNAL_ORIGIN`, etc. El contenedor falla con un mensaje claro en los logs de Railway en lugar de servir un bundle mal configurado.
+- **Endpoint de health introspectivo** ([`app/api/health/route.ts`](./app/api/health/route.ts)) — `GET /api/health` devuelve la configuración efectiva del bundle desplegado (commit, `nodeEnv`, modo mock, transporte, host de la API). Es el healthcheck que Railway consulta y la verificación manual post-deploy en 5 segundos:
+
+```bash
+curl https://www.trainingview.es/api/health
+# → {"status":"ok","nodeEnv":"production","mockApi":false,
+#    "mockAuthDefault":false,"apiHost":"api.trainingview.es","commit":"…"}
+```
+
+Tras cada deploy a producción, confirmar que `/api/health` reporta `mockApi:false`, `mockAuthDefault:false` y el `apiHost` correcto.
+
+---
+
 ## 🛠️ Notas para mantenedores
 
 Cualquier duda doctrinal sobre Jira workflow, naming, capacidades AI o convenciones del equipo se resuelve en el repo `handbook`. Si la respuesta no está allí, abrir issue en `handbook` antes de inventar una regla local. Procedimientos operativos (conectar MCPs, runners, importers) viven en el repo `skills`.
 
 ---
 
-**Última actualización:** 2026-06-02 · Carles Siles (CTO).
+**Última actualización:** 2026-06-03 · Carles Siles (CTO).
