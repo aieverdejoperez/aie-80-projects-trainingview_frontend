@@ -19,13 +19,15 @@
 
 'use client';
 
+import { Zap } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { UseFormReturn } from 'react-hook-form';
 
 import {
   AccentLine,
   Alert,
-  BrandBadge,
+  BrandLogo,
   Button,
   Checkbox,
   Input,
@@ -40,6 +42,13 @@ import type { AuthInitialIntent, AuthSsoProvider } from '../api/contracts';
 // type-only import permitido por B8: el view debe conocer los tipos del contract
 // para tipar correctamente sus props (intent + ssoLoading), pero NO importa
 // funciones del api layer.
+import {
+  buttonV2PrimaryClassName,
+  inputV2ClassName,
+  inputV2ErrorClassName,
+  labelV2UppercaseClassName,
+  socialButtonV2ClassName,
+} from './auth-v2-styles';
 import { type PasswordStrengthLabels, PasswordStrengthMeter } from './password-strength';
 import { type AppliedPromo, PromoToggle, type PromoToggleTexts } from './promo-toggle';
 import type { RegisterFormValues } from './register-schema';
@@ -117,59 +126,6 @@ const SSO_PROVIDERS: ReadonlyArray<{
   { value: 'microsoft', key: 'ssoMicrosoft' },
 ];
 
-// Estilos v2 reutilizables (alineados con login-view.tsx). Extraer a shared
-// cuando una tercera page los necesite.
-const inputV2ClassName = [
-  'h-[var(--brand-v2-size-input-height)]',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'border-0',
-  'bg-[var(--brand-v2-color-surface-muted)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'text-[length:var(--brand-v2-text-input-value-size)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-input-value-weight)]',
-  'px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]',
-  'shadow-none',
-  'focus-visible:border-[var(--brand-v2-color-primary)]',
-  'focus-visible:ring-[var(--brand-v2-color-primary)]',
-].join(' ');
-
-const inputV2ErrorClassName = 'border border-[var(--brand-v2-color-danger)]';
-
-const buttonV2PrimaryClassName = [
-  'h-auto',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-primary)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-button-label-weight)]',
-  'text-[length:var(--brand-v2-text-button-label-size)]',
-  'uppercase tracking-wide',
-  'shadow-none',
-  'hover:bg-[var(--brand-v2-color-primary)] hover:opacity-95',
-  'data-[loading]:opacity-[var(--brand-v2-opacity-button-loading)]',
-].join(' ');
-
-const socialButtonV2ClassName = [
-  'h-[var(--brand-v2-size-social)] w-[var(--brand-v2-size-social)]',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-surface-muted)]',
-  'border-0',
-  'shadow-none',
-  'p-0',
-  '[&>span:last-child]:hidden', // SocialButton renderiza un <span> con label; en v2 solo icono.
-  'hover:bg-[var(--brand-v2-color-surface-muted)] hover:translate-y-0 hover:shadow-none',
-].join(' ');
-
-const labelV2UppercaseClassName = [
-  'font-[family-name:var(--brand-v2-font-family-display)]',
-  'text-[length:var(--brand-v2-text-input-label-size)]',
-  'font-[number:var(--brand-v2-text-input-label-weight)]',
-  'uppercase tracking-wide',
-  'text-[var(--brand-v2-color-text-primary)]',
-].join(' ');
-
 const inlineErrorClassName =
   'font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]';
 
@@ -228,28 +184,55 @@ export function RegisterView(props: RegisterViewProps) {
       data-page-id="PAGE-R002.C006-register-account"
       className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
     >
-      {/* HERO — banner compacto en mobile, panel izquierdo 50% en desktop */}
+      {/* HERO — idéntico al de login (foto + logo + pill + caption). */}
       <aside
-        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <BrandBadge tone="neutral" aria-label="TrainingView" />
-          <Pill variant="solid" tone="primary">
-            Performance
-          </Pill>
+        {/* Foto de fondo del atleta — decorativa, opacity 10%, desaturada */}
+        <Image
+          src="/auth-hero-performance.jpg"
+          alt=""
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="pointer-events-none select-none object-cover opacity-10 grayscale"
+        />
+
+        {/* Lockup: isotipo + wordmark */}
+        <div className="relative z-10 flex items-center gap-2">
+          <BrandLogo aria-label="" className="h-7 w-auto" />
+          <p className="font-[family-name:var(--brand-v2-text-wordmark-font)] text-[length:var(--brand-v2-text-wordmark-size)] font-[number:var(--brand-v2-text-wordmark-weight)] italic leading-[var(--brand-v2-text-wordmark-line-height)] tracking-[var(--brand-v2-text-wordmark-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
+            TRAININGVIEW
+          </p>
         </div>
 
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <p className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
-            <span className="block">Únete al</span>
-            <span className="block">equipo</span>
-            <span className="block">TrainingView.</span>
-          </p>
+        {/* Bloque central: pill + titular + accent line */}
+        <div className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+          <Pill variant="solid" tone="primary" className="self-start">
+            Performance
+          </Pill>
+          <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
+            <span className="block">Únete</span>
+            <span className="block">al</span>
+            <span className="block text-[var(--brand-v2-color-primary)]">equipo.</span>
+          </h1>
           <AccentLine orientation="horizontal" size="md" />
-          <p className="max-w-[420px] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] font-[number:var(--brand-v2-text-body-weight)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-            Empieza a entrenar como un pro. Crea tu cuenta en menos de un minuto.
-          </p>
+        </div>
+
+        {/* Caption inferior con icono rayo */}
+        <div className="relative z-10 flex items-center gap-[var(--brand-v2-space-checkbox-row)]">
+          <Zap
+            aria-hidden="true"
+            className="h-[var(--brand-v2-size-icon-md)] w-[var(--brand-v2-size-icon-md)] text-[var(--brand-v2-color-text-caption)]"
+            fill="currentColor"
+          />
+          <Text
+            as="span"
+            className="font-[family-name:var(--brand-v2-text-caption-wide-font)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase leading-[var(--brand-v2-text-caption-wide-line-height)] tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-caption)]"
+          >
+            Optimización de alto rendimiento
+          </Text>
         </div>
       </aside>
 
