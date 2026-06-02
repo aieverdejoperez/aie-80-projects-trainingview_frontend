@@ -1,18 +1,20 @@
-// RegisterVerifyView — presentación pura del paso 2 del wizard registro
+// MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
+// Consume var(--brand-v2-*). Mismo patron que login/register/recovery/2fa/magic-link.
+//
+// RegisterVerifyView — visual puro del paso 2 del wizard registro
 // (verificación email con OTP 6 dígitos + resend cooldown).
 //
-// El contenedor envuelve este view con AuthSplitShell + i18n. El view es solo
-// el contenido del card: icon plate + título + OTP + alerts + CTA + secondary.
-// NO importa `api/` (regla B8).
+// El view incluye su propio shell v2 (split-hero responsive). Container ya NO
+// debe envolver con AuthSplitShell. NO importa `api/` (regla B8).
 //
-// Parte de TV-178 — Fase 2A migración UI auth.
+// Parte de TV-178 (split inicial) + branding v2 (2026-06-02).
 
 'use client';
 
 import { Mail } from 'lucide-react';
 import Link from 'next/link';
 
-import { Alert, Button, OtpInput, Text } from '@/shared/ui';
+import { AccentLine, Alert, BrandBadge, Button, OtpInput, Pill, Text } from '@/shared/ui';
 
 export interface RegisterVerifyViewProps {
   email: string;
@@ -44,6 +46,37 @@ export interface RegisterVerifyTexts {
   errorExpired: string;
 }
 
+const buttonV2PrimaryClassName = [
+  'h-auto',
+  'rounded-[var(--brand-v2-radius-pill)]',
+  'bg-[var(--brand-v2-color-primary)]',
+  'text-[var(--brand-v2-color-text-primary)]',
+  'px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
+  'font-[family-name:var(--brand-v2-font-family-body)]',
+  'font-[number:var(--brand-v2-text-button-label-weight)]',
+  'text-[length:var(--brand-v2-text-button-label-size)]',
+  'uppercase tracking-wide',
+  'shadow-none',
+  'hover:bg-[var(--brand-v2-color-primary)] hover:opacity-95',
+  'data-[loading]:opacity-[var(--brand-v2-opacity-button-loading)]',
+  'disabled:opacity-50 disabled:cursor-not-allowed',
+].join(' ');
+
+const buttonV2GhostClassName = [
+  'h-auto',
+  'rounded-[var(--brand-v2-radius-pill)]',
+  'bg-transparent',
+  'text-[var(--brand-v2-color-text-primary)]',
+  'px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]',
+  'font-[family-name:var(--brand-v2-font-family-body)]',
+  'font-[number:var(--brand-v2-text-button-label-weight)]',
+  'text-[length:var(--brand-v2-text-body-hint-size)]',
+  'shadow-none',
+  'border-0',
+  'hover:bg-[var(--brand-v2-color-surface-muted)]',
+  'disabled:opacity-50 disabled:cursor-not-allowed',
+].join(' ');
+
 export function RegisterVerifyView(props: RegisterVerifyViewProps) {
   const {
     email,
@@ -63,115 +96,142 @@ export function RegisterVerifyView(props: RegisterVerifyViewProps) {
   } = props;
 
   return (
-    <>
-      <div className="mb-6 flex flex-col items-center gap-4 text-center">
-        <div className="relative">
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 -m-2 rounded-full"
-            style={{
-              background:
-                'radial-gradient(circle, color-mix(in oklch, var(--color-primary) 18%, transparent), transparent 70%)',
-            }}
-          />
-          <span
-            className="relative flex h-14 w-14 items-center justify-center rounded-full"
-            style={{
-              background:
-                'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
-            }}
-          >
-            <Mail size={24} className="text-white" aria-hidden="true" />
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <Text as="h1" size="2xl" weight="bold" tone="strong" family="display" align="center">
-            {texts.title}
-          </Text>
-          <Text size="sm" tone="muted" align="center">
-            {texts.subtitleA}{' '}
-            <span className="font-semibold text-[var(--color-text-strong)]">{email}</span>
-            {texts.subtitleB}
-          </Text>
-        </div>
-      </div>
-
-      {errorMessage && (
-        <Alert tone="danger" className="mb-4">
-          {errorMessage}
-        </Alert>
-      )}
-
-      {successMessage && (
-        <Alert tone="success" className="mb-4" title={successMessage}>
-          Revisa tu bandeja de entrada. Podrás volver a solicitarlo cuando termine el tiempo de
-          espera.
-        </Alert>
-      )}
-
-      {resendError && (
-        <Alert tone="danger" className="mb-4">
-          {resendError}
-        </Alert>
-      )}
-
-      <div
-        className="flex flex-col gap-5"
-        data-component-id="CMP-R002.C007-AUTH-VerifyForm"
-        aria-busy={submitting || undefined}
+    <div
+      data-brand="v2"
+      data-page-id="PAGE-R002.C007-register-verify"
+      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+    >
+      <aside
+        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        data-component-id="CMP-AUTH-v2-Hero"
       >
-        {hintCode && (
-          <Alert tone="info" className="mb-1">
-            Código de prueba: <span className="font-semibold">{hintCode}</span>
-          </Alert>
-        )}
-
-        <div className="flex justify-center">
-          <OtpInput
-            value={code}
-            onChange={onCodeChange}
-            onComplete={onSubmit}
-            autoFocus
-            invalid={Boolean(errorMessage)}
-            disabled={submitting}
-          />
+        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+          <BrandBadge tone="neutral" aria-label="TrainingView" />
+          <Pill variant="solid" tone="primary">
+            Verificación
+          </Pill>
         </div>
 
-        <Button
-          type="button"
-          variant="primary"
-          size="lg"
-          fullWidth
-          eventId="auth.register.verify_email"
-          loading={submitting}
-          disabled={code.length !== 6}
-          onClick={onSubmit}
+        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+          <p className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
+            <span className="block">Revisa</span>
+            <span className="block">tu email.</span>
+          </p>
+          <AccentLine orientation="horizontal" size="md" />
+          <p className="max-w-[420px] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] font-[number:var(--brand-v2-text-body-weight)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+            Confirma tu correo con el código de 6 dígitos que te hemos enviado.
+          </p>
+        </div>
+      </aside>
+
+      <section
+        className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]"
+        data-component-id="CMP-AUTH-v2-FormPanel"
+      >
+        <div
+          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
+          data-component-id="CMP-R002.C007-AUTH-VerifyCard"
         >
-          {submitting ? texts.submitLoading : texts.submit}
-        </Button>
+          <div className="flex flex-col items-center gap-[var(--brand-v2-space-title-gap)] text-center">
+            <span
+              className="flex h-14 w-14 items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)]"
+              aria-hidden="true"
+            >
+              <Mail
+                size={24}
+                className="text-[var(--brand-v2-color-text-primary)]"
+                aria-hidden="true"
+              />
+            </span>
 
-        <div className="flex flex-col items-center gap-2 text-[13px]">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            eventId="auth.register.resend_code"
-            disabled={cooldownSeconds > 0 || resending}
-            onClick={onResend}
+            <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
+              {texts.title}
+            </h1>
+            <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+              {texts.subtitleA}{' '}
+              <span className="font-semibold text-[var(--brand-v2-color-text-primary)]">
+                {email}
+              </span>
+              {texts.subtitleB}
+            </p>
+          </div>
+
+          {errorMessage && <Alert tone="danger">{errorMessage}</Alert>}
+
+          {successMessage && (
+            <Alert tone="success" title={successMessage}>
+              Revisa tu bandeja de entrada. Podrás volver a solicitarlo cuando termine el tiempo de
+              espera.
+            </Alert>
+          )}
+
+          {resendError && <Alert tone="danger">{resendError}</Alert>}
+
+          {hintCode && (
+            <Alert tone="info">
+              Código de prueba: <span className="font-semibold">{hintCode}</span>
+            </Alert>
+          )}
+
+          <div
+            className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
+            data-component-id="CMP-R002.C007-AUTH-VerifyForm"
+            aria-busy={submitting || undefined}
           >
-            {cooldownSeconds > 0 ? texts.resendCooldown(cooldownSeconds) : texts.resend}
-          </Button>
-          <Link
-            href="/register"
-            onClick={onChangeEmail}
-            className="text-[var(--color-text-muted)] underline-offset-4 hover:text-[var(--color-text-strong)] hover:underline"
-            data-component-id="CMP-R002.C007-AUTH-ChangeEmail-bottom"
-          >
-            {texts.changeEmail}
-          </Link>
+            <div className="flex justify-center">
+              <OtpInput
+                value={code}
+                onChange={onCodeChange}
+                onComplete={onSubmit}
+                autoFocus
+                invalid={Boolean(errorMessage)}
+                disabled={submitting}
+              />
+            </div>
+
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
+              fullWidth
+              eventId="auth.register.verify_email"
+              loading={submitting}
+              disabled={code.length !== 6}
+              onClick={onSubmit}
+              className={buttonV2PrimaryClassName}
+            >
+              {submitting ? texts.submitLoading : texts.submit}
+            </Button>
+
+            <div className="flex flex-col items-center gap-[var(--brand-v2-space-checkbox-row)]">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                eventId="auth.register.resend_code"
+                disabled={cooldownSeconds > 0 || resending}
+                onClick={onResend}
+                className={buttonV2GhostClassName}
+              >
+                {cooldownSeconds > 0 ? texts.resendCooldown(cooldownSeconds) : texts.resend}
+              </Button>
+              <Text
+                as="p"
+                className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]"
+              >
+                <Link
+                  href="/register"
+                  onClick={onChangeEmail}
+                  className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
+                  data-component-id="CMP-R002.C007-AUTH-ChangeEmail-bottom"
+                >
+                  {texts.changeEmail}
+                </Link>
+              </Text>
+            </div>
+          </div>
         </div>
-      </div>
-    </>
+      </section>
+    </div>
   );
 }

@@ -1,14 +1,12 @@
 // RegisterVerifyContainer — wiring de /register/verify (paso 2 wizard registro).
 //
-// Lee email del register store; valida OTP 6 dígitos; en éxito hace login y empuja
-// a /register/welcome. Envuelve el view con AuthSplitShell (legacy, pendiente
-// migración en TV-552).
+// Lee email del register store; valida OTP 6 dígitos; en éxito hace login y
+// empuja a /register/welcome. El view (RegisterVerifyView) ya incluye su propio
+// shell v2 responsive — sin wrapper AuthSplitShell.
 //
-// TV-178 — Fase 2A migración UI auth.
+// TV-178 (split inicial) + branding v2 (2026-06-02).
 
 'use client';
-
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -17,7 +15,6 @@ import { useRegisterStore } from '@/lib/auth/register-store';
 import { useAuthStore } from '@/lib/auth/store';
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { useDict } from '@/lib/i18n/provider';
-import { AuthSplitShell } from './auth-split-shell';
 
 import { useResendVerificationMutation, useVerifyEmailMutation } from '../api/queries';
 import { RegisterVerifyView } from './register-verify-view';
@@ -96,49 +93,32 @@ export function RegisterVerifyContainer() {
   if (!email) return null;
 
   return (
-    <AuthSplitShell
-      pageId="PAGE-R002.C007-register-verify-email"
-      figmaFrame="R002.C007"
-      variant="register"
-      step={2}
-      cardComponentId="CMP-R002.C007-AUTH-VerifyCard"
-      topBarRight={
-        <Link
-          href="/register"
-          className="text-[14px] font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
-          data-component-id="CMP-R002.C007-AUTH-ChangeEmail-top"
-        >
-          {t.step2.change_email}
-        </Link>
-      }
-    >
-      <RegisterVerifyView
-        email={email}
-        code={code}
-        errorMessage={errorMessage}
-        successMessage={successMessage}
-        resendError={resendError}
-        hintCode={verification_code ?? undefined}
-        cooldownSeconds={cooldownSeconds}
-        submitting={verifyMutation.isPending}
-        resending={resendMutation.isPending}
-        texts={{
-          title: t.step2.title,
-          subtitleA: t.step2.subtitle_a,
-          subtitleB: t.step2.subtitle_b,
-          submit: t.step2.submit,
-          submitLoading: t.step2.submit_loading,
-          resend: t.step2.resend,
-          resendCooldown: (seconds) => tInterpolate(t.step2.resend_cooldown, { seconds }),
-          changeEmail: t.step2.change_email,
-          errorInvalid: t.step2.error_invalid,
-          errorExpired: t.step2.error_expired,
-        }}
-        onCodeChange={setCode}
-        onSubmit={submit}
-        onResend={resend}
-        onChangeEmail={reset}
-      />
-    </AuthSplitShell>
+    <RegisterVerifyView
+      email={email}
+      code={code}
+      errorMessage={errorMessage}
+      successMessage={successMessage}
+      resendError={resendError}
+      hintCode={verification_code ?? undefined}
+      cooldownSeconds={cooldownSeconds}
+      submitting={verifyMutation.isPending}
+      resending={resendMutation.isPending}
+      texts={{
+        title: t.step2.title,
+        subtitleA: t.step2.subtitle_a,
+        subtitleB: t.step2.subtitle_b,
+        submit: t.step2.submit,
+        submitLoading: t.step2.submit_loading,
+        resend: t.step2.resend,
+        resendCooldown: (seconds) => tInterpolate(t.step2.resend_cooldown, { seconds }),
+        changeEmail: t.step2.change_email,
+        errorInvalid: t.step2.error_invalid,
+        errorExpired: t.step2.error_expired,
+      }}
+      onCodeChange={setCode}
+      onSubmit={submit}
+      onResend={resend}
+      onChangeEmail={reset}
+    />
   );
 }
