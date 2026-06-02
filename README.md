@@ -321,9 +321,15 @@ Migración a la nueva identidad visual (lima neon `#ccff00` + Montserrat ExtraBo
 | `/login/sso` (callback) | ✅ | centered card (transient) |
 | `/admin/login` (`apps/backoffice` :3200) | ✅ | split-hero responsive |
 
-**🎉 12/12 pages auth migradas — cierre completo.** Resto del producto (`/inicio`, `/planning/*`, `/settings/*`, etc) sin migrar todavía — esperará a que Laurent entregue mockups específicos.
+**🎉 12/12 pages auth migradas + 3 sub-auth admin — cierre 100% completo (auth + admin sub-flows).**
 
-**Pages admin sub-auth** (`/admin/login/2fa`, `/admin/login/locked`, `/admin/login/recovery`) **siguen v1** — uso residual, migración separada cuando sea necesario.
+Adicionales migradas:
+
+- `/admin/login/2fa` (TOTP) — split-hero responsive con `AdminTotpInput`
+- `/admin/login/locked` (cuenta bloqueada) — centered card con `ShieldAlert`
+- `/admin/login/recovery` (código backup) — split-hero responsive con uppercase input mono
+
+Resto del producto (`/inicio`, `/planning/*`, `/settings/*`, etc) sin migrar todavía — esperará a que Laurent entregue mockups específicos.
 
 ### Decisiones cerradas
 

@@ -10,13 +10,13 @@ import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
-import { cn } from '@/lib/utils/cn';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
 
 // PAGE-R-admin.C002-2fa-verify — TOTP 6 dígitos · auto-advance · lockout 24h.
 // Step-up: ?stepUp=true viene de sesión global app principal sin re-pedir password.
+// MIGRADO A BRANDING V2 — 2026-06-02. Split-hero responsive con badge Backoffice.
 // Detalle: ADR admin-002 (cookie strategy step-up) + R025_BACKOFFICE_SPEC.md §6.
 
 type SubmitState =
@@ -47,7 +47,6 @@ export default function Admin2FAPage() {
     if (theme) applyTheme(theme);
   }, []);
 
-  // Si llegan sin challenge → redirect a login.
   useEffect(() => {
     if (!challenge) router.replace('/admin/login');
   }, [challenge, router]);
@@ -57,7 +56,6 @@ export default function Admin2FAPage() {
     router.replace('/admin/login');
   }, [isMockApi, router]);
 
-  // Lockout countdown timer.
   useEffect(() => {
     if (state.kind !== 'locked') {
       setLockoutCountdown(null);
@@ -104,7 +102,6 @@ export default function Admin2FAPage() {
         router.push(continueTo);
         return;
       }
-      // Error
       if (response.code === 'two_factor_locked') {
         const seconds = response.retry_after_seconds ?? 24 * 60 * 60;
         setState({
@@ -112,7 +109,6 @@ export default function Admin2FAPage() {
           message: formatLockoutMessage(seconds),
           retryAfterSeconds: seconds,
         });
-        // Redirect a /locked tras un breve delay (UX consistent)
         setTimeout(() => router.push('/admin/login/locked?reason=tfa'), 2500);
         return;
       }
@@ -121,7 +117,6 @@ export default function Admin2FAPage() {
         return;
       }
       setState({ kind: 'error', message: 'Código no válido.' });
-      // Limpiar input para reintento rápido
       setCode('');
     } catch (err) {
       console.error('[admin-2fa] error:', err);
@@ -139,96 +134,138 @@ export default function Admin2FAPage() {
         : null;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[color:var(--color-bg)] px-6 py-10">
-      <div className="w-full max-w-[440px]">
-        <div className="mb-6">
-          <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
-            Backoffice · {isStepUp ? 'paso adicional' : '2FA'}
+    <div
+      data-brand="v2"
+      data-page-id="PAGE-R-admin.C002-2fa-verify"
+      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+    >
+      <aside
+        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        data-component-id="CMP-AUTH-v2-Hero"
+      >
+        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] font-[family-name:var(--brand-v2-font-family-display)] text-[14px] font-[number:var(--brand-v2-text-button-label-weight)] text-[var(--brand-v2-color-text-primary)]">
+              TV
+            </div>
+            <div className="flex flex-col">
+              <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-wordmark-size)] font-[number:var(--brand-v2-text-wordmark-weight)] leading-[var(--brand-v2-text-wordmark-line-height)] tracking-[var(--brand-v2-text-wordmark-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
+                TRAININGVIEW
+              </span>
+              <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-semibold uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
+                Backoffice
+              </span>
+            </div>
           </div>
-          <h2 className="mt-1 font-[family-name:var(--font-display)] text-[26px] font-semibold tracking-[-0.025em] text-[color:var(--color-text-strong)]">
-            {isStepUp ? 'Verificación adicional' : 'Verifica tu código'}
-          </h2>
-          <p className="mt-1 text-[13px] text-[color:var(--color-text-muted)]">
+          <span className="inline-flex w-fit items-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-pill-px)] py-[var(--brand-v2-space-pill-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-caption-tight-size)] font-[number:var(--brand-v2-text-button-label-weight)] uppercase tracking-[var(--brand-v2-text-caption-tight-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
+            {isStepUp ? 'Paso adicional' : 'Doble factor'}
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+          <p className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
+            <span className="block">{isStepUp ? 'Verificación' : 'Verifica'}</span>
+            <span className="block">{isStepUp ? 'adicional.' : 'tu código.'}</span>
+          </p>
+          <p className="max-w-[420px] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] font-[number:var(--brand-v2-text-body-weight)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
             {emailHint
               ? `Cuenta ${emailHint}. Introduce el código de 6 dígitos de tu app autenticadora.`
               : 'Introduce el código de 6 dígitos de tu app autenticadora.'}
           </p>
-          {process.env.NODE_ENV !== 'production' && (
-            <p className="mt-2 rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2.5 py-1.5 font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
-              Dev · code TOTP: <strong className="text-[color:var(--color-text)]">123456</strong>
-            </p>
-          )}
         </div>
+      </aside>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submitCode(code);
-          }}
-          noValidate
-          className="flex flex-col gap-4"
+      <section
+        className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]"
+        data-component-id="CMP-AUTH-v2-FormPanel"
+      >
+        <div
+          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
+          data-component-id="CMP-R-admin.C002-2faCard"
         >
-          <AdminTotpInput
-            value={code}
-            onChange={setCode}
-            onComplete={(full) => void submitCode(full)}
-            disabled={isLocked || isSubmitting}
-            invalid={!!errorMessage && !isLocked}
-            describedById={errorMessage ? errorId : undefined}
-            autoFocus
-          />
+          <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
+            <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
+              Backoffice · {isStepUp ? 'paso adicional' : '2FA'}
+            </span>
+            <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
+              {isStepUp ? 'Verificación adicional' : 'Verifica tu código'}
+            </h1>
+          </header>
 
-          {errorMessage && (
-            <div
-              id={errorId}
-              role="alert"
-              aria-live="polite"
-              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px] text-[color:var(--color-text)]"
-              data-component-id="CMP-R-admin.C002-2faError"
-            >
-              {errorMessage}
+          {process.env.NODE_ENV !== 'production' && (
+            <div className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-mono text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-text-secondary)]">
+              Dev · code TOTP:{' '}
+              <strong className="text-[var(--brand-v2-color-text-primary)]">123456</strong>
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={isLocked || isSubmitting || code.length !== 6}
-            className={cn(
-              'mt-2 flex h-11 items-center justify-center rounded-md text-[13.5px] font-semibold tracking-tight shadow-[var(--shadow-cta)] transition-all',
-              'bg-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-deep)]',
-              'disabled:cursor-not-allowed disabled:opacity-60',
-            )}
-            style={{ color: 'rgb(255 255 255)' }}
-            data-component-id="CMP-R-admin.C002-2faSubmit"
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submitCode(code);
+            }}
+            noValidate
+            className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
           >
-            {isSubmitting ? 'Verificando…' : isLocked ? 'Bloqueado' : 'Verificar'}
-          </button>
+            <div className="flex justify-center">
+              <AdminTotpInput
+                value={code}
+                onChange={setCode}
+                onComplete={(full) => void submitCode(full)}
+                disabled={isLocked || isSubmitting}
+                invalid={!!errorMessage && !isLocked}
+                describedById={errorMessage ? errorId : undefined}
+                autoFocus
+              />
+            </div>
 
-          <div className="mt-1 flex items-center justify-between text-[11px]">
-            {challenge ? (
-              <Link
-                href={{
-                  pathname: '/admin/login/recovery',
-                  query: { challenge, email: emailHint, continue: continueTo },
-                }}
-                className="font-mono uppercase tracking-[0.12em] text-[color:var(--color-text-muted)] underline-offset-4 hover:text-[color:var(--color-primary)] hover:underline"
-                data-component-id="CMP-R-admin.C002-RecoveryLink"
+            {errorMessage && (
+              <div
+                id={errorId}
+                role="alert"
+                aria-live="polite"
+                className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-danger-bg)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]"
+                data-component-id="CMP-R-admin.C002-2faError"
               >
-                Usar código de recuperación
-              </Link>
-            ) : (
-              <span />
+                {errorMessage}
+              </div>
             )}
+
             <button
-              type="button"
-              onClick={() => router.push('/admin/login')}
-              className="font-mono uppercase tracking-[0.12em] text-[color:var(--color-text-muted)] underline-offset-4 hover:text-[color:var(--color-primary)] hover:underline"
+              type="submit"
+              disabled={isLocked || isSubmitting || code.length !== 6}
+              className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] text-[var(--brand-v2-color-text-primary)] uppercase tracking-wide shadow-none transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+              data-component-id="CMP-R-admin.C002-2faSubmit"
             >
-              Cancelar
+              {isSubmitting ? 'Verificando…' : isLocked ? 'Bloqueado' : 'Verificar'}
             </button>
-          </div>
-        </form>
-      </div>
+
+            <div className="flex items-center justify-between font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]">
+              {challenge ? (
+                <Link
+                  href={{
+                    pathname: '/admin/login/recovery',
+                    query: { challenge, email: emailHint, continue: continueTo },
+                  }}
+                  className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
+                  data-component-id="CMP-R-admin.C002-RecoveryLink"
+                >
+                  Usar código de recuperación
+                </Link>
+              ) : (
+                <span />
+              )}
+              <button
+                type="button"
+                onClick={() => router.push('/admin/login')}
+                className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
     </div>
   );
 }
