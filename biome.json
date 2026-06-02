@@ -16,7 +16,10 @@
       "playwright-report",
       "test-results",
       "public",
-      "next-env.d.ts"
+      "next-env.d.ts",
+      "lib/routes/gen.ts",
+      "lib/routes/sitemap.gen.ts",
+      "lib/routes/routes.json"
     ]
   },
   "formatter": {

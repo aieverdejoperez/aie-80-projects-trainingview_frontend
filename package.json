@@ -30,7 +30,9 @@
     "tokens:audit:full": "node scripts/audit-theme-tokens.mjs --scope=all",
     "boundaries:audit": "node scripts/audit-boundaries.mjs --scope=new",
     "boundaries:audit:full": "node scripts/audit-boundaries.mjs --scope=all",
-    "audit:all": "npm run tokens:audit && npm run boundaries:audit && npm run typecheck && npm run lint",
+    "routes:gen": "node scripts/route-gen.mjs",
+    "routes:gen:check": "node scripts/route-gen.mjs --check",
+    "audit:all": "npm run routes:gen:check && npm run tokens:audit && npm run boundaries:audit && npm run typecheck && npm run lint",
     "audit:legacy": "npm run tokens:audit:full ; npm run boundaries:audit:full"
   },
   "dependencies": {
