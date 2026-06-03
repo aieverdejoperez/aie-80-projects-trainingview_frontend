@@ -1,5 +1,6 @@
 'use client';
 
+import { ROUTES } from '@/lib/routes/gen';
 // R011 Calendar — modal de creación rápida (Radix Dialog: focus-trap + Escape automáticos).
 // Estructura: 1) Header título · 2) DEPORTES (8 tarjetas con avatar circular + letra) ·
 // 3) SALUD · TESTS · SUPLEMENTACIÓN (6 píldoras con bullet) · 4) BIBLIOTECA PERSONAL
@@ -626,7 +627,7 @@ function BrowseStep({
               <SectionLabel count={sports.length}>Deportes</SectionLabel>
               <Link
                 href={{
-                  pathname: '/planning/actividades',
+                  pathname: ROUTES.app.planning.activities(),
                   query: { date: dateForCatalog, from: 'calendar' },
                 }}
                 className="flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold text-[color:var(--color-primary)] transition outline-none hover:bg-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"

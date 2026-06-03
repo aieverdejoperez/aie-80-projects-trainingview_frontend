@@ -1,7 +1,7 @@
+'use client';
+
 // useVerifyEmailMutation — wrap del contract `verifyEmailRequest` en TanStack useMutation.
 // El side effect (login store + push welcome) vive en el container.
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

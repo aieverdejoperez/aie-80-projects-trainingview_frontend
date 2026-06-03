@@ -2,6 +2,7 @@ import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { HELP_CATEGORIES, POPULAR_ARTICLES } from '@/lib/data/helphub';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 
 // PAGE-R001.C018-soporte-helphub — réplica fiel del Figma 8455:2.
 
@@ -30,7 +31,7 @@ export default function SoportePage() {
             Encuentra tutoriales, guías y soluciones a las dudas más frecuentes.
           </p>
           <form
-            action="/soporte/buscar"
+            action={`${ROUTES.landing.support()}/buscar`}
             method="get"
             className="flex h-[56px] w-[640px] items-center gap-[8px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-[20px] pr-[8px]"
           >
@@ -64,7 +65,7 @@ export default function SoportePage() {
             {HELP_CATEGORIES.map((c) => (
               <Link
                 key={c.slug}
-                href={`/soporte/categoria/${c.slug}`}
+                href={`${ROUTES.landing.support()}/categoria/${c.slug}`}
                 className="flex h-[208px] w-[410px] flex-col gap-[12px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 data-component-id="CMP-LND-HelpCategoryCard"
               >
@@ -92,7 +93,7 @@ export default function SoportePage() {
             {POPULAR_ARTICLES.map((a) => (
               <li key={a.slug} data-component-id="CMP-LND-HelpArticleRow">
                 <Link
-                  href={`/soporte/articulo/${a.slug}`}
+                  href={`${ROUTES.landing.support()}/articulo/${a.slug}`}
                   className="flex items-center justify-between gap-[16px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[24px] py-[16px] transition-[border-color] duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 >
                   <div className="flex flex-col gap-[4px]">
@@ -121,7 +122,7 @@ export default function SoportePage() {
           </p>
           <div className="flex items-center gap-[12px]">
             <Link
-              href="/contact"
+              href={ROUTES.landing.contact()}
               className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[14px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Contacta soporte

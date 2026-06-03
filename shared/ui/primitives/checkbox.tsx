@@ -1,3 +1,5 @@
+'use client';
+
 // Checkbox — boolean input primitive.
 //
 // Spec: shared/design/DESIGN.md §2.2 (input family, tokens only).
@@ -5,8 +7,6 @@
 // <input type="checkbox"> so it inherits keyboard + screen-reader behaviour.
 // Visual fill uses the CSS `accent-color` so the native check mark adopts the
 // brand colour without bespoke SVGs.
-
-'use client';
 
 import { type VariantProps, cva } from 'class-variance-authority';
 import * as React from 'react';

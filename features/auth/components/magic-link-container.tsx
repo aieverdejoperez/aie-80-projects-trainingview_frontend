@@ -1,3 +1,5 @@
+'use client';
+
 // MagicLinkContainer — wiring del flujo magic-link.
 //
 // Gestiona estado local (email, sent, cooldown), validación Zod, mutación
@@ -5,8 +7,6 @@
 // timer) y delega presentación a `MagicLinkView`.
 //
 // TV-547 — Fase 2A migración UI auth.
-
-'use client';
 
 import { useEffect, useRef, useState } from 'react';
 

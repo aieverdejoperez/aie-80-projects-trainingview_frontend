@@ -1,10 +1,10 @@
+'use client';
+
 // PromoToggle — coupon o license validados inline (CMP-R002.C006-AUTH-PromoToggle).
 //
 // Estados: closed (2 pills) · open (segmented + input + apply) · applied (badge).
 // Recibe textos como props (sin i18n hook) → testeable sin providers.
 // Usa `useValidatePromoMutation` para la llamada al backend.
-
-'use client';
 
 import { CheckCircle2, Tag, Ticket, X } from 'lucide-react';
 import { useState } from 'react';

@@ -9,7 +9,7 @@ test.describe('R013 · Creador de plannings anuales', () => {
     // Limpieza one-shot del storage: navegar primero (origen ya disponible),
     // limpiar, recargar. Evita que la limpieza vuelva a aplicarse en reloads
     // posteriores del propio test (caso renombrar + reload).
-    await page.goto('/planning/temporadas');
+    await page.goto('/planning/seasons');
     await page.evaluate(() => {
       try {
         window.localStorage.removeItem('tv:planning:v1');

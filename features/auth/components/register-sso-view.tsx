@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
 // Consume var(--brand-v2-*). Mismo patron que login/register/recovery/2fa.
 //
@@ -6,8 +9,6 @@
 // El callback exchange + state machine viven en register-sso-container.tsx.
 //
 // NO importa `api/` (regla B8). PromoToggle es sub-componente legacy v1.
-
-'use client';
 
 import { Link } from '@/lib/i18n/link';
 import { CheckCircle2, Loader2, ShieldAlert, User } from 'lucide-react';
@@ -223,7 +224,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
             <p className={bodyV2ClassName}>{phase.reasonText}</p>
           </div>
           <Link
-            href="/register"
+            href={ROUTES.auth.signUp()}
             className={buttonV2PrimaryClassName}
             data-component-id="CMP-R002.C009-AUTH-SsoErrorBackButton"
           >
@@ -406,7 +407,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
                 <span>
                   {texts.acceptTermsA}{' '}
                   <Link
-                    href="/legal/terms"
+                    href={ROUTES.landing.legal.terms()}
                     className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -424,7 +425,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
                 <span>
                   {texts.acceptPrivacyA}{' '}
                   <Link
-                    href="/legal/privacy"
+                    href={ROUTES.landing.legal.privacy()}
                     className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -466,7 +467,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
               className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]"
             >
               <Link
-                href="/register"
+                href={ROUTES.auth.signUp()}
                 className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
                 data-component-id="CMP-R002.C009-AUTH-CancelLink-bottom"
               >

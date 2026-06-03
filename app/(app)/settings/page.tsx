@@ -1,3 +1,4 @@
+import { ROUTES } from '@/lib/routes/gen';
 import { redirect } from 'next/navigation';
 
 // PAGE-R047-settings-hub — la entrada raíz redirige a Perfil (sección por defecto).
@@ -8,5 +9,5 @@ export const metadata = {
 };
 
 export default function Page() {
-  redirect('/settings/perfil');
+  redirect(ROUTES.app.settings.profile());
 }

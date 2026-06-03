@@ -5,6 +5,7 @@ import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AlertTriangle } from 'lucide-react';
@@ -36,7 +37,7 @@ export function SkipModal({ open, onOpenChange }: SkipModalProps) {
     skipWizard();
     setSubmitting(false);
     onOpenChange(false);
-    router.push('/inicio?onboarding_skipped=1');
+    router.push(`${ROUTES.app.home()}?onboarding_skipped=1`);
   }
 
   return (

@@ -1,3 +1,5 @@
+'use client';
+
 // useTypedForm — the only sanctioned entry point to react-hook-form.
 //
 // One hook, one shape, every form. Returns a typed `register`, `handleSubmit`,
@@ -12,8 +14,6 @@
 //     defaultValues: { email: '', password: '' },
 //     onSubmit: async (values) => { ... },
 //   })
-
-'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type DefaultValues, type FieldValues, type UseFormReturn, useForm } from 'react-hook-form';

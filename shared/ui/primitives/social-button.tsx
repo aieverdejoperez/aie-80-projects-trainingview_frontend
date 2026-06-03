@@ -1,9 +1,9 @@
+'use client';
+
 // SocialButton — botón SSO con icono provider integrado.
 //
 // Brand identity (Google, Apple, Microsoft) — los hex de los iconos son colores
 // oficiales del logo, no theme tokens.
-
-'use client';
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 

@@ -1,5 +1,6 @@
 import { Icon } from '@/components/ui/icon';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 
 // Global 404 — shown when a route isn't implemented yet.
 // Frame stubs for sidebar routes are coming in Fase 4+ (registry.json).
@@ -33,7 +34,7 @@ export default function NotFound() {
 
         <div className="mt-8 flex items-center justify-center gap-3">
           <Link
-            href="/inicio"
+            href={ROUTES.app.home()}
             className="inline-flex h-11 items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-5 text-[14px] font-semibold text-white shadow-[var(--shadow-cta)] transition hover:bg-[color:var(--color-primary-deep)]"
           >
             <Icon name="home" size={16} />

@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // LoginContainer — capa de wiring para la pantalla de login.
 //
 // Gestiona estado local, validación Zod, mutación de login (TanStack Query),
@@ -7,8 +10,6 @@
 //
 // Cuando el diseño se rediseña en Figma, este archivo NO se toca — solo
 // `login-view.tsx`. Parte del piloto TV-531 del refactor TV-526.
-
-'use client';
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -54,12 +55,12 @@ export function LoginContainer() {
       }
       if (response.requires_2fa) {
         track('auth.login.success', { next: '2fa' });
-        router.push(`/login/2fa?challenge=${response.challenge_token ?? ''}`);
+        router.push(`${ROUTES.auth.login.twoFa()}?challenge=${response.challenge_token ?? ''}`);
         return;
       }
       track('auth.login.success', { next: 'home' });
       await queryClient.invalidateQueries({ queryKey: AUTH_ME_QUERY_KEY });
-      router.push(params.get('next') ?? '/inicio');
+      router.push(params.get('next') ?? ROUTES.app.home());
     },
     onError: (err) => {
       const code = mapErrorCode(err);

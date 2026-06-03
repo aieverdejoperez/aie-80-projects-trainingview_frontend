@@ -4,6 +4,7 @@
 //
 // Migrado desde lib/api/mocks/handlers.ts en TV-529.
 
+import { ROUTES } from '@/lib/routes/gen';
 import { http, HttpResponse } from 'msw';
 import onboardingComplete from './fixtures/complete-success.json';
 import onboardingOauthGarmin from './fixtures/oauth-start-garmin.json';
@@ -77,7 +78,7 @@ export const onboardingHandlers = [
     const body = (await request.json()) as { provider?: string };
     return HttpResponse.json({
       ...onboardingOauthGarmin,
-      redirect_url: `/onboarding/integraciones/callback?provider=${body?.provider ?? 'garmin'}&code=mock-success&state=mock`,
+      redirect_url: `${ROUTES.onboarding.preferences()}?oauth_callback=1&provider=${body?.provider ?? 'garmin'}&code=mock-success&state=mock`,
       state: `mock-${body?.provider ?? 'garmin'}-${Date.now().toString(36)}`,
     });
   }),

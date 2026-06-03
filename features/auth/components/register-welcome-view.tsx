@@ -1,3 +1,5 @@
+'use client';
+
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
 // Consume var(--brand-v2-*). Mismo patron que login/register/recovery/2fa/sso/magic-link.
 //
@@ -7,8 +9,6 @@
 //
 // El view incluye su propio shell v2 (split-hero responsive). Container ya NO
 // debe envolver con AuthSplitShell. NO importa `api/` (regla B8).
-
-'use client';
 
 import { ArrowRight, Briefcase, Building2, Info, Sparkles, User } from 'lucide-react';
 

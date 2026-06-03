@@ -2,6 +2,7 @@
 
 import { CONTACT_REASONS, type ContactReason } from '@/lib/data/contact';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 import { type FormEvent, useState } from 'react';
 
 // CMP-R001.C005-LND-ContactForm — réplica fiel del Figma 8454:22 form 640×920.
@@ -210,7 +211,7 @@ export function ContactForm() {
         <span>
           Acepto la{' '}
           <Link
-            href="/legal/privacy"
+            href={ROUTES.landing.legal.privacy()}
             className="text-[var(--color-primary)] underline underline-offset-2 hover:text-[var(--color-primary-deep)]"
           >
             política de privacidad

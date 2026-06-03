@@ -1,9 +1,10 @@
+'use client';
+
 // RecoveryRequestContainer — wiring de /recovery (paso 1).
 // TV-548 — Fase 2A migración UI auth.
 
-'use client';
-
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import { useState } from 'react';
 
 import { useTrack } from '@/shared/analytics';
@@ -25,7 +26,7 @@ export function RecoveryRequestContainer() {
       // Anti-enum: backend siempre 200; redirige siempre a confirm con email en query
       // para pre-rellenar el form de paso 2.
       track('auth.password.recovery', {});
-      router.push(`/recovery/confirm?email=${encodeURIComponent(vars.email)}`);
+      router.push(`${ROUTES.auth.recovery.confirm()}?email=${encodeURIComponent(vars.email)}`);
     },
     onError: () => {
       setServerError('No hemos podido procesar la solicitud. Inténtalo de nuevo.');

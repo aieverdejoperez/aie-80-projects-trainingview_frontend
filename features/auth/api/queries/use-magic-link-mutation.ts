@@ -1,9 +1,9 @@
+'use client';
+
 // useMagicLinkMutation — wrap del contract `magicLinkRequest` en TanStack useMutation.
 //
 // El side effect (cooldown timer, state "sent", track analytics) vive en el
 // container `magic-link-container.tsx`. Hook puro: solo network + state mutación.
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

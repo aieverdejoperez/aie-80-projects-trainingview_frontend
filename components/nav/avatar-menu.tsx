@@ -5,6 +5,7 @@ import type { UserProfile } from '@/features/account/api/contracts';
 import { useLogoutMutation } from '@/features/auth';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import { useAuthStore } from '@/lib/auth/store';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -127,15 +128,19 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
         <MenuRow
           icon="profile"
           label="Ver mi perfil"
-          onClick={() => go(profile?.handle ? `/perfil/${profile.handle}` : '/settings/perfil')}
+          onClick={() => go(ROUTES.app.settings.profile())}
         />
-        <MenuRow icon="cog" label="Configuración" onClick={() => go('/settings/perfil')} />
+        <MenuRow
+          icon="cog"
+          label="Configuración"
+          onClick={() => go(ROUTES.app.settings.profile())}
+        />
         <MenuRow
           icon="switch"
           label="Cambiar contexto"
-          onClick={() => go('/settings/suscripcion')}
+          onClick={() => go(ROUTES.app.settings.subscription())}
         />
-        <MenuRow icon="help" label="Centro de ayuda" onClick={() => go('/soporte')} />
+        <MenuRow icon="help" label="Centro de ayuda" onClick={() => go(ROUTES.landing.support())} />
         <li aria-hidden="true" className="mx-1.5 my-1.5 h-px bg-[color:var(--color-border)]" />
         <MenuRow icon="logout" label="Cerrar sesión" onClick={handleLogout} danger />
       </ul>

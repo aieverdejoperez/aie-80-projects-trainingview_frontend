@@ -3,6 +3,8 @@
 // IMPORTANTE: estos datos divergen del Q&A old D-15-058 (12 SKUs canonical).
 // Cuando negocio actualice Figma o Q&A, alinear ambos. Por ahora frontend = Figma fiel.
 
+import { ROUTES } from '@/lib/routes/gen';
+
 export type PricingSegment = 'athlete' | 'coach' | 'org' | 'health';
 export type BillingInterval = 'monthly' | 'annual';
 
@@ -55,7 +57,7 @@ export const ATHLETE_PLANS: PricingPlan[] = [
     priceSuffix: 'siempre',
     badge: null,
     ctaLabel: 'Crea tu cuenta →',
-    ctaHref: '/register?plan=free',
+    ctaHref: `${ROUTES.auth.signUp()}?plan=free`,
     features: [
       '1 deporte activo',
       'Calendario y registro de actividades',
@@ -74,7 +76,7 @@ export const ATHLETE_PLANS: PricingPlan[] = [
     priceSuffix: '/mes (anual)',
     badge: 'MÁS POPULAR',
     ctaLabel: 'Empieza Pro →',
-    ctaHref: '/register?plan=athlete-pro&intent=athlete',
+    ctaHref: `${ROUTES.auth.signUp()}?plan=athlete-pro&intent=athlete`,
     features: [
       'Todos los deportes',
       'SIKU AI · 100 generaciones/mes',
@@ -94,7 +96,7 @@ export const ATHLETE_PLANS: PricingPlan[] = [
     priceSuffix: '/mes (anual)',
     badge: null,
     ctaLabel: 'Empieza Elite →',
-    ctaHref: '/register?plan=athlete-elite&intent=athlete',
+    ctaHref: `${ROUTES.auth.signUp()}?plan=athlete-elite&intent=athlete`,
     features: [
       'Todo lo de Pro +',
       'SIKU AI ilimitado',
@@ -117,7 +119,7 @@ export const COACH_PLANS: PricingPlan[] = [
     priceSuffix: 'siempre',
     badge: null,
     ctaLabel: 'Empezar gratis →',
-    ctaHref: '/register?plan=coach-free&intent=coach',
+    ctaHref: `${ROUTES.auth.signUp()}?plan=coach-free&intent=coach`,
     features: [
       'Hasta 3 atletas activos',
       'Calendario compartido',
@@ -136,7 +138,7 @@ export const COACH_PLANS: PricingPlan[] = [
     priceSuffix: '/mes (anual)',
     badge: 'MÁS POPULAR',
     ctaLabel: 'Empezar Coach Pro →',
-    ctaHref: '/register?plan=coach-pro&intent=coach',
+    ctaHref: `${ROUTES.auth.signUp()}?plan=coach-pro&intent=coach`,
     features: [
       'Atletas ilimitados',
       'Train-Link Marketplace activo',
@@ -157,7 +159,7 @@ export const COACH_PLANS: PricingPlan[] = [
     priceSuffix: '/mes (anual)',
     badge: null,
     ctaLabel: 'Empezar Coach Elite →',
-    ctaHref: '/register?plan=coach-elite&intent=coach',
+    ctaHref: `${ROUTES.auth.signUp()}?plan=coach-elite&intent=coach`,
     features: [
       'Todo Coach Pro +',
       'Multi-coach (sub-cuentas)',
@@ -180,7 +182,7 @@ export const HEALTH_PLAN: PricingPlan = {
   priceSuffix: '/mes (anual)',
   badge: 'PLAN ÚNICO MVP',
   ctaLabel: 'Empezar Health Pro →',
-  ctaHref: '/register?plan=health-pro&intent=health_professional',
+  ctaHref: `${ROUTES.auth.signUp()}?plan=health-pro&intent=health_professional`,
   features: [
     'Pacientes-deportistas ilimitados',
     'Acceso a datos atléticos compartidos',
@@ -207,7 +209,7 @@ export const ORG_PLANS: PricingPlan[] = [
     priceSuffix: '/mes (anual)',
     badge: null,
     ctaLabel: 'Empezar Starter →',
-    ctaHref: '/register?plan=org-starter&intent=business_owner',
+    ctaHref: `${ROUTES.auth.signUp()}?plan=org-starter&intent=business_owner`,
     features: [
       'Hasta 50 socios activos',
       '1 sede / 1 equipo',
@@ -226,7 +228,7 @@ export const ORG_PLANS: PricingPlan[] = [
     priceSuffix: '/mes (anual)',
     badge: 'MÁS POPULAR',
     ctaLabel: 'Empezar Business →',
-    ctaHref: '/register?plan=org-business&intent=business_owner',
+    ctaHref: `${ROUTES.auth.signUp()}?plan=org-business&intent=business_owner`,
     features: [
       'Hasta 500 socios activos',
       'Multi-sede + multi-equipo',
@@ -249,7 +251,7 @@ export const ORG_PLANS: PricingPlan[] = [
     priceSuffix: 'A medida',
     badge: null,
     ctaLabel: 'Hablemos →',
-    ctaHref: '/contact?reason=enterprise&source=pricing_clubs',
+    ctaHref: `${ROUTES.landing.contact()}?reason=enterprise&source=pricing_clubs`,
     features: [
       'Socios ilimitados',
       'Multi-tenant (federación)',

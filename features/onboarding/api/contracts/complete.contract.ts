@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { normalizeApiError } from '@/lib/api/api-error';
 import { apiClient } from '@/lib/api/client';
+import { ROUTES } from '@/lib/routes/gen';
 
 const OnboardingCompleteBackendSchema = z.object({
   onboardingType: z.string(),
@@ -38,7 +39,8 @@ export const OnboardingCompleteResponseSchema = z
   .transform((response) => ({
     completed: 'completed' in response ? response.completed : response.isCompleted,
     awarded_badges: 'awarded_badges' in response ? (response.awarded_badges ?? []) : [],
-    redirect_to: 'redirect_to' in response ? (response.redirect_to ?? '/inicio') : '/inicio',
+    redirect_to:
+      'redirect_to' in response ? (response.redirect_to ?? ROUTES.app.home()) : ROUTES.app.home(),
   }));
 export type OnboardingCompleteResponse = z.infer<typeof OnboardingCompleteResponseSchema>;
 

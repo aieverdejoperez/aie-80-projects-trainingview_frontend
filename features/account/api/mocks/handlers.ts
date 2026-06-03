@@ -4,6 +4,7 @@
 // Cubre todos los endpoints declarados en features/account/api/contracts/.
 // Stateful en memoria por sesión (el cliente verá el cambio reflejado tras un PATCH).
 
+import { ROUTES } from '@/lib/routes/gen';
 import { http, HttpResponse } from 'msw';
 import integrationsFx from './fixtures/integrations.json';
 import notificationsFx from './fixtures/notifications.json';
@@ -275,7 +276,7 @@ export const accountHandlers = [
     const body = (await request.json()) as { provider?: string };
     const provider = body?.provider ?? 'garmin';
     return HttpResponse.json({
-      redirect_url: `/settings/integraciones?connected=${provider}`,
+      redirect_url: `${ROUTES.app.settings.integrations()}?connected=${provider}`,
       state: `mock-${provider}-${Date.now().toString(36)}`,
     });
   }),

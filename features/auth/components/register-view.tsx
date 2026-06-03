@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-01. Responsive mobile-first.
 // Consume var(--brand-v2-*). Mismo patron que login-view (shell + tokens).
 //
@@ -16,8 +19,6 @@
 // del form v2 pero conservan estilo v1. Pendiente migración separada.
 //
 // TV-176 (split inicial) + branding v2 (2026-06-01).
-
-'use client';
 
 import { Link } from '@/lib/i18n/link';
 import { Zap } from 'lucide-react';
@@ -266,7 +267,7 @@ export function RegisterView(props: RegisterViewProps) {
             <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
               {texts.haveAccountQ}{' '}
               <Link
-                href="/login"
+                href={ROUTES.auth.login()}
                 className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
                 data-component-id="CMP-R002.C006-AUTH-LoginLink-top"
               >
@@ -308,7 +309,7 @@ export function RegisterView(props: RegisterViewProps) {
 
           {errorKind === 'email_exists' && (
             <Alert tone="warn" title={texts.emailExists}>
-              <Link href="/login" className="font-semibold underline">
+              <Link href={ROUTES.auth.login()} className="font-semibold underline">
                 {texts.loginLink}
               </Link>
             </Alert>
@@ -406,7 +407,10 @@ export function RegisterView(props: RegisterViewProps) {
               {!errors.email && emailStatus?.status === 'registered' && (
                 <span id="reg-email-status" className={inlineErrorClassName}>
                   {texts.emailRegisteredBody}{' '}
-                  <Link href="/login" className="font-semibold underline-offset-4 hover:underline">
+                  <Link
+                    href={ROUTES.auth.login()}
+                    className="font-semibold underline-offset-4 hover:underline"
+                  >
                     {texts.emailRegisteredCta}
                   </Link>
                 </span>
@@ -481,7 +485,7 @@ export function RegisterView(props: RegisterViewProps) {
                 <span>
                   {texts.acceptTermsA}{' '}
                   <Link
-                    href="/legal/terms"
+                    href={ROUTES.landing.legal.terms()}
                     className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -499,7 +503,7 @@ export function RegisterView(props: RegisterViewProps) {
                 <span>
                   {texts.acceptPrivacyA}{' '}
                   <Link
-                    href="/legal/privacy"
+                    href={ROUTES.landing.legal.privacy()}
                     className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -552,7 +556,7 @@ export function RegisterView(props: RegisterViewProps) {
           >
             {texts.haveAccountQ}{' '}
             <Link
-              href="/login"
+              href={ROUTES.auth.login()}
               className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
               data-component-id="CMP-R002.C006-AUTH-LoginLink-bottom"
             >

@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Centered card, NO split-hero.
 // Razon: callback SSO es transitorio (verifica → redirect) y un hero side
 // distrae durante los ~200ms visibles. Mantenemos solo cards centradas
@@ -11,8 +14,6 @@
 // NO importa `api/` (regla B8). NO usa providers — todo viene en props.
 //
 // Parte de TV-174 (split inicial) + branding v2 (2026-06-02).
-
-'use client';
 
 import { Link } from '@/lib/i18n/link';
 import { ArrowRight, Loader2, ShieldAlert, UserPlus } from 'lucide-react';
@@ -167,7 +168,7 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
           </Link>
 
           <Link
-            href="/login"
+            href={ROUTES.auth.login()}
             className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
             data-component-id="CMP-R002.C010-AUTH-NoAccountBackLink"
           >
@@ -199,7 +200,7 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
           <p className={bodyV2ClassName}>{phase.reasonText}</p>
         </div>
         <Link
-          href="/login"
+          href={ROUTES.auth.login()}
           className={buttonV2PrimaryClassName}
           data-component-id="CMP-R002.C010-AUTH-SsoErrorBackButton"
         >

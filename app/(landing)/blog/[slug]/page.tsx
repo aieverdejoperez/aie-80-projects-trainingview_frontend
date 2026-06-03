@@ -2,6 +2,7 @@ import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { BLOG_POSTS, FEATURED_POST, FEATURED_POST_TOC } from '@/lib/data/blog';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 import { notFound } from 'next/navigation';
 
 // PAGE-R001.C020-blog-article — réplica fiel del Figma 8455:10.
@@ -64,7 +65,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           data-component-id="CMP-LND-ArticleHero"
         >
           <nav aria-label="Breadcrumb" className="text-[12px] text-[var(--color-text-muted)]">
-            <Link href="/blog" className="hover:text-[var(--color-primary)]">
+            <Link href={ROUTES.landing.blog()} className="hover:text-[var(--color-primary)]">
               Blog
             </Link>
             <span aria-hidden="true"> › </span>
@@ -155,7 +156,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             {related.map((p) => (
               <Link
                 key={p.slug}
-                href={`/blog/${p.slug}`}
+                href={`${ROUTES.landing.blog()}/${p.slug}`}
                 className="flex h-[260px] w-[410px] flex-col gap-[8px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 data-component-id="CMP-LND-RelatedPostCard"
               >

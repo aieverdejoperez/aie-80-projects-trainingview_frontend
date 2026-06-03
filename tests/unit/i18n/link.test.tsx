@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 // El locale se deriva del pathname (usePathname). Simulamos estar en /es/...
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/es/login',
+  usePathname: () => '/es/auth/login',
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
 }));
 
@@ -15,8 +15,8 @@ function renderInLocale(node: React.ReactNode) {
 
 describe('Link localizado', () => {
   it('antepone el locale activo a un href interno', () => {
-    renderInLocale(<Link href="/register">Registro</Link>);
-    expect(screen.getByText('Registro').closest('a')).toHaveAttribute('href', '/es/register');
+    renderInLocale(<Link href="/auth/sign-up">Registro</Link>);
+    expect(screen.getByText('Registro').closest('a')).toHaveAttribute('href', '/es/auth/sign-up');
   });
 
   it('localiza la raíz a /<locale>', () => {

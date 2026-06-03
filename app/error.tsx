@@ -1,5 +1,6 @@
 'use client';
 
+import { ROUTES } from '@/lib/routes/gen';
 // Root-level error boundary. Next.js mounts this whenever a child segment
 // throws during rendering or a server action throws. Logs to the analytics
 // pipeline so production errors are visible without owning a Sentry SDK here.
@@ -47,10 +48,10 @@ export default function RootError({ error, reset }: RootErrorProps) {
           <Button
             variant="secondary"
             eventId="nav.sidebar.item.click"
-            eventProps={{ target: '/inicio' }}
+            eventProps={{ target: ROUTES.app.home() }}
             asChild
           >
-            <Link href="/inicio">Volver al inicio</Link>
+            <Link href={ROUTES.app.home()}>Volver al inicio</Link>
           </Button>
         </div>
       </Card>

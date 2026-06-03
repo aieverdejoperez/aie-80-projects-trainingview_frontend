@@ -1,11 +1,11 @@
+'use client';
+
 // useLoginMutation — wrap del contract `loginRequest` en TanStack `useMutation`.
 //
 // Mantiene el hook puro: solo la network call + el state de mutación.
 // Los side effects de la UI (router push, invalidación de cache de sesión,
 // setAccessToken, tracking analytics, mapping de errores) viven en el
 // container que llame a este hook, vía las opciones `onSuccess` / `onError`.
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

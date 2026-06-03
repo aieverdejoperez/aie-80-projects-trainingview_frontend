@@ -2,6 +2,7 @@ import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { JOBS } from '@/lib/data/company';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 import { notFound } from 'next/navigation';
 
 // PAGE-R001.C017-carreras-detail — réplica fiel del Figma 8454:70.
@@ -29,7 +30,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 Empresa
               </Link>
               <span aria-hidden="true"> › </span>
-              <Link href="/empresa/carreras" className="hover:text-[var(--color-primary)]">
+              <Link href={ROUTES.landing.careers()} className="hover:text-[var(--color-primary)]">
                 Carreras
               </Link>
               <span aria-hidden="true"> › </span>

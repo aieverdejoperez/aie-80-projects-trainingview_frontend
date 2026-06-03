@@ -15,6 +15,7 @@ import {
   SEGMENT_HERO,
   getPlansForSegment,
 } from '@/lib/data/pricing';
+import { ROUTES } from '@/lib/routes/gen';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -173,7 +174,7 @@ function PricingFinalDemoCta({
         {hero.finalCtaSub}
       </p>
       <a
-        href={`/contact?reason=demo&source=${hero.finalCtaSource}`}
+        href={`${ROUTES.landing.contact()}?reason=demo&source=${hero.finalCtaSource}`}
         className="flex h-[52px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         data-segment={segment}
       >

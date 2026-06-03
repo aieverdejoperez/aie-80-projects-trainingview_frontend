@@ -177,10 +177,11 @@ export const routesConfig = {
             },
           },
         },
-        logout: {
-          path: 'logout',
-          meta: { type: 'route-handler' },
-        },
+        // NOTA: `/logout` NO se declara aquí. Es una infra route (route handler en
+        // app/logout/route.ts) que limpia cookies server-side y redirige a la
+        // Landing — hermana de /api y /bff, no una página navegable de producto.
+        // Vive fuera del namespace /auth/ y del prefijo de locale a propósito
+        // (single exit path, regla CLAUDE.md §6). El guard la trata como infra.
       },
     },
 
@@ -372,6 +373,20 @@ export const routesConfig = {
           analytics: 'landing.pricing.view',
           meta: { sitemap: true, sitemapPriority: 0.9 },
         },
+        features: {
+          path: 'features',
+          analytics: 'landing.features.view',
+          meta: {
+            sitemap: true,
+            sitemapPriority: 0.9,
+            figmaFrame: 'PAGE-R001.C003-features-default',
+          },
+        },
+        faq: {
+          path: 'faq',
+          analytics: 'landing.faq.view',
+          meta: { sitemap: true, figmaFrame: 'PAGE-R001.C004-faq-default' },
+        },
         company: { path: 'company', analytics: 'landing.company.view', meta: { sitemap: true } },
         contact: { path: 'contact', analytics: 'landing.contact.view', meta: { sitemap: true } },
         support: { path: 'support', analytics: 'landing.support.view', meta: { sitemap: true } },
@@ -386,7 +401,7 @@ export const routesConfig = {
             terms: { path: 'terms', meta: { sitemap: true, sitemapChangeFreq: 'yearly' } },
             privacy: { path: 'privacy', meta: { sitemap: true, sitemapChangeFreq: 'yearly' } },
             cookies: { path: 'cookies', meta: { sitemap: true, sitemapChangeFreq: 'yearly' } },
-            rgpd: { path: 'rgpd', meta: { sitemap: true, sitemapChangeFreq: 'yearly' } },
+            notice: { path: 'notice', meta: { sitemap: true, sitemapChangeFreq: 'yearly' } },
           },
         },
       },

@@ -4,6 +4,7 @@ import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { BLOG_CATEGORIES, BLOG_POSTS, type BlogCategory, FEATURED_POST } from '@/lib/data/blog';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 import { useMemo, useState } from 'react';
 
 // PAGE-R001.C019-blog-hub — réplica fiel del Figma 8455:6.
@@ -66,7 +67,7 @@ export default function BlogHubPage() {
           data-component-id="CMP-LND-BlogFeaturedCard"
         >
           <Link
-            href={`/blog/${FEATURED_POST.slug}`}
+            href={`${ROUTES.landing.blog()}/${FEATURED_POST.slug}`}
             className="flex w-[1280px] gap-[40px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[40px] transition-[border-color] duration-200 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             <div className="relative flex h-[300px] w-[640px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-bg)]">
@@ -105,7 +106,7 @@ export default function BlogHubPage() {
             {filtered.map((p) => (
               <Link
                 key={p.slug}
-                href={`/blog/${p.slug}`}
+                href={`${ROUTES.landing.blog()}/${p.slug}`}
                 className="flex h-[420px] w-[410px] flex-col gap-[12px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 data-component-id="CMP-LND-BlogPostCard"
               >

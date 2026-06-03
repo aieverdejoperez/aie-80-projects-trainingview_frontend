@@ -1,4 +1,5 @@
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 
 // CMP-R001.C001-LND-Audiences — réplica fiel del Figma 8454:6 / 8458:164 Segments.
 // h=640 · bg #fbfbf9 · py-120 px-80 · gap-48.
@@ -12,21 +13,21 @@ const AUDIENCES = [
     title: 'Para Deportistas',
     desc: 'Planifica, registra y analiza con SIKU AI. Conecta con entrenadores y comunidad. Multi-deporte.',
     cta: 'Crea tu cuenta gratis  →',
-    href: '/register?intent=athlete',
+    href: `${ROUTES.auth.signUp()}?intent=athlete`,
   },
   {
     icon: '🎯',
     title: 'Para Entrenadores',
     desc: 'Gestiona tu cartera de atletas, asistido por SIKU. Monetiza tus servicios en Train-Link.',
     cta: 'Prueba 14 días gratis  →',
-    href: '/register?intent=coach',
+    href: `${ROUTES.auth.signUp()}?intent=coach`,
   },
   {
     icon: '🏛️',
     title: 'Para Clubs y Centros',
     desc: 'Equipos, temporadas, cuotas, comunicación. Reporting agregado multi-equipo.',
     cta: 'Solicita una demo  →',
-    href: '/contact?intent=demo',
+    href: `${ROUTES.landing.contact()}?intent=demo`,
   },
 ];
 

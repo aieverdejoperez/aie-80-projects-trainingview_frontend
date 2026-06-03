@@ -2,6 +2,7 @@ import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { CASES, HERO_STATS } from '@/lib/data/company';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 
 // PAGE-R001.C021-casos-default — réplica fiel del Figma 8455:14.
 
@@ -120,7 +121,7 @@ export default function CasosPage() {
             Demos personalizadas para clubs, federaciones y centros.
           </p>
           <Link
-            href="/contact?intent=demo"
+            href={`${ROUTES.landing.contact()}?intent=demo`}
             className="flex h-[52px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[14px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             Solicita una demo

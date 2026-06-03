@@ -1,6 +1,20 @@
 # Routes — TrainingView Frontend
 
-Matriz canónica de rutas Next.js + reglas de auth + convenciones mock. Referenciado desde `CLAUDE.md` §7.
+Resumen legible de la matriz de rutas + reglas de auth + convenciones mock.
+
+> **SSoT = `lib/routes/config.ts`.** Esta tabla es un resumen humano; la fuente de
+> verdad es el registro declarativo (`config.ts` → `lib/routes/gen.ts` vía
+> `npm run routes:gen`). Si esta doc y el registro discrepan, **gana el registro**.
+> Convención de slugs (inglés, `/auth/`, locale prefix): [`adrs/routing-002-url-conventions.md`](./adrs/routing-002-url-conventions.md).
+
+## Convenciones globales (routing-002)
+
+- **Slugs en INGLÉS.** Prohibido español (`/inicio`, `/mensajes`, `/empresa`…).
+- **Prefijo de locale obligatorio.** Toda URL lleva `/{locale}/` delante en runtime
+  (`/es/home`, `/en/auth/login`). El middleware redirige cualquier URL sin prefijo
+  al locale negociado. Las rutas de abajo se listan **sin** el prefijo (forma canónica
+  del registro); el builder `ROUTES.*()` o el `<Link>`/`useLocalizedRouter` localizado lo añaden.
+- **Cero strings de URL en código.** Se usan builders `ROUTES.*` (enforce: `boundaries:audit` regla B9).
 
 ---
 
@@ -9,24 +23,33 @@ Matriz canónica de rutas Next.js + reglas de auth + convenciones mock. Referenc
 | Ruta | Frame Figma | Notas |
 |---|---|---|
 | `/` | `R001.C001` | Landing pública. `?logout=1` fuerza esta ruta aunque cookie default=true |
-| `/login` | `R002.C001` | Login email+password + OAuth Google/Apple/Microsoft. **Implementado split-screen 2026-04-25** (réplica fiel Figma user export). i18n 7 locales (es/en/ca/fr/de/it/pt). Intent tabs (athlete/pro/business) persisten `users.initial_intent`. Detalle: [R002_DOSSIER.md](./R002_DOSSIER.md) |
-| `/login/sso` | `R002.C010` | SSO login callback flow (Google/Apple/Microsoft) — 4 paths: `logged_in` (→ /inicio) · `requires_2fa` (→ /login/2fa) · `no_account` (CTA crear cuenta → /register/sso) · `error`. Detalle: [R002_DOSSIER.md §R8](./R002_DOSSIER.md) |
-| `/register` | `R002.C006` | Registro Step 1 — account creation (intent + SSO + email + password + cupón/licencia + T&C). **Implementado wizard 3-pasos 2026-04-25** réplica fiel + skills. Detalle: [R002_DOSSIER.md](./R002_DOSSIER.md) |
-| `/register/verify` | `R002.C007` | Registro Step 2 — verificación email (OTP 6 dígitos + resend cooldown) |
-| `/register/welcome` | `R002.C008` | Registro Step 3 — personalización (3 perfiles + RN-A-000 note + skip → /inicio) |
-| `/register/sso` | `R002.C009` | Flow SSO: callback exchange (verifying spinner) + completion form (provider chip + name prefilled + intent + promo + T&C). Detalle: [R002_DOSSIER.md §R7](./R002_DOSSIER.md) |
-| `/register/form` | (legacy) | REDIRECT 301 → `/register`. Preserva `?intent=` y query params para bookmarks pre-2026-04-25 |
-| `/recovery` | `R002.C020` | Recuperación contraseña |
-| `/legal/*` | R001.C040+ | Términos, privacidad, cookies, RGPD |
-| `/pricing` | `R001.C002` | 4 tabs (Deportistas/Entrenadores/Salud/Clubs-Centros). 12 SKUs |
-| `/empresa` | `R001.C003` | About / company |
+| `/auth/login` | `R002.C001` | Login email+password + OAuth Google/Apple/Microsoft. Split-screen, i18n 7 locales. Intent tabs persisten `users.initial_intent` |
+| `/auth/login/2fa` | `R002.C002` | Reto 2FA tras login |
+| `/auth/login/2fa/recovery` | `R002.C003` | Recuperación de 2FA |
+| `/auth/login/sso` | `R002.C010` | SSO login callback — 4 paths: `logged_in` (→ `/home`) · `requires_2fa` (→ `/auth/login/2fa`) · `no_account` (→ `/auth/sign-up/sso`) · `error` |
+| `/auth/login/magic-link` | `R002.C004` | Magic link login |
+| `/auth/sign-up` | `R002.C006` | Registro Step 1 — account creation (intent + SSO + email + password + cupón + T&C) |
+| `/auth/sign-up/verify` | `R002.C007` | Registro Step 2 — verificación email (OTP 6 dígitos + resend cooldown) |
+| `/auth/sign-up/welcome` | `R002.C008` | Registro Step 3 — personalización (3 perfiles + skip → `/home`) |
+| `/auth/sign-up/sso` | `R002.C009` | Flow SSO sign-up: callback exchange + completion form |
+| `/auth/recovery` | `R002.C020` | Recuperación contraseña (solicitud) |
+| `/auth/recovery/confirm` | `R01.C17` | Recuperación contraseña (confirmar con token) |
+| `/legal/{terms,privacy,cookies,notice}` | R001.C040+ | Términos, privacidad, cookies, aviso legal |
+| `/pricing` | `R001.C002` | 4 tabs (Deportistas/Entrenadores/Salud/Clubs-Centros) |
+| `/features` | `R001.C003` | Funcionalidades |
+| `/faq` | `R001.C004` | Preguntas frecuentes |
+| `/company` | `R001.C015` | About / company |
 | `/contact` | `R001.C004` | Formulario contacto |
-| `/soporte` | `R001.C018` | **Canónica.** Middleware redirect 301 `/help` → `/soporte` (preserva SEO PRD) |
-| `/blog` | R001.C030 | Blog público |
-| `/casos` | R001.C031 | Casos de éxito |
+| `/support` | `R001.C018` | **Canónica.** Middleware redirect 301 `/help` → `/support` (SEO PRD) |
+| `/blog` | R001.C019 | Blog público |
+| `/cases` | R001.C031 | Casos de éxito |
 | `/press` | R001.C032 | Prensa |
-| `/carreras` | R001.C033 | Careers |
+| `/careers` | `R001.C016` | Careers (+ `/careers/[slug]` detalle de vacante) |
 | `/siku` | R001.C034 | Landing SIKU AI |
+
+> **Eliminado:** `/register/form` (redirect legacy R01.C07). El flujo unificado es
+> `/auth/sign-up`. Las URLs en español nunca fueron públicas (app pre-launch), así que
+> no se mantiene mapa de aliases ES→EN.
 
 ---
 
@@ -34,44 +57,49 @@ Matriz canónica de rutas Next.js + reglas de auth + convenciones mock. Referenc
 
 | Ruta | Frame Figma | Notas |
 |---|---|---|
-| `/inicio` | `R007` | Dashboard. Default entry post-login y default-dev (cookie undefined + `NEXT_PUBLIC_MOCK_AUTH_DEFAULT=true` → seed cookie + redirect aquí) |
-| `/feed` | `R013` | Social feed |
-| `/mensajes` | `R014` | Chat / mensajería |
+| `/home` | `R007` | Dashboard. Default entry post-login y default-dev (cookie undefined + `NEXT_PUBLIC_MOCK_AUTH_DEFAULT=true` → seed cookie + redirect aquí) |
+| `/feed` | `R009` | Social feed |
+| `/messages` | `R010` | Chat / mensajería |
 | `/planning` | `R011` | Alias raíz · render PAGE-R011.C001-calendar |
-| `/planning/calendario` | `R011.C001` | **Implementado 2026-05-01.** Calendario semanal + drag&drop reschedule + new-session-modal 2-step (browse → form) + weekly-summary + planning-chart + season-roadmap + reorderable-panels. APIs deferred. |
-| `/planning/actividades` | `R011.C002` | **Implementado 2026-05-01.** Catálogo 70 actividades en 5 categorías (sports/health-fitness/professional/recovery/nutrition) + search + nav lateral sticky + golden-ratio colors + return-to-calendar via `?date=&from=calendar`. |
-| `/planning/sesiones` | `R011.C010` | Listado sesiones planificadas |
-| `/planning/biblioteca` | `R011.C020` | Biblioteca personal: mis sesiones · favoritas · compartidas coach · plantillas SIKU |
-| `/planning/temporadas` | `R013.C001` | **Implementado 2026-04-30.** Editor temporadas + plan macro/meso/micro · contract Zod R013 |
+| `/planning/calendar` | `R011.C001` | Calendario semanal + drag&drop + new-session-modal + weekly-summary + charts |
+| `/planning/activities` | `R011.C002` | Catálogo actividades + search + return-to-calendar via `?date=&from=calendar` |
+| `/planning/sessions` | `R011.C010` | Listado sesiones planificadas (+ `/planning/sessions/editor/[id]`) |
+| `/planning/library` | `R011.C020` | Biblioteca personal: mis sesiones · favoritas · compartidas coach · plantillas SIKU |
+| `/planning/seasons` | `R013.C001` | Editor temporadas + plan macro/meso/micro |
 | `/planning/performance` | `R012.C001` | Widgets agregados rendimiento |
-| `/planning/mi-equipo` | `R014.C001` | Gestión equipo atleta-coach |
-| `/planning/mis-coaches` | `R014.C010` | Directorio coaches activos |
-| `/monitoring/*` | R010 | Live monitoring + análisis |
-| `/social-training/*` | R013 | Social training (grupos, retos) |
-| `/negocio/*` | R015-R017 | Backoffice business_owner |
-| `/train-link/*` | R018 | Marketplace conexiones (fees 8/10/20/12/5/5%) |
-| `/marketplace` | R019 | Marketplace productos |
-| `/settings/*` | R020 | Configuración cuenta + activación perfil profesional |
-| `/perfil/*` | R021 | Perfil público de usuario |
+| `/planning/my-team` | `R014.C001` | Gestión equipo atleta-coach |
+| `/planning/my-coaches` | `R014.C010` | Directorio coaches activos |
+| `/monitoring/{devices,indoor,outdoor,streaming,test}` | R018-R022 | Live monitoring + análisis |
+| `/social-training/{events,gamification,groups,challenges,routes}` | R023-R027 | Social training |
+| `/business/{dashboard,clients,services,billing,reports,marketing}` | R029-R035 | Backoffice business_owner (PRO) |
+| `/train-link/{network,proposals,contracts,payments,reviews,config}` | R036-R041 | Marketplace conexiones |
+| `/marketplace` | Hub | Marketplace productos |
+| `/settings/{profile,security,notifications,integrations,preferences,privacy,subscription}` | R047-R052 | Configuración cuenta |
+| `/onboarding/{welcome,sports,level,goals,profile,preferences}` | R004 | Wizard onboarding atleta (raíz `/onboarding` → redirect a `/onboarding/welcome`) |
+
+> **Pendiente de modelar:** `/perfil/[handle]` (perfil público R021) aún no existe
+> físicamente ni en el registro. Feature futura (FASE 2G del plan). No usar todavía.
 
 ---
 
-## 3. Rutas server-side especiales
+## 3. Rutas server-side especiales (infra, fuera del registro)
 
 | Ruta | Tipo | Notas |
 |---|---|---|
-| `/logout` | Server route | **SIEMPRE** se llega aquí para cerrar sesión. Limpia cookie HttpOnly + redirect a `/?logout=1` → Landing. **NUNCA** redirect directo a `/login` |
+| `/logout` | Route handler | **SIEMPRE** se llega aquí para cerrar sesión. Limpia cookie HttpOnly + redirect a `/?logout=1` → Landing. **NUNCA** redirect directo a `/auth/login`. Vive fuera de `/auth/` y del prefijo de locale a propósito (hermana de `/api`, `/bff`) |
+| `/api/*`, `/bff/*` | Route handlers | Infra; el middleware no las toca |
 
 ---
 
 ## 4. Backoffice separado
 
 - El backoffice vive como app independiente en `apps/backoffice`.
-- La app p�blica no sirve `/admin/*`; el backoffice se abre por su propia URL/subdominio y su propio entorno.
+- La app pública no sirve `/admin/*`; el backoffice se abre por su propia URL/subdominio y su propio entorno.
 - El entrypoint de desarrollo recomendado es `npm run dev:all` para levantar web + backoffice a la vez.
 - `admin.trainingview.dev` y `admin.trainingview.com` apuntan al backoffice, con login estricto y desktop only.
-- Login estricto rechaza no-admins con error gen�rico (anti-enumeraci�n).
-- Super-admin �nico, insertado v�a script init DB. Puede crear/eliminar otros admins.
+- Login estricto rechaza no-admins con error genérico (anti-enumeración).
+- Super-admin único, insertado vía script init DB. Puede crear/eliminar otros admins.
+- **Pendiente (FASE 2D):** la migración de slugs a inglés + builders del backoffice se hace en su propia fase; su nav aún no pasa por el guard B9.
 
 ---
 
@@ -90,6 +118,9 @@ Matriz canónica de rutas Next.js + reglas de auth + convenciones mock. Referenc
 
 Cualquier otro email + password no vacío → success.
 
+> Los endpoints de API (arriba) van **sin** prefijo de locale y **sin** slash de página:
+> son rutas de transporte (`auth/login`), no navegación.
+
 ### Cambio MSW ↔ backend real
 
 ```bash
@@ -100,5 +131,4 @@ NEXT_PUBLIC_MOCK_API=true
 NEXT_PUBLIC_MOCK_API=false
 ```
 
-Nada más cambia — los componentes consumen `lib/api/contracts/<r>.contract.ts` con Zod, MSW solo intercepta cuando está activo.
-
+Nada más cambia — los componentes consumen los contratos Zod con MSW interceptando solo cuando está activo.

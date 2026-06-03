@@ -18,6 +18,7 @@ import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
 import { Link } from '@/lib/i18n/link';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Lock, Mail } from 'lucide-react';
@@ -93,11 +94,11 @@ export function LoginSplit() {
           return;
         }
         const params = new URLSearchParams({ challenge });
-        router.push(`/login/2fa?${params.toString()}`);
+        router.push(`${ROUTES.auth.login.twoFa()}?${params.toString()}`);
         return;
       }
       login(values.email, response.access_token, response.session_id);
-      const from = searchParams.get('from') ?? '/inicio';
+      const from = searchParams.get('from') ?? ROUTES.app.home();
       router.push(from);
       router.refresh();
     } catch (error) {
@@ -177,7 +178,7 @@ export function LoginSplit() {
             {t.topbar.no_account}
           </span>
           <Link
-            href="/register"
+            href={ROUTES.auth.signUp()}
             className="text-[14px] font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
             data-component-id="CMP-R002.C001-AUTH-RegisterLink-top"
           >
@@ -424,7 +425,7 @@ export function LoginSplit() {
               <div className="flex items-center justify-between">
                 <Checkbox label={t.card.remember} {...register('remember')} />
                 <Link
-                  href="/recovery"
+                  href={ROUTES.auth.recovery()}
                   className="text-[13px] font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
                   data-component-id="CMP-R002.C001-AUTH-ForgotLink"
                 >
@@ -451,7 +452,7 @@ export function LoginSplit() {
               <p className="mt-1 text-center text-[13px] text-[color:var(--color-text-muted)]">
                 {t.card.no_account_q}{' '}
                 <Link
-                  href="/register"
+                  href={ROUTES.auth.signUp()}
                   className="font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
                   data-component-id="CMP-R002.C001-AUTH-RegisterLink-bottom"
                 >
@@ -461,7 +462,7 @@ export function LoginSplit() {
               <p className="text-center text-[12px] text-[color:var(--color-text-faint)]">
                 {t.card.magic_link_q}{' '}
                 <Link
-                  href="/login/magic-link"
+                  href={ROUTES.auth.login.magicLink()}
                   className="underline underline-offset-4 hover:text-[color:var(--color-text-muted)]"
                   data-component-id="CMP-R002.C001-AUTH-MagicLink"
                 >

@@ -22,7 +22,6 @@ export const PATHS = {
   "auth.signUp.sso": "/auth/sign-up/sso",
   "auth.recovery": "/auth/recovery",
   "auth.recovery.confirm": "/auth/recovery/confirm",
-  "auth.logout": "/auth/logout",
   "admin.auth": "/admin/auth",
   "admin.auth.login": "/admin/auth/login",
   "admin.auth.login.twoFa": "/admin/auth/login/2fa",
@@ -93,6 +92,8 @@ export const PATHS = {
   "app.trainLink.reviews": "/train-link/reviews",
   "landing.home": "/",
   "landing.pricing": "/pricing",
+  "landing.features": "/features",
+  "landing.faq": "/faq",
   "landing.company": "/company",
   "landing.contact": "/contact",
   "landing.support": "/support",
@@ -105,7 +106,7 @@ export const PATHS = {
   "landing.legal.terms": "/legal/terms",
   "landing.legal.privacy": "/legal/privacy",
   "landing.legal.cookies": "/legal/cookies",
-  "landing.legal.rgpd": "/legal/rgpd",
+  "landing.legal.notice": "/legal/notice",
   "onboarding.welcome": "/onboarding/welcome",
   "onboarding.sports": "/onboarding/sports",
   "onboarding.level": "/onboarding/level",
@@ -143,7 +144,6 @@ export const ROUTES = {
     recovery: Object.assign((locale?: Locale) => withLocale("/auth/recovery", locale), {
         confirm: (locale?: Locale) => withLocale("/auth/recovery/confirm", locale),
       }),
-    logout: (locale?: Locale) => withLocale("/auth/logout", locale),
   },
   admin: {
     auth: Object.assign((locale?: Locale) => withLocale("/admin/auth", locale), {
@@ -229,6 +229,8 @@ export const ROUTES = {
   landing: {
     home: (locale?: Locale) => withLocale("/", locale),
     pricing: (locale?: Locale) => withLocale("/pricing", locale),
+    features: (locale?: Locale) => withLocale("/features", locale),
+    faq: (locale?: Locale) => withLocale("/faq", locale),
     company: (locale?: Locale) => withLocale("/company", locale),
     contact: (locale?: Locale) => withLocale("/contact", locale),
     support: (locale?: Locale) => withLocale("/support", locale),
@@ -241,7 +243,7 @@ export const ROUTES = {
         terms: (locale?: Locale) => withLocale("/legal/terms", locale),
         privacy: (locale?: Locale) => withLocale("/legal/privacy", locale),
         cookies: (locale?: Locale) => withLocale("/legal/cookies", locale),
-        rgpd: (locale?: Locale) => withLocale("/legal/rgpd", locale),
+        notice: (locale?: Locale) => withLocale("/legal/notice", locale),
       }),
   },
   onboarding: {
@@ -284,4 +286,4 @@ export const PROTECTED_PATHS = ["/admin/dashboard","/admin/users","/admin/audit"
 export const ADMIN_PATHS = [] as const;
 
 /** Paths del cluster de auth (consumido por middleware). */
-export const AUTH_PATHS = ["/auth/login","/auth/login/2fa","/auth/login/2fa/recovery","/auth/login/sso","/auth/login/magic-link","/auth/sign-up","/auth/sign-up/verify","/auth/sign-up/welcome","/auth/sign-up/sso","/auth/recovery","/auth/recovery/confirm","/auth/logout"] as const;
+export const AUTH_PATHS = ["/auth/login","/auth/login/2fa","/auth/login/2fa/recovery","/auth/login/sso","/auth/login/magic-link","/auth/sign-up","/auth/sign-up/verify","/auth/sign-up/welcome","/auth/sign-up/sso","/auth/recovery","/auth/recovery/confirm"] as const;

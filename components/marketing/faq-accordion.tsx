@@ -1,6 +1,7 @@
 'use client';
 
 import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqCategory, type FaqItem } from '@/lib/data/faq';
+import { ROUTES } from '@/lib/routes/gen';
 import { useMemo, useState } from 'react';
 
 // CMP-R001.C004-LND-FAQ* — réplica fiel del Figma 8454:18.
@@ -202,7 +203,7 @@ export function FaqContactCta() {
         </p>
       </div>
       <a
-        href="/contact"
+        href={ROUTES.landing.contact()}
         className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
       >
         Contactar soporte

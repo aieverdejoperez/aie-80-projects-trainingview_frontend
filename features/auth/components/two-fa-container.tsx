@@ -1,11 +1,12 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // TwoFaContainer — wiring de /login/2fa (TOTP).
 //
 // Lee `challenge` desde query string (lo deja el login cuando requires_2fa).
 // En éxito: login store + push /inicio. En error: mensaje + decrementa intentos.
 //
 // TV-170 — Fase 2A migración UI auth.
-
-'use client';
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -49,7 +50,7 @@ export function TwoFaContainer() {
       const sessionId = response.session_id ?? response.sessionId ?? null;
       login(response.user.email, accessToken, sessionId);
       track('auth.2fa.verify', {});
-      router.push('/inicio');
+      router.push(ROUTES.app.home());
       router.refresh();
     },
     onError: () => {

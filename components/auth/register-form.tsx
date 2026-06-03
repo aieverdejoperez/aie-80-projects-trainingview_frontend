@@ -18,6 +18,7 @@ import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
 import { Link } from '@/lib/i18n/link';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -36,7 +37,7 @@ export function RegisterForm() {
 
   useEffect(() => {
     // If user lands on /register/form without selecting a role, redirect back.
-    if (!role) router.replace('/register');
+    if (!role) router.replace(ROUTES.auth.signUp());
   }, [role, router]);
 
   const {
@@ -67,7 +68,7 @@ export function RegisterForm() {
         user_id: response.user_id,
         verification_code: response.verification_code,
       });
-      router.push('/register/verify');
+      router.push(ROUTES.auth.signUp.verify());
     } catch (error) {
       const apiError = await normalizeApiError(error);
 
@@ -242,7 +243,7 @@ export function RegisterForm() {
             <>
               Acepto los{' '}
               <Link
-                href="/legal/terms"
+                href={ROUTES.landing.legal.terms()}
                 className="font-medium text-[color:var(--color-primary)] hover:underline"
                 target="_blank"
               >
@@ -257,7 +258,7 @@ export function RegisterForm() {
             <>
               He leído la{' '}
               <Link
-                href="/legal/privacy"
+                href={ROUTES.landing.legal.privacy()}
                 className="font-medium text-[color:var(--color-primary)] hover:underline"
                 target="_blank"
               >
@@ -285,7 +286,10 @@ export function RegisterForm() {
 
       <p className="text-center text-[13px] text-[color:var(--color-text-muted)]">
         ¿Ya tienes cuenta?{' '}
-        <Link href="/login" className="font-semibold text-[color:var(--color-primary)]">
+        <Link
+          href={ROUTES.auth.login()}
+          className="font-semibold text-[color:var(--color-primary)]"
+        >
           Inicia sesión
         </Link>
       </p>

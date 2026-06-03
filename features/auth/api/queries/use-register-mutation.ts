@@ -1,7 +1,7 @@
+'use client';
+
 // useRegisterMutation — wrap del contract `registerRequest`.
 // El side effect (login store + push verify) vive en el container.
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

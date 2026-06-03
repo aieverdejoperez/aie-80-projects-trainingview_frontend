@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // RegisterVerifyContainer — wiring de /register/verify (paso 2 wizard registro).
 //
 // Lee email del register store; valida OTP 6 dígitos; en éxito hace login y
@@ -6,7 +9,6 @@
 //
 // TV-178 (split inicial) + branding v2 (2026-06-02).
 
-'use client';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useState } from 'react';
 
@@ -32,14 +34,14 @@ export function RegisterVerifyContainer() {
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
 
   useEffect(() => {
-    if (!email) router.replace('/register');
+    if (!email) router.replace(ROUTES.auth.signUp());
   }, [email, router]);
 
   const verifyMutation = useVerifyEmailMutation({
     onSuccess: (response) => {
       if (!email) return;
       login(email, response.access_token, response.session_id);
-      router.push('/register/welcome');
+      router.push(ROUTES.auth.signUp.welcome());
     },
     onError: async (err) => {
       const apiError = await normalizeApiError(err);

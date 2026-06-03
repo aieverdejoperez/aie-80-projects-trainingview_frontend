@@ -1,7 +1,7 @@
+'use client';
+
 // useRecoveryConfirmMutation — wrap del contract `recoveryConfirmRequest`.
 // El container mapea errores 4xx ('invalid_recovery_secret') a UI legible.
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

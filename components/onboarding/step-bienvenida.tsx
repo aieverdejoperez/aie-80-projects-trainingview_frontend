@@ -7,6 +7,7 @@ import { Link } from '@/lib/i18n/link';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { ArrowRight, BarChart3, Brain, Cable, Sparkles, Users } from 'lucide-react';
 import { useState } from 'react';
@@ -35,7 +36,7 @@ export function StepBienvenida() {
   function handleStart() {
     setSubmitting(true);
     goTo('perfil');
-    router.push('/onboarding/perfil');
+    router.push(ROUTES.onboarding.profile());
   }
 
   return (
@@ -105,7 +106,7 @@ export function StepBienvenida() {
           )}
         </button>
         <Link
-          href="/inicio?onboarding_skipped=1"
+          href={`${ROUTES.app.home()}?onboarding_skipped=1`}
           className="text-[13px] font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         >
           {t.shell.later_settings}

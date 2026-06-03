@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-05-31. Responsive 2026-06-01.
 // Rediseño fiel a Figma R002.C001 (Login-Default-Empty) — 2026-06-02.
 // Consume var(--brand-v2-*). No mezclar con tokens legacy.
@@ -23,8 +26,6 @@
 // Sistema plano: cero shadows. Radius pill universal (inputs + buttons + socials).
 //
 // Parte del piloto TV-531 del refactor TV-526 (split view/container).
-
-'use client';
 
 import { Link } from '@/lib/i18n/link';
 import { Eye, EyeOff, Lock, Zap } from 'lucide-react';
@@ -287,7 +288,7 @@ export function LoginView(props: LoginViewProps) {
                 </Label>
               </div>
               <Link
-                href="/recovery"
+                href={ROUTES.auth.recovery()}
                 className="shrink-0 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
               >
                 ¿Olvidaste tu contraseña?
@@ -320,7 +321,7 @@ export function LoginView(props: LoginViewProps) {
 
             {/* Enlace mágico — solo móvil (Figma 9405): alternativa sin contraseña */}
             <Link
-              href="/login/magic-link"
+              href={ROUTES.auth.login.magicLink()}
               className="self-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] font-[number:var(--brand-v2-text-button-label-weight)] text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline lg:hidden"
             >
               Entrar con enlace mágico
@@ -334,7 +335,7 @@ export function LoginView(props: LoginViewProps) {
           <p className="text-center font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
             ¿No tienes cuenta?{' '}
             <Link
-              href="/register"
+              href={ROUTES.auth.signUp()}
               className="font-[number:var(--brand-v2-text-wordmark-weight)] text-[var(--brand-v2-color-text-primary)] hover:underline"
             >
               Regístrate

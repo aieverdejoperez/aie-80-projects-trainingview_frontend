@@ -1,10 +1,10 @@
+'use client';
+
 // Input — text-entry primitive.
 //
 // Spec: shared/design/DESIGN.md §2.2.
 // Three sizes, three states, optional icon slots, accessible by default.
 // Integrates with FormField (composite) which feeds it the `id` + ARIA wiring.
-
-'use client';
 
 import { type VariantProps, cva } from 'class-variance-authority';
 import * as React from 'react';

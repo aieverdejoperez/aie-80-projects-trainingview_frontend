@@ -8,6 +8,7 @@ import {
   REJECT_ALL_CONSENT,
 } from '@/lib/data/cookies';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 import { useEffect, useState } from 'react';
 
 // CMP-LND-CookieBanner — réplica fiel del Figma 8454:26 (default) + 8454:30 (expanded modal).
@@ -92,7 +93,7 @@ export function CookieBanner() {
             <p className="text-[12px] text-[var(--color-text)]">
               Ni tracking, ni analítica con cookies. Plausible Analytics sin cookies.{' '}
               <Link
-                href="/legal/cookies"
+                href={ROUTES.landing.legal.cookies()}
                 className="text-[var(--color-training)] underline underline-offset-2 hover:text-[var(--color-training)]"
               >
                 Lee nuestra política
@@ -116,7 +117,7 @@ export function CookieBanner() {
               Personalizar
             </button>
             <Link
-              href="/legal/cookies"
+              href={ROUTES.landing.legal.cookies()}
               className="flex h-[40px] w-[120px] items-center justify-center rounded-[var(--radius-md)] text-[13px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Más info →
@@ -233,7 +234,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
 
         <div className="mt-[24px] flex items-center justify-between">
           <Link
-            href="/legal/cookies"
+            href={ROUTES.landing.legal.cookies()}
             className="text-[12px] font-semibold text-[var(--color-primary)] hover:underline"
           >
             Política cookies →

@@ -1,11 +1,12 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // TwoFaRecoveryContainer — wiring de /login/2fa/recovery.
 //
 // Lee `challenge` desde query string. Valida formato local del código.
 // En éxito: login store + push /inicio. Mapeo de errores backend a UI.
 //
 // TV-172 — Fase 2A migración UI auth.
-
-'use client';
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -56,7 +57,7 @@ export function TwoFaRecoveryContainer() {
       const sessionId = response.session_id ?? response.sessionId ?? null;
       login(response.user.email, accessToken, sessionId);
       track('auth.2fa.recovery', {});
-      router.push('/inicio');
+      router.push(ROUTES.app.home());
       router.refresh();
     },
     onError: async (err) => {

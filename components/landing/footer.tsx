@@ -1,5 +1,6 @@
 import { Logo } from '@/components/ui/logo';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 
 // CMP-R001.C001-LND-Footer — réplica fiel del Figma 8454:6 / 8458:228.
 // h=460 · bg deep navy #142452 · pt-64 pb-32 px-80.
@@ -11,33 +12,33 @@ const COLS = [
     title: 'PRODUCTO',
     links: [
       { label: 'Funcionalidades', href: '/#producto' },
-      { label: 'Pricing', href: '/pricing' },
-      { label: 'Para deportistas', href: '/register?intent=athlete' },
-      { label: 'Para entrenadores', href: '/register?intent=coach' },
-      { label: 'Para clubs', href: '/contact?intent=club' },
+      { label: 'Pricing', href: ROUTES.landing.pricing() },
+      { label: 'Para deportistas', href: `${ROUTES.auth.signUp()}?intent=athlete` },
+      { label: 'Para entrenadores', href: `${ROUTES.auth.signUp()}?intent=coach` },
+      { label: 'Para clubs', href: `${ROUTES.landing.contact()}?intent=club` },
       { label: 'Integraciones', href: '/#deportes' },
     ],
   },
   {
     title: 'EMPRESA',
     links: [
-      { label: 'Sobre nosotros', href: '/empresa' },
-      { label: 'Equipo', href: '/empresa#equipo' },
-      { label: 'Carreras', href: '/carreras' },
-      { label: 'Casos de éxito', href: '/casos' },
-      { label: 'Press kit', href: '/press' },
-      { label: 'Contacto', href: '/contact' },
+      { label: 'Sobre nosotros', href: ROUTES.landing.company() },
+      { label: 'Equipo', href: `${ROUTES.landing.company()}#equipo` },
+      { label: 'Carreras', href: ROUTES.landing.careers() },
+      { label: 'Casos de éxito', href: ROUTES.landing.cases() },
+      { label: 'Press kit', href: ROUTES.landing.press() },
+      { label: 'Contacto', href: ROUTES.landing.contact() },
     ],
   },
   {
     title: 'LEGAL & SOPORTE',
     links: [
-      { label: 'Centro de ayuda', href: '/soporte' },
-      { label: 'Blog', href: '/blog' },
-      { label: 'Términos', href: '/legal/terms' },
-      { label: 'Privacidad', href: '/legal/privacy' },
-      { label: 'Cookies', href: '/legal/cookies' },
-      { label: 'Aviso legal', href: '/legal/notice' },
+      { label: 'Centro de ayuda', href: ROUTES.landing.support() },
+      { label: 'Blog', href: ROUTES.landing.blog() },
+      { label: 'Términos', href: ROUTES.landing.legal.terms() },
+      { label: 'Privacidad', href: ROUTES.landing.legal.privacy() },
+      { label: 'Cookies', href: ROUTES.landing.legal.cookies() },
+      { label: 'Aviso legal', href: ROUTES.landing.legal.notice() },
     ],
   },
 ];

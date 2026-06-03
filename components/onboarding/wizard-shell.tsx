@@ -14,6 +14,7 @@ import {
   prevStepOf,
   useOnboardingStore,
 } from '@/lib/onboarding/onboarding-store';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -29,15 +30,15 @@ import { SkipStepWarningModal } from './skip-step-warning-modal';
 // Skills aplicadas: /ui-ux-pro-max + /frontend-design + /frontend-ui-ux + /ui-ux-designer
 // + /brand-guidelines + /multi-agent-task-orchestrator + /multi-agent-brainstorming.
 
-export type StepRoute = `/onboarding/${OnboardingStep}`;
-
-const STEP_ROUTE: Record<OnboardingStep, StepRoute> = {
-  bienvenida: '/onboarding/bienvenida',
-  perfil: '/onboarding/perfil',
-  deportes: '/onboarding/deportes',
-  nivel: '/onboarding/nivel',
-  objetivos: '/onboarding/objetivos',
-  preferencias: '/onboarding/preferencias',
+// El step-id (OnboardingStep) es identificador interno en español; el slug de la
+// URL es inglés y sale del registro (routing-002). Mapeo id→builder, desacoplado.
+const STEP_ROUTE: Record<OnboardingStep, string> = {
+  bienvenida: ROUTES.onboarding.welcome(),
+  perfil: ROUTES.onboarding.profile(),
+  deportes: ROUTES.onboarding.sports(),
+  nivel: ROUTES.onboarding.level(),
+  objetivos: ROUTES.onboarding.goals(),
+  preferencias: ROUTES.onboarding.preferences(),
 };
 
 interface WizardShellProps {

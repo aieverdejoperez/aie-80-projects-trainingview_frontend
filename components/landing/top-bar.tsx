@@ -2,6 +2,7 @@
 
 import { Logo } from '@/components/ui/logo';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 import { useState } from 'react';
 
 // CMP-R001.C001-LND-TopBar — réplica fiel del frame Figma 8454:6 / 8458:2 LandingHeader.
@@ -10,10 +11,10 @@ import { useState } from 'react';
 
 const NAV_LINKS = [
   { label: 'Producto', href: '/#producto' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'Empresa', href: '/empresa' },
-  { label: 'Soporte', href: '/soporte' },
-  { label: 'Blog', href: '/blog' },
+  { label: 'Pricing', href: ROUTES.landing.pricing() },
+  { label: 'Empresa', href: ROUTES.landing.company() },
+  { label: 'Soporte', href: ROUTES.landing.support() },
+  { label: 'Blog', href: ROUTES.landing.blog() },
 ];
 
 const LANGS = [
@@ -99,13 +100,13 @@ export function TopBar() {
         </div>
 
         <Link
-          href="/login"
+          href={ROUTES.auth.login()}
           className="flex h-[48px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-[24px] text-[15px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Iniciar sesión
         </Link>
         <Link
-          href="/register"
+          href={ROUTES.auth.signUp()}
           className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Empieza gratis

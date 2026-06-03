@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 describe('localizedHref', () => {
   it('añade prefijo de locale a una ruta', () => {
     expect(localizedHref('/planning', 'es')).toBe('/es/planning');
-    expect(localizedHref('/login', 'en')).toBe('/en/login');
+    expect(localizedHref('/auth/login', 'en')).toBe('/en/auth/login');
   });
 
   it('raíz queda como /<locale> sin barra final', () => {
@@ -13,6 +13,6 @@ describe('localizedHref', () => {
   });
 
   it('normaliza rutas sin barra inicial', () => {
-    expect(localizedHref('planning/calendario', 'es')).toBe('/es/planning/calendario');
+    expect(localizedHref('planning/calendar', 'es')).toBe('/es/planning/calendar');
   });
 });

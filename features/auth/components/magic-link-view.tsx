@@ -1,10 +1,11 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Hero fiel a Figma 9011-163 (panel izquierdo
 // light gray + badge SECURE ACCESS + display "ACCESO RÁPIDO. SIN CONTRASEÑAS."
 // + brand footer). Panel derecho: StatusColumn (9690-692) sin cambios.
 //
 // MagicLinkView — presentación pura. NO importa `api/` (regla B8). Parte de TV-547.
-
-'use client';
 
 import { Link } from '@/lib/i18n/link';
 import { Inbox, KeyRound, Mail, ShieldCheck, Zap } from 'lucide-react';
@@ -251,14 +252,14 @@ function FormState(props: FormStateProps) {
 
       {/* Botón secundario: prefiero contraseña */}
       <Link
-        href="/login"
+        href={ROUTES.auth.login()}
         className={`flex w-full items-center justify-center ${buttonV2SecondaryClassName}`}
       >
         Prefiero mi contraseña
       </Link>
 
       <Link
-        href="/register"
+        href={ROUTES.auth.signUp()}
         className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-checkbox-label-size)] font-[number:var(--brand-v2-text-button-label-weight)] text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
       >
         Crear cuenta nueva
@@ -324,7 +325,7 @@ function SentState(props: SentStateProps) {
       </Button>
 
       <Link
-        href="/login"
+        href={ROUTES.auth.login()}
         className={`flex w-full items-center justify-center ${buttonV2SecondaryClassName}`}
       >
         Prefiero mi contraseña

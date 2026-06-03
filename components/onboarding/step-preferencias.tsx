@@ -13,6 +13,7 @@ import { normalizeApiError } from '@/lib/api/api-error';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Apple, Cable, Check, ChevronRight, Heart, ShieldCheck, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -97,7 +98,7 @@ export function StepPreferencias() {
     setErrorMessage(null);
     try {
       // Mock OAuth — backend real abriría popup. Aquí simulamos delay 800ms.
-      await startIntegrationOAuth({ provider, return_to: '/onboarding/preferencias' });
+      await startIntegrationOAuth({ provider, return_to: ROUTES.onboarding.preferences() });
       await new Promise((r) => setTimeout(r, 700));
       const next = { ...integrations, [provider]: 'connected' as IntegrationStatus };
       setIntegrations(next);
@@ -146,7 +147,7 @@ export function StepPreferencias() {
       // Último paso del wizard → POST /onboarding/complete y redirect a Dashboard.
       // RN-01-041: tras completar onboarding, push a /inicio con flag de bienvenida tour.
       const result = await completeOnboarding();
-      const target = result.redirect_to ?? '/inicio';
+      const target = result.redirect_to ?? ROUTES.app.home();
       resetOnboarding();
       router.push(`${target}?onboarding_completed=1`);
       router.refresh();

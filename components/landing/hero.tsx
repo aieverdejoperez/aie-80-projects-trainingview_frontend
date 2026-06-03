@@ -1,4 +1,5 @@
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 
 // CMP-R001.C001-LND-Hero — réplica fiel del Figma 8454:6 / 8458:18.
 // h=680 · bg #fbfbf9 · py-96 px-80 · gap-64.
@@ -44,13 +45,13 @@ function HeroLeft() {
 
       <div className="flex items-start gap-[12px]">
         <Link
-          href="/register"
+          href={ROUTES.auth.signUp()}
           className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Empieza gratis →
         </Link>
         <Link
-          href="/contact?intent=demo"
+          href={`${ROUTES.landing.contact()}?intent=demo`}
           className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-[24px] text-[15px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Solicita una demo

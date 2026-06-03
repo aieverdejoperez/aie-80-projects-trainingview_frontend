@@ -1,11 +1,11 @@
+'use client';
+
 // LogoutToast — banner discreto en /?logout=1 confirmando cierre de sesión.
 //
 // Se monta como sibling del Hero. Lee searchParams, se auto-oculta tras 5s,
 // elimina el query param del URL para que el banner no reaparezca al recargar.
 //
 // TV-129 — Landing pública post-logout.
-
-'use client';
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { CheckCircle2, X } from 'lucide-react';

@@ -1,7 +1,7 @@
+'use client';
+
 // useResendVerificationMutation — wrap del contract `resendVerificationRequest` en TanStack.
 // El cooldown timer + side effects viven en el container.
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

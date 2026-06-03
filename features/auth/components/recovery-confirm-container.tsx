@@ -1,9 +1,10 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // RecoveryConfirmContainer — wiring de /recovery/confirm (paso 2).
 // Pre-rellena email desde query string. Maps backend error codes a UI legible.
 //
 // TV-548 — Fase 2A migración UI auth.
-
-'use client';
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -42,7 +43,7 @@ export function RecoveryConfirmContainer() {
   const mutation = useRecoveryConfirmMutation({
     onSuccess: () => {
       track('auth.password.change', {});
-      router.push('/login');
+      router.push(ROUTES.auth.login());
       router.refresh();
     },
     onError: async (err) => {

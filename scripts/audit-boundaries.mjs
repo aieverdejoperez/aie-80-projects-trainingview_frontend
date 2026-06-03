@@ -12,6 +12,10 @@
 //   B7 hex color literals outside shared/design/ (excludes tests + theme defs)
 //   B8 *-view.tsx files MUST NOT import from any api/ path
 //      — view layer is pure presentation, data wiring belongs in *-container.tsx
+//   B9 NO literal product nav paths ('/home', '/auth/login', '/inicio', …) in
+//      JSX/router code — every URL comes from ROUTES builders (lib/routes/gen.ts),
+//      the registry is the SSoT (routing-002). Catches both EN canonical and ES
+//      legacy slugs. Data layer (features/*/api/**) and admin are exempt.
 //
 // Usage: node scripts/audit-boundaries.mjs
 
@@ -20,6 +24,48 @@ import { join, relative } from 'node:path';
 import { cwd, exit } from 'node:process';
 
 const ROOT = cwd();
+
+// --- B9 setup: segmentos prohibidos como literal de path -------------------
+// Canónicos derivados del registro generado (sync automático con config.ts) +
+// legacy en español/plano que NUNCA deben reaparecer (regresión routing-002).
+let CANON_SEGMENTS = new Set();
+try {
+  const routesJson = JSON.parse(readFileSync(join(ROOT, 'lib/routes/routes.json'), 'utf8'));
+  CANON_SEGMENTS = new Set(
+    Object.values(routesJson.paths)
+      .map((p) => String(p).split('/')[1])
+      .filter(Boolean),
+  );
+  // El área admin migra en su propia fase (FASE 2D del plan SDD). Hasta entonces
+  // sus literales /admin/* no se enforce aquí — su propio guard llegará con ella.
+  CANON_SEGMENTS.delete('admin');
+} catch {
+  // sin routes.json el guard de canónicos se desactiva; los legacy siguen activos.
+}
+const LEGACY_SEGMENTS = [
+  'inicio',
+  'mensajes',
+  'negocio',
+  'empresa',
+  'soporte',
+  'casos',
+  'carreras',
+  'login',
+  'register',
+  'recovery',
+  'sesiones',
+  'temporadas',
+  'actividades',
+  'biblioteca',
+];
+const BANNED_SEGMENTS = [...new Set([...CANON_SEGMENTS, ...LEGACY_SEGMENTS])].sort(
+  (a, b) => b.length - a.length,
+);
+// quote/backtick + /seg con boundary (no parte de una palabra mayor).
+const PATH_LITERAL_RE = new RegExp(`['"\`]/(${BANNED_SEGMENTS.join('|')})(?![A-Za-z0-9-])`);
+// Superficie donde puede aparecer navegación: UI + libs + mocks/contracts.
+// Se excluye lib/routes/ (el propio registro) dentro de scanNav.
+const NAV_DIRS = ['app', 'features', 'shared', 'components', 'lib'];
 
 // CLI: `--scope=new` scans only the new architecture surface (features/, shared/, app/),
 // which MUST be clean. `--scope=all` (default) scans legacy too — useful for tracking
@@ -244,6 +290,36 @@ function scan(file) {
   }
 }
 
+// B9 — literal de path de navegación. Pasada propia sobre la superficie de UI
+// (NAV_DIRS), independiente del scope, porque la navegación vive repartida entre
+// app/, features/, shared/ y components/. Exenta el data layer (features/*/api/**)
+// y el área admin (migra en su propia fase; los literales /admin/* se permiten
+// temporalmente igual que el set legacy de B6).
+function scanNav(file) {
+  const rel = relative(ROOT, file).replace(/\\/g, '/');
+  if (/\.(test|spec)\.[tj]sx?$/.test(rel)) return;
+  if (rel.startsWith('lib/routes/')) return; // el propio registro
+  if (rel.startsWith('components/admin/') || rel.includes('/admin/')) return;
+  // NOTA: api/ (contracts/mocks/queries) SÍ se escanea. Los endpoints van sin
+  // slash inicial ('auth/login') y no matchean; los literales de PÁGINA con slash
+  // (redirect_url: '/settings/...') sí deben usar builders.
+  const text = readFileSync(file, 'utf8');
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    // ignora comentarios de línea para no falsear sobre docs/ejemplos.
+    const code = lines[i].replace(/\/\/.*$/, '');
+    if (PATH_LITERAL_RE.test(code)) {
+      const seg = code.match(PATH_LITERAL_RE)?.[1];
+      record(
+        'B9',
+        file,
+        i + 1,
+        `literal de path '/${seg}…' — usa un builder de ROUTES (@/lib/routes/gen). El registro es el SSoT (routing-002).`,
+      );
+    }
+  }
+}
+
 for (const dir of SCAN_DIRS) {
   const full = join(ROOT, dir);
   try {
@@ -252,6 +328,16 @@ for (const dir of SCAN_DIRS) {
     continue;
   }
   for (const file of walk(full)) scan(file);
+}
+
+for (const dir of NAV_DIRS) {
+  const full = join(ROOT, dir);
+  try {
+    statSync(full);
+  } catch {
+    continue;
+  }
+  for (const file of walk(full)) scanNav(file);
 }
 
 if (violations.length === 0) {

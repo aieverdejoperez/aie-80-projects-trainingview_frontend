@@ -1,9 +1,9 @@
+'use client';
+
 // useTwoFaVerifyMutation — wrap del contract `twoFaVerifyRequest` en TanStack useMutation.
 //
 // El side effect (auth store login, router push /inicio, mapeo intentos)
 // vive en el container `two-fa-container.tsx`. Hook puro: solo network + state.
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

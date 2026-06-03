@@ -2,6 +2,7 @@ import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { PILLARS, TEAM } from '@/lib/data/company';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 
 // PAGE-R001.C015-empresa-about — réplica fiel del Figma 8454:62.
 
@@ -109,13 +110,13 @@ export default function EmpresaPage() {
           </h2>
           <div className="flex items-center gap-[12px]">
             <Link
-              href="/empresa/carreras"
+              href={ROUTES.landing.careers()}
               className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Ver vacantes
             </Link>
             <Link
-              href="/contact"
+              href={ROUTES.landing.contact()}
               className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-[15px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Contacta

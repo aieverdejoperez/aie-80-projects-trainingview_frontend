@@ -13,6 +13,18 @@ export const SITEMAP_ENTRIES = [
     "changeFreq": "monthly"
   },
   {
+    "key": "landing.features",
+    "path": "/features",
+    "priority": 0.9,
+    "changeFreq": "monthly"
+  },
+  {
+    "key": "landing.faq",
+    "path": "/faq",
+    "priority": 0.5,
+    "changeFreq": "monthly"
+  },
+  {
     "key": "landing.company",
     "path": "/company",
     "priority": 0.5,
@@ -79,8 +91,8 @@ export const SITEMAP_ENTRIES = [
     "changeFreq": "yearly"
   },
   {
-    "key": "landing.legal.rgpd",
-    "path": "/legal/rgpd",
+    "key": "landing.legal.notice",
+    "path": "/legal/notice",
     "priority": 0.5,
     "changeFreq": "yearly"
   }

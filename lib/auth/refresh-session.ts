@@ -1,4 +1,5 @@
 import { getApiBaseUrl } from '@/lib/api/base-url';
+import { ROUTES } from '@/lib/routes/gen';
 import { setAccessToken } from './session';
 import { useAuthStore } from './store';
 
@@ -46,7 +47,9 @@ async function refreshSessionInternal(): Promise<boolean> {
   if (!response.ok) {
     useAuthStore.getState().logout();
     clearBackofficeSessionCookies();
-    const loginPath = window.location.pathname.startsWith('/admin') ? '/admin/login' : '/login';
+    const loginPath = window.location.pathname.startsWith('/admin')
+      ? '/admin/login'
+      : ROUTES.auth.login();
     const loginUrl = new URL(loginPath, window.location.origin);
     const from = `${window.location.pathname}${window.location.search}`;
     if (from !== loginPath) {
@@ -62,7 +65,7 @@ async function refreshSessionInternal(): Promise<boolean> {
     useAuthStore.getState().logout();
     clearBackofficeSessionCookies();
     window.location.assign(
-      window.location.pathname.startsWith('/admin') ? '/admin/login' : '/login',
+      window.location.pathname.startsWith('/admin') ? '/admin/login' : ROUTES.auth.login(),
     );
     return false;
   }

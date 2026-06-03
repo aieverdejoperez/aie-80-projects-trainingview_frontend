@@ -1,5 +1,6 @@
 import type { LegalDoc } from '@/lib/data/legal';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 
 // CMP-LND-LegalLayout — réplica fiel layout C024-C027 legal docs.
 // Hero (titulo + version-chip) + body 2 cols (TOC sticky + main sections) + contact CTA.
@@ -16,7 +17,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
             Inicio
           </Link>
           <span aria-hidden="true"> › </span>
-          <Link href="/legal/notice" className="hover:text-[var(--color-primary)]">
+          <Link href={ROUTES.landing.legal.notice()} className="hover:text-[var(--color-primary)]">
             Legal
           </Link>
           <span aria-hidden="true"> › </span>
@@ -104,7 +105,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
           </p>
         </div>
         <Link
-          href="/contact"
+          href={ROUTES.landing.contact()}
           className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[14px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Contactar

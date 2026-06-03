@@ -1,10 +1,10 @@
+'use client';
+
 // useLogoutMutation — wrap del contract `logoutRequest`.
 //
 // Idempotente: si el refresh-token ya está revocado o la sesión no existe,
 // el handler en el container debe completar el flow igual (cookie clear +
 // redirect). Por eso la mutation absorbe el error pero el container lo ignora.
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

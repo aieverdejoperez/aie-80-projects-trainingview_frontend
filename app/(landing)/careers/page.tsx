@@ -4,6 +4,7 @@ import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { JOBS, JOB_AREAS } from '@/lib/data/company';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 import { useMemo, useState } from 'react';
 
 // PAGE-R001.C016-carreras-list — réplica fiel del Figma 8454:66.
@@ -78,7 +79,7 @@ export default function CarrerasPage() {
             {filtered.map((j) => (
               <li key={j.slug} data-component-id="CMP-LND-JobCard">
                 <Link
-                  href={`/empresa/carreras/${j.slug}`}
+                  href={`${ROUTES.landing.careers()}/${j.slug}`}
                   className="flex items-center justify-between gap-[24px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 >
                   <div className="flex flex-1 flex-col gap-[8px]">

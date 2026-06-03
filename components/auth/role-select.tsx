@@ -4,6 +4,7 @@ import type { UserRole } from '@/features/auth/api/contracts';
 import { useRegisterStore } from '@/lib/auth/register-store';
 import { Link } from '@/lib/i18n/link';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Briefcase, Building2, User } from 'lucide-react';
 
@@ -43,7 +44,7 @@ export function RoleSelect() {
 
   function choose(next: UserRole) {
     setRole(next);
-    router.push('/register/form');
+    router.push(ROUTES.auth.signUp());
   }
 
   return (
@@ -89,7 +90,10 @@ export function RoleSelect() {
 
       <p className="mt-2 text-center text-[13px] text-[color:var(--color-text-muted)]">
         ¿Ya tienes cuenta?{' '}
-        <Link href="/login" className="font-semibold text-[color:var(--color-primary)]">
+        <Link
+          href={ROUTES.auth.login()}
+          className="font-semibold text-[color:var(--color-primary)]"
+        >
           Inicia sesión
         </Link>
       </p>

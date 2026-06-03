@@ -1,8 +1,8 @@
+'use client';
+
 // useRecoveryRequestMutation — wrap del contract `recoveryRequestRequest`.
 // Anti-enum: backend siempre devuelve 200, así que el container redirige
 // directamente a /recovery/confirm sin distinguir "email existe / no existe".
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
 // Consume var(--brand-v2-*). Mismo patron que login/register/recovery views.
 //
@@ -9,8 +12,6 @@
 // Layout responsive (un solo CSS): mobile stack vertical, lg split-hero 50/50.
 //
 // Parte de TV-170 (split inicial) + branding v2 (2026-06-02).
-
-'use client';
 
 import { Link } from '@/lib/i18n/link';
 
@@ -147,13 +148,13 @@ export function TwoFaView(props: TwoFaViewProps) {
 
             <div className="flex flex-col gap-1 text-center">
               <Link
-                href="/login/2fa/recovery"
+                href={ROUTES.auth.login.twoFa.recovery()}
                 className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
               >
                 Usar código de recuperación
               </Link>
               <Link
-                href="/login"
+                href={ROUTES.auth.login()}
                 className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)] hover:text-[var(--brand-v2-color-text-primary)]"
               >
                 Cancelar

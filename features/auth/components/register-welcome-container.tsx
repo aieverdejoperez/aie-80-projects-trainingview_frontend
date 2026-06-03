@@ -1,11 +1,12 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // RegisterWelcomeContainer — wiring de /register/welcome (paso 3 wizard registro).
 //
 // Lee email + username del register store; selecciona initial_intent;
 // navega a /onboarding/bienvenida. View incluye su propio shell v2.
 //
 // RN-A-000: solo persiste users.initial_intent, no asigna role.
-
-'use client';
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useState } from 'react';
@@ -27,7 +28,7 @@ export function RegisterWelcomeContainer() {
 
   useEffect(() => {
     // Si llega aquí sin email del store, hubo refresh — vuelve a Step 1.
-    if (!email) router.replace('/register');
+    if (!email) router.replace(ROUTES.auth.signUp());
   }, [email, router]);
 
   function persistAndContinue(intent: AuthInitialIntent | null) {
@@ -37,7 +38,7 @@ export function RegisterWelcomeContainer() {
     // Cookie auth ya seteada en Step 2. R004 onboarding atleta — primer paso obligatorio.
     // CRITICO: navegar PRIMERO y luego limpiar el store (si reseteamos antes, el
     // useEffect detecta `!email` y dispara router.replace, que termina en /inicio).
-    router.push('/onboarding/bienvenida');
+    router.push(ROUTES.onboarding.welcome());
     router.refresh();
   }
 

@@ -1,3 +1,5 @@
+'use client';
+
 // Button — canonical interactive primitive.
 //
 // Spec: shared/design/DESIGN.md §2.1.
@@ -10,8 +12,6 @@
 //   3. Analytics — `eventId` is required; click emits a typed event with the
 //      Button's variant + size as default props, merged with caller-provided
 //      `eventProps`.
-
-'use client';
 
 import { Slot } from '@radix-ui/react-slot';
 import { type VariantProps, cva } from 'class-variance-authority';

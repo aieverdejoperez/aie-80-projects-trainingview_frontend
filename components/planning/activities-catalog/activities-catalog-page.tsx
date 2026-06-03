@@ -1,5 +1,6 @@
 'use client';
 
+import { ROUTES } from '@/lib/routes/gen';
 // R011 Calendar — catálogo completo de actividades. Página /planning/actividades.
 // Estructura: hero header con búsqueda + nav lateral de categorías (sticky) +
 // listado de actividades por categoría en grid responsive. Pulsando una
@@ -42,8 +43,8 @@ export function ActivitiesCatalogPage() {
   const returnDate = searchParams.get('date') ?? undefined;
   const cameFromCalendar = searchParams.get('from') === 'calendar';
   const calendarHref = returnDate
-    ? `/planning/calendario?date=${encodeURIComponent(returnDate)}`
-    : '/planning/calendario';
+    ? `${ROUTES.app.planning.calendar()}?date=${encodeURIComponent(returnDate)}`
+    : ROUTES.app.planning.calendar();
 
   const normalizedQuery = query.trim().toLowerCase();
   const totalCount = CATALOG_ACTIVITIES.length;
@@ -309,7 +310,7 @@ function ActivityCard({
   if (returnDate) query.date = returnDate;
   return (
     <Link
-      href={{ pathname: '/planning/calendario', query }}
+      href={{ pathname: ROUTES.app.planning.calendar(), query }}
       data-component-id={`CMP-R011.C002-ACT-Card-${activity.id}`}
       className="group flex h-11 items-stretch gap-2 overflow-hidden rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1 pl-1 pr-2.5 transition outline-none hover:-translate-y-px hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
       style={{ borderLeftColor: accent, borderLeftWidth: 2 }}

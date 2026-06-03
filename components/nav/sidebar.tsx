@@ -11,6 +11,7 @@ import {
   type NavLeaf,
   type NavSection,
 } from '@/lib/nav/config';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -73,7 +74,7 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
         if (it.children && it.children.some((c) => pathname.startsWith(c.route))) out.push(it.id);
       }
     }
-    if (out.length === 0 && pathname === '/inicio') out.push('planning');
+    if (out.length === 0 && pathname.endsWith(ROUTES.app.home())) out.push('planning');
     return out;
   }, [pathname]);
 

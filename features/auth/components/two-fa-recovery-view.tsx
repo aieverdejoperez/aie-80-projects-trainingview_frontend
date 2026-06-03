@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
 // Consume var(--brand-v2-*). Mismo patron que login/register/recovery/2fa views.
 //
@@ -8,8 +11,6 @@
 // NO importa `api/` (regla B8).
 //
 // Parte de TV-172 (split inicial) + branding v2 (2026-06-02).
-
-'use client';
 
 import { Link } from '@/lib/i18n/link';
 
@@ -193,7 +194,7 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
               className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]"
             >
               <Link
-                href="/login/2fa"
+                href={ROUTES.auth.login.twoFa()}
                 className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
               >
                 ← Volver al código del autenticador

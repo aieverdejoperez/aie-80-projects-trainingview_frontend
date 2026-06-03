@@ -1,11 +1,12 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // RegisterSsoContainer — wiring de /register/sso (flow SSO completo).
 //
 // State machine: verifying → completing → success (redirect /register/welcome)
 //                                      ↓
 //                                    error (back-to-register link)
 // View incluye shell v2.
-
-'use client';
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -129,7 +130,7 @@ export function RegisterSsoContainer() {
             const sessionId = response.session_id ?? response.sessionId ?? null;
             login(response.user.email, accessToken, sessionId);
             setPhase({ kind: 'logged_in_redirect' });
-            router.push('/inicio');
+            router.push(ROUTES.app.home());
             router.refresh();
           } else if (response.status === 'error') {
             const reasonKeyMap: Record<CallbackError['reason'], keyof typeof t.sso> = {
@@ -195,7 +196,7 @@ export function RegisterSsoContainer() {
         initial_intent: intent,
         applied_promo: appliedPromo,
       });
-      router.push('/register/welcome');
+      router.push(ROUTES.auth.signUp.welcome());
       router.refresh();
     } catch {
       setSubmitError(t.step1.error_generic_body);

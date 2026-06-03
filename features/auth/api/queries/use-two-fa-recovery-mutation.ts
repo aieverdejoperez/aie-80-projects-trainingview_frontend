@@ -1,9 +1,9 @@
+'use client';
+
 // useTwoFaRecoveryMutation — wrap del contract `twoFaRecoveryRequest` en TanStack useMutation.
 //
 // El código de respaldo es single-use; el side effect (login store + push /inicio +
 // mensaje "te quedan N códigos") vive en el container.
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

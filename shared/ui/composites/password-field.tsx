@@ -1,7 +1,7 @@
+'use client';
+
 // PasswordField — composite con toggle eye/eye-off para mostrar/ocultar contraseña.
 // Encapsula <input type="password|text"> + botón visibility en un mismo wrapper.
-
-'use client';
 
 import { Eye, EyeOff } from 'lucide-react';
 import { type InputHTMLAttributes, type ReactNode, forwardRef, useState } from 'react';

@@ -1,7 +1,7 @@
+'use client';
+
 // useValidatePromoMutation — wrap del contract `validatePromoRequest`.
 // Usado por PromoToggle para validar cupón/licencia inline al pulsar Aplicar.
-
-'use client';
 
 import { useMutation } from '@tanstack/react-query';
 

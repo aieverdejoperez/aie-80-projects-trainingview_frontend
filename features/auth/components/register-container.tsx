@@ -1,11 +1,12 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // RegisterContainer — wiring de /register (paso 1 wizard registro).
 //
 // useTypedForm + mutation register + handlers SSO + email status onBlur.
 // View incluye su propio shell v2 (rebrandeo 2026-06-01) — sin AuthSplitShell wrap.
 //
 // TV-176 (split inicial) + branding v2 (2026-06-01).
-
-'use client';
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -68,7 +69,7 @@ export function RegisterContainer() {
         applied_promo: appliedPromo,
         verification_code: response.verification_code,
       });
-      router.push('/register/verify');
+      router.push(ROUTES.auth.signUp.verify());
     },
   });
 
@@ -125,7 +126,7 @@ export function RegisterContainer() {
           apiError.code === 'email_already_registered'
         ) {
           if (emailStatus?.status === 'pending_verification') {
-            router.push(`/register/verify?email=${encodeURIComponent(values.email)}`);
+            router.push(`${ROUTES.auth.signUp.verify()}?email=${encodeURIComponent(values.email)}`);
             return;
           }
           setErrorKind('email_exists');
@@ -160,7 +161,7 @@ export function RegisterContainer() {
   }
 
   function handleEmailPendingContinue(email: string) {
-    router.push(`/register/verify?email=${encodeURIComponent(email)}`);
+    router.push(`${ROUTES.auth.signUp.verify()}?email=${encodeURIComponent(email)}`);
   }
 
   async function handleSso(provider: AuthSsoProvider) {

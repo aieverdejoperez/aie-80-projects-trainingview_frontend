@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // SsoCallbackContainer — wiring de /login/sso (callback exchange).
 //
 // State machine 4 fases: verifying → logged_in_redirect / no_account / error.
@@ -5,8 +8,6 @@
 // login store + push según requires_2fa.
 //
 // TV-174 — Fase 2A migración UI auth.
-
-'use client';
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -78,10 +79,10 @@ export function SsoCallbackContainer() {
             login(response.user.email, accessToken, sessionId);
             if (response.requires_2fa) {
               const params = new URLSearchParams({ challenge: accessToken });
-              router.push(`/login/2fa?${params.toString()}`);
+              router.push(`${ROUTES.auth.login.twoFa()}?${params.toString()}`);
             } else {
               setPhase({ kind: 'logged_in_redirect' });
-              router.push('/inicio');
+              router.push(ROUTES.app.home());
               router.refresh();
             }
           } else if (response.status === 'no_account') {
@@ -97,7 +98,7 @@ export function SsoCallbackContainer() {
                 provider: response.provider_profile.provider,
                 email: response.provider_profile.email,
               },
-              registerHref: `/register/sso?${registerParams.toString()}`,
+              registerHref: `${ROUTES.auth.signUp.sso()}?${registerParams.toString()}`,
             });
           } else if (response.status === 'error') {
             setPhase({

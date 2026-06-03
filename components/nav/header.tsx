@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/icon';
 import type { UserProfile } from '@/features/account/api/contracts';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import { useRef } from 'react';
 
 interface HeaderProps {
@@ -94,7 +95,7 @@ export function Header({
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => router.push('/mensajes')}
+          onClick={() => router.push(ROUTES.app.messages())}
           aria-label="Mensajes"
           className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)] transition hover:bg-[color:var(--color-border-soft)]"
           data-component-id="CMP-R06-HEADER-Messages"

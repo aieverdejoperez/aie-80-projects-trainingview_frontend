@@ -1,10 +1,10 @@
+'use client';
+
 // OtpInput — N-digit one-time-code primitive.
 //
 // Una sola fila de N inputs de 1 caracter cada uno (default N=6). Auto-avance,
 // paste handler, backspace navega atrás. Único campo del primer input con
 // `autoComplete="one-time-code"` para el iOS keyboard hint.
-
-'use client';
 
 import {
   type ClipboardEvent,

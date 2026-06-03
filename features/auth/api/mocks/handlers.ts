@@ -13,6 +13,7 @@
 //
 // Login attempts counter en memoria: 5 fallos consecutivos → too_many_attempts.
 
+import { ROUTES } from '@/lib/routes/gen';
 import { http, HttpResponse } from 'msw';
 import twoFaVerifySuccess from './fixtures/2fa-verify-success.json';
 import currentUser from './fixtures/current-user.json';
@@ -123,7 +124,7 @@ export const authHandlers = [
       state: ssoStart.state,
     });
     if (body.initial_intent) params.set('initial_intent', body.initial_intent);
-    const target = body.intent === 'register' ? '/register/sso' : '/login/sso';
+    const target = body.intent === 'register' ? ROUTES.auth.signUp.sso() : ROUTES.auth.login.sso();
     return HttpResponse.json({
       ...ssoStart,
       redirect_url: `${target}?${params.toString()}`,

@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-01. Responsive mobile-first.
 // Consume var(--brand-v2-*). Mismo patron que login-view + register-view.
 //
@@ -5,8 +8,6 @@
 // Mantiene contrato de props original (TV-548).
 //
 // Layout responsive (un solo CSS): mobile stack vertical, lg split-hero 50/50.
-
-'use client';
 
 import { Link } from '@/lib/i18n/link';
 
@@ -305,7 +306,7 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
               className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]"
             >
               <Link
-                href="/recovery"
+                href={ROUTES.auth.recovery()}
                 className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
               >
                 ← Volver

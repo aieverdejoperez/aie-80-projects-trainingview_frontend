@@ -2,6 +2,7 @@ import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { FeatureBlock } from '@/components/marketing/feature-block';
 import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 
 // PAGE-R001.C003-features-default — réplica fiel del Figma 8454:14.
 // Hero + 6 FeatureBlock alternados + CTA final.
@@ -154,7 +155,7 @@ function FeaturesCta() {
       </h2>
       <p className="text-[15px] text-[var(--color-text)]">Sin tarjeta. Cancela cuando quieras.</p>
       <Link
-        href="/register"
+        href={ROUTES.auth.signUp()}
         className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
       >
         Empieza gratis

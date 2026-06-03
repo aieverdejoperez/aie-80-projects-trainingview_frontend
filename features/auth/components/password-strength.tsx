@@ -1,9 +1,9 @@
+'use client';
+
 // PasswordStrengthMeter — visual de 4 segmentos + label de fortaleza.
 //
 // Heurística local (length + variety). Backend valida con zxcvbn ≥60 al submit
 // real (ver CLAUDE.md §6). Recibe labels como prop — view puro sin i18n providers.
-
-'use client';
 
 import { cn } from '@/shared/utils/cn';
 

@@ -1,4 +1,5 @@
 import { negotiateLocale } from '@/lib/i18n/negotiate';
+import { AUTH_PATHS, PROTECTED_PATHS, ROUTES } from '@/lib/routes/gen';
 import { type NextRequest, NextResponse } from 'next/server';
 
 // Middleware: prefijo de locale obligatorio + mock auth.
@@ -15,38 +16,31 @@ import { type NextRequest, NextResponse } from 'next/server';
 // AUTH: la lógica de sesión mock opera sobre el path SIN locale; los redirects
 // de auth re-añaden el prefijo de locale.
 //
-// Rutas públicas (sin locale): /, /login, /register, /recovery, /legal, /pricing,
-//   /features, /faq, /empresa, /contact, /soporte, /blog, /casos, /press, /carreras, /siku
-// Protegidas: /inicio, /feed, /mensajes, /planning, /monitoring, /social-training,
-//   /negocio, /train-link/*, /marketplace, /settings, /perfil
-// Admin: app separada (apps/backoffice/).
+// MATCHERS (routing-002): las listas de paths NO se hardcodean aquí. Vienen del
+// registro (lib/routes/config.ts → gen.ts):
+//   - PROTECTED_PATHS → requieren sesión (meta.requiresAuth). Denylist: lo que
+//                       no está aquí es público (landing, auth, legal, root).
+//   - AUTH_PATHS      → páginas de login/sign-up/recovery; si ya hay sesión se
+//                       redirige a Home (salvo pasos post-auth permitidos).
+// Slugs en inglés bajo /auth/ (ver docs/adrs/routing-002-url-conventions.md).
+// `/logout` es infra (route handler), no figura en ninguna lista a propósito.
 
 const SUPPORTED_LOCALES = ['es', 'en', 'ca', 'fr', 'de', 'it', 'pt'] as const;
 const LOCALE_COOKIE = 'tv_locale';
 
-const PUBLIC_PREFIXES = [
-  '/login',
-  '/register',
-  '/recovery',
-  '/legal',
-  '/pricing',
-  '/features',
-  '/faq',
-  '/empresa',
-  '/contact',
-  '/soporte',
-  '/blog',
-  '/casos',
-  '/press',
-  '/carreras',
-  '/siku',
-];
+// Matchers derivados del registro (path sin locale). Denylist de protección.
+const isProtectedPath = (p: string) =>
+  PROTECTED_PATHS.some((r) => p === r || p.startsWith(`${r}/`));
+const isAuthPath = (p: string) => AUTH_PATHS.some((r) => p === r || p.startsWith(`${r}/`));
 
 const AUTH_COOKIE = 'tv_mock_auth';
-// 301 alias: PRD §21 usa `/help` mientras CLAUDE.md y frontend usan `/soporte`.
-// Resolución 2026-04-25: `/soporte` canónica, `/help/*` redirect 301 a `/soporte/*`.
+// 301 alias: PRD §21 usa `/help` mientras el producto usa `/support` (slug EN,
+// routing-002). Resolución: `/support` canónica, `/help/*` redirect 301.
+// NOTA: no se mantiene un mapa de aliases ES→EN legacy porque las URLs en
+// español nunca fueron públicas (app pre-launch, solo staging) y el guard
+// `boundaries:audit` garantiza que ningún link interno quede hardcodeado.
 const ALIAS_REDIRECTS_301: Record<string, string> = {
-  '/help': '/soporte',
+  '/help': ROUTES.landing.support(),
 };
 
 function localeFromPathname(pathname: string): string | null {
@@ -140,10 +134,10 @@ export function middleware(request: NextRequest) {
     process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_MOCK_AUTH_DEFAULT === 'true';
   const fromLogout = request.nextUrl.searchParams.get('logout') === '1';
 
-  // Primera visita: sembrar cookie de auth y servir (o saltar a /inicio en dev).
+  // Primera visita: sembrar cookie de auth y servir (o saltar a Home en dev).
   if (authCookie === undefined) {
     if (restPath === '/' && defaultAuth && !fromLogout) {
-      const res = localeRedirect('/inicio');
+      const res = localeRedirect(ROUTES.app.home());
       res.cookies.set(AUTH_COOKIE, String(defaultAuth), COOKIE_BASE);
       return res;
     }
@@ -153,32 +147,27 @@ export function middleware(request: NextRequest) {
   }
 
   const isAuth = authCookie === 'true';
-  const isPublicPage =
-    restPath === '/' || PUBLIC_PREFIXES.some((p) => restPath === p || restPath.startsWith(`${p}/`));
 
   if (isAuth && restPath === '/') {
-    return localeRedirect('/inicio');
+    return localeRedirect(ROUTES.app.home());
   }
 
-  if (!isAuth && !isPublicPage) {
-    const url = new URL(`/${locale}/login`, request.url);
+  // Sin sesión + ruta protegida → al login (preservando destino en ?from).
+  if (!isAuth && isProtectedPath(restPath)) {
+    const url = new URL(`/${locale}${ROUTES.auth.login()}`, request.url);
     url.searchParams.set('from', `/${locale}${restPath}`);
     return NextResponse.redirect(url);
   }
 
+  // Con sesión + página de auth → a Home, salvo pasos post-auth legítimos
+  // (welcome/SSO callback de sign-up, SSO callback de login, wizard onboarding).
   const isPostAuthAllowedStep =
-    restPath === '/register/welcome' ||
-    restPath === '/register/sso' ||
-    restPath === '/login/sso' ||
+    restPath === ROUTES.auth.signUp.welcome() ||
+    restPath === ROUTES.auth.signUp.sso() ||
+    restPath === ROUTES.auth.login.sso() ||
     restPath.startsWith('/onboarding');
-  if (
-    isAuth &&
-    !isPostAuthAllowedStep &&
-    (restPath.startsWith('/login') ||
-      restPath.startsWith('/register') ||
-      restPath.startsWith('/recovery'))
-  ) {
-    return localeRedirect('/inicio');
+  if (isAuth && isAuthPath(restPath) && !isPostAuthAllowedStep) {
+    return localeRedirect(ROUTES.app.home());
   }
 
   return localeRewrite();

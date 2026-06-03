@@ -19,6 +19,7 @@ import { normalizeApiError } from '@/lib/api/api-error';
 import { useAuthStore } from '@/lib/auth/store';
 import { Link } from '@/lib/i18n/link';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
@@ -131,14 +132,14 @@ export function LoginForm() {
           return;
         }
         const params = new URLSearchParams({ challenge });
-        router.push(`/login/2fa?${params.toString()}`);
+        router.push(`${ROUTES.auth.login.twoFa()}?${params.toString()}`);
         return;
       }
       login(values.email, response.access_token, response.session_id);
       if (response.user) {
         queryClient.setQueryData(AUTH_ME_QUERY_KEY, response.user);
       }
-      const from = searchParams.get('from') ?? '/inicio';
+      const from = searchParams.get('from') ?? ROUTES.app.home();
       router.push(from);
     } catch (error) {
       const apiError = await normalizeApiError(error);
@@ -297,7 +298,7 @@ export function LoginForm() {
           {...register('remember')}
         />
         <Link
-          href="/recovery"
+          href={ROUTES.auth.recovery()}
           className="text-[13px] font-medium text-[color:var(--color-primary)] hover:underline"
         >
           ¿Has olvidado tu contraseña?

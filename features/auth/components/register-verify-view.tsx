@@ -1,3 +1,6 @@
+'use client';
+
+import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
 // Consume var(--brand-v2-*). Mismo patron que login/register/recovery/2fa/magic-link.
 //
@@ -8,8 +11,6 @@
 // debe envolver con AuthSplitShell. NO importa `api/` (regla B8).
 //
 // Parte de TV-178 (split inicial) + branding v2 (2026-06-02).
-
-'use client';
 
 import { Link } from '@/lib/i18n/link';
 import { Mail } from 'lucide-react';
@@ -220,7 +221,7 @@ export function RegisterVerifyView(props: RegisterVerifyViewProps) {
                 className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]"
               >
                 <Link
-                  href="/register"
+                  href={ROUTES.auth.signUp()}
                   onClick={onChangeEmail}
                   className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
                   data-component-id="CMP-R002.C007-AUTH-ChangeEmail-bottom"
