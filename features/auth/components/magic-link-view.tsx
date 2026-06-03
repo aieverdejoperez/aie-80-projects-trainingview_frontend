@@ -1,17 +1,15 @@
-// MIGRADO A BRANDING V2 — 2026-06-02. Panel derecho fiel a Figma R002 magic-link
-// (StatusColumn, nodo 9690-692): columna centrada con badge de icono (llave),
-// título, subtítulo, input, CTA, fila de confianza, botón secundario y enlaces.
-// Hero izquierdo común (logo + pill + titular) como el resto de auth v2.
+// MIGRADO A BRANDING V2 — 2026-06-02. Hero fiel a Figma 9011-163 (panel izquierdo
+// light gray + badge SECURE ACCESS + display "ACCESO RÁPIDO. SIN CONTRASEÑAS."
+// + brand footer). Panel derecho: StatusColumn (9690-692) sin cambios.
 //
 // MagicLinkView — presentación pura. NO importa `api/` (regla B8). Parte de TV-547.
 
 'use client';
 
 import { Inbox, KeyRound, Mail, ShieldCheck, Zap } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 
-import { AccentLine, BrandLogo, Button, Input, Label, Pill, Text } from '@/shared/ui';
+import { BrandLogo, Button, Input, Label, Text } from '@/shared/ui';
 
 import {
   buttonV2PrimaryClassName,
@@ -54,70 +52,65 @@ export function MagicLinkView(props: MagicLinkViewProps) {
       data-page-id="PAGE-R002-magic-link"
       className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--brand-v2-color-surface-page)] lg:grid lg:grid-cols-2 lg:bg-transparent"
     >
-      {/* Foto de fondo — solo MÓVIL: backdrop superior anclado arriba. */}
-      <Image
-        src="/auth-hero-performance.jpg"
-        alt=""
-        aria-hidden
-        width={480}
-        height={460}
-        priority
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[460px] w-full select-none object-cover object-top opacity-10 grayscale lg:hidden"
-      />
-
-      {/* HERO — logo siempre; pill+titular+caption solo desktop. */}
+      {/* HERO — fiel a Figma 9011-163. Solo desktop. */}
       <aside
-        className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--brand-v2-color-surface-hero-bg)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative hidden overflow-hidden bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-hero-x)] py-[var(--brand-v2-space-hero-y)] lg:flex lg:flex-col lg:justify-between"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <Image
-          src="/auth-hero-performance.jpg"
-          alt=""
-          fill
-          priority
-          sizes="50vw"
-          className="pointer-events-none hidden select-none object-cover opacity-10 grayscale lg:block"
+        {/* Rayo de fondo — watermark 4% opacidad */}
+        <Zap
+          aria-hidden="true"
+          fill="currentColor"
+          className="pointer-events-none absolute left-[11%] top-[20%] h-[500px] w-[400px] select-none text-[var(--brand-v2-color-text-primary)] opacity-[0.04]"
         />
 
-        <div className="relative z-10 flex items-center gap-2">
+        {/* Badge "SECURE ACCESS" */}
+        <div className="relative z-10">
+          <span className="inline-flex items-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-text-primary)] px-4 py-1.5 font-[family-name:var(--brand-v2-font-family-display)] text-[10px] font-bold uppercase tracking-[2px] text-[var(--brand-v2-color-surface-page)]">
+            SECURE ACCESS
+          </span>
+        </div>
+
+        {/* Display text */}
+        <div className="relative z-10 flex flex-col gap-2">
+          <div
+            aria-label="ACCESO RÁPIDO."
+            className="font-[family-name:var(--brand-v2-font-family-display)] text-[80px] font-black italic uppercase leading-[72px] tracking-[-4px] text-[var(--brand-v2-color-text-primary)]"
+          >
+            <span className="block">ACCESO</span>
+            <span className="block text-[var(--brand-v2-color-primary)]">RÁPIDO.</span>
+          </div>
+          <div
+            aria-label="SIN CONTRASEÑAS."
+            className="font-[family-name:var(--brand-v2-font-family-display)] text-[64px] font-black italic uppercase leading-[64px] tracking-[-3.2px] text-[var(--brand-v2-color-text-primary)] opacity-80"
+          >
+            <span className="block">SIN</span>
+            <span className="block">CONTRASEÑAS.</span>
+          </div>
+        </div>
+
+        {/* Brand footer */}
+        <div className="relative z-10 flex items-center gap-4">
+          <div className="h-[2px] w-12 shrink-0 bg-[var(--brand-v2-color-text-primary)]" />
+          <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[16px] uppercase tracking-[3.2px] text-[var(--brand-v2-color-text-caption)]">
+            TRAININGVIEW PERFORMANCE SYSTEMS
+          </span>
+        </div>
+      </aside>
+
+      {/* FORM PANEL — StatusColumn centrada (Figma 9690-692) */}
+      <section
+        className="relative z-10 flex flex-1 flex-col items-center justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-hero-stack)] lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
+        data-component-id="CMP-AUTH-v2-FormPanel"
+      >
+        {/* Logo — solo móvil (el hero está oculto en móvil) */}
+        <div className="mb-6 flex items-center gap-2 self-start lg:hidden">
           <BrandLogo aria-label="" className="h-7 w-auto" />
           <p className="font-[family-name:var(--brand-v2-text-wordmark-font)] text-[length:var(--brand-v2-text-wordmark-size)] font-[number:var(--brand-v2-text-wordmark-weight)] italic leading-[var(--brand-v2-text-wordmark-line-height)] tracking-[var(--brand-v2-text-wordmark-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
             TRAININGVIEW
           </p>
         </div>
 
-        <div className="relative z-10 hidden flex-col gap-[var(--brand-v2-space-hero-stack)] lg:flex">
-          <Pill variant="solid" tone="primary" className="self-start">
-            Performance
-          </Pill>
-          <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height)] tracking-[var(--brand-v2-text-display-hero-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
-            <span className="block">Acceso</span>
-            <span className="block">sin</span>
-            <span className="block text-[var(--brand-v2-color-primary)]">claves.</span>
-          </h1>
-          <AccentLine orientation="horizontal" size="md" />
-        </div>
-
-        <div className="relative z-10 hidden items-center gap-[var(--brand-v2-space-checkbox-row)] lg:flex">
-          <Zap
-            aria-hidden="true"
-            className="h-[var(--brand-v2-size-icon-md)] w-[var(--brand-v2-size-icon-md)] text-[var(--brand-v2-color-text-caption)]"
-            fill="currentColor"
-          />
-          <Text
-            as="span"
-            className="font-[family-name:var(--brand-v2-text-caption-wide-font)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase leading-[var(--brand-v2-text-caption-wide-line-height)] tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-caption)]"
-          >
-            Optimización de alto rendimiento
-          </Text>
-        </div>
-      </aside>
-
-      {/* FORM PANEL — StatusColumn centrada (Figma 9690-692) */}
-      <section
-        className="relative z-10 flex flex-1 items-center justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-hero-stack)] lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
-        data-component-id="CMP-AUTH-v2-FormPanel"
-      >
         <div className="flex w-full flex-col items-center gap-[var(--brand-v2-space-form-stack)] text-center lg:max-w-[var(--brand-v2-space-form-column-width)]">
           {/* Badge con icono */}
           <div className="flex h-[var(--brand-v2-size-brand-badge)] w-[var(--brand-v2-size-brand-badge)] items-center justify-center rounded-[var(--brand-v2-radius-badge)] bg-[var(--brand-v2-color-surface-hero-bg)]">
