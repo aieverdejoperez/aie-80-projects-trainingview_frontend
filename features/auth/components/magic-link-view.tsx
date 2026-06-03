@@ -7,7 +7,7 @@
 
 'use client';
 
-import { KeyRound, ShieldCheck, Zap } from 'lucide-react';
+import { Inbox, KeyRound, Mail, ShieldCheck, Zap } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -91,8 +91,9 @@ export function MagicLinkView(props: MagicLinkViewProps) {
             Performance
           </Pill>
           <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height)] tracking-[var(--brand-v2-text-display-hero-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
-            <span className="block text-[var(--brand-v2-color-primary)]">Sin</span>
-            <span className="block">contraseñas.</span>
+            <span className="block">Acceso</span>
+            <span className="block">sin</span>
+            <span className="block text-[var(--brand-v2-color-primary)]">claves.</span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
         </div>
@@ -121,7 +122,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
           {/* Badge con icono */}
           <div className="flex h-[var(--brand-v2-size-brand-badge)] w-[var(--brand-v2-size-brand-badge)] items-center justify-center rounded-[var(--brand-v2-radius-badge)] bg-[var(--brand-v2-color-surface-hero-bg)]">
             {sent ? (
-              <ShieldCheck
+              <Mail
                 aria-hidden="true"
                 strokeWidth={2}
                 className="h-[var(--brand-v2-size-brand-badge-icon)] w-[var(--brand-v2-size-brand-badge-icon)] text-[var(--brand-v2-color-text-primary)]"
@@ -294,12 +295,27 @@ function SentState(props: SentStateProps) {
     >
       <div className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
         <h2 className="font-[family-name:var(--brand-v2-text-title-status-font)] text-[length:var(--brand-v2-text-title-status-size)] font-[number:var(--brand-v2-text-title-status-weight)] leading-[var(--brand-v2-text-title-status-line-height)] text-[var(--brand-v2-color-text-primary)]">
-          Enlace enviado
+          Revisa tu correo
         </h2>
         <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-          Si <span className="font-semibold">{sentToEmail}</span> está registrado, recibirás un
-          enlace de acceso válido durante 15 minutos.
+          Te enviamos un enlace mágico a <span className="font-semibold">{sentToEmail}</span>.
+          Ábrelo para entrar — sin contraseñas.
         </p>
+      </div>
+
+      {/* Hint de spam */}
+      <div className="flex items-center gap-[var(--brand-v2-space-checkbox-row)]">
+        <Inbox
+          aria-hidden="true"
+          strokeWidth={2}
+          className="h-[var(--brand-v2-size-icon-sm)] w-[var(--brand-v2-size-icon-sm)] text-[var(--brand-v2-color-text-secondary)]"
+        />
+        <Text
+          as="span"
+          className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]"
+        >
+          ¿No lo ves? Revisa tu carpeta de spam.
+        </Text>
       </div>
 
       <Button

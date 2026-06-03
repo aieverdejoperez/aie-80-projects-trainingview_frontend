@@ -67,7 +67,7 @@ describe('MagicLinkView', () => {
     renderWithProviders(
       <MagicLinkView {...makeProps({ sent: true, sentToEmail: 'foo@bar.com' })} />,
     );
-    expect(screen.getByText(/Enlace enviado/i)).toBeInTheDocument();
+    expect(screen.getByText(/Revisa tu correo/i)).toBeInTheDocument();
     expect(screen.getByText(/foo@bar\.com/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Reenviar enlace/i })).toBeEnabled();
   });
