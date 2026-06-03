@@ -120,8 +120,12 @@ export function middleware(request: NextRequest) {
   const localeRewrite = () => {
     const url = request.nextUrl.clone();
     url.pathname = restPath;
-    const res = NextResponse.rewrite(url);
-    res.headers.set('x-tv-locale', locale);
+    // Propaga el locale al servidor vía REQUEST header: el layout root lo lee
+    // con headers() para fijar <html lang> y el locale inicial del provider en
+    // SSR (sin esto, la ruta reescrita pierde el locale y el server no lo sabe).
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set('x-tv-locale', locale);
+    const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
     res.cookies.set(LOCALE_COOKIE, locale, {
       path: '/',
       sameSite: 'lax',

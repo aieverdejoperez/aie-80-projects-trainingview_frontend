@@ -13,11 +13,11 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 // La URL es la fuente de verdad del locale (TV-468): el middleware garantiza
 // que toda ruta lleva /<locale>/ delante. El primer segmento del pathname es
-// el locale activo. La cookie tv_locale solo persiste la preferencia para que
-// el middleware sepa a qué locale redirigir cuando falta el prefijo.
-function localeFromPathname(pathname: string): Locale {
+// el locale activo. Devuelve null si no hay prefijo (caso SSR con rewrite,
+// donde la ruta interna ya no lleva el locale — ahí se usa `initial`).
+function localeFromPathname(pathname: string): Locale | null {
   const seg = pathname.split('/')[1];
-  return isLocale(seg) ? seg : DEFAULT_LOCALE;
+  return isLocale(seg) ? seg : null;
 }
 
 function writeCookieLocale(next: Locale) {
@@ -26,9 +26,12 @@ function writeCookieLocale(next: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${oneYear}; SameSite=Lax`;
 }
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
+export function LocaleProvider({ children, initial }: { children: ReactNode; initial?: string }) {
   const pathname = usePathname();
-  const locale = localeFromPathname(pathname ?? '/');
+  // Cliente: el locale sale del prefijo de la URL del navegador. SSR (rewrite):
+  // la ruta interna no lleva prefijo → usa `initial` (del header en el layout).
+  const fallback = isLocale(initial) ? initial : DEFAULT_LOCALE;
+  const locale = localeFromPathname(pathname ?? '/') ?? fallback;
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
