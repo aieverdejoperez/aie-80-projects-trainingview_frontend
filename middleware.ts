@@ -1,11 +1,15 @@
+import { negotiateLocale } from '@/lib/i18n/negotiate';
 import { type NextRequest, NextResponse } from 'next/server';
 
 // Middleware: prefijo de locale obligatorio + mock auth.
 //
 // LOCALE (TV-468): toda URL pública lleva /<locale>/ delante (/es/, /en/, …).
-//   - URL sin locale            → redirect 307 a /es/<path>
+//   - URL sin locale            → redirect 307 al locale negociado (idioma del
+//                                  navegador es/ca → es, otro → en; cookie de
+//                                  preferencia gana). Ver lib/i18n/negotiate.ts.
 //   - /<locale>/<path> válido   → rewrite interno a /<path> (la ruta física no
-//                                  se mueve) + cookie tv_locale + header x-tv-locale
+//                                  se mueve) + cookie tv_locale + header x-tv-locale.
+//                                  La URL con prefijo predomina: no se negocia.
 // MVP: solo `es` tiene contenido real; el resto comparte estructura (TV-472).
 //
 // AUTH: la lógica de sesión mock opera sobre el path SIN locale; los redirects
@@ -18,7 +22,6 @@ import { type NextRequest, NextResponse } from 'next/server';
 // Admin: app separada (apps/backoffice/).
 
 const SUPPORTED_LOCALES = ['es', 'en', 'ca', 'fr', 'de', 'it', 'pt'] as const;
-const DEFAULT_LOCALE = 'es';
 const LOCALE_COOKIE = 'tv_locale';
 
 const PUBLIC_PREFIXES = [
@@ -82,11 +85,18 @@ export function middleware(request: NextRequest) {
 
   const locale = localeFromPathname(pathname);
 
-  // 1. Sin prefijo de locale → redirigir a /<DEFAULT_LOCALE>/<path> (con alias aplicado).
+  // 1. Sin prefijo de locale → negociar idioma y redirigir a /<locale>/<path>.
+  //    La URL nunca llega aquí con locale, así que la negociación (cookie >
+  //    Accept-Language > default) solo decide el punto de entrada. Cuando la
+  //    URL ya trae prefijo, predomina la URL (rama 2, no se negocia).
   if (!locale) {
+    const negotiated = negotiateLocale(
+      request.headers.get('accept-language'),
+      request.cookies.get(LOCALE_COOKIE)?.value,
+    );
     const aliased = applyAlias(pathname);
     const target = aliased === '/' ? '' : aliased;
-    const url = new URL(`/${DEFAULT_LOCALE}${target}`, request.url);
+    const url = new URL(`/${negotiated}${target}`, request.url);
     url.search = request.nextUrl.search;
     return NextResponse.redirect(url, 307);
   }
