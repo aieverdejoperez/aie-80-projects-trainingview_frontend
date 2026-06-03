@@ -31,12 +31,12 @@ describe('routes/gen', () => {
       expect(PATHS['admin.dashboard']).toBe('/admin/dashboard');
     });
 
-    it('preserva slugs en español de app/ y landing/', () => {
-      expect(PATHS['app.home']).toBe('/inicio');
-      expect(PATHS['app.planning.calendar']).toBe('/planning/calendario');
-      expect(PATHS['app.settings.security']).toBe('/settings/seguridad');
+    it('slugs en inglés en todas las áreas (convención canónica, ADR routing-002)', () => {
+      expect(PATHS['app.home']).toBe('/home');
+      expect(PATHS['app.planning.calendar']).toBe('/planning/calendar');
+      expect(PATHS['app.settings.security']).toBe('/settings/security');
       expect(PATHS['landing.home']).toBe('/');
-      expect(PATHS['landing.support']).toBe('/soporte');
+      expect(PATHS['landing.support']).toBe('/support');
     });
   });
 
@@ -56,7 +56,7 @@ describe('routes/gen', () => {
       expect(ROUTES.auth.login('es')).toBe('/es/auth/login');
       expect(ROUTES.auth.login('en')).toBe('/en/auth/login');
       expect(ROUTES.auth.signUp('fr')).toBe('/fr/auth/sign-up');
-      expect(ROUTES.app.home('en')).toBe('/en/inicio');
+      expect(ROUTES.app.home('en')).toBe('/en/home');
     });
 
     it('landing.home root path se mapea correctamente con/sin locale', () => {

@@ -14,7 +14,7 @@ export const SITEMAP_ENTRIES = [
   },
   {
     "key": "landing.company",
-    "path": "/empresa",
+    "path": "/company",
     "priority": 0.5,
     "changeFreq": "monthly"
   },
@@ -26,7 +26,7 @@ export const SITEMAP_ENTRIES = [
   },
   {
     "key": "landing.support",
-    "path": "/soporte",
+    "path": "/support",
     "priority": 0.5,
     "changeFreq": "monthly"
   },
@@ -38,7 +38,7 @@ export const SITEMAP_ENTRIES = [
   },
   {
     "key": "landing.cases",
-    "path": "/casos",
+    "path": "/cases",
     "priority": 0.5,
     "changeFreq": "monthly"
   },
@@ -50,7 +50,7 @@ export const SITEMAP_ENTRIES = [
   },
   {
     "key": "landing.careers",
-    "path": "/carreras",
+    "path": "/careers",
     "priority": 0.5,
     "changeFreq": "monthly"
   },

@@ -164,7 +164,7 @@ Copia `.env.example` a `.env.local` (lo hace `postinstall` automáticamente en d
 | Variable | Ámbito | Para qué |
 |---|---|---|
 | `NEXT_PUBLIC_MOCK_API` | navegador | `true` = MSW; `false` = backend real. En prod **debe** ser `false`. |
-| `NEXT_PUBLIC_MOCK_AUTH_DEFAULT` | navegador | `true` = simula sesión iniciada en dev. En prod **debe** ser `false` (el visitante anónimo ve la landing, no `/inicio`). |
+| `NEXT_PUBLIC_MOCK_AUTH_DEFAULT` | navegador | `true` = simula sesión iniciada en dev. En prod **debe** ser `false` (el visitante anónimo ve la landing, no `/home`). |
 | `NEXT_PUBLIC_API_TRANSPORT` | navegador | `direct` o `proxy`. Default `direct`. |
 | `NEXT_PUBLIC_API_BASE_URL` | navegador | URL pública de AppApi. Solo se usa en `transport=direct`. |
 | `NEXT_PUBLIC_BACKOFFICE_API_BASE_URL` | navegador | URL pública de BackofficeApi (pantallas `/admin/*`). |
@@ -300,19 +300,23 @@ Si recibes un drop de HTML o CSS (de Figma export, de una landing externa, etc.)
 
 ## 🚀 Rutas principales
 
+> **Convención canónica** (ADR [`routing-002`](./docs/adrs/routing-002-url-conventions.md)): slugs en **inglés**, auth bajo **`/auth/`**, **locale prefix obligatorio** (`/{locale}/...`). Todas las URLs se declaran en `lib/routes/config.ts` (SSoT). Las rutas FÍSICAS aún están en transición a esta convención (Stage 2); abajo se listan las URLs **canónicas**.
+
 **Públicas** (accesibles sin auth):
 
-- `/` Landing
-- `/login`, `/register`, `/recovery`
-- `/login/magic-link`, `/login/2fa`, `/register/verify`, `/recovery/confirm`
-- `/logout` (server route — borra cookies, redirige a `/?logout=1`)
+- `/{locale}/` Landing
+- `/{locale}/auth/login`, `/{locale}/auth/sign-up`, `/{locale}/auth/recovery`
+- `/{locale}/auth/login/magic-link`, `/{locale}/auth/login/2fa`, `/{locale}/auth/sign-up/verify`, `/{locale}/auth/recovery/confirm`
+- `/{locale}/auth/logout` (server route — borra cookies, redirige a `/{locale}?logout=1`)
 
-**Protegidas** (middleware redirige a `/login` si no hay sesión):
+**Protegidas** (middleware redirige a `/{locale}/auth/login` si no hay sesión):
 
-- `/inicio`, `/feed`, `/mensajes`
-- `/planning/*`, `/monitoring/*`, `/social-training/*`
-- `/negocio/*`, `/train-link/*`, `/marketplace`
-- `/settings/*`, `/perfil/*`
+- `/{locale}/home`, `/{locale}/feed`, `/{locale}/messages`
+- `/{locale}/planning/*`, `/{locale}/monitoring/*`, `/{locale}/social-training/*`
+- `/{locale}/business/*`, `/{locale}/train-link/*`, `/{locale}/marketplace`
+- `/{locale}/settings/*`, `/{locale}/profile/*`
+
+> Entrada sin prefijo de locale → el middleware negocia el idioma (`Accept-Language`: es/ca → es, otro → en) y redirige. Ver [`docs/I18N.md`](./docs/I18N.md).
 
 **Backoffice** (solo operadores internos):
 
@@ -428,16 +432,17 @@ Resto del producto (`/inicio`, `/planning/*`, `/settings/*`, etc) sin migrar tod
 
 ---
 
-## 🛣️ URL Registry schema-driven (Stage 1)
+## 🛣️ URL Registry schema-driven
 
-Todas las URLs del producto están declaradas en **un solo archivo TypeScript** que genera constantes tipadas, JSON para backend, sitemap y matchers de middleware. Spec en handbook: [`url-routing-conventions.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/url-routing-conventions.md).
+Todas las URLs del producto están declaradas en **un solo archivo TypeScript** que genera constantes tipadas, JSON para backend, sitemap y matchers de middleware. Convención: **slugs en inglés** (sin español), auth bajo **`/auth/`**, **locale prefix `always`**. Decisión y razones: ADR [`routing-002`](./docs/adrs/routing-002-url-conventions.md). Spec en handbook: [`url-routing-conventions.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/url-routing-conventions.md).
 
 ```ts
-// lib/routes/config.ts — SoT
+// lib/routes/config.ts — SoT (slugs SIEMPRE en inglés)
 export const routesConfig = {
+  localePrefix: 'always',
   modules: {
-    auth: { prefix: 'auth', pages: { login: { path: 'login', ... } } },
-    app:  { prefix: '',     pages: { home:  { path: 'inicio' } } },
+    auth: { prefix: 'auth', pages: { login: { path: 'login' }, signUp: { path: 'sign-up' } } },
+    app:  { prefix: '',     pages: { home:  { path: 'home' }, messages: { path: 'messages' } } },
     // ...
   },
 } as const;
