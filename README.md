@@ -177,7 +177,7 @@ El proyecto Railway **TrainingView** (workspace AIE Verdejo Perez, región `euro
 
 | Servicio | Repo / rama | Builder | Puerto | Healthcheck |
 |---|---|---|---|---|
-| `frontend` | `TrainingView/frontend@main` | Nixpacks (`next build` / `next start -p 3100`) | 3100 | `/api/health` |
+| `frontend` | `TrainingView/frontend@main` | Nixpacks (`next build` / `next start -p 3100`) | 3100 | *(desactivado — ver nota)* |
 | `app-api` | `TrainingView/backend@main` | Dockerfile (`src/Apps/AppApi/Dockerfile`) | 8080 | *(pendiente, TV-668)* |
 | `backoffice-api` | `TrainingView/backend@main-to-deploy-backoffice` | Dockerfile | 8080 | *(pendiente, TV-668)* |
 | `Postgres` | imagen `postgres-ssl:18` | — | 5432 (TCP proxy) | — |
@@ -185,7 +185,21 @@ El proyecto Railway **TrainingView** (workspace AIE Verdejo Perez, región `euro
 - **Estado de hosting:** Railway es el hosting **interino**. La decisión arquitectónica firmada (TV-619) plantea migrar a **Vercel** (frontend) + **AWS** (backend, silos por jurisdicción RGPD). El conmutador de transporte y el endpoint `/api/health` están diseñados para sobrevivir a esa migración sin cambios.
 - **Variables `NEXT_PUBLIC_*`** se configuran en el dashboard de cada servicio (Railway → service → Variables). Evitar referencias `${{servicio.var}}` a servicios inexistentes: se resuelven a `undefined` silenciosamente.
 - **DNS:** los custom domains se enlazan en Railway (service → Settings → Networking → Custom Domain) y se apuntan vía CNAME en Cloudflare. Para custom domains con SSL gestionado por Railway, usar Cloudflare en modo *DNS only* o SSL/TLS *Full (strict)*; *Flexible* rompe el handshake.
-- **Healthcheck:** `GET /api/health` ([`app/api/health/route.ts`](./app/api/health/route.ts)) devuelve la config efectiva del bundle desplegado (commit, modo mock, host de la API). Verificación post-deploy en 5 s: `curl https://www.trainingview.es/api/health`.
+- **Healthcheck:** el endpoint `GET /api/health` ([`app/api/health/route.ts`](./app/api/health/route.ts)) sigue existiendo y devuelve la config efectiva del bundle desplegado (commit, modo mock, host de la API). Verificación post-deploy en 5 s: `curl https://www.trainingview.es/api/health`. **El healthcheck de Railway que apuntaba a esta ruta se desactivó** porque la prueba interna fallaba con *service unavailable* y bloqueaba todas las promociones de deploy (2026-06-03). Pendiente reconfigurarlo bien (puerto 3100 explícito + grace period) antes de reactivarlo.
+
+### Inspeccionar usuarios y datos en la BD (Railway Postgres)
+
+Para ver los usuarios registrados u otros datos directamente en la base de datos de producción, sin cliente SQL externo, se usa el explorador integrado de Railway:
+
+1. Railway dashboard → abrir el servicio **`Postgres`** (debe estar *Online*).
+2. Pestaña **`Database`** (sub-tab **`Data`**).
+3. En el desplegable **`Schema`**, seleccionar el schema del módulo que te interesa. Cada bounded context del backend tiene su propio schema (patrón modular monolith): los usuarios viven en **`identity_access`**.
+4. En **`Tables`**, abrir **`user_accounts`** — son las cuentas de usuario registradas. Otras tablas útiles del schema `identity_access`: `user_sessions`, `audit_log`, `email_verification`, `password_reset`, `roles`, `permissions`, `role_permissions`, `user_account_roles`.
+5. Alternativamente, ejecutar SQL en la caja de query: `SELECT * FROM identity_access.user_accounts;`
+
+![Cómo ver los usuarios en Railway: Postgres → Database → schema identity_access → tabla user_accounts](docs/assets/railway-db-usuarios.png)
+
+> Otros módulos tienen su propio schema (`user_profile`, `sports_catalog`, `billing_sales`, `training_session`, etc.). Selecciónalos en el mismo desplegable **Schema** para inspeccionar sus tablas.
 
 ### Para el equipo backend
 
