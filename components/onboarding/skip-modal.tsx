@@ -2,12 +2,12 @@
 
 import { skipOnboarding } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { cn } from '@/lib/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AlertTriangle } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 // CMP-R004.C120-OBR-SkipAllModal — confirmación destructiva al saltar el wizard completo.
@@ -21,7 +21,7 @@ interface SkipModalProps {
 }
 
 export function SkipModal({ open, onOpenChange }: SkipModalProps) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const t = useDict(ONBOARDING_DICTIONARIES);
   const skipWizard = useOnboardingStore((s) => s.skipWizard);
   const [submitting, setSubmitting] = useState(false);

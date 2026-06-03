@@ -3,7 +3,7 @@
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { BLOG_CATEGORIES, BLOG_POSTS, type BlogCategory, FEATURED_POST } from '@/lib/data/blog';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 import { useMemo, useState } from 'react';
 
 // PAGE-R001.C019-blog-hub — réplica fiel del Figma 8455:6.

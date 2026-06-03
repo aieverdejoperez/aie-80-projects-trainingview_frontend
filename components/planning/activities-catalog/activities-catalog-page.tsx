@@ -13,10 +13,10 @@ import {
   type CatalogCategoryId,
   getCategoryActivities,
 } from '@/lib/data/activities-catalog';
+import { Link } from '@/lib/i18n/link';
 import { getActivityCustomIcon } from '@/lib/onboarding/sport-icon-assets';
 import { cn } from '@/lib/utils/cn';
 import { ArrowLeft, Search, X } from 'lucide-react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

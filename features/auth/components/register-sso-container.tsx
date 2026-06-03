@@ -7,7 +7,8 @@
 
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 
@@ -55,7 +56,7 @@ function toUsername(value: string): string {
 }
 
 export function RegisterSsoContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const t = useDict(REGISTER_DICTIONARIES);
   const { locale } = useLocale();

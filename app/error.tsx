@@ -6,6 +6,7 @@
 
 import { useEffect } from 'react';
 
+import { Link } from '@/lib/i18n/link';
 import { track } from '@/shared/analytics';
 import { Button, Card, CardDescription, CardTitle, Text } from '@/shared/ui';
 
@@ -49,7 +50,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
             eventProps={{ target: '/inicio' }}
             asChild
           >
-            <a href="/inicio">Volver al inicio</a>
+            <Link href="/inicio">Volver al inicio</Link>
           </Button>
         </div>
       </Card>

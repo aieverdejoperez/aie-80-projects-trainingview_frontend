@@ -11,11 +11,11 @@ import { ActivityIcon } from '@/components/ui/sport-icon';
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import type { ActivityType, CalendarSession, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
+import { Link } from '@/lib/i18n/link';
 import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Activity, ArrowLeft, ArrowRight, LayoutGrid, Search, X } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 
 type LaneRestriction = 0 | 1 | 2;

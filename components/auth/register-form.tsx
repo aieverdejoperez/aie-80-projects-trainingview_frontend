@@ -16,9 +16,9 @@ import {
 } from '@/features/auth/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
+import { Link } from '@/lib/i18n/link';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -26,7 +26,7 @@ import { useForm } from 'react-hook-form';
 // Handles R01.C12 (cupón) and R01.C13 (license KYC) inline with optional fields.
 
 export function RegisterForm() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const { role, setAfterRegister } = useRegisterStore();
   const [submitting, setSubmitting] = useState(false);
   const [ssoLoading, setSsoLoading] = useState<'google' | 'apple' | null>(null);

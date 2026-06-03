@@ -1,7 +1,7 @@
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { FeatureBlock } from '@/components/marketing/feature-block';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 
 // PAGE-R001.C003-features-default — réplica fiel del Figma 8454:14.
 // Hero + 6 FeatureBlock alternados + CTA final.

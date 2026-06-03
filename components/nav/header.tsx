@@ -4,7 +4,7 @@ import { ThemePicker } from '@/components/nav/theme-picker';
 import { Icon } from '@/components/ui/icon';
 import type { UserProfile } from '@/features/account/api/contracts';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useRef } from 'react';
 
 interface HeaderProps {
@@ -28,7 +28,7 @@ export function Header({
   onOpenNotif,
   onOpenAvMenu,
 }: HeaderProps) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const avRef = useRef<HTMLButtonElement>(null);
   const displayName =
     authUser?.username?.trim() ||

@@ -7,7 +7,7 @@
 
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useState } from 'react';
 
 import { useRegisterStore } from '@/lib/auth/register-store';
@@ -18,7 +18,7 @@ import type { AuthInitialIntent } from '../api/contracts';
 import { RegisterWelcomeView } from './register-welcome-view';
 
 export function RegisterWelcomeContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const t = useDict(REGISTER_DICTIONARIES);
   const { email, username, initial_intent, setInitialIntent } = useRegisterStore();
 

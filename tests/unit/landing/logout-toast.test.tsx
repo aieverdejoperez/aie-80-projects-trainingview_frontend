@@ -35,7 +35,8 @@ describe('LogoutToast', () => {
     mockSearch = new URLSearchParams({ logout: '1' });
     mockReplace.mockClear();
     renderWithProviders(<LogoutToast />);
-    expect(mockReplace).toHaveBeenCalledWith('/', { scroll: false });
+    // El router localizado antepone el locale al limpiar el query param.
+    expect(mockReplace).toHaveBeenCalledWith('/es', { scroll: false });
   });
 
   it('botón cerrar oculta el toast', async () => {

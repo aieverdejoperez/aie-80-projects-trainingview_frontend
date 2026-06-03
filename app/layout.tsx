@@ -1,6 +1,8 @@
 import { Providers } from '@/components/providers';
+import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales';
 import type { Metadata } from 'next';
 import { Hanken_Grotesk, Montserrat } from 'next/font/google';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import './globals.css';
 
@@ -30,15 +32,17 @@ export const metadata: Metadata = {
   description: 'Plataforma SaaS global de entrenamiento deportivo',
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Locale resuelto por el middleware (header x-tv-locale del rewrite). Fija el
+  // idioma del documento en SSR y siembra el provider, de modo que servidor y
+  // cliente coinciden (sin hydration mismatch) y <html lang> es correcto.
+  const headerLocale = (await headers()).get('x-tv-locale');
+  const locale = isLocale(headerLocale) ? headerLocale : DEFAULT_LOCALE;
+
   return (
-    <html
-      className={`${montserrat.variable} ${hankenGrotesk.variable}`}
-      lang="es"
-      suppressHydrationWarning
-    >
+    <html className={`${montserrat.variable} ${hankenGrotesk.variable}`} lang={locale}>
       <body>
-        <Providers>{children}</Providers>
+        <Providers initialLocale={locale}>{children}</Providers>
       </body>
     </html>
   );

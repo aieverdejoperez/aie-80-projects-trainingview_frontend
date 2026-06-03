@@ -8,7 +8,8 @@
 
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import {
@@ -42,7 +43,7 @@ const ERROR_REASON_KEY_MAP: Record<CallbackError['reason'], string> = {
 const MIN_VERIFY_DELAY_MS = 1100;
 
 export function SsoCallbackContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const t = useDict(AUTH_DICTIONARIES);
   const login = useAuthStore((s) => s.login);

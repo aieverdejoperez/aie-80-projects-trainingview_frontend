@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 
 // CMP-R001.C001-LND-Audiences — réplica fiel del Figma 8454:6 / 8458:164 Segments.
 // h=640 · bg #fbfbf9 · py-120 px-80 · gap-48.

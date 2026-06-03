@@ -10,8 +10,9 @@
 
 'use client';
 
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useTrack } from '@/shared/analytics';
@@ -35,7 +36,7 @@ interface FieldErrors {
 }
 
 export function LoginContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const params = useSearchParams();
   const queryClient = useQueryClient();
   const track = useTrack();

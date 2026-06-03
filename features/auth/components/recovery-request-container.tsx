@@ -3,7 +3,7 @@
 
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useState } from 'react';
 
 import { useTrack } from '@/shared/analytics';
@@ -13,7 +13,7 @@ import { useRecoveryRequestMutation } from '../api/queries';
 import { RecoveryRequestView } from './recovery-request-view';
 
 export function RecoveryRequestContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const track = useTrack();
 
   const [email, setEmail] = useState('');

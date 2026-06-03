@@ -1,7 +1,7 @@
 'use client';
 
+import { Link } from '@/lib/i18n/link';
 import { Check } from 'lucide-react';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { LocaleSwitcher } from '@/components/auth/locale-switcher';

@@ -1,7 +1,7 @@
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { CASES, HERO_STATS } from '@/lib/data/company';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 
 // PAGE-R001.C021-casos-default — réplica fiel del Figma 8455:14.
 

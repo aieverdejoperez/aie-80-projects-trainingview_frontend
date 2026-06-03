@@ -1,7 +1,7 @@
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { JOBS } from '@/lib/data/company';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 import { notFound } from 'next/navigation';
 
 // PAGE-R001.C017-carreras-detail — réplica fiel del Figma 8454:70.

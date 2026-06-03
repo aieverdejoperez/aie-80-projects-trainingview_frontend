@@ -7,7 +7,8 @@
 
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { normalizeApiError } from '@/lib/api/api-error';
@@ -34,7 +35,7 @@ import {
 } from './register-view';
 
 export function RegisterContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const t = useDict(REGISTER_DICTIONARIES);
   const { locale } = useLocale();

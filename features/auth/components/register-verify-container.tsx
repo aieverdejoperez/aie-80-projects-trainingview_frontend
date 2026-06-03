@@ -7,7 +7,7 @@
 // TV-178 (split inicial) + branding v2 (2026-06-02).
 
 'use client';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useState } from 'react';
 
 import { normalizeApiError } from '@/lib/api/api-error';
@@ -20,7 +20,7 @@ import { useResendVerificationMutation, useVerifyEmailMutation } from '../api/qu
 import { RegisterVerifyView } from './register-verify-view';
 
 export function RegisterVerifyContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const t = useDict(REGISTER_DICTIONARIES);
   const { email, verification_code, reset } = useRegisterStore();
   const login = useAuthStore((s) => s.login);

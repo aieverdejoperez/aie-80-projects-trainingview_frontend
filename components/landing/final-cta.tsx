@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 
 // CMP-R001.C001-LND-FinalCTA — réplica fiel del Figma 8454:6 / 8458:220.
 // h=360 · bg navy #1e3575 · py-96 px-80 · gap-24 · centered.

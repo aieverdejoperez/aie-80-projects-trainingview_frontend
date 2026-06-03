@@ -7,7 +7,8 @@
 
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { normalizeApiError } from '@/lib/api/api-error';
@@ -39,7 +40,7 @@ const CODE_RATELIMIT: ServerError = {
 };
 
 export function TwoFaRecoveryContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const track = useTrack();
   const login = useAuthStore((s) => s.login);

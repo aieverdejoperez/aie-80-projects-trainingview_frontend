@@ -42,7 +42,10 @@ function MswBootSplash() {
   );
 }
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({
+  children,
+  initialLocale,
+}: { children: ReactNode; initialLocale?: string }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -102,7 +105,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LocaleProvider>{children}</LocaleProvider>
+      <LocaleProvider initial={initialLocale}>{children}</LocaleProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

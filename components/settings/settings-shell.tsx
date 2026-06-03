@@ -1,9 +1,9 @@
 'use client';
 
 import { Icon } from '@/components/ui/icon';
+import { Link } from '@/lib/i18n/link';
 import { SETTINGS_NAV } from '@/lib/nav/config';
 import { cn } from '@/lib/utils/cn';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 // CMP-R24-SHELL-SettingsShell — sidebar interno + content area.

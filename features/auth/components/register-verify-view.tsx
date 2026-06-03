@@ -11,8 +11,8 @@
 
 'use client';
 
+import { Link } from '@/lib/i18n/link';
 import { Mail } from 'lucide-react';
-import Link from 'next/link';
 
 import { AccentLine, Alert, BrandBadge, Button, OtpInput, Pill, Text } from '@/shared/ui';
 
