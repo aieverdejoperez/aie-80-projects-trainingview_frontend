@@ -15,12 +15,13 @@ import {
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useAuthStore } from '@/lib/auth/store';
 import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
+import { Link } from '@/lib/i18n/link';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Lock, Mail } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { LocaleSwitcher } from './locale-switcher';
@@ -42,7 +43,7 @@ const INTENTS: ReadonlyArray<{
 
 export function LoginSplit() {
   const t = useDict(AUTH_DICTIONARIES);
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const login = useAuthStore((s) => s.login);
 

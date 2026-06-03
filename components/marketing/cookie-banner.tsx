@@ -7,7 +7,7 @@ import {
   DEFAULT_CONSENT,
   REJECT_ALL_CONSENT,
 } from '@/lib/data/cookies';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 import { useEffect, useState } from 'react';
 
 // CMP-LND-CookieBanner — réplica fiel del Figma 8454:26 (default) + 8454:30 (expanded modal).

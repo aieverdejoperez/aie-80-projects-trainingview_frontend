@@ -7,7 +7,8 @@
 
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useAuthStore } from '@/lib/auth/store';
@@ -32,7 +33,7 @@ const CODE_INVALID: ErrorState = {
 };
 
 export function TwoFaContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const track = useTrack();
   const login = useAuthStore((s) => s.login);

@@ -1,5 +1,5 @@
 import { Logo } from '@/components/ui/logo';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 
 // CMP-R001.C001-LND-Footer — réplica fiel del Figma 8454:6 / 8458:228.
 // h=460 · bg deep navy #142452 · pt-64 pb-32 px-80.

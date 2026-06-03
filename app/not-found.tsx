@@ -1,5 +1,5 @@
 import { Icon } from '@/components/ui/icon';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 
 // Global 404 — shown when a route isn't implemented yet.
 // Frame stubs for sidebar routes are coming in Fase 4+ (registry.json).

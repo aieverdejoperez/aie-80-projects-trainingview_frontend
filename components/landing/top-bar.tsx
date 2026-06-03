@@ -1,7 +1,7 @@
 'use client';
 
 import { Logo } from '@/components/ui/logo';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 import { useState } from 'react';
 
 // CMP-R001.C001-LND-TopBar — réplica fiel del frame Figma 8454:6 / 8458:2 LandingHeader.

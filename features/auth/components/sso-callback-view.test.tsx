@@ -60,7 +60,7 @@ describe('SsoCallbackView', () => {
     expect(screen.getByRole('heading', { name: /No tienes cuenta/i })).toBeInTheDocument();
     expect(screen.getByText('foo@bar.com')).toBeInTheDocument();
     const cta = screen.getByRole('link', { name: /Crear cuenta con Google/i });
-    expect(cta).toHaveAttribute('href', '/register/sso?provider=google');
+    expect(cta).toHaveAttribute('href', '/es/register/sso?provider=google');
     expect(screen.getByRole('link', { name: /Volver al inicio/i })).toBeInTheDocument();
   });
 
@@ -76,7 +76,7 @@ describe('SsoCallbackView', () => {
     expect(screen.getByRole('heading', { name: /No hemos podido verificar/i })).toBeInTheDocument();
     expect(screen.getByText('El proveedor no respondió a tiempo.')).toBeInTheDocument();
     const back = screen.getByRole('link', { name: /Volver al login/i });
-    expect(back).toHaveAttribute('href', '/login');
+    expect(back).toHaveAttribute('href', '/es/login');
   });
 
   it('interpola {provider} en multiples campos no_account', () => {

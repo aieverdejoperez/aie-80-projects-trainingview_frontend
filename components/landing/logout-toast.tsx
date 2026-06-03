@@ -7,14 +7,15 @@
 
 'use client';
 
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { CheckCircle2, X } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const AUTO_DISMISS_MS = 5000;
 
 export function LogoutToast() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const fromLogout = searchParams.get('logout') === '1';
 

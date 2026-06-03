@@ -1,7 +1,7 @@
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { HELP_CATEGORIES, POPULAR_ARTICLES } from '@/lib/data/helphub';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 
 // PAGE-R001.C018-soporte-helphub — réplica fiel del Figma 8455:2.
 

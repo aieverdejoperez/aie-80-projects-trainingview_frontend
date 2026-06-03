@@ -2,10 +2,10 @@
 
 import type { UserRole } from '@/features/auth/api/contracts';
 import { useRegisterStore } from '@/lib/auth/register-store';
+import { Link } from '@/lib/i18n/link';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { cn } from '@/lib/utils/cn';
 import { Briefcase, Building2, User } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 // CMP-R01.C06-AUTH-RoleSelect — three cards (atleta / coach / org).
 
@@ -38,7 +38,7 @@ const ROLES: RoleCard[] = [
 ];
 
 export function RoleSelect() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const { role, setRole } = useRegisterStore();
 
   function choose(next: UserRole) {

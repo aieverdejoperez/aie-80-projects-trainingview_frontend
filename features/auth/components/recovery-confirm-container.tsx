@@ -5,7 +5,8 @@
 
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { normalizeApiError } from '@/lib/api/api-error';
@@ -25,7 +26,7 @@ interface FieldErrors {
 }
 
 export function RecoveryConfirmContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const track = useTrack();
 

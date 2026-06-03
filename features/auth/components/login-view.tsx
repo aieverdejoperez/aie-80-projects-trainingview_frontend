@@ -26,9 +26,9 @@
 
 'use client';
 
+import { Link } from '@/lib/i18n/link';
 import { Eye, EyeOff, Zap } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useState } from 'react';
 
 import {

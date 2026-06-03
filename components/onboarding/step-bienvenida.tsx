@@ -3,12 +3,12 @@
 import { useRegisterStore } from '@/lib/auth/register-store';
 import { useAuthStore } from '@/lib/auth/store';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
+import { Link } from '@/lib/i18n/link';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { cn } from '@/lib/utils/cn';
 import { ArrowRight, BarChart3, Brain, Cable, Sparkles, Users } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ValueProp } from './value-prop';
 import { WizardShell } from './wizard-shell';
@@ -20,7 +20,7 @@ import { WizardShell } from './wizard-shell';
 const VALUE_ICONS = [Brain, Cable, Users, BarChart3];
 
 export function StepBienvenida() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const t = useDict(ONBOARDING_DICTIONARIES);
   const goTo = useOnboardingStore((s) => s.goTo);
   const authEmail = useAuthStore((s) => s.email);

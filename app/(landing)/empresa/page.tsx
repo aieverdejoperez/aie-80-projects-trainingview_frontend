@@ -1,7 +1,7 @@
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { PILLARS, TEAM } from '@/lib/data/company';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 
 // PAGE-R001.C015-empresa-about — réplica fiel del Figma 8454:62.
 

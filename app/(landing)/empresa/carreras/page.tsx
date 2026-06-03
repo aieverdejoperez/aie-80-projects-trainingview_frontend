@@ -3,7 +3,7 @@
 import { Footer } from '@/components/landing/footer';
 import { TopBar } from '@/components/landing/top-bar';
 import { JOBS, JOB_AREAS } from '@/lib/data/company';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 import { useMemo, useState } from 'react';
 
 // PAGE-R001.C016-carreras-list — réplica fiel del Figma 8454:66.

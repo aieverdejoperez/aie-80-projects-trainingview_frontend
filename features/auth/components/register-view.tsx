@@ -19,7 +19,7 @@
 
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 import type { UseFormReturn } from 'react-hook-form';
 
 import {

@@ -3,6 +3,7 @@
 import { Icon, type IconName } from '@/components/ui/icon';
 import type { UserProfile } from '@/features/account/api/contracts';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
+import { Link } from '@/lib/i18n/link';
 import {
   NAV,
   NAV_ICON_COLORS,
@@ -11,7 +12,6 @@ import {
   type NavSection,
 } from '@/lib/nav/config';
 import { cn } from '@/lib/utils/cn';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 

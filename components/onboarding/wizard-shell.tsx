@@ -4,6 +4,7 @@ import { LocaleSwitcher } from '@/components/auth/locale-switcher';
 import { Logo } from '@/components/ui/logo';
 import type { OnboardingStep } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
+import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import {
   MANDATORY_STEPS,
@@ -15,7 +16,6 @@ import {
 } from '@/lib/onboarding/onboarding-store';
 import { cn } from '@/lib/utils/cn';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { SkipModal } from './skip-modal';

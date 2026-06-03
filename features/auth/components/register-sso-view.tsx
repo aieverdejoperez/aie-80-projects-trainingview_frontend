@@ -9,8 +9,8 @@
 
 'use client';
 
+import { Link } from '@/lib/i18n/link';
 import { CheckCircle2, Loader2, ShieldAlert, User } from 'lucide-react';
-import Link from 'next/link';
 import type { UseFormReturn } from 'react-hook-form';
 
 import { AccentLine, Alert, BrandBadge, Checkbox, Input, Label, Pill, Text } from '@/shared/ui';

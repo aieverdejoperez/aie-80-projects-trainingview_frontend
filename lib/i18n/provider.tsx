@@ -62,6 +62,14 @@ export function useLocale(): LocaleContextValue {
   return ctx;
 }
 
+// Variante tolerante: devuelve el locale activo o el default si no hay provider.
+// La usan los helpers de navegación (Link, useLocalizedRouter) para no crashear
+// fuera del provider — p. ej. en tests de componentes que renderizan views sin
+// el árbol completo. Sin provider degrada a DEFAULT_LOCALE (no lanza).
+export function useLocaleValue(): Locale {
+  return useContext(LocaleContext)?.locale ?? DEFAULT_LOCALE;
+}
+
 export function useDict<T>(dictionaries: Record<Locale, T>): T {
   const { locale } = useLocale();
   return dictionaries[locale];

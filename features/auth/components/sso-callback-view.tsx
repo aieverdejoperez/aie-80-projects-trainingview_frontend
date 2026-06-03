@@ -14,8 +14,8 @@
 
 'use client';
 
+import { Link } from '@/lib/i18n/link';
 import { ArrowRight, Loader2, ShieldAlert, UserPlus } from 'lucide-react';
-import Link from 'next/link';
 
 import { cn } from '@/shared/utils/cn';
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { CONTACT_REASONS, type ContactReason } from '@/lib/data/contact';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 import { type FormEvent, useState } from 'react';
 
 // CMP-R001.C005-LND-ContactForm — réplica fiel del Figma 8454:22 form 640×920.

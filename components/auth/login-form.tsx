@@ -17,10 +17,11 @@ import {
 import { AUTH_ME_QUERY_KEY } from '@/features/auth/api/queries';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useAuthStore } from '@/lib/auth/store';
+import { Link } from '@/lib/i18n/link';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -80,7 +81,7 @@ function getErrorMessage(state: LoginErrorState): { title: string; body: string 
 }
 
 export function LoginForm() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const login = useAuthStore((s) => s.login);

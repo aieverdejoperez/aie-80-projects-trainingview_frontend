@@ -4,7 +4,7 @@ import {
   formatPrice,
   getPriceSuffix,
 } from '@/lib/data/pricing';
-import Link from 'next/link';
+import { Link } from '@/lib/i18n/link';
 
 // CMP-R001.C002-PricingCard — réplica fiel de las cards Figma 8458:301/334/373 (etc).
 // Layout: 410×720 radius xl padding 32. Featured: border 2px navy + scale 1.02 + shadow-lg + badge top-right.
