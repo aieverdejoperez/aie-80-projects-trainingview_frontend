@@ -230,6 +230,15 @@ Reglas:
 - **Verificación**: si hubo build/tests/verificación, mencionarla ("242 tests verde", "verificado con build de producción").
 - Subject ≤ ~72 chars; el detalle va al body.
 
+### 6.2 Flujo de ramas: `beta` + Pedro mergea `main` (obligatoria)
+
+Desde 2026-06-03, el flujo de integración del workspace (frontend, backend, backoffice) es:
+
+- **Todo el equipo trabaja sobre `beta`** — la rama de integración compartida. En `beta` **se puede pushear libremente** (features mergean a `beta`, o push directo de cambios pequeños). No pasa nada si se pushea a `beta`.
+- **Solo Pedro mergea `beta` → `main`.** Es el responsable del merge a `main` para todos los repos/áreas. Nadie más toca `main` directamente.
+- Por tanto: **nunca pushear directo a `main`** ni proponer/ejecutar merges a `main`. El trabajo terminado y verificado se deja en `beta`; Pedro decide cuándo va a `main`.
+- `main` queda como rama estable/producción, controlada por una sola persona.
+
 ## 7. Security baseline
 
 - Custom Semgrep rules in `semgrep.yml`: `tv-no-inline-mocks`, `tv-cookie-security`, `tv-no-hardcoded-secret`.
