@@ -1,5 +1,11 @@
 # TrainingView Frontend — API Contracts
 
+> ⚠️ **Antes de endurecer contratos o conectar el backend real**, lee
+> [`audits/CONTRACT_AUDIT_2026-06-03.md`](./audits/CONTRACT_AUDIT_2026-06-03.md):
+> los contratos Zod actuales son **laxos** (todo `.optional()` + `.passthrough()`),
+> documenta la **verdad del backend** (`AuthSessionResponse` = 5 campos requeridos),
+> la **divergencia FE↔BE en 2FA**, y el plan de endurecimiento *strict-by-default*.
+
 **Status:** living document. Actualizado cuando cambia o se añade endpoint.
 **Versión:** 0.3.0 (Fase 1 Auth + `/logout` server route) · 2026-04-24
 

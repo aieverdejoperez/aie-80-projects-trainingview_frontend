@@ -368,3 +368,4 @@ Cada feature legacy (`auth`, `account`, `onboarding`, `admin`, `r012-siku`, `r01
 - [`docs/THEME_TOKEN_COMPLIANCE.md`](./docs/THEME_TOKEN_COMPLIANCE.md) — what the tokens audit enforces.
 - [`docs/ROUTES.md`](./docs/ROUTES.md) — public vs protected route matrix and logout flow.
 - [`docs/SECURITY_PROTOCOL.md`](./docs/SECURITY_PROTOCOL.md) — security scanning workflow.
+- ⭐ [`docs/audits/CONTRACT_AUDIT_2026-06-03.md`](./docs/audits/CONTRACT_AUDIT_2026-06-03.md) — auditoría view/container + contratos Zod laxos + **la verdad del backend auth (`AuthSessionResponse`)** + divergencia FE↔BE en 2FA + plan de endurecimiento strict-by-default. Leer antes de tocar contratos o conectar el backend real.
