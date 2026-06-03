@@ -20,6 +20,7 @@ const baseTexts: RegisterTexts = {
   ssoGoogle: 'Continuar con Google',
   ssoApple: 'Continuar con Apple',
   ssoMicrosoft: 'Continuar con Microsoft',
+  ssoFacebook: 'Continuar con Facebook',
   divider: 'o con tu email',
   emailExists: 'Email ya registrado',
   errorGenericTitle: 'Error',

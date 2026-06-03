@@ -21,7 +21,7 @@ export function BrandLogo({ 'aria-label': ariaLabel = 'TrainingView', className 
     <img
       src="/trainingview-logo.svg"
       alt={ariaLabel}
-      className={cn('inline-block aspect-square h-7 w-7 shrink-0 select-none', className)}
+      className={cn('inline-block h-7 w-auto shrink-0 select-none', className)}
     />
   );
 }

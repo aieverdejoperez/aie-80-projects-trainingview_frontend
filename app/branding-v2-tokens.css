@@ -53,6 +53,9 @@
      (#f5f3f3). Mantener separado: rol semantico distinto (borde vs fondo). */
   --brand-v2-color-border-divider: #f5f3f3;
   --brand-v2-color-border-checkbox: #c6c9ae;
+  /* Borde sutil permanente de inputs (Figma mobile 9405). Visible en reposo
+     para que el foco solo lo recoloree a neón (no "aparece" un borde nuevo). */
+  --brand-v2-color-border-input: #e0e0e5;
 
   /* Danger */
   --brand-v2-color-danger: #e23c3e;
@@ -100,8 +103,8 @@
   --brand-v2-text-display-hero-size: 64px;
   --brand-v2-text-display-hero-line-height: 56px;
   --brand-v2-text-display-hero-letter-spacing: -2px;
-  --brand-v2-text-display-hero-size-mobile: 26px;
-  --brand-v2-text-display-hero-line-height-mobile: 32px;
+  --brand-v2-text-display-hero-size-mobile: 22px;
+  --brand-v2-text-display-hero-line-height-mobile: 26px;
   --brand-v2-text-display-hero-letter-spacing-mobile: -0.5px;
 
   /* Title H1 */
@@ -241,4 +244,21 @@
    * branding 2026-05-31. No se exponen tokens de shadow para evitar uso
    * accidental. Si una futura iteracion los añade, declararlos aqui.
    * ------------------------------------------------------------------------ */
+}
+
+/* ============================================================================
+ * Foco accesible en paginas v2
+ * ----------------------------------------------------------------------------
+ * globals.css define un outline global `:focus-visible` con --color-primary
+ * (oscuro, tema legacy). Dentro de paginas v2 (`[data-brand="v2"]`) el foco
+ * debe ser neon. En los INPUTS el indicador es el propio borde neon (spec
+ * Figma "foco borde neon"), asi que ahi se quita el outline para no duplicar
+ * el efecto (un solo recuadro verde, sin recuadro oscuro de mas).
+ * ========================================================================== */
+[data-brand="v2"] :focus-visible {
+  outline-color: var(--brand-v2-color-primary);
+}
+
+[data-brand="v2"] input:focus-visible {
+  outline: none;
 }

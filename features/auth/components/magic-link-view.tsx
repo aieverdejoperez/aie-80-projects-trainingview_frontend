@@ -1,21 +1,23 @@
-// MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
-// Consume var(--brand-v2-*). Mismo patron que login/register/recovery views.
+// MIGRADO A BRANDING V2 — 2026-06-02. Hero fiel a Figma 9011-163 (panel izquierdo
+// light gray + badge SECURE ACCESS + display "ACCESO RÁPIDO. SIN CONTRASEÑAS."
+// + brand footer). Panel derecho: StatusColumn (9690-692) sin cambios.
 //
-// MagicLinkView — visual puro del flujo magic-link.
-//
-// Recibe valores + handlers desde `magic-link-container.tsx`. NO importa `api/`
-// (regla B8). Headline "Enlace mágico".
-//
-// Layout responsive (un solo CSS): mobile stack vertical, lg split-hero 50/50.
-// Dos estados: form (introducir email) y sent (confirmación + resend).
-//
-// Parte de TV-547 (split inicial) + branding v2 (2026-06-02).
+// MagicLinkView — presentación pura. NO importa `api/` (regla B8). Parte de TV-547.
 
 'use client';
 
 import { Link } from '@/lib/i18n/link';
+import { Inbox, KeyRound, Mail, ShieldCheck, Zap } from 'lucide-react';
 
-import { AccentLine, Alert, BrandBadge, Button, Input, Label, Pill, Text } from '@/shared/ui';
+import { BrandLogo, Button, Input, Label, Text } from '@/shared/ui';
+
+import {
+  buttonV2PrimaryClassName,
+  buttonV2SecondaryClassName,
+  inputV2ClassName,
+  inputV2ErrorClassName,
+  labelV2UppercaseClassName,
+} from './auth-v2-styles';
 
 export interface MagicLinkViewProps {
   email: string;
@@ -29,63 +31,6 @@ export interface MagicLinkViewProps {
   onSubmit: () => void;
   onResend: () => void;
 }
-
-const inputV2ClassName = [
-  'h-[var(--brand-v2-size-input-height)]',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'border-0',
-  'bg-[var(--brand-v2-color-surface-muted)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'text-[length:var(--brand-v2-text-input-value-size)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-input-value-weight)]',
-  'px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]',
-  'shadow-none',
-  'focus-visible:border-[var(--brand-v2-color-primary)]',
-  'focus-visible:ring-[var(--brand-v2-color-primary)]',
-].join(' ');
-
-const inputV2ErrorClassName = 'border border-[var(--brand-v2-color-danger)]';
-
-const buttonV2PrimaryClassName = [
-  'h-auto',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-primary)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-button-label-weight)]',
-  'text-[length:var(--brand-v2-text-button-label-size)]',
-  'uppercase tracking-wide',
-  'shadow-none',
-  'hover:bg-[var(--brand-v2-color-primary)] hover:opacity-95',
-  'data-[loading]:opacity-[var(--brand-v2-opacity-button-loading)]',
-  'disabled:opacity-50 disabled:cursor-not-allowed',
-].join(' ');
-
-const buttonV2SecondaryClassName = [
-  'h-auto',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-surface-muted)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-button-label-weight)]',
-  'text-[length:var(--brand-v2-text-button-label-size)]',
-  'uppercase tracking-wide',
-  'shadow-none',
-  'border-0',
-  'hover:bg-[var(--brand-v2-color-surface-muted)] hover:opacity-90',
-  'disabled:opacity-50 disabled:cursor-not-allowed',
-].join(' ');
-
-const labelV2UppercaseClassName = [
-  'font-[family-name:var(--brand-v2-font-family-display)]',
-  'text-[length:var(--brand-v2-text-input-label-size)]',
-  'font-[number:var(--brand-v2-text-input-label-weight)]',
-  'uppercase tracking-wide',
-  'text-[var(--brand-v2-color-text-primary)]',
-].join(' ');
 
 export function MagicLinkView(props: MagicLinkViewProps) {
   const {
@@ -104,48 +49,85 @@ export function MagicLinkView(props: MagicLinkViewProps) {
   return (
     <div
       data-brand="v2"
-      data-page-id="PAGE-R01.C03-magic-link"
-      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+      data-page-id="PAGE-R002-magic-link"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--brand-v2-color-surface-page)] lg:grid lg:grid-cols-2 lg:bg-transparent"
     >
+      {/* HERO — fiel a Figma 9011-163. Solo desktop. */}
       <aside
-        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative hidden overflow-hidden bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-hero-x)] py-[var(--brand-v2-space-hero-y)] lg:flex lg:flex-col lg:justify-between"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <BrandBadge tone="neutral" aria-label="TrainingView" />
-          <Pill variant="solid" tone="primary">
-            Acceso
-          </Pill>
+        {/* Rayo de fondo — watermark 4% opacidad */}
+        <Zap
+          aria-hidden="true"
+          fill="currentColor"
+          className="pointer-events-none absolute left-[11%] top-[20%] h-[500px] w-[400px] select-none text-[var(--brand-v2-color-text-primary)] opacity-[0.04]"
+        />
+
+        {/* Badge "SECURE ACCESS" */}
+        <div className="relative z-10">
+          <span className="inline-flex items-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-text-primary)] px-4 py-1.5 font-[family-name:var(--brand-v2-font-family-display)] text-[10px] font-bold uppercase tracking-[2px] text-[var(--brand-v2-color-surface-page)]">
+            SECURE ACCESS
+          </span>
         </div>
 
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <p className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
-            <span className="block">Enlace</span>
-            <span className="block">mágico.</span>
-          </p>
-          <AccentLine orientation="horizontal" size="md" />
-          <p className="max-w-[420px] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] font-[number:var(--brand-v2-text-body-weight)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-            Te enviamos un enlace de un solo uso. Sin contraseñas que recordar.
-          </p>
+        {/* Display text */}
+        <div className="relative z-10 flex flex-col gap-2">
+          <div
+            aria-label="ACCESO RÁPIDO."
+            className="font-[family-name:var(--brand-v2-font-family-display)] text-[80px] font-black italic uppercase leading-[72px] tracking-[-4px] text-[var(--brand-v2-color-text-primary)]"
+          >
+            <span className="block">ACCESO</span>
+            <span className="block text-[var(--brand-v2-color-primary)]">RÁPIDO.</span>
+          </div>
+          <div
+            aria-label="SIN CONTRASEÑAS."
+            className="font-[family-name:var(--brand-v2-font-family-display)] text-[64px] font-black italic uppercase leading-[64px] tracking-[-3.2px] text-[var(--brand-v2-color-text-primary)] opacity-80"
+          >
+            <span className="block">SIN</span>
+            <span className="block">CONTRASEÑAS.</span>
+          </div>
+        </div>
+
+        {/* Brand footer */}
+        <div className="relative z-10 flex items-center gap-4">
+          <div className="h-[2px] w-12 shrink-0 bg-[var(--brand-v2-color-text-primary)]" />
+          <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[16px] uppercase tracking-[3.2px] text-[var(--brand-v2-color-text-caption)]">
+            TRAININGVIEW PERFORMANCE SYSTEMS
+          </span>
         </div>
       </aside>
 
+      {/* FORM PANEL — StatusColumn centrada (Figma 9690-692) */}
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]"
+        className="relative z-10 flex flex-1 flex-col items-center justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-hero-stack)] lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
-        <div
-          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
-          data-component-id="CMP-R01.C03-AUTH-MagicLinkCard"
-        >
-          <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
-            <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
-              Acceso con enlace mágico
-            </h1>
-            <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-              Te enviaremos un enlace de un solo uso a tu email.
-            </p>
-          </header>
+        {/* Logo — solo móvil (el hero está oculto en móvil) */}
+        <div className="mb-6 flex items-center gap-2 self-start lg:hidden">
+          <BrandLogo aria-label="" className="h-7 w-auto" />
+          <p className="font-[family-name:var(--brand-v2-text-wordmark-font)] text-[length:var(--brand-v2-text-wordmark-size)] font-[number:var(--brand-v2-text-wordmark-weight)] italic leading-[var(--brand-v2-text-wordmark-line-height)] tracking-[var(--brand-v2-text-wordmark-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
+            TRAININGVIEW
+          </p>
+        </div>
+
+        <div className="flex w-full flex-col items-center gap-[var(--brand-v2-space-form-stack)] text-center lg:max-w-[var(--brand-v2-space-form-column-width)]">
+          {/* Badge con icono */}
+          <div className="flex h-[var(--brand-v2-size-brand-badge)] w-[var(--brand-v2-size-brand-badge)] items-center justify-center rounded-[var(--brand-v2-radius-badge)] bg-[var(--brand-v2-color-surface-hero-bg)]">
+            {sent ? (
+              <Mail
+                aria-hidden="true"
+                strokeWidth={2}
+                className="h-[var(--brand-v2-size-brand-badge-icon)] w-[var(--brand-v2-size-brand-badge-icon)] text-[var(--brand-v2-color-text-primary)]"
+              />
+            ) : (
+              <KeyRound
+                aria-hidden="true"
+                strokeWidth={2}
+                className="h-[var(--brand-v2-size-brand-badge-icon)] w-[var(--brand-v2-size-brand-badge-icon)] text-[var(--brand-v2-color-text-primary)]"
+              />
+            )}
+          </div>
 
           {sent ? (
             <SentState
@@ -181,84 +163,111 @@ interface FormStateProps {
 
 function FormState(props: FormStateProps) {
   const { email, emailError, serverError, loading, onEmailChange, onSubmit } = props;
+
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSubmit();
-      }}
-      className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
-      noValidate
-      aria-busy={loading || undefined}
-    >
-      <div className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
-        <Label htmlFor="magic-link-email" className={labelV2UppercaseClassName}>
-          Email
-        </Label>
-        <Input
-          id="magic-link-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => onEmailChange(event.target.value)}
-          invalid={Boolean(emailError)}
-          className={`${inputV2ClassName} ${emailError ? inputV2ErrorClassName : ''}`.trim()}
-          aria-describedby={emailError ? 'magic-link-email-error' : 'magic-link-email-hint'}
-        />
-        {emailError ? (
-          <span
-            id="magic-link-email-error"
-            role="alert"
-            className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]"
-          >
-            {emailError}
-          </span>
-        ) : (
-          <span
-            id="magic-link-email-hint"
-            className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-text-secondary)]"
-          >
-            Te enviaremos un enlace de acceso a este correo.
-          </span>
-        )}
+    <>
+      <div className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
+        <h2 className="font-[family-name:var(--brand-v2-text-title-status-font)] text-[length:var(--brand-v2-text-title-status-size)] font-[number:var(--brand-v2-text-title-status-weight)] leading-[var(--brand-v2-text-title-status-line-height)] text-[var(--brand-v2-color-text-primary)]">
+          Entra con un enlace mágico
+        </h2>
+        <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+          Escribe tu email y te enviaremos un enlace para acceder sin contraseña.
+        </p>
       </div>
 
-      {serverError && (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSubmit();
+        }}
+        className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)]"
+        noValidate
+        aria-busy={loading || undefined}
+      >
+        <div className="flex flex-col gap-[var(--brand-v2-space-input-stack)] text-left">
+          <Label htmlFor="magic-email" className={labelV2UppercaseClassName}>
+            Email
+          </Label>
+          <Input
+            id="magic-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            placeholder="tu@email.com"
+            value={email}
+            onChange={(event) => onEmailChange(event.target.value)}
+            invalid={Boolean(emailError)}
+            className={`${inputV2ClassName} ${emailError ? inputV2ErrorClassName : ''}`.trim()}
+            aria-describedby={emailError ? 'magic-email-error' : undefined}
+          />
+          {emailError && (
+            <span
+              id="magic-email-error"
+              role="alert"
+              className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]"
+            >
+              {emailError}
+            </span>
+          )}
+        </div>
+
+        {serverError && (
+          <div
+            role="alert"
+            className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-danger-bg)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] text-left font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]"
+          >
+            {serverError}
+          </div>
+        )}
+
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          eventId="auth.magic_link.send"
+          loading={loading}
+          className={buttonV2PrimaryClassName}
+        >
+          Enviar enlace mágico{loading ? '…' : ''}
+        </Button>
+      </form>
+
+      {/* Fila de confianza */}
+      <div className="flex items-center gap-[var(--brand-v2-space-checkbox-row)]">
+        <ShieldCheck
+          aria-hidden="true"
+          strokeWidth={2}
+          className="h-[var(--brand-v2-size-icon-md)] w-[var(--brand-v2-size-icon-md)] text-[var(--brand-v2-color-text-caption)]"
+        />
         <Text
           as="span"
-          role="alert"
-          className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]"
+          className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] font-[number:var(--brand-v2-text-checkbox-label-weight)] text-[var(--brand-v2-color-text-caption)]"
         >
-          {serverError}
+          Sin contraseñas. Sin riesgos de phishing.
         </Text>
-      )}
+      </div>
 
-      <Button
-        type="submit"
-        variant="primary"
-        size="lg"
-        fullWidth
-        eventId="auth.magic_link.send"
-        loading={loading}
-        className={buttonV2PrimaryClassName}
+      {/* Botón secundario: prefiero contraseña */}
+      <Link
+        href="/login"
+        className={`flex w-full items-center justify-center ${buttonV2SecondaryClassName}`}
       >
-        Enviar enlace
-      </Button>
+        Prefiero mi contraseña
+      </Link>
 
-      <Text
-        as="p"
-        className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]"
+      <Link
+        href="/register"
+        className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-checkbox-label-size)] font-[number:var(--brand-v2-text-button-label-weight)] text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
       >
-        <Link
-          href="/login"
-          className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
-        >
-          ← Volver a iniciar sesión
-        </Link>
-      </Text>
-    </form>
+        Crear cuenta nueva
+      </Link>
+
+      <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-text-caption)]">
+        Al continuar aceptas los Términos y la Política de Privacidad
+      </p>
+    </>
   );
 }
 
@@ -271,37 +280,55 @@ interface SentStateProps {
 
 function SentState(props: SentStateProps) {
   const { sentToEmail, cooldownSeconds, loading, onResend } = props;
+
   return (
     <div
-      className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
+      className="flex w-full flex-col items-center gap-[var(--brand-v2-space-form-stack)]"
       data-component-id="CMP-R01.C03-AUTH-MagicLinkSent"
     >
-      <Alert tone="success" title="Enlace enviado">
-        Si <span className="font-semibold">{sentToEmail}</span> está registrado, recibirás un enlace
-        de acceso válido durante 15 minutos.
-      </Alert>
+      <div className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
+        <h2 className="font-[family-name:var(--brand-v2-text-title-status-font)] text-[length:var(--brand-v2-text-title-status-size)] font-[number:var(--brand-v2-text-title-status-weight)] leading-[var(--brand-v2-text-title-status-line-height)] text-[var(--brand-v2-color-text-primary)]">
+          Revisa tu correo
+        </h2>
+        <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+          Te enviamos un enlace mágico a <span className="font-semibold">{sentToEmail}</span>.
+          Ábrelo para entrar — sin contraseñas.
+        </p>
+      </div>
+
+      {/* Hint de spam */}
+      <div className="flex items-center gap-[var(--brand-v2-space-checkbox-row)]">
+        <Inbox
+          aria-hidden="true"
+          strokeWidth={2}
+          className="h-[var(--brand-v2-size-icon-sm)] w-[var(--brand-v2-size-icon-sm)] text-[var(--brand-v2-color-text-secondary)]"
+        />
+        <Text
+          as="span"
+          className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]"
+        >
+          ¿No lo ves? Revisa tu carpeta de spam.
+        </Text>
+      </div>
+
       <Button
-        variant="secondary"
+        variant="primary"
         size="lg"
         fullWidth
         onClick={onResend}
         disabled={cooldownSeconds > 0 || loading}
         eventId="auth.magic_link.resend"
-        className={buttonV2SecondaryClassName}
+        className={buttonV2PrimaryClassName}
       >
         {cooldownSeconds > 0 ? `Reenviar en ${cooldownSeconds}s` : 'Reenviar enlace'}
       </Button>
-      <Text
-        as="p"
-        className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]"
+
+      <Link
+        href="/login"
+        className={`flex w-full items-center justify-center ${buttonV2SecondaryClassName}`}
       >
-        <Link
-          href="/login"
-          className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
-        >
-          ← Volver a iniciar sesión con contraseña
-        </Link>
-      </Text>
+        Prefiero mi contraseña
+      </Link>
     </div>
   );
 }

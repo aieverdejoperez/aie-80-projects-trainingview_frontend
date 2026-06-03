@@ -27,7 +27,7 @@
 'use client';
 
 import { Link } from '@/lib/i18n/link';
-import { Eye, EyeOff, Zap } from 'lucide-react';
+import { Eye, EyeOff, Lock, Zap } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 
@@ -42,6 +42,14 @@ import {
   SocialButton,
   Text,
 } from '@/shared/ui';
+
+import {
+  buttonV2PrimaryClassName,
+  inputV2ClassName,
+  inputV2ErrorClassName,
+  labelV2UppercaseClassName,
+  socialButtonV2ClassName,
+} from './auth-v2-styles';
 
 export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
 
@@ -67,61 +75,6 @@ const SSO_PROVIDERS = [
   'facebook',
 ] as const satisfies readonly SsoProvider[];
 
-// Estilos v2 reutilizables sin variant Button/Input v2 todavía. Override className
-// con tokens v2 puros. Cuando button.tsx/input.tsx incorporen variant `v2`, se
-// retiran estas constantes y se pasa `variant="v2-primary"` etc.
-const inputV2ClassName = [
-  'h-[var(--brand-v2-size-input-height)]',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'border border-[var(--brand-v2-color-border-divider)]',
-  'bg-[var(--brand-v2-color-surface-muted)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'text-[length:var(--brand-v2-text-input-value-size)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-input-value-weight)]',
-  'px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]',
-  'shadow-none',
-  'focus-visible:border-[var(--brand-v2-color-primary)]',
-  'focus-visible:ring-[var(--brand-v2-color-primary)]',
-].join(' ');
-
-const inputV2ErrorClassName = 'border border-[var(--brand-v2-color-danger)]';
-
-const buttonV2PrimaryClassName = [
-  'h-auto',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-primary)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-button-label-weight)]',
-  'text-[length:var(--brand-v2-text-button-label-size)]',
-  'uppercase tracking-wide',
-  'shadow-none',
-  'hover:bg-[var(--brand-v2-color-primary)] hover:opacity-95',
-  'data-[loading]:opacity-[var(--brand-v2-opacity-button-loading)]',
-].join(' ');
-
-const socialButtonV2ClassName = [
-  'h-[var(--brand-v2-size-social)] w-[var(--brand-v2-size-social)]',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-surface-muted)]',
-  'border-0',
-  'shadow-none',
-  'p-0',
-  '[&>span:last-child]:hidden', // SocialButton renderiza un <span> con label; en v2 solo icono.
-  '[&_svg]:brightness-0', // Iconos SSO monocromo negro (Figma R002.C001), no color de marca.
-  'hover:bg-[var(--brand-v2-color-surface-muted)] hover:translate-y-0 hover:shadow-none',
-].join(' ');
-
-const labelV2UppercaseClassName = [
-  'font-[family-name:var(--brand-v2-font-family-display)]',
-  'text-[length:var(--brand-v2-text-input-label-size)]',
-  'font-[number:var(--brand-v2-text-input-label-weight)]',
-  'uppercase tracking-wide',
-  'text-[var(--brand-v2-color-text-primary)]',
-].join(' ');
-
 export function LoginView(props: LoginViewProps) {
   const {
     email,
@@ -144,33 +97,46 @@ export function LoginView(props: LoginViewProps) {
     <div
       data-brand="v2"
       data-page-id="PAGE-R002.C001-login-default"
-      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--brand-v2-color-surface-page)] lg:grid lg:grid-cols-2 lg:bg-transparent"
     >
-      {/* HERO — banner compacto en mobile, panel izquierdo 50% en desktop */}
+      {/* Foto de fondo — solo MÓVIL: backdrop superior anclado arriba (Figma 9405),
+          sobre superficie blanca continua. En desktop la foto vive en el hero. */}
+      <Image
+        src="/auth-hero-performance.jpg"
+        alt=""
+        aria-hidden
+        width={480}
+        height={460}
+        priority
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[460px] w-full select-none object-cover object-top opacity-10 grayscale lg:hidden"
+      />
+
+      {/* HERO — cabecera compacta en mobile (sobre el backdrop), panel izq 50% en desktop */}
       <aside
-        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--brand-v2-color-surface-hero-bg)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        {/* Foto de fondo del atleta — decorativa, opacity 10%, desaturada */}
+        {/* Foto del hero — solo DESKTOP (en móvil usa el backdrop superior) */}
         <Image
           src="/auth-hero-performance.jpg"
           alt=""
           fill
           priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="pointer-events-none select-none object-cover opacity-10 grayscale"
+          sizes="50vw"
+          className="pointer-events-none hidden select-none object-cover opacity-10 grayscale lg:block"
         />
 
         {/* Lockup: isotipo + wordmark */}
         <div className="relative z-10 flex items-center gap-2">
-          <BrandLogo aria-label="" className="h-7 w-7" />
+          <BrandLogo aria-label="" className="h-7 w-auto" />
           <p className="font-[family-name:var(--brand-v2-text-wordmark-font)] text-[length:var(--brand-v2-text-wordmark-size)] font-[number:var(--brand-v2-text-wordmark-weight)] italic leading-[var(--brand-v2-text-wordmark-line-height)] tracking-[var(--brand-v2-text-wordmark-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
             TRAININGVIEW
           </p>
         </div>
 
-        {/* Bloque central: pill + titular + accent line */}
-        <div className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+        {/* Bloque central: pill + titular + accent line — solo desktop (en móvil
+            recarga demasiado; se deja únicamente el logo + 'Bienvenido'). */}
+        <div className="relative z-10 hidden flex-col gap-[var(--brand-v2-space-hero-stack)] lg:flex">
           <Pill variant="solid" tone="primary" className="self-start">
             Performance
           </Pill>
@@ -182,8 +148,8 @@ export function LoginView(props: LoginViewProps) {
           <AccentLine orientation="horizontal" size="md" />
         </div>
 
-        {/* Caption inferior con icono rayo */}
-        <div className="relative z-10 flex items-center gap-[var(--brand-v2-space-checkbox-row)]">
+        {/* Caption inferior con icono rayo — solo desktop (en móvil va la fila de cifrado) */}
+        <div className="relative z-10 hidden items-center gap-[var(--brand-v2-space-checkbox-row)] lg:flex">
           <Zap
             aria-hidden="true"
             className="h-[var(--brand-v2-size-icon-md)] w-[var(--brand-v2-size-icon-md)] text-[var(--brand-v2-color-text-caption)]"
@@ -200,20 +166,17 @@ export function LoginView(props: LoginViewProps) {
 
       {/* FORM — abajo en mobile (stack), panel derecho 50% en desktop */}
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]"
+        className="relative z-10 flex flex-1 items-end justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-hero-stack)] lg:items-center lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
+          className="flex w-full flex-col gap-[var(--brand-v2-space-title-gap)] lg:gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
           data-component-id="CMP-AUTH-v2-LoginColumn"
         >
           <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
             <h2 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
-              Bienvenido de nuevo
+              Bienvenido
             </h2>
-            <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-              Ingresa tus credenciales para acceder a tu panel.
-            </p>
           </header>
 
           <form
@@ -221,7 +184,7 @@ export function LoginView(props: LoginViewProps) {
               event.preventDefault();
               onSubmit();
             }}
-            className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
+            className="flex flex-col gap-[var(--brand-v2-space-title-gap)] lg:gap-[var(--brand-v2-space-form-stack)]"
             noValidate
             aria-busy={loading || undefined}
           >
@@ -266,6 +229,7 @@ export function LoginView(props: LoginViewProps) {
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   required
+                  placeholder="••••••••"
                   value={password}
                   onChange={(event) => onPasswordChange(event.target.value)}
                   invalid={Boolean(passwordError)}
@@ -353,6 +317,14 @@ export function LoginView(props: LoginViewProps) {
             >
               Entrar ahora{loading ? '…' : ''}
             </Button>
+
+            {/* Enlace mágico — solo móvil (Figma 9405): alternativa sin contraseña */}
+            <Link
+              href="/login/magic-link"
+              className="self-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] font-[number:var(--brand-v2-text-button-label-weight)] text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline lg:hidden"
+            >
+              Entrar con enlace mágico
+            </Link>
           </form>
 
           {/* DIVIDER + SSO ROW */}
@@ -368,6 +340,28 @@ export function LoginView(props: LoginViewProps) {
               Regístrate
             </Link>
           </p>
+
+          {/* Fila de confianza + copyright — solo móvil (Figma 9405) */}
+          <div className="flex flex-col items-center gap-[var(--brand-v2-space-progress-hint)] lg:hidden">
+            <div className="flex items-center gap-[var(--brand-v2-space-checkbox-row)]">
+              <Lock
+                aria-hidden="true"
+                className="h-[var(--brand-v2-size-icon-sm)] w-[var(--brand-v2-size-icon-sm)] text-[var(--brand-v2-color-text-caption)]"
+              />
+              <Text
+                as="span"
+                className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] font-[number:var(--brand-v2-text-checkbox-label-weight)] text-[var(--brand-v2-color-text-caption)]"
+              >
+                Cifrado de extremo a extremo
+              </Text>
+            </div>
+            <Text
+              as="span"
+              className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-caption-wide-size)] text-[var(--brand-v2-color-text-caption)]"
+            >
+              © 2026 TrainingView · Privacidad · Términos
+            </Text>
+          </div>
         </div>
       </section>
     </div>
@@ -376,7 +370,7 @@ export function LoginView(props: LoginViewProps) {
 
 function SsoBlock({ onSsoClick }: { onSsoClick: (provider: SsoProvider) => void }) {
   return (
-    <div className="flex flex-col gap-[var(--brand-v2-space-form-stack)]">
+    <div className="flex flex-col gap-[var(--brand-v2-space-title-gap)] lg:gap-[var(--brand-v2-space-form-stack)]">
       {/* Divider con caption centrada */}
       <div
         className="flex items-center gap-[var(--brand-v2-space-divider-gap)]"
