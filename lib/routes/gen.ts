@@ -222,7 +222,10 @@ export const ROUTING_META = {
 } as const;
 
 /** Paths que requieren cookie auth válida (consumido por middleware). */
-export const PROTECTED_PATHS = ["/admin/dashboard","/admin/users","/admin/audit","/admin/moderation","/admin/disputes","/admin/billing","/admin/coupons","/admin/dictionaries","/admin/events","/admin/feature-flags","/admin/i18n","/admin/kb","/admin/kyc","/admin/themes"] as const;
+export const PROTECTED_PATHS = ["/admin/dashboard","/admin/users","/admin/audit","/admin/moderation","/admin/disputes","/admin/billing","/admin/coupons","/admin/dictionaries","/admin/events","/admin/feature-flags","/admin/i18n","/admin/kb","/admin/kyc","/admin/themes","/home","/feed","/messages","/planning","/planning/calendar","/planning/activities","/planning/sessions","/planning/sessions/editor","/planning/library","/planning/seasons","/planning/performance","/planning/my-team","/planning/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/onboarding/intro","/onboarding/profile","/onboarding/sport","/onboarding/goals","/onboarding/zones","/onboarding/integrations","/onboarding/finish"] as const;
 
 /** Paths que requieren rol admin (consumido por middleware). */
 export const ADMIN_PATHS = [] as const;
+
+/** Paths del cluster de auth (consumido por middleware). */
+export const AUTH_PATHS = ["/auth/login","/auth/login/2fa","/auth/login/2fa/recovery","/auth/login/sso","/auth/login/magic-link","/auth/sign-up","/auth/sign-up/verify","/auth/sign-up/welcome","/auth/sign-up/sso","/auth/recovery","/auth/recovery/confirm","/auth/logout"] as const;

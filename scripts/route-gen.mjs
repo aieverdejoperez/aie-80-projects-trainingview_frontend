@@ -162,9 +162,10 @@ function buildersTree(config, flatPages) {
   lines.push(`} as const;`);
   lines.push('');
 
-  // Auth-protected paths (para middleware)
+  // Auth-protected paths (para middleware). requiresAuth puede venir a nivel
+  // página o a nivel módulo (app/onboarding lo declaran en el módulo).
   const protectedPaths = flatPages
-    .filter((p) => p.page.meta?.requiresAuth)
+    .filter((p) => p.page.meta?.requiresAuth || p.moduleMeta?.requiresAuth)
     .map((p) => pathTemplate(p.segments));
   lines.push(`/** Paths que requieren cookie auth válida (consumido por middleware). */`);
   lines.push(`export const PROTECTED_PATHS = ${JSON.stringify(protectedPaths)} as const;`);
@@ -176,6 +177,15 @@ function buildersTree(config, flatPages) {
     .map((p) => pathTemplate(p.segments));
   lines.push(`/** Paths que requieren rol admin (consumido por middleware). */`);
   lines.push(`export const ADMIN_PATHS = ${JSON.stringify(adminPaths)} as const;`);
+  lines.push('');
+
+  // Auth cluster paths (módulo con layout 'auth'). Públicos, pero el middleware
+  // los trata especial (post-auth redirect, paso intermedio de onboarding/sso).
+  const authPaths = flatPages
+    .filter((p) => p.moduleMeta?.layout === 'auth')
+    .map((p) => pathTemplate(p.segments));
+  lines.push(`/** Paths del cluster de auth (consumido por middleware). */`);
+  lines.push(`export const AUTH_PATHS = ${JSON.stringify(authPaths)} as const;`);
   lines.push('');
 
   return lines.join('\n');
