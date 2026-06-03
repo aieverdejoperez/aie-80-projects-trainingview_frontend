@@ -76,9 +76,13 @@ Resumen legible de la matriz de rutas + reglas de auth + convenciones mock.
 | `/marketplace` | Hub | Marketplace productos |
 | `/settings/{profile,security,notifications,integrations,preferences,privacy,subscription}` | R047-R052 | Configuración cuenta |
 | `/onboarding/{welcome,sports,level,goals,profile,preferences}` | R004 | Wizard onboarding atleta (raíz `/onboarding` → redirect a `/onboarding/welcome`) |
+| `/u/[handle]` | R021 | Perfil público de usuario (FASE 2G). Namespace reservado + StubPage. Builder `ROUTES.app.publicProfile()` → `/u`; el handle se concatena (`${ROUTES.app.publicProfile()}/${handle}`). UI real **pendiente del mockup de Laurent**. Slug `u` provisional |
 
-> **Pendiente de modelar:** `/perfil/[handle]` (perfil público R021) aún no existe
-> físicamente ni en el registro. Feature futura (FASE 2G del plan). No usar todavía.
+> **FASE 2G (perfil público):** la ruta `/u/[handle]` ya está modelada en el registro
+> y reservada con un StubPage placeholder. La UI real (bio, deportes, logros, feed)
+> está pendiente del mockup de Laurent (regla laurent-first). El slug `u` es provisional
+> y reversible (una línea en `lib/routes/config.ts`). Hoy no tiene consumidor: el menú de
+> avatar apunta a `/settings/profile` (perfil propio editable), no al público.
 
 ---
 

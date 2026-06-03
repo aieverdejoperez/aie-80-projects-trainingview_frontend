@@ -301,6 +301,18 @@ export const routesConfig = {
           },
         },
         marketplace: { path: 'marketplace', analytics: 'app.marketplace.view' },
+        // Perfil público de un usuario por handle. Namespace `/u/[handle]`
+        // (FASE 2G). Auth-gated como el resto de `app` (heredaba de `(app)/perfil`).
+        // Slug `u` provisional (decisión de IA de producto reversible: 1 línea aquí).
+        // params es metadata: el builder devuelve `/u`; los consumidores hacen
+        // `${ROUTES.app.publicProfile()}/${handle}`. UI real pendiente de mockup
+        // (Laurent) — hoy renderiza StubPage. Ver docs/ROUTES.md §2.
+        publicProfile: {
+          path: 'u',
+          params: ['handle'],
+          analytics: 'app.public-profile.view',
+          meta: { figmaFrame: 'PAGE-R021-public-profile' },
+        },
         monitoring: {
           path: 'monitoring',
           analytics: 'app.monitoring.view',

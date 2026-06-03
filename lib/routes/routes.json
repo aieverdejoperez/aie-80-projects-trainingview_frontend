@@ -66,6 +66,7 @@
     "app.settings.privacy": "/settings/privacy",
     "app.settings.subscription": "/settings/subscription",
     "app.marketplace": "/marketplace",
+    "app.publicProfile": "/u",
     "app.monitoring": "/monitoring",
     "app.monitoring.devices": "/monitoring/devices",
     "app.monitoring.indoor": "/monitoring/indoor",

@@ -64,6 +64,7 @@ export const PATHS = {
   "app.settings.privacy": "/settings/privacy",
   "app.settings.subscription": "/settings/subscription",
   "app.marketplace": "/marketplace",
+  "app.publicProfile": "/u",
   "app.monitoring": "/monitoring",
   "app.monitoring.devices": "/monitoring/devices",
   "app.monitoring.indoor": "/monitoring/indoor",
@@ -195,6 +196,7 @@ export const ROUTES = {
         subscription: (locale?: Locale) => withLocale("/settings/subscription", locale),
       }),
     marketplace: (locale?: Locale) => withLocale("/marketplace", locale),
+    publicProfile: (locale?: Locale) => withLocale("/u", locale),
     monitoring: Object.assign((locale?: Locale) => withLocale("/monitoring", locale), {
         devices: (locale?: Locale) => withLocale("/monitoring/devices", locale),
         indoor: (locale?: Locale) => withLocale("/monitoring/indoor", locale),
@@ -280,7 +282,7 @@ export const ROUTING_META = {
 } as const;
 
 /** Paths que requieren cookie auth válida (consumido por middleware). */
-export const PROTECTED_PATHS = ["/admin/dashboard","/admin/users","/admin/audit","/admin/moderation","/admin/disputes","/admin/billing","/admin/coupons","/admin/dictionaries","/admin/events","/admin/feature-flags","/admin/i18n","/admin/kb","/admin/kyc","/admin/themes","/home","/feed","/messages","/planning","/planning/calendar","/planning/activities","/planning/sessions","/planning/sessions/editor","/planning/library","/planning/seasons","/planning/performance","/planning/my-team","/planning/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/marketplace","/monitoring","/monitoring/devices","/monitoring/indoor","/monitoring/outdoor","/monitoring/streaming","/monitoring/test","/business","/business/dashboard","/business/clients","/business/billing","/business/marketing","/business/reports","/business/services","/social-training","/social-training/events","/social-training/gamification","/social-training/groups","/social-training/challenges","/social-training/routes","/train-link","/train-link/config","/train-link/contracts","/train-link/network","/train-link/payments","/train-link/proposals","/train-link/reviews","/onboarding/welcome","/onboarding/sports","/onboarding/level","/onboarding/goals","/onboarding/profile","/onboarding/preferences"] as const;
+export const PROTECTED_PATHS = ["/admin/dashboard","/admin/users","/admin/audit","/admin/moderation","/admin/disputes","/admin/billing","/admin/coupons","/admin/dictionaries","/admin/events","/admin/feature-flags","/admin/i18n","/admin/kb","/admin/kyc","/admin/themes","/home","/feed","/messages","/planning","/planning/calendar","/planning/activities","/planning/sessions","/planning/sessions/editor","/planning/library","/planning/seasons","/planning/performance","/planning/my-team","/planning/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/marketplace","/u","/monitoring","/monitoring/devices","/monitoring/indoor","/monitoring/outdoor","/monitoring/streaming","/monitoring/test","/business","/business/dashboard","/business/clients","/business/billing","/business/marketing","/business/reports","/business/services","/social-training","/social-training/events","/social-training/gamification","/social-training/groups","/social-training/challenges","/social-training/routes","/train-link","/train-link/config","/train-link/contracts","/train-link/network","/train-link/payments","/train-link/proposals","/train-link/reviews","/onboarding/welcome","/onboarding/sports","/onboarding/level","/onboarding/goals","/onboarding/profile","/onboarding/preferences"] as const;
 
 /** Paths que requieren rol admin (consumido por middleware). */
 export const ADMIN_PATHS = [] as const;
