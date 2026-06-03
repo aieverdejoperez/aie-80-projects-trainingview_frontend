@@ -3,6 +3,7 @@
 import { AdminLoginForm } from '@/components/admin/admin-login-form';
 import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { MOCK_ADMIN_PASSWORD, MOCK_ADMIN_USERS } from '@/lib/admin/mock-fixtures';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -19,7 +20,7 @@ export default function AdminLoginPage() {
 
   const fromLogout = searchParams.get('logout') === '1';
   const sessionExpired = searchParams.get('reason') === 'session_expired';
-  const continueTo = searchParams.get('continue') ?? '/admin/dashboard';
+  const continueTo = searchParams.get('continue') ?? ADMIN_ROUTES.dashboard();
   const isStepUp = searchParams.get('stepUp') === 'true';
   const stepUpEmail = searchParams.get('email') ?? '';
   const isMockApi = isMockAdminApi();
@@ -40,7 +41,7 @@ export default function AdminLoginPage() {
     email: string;
     continueTo: string;
   }) {
-    const url = new URL('/admin/login/2fa', window.location.origin);
+    const url = new URL(ADMIN_ROUTES.login.twoFa(), window.location.origin);
     url.searchParams.set('challenge', challenge);
     url.searchParams.set('email', email);
     url.searchParams.set('continue', continueTo);

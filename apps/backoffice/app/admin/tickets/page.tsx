@@ -258,7 +258,7 @@ export default function AdminTicketsPage() {
                     {selected.linkedKbSlugs.map((slug) => (
                       <a
                         key={slug}
-                        href={`/soporte/kb/${slug}`}
+                        href={`/support/kb/${slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="rounded-sm bg-[color:var(--color-accent)] px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em] hover:opacity-90"

@@ -12,6 +12,7 @@ import {
   decodeAdminMockCookie,
   encodeAdminMockCookie,
 } from './cookie';
+import { ADMIN_PREFIX } from './routes';
 import type { AdminUser } from './types';
 
 type AdminSessionState = {
@@ -32,7 +33,7 @@ function readCookie(name: string): string | undefined {
 
 function writeCookie(name: string, value: string, maxAgeSeconds: number) {
   if (typeof document === 'undefined') return;
-  const path = '/admin';
+  const path = ADMIN_PREFIX;
   // Secure flag cuando HTTPS · evita downgrade en staging/prod (R025 EJ-17 audit P1).
   const secure =
     typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
@@ -41,7 +42,7 @@ function writeCookie(name: string, value: string, maxAgeSeconds: number) {
 
 function clearCookie(name: string) {
   if (typeof document === 'undefined') return;
-  const path = '/admin';
+  const path = ADMIN_PREFIX;
   const secure =
     typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
   document.cookie = `${name}=; path=${path}; max-age=0; samesite=lax${secure}`;

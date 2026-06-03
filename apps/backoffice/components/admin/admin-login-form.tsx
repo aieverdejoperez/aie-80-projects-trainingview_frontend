@@ -15,6 +15,7 @@ import {
 import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { mapBackofficeMeToAdminUser } from '@/lib/admin/backoffice-session';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { clearAccessToken, setAccessToken } from '@/lib/auth/session';
 import { cn } from '@/lib/utils/cn';
@@ -32,7 +33,7 @@ type SubmitState =
   | { kind: 'locked'; message: string; retryAfterSeconds: number };
 
 interface AdminLoginFormProps {
-  /** Path destino tras login exitoso. Default '/admin/dashboard'. */
+  /** Path destino tras login exitoso. Default ADMIN_ROUTES.dashboard(). */
   continueTo?: string;
   /** Callback cuando login OK · útil para tests E2E o instrumentación. */
   onSuccess?: (params: { challenge: string; email: string; continueTo: string }) => void;
@@ -41,7 +42,7 @@ interface AdminLoginFormProps {
 }
 
 export function AdminLoginForm({
-  continueTo = '/admin/dashboard',
+  continueTo = ADMIN_ROUTES.dashboard(),
   onSuccess,
   defaultEmail = '',
 }: AdminLoginFormProps) {

@@ -1,6 +1,7 @@
 'use client';
 
 import { AdminShell } from '@/components/admin/admin-shell';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 // PAGE-R025-forbidden — sin permisos para acceder a una sección.
@@ -47,7 +48,7 @@ export default function AdminForbiddenPage() {
           </button>
           <button
             type="button"
-            onClick={() => router.push('/admin/dashboard')}
+            onClick={() => router.push(ADMIN_ROUTES.dashboard())}
             className="flex h-10 flex-1 items-center justify-center rounded-md text-[12.5px] font-semibold tracking-tight shadow-[var(--shadow-cta)] transition-all bg-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-deep)]"
             style={{ color: 'rgb(255 255 255)' }}
           >

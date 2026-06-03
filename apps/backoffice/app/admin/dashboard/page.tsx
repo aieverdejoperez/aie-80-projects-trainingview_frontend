@@ -15,6 +15,7 @@ import {
   type AdminDashboardRange,
   fetchAdminDashboardMetrics,
 } from '@/features/admin/api/contracts/dashboard.contract';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { cn } from '@/lib/utils/cn';
 import { useCallback, useEffect, useState } from 'react';
@@ -133,7 +134,7 @@ export default function AdminDashboardPage() {
                     value={metrics.kpis.mau.value}
                     deltaPct={metrics.kpis.mau.deltaPct}
                     sparkline={metrics.kpis.mau.sparkline}
-                    href="/admin/users"
+                    href={ADMIN_ROUTES.users()}
                     hint="usuarios activos"
                   />
                   <AdminKpiCard
@@ -141,7 +142,7 @@ export default function AdminDashboardPage() {
                     value={metrics.kpis.dau.value}
                     deltaPct={metrics.kpis.dau.deltaPct}
                     sparkline={metrics.kpis.dau.sparkline}
-                    href="/admin/users"
+                    href={ADMIN_ROUTES.users()}
                   />
                   <AdminKpiCard
                     label="MRR"
@@ -149,7 +150,7 @@ export default function AdminDashboardPage() {
                     format="currency"
                     deltaPct={metrics.kpis.mrr.deltaPct}
                     sparkline={metrics.kpis.mrr.sparkline}
-                    href="/admin/billing"
+                    href={ADMIN_ROUTES.billing()}
                   />
                   <AdminKpiCard
                     label="Churn mensual"
@@ -158,7 +159,7 @@ export default function AdminDashboardPage() {
                     deltaPct={metrics.kpis.churnMonthly.deltaPct}
                     invertDeltaTone
                     sparkline={metrics.kpis.churnMonthly.sparkline}
-                    href="/admin/billing"
+                    href={ADMIN_ROUTES.billing()}
                   />
                   <AdminKpiCard
                     label="Fill rate"
@@ -173,7 +174,7 @@ export default function AdminDashboardPage() {
                     deltaPct={metrics.kpis.reviewBacklog.deltaPct}
                     invertDeltaTone
                     sparkline={metrics.kpis.reviewBacklog.sparkline}
-                    href="/admin/moderation"
+                    href={ADMIN_ROUTES.moderation()}
                   />
                   <AdminKpiCard
                     label="Time-to-approve"

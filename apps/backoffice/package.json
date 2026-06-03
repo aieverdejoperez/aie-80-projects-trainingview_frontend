@@ -6,6 +6,8 @@
     "build": "next build",
     "start": "next start -p 3200",
     "lint": "biome check .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "routes:guard": "node scripts/audit-admin-routes.mjs",
+    "audit:all": "npm run routes:guard && npm run typecheck && npm run lint"
   }
 }

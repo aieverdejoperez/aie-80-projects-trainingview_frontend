@@ -16,6 +16,7 @@ import {
   fetchSecurityDashboard,
   fetchSecurityEvents,
 } from '@/features/admin/api/contracts/security.contract';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
 import * as Tabs from '@radix-ui/react-tabs';
@@ -191,7 +192,7 @@ function AuditPlaceholder() {
       <p className="text-[12.5px] text-[color:var(--color-text-muted)]">
         El visor completo vive en{' '}
         <a
-          href="/admin/audit"
+          href={ADMIN_ROUTES.audit()}
           className="font-mono text-[color:var(--color-primary)] underline-offset-2 hover:underline"
         >
           /admin/audit

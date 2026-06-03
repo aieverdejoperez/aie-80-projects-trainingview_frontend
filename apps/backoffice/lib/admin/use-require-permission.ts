@@ -3,12 +3,16 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAdminPermissionStore } from './permission-store';
+import { ADMIN_ROUTES } from './routes';
 import type { AdminPermission } from './types';
 
 // Hook · client-side gating UI. Server enforce SIEMPRE en API (cliente solo affordance).
 // Detalle: R025_BACKOFFICE_SPEC.md §2 matriz roles · ADR admin-001 server-of-truth.
 
-export function useRequirePermission(permission: AdminPermission, redirect = '/admin/forbidden') {
+export function useRequirePermission(
+  permission: AdminPermission,
+  redirect = ADMIN_ROUTES.forbidden(),
+) {
   const router = useRouter();
   const has = useAdminPermissionStore((s) => s.has);
   const role = useAdminPermissionStore((s) => s.role);

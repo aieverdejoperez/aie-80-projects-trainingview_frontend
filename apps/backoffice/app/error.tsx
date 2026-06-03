@@ -6,6 +6,7 @@
 
 import { useEffect } from 'react';
 
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { track } from '@/shared/analytics';
 import { Button, Card, CardDescription, CardTitle, Text } from '@/shared/ui';
 
@@ -46,10 +47,10 @@ export default function RootError({ error, reset }: RootErrorProps) {
           <Button
             variant="secondary"
             eventId="nav.sidebar.item.click"
-            eventProps={{ target: '/inicio' }}
+            eventProps={{ target: ADMIN_ROUTES.dashboard() }}
             asChild
           >
-            <a href="/inicio">Volver al inicio</a>
+            <a href={ADMIN_ROUTES.dashboard()}>Volver al inicio</a>
           </Button>
         </div>
       </Card>

@@ -1,5 +1,6 @@
 'use client';
 
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
 import { ShieldAlert } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -93,7 +94,7 @@ export default function AdminLockedPage() {
         <div className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
           <button
             type="button"
-            onClick={() => router.push('/admin/login')}
+            onClick={() => router.push(ADMIN_ROUTES.login())}
             className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] text-[var(--brand-v2-color-text-primary)] uppercase tracking-wide shadow-none transition-opacity hover:opacity-95"
           >
             Volver al login

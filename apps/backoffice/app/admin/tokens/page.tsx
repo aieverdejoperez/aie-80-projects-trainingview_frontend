@@ -10,6 +10,7 @@ import {
   postProductDecide,
 } from '@/features/admin/api/contracts/events-tokens.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
 import { useEffect, useMemo, useState } from 'react';
@@ -489,7 +490,7 @@ function MarketplaceSection({
                   </strong>
                   <p className="mt-1">
                     Existen disputas abiertas relacionadas con este vendedor. Revisar en{' '}
-                    <a className="underline" href="/admin/disputes">
+                    <a className="underline" href={ADMIN_ROUTES.disputes()}>
                       /admin/disputes
                     </a>{' '}
                     antes de aprobar.

@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/icon';
 import { backofficeLogoutRequest } from '@/features/admin/api/contracts/backoffice-auth.contract';
 import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { cn } from '@/lib/utils/cn';
 import { useRouter } from 'next/navigation';
@@ -36,7 +37,7 @@ export function AdminTopHeader({ pageTitle, crumb }: AdminTopHeaderProps) {
     }
     logout();
     setRole(null);
-    router.push('/admin/login?logout=1');
+    router.push(`${ADMIN_ROUTES.login()}?logout=1`);
   }
 
   return (

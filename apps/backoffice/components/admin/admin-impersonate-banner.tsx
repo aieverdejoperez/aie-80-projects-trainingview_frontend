@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/icon';
 import { impersonateEndRequest } from '@/features/admin/api/contracts/impersonate.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useImpersonateStore } from '@/lib/admin/impersonate-store';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -40,7 +41,7 @@ export function AdminImpersonateBanner() {
       reason: 'auto-expired',
     });
     end('expired');
-    router.push('/admin/users?reason=impersonate_expired');
+    router.push(`${ADMIN_ROUTES.users()}?reason=impersonate_expired`);
   }, [seconds, active, expiresAt, target, end, router]);
 
   async function handleExit() {
@@ -57,7 +58,7 @@ export function AdminImpersonateBanner() {
       reason: 'manual',
     });
     end('manual');
-    router.push('/admin/users');
+    router.push(ADMIN_ROUTES.users());
   }
 
   if (!active || !target) return null;

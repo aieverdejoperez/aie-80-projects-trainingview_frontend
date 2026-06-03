@@ -213,7 +213,7 @@ export const MOCK_TICKETS_ADMIN: TicketsAdmin = {
     {
       id: 'tpl-004',
       name: 'KB link · Garmin sync',
-      body: 'Hola,\n\nEste tipo de problemas suele resolverse con los pasos descritos en nuestro artículo:\n\n→ /soporte/kb/conectar-garmin\n\nSi tras seguirlos sigue sin funcionar, vuelve a contactarnos.',
+      body: 'Hola,\n\nEste tipo de problemas suele resolverse con los pasos descritos en nuestro artículo:\n\n→ /support/kb/conectar-garmin\n\nSi tras seguirlos sigue sin funcionar, vuelve a contactarnos.',
     },
   ],
   tickets: [
@@ -327,7 +327,7 @@ export const MOCK_TICKETS_ADMIN: TicketsAdmin = {
           id: 'msg-007',
           authorType: 'admin',
           authorEmail: 'support.agent.b@trainingview.test',
-          body: 'Hola María, sigue los pasos en /soporte/kb/conectar-garmin. Confirma si la integración aparece "Activa" en Ajustes.',
+          body: 'Hola María, sigue los pasos en /support/kb/conectar-garmin. Confirma si la integración aparece "Activa" en Ajustes.',
           createdAt: new Date(NOW - 6 * 3600000).toISOString(),
         },
       ],

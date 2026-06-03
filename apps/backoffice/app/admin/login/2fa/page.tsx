@@ -8,6 +8,7 @@ import {
 } from '@/features/admin/api/contracts/auth-admin.contract';
 import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
 import Link from 'next/link';
@@ -29,7 +30,7 @@ export default function Admin2FAPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const challenge = searchParams.get('challenge');
-  const continueTo = searchParams.get('continue') ?? '/admin/dashboard';
+  const continueTo = searchParams.get('continue') ?? ADMIN_ROUTES.dashboard();
   const emailHint = searchParams.get('email') ?? '';
   const isStepUp = searchParams.get('stepUp') === 'true';
   const isMockApi = isMockAdminApi();
@@ -48,12 +49,12 @@ export default function Admin2FAPage() {
   }, []);
 
   useEffect(() => {
-    if (!challenge) router.replace('/admin/login');
+    if (!challenge) router.replace(ADMIN_ROUTES.login());
   }, [challenge, router]);
 
   useEffect(() => {
     if (isMockApi) return;
-    router.replace('/admin/login');
+    router.replace(ADMIN_ROUTES.login());
   }, [isMockApi, router]);
 
   useEffect(() => {
@@ -109,11 +110,11 @@ export default function Admin2FAPage() {
           message: formatLockoutMessage(seconds),
           retryAfterSeconds: seconds,
         });
-        setTimeout(() => router.push('/admin/login/locked?reason=tfa'), 2500);
+        setTimeout(() => router.push(`${ADMIN_ROUTES.login.locked()}?reason=tfa`), 2500);
         return;
       }
       if (response.code === 'session_expired') {
-        router.replace('/admin/login?reason=session_expired');
+        router.replace(`${ADMIN_ROUTES.login()}?reason=session_expired`);
         return;
       }
       setState({ kind: 'error', message: 'Código no válido.' });
@@ -244,7 +245,7 @@ export default function Admin2FAPage() {
               {challenge ? (
                 <Link
                   href={{
-                    pathname: '/admin/login/recovery',
+                    pathname: ADMIN_ROUTES.login.recovery(),
                     query: { challenge, email: emailHint, continue: continueTo },
                   }}
                   className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
@@ -257,7 +258,7 @@ export default function Admin2FAPage() {
               )}
               <button
                 type="button"
-                onClick={() => router.push('/admin/login')}
+                onClick={() => router.push(ADMIN_ROUTES.login())}
                 className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
               >
                 Cancelar

@@ -5,6 +5,7 @@ import {
   adminRecoveryRequest,
 } from '@/features/admin/api/contracts/auth-admin.contract';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { applyTheme, getThemeById } from '@/lib/theme/themes';
 import Link from 'next/link';
@@ -26,7 +27,7 @@ export default function AdminRecoveryPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const challenge = searchParams.get('challenge');
-  const continueTo = searchParams.get('continue') ?? '/admin/dashboard';
+  const continueTo = searchParams.get('continue') ?? ADMIN_ROUTES.dashboard();
   const emailHint = searchParams.get('email') ?? '';
 
   const sessionLogin = useAdminSessionStore((s) => s.login);
@@ -44,7 +45,7 @@ export default function AdminRecoveryPage() {
   }, []);
 
   useEffect(() => {
-    if (!challenge) router.replace('/admin/login');
+    if (!challenge) router.replace(ADMIN_ROUTES.login());
   }, [challenge, router]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -78,7 +79,7 @@ export default function AdminRecoveryPage() {
         return;
       }
       if (response.code === 'session_expired') {
-        router.replace('/admin/login?reason=session_expired');
+        router.replace(`${ADMIN_ROUTES.login()}?reason=session_expired`);
         return;
       }
       if (response.code === 'recovery_exhausted') {
@@ -255,7 +256,7 @@ export default function AdminRecoveryPage() {
               {challenge ? (
                 <Link
                   href={{
-                    pathname: '/admin/login/2fa',
+                    pathname: ADMIN_ROUTES.login.twoFa(),
                     query: { challenge, email: emailHint, continue: continueTo },
                   }}
                   className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
@@ -267,7 +268,7 @@ export default function AdminRecoveryPage() {
               )}
               <button
                 type="button"
-                onClick={() => router.push('/admin/login')}
+                onClick={() => router.push(ADMIN_ROUTES.login())}
                 className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
               >
                 Cancelar

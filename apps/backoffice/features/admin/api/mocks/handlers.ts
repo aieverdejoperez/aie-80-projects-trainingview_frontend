@@ -2,6 +2,7 @@
 // Doctrine: lockout/2FA state vive aquí en Maps en memoria (sustituye Redis backend hasta cableo).
 
 import { MOCK_ADMIN_PASSWORD, findMockAdmin } from '@/lib/admin/mock-fixtures';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { http, HttpResponse } from 'msw';
 import {
   MOCK_BREACHES,
@@ -975,35 +976,35 @@ function buildDashboardFixture(range: '7d' | '30d' | '90d' | 'custom') {
         severity: 'CRITICAL' as const,
         title: 'Brecha de seguridad abierta · Bloque 18.6',
         countdownSeconds: 64 * 3600, // 64h restantes de plazo 72h AEPD
-        href: '/admin/security/breaches',
+        href: `${ADMIN_ROUTES.security()}/breaches`,
       },
       {
         id: 'alert-002',
         severity: 'HIGH' as const,
         title: '3 DSR (Art.15) próximos a vencer SLA 30d',
         countdownSeconds: 48 * 3600,
-        href: '/admin/security/dsr',
+        href: `${ADMIN_ROUTES.security()}/dsr`,
       },
       {
         id: 'alert-003',
         severity: 'HIGH' as const,
         title: 'Payouts >30d pendientes liquidación',
         countdownSeconds: null,
-        href: '/admin/billing',
+        href: ADMIN_ROUTES.billing(),
       },
       {
         id: 'alert-004',
         severity: 'MEDIUM' as const,
         title: 'KYC backlog: 12 profesionales >72h',
         countdownSeconds: null,
-        href: '/admin/kyc',
+        href: ADMIN_ROUTES.kyc(),
       },
       {
         id: 'alert-005',
         severity: 'MEDIUM' as const,
         title: 'DPAs próximos a vencer (<60d): Veriff, Stripe',
         countdownSeconds: null,
-        href: '/admin/security/dpa-providers',
+        href: `${ADMIN_ROUTES.security()}/dpa-providers`,
       },
     ],
     topAdvertisers: [

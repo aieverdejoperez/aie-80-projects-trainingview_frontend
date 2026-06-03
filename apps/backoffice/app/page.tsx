@@ -1,5 +1,6 @@
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { redirect } from 'next/navigation';
 
 export default function BackofficeIndexPage() {
-  redirect('/admin/login');
+  redirect(ADMIN_ROUTES.login());
 }
