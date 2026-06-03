@@ -1,10 +1,15 @@
 'use client';
 
 import { LocaleProvider } from '@/lib/i18n/provider';
+import { installZodSpanishErrors } from '@/lib/i18n/zod-error-map';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
+
+// Mensajes de validación Zod en español, activados antes del primer render de
+// cualquier formulario. Global a la instancia de Zod (useTypedForm + contracts).
+installZodSpanishErrors();
 
 // Devtools fuera del chunk inicial; en prod el import nunca se evalúa.
 const ReactQueryDevtools =
