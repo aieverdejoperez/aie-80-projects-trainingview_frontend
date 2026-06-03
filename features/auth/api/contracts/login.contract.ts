@@ -10,8 +10,7 @@ import { apiClient } from '@/lib/api/client';
 import {
   AuthInitialIntentSchema,
   type AuthLoginResponse,
-  AuthSessionEnvelopeSchema,
-  normalizeSessionEnvelope,
+  AuthLoginResponseSchema,
 } from './_shared';
 
 export const AuthLoginRequestSchema = z.object({
@@ -22,8 +21,9 @@ export const AuthLoginRequestSchema = z.object({
 });
 export type AuthLoginRequest = z.infer<typeof AuthLoginRequestSchema>;
 
-export const AuthLoginResponseSchema =
-  AuthSessionEnvelopeSchema.transform(normalizeSessionEnvelope);
+// Response strict definido en _shared (union sesión | reto 2FA). Re-exportado
+// para los consumidores que lo importan desde el contrato de login.
+export { AuthLoginResponseSchema };
 export type { AuthLoginResponse };
 
 export async function loginRequest(body: AuthLoginRequest): Promise<AuthLoginResponse> {

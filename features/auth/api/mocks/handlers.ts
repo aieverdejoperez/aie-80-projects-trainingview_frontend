@@ -79,17 +79,15 @@ export const authHandlers = [
 
     if (emailLc.startsWith('2fa@')) {
       loginAttempts.delete(emailLc);
-      return HttpResponse.json({
-        ...loginRequires2fa,
-        user: { ...loginRequires2fa.user, email: body.email },
-      });
+      // Reto 2FA: formato challenge (mock-only). El backend real aún no señala 2FA.
+      return HttpResponse.json(loginRequires2fa);
     }
 
     loginAttempts.delete(emailLc);
-    return HttpResponse.json({
-      ...loginSuccess,
-      user: { ...loginSuccess.user, email: body.email },
-    });
+    // Sesión válida: formato canónico del backend (AuthSessionResponse, 5 campos).
+    // El email no se refleja en la respuesta (el backend de login tampoco lo
+    // devuelve; el perfil llega por /auth/me).
+    return HttpResponse.json(loginSuccess);
   }),
 
   // ─── API-POST-auth-logout ────────────────────────────────────────────
@@ -294,10 +292,8 @@ export const authHandlers = [
     if (body.code === '111111') {
       return HttpResponse.json({ error: 'code_expired' }, { status: 410 });
     }
-    return HttpResponse.json({
-      ...loginSuccess,
-      user: { ...loginSuccess.user, email: body.email ?? loginSuccess.user.email },
-    });
+    // 2FA verificado → sesión válida (formato canónico AuthSessionResponse).
+    return HttpResponse.json(loginSuccess);
   }),
 
   // ─── API-POST-auth-resend-verification ───────────────────────────────
