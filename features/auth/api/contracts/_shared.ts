@@ -69,27 +69,34 @@ export const AuthTokenSchema = z.object({
 });
 export type AuthToken = z.infer<typeof AuthTokenSchema>;
 
-export const AuthSessionEnvelopeSchema = z
-  .object({
-    userId: z.string().uuid().optional(),
-    sessionId: z.string().uuid().optional(),
-    accessToken: z.string().min(1).optional(),
-    accessTokenExpiresAt: z.string().min(1).optional(),
-    refreshTokenExpiresAt: z.string().min(1).optional(),
-    emailVerificationToken: z.string().nullable().optional(),
-    passwordResetToken: z.string().nullable().optional(),
-    // Legacy mock compatibility.
-    user: AuthCurrentUserResponseSchema.optional(),
-    token: AuthTokenSchema.optional(),
-    requires_2fa: z.boolean().optional(),
-  })
-  .passthrough();
+// ─── Sesión: el contrato canónico del backend (AuthSessionResponse) ─────────
+// Fuente de verdad: backend/src/Apps/AppApi/Endpoints/IdentityAccess/AuthEndpoints.cs
+// (record AuthSessionResponse). 5 campos, TODOS requeridos, camelCase. El
+// refreshToken va en cookie httpOnly, NO en el body. STRICT por diseño: si el
+// backend omite un campo, el parse falla ruidoso (objetivo del endurecimiento,
+// ver docs/audits/CONTRACT_AUDIT_2026-06-03.md).
+export const AuthSessionResponseSchema = z.object({
+  userId: z.string().uuid(),
+  sessionId: z.string().uuid(),
+  accessToken: z.string().min(1),
+  // { offset: true }: el backend .NET serializa DateTimeOffset con offset
+  // (ej "...+00:00"), no solo "Z". Sin esto, el login real fallaría el parse.
+  accessTokenExpiresAt: z.string().datetime({ offset: true }),
+  refreshTokenExpiresAt: z.string().datetime({ offset: true }),
+});
+export type AuthSessionResponse = z.infer<typeof AuthSessionResponseSchema>;
 
-export type AuthSessionEnvelope = z.infer<typeof AuthSessionEnvelopeSchema>;
+// Reto 2FA. MOCK-ONLY por ahora: AuthSessionResponse no señala 2FA; pendiente
+// definir el formato real con backend (Pedro). El frontend ya tiene el flujo.
+export const AuthTwoFaChallengeSchema = z.object({
+  requires2fa: z.literal(true),
+  challengeToken: z.string().min(1),
+});
+export type AuthTwoFaChallenge = z.infer<typeof AuthTwoFaChallengeSchema>;
 
-// Alias legacy mantenido para compat.
-export const AuthLoginTokenEnvelopeSchema = AuthSessionEnvelopeSchema;
-
+// Tipo de salida estable que consumen containers/queries (snake_case). Se
+// mantiene para no romper consumidores; el backend de login no devuelve user/
+// token/verification tokens (esos llegan por /auth/me u otros flujos).
 export type AuthLoginResponse = {
   user_id: string;
   session_id: string | null;
@@ -104,78 +111,45 @@ export type AuthLoginResponse = {
   token: AuthToken | null;
 };
 
-function normalizeDateTime(value: string | undefined): string {
-  if (!value) {
-    throw new Error('Invalid login response');
-  }
-
-  const parsed = new Date(value);
-  if (!Number.isNaN(parsed.getTime())) {
-    return parsed.toISOString();
-  }
-
-  return value;
-}
-
-export function normalizeSessionEnvelope(response: AuthSessionEnvelope): AuthLoginResponse {
-  if (response.user && response.token) {
+// Respuesta de login: sesión válida (strict) o reto 2FA, normalizada al tipo de
+// salida. Reemplaza el normalize laxo que toleraba 3 formatos (camelCase +
+// legacy user/token + snake_case por casts).
+export const AuthLoginResponseSchema = z
+  .union([AuthSessionResponseSchema, AuthTwoFaChallengeSchema])
+  .transform((data): AuthLoginResponse => {
+    if ('requires2fa' in data) {
+      return {
+        user_id: '',
+        session_id: null,
+        access_token: '',
+        access_token_expires_at: '',
+        refresh_token_expires_at: '',
+        email_verification_token: null,
+        password_reset_token: null,
+        requires_2fa: true,
+        challenge_token: data.challengeToken,
+        user: null,
+        token: null,
+      };
+    }
     return {
-      user_id: response.user.id,
-      session_id:
-        response.sessionId ??
-        ((response as Record<string, unknown>).session_id as string | null) ??
-        null,
-      access_token: response.token.access,
-      access_token_expires_at: normalizeDateTime(response.token.expires_at),
-      refresh_token_expires_at: normalizeDateTime(response.token.expires_at),
+      user_id: data.userId,
+      session_id: data.sessionId,
+      access_token: data.accessToken,
+      access_token_expires_at: data.accessTokenExpiresAt,
+      refresh_token_expires_at: data.refreshTokenExpiresAt,
       email_verification_token: null,
       password_reset_token: null,
-      requires_2fa: response.requires_2fa ?? false,
-      challenge_token: response.requires_2fa ? response.token.access : null,
-      user: response.user,
-      token: response.token,
+      requires_2fa: false,
+      challenge_token: null,
+      user: null,
+      token: null,
     };
-  }
+  });
 
-  const user_id =
-    response.userId ?? ((response as Record<string, unknown>).user_id as string | undefined);
-  const access_token =
-    response.accessToken ??
-    ((response as Record<string, unknown>).access_token as string | undefined);
-  const access_token_expires_at =
-    response.accessTokenExpiresAt ??
-    ((response as Record<string, unknown>).access_token_expires_at as string | undefined);
-  const refresh_token_expires_at =
-    response.refreshTokenExpiresAt ??
-    ((response as Record<string, unknown>).refresh_token_expires_at as string | undefined);
-
-  if (!user_id || !access_token || !access_token_expires_at || !refresh_token_expires_at) {
-    throw new Error('Invalid login response');
-  }
-
-  return {
-    user_id,
-    session_id:
-      response.sessionId ??
-      ((response as Record<string, unknown>).session_id as string | null) ??
-      null,
-    access_token,
-    access_token_expires_at: normalizeDateTime(access_token_expires_at),
-    refresh_token_expires_at: normalizeDateTime(refresh_token_expires_at),
-    email_verification_token:
-      response.emailVerificationToken ??
-      ((response as Record<string, unknown>).email_verification_token as string | null) ??
-      null,
-    password_reset_token:
-      response.passwordResetToken ??
-      ((response as Record<string, unknown>).password_reset_token as string | null) ??
-      null,
-    requires_2fa: response.requires_2fa ?? false,
-    challenge_token: response.requires_2fa ? access_token : null,
-    user: response.user ?? null,
-    token: response.token ?? null,
-  };
-}
+// Aliases legacy mantenidos para los imports existentes (login/verify-email).
+export const AuthSessionEnvelopeSchema = AuthLoginResponseSchema;
+export const AuthLoginTokenEnvelopeSchema = AuthLoginResponseSchema;
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Anti-enumeration error body. Backend MUST use this exact shape para errores
