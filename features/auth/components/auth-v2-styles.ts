@@ -42,6 +42,22 @@ export const buttonV2PrimaryClassName = [
   'data-[loading]:opacity-[var(--brand-v2-opacity-button-loading)]',
 ].join(' ');
 
+// Botón secundario v2: gris (surface-muted), texto onyx, pill, plano.
+export const buttonV2SecondaryClassName = [
+  'h-auto',
+  'rounded-[var(--brand-v2-radius-pill)]',
+  'bg-[var(--brand-v2-color-surface-muted)]',
+  'text-[var(--brand-v2-color-text-primary)]',
+  'border-0',
+  'px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
+  'font-[family-name:var(--brand-v2-font-family-body)]',
+  'font-[number:var(--brand-v2-text-button-label-weight)]',
+  'text-[length:var(--brand-v2-text-button-label-size)]',
+  'uppercase tracking-wide',
+  'shadow-none',
+  'hover:bg-[var(--brand-v2-color-surface-muted)] hover:opacity-90',
+].join(' ');
+
 // Botón social v2: círculo 48px, fondo muted, SOLO icono (oculta el label) y en
 // monocromo negro fiel a Figma (no colores de marca).
 export const socialButtonV2ClassName = [
