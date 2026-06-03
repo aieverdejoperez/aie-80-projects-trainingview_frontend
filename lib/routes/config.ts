@@ -299,7 +299,56 @@ export const routesConfig = {
             subscription: { path: 'subscription', analytics: 'app.settings.subscription.view' },
           },
         },
-        // Otros módulos product que están como StubPage en plan-doc — se completan en Stage 2/3
+        marketplace: { path: 'marketplace', analytics: 'app.marketplace.view' },
+        monitoring: {
+          path: 'monitoring',
+          analytics: 'app.monitoring.view',
+          children: {
+            devices: { path: 'devices', analytics: 'app.monitoring.devices.view' },
+            indoor: { path: 'indoor', analytics: 'app.monitoring.indoor.view' },
+            outdoor: { path: 'outdoor', analytics: 'app.monitoring.outdoor.view' },
+            streaming: { path: 'streaming', analytics: 'app.monitoring.streaming.view' },
+            test: { path: 'test', analytics: 'app.monitoring.test.view' },
+          },
+        },
+        business: {
+          path: 'business',
+          analytics: 'app.business.view',
+          children: {
+            dashboard: { path: 'dashboard', analytics: 'app.business.dashboard.view' },
+            clients: { path: 'clients', analytics: 'app.business.clients.view' },
+            billing: { path: 'billing', analytics: 'app.business.billing.view' },
+            marketing: { path: 'marketing', analytics: 'app.business.marketing.view' },
+            reports: { path: 'reports', analytics: 'app.business.reports.view' },
+            services: { path: 'services', analytics: 'app.business.services.view' },
+          },
+        },
+        socialTraining: {
+          path: 'social-training',
+          analytics: 'app.social-training.view',
+          children: {
+            events: { path: 'events', analytics: 'app.social-training.events.view' },
+            gamification: {
+              path: 'gamification',
+              analytics: 'app.social-training.gamification.view',
+            },
+            groups: { path: 'groups', analytics: 'app.social-training.groups.view' },
+            challenges: { path: 'challenges', analytics: 'app.social-training.challenges.view' },
+            routes: { path: 'routes', analytics: 'app.social-training.routes.view' },
+          },
+        },
+        trainLink: {
+          path: 'train-link',
+          analytics: 'app.train-link.view',
+          children: {
+            config: { path: 'config', analytics: 'app.train-link.config.view' },
+            contracts: { path: 'contracts', analytics: 'app.train-link.contracts.view' },
+            network: { path: 'network', analytics: 'app.train-link.network.view' },
+            payments: { path: 'payments', analytics: 'app.train-link.payments.view' },
+            proposals: { path: 'proposals', analytics: 'app.train-link.proposals.view' },
+            reviews: { path: 'reviews', analytics: 'app.train-link.reviews.view' },
+          },
+        },
       },
     },
 
@@ -347,14 +396,15 @@ export const routesConfig = {
     onboarding: {
       prefix: 'onboarding',
       meta: { layout: 'onboarding', requiresAuth: true },
+      // Pasos según la implementación física (en inglés). Si el diseño añade
+      // pasos (zones, integrations, finish), declararlos aquí primero.
       pages: {
-        intro: { path: 'intro', analytics: 'onboarding.intro.view' },
-        profile: { path: 'profile', analytics: 'onboarding.profile.view' },
-        sport: { path: 'sport', analytics: 'onboarding.sport.view' },
+        welcome: { path: 'welcome', analytics: 'onboarding.welcome.view' },
+        sports: { path: 'sports', analytics: 'onboarding.sports.view' },
+        level: { path: 'level', analytics: 'onboarding.level.view' },
         goals: { path: 'goals', analytics: 'onboarding.goals.view' },
-        zones: { path: 'zones', analytics: 'onboarding.zones.view' },
-        integrations: { path: 'integrations', analytics: 'onboarding.integrations.view' },
-        finish: { path: 'finish', analytics: 'onboarding.finish.view' },
+        profile: { path: 'profile', analytics: 'onboarding.profile.view' },
+        preferences: { path: 'preferences', analytics: 'onboarding.preferences.view' },
       },
     },
   },

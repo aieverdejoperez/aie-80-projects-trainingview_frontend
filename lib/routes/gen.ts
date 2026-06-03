@@ -64,6 +64,33 @@ export const PATHS = {
   "app.settings.preferences": "/settings/preferences",
   "app.settings.privacy": "/settings/privacy",
   "app.settings.subscription": "/settings/subscription",
+  "app.marketplace": "/marketplace",
+  "app.monitoring": "/monitoring",
+  "app.monitoring.devices": "/monitoring/devices",
+  "app.monitoring.indoor": "/monitoring/indoor",
+  "app.monitoring.outdoor": "/monitoring/outdoor",
+  "app.monitoring.streaming": "/monitoring/streaming",
+  "app.monitoring.test": "/monitoring/test",
+  "app.business": "/business",
+  "app.business.dashboard": "/business/dashboard",
+  "app.business.clients": "/business/clients",
+  "app.business.billing": "/business/billing",
+  "app.business.marketing": "/business/marketing",
+  "app.business.reports": "/business/reports",
+  "app.business.services": "/business/services",
+  "app.socialTraining": "/social-training",
+  "app.socialTraining.events": "/social-training/events",
+  "app.socialTraining.gamification": "/social-training/gamification",
+  "app.socialTraining.groups": "/social-training/groups",
+  "app.socialTraining.challenges": "/social-training/challenges",
+  "app.socialTraining.routes": "/social-training/routes",
+  "app.trainLink": "/train-link",
+  "app.trainLink.config": "/train-link/config",
+  "app.trainLink.contracts": "/train-link/contracts",
+  "app.trainLink.network": "/train-link/network",
+  "app.trainLink.payments": "/train-link/payments",
+  "app.trainLink.proposals": "/train-link/proposals",
+  "app.trainLink.reviews": "/train-link/reviews",
   "landing.home": "/",
   "landing.pricing": "/pricing",
   "landing.company": "/company",
@@ -79,13 +106,12 @@ export const PATHS = {
   "landing.legal.privacy": "/legal/privacy",
   "landing.legal.cookies": "/legal/cookies",
   "landing.legal.rgpd": "/legal/rgpd",
-  "onboarding.intro": "/onboarding/intro",
-  "onboarding.profile": "/onboarding/profile",
-  "onboarding.sport": "/onboarding/sport",
+  "onboarding.welcome": "/onboarding/welcome",
+  "onboarding.sports": "/onboarding/sports",
+  "onboarding.level": "/onboarding/level",
   "onboarding.goals": "/onboarding/goals",
-  "onboarding.zones": "/onboarding/zones",
-  "onboarding.integrations": "/onboarding/integrations",
-  "onboarding.finish": "/onboarding/finish",
+  "onboarding.profile": "/onboarding/profile",
+  "onboarding.preferences": "/onboarding/preferences",
 } as const;
 
 export type PathKey = keyof typeof PATHS;
@@ -168,6 +194,37 @@ export const ROUTES = {
         privacy: (locale?: Locale) => withLocale("/settings/privacy", locale),
         subscription: (locale?: Locale) => withLocale("/settings/subscription", locale),
       }),
+    marketplace: (locale?: Locale) => withLocale("/marketplace", locale),
+    monitoring: Object.assign((locale?: Locale) => withLocale("/monitoring", locale), {
+        devices: (locale?: Locale) => withLocale("/monitoring/devices", locale),
+        indoor: (locale?: Locale) => withLocale("/monitoring/indoor", locale),
+        outdoor: (locale?: Locale) => withLocale("/monitoring/outdoor", locale),
+        streaming: (locale?: Locale) => withLocale("/monitoring/streaming", locale),
+        test: (locale?: Locale) => withLocale("/monitoring/test", locale),
+      }),
+    business: Object.assign((locale?: Locale) => withLocale("/business", locale), {
+        dashboard: (locale?: Locale) => withLocale("/business/dashboard", locale),
+        clients: (locale?: Locale) => withLocale("/business/clients", locale),
+        billing: (locale?: Locale) => withLocale("/business/billing", locale),
+        marketing: (locale?: Locale) => withLocale("/business/marketing", locale),
+        reports: (locale?: Locale) => withLocale("/business/reports", locale),
+        services: (locale?: Locale) => withLocale("/business/services", locale),
+      }),
+    socialTraining: Object.assign((locale?: Locale) => withLocale("/social-training", locale), {
+        events: (locale?: Locale) => withLocale("/social-training/events", locale),
+        gamification: (locale?: Locale) => withLocale("/social-training/gamification", locale),
+        groups: (locale?: Locale) => withLocale("/social-training/groups", locale),
+        challenges: (locale?: Locale) => withLocale("/social-training/challenges", locale),
+        routes: (locale?: Locale) => withLocale("/social-training/routes", locale),
+      }),
+    trainLink: Object.assign((locale?: Locale) => withLocale("/train-link", locale), {
+        config: (locale?: Locale) => withLocale("/train-link/config", locale),
+        contracts: (locale?: Locale) => withLocale("/train-link/contracts", locale),
+        network: (locale?: Locale) => withLocale("/train-link/network", locale),
+        payments: (locale?: Locale) => withLocale("/train-link/payments", locale),
+        proposals: (locale?: Locale) => withLocale("/train-link/proposals", locale),
+        reviews: (locale?: Locale) => withLocale("/train-link/reviews", locale),
+      }),
   },
   landing: {
     home: (locale?: Locale) => withLocale("/", locale),
@@ -188,13 +245,12 @@ export const ROUTES = {
       }),
   },
   onboarding: {
-    intro: (locale?: Locale) => withLocale("/onboarding/intro", locale),
-    profile: (locale?: Locale) => withLocale("/onboarding/profile", locale),
-    sport: (locale?: Locale) => withLocale("/onboarding/sport", locale),
+    welcome: (locale?: Locale) => withLocale("/onboarding/welcome", locale),
+    sports: (locale?: Locale) => withLocale("/onboarding/sports", locale),
+    level: (locale?: Locale) => withLocale("/onboarding/level", locale),
     goals: (locale?: Locale) => withLocale("/onboarding/goals", locale),
-    zones: (locale?: Locale) => withLocale("/onboarding/zones", locale),
-    integrations: (locale?: Locale) => withLocale("/onboarding/integrations", locale),
-    finish: (locale?: Locale) => withLocale("/onboarding/finish", locale),
+    profile: (locale?: Locale) => withLocale("/onboarding/profile", locale),
+    preferences: (locale?: Locale) => withLocale("/onboarding/preferences", locale),
   },
 } as const;
 
@@ -222,7 +278,7 @@ export const ROUTING_META = {
 } as const;
 
 /** Paths que requieren cookie auth válida (consumido por middleware). */
-export const PROTECTED_PATHS = ["/admin/dashboard","/admin/users","/admin/audit","/admin/moderation","/admin/disputes","/admin/billing","/admin/coupons","/admin/dictionaries","/admin/events","/admin/feature-flags","/admin/i18n","/admin/kb","/admin/kyc","/admin/themes","/home","/feed","/messages","/planning","/planning/calendar","/planning/activities","/planning/sessions","/planning/sessions/editor","/planning/library","/planning/seasons","/planning/performance","/planning/my-team","/planning/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/onboarding/intro","/onboarding/profile","/onboarding/sport","/onboarding/goals","/onboarding/zones","/onboarding/integrations","/onboarding/finish"] as const;
+export const PROTECTED_PATHS = ["/admin/dashboard","/admin/users","/admin/audit","/admin/moderation","/admin/disputes","/admin/billing","/admin/coupons","/admin/dictionaries","/admin/events","/admin/feature-flags","/admin/i18n","/admin/kb","/admin/kyc","/admin/themes","/home","/feed","/messages","/planning","/planning/calendar","/planning/activities","/planning/sessions","/planning/sessions/editor","/planning/library","/planning/seasons","/planning/performance","/planning/my-team","/planning/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/marketplace","/monitoring","/monitoring/devices","/monitoring/indoor","/monitoring/outdoor","/monitoring/streaming","/monitoring/test","/business","/business/dashboard","/business/clients","/business/billing","/business/marketing","/business/reports","/business/services","/social-training","/social-training/events","/social-training/gamification","/social-training/groups","/social-training/challenges","/social-training/routes","/train-link","/train-link/config","/train-link/contracts","/train-link/network","/train-link/payments","/train-link/proposals","/train-link/reviews","/onboarding/welcome","/onboarding/sports","/onboarding/level","/onboarding/goals","/onboarding/profile","/onboarding/preferences"] as const;
 
 /** Paths que requieren rol admin (consumido por middleware). */
 export const ADMIN_PATHS = [] as const;
