@@ -199,6 +199,7 @@ scripts/              tokens audit, security audit, registry validator
 | **View/container split for every screen-level component** | Re-exporting a design from Figma must not touch logic. The `*-view.tsx` is the regenerable visual surface; the `*-container.tsx` wires data and stays stable. See §10. |
 | **`*-view.tsx` MUST NOT import from `api/`** (own feature's or any other's) | The view is pure presentation; if it talks to the network its replaceability is lost. Enforced by `npm run boundaries:audit` (rule B8). |
 | No mocks in components | Components must be agnostic of dev/prod mode. Mocks live exclusively in `features/<x>/api/mocks/` (or legacy `lib/api/mocks/` during migration). |
+| **Cada endpoint SIEMPRE deja su mock MSW** (request + response + escenarios de error) | Regla de oro: el backend (Pedro) puede implementar contra el contrato sin que el frontend lo espere, y el frontend funciona **sin backend** (`NEXT_PUBLIC_MOCK_API=true`). El contrato Zod + el mock MSW **son la spec ejecutable**. Nunca dejar un endpoint sin mock: rompería la app y bloquearía el trabajo paralelo backend↔frontend. Al endurecer un contrato, actualizar su mock en el mismo cambio. |
 | No hex literals, no hardcoded shadows, no static `bg-white`/`text-black` | Tokens are the only way to keep 19 brand themes coherent. `npm run tokens:audit` enforces this in pre-commit. |
 | Use `var(--color-*)`, `var(--radius-*)`, `var(--shadow-*)` | Brand theme variables are set by `applyTheme()` and switched at runtime. |
 | Validation at the boundary only | Zod parses on the way in (network response) and on the way out (form submission). Inner functions trust their types. |
@@ -206,6 +207,28 @@ scripts/              tokens audit, security audit, registry validator
 | `getAccessToken` is the only place that reads the token | Avoid scattering token access; refresh logic lives in `apiClient.afterResponse`. |
 | Type-check before pushing | `npm run typecheck` is part of CI and pre-push. |
 | Tests for contracts and utilities | E2E covers golden paths; unit covers parsing, transforms, and edge cases. |
+
+### 6.1 Convención de commits (obligatoria)
+
+Los commits se escriben **en español** y **explican lo hecho por puntos**, como un SDD engineer — no mensajes flojos de una línea. El subject sigue el formato del handbook (`tipo(scope): resumen`); el **body es obligatorio** y desglosa el cambio:
+
+```text
+tipo(scope): resumen breve en imperativo
+
+Contexto/por qué en una frase si aporta.
+
+- Punto concreto de lo que se cambió (archivo o área).
+- Otro cambio, con el efecto o la razón.
+- Decisión tomada y su motivo si no es obvia.
+- Riesgo, pendiente o coordinación necesaria (ej. backend/Pedro).
+```
+
+Reglas:
+- **Español** en subject y body (el equipo lo lee). Términos técnicos exactos.
+- **Por puntos**: cada cambio significativo es una viñeta. Nada de "varios fixes".
+- **El porqué cuando no es obvio**: un commit es documentación; el `git log` debe contar la historia sin abrir el diff.
+- **Verificación**: si hubo build/tests/verificación, mencionarla ("242 tests verde", "verificado con build de producción").
+- Subject ≤ ~72 chars; el detalle va al body.
 
 ## 7. Security baseline
 
