@@ -121,8 +121,9 @@ export const I18nResponseSchema = z.object({
 });
 export type I18nResponse = z.infer<typeof I18nResponseSchema>;
 
-export async function fetchI18n(): Promise<I18nResponse> {
-  const response = await apiClient.get('backoffice/i18n', { throwHttpErrors: false }).json();
+export async function fetchI18n(locale?: string): Promise<I18nResponse> {
+  const path = locale ? `backoffice/i18n/${encodeURIComponent(locale)}` : 'backoffice/i18n';
+  const response = await apiClient.get(path, { throwHttpErrors: false }).json();
   return I18nResponseSchema.parse(response);
 }
 

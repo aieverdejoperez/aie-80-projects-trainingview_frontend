@@ -205,6 +205,26 @@ export const Events = {
     category: 'necessary',
     description: 'Operator started impersonation.',
   },
+  'backoffice.translation.open': {
+    category: 'necessary',
+    description: 'Operator opened the translation workbench from a catalog screen.',
+  },
+  'backoffice.translation.load_all': {
+    category: 'necessary',
+    description: 'Operator confirmed loading all supported locales in the translation workbench.',
+  },
+  'backoffice.translation.edit.open': {
+    category: 'necessary',
+    description: 'Operator opened a translation cell for editing.',
+  },
+  'backoffice.translation.edit.cancel': {
+    category: 'necessary',
+    description: 'Operator canceled translation editing.',
+  },
+  'backoffice.translation.edit.save': {
+    category: 'necessary',
+    description: 'Operator saved a translated value.',
+  },
 
   // ── Navigation (used by SidebarNav, BreadCrumb, etc.) ───────────────
   'nav.sidebar.item.click': {

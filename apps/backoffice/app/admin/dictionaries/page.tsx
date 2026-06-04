@@ -12,7 +12,9 @@ import {
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@/lib/utils/cn';
+import { Button } from '@/shared/ui';
 import * as Tabs from '@radix-ui/react-tabs';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 // PAGE-R025.C08-dictionaries — 8 diccionarios canónicos + moderación user_custom_exercises.
@@ -131,6 +133,18 @@ function DictionaryTable({ type }: { type: DictionaryType }) {
           <Icon name="plus" size={11} strokeWidth={2.5} />
           Crear entrada
         </button>
+        <Button
+          asChild
+          eventId="backoffice.translation.open"
+          variant="secondary"
+          size="sm"
+          className="h-7 px-2.5 text-[11px]"
+        >
+          <Link href={`/admin/i18n?model=${type}`}>
+            <Icon name="globe" size={11} strokeWidth={2.5} />
+            Traducir
+          </Link>
+        </Button>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">

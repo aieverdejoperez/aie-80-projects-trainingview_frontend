@@ -707,6 +707,7 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C11 i18n editor (EJ-11) ──────────────────────────────
+  http.get(`${API}/backoffice/i18n/:locale`, () => HttpResponse.json(MOCK_I18N)),
   http.get(`${API}/backoffice/i18n`, () => HttpResponse.json(MOCK_I18N)),
   http.patch(`${API}/backoffice/i18n/:key`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
