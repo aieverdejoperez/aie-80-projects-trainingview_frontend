@@ -4,7 +4,6 @@ import {
   COOKIE_CATEGORIES,
   type ConsentState,
   type CookieKey,
-  DEFAULT_CONSENT,
   REJECT_ALL_CONSENT,
 } from '@/lib/data/cookies';
 import { Link } from '@/lib/i18n/link';
@@ -44,12 +43,15 @@ export function CookieBanner() {
   const [consent, setConsent] = useState<ConsentState | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [draft, setDraft] = useState<ConsentState>(DEFAULT_CONSENT);
+  // M4 (TV-677, audit 2026-05-21): el draft del modal arranca rechazando todo lo
+  // no-esencial (opt-in RGPD). Antes sembraba DEFAULT_CONSENT, que pre-marcaba
+  // functional + analytics = consentimiento por defecto (opt-out, no conforme).
+  const [draft, setDraft] = useState<ConsentState>(REJECT_ALL_CONSENT);
 
   useEffect(() => {
     const c = readConsent();
     setConsent(c);
-    setDraft(c ?? DEFAULT_CONSENT);
+    setDraft(c ?? REJECT_ALL_CONSENT);
     setHydrated(true);
   }, []);
 

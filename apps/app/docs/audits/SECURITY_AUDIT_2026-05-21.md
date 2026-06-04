@@ -69,7 +69,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
 
 ## 🟠 High
 
-### [ ] H1 · `tv_admin_mock` (backoffice cookie) inherits the same insecure pattern
+### [x] H1 · `tv_admin_mock` (backoffice cookie) inherits the same insecure pattern · ✅ FIXED en TV-545 (2026-05-24)
 
 - **Files:** [`middleware.ts:88-95`](../../middleware.ts#L88-L95) — read path. The cookie is never set inside this repo (it is set by `components/admin/admin-login-form.tsx` flow or by mocks). Audit the setter too.
 - **Risk:** same as C3 but for operator sessions — escalation is worse.
@@ -100,7 +100,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
   ```
 - **PR title:** `feat(security): add CSP report-only header`
 
-### [ ] H3 · Production source maps not explicitly disabled
+### [x] H3 · Production source maps not explicitly disabled · ✅ FIXED en TV-672 (2026-06-04)
 
 - **Files:** [`next.config.mjs`](../../next.config.mjs) — `productionBrowserSourceMaps` not set. Next.js default for prod is `false`, but explicit beats implicit.
 - **Risk:** if the flag ever flips, source maps publish original TS, secrets, and internal paths to anyone with DevTools.
@@ -143,7 +143,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
 - **Fix sketch:** shared helper `logError(scope, err)` that in production emits only `err.code + err.message` to the analytics adapter and skips `console.error`. In dev keep the verbose form.
 - **PR title:** `refactor(security): production-safe error logger`
 
-### [ ] M2 · `audit-client.ts` logs `response.audit_id` to console
+### [x] M2 · `audit-client.ts` logs `response.audit_id` to console · ✅ FIXED en TV-675 (2026-06-04)
 
 - **File:** [`lib/admin/audit-client.ts:41`](../../lib/admin/audit-client.ts#L41) — `console.info('[audit]', body.action, '→', response.audit_id)`
 - **Risk:** correlation attack — an attacker observing the console can map UI actions to backend audit IDs and reconstruct operator activity. Low impact but unnecessary.
@@ -157,7 +157,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
 - **Fix sketch:** add a JSDoc warning + a comment on the helper that the result is informational only. If at any point the codebase wants to read `role` claims, that must come from `/auth/me` (server-validated), never from the local decode.
 - **PR title:** `docs(security): mark client-side JWT decode as informational only`
 
-### [ ] M4 · Cookie banner default in dev is permissive
+### [x] M4 · Cookie banner default in dev is permissive · ✅ FIXED en TV-677 (2026-06-04)
 
 - **File:** [`shared/analytics/consent.ts:34-41`](../../shared/analytics/consent.ts#L34-L41) — `isConsented` returns `true` for `analytics` and `marketing` categories in dev when no banner answer exists. Production defaults to false (restrictive). Verify the prod branch is exercised by a CI smoke test.
 - **Risk:** unintended tracking firing in a dev/staging environment that happens to talk to prod analytics.
