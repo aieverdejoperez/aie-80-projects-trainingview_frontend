@@ -88,6 +88,10 @@ export const AuthSsoCallbackResponseSchema = z.discriminatedUnion('status', [
     refreshTokenExpiresAt: z.string().min(1).optional(),
     refresh_token_expires_at: z.string().min(1).optional(),
     requires_2fa: z.boolean(),
+    // H4 (TV-673): token de challenge 2FA dedicado (single-use, TTL corto). El flujo
+    // 2FA debe usar ESTO, nunca el access token (que NO debe ir por la URL). El backend
+    // SSO debe poblarlo cuando requires_2fa=true (TV-679).
+    challenge_token: z.string().min(1).optional(),
   }),
   // Nuevo user para registro — necesita completar T&C, intent, etc.
   z.object({
@@ -152,6 +156,8 @@ export const AuthSsoCompleteResponseSchema = z.object({
   refreshTokenExpiresAt: z.string().min(1).optional(),
   refresh_token_expires_at: z.string().min(1).optional(),
   requires_2fa: z.boolean(),
+  // H4 (TV-673): challenge 2FA dedicado; el 2FA lo usa en vez del access token. BE: TV-679.
+  challenge_token: z.string().min(1).optional(),
 });
 export type AuthSsoCompleteResponse = z.infer<typeof AuthSsoCompleteResponseSchema>;
 

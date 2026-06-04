@@ -73,14 +73,21 @@ export function SsoCallbackContainer() {
         const remaining = Math.max(0, MIN_VERIFY_DELAY_MS - (Date.now() - startTime));
         setTimeout(() => {
           if (response.status === 'logged_in') {
-            const accessToken =
-              response.access_token ?? response.accessToken ?? response.token.access;
-            const sessionId = response.session_id ?? response.sessionId ?? null;
-            login(response.user.email, accessToken, sessionId);
             if (response.requires_2fa) {
-              const params = new URLSearchParams({ challenge: accessToken });
+              // H4 (TV-673): NUNCA pasar el access token por la URL (replay / account
+              // takeover / fuga en logs/Referer/history). Tampoco hacemos login() aún: con
+              // 2FA pendiente la sesión no está completa. Se usa el challenge_token dedicado
+              // que expone el backend (TV-679); mientras no llegue, se redirige sin token.
+              const challengeToken = response.challenge_token ?? '';
+              const params = new URLSearchParams(
+                challengeToken ? { challenge: challengeToken } : {},
+              );
               router.push(`${ROUTES.auth.login.twoFa()}?${params.toString()}`);
             } else {
+              const accessToken =
+                response.access_token ?? response.accessToken ?? response.token.access;
+              const sessionId = response.session_id ?? response.sessionId ?? null;
+              login(response.user.email, accessToken, sessionId);
               setPhase({ kind: 'logged_in_redirect' });
               router.push(ROUTES.app.home());
               router.refresh();
