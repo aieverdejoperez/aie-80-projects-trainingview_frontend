@@ -27,7 +27,8 @@ function notifyAuthSessionUpdated(): void {
  * (se usa para mostrar el countdown de expiración en UI). NUNCA tomes una decisión
  * de autorización ni leas claims sensibles (`role`, `permissions`) de aquí: un cliente
  * puede falsificar el payload trivialmente porque la firma no se valida. Cualquier dato
- * de autorización debe venir de `/auth/me` (validado en servidor).
+ * de autorización debe venir del endpoint de sesión del backend (validado en servidor),
+ * nunca de este decode local.
  */
 function decodeJwtPayload(token: string): Record<string, unknown> | null {
   const parts = token.split('.');
