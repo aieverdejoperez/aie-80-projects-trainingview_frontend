@@ -15,8 +15,8 @@ import {
 } from '@/features/admin/api/contracts/moderation.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@/lib/utils/cn';
-import { Button } from '@/shared/ui';
+import { cn } from '@shared/utils/cn';
+import { Button } from '@shared/ui';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C03-moderation — Cola moderación split-screen master-detail.

@@ -1,6 +1,6 @@
 'use client';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import type { AdminDashboardAlertSeverity } from '@/features/admin/api/contracts/dashboard.contract';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';

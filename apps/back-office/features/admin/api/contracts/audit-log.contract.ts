@@ -2,7 +2,7 @@
 // Distinto de admin-audit.contract.ts (emitter) — éste consulta los eventos persistidos.
 // Detalle: PRD §18.1 + R025_BACKOFFICE_SPEC.md §4.5.
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const AuditLogSeveritySchema = z.enum(['DEBUG', 'INFO', 'WARN', 'ERROR', 'CRITICAL']);

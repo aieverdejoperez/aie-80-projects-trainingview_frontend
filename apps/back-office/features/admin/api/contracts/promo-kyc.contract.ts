@@ -1,6 +1,6 @@
 // API contract: Coupons + KYC/KYB admin (R025.C14 + R025.C15 EJ-13).
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 // ─── Coupons (promo_codes) ──────────────────────────────────────

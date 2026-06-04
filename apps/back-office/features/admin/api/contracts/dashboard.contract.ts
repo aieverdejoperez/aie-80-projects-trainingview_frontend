@@ -1,7 +1,7 @@
 // API contract: Admin dashboard metrics (R025.C01)
 // Detalle: R025_BACKOFFICE_SPEC.md §4.1 + PRD §22.3.1.
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const AdminDashboardRangeSchema = z.enum(['7d', '30d', '90d', 'custom']);

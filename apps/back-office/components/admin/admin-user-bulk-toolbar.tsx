@@ -1,6 +1,6 @@
 'use client';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 
 // CMP-R025.C02-BulkToolbar — sticky bottom toolbar cuando hay rows seleccionadas.
 

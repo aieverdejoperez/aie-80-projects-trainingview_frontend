@@ -17,8 +17,8 @@ import { mapBackofficeMeToAdminUser } from '@/lib/admin/backoffice-session';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
-import { clearAccessToken, setAccessToken } from '@/lib/auth/session';
-import { cn } from '@/lib/utils/cn';
+import { clearAccessToken, setAccessToken } from '@shared/auth';
+import { cn } from '@shared/utils/cn';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 

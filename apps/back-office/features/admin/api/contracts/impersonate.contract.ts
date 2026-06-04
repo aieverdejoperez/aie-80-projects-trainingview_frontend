@@ -1,7 +1,7 @@
 // API contract: Impersonate read-only 30min (ADR admin-003).
 // Token JWT con scope 'view_only' · backend bloquea cualquier mutation con este token.
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const ImpersonateStartRequestSchema = z.object({

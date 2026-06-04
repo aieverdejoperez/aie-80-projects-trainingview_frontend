@@ -18,7 +18,7 @@ import {
 } from '@/features/admin/api/contracts/security.contract';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import * as Tabs from '@radix-ui/react-tabs';
 import { useEffect, useState } from 'react';
 

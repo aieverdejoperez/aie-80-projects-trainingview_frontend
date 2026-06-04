@@ -1,11 +1,11 @@
 'use client';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import {
   type AdminUserDetail,
   fetchAdminUserDetail,
 } from '@/features/admin/api/contracts/users.contract';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 

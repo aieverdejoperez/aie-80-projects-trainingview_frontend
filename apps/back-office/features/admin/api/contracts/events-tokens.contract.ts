@@ -1,6 +1,6 @@
 // API contract: Events + Tokens + Marketplace admin (R025.C18 + R025.C19 EJ-15).
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 // ─── Events ─────────────────────────────────────────────────────

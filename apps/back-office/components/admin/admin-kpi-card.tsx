@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import Link from 'next/link';
 
 // CMP-R025.C01-DashboardKpiCard — KPI card con sparkline SVG inline + delta % + drill-down click.

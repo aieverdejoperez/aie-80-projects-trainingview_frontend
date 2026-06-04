@@ -8,7 +8,7 @@ import {
 } from '@/features/admin/api/contracts/product-config.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C10-themes — Editor 19 themes brand · WCAG AA validator · A/B activation por cohorte.

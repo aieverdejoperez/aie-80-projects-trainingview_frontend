@@ -10,7 +10,7 @@ import {
 } from '@/features/admin/api/contracts/comm-billing.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C13-billing — Suscripciones + cola refunds + Stripe Connect status + MRR sparkline.

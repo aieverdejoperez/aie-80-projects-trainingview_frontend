@@ -10,7 +10,7 @@
 // Tras 5 fallos en 15min para mismo (ip, email_lower) → 401 account_locked retry_after_seconds.
 // Backend usa Redis para state · MSW dev simula con Map en memoria.
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 // ═══════════════════════════════════════════════════════════════════════════

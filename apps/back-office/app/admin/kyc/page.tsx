@@ -9,7 +9,7 @@ import {
 } from '@/features/admin/api/contracts/promo-kyc.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C15-kyc — Cola KYC/KYB con SLA timer + Veriff/Sumsub iframe + scorecard riesgo + decisión.

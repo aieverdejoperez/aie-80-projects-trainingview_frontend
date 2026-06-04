@@ -2,7 +2,7 @@
 // Doctrine: TODA mutation admin emite audit. Server-side replica obligatoriamente
 // (cliente solo trace UX). Detalle: ADR admin-003 + SECURITY_PROTOCOL.md.
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const AdminAuditSeveritySchema = z.enum(['DEBUG', 'INFO', 'WARN', 'ERROR', 'CRITICAL']);

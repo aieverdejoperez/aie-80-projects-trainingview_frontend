@@ -4,7 +4,7 @@
 // útil en pantallas grandes (users, moderation, audit, billing, kyc) que cargan
 // tablas o gráficos.
 
-import { Spinner } from '@/shared/ui';
+import { Spinner } from '@shared/ui';
 
 export default function RootLoading() {
   return (

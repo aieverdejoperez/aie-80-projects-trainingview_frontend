@@ -1,7 +1,7 @@
 'use client';
 
-import { Icon } from '@/components/ui/icon';
-import { cn } from '@/lib/utils/cn';
+import { Icon } from '@shared/ui';
+import { cn } from '@shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useId, useState } from 'react';
 

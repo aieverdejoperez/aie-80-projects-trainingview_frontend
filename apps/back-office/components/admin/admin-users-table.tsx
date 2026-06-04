@@ -1,8 +1,8 @@
 'use client';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 
 // CMP-R025.C02-UsersTable — tabla densa con bulk select + row actions.
 // Sin virtualización (paginación 50/página · ver EJ-09 para audit_log virtualizado).

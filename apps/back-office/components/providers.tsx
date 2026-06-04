@@ -1,6 +1,6 @@
 'use client';
 
-import { LocaleProvider } from '@/lib/i18n/provider';
+import { LocaleProvider } from '@shared/i18n';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { type ReactNode, useEffect, useState } from 'react';

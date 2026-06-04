@@ -1,8 +1,8 @@
 'use client';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import type { AdminDisputeDetail } from '@/features/admin/api/contracts/disputes.contract';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 
 // CMP-R025.C04-DisputeDetail — header + parties + timeline + evidence + resolution.
 

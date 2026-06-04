@@ -2,7 +2,7 @@
 
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import {
   type SikuConfig,
   type SikuModel,
@@ -11,7 +11,7 @@ import {
 } from '@/features/admin/api/contracts/product-config.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import { useEffect, useState } from 'react';
 
 // PAGE-R025.C09-siku — Config IA SIKU (modelo, prompts versionados, kill switch, métricas).

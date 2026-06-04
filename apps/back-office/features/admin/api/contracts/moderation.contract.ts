@@ -1,7 +1,7 @@
 // API contract: Admin moderation queue (R025.C03 EJ-07)
 // Detalle: R025_BACKOFFICE_SPEC.md §4.3 + PRD §22.3.2 (moderación contenido reportado).
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 // ─── Severity, SLA, content types ────────────────────────────────

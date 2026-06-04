@@ -1,13 +1,13 @@
 'use client';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import {
   ImpersonateStartRequestSchema,
   impersonateStartRequest,
 } from '@/features/admin/api/contracts/impersonate.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useImpersonateStore } from '@/lib/admin/impersonate-store';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useId, useState } from 'react';
 

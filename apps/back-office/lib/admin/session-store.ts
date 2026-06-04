@@ -4,7 +4,7 @@
 
 'use client';
 
-import { clearAccessToken } from '@/lib/auth/session';
+import { clearAccessToken } from '@shared/auth';
 import { create } from 'zustand';
 import {
   ADMIN_MOCK_COOKIE,

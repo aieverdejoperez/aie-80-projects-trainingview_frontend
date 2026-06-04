@@ -1,12 +1,12 @@
 'use client';
 
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import { backofficeLogoutRequest } from '@/features/admin/api/contracts/backoffice-auth.contract';
 import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import { useRouter } from 'next/navigation';
 
 // CMP-R025-NAV-TopHeader — header admin con brand · breadcrumb · status badges · UserMenu.

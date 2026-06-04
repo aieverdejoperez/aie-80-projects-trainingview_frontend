@@ -1,6 +1,6 @@
 // API contract: SIKU AI config + Themes admin + i18n editor (R025.C09 + C10 + C11 EJ-11).
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 // ─── SIKU AI config ─────────────────────────────────────────────

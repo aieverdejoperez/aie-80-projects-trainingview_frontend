@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import { useEffect, useId, useRef } from 'react';
 
 // CMP-R-admin.C002-AdminTotpInput — 6 cells de 1 dígito navegables con teclado.

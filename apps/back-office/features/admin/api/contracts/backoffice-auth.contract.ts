@@ -2,7 +2,7 @@ import {
   type AdminLoginRequest,
   AdminLoginRequestSchema,
 } from '@/features/admin/api/contracts/auth-admin.contract';
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const BackofficeAuthSessionResponseSchema = z.object({

@@ -3,7 +3,7 @@ import type {
   ModerationItem,
   ModerationSeverity,
 } from '@/features/admin/api/contracts/moderation.contract';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 
 // CMP-R025.C03-ModerationQueue — lista izquierda (300px) con items.
 

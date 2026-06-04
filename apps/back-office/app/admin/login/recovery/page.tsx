@@ -7,7 +7,7 @@ import {
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
-import { applyTheme, getThemeById } from '@/lib/theme/themes';
+import { applyTheme, getThemeById } from '@shared/theme';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';

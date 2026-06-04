@@ -1,4 +1,4 @@
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import Link from 'next/link';
 

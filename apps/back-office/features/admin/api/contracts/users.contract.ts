@@ -1,7 +1,7 @@
 // API contract: Admin users management (R025.C02 EJ-06)
 // Detalle: R025_BACKOFFICE_SPEC.md §4.2 + PRD §22.3.2.
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 // ─── Filtros + ordenación ────────────────────────────────────────

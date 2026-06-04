@@ -1,6 +1,6 @@
 // API contract: Knowledge Base + Tickets admin (R025.C16 + R025.C17 EJ-14).
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 // ─── Knowledge Base ─────────────────────────────────────────────

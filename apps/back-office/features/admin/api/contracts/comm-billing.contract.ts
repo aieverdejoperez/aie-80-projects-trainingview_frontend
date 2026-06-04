@@ -1,6 +1,6 @@
 // API contract: Notifications + Billing admin (R025.C12 + R025.C13 EJ-12).
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 // ─── Notifications ──────────────────────────────────────────────

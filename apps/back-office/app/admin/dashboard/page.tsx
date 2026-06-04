@@ -9,7 +9,7 @@ import {
 } from '@/components/admin/admin-dashboard-blocks';
 import { AdminKpiCard } from '@/components/admin/admin-kpi-card';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import {
   type AdminDashboardMetricsResponse,
   type AdminDashboardRange,
@@ -17,7 +17,7 @@ import {
 } from '@/features/admin/api/contracts/dashboard.contract';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useState } from 'react';
 
 // PAGE-R025.C01-dashboard-default — Dashboard plataforma con 8 KPIs + alertas + bloques.

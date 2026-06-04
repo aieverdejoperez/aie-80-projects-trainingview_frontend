@@ -7,8 +7,8 @@
 import { useEffect } from 'react';
 
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
-import { track } from '@/shared/analytics';
-import { Button, Card, CardDescription, CardTitle, Text } from '@/shared/ui';
+import { track } from '@shared/analytics';
+import { Button, Card, CardDescription, CardTitle, Text } from '@shared/ui';
 
 interface RootErrorProps {
   error: Error & { digest?: string };

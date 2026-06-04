@@ -1,7 +1,7 @@
 'use client';
 
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import {
   type DictionaryEntry,
   type DictionaryType,
@@ -11,8 +11,8 @@ import {
 } from '@/features/admin/api/contracts/dictionaries.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@/lib/utils/cn';
-import { Button } from '@/shared/ui';
+import { cn } from '@shared/utils/cn';
+import { Button } from '@shared/ui';
 import * as Tabs from '@radix-ui/react-tabs';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';

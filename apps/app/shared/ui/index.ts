@@ -8,3 +8,7 @@
 
 export * from './primitives';
 export * from './composites';
+
+// Icon vive aún en components/ui/icon (legacy). Se re-exporta aquí para que los
+// consumidores cross-app (back-office) lo obtengan vía la superficie shared/ui.
+export { Icon, type IconName } from '@/components/ui/icon';

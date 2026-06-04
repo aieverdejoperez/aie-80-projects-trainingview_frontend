@@ -1,7 +1,7 @@
 'use client';
 
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import {
   type AuditLogEntry,
   type AuditLogQueryRequest,
@@ -9,8 +9,8 @@ import {
   fetchAuditLog,
 } from '@/features/admin/api/contracts/audit-log.contract';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@/lib/utils/cn';
-import { Button } from '@/shared/ui';
+import { cn } from '@shared/utils/cn';
+import { Button } from '@shared/ui';
 import { useCallback, useEffect, useState } from 'react';
 
 // PAGE-R025.C05-audit-log — visor audit_log con filtros + export CSV/JSON.

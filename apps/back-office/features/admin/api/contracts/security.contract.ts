@@ -1,7 +1,7 @@
 // API contract: Admin security panel (R025.C06 · Bloque 18.14 PRD).
 // Sub-tabs: Dashboard · Audit · Events · Breaches · DSR · Retention · Rate Limits · DPA · Data Processing · Config.
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 // ─── Security dashboard KPIs ─────────────────────────────────────

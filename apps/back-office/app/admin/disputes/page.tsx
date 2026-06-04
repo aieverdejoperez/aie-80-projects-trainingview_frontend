@@ -5,7 +5,7 @@ import { AdminDisputeResolveModal } from '@/components/admin/admin-dispute-resol
 import { AdminDisputesList } from '@/components/admin/admin-disputes-list';
 import { AdminMakerCheckerModal } from '@/components/admin/admin-maker-checker-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import {
   type AdminDisputeDetail,
   type AdminDisputeListItem,
@@ -18,7 +18,7 @@ import {
 } from '@/features/admin/api/contracts/disputes.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { Button } from '@/shared/ui';
+import { Button } from '@shared/ui';
 import { useCallback, useEffect, useState } from 'react';
 
 // PAGE-R025.C04-disputes — gestión disputas service_agreement.

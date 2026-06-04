@@ -1,6 +1,6 @@
 // API contract: Feature flags admin (R025.C07 EJ-10).
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const FeatureFlagScopeSchema = z.enum(['global', 'plan', 'user', 'region', 'cohort']);

@@ -1,7 +1,7 @@
 // API contract: Dictionaries admin (R025.C08 EJ-10).
 // 8 diccionarios canónicos PRD §16 + moderación user_custom_exercises.
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const DictionaryTypeSchema = z.enum([

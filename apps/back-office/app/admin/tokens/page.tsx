@@ -12,7 +12,7 @@ import {
 import { emitAudit } from '@/lib/admin/audit-client';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import { useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C19-tokens-marketplace — Tokens $HST (super_admin) + Marketplace approval queue.

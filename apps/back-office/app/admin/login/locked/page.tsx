@@ -1,7 +1,7 @@
 'use client';
 
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
-import { applyTheme, getThemeById } from '@/lib/theme/themes';
+import { applyTheme, getThemeById } from '@shared/theme';
 import { ShieldAlert } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';

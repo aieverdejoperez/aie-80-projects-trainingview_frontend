@@ -1,7 +1,7 @@
 // API contract: Admin disputes (R025.C04 EJ-08).
 // Detalle: R025_BACKOFFICE_SPEC.md §4.4 + PRD §12.9.6 (mediación service_agreement).
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const DisputeStatusSchema = z.enum([

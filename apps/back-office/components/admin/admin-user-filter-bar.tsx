@@ -1,7 +1,7 @@
 'use client';
 
-import { Icon } from '@/components/ui/icon';
-import { cn } from '@/lib/utils/cn';
+import { Icon } from '@shared/ui';
+import { cn } from '@shared/utils/cn';
 import { useEffect, useState } from 'react';
 
 // CMP-R025.C02-FilterBar — search fuzzy + chips de filtros aplicados.

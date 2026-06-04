@@ -4,7 +4,7 @@ import type {
   AdminDisputeListItem,
   DisputeStatus,
 } from '@/features/admin/api/contracts/disputes.contract';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 
 // CMP-R025.C04-DisputesList — lista lateral con item compacto.
 

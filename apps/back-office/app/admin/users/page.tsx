@@ -11,7 +11,7 @@ import {
   type UserFilters,
 } from '@/components/admin/admin-user-filter-bar';
 import { AdminUsersTable } from '@/components/admin/admin-users-table';
-import { Icon } from '@/components/ui/icon';
+import { Icon } from '@shared/ui';
 import {
   type AdminUserListItem,
   type AdminUserListResponse,
@@ -23,7 +23,7 @@ import {
 } from '@/features/admin/api/contracts/users.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useState } from 'react';
 
 // PAGE-R025.C02-users-list — Gestión usuarios real (reemplaza stub EJ-04).
