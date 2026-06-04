@@ -10,31 +10,31 @@
 // Tras 5 fallos en 15min para mismo (ip, email_lower) → 401 account_locked retry_after_seconds.
 // Backend usa Redis para state · MSW dev simula con Map en memoria.
 
-import { apiClient } from '@shared/api';
-import { z } from 'zod';
+import { apiClient } from "@shared/api";
+import { z } from "zod";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SHARED · AdminAuthErrorSchema (anti-enum genérico)
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const AdminAuthErrorCodeSchema = z.enum([
-  'invalid_credentials',
-  'account_locked',
-  'two_factor_required',
-  'two_factor_invalid',
-  'two_factor_locked',
-  'recovery_invalid',
-  'recovery_exhausted',
-  'session_expired',
-  'rate_limited',
+	"invalid_credentials",
+	"account_locked",
+	"two_factor_required",
+	"two_factor_invalid",
+	"two_factor_locked",
+	"recovery_invalid",
+	"recovery_exhausted",
+	"session_expired",
+	"rate_limited",
 ]);
 export type AdminAuthErrorCode = z.infer<typeof AdminAuthErrorCodeSchema>;
 
 export const AdminAuthErrorSchema = z.object({
-  ok: z.literal(false),
-  code: AdminAuthErrorCodeSchema,
-  message: z.string(),
-  retry_after_seconds: z.number().int().nonnegative().optional(),
+	ok: z.literal(false),
+	code: AdminAuthErrorCodeSchema,
+	message: z.string(),
+	retry_after_seconds: z.number().int().nonnegative().optional(),
 });
 export type AdminAuthError = z.infer<typeof AdminAuthErrorSchema>;
 
@@ -43,38 +43,40 @@ export type AdminAuthError = z.infer<typeof AdminAuthErrorSchema>;
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const AdminLoginRequestSchema = z.object({
-  email: z.string().email().max(254),
-  password: z.string().min(1).max(128),
-  remember_device: z.boolean().default(false),
+	email: z.string().email().max(254),
+	password: z.string().min(1).max(128),
+	remember_device: z.boolean().default(false),
 });
 export type AdminLoginRequest = z.infer<typeof AdminLoginRequestSchema>;
 
 // Discriminated union — la API responde un único shape determinístico.
 const AdminLoginSuccessSchema = z.object({
-  ok: z.literal(true),
-  /** True si el rol del user requiere 2FA (siempre true para admin per PRD §22.3). */
-  requires_2fa: z.boolean(),
-  /** Token efímero usado solo durante /admin/login/2fa para identificar la sesión pre-2FA.
-   *  En dev mock = `mock-challenge-<uuid>`. En prod = JWT corto firmado HS256 TTL 5min. */
-  challenge: z.string().min(8),
-  /** Email canónico (lowercased) — UX: prefill 2FA screen sin re-pedir. */
-  email_canonical: z.string().email(),
+	ok: z.literal(true),
+	/** True si el rol del user requiere 2FA (siempre true para admin per PRD §22.3). */
+	requires_2fa: z.boolean(),
+	/** Token efímero usado solo durante /admin/login/2fa para identificar la sesión pre-2FA.
+	 *  En dev mock = `mock-challenge-<uuid>`. En prod = JWT corto firmado HS256 TTL 5min. */
+	challenge: z.string().min(8),
+	/** Email canónico (lowercased) — UX: prefill 2FA screen sin re-pedir. */
+	email_canonical: z.string().email(),
 });
 
-export const AdminLoginResponseSchema = z.discriminatedUnion('ok', [
-  AdminLoginSuccessSchema,
-  AdminAuthErrorSchema,
+export const AdminLoginResponseSchema = z.discriminatedUnion("ok", [
+	AdminLoginSuccessSchema,
+	AdminAuthErrorSchema,
 ]);
 export type AdminLoginResponse = z.infer<typeof AdminLoginResponseSchema>;
 export type AdminLoginSuccess = z.infer<typeof AdminLoginSuccessSchema>;
 
-export async function adminLoginRequest(body: AdminLoginRequest): Promise<AdminLoginResponse> {
-  const parsed = AdminLoginRequestSchema.parse(body);
-  // apiClient envuelve ky · throwHttpErrors=false para que 401 retorne body parseable.
-  const response = await apiClient
-    .post('backoffice/auth/login', { json: parsed, throwHttpErrors: false })
-    .json();
-  return AdminLoginResponseSchema.parse(response);
+export async function adminLoginRequest(
+	body: AdminLoginRequest,
+): Promise<AdminLoginResponse> {
+	const parsed = AdminLoginRequestSchema.parse(body);
+	// apiClient envuelve ky · throwHttpErrors=false para que 401 retorne body parseable.
+	const response = await apiClient
+		.post("backoffice/auth/login", { json: parsed, throwHttpErrors: false })
+		.json();
+	return AdminLoginResponseSchema.parse(response);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -82,43 +84,48 @@ export async function adminLoginRequest(body: AdminLoginRequest): Promise<AdminL
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const Admin2FAVerifyRequestSchema = z.object({
-  challenge: z.string().min(8),
-  code: z.string().regex(/^\d{6}$/),
+	challenge: z.string().min(8),
+	code: z.string().regex(/^\d{6}$/),
 });
 export type Admin2FAVerifyRequest = z.infer<typeof Admin2FAVerifyRequestSchema>;
 
 const Admin2FAVerifySuccessSchema = z.object({
-  ok: z.literal(true),
-  user: z.object({
-    id: z.string().uuid(),
-    email: z.string().email(),
-    name: z.string(),
-    role: z.enum([
-      'super_admin',
-      'platform_admin',
-      'compliance_officer',
-      'dpo',
-      'media_ops',
-      'partner_ops',
-      'sales_internal',
-    ]),
-  }),
+	ok: z.literal(true),
+	user: z.object({
+		id: z.string().uuid(),
+		email: z.string().email(),
+		name: z.string(),
+		role: z.enum([
+			"super_admin",
+			"platform_admin",
+			"compliance_officer",
+			"dpo",
+			"media_ops",
+			"partner_ops",
+			"sales_internal",
+		]),
+	}),
 });
 
-export const Admin2FAVerifyResponseSchema = z.discriminatedUnion('ok', [
-  Admin2FAVerifySuccessSchema,
-  AdminAuthErrorSchema,
+export const Admin2FAVerifyResponseSchema = z.discriminatedUnion("ok", [
+	Admin2FAVerifySuccessSchema,
+	AdminAuthErrorSchema,
 ]);
-export type Admin2FAVerifyResponse = z.infer<typeof Admin2FAVerifyResponseSchema>;
+export type Admin2FAVerifyResponse = z.infer<
+	typeof Admin2FAVerifyResponseSchema
+>;
 
 export async function admin2FAVerifyRequest(
-  body: Admin2FAVerifyRequest,
+	body: Admin2FAVerifyRequest,
 ): Promise<Admin2FAVerifyResponse> {
-  const parsed = Admin2FAVerifyRequestSchema.parse(body);
-  const response = await apiClient
-    .post('backoffice/auth/2fa/verify', { json: parsed, throwHttpErrors: false })
-    .json();
-  return Admin2FAVerifyResponseSchema.parse(response);
+	const parsed = Admin2FAVerifyRequestSchema.parse(body);
+	const response = await apiClient
+		.post("backoffice/auth/2fa/verify", {
+			json: parsed,
+			throwHttpErrors: false,
+		})
+		.json();
+	return Admin2FAVerifyResponseSchema.parse(response);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -126,31 +133,31 @@ export async function admin2FAVerifyRequest(
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const AdminRecoveryRequestSchema = z.object({
-  challenge: z.string().min(8),
-  code: z.string().regex(/^[A-Z0-9]{8}$/),
+	challenge: z.string().min(8),
+	code: z.string().regex(/^[A-Z0-9]{8}$/),
 });
 export type AdminRecoveryRequest = z.infer<typeof AdminRecoveryRequestSchema>;
 
 const AdminRecoverySuccessSchema = Admin2FAVerifySuccessSchema.extend({
-  /** Códigos de recuperación restantes tras consumir este. <=2 muestra warning UI. */
-  remaining_codes: z.number().int().min(0),
+	/** Códigos de recuperación restantes tras consumir este. <=2 muestra warning UI. */
+	remaining_codes: z.number().int().min(0),
 });
 export type AdminRecoverySuccess = z.infer<typeof AdminRecoverySuccessSchema>;
 
-export const AdminRecoveryResponseSchema = z.discriminatedUnion('ok', [
-  AdminRecoverySuccessSchema,
-  AdminAuthErrorSchema,
+export const AdminRecoveryResponseSchema = z.discriminatedUnion("ok", [
+	AdminRecoverySuccessSchema,
+	AdminAuthErrorSchema,
 ]);
 export type AdminRecoveryResponse = z.infer<typeof AdminRecoveryResponseSchema>;
 
 export async function adminRecoveryRequest(
-  body: AdminRecoveryRequest,
+	body: AdminRecoveryRequest,
 ): Promise<AdminRecoveryResponse> {
-  const parsed = AdminRecoveryRequestSchema.parse(body);
-  const response = await apiClient
-    .post('backoffice/auth/recovery', { json: parsed, throwHttpErrors: false })
-    .json();
-  return AdminRecoveryResponseSchema.parse(response);
+	const parsed = AdminRecoveryRequestSchema.parse(body);
+	const response = await apiClient
+		.post("backoffice/auth/recovery", { json: parsed, throwHttpErrors: false })
+		.json();
+	return AdminRecoveryResponseSchema.parse(response);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -158,26 +165,30 @@ export async function adminRecoveryRequest(
 // ═══════════════════════════════════════════════════════════════════════════
 
 export async function adminLogoutRequest(): Promise<void> {
-  await apiClient.post('backoffice/auth/logout', { throwHttpErrors: false });
+	await apiClient.post("backoffice/auth/logout", { throwHttpErrors: false });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Helpers tipados (UI)
 // ═══════════════════════════════════════════════════════════════════════════
 
-export function isAdminLoginSuccess(r: AdminLoginResponse): r is AdminLoginSuccess {
-  return r.ok === true;
+export function isAdminLoginSuccess(
+	r: AdminLoginResponse,
+): r is AdminLoginSuccess {
+	return r.ok === true;
 }
 
 /** Mensaje genérico para mostrar en UI ante cualquier error de credenciales.
  *  Anti-enum: NO expone si es email/password/rol. */
-export const ADMIN_LOGIN_GENERIC_ERROR = 'Credenciales no válidas.';
+export const ADMIN_LOGIN_GENERIC_ERROR = "Credenciales no válidas.";
 
 /** Mensaje cuenta bloqueada con countdown (segundos restantes opcional). */
-export function formatLockoutMessage(retryAfterSeconds: number | undefined): string {
-  if (!retryAfterSeconds || retryAfterSeconds <= 0) {
-    return 'Cuenta bloqueada temporalmente.';
-  }
-  const minutes = Math.ceil(retryAfterSeconds / 60);
-  return `Cuenta bloqueada. Reintenta en ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}.`;
+export function formatLockoutMessage(
+	retryAfterSeconds: number | undefined,
+): string {
+	if (!retryAfterSeconds || retryAfterSeconds <= 0) {
+		return "Cuenta bloqueada temporalmente.";
+	}
+	const minutes = Math.ceil(retryAfterSeconds / 60);
+	return `Cuenta bloqueada. Reintenta en ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.`;
 }
