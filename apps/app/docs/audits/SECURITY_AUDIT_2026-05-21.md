@@ -2,7 +2,7 @@
 
 **Auditor:** Claude Code (AI engineering review) · session triggered by CTO Carles Siles.
 **Scope:** sensitive data exposure surface of `frontend/` — env vars, token storage, cookies, console logs, error pages, security headers, route guards, XSS sinks, URL parameters, source maps, RBAC client checks, CSP.
-**Status:** 🟡 11/12 FIXED (2026-06-04) — solo queda **H4** abierto (token SSO en URL), bloqueado por dependencia backend: la respuesta SSO debe exponer un `challenge_token` dedicado. Tracking: Necesidad TV-540 (FASE 0: C1/C2/C3/H1/H2) + Necesidad TV-671 (FASE 2: H3/H4/M1-M5). Mover este archivo a `docs/audits/archive/` cuando H4 cierre y los 12 estén en verde.
+**Status:** ✅ 12/12 FIXED (2026-06-04). El último, **H4**, cerrado en el FE (TV-673): el callback SSO ya no mete el access token en la URL; usa un `challenge_token` dedicado. Queda un follow-up **backend** (TV-679) para poblar ese `challenge_token` en la respuesta SSO real — sin él el flujo SSO+2FA no se completa, pero **no hay fuga**. Tracking: Necesidad TV-540 (FASE 0: C1/C2/C3/H1/H2) + Necesidad TV-671 (FASE 2: H3/H4/M1-M5). Listo para mover este archivo a `docs/audits/archive/` (cuando se confirme el cierre en review).
 
 ## Summary
 
@@ -107,7 +107,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
 - **Fix sketch:** add `productionBrowserSourceMaps: false` to the config object next to `reactStrictMode`.
 - **PR title:** rolled into H2.
 
-### [ ] H4 · Challenge / access token passed in URL search params
+### [x] H4 · Challenge / access token passed in URL search params · ✅ FIXED en TV-673 (2026-06-04, FE)
 
 - **Files:** [`components/auth/login-sso.tsx:81`](../../components/auth/login-sso.tsx#L81)
   ```ts
