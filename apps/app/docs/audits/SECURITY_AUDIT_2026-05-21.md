@@ -2,7 +2,7 @@
 
 **Auditor:** Claude Code (AI engineering review) · session triggered by CTO Carles Siles.
 **Scope:** sensitive data exposure surface of `frontend/` — env vars, token storage, cookies, console logs, error pages, security headers, route guards, XSS sinks, URL parameters, source maps, RBAC client checks, CSP.
-**Status:** ⏳ OPEN — fixes pending. Mark each finding as ✅ FIXED when the PR lands, then move this file to `docs/audits/archive/` once everything is green.
+**Status:** 🟡 11/12 FIXED (2026-06-04) — solo queda **H4** abierto (token SSO en URL), bloqueado por dependencia backend: la respuesta SSO debe exponer un `challenge_token` dedicado. Tracking: Necesidad TV-540 (FASE 0: C1/C2/C3/H1/H2) + Necesidad TV-671 (FASE 2: H3/H4/M1-M5). Mover este archivo a `docs/audits/archive/` cuando H4 cierre y los 12 estén en verde.
 
 ## Summary
 
@@ -124,7 +124,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
 
 ## 🟡 Medium
 
-### [ ] M1 · `console.error(err)` of the full error object across 15+ admin call sites
+### [x] M1 · `console.error(err)` of the full error object across 15+ admin call sites · ✅ FIXED en TV-674 (2026-06-04)
 
 - **Files (sample):**
   - `app/(auth-admin)/admin/audit/page.tsx:40`
@@ -150,7 +150,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
 - **Fix sketch:** gate behind `NODE_ENV !== 'production'`.
 - **PR title:** folded into M1.
 
-### [ ] M3 · JWT decoded client-side without signature verification
+### [x] M3 · JWT decoded client-side without signature verification · ✅ FIXED en TV-676 (2026-06-04)
 
 - **File:** [`lib/auth/session.ts:18-44`](../../lib/auth/session.ts#L18-L44) — `decodeJwtPayload` does base64 decode and reads `exp` to display countdowns.
 - **Risk:** ZERO if used only for UI display. Becomes severe if any caller uses the decoded payload to decide authorization or expose claims (`role`, `permissions`).
@@ -164,7 +164,7 @@ Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work,
 - **Fix sketch:** add a unit test that asserts the prod branch returns `false` for non-necessary categories when no cookie is set. Document the default explicitly in `ANALYTICS.md`.
 - **PR title:** `test(security): cover production-default consent path`
 
-### [ ] M5 · Middleware does not enforce admin host in production
+### [x] M5 · Middleware does not enforce admin host in production · ✅ FIXED en TV-678 (2026-06-04, enforcement env-driven en back-office)
 
 - **File:** [`middleware.ts:105-106`](../../middleware.ts#L105) — comment: *"Acceso accidental a admin desde host normal en staging/prod queda permitido en dev (path-based) pero el AdminShell muestra banner"*. The banner is a UI hint, not a security boundary.
 - **Risk:** anyone in production with knowledge of the admin path + the cookie name can reach `/admin/*` routes from the public host. Server-side enforcement is missing.
