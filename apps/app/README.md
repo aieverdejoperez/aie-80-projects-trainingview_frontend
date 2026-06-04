@@ -436,6 +436,8 @@ Resto del producto (`/inicio`, `/planning/*`, `/settings/*`, etc) sin migrar tod
 
 Todas las URLs del producto están declaradas en **un solo archivo TypeScript** que genera constantes tipadas, JSON para backend, sitemap y matchers de middleware. Convención: **slugs en inglés** (sin español), auth bajo **`/auth/`**, **locale prefix `always`**. Decisión y razones: ADR [`routing-002`](./docs/adrs/routing-002-url-conventions.md). Spec en handbook: [`url-routing-conventions.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/url-routing-conventions.md).
 
+**SEO (sitemap.xml + robots.txt):** qué rutas son públicas, cómo añadir una, el gate `sitemap:audit` y la directiva de mantener backend/admin ocultos en ficheros públicos → [`docs/SITEMAP.md`](./docs/SITEMAP.md).
+
 ```ts
 // lib/routes/config.ts — SoT (slugs SIEMPRE en inglés)
 export const routesConfig = {
