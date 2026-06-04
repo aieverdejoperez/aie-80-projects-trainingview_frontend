@@ -31,4 +31,4 @@ process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));
 
 start('web', 'npm', ['run', 'dev'], process.cwd());
-start('backoffice', 'npm', ['run', 'dev'], `${process.cwd()}/apps/backoffice`);
+start('backoffice', 'npm', ['run', 'dev'], `${process.cwd()}/apps/back-office`);
