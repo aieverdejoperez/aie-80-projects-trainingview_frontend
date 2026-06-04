@@ -394,6 +394,15 @@
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node_user_export": "Sin título.fig + figma-to-html.zip (2026-04-25)",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
+      "code": {
+        "feature": "auth",
+        "view": "features/auth/components/login-view.tsx",
+        "props": "features/auth/components/login-view-props.ts",
+        "container": "features/auth/components/login-container.tsx",
+        "page": "app/(auth)/auth/login/page.tsx",
+        "queries": ["features/auth/api/queries/use-login-mutation.ts"],
+        "endpoints": ["auth/login"]
+      },
       "notes": "Reemplaza legacy R01.C01. Réplica fiel Figma del usuario (split 720+720, brand panel gradient navy + 3 value bullets, card 480×680 con tabs 3 segmentos · SSO trio · email+password con icons). i18n 7 locales (es/en/ca/fr/de/it/pt) vía LocaleSwitcher cookie. RN-A-000: tabs guían `users.initial_intent` pero NO cambian flujo (todos nacen athlete). Skills aplicadas: /ui-ux-pro-max + /impeccable + /frontend-design + /brand-guidelines + /i18n-localization + /auth-implementation-patterns."
     },
     "R01.C03": {
