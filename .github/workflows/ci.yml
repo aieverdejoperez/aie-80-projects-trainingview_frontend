@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
   pull_request:
-    branches: [main]
+    branches: [main, beta]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   audit:
-    name: Audit · typecheck · lint · test
+    name: Audit · app + back-office · typecheck · lint · test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -42,6 +42,12 @@ jobs:
 
       - name: Boundaries audit (new architecture)
         run: npm run boundaries:audit
+
+      - name: Back-office · routes guard + typecheck + lint (TV-685)
+        run: npm run audit:all:back-office
+
+      - name: Back-office · cross-app boundary (TV-685)
+        run: npm run audit:cross-app
 
       - name: Unit tests
         run: npm run test
