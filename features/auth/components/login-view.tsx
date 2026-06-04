@@ -1,4 +1,5 @@
 'use client';
+// figma-frame: R002.C001
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-05-31. Responsive 2026-06-01.
@@ -51,23 +52,9 @@ import {
   labelV2UppercaseClassName,
   socialButtonV2ClassName,
 } from './auth-v2-styles';
+import type { LoginViewProps, SsoProvider } from './login-view-props';
 
-export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
-
-export interface LoginViewProps {
-  email: string;
-  password: string;
-  remember: boolean;
-  emailError?: string;
-  passwordError?: string;
-  serverError?: string;
-  loading: boolean;
-  onEmailChange: (value: string) => void;
-  onPasswordChange: (value: string) => void;
-  onRememberChange: (value: boolean) => void;
-  onSubmit: () => void;
-  onSsoClick: (provider: SsoProvider) => void;
-}
+export type { LoginViewProps, SsoProvider } from './login-view-props';
 
 const SSO_PROVIDERS = [
   'google',

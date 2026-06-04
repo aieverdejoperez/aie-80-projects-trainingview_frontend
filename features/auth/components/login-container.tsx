@@ -22,7 +22,8 @@ import { AuthLoginRequestSchema, ssoStartRequest } from '../api/contracts';
 import { AUTH_ME_QUERY_KEY, useLoginMutation } from '../api/queries';
 import { setAccessToken } from '../store';
 
-import { LoginView, type SsoProvider } from './login-view';
+import { LoginView } from './login-view';
+import type { SsoProvider } from './login-view-props';
 
 type LoginErrorCode =
   | 'invalid_credentials'
