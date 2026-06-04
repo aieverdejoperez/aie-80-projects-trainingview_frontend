@@ -1,8 +1,8 @@
 // Admin sidebar navigation config — 19 secciones R025.C01–C19 + acceso/security agrupados.
 // Cada item declara su permiso requerido (mostrar/ocultar UI). Server enforce es separate.
 
-import type { IconName } from '@shared/ui';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
+import type { IconName } from '@shared/ui';
 import type { AdminPermission } from './types';
 
 export interface AdminNavLeaf {

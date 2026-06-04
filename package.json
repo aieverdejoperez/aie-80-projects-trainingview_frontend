@@ -24,7 +24,11 @@
     "routes:gen:check": "npm --prefix apps/app run routes:gen:check",
     "registry:validate": "npm --prefix apps/app run registry:validate",
     "audit:all": "npm --prefix apps/app run audit:all",
-    "audit:cross-app": "npm --prefix apps/back-office run audit:cross-app"
+    "typecheck:back-office": "npm --prefix apps/back-office run typecheck",
+    "lint:back-office": "npm --prefix apps/back-office run lint",
+    "audit:all:back-office": "npm --prefix apps/back-office run audit:all",
+    "audit:cross-app": "npm --prefix apps/back-office run audit:cross-app",
+    "verify:all": "npm run audit:all && npm run audit:all:back-office && npm run audit:cross-app"
   },
   "engines": {
     "node": ">=20.0.0"
