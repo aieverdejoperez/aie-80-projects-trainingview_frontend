@@ -8,6 +8,7 @@
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
     "routes:guard": "node scripts/audit-admin-routes.mjs",
-    "audit:all": "npm run routes:guard && npm run typecheck && npm run lint"
+    "audit:all": "npm run routes:guard && npm run typecheck && npm run lint",
+    "audit:cross-app": "node scripts/audit-cross-app.mjs"
   }
 }

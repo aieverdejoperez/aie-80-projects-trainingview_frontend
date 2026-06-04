@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "description": "TrainingView frontend — monorepo. apps/app (producto usuario) + apps/back-office (admin).",
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "prepare": "husky || true",
     "dev": "npm --prefix apps/app run dev",
@@ -21,7 +23,8 @@
     "boundaries:audit": "npm --prefix apps/app run boundaries:audit",
     "routes:gen:check": "npm --prefix apps/app run routes:gen:check",
     "registry:validate": "npm --prefix apps/app run registry:validate",
-    "audit:all": "npm --prefix apps/app run audit:all"
+    "audit:all": "npm --prefix apps/app run audit:all",
+    "audit:cross-app": "npm --prefix apps/back-office run audit:cross-app"
   },
   "engines": {
     "node": ">=20.0.0"
