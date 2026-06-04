@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Pre-commit hook — runs lint-staged on staged files. lint-staged itself wires
-# Biome (format + lint) and the new-architecture audits (tokens + boundaries).
+# Pre-commit hook — runs lint-staged on staged files (en apps/app).
+# lint-staged wires Biome (format + lint) + audits (tokens + boundaries).
 
-npx lint-staged
+cd apps/app && npx lint-staged
