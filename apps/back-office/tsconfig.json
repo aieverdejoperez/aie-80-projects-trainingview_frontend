@@ -1,11 +1,11 @@
 {
-	"extends": "../app/tsconfig.json",
-	"compilerOptions": {
-		"paths": {
-			"@/*": ["./*", "../app/*"],
-			"@shared/*": ["../app/shared/*"]
-		}
-	},
-	"include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-	"exclude": ["node_modules", ".next", "out", "build"]
+  "extends": "../app/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./*", "../app/*"],
+      "@shared/*": ["../app/shared/*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", ".next", "out", "build"]
 }

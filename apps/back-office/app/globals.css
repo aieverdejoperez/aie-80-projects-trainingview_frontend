@@ -7,290 +7,285 @@
  * tipografías, radii, sombras y densidad. Ver frontend/docs/BRAND_SYSTEM.md. */
 
 @theme {
-	/* Surfaces — OKLCH compliance §7 BRAND_SYSTEM (sin #FFF/#000 puros, tintados navy chroma 0.003-0.010) */
-	--color-bg: oklch(99% 0.005 265);
-	--color-surface: oklch(99.5% 0.003 265);
-	--color-surface-muted: oklch(97% 0.008 265);
-	--color-surface-inset: oklch(95% 0.01 265);
+  /* Surfaces — OKLCH compliance §7 BRAND_SYSTEM (sin #FFF/#000 puros, tintados navy chroma 0.003-0.010) */
+  --color-bg: oklch(99% 0.005 265);
+  --color-surface: oklch(99.5% 0.003 265);
+  --color-surface-muted: oklch(97% 0.008 265);
+  --color-surface-inset: oklch(95% 0.01 265);
 
-	/* Borders */
-	--color-border: oklch(92% 0.008 265);
-	--color-border-soft: oklch(95% 0.005 265);
+  /* Borders */
+  --color-border: oklch(92% 0.008 265);
+  --color-border-soft: oklch(95% 0.005 265);
 
-	/* Text */
-	--color-text-strong: oklch(15% 0.025 265);
-	--color-text: oklch(25% 0.02 265);
-	--color-text-muted: oklch(50% 0.015 265);
-	--color-text-faint: oklch(65% 0.012 265);
+  /* Text */
+  --color-text-strong: oklch(15% 0.025 265);
+  --color-text: oklch(25% 0.02 265);
+  --color-text-muted: oklch(50% 0.015 265);
+  --color-text-faint: oklch(65% 0.012 265);
 
-	/* Brand — OKLCH equivalentes a navy #1e3575 + teal #0D9488 */
-	--color-primary: oklch(31% 0.12 265);
-	--color-primary-deep: oklch(20% 0.1 265);
-	--color-primary-light: oklch(40% 0.13 265);
-	--color-primary-soft: oklch(96% 0.02 265);
-	--color-primary-accent: oklch(56% 0.12 185);
-	--color-accent: oklch(56% 0.12 185);
-	--color-accent-soft: oklch(94% 0.04 185);
+  /* Brand — OKLCH equivalentes a navy #1e3575 + teal #0D9488 */
+  --color-primary: oklch(31% 0.12 265);
+  --color-primary-deep: oklch(20% 0.1 265);
+  --color-primary-light: oklch(40% 0.13 265);
+  --color-primary-soft: oklch(96% 0.02 265);
+  --color-primary-accent: oklch(56% 0.12 185);
+  --color-accent: oklch(56% 0.12 185);
+  --color-accent-soft: oklch(94% 0.04 185);
 
-	/* Domain accents (invariantes — no cambian con tema) */
-	--color-training: #0d9488;
-	--color-training-soft: #ccfbf1;
-	--color-bussines: #8c5cf5;
-	--color-bussines-soft: #ede9fe;
+  /* Domain accents (invariantes — no cambian con tema) */
+  --color-training: #0d9488;
+  --color-training-soft: #ccfbf1;
+  --color-bussines: #8c5cf5;
+  --color-bussines-soft: #ede9fe;
 
-	/* Semantic (invariantes) */
-	--color-danger: #dc2626;
-	--color-warn: #f59e0b;
-	--color-success: #16a34a;
-	--color-info: #0ea5e9;
+  /* Semantic (invariantes) */
+  --color-danger: #dc2626;
+  --color-warn: #f59e0b;
+  --color-success: #16a34a;
+  --color-info: #0ea5e9;
 
-	/* Sport (invariantes) */
-	--color-sport-swimming: #0ea5e9;
-	--color-sport-running: #ef4444;
-	--color-sport-cycling: #f59e0b;
-	--color-sport-strength: #8b5cf6;
-	--color-sport-trail: #7c3aed;
-	--color-sport-yoga: #ec4899;
-	--color-sport-triathlon: #06b6d4;
-	--color-sport-climbing: #14b8a6;
+  /* Sport (invariantes) */
+  --color-sport-swimming: #0ea5e9;
+  --color-sport-running: #ef4444;
+  --color-sport-cycling: #f59e0b;
+  --color-sport-strength: #8b5cf6;
+  --color-sport-trail: #7c3aed;
+  --color-sport-yoga: #ec4899;
+  --color-sport-triathlon: #06b6d4;
+  --color-sport-climbing: #14b8a6;
 
-	/* Typography */
-	--font-display: "Inter Tight", "Inter", system-ui, sans-serif;
-	--font-body: "Inter", system-ui, sans-serif;
-	--font-mono: "JetBrains Mono", monospace;
+  /* Typography */
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
 
-	--display-weight: 700;
-	--display-track: -0.02em;
-	--display-transform: none;
-	--body-weight: 400;
-	--body-track: 0em;
-	--scale: 1;
+  --display-weight: 700;
+  --display-track: -0.02em;
+  --display-transform: none;
+  --body-weight: 400;
+  --body-track: 0em;
+  --scale: 1;
 
-	/* Radii */
-	--radius-sm: 6px;
-	--radius-md: 8px;
-	--radius-lg: 12px;
-	--radius-xl: 16px;
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 
-	/* Shadows */
-	--shadow-sm: 0 1px 2px oklch(20% 0.05 265 / 0.04);
-	--shadow-md: 0 1px 2px oklch(20% 0.05 265 / 0.04), 0 4px 12px
-		oklch(20% 0.05 265 / 0.06);
-	--shadow-lg: 0 1px 2px oklch(20% 0.05 265 / 0.04), 0 12px 28px
-		oklch(20% 0.05 265 / 0.08);
-	--shadow-cta: 0 4px 12px oklch(31% 0.12 265 / 0.25);
+  /* Shadows */
+  --shadow-sm: 0 1px 2px oklch(20% 0.05 265 / 0.04);
+  --shadow-md: 0 1px 2px oklch(20% 0.05 265 / 0.04), 0 4px 12px oklch(20% 0.05 265 / 0.06);
+  --shadow-lg: 0 1px 2px oklch(20% 0.05 265 / 0.04), 0 12px 28px oklch(20% 0.05 265 / 0.08);
+  --shadow-cta: 0 4px 12px oklch(31% 0.12 265 / 0.25);
 
-	/* Motion — mirrored in shared/design/tokens/motion.ts.
+  /* Motion — mirrored in shared/design/tokens/motion.ts.
    * Documented in shared/design/DESIGN.md §6. */
-	--motion-fast: 150ms;
-	--motion-base: 250ms;
-	--motion-slow: 400ms;
-	--motion-expressive: 600ms;
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-slow: 400ms;
+  --motion-expressive: 600ms;
 
-	--ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
-	--ease-emphasize: cubic-bezier(0.16, 1, 0.3, 1);
-	--ease-decelerate: cubic-bezier(0, 0, 0, 1);
-	--ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphasize: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
 
-	/* Z-index layers — mirrored in shared/design/tokens/z-index.ts.
+  /* Z-index layers — mirrored in shared/design/tokens/z-index.ts.
    * Documented in shared/design/DESIGN.md §7. */
-	--z-base: 0;
-	--z-sticky: 20;
-	--z-dropdown: 30;
-	--z-modal: 50;
-	--z-toast: 60;
-	--z-tooltip: 70;
-	--z-devtools: 9999;
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-dropdown: 30;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+  --z-devtools: 9999;
 }
 
 html,
 body {
-	background: var(--color-bg);
-	color: var(--color-text);
-	font-family: var(--font-body);
-	font-size: 14px;
-	font-weight: var(--body-weight);
-	letter-spacing: var(--body-track);
-	-webkit-font-smoothing: antialiased;
-	font-feature-settings: "ss01", "cv11";
-	transition: background-color 200ms ease-out, color 200ms ease-out;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: var(--body-weight);
+  letter-spacing: var(--body-track);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+  transition: background-color 200ms ease-out, color 200ms ease-out;
 }
 
 /* Variante dark — invierte algunos behaviours */
 html[data-theme-dark="true"] {
-	color-scheme: dark;
+  color-scheme: dark;
 }
 
 /* Body backdrop sutil — solo en temas no-dark */
 html[data-theme-dark="false"] body {
-	background-image: radial-gradient(
-			circle at 18% 0%,
-			color-mix(in oklch, var(--color-primary) 6%, transparent),
-			transparent 45%
-		),
-		radial-gradient(
-			circle at 92% 100%,
-			color-mix(in oklch, var(--color-accent) 6%, transparent),
-			transparent 40%
-		);
+  background-image: radial-gradient(
+      circle at 18% 0%,
+      color-mix(in oklch, var(--color-primary) 6%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 92% 100%,
+      color-mix(in oklch, var(--color-accent) 6%, transparent),
+      transparent 40%
+    );
 }
 
 /* Focus-visible universal */
 :focus-visible {
-	outline: 2px solid var(--color-primary);
-	outline-offset: 2px;
-	border-radius: 4px;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* Reduced-motion fallback */
 @media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
-		animation-duration: 1ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: 1ms !important;
-		scroll-behavior: auto !important;
-	}
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* /impeccable canonical motion patterns — solo transform + opacity, ease-out exponencial */
 @keyframes tv-hero-entrance {
-	from {
-		opacity: 0;
-		transform: translateY(16px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes tv-fade-up {
-	from {
-		opacity: 0;
-		transform: translateY(8px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .tv-hero-entrance {
-	animation: tv-hero-entrance 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: tv-hero-entrance 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .tv-fade-up {
-	animation: tv-fade-up 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tv-fade-up 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Stagger helpers para grids — aplicar inline-style animation-delay según índice */
 .tv-stagger-1 {
-	animation-delay: 60ms;
+  animation-delay: 60ms;
 }
 .tv-stagger-2 {
-	animation-delay: 120ms;
+  animation-delay: 120ms;
 }
 .tv-stagger-3 {
-	animation-delay: 180ms;
+  animation-delay: 180ms;
 }
 .tv-stagger-4 {
-	animation-delay: 240ms;
+  animation-delay: 240ms;
 }
 .tv-stagger-5 {
-	animation-delay: 300ms;
+  animation-delay: 300ms;
 }
 .tv-stagger-6 {
-	animation-delay: 360ms;
+  animation-delay: 360ms;
 }
 
 /* R013 Periodización — micromotions del creador de planning */
 @keyframes tv-row-in {
-	from {
-		opacity: 0;
-		transform: translateY(4px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes tv-bar-grow {
-	from {
-		opacity: 0;
-		transform: scaleX(0.6);
-	}
-	to {
-		opacity: 1;
-		transform: scaleX(1);
-	}
+  from {
+    opacity: 0;
+    transform: scaleX(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
 }
 
 @keyframes tv-pop-in {
-	from {
-		opacity: 0;
-		transform: scale(0.96);
-	}
-	to {
-		opacity: 1;
-		transform: scale(1);
-	}
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .tv-row-in {
-	animation: tv-row-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tv-row-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tv-bar-grow {
-	transform-origin: left center;
-	animation: tv-bar-grow 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: left center;
+  animation: tv-bar-grow 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tv-pop-in {
-	animation: tv-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tv-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Radix data-state animations sin tailwindcss-animate */
 [data-state="open"].tv-anim-popover,
 [data-state="open"][data-side] {
-	animation: tv-pop-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tv-pop-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* R011 Calendar — drop zone affordance global mientras hay un drag de sesión activo */
 body[data-dragging="session"] [data-component-id^="CMP-R011.C001-CAL-DayCell"],
 body[data-dragging="session"] [data-component-id$="-MonthDayCell"] {
-	outline: 1px dashed color-mix(in oklch, var(--color-primary) 30%, transparent);
-	outline-offset: -2px;
-	border-radius: 6px;
+  outline: 1px dashed color-mix(in oklch, var(--color-primary) 30%, transparent);
+  outline-offset: -2px;
+  border-radius: 6px;
 }
-body[data-dragging="session"]
-	[data-component-id^="CMP-R011.C001-CAL-DayCell"]:hover,
+body[data-dragging="session"] [data-component-id^="CMP-R011.C001-CAL-DayCell"]:hover,
 body[data-dragging="session"] [data-component-id$="-MonthDayCell"]:hover {
-	outline: 2px solid var(--color-primary);
-	background: color-mix(in oklch, var(--color-primary) 6%, var(--color-surface)) !important;
-	transition: outline 80ms ease-out, background 80ms ease-out;
+  outline: 2px solid var(--color-primary);
+  background: color-mix(in oklch, var(--color-primary) 6%, var(--color-surface)) !important;
+  transition: outline 80ms ease-out, background 80ms ease-out;
 }
 
 /* R011 Calendar — pulse sutil en el badge "Hoy" de la celda activa */
 @keyframes tv-today-pulse {
-	0%,
-	100% {
-		box-shadow: 0 0 0 0
-			color-mix(in oklch, var(--color-primary) 35%, transparent);
-	}
-	50% {
-		box-shadow: 0 0 0 4px
-			color-mix(in oklch, var(--color-primary) 0%, transparent);
-	}
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-primary) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--color-primary) 0%, transparent);
+  }
 }
 .tv-today-pulse {
-	animation: tv-today-pulse 2.4s ease-in-out infinite;
+  animation: tv-today-pulse 2.4s ease-in-out infinite;
 }
 
 /* R011 Calendar — Stagger entry de session cards (tv-fade-up + delay por índice CSS var) */
 .tv-card-stagger {
-	animation: tv-fade-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-	animation-delay: calc(var(--stagger, 0) * 30ms);
+  animation: tv-fade-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 30ms);
 }

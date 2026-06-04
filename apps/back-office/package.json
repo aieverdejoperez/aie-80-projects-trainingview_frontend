@@ -1,14 +1,14 @@
 {
-	"name": "trainingview-backoffice",
-	"private": true,
-	"scripts": {
-		"dev": "next dev --turbopack -p 3200",
-		"build": "next build",
-		"start": "next start -p 3200",
-		"lint": "biome check .",
-		"typecheck": "tsc --noEmit",
-		"routes:guard": "node scripts/audit-admin-routes.mjs",
-		"audit:all": "npm run routes:guard && npm run typecheck && npm run lint",
-		"audit:cross-app": "node scripts/audit-cross-app.mjs"
-	}
+  "name": "trainingview-backoffice",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack -p 3200",
+    "build": "next build",
+    "start": "next start -p 3200",
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "routes:guard": "node scripts/audit-admin-routes.mjs",
+    "audit:all": "npm run routes:guard && npm run typecheck && npm run lint",
+    "audit:cross-app": "node scripts/audit-cross-app.mjs"
+  }
 }
