@@ -21,6 +21,7 @@
     "test:coverage": "npm --prefix apps/app run test:coverage",
     "tokens:audit": "npm --prefix apps/app run tokens:audit",
     "boundaries:audit": "npm --prefix apps/app run boundaries:audit",
+    "sitemap:audit": "npm --prefix apps/app run sitemap:audit",
     "routes:gen:check": "npm --prefix apps/app run routes:gen:check",
     "registry:validate": "npm --prefix apps/app run registry:validate",
     "audit:all": "npm --prefix apps/app run audit:all",
