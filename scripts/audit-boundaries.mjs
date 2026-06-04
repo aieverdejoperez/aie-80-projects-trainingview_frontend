@@ -16,6 +16,11 @@
 //      JSX/router code — every URL comes from ROUTES builders (lib/routes/gen.ts),
 //      the registry is the SSoT (routing-002). Catches both EN canonical and ES
 //      legacy slugs. Data layer (features/*/api/**) and admin are exempt.
+//   B10 Toda pantalla con marcador `// figma-frame:` en su `<screen>-view.tsx`
+//       DEBE tener `<screen>-view-props.ts` + `<screen>-container.tsx` hermanos,
+//       y el view debe importar su tipo de props desde `./<screen>-view-props`.
+//       El marcador es el opt-in: las pantallas legacy sin marcador no se enforce.
+//       — hace imposible la "página única" monolítica (design-import-safe).
 //
 // Usage: node scripts/audit-boundaries.mjs
 
@@ -285,6 +290,47 @@ function scan(file) {
             record('B7', file, ln, `literal hex color ${h} — use var(--color-*) tokens`);
           }
         }
+      }
+    }
+  }
+
+  // B10: view con marcador figma-frame → exige props + container hermanos + import del contrato.
+  if (inFeatures && /-view\.tsx$/.test(rel) && !isTestFile) {
+    const body = text; // contenido ya leído por scan().
+    if (/^\/\/\s*figma-frame:/m.test(body)) {
+      const base = rel.replace(/-view\.tsx$/, ''); // p.ej. features/auth/components/login
+      const baseName = base.split('/').pop(); // p.ej. login
+      const exists = (r) => {
+        try {
+          statSync(join(ROOT, r));
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      if (!exists(`${base}-view-props.ts`)) {
+        record(
+          'B10',
+          file,
+          1,
+          `falta el contrato hermano ${baseName}-view-props.ts (toda pantalla = view + props + container)`,
+        );
+      }
+      if (!exists(`${base}-container.tsx`)) {
+        record(
+          'B10',
+          file,
+          1,
+          `falta el container hermano ${baseName}-container.tsx (no view sin container)`,
+        );
+      }
+      if (!new RegExp(`from ['"]\\./${baseName}-view-props['"]`).test(body)) {
+        record(
+          'B10',
+          file,
+          1,
+          `el view debe importar su tipo de props de ./${baseName}-view-props (contrato como SSoT)`,
+        );
       }
     }
   }
