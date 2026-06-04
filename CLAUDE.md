@@ -197,6 +197,7 @@ scripts/              tokens audit, security audit, registry validator
 | Rule | Why |
 |---|---|
 | **View/container split for every screen-level component** | Re-exporting a design from Figma must not touch logic. The `*-view.tsx` is the regenerable visual surface; the `*-container.tsx` wires data and stays stable. See §10. |
+| **Split-on-export: ninguna pantalla sin `<screen>-view-props.ts` + `<screen>-view.tsx` + `<screen>-container.tsx`** | El diseño se re-exporta a menudo; el re-import regenera solo el view contra el contrato estable (`<screen>-view-props.ts`) y nunca toca `api/`. El marcador `// figma-frame:` activa el guard B10. Ver [`docs/DESIGN_IMPORT_GUIDE.md`](./docs/DESIGN_IMPORT_GUIDE.md) + spec en `docs/superpowers/specs/2026-06-04-figma-reimport-safe-design.md`. |
 | **`*-view.tsx` MUST NOT import from `api/`** (own feature's or any other's) | The view is pure presentation; if it talks to the network its replaceability is lost. Enforced by `npm run boundaries:audit` (rule B8). |
 | No mocks in components | Components must be agnostic of dev/prod mode. Mocks live exclusively in `features/<x>/api/mocks/` (or legacy `lib/api/mocks/` during migration). |
 | **Cada endpoint SIEMPRE deja su mock MSW** (request + response + escenarios de error) | Regla de oro: el backend (Pedro) puede implementar contra el contrato sin que el frontend lo espere, y el frontend funciona **sin backend** (`NEXT_PUBLIC_MOCK_API=true`). El contrato Zod + el mock MSW **son la spec ejecutable**. Nunca dejar un endpoint sin mock: rompería la app y bloquearía el trabajo paralelo backend↔frontend. Al endurecer un contrato, actualizar su mock en el mismo cambio. |
@@ -372,6 +373,8 @@ export function LoginContainer() {
   );
 }
 ```
+
+> ⭐ El contrato (`<Screen>ViewProps`) vive en `<screen>-view-props.ts` (archivo propio), NO inline en el view — así un re-export de Figma regenera el view sin pisar el contrato. Lo enforce la regla **B10** de `boundaries:audit` cuando el view lleva el marcador `// figma-frame:`. Protocolo completo en [`docs/DESIGN_IMPORT_GUIDE.md`](./docs/DESIGN_IMPORT_GUIDE.md) §4-bis; exemplar vivo en `features/auth/components/login-*`.
 
 ### Reglas de oro
 

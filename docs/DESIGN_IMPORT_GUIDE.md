@@ -327,6 +327,136 @@ Si el diseño es pesado (gráficos, calendar grid, drag&drop, editor de texto), 
 
 ---
 
+## 4-bis. Protocolo de re-import (view/container con contrato estable)
+
+> ⭐ **Esta es la doctrina canónica de import desde 2026-06-04 (`split-on-export`).** El diseño se re-exporta a menudo; el objetivo es que **importar/re-importar un frame nunca rompa nada** y que un re-export de un frame ya existente **reconecte los endpoints automáticamente**. El export es la **IA leyendo Figma vía MCP** y generando código (no un plugin mecánico). La IA es responsable de preservar el contrato.
+>
+> El §4 anterior describe los pasos genéricos de import; esta sección los formaliza en la estructura **re-import-safe** de 3 piezas con contrato en archivo propio. Cuando el §4 (paso 2) muestra `MyScreenViewProps` **inline en el view**, considéralo legacy: el contrato va en su **archivo propio** `<screen>-view-props.ts` (ver abajo). Lo enforce el guard **B10**.
+
+### (a) Estructura canónica de una pantalla
+
+Naming **plano** (`hyphen-style`) en `features/<feature>/components/`. Sin subcarpetas por pantalla (churn sin retorno). Lo único nuevo respecto al patrón clásico es **separar el contrato a su propio archivo**:
+
+```text
+features/<feature>/components/
+  <screen>-view-props.ts   ← CONTRATO (interface <Screen>ViewProps). Archivo propio. El re-import NO lo sobrescribe.
+  <screen>-view.tsx        ← visual regenerable. Lleva `// figma-frame: R0XX.C0YY`. Solo JSX + tokens + @/shared/ui. Importa el contrato de ./<screen>-view-props.
+  <screen>-container.tsx   ← datos (queries/mutations/state). Renderiza <ScreenView/>. NUNCA lo toca el re-import.
+  <screen>-view.test.tsx   ← test por comportamiento (props mock), no DOM.
+```
+
+El marcador `// figma-frame:` es el **opt-in del guard B10**; sin las 3 piezas (`-view-props.ts` + `-view.tsx` + `-container.tsx`), CI bloquea (página única monolítica = imposible). El marcador es opt-in: una pantalla legacy sin marcador no se enforce todavía (sale del allowlist al migrarse).
+
+### (b) Algoritmo de re-import (6 pasos que sigue la IA)
+
+1. **Identificar el frame** (ID `R0XX.C0YY`) y buscarlo en `docs/registry.json` (campo `code`).
+2. **Si es NUEVO:** crear las piezas desde la plantilla (ver (c)); definir el contrato con los datos visibles en el diseño; wira el container a `api/queries/` (o `placeholder + mock + TODO` si el endpoint no existe); registrar el bloque `code` en el registry; añadir mock MSW; test de comportamiento.
+3. **Si YA EXISTE:** leer `<screen>-view-props.ts` + `<screen>-container.tsx` **ANTES de tocar nada**. Regenerar **SOLO** `<screen>-view.tsx` consumiendo el contrato existente.
+   - Datos que ya están en el contrato → **se reconectan solos** (el container no se toca).
+   - Datos nuevos en el diseño → **añadir prop OPCIONAL** al contrato (diff revisable) + `TODO + placeholder` en el container, **sin tocar `api/`**.
+   - Datos que el contrato tiene pero el diseño ya no usa → marcar `@deprecated`, **no borrar**.
+4. **NUNCA** escribir en `api/` (contracts/mocks/queries) durante un re-import.
+5. **Verificar:** `npm run typecheck` + `npm run test` + `npm run audit:all` (incluye el guard **B10**) + `npm run registry:validate`.
+6. **Reportar:** props añadidas / deprecadas + TODOs de endpoint pendientes.
+
+### (c) Plantilla copy-paste (5 archivos)
+
+#### `<screen>-view-props.ts` — el contrato
+
+```ts
+// <screen>-view-props.ts — CONTRATO de la pantalla <screen> (frame R0XX.C0YY).
+// SSoT de la costura view↔container. El re-import NO sobrescribe este archivo:
+// solo puede AÑADIR props (opcionales/con default) vía diff revisable.
+// Regla: campos nuevos opcionales; eliminar = deprecar (@deprecated), no borrar.
+
+export interface <Screen>ViewProps {
+  // --- datos (in) ---
+  readonly title: string;
+  readonly loading: boolean;
+  readonly errorMessage?: string;
+  // --- eventos (out) ---
+  readonly onSubmit: () => void;
+  // nuevos campos de un re-export entran aquí, opcionales:
+  // readonly badgeCount?: number;   // TODO(endpoint): GET /...  (re-import 2026-..-..)
+}
+```
+
+#### `<screen>-view.tsx` — visual puro (regenerable)
+
+```tsx
+'use client';
+// figma-frame: R0XX.C0YY   ← marcador de procedencia (la IA lo usa para re-import)
+// REGENERABLE por re-import. No añadir lógica de datos, fetch ni hooks de red aquí.
+import { Button, Card, Text } from '@/shared/ui';
+import type { <Screen>ViewProps } from './<screen>-view-props';
+
+export function <Screen>View(props: <Screen>ViewProps) {
+  // Solo JSX + tokens + primitivas. Cero imports de api/.
+  return (
+    <Card>
+      <Text>{props.title}</Text>
+      {props.errorMessage ? <Text tone="danger">{props.errorMessage}</Text> : null}
+      <Button eventId="<feature>.<screen>.submit" loading={props.loading} onClick={props.onSubmit}>
+        Enviar
+      </Button>
+    </Card>
+  );
+}
+```
+
+#### `<screen>-container.tsx` — datos (estable)
+
+```tsx
+'use client';
+import { useState } from 'react';
+import { use<Thing>Mutation } from '../api/queries';
+import { <Screen>View } from './<screen>-view';
+
+export function <Screen>Container() {
+  const mutation = use<Thing>Mutation();
+  const [/* state */] = useState();
+  return (
+    <<Screen>View
+      title="…"
+      loading={mutation.isPending}
+      errorMessage={mutation.error?.message}
+      onSubmit={() => mutation.mutate(/* … */)}
+      // TODO(endpoint): badgeCount — wira GET /... cuando exista. Placeholder:
+      // badgeCount={0}
+    />
+  );
+}
+```
+
+#### `<screen>-view.test.tsx` — comportamiento, no DOM
+
+```tsx
+import { render, screen } from '@testing-library/react';
+import { <Screen>View } from './<screen>-view';
+
+it('renderiza y dispara onSubmit', () => {
+  const onSubmit = vi.fn();
+  render(<<Screen>View title="X" loading={false} onSubmit={onSubmit} />);
+  screen.getByRole('button', { name: /enviar/i }).click();
+  expect(onSubmit).toHaveBeenCalled();
+});
+```
+
+#### `pages/<screen>-page.tsx` — solo composición de ruta
+
+```tsx
+// pages/<screen>-page.tsx — solo composición de ruta
+import { <Screen>Container } from '../components/<screen>-container';
+export function <Screen>Page() { return <<Screen>Container />; }
+```
+
+### (d) Referencias
+
+- **Decisión completa y razonada:** [`docs/superpowers/specs/2026-06-04-figma-reimport-safe-design.md`](./superpowers/specs/2026-06-04-figma-reimport-safe-design.md) — las 7 invariantes de estabilidad, el guard B10, el bloque `code` del registry y el rollout incremental.
+- **Exemplar vivo (compiler-verified):** `features/auth/components/login-*` (`login-view-props.ts` + `login-view.tsx` + `login-container.tsx` + `login-view.test.tsx`). La referencia que el build + tests mantienen honesta.
+
+---
+
 ## 5. Reglas no negociables (lo que el linter bloquea)
 
 | Regla | Dónde aplica | Enforcement | Por qué |
@@ -338,6 +468,7 @@ Si el diseño es pesado (gráficos, calendar grid, drag&drop, editor de texto), 
 | Sin `<button>` / `<input>` raw fuera de primitivas | Toda la app | `boundaries:audit` B4/B5 | Garantiza accesibilidad + estilos consistentes |
 | Sin `useForm` directo de `react-hook-form` | Fuera de `shared/forms/use-typed-form.ts` | `boundaries:audit` B6 | Centraliza el manejo de forms y permite añadir telemetría/validación cross-cutting |
 | `*-view.tsx` no importa de `api/` | Cualquier view | `boundaries:audit` B8 | View se puede regenerar desde Figma sin perder lógica |
+| `<screen>-view.tsx` con marcador `// figma-frame:` exige `<screen>-view-props.ts` + `<screen>-container.tsx` y que el view importe `from './<screen>-view-props'` | Pantallas con el marcador opt-in | `boundaries:audit` B10 | Garantiza el split re-import-safe: contrato en archivo propio, nunca página monolítica (ver §4-bis) |
 | Cada `<Button>` declara `eventId: EventId` | Toda la app | TypeScript | Analytics obligatorio en interacciones |
 
 **Si el linter te bloquea, NO lo bypasses con `// biome-ignore` ni `--no-verify`.** Pregunta antes — probablemente el diseño está pidiendo algo que viola la doctrina y hay una alternativa correcta.
@@ -431,7 +562,8 @@ Antes de abrir un PR de import de diseño, confirma:
 - [`CONTRIBUTING.md`](../CONTRIBUTING.md) — workflow general de ingeniería + checklist PR.
 - [`CLAUDE.md`](../CLAUDE.md) — doctrina frontend completa (SSoT del repo).
 - [`html-to-trainingview/README.md`](../html-to-trainingview/README.md) — workflow específico del airlock de HTML.
-- [`features/auth/components/login-view.tsx`](../features/auth/components/login-view.tsx) — referencia viva del patrón canónico view/container.
+- [`features/auth/components/login-view.tsx`](../features/auth/components/login-view.tsx) + [`login-view-props.ts`](../features/auth/components/login-view-props.ts) — referencia viva del patrón canónico view/container con contrato en archivo propio (§4-bis).
+- [`docs/superpowers/specs/2026-06-04-figma-reimport-safe-design.md`](./superpowers/specs/2026-06-04-figma-reimport-safe-design.md) — spec completa del protocolo re-import (`split-on-export`), invariantes de estabilidad y guard B10.
 - Repositorio hermano [`TrainingView/handbook`](https://github.com/TrainingView/handbook) — reglas operativas del equipo (Jira, naming, capabilities AI).
 - Repositorio hermano [`TrainingView/skills`](https://github.com/TrainingView/skills) — procedimientos operativos (MCP de Figma, MCP de Jira, …).
 
@@ -454,6 +586,7 @@ Reglas:
 |---|---|---|
 | 2026-05-29 | CS | Versión inicial. Consolida reglas dispersas de `CLAUDE.md`, `DESIGN.md`, `CONTRIBUTING.md` y memoria de sesiones en un único punto de entrada para import de diseños. Añade mapping Figma → primitiva, antipatterns y checklist pre-PR. |
 | 2026-05-31 | CS | Anadida §12 Branding v2 con pointer a BRANDING_V2_GUIDE.md |
+| 2026-06-04 | CS | Añadida §4-bis Protocolo de re-import (`split-on-export`): estructura de 3 piezas con contrato en archivo propio (`<screen>-view-props.ts`), algoritmo de re-import de 6 pasos, plantilla copy-paste de los 5 archivos y guard B10 añadido a §5. |
 
 ---
 
