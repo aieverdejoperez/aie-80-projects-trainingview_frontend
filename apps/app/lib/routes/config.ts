@@ -185,66 +185,6 @@ export const routesConfig = {
       },
     },
 
-    // ---------------------------------------------------------------- admin
-    admin: {
-      prefix: 'admin',
-      meta: { layout: 'admin', requiresRole: 'admin-operator' },
-      pages: {
-        // Auth admin sub-módulo
-        auth: {
-          path: 'auth',
-          children: {
-            login: {
-              path: 'login',
-              analytics: 'admin.auth.login.view',
-              meta: { figmaFrame: 'PAGE-R025.C001-admin-login' },
-              children: {
-                twoFa: { path: '2fa', analytics: 'admin.auth.login.2fa.view' },
-                locked: { path: 'locked', analytics: 'admin.auth.login.locked.view' },
-                recovery: { path: 'recovery', analytics: 'admin.auth.login.recovery.view' },
-              },
-            },
-          },
-        },
-        // Operaciones admin (selección — el resto se completa en Stage 2)
-        dashboard: {
-          path: 'dashboard',
-          analytics: 'admin.dashboard.view',
-          meta: { requiresAuth: true },
-        },
-        users: { path: 'users', analytics: 'admin.users.view', meta: { requiresAuth: true } },
-        audit: { path: 'audit', analytics: 'admin.audit.view', meta: { requiresAuth: true } },
-        moderation: {
-          path: 'moderation',
-          analytics: 'admin.moderation.view',
-          meta: { requiresAuth: true },
-        },
-        disputes: {
-          path: 'disputes',
-          analytics: 'admin.disputes.view',
-          meta: { requiresAuth: true },
-        },
-        billing: { path: 'billing', analytics: 'admin.billing.view', meta: { requiresAuth: true } },
-        coupons: { path: 'coupons', analytics: 'admin.coupons.view', meta: { requiresAuth: true } },
-        dictionaries: {
-          path: 'dictionaries',
-          analytics: 'admin.dictionaries.view',
-          meta: { requiresAuth: true },
-        },
-        events: { path: 'events', analytics: 'admin.events.view', meta: { requiresAuth: true } },
-        featureFlags: {
-          path: 'feature-flags',
-          analytics: 'admin.feature-flags.view',
-          meta: { requiresAuth: true },
-        },
-        i18n: { path: 'i18n', analytics: 'admin.i18n.view', meta: { requiresAuth: true } },
-        kb: { path: 'kb', analytics: 'admin.kb.view', meta: { requiresAuth: true } },
-        kyc: { path: 'kyc', analytics: 'admin.kyc.view', meta: { requiresAuth: true } },
-        themes: { path: 'themes', analytics: 'admin.themes.view', meta: { requiresAuth: true } },
-        forbidden: { path: 'forbidden', meta: {} },
-      },
-    },
-
     // ---------------------------------------------------------------- app (authenticated product)
     app: {
       prefix: '',

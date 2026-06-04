@@ -27,10 +27,11 @@ describe('routes/gen', () => {
       expect('auth.logout' in PATHS).toBe(false);
     });
 
-    it('expone paths admin con prefijo /admin', () => {
-      expect(PATHS['admin.auth.login']).toBe('/admin/auth/login');
-      expect(PATHS['admin.auth.login.twoFa']).toBe('/admin/auth/login/2fa');
-      expect(PATHS['admin.dashboard']).toBe('/admin/dashboard');
+    it('NO expone rutas admin: el back-office es su propio SSoT (apps/back-office)', () => {
+      // El módulo admin se quitó del registro de la app (ADR app-backoffice-shared-boundary).
+      // Las rutas /admin/* viven en apps/back-office/lib/admin/routes.ts.
+      expect('admin.dashboard' in PATHS).toBe(false);
+      expect('admin.auth.login' in PATHS).toBe(false);
     });
 
     it('slugs en inglés en todas las áreas (convención canónica, ADR routing-002)', () => {
@@ -75,11 +76,8 @@ describe('routes/gen', () => {
       expect(typeof ROUTES.auth.login.magicLink).toBe('function');
     });
 
-    it('admin routes correctamente bajo /admin', () => {
-      expect(ROUTES.admin.dashboard()).toBe('/admin/dashboard');
-      expect(ROUTES.admin.auth.login()).toBe('/admin/auth/login');
-      expect(ROUTES.admin.auth.login.twoFa()).toBe('/admin/auth/login/2fa');
-      expect(ROUTES.admin.users('en')).toBe('/en/admin/users');
+    it('no existe ROUTES.admin en la app (lo posee el back-office)', () => {
+      expect('admin' in ROUTES).toBe(false);
     });
   });
 
@@ -92,12 +90,11 @@ describe('routes/gen', () => {
   });
 
   describe('metadatos derivados', () => {
-    it('PROTECTED_PATHS incluye rutas con requiresAuth', () => {
-      // app/* tiene moduleMeta.requiresAuth en su declaración módulo, pero el
-      // codegen actual mira sólo meta.requiresAuth por página. Verificamos las
-      // marcadas explícitamente en admin.
-      expect(PROTECTED_PATHS).toContain('/admin/dashboard');
-      expect(PROTECTED_PATHS).toContain('/admin/users');
+    it('PROTECTED_PATHS incluye rutas del producto con requiresAuth', () => {
+      // El módulo app hereda requiresAuth de su moduleMeta → home, planning, etc.
+      // entran en PROTECTED_PATHS. (Admin se quitó del registro de la app.)
+      expect(PROTECTED_PATHS).toContain('/home');
+      expect(PROTECTED_PATHS).toContain('/planning/calendar');
     });
 
     it('ROUTING_META expone locales + default', () => {

@@ -22,26 +22,6 @@ export const PATHS = {
   "auth.signUp.sso": "/auth/sign-up/sso",
   "auth.recovery": "/auth/recovery",
   "auth.recovery.confirm": "/auth/recovery/confirm",
-  "admin.auth": "/admin/auth",
-  "admin.auth.login": "/admin/auth/login",
-  "admin.auth.login.twoFa": "/admin/auth/login/2fa",
-  "admin.auth.login.locked": "/admin/auth/login/locked",
-  "admin.auth.login.recovery": "/admin/auth/login/recovery",
-  "admin.dashboard": "/admin/dashboard",
-  "admin.users": "/admin/users",
-  "admin.audit": "/admin/audit",
-  "admin.moderation": "/admin/moderation",
-  "admin.disputes": "/admin/disputes",
-  "admin.billing": "/admin/billing",
-  "admin.coupons": "/admin/coupons",
-  "admin.dictionaries": "/admin/dictionaries",
-  "admin.events": "/admin/events",
-  "admin.featureFlags": "/admin/feature-flags",
-  "admin.i18n": "/admin/i18n",
-  "admin.kb": "/admin/kb",
-  "admin.kyc": "/admin/kyc",
-  "admin.themes": "/admin/themes",
-  "admin.forbidden": "/admin/forbidden",
   "app.home": "/home",
   "app.feed": "/feed",
   "app.messages": "/messages",
@@ -145,30 +125,6 @@ export const ROUTES = {
     recovery: Object.assign((locale?: Locale) => withLocale("/auth/recovery", locale), {
         confirm: (locale?: Locale) => withLocale("/auth/recovery/confirm", locale),
       }),
-  },
-  admin: {
-    auth: Object.assign((locale?: Locale) => withLocale("/admin/auth", locale), {
-        login: Object.assign((locale?: Locale) => withLocale("/admin/auth/login", locale), {
-            twoFa: (locale?: Locale) => withLocale("/admin/auth/login/2fa", locale),
-            locked: (locale?: Locale) => withLocale("/admin/auth/login/locked", locale),
-            recovery: (locale?: Locale) => withLocale("/admin/auth/login/recovery", locale),
-          }),
-      }),
-    dashboard: (locale?: Locale) => withLocale("/admin/dashboard", locale),
-    users: (locale?: Locale) => withLocale("/admin/users", locale),
-    audit: (locale?: Locale) => withLocale("/admin/audit", locale),
-    moderation: (locale?: Locale) => withLocale("/admin/moderation", locale),
-    disputes: (locale?: Locale) => withLocale("/admin/disputes", locale),
-    billing: (locale?: Locale) => withLocale("/admin/billing", locale),
-    coupons: (locale?: Locale) => withLocale("/admin/coupons", locale),
-    dictionaries: (locale?: Locale) => withLocale("/admin/dictionaries", locale),
-    events: (locale?: Locale) => withLocale("/admin/events", locale),
-    featureFlags: (locale?: Locale) => withLocale("/admin/feature-flags", locale),
-    i18n: (locale?: Locale) => withLocale("/admin/i18n", locale),
-    kb: (locale?: Locale) => withLocale("/admin/kb", locale),
-    kyc: (locale?: Locale) => withLocale("/admin/kyc", locale),
-    themes: (locale?: Locale) => withLocale("/admin/themes", locale),
-    forbidden: (locale?: Locale) => withLocale("/admin/forbidden", locale),
   },
   app: {
     home: (locale?: Locale) => withLocale("/home", locale),
@@ -282,7 +238,7 @@ export const ROUTING_META = {
 } as const;
 
 /** Paths que requieren cookie auth válida (consumido por middleware). */
-export const PROTECTED_PATHS = ["/admin/dashboard","/admin/users","/admin/audit","/admin/moderation","/admin/disputes","/admin/billing","/admin/coupons","/admin/dictionaries","/admin/events","/admin/feature-flags","/admin/i18n","/admin/kb","/admin/kyc","/admin/themes","/home","/feed","/messages","/planning","/planning/calendar","/planning/activities","/planning/sessions","/planning/sessions/editor","/planning/library","/planning/seasons","/planning/performance","/planning/my-team","/planning/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/marketplace","/u","/monitoring","/monitoring/devices","/monitoring/indoor","/monitoring/outdoor","/monitoring/streaming","/monitoring/test","/business","/business/dashboard","/business/clients","/business/billing","/business/marketing","/business/reports","/business/services","/social-training","/social-training/events","/social-training/gamification","/social-training/groups","/social-training/challenges","/social-training/routes","/train-link","/train-link/config","/train-link/contracts","/train-link/network","/train-link/payments","/train-link/proposals","/train-link/reviews","/onboarding/welcome","/onboarding/sports","/onboarding/level","/onboarding/goals","/onboarding/profile","/onboarding/preferences"] as const;
+export const PROTECTED_PATHS = ["/home","/feed","/messages","/planning","/planning/calendar","/planning/activities","/planning/sessions","/planning/sessions/editor","/planning/library","/planning/seasons","/planning/performance","/planning/my-team","/planning/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/marketplace","/u","/monitoring","/monitoring/devices","/monitoring/indoor","/monitoring/outdoor","/monitoring/streaming","/monitoring/test","/business","/business/dashboard","/business/clients","/business/billing","/business/marketing","/business/reports","/business/services","/social-training","/social-training/events","/social-training/gamification","/social-training/groups","/social-training/challenges","/social-training/routes","/train-link","/train-link/config","/train-link/contracts","/train-link/network","/train-link/payments","/train-link/proposals","/train-link/reviews","/onboarding/welcome","/onboarding/sports","/onboarding/level","/onboarding/goals","/onboarding/profile","/onboarding/preferences"] as const;
 
 /** Paths que requieren rol admin (consumido por middleware). */
 export const ADMIN_PATHS = [] as const;
