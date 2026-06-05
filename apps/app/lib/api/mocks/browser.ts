@@ -7,7 +7,7 @@ import { accountHandlers } from '@/features/account/api/mocks';
 import { authHandlers } from '@/features/auth/api/mocks';
 import { onboardingHandlers } from '@/features/onboarding/api/mocks';
 import { performanceHandlers } from '@/features/performance/api/mocks';
-import { planningHandlers } from '@/features/planning/api/mocks';
+import { planningHandlers } from '@/features/planning/mocks';
 import { userProfileHandlers } from '@/features/user-profile/api/mocks';
 import { type SetupWorker, setupWorker } from 'msw/browser';
 
