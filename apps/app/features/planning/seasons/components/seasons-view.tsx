@@ -1,10 +1,21 @@
 'use client';
 
-// PAGE-R013-Seasons / CMP-R013-PlanningSchedulePage
-// Réplica + adaptación de la pieza CardContent superior de Figma Make.
-// Estructura: top controls (selects + date range) → name input → PlanningEditor →
-// SeasonRoadmap → action buttons. Tokens TV + theme-aware. Castellanizado.
+// seasons-view.tsx — visual PURO de la pantalla seasons (temporadas / planning board).
+//
+// Recibe SeasonsViewProps y emite eventos; NO importa store ni api/ (guard B8).
+// Réplica del legacy CMP-R013-PlanningSchedulePage: top controls (selects + date range)
+// → PlanningEditor / SeasonRoadmap / Chart en paneles reordenables → action buttons.
+//
+// Nota: los sub-componentes (SeasonRoadmap, PlanningEditor, PlanningChartFrame) y el
+// stack reordenable leen el store/localStorage internamente — su conversión a props es la
+// siguiente capa del split (este view ya está limpio; sus hijos aún no). El archivo del
+// view cumple B8. El legacy NO llevaba `data-figma-frame`, así que NO hay marcador
+// `// figma-frame:` aquí (se conserva el `data-page-id`).
 
+import { PlanningChartFrame } from '@/components/planning/planning-chart-frame';
+import { PlanningEditor } from '@/components/planning/planning-editor';
+import { ReorderablePanel, usePanelOrder } from '@/components/planning/reorderable-panel';
+import { SeasonRoadmap } from '@/components/planning/season-roadmap';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent } from '@/components/ui/card';
@@ -17,7 +28,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { PlanningMode, Sport } from '@/features/planning';
-import { usePlanningStore } from '@/lib/data/planning-store';
 import { cn } from '@/lib/utils/cn';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -32,10 +42,11 @@ import {
   Share2,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { PlanningChartFrame } from './planning-chart-frame';
-import { PlanningEditor } from './planning-editor';
-import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
-import { SeasonRoadmap } from './season-roadmap';
+import type {
+  SeasonsApiSync,
+  SeasonsPlanningSummary,
+  SeasonsViewProps,
+} from './seasons-view-props';
 
 type PanelId = 'roadmap' | 'chart' | 'editor';
 const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'chart', 'editor'];
@@ -57,21 +68,29 @@ const MODES: Array<{ value: PlanningMode; label: string }> = [
   { value: 'training_only', label: 'Solo entrenamientos' },
 ];
 
-export function PlanningSchedulePage() {
-  const planning = usePlanningStore((s) => s.active);
-  const availablePlannings = usePlanningStore((s) => s.availablePlannings);
-  const renamePlanning = usePlanningStore((s) => s.renamePlanning);
-  const setSport = usePlanningStore((s) => s.setSport);
-  const setMode = usePlanningStore((s) => s.setMode);
-  const setRange = usePlanningStore((s) => s.setRange);
-  const addMacrocycle = usePlanningStore((s) => s.addMacrocycle);
+export function SeasonsView(props: SeasonsViewProps) {
+  const {
+    activeId,
+    activeName,
+    sport,
+    mode,
+    startDate: startISO,
+    endDate: endISO,
+    availablePlannings,
+    apiSync,
+    onAddMacrocycle,
+    onRenamePlanning,
+    onSportChange,
+    onModeChange,
+    onRangeChange,
+  } = props;
 
   const [datePopoverOpen, setDatePopoverOpen] = useState(false);
   const [pickingStart, setPickingStart] = useState(true);
-  const [draftStart, setDraftStart] = useState<Date | null>(parseISO(planning.start_date));
+  const [draftStart, setDraftStart] = useState<Date | null>(parseISO(startISO));
 
-  const startDate = parseISO(planning.start_date);
-  const endDate = parseISO(planning.end_date);
+  const startDate = parseISO(startISO);
+  const endDate = parseISO(endISO);
 
   return (
     <div className="tv-fade-up space-y-6" data-page-id="PAGE-R013-Seasons">
@@ -82,7 +101,7 @@ export function PlanningSchedulePage() {
             <Button
               variant="primary"
               size="md"
-              onClick={addMacrocycle}
+              onClick={onAddMacrocycle}
               className="h-11 w-11 shrink-0 px-0 shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
               aria-label="Crear nuevo macrociclo"
               title="Crear nuevo macrociclo"
@@ -95,16 +114,13 @@ export function PlanningSchedulePage() {
                   (renombrar inline · configuración) y filas espaciadas. */}
               <PlanningSelector
                 items={availablePlannings}
-                activeId={planning.id}
-                activeName={planning.name}
-                onRename={renamePlanning}
+                activeId={activeId}
+                activeName={activeName}
+                onRename={onRenamePlanning}
               />
 
               {/* Mode selector */}
-              <Select
-                value={planning.mode}
-                onValueChange={(v: string) => setMode(v as PlanningMode)}
-              >
+              <Select value={mode} onValueChange={(v: string) => onModeChange(v as PlanningMode)}>
                 <SelectTrigger aria-label="Tipo de planning">
                   <SelectValue />
                 </SelectTrigger>
@@ -118,7 +134,7 @@ export function PlanningSchedulePage() {
               </Select>
 
               {/* Sport selector */}
-              <Select value={planning.sport} onValueChange={(v: string) => setSport(v as Sport)}>
+              <Select value={sport} onValueChange={(v: string) => onSportChange(v as Sport)}>
                 <SelectTrigger aria-label="Deporte">
                   <SelectValue placeholder="Tipo de actividad" />
                 </SelectTrigger>
@@ -175,9 +191,9 @@ export function PlanningSchedulePage() {
                           setDraftStart(d);
                           setPickingStart(false);
                         } else if (draftStart) {
-                          const startISO = format(draftStart, 'yyyy-MM-dd');
-                          const endISO = format(d, 'yyyy-MM-dd');
-                          setRange(startISO, endISO);
+                          const startSel = format(draftStart, 'yyyy-MM-dd');
+                          const endSel = format(d, 'yyyy-MM-dd');
+                          onRangeChange(startSel, endSel);
                           setDatePopoverOpen(false);
                         }
                       }}
@@ -247,6 +263,29 @@ export function PlanningSchedulePage() {
           </div>
         </CardContent>
       </Card>
+
+      <SeasonsApiSyncHint apiSync={apiSync} />
+    </div>
+  );
+}
+
+function SeasonsApiSyncHint({ apiSync }: { apiSync: SeasonsApiSync }) {
+  const label =
+    apiSync === 'loading'
+      ? 'Sincronizando con el contrato…'
+      : apiSync === 'error'
+        ? 'Contrato planning no disponible'
+        : apiSync === 'ready'
+          ? 'Contrato planning OK'
+          : 'Sin planning activo';
+  return (
+    <div className="flex justify-center pb-2">
+      <span
+        className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+        title="Estado del endpoint GET planning/:id (MSW en dev)"
+      >
+        {label}
+      </span>
     </div>
   );
 }
@@ -294,7 +333,7 @@ function PlanningSelector({
   activeName,
   onRename,
 }: {
-  items: ReadonlyArray<{ id: string; name: string }>;
+  items: ReadonlyArray<SeasonsPlanningSummary>;
   activeId: string;
   activeName: string;
   onRename: (planningId: string, next: string) => void;

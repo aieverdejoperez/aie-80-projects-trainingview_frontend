@@ -5,6 +5,11 @@
 
 import type { SportSlug } from '@/features/onboarding/api/contracts';
 
+// Re-export del tipo de dominio para que la capa UI del feature performance lo
+// consuma desde lib/ (capa de datos del cliente) sin cruzar a features/onboarding
+// (evita la violación B1 cross-feature; mismo patrón que calendar con calendar-types).
+export type { SportSlug } from '@/features/onboarding/api/contracts';
+
 // ─── Period selector ────────────────────────────────────────────────────────
 export type PerformancePeriodId = '7d' | '28d' | '90d' | '6m' | '1y' | 'all' | 'custom';
 
@@ -38,7 +43,13 @@ export const KPI_BAND_BY_SPORT: Partial<Record<SportSlug, KpiValue[]>> = {
     { label: 'Distancia', value: '142', unit: 'km', delta: 12, trend: 'up' },
     { label: 'Duración', value: '14h 38’', delta: 8, trend: 'up' },
     { label: 'Sesiones', value: '18', delta: 2, trend: 'up' },
-    { label: 'Carga (Load)', value: '912', delta: -4, trend: 'down', hint: 'sRPE × min' },
+    {
+      label: 'Carga (Load)',
+      value: '912',
+      delta: -4,
+      trend: 'down',
+      hint: 'sRPE × min',
+    },
     { label: 'Adherencia', value: '92', unit: '%', delta: 3, trend: 'up' },
   ],
   cycling: [
@@ -63,7 +74,13 @@ export const KPI_BAND_BY_SPORT: Partial<Record<SportSlug, KpiValue[]>> = {
     { label: 'SWOLF', value: '38', delta: -1, trend: 'up' },
   ],
   triathlon: [
-    { label: 'Volumen total', value: '791', unit: 'km', delta: 15, trend: 'up' },
+    {
+      label: 'Volumen total',
+      value: '791',
+      unit: 'km',
+      delta: 15,
+      trend: 'up',
+    },
     { label: 'Duración', value: '47h 40’', delta: 11, trend: 'up' },
     { label: 'Sesiones', value: '43', delta: 4, trend: 'up' },
     { label: 'Carga combinada', value: '2974', delta: 7, trend: 'up' },
@@ -150,24 +167,59 @@ export interface ZoneSlice {
 export const ZONE_DISTRIBUTION_BY_SPORT: Partial<Record<SportSlug, ZoneSlice[]>> = {
   running: [
     { id: 'z1', label: 'Z1 · Easy', pct: 38, colorVar: 'oklch(70% 0.10 220)' },
-    { id: 'z2', label: 'Z2 · Endurance', pct: 32, colorVar: 'oklch(72% 0.13 145)' },
+    {
+      id: 'z2',
+      label: 'Z2 · Endurance',
+      pct: 32,
+      colorVar: 'oklch(72% 0.13 145)',
+    },
     { id: 'z3', label: 'Z3 · Tempo', pct: 18, colorVar: 'oklch(80% 0.15 90)' },
-    { id: 'z4', label: 'Z4 · Threshold', pct: 9, colorVar: 'oklch(70% 0.18 40)' },
+    {
+      id: 'z4',
+      label: 'Z4 · Threshold',
+      pct: 9,
+      colorVar: 'oklch(70% 0.18 40)',
+    },
     { id: 'z5', label: 'Z5 · VO2max', pct: 3, colorVar: 'oklch(58% 0.22 25)' },
   ],
   cycling: [
-    { id: 'z1', label: 'Z1 · Active Rec.', pct: 22, colorVar: 'oklch(70% 0.10 220)' },
-    { id: 'z2', label: 'Z2 · Endurance', pct: 41, colorVar: 'oklch(72% 0.13 145)' },
+    {
+      id: 'z1',
+      label: 'Z1 · Active Rec.',
+      pct: 22,
+      colorVar: 'oklch(70% 0.10 220)',
+    },
+    {
+      id: 'z2',
+      label: 'Z2 · Endurance',
+      pct: 41,
+      colorVar: 'oklch(72% 0.13 145)',
+    },
     { id: 'z3', label: 'Z3 · Tempo', pct: 18, colorVar: 'oklch(78% 0.15 110)' },
-    { id: 'z4', label: 'Z4 · Threshold', pct: 11, colorVar: 'oklch(80% 0.16 80)' },
+    {
+      id: 'z4',
+      label: 'Z4 · Threshold',
+      pct: 11,
+      colorVar: 'oklch(80% 0.16 80)',
+    },
     { id: 'z5', label: 'Z5 · VO2max', pct: 5, colorVar: 'oklch(70% 0.18 40)' },
     { id: 'z6', label: 'Z6 · Anaer.', pct: 2, colorVar: 'oklch(60% 0.21 25)' },
     { id: 'z7', label: 'Z7 · Neuro.', pct: 1, colorVar: 'oklch(48% 0.20 15)' },
   ],
   swimming: [
     { id: 'z1', label: 'Z1 · Easy', pct: 35, colorVar: 'oklch(70% 0.10 220)' },
-    { id: 'z2', label: 'Z2 · Endurance', pct: 30, colorVar: 'oklch(72% 0.13 175)' },
-    { id: 'z3', label: 'Z3 · Threshold (CSS)', pct: 20, colorVar: 'oklch(80% 0.15 90)' },
+    {
+      id: 'z2',
+      label: 'Z2 · Endurance',
+      pct: 30,
+      colorVar: 'oklch(72% 0.13 175)',
+    },
+    {
+      id: 'z3',
+      label: 'Z3 · Threshold (CSS)',
+      pct: 20,
+      colorVar: 'oklch(80% 0.15 90)',
+    },
     { id: 'z4', label: 'Z4 · VO2max', pct: 10, colorVar: 'oklch(70% 0.18 40)' },
     { id: 'z5', label: 'Z5 · Sprint', pct: 5, colorVar: 'oklch(58% 0.22 25)' },
   ],
@@ -550,9 +602,20 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
   running: {
     sport: 'running',
     metrics: [
-      { key: 'pace', label: 'Ritmo', unit: '/km', anchor: 'Threshold 4:08 /km', invertScale: true },
+      {
+        key: 'pace',
+        label: 'Ritmo',
+        unit: '/km',
+        anchor: 'Threshold 4:08 /km',
+        invertScale: true,
+      },
       { key: 'hr', label: 'FC', unit: 'lpm', anchor: 'FC máx 188 lpm' },
-      { key: 'cad', label: 'Cadencia', unit: 'spm', anchor: 'Óptimo 175 spm' },
+      {
+        key: 'cad',
+        label: 'Cadencia',
+        unit: 'spm',
+        anchor: 'Óptimo 175 spm',
+      },
       { key: 'pwr', label: 'Potencia', unit: 'W', anchor: 'Threshold 245 W' },
     ],
     rows: [
@@ -570,7 +633,12 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
         label: 'Z2 · Marathon',
         description: 'Aeróbico extensivo',
         colorVar: 'oklch(72% 0.13 145)',
-        values: { pace: '4:55 → 5:30', hr: '113 → 132', cad: '165-175', pwr: '175 → 220' },
+        values: {
+          pace: '4:55 → 5:30',
+          hr: '113 → 132',
+          cad: '165-175',
+          pwr: '175 → 220',
+        },
       },
       {
         id: 'r-z3',
@@ -578,7 +646,12 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
         label: 'Z3 · Threshold',
         description: 'Umbral lactato',
         colorVar: 'oklch(80% 0.15 90)',
-        values: { pace: '4:25 → 4:55', hr: '132 → 150', cad: '170-180', pwr: '220 → 260' },
+        values: {
+          pace: '4:25 → 4:55',
+          hr: '132 → 150',
+          cad: '170-180',
+          pwr: '220 → 260',
+        },
       },
       {
         id: 'r-z4',
@@ -586,7 +659,12 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
         label: 'Z4 · Interval',
         description: 'VO₂max',
         colorVar: 'oklch(70% 0.18 40)',
-        values: { pace: '4:00 → 4:25', hr: '150 → 169', cad: '175-185', pwr: '260 → 310' },
+        values: {
+          pace: '4:00 → 4:25',
+          hr: '150 → 169',
+          cad: '175-185',
+          pwr: '260 → 310',
+        },
       },
       {
         id: 'r-z5',
@@ -625,35 +703,60 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
         shortLabel: 'EN',
         label: 'Z2 · Endurance',
         colorVar: 'oklch(72% 0.13 145)',
-        values: { pace: '2:00 → 2:24', pwr: '150 → 201', hr: '141 → 151', cad: '80-95' },
+        values: {
+          pace: '2:00 → 2:24',
+          pwr: '150 → 201',
+          hr: '141 → 151',
+          cad: '80-95',
+        },
       },
       {
         id: 'c-z3',
         shortLabel: 'TE',
         label: 'Z3 · Tempo',
         colorVar: 'oklch(78% 0.15 110)',
-        values: { pace: '1:46 → 2:00', pwr: '203 → 241', hr: '153 → 160', cad: '85-95' },
+        values: {
+          pace: '1:46 → 2:00',
+          pwr: '203 → 241',
+          hr: '153 → 160',
+          cad: '85-95',
+        },
       },
       {
         id: 'c-z4',
         shortLabel: 'LT',
         label: 'Z4 · Threshold',
         colorVar: 'oklch(80% 0.16 80)',
-        values: { pace: '1:35 → 1:46', pwr: '244 → 281', hr: '162 → 181', cad: '90-100' },
+        values: {
+          pace: '1:35 → 1:46',
+          pwr: '244 → 281',
+          hr: '162 → 181',
+          cad: '90-100',
+        },
       },
       {
         id: 'c-z5',
         shortLabel: 'V',
         label: 'Z5 · VO₂max',
         colorVar: 'oklch(70% 0.18 40)',
-        values: { pace: '1:26 → 1:35', pwr: '284 → 322', hr: '> 182', cad: '95-105' },
+        values: {
+          pace: '1:26 → 1:35',
+          pwr: '284 → 322',
+          hr: '> 182',
+          cad: '95-105',
+        },
       },
       {
         id: 'c-z6',
         shortLabel: 'A',
         label: 'Z6 · Anaerobic',
         colorVar: 'oklch(60% 0.21 25)',
-        values: { pace: '1:15 → 1:26', pwr: '324 → 402', hr: '— máx', cad: '100-110' },
+        values: {
+          pace: '1:15 → 1:26',
+          pwr: '324 → 402',
+          hr: '— máx',
+          cad: '100-110',
+        },
       },
       {
         id: 'c-z7',
@@ -667,9 +770,20 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
   swimming: {
     sport: 'swimming',
     metrics: [
-      { key: 'pace', label: 'Ritmo', unit: '/100m', anchor: 'CSS 1:32 /100m', invertScale: true },
+      {
+        key: 'pace',
+        label: 'Ritmo',
+        unit: '/100m',
+        anchor: 'CSS 1:32 /100m',
+        invertScale: true,
+      },
       { key: 'hr', label: 'FC', unit: 'lpm', anchor: 'FC máx 178 lpm' },
-      { key: 'stroke', label: 'Brazadas', unit: '/25m', anchor: 'Óptimo 20-22' },
+      {
+        key: 'stroke',
+        label: 'Brazadas',
+        unit: '/25m',
+        anchor: 'Óptimo 20-22',
+      },
       { key: 'swolf', label: 'SWOLF', anchor: 'Objetivo 36' },
     ],
     rows: [
@@ -679,14 +793,24 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
         label: 'Z1 · Easy',
         description: 'Técnica · soltura',
         colorVar: 'oklch(70% 0.10 220)',
-        values: { pace: '> 1:55', hr: '< 124', stroke: '18-22', swolf: '< 38' },
+        values: {
+          pace: '> 1:55',
+          hr: '< 124',
+          stroke: '18-22',
+          swolf: '< 38',
+        },
       },
       {
         id: 's-z2',
         shortLabel: 'EN',
         label: 'Z2 · Endurance',
         colorVar: 'oklch(72% 0.13 175)',
-        values: { pace: '1:42 → 1:55', hr: '124 → 142', stroke: '20-23', swolf: '38 → 42' },
+        values: {
+          pace: '1:42 → 1:55',
+          hr: '124 → 142',
+          stroke: '20-23',
+          swolf: '38 → 42',
+        },
       },
       {
         id: 's-z3',
@@ -694,21 +818,36 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
         label: 'Z3 · Threshold',
         description: 'Umbral CSS',
         colorVar: 'oklch(80% 0.15 90)',
-        values: { pace: '1:32 → 1:42', hr: '142 → 160', stroke: '21-24', swolf: '42 → 46' },
+        values: {
+          pace: '1:32 → 1:42',
+          hr: '142 → 160',
+          stroke: '21-24',
+          swolf: '42 → 46',
+        },
       },
       {
         id: 's-z4',
         shortLabel: 'V',
         label: 'Z4 · VO₂max',
         colorVar: 'oklch(70% 0.18 40)',
-        values: { pace: '1:23 → 1:32', hr: '160 → 169', stroke: '22-26', swolf: '46 → 50' },
+        values: {
+          pace: '1:23 → 1:32',
+          hr: '160 → 169',
+          stroke: '22-26',
+          swolf: '46 → 50',
+        },
       },
       {
         id: 's-z5',
         shortLabel: 'S',
         label: 'Z5 · Sprint',
         colorVar: 'oklch(58% 0.22 25)',
-        values: { pace: '< 1:23', hr: '> 169', stroke: '24-28', swolf: '> 50' },
+        values: {
+          pace: '< 1:23',
+          hr: '> 169',
+          stroke: '24-28',
+          swolf: '> 50',
+        },
       },
     ],
   },
@@ -717,7 +856,12 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
     metrics: [
       { key: 'pace_run', label: 'Ritmo run', unit: '/km', invertScale: true },
       { key: 'pwr_bike', label: 'Pot. bici', unit: 'W' },
-      { key: 'pace_swim', label: 'Pace swim', unit: '/100m', invertScale: true },
+      {
+        key: 'pace_swim',
+        label: 'Pace swim',
+        unit: '/100m',
+        invertScale: true,
+      },
       { key: 'hr', label: 'FC', unit: 'lpm' },
     ],
     rows: [
@@ -726,7 +870,12 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
         shortLabel: 'E',
         label: 'Z1 · Easy',
         colorVar: 'oklch(70% 0.10 220)',
-        values: { pace_run: '> 5:30', pwr_bike: '< 147', pace_swim: '> 1:55', hr: '< 113' },
+        values: {
+          pace_run: '> 5:30',
+          pwr_bike: '< 147',
+          pace_swim: '> 1:55',
+          hr: '< 113',
+        },
       },
       {
         id: 't-z2',
@@ -769,7 +918,12 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> =
         shortLabel: 'R',
         label: 'Z5 · Repetition',
         colorVar: 'oklch(58% 0.22 25)',
-        values: { pace_run: '< 4:00', pwr_bike: '> 405', pace_swim: '< 1:23', hr: '> 169' },
+        values: {
+          pace_run: '< 4:00',
+          pwr_bike: '> 405',
+          pace_swim: '< 1:23',
+          hr: '> 169',
+        },
       },
     ],
   },
@@ -787,10 +941,34 @@ export interface SportProfileField {
 
 export const SPORT_PROFILE_BY_SPORT: Partial<Record<SportSlug, SportProfileField[]>> = {
   running: [
-    { key: 'vdot', label: 'VDOT', value: 53, hint: 'Capacidad aeróbica (Daniels)', editable: true },
-    { key: 'thr_pace', label: 'Threshold pace', value: '4:08', unit: '/km', editable: true },
-    { key: 'hr_max', label: 'FC máxima', value: 188, unit: 'lpm', editable: true },
-    { key: 'hr_rest', label: 'FC reposo', value: 48, unit: 'lpm', editable: true },
+    {
+      key: 'vdot',
+      label: 'VDOT',
+      value: 53,
+      hint: 'Capacidad aeróbica (Daniels)',
+      editable: true,
+    },
+    {
+      key: 'thr_pace',
+      label: 'Threshold pace',
+      value: '4:08',
+      unit: '/km',
+      editable: true,
+    },
+    {
+      key: 'hr_max',
+      label: 'FC máxima',
+      value: 188,
+      unit: 'lpm',
+      editable: true,
+    },
+    {
+      key: 'hr_rest',
+      label: 'FC reposo',
+      value: 48,
+      unit: 'lpm',
+      editable: true,
+    },
     { key: 'weight', label: 'Peso', value: 72, unit: 'kg', editable: true },
     {
       key: 'vo2max',
@@ -803,35 +981,113 @@ export const SPORT_PROFILE_BY_SPORT: Partial<Record<SportSlug, SportProfileField
   ],
   cycling: [
     { key: 'ftp', label: 'FTP', value: 268, unit: 'W', editable: true },
-    { key: 'fthr', label: 'FC umbral', value: 172, unit: 'lpm', editable: true },
-    { key: 'hr_max', label: 'FC máxima', value: 188, unit: 'lpm', editable: true },
-    { key: 'wkg', label: 'W/kg umbral', value: 3.72, hint: 'FTP / peso', editable: false },
-    { key: 'np_test', label: 'NP test 20’', value: 282, unit: 'W', editable: false },
+    {
+      key: 'fthr',
+      label: 'FC umbral',
+      value: 172,
+      unit: 'lpm',
+      editable: true,
+    },
+    {
+      key: 'hr_max',
+      label: 'FC máxima',
+      value: 188,
+      unit: 'lpm',
+      editable: true,
+    },
+    {
+      key: 'wkg',
+      label: 'W/kg umbral',
+      value: 3.72,
+      hint: 'FTP / peso',
+      editable: false,
+    },
+    {
+      key: 'np_test',
+      label: 'NP test 20’',
+      value: 282,
+      unit: 'W',
+      editable: false,
+    },
     { key: 'weight', label: 'Peso', value: 72, unit: 'kg', editable: true },
   ],
   swimming: [
     { key: 'css', label: 'CSS', value: '1:32', unit: '/100m', editable: true },
     { key: 'css_400', label: 'Test 400m', value: '6:18', editable: true },
     { key: 'css_200', label: 'Test 200m', value: '2:58', editable: true },
-    { key: 'hr_max', label: 'FC máxima', value: 178, unit: 'lpm', editable: true },
-    { key: 'swolf_avg', label: 'SWOLF medio', value: 38, hint: 'Crol · 25m', editable: false },
+    {
+      key: 'hr_max',
+      label: 'FC máxima',
+      value: 178,
+      unit: 'lpm',
+      editable: true,
+    },
+    {
+      key: 'swolf_avg',
+      label: 'SWOLF medio',
+      value: 38,
+      hint: 'Crol · 25m',
+      editable: false,
+    },
   ],
   triathlon: [
     { key: 'ftp', label: 'FTP', value: 268, unit: 'W', editable: true },
-    { key: 'thr_pace', label: 'Run threshold', value: '4:08', unit: '/km', editable: true },
+    {
+      key: 'thr_pace',
+      label: 'Run threshold',
+      value: '4:08',
+      unit: '/km',
+      editable: true,
+    },
     { key: 'css', label: 'CSS', value: '1:32', unit: '/100m', editable: true },
-    { key: 'hr_max', label: 'FC máxima', value: 188, unit: 'lpm', editable: true },
+    {
+      key: 'hr_max',
+      label: 'FC máxima',
+      value: 188,
+      unit: 'lpm',
+      editable: true,
+    },
     { key: 'weight', label: 'Peso', value: 72, unit: 'kg', editable: true },
   ],
   strength: [
-    { key: 'sq_1rm', label: 'Squat 1RM', value: 142, unit: 'kg', editable: true },
-    { key: 'bp_1rm', label: 'Bench 1RM', value: 95, unit: 'kg', editable: true },
-    { key: 'dl_1rm', label: 'Deadlift 1RM', value: 168, unit: 'kg', editable: true },
-    { key: 'op_1rm', label: 'Overhead press 1RM', value: 62, unit: 'kg', editable: true },
+    {
+      key: 'sq_1rm',
+      label: 'Squat 1RM',
+      value: 142,
+      unit: 'kg',
+      editable: true,
+    },
+    {
+      key: 'bp_1rm',
+      label: 'Bench 1RM',
+      value: 95,
+      unit: 'kg',
+      editable: true,
+    },
+    {
+      key: 'dl_1rm',
+      label: 'Deadlift 1RM',
+      value: 168,
+      unit: 'kg',
+      editable: true,
+    },
+    {
+      key: 'op_1rm',
+      label: 'Overhead press 1RM',
+      value: 62,
+      unit: 'kg',
+      editable: true,
+    },
     { key: 'weight', label: 'Peso', value: 72, unit: 'kg', editable: true },
   ],
   trail: [
-    { key: 'thr_pace', label: 'Threshold pace', value: '4:48', unit: '/km', editable: true },
+    {
+      key: 'thr_pace',
+      label: 'Threshold pace',
+      value: '4:48',
+      unit: '/km',
+      editable: true,
+    },
     {
       key: 'gap_thr',
       label: 'Threshold GAP',
@@ -840,9 +1096,20 @@ export const SPORT_PROFILE_BY_SPORT: Partial<Record<SportSlug, SportProfileField
       hint: 'Pace ajustado a desnivel',
       editable: false,
     },
-    { key: 'fthr', label: 'FC umbral', value: 172, unit: 'lpm', editable: true },
+    {
+      key: 'fthr',
+      label: 'FC umbral',
+      value: 172,
+      unit: 'lpm',
+      editable: true,
+    },
     { key: 'weight', label: 'Peso', value: 72, unit: 'kg', editable: true },
-    { key: 'pole_use', label: 'Uso de bastones', value: 'Subidas largas', editable: true },
+    {
+      key: 'pole_use',
+      label: 'Uso de bastones',
+      value: 'Subidas largas',
+      editable: true,
+    },
   ],
 };
 

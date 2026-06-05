@@ -1,4 +1,4 @@
-import { SessionEditorPage } from '@/components/sesiones/session-editor-page';
+import { SessionEditorContainer } from '@/features/planning/sessions';
 
 export const metadata = {
   title: 'Sesiones · TrainingView',
@@ -8,5 +8,5 @@ export const metadata = {
 // SIKU como vista por defecto. La gestión múltiple (listado/biblioteca) vive en
 // `/planning/biblioteca` (R011.C020).
 export default function Page() {
-  return <SessionEditorPage />;
+  return <SessionEditorContainer />;
 }

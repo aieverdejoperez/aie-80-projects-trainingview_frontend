@@ -1,25 +1,24 @@
 'use client';
 
-import { ROUTES } from '@/lib/routes/gen';
-// R011 Calendar — catálogo completo de actividades. Página /planning/actividades.
-// Estructura: hero header con búsqueda + nav lateral de categorías (sticky) +
-// listado de actividades por categoría en grid responsive. Pulsando una
-// actividad regresa al calendario con la pre-selección aplicada.
+// figma-frame: R011.C002
+// activities-catalog-view.tsx — visual PURO de la pantalla ACTIVITIES.
+//
+// Recibe ActivitiesCatalogViewProps y emite eventos; NO importa store ni api/
+// (guard B8). El estado (búsqueda, categoría activa, secciones filtradas) lo calcula
+// el container y lo inyecta por props. Los helpers internos (CategoryTab,
+// CategorySection, ActivityCard) son presentación pura.
 
 import { ActivityIcon } from '@/components/ui/sport-icon';
-import {
-  CATALOG_ACTIVITIES,
-  CATALOG_CATEGORIES,
-  type CatalogActivity,
-  type CatalogCategoryId,
-  getCategoryActivities,
-} from '@/lib/data/activities-catalog';
+import { CATALOG_ACTIVITIES, type CatalogActivity } from '@/lib/data/activities-catalog';
 import { Link } from '@/lib/i18n/link';
 import { getActivityCustomIcon } from '@/lib/onboarding/sport-icon-assets';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { ArrowLeft, Search, X } from 'lucide-react';
-import { useSearchParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import type {
+  ActivitiesApiSync,
+  ActivitiesCatalogViewProps,
+} from './activities-catalog-view-props';
 
 // Color único por actividad — distribución golden-ratio en el círculo cromático
 // (137.508°) garantiza máxima distancia angular entre vecinos. Lightness y
@@ -36,40 +35,26 @@ const ACTIVITY_COLOR_BY_ID: ReadonlyMap<string, string> = (() => {
   return out;
 })();
 
-export function ActivitiesCatalogPage() {
-  const [query, setQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<CatalogCategoryId | 'all'>('all');
-  const searchParams = useSearchParams();
-  const returnDate = searchParams.get('date') ?? undefined;
-  const cameFromCalendar = searchParams.get('from') === 'calendar';
-  const calendarHref = returnDate
-    ? `${ROUTES.app.planning.calendar()}?date=${encodeURIComponent(returnDate)}`
-    : ROUTES.app.planning.calendar();
+export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
+  const {
+    query,
+    activeCategory,
+    returnDate,
+    cameFromCalendar,
+    calendarHref,
+    totalCount,
+    categoryCount,
+    tabCounts,
+    visibleSections,
+    totalFiltered,
+    apiSync,
+    apiActivityCount,
+    onQueryChange,
+    onSelectCategory,
+    onResetFilters,
+  } = props;
 
   const normalizedQuery = query.trim().toLowerCase();
-  const totalCount = CATALOG_ACTIVITIES.length;
-
-  const filteredByCategory = useMemo(() => {
-    return CATALOG_CATEGORIES.map((cat) => {
-      const items = getCategoryActivities(cat.id).filter((a) =>
-        normalizedQuery === ''
-          ? true
-          : a.label.toLowerCase().includes(normalizedQuery) ||
-            a.description.toLowerCase().includes(normalizedQuery) ||
-            (a.facet ?? '').toLowerCase().includes(normalizedQuery),
-      );
-      return { cat, items };
-    });
-  }, [normalizedQuery]);
-
-  const visibleSections = useMemo(() => {
-    if (activeCategory === 'all') {
-      return filteredByCategory.filter((s) => s.items.length > 0);
-    }
-    return filteredByCategory.filter((s) => s.cat.id === activeCategory && s.items.length > 0);
-  }, [filteredByCategory, activeCategory]);
-
-  const totalFiltered = visibleSections.reduce((acc, s) => acc + s.items.length, 0);
 
   return (
     <div
@@ -95,7 +80,7 @@ export function ActivitiesCatalogPage() {
               <p className="mt-0.5 text-[13px] text-[color:var(--color-text-muted)]">
                 {cameFromCalendar && returnDate
                   ? `Selecciona una actividad para programar el ${formatReturnDate(returnDate)}.`
-                  : `${totalCount} actividades · ${CATALOG_CATEGORIES.length} categorías · programa cualquier disciplina, sesión profesional, recuperación o pauta nutricional.`}
+                  : `${totalCount} actividades · ${categoryCount} categorías · programa cualquier disciplina, sesión profesional, recuperación o pauta nutricional.`}
               </p>
             </div>
           </div>
@@ -108,14 +93,14 @@ export function ActivitiesCatalogPage() {
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Buscar actividad, deporte…"
               className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-9 pr-9 text-[13px] text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
             />
             {query && (
               <button
                 type="button"
-                onClick={() => setQuery('')}
+                onClick={() => onQueryChange('')}
                 aria-label="Limpiar búsqueda"
                 className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]"
               >
@@ -135,22 +120,18 @@ export function ActivitiesCatalogPage() {
             label="Todas"
             count={totalFiltered}
             active={activeCategory === 'all'}
-            onClick={() => setActiveCategory('all')}
+            onClick={() => onSelectCategory('all')}
           />
-          {CATALOG_CATEGORIES.map((cat) => {
-            const sectionItems = filteredByCategory.find((s) => s.cat.id === cat.id);
-            const count = sectionItems?.items.length ?? 0;
-            return (
-              <CategoryTab
-                key={cat.id}
-                label={cat.label}
-                count={count}
-                accent={cat.accent}
-                active={activeCategory === cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-              />
-            );
-          })}
+          {tabCounts.map(({ cat, count }) => (
+            <CategoryTab
+              key={cat.id}
+              label={cat.label}
+              count={count}
+              accent={cat.accent}
+              active={activeCategory === cat.id}
+              onClick={() => onSelectCategory(cat.id)}
+            />
+          ))}
         </div>
       </header>
 
@@ -165,10 +146,7 @@ export function ActivitiesCatalogPage() {
           </p>
           <button
             type="button"
-            onClick={() => {
-              setQuery('');
-              setActiveCategory('all');
-            }}
+            onClick={onResetFilters}
             className="mt-2 text-[12.5px] font-semibold text-[color:var(--color-primary)] hover:underline"
           >
             Restablecer filtros
@@ -185,6 +163,8 @@ export function ActivitiesCatalogPage() {
           />
         ))
       )}
+
+      <ApiSyncHint apiSync={apiSync} apiActivityCount={apiActivityCount} />
     </div>
   );
 }
@@ -243,7 +223,7 @@ function CategorySection({
   query,
   returnDate,
 }: {
-  cat: (typeof CATALOG_CATEGORIES)[number];
+  cat: ActivitiesCatalogViewProps['visibleSections'][number]['cat'];
   items: CatalogActivity[];
   query: string;
   returnDate?: string;
@@ -340,6 +320,31 @@ function ActivityCard({
         </div>
       </div>
     </Link>
+  );
+}
+
+function ApiSyncHint({
+  apiSync,
+  apiActivityCount,
+}: {
+  apiSync: ActivitiesApiSync;
+  apiActivityCount: number;
+}) {
+  const label =
+    apiSync === 'loading'
+      ? 'Sincronizando con el contrato…'
+      : apiSync === 'error'
+        ? 'Contrato catalog no disponible'
+        : `Contrato catalog OK · ${apiActivityCount} actividades`;
+  return (
+    <div className="flex justify-center pt-1 pb-3">
+      <span
+        className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+        title="Estado del endpoint GET activities/catalog (MSW en dev)"
+      >
+        {label}
+      </span>
+    </div>
   );
 }
 

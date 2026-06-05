@@ -1,26 +1,24 @@
 'use client';
 
-// PAGE-R012.C001-session-editor — orquestador del editor SIKU.
-// Estructura:
-//   Header (atleta · temporada · fecha · hora + sport profile bar embebido)
-//   Grid 2 columnas
-//     · Chat SIKU (izq, siempre presente — interlocución cross-tab)
-//     · Right panel: Tabs (Training/Activity/Exercises/Tracks/Report) como header del panel
-//       + body que cambia según tab activa (Estructura sesión / placeholders)
+// figma-frame: R012.C001
+// session-editor-view.tsx — visual PURO de la pantalla SESSIONS (editor SIKU).
 //
-// Layout responsive desktop-first; en <1024px los paneles colapsan a stack vertical.
-// Cumple THEME_TOKEN_COMPLIANCE (sólo var() tokens).
+// Recibe SessionEditorViewProps y emite eventos; NO importa store ni api/ (guard B8).
+// Nota: los sub-componentes (SessionEditorHeader, SessionEditorTabs, SessionStructurePanel,
+// SikuChatPanel, …) todavía leen useSessionEditorStore internamente — su conversión a props
+// es la siguiente capa del split (este view ya está limpio; sus hijos aún no). El archivo
+// del view cumple B8.
 
-import { useSessionEditorStore } from '@/lib/data/session-editor-store';
+import { SessionEditorHeader } from '@/components/sesiones/session-editor-header';
+import { SessionEditorTabs } from '@/components/sesiones/session-editor-tabs';
+import { SessionStructurePanel } from '@/components/sesiones/session-structure-panel';
+import { SessionTabPlaceholder } from '@/components/sesiones/session-tab-placeholder';
+import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
+import type { EditorTab } from '@/lib/data/session-editor-types';
 import { Activity, BarChart3, Dumbbell, Map as MapIcon } from 'lucide-react';
-import { SessionEditorHeader } from './session-editor-header';
-import { SessionEditorTabs } from './session-editor-tabs';
-import { SessionStructurePanel } from './session-structure-panel';
-import { SessionTabPlaceholder } from './session-tab-placeholder';
-import { SikuChatPanel } from './siku-chat-panel';
+import type { SessionApiSync, SessionEditorViewProps } from './session-editor-view-props';
 
-function RightPanelBody() {
-  const tab = useSessionEditorStore((s) => s.activeTab);
+function RightPanelBody({ tab }: { tab: EditorTab }) {
   switch (tab) {
     case 'training':
       return <SessionStructurePanel variant="embedded" />;
@@ -87,8 +85,7 @@ function RightPanelBody() {
   }
 }
 
-function SessionRightPanel() {
-  const tab = useSessionEditorStore((s) => s.activeTab);
+function SessionRightPanel({ tab }: { tab: EditorTab }) {
   return (
     <section
       data-component-id="CMP-R012.C001-EDITOR-RightPanel"
@@ -101,24 +98,47 @@ function SessionRightPanel() {
         aria-labelledby={`tab-${tab}`}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <RightPanelBody />
+        <RightPanelBody tab={tab} />
       </div>
     </section>
   );
 }
 
-export function SessionEditorPage() {
+export function SessionEditorView(props: SessionEditorViewProps) {
+  const { activeTab, apiSync } = props;
+
   return (
     <main
       id="page-r012-session-editor"
       data-page-id="PAGE-R012.C001-session-editor"
+      data-figma-frame="R012.C001"
       className="flex h-full min-h-[640px] flex-col gap-3"
     >
       <SessionEditorHeader />
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(360px,440px)_1fr]">
         <SikuChatPanel />
-        <SessionRightPanel />
+        <SessionRightPanel tab={activeTab} />
       </div>
+      <ApiSyncHint apiSync={apiSync} />
     </main>
+  );
+}
+
+function ApiSyncHint({ apiSync }: { apiSync: SessionApiSync }) {
+  const label =
+    apiSync === 'loading'
+      ? 'Sincronizando con el contrato…'
+      : apiSync === 'error'
+        ? 'Contrato training-sessions no disponible'
+        : apiSync === 'ready'
+          ? 'Contrato training-sessions OK'
+          : 'Editor local (sin sesión cargada)';
+  return (
+    <span
+      className="self-center font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+      title="Estado del endpoint GET training-sessions/{id} (MSW en dev)"
+    >
+      {label}
+    </span>
   );
 }

@@ -2,13 +2,13 @@ import dynamic from 'next/dynamic';
 
 import { Spinner } from '@/shared/ui';
 
-// PerformancePage es ~2k LOC con charts. Dynamic import lo separa del
-// bundle inicial del route group y reduce el First Load JS de esta ruta.
-// El componente es 'use client', así que el chunk solo evalúa en cliente.
-const PerformancePage = dynamic(
+// PerformanceContainer monta un view de ~2k LOC con charts. Dynamic import lo separa
+// del bundle inicial del route group y reduce el First Load JS de esta ruta. El
+// container es 'use client', así que el chunk solo evalúa en cliente.
+const PerformanceContainer = dynamic(
   () =>
-    import('@/components/performance/performance-page').then((m) => ({
-      default: m.PerformancePage,
+    import('@/features/performance').then((m) => ({
+      default: m.PerformanceContainer,
     })),
   {
     loading: () => (
@@ -28,5 +28,5 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <PerformancePage />;
+  return <PerformanceContainer />;
 }

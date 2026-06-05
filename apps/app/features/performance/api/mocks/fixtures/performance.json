@@ -2,9 +2,27 @@
   "sport": "running",
   "period": "28d",
   "kpis": [
-    { "label": "Distancia", "value": "142", "unit": "km", "delta": 12, "trend": "up" },
-    { "label": "Carga (Load)", "value": "912", "delta": -4, "trend": "down", "hint": "sRPE × min" },
-    { "label": "Adherencia", "value": "92", "unit": "%", "delta": 3, "trend": "up" }
+    {
+      "label": "Distancia",
+      "value": "142",
+      "unit": "km",
+      "delta": 12,
+      "trend": "up"
+    },
+    {
+      "label": "Carga (Load)",
+      "value": "912",
+      "delta": -4,
+      "trend": "down",
+      "hint": "sRPE × min"
+    },
+    {
+      "label": "Adherencia",
+      "value": "92",
+      "unit": "%",
+      "delta": 3,
+      "trend": "up"
+    }
   ],
   "weeklySeries": [
     {
@@ -27,9 +45,24 @@
     }
   ],
   "zoneDistribution": [
-    { "id": "z1", "label": "Z1 · Easy", "pct": 38, "colorVar": "oklch(70% 0.10 220)" },
-    { "id": "z2", "label": "Z2 · Endurance", "pct": 32, "colorVar": "oklch(72% 0.13 145)" },
-    { "id": "z4", "label": "Z4 · Threshold", "pct": 9, "colorVar": "oklch(70% 0.18 40)" }
+    {
+      "id": "z1",
+      "label": "Z1 · Easy",
+      "pct": 38,
+      "colorVar": "oklch(70% 0.10 220)"
+    },
+    {
+      "id": "z2",
+      "label": "Z2 · Endurance",
+      "pct": 32,
+      "colorVar": "oklch(72% 0.13 145)"
+    },
+    {
+      "id": "z4",
+      "label": "Z4 · Threshold",
+      "pct": 9,
+      "colorVar": "oklch(70% 0.18 40)"
+    }
   ],
   "pmc": [
     { "date": "2026-05-04", "ctl": 44.2, "atl": 41.8, "tsb": 2.4 },

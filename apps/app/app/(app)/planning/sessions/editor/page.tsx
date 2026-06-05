@@ -1,9 +1,9 @@
-import { SessionEditorPage } from '@/components/sesiones/session-editor-page';
+import { SessionEditorContainer } from '@/features/planning/sessions';
 
 export const metadata = {
   title: 'Editor sesión · SIKU · TrainingView',
 };
 
 export default function Page() {
-  return <SessionEditorPage />;
+  return <SessionEditorContainer />;
 }

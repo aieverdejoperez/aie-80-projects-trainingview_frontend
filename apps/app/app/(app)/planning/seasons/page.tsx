@@ -2,14 +2,11 @@ import dynamic from 'next/dynamic';
 
 import { Spinner } from '@/shared/ui';
 
-// PlanningSchedulePage es ~440 LOC con timeline + drag&drop + dialogs.
-// Dynamic import lo separa del bundle compartido del route group.
-// El componente es 'use client', así que el chunk solo evalúa en cliente.
-const PlanningSchedulePage = dynamic(
-  () =>
-    import('@/components/planning/planning-schedule-page').then((m) => ({
-      default: m.PlanningSchedulePage,
-    })),
+// La pantalla seasons (timeline + drag&drop + editor + gráfica) es pesada.
+// Dynamic import del container lo separa del bundle compartido del route group.
+// El container es 'use client', así que el chunk solo evalúa en cliente.
+const SeasonsContainer = dynamic(
+  () => import('@/features/planning/seasons').then((m) => ({ default: m.SeasonsContainer })),
   {
     loading: () => (
       <div
@@ -28,5 +25,5 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <PlanningSchedulePage />;
+  return <SeasonsContainer />;
 }

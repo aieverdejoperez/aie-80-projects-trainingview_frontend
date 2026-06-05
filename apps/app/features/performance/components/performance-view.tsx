@@ -1,15 +1,21 @@
 'use client';
 
-// PAGE-R016.C001-performance-overview
-// Performance R016 — 4 tabs: Rendimiento · Zonas y perfil · Objetivos · Logros.
+// figma-frame: R016.C001
+// performance-view.tsx — visual PURO de la pantalla performance (R016).
+//
+// 4 tabs: Rendimiento · Zonas y perfil · Objetivos · Logros.
 // Doctrina: tokens DS, sport-icons via wrappers, SVG charts in-house.
-// Backend conectado vía MSW · contratos Zod en `lib/api/contracts/r016.contract.ts`
-// (pendiente — los datos vienen de `lib/data/performance-mocks.ts` mientras tanto).
+//
+// Recibe PerformanceViewProps (estado de UI + handlers) y emite eventos; NO importa
+// store ni api/ (guard B8). Los sub-componentes (charts SVG, widgets) siguen leyendo
+// los mocks locales `lib/data/performance-mocks` — esa es la fuente de datos vigente
+// (capa de dominio del cliente, no api/). El contrato GET performance/summary se
+// cablea en el container como capa API-ready; su swap a la UI es trabajo aparte
+// (ver nota en performance-container.tsx).
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SportIcon } from '@/components/ui/sport-icon';
-import type { SportSlug } from '@/features/onboarding/api/contracts';
 import {
   ADHERENCE_DATA,
   BEST_EFFORTS_BY_SPORT,
@@ -22,6 +28,7 @@ import {
   SPORT_PROFILE_BY_SPORT,
   STREAK_BEST,
   STREAK_DAYS,
+  type SportSlug,
   ZONE_DISTRIBUTION_BY_SPORT,
   ZONE_MATRIX_BY_SPORT,
   buildEvolutionSeries,
@@ -55,6 +62,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import type { PerformanceApiSync, PerformanceViewProps } from './performance-view-props';
+
 const TABS = [
   { id: 'performance', label: 'Rendimiento', icon: TrendingUp },
   { id: 'zones', label: 'Zonas y perfil', icon: HeartPulse },
@@ -73,32 +82,68 @@ const SPORTS_WITH_DATA: SportSlug[] = [
   'trail',
 ];
 
-export function PerformancePage() {
-  const [tab, setTab] = useState<TabId>('performance');
-  const [sport, setSport] = useState<SportSlug>('running');
-  const [period, setPeriod] = useState<PerformancePeriodId>('28d');
-  const [compare, setCompare] = useState(false);
+export function PerformanceView(props: PerformanceViewProps) {
+  const {
+    tab,
+    sport,
+    period,
+    compare,
+    apiSync,
+    apiKpiCount,
+    onTabChange,
+    onSportChange,
+    onPeriodChange,
+    onCompareChange,
+  } = props;
 
   return (
     <div
       className="tv-fade-up flex flex-col gap-4"
       data-page-id="PAGE-R016.C001-performance-overview"
+      data-figma-frame="R016.C001"
     >
-      <TabsBar tab={tab} onTabChange={setTab} />
+      <TabsBar tab={tab} onTabChange={onTabChange} />
 
       {tab === 'performance' && (
         <PerformanceTab
           sport={sport}
-          onSportChange={setSport}
+          onSportChange={onSportChange}
           period={period}
-          onPeriodChange={setPeriod}
+          onPeriodChange={onPeriodChange}
           compare={compare}
-          onCompareChange={setCompare}
+          onCompareChange={onCompareChange}
         />
       )}
-      {tab === 'zones' && <ZonesTab sport={sport} onSportChange={setSport} />}
+      {tab === 'zones' && <ZonesTab sport={sport} onSportChange={onSportChange} />}
       {tab === 'goals' && <GoalsTab />}
       {tab === 'achievements' && <AchievementsTab />}
+
+      <PerformanceApiSyncHint apiSync={apiSync} apiKpiCount={apiKpiCount} />
+    </div>
+  );
+}
+
+function PerformanceApiSyncHint({
+  apiSync,
+  apiKpiCount,
+}: {
+  apiSync: PerformanceApiSync;
+  apiKpiCount: number;
+}) {
+  const label =
+    apiSync === 'loading'
+      ? 'Sincronizando con el contrato…'
+      : apiSync === 'error'
+        ? 'Contrato performance no disponible'
+        : `Contrato performance OK · ${apiKpiCount} KPIs`;
+  return (
+    <div className="flex justify-center pt-1 pb-3">
+      <span
+        className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+        title="Estado del endpoint GET performance/summary (MSW en dev)"
+      >
+        {label}
+      </span>
     </div>
   );
 }
@@ -1628,7 +1673,11 @@ function ZoneMatrixTable({
   );
 }
 
-function parseRangeValue(raw: string): { min: string; max: string; sep: ' → ' | '-' } {
+function parseRangeValue(raw: string): {
+  min: string;
+  max: string;
+  sep: ' → ' | '-';
+} {
   const v = (raw ?? '').trim();
   if (!v || v === '—') return { min: '', max: '', sep: ' → ' };
   const gt = v.match(/^>\s*(.+)$/);
@@ -2010,11 +2059,31 @@ function StreakCard() {
 }
 
 const TIER_TOKENS: Record<string, { bg: string; text: string; ring: string }> = {
-  unique: { bg: 'oklch(70% 0.12 250)', text: 'white', ring: 'oklch(70% 0.12 250 / 0.3)' },
-  bronze: { bg: 'oklch(58% 0.10 50)', text: 'white', ring: 'oklch(58% 0.10 50 / 0.3)' },
-  silver: { bg: 'oklch(75% 0.02 250)', text: 'white', ring: 'oklch(75% 0.02 250 / 0.3)' },
-  gold: { bg: 'oklch(78% 0.13 90)', text: 'white', ring: 'oklch(78% 0.13 90 / 0.3)' },
-  diamond: { bg: 'oklch(75% 0.10 200)', text: 'white', ring: 'oklch(75% 0.10 200 / 0.3)' },
+  unique: {
+    bg: 'oklch(70% 0.12 250)',
+    text: 'white',
+    ring: 'oklch(70% 0.12 250 / 0.3)',
+  },
+  bronze: {
+    bg: 'oklch(58% 0.10 50)',
+    text: 'white',
+    ring: 'oklch(58% 0.10 50 / 0.3)',
+  },
+  silver: {
+    bg: 'oklch(75% 0.02 250)',
+    text: 'white',
+    ring: 'oklch(75% 0.02 250 / 0.3)',
+  },
+  gold: {
+    bg: 'oklch(78% 0.13 90)',
+    text: 'white',
+    ring: 'oklch(78% 0.13 90 / 0.3)',
+  },
+  diamond: {
+    bg: 'oklch(75% 0.10 200)',
+    text: 'white',
+    ring: 'oklch(75% 0.10 200 / 0.3)',
+  },
 };
 
 function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEMENTS)[number] }) {
