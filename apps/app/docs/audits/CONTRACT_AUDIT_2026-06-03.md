@@ -3,9 +3,12 @@
 > Snapshot de hallazgos y plan de endurecimiento de contratos. Capturado para no
 > perder el contexto de la revisión. Iniciado por Carles (CTO).
 >
-> **Estado (2026-06-05):** Fase 1 (profile, patrón de referencia) ✅ · Fase 2
-> (account + onboarding) ✅ · Fase 3 (auth `_shared`/sso/register) ⏳ bloqueada en Pedro
-> (toca login en prod + divergencia 2FA). Findings FE↔BE consolidados en **TV-705**.
+> **Estado (2026-06-05):** strict-by-default aplicado a **TODOS** los contratos del
+> workspace salvo la base de sesión de auth. Hecho: profile (referencia), account,
+> onboarding, planning, performance, siku, user-profile, back-office admin. **Cero
+> `.passthrough()`** en el workspace. ⏳ Pendiente solo **Fase 3: auth**
+> (`_shared`/sso/register/2FA) — toca login en producción + divergencia 2FA (D2),
+> requiere Pedro. Findings FE↔BE consolidados en **TV-705**.
 
 ## 0. Alcance
 
