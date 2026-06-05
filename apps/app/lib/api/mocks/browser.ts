@@ -6,9 +6,10 @@
 import { accountHandlers } from '@/features/account/api/mocks';
 import { authHandlers } from '@/features/auth/api/mocks';
 import { onboardingHandlers } from '@/features/onboarding/api/mocks';
+import { r013Handlers } from '@/features/r013/api/mocks';
 import { type SetupWorker, setupWorker } from 'msw/browser';
 
-const APP_HANDLERS = [...authHandlers, ...onboardingHandlers, ...accountHandlers];
+const APP_HANDLERS = [...authHandlers, ...onboardingHandlers, ...accountHandlers, ...r013Handlers];
 
 let workerInstance: SetupWorker | null = null;
 

@@ -7,3 +7,4 @@
 export * from './_shared';
 export * from './planning-list.contract';
 export * from './planning-create.contract';
+export * from './calendar-view.contract';
