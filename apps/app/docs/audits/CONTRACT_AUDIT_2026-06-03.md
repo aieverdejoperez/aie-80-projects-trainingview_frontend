@@ -1,8 +1,11 @@
 # Auditoría de contratos y arquitectura frontend — 2026-06-03
 
 > Snapshot de hallazgos y plan de endurecimiento de contratos. Capturado para no
-> perder el contexto de la revisión. Iniciado por Carles (CTO). Estado de la
-> revisión: **diagnóstico cerrado, ejecución pendiente de decisión**.
+> perder el contexto de la revisión. Iniciado por Carles (CTO).
+>
+> **Estado (2026-06-05):** Fase 1 (profile, patrón de referencia) ✅ · Fase 2
+> (account + onboarding) ✅ · Fase 3 (auth `_shared`/sso/register) ⏳ bloqueada en Pedro
+> (toca login en prod + divergencia 2FA). Findings FE↔BE consolidados en **TV-705**.
 
 ## 0. Alcance
 
@@ -139,15 +142,15 @@ Patrón a aplicar por contrato:
 
 | # | Decisión | Estado |
 |---|---|---|
-| D1 | ¿Empezar el patrón por `profile` (sin riesgo prod) o por `auth/login` (toca prod + 2FA)? | **abierta** |
-| D2 | Flujo 2FA: cómo señala el backend el reto (status / endpoint) — alinear FE | requiere Pedro |
+| D1 | ¿Empezar el patrón por `profile` (sin riesgo prod) o por `auth/login` (toca prod + 2FA)? | **RESUELTA**: por `profile` (hecho, fase 1). Decisión "honesto + merge" (CS). |
+| D2 | Flujo 2FA: cómo señala el backend el reto (status / endpoint) — alinear FE | requiere Pedro (TV-705) |
 | D3 | Casing canónico confirmado camelCase (backend serializa camelCase por defecto, `Program.cs`) | confirmado |
 
 ---
 
 ## 7. Acciones recomendadas (orden por riesgo)
 
-1. Endurecer `profile.contract.ts` como **patrón de referencia** (response strict, casing único, mock alineado). Sin riesgo de prod.
-2. Replicar el patrón a los contratos de `account` y `onboarding`.
-3. **Con Pedro:** endurecer la base de auth (`_shared.ts`) alineada a `AuthSessionResponse` + resolver la señalización 2FA.
-4. Documentar cada contrato endurecido como spec FE↔BE.
+1. ✅ Endurecer `profile.contract.ts` como **patrón de referencia** (response strict, casing único, mock alineado). Sin riesgo de prod. — hecho (fase 1, commit `bf31ee9`).
+2. ✅ Replicar el patrón a los contratos de `account` y `onboarding`. — hecho (fase 2, commit `18dc893`).
+3. ⏳ **Con Pedro:** endurecer la base de auth (`_shared.ts`) alineada a `AuthSessionResponse` + resolver la señalización 2FA. — pendiente (toca login en prod; ver TV-705).
+4. ✅ Documentar cada contrato endurecido como spec FE↔BE. — cada contrato lleva sus findings en cabecera; consolidado en TV-705.
