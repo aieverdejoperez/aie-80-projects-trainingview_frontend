@@ -134,7 +134,7 @@ export function ProfileForm() {
           typeof values.avatar_url === 'string' && values.avatar_url !== ''
             ? values.avatar_url
             : null,
-        timezone: values.timezone,
+        time_zone: values.timezone,
       });
       await queryClient.invalidateQueries({ queryKey: ME_PROFILE_QUERY_KEY });
       reset({

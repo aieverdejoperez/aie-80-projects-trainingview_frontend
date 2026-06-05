@@ -19,123 +19,153 @@
 //
 // Estado: contrato + mock listos (spec ejecutable). La UI sigue consumiendo el
 // mock local `performance-mocks.ts`; su migración a este contrato es trabajo aparte.
+//
+// ── ENDURECIDO strict-by-default (CONTRACT_AUDIT §5/§6, patrón profile.contract.ts) ──
+//   FRONTEND-FIRST: el mock/fixture ES la spec → strict-match. Todos los objetos llevan
+//   `.strict()` (campos inesperados fallan ruidoso), casing único camelCase (D3), required
+//   reales. Los pocos `.optional()` que quedan son shape genuino del fixture (no laxitud):
+//     · KPI: unit/delta/trend/hint → algunos KPIs los omiten (ver fixture).
+//     · BestEffort: bestPace/sessionId/delta → opcionales por naturaleza del dato.
+//     · EvolutionPoint.isPr → marca solo los puntos que son PR.
+//     · Achievement: unlockedAt (solo si unlocked) / progressPct (solo si bloqueado).
+//   Findings al pie.
 
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
 // ─── Sub-esquemas ────────────────────────────────────────────────────────────
 
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD');
+
 const TrendSchema = z.enum(['up', 'down', 'flat']);
 
 /** KPI individual de la banda superior (por deporte). */
-export const PerformanceKpiSchema = z.object({
-  label: z.string(),
-  value: z.string(),
-  unit: z.string().optional(),
-  delta: z.number().optional(),
-  trend: TrendSchema.optional(),
-  hint: z.string().optional(),
-});
+export const PerformanceKpiSchema = z
+  .object({
+    label: z.string().min(1),
+    value: z.string().min(1),
+    unit: z.string().optional(),
+    delta: z.number().optional(),
+    trend: TrendSchema.optional(),
+    hint: z.string().optional(),
+  })
+  .strict();
 export type PerformanceKpi = z.infer<typeof PerformanceKpiSchema>;
 
 /** Bucket semanal de la serie de volumen/carga (12 semanas). */
-export const WeeklyBucketSchema = z.object({
-  weekStartIso: z.string(), // YYYY-MM-DD
-  weekLabel: z.string(),
-  distanceKm: z.number(),
-  durationMin: z.number(),
-  sessions: z.number().int(),
-  loadScore: z.number(),
-  acwr: z.number(),
-});
+export const WeeklyBucketSchema = z
+  .object({
+    weekStartIso: isoDate,
+    weekLabel: z.string().min(1),
+    distanceKm: z.number(),
+    durationMin: z.number(),
+    sessions: z.number().int(),
+    loadScore: z.number(),
+    acwr: z.number(),
+  })
+  .strict();
 export type WeeklyBucket = z.infer<typeof WeeklyBucketSchema>;
 
 /** Porción de la distribución por zonas de intensidad. */
-export const ZoneSliceSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  pct: z.number(),
-  colorVar: z.string(),
-});
+export const ZoneSliceSchema = z
+  .object({
+    id: z.string().min(1),
+    label: z.string().min(1),
+    pct: z.number(),
+    colorVar: z.string().min(1),
+  })
+  .strict();
 export type ZoneSlice = z.infer<typeof ZoneSliceSchema>;
 
 /** Punto del Performance Management Chart (CTL/ATL/TSB). */
-export const PmcPointSchema = z.object({
-  date: z.string(), // YYYY-MM-DD
-  ctl: z.number(),
-  atl: z.number(),
-  tsb: z.number(),
-});
+export const PmcPointSchema = z
+  .object({
+    date: isoDate,
+    ctl: z.number(),
+    atl: z.number(),
+    tsb: z.number(),
+  })
+  .strict();
 export type PmcPoint = z.infer<typeof PmcPointSchema>;
 
 /** Punto de la serie de evolución por distancia. */
-export const EvolutionPointSchema = z.object({
-  date: z.string(), // YYYY-MM-DD
-  value: z.number(),
-  isPr: z.boolean().optional(),
-});
+export const EvolutionPointSchema = z
+  .object({
+    date: isoDate,
+    value: z.number(),
+    isPr: z.boolean().optional(),
+  })
+  .strict();
 export type EvolutionPoint = z.infer<typeof EvolutionPointSchema>;
 
 /** Récord personal / mejor esfuerzo. */
-export const BestEffortSchema = z.object({
-  id: z.string(),
-  distance: z.string(),
-  bestTime: z.string(),
-  bestPace: z.string().optional(),
-  date: z.string(), // YYYY-MM-DD
-  sessionId: z.string().optional(),
-  source: z.enum(['activity', 'manual']),
-  delta: z.number().optional(),
-});
+export const BestEffortSchema = z
+  .object({
+    id: z.string().min(1),
+    distance: z.string().min(1),
+    bestTime: z.string().min(1),
+    bestPace: z.string().optional(),
+    date: isoDate,
+    sessionId: z.string().optional(),
+    source: z.enum(['activity', 'manual']),
+    delta: z.number().optional(),
+  })
+  .strict();
 export type BestEffort = z.infer<typeof BestEffortSchema>;
 
 /** Métricas de adherencia y consistencia del período. */
-export const AdherenceSchema = z.object({
-  adherencePct: z.number(),
-  consistencyPct: z.number(),
-  plannedSessions: z.number().int(),
-  completedSessions: z.number().int(),
-  missedSessions: z.number().int(),
-  daysActive: z.number().int(),
-  daysTotal: z.number().int(),
-});
+export const AdherenceSchema = z
+  .object({
+    adherencePct: z.number(),
+    consistencyPct: z.number(),
+    plannedSessions: z.number().int(),
+    completedSessions: z.number().int(),
+    missedSessions: z.number().int(),
+    daysActive: z.number().int(),
+    daysTotal: z.number().int(),
+  })
+  .strict();
 export type Adherence = z.infer<typeof AdherenceSchema>;
 
 /** Objetivo del usuario. */
-export const GoalSchema = z.object({
-  id: z.string(),
-  type: z.enum([
-    'volume',
-    'sessions',
-    'frequency',
-    'intensity',
-    'pace',
-    'personalRecord',
-    'eventCompletion',
-  ]),
-  sport: z.string(),
-  title: z.string(),
-  description: z.string(),
-  targetValue: z.string(),
-  currentValue: z.string(),
-  progressPct: z.number(),
-  deadline: z.string(), // YYYY-MM-DD
-  status: z.enum(['active', 'paused', 'completed', 'abandoned']),
-  source: z.enum(['self', 'platform', 'coach']),
-});
+export const GoalSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.enum([
+      'volume',
+      'sessions',
+      'frequency',
+      'intensity',
+      'pace',
+      'personalRecord',
+      'eventCompletion',
+    ]),
+    sport: z.string().min(1),
+    title: z.string().min(1),
+    description: z.string(),
+    targetValue: z.string().min(1),
+    currentValue: z.string().min(1),
+    progressPct: z.number(),
+    deadline: isoDate,
+    status: z.enum(['active', 'paused', 'completed', 'abandoned']),
+    source: z.enum(['self', 'platform', 'coach']),
+  })
+  .strict();
 export type Goal = z.infer<typeof GoalSchema>;
 
 /** Logro / badge desbloqueable. */
-export const AchievementSchema = z.object({
-  id: z.string(),
-  category: z.enum(['onboarding', 'training', 'social', 'integration', 'competition']),
-  title: z.string(),
-  description: z.string(),
-  tier: z.enum(['unique', 'bronze', 'silver', 'gold', 'diamond']),
-  unlocked: z.boolean(),
-  unlockedAt: z.string().optional(),
-  progressPct: z.number().optional(),
-});
+export const AchievementSchema = z
+  .object({
+    id: z.string().min(1),
+    category: z.enum(['onboarding', 'training', 'social', 'integration', 'competition']),
+    title: z.string().min(1),
+    description: z.string(),
+    tier: z.enum(['unique', 'bronze', 'silver', 'gold', 'diamond']),
+    unlocked: z.boolean(),
+    unlockedAt: z.string().optional(),
+    progressPct: z.number().optional(),
+  })
+  .strict();
 export type Achievement = z.infer<typeof AchievementSchema>;
 
 // ─── Respuesta agregada ──────────────────────────────────────────────────────
@@ -145,21 +175,23 @@ export type Achievement = z.infer<typeof AchievementSchema>;
  * (deporte, período) dado. Las series por deporte se entregan ya filtradas al
  * `sport` solicitado; los objetivos y logros son cross-sport.
  */
-export const PerformanceSummaryResponseSchema = z.object({
-  sport: z.string(),
-  period: z.enum(['7d', '28d', '90d', '6m', '1y', 'all', 'custom']),
-  kpis: z.array(PerformanceKpiSchema),
-  weeklySeries: z.array(WeeklyBucketSchema),
-  zoneDistribution: z.array(ZoneSliceSchema),
-  pmc: z.array(PmcPointSchema),
-  bestEfforts: z.array(BestEffortSchema),
-  evolution: z.array(EvolutionPointSchema),
-  adherence: AdherenceSchema,
-  goals: z.array(GoalSchema),
-  achievements: z.array(AchievementSchema),
-  streakDays: z.number().int(),
-  streakBest: z.number().int(),
-});
+export const PerformanceSummaryResponseSchema = z
+  .object({
+    sport: z.string().min(1),
+    period: z.enum(['7d', '28d', '90d', '6m', '1y', 'all', 'custom']),
+    kpis: z.array(PerformanceKpiSchema),
+    weeklySeries: z.array(WeeklyBucketSchema),
+    zoneDistribution: z.array(ZoneSliceSchema),
+    pmc: z.array(PmcPointSchema),
+    bestEfforts: z.array(BestEffortSchema),
+    evolution: z.array(EvolutionPointSchema),
+    adherence: AdherenceSchema,
+    goals: z.array(GoalSchema),
+    achievements: z.array(AchievementSchema),
+    streakDays: z.number().int(),
+    streakBest: z.number().int(),
+  })
+  .strict();
 export type PerformanceSummaryResponse = z.infer<typeof PerformanceSummaryResponseSchema>;
 
 export interface PerformanceRequest {
@@ -179,3 +211,13 @@ export async function getPerformance(
   const response = await apiClient.get('performance/summary', { searchParams }).json();
   return PerformanceSummaryResponseSchema.parse(response);
 }
+
+// ── Findings (endurecimiento strict, 2026-06-05) ───────────────────────────────
+//  P1 · FRONTEND-FIRST: el backend (AppApi) NO expone `performance/summary`. El mock
+//       MSW + fixture `mocks/fixtures/performance.json` SON la spec ejecutable que el
+//       backend (Pedro) debe cumplir cuando implemente la ruta. Ver TV-699.
+//  P2 · Todos los sub-esquemas pasan a `.strict()`: un campo extra en la respuesta del
+//       backend real fallará ruidoso (no silencioso). Casing único camelCase (D3).
+//  P3 · Los `.optional()` restantes reflejan el shape real del fixture (KPIs sin unit/
+//       hint, best-efforts sin pace, achievements bloqueados con progressPct…), no
+//       laxitud tolerada. El fixture ya valida contra este schema (test recomendado).

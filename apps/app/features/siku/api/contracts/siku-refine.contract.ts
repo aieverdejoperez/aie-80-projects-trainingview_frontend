@@ -2,17 +2,21 @@
 // Ajusta los bloques de una sesión existente con un prompt adicional.
 //
 // Migrado de `lib/api/contracts/r012-siku.contract.ts` en TV-527.
+// ENDURECIDO strict-by-default (ver findings en `_shared.ts`). FRONTEND-FIRST:
+// el backend no expone esta ruta; el contrato + mock son la spec ejecutable.
 
 import { z } from 'zod';
 
 import { SessionBlockSchema } from './_shared';
 import { SikuGenerateResponseSchema } from './siku-generate.contract';
 
-export const SikuRefineRequestSchema = z.object({
-  draft_id: z.string(),
-  prompt: z.string().min(3).max(2000),
-  current_blocks: z.array(SessionBlockSchema),
-});
+export const SikuRefineRequestSchema = z
+  .object({
+    draft_id: z.string().min(1),
+    prompt: z.string().min(3).max(2000),
+    current_blocks: z.array(SessionBlockSchema),
+  })
+  .strict();
 export type SikuRefineRequest = z.infer<typeof SikuRefineRequestSchema>;
 
 // La forma de la respuesta de refine es idéntica a la de generate.
