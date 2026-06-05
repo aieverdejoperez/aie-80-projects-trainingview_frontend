@@ -23,8 +23,16 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-05-01T14:32:00Z',
     updatedBy: 'pedro.admin@trainingview.test',
     history: [
-      { at: '2026-04-12T09:00:00Z', actor: 'pedro.admin', change: 'Created · status=off · 0%' },
-      { at: '2026-04-25T11:15:00Z', actor: 'pedro.admin', change: 'Status off→staged · 5%' },
+      {
+        at: '2026-04-12T09:00:00Z',
+        actor: 'pedro.admin',
+        change: 'Created · status=off · 0%',
+      },
+      {
+        at: '2026-04-25T11:15:00Z',
+        actor: 'pedro.admin',
+        change: 'Status off→staged · 5%',
+      },
       {
         at: '2026-05-01T14:32:00Z',
         actor: 'super.admin',
@@ -46,9 +54,21 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-05-02T09:00:00Z',
     updatedBy: 'platform.admin@trainingview.test',
     history: [
-      { at: '2026-04-20T10:00:00Z', actor: 'platform.admin', change: 'Created · status=off · 0%' },
-      { at: '2026-04-28T16:00:00Z', actor: 'platform.admin', change: 'Status off→staged · 10%' },
-      { at: '2026-05-02T09:00:00Z', actor: 'platform.admin', change: 'Rollout 10%→25%' },
+      {
+        at: '2026-04-20T10:00:00Z',
+        actor: 'platform.admin',
+        change: 'Created · status=off · 0%',
+      },
+      {
+        at: '2026-04-28T16:00:00Z',
+        actor: 'platform.admin',
+        change: 'Status off→staged · 10%',
+      },
+      {
+        at: '2026-05-02T09:00:00Z',
+        actor: 'platform.admin',
+        change: 'Rollout 10%→25%',
+      },
     ],
   },
   {
@@ -65,7 +85,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-04-15T18:00:00Z',
     updatedBy: 'super.admin@trainingview.test',
     history: [
-      { at: '2026-03-01T12:00:00Z', actor: 'super.admin', change: 'Created · global · off' },
+      {
+        at: '2026-03-01T12:00:00Z',
+        actor: 'super.admin',
+        change: 'Created · global · off',
+      },
       {
         at: '2026-04-15T18:00:00Z',
         actor: 'super.admin',
@@ -92,7 +116,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
         actor: 'platform.admin',
         change: 'Created · region=ES · staged 100%',
       },
-      { at: '2026-05-01T10:00:00Z', actor: 'platform.admin', change: 'Status staged→on' },
+      {
+        at: '2026-05-01T10:00:00Z',
+        actor: 'platform.admin',
+        change: 'Status staged→on',
+      },
     ],
   },
   {
@@ -114,7 +142,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
         actor: 'pedro.admin',
         change: 'Created · cohort=early_access · off',
       },
-      { at: '2026-05-02T15:00:00Z', actor: 'pedro.admin', change: 'Status off→staged · 5%' },
+      {
+        at: '2026-05-02T15:00:00Z',
+        actor: 'pedro.admin',
+        change: 'Status off→staged · 5%',
+      },
     ],
   },
   {
@@ -131,7 +163,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-02-20T14:00:00Z',
     updatedBy: 'super.admin@trainingview.test',
     history: [
-      { at: '2026-02-15T09:00:00Z', actor: 'super.admin', change: 'Created · global · staged 50%' },
+      {
+        at: '2026-02-15T09:00:00Z',
+        actor: 'super.admin',
+        change: 'Created · global · staged 50%',
+      },
       {
         at: '2026-02-20T14:00:00Z',
         actor: 'super.admin',
@@ -200,8 +236,16 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     updatedAt: '2026-03-25T14:00:00Z',
     updatedBy: 'compliance@trainingview.test',
     history: [
-      { at: '2026-03-10T11:00:00Z', actor: 'compliance', change: 'Created · global · staged 50%' },
-      { at: '2026-03-25T14:00:00Z', actor: 'compliance', change: 'Status staged→on' },
+      {
+        at: '2026-03-10T11:00:00Z',
+        actor: 'compliance',
+        change: 'Created · global · staged 50%',
+      },
+      {
+        at: '2026-03-25T14:00:00Z',
+        actor: 'compliance',
+        change: 'Status staged→on',
+      },
     ],
   },
   {
@@ -217,7 +261,13 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     createdAt: '2026-04-01T10:00:00Z',
     updatedAt: '2026-04-08T15:00:00Z',
     updatedBy: 'pedro.admin@trainingview.test',
-    history: [{ at: '2026-04-01T10:00:00Z', actor: 'pedro.admin', change: 'Created · user · on' }],
+    history: [
+      {
+        at: '2026-04-01T10:00:00Z',
+        actor: 'pedro.admin',
+        change: 'Created · user · on',
+      },
+    ],
   },
   {
     id: 'flag-011',
@@ -238,7 +288,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
         actor: 'platform.admin',
         change: 'Created · global · staged 30%',
       },
-      { at: '2026-04-02T11:00:00Z', actor: 'platform.admin', change: 'Status staged→on' },
+      {
+        at: '2026-04-02T11:00:00Z',
+        actor: 'platform.admin',
+        change: 'Status staged→on',
+      },
     ],
   },
   {
@@ -260,7 +314,11 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
         actor: 'platform.admin',
         change: 'Created · plan=premium+ · staged 20%',
       },
-      { at: '2026-05-02T14:00:00Z', actor: 'platform.admin', change: 'Rollout 20%→50%' },
+      {
+        at: '2026-05-02T14:00:00Z',
+        actor: 'platform.admin',
+        change: 'Rollout 20%→50%',
+      },
     ],
   },
 ];

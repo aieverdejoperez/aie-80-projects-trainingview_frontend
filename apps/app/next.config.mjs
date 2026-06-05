@@ -56,6 +56,10 @@ const nextConfig = {
   output: 'standalone',
   reactStrictMode: true,
   poweredByHeader: false,
+  // Source maps de producción deshabilitados explícitamente (TV-672/H3, audit 2026-05-21).
+  // El default de Next en prod ya es false, pero explícito > implícito: si el flag se
+  // voltea, se publicarían los TS originales + secretos + paths internos al navegador.
+  productionBrowserSourceMaps: false,
   // typedRoutes regenera tipos en cada cambio (overhead alto con 100+ rutas).
   // En dev se desactiva por defecto; CI/build siguen generándolos.
   // Movido fuera de experimental.* en Next 15.5 (la flag se promocionó a top-level).

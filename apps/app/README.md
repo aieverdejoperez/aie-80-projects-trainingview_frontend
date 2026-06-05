@@ -322,13 +322,13 @@ Si recibes un drop de HTML o CSS (de Figma export, de una landing externa, etc.)
 
 - `/admin/*` — gated por auth-admin
 
-> ⚠️ El backoffice está en proceso de **extracción a una app Next.js independiente** (`apps/backoffice/` en puerto `:3200`). Ver §"Backoffice extraído" más abajo.
+> ⚠️ El backoffice está en proceso de **extracción a una app Next.js independiente** (`apps/back-office/` en puerto `:3200`). Ver §"Backoffice extraído" más abajo.
 
 ---
 
 ## 🏛️ Backoffice extraído (en curso)
 
-Pedro está liderando la separación del área admin en una **app Next.js independiente** que vive bajo `apps/backoffice/` y arranca en puerto `:3200`. Branch: [`TV-573_init-backoffice`](https://github.com/TrainingView/frontend/tree/TV-573_init-backoffice).
+Pedro está liderando la separación del área admin en una **app Next.js independiente** que vive bajo `apps/back-office/` y arranca en puerto `:3200`. Branch: [`TV-573_init-backoffice`](https://github.com/TrainingView/frontend/tree/TV-573_init-backoffice).
 
 ### Por qué
 
@@ -365,7 +365,7 @@ npm run build:backoffice          # build admin standalone
 
 ### Conexión real al backend
 
-El backoffice se conecta al `BackofficeApi` real (HTTP `:5274`) en lugar de MSW cuando configuras `NEXT_PUBLIC_MOCK_API=false` en `apps/backoffice/.env.local`:
+El backoffice se conecta al `BackofficeApi` real (HTTP `:5274`) en lugar de MSW cuando configuras `NEXT_PUBLIC_MOCK_API=false` en `apps/back-office/.env.local`:
 
 ```env
 NEXT_PUBLIC_MOCK_API=false
@@ -390,7 +390,7 @@ Pedro va a empujar `TV-573_init-backoffice` próximamente. Su branch arrancó pr
 1. Pedro hace rebase de su branch sobre `main` (Carles le da soporte si hay conflictos)
 2. Se resuelven los conflictos en `app/(auth-admin)/` (Pedro borra, branding-v2 los tiene migrados)
 3. Merge a `main` con squash o merge commit
-4. Branding v2 del admin login (`apps/backoffice/app/admin/login/page.tsx`) **queda pendiente** — Pedro lo movió pero no lo migró visualmente
+4. Branding v2 del admin login (`apps/back-office/app/admin/login/page.tsx`) **queda pendiente** — Pedro lo movió pero no lo migró visualmente
 
 ---
 
@@ -400,18 +400,18 @@ Migración a la nueva identidad visual (lima neon `#ccff00` + Montserrat ExtraBo
 
 | Page | Status v2 | Layout |
 | --- | --- | --- |
-| `/login` | ✅ | split-hero responsive |
-| `/register` | ✅ | split-hero responsive |
-| `/register/verify` | ✅ | split-hero responsive |
-| `/register/welcome` (step 3) | ✅ | split-hero responsive |
-| `/register/sso` (callback) | ✅ | multi-phase responsive |
-| `/recovery` | ✅ | split-hero responsive |
-| `/recovery/confirm` | ✅ | split-hero responsive |
-| `/login/2fa` | ✅ | split-hero responsive |
-| `/login/2fa/recovery` | ✅ | split-hero responsive |
-| `/login/magic-link` | ✅ | split-hero responsive |
-| `/login/sso` (callback) | ✅ | centered card (transient) |
-| `/admin/login` (`apps/backoffice` :3200) | ✅ | split-hero responsive |
+| `/auth/login` | ✅ | split-hero responsive |
+| `/auth/sign-up` | ✅ | split-hero responsive |
+| `/auth/sign-up/verify` | ✅ | split-hero responsive |
+| `/auth/sign-up/welcome` (step 3) | ✅ | split-hero responsive |
+| `/auth/sign-up/sso` (callback) | ✅ | multi-phase responsive |
+| `/auth/recovery` | ✅ | split-hero responsive |
+| `/auth/recovery/confirm` | ✅ | split-hero responsive |
+| `/auth/login/2fa` | ✅ | split-hero responsive |
+| `/auth/login/2fa/recovery` | ✅ | split-hero responsive |
+| `/auth/login/magic-link` | ✅ | split-hero responsive |
+| `/auth/login/sso` (callback) | ✅ | centered card (transient) |
+| `/admin/login` (`apps/back-office` :3200) | ✅ | split-hero responsive |
 
 **🎉 12/12 pages auth migradas + 3 sub-auth admin — cierre 100% completo (auth + admin sub-flows).**
 
@@ -421,7 +421,7 @@ Adicionales migradas:
 - `/admin/login/locked` (cuenta bloqueada) — centered card con `ShieldAlert`
 - `/admin/login/recovery` (código backup) — split-hero responsive con uppercase input mono
 
-Resto del producto (`/inicio`, `/planning/*`, `/settings/*`, etc) sin migrar todavía — esperará a que Laurent entregue mockups específicos.
+Resto del producto (`/home`, `/planning/*`, `/settings/*`, etc) sin migrar todavía — esperará a que Laurent entregue mockups específicos.
 
 ### Decisiones cerradas
 
@@ -435,6 +435,8 @@ Resto del producto (`/inicio`, `/planning/*`, `/settings/*`, etc) sin migrar tod
 ## 🛣️ URL Registry schema-driven
 
 Todas las URLs del producto están declaradas en **un solo archivo TypeScript** que genera constantes tipadas, JSON para backend, sitemap y matchers de middleware. Convención: **slugs en inglés** (sin español), auth bajo **`/auth/`**, **locale prefix `always`**. Decisión y razones: ADR [`routing-002`](./docs/adrs/routing-002-url-conventions.md). Spec en handbook: [`url-routing-conventions.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/url-routing-conventions.md).
+
+**SEO (sitemap.xml + robots.txt):** qué rutas son públicas, cómo añadir una, el gate `sitemap:audit` y la directiva de mantener backend/admin ocultos en ficheros públicos → [`docs/SITEMAP.md`](./docs/SITEMAP.md).
 
 ```ts
 // lib/routes/config.ts — SoT (slugs SIEMPRE en inglés)

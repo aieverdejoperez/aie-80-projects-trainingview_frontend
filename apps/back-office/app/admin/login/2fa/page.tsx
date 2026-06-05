@@ -10,6 +10,7 @@ import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
+import { logError } from '@/lib/log-error';
 import { applyTheme, getThemeById } from '@shared/theme';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -79,7 +80,10 @@ export default function Admin2FAPage() {
     if (!challenge) return;
     if (state.kind === 'locked' || state.kind === 'submitting') return;
 
-    const parsed = Admin2FAVerifyRequestSchema.safeParse({ challenge, code: value });
+    const parsed = Admin2FAVerifyRequestSchema.safeParse({
+      challenge,
+      code: value,
+    });
     if (!parsed.success) {
       setState({ kind: 'error', message: 'Código no válido.' });
       return;
@@ -120,7 +124,7 @@ export default function Admin2FAPage() {
       setState({ kind: 'error', message: 'Código no válido.' });
       setCode('');
     } catch (err) {
-      console.error('[admin-2fa] error:', err);
+      logError('admin-2fa', err);
       setState({ kind: 'error', message: 'Error verificando código.' });
     }
   }
@@ -246,7 +250,11 @@ export default function Admin2FAPage() {
                 <Link
                   href={{
                     pathname: ADMIN_ROUTES.login.recovery(),
-                    query: { challenge, email: emailHint, continue: continueTo },
+                    query: {
+                      challenge,
+                      email: emailHint,
+                      continue: continueTo,
+                    },
                   }}
                   className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
                   data-component-id="CMP-R-admin.C002-RecoveryLink"

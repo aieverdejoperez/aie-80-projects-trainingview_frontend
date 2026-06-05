@@ -247,7 +247,11 @@ export const MOCK_KYC_ADMIN: KycAdmin = {
         orgLegalName: null,
         vatNumber: null,
       },
-      riskScore: { level: 'medium', score: 48, flags: ['Document quality low (60%)'] },
+      riskScore: {
+        level: 'medium',
+        score: 48,
+        flags: ['Document quality low (60%)'],
+      },
       documentUrls: ['https://veriff.com/sessions/vrf_8mNq2Rs/doc'],
     },
     // Professional · high risk · >72h SLA breach
@@ -320,7 +324,11 @@ export const MOCK_KYC_ADMIN: KycAdmin = {
         orgLegalName: 'DistroCoach SARL',
         vatNumber: 'FR-98765432101',
       },
-      riskScore: { level: 'medium', score: 42, flags: ['New entity <6 months old'] },
+      riskScore: {
+        level: 'medium',
+        score: 42,
+        flags: ['New entity <6 months old'],
+      },
       documentUrls: ['https://sumsub.com/applicants/sub_9hY1Mn/doc'],
     },
     // Advertiser · low · 12h

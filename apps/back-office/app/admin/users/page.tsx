@@ -11,7 +11,6 @@ import {
   type UserFilters,
 } from '@/components/admin/admin-user-filter-bar';
 import { AdminUsersTable } from '@/components/admin/admin-users-table';
-import { Icon } from '@shared/ui';
 import {
   type AdminUserListItem,
   type AdminUserListResponse,
@@ -23,6 +22,8 @@ import {
 } from '@/features/admin/api/contracts/users.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { logError } from '@/lib/log-error';
+import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -60,7 +61,7 @@ export default function AdminUsersPage() {
         });
         setResponse(data);
       } catch (err) {
-        console.error('[admin-users] error:', err);
+        logError('admin-users', err);
         setError('No se pudieron cargar los usuarios.');
       } finally {
         setLoading(false);

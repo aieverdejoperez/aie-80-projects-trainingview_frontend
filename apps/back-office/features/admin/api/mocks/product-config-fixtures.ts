@@ -16,11 +16,31 @@ export const MOCK_SIKU_CONFIG: SikuConfig = {
   globalUsageTodayTokens: 18_400_000,
   perPlanLimits: [
     { plan: 'free', dailyLimitTokens: 0, currentUsageTokens: 0 },
-    { plan: 'athlete_basic', dailyLimitTokens: 50_000, currentUsageTokens: 12_400 },
-    { plan: 'athlete_premium', dailyLimitTokens: 250_000, currentUsageTokens: 84_000 },
-    { plan: 'coach_basic', dailyLimitTokens: 100_000, currentUsageTokens: 38_000 },
-    { plan: 'coach_pro', dailyLimitTokens: 500_000, currentUsageTokens: 162_000 },
-    { plan: 'coach_elite', dailyLimitTokens: 2_000_000, currentUsageTokens: 480_000 },
+    {
+      plan: 'athlete_basic',
+      dailyLimitTokens: 50_000,
+      currentUsageTokens: 12_400,
+    },
+    {
+      plan: 'athlete_premium',
+      dailyLimitTokens: 250_000,
+      currentUsageTokens: 84_000,
+    },
+    {
+      plan: 'coach_basic',
+      dailyLimitTokens: 100_000,
+      currentUsageTokens: 38_000,
+    },
+    {
+      plan: 'coach_pro',
+      dailyLimitTokens: 500_000,
+      currentUsageTokens: 162_000,
+    },
+    {
+      plan: 'coach_elite',
+      dailyLimitTokens: 2_000_000,
+      currentUsageTokens: 480_000,
+    },
   ],
   prompts: [
     {
@@ -279,7 +299,14 @@ export const MOCK_THEMES_ADMIN: ThemeAdminEntry[] = [
 const I18N_ENTRIES: I18nEntry[] = [
   {
     key: 'common.button.save',
-    values: { es: 'Guardar', en: 'Save', fr: 'Enregistrer', it: 'Salva', pt: 'Guardar', de: null },
+    values: {
+      es: 'Guardar',
+      en: 'Save',
+      fr: 'Enregistrer',
+      it: 'Salva',
+      pt: 'Guardar',
+      de: null,
+    },
     updatedAt: '2026-04-12T10:00:00Z',
   },
   {

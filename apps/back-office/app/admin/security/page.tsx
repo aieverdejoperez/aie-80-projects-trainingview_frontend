@@ -18,8 +18,8 @@ import {
 } from '@/features/admin/api/contracts/security.contract';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@shared/utils/cn';
 import * as Tabs from '@radix-ui/react-tabs';
+import { cn } from '@shared/utils/cn';
 import { useEffect, useState } from 'react';
 
 // PAGE-R025.C06-security-panel — Bloque 18.14 PRD · 10 tabs internos.
@@ -310,7 +310,9 @@ function BreachTimeline({ status }: { status: BreachItem['status'] }) {
             </div>
             <span
               className="hidden font-mono text-[10px] uppercase tracking-[0.06em] md:block"
-              style={{ color: reached ? 'var(--color-text)' : 'var(--color-text-faint)' }}
+              style={{
+                color: reached ? 'var(--color-text)' : 'var(--color-text-faint)',
+              }}
             >
               {s.label}
             </span>

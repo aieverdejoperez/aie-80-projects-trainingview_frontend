@@ -9,7 +9,6 @@ import {
 } from '@/components/admin/admin-dashboard-blocks';
 import { AdminKpiCard } from '@/components/admin/admin-kpi-card';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@shared/ui';
 import {
   type AdminDashboardMetricsResponse,
   type AdminDashboardRange,
@@ -17,6 +16,8 @@ import {
 } from '@/features/admin/api/contracts/dashboard.contract';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
+import { logError } from '@/lib/log-error';
+import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -43,7 +44,7 @@ export default function AdminDashboardPage() {
       const data = await fetchAdminDashboardMetrics(r);
       setMetrics(data);
     } catch (err) {
-      console.error('[admin-dashboard] error:', err);
+      logError('admin-dashboard', err);
       setError('No se pudieron cargar las métricas. Reintenta en unos segundos.');
     } finally {
       setLoading(false);

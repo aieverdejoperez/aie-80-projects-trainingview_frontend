@@ -1,7 +1,6 @@
 'use client';
 
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@shared/ui';
 import {
   type AuditLogEntry,
   type AuditLogQueryRequest,
@@ -9,8 +8,10 @@ import {
   fetchAuditLog,
 } from '@/features/admin/api/contracts/audit-log.contract';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@shared/utils/cn';
+import { logError } from '@/lib/log-error';
+import { Icon } from '@shared/ui';
 import { Button } from '@shared/ui';
+import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useState } from 'react';
 
 // PAGE-R025.C05-audit-log — visor audit_log con filtros + export CSV/JSON.
@@ -38,7 +39,7 @@ export default function AdminAuditPage() {
         setNextCursor(data.nextCursor);
         setTotalCount(data.totalCount);
       } catch (err) {
-        console.error('[audit] error:', err);
+        logError('audit', err);
         setError('No se pudo cargar el audit log.');
       } finally {
         setLoading(false);
@@ -223,7 +224,12 @@ function FilterBar({
       />
       <select
         value={filters.severity ?? ''}
-        onChange={(e) => onChange({ ...filters, severity: (e.target.value || undefined) as never })}
+        onChange={(e) =>
+          onChange({
+            ...filters,
+            severity: (e.target.value || undefined) as never,
+          })
+        }
         className="h-7 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11.5px]"
         data-component-id="CMP-R025.C05-FilterSeverity"
       >

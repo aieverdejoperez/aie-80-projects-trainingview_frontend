@@ -47,7 +47,10 @@ export function AdminUserFilterBar({ filters, onChange, totalCount }: FilterBarP
   if (filters.country) activeChips.push({ key: 'country', label: `País: ${filters.country}` });
   if (filters.kyc) activeChips.push({ key: 'kyc', label: `KYC: ${filters.kyc}` });
   if (filters.twoFA !== null)
-    activeChips.push({ key: 'twoFA', label: filters.twoFA ? '2FA: ON' : '2FA: OFF' });
+    activeChips.push({
+      key: 'twoFA',
+      label: filters.twoFA ? '2FA: ON' : '2FA: OFF',
+    });
 
   return (
     <div className="flex flex-col gap-2" data-component-id="CMP-R025.C02-FilterBar">

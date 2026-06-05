@@ -15,8 +15,9 @@ import {
 } from '@/features/admin/api/contracts/moderation.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@shared/utils/cn';
+import { logError } from '@/lib/log-error';
 import { Button } from '@shared/ui';
+import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C03-moderation — Cola moderación split-screen master-detail.
@@ -54,7 +55,7 @@ export default function AdminModerationPage() {
         setSelectedId(data.items[0]!.id);
       }
     } catch (err) {
-      console.error('[moderation] error:', err);
+      logError('moderation', err);
       setError('No se pudo cargar la cola.');
     } finally {
       setLoading(false);
@@ -92,7 +93,7 @@ export default function AdminModerationPage() {
         const next = remaining[Math.min(idx, remaining.length - 1)] ?? null;
         setSelectedId(next?.id ?? null);
       } catch (err) {
-        console.error('[moderation] decide error:', err);
+        logError('moderation', err);
         setError('Error al aplicar la decisión.');
       } finally {
         setSubmitting(false);

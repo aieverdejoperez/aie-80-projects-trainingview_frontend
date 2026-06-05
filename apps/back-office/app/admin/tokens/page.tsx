@@ -485,8 +485,8 @@ function MarketplaceSection({
                   role="alert"
                 >
                   <strong className="font-mono text-[10px] uppercase tracking-[0.12em]">
-                    ⚠ {selected.openDisputes} dispute{selected.openDisputes > 1 ? 's' : ''}{' '}
-                    pendientes
+                    ⚠ {selected.openDisputes} dispute
+                    {selected.openDisputes > 1 ? 's' : ''} pendientes
                   </strong>
                   <p className="mt-1">
                     Existen disputas abiertas relacionadas con este vendedor. Revisar en{' '}

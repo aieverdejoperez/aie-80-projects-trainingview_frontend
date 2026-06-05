@@ -77,7 +77,10 @@ export const CreatePromoCodeRequestSchema = z.object({
 export type CreatePromoCodeRequest = z.infer<typeof CreatePromoCodeRequestSchema>;
 
 export async function postCreatePromoCode(body: CreatePromoCodeRequest): Promise<void> {
-  await apiClient.post('backoffice/coupons', { json: body, throwHttpErrors: false });
+  await apiClient.post('backoffice/coupons', {
+    json: body,
+    throwHttpErrors: false,
+  });
 }
 
 export async function patchPromoCodeStatus(id: string, status: 'active' | 'paused'): Promise<void> {

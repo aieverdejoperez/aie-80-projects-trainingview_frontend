@@ -17,6 +17,7 @@ import { mapBackofficeMeToAdminUser } from '@/lib/admin/backoffice-session';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
+import { logError } from '@/lib/log-error';
 import { clearAccessToken, setAccessToken } from '@shared/auth';
 import { cn } from '@shared/utils/cn';
 import { useRouter } from 'next/navigation';
@@ -36,7 +37,11 @@ interface AdminLoginFormProps {
   /** Path destino tras login exitoso. Default ADMIN_ROUTES.dashboard(). */
   continueTo?: string;
   /** Callback cuando login OK · útil para tests E2E o instrumentación. */
-  onSuccess?: (params: { challenge: string; email: string; continueTo: string }) => void;
+  onSuccess?: (params: {
+    challenge: string;
+    email: string;
+    continueTo: string;
+  }) => void;
   /** Email pre-rellenado opcional (dev helper). */
   defaultEmail?: string;
 }
@@ -145,7 +150,7 @@ export function AdminLoginForm({
       }
     } catch (err) {
       // Network error / parse error → mensaje genérico.
-      console.error('[admin-login] error:', err);
+      logError('admin-login', err);
       if (!isMockAdminApi()) {
         await backofficeLogoutRequest().catch((logoutError) => {
           console.warn('[admin-login] cleanup logout failed:', logoutError);

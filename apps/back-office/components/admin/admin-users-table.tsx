@@ -1,7 +1,7 @@
 'use client';
 
-import { Icon } from '@shared/ui';
 import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
+import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 
 // CMP-R025.C02-UsersTable — tabla densa con bulk select + row actions.

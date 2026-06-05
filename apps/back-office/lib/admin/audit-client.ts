@@ -36,8 +36,8 @@ export async function emitAudit(params: EmitAuditParams): Promise<string | null>
   };
   try {
     const response = await adminAuditEmitRequest(body);
-    if (process.env.NODE_ENV !== 'production') {
-    }
+    // M2 (TV-675, audit 2026-05-21): no se loguea response.audit_id a consola
+    // (identificador sensible de pista de auditoría). Antes había un console.info aquí.
     return response.audit_id;
   } catch (err) {
     if (process.env.NODE_ENV !== 'production') {

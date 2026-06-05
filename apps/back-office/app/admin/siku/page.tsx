@@ -2,7 +2,6 @@
 
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@shared/ui';
 import {
   type SikuConfig,
   type SikuModel,
@@ -11,6 +10,7 @@ import {
 } from '@/features/admin/api/contracts/product-config.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useEffect, useState } from 'react';
 
@@ -18,7 +18,11 @@ import { useEffect, useState } from 'react';
 
 const MODELS: Array<{ id: SikuModel; label: string; cost: string }> = [
   { id: 'claude-opus-4-7', label: 'Claude Opus 4.7', cost: '$15/$75 per Mtok' },
-  { id: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6', cost: '$3/$15 per Mtok' },
+  {
+    id: 'claude-sonnet-4-6',
+    label: 'Claude Sonnet 4.6',
+    cost: '$3/$15 per Mtok',
+  },
   { id: 'claude-haiku-4-5', label: 'Claude Haiku 4.5', cost: '$1/$5 per Mtok' },
   { id: 'gpt-5', label: 'GPT-5', cost: '$10/$30 per Mtok' },
   { id: 'gpt-5-mini', label: 'GPT-5 mini', cost: '$0.15/$0.6 per Mtok' },

@@ -47,7 +47,13 @@ function* walk(dir) {
 // ¿`@/<rest>` existe localmente en apps/back-office?
 function isLocal(rest) {
   const base = join(ROOT, rest);
-  for (const cand of [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts'), join(base, 'index.tsx')]) {
+  for (const cand of [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    join(base, 'index.ts'),
+    join(base, 'index.tsx'),
+  ]) {
     try {
       statSync(cand);
       return true;

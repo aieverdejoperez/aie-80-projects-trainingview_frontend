@@ -71,7 +71,10 @@ export async function patchKbArticle(
     status: 'draft' | 'published' | 'archived';
   }>,
 ): Promise<void> {
-  await apiClient.patch(`backoffice/kb/${id}`, { json: body, throwHttpErrors: false });
+  await apiClient.patch(`backoffice/kb/${id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
 }
 
 // ─── Tickets ────────────────────────────────────────────────────
@@ -168,5 +171,8 @@ export async function patchTicketStatus(
   id: string,
   body: { status: TicketStatus; assignedTo?: string | null },
 ): Promise<void> {
-  await apiClient.patch(`backoffice/tickets/${id}`, { json: body, throwHttpErrors: false });
+  await apiClient.patch(`backoffice/tickets/${id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
 }

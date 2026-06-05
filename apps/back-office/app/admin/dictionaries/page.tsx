@@ -1,7 +1,6 @@
 'use client';
 
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@shared/ui';
 import {
   type DictionaryEntry,
   type DictionaryType,
@@ -10,10 +9,12 @@ import {
   fetchDictionary,
 } from '@/features/admin/api/contracts/dictionaries.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
-import { cn } from '@shared/utils/cn';
-import { Button } from '@shared/ui';
 import * as Tabs from '@radix-ui/react-tabs';
+import { Icon } from '@shared/ui';
+import { Button } from '@shared/ui';
+import { cn } from '@shared/utils/cn';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
@@ -140,7 +141,7 @@ function DictionaryTable({ type }: { type: DictionaryType }) {
           size="sm"
           className="h-7 px-2.5 text-[11px]"
         >
-          <Link href={`/admin/i18n?model=${type}`}>
+          <Link href={`${ADMIN_ROUTES.i18n()}?model=${type}`}>
             <Icon name="globe" size={11} strokeWidth={2.5} />
             Traducir
           </Link>

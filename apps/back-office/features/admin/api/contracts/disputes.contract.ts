@@ -144,7 +144,10 @@ export async function disputeResolveRequest(
 ): Promise<DisputeResolveResponse> {
   const parsed = DisputeResolveRequestSchema.parse(body);
   const response = await apiClient
-    .post(`backoffice/disputes/${id}/resolve`, { json: parsed, throwHttpErrors: false })
+    .post(`backoffice/disputes/${id}/resolve`, {
+      json: parsed,
+      throwHttpErrors: false,
+    })
     .json();
   return DisputeResolveResponseSchema.parse(response);
 }

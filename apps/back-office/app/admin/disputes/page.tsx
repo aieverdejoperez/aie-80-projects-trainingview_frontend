@@ -5,7 +5,6 @@ import { AdminDisputeResolveModal } from '@/components/admin/admin-dispute-resol
 import { AdminDisputesList } from '@/components/admin/admin-disputes-list';
 import { AdminMakerCheckerModal } from '@/components/admin/admin-maker-checker-modal';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@shared/ui';
 import {
   type AdminDisputeDetail,
   type AdminDisputeListItem,
@@ -18,6 +17,8 @@ import {
 } from '@/features/admin/api/contracts/disputes.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { logError } from '@/lib/log-error';
+import { Icon } from '@shared/ui';
 import { Button } from '@shared/ui';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -49,7 +50,7 @@ export default function AdminDisputesPage() {
         setSelectedId(data.items[0]?.id ?? null);
       }
     } catch (err) {
-      console.error('[disputes] error:', err);
+      logError('disputes', err);
       setError('No se pudieron cargar las disputas.');
     } finally {
       setLoadingList(false);
@@ -70,13 +71,16 @@ export default function AdminDisputesPage() {
     fetchAdminDisputeDetail(selectedId)
       .then(setDetail)
       .catch((err) => {
-        console.error('[dispute-detail] error:', err);
+        logError('dispute-detail', err);
         setError('No se pudo cargar el detalle.');
       })
       .finally(() => setLoadingDetail(false));
   }, [selectedId]);
 
-  async function handleResolve(params: { compensationPct: number; reason: string }) {
+  async function handleResolve(params: {
+    compensationPct: number;
+    reason: string;
+  }) {
     if (!detail) return;
     const response = await disputeResolveRequest(detail.id, params);
     if (response.ok === false) {
@@ -198,7 +202,12 @@ function FilterBar({ filters, onChange, totalCount }: FilterBarProps) {
     <div className="flex flex-wrap items-center gap-3" data-component-id="CMP-R025.C04-FilterBar">
       <select
         value={filters.status ?? ''}
-        onChange={(e) => onChange({ ...filters, status: (e.target.value || undefined) as never })}
+        onChange={(e) =>
+          onChange({
+            ...filters,
+            status: (e.target.value || undefined) as never,
+          })
+        }
         className="h-7 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11.5px]"
         aria-label="Filtrar por estado"
         data-component-id="CMP-R025.C04-FilterStatus"
@@ -212,7 +221,12 @@ function FilterBar({ filters, onChange, totalCount }: FilterBarProps) {
       </select>
       <select
         value={filters.aging ?? ''}
-        onChange={(e) => onChange({ ...filters, aging: (e.target.value || undefined) as never })}
+        onChange={(e) =>
+          onChange({
+            ...filters,
+            aging: (e.target.value || undefined) as never,
+          })
+        }
         className="h-7 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11.5px]"
         aria-label="Filtrar por antigüedad"
       >

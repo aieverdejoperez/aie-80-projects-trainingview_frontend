@@ -2,7 +2,15 @@ import { ADMIN_MOCK_COOKIE, ADMIN_SESSION_COOKIE } from '@/lib/admin/cookie';
 import { ADMIN_PREFIX, ADMIN_PUBLIC_PATHS, ADMIN_ROUTES } from '@/lib/admin/routes';
 import { type NextRequest, NextResponse } from 'next/server';
 
-const ADMIN_HOSTS = ['admin.trainingview.com', 'admin.trainingview.dev'];
+// M5 (TV-678, audit 2026-05-21): allowlist de hosts donde se sirve el back-office.
+// Configurable via env ADMIN_HOSTS (CSV) para no hardcodear infraestructura. Los
+// defaults son los dominios conocidos; el enforcement de producción solo se activa
+// cuando ops define ADMIN_HOSTS explícitamente (así no rompe si el dominio real difiere).
+const ADMIN_HOSTS_ENV = process.env.ADMIN_HOSTS;
+const ADMIN_HOSTS = (ADMIN_HOSTS_ENV ?? 'admin.trainingview.com,admin.trainingview.dev')
+  .split(',')
+  .map((h) => h.trim())
+  .filter(Boolean);
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -10,6 +18,18 @@ export function middleware(request: NextRequest) {
 
   if (pathname.startsWith('/_next') || pathname.startsWith('/api') || pathname.includes('.')) {
     return NextResponse.next();
+  }
+
+  // M5: en producción, el back-office solo responde desde un host admin permitido.
+  // Boundary server-side (no UI): si el host no está en el allowlist configurado → 404.
+  // Solo enforce cuando ADMIN_HOSTS está definido en el entorno para evitar bloquear
+  // un despliegue cuyo dominio real aún no se haya añadido al allowlist.
+  if (process.env.NODE_ENV === 'production' && ADMIN_HOSTS_ENV) {
+    const hostname = host.split(':')[0];
+    const allowed = ADMIN_HOSTS.some((h) => hostname === h);
+    if (!allowed) {
+      return new NextResponse(null, { status: 404 });
+    }
   }
 
   const isAdminHost = ADMIN_HOSTS.some((h) => host === h || host.startsWith(`${h}:`));

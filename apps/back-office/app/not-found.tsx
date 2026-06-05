@@ -1,5 +1,5 @@
-import { Icon } from '@shared/ui';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
+import { Icon } from '@shared/ui';
 import Link from 'next/link';
 
 // Global 404 — shown when a route isn't implemented yet.

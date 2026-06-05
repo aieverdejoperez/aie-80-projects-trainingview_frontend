@@ -1,7 +1,7 @@
 'use client';
 
-import { Icon } from '@shared/ui';
 import type { AdminDashboardAlertSeverity } from '@/features/admin/api/contracts/dashboard.contract';
+import { Icon } from '@shared/ui';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
@@ -66,7 +66,9 @@ export function AdminAlertCard({
           {seconds !== null && (
             <span
               className="font-mono text-[10.5px] font-semibold tabular-nums"
-              style={{ color: isWarning ? 'var(--color-primary-deep)' : 'var(--color-text-muted)' }}
+              style={{
+                color: isWarning ? 'var(--color-primary-deep)' : 'var(--color-text-muted)',
+              }}
             >
               {formatCountdown(seconds)}
             </span>

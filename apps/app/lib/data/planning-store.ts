@@ -13,7 +13,7 @@ import type {
   PlanningMode,
   Session,
   Sport,
-} from '@/features/r013/api/contracts';
+} from '@/features/planning/api/contracts';
 import { addDays, differenceInDays, format, isAfter, parseISO } from 'date-fns';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';

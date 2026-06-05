@@ -1,7 +1,6 @@
 'use client';
 
 import { AdminShell } from '@/components/admin/admin-shell';
-import { Icon } from '@shared/ui';
 import {
   type FeatureFlag,
   fetchFeatureFlags,
@@ -9,6 +8,7 @@ import {
 } from '@/features/admin/api/contracts/feature-flags.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useEffect, useState } from 'react';
 

@@ -36,7 +36,10 @@ export default function AdminNotificationsPage() {
   const [tab, setTab] = useState<'events' | 'broadcasts'>('events');
   const [selectedEventCode, setSelectedEventCode] = useState<string | null>(null);
   const [selectedTemplateIdx, setSelectedTemplateIdx] = useState(0);
-  const [editing, setEditing] = useState<{ subject: string; body: string } | null>(null);
+  const [editing, setEditing] = useState<{
+    subject: string;
+    body: string;
+  } | null>(null);
 
   async function reload() {
     setLoading(true);

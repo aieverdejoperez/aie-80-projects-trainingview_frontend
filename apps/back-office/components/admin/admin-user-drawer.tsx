@@ -1,12 +1,13 @@
 'use client';
 
-import { Icon } from '@shared/ui';
 import {
   type AdminUserDetail,
   fetchAdminUserDetail,
 } from '@/features/admin/api/contracts/users.contract';
-import { cn } from '@shared/utils/cn';
+import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
+import { Icon } from '@shared/ui';
+import { cn } from '@shared/utils/cn';
 import { useEffect, useState } from 'react';
 
 // CMP-R025.C02-UserDrawer — drawer lateral 600px con tabs (Perfil · Suscripciones · Audit · Notas).
@@ -32,7 +33,7 @@ export function AdminUserDrawer({ userId, open, onOpenChange }: AdminUserDrawerP
     fetchAdminUserDetail(userId)
       .then((d) => setDetail(d))
       .catch((err) => {
-        console.error('[user-drawer] error:', err);
+        logError('user-drawer', err);
         setError('No se pudo cargar el detalle.');
       })
       .finally(() => setLoading(false));

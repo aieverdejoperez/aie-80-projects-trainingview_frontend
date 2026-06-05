@@ -47,7 +47,10 @@ export async function impersonateStartRequest(
 ): Promise<ImpersonateStartResponse> {
   const parsed = ImpersonateStartRequestSchema.parse(body);
   const response = await apiClient
-    .post('backoffice/impersonate/start', { json: parsed, throwHttpErrors: false })
+    .post('backoffice/impersonate/start', {
+      json: parsed,
+      throwHttpErrors: false,
+    })
     .json();
   return ImpersonateStartResponseSchema.parse(response);
 }

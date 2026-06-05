@@ -209,7 +209,10 @@ export default function AdminKbPage() {
                   <div className="flex items-center gap-2">
                     <span
                       className="rounded-sm px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.06em]"
-                      style={{ background: STATUS_TONE[a.status].bg, color: 'rgb(255 255 255)' }}
+                      style={{
+                        background: STATUS_TONE[a.status].bg,
+                        color: 'rgb(255 255 255)',
+                      }}
                     >
                       {STATUS_TONE[a.status].label}
                     </span>
@@ -350,7 +353,10 @@ export default function AdminKbPage() {
                         type="text"
                         value={editing.metaDescription}
                         onChange={(e) =>
-                          setEditing({ ...editing, metaDescription: e.target.value })
+                          setEditing({
+                            ...editing,
+                            metaDescription: e.target.value,
+                          })
                         }
                         maxLength={160}
                         className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] outline-none focus-visible:border-[color:var(--color-primary)]"

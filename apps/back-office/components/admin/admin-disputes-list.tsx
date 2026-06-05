@@ -67,7 +67,10 @@ export function AdminDisputesList({ items, selectedId, onSelect }: AdminDisputes
 const STATUS_TONE: Record<DisputeStatus, { label: string; color: string }> = {
   open: { label: 'Abierta', color: 'var(--color-primary)' },
   in_review: { label: 'En revisión', color: 'var(--color-accent)' },
-  pending_approval: { label: 'Pending checker', color: 'var(--color-primary-deep)' },
+  pending_approval: {
+    label: 'Pending checker',
+    color: 'var(--color-primary-deep)',
+  },
   resolved: { label: 'Resuelta', color: 'var(--color-text-muted)' },
   escalated: { label: 'Escalada', color: 'var(--color-primary-deep)' },
 };

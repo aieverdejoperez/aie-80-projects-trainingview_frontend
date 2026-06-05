@@ -20,6 +20,16 @@ function notifyAuthSessionUpdated(): void {
   window.dispatchEvent(new Event(AUTH_SESSION_UPDATED_EVENT));
 }
 
+/**
+ * Decodifica el payload de un JWT en cliente SIN verificar la firma.
+ *
+ * ⚠️ SEGURIDAD (M3, TV-676, audit 2026-05-21): el resultado es **solo informativo**
+ * (se usa para mostrar el countdown de expiración en UI). NUNCA tomes una decisión
+ * de autorización ni leas claims sensibles (`role`, `permissions`) de aquí: un cliente
+ * puede falsificar el payload trivialmente porque la firma no se valida. Cualquier dato
+ * de autorización debe venir del endpoint de sesión del backend (validado en servidor),
+ * nunca de este decode local.
+ */
 function decodeJwtPayload(token: string): Record<string, unknown> | null {
   const parts = token.split('.');
   if (parts.length < 2 || !parts[1]) return null;

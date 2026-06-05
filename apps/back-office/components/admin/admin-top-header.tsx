@@ -1,11 +1,11 @@
 'use client';
 
-import { Icon } from '@shared/ui';
 import { backofficeLogoutRequest } from '@/features/admin/api/contracts/backoffice-auth.contract';
 import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
+import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useRouter } from 'next/navigation';
 

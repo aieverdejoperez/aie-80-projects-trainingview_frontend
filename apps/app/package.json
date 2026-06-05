@@ -31,7 +31,8 @@
     "boundaries:audit:full": "node scripts/audit-boundaries.mjs --scope=all",
     "routes:gen": "node scripts/route-gen.mjs",
     "routes:gen:check": "node scripts/route-gen.mjs --check",
-    "audit:all": "npm run routes:gen:check && npm run tokens:audit && npm run boundaries:audit && npm run typecheck && npm run lint",
+    "sitemap:audit": "node scripts/sitemap-audit.mjs",
+    "audit:all": "npm run routes:gen:check && npm run sitemap:audit && npm run tokens:audit && npm run boundaries:audit && npm run typecheck && npm run lint",
     "audit:legacy": "npm run tokens:audit:full ; npm run boundaries:audit:full"
   },
   "dependencies": {
@@ -64,7 +65,6 @@
     "@biomejs/biome": "^1.9.4",
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
-    "@opennextjs/cloudflare": "^1.0.0",
     "@playwright/test": "^1.48.2",
     "@tailwindcss/postcss": "^4.0.0-beta.3",
     "@testing-library/jest-dom": "^6.6.3",
@@ -86,8 +86,7 @@
     "tailwindcss": "^4.0.0-beta.3",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
-    "vitest": "^4.1.8",
-    "wrangler": "^4.0.0"
+    "vitest": "^4.1.8"
   },
   "overrides": {
     "fast-uri": "^3.1.2",

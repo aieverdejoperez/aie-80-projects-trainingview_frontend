@@ -95,7 +95,7 @@ Product-facing web client for TrainingView. Next.js 15 App Router, TypeScript st
 | State | TanStack Query (server) · Zustand (client) · nuqs (URL) |
 | Validation | Zod + react-hook-form |
 | HTTP | ky |
-| i18n | next-intl |
+| i18n | Custom ligero (`lib/i18n/`: dictionaries + `useDict` + locale prefix `/{locale}/`). next-intl fue retirado. |
 | Mocks (dev) | MSW intercepting at the network layer |
 | Tests | Vitest (unit) · Playwright (e2e) |
 | Lint/format | Biome (`npm run lint`) |
@@ -172,24 +172,28 @@ Never duplicate business logic on the frontend that belongs in the backend. The 
 
 ## 5. Repository layout
 
+Monorepo: **`apps/app`** (esta app — producto usuario) + **`apps/back-office`** (admin, app
+Next.js independiente con su propio dominio). El área admin ya NO vive aquí; consume esta app
+solo vía `@shared/*`. Estructura de `apps/app`:
+
 ```
 app/                  Next.js App Router routes
-  (app)/              authenticated product area
-  (auth)/             login, register, recovery, magic-link, SSO, 2FA
-  (auth-admin)/       backoffice operator area
-components/           reusable UI primitives + composed components
+  (landing)/          public marketing pages (indexadas en sitemap)
+  (auth)/             /auth/* — login, sign-up, recovery, magic-link, SSO, 2FA
+  (app)/              authenticated product area (/home, planning, settings, ...)
+  (onboarding)/       onboarding flow
+  sitemap.ts robots.ts   SEO nativo Next 15 (desde el registry de rutas)
+features/<x>/         ⭐ canónico — bounded contexts (api/ + components/ + pages/)
+shared/               ⭐ canónico — design tokens, ui primitives, analytics, forms
+components/ lib/       ⏳ legacy — migrándose a features/ + shared/
 lib/
-  api/
-    client.ts         ky instance, auth header, 401 refresh hook
-    base-url.ts       NEXT_PUBLIC_API_BASE_URL resolver
-    contracts/        Zod schemas + typed call functions (the integration contract)
-    mocks/            MSW handlers + fixtures
-    queries/          TanStack Query hooks built on contracts
-  auth/               session storage, refresh-token logic
+  api/                ky client + contracts + MSW mocks + query hooks (legacy)
+  auth/               session (access token EN MEMORIA) + refresh-token logic
+  i18n/               i18n custom: locales, dictionaries, withLocale, link
+  routes/             config.ts (SSoT de URLs) → gen.ts + routes.json + sitemap.gen
   theme/              applyTheme + brand palettes
-hooks/                shared client hooks
-docs/                 engineering documents (BRAND_SYSTEM, ROUTES, etc.)
-scripts/              tokens audit, security audit, registry validator
+scripts/              audits (tokens, boundaries, sitemap), route-gen, security
+docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 ```
 
 ## 6. Engineering rules
@@ -403,5 +407,6 @@ Cada feature legacy (`auth`, `account`, `onboarding`, `admin`, `r012-siku`, `r01
 - [`docs/BRAND_SYSTEM.md`](./docs/BRAND_SYSTEM.md) — 19 brand themes, runtime switch, OKLCH rationale.
 - [`docs/THEME_TOKEN_COMPLIANCE.md`](./docs/THEME_TOKEN_COMPLIANCE.md) — what the tokens audit enforces.
 - [`docs/ROUTES.md`](./docs/ROUTES.md) — public vs protected route matrix and logout flow.
+- [`docs/SITEMAP.md`](./docs/SITEMAP.md) — criterio de inclusión en sitemap.xml/robots.txt, hreflang, el gate `sitemap:audit`, y la directiva de mantener backend/admin ocultos en ficheros públicos.
 - [`docs/SECURITY_PROTOCOL.md`](./docs/SECURITY_PROTOCOL.md) — security scanning workflow.
 - ⭐ [`docs/audits/CONTRACT_AUDIT_2026-06-03.md`](./docs/audits/CONTRACT_AUDIT_2026-06-03.md) — auditoría view/container + contratos Zod laxos + **la verdad del backend auth (`AuthSessionResponse`)** + divergencia FE↔BE en 2FA + plan de endurecimiento strict-by-default. Leer antes de tocar contratos o conectar el backend real.

@@ -7,6 +7,7 @@
 import { useEffect } from 'react';
 
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
+import { logError } from '@/lib/log-error';
 import { track } from '@shared/analytics';
 import { Button, Card, CardDescription, CardTitle, Text } from '@shared/ui';
 
@@ -19,11 +20,14 @@ export default function RootError({ error, reset }: RootErrorProps) {
   useEffect(() => {
     // Best-effort logging — adapters drain on visibilitychange/pagehide.
     if (process.env.NODE_ENV !== 'production') {
-      console.error('[tv-error-boundary]', error);
+      logError('tv-error-boundary', error);
     }
     // Reuse a generic error event id; specific call sites can emit narrower
     // events before re-throwing if needed.
-    track('auth.login.error', { reason: 'invalid_credentials', digest: error.digest });
+    track('auth.login.error', {
+      reason: 'invalid_credentials',
+      digest: error.digest,
+    });
   }, [error]);
 
   return (

@@ -116,7 +116,10 @@ export async function admin2FAVerifyRequest(
 ): Promise<Admin2FAVerifyResponse> {
   const parsed = Admin2FAVerifyRequestSchema.parse(body);
   const response = await apiClient
-    .post('backoffice/auth/2fa/verify', { json: parsed, throwHttpErrors: false })
+    .post('backoffice/auth/2fa/verify', {
+      json: parsed,
+      throwHttpErrors: false,
+    })
     .json();
   return Admin2FAVerifyResponseSchema.parse(response);
 }

@@ -11,7 +11,9 @@ import { ROUTES } from '@/lib/routes/gen';
 // Cuando el diseño se rediseña en Figma, este archivo NO se toca — solo
 // `login-view.tsx`. Parte del piloto TV-531 del refactor TV-526.
 
+import { AUTH_DICTIONARIES, type AuthDict } from '@/lib/i18n/dictionaries/auth';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useDict } from '@/lib/i18n/provider';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -42,6 +44,7 @@ export function LoginContainer() {
   const params = useSearchParams();
   const queryClient = useQueryClient();
   const track = useTrack();
+  const t = useDict(AUTH_DICTIONARIES);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -66,7 +69,7 @@ export function LoginContainer() {
     onError: (err) => {
       const code = mapErrorCode(err);
       track('auth.login.error', { reason: code });
-      setServerError(humanMessage(code, err));
+      setServerError(humanMessage(code, t));
     },
   });
 
@@ -114,32 +117,26 @@ export function LoginContainer() {
 
 function mapErrorCode(err: unknown): LoginErrorCode {
   if (!err || typeof err !== 'object') return 'generic';
-  const code = (err as { error?: string }).error;
-  if (
-    code === 'invalid_credentials' ||
-    code === 'too_many_attempts' ||
-    code === 'account_blocked'
-  ) {
-    return code;
-  }
-  if (code === 'captcha_required') return 'too_many_attempts';
+  // normalizeApiError expone `.code` (y `.kind`); algunos errores traen `.error` en el body.
+  const e = err as { code?: string; error?: string };
+  const code = e.code ?? e.error;
+  if (code === 'invalid_credentials') return 'invalid_credentials';
+  if (code === 'too_many_attempts' || code === 'captcha_required') return 'too_many_attempts';
+  if (code === 'account_blocked') return 'account_blocked';
+  // Network / desconocido (p.ej. el TypeError "Failed to fetch") → genérico traducido.
   return 'generic';
 }
 
-function humanMessage(code: LoginErrorCode, err: unknown): string {
+// Devuelve SIEMPRE un mensaje del diccionario activo (traducido por locale).
+// Nunca expone `err.message` crudo (que llega en inglés, p.ej. "Failed to fetch").
+function humanMessage(code: LoginErrorCode, t: AuthDict): string {
   switch (code) {
     case 'invalid_credentials':
-      return 'Email o contraseña incorrectos.';
+      return t.errors.invalid_credentials_body;
     case 'too_many_attempts':
-      return 'Demasiados intentos. Espera unos minutos antes de reintentar.';
     case 'account_blocked':
-      return 'Cuenta bloqueada. Contacta con soporte.';
-    case 'requires_2fa':
-      return 'Verificación 2FA requerida.';
+      return t.errors.blocked_body;
     default:
-      return (
-        (err as { message?: string })?.message ??
-        'No hemos podido iniciar sesión. Inténtalo de nuevo.'
-      );
+      return t.errors.generic_body;
   }
 }

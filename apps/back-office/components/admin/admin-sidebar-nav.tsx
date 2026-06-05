@@ -1,8 +1,8 @@
 'use client';
 
-import { Icon, type IconName } from '@shared/ui';
 import { ADMIN_NAV, ADMIN_SECTION_COLORS, type AdminNavLeaf } from '@/lib/admin/nav-config';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { Icon, type IconName } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';

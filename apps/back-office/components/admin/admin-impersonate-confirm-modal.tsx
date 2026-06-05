@@ -1,14 +1,15 @@
 'use client';
 
-import { Icon } from '@shared/ui';
 import {
   ImpersonateStartRequestSchema,
   impersonateStartRequest,
 } from '@/features/admin/api/contracts/impersonate.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useImpersonateStore } from '@/lib/admin/impersonate-store';
-import { cn } from '@shared/utils/cn';
+import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
+import { Icon } from '@shared/ui';
+import { cn } from '@shared/utils/cn';
 import { useEffect, useId, useState } from 'react';
 
 // CMP-R025-NAV-AdminImpersonateConfirmModal — modal previo a iniciar impersonate.
@@ -102,7 +103,7 @@ export function AdminImpersonateConfirmModal({
           setError('No se pudo iniciar la impersonación.');
       }
     } catch (err) {
-      console.error('[impersonate-confirm] error:', err);
+      logError('impersonate-confirm', err);
       setError('Error de red al iniciar la impersonación.');
     } finally {
       setSubmitting(false);

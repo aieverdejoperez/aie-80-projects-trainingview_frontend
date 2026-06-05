@@ -95,7 +95,13 @@ export const useImpersonateStore = create<ImpersonateState>((set, get) => ({
     if (process.env.NODE_ENV !== 'production') {
     }
     clearCookie(IMPERSONATE_COOKIE);
-    set({ active: false, target: null, scopedToken: null, expiresAt: null, reason: null });
+    set({
+      active: false,
+      target: null,
+      scopedToken: null,
+      expiresAt: null,
+      reason: null,
+    });
   },
 
   remainingSeconds() {

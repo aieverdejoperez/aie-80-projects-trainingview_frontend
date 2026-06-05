@@ -1,8 +1,9 @@
 'use client';
 
+import { logError } from '@/lib/log-error';
+import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
-import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useId, useMemo, useState } from 'react';
 
 // CMP-R025.C04-DisputeResolveModal — slider compensación 0-100% + motivo.
@@ -14,7 +15,10 @@ interface AdminDisputeResolveModalProps {
   onOpenChange: (open: boolean) => void;
   amountEur: number;
   /** Async callback con compensationPct + reason. */
-  onConfirm: (params: { compensationPct: number; reason: string }) => Promise<void>;
+  onConfirm: (params: {
+    compensationPct: number;
+    reason: string;
+  }) => Promise<void>;
 }
 
 const REASON_MIN = 20;
@@ -52,7 +56,7 @@ export function AdminDisputeResolveModal({
       await onConfirm({ compensationPct: pct, reason: reason.trim() });
       onOpenChange(false);
     } catch (err) {
-      console.error('[resolve-dispute] error:', err);
+      logError('resolve-dispute', err);
       setError('Error al lanzar la resolución.');
     } finally {
       setSubmitting(false);

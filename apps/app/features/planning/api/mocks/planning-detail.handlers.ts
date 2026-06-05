@@ -1,0 +1,30 @@
+// MSW handlers — planning DETALLE (temporada completa).
+// Doctrina API-ready: cada componente llama función tipada del contrato; MSW resuelve aquí.
+// Cubre GET/PATCH planning/:id (ver features/planning/api/contracts/planning-detail.contract.ts).
+//
+// FRONTEND-FIRST: AppApi NO expone hoy planning/:id (solo activities/* + visibility).
+// Este mock + el contrato Zod son la spec ejecutable que implementará el backend.
+
+import { http, HttpResponse } from 'msw';
+import planningDetailFx from './fixtures/planning-detail.json';
+
+const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+
+export const planningDetailHandlers = [
+  // GET planning/:id → Planning completo (temporada + macros + mesos + micros + días + sesiones)
+  // Mock transport: devuelve el fixture inyectando el id solicitado (la shape no varía).
+  http.get(`${API}/planning/:id`, ({ params }) =>
+    HttpResponse.json({ ...planningDetailFx, id: params.id }),
+  ),
+
+  // PATCH planning/:id → guarda el árbol editado y devuelve el planning resultante.
+  // Mock transport: refleja el body recibido (echo) con el id de la URL y un updated_at fresco.
+  http.patch(`${API}/planning/:id`, async ({ params, request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    return HttpResponse.json({
+      ...body,
+      id: params.id,
+      updated_at: new Date().toISOString(),
+    });
+  }),
+];

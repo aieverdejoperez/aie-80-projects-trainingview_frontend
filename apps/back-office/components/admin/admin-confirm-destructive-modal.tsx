@@ -1,8 +1,8 @@
 'use client';
 
+import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
-import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useId, useState } from 'react';
 
 // CMP-R025-NAV-AdminConfirmDestructiveModal — modal genérico para acciones irreversibles.

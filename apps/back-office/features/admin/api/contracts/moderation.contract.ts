@@ -122,7 +122,9 @@ export async function fetchModerationQueue(
   if (params.status) search.set('status', params.status);
   if (params.slaFilter) search.set('sla', params.slaFilter);
   const response = await apiClient
-    .get(`backoffice/moderation/queue?${search.toString()}`, { throwHttpErrors: false })
+    .get(`backoffice/moderation/queue?${search.toString()}`, {
+      throwHttpErrors: false,
+    })
     .json();
   return ModerationListResponseSchema.parse(response);
 }

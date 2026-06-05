@@ -1,13 +1,13 @@
-// Esquemas compartidos del feature R013 — Periodización (Macro/Meso/Micro).
+// Esquemas compartidos del feature planning — Periodización (Macro/Meso/Micro).
 //
 // Enums + modelo jerárquico (Planning → Macrocycle → Mesocycle → Microcycle →
 // Day → Session). Migrados de `lib/api/contracts/r013.contract.ts` en TV-527.
 
 import { z } from 'zod';
 
-// ─── ENUMS canónicos del feature R013 ──────────────────────────────
-// Nota: este `SportSchema` es local al feature R013 y NO coincide con el
-// de R012 SIKU. Cada feature define sus enums según su dominio.
+// ─── ENUMS canónicos del feature planning ──────────────────────────────
+// Nota: este `SportSchema` es local al feature planning y NO coincide con el
+// de SIKU. Cada feature define sus enums según su dominio.
 
 // 8 deportes canónicos R013 (alineado con --color-sport-*)
 export const SportSchema = z.enum([

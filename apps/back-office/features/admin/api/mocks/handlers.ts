@@ -50,12 +50,18 @@ function attemptKey(_req: Request, email: string): string {
   return `mock:${email.toLowerCase()}`;
 }
 
-function checkLockout(key: string): { locked: boolean; retryAfterSeconds?: number } {
+function checkLockout(key: string): {
+  locked: boolean;
+  retryAfterSeconds?: number;
+} {
   const rec = attempts.get(key);
   if (!rec) return { locked: false };
   const now = Date.now();
   if (rec.lockedUntil && rec.lockedUntil > now) {
-    return { locked: true, retryAfterSeconds: Math.ceil((rec.lockedUntil - now) / 1000) };
+    return {
+      locked: true,
+      retryAfterSeconds: Math.ceil((rec.lockedUntil - now) / 1000),
+    };
   }
   // Expired window → cleanup
   if (now - rec.windowStart > LOCKOUT_WINDOW_MS) {
@@ -116,12 +122,18 @@ function tfaAttemptKey(email: string): string {
   return `tfa:${email.toLowerCase()}`;
 }
 
-function checkTfaLockout(key: string): { locked: boolean; retryAfterSeconds?: number } {
+function checkTfaLockout(key: string): {
+  locked: boolean;
+  retryAfterSeconds?: number;
+} {
   const rec = tfaAttempts.get(key);
   if (!rec) return { locked: false };
   const now = Date.now();
   if (rec.lockedUntil && rec.lockedUntil > now) {
-    return { locked: true, retryAfterSeconds: Math.ceil((rec.lockedUntil - now) / 1000) };
+    return {
+      locked: true,
+      retryAfterSeconds: Math.ceil((rec.lockedUntil - now) / 1000),
+    };
   }
   return { locked: false };
 }
@@ -241,7 +253,10 @@ export const adminAuthHandlers = [
   // ─── API-POST-auth-admin-2fa-verify (EJ-03 · lockout 5 fallos → 24h) ──
   // Mock: code === '123456' acepta. Tras 5 fallos → two_factor_locked 24h.
   http.post(`${API}/backoffice/auth/2fa/verify`, async ({ request }) => {
-    const body = (await request.json()) as { challenge?: string; code?: string };
+    const body = (await request.json()) as {
+      challenge?: string;
+      code?: string;
+    };
     if (!body?.challenge || !body?.code) {
       return HttpResponse.json(
         { ok: false, code: 'two_factor_invalid', message: 'Código no válido.' },
@@ -290,7 +305,11 @@ export const adminAuthHandlers = [
     const user = findMockAdmin(ch.email);
     if (!user) {
       return HttpResponse.json(
-        { ok: false, code: 'invalid_credentials', message: 'Credenciales no válidas.' },
+        {
+          ok: false,
+          code: 'invalid_credentials',
+          message: 'Credenciales no válidas.',
+        },
         { status: 401 },
       );
     }
@@ -308,10 +327,17 @@ export const adminAuthHandlers = [
 
   // ─── API-POST-auth-admin-recovery (EJ-03 · contador codes restantes) ──
   http.post(`${API}/backoffice/auth/recovery`, async ({ request }) => {
-    const body = (await request.json()) as { challenge?: string; code?: string };
+    const body = (await request.json()) as {
+      challenge?: string;
+      code?: string;
+    };
     if (!body?.challenge || !body?.code || !/^[A-Z0-9]{8}$/.test(body.code)) {
       return HttpResponse.json(
-        { ok: false, code: 'recovery_invalid', message: 'Código de recuperación inválido.' },
+        {
+          ok: false,
+          code: 'recovery_invalid',
+          message: 'Código de recuperación inválido.',
+        },
         { status: 401 },
       );
     }
@@ -336,7 +362,11 @@ export const adminAuthHandlers = [
     const user = findMockAdmin(ch.email);
     if (!user) {
       return HttpResponse.json(
-        { ok: false, code: 'recovery_invalid', message: 'Código de recuperación inválido.' },
+        {
+          ok: false,
+          code: 'recovery_invalid',
+          message: 'Código de recuperación inválido.',
+        },
         { status: 401 },
       );
     }
@@ -412,7 +442,11 @@ export const adminAuthHandlers = [
         : null;
     if (!target) {
       return HttpResponse.json(
-        { ok: false, code: 'invalid_target', message: 'Usuario no encontrado.' },
+        {
+          ok: false,
+          code: 'invalid_target',
+          message: 'Usuario no encontrado.',
+        },
         { status: 404 },
       );
     }
@@ -511,7 +545,9 @@ export const adminAuthHandlers = [
 
   // ─── API-POST-admin-users-:id-suspend ─────────────────────────
   http.post(`${API}/backoffice/users/:id/suspend`, async ({ request }) => {
-    const body = (await request.json().catch(() => null)) as { reason?: string } | null;
+    const body = (await request.json().catch(() => null)) as {
+      reason?: string;
+    } | null;
     if (!body?.reason || body.reason.length < 10) {
       return HttpResponse.json({ ok: false, code: 'reason_too_short' }, { status: 400 });
     }
@@ -530,7 +566,9 @@ export const adminAuthHandlers = [
     }),
   ),
   http.post(`${API}/backoffice/users/:id/anonymize`, async ({ request }) => {
-    const body = (await request.json().catch(() => null)) as { reason?: string } | null;
+    const body = (await request.json().catch(() => null)) as {
+      reason?: string;
+    } | null;
     if (!body?.reason || body.reason.length < 10) {
       return HttpResponse.json({ ok: false, code: 'reason_too_short' }, { status: 400 });
     }
@@ -557,7 +595,9 @@ export const adminAuthHandlers = [
   // Mock: NO muta el queue array (los tests E2E necesitan estado idéntico
   // por tests). El cliente actualiza la UI optimistically con setItems().
   http.post(`${API}/backoffice/moderation/:id/decide`, async ({ request }) => {
-    const body = (await request.json().catch(() => null)) as { decision?: string } | null;
+    const body = (await request.json().catch(() => null)) as {
+      decision?: string;
+    } | null;
     if (!body?.decision) {
       return HttpResponse.json({ ok: false, code: 'invalid_decision' }, { status: 400 });
     }
@@ -585,7 +625,11 @@ export const adminAuthHandlers = [
     } | null;
     if (!body?.reason || body.reason.length < 20) {
       return HttpResponse.json(
-        { ok: false, code: 'reason_too_short', message: 'Motivo debe tener ≥20 chars.' },
+        {
+          ok: false,
+          code: 'reason_too_short',
+          message: 'Motivo debe tener ≥20 chars.',
+        },
         { status: 400 },
       );
     }
@@ -618,7 +662,11 @@ export const adminAuthHandlers = [
     const startIdx = cursor ? Number.parseInt(cursor, 10) : 0;
     const items = filtered.slice(startIdx, startIdx + limit);
     const nextCursor = startIdx + limit < filtered.length ? String(startIdx + limit) : null;
-    return HttpResponse.json({ items, nextCursor, totalCount: filtered.length });
+    return HttpResponse.json({
+      items,
+      nextCursor,
+      totalCount: filtered.length,
+    });
   }),
 
   // ─── R025.C06 Security panel (EJ-09) · 6 sub-resources ────────
@@ -700,7 +748,9 @@ export const adminAuthHandlers = [
   // ─── R025.C10 Themes admin (EJ-11) ─────────────────────────────
   http.get(`${API}/backoffice/themes`, () => HttpResponse.json(MOCK_THEMES_ADMIN)),
   http.patch(`${API}/backoffice/themes/:id`, async ({ params, request }) => {
-    const body = (await request.json().catch(() => null)) as { isActive?: boolean } | null;
+    const body = (await request.json().catch(() => null)) as {
+      isActive?: boolean;
+    } | null;
     const theme = MOCK_THEMES_ADMIN.find((t) => t.id === params.id);
     if (theme && typeof body?.isActive === 'boolean') theme.isActive = body.isActive;
     return HttpResponse.json({ ok: true });

@@ -1,7 +1,7 @@
 'use client';
 
-import { Icon } from '@shared/ui';
 import type { AdminDisputeDetail } from '@/features/admin/api/contracts/disputes.contract';
+import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 
 // CMP-R025.C04-DisputeDetail — header + parties + timeline + evidence + resolution.
@@ -78,7 +78,10 @@ export function AdminDisputeDetailView({ detail, loading }: AdminDisputeDetailPr
                   name={kindIcon(entry.kind)}
                   size={11}
                   strokeWidth={2.25}
-                  style={{ color: actorColor(entry.actor), position: 'relative' }}
+                  style={{
+                    color: actorColor(entry.actor),
+                    position: 'relative',
+                  }}
                 />
               </span>
               <div className="flex flex-col gap-0.5">

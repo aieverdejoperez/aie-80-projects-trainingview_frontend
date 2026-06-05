@@ -7,6 +7,7 @@ import {
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
+import { logError } from '@/lib/log-error';
 import { applyTheme, getThemeById } from '@shared/theme';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -55,7 +56,10 @@ export default function AdminRecoveryPage() {
 
     const parsed = AdminRecoveryRequestSchema.safeParse({ challenge, code });
     if (!parsed.success) {
-      setState({ kind: 'error', message: 'Código de recuperación inválido (debe ser 8 chars).' });
+      setState({
+        kind: 'error',
+        message: 'Código de recuperación inválido (debe ser 8 chars).',
+      });
       return;
     }
 
@@ -91,7 +95,7 @@ export default function AdminRecoveryPage() {
       }
       setState({ kind: 'error', message: 'Código de recuperación inválido.' });
     } catch (err) {
-      console.error('[admin-recovery] error:', err);
+      logError('admin-recovery', err);
       setState({ kind: 'error', message: 'Error verificando código.' });
     }
   }
@@ -257,7 +261,11 @@ export default function AdminRecoveryPage() {
                 <Link
                   href={{
                     pathname: ADMIN_ROUTES.login.twoFa(),
-                    query: { challenge, email: emailHint, continue: continueTo },
+                    query: {
+                      challenge,
+                      email: emailHint,
+                      continue: continueTo,
+                    },
                   }}
                   className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
                 >

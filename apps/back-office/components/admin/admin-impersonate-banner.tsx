@@ -1,10 +1,10 @@
 'use client';
 
-import { Icon } from '@shared/ui';
 import { impersonateEndRequest } from '@/features/admin/api/contracts/impersonate.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useImpersonateStore } from '@/lib/admin/impersonate-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
+import { Icon } from '@shared/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -117,7 +117,10 @@ export function AdminImpersonateBanner() {
             className="font-mono text-[14.5px] font-bold tabular-nums"
             style={
               isWarning
-                ? { color: 'rgb(255 255 255)', textShadow: '0 0 12px rgb(255 255 255 / 0.4)' }
+                ? {
+                    color: 'rgb(255 255 255)',
+                    textShadow: '0 0 12px rgb(255 255 255 / 0.4)',
+                  }
                 : undefined
             }
             data-component-id="CMP-R025-NAV-ImpersonateBanner-Countdown"

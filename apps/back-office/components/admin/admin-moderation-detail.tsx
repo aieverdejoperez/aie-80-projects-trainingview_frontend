@@ -1,7 +1,7 @@
 'use client';
 
-import { Icon } from '@shared/ui';
 import type { ModerationItem } from '@/features/admin/api/contracts/moderation.contract';
+import { Icon } from '@shared/ui';
 
 // CMP-R025.C03-ModerationDetail — preview detalle del item seleccionado.
 

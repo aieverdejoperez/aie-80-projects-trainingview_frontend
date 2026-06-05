@@ -67,12 +67,6 @@ export const SITEMAP_ENTRIES = [
     "changeFreq": "monthly"
   },
   {
-    "key": "landing.siku",
-    "path": "/siku",
-    "priority": 0.5,
-    "changeFreq": "monthly"
-  },
-  {
     "key": "landing.legal.terms",
     "path": "/legal/terms",
     "priority": 0.5,

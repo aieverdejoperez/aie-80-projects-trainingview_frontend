@@ -8,7 +8,10 @@ interface AdminModerationAiScoreProps {
   score: ModerationAiScore;
 }
 
-const DIMENSIONS: Array<{ key: keyof Omit<ModerationAiScore, 'explanation'>; label: string }> = [
+const DIMENSIONS: Array<{
+  key: keyof Omit<ModerationAiScore, 'explanation'>;
+  label: string;
+}> = [
   { key: 'pii', label: 'PII (datos personales)' },
   { key: 'offensive', label: 'Ofensivo' },
   { key: 'spam', label: 'Spam' },

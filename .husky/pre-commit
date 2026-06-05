@@ -1,5 +1,9 @@
 #!/usr/bin/env sh
-# Pre-commit hook — runs lint-staged on staged files (en apps/app).
-# lint-staged wires Biome (format + lint) + audits (tokens + boundaries).
+# Pre-commit hook — corre lint-staged en AMBAS apps del monorepo (TV-684).
+# lint-staged cablea Biome (format + lint + organizeImports) + audits.
+# Cada subshell aisla su cwd; lint-staged sale 0 si no hay ficheros staged
+# en esa app, asi que un commit que solo toca una app no se penaliza.
 
-cd apps/app && npx lint-staged
+set -e
+( cd apps/app && npx lint-staged )
+( cd apps/back-office && npx lint-staged )

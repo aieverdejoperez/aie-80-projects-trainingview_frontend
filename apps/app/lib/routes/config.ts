@@ -346,7 +346,9 @@ export const routesConfig = {
         cases: { path: 'cases', analytics: 'landing.cases.view', meta: { sitemap: true } },
         press: { path: 'press', analytics: 'landing.press.view', meta: { sitemap: true } },
         careers: { path: 'careers', analytics: 'landing.careers.view', meta: { sitemap: true } },
-        siku: { path: 'siku', analytics: 'landing.siku.view', meta: { sitemap: true } },
+        // sitemap:false — la página /siku aún no existe (detectado por sitemap-audit, TV-564).
+        // Listarla daría un 404 al crawler. Re-añadir meta.sitemap al crear la página.
+        siku: { path: 'siku', analytics: 'landing.siku.view' },
         legal: {
           path: 'legal',
           children: {

@@ -71,7 +71,10 @@ export async function patchSikuConfig(
     globalDailyLimitTokens: number;
   }>,
 ): Promise<void> {
-  await apiClient.patch('backoffice/siku/config', { json: body, throwHttpErrors: false });
+  await apiClient.patch('backoffice/siku/config', {
+    json: body,
+    throwHttpErrors: false,
+  });
 }
 
 // ─── Themes admin ───────────────────────────────────────────────
@@ -100,7 +103,10 @@ export async function fetchThemesAdmin(): Promise<ThemeAdminEntry[]> {
 }
 
 export async function patchTheme(id: string, body: { isActive?: boolean }): Promise<void> {
-  await apiClient.patch(`backoffice/themes/${id}`, { json: body, throwHttpErrors: false });
+  await apiClient.patch(`backoffice/themes/${id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
 }
 
 // ─── i18n editor ────────────────────────────────────────────────

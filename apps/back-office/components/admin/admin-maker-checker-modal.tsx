@@ -1,8 +1,9 @@
 'use client';
 
+import { logError } from '@/lib/log-error';
+import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
-import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useId, useState } from 'react';
 
 // CMP-R025-NAV-AdminMakerCheckerModal — modal genérico para acciones que requieren
@@ -60,10 +61,13 @@ export function AdminMakerCheckerModal({
     setSubmitting(true);
     setError(null);
     try {
-      await onConfirm({ reason: reason.trim(), evidence: evidence.trim() || undefined });
+      await onConfirm({
+        reason: reason.trim(),
+        evidence: evidence.trim() || undefined,
+      });
       onOpenChange(false);
     } catch (err) {
-      console.error('[maker-checker] error:', err);
+      logError('maker-checker', err);
       setError('Error al lanzar la acción. Reintenta.');
     } finally {
       setSubmitting(false);

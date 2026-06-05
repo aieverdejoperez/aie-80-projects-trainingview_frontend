@@ -173,6 +173,10 @@ export const authHandlers = [
         return HttpResponse.json({
           ...ssoLoginSuccess,
           requires_2fa: true,
+          // H4 (TV-673): el mock emite un challenge_token dedicado (single-use, ≥10 chars)
+          // en vez de que el FE reutilice el access token en la URL. El backend real debe
+          // poblarlo cuando requires_2fa=true (TV-679).
+          challenge_token: 'sso_2fa_challenge_mock_0123456789',
         });
       }
       const profileFixture = providerFixtures[body.provider];
