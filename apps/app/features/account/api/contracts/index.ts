@@ -5,6 +5,7 @@
 // Parte del refactor TV-526 / TV-527.
 
 export * from './profile.contract';
+export * from './profile-extras.contract';
 export * from './security.contract';
 export * from './sessions.contract';
 export * from './privacy.contract';

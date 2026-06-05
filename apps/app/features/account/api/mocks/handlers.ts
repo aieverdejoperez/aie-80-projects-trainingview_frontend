@@ -6,10 +6,12 @@
 
 import { ROUTES } from '@/lib/routes/gen';
 import { http, HttpResponse } from 'msw';
+import type { ProfileExtras, UserProfileView } from '../contracts';
 import integrationsFx from './fixtures/integrations.json';
 import notificationsFx from './fixtures/notifications.json';
 import preferencesFx from './fixtures/preferences.json';
 import privacyFx from './fixtures/privacy.json';
+import profileExtrasFx from './fixtures/profile-extras.json';
 import publicProfileFx from './fixtures/public-profile.json';
 import securityEventsFx from './fixtures/security-events.json';
 import sessionsFx from './fixtures/sessions.json';
@@ -19,7 +21,7 @@ import userProfileFx from './fixtures/user-profile.json';
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
 // ── State stateful en memoria ─────────────────────────────────────────────
-type ProfileState = typeof userProfileFx;
+type ProfileState = UserProfileView;
 type SessionsState = typeof sessionsFx;
 type PrivacyState = typeof privacyFx;
 type NotifState = typeof notificationsFx;
@@ -28,6 +30,11 @@ type SubscriptionState = typeof subscriptionFx;
 type PreferencesState = typeof preferencesFx;
 
 let profileState: ProfileState = JSON.parse(JSON.stringify(userProfileFx));
+// FE-first extras (handle/bio/city/country/locale/2fa/...): el backend aún no los expone
+// en UserProfileView → viven en GET /users/me/profile-extras hasta TV-705.
+let extrasState: ProfileExtras = JSON.parse(JSON.stringify(profileExtrasFx));
+// email vive en auth/me (no en UserProfileView); para el label otpauth del 2FA basta el dev user.
+const ACCOUNT_EMAIL = 'marti.verdejo@trainingview.es';
 let sessionsState: SessionsState = JSON.parse(JSON.stringify(sessionsFx));
 let privacyState: PrivacyState = JSON.parse(JSON.stringify(privacyFx));
 let notifState: NotifState = JSON.parse(JSON.stringify(notificationsFx));
@@ -108,20 +115,32 @@ export const accountHandlers = [
     });
   }),
 
-  // ─── API-GET / PATCH users/me/profile ──────────────────────────────────
+  // ─── GET/PATCH users/me/profile — strict UserProfileView (camelCase) ─────
   http.get(`${API}/users/me/profile`, () => HttpResponse.json(profileState)),
   http.patch(`${API}/users/me/profile`, async ({ request }) => {
-    const body = (await request.json()) as Partial<ProfileState>;
+    const body = (await request.json()) as Record<string, unknown>;
+    // Campos del backend (UserProfileView)
     profileState = {
       ...profileState,
-      ...body,
-      display_name:
-        body.first_name || body.last_name
-          ? `${body.first_name ?? profileState.first_name} ${body.last_name ?? profileState.last_name}`.trim()
-          : profileState.display_name,
+      firstName: (body.first_name as string) ?? profileState.firstName,
+      lastName: (body.last_name as string) ?? profileState.lastName,
+      timeZone: (body.timezone as string) ?? profileState.timeZone,
+      avatarUrl:
+        body.avatar_url !== undefined ? (body.avatar_url as string | null) : profileState.avatarUrl,
+    };
+    // Campos FE-first (profile-extras), pendientes de BE (TV-705)
+    extrasState = {
+      ...extrasState,
+      handle: (body.handle as string) ?? extrasState.handle,
+      bio: (body.bio as string) ?? extrasState.bio,
+      city: (body.city as string) ?? extrasState.city,
+      country: body.country !== undefined ? (body.country as string | null) : extrasState.country,
+      locale: (body.locale as string) ?? extrasState.locale,
     };
     return HttpResponse.json(profileState);
   }),
+  // ─── GET users/me/profile-extras (FE-first, TV-705) ─────────────────────
+  http.get(`${API}/users/me/profile-extras`, () => HttpResponse.json(extrasState)),
 
   // ─── API-POST-auth-change-password ─────────────────────────────────────
   http.post(`${API}/auth/change-password`, async ({ request }) => {
@@ -143,7 +162,7 @@ export const accountHandlers = [
     pendingEnrollmentId = `enroll_${Date.now().toString(36)}`;
     const secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
     const issuer = 'TrainingView';
-    const account = profileState.email;
+    const account = ACCOUNT_EMAIL;
     const uri = `otpauth://totp/${encodeURIComponent(`${issuer}:${account}`)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}`;
     // QR generado client-side en el componente. Aquí devolvemos un placeholder data-url
     // pequeño (1x1 transparente) que el componente sustituye con su renderer real.
@@ -165,7 +184,7 @@ export const accountHandlers = [
     if (!body?.code || body.code === '000000') {
       return HttpResponse.json({ error: 'invalid_code' }, { status: 400 });
     }
-    profileState = { ...profileState, two_factor_enabled: true };
+    extrasState = { ...extrasState, two_factor_enabled: true };
     pendingEnrollmentId = null;
     const recovery_codes = Array.from({ length: 10 }).map(() =>
       Math.random().toString(36).substring(2, 12).padEnd(10, '0').toUpperCase().slice(0, 10),
@@ -181,7 +200,7 @@ export const accountHandlers = [
     if (!body?.totp_code || body.totp_code === '000000') {
       return HttpResponse.json({ error: 'invalid_code' }, { status: 400 });
     }
-    profileState = { ...profileState, two_factor_enabled: false };
+    extrasState = { ...extrasState, two_factor_enabled: false };
     return HttpResponse.json({ ok: true });
   }),
 
@@ -309,13 +328,15 @@ export const accountHandlers = [
   // ─── Perfil público (R17 — /perfil/[handle]) ──────────────────────────
   http.get(`${API}/users/by-handle/:handle`, ({ params }) => {
     const handle = String(params.handle);
-    const isSelf = handle === profileState.handle;
+    const isSelf = handle === extrasState.handle;
     return HttpResponse.json({
       ...publicProfileFx,
       handle,
-      display_name: isSelf ? profileState.display_name : publicProfileFx.display_name,
-      bio: isSelf ? profileState.bio : publicProfileFx.bio,
-      avatar_url: isSelf ? profileState.avatar_url : publicProfileFx.avatar_url,
+      display_name: isSelf
+        ? `${profileState.firstName} ${profileState.lastName}`.trim()
+        : publicProfileFx.display_name,
+      bio: isSelf ? extrasState.bio : publicProfileFx.bio,
+      avatar_url: isSelf ? profileState.avatarUrl : publicProfileFx.avatar_url,
       is_self: isSelf,
     });
   }),

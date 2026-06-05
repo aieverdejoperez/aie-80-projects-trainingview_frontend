@@ -3,18 +3,46 @@
 //
 // Migrado de `lib/api/queries/me-profile.query.ts` en TV-528.
 
-import { type QueryClient, useQuery } from '@tanstack/react-query';
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { type UserProfile, getUserProfile } from '../contracts';
+import {
+  type ProfileIdentity,
+  type UserProfile,
+  composeUserProfile,
+  getUserProfile,
+} from '../contracts';
+import { getProfileExtras } from '../contracts/profile-extras.contract';
 
 export const ME_PROFILE_QUERY_KEY = ['users', 'me', 'profile'] as const;
+export const ME_PROFILE_EXTRAS_QUERY_KEY = ['users', 'me', 'profile-extras'] as const;
+// auth/me lo posee features/auth; leemos su cache por la key (sin import cross-feature, B1).
+const AUTH_ME_QUERY_KEY = ['auth', 'me'] as const;
 
+/**
+ * Perfil RICO que consume el UI, compuesto honestamente de tres fuentes:
+ * GET /users/me/profile (backend) + GET /users/me/profile-extras (FE-first) + auth/me (cache).
+ * Mantiene el shape `UserProfile` estable para no romper consumidores.
+ */
 export function useMeProfileQuery() {
-  return useQuery({
+  const queryClient = useQueryClient();
+
+  const profileQuery = useQuery({
     queryKey: ME_PROFILE_QUERY_KEY,
     queryFn: getUserProfile,
     staleTime: 60 * 1000,
   });
+  const extrasQuery = useQuery({
+    queryKey: ME_PROFILE_EXTRAS_QUERY_KEY,
+    queryFn: getProfileExtras,
+    staleTime: 60 * 1000,
+  });
+
+  const identity = queryClient.getQueryData<ProfileIdentity>(AUTH_ME_QUERY_KEY);
+  const data: UserProfile | undefined = profileQuery.data
+    ? composeUserProfile(profileQuery.data, identity, extrasQuery.data)
+    : undefined;
+
+  return { ...profileQuery, data };
 }
 
 export async function prefetchMeProfile(queryClient: QueryClient): Promise<void> {
