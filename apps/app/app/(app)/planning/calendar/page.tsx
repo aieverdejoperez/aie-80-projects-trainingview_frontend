@@ -1,9 +1,9 @@
-import { CalendarPage } from '@/components/planning/calendar/calendar-page';
+import { CalendarContainer } from '@/features/planning/calendar';
 
 export const metadata = {
   title: 'Calendario · TrainingView',
 };
 
 export default function Page() {
-  return <CalendarPage />;
+  return <CalendarContainer />;
 }
