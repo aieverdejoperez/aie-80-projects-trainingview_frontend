@@ -1,0 +1,46 @@
+FROM node:20-alpine AS base
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+
+FROM base AS deps
+COPY package.json ./
+COPY apps/app/package.json apps/app/package.json
+COPY apps/back-office/package.json apps/back-office/package.json
+RUN npm install --ignore-scripts
+
+FROM base AS builder
+ARG NODE_ENV=production
+ARG NEXT_PUBLIC_MOCK_API=false
+ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:5274/api/v1
+
+ENV NODE_ENV=${NODE_ENV}
+ENV NEXT_PUBLIC_MOCK_API=${NEXT_PUBLIC_MOCK_API}
+ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build:back-office
+
+FROM node:20-alpine AS runner
+WORKDIR /app/apps/back-office
+ENV NEXT_TELEMETRY_DISABLED=1
+ARG NODE_ENV=production
+ARG NEXT_PUBLIC_MOCK_API=false
+ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:5274/api/v1
+
+ENV NODE_ENV=${NODE_ENV}
+ENV NEXT_PUBLIC_MOCK_API=${NEXT_PUBLIC_MOCK_API}
+ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}
+ENV PORT=3200
+ENV HOSTNAME=0.0.0.0
+
+RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
+
+COPY --from=builder /app/apps/back-office/.next/standalone ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/apps/back-office/.next/static ./.next/static
+COPY --from=builder /app/apps/back-office/public ./public
+
+EXPOSE 3200
+USER nextjs
+CMD ["node", "server.js"]

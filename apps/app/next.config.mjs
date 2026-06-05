@@ -53,6 +53,7 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  output: 'standalone',
   reactStrictMode: true,
   poweredByHeader: false,
   // typedRoutes regenera tipos en cada cambio (overhead alto con 100+ rutas).
