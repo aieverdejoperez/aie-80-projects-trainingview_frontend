@@ -24,7 +24,7 @@ import type {
   Mesocycle,
   MicroFocus,
   Microcycle,
-} from '@/features/r013/api/contracts';
+} from '@/features/planning/api/contracts';
 import {
   macroColor as macroPaletteColor,
   mesoColor as mesoPaletteColor,

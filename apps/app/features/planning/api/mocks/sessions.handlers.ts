@@ -1,0 +1,78 @@
+// MSW handlers — TRAINING SESSIONS (detalle / listado / patch).
+//
+// ⚠️ FRONTEND-FIRST · GAP BACKEND ⚠️ El AppApi NO expone hoy estos endpoints
+// (sólo activities configure/schedule/calendar). Estos handlers son la spec
+// ejecutable que permite desarrollar el editor de sesiones sin backend.
+// Contrato: features/planning/api/contracts/sessions.contract.ts.
+
+import { http, HttpResponse } from 'msw';
+import sessionsFx from './fixtures/sessions.json';
+
+const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+
+type SessionFixture = (typeof sessionsFx)[number];
+
+/** Deriva la cabecera ligera (summary) a partir del detalle de la sesión. */
+function toSummary(s: SessionFixture) {
+  // Los bloques del fixture tienen forma heterogénea (algunos sin durationMin/distanceM);
+  // tratamos cada bloque como bag de campos opcionales para sumar de forma segura.
+  const blocks = s.blocks as ReadonlyArray<{ durationMin?: number; distanceM?: number }>;
+  const durationMin = blocks.reduce(
+    (acc, b) => acc + (typeof b.durationMin === 'number' ? b.durationMin : 0),
+    0,
+  );
+  const distanceM = blocks.reduce(
+    (acc, b) => acc + (typeof b.distanceM === 'number' ? b.distanceM : 0),
+    0,
+  );
+  return {
+    id: s.id,
+    athleteId: s.athleteId,
+    seasonId: s.seasonId,
+    date: s.date,
+    time: s.time,
+    sportId: s.sportId,
+    title: s.title,
+    status: s.status,
+    durationMin: durationMin || undefined,
+    distanceM: distanceM || undefined,
+    blockCount: s.blocks.length,
+  };
+}
+
+export const sessionsHandlers = [
+  // GET training-sessions → TrainingSessionSummary[] (filtros opcionales por query).
+  http.get(`${API}/training-sessions`, ({ request }) => {
+    const url = new URL(request.url);
+    const athleteId = url.searchParams.get('athleteId');
+    const seasonId = url.searchParams.get('seasonId');
+    const status = url.searchParams.get('status');
+
+    const filtered = sessionsFx.filter(
+      (s) =>
+        (!athleteId || s.athleteId === athleteId) &&
+        (!seasonId || s.seasonId === seasonId) &&
+        (!status || s.status === status),
+    );
+    return HttpResponse.json(filtered.map(toSummary));
+  }),
+
+  // GET training-sessions/:id → TrainingSession (404 si no existe).
+  http.get(`${API}/training-sessions/:id`, ({ params }) => {
+    const session = sessionsFx.find((s) => s.id === params.id);
+    if (!session) {
+      return HttpResponse.json({ message: 'Session not found' }, { status: 404 });
+    }
+    return HttpResponse.json(session);
+  }),
+
+  // PATCH training-sessions/:id → TrainingSession (merge superficial del body).
+  http.patch(`${API}/training-sessions/:id`, async ({ params, request }) => {
+    const session = sessionsFx.find((s) => s.id === params.id);
+    if (!session) {
+      return HttpResponse.json({ message: 'Session not found' }, { status: 404 });
+    }
+    const patch = (await request.json()) as Record<string, unknown>;
+    return HttpResponse.json({ ...session, ...patch, dirty: false });
+  }),
+];

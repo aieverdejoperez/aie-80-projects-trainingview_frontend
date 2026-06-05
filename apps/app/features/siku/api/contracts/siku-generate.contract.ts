@@ -1,5 +1,5 @@
 // API contract — POST /api/siku/generate
-// Genera bloques de sesión desde un prompt natural (R012 SIKU Session Editor).
+// Genera bloques de sesión desde un prompt natural (SIKU Session Editor).
 //
 // Migrado de `lib/api/contracts/r012-siku.contract.ts` en TV-527.
 

@@ -1,4 +1,4 @@
-// R012 SIKU Session Editor — fixtures + catálogos in-memory.
+// SIKU Session Editor — fixtures + catálogos in-memory.
 // Cuando el backend esté listo, esto se sustituye por respuestas tipadas del contrato.
 
 import type { AthleteOption, SeasonOption } from './calendar-types';

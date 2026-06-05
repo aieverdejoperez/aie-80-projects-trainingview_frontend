@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { Macrocycle, Mesocycle, Microcycle, Session } from '@/features/r013/api/contracts';
+import type { Macrocycle, Mesocycle, Microcycle, Session } from '@/features/planning/api/contracts';
 import { usePlanningStore } from '@/lib/data/planning-store';
 import { cn } from '@/lib/utils/cn';
 import { format, parseISO } from 'date-fns';

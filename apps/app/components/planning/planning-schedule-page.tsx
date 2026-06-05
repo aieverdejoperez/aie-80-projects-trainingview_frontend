@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { PlanningMode, Sport } from '@/features/r013/api/contracts';
+import type { PlanningMode, Sport } from '@/features/planning/api/contracts';
 import { usePlanningStore } from '@/lib/data/planning-store';
 import { cn } from '@/lib/utils/cn';
 import { format, parseISO } from 'date-fns';

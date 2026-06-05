@@ -1,4 +1,4 @@
-// R012 SIKU Session Editor — types & enums.
+// SIKU Session Editor — types & enums.
 // Modelo de sesión deportiva editable + chat IA.
 // Doctrina API-ready: cuando exista backend, los mocks se sustituyen sin tocar UI.
 

@@ -1,4 +1,4 @@
-// Esquemas compartidos del feature R012 SIKU.
+// Esquemas compartidos del feature SIKU.
 //
 // Se importan desde varios contracts del feature (generate, refine, save).
 // Migrados de `lib/api/contracts/r012-siku.contract.ts` como parte de

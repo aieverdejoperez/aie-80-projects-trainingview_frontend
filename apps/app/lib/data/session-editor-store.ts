@@ -1,6 +1,6 @@
 'use client';
 
-// R012 SIKU Session Editor — Zustand store.
+// SIKU Session Editor — Zustand store.
 // Estado en cliente: draft + chat + UI flags. La integración real con backend
 // se hace via lib/api/contracts/r012-siku.contract.ts (opcional, post-MSW).
 
