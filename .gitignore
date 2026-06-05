@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Reports locales (Lighthouse, profiling)
 tmp/
+
+# Artefacto local de la herramienta de code-review (graph.db)
+.code-review-graph/
