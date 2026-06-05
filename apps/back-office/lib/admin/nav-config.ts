@@ -102,6 +102,14 @@ export const ADMIN_NAV: AdminNavSection[] = [
         frame: 'R25.C08',
       },
       {
+        id: 'sports-catalog',
+        label: 'Modalidades',
+        route: ADMIN_ROUTES.sportsCatalog(),
+        icon: 'bookopen',
+        requires: 'dictionaries.read',
+        frame: 'R25.C20',
+      },
+      {
         id: 'siku',
         label: 'SIKU AI',
         route: ADMIN_ROUTES.siku(),

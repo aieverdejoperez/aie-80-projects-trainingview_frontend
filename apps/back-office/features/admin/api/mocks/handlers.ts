@@ -27,6 +27,14 @@ import { MOCK_KB_ADMIN, MOCK_TICKETS_ADMIN } from './kb-tickets-fixtures';
 import { filterModerationQueue } from './moderation-fixtures';
 import { MOCK_I18N, MOCK_SIKU_CONFIG, MOCK_THEMES_ADMIN } from './product-config-fixtures';
 import { MOCK_COUPONS_ADMIN, MOCK_KYC_ADMIN } from './promo-kyc-fixtures';
+import {
+  createSportsCatalogDisciplineFixture,
+  getSportsCatalogDisciplineFixture,
+  getSportsCatalogDisciplineTranslationsFixture,
+  listSportsCatalogDisciplinesFixture,
+  listSportsCatalogSportsFixture,
+  updateSportsCatalogDisciplineFixture,
+} from './sports-catalog-fixtures';
 import { MOCK_USERS_DATASET, getMockUserDetail } from './users-fixtures';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
@@ -727,6 +735,91 @@ export const adminAuthHandlers = [
   ),
   http.post(`${API}/backoffice/dictionaries/user_custom_exercises/:id/reject`, () =>
     HttpResponse.json({ ok: true }),
+  ),
+
+  // ─── TV-657 Sports catalog (sports + disciplines) ─────────────────────────
+  http.get(`${API}/backoffice/sports-catalog/sports`, () =>
+    HttpResponse.json(listSportsCatalogSportsFixture()),
+  ),
+  http.get(`${API}/backoffice/sports-catalog/disciplines`, () =>
+    HttpResponse.json(listSportsCatalogDisciplinesFixture()),
+  ),
+  http.get(`${API}/backoffice/sports-catalog/disciplines/:id`, ({ params }) => {
+    const discipline = getSportsCatalogDisciplineFixture(params.id as string);
+    if (!discipline) {
+      return HttpResponse.json({ ok: false, code: 'discipline_not_found' }, { status: 404 });
+    }
+    return HttpResponse.json(discipline);
+  }),
+  http.post(`${API}/backoffice/sports-catalog/disciplines`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      sportId?: string;
+      name?: string;
+      exerciseIds?: string[];
+    } | null;
+    if (!body?.sportId || !body?.name) {
+      return HttpResponse.json({ ok: false, code: 'invalid_body' }, { status: 400 });
+    }
+    return HttpResponse.json(
+      createSportsCatalogDisciplineFixture({
+        sportId: body.sportId,
+        name: body.name,
+        exerciseIds: body.exerciseIds,
+      }),
+      { status: 201 },
+    );
+  }),
+  http.put(`${API}/backoffice/sports-catalog/disciplines/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      sportId?: string;
+      name?: string;
+      exerciseIds?: string[];
+    } | null;
+    if (!body?.sportId || !body?.name) {
+      return HttpResponse.json({ ok: false, code: 'invalid_body' }, { status: 400 });
+    }
+    const updated = updateSportsCatalogDisciplineFixture(params.id as string, {
+      sportId: body.sportId,
+      name: body.name,
+      exerciseIds: body.exerciseIds,
+    });
+    if (!updated) {
+      return HttpResponse.json({ ok: false, code: 'discipline_not_found' }, { status: 404 });
+    }
+    return HttpResponse.json(updated);
+  }),
+  http.get(`${API}/backoffice/sports-catalog/disciplines/:id/translations`, ({ params }) => {
+    const detail = getSportsCatalogDisciplineTranslationsFixture(params.id as string);
+    if (!detail) {
+      return HttpResponse.json({ ok: false, code: 'discipline_not_found' }, { status: 404 });
+    }
+    return HttpResponse.json(detail);
+  }),
+  http.put(
+    `${API}/backoffice/sports-catalog/disciplines/:id/translations/:locale`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as {
+        name?: string;
+        sourceLocale?: string | null;
+      } | null;
+      const detail = getSportsCatalogDisciplineTranslationsFixture(params.id as string);
+      if (!detail) {
+        return HttpResponse.json({ ok: false, code: 'discipline_not_found' }, { status: 404 });
+      }
+      const translation = detail.items.find((item) => item.locale === params.locale);
+      if (translation && body?.name) {
+        translation.name = body.name;
+        translation.updatedAt = new Date().toISOString();
+      }
+      return HttpResponse.json({
+        entityType: 'discipline',
+        entityId: params.id,
+        locale: params.locale,
+        isSource: translation?.isSource ?? false,
+        name: body?.name ?? translation?.name ?? '',
+        updatedAt: translation?.updatedAt ?? new Date().toISOString(),
+      });
+    },
   ),
 
   // ─── R025.C09 SIKU config (EJ-11) ──────────────────────────────
