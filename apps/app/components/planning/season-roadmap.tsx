@@ -18,13 +18,7 @@
 // de la temporada (0 → seasonDays).
 
 import { Badge } from '@/components/ui/badge';
-import type {
-  Macrocycle,
-  MesoType,
-  Mesocycle,
-  MicroFocus,
-  Microcycle,
-} from '@/features/planning/api/contracts';
+import type { Macrocycle, MesoType, Mesocycle, MicroFocus, Microcycle } from '@/features/planning';
 import {
   macroColor as macroPaletteColor,
   mesoColor as mesoPaletteColor,

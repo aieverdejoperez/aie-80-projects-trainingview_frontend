@@ -320,6 +320,26 @@ features/<feature>/
   index.ts                          ← barrel público de la feature
 ```
 
+> ⭐ **Anidar por pantalla cuando el feature crece (>2-3 pantallas).** La estructura plana
+> de arriba vale para features de pocas pantallas (auth, account, siku, performance,
+> user-profile). Cuando un feature tiene varias pantallas distintas (p.ej. **planning** =
+> calendar / sessions / seasons / activities), cada pantalla pasa a ser un **slice vertical
+> autocontenido** dentro del feature, para que no se vuelva un caos saber qué es de qué:
+>
+> ```text
+> features/planning/
+>   calendar/   { api/{contracts,mocks,queries}, components/{view,container,view-props}, index.ts }
+>   sessions/   { ídem }
+>   seasons/    { ídem · _shared.ts vive aquí si es propio de la pantalla }
+>   activities/ { ídem }
+>   index.ts    ← barrel público: re-exporta contratos/queries de las pantallas (SIN msw)
+>   mocks.ts    ← agrega los handlers MSW de todas las pantallas (separado del barrel)
+> ```
+>
+> Regla: el barrel público del feature (`index.ts`) re-exporta solo contratos/queries; los
+> handlers MSW se agregan aparte (`mocks.ts`) para no arrastrar `msw` al bundle de componentes.
+> Los componentes consumen `@/features/planning`; el worker MSW importa de `@/features/planning/mocks`.
+
 ### Why split view from container
 
 A re-export from Figma (manual o vía Code Connect / Anima / Locofy) toca solo el `*-view.tsx`. El contract, el container, los hooks y los tests sobreviven. Sin split, cada rediseño obliga a rehacer la lógica.
