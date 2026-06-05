@@ -56,8 +56,8 @@ ENV HOSTNAME=0.0.0.0
 
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 
-COPY --from=builder /app/apps/app/.next/standalone ./
-COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/apps/app/.next/standalone/apps/app ./
+COPY --from=builder /app/apps/app/.next/standalone/node_modules ./node_modules
 COPY --from=builder /app/apps/app/.next/static ./.next/static
 COPY --from=builder /app/apps/app/public ./public
 
