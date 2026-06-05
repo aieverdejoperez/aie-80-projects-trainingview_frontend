@@ -1,9 +1,8 @@
 {
-  "completed": true,
-  "awarded_badges": [
-    { "code": "welcome", "points": 10 },
-    { "code": "profile_complete", "points": 15 },
-    { "code": "ready_to_train", "points": 25 }
-  ],
-  "redirect_to": "/inicio"
+  "onboardingType": "athlete",
+  "currentStep": 6,
+  "totalSteps": 6,
+  "isCompleted": true,
+  "isSkipped": false,
+  "responses": {}
 }

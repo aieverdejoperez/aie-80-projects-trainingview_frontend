@@ -24,7 +24,7 @@ import { SettingsCard } from './settings-shell';
 //   · Validación local front (front compara antigua + 2× nueva sin llamar back).
 //   · Force differ from current_password.
 //   · Strength meter ligero ≥3 (good) recomendado · backend real hará zxcvbn ≥60.
-//   · Tras OK → toast + sesiones-otras revocadas (devuelve `sessions_invalidated`).
+//   · Tras OK → toast + sesiones-otras revocadas (devuelve `sessionsInvalidated`).
 //   · Error 401 invalid_credentials = antigua incorrecta.
 //
 // Doctrina API-ready: contrato Zod en account.contract.ts · MSW en account-handlers.ts.
@@ -107,7 +107,7 @@ export function PasswordChangeForm() {
 
     try {
       const response = await changePasswordRequest(values);
-      setSuccess({ revoked: response.sessions_invalidated });
+      setSuccess({ revoked: response.sessionsInvalidated });
       reset({ current_password: '', new_password: '', new_password_confirm: '' });
       // Auto-ocultar el banner success tras 6s.
       setTimeout(() => setSuccess(null), 6000);

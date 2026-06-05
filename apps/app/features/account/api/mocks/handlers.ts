@@ -20,6 +20,14 @@ import userProfileFx from './fixtures/user-profile.json';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
+// Los fixtures llevan claves meta `_mock_id` / `_contract` para trazabilidad. Los
+// contratos Zod ahora son `.strict()` → hay que quitarlas antes de responder, o
+// el parse del cliente fallaría con "unrecognized key".
+function stripMeta<T extends Record<string, unknown>>(obj: T): Omit<T, '_mock_id' | '_contract'> {
+  const { _mock_id, _contract, ...rest } = obj;
+  return rest;
+}
+
 // ── State stateful en memoria ─────────────────────────────────────────────
 type ProfileState = UserProfileView;
 type SessionsState = typeof sessionsFx;
@@ -154,7 +162,7 @@ export const accountHandlers = [
     if (body.new_password.length < 8) {
       return HttpResponse.json({ error: 'password_invalid' }, { status: 400 });
     }
-    return HttpResponse.json({ ok: true, sessions_invalidated: 2 });
+    return HttpResponse.json({ ok: true, sessionsInvalidated: 2 });
   }),
 
   // ─── 2FA Enrollment / Management ───────────────────────────────────────
@@ -212,7 +220,7 @@ export const accountHandlers = [
   }),
 
   // ─── Sessions activas ──────────────────────────────────────────────────
-  http.get(`${API}/auth/sessions`, () => HttpResponse.json(sessionsState)),
+  http.get(`${API}/auth/sessions`, () => HttpResponse.json(stripMeta(sessionsState))),
   http.delete(`${API}/auth/sessions/:id`, ({ params }) => {
     const id = String(params.id);
     sessionsState = {
@@ -231,14 +239,14 @@ export const accountHandlers = [
   }),
 
   // ─── Security events ──────────────────────────────────────────────────
-  http.get(`${API}/auth/security-events`, () => HttpResponse.json(securityEventsFx)),
+  http.get(`${API}/auth/security-events`, () => HttpResponse.json(stripMeta(securityEventsFx))),
 
   // ─── Privacidad ───────────────────────────────────────────────────────
-  http.get(`${API}/users/me/privacy`, () => HttpResponse.json(privacyState)),
+  http.get(`${API}/users/me/privacy`, () => HttpResponse.json(stripMeta(privacyState))),
   http.patch(`${API}/users/me/privacy`, async ({ request }) => {
     const body = (await request.json()) as Partial<PrivacyState>;
     privacyState = { ...privacyState, ...body };
-    return HttpResponse.json(privacyState);
+    return HttpResponse.json(stripMeta(privacyState));
   }),
 
   // ─── Data export (RGPD Art.20) ────────────────────────────────────────
@@ -270,15 +278,15 @@ export const accountHandlers = [
   }),
 
   // ─── Notificaciones ───────────────────────────────────────────────────
-  http.get(`${API}/users/me/notifications`, () => HttpResponse.json(notifState)),
+  http.get(`${API}/users/me/notifications`, () => HttpResponse.json(stripMeta(notifState))),
   http.patch(`${API}/users/me/notifications`, async ({ request }) => {
     const body = (await request.json()) as Partial<NotifState>;
     notifState = { ...notifState, ...body };
-    return HttpResponse.json(notifState);
+    return HttpResponse.json(stripMeta(notifState));
   }),
 
   // ─── Integraciones ────────────────────────────────────────────────────
-  http.get(`${API}/users/me/integrations`, () => HttpResponse.json(integrationsState)),
+  http.get(`${API}/users/me/integrations`, () => HttpResponse.json(stripMeta(integrationsState))),
   http.delete(`${API}/users/me/integrations/:provider`, ({ params }) => {
     const provider = String(params.provider);
     integrationsState = {
@@ -301,7 +309,7 @@ export const accountHandlers = [
   }),
 
   // ─── Suscripción ──────────────────────────────────────────────────────
-  http.get(`${API}/users/me/subscription`, () => HttpResponse.json(subscriptionState)),
+  http.get(`${API}/users/me/subscription`, () => HttpResponse.json(stripMeta(subscriptionState))),
   http.post(`${API}/users/me/subscription/pause`, () => {
     subscriptionState = {
       ...subscriptionState,
@@ -318,11 +326,11 @@ export const accountHandlers = [
   }),
 
   // ─── Preferencias ─────────────────────────────────────────────────────
-  http.get(`${API}/users/me/preferences`, () => HttpResponse.json(preferencesState)),
+  http.get(`${API}/users/me/preferences`, () => HttpResponse.json(stripMeta(preferencesState))),
   http.patch(`${API}/users/me/preferences`, async ({ request }) => {
     const body = (await request.json()) as Partial<PreferencesState>;
     preferencesState = { ...preferencesState, ...body };
-    return HttpResponse.json(preferencesState);
+    return HttpResponse.json(stripMeta(preferencesState));
   }),
 
   // ─── Perfil público (R17 — /perfil/[handle]) ──────────────────────────
@@ -330,7 +338,7 @@ export const accountHandlers = [
     const handle = String(params.handle);
     const isSelf = handle === extrasState.handle;
     return HttpResponse.json({
-      ...publicProfileFx,
+      ...stripMeta(publicProfileFx),
       handle,
       display_name: isSelf
         ? `${profileState.firstName} ${profileState.lastName}`.trim()

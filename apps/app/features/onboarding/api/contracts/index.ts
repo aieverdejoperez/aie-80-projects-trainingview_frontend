@@ -8,4 +8,5 @@ export * from './save-step.contract';
 export * from './skip-all.contract';
 export * from './skip-step.contract';
 export * from './complete.contract';
+export * from './complete-extras.contract';
 export * from './integration-oauth-start.contract';

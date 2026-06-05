@@ -1,6 +1,8 @@
 {
-  "saved": true,
-  "step": "perfil",
-  "next_step": "deportes",
-  "awarded_badges": []
+  "onboardingType": "athlete",
+  "currentStep": 2,
+  "totalSteps": 6,
+  "isCompleted": false,
+  "isSkipped": false,
+  "responses": {}
 }

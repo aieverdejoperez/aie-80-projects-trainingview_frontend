@@ -36,21 +36,20 @@ export const onboardingHandlers = [
   http.get(`${API}/onboarding/progress`, () => HttpResponse.json(onboardingProgressEmpty)),
 
   // ─── API-PUT-onboarding-step/:step ───────────────────────────────────
+  // Devuelve OnboardingProgressView (camelCase), igual que el backend real.
   http.put(`${API}/onboarding/step/:step`, ({ params }) => {
     const step = String(params.step);
-    const next: Record<string, string | null> = {
-      perfil: 'deportes',
-      deportes: 'nivel',
-      nivel: 'objetivos',
-      objetivos: 'preferencias',
-      preferencias: null,
+    const stepNumber: Record<string, number> = {
+      bienvenida: 1,
+      perfil: 2,
+      deportes: 3,
+      nivel: 4,
+      objetivos: 5,
+      preferencias: 6,
     };
-    const badges = step === 'perfil' ? [{ code: 'profile_complete', points: 15 }] : [];
     return HttpResponse.json({
       ...onboardingSaveStep,
-      step,
-      next_step: next[step] ?? null,
-      awarded_badges: badges,
+      currentStep: stepNumber[step] ?? onboardingSaveStep.currentStep,
     });
   }),
 
