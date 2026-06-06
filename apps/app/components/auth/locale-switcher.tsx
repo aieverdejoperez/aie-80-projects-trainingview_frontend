@@ -17,7 +17,7 @@ export function LocaleSwitcher() {
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-surface)] px-3 text-[13px] font-medium text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-surface)] px-3 text-sm font-medium text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
           aria-label={t.topbar.locale_label}
           data-component-id="CMP-AUTH-LocaleSwitcher"
         >
@@ -39,13 +39,13 @@ export function LocaleSwitcher() {
             return (
               <DropdownMenu.Item
                 key={code}
-                className="flex cursor-pointer items-center justify-between rounded-[var(--radius-sm)] px-2.5 py-1.5 text-[13px] text-[color:var(--color-text-strong)] outline-none data-[highlighted]:bg-[color:var(--color-surface-muted)]"
+                className="flex cursor-pointer items-center justify-between rounded-[var(--radius-sm)] px-2.5 py-1.5 text-sm text-[color:var(--color-text-strong)] outline-none data-[highlighted]:bg-[color:var(--color-surface-muted)]"
                 onSelect={() => setLocale(code as Locale)}
               >
                 <span className="flex items-center gap-2">
                   <span aria-hidden="true">{meta.flag}</span>
                   {meta.native}
-                  <span className="text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+                  <span className="text-2xs uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
                     {meta.code}
                   </span>
                 </span>

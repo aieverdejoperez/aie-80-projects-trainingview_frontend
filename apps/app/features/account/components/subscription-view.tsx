@@ -94,7 +94,7 @@ export function SubscriptionView({
           <Spinner size="lg" aria-label="Cargando suscripción" />
         </div>
       ) : error || !subscription ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No se pudo cargar tu suscripción. Reintenta en unos segundos.
         </div>
       ) : (
@@ -138,7 +138,7 @@ export function SubscriptionView({
               Facturas
             </Text>
             {invoices.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-8 text-center text-[13px] text-[color:var(--color-text-muted)]">
+              <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-8 text-center text-sm text-[color:var(--color-text-muted)]">
                 Todavía no tienes facturas.
               </div>
             ) : (

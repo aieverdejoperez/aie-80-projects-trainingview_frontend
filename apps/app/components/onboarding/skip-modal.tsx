@@ -66,16 +66,16 @@ export function SkipModal({ open, onOpenChange }: SkipModalProps) {
               />
             </span>
             <div className="flex flex-col gap-1">
-              <Dialog.Title className="font-[family-name:var(--font-display)] text-[19px] font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+              <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
                 {t.skip_modal.title}
               </Dialog.Title>
-              <Dialog.Description className="text-[13.5px] leading-[1.5] text-[color:var(--color-text-muted)]">
+              <Dialog.Description className="text-sm leading-[1.5] text-[color:var(--color-text-muted)]">
                 {t.skip_modal.body}
               </Dialog.Description>
             </div>
           </div>
 
-          <p className="mb-5 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] leading-[1.45] text-[color:var(--color-text-muted)]">
+          <p className="mb-5 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-xs leading-[1.45] text-[color:var(--color-text-muted)]">
             {t.skip_modal.reminder_note}
           </p>
 
@@ -83,7 +83,7 @@ export function SkipModal({ open, onOpenChange }: SkipModalProps) {
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="inline-flex h-10 items-center rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-[13.5px] font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+                className="inline-flex h-10 items-center rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-sm font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
               >
                 {t.skip_modal.cancel}
               </button>
@@ -92,7 +92,7 @@ export function SkipModal({ open, onOpenChange }: SkipModalProps) {
               type="button"
               onClick={handleConfirm}
               disabled={submitting}
-              className="inline-flex h-10 items-center rounded-[var(--radius-md)] bg-[color:var(--color-warn)] px-4 text-[13.5px] font-semibold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-warn)] disabled:opacity-60"
+              className="inline-flex h-10 items-center rounded-[var(--radius-md)] bg-[color:var(--color-warn)] px-4 text-sm font-semibold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-warn)] disabled:opacity-60"
             >
               {submitting ? t.shell.saving : t.skip_modal.confirm}
             </button>

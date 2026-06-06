@@ -174,12 +174,12 @@ export function LoginSplit() {
 
         <div className="flex items-center gap-4">
           <LocaleSwitcher />
-          <span className="hidden text-[13px] text-[color:var(--color-text-muted)] sm:inline">
+          <span className="hidden text-sm text-[color:var(--color-text-muted)] sm:inline">
             {t.topbar.no_account}
           </span>
           <Link
             href={ROUTES.auth.signUp()}
-            className="text-[14px] font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
+            className="text-base font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
             data-component-id="CMP-R002.C001-AUTH-RegisterLink-top"
           >
             {t.topbar.register_cta}
@@ -210,20 +210,20 @@ export function LoginSplit() {
 
           <div className="relative tv-hero-entrance">
             <Logo variant="horizontal" tone="inverse" size={48} className="mb-4" />
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65">
+            <p className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-white/65">
               {t.brand_panel.eyebrow}
             </p>
           </div>
 
           <div className="relative max-w-[576px] tv-fade-up tv-stagger-2">
-            <h2 className="font-[family-name:var(--font-display)] text-[40px] font-bold leading-[1.05] tracking-[-0.02em] text-white">
+            <h2 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.05] tracking-[-0.02em] text-white">
               {t.brand_panel.headline_a}
               <br />
               {t.brand_panel.headline_b}
               <br />
               {t.brand_panel.headline_c}
             </h2>
-            <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-white/85">
+            <p className="mt-5 max-w-[520px] text-md leading-relaxed text-white/85">
               {t.brand_panel.subhead}
             </p>
 
@@ -244,7 +244,7 @@ export function LoginSplit() {
                   >
                     <Check size={12} strokeWidth={3} className="text-white" />
                   </span>
-                  <span className="text-[14px] font-medium text-white/90">{label}</span>
+                  <span className="text-base font-medium text-white/90">{label}</span>
                 </li>
               ))}
             </ul>
@@ -262,10 +262,10 @@ export function LoginSplit() {
             data-figma-frame="R002.C001"
           >
             <div className="mb-6 flex flex-col gap-1">
-              <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+              <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
                 {t.card.title}
               </h1>
-              <p className="text-[14px] text-[color:var(--color-text-muted)]">{t.card.subtitle}</p>
+              <p className="text-base text-[color:var(--color-text-muted)]">{t.card.subtitle}</p>
             </div>
 
             {/* INTENT TABS — RN-A-000: NO cambia flujo, persiste users.initial_intent.
@@ -286,7 +286,7 @@ export function LoginSplit() {
                     aria-selected={active}
                     onClick={() => setIntent(value)}
                     className={cn(
-                      'flex h-10 flex-1 items-center justify-center rounded-[var(--radius-sm)] text-[13px] transition',
+                      'flex h-10 flex-1 items-center justify-center rounded-[var(--radius-sm)] text-sm transition',
                       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                       active
                         ? 'bg-[color:var(--color-surface)] font-bold text-[color:var(--color-primary)] shadow-[var(--shadow-sm)]'
@@ -337,7 +337,7 @@ export function LoginSplit() {
             {/* DIVIDER */}
             <div className="my-5 flex items-center gap-3">
               <span className="h-px flex-1 bg-[color:var(--color-border)]" aria-hidden="true" />
-              <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+              <span className="text-xs font-medium uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
                 {t.card.divider}
               </span>
               <span className="h-px flex-1 bg-[color:var(--color-border)]" aria-hidden="true" />
@@ -353,7 +353,7 @@ export function LoginSplit() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="email"
-                  className="text-[12px] font-semibold text-[color:var(--color-text)]"
+                  className="text-xs font-semibold text-[color:var(--color-text)]"
                 >
                   {t.card.email_label}
                 </label>
@@ -371,7 +371,7 @@ export function LoginSplit() {
                     aria-invalid={!!errors.email || undefined}
                     aria-describedby={errors.email ? 'email-error' : undefined}
                     className={cn(
-                      'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pl-10 pr-3.5 text-[15px] outline-none transition',
+                      'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pl-10 pr-3.5 text-md outline-none transition',
                       'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
                       errors.email &&
                         'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)] focus:ring-[color-mix(in_oklch,var(--color-danger)_20%,transparent)]',
@@ -384,7 +384,7 @@ export function LoginSplit() {
                   <span
                     id="email-error"
                     role="alert"
-                    className="text-[11px] font-medium text-[color:var(--color-danger)]"
+                    className="text-2xs font-medium text-[color:var(--color-danger)]"
                   >
                     {t.card.email_invalid}
                   </span>
@@ -395,7 +395,7 @@ export function LoginSplit() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="password"
-                  className="text-[12px] font-semibold text-[color:var(--color-text)]"
+                  className="text-xs font-semibold text-[color:var(--color-text)]"
                 >
                   {t.card.password_label}
                 </label>
@@ -414,7 +414,7 @@ export function LoginSplit() {
                   <span
                     id="password-error"
                     role="alert"
-                    className="text-[11px] font-medium text-[color:var(--color-danger)]"
+                    className="text-2xs font-medium text-[color:var(--color-danger)]"
                   >
                     {t.card.password_required}
                   </span>
@@ -426,7 +426,7 @@ export function LoginSplit() {
                 <Checkbox label={t.card.remember} {...register('remember')} />
                 <Link
                   href={ROUTES.auth.recovery()}
-                  className="text-[13px] font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
+                  className="text-sm font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
                   data-component-id="CMP-R002.C001-AUTH-ForgotLink"
                 >
                   {t.card.forgot}
@@ -438,7 +438,7 @@ export function LoginSplit() {
                 type="submit"
                 disabled={submitting}
                 className={cn(
-                  'mt-2 inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[15px] font-semibold text-white transition',
+                  'mt-2 inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-md font-semibold text-white transition',
                   'shadow-[var(--shadow-cta)] hover:bg-[color:var(--color-primary-deep)] hover:-translate-y-px active:translate-y-0',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                   'disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0',
@@ -449,7 +449,7 @@ export function LoginSplit() {
               </button>
 
               {/* FOOTER LINKS */}
-              <p className="mt-1 text-center text-[13px] text-[color:var(--color-text-muted)]">
+              <p className="mt-1 text-center text-sm text-[color:var(--color-text-muted)]">
                 {t.card.no_account_q}{' '}
                 <Link
                   href={ROUTES.auth.signUp()}
@@ -459,7 +459,7 @@ export function LoginSplit() {
                   {t.card.register_link}
                 </Link>
               </p>
-              <p className="text-center text-[12px] text-[color:var(--color-text-faint)]">
+              <p className="text-center text-xs text-[color:var(--color-text-faint)]">
                 {t.card.magic_link_q}{' '}
                 <Link
                   href={ROUTES.auth.login.magicLink()}

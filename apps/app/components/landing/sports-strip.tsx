@@ -22,7 +22,7 @@ export function SportsStrip() {
       data-figma-node="8458:137"
       aria-label="Deportes soportados"
     >
-      <h2 className="h-[36px] w-[1280px] text-center font-[family-name:var(--font-display)] text-[28px] font-bold text-[var(--color-primary)]">
+      <h2 className="h-[36px] w-[1280px] text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
         8 deportes soportados al lanzamiento
       </h2>
       <ul className="flex h-[72px] w-[1280px] items-center justify-center gap-[24px]">
@@ -31,10 +31,10 @@ export function SportsStrip() {
             key={s.name}
             className="flex h-[72px] w-[140px] flex-col items-center gap-[6px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg)] pt-[12px]"
           >
-            <span className="text-[24px]" aria-hidden="true">
+            <span className="text-2xl" aria-hidden="true">
               {s.emoji}
             </span>
-            <span className="text-[12px] font-semibold text-[var(--color-primary)]">{s.name}</span>
+            <span className="text-xs font-semibold text-[var(--color-primary)]">{s.name}</span>
           </li>
         ))}
       </ul>

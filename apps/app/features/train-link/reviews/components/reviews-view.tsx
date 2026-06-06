@@ -22,10 +22,10 @@ export function ReviewsView({ reviews, loading, error, creating, onCreate }: Rev
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+            <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
               Train-Link
             </span>
-            <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
+            <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
               R040
             </span>
           </div>
@@ -71,7 +71,7 @@ function ReviewItem({ review }: { review: Review }) {
     <Card>
       <CardBody className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
-          <Text as="span" weight="semibold" truncate className="text-[14px]">
+          <Text as="span" weight="semibold" truncate className="text-base">
             {review.athleteName}
           </Text>
           <Text as="span" size="xs" tone="faint" className="shrink-0">
@@ -110,7 +110,7 @@ function Stars({ rating }: { rating: number }) {
 
 function EmptyBox({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+    <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
       {children}
     </div>
   );

@@ -69,7 +69,7 @@ function Pill({ label, value, ariaLabel, className, children, disabled }: PillPr
         aria-label={ariaLabel}
         disabled={disabled}
         className={cn(
-          'group flex h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-medium text-[color:var(--color-text)]',
+          'group flex h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-xs font-medium text-[color:var(--color-text)]',
           'transition-[border-color,background-color,box-shadow] duration-150 outline-none',
           'hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)]',
           'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
@@ -79,10 +79,10 @@ function Pill({ label, value, ariaLabel, className, children, disabled }: PillPr
         )}
       >
         <span className="flex min-w-0 flex-col items-start truncate text-left">
-          <span className="text-[9.5px] font-semibold uppercase tracking-[0.08em] leading-tight text-[color:var(--color-text-muted)]">
+          <span className="text-3xs font-semibold uppercase tracking-[0.08em] leading-tight text-[color:var(--color-text-muted)]">
             {label}
           </span>
-          <span className="max-w-full truncate text-[13px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+          <span className="max-w-full truncate text-sm font-semibold leading-tight text-[color:var(--color-text-strong)]">
             {value}
           </span>
         </span>
@@ -118,7 +118,7 @@ function Item({ selected, onSelect, primary, secondary, swatch }: ItemProps) {
       type="button"
       onClick={onSelect}
       className={cn(
-        'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[13px] outline-none transition-colors',
+        'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-sm outline-none transition-colors',
         selected
           ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
           : 'hover:bg-[color:var(--color-surface-muted)]',
@@ -138,7 +138,7 @@ function Item({ selected, onSelect, primary, secondary, swatch }: ItemProps) {
       <span className="flex flex-1 flex-col leading-tight">
         <span className="font-medium">{primary}</span>
         {secondary && (
-          <span className="text-[11px] text-[color:var(--color-text-muted)]">{secondary}</span>
+          <span className="text-2xs text-[color:var(--color-text-muted)]">{secondary}</span>
         )}
       </span>
     </button>

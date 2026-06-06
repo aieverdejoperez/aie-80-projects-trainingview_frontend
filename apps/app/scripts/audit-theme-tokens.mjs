@@ -95,6 +95,15 @@ const RULES = [
     message:
       'Radius literal 12px. Usa `rounded-[var(--radius-lg)]` para respetar Editorial 0px / Track 6px.',
   },
+  {
+    id: 'tv-no-arbitrary-text-size',
+    severity: 'WARNING',
+    // Tamaño de fuente literal `text-[14.5px]` — se salta la escala tipográfica y rompe el
+    // reskin v2 por token-swap. Migrado en bloque vía scripts/codemod-typescale.mjs.
+    pattern: /\btext-\[\d+(?:\.\d+)?px\]/g,
+    message:
+      'Tamaño de fuente literal. Usa la escala tipográfica (text-3xs … text-7xl; tokens --text-* en app/globals.css). Codemod: scripts/codemod-typescale.mjs.',
+  },
 ];
 
 // ─────────────── WHITELIST ───────────────

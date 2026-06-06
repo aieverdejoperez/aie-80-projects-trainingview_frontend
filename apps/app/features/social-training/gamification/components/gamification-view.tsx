@@ -26,17 +26,17 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
     >
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
             Social Training
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
             R027
           </span>
         </div>
-        <h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           Gamificación
         </h2>
-        <p className="text-[14px] text-[color:var(--color-text-muted)]">
+        <p className="text-base text-[color:var(--color-text-muted)]">
           Tu nivel, experiencia, insignias y racha de entrenamiento.
         </p>
       </header>
@@ -44,11 +44,11 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
       {loading ? (
         <GamificationSkeleton />
       ) : error ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No se pudo cargar tu progreso. Reintenta en unos segundos.
         </div>
       ) : !summary ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           Aún no hay datos de gamificación.
         </div>
       ) : (
@@ -61,10 +61,10 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
                   <Icon name="zap" size={20} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[14.5px] font-semibold text-[color:var(--color-text)]">
+                  <div className="text-base font-semibold text-[color:var(--color-text)]">
                     Nivel {summary.level}
                   </div>
-                  <div className="mt-0.5 text-[12.5px] text-[color:var(--color-text-muted)]">
+                  <div className="mt-0.5 text-xs text-[color:var(--color-text-muted)]">
                     {summary.xp} XP · faltan {summary.xpToNext} XP para el nivel {summary.level + 1}
                   </div>
                 </div>
@@ -94,10 +94,10 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
                   <Icon name="trending" size={20} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-[20px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+                  <div className="text-xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
                     {summary.streakDays}
                   </div>
-                  <div className="text-[12.5px] text-[color:var(--color-text-muted)]">
+                  <div className="text-xs text-[color:var(--color-text-muted)]">
                     {summary.streakDays === 1 ? 'día de racha' : 'días de racha'}
                   </div>
                 </div>
@@ -109,10 +109,10 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
                   <Icon name="trophy" size={20} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-[20px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+                  <div className="text-xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
                     {typeof summary.rank === 'number' ? `#${summary.rank}` : '—'}
                   </div>
-                  <div className="text-[12.5px] text-[color:var(--color-text-muted)]">
+                  <div className="text-xs text-[color:var(--color-text-muted)]">
                     posición en el ranking
                   </div>
                 </div>
@@ -123,11 +123,11 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
           {/* Insignias */}
           <Card>
             <CardBody className="gap-3">
-              <div className="text-[13px] font-semibold uppercase tracking-[0.04em] text-[color:var(--color-text-muted)]">
+              <div className="text-sm font-semibold uppercase tracking-[0.04em] text-[color:var(--color-text-muted)]">
                 Insignias
               </div>
               {summary.badges.length === 0 ? (
-                <div className="text-[13px] text-[color:var(--color-text-muted)]">
+                <div className="text-sm text-[color:var(--color-text-muted)]">
                   Todavía no has ganado insignias.
                 </div>
               ) : (
@@ -148,7 +148,7 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
                         >
                           <Icon name={earned ? 'star' : 'shield'} size={18} />
                         </span>
-                        <span className="line-clamp-2 text-[12px] font-medium text-[color:var(--color-text)]">
+                        <span className="line-clamp-2 text-xs font-medium text-[color:var(--color-text)]">
                           {badge.name}
                         </span>
                         {earned ? (

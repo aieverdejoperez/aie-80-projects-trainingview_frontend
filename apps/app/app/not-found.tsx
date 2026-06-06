@@ -16,18 +16,18 @@ export default function NotFound() {
           <Icon name="square" size={24} />
         </div>
 
-        <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+        <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
           Sección en desarrollo
         </span>
 
         <h1
-          className="mt-3 font-[family-name:var(--font-display)] text-[44px] font-bold leading-[1.05] tracking-[-0.02em] text-[color:var(--color-text-strong)]"
+          className="mt-3 font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.05] tracking-[-0.02em] text-[color:var(--color-text-strong)]"
           style={{ textTransform: 'var(--display-transform)' as 'none' }}
         >
           Esta página todavía no existe
         </h1>
 
-        <p className="mx-auto mt-4 max-w-[440px] text-[15px] leading-[1.6] text-[color:var(--color-text-muted)]">
+        <p className="mx-auto mt-4 max-w-[440px] text-md leading-[1.6] text-[color:var(--color-text-muted)]">
           La ruta forma parte del inventario TrainingView (R001-R071) pero aún no está implementada
           en el frontend. Llegará en próximas fases del sprint.
         </p>
@@ -35,22 +35,22 @@ export default function NotFound() {
         <div className="mt-8 flex items-center justify-center gap-3">
           <Link
             href={ROUTES.app.home()}
-            className="inline-flex h-11 items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-5 text-[14px] font-semibold text-white shadow-[var(--shadow-cta)] transition hover:bg-[color:var(--color-primary-deep)]"
+            className="inline-flex h-11 items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-5 text-base font-semibold text-white shadow-[var(--shadow-cta)] transition hover:bg-[color:var(--color-primary-deep)]"
           >
             <Icon name="home" size={16} />
             Ir al Inicio
           </Link>
           <Link
             href="/"
-            className="inline-flex h-11 items-center gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 text-[14px] font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)]"
+            className="inline-flex h-11 items-center gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 text-base font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)]"
           >
             Volver a Landing
           </Link>
         </div>
 
-        <p className="mt-10 text-[12px] text-[color:var(--color-text-faint)]">
+        <p className="mt-10 text-xs text-[color:var(--color-text-faint)]">
           ¿Buscabas algo concreto? Pulsa{' '}
-          <kbd className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 font-mono text-[11px]">
+          <kbd className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 font-mono text-2xs">
             ⌘K
           </kbd>{' '}
           para abrir el buscador global.

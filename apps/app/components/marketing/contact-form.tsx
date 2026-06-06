@@ -82,13 +82,13 @@ export function ContactForm() {
         data-component-id="CMP-R001.C005-LND-ContactFormSuccess"
         role="status"
       >
-        <span className="flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[var(--color-training)]/15 text-[24px] text-[var(--color-training)]">
+        <span className="flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[var(--color-training)]/15 text-2xl text-[var(--color-training)]">
           ✓
         </span>
-        <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold text-[var(--color-primary)]">
+        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
           Mensaje enviado
         </h2>
-        <p className="text-[14px] leading-[1.55] text-[var(--color-text)]">
+        <p className="text-base leading-[1.55] text-[var(--color-text)]">
           Hemos recibido tu mensaje. Te responderemos en menos de 24h laborables. Te llegará una
           confirmación a {state.email}.
         </p>
@@ -99,7 +99,7 @@ export function ContactForm() {
             setErrors({});
             setStatus('idle');
           }}
-          className="mt-[8px] inline-flex w-fit text-[13px] font-semibold text-[var(--color-primary)] underline-offset-2 hover:underline"
+          className="mt-[8px] inline-flex w-fit text-sm font-semibold text-[var(--color-primary)] underline-offset-2 hover:underline"
         >
           Enviar otro mensaje
         </button>
@@ -115,14 +115,14 @@ export function ContactForm() {
       data-component-id="CMP-R001.C005-LND-ContactForm"
       data-figma-node="8460:22"
     >
-      <h2 className="font-[family-name:var(--font-display)] text-[22px] font-bold text-[var(--color-primary)]">
+      <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
         Envíanos un mensaje
       </h2>
 
       {status === 'error' && (
         <div
           role="alert"
-          className="flex items-start gap-[8px] rounded-[var(--radius-md)] border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 p-[12px] text-[13px] text-[var(--color-danger)]"
+          className="flex items-start gap-[8px] rounded-[var(--radius-md)] border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 p-[12px] text-sm text-[var(--color-danger)]"
         >
           <span aria-hidden="true">⚠</span>
           <span>Ha ocurrido un error. Inténtalo de nuevo en unos segundos.</span>
@@ -134,7 +134,7 @@ export function ContactForm() {
           id="reason"
           value={state.reason}
           onChange={(e) => setState({ ...state, reason: e.target.value as ContactReason })}
-          className="h-[48px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[16px] text-[14px] text-[var(--color-text-strong)] focus-visible:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="h-[48px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[16px] text-base text-[var(--color-text-strong)] focus-visible:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           {CONTACT_REASONS.map((r) => (
             <option key={r.id} value={r.id}>
@@ -196,11 +196,11 @@ export function ContactForm() {
           placeholder="Cuéntanos qué necesitas. Por ejemplo: agendar una demo de 30 minutos para mi equipo de 12 entrenadores..."
           rows={6}
           aria-invalid={!!errors.message}
-          className={`min-h-[168px] w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-[16px] py-[12px] text-[14px] leading-[1.55] text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${errors.message ? 'border-[var(--color-danger)]' : 'border-[var(--color-border)] focus-visible:border-[var(--color-primary)]'}`}
+          className={`min-h-[168px] w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-[16px] py-[12px] text-base leading-[1.55] text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${errors.message ? 'border-[var(--color-danger)]' : 'border-[var(--color-border)] focus-visible:border-[var(--color-primary)]'}`}
         />
       </Field>
 
-      <label className="flex items-start gap-[10px] text-[13px] leading-[1.5] text-[var(--color-text)]">
+      <label className="flex items-start gap-[10px] text-sm leading-[1.5] text-[var(--color-text)]">
         <input
           type="checkbox"
           checked={state.gdprConsent}
@@ -220,7 +220,7 @@ export function ContactForm() {
         </span>
       </label>
       {errors.gdprConsent && (
-        <p className="-mt-[12px] text-[12px] text-[var(--color-danger)]" role="alert">
+        <p className="-mt-[12px] text-xs text-[var(--color-danger)]" role="alert">
           {errors.gdprConsent}
         </p>
       )}
@@ -239,7 +239,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === 'submitting'}
-        className="flex h-[48px] w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+        className="flex h-[48px] w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
       >
         {status === 'submitting' ? 'Enviando…' : 'Enviar mensaje →'}
       </button>
@@ -262,13 +262,13 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-[6px]">
-      <label htmlFor={id} className="text-[12.5px] font-semibold text-[var(--color-primary)]">
+      <label htmlFor={id} className="text-xs font-semibold text-[var(--color-primary)]">
         {label}
         {required && <span className="ml-1 text-[var(--color-danger)]">*</span>}
       </label>
       {children}
       {error && (
-        <p className="text-[12px] text-[var(--color-danger)]" role="alert">
+        <p className="text-xs text-[var(--color-danger)]" role="alert">
           {error}
         </p>
       )}
@@ -302,7 +302,7 @@ function Input({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       aria-invalid={invalid}
-      className={`h-[48px] w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-[16px] text-[14px] text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${invalid ? 'border-[var(--color-danger)]' : 'border-[var(--color-border)] focus-visible:border-[var(--color-primary)]'}`}
+      className={`h-[48px] w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-[16px] text-base text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${invalid ? 'border-[var(--color-danger)]' : 'border-[var(--color-border)] focus-visible:border-[var(--color-primary)]'}`}
     />
   );
 }

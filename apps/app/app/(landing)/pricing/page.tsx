@@ -104,7 +104,7 @@ export default function PricingPage() {
           <>
             {footnote && (
               <section className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] py-[40px]">
-                <p className="max-w-[80ch] text-center text-[12.5px] italic leading-[1.55] text-[var(--color-text-muted)]">
+                <p className="max-w-[80ch] text-center text-xs italic leading-[1.55] text-[var(--color-text-muted)]">
                   {footnote}
                 </p>
               </section>
@@ -141,13 +141,13 @@ function PricingHero({
       data-component-id="CMP-R001.C002-PHero"
       data-figma-node="8458:288"
     >
-      <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-training)]">
+      <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--color-training)]">
         {hero.kicker}
       </span>
-      <h1 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-[44px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--color-primary)]">
+      <h1 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.1] tracking-[-0.02em] text-[var(--color-primary)]">
         {hero.h1}
       </h1>
-      <p className="max-w-[80ch] text-center text-[15px] leading-[1.55] text-[var(--color-text)]">
+      <p className="max-w-[80ch] text-center text-md leading-[1.55] text-[var(--color-text)]">
         {hero.sub}
       </p>
       <div className="mt-[8px] flex items-center gap-[24px]">
@@ -167,15 +167,15 @@ function PricingFinalDemoCta({
       className="flex flex-col items-center gap-[20px] bg-[var(--color-surface)] px-[80px] py-[80px]"
       data-component-id="CMP-R001.C012-DemoCTA"
     >
-      <h2 className="text-center font-[family-name:var(--font-display)] text-[28px] font-bold text-[var(--color-primary)]">
+      <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
         {hero.finalCtaH2}
       </h2>
-      <p className="max-w-[60ch] text-center text-[15px] leading-[1.55] text-[var(--color-text)]">
+      <p className="max-w-[60ch] text-center text-md leading-[1.55] text-[var(--color-text)]">
         {hero.finalCtaSub}
       </p>
       <a
         href={`${ROUTES.landing.contact()}?reason=demo&source=${hero.finalCtaSource}`}
-        className="flex h-[52px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+        className="flex h-[52px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         data-segment={segment}
       >
         Solicita una demo

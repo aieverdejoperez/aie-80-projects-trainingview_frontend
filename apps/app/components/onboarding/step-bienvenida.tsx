@@ -60,13 +60,13 @@ export function StepBienvenida() {
         >
           <Sparkles size={20} className="text-[color:var(--color-accent)]" aria-hidden="true" />
         </span>
-        <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
+        <p className="font-mono text-2xs font-semibold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
           {t.bienvenida.eyebrow}
         </p>
-        <h1 className="font-[family-name:var(--font-display)] text-[30px] font-bold leading-[1.08] tracking-[-0.02em] text-[color:var(--color-text-strong)] sm:text-[34px]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.08] tracking-[-0.02em] text-[color:var(--color-text-strong)] sm:text-4xl">
           {headline}
         </h1>
-        <p className="max-w-[520px] text-[14.5px] leading-[1.5] text-[color:var(--color-text-muted)]">
+        <p className="max-w-[520px] text-base leading-[1.5] text-[color:var(--color-text-muted)]">
           {t.bienvenida.subtitle}
         </p>
       </div>
@@ -89,7 +89,7 @@ export function StepBienvenida() {
           onClick={handleStart}
           disabled={submitting}
           className={cn(
-            'group inline-flex h-12 w-full max-w-[420px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[15px] font-semibold text-white shadow-[var(--shadow-cta)] transition',
+            'group inline-flex h-12 w-full max-w-[420px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-md font-semibold text-white shadow-[var(--shadow-cta)] transition',
             'hover:bg-[color:var(--color-primary-deep)] hover:-translate-y-px active:translate-y-0',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
             'disabled:opacity-70',
@@ -107,11 +107,11 @@ export function StepBienvenida() {
         </button>
         <Link
           href={`${ROUTES.app.home()}?onboarding_skipped=1`}
-          className="text-[13px] font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+          className="text-sm font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         >
           {t.shell.later_settings}
         </Link>
-        <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
+        <p className="font-mono text-2xs uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
           {t.bienvenida.duration_microcopy}
         </p>
       </div>

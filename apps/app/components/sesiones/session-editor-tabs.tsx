@@ -56,7 +56,7 @@ export function SessionEditorTabs() {
               tabIndex={isActive ? 0 : -1}
               onClick={() => setActive(tab.id as EditorTab)}
               className={cn(
-                'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-3 py-2.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] outline-none transition-colors',
+                'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.05em] outline-none transition-colors',
                 isActive
                   ? 'text-[color:var(--color-primary)]'
                   : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]/50',
@@ -170,9 +170,9 @@ function SessionActionsMenu() {
                   aria-hidden
                 />
                 <span className="flex flex-col leading-tight">
-                  <span className="text-[12.5px] font-medium">{label}</span>
+                  <span className="text-xs font-medium">{label}</span>
                   {hint && (
-                    <span className="mt-0.5 text-[10.5px] text-[color:var(--color-text-faint)]">
+                    <span className="mt-0.5 text-2xs text-[color:var(--color-text-faint)]">
                       {hint}
                     </span>
                   )}

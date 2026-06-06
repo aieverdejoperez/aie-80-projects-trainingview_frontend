@@ -66,6 +66,25 @@
   --body-track: 0em;
   --scale: 1;
 
+  /* Type scale (v2-ready). Tokeniza los ~350 text-[Npx] arbitrarios de v1 en una escala
+   * semántica: un swap de estos valores = reskin tipográfico global (igual que el color).
+   * Derivada de los tamaños reales usados (data-driven). Size-only: la line-height la
+   * siguen poniendo las clases leading-* del markup. Buckets en docs/TYPE_SCALE.md. */
+  --text-3xs: 0.5625rem; /* 9px  — legal/micro (7-9.5) */
+  --text-2xs: 0.6563rem; /* 10.5px — mono labels/caption (10-11) */
+  --text-xs: 0.75rem; /* 12px — small (11.5-12.5) */
+  --text-sm: 0.8125rem; /* 13px — secondary body (13-13.5) */
+  --text-base: 0.875rem; /* 14px — body (14-14.5) */
+  --text-md: 0.9375rem; /* 15px — body large (15-17) */
+  --text-lg: 1.125rem; /* 18px — lead (18-19) */
+  --text-xl: 1.25rem; /* 20px — (20-22) */
+  --text-2xl: 1.5rem; /* 24px */
+  --text-3xl: 1.625rem; /* 26px — (26-28) */
+  --text-4xl: 2rem; /* 32px — (32-36) */
+  --text-5xl: 2.75rem; /* 44px — (40-44) */
+  --text-6xl: 3.25rem; /* 52px */
+  --text-7xl: 5rem; /* 80px — hero */
+
   /* Radii */
   --radius-sm: 6px;
   --radius-md: 8px;

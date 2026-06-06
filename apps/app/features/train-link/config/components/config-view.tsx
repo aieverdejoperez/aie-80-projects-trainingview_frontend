@@ -27,10 +27,10 @@ export function ConfigView({
     <div data-page-id="PAGE-R041-config" data-figma-frame="R041" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
             Train-Link
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
             R041
           </span>
         </div>
@@ -45,7 +45,7 @@ export function ConfigView({
       {loading ? (
         <div className="h-[320px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]" />
       ) : error ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No se pudo cargar la configuración. Reintenta en unos segundos.
         </div>
       ) : (

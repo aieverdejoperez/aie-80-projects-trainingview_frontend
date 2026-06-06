@@ -51,11 +51,11 @@ export function IntegrationsView({
           <Spinner size="lg" aria-label="Cargando integraciones" />
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No se pudieron cargar las integraciones. Reintenta en unos segundos.
         </div>
       ) : integrations.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No hay integraciones disponibles.
         </div>
       ) : (

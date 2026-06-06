@@ -27,12 +27,8 @@ export function ValueProp({ icon: Icon, title, body, delay = 1 }: ValuePropProps
         <Icon size={16} className="text-[color:var(--color-accent)]" aria-hidden="true" />
       </span>
       <div className="flex flex-col gap-0.5">
-        <span className="text-[13.5px] font-semibold text-[color:var(--color-text-strong)]">
-          {title}
-        </span>
-        <span className="text-[12.5px] leading-[1.45] text-[color:var(--color-text-muted)]">
-          {body}
-        </span>
+        <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">{title}</span>
+        <span className="text-xs leading-[1.45] text-[color:var(--color-text-muted)]">{body}</span>
       </div>
     </div>
   );

@@ -180,10 +180,10 @@ export function StepPreferencias() {
       )}
 
       <header className="mb-6 flex flex-col gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           {t.preferencias.title}
         </h1>
-        <p className="text-[14px] leading-[1.5] text-[color:var(--color-text-muted)]">
+        <p className="text-base leading-[1.5] text-[color:var(--color-text-muted)]">
           {t.preferencias.subtitle}
         </p>
       </header>
@@ -191,10 +191,10 @@ export function StepPreferencias() {
       {/* Frecuencia semanal slider */}
       <section className="mb-7" data-component-id="CMP-R004.C050-OBR-FrequencySlider">
         <div className="mb-2 flex items-baseline justify-between">
-          <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+          <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
             {t.preferencias.sessions_label}
           </span>
-          <span className="font-mono text-[14px] font-bold text-[color:var(--color-primary)]">
+          <span className="font-mono text-base font-bold text-[color:var(--color-primary)]">
             {weekly}{' '}
             {weekly === 1
               ? t.preferencias.sessions_unit_singular
@@ -215,7 +215,7 @@ export function StepPreferencias() {
           className="w-full accent-[color:var(--color-primary)]"
           aria-label={t.preferencias.sessions_label}
         />
-        <div className="mt-1 flex justify-between font-mono text-[10px] text-[color:var(--color-text-faint)]">
+        <div className="mt-1 flex justify-between font-mono text-2xs text-[color:var(--color-text-faint)]">
           {[1, 2, 3, 4, 5, 6, 7].map((n) => (
             <span key={n}>{n}</span>
           ))}
@@ -224,7 +224,7 @@ export function StepPreferencias() {
 
       {/* Duración media */}
       <section className="mb-7">
-        <p className="mb-2 text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+        <p className="mb-2 text-xs font-semibold text-[color:var(--color-text-strong)]">
           {t.preferencias.duration_label}
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -240,7 +240,7 @@ export function StepPreferencias() {
                 }}
                 aria-pressed={active}
                 className={cn(
-                  'rounded-full border px-3 py-1.5 text-[12px] font-semibold transition',
+                  'rounded-full border px-3 py-1.5 text-xs font-semibold transition',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                   active
                     ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white'
@@ -260,10 +260,10 @@ export function StepPreferencias() {
         data-component-id="CMP-R004.C051-OBR-AvailabilityGrid"
         data-figma-frame="R004.C051"
       >
-        <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">
+        <p className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">
           {t.preferencias.availability_eyebrow}
         </p>
-        <p className="mt-1 mb-3 text-[12.5px] leading-[1.45] text-[color:var(--color-text-muted)]">
+        <p className="mt-1 mb-3 text-xs leading-[1.45] text-[color:var(--color-text-muted)]">
           {t.preferencias.availability_help}
         </p>
         <div className="grid grid-cols-[80px_repeat(7,1fr)] gap-1 overflow-x-auto rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2">
@@ -271,7 +271,7 @@ export function StepPreferencias() {
           {t.preferencias.availability_days.map((d) => (
             <span
               key={d}
-              className="text-center font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-muted)]"
+              className="text-center font-mono text-2xs font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-muted)]"
             >
               {d}
             </span>
@@ -297,7 +297,7 @@ export function StepPreferencias() {
 
       {/* Integraciones (R004.C070) */}
       <section className="mb-7">
-        <p className="mb-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">
+        <p className="mb-3 font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">
           {t.preferencias.integrations_eyebrow}
         </p>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -344,7 +344,7 @@ export function StepPreferencias() {
         data-component-id="CMP-R004.C060-OBR-HealthConsent"
         data-figma-frame="R004.C060"
       >
-        <p className="mb-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">
+        <p className="mb-3 font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">
           {t.preferencias.health_eyebrow}
         </p>
         <label className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 transition hover:border-[color:var(--color-primary)]/55 cursor-pointer">
@@ -368,11 +368,11 @@ export function StepPreferencias() {
             className="sr-only"
           />
           <div className="flex flex-col gap-0.5">
-            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="flex items-center gap-1.5 text-sm font-semibold text-[color:var(--color-text-strong)]">
               <Heart size={13} className="text-[color:var(--color-danger)]" aria-hidden="true" />
               {t.preferencias.health_consent_label}
             </span>
-            <span className="text-[11.5px] leading-[1.5] text-[color:var(--color-text-muted)]">
+            <span className="text-xs leading-[1.5] text-[color:var(--color-text-muted)]">
               {t.preferencias.health_consent_body}
             </span>
           </div>
@@ -386,11 +386,11 @@ export function StepPreferencias() {
 
       {/* SIKU tono (R004.C091) */}
       <section data-component-id="CMP-R004.C091-OBR-SikuTone" data-figma-frame="R004.C091">
-        <p className="mb-3 flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+        <p className="mb-3 flex items-center gap-1.5 font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
           <Sparkles size={11} aria-hidden="true" />
           {t.preferencias.siku_eyebrow}
         </p>
-        <p className="mb-2 text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+        <p className="mb-2 text-xs font-semibold text-[color:var(--color-text-strong)]">
           {t.preferencias.siku_tone_label}
         </p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -408,7 +408,7 @@ export function StepPreferencias() {
                 }}
                 aria-pressed={active}
                 className={cn(
-                  'rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] px-3 py-2.5 text-left text-[12.5px] font-semibold transition',
+                  'rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] px-3 py-2.5 text-left text-xs font-semibold transition',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]',
                   active
                     ? 'border-[color:var(--color-accent)] bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent)]'
@@ -436,7 +436,7 @@ interface RowSlotProps {
 function RowSlot({ label, days, hour, matrix, onToggle }: RowSlotProps) {
   return (
     <>
-      <span className="self-center text-[11px] font-medium text-[color:var(--color-text-muted)]">
+      <span className="self-center text-2xs font-medium text-[color:var(--color-text-muted)]">
         {label}
       </span>
       {Array.from({ length: days }).map((_, day) => {
@@ -505,20 +505,20 @@ function IntegrationCard({
         >
           <Icon size={15} />
         </span>
-        <span className="flex-1 text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+        <span className="flex-1 text-sm font-semibold text-[color:var(--color-text-strong)]">
           {title}
         </span>
         {isConnected && (
           <Check size={15} className="text-[color:var(--color-accent)]" aria-hidden="true" />
         )}
       </div>
-      <p className="text-[11.5px] leading-[1.45] text-[color:var(--color-text-muted)]">{body}</p>
+      <p className="text-xs leading-[1.45] text-[color:var(--color-text-muted)]">{body}</p>
       <button
         type="button"
         onClick={onConnect}
         disabled={status === 'connecting' || disabled}
         className={cn(
-          'mt-auto inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--radius-md)] px-3 text-[12.5px] font-semibold transition',
+          'mt-auto inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--radius-md)] px-3 text-xs font-semibold transition',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
           isConnected
             ? 'border border-[color:var(--color-accent)] bg-[color:var(--color-surface)] text-[color:var(--color-accent)]'

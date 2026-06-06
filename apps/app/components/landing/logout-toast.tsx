@@ -44,10 +44,10 @@ export function LogoutToast() {
         aria-hidden="true"
       />
       <div className="flex-1">
-        <p className="text-[13.5px] font-semibold text-[var(--color-success)]">
+        <p className="text-sm font-semibold text-[var(--color-success)]">
           Sesión cerrada correctamente
         </p>
-        <p className="mt-0.5 text-[12.5px] leading-relaxed text-[var(--color-text-muted)]">
+        <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-muted)]">
           Ya no estás autenticado en este dispositivo.
         </p>
       </div>

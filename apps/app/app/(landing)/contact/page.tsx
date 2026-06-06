@@ -33,17 +33,15 @@ export default function ContactPage() {
                   data-component-id="CMP-R001.C005-LND-ContactChannelCard"
                 >
                   <span
-                    className="flex h-[48px] w-[48px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-accent)] text-[24px]"
+                    className="flex h-[48px] w-[48px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-accent)] text-2xl"
                     aria-hidden="true"
                   >
                     {c.icon}
                   </span>
                   <span className="flex flex-1 flex-col gap-[4px]">
-                    <span className="text-[13px] font-bold text-[var(--color-primary)]">
-                      {c.title}
-                    </span>
-                    <span className="text-[13px] text-[var(--color-primary)]">{c.email}</span>
-                    <span className="text-[11px] text-[var(--color-text-muted)]">{c.helper}</span>
+                    <span className="text-sm font-bold text-[var(--color-primary)]">{c.title}</span>
+                    <span className="text-sm text-[var(--color-primary)]">{c.email}</span>
+                    <span className="text-2xs text-[var(--color-text-muted)]">{c.helper}</span>
                   </span>
                 </a>
               ))}
@@ -63,13 +61,13 @@ function ContactHero() {
       data-component-id="CMP-R001.C005-LND-ContactHero"
       data-figma-node="8460:18"
     >
-      <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+      <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
         Contacto
       </span>
-      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-[44px] font-bold leading-[1.15] text-[var(--color-primary)]">
+      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
         Estamos aquí para ayudarte
       </h1>
-      <p className="max-w-[80ch] text-center text-[15px] leading-[1.55] text-[var(--color-text)]">
+      <p className="max-w-[80ch] text-center text-md leading-[1.55] text-[var(--color-text)]">
         Comercial, demos, partners, prensa, soporte: cuéntanos qué necesitas y te respondemos en
         menos de 24h laborables.
       </p>

@@ -12,7 +12,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
         className="flex flex-col items-center gap-[16px] bg-[var(--color-bg)] px-[80px] py-[64px]"
         data-component-id="CMP-LND-LegalHero"
       >
-        <nav aria-label="Breadcrumb" className="text-[12px] text-[var(--color-text-muted)]">
+        <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-text-muted)]">
           <Link href="/" className="hover:text-[var(--color-primary)]">
             Inicio
           </Link>
@@ -23,10 +23,10 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
           <span aria-hidden="true"> › </span>
           <span className="font-semibold text-[var(--color-primary)]">{doc.title}</span>
         </nav>
-        <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-[44px] font-bold leading-[1.15] text-[var(--color-primary)]">
+        <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
           {doc.title}
         </h1>
-        <span className="rounded-[var(--radius-xl)] bg-[var(--color-surface)] px-[16px] py-[6px] text-[12px] font-medium text-[var(--color-text)]">
+        <span className="rounded-[var(--radius-xl)] bg-[var(--color-surface)] px-[16px] py-[6px] text-xs font-medium text-[var(--color-text)]">
           Versión {doc.version} · Última actualización: {doc.updatedAt}
         </span>
       </section>
@@ -34,7 +34,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
       <section className="flex justify-center bg-[var(--color-surface)] px-[80px] py-[64px]">
         <div className="flex w-[1280px] gap-[40px]">
           <aside className="sticky top-[88px] flex h-fit w-[240px] flex-col gap-[16px]">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
+            <p className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
               Contenido
             </p>
             <ul className="flex flex-col gap-[8px]">
@@ -42,7 +42,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
                 <li key={t.id}>
                   <a
                     href={`#${t.id}`}
-                    className="text-[14px] text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]"
+                    className="text-base text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]"
                   >
                     {t.label}
                   </a>
@@ -52,30 +52,30 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
           </aside>
 
           <article className="flex w-[720px] flex-col gap-[40px]">
-            <p className="text-[15px] leading-[1.6] text-[var(--color-text)]">{doc.lead}</p>
+            <p className="text-md leading-[1.6] text-[var(--color-text)]">{doc.lead}</p>
 
             <div
               role="alert"
               className="flex items-start gap-[12px] rounded-[var(--radius-md)] border border-[var(--color-warn)]/30 bg-[var(--color-warn)] p-[16px]"
             >
-              <span aria-hidden="true" className="text-[18px]">
+              <span aria-hidden="true" className="text-lg">
                 ⚠
               </span>
-              <p className="text-[13px] leading-[1.55] text-[var(--color-warn)]">{doc.alert}</p>
+              <p className="text-sm leading-[1.55] text-[var(--color-warn)]">{doc.alert}</p>
             </div>
 
             {doc.sections.map((s) => (
               <section key={s.id} id={s.id} className="flex flex-col gap-[12px]">
-                <h2 className="font-[family-name:var(--font-display)] text-[24px] font-bold text-[var(--color-primary)]">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-primary)]">
                   {s.title}
                 </h2>
-                <p className="text-[14px] leading-[1.6] text-[var(--color-text)]">{s.body}</p>
+                <p className="text-base leading-[1.6] text-[var(--color-text)]">{s.body}</p>
                 {s.bullets && (
                   <ul className="flex flex-col gap-[8px]">
                     {s.bullets.map((b) => (
                       <li
                         key={b}
-                        className="flex items-start gap-[10px] text-[14px] leading-[1.5] text-[var(--color-text)]"
+                        className="flex items-start gap-[10px] text-base leading-[1.5] text-[var(--color-text)]"
                       >
                         <span
                           className="mt-[8px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-primary)]"
@@ -97,16 +97,16 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
         data-component-id="CMP-LND-LegalContactCta"
       >
         <div className="flex max-w-[800px] flex-1 flex-col gap-[4px]">
-          <h3 className="font-[family-name:var(--font-display)] text-[20px] font-bold text-[var(--color-primary)]">
+          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
             ¿Dudas sobre este documento?
           </h3>
-          <p className="text-[13px] text-[var(--color-text)]">
+          <p className="text-sm text-[var(--color-text)]">
             Contacta con dpo@trainingview.com o usa el formulario de contacto.
           </p>
         </div>
         <Link
           href={ROUTES.landing.contact()}
-          className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[14px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Contactar
         </Link>

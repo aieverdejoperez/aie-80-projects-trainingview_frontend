@@ -26,7 +26,7 @@ export function PricingMonthlyAnnualToggle({
         role="radio"
         aria-checked={interval === 'monthly'}
         onClick={() => onChange('monthly')}
-        className={`flex h-[40px] w-[160px] items-center justify-center rounded-[20px] text-[14px] font-semibold transition-colors duration-150 ease-out ${
+        className={`flex h-[40px] w-[160px] items-center justify-center rounded-[20px] text-base font-semibold transition-colors duration-150 ease-out ${
           interval === 'monthly'
             ? 'bg-[var(--color-primary)] text-white'
             : 'text-[var(--color-text)] hover:text-[var(--color-primary)]'
@@ -39,7 +39,7 @@ export function PricingMonthlyAnnualToggle({
         role="radio"
         aria-checked={interval === 'annual'}
         onClick={() => onChange('annual')}
-        className={`flex h-[40px] w-[180px] items-center justify-center gap-2 rounded-[20px] text-[14px] font-semibold transition-colors duration-150 ease-out ${
+        className={`flex h-[40px] w-[180px] items-center justify-center gap-2 rounded-[20px] text-base font-semibold transition-colors duration-150 ease-out ${
           interval === 'annual'
             ? 'bg-[var(--color-primary)] text-white'
             : 'text-[var(--color-text)] hover:text-[var(--color-primary)]'
@@ -47,7 +47,7 @@ export function PricingMonthlyAnnualToggle({
       >
         Anual
         <span
-          className={`flex h-[18px] items-center rounded-[9px] px-[8px] text-[10px] font-bold ${
+          className={`flex h-[18px] items-center rounded-[9px] px-[8px] text-2xs font-bold ${
             interval === 'annual'
               ? 'bg-[var(--color-training)] text-white'
               : 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]'

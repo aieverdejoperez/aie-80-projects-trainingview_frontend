@@ -88,15 +88,15 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
               />
             </span>
             <div className="flex flex-col gap-0.5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              <span className="font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
                 {meta.label}
               </span>
-              <Dialog.Title className="font-[family-name:var(--font-display)] text-[18px] font-bold leading-tight tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+              <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold leading-tight tracking-[-0.01em] text-[color:var(--color-text-strong)]">
                 {session.title}
               </Dialog.Title>
             </div>
           </div>
-          <span className="text-[12px] capitalize text-[color:var(--color-text-muted)]">
+          <span className="text-xs capitalize text-[color:var(--color-text-muted)]">
             {longWeekday(date)} {date.getDate()} {monthName(date)} {date.getFullYear()}
           </span>
         </div>
@@ -113,7 +113,7 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
 
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5">
         <section>
-          <h3 className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+          <h3 className="mb-2 font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
             Métricas
           </h3>
           <div className="grid grid-cols-2 gap-2">
@@ -131,7 +131,7 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
                 label="Zona"
                 value={
                   <span
-                    className="font-mono text-[14px] font-bold"
+                    className="font-mono text-base font-bold"
                     style={{ color: zoneColor(session.metrics.intensityZone as IntensityZone) }}
                   >
                     {session.metrics.intensityZone}
@@ -152,10 +152,10 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
 
         {session.description && (
           <section>
-            <h3 className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+            <h3 className="mb-2 font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
               Detalle
             </h3>
-            <p className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3 text-[13px] leading-[1.5] text-[color:var(--color-text)]">
+            <p className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3 text-sm leading-[1.5] text-[color:var(--color-text)]">
               {session.description}
             </p>
           </section>
@@ -163,15 +163,15 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
 
         {session.location && (
           <section>
-            <h3 className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+            <h3 className="mb-2 font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
               Ubicación
             </h3>
-            <p className="text-[13px] text-[color:var(--color-text)]">{session.location}</p>
+            <p className="text-sm text-[color:var(--color-text)]">{session.location}</p>
           </section>
         )}
 
         <section>
-          <h3 className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+          <h3 className="mb-2 font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
             Estado
           </h3>
           <div className="grid grid-cols-2 gap-1.5">
@@ -181,7 +181,7 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
                 type="button"
                 onClick={() => onUpdate(session.id, { status: s })}
                 className={cn(
-                  'rounded-md border px-2 py-1.5 text-[12px] font-medium transition outline-none',
+                  'rounded-md border px-2 py-1.5 text-xs font-medium transition outline-none',
                   session.status === s
                     ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
                     : 'border-[color:var(--color-border-soft)] text-[color:var(--color-text)] hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)]',
@@ -195,12 +195,12 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
         </section>
 
         <section>
-          <h3 className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+          <h3 className="mb-2 font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
             Origen
           </h3>
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium',
+              'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-medium',
               session.source === 'siku' &&
                 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent)]',
               session.source === 'coach' &&
@@ -226,7 +226,7 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
         <button
           type="button"
           onClick={() => onRemove(session.id)}
-          className="flex h-9 items-center gap-1.5 rounded-md border border-[color-mix(in_oklch,var(--color-danger)_28%,transparent)] bg-[color-mix(in_oklch,var(--color-danger)_8%,transparent)] px-3 text-[12.5px] font-medium text-[color:var(--color-danger)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-[color:var(--color-danger)]"
+          className="flex h-9 items-center gap-1.5 rounded-md border border-[color-mix(in_oklch,var(--color-danger)_28%,transparent)] bg-[color-mix(in_oklch,var(--color-danger)_8%,transparent)] px-3 text-xs font-medium text-[color:var(--color-danger)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-[color:var(--color-danger)]"
         >
           <Trash2 size={13} strokeWidth={2} />
           Eliminar
@@ -242,10 +242,10 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-2.5 py-2">
-      <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+      <span className="font-mono text-3xs font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
         {label}
       </span>
-      <span className="font-[family-name:var(--font-display)] text-[14px] font-bold leading-tight text-[color:var(--color-text-strong)]">
+      <span className="font-[family-name:var(--font-display)] text-base font-bold leading-tight text-[color:var(--color-text-strong)]">
         {value}
       </span>
     </div>

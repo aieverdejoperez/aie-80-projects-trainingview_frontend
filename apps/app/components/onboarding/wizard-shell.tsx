@@ -172,7 +172,7 @@ export function WizardShell({
                   <span
                     aria-current={s.active ? 'step' : undefined}
                     className={cn(
-                      'hidden text-[11px] font-medium tracking-[-0.005em] transition lg:inline',
+                      'hidden text-2xs font-medium tracking-[-0.005em] transition lg:inline',
                       s.active && 'font-semibold text-[color:var(--color-primary)]',
                       s.completed && 'text-[color:var(--color-text-muted)]',
                       !s.active && !s.completed && 'text-[color:var(--color-text-faint)]',
@@ -202,7 +202,7 @@ export function WizardShell({
           <button
             type="button"
             onClick={() => setSkipWizardOpen(true)}
-            className="hidden rounded-[var(--radius-sm)] px-2 py-1 text-[12.5px] font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] sm:inline-flex"
+            className="hidden rounded-[var(--radius-sm)] px-2 py-1 text-xs font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] sm:inline-flex"
             data-component-id="CMP-R004-OBR-SkipNowLink"
           >
             {t.shell.skip_now}
@@ -213,10 +213,10 @@ export function WizardShell({
       {/* MOBILE STEPPER COMPACT — visible < md, debajo del header */}
       <div className="border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]/70 px-4 py-3 md:hidden">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs font-mono uppercase tracking-[0.14em] text-[color:var(--color-text-muted)]">
             Paso {idx + 1}/{totalSteps}
           </span>
-          <span className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+          <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
             {t.steps[step]}
           </span>
         </div>
@@ -246,13 +246,13 @@ export function WizardShell({
           {/* Pill obligatorio/opcional + step number — el pill solo aplica a steps de datos
               (perfil/deportes/nivel/objetivos/preferencias). En bienvenida es ruido visual. */}
           <div className="mb-5 flex items-center justify-between">
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[color:var(--color-text-muted)]">
+            <span className="font-mono text-2xs uppercase tracking-[0.18em] text-[color:var(--color-text-muted)]">
               {`0${idx + 1} · ${t.steps[step]}`}
             </span>
             {step !== 'bienvenida' && (
               <span
                 className={cn(
-                  'rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.12em]',
+                  'rounded-full px-2.5 py-0.5 text-2xs font-semibold uppercase tracking-[0.12em]',
                   isMandatory
                     ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
                     : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
@@ -279,7 +279,7 @@ export function WizardShell({
               onClick={handleBack}
               disabled={!prev || saving}
               className={cn(
-                'inline-flex h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-[14px] font-semibold text-[color:var(--color-text)] transition',
+                'inline-flex h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-base font-semibold text-[color:var(--color-text)] transition',
                 'hover:bg-[color:var(--color-surface-muted)]',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                 'disabled:cursor-not-allowed disabled:opacity-40',
@@ -295,7 +295,7 @@ export function WizardShell({
                   type="button"
                   onClick={() => setSkipStepOpen(true)}
                   disabled={saving}
-                  className="rounded-[var(--radius-sm)] px-3 py-2 text-[13px] font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+                  className="rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
                 >
                   {t.shell.skip_step}
                 </button>
@@ -306,7 +306,7 @@ export function WizardShell({
                 onClick={handleNext}
                 disabled={!canProceed || saving}
                 className={cn(
-                  'inline-flex h-11 items-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-5 text-[14px] font-semibold text-white shadow-[var(--shadow-cta)] transition',
+                  'inline-flex h-11 items-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-5 text-base font-semibold text-white shadow-[var(--shadow-cta)] transition',
                   'hover:bg-[color:var(--color-primary-deep)] hover:-translate-y-px active:translate-y-0',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                   'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0',

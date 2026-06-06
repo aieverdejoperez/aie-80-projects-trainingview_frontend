@@ -106,7 +106,7 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
       data-component-id="CMP-R06-FLOAT-AvatarMenu"
     >
       <div className="flex items-center gap-3 border-b border-[color:var(--color-border)] p-4">
-        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-[image:linear-gradient(135deg,var(--color-primary),var(--color-primary-deep))] text-[15px] font-bold text-white">
+        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-[image:linear-gradient(135deg,var(--color-primary),var(--color-primary-deep))] text-md font-bold text-white">
           {profile?.avatar_url ? (
             <img
               src={profile.avatar_url}
@@ -118,10 +118,10 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
           )}
         </div>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <div className="truncate text-[14px] font-semibold text-[color:var(--color-text-strong)]">
+          <div className="truncate text-base font-semibold text-[color:var(--color-text-strong)]">
             {displayName}
           </div>
-          <div className="truncate text-[12px] text-[color:var(--color-text-faint)]">{email}</div>
+          <div className="truncate text-xs text-[color:var(--color-text-faint)]">{email}</div>
         </div>
       </div>
       <ul className="p-1.5">
@@ -165,7 +165,7 @@ function MenuRow({
         type="button"
         onClick={onClick}
         className={cn(
-          'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] transition',
+          'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition',
           danger
             ? 'text-[color:var(--color-danger)] hover:bg-[rgb(255,235,235)]'
             : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',

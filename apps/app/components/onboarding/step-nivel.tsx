@@ -153,17 +153,17 @@ export function StepNivel() {
       showSkipStep
     >
       <header className="mb-6 flex flex-col gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           {t.nivel.title}
         </h1>
-        <p className="text-[14px] leading-[1.5] text-[color:var(--color-text-muted)]">
+        <p className="text-base leading-[1.5] text-[color:var(--color-text-muted)]">
           {t.nivel.subtitle}
         </p>
       </header>
 
       {sports.length === 0 ? (
         <p
-          className="rounded-[var(--radius-md)] border border-[color:var(--color-warn)]/25 bg-[color:var(--color-warn)]/8 px-3 py-2 text-[12.5px] text-[color:var(--color-text)]"
+          className="rounded-[var(--radius-md)] border border-[color:var(--color-warn)]/25 bg-[color:var(--color-warn)]/8 px-3 py-2 text-xs text-[color:var(--color-text)]"
           style={{ background: 'color-mix(in oklch, var(--color-warn) 8%, var(--color-surface))' }}
         >
           Selecciona algún deporte en el paso anterior para definir nivel.
@@ -210,11 +210,11 @@ export function StepNivel() {
                   >
                     <SportIcon sport={entry.sport} size={15} style={{ color: sport.cssVar }} />
                   </span>
-                  <h3 className="text-[14px] font-semibold text-[color:var(--color-text-strong)]">
+                  <h3 className="text-base font-semibold text-[color:var(--color-text-strong)]">
                     {t.deportes.sport_labels[entry.sport]}
                   </h3>
                   {entry.ai_calibrated && (
-                    <span className="ml-auto rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-accent)]">
+                    <span className="ml-auto rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 text-2xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-accent)]">
                       Calibrado SIKU
                     </span>
                   )}
@@ -230,7 +230,7 @@ export function StepNivel() {
                         onClick={() => updateEntry(entry.sport, 'level', lvl)}
                         aria-pressed={active}
                         className={cn(
-                          'rounded-[var(--radius-sm)] border px-2.5 py-2 text-[12px] font-semibold transition',
+                          'rounded-[var(--radius-sm)] border px-2.5 py-2 text-xs font-semibold transition',
                           active
                             ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
                             : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-primary)]/55 hover:text-[color:var(--color-text-strong)]',
@@ -243,7 +243,7 @@ export function StepNivel() {
                   })}
                 </div>
 
-                <div className="mt-3 flex items-center gap-2 text-[12px]">
+                <div className="mt-3 flex items-center gap-2 text-xs">
                   <label
                     className="text-[color:var(--color-text-muted)]"
                     htmlFor={`exp-${entry.sport}`}
@@ -263,7 +263,7 @@ export function StepNivel() {
                         Math.max(0, Math.min(60, Number(e.target.value) || 0)),
                       )
                     }
-                    className="h-8 w-16 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[12.5px] focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
+                    className="h-8 w-16 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-xs focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
                   />
                   <span className="text-[color:var(--color-text-muted)]">
                     {t.nivel.experience_unit}
@@ -275,7 +275,7 @@ export function StepNivel() {
           <button
             type="button"
             onClick={() => setMode('choose')}
-            className="self-start rounded-[var(--radius-sm)] px-2 py-1 text-[12px] font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+            className="self-start rounded-[var(--radius-sm)] px-2 py-1 text-xs font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
           >
             ← Cambiar de modo
           </button>
@@ -294,17 +294,17 @@ export function StepNivel() {
           >
             <Sparkles size={20} className="text-white" />
           </span>
-          <h3 className="font-[family-name:var(--font-display)] text-[20px] font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
             {t.nivel.ai_intro_title}
           </h3>
-          <p className="mx-auto mt-2 max-w-[420px] text-[13.5px] leading-[1.5] text-[color:var(--color-text)]">
+          <p className="mx-auto mt-2 max-w-[420px] text-sm leading-[1.5] text-[color:var(--color-text)]">
             {t.nivel.ai_intro_body}
           </p>
           <div className="mt-4 flex items-center justify-center gap-2">
             <select
               value={quizSport ?? ''}
               onChange={(e) => setQuizSport(e.target.value as SportSlug)}
-              className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px]"
+              className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm"
             >
               {sports.map((s) => (
                 <option key={s} value={s}>
@@ -315,7 +315,7 @@ export function StepNivel() {
             <button
               type="button"
               onClick={beginQuiz}
-              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-accent)] px-4 text-[13px] font-semibold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-accent)] px-4 text-sm font-semibold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
               {t.nivel.ai_intro_cta}
               <ChevronRight size={14} aria-hidden="true" />
@@ -324,7 +324,7 @@ export function StepNivel() {
           <button
             type="button"
             onClick={() => setMode('choose')}
-            className="mt-3 text-[12px] font-medium text-[color:var(--color-text-muted)] underline-offset-4 hover:underline"
+            className="mt-3 text-xs font-medium text-[color:var(--color-text-muted)] underline-offset-4 hover:underline"
           >
             ← Cambiar de modo
           </button>
@@ -337,10 +337,10 @@ export function StepNivel() {
           data-component-id="CMP-R004.C032-OBR-AIQuiz"
           data-figma-frame="R004.C032"
         >
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+          <p className="font-mono text-2xs uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
             {t.nivel.ai_quiz_progress.replace('{n}', String(quizIdx + 1))}
           </p>
-          <h3 className="mt-1 font-[family-name:var(--font-display)] text-[18px] font-semibold leading-[1.3] text-[color:var(--color-text-strong)]">
+          <h3 className="mt-1 font-[family-name:var(--font-display)] text-lg font-semibold leading-[1.3] text-[color:var(--color-text-strong)]">
             {QUIZ_QUESTIONS[quizIdx]}
           </h3>
           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -349,7 +349,7 @@ export function StepNivel() {
                 key={opt.score}
                 type="button"
                 onClick={() => answerQuiz(opt.score)}
-                className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-left text-[13px] font-medium text-[color:var(--color-text)] transition hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-accent-soft)]/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+                className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-left text-sm font-medium text-[color:var(--color-text)] transition hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-accent-soft)]/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
               >
                 {opt.label}
               </button>
@@ -364,30 +364,30 @@ export function StepNivel() {
           data-component-id="CMP-R004.C033-OBR-AIResult"
           data-figma-frame="R004.C033"
         >
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+          <p className="font-mono text-2xs uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
             SIKU calibración
           </p>
-          <h3 className="mt-1 font-[family-name:var(--font-display)] text-[24px] font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+          <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
             {t.nivel.ai_result_title}{' '}
             <span className="text-[color:var(--color-accent)]">
               {t.nivel.level_options[aiResult]}
             </span>
           </h3>
-          <p className="mt-2 text-[13px] leading-[1.5] text-[color:var(--color-text)]">
+          <p className="mt-2 text-sm leading-[1.5] text-[color:var(--color-text)]">
             {t.nivel.ai_result_body}
           </p>
           <div className="mt-4 flex gap-2">
             <button
               type="button"
               onClick={() => setMode('manual')}
-              className="rounded-[var(--radius-sm)] border border-[color:var(--color-accent)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] font-semibold text-[color:var(--color-accent)] transition hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+              className="rounded-[var(--radius-sm)] border border-[color:var(--color-accent)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-accent)] transition hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
               Revisar manualmente
             </button>
             <button
               type="button"
               onClick={() => setMode('manual')}
-              className="rounded-[var(--radius-sm)] bg-[color:var(--color-accent)] px-3 py-1.5 text-[12.5px] font-semibold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+              className="rounded-[var(--radius-sm)] bg-[color:var(--color-accent)] px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
               Aceptar y continuar
             </button>
@@ -436,7 +436,7 @@ function ModeCard({ icon: Icon, title, body, onSelect, tone, badge }: ModeCardPr
       </span>
       {badge && (
         <span
-          className="absolute right-4 top-4 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]"
+          className="absolute right-4 top-4 rounded-full px-2 py-0.5 text-2xs font-semibold uppercase tracking-[0.14em]"
           style={{
             background: 'var(--color-accent)',
             color: 'white',
@@ -445,12 +445,10 @@ function ModeCard({ icon: Icon, title, body, onSelect, tone, badge }: ModeCardPr
           {badge}
         </span>
       )}
-      <span className="text-[15px] font-bold text-[color:var(--color-text-strong)]">{title}</span>
-      <span className="text-[12.5px] leading-[1.5] text-[color:var(--color-text-muted)]">
-        {body}
-      </span>
+      <span className="text-md font-bold text-[color:var(--color-text-strong)]">{title}</span>
+      <span className="text-xs leading-[1.5] text-[color:var(--color-text-muted)]">{body}</span>
       <span
-        className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold"
+        className="mt-1 inline-flex items-center gap-1 text-xs font-semibold"
         style={{ color: tonePrimary ? 'var(--color-primary)' : 'var(--color-accent)' }}
       >
         Elegir

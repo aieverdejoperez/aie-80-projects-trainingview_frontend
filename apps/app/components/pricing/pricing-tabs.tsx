@@ -28,7 +28,7 @@ export function PricingTabsBar({ active, onChange }: PricingTabsBarProps) {
             aria-selected={isActive}
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(seg)}
-            className={`flex h-[36px] flex-1 items-center justify-center rounded-[18px] text-[13px] font-semibold transition-colors duration-150 ease-out ${
+            className={`flex h-[36px] flex-1 items-center justify-center rounded-[18px] text-sm font-semibold transition-colors duration-150 ease-out ${
               isActive
                 ? 'bg-[var(--color-primary)] text-white'
                 : 'bg-transparent text-[var(--color-text)] hover:text-[var(--color-primary)]'

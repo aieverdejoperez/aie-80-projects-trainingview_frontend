@@ -38,10 +38,10 @@ export function ContractsView({ contracts, loading, error }: ContractsViewProps)
     <div data-page-id="PAGE-R038-contracts" data-figma-frame="R038" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
             Train-Link
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
             R038
           </span>
         </div>
@@ -81,7 +81,7 @@ function ContractItem({ contract }: { contract: CoachingContract }) {
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <Text as="span" weight="semibold" truncate className="text-[14.5px]">
+            <Text as="span" weight="semibold" truncate className="text-base">
               {formatMoney(contract.monthlyCents, contract.currency)}
               <span className="font-normal text-[color:var(--color-text-muted)]">/mes</span>
             </Text>
@@ -101,7 +101,7 @@ function ContractItem({ contract }: { contract: CoachingContract }) {
 
 function EmptyBox({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+    <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
       {children}
     </div>
   );

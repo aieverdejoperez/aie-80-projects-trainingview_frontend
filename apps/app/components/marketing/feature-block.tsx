@@ -34,18 +34,18 @@ export function FeatureBlock({
         className={`flex w-full max-w-[1280px] mx-auto items-center gap-[80px] ${isVisualLeft ? 'flex-row-reverse' : ''}`}
       >
         <div className="flex h-[360px] w-[520px] flex-col gap-[28px]">
-          <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+          <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
             {eyebrow}
           </span>
-          <h2 className="font-[family-name:var(--font-display)] text-[36px] font-bold leading-[1.2] text-[var(--color-primary)]">
+          <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.2] text-[var(--color-primary)]">
             {title}
           </h2>
-          <p className="text-[15px] leading-[1.55] text-[var(--color-text)]">{body}</p>
+          <p className="text-md leading-[1.55] text-[var(--color-text)]">{body}</p>
           <ul className="flex flex-col gap-[10px]">
             {bullets.map((b) => (
               <li
                 key={b}
-                className="flex items-start gap-[10px] text-[13px] leading-[1.5] text-[var(--color-text)]"
+                className="flex items-start gap-[10px] text-sm leading-[1.5] text-[var(--color-text)]"
               >
                 <span
                   className="mt-[6px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-training)]"
@@ -65,7 +65,7 @@ export function FeatureBlock({
             <span className="h-[10px] w-[10px] rounded-full bg-[var(--color-danger)]" />
             <span className="h-[10px] w-[10px] rounded-full bg-[var(--color-warn)]" />
             <span className="h-[10px] w-[10px] rounded-full bg-[var(--color-success)]" />
-            <span className="ml-1 text-[11px] font-medium text-[var(--color-text-faint)]">
+            <span className="ml-1 text-2xs font-medium text-[var(--color-text-faint)]">
               {visualLabel}
             </span>
           </div>
@@ -73,7 +73,7 @@ export function FeatureBlock({
             className="flex h-[284px] w-full items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-border-soft)]"
             aria-label={`Vista preview ${title}`}
           >
-            <span className="text-[12px] font-medium text-[var(--color-text-faint)]">
+            <span className="text-xs font-medium text-[var(--color-text-faint)]">
               Captura representativa de la funcionalidad
             </span>
           </div>

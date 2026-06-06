@@ -21,13 +21,13 @@ export default function SoportePage() {
           className="flex h-[440px] flex-col items-center justify-center gap-[20px] bg-[var(--color-bg)] px-[80px]"
           data-component-id="CMP-LND-HelpSearchHero"
         >
-          <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+          <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
             Centro de ayuda
           </span>
-          <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-[44px] font-bold leading-[1.15] text-[var(--color-primary)]">
+          <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
             ¿En qué podemos ayudarte?
           </h1>
-          <p className="max-w-[80ch] text-center text-[15px] leading-[1.55] text-[var(--color-text)]">
+          <p className="max-w-[80ch] text-center text-md leading-[1.55] text-[var(--color-text)]">
             Encuentra tutoriales, guías y soluciones a las dudas más frecuentes.
           </p>
           <form
@@ -35,7 +35,7 @@ export default function SoportePage() {
             method="get"
             className="flex h-[56px] w-[640px] items-center gap-[8px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-[20px] pr-[8px]"
           >
-            <span aria-hidden="true" className="text-[18px] text-[var(--color-text-muted)]">
+            <span aria-hidden="true" className="text-lg text-[var(--color-text-muted)]">
               🔍
             </span>
             <input
@@ -43,11 +43,11 @@ export default function SoportePage() {
               name="q"
               placeholder='Busca: ej. "cómo conectar Garmin", "facturación anual", "SIKU AI"...'
               aria-label="Buscar en el centro de ayuda"
-              className="flex-1 bg-transparent text-[14px] text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none"
+              className="flex-1 bg-transparent text-base text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none"
             />
             <button
               type="submit"
-              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[14px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Buscar
             </button>
@@ -58,7 +58,7 @@ export default function SoportePage() {
           className="flex flex-col items-center gap-[40px] bg-[var(--color-surface)] px-[80px] py-[80px]"
           data-component-id="CMP-LND-HelpCategoryGrid"
         >
-          <h2 className="text-center font-[family-name:var(--font-display)] text-[32px] font-bold text-[var(--color-primary)]">
+          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
             Explora por categoría
           </h2>
           <div className="grid grid-cols-3 gap-[24px]">
@@ -69,12 +69,12 @@ export default function SoportePage() {
                 className="flex h-[208px] w-[410px] flex-col gap-[12px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 data-component-id="CMP-LND-HelpCategoryCard"
               >
-                <span className="text-[40px]" aria-hidden="true">
+                <span className="text-5xl" aria-hidden="true">
                   {c.emoji}
                 </span>
-                <h3 className="text-[18px] font-bold text-[var(--color-primary)]">{c.title}</h3>
-                <p className="flex-1 text-[13px] text-[var(--color-text)]">{c.desc}</p>
-                <span className="text-[12px] font-semibold text-[var(--color-training)]">
+                <h3 className="text-lg font-bold text-[var(--color-primary)]">{c.title}</h3>
+                <p className="flex-1 text-sm text-[var(--color-text)]">{c.desc}</p>
+                <span className="text-xs font-semibold text-[var(--color-training)]">
                   {c.count} artículos →
                 </span>
               </Link>
@@ -86,7 +86,7 @@ export default function SoportePage() {
           className="flex flex-col items-center gap-[40px] bg-[var(--color-bg)] px-[80px] py-[80px]"
           data-component-id="CMP-LND-HelpPopularArticles"
         >
-          <h2 className="text-center font-[family-name:var(--font-display)] text-[32px] font-bold text-[var(--color-primary)]">
+          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
             Artículos populares
           </h2>
           <ul className="flex w-[1280px] flex-col gap-[12px]">
@@ -97,14 +97,14 @@ export default function SoportePage() {
                   className="flex items-center justify-between gap-[16px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[24px] py-[16px] transition-[border-color] duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 >
                   <div className="flex flex-col gap-[4px]">
-                    <span className="text-[15px] font-semibold text-[var(--color-primary)]">
+                    <span className="text-md font-semibold text-[var(--color-primary)]">
                       {a.title}
                     </span>
-                    <span className="text-[12px] text-[var(--color-text-muted)]">
+                    <span className="text-xs text-[var(--color-text-muted)]">
                       {a.category} · {a.readMin} min lectura
                     </span>
                   </div>
-                  <span className="text-[12px] font-semibold text-[var(--color-training)]">
+                  <span className="text-xs font-semibold text-[var(--color-training)]">
                     {a.views} vistas →
                   </span>
                 </Link>
@@ -114,16 +114,16 @@ export default function SoportePage() {
         </section>
 
         <section className="flex h-[280px] flex-col items-center justify-center gap-[16px] bg-[var(--color-surface)] px-[80px]">
-          <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold text-[var(--color-primary)]">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
             ¿No encuentras lo que buscas?
           </h2>
-          <p className="text-[14px] text-[var(--color-text)]">
+          <p className="text-base text-[var(--color-text)]">
             Nuestro equipo te responde en menos de 24h laborables.
           </p>
           <div className="flex items-center gap-[12px]">
             <Link
               href={ROUTES.landing.contact()}
-              className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[14px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Contacta soporte
             </Link>
@@ -131,7 +131,7 @@ export default function SoportePage() {
               href="https://status.trainingview.dev"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-[52px] w-[180px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-[14px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[52px] w-[180px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-base font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Status del servicio
             </a>

@@ -5,7 +5,7 @@ import { type VariantProps, cva } from 'class-variance-authority';
 import { type HTMLAttributes, forwardRef } from 'react';
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition',
+  'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-2xs font-medium transition',
   {
     variants: {
       variant: {

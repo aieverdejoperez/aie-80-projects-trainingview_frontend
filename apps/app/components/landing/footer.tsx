@@ -60,7 +60,7 @@ export function Footer() {
       <div className="flex h-[260px] w-[1280px] gap-[80px]">
         <div className="flex h-[260px] w-[280px] flex-col gap-[16px]">
           <Logo variant="horizontal" size={26} tone="inverse" />
-          <p className="h-[80px] w-[280px] text-[13px] text-white/70">
+          <p className="h-[80px] w-[280px] text-sm text-white/70">
             Tu entrenamiento deportivo, inteligente y conectado. Planifica, registra, analiza y
             conecta.
           </p>
@@ -72,7 +72,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={s.label}
-                className="relative flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-sm)] bg-white/15 text-[10px] font-bold text-white transition-colors duration-150 ease-out hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                className="relative flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-sm)] bg-white/15 text-2xs font-bold text-white transition-colors duration-150 ease-out hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 {s.code}
               </a>
@@ -86,12 +86,12 @@ export function Footer() {
             aria-label={col.title}
             className="flex h-[260px] w-[200px] flex-col gap-[14px]"
           >
-            <p className="text-[13px] font-bold text-white">{col.title}</p>
+            <p className="text-sm font-bold text-white">{col.title}</p>
             {col.links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
-                className="text-[13px] text-white/75 transition-colors duration-150 ease-out hover:text-white focus-visible:underline focus-visible:outline-none"
+                className="text-sm text-white/75 transition-colors duration-150 ease-out hover:text-white focus-visible:underline focus-visible:outline-none"
               >
                 {l.label}
               </Link>
@@ -102,7 +102,7 @@ export function Footer() {
 
       <div className="h-px w-[1280px] bg-white/10" />
 
-      <div className="flex h-[40px] w-[1280px] items-center justify-between pt-[24px] text-[12px]">
+      <div className="flex h-[40px] w-[1280px] items-center justify-between pt-[24px] text-xs">
         <p className="text-white/60">
           © 2026 VERDEJO PEREZ AIE · CIF [TBD] · Todos los derechos reservados
         </p>

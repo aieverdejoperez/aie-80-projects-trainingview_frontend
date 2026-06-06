@@ -108,11 +108,11 @@ export function SessionBlockCard({ block, index, total }: Props) {
           <button
             type="button"
             onClick={() => toggleExpanded(block.id)}
-            className="flex flex-1 items-center justify-between gap-2 truncate text-left text-[13px] font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-primary)]"
+            className="flex flex-1 items-center justify-between gap-2 truncate text-left text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-primary)]"
             aria-controls={`block-body-${block.id}`}
           >
             <span className="truncate">{block.label}</span>
-            <span className="flex items-center gap-1.5 text-[11px] font-normal text-[color:var(--color-text-muted)]">
+            <span className="flex items-center gap-1.5 text-2xs font-normal text-[color:var(--color-text-muted)]">
               {block.distance_m != null && `${block.distance_m.toLocaleString('es-ES')}m`}
               {block.duration_min != null && (
                 <>
@@ -121,7 +121,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
                 </>
               )}
               {block.intensity && (
-                <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] text-[color:var(--color-text)]">
+                <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-2xs text-[color:var(--color-text)]">
                   {block.intensity}
                 </span>
               )}
@@ -146,7 +146,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
               <button
                 type="button"
                 onClick={() => duplicate(block.id)}
-                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[12px] text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
+                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
               >
                 <Copy className="h-3.5 w-3.5" aria-hidden />
                 Duplicar
@@ -155,7 +155,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
                 type="button"
                 disabled={index === 0}
                 onClick={() => move(block.id, -1)}
-                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[12px] text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 ↑ Mover arriba
               </button>
@@ -163,7 +163,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
                 type="button"
                 disabled={index === total - 1}
                 onClick={() => move(block.id, 1)}
-                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[12px] text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 ↓ Mover abajo
               </button>
@@ -171,7 +171,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
               <button
                 type="button"
                 onClick={() => remove(block.id)}
-                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[12px] text-[color:var(--color-danger)] hover:bg-[color:var(--color-danger)]/10"
+                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-danger)] hover:bg-[color:var(--color-danger)]/10"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden />
                 Eliminar
@@ -206,13 +206,13 @@ export function SessionBlockCard({ block, index, total }: Props) {
           {bodyNodes.length > 0 && <SessionBlockTree blockId={block.id} nodes={bodyNodes} />}
 
           {!block.nodes && block.detail && (
-            <p className="text-[12.5px] text-[color:var(--color-text)] leading-relaxed font-mono">
+            <p className="text-xs text-[color:var(--color-text)] leading-relaxed font-mono">
               {block.detail}
             </p>
           )}
 
           {!block.nodes && block.steps && block.steps.length > 0 && (
-            <ul className="mt-2 flex flex-col gap-1.5 font-mono text-[12.5px] text-[color:var(--color-text)]">
+            <ul className="mt-2 flex flex-col gap-1.5 font-mono text-xs text-[color:var(--color-text)]">
               {block.steps.map((step) => (
                 <li key={step.id} className="flex gap-2">
                   <span className="text-[color:var(--color-primary)]">→</span>
@@ -232,13 +232,13 @@ export function SessionBlockCard({ block, index, total }: Props) {
                   key={group.id}
                   className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2.5"
                 >
-                  <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[color:var(--color-primary)]">
+                  <div className="mb-1.5 flex items-center justify-between text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-primary)]">
                     {group.label}
-                    <span className="rounded-full bg-[color:var(--color-primary-soft)] px-1.5 py-0.5 text-[9px] font-bold">
+                    <span className="rounded-full bg-[color:var(--color-primary-soft)] px-1.5 py-0.5 text-3xs font-bold">
                       {group.steps.length}
                     </span>
                   </div>
-                  <ul className="flex flex-col gap-1 font-mono text-[11.5px] text-[color:var(--color-text)] leading-snug">
+                  <ul className="flex flex-col gap-1 font-mono text-xs text-[color:var(--color-text)] leading-snug">
                     {group.steps.map((s) => (
                       <li key={s.id} className="flex gap-1.5">
                         <span className="text-[color:var(--color-text-faint)]">▸</span>
@@ -254,11 +254,11 @@ export function SessionBlockCard({ block, index, total }: Props) {
           {block.preview && (
             <div className="mt-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
               <div className="mb-3 flex items-baseline justify-between">
-                <h4 className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+                <h4 className="text-xs font-semibold text-[color:var(--color-text-strong)]">
                   {block.preview.title}
                 </h4>
                 {block.preview.subtitle && (
-                  <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                  <span className="font-mono text-2xs text-[color:var(--color-text-muted)]">
                     {block.preview.subtitle}
                   </span>
                 )}
@@ -269,7 +269,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
                     const color = bar.tone ? TONE_VAR[bar.tone] : 'var(--color-primary)';
                     return (
                       <div key={bar.label} className="contents group/bar">
-                        <div className="flex items-center gap-1.5 font-mono text-[11px] text-[color:var(--color-text)]">
+                        <div className="flex items-center gap-1.5 font-mono text-2xs text-[color:var(--color-text)]">
                           <span
                             className="h-2 w-2 rounded-full"
                             style={{ background: color }}
@@ -291,7 +291,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
                               style={{ width: `${bar.value}%`, background: color }}
                             />
                           </div>
-                          <span className="w-10 text-right font-mono text-[11px] font-semibold text-[color:var(--color-text-muted)]">
+                          <span className="w-10 text-right font-mono text-2xs font-semibold text-[color:var(--color-text-muted)]">
                             {bar.value}%
                           </span>
                         </div>

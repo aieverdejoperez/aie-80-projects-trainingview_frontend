@@ -69,15 +69,13 @@ export function AvatarUpload({ value, onChange, label, hint, changeLabel }: Avat
       </button>
 
       <div className="flex flex-1 flex-col gap-1">
-        <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
-          {label}
-        </span>
-        <span className="text-[11.5px] text-[color:var(--color-text-muted)]">{hint}</span>
+        <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">{label}</span>
+        <span className="text-xs text-[color:var(--color-text-muted)]">{hint}</span>
         <div className="mt-1 flex items-center gap-2">
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px] font-medium text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+            className="rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-xs font-medium text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
           >
             {changeLabel}
           </button>
@@ -85,7 +83,7 @@ export function AvatarUpload({ value, onChange, label, hint, changeLabel }: Avat
             <button
               type="button"
               onClick={() => onChange(null)}
-              className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-1.5 py-1 text-[11.5px] font-medium text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-danger)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-1.5 py-1 text-xs font-medium text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-danger)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
             >
               <X size={11} aria-hidden="true" />
               Quitar
@@ -93,7 +91,7 @@ export function AvatarUpload({ value, onChange, label, hint, changeLabel }: Avat
           )}
         </div>
         {error && (
-          <p role="alert" className="mt-1 text-[11.5px] text-[color:var(--color-danger)]">
+          <p role="alert" className="mt-1 text-xs text-[color:var(--color-danger)]">
             {error}
           </p>
         )}

@@ -18,10 +18,10 @@ export function NetworkView({ coaches, loading, error, pendingId, onContact }: N
     <div data-page-id="PAGE-R036-network" data-figma-frame="R036" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
             Train-Link
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
             R036
           </span>
         </div>
@@ -74,7 +74,7 @@ function CoachCardItem({
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <Text as="span" weight="semibold" truncate className="text-[14.5px]">
+              <Text as="span" weight="semibold" truncate className="text-base">
                 {coach.name}
               </Text>
               {coach.verified ? (
@@ -83,7 +83,7 @@ function CoachCardItem({
                 </Pill>
               ) : null}
             </div>
-            <div className="mt-1 flex items-center gap-1.5 text-[12.5px] text-[color:var(--color-text-muted)]">
+            <div className="mt-1 flex items-center gap-1.5 text-xs text-[color:var(--color-text-muted)]">
               <Icon name="star" size={13} className="text-[color:var(--color-primary)]" />
               <span>
                 {coach.rating.toFixed(1)} · {coach.reviewCount}{' '}
@@ -91,7 +91,7 @@ function CoachCardItem({
               </span>
             </div>
           </div>
-          <Text as="span" weight="semibold" tone="strong" className="shrink-0 text-[14px]">
+          <Text as="span" weight="semibold" tone="strong" className="shrink-0 text-base">
             {formatMoney(coach.hourlyRateCents, coach.currency)}
             <span className="font-normal text-[color:var(--color-text-muted)]">/h</span>
           </Text>
@@ -131,7 +131,7 @@ function CoachCardItem({
 
 function EmptyBox({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+    <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
       {children}
     </div>
   );

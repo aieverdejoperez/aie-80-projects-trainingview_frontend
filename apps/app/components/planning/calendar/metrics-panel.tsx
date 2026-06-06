@@ -56,7 +56,7 @@ export function MetricsPanel() {
       aria-label="Métricas generales"
     >
       <header className="mb-5 flex flex-wrap items-center gap-3">
-        <h2 className="font-[family-name:var(--font-display)] text-[20px] font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
           Métricas generales
         </h2>
         <div
@@ -72,7 +72,7 @@ export function MetricsPanel() {
               aria-selected={range === t.id}
               onClick={() => setRange(t.id)}
               className={cn(
-                'h-7 rounded-[5px] px-3 text-[12px] font-medium transition outline-none',
+                'h-7 rounded-[5px] px-3 text-xs font-medium transition outline-none',
                 range === t.id
                   ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
                   : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
@@ -89,14 +89,14 @@ export function MetricsPanel() {
         {/* Training Load */}
         <article className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4">
           <header className="mb-3 flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
               Training Load
             </span>
-            <span className="font-mono text-[12.5px] font-semibold text-[color:var(--color-primary)]">
+            <span className="font-mono text-xs font-semibold text-[color:var(--color-primary)]">
               {totalTss} TSS
             </span>
           </header>
-          <p className="mb-3 text-[10.5px] text-[color:var(--color-text-muted)]">
+          <p className="mb-3 text-2xs text-[color:var(--color-text-muted)]">
             TSS por día · Últimos 7 días (apilado por deporte)
           </p>
           <SportStackedChart data={sportLoad} />
@@ -106,7 +106,7 @@ export function MetricsPanel() {
               return (
                 <div key={sport} className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-sm" style={{ background: meta.color }} />
-                  <span className="text-[10.5px] text-[color:var(--color-text-muted)]">
+                  <span className="text-2xs text-[color:var(--color-text-muted)]">
                     {meta.short}
                   </span>
                 </div>
@@ -118,19 +118,19 @@ export function MetricsPanel() {
         {/* Calorías */}
         <article className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4">
           <header className="mb-3 flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
               Calorías quemadas
             </span>
-            <span className="flex items-center gap-1 rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[color:var(--color-accent)]">
+            <span className="flex items-center gap-1 rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 font-mono text-2xs font-semibold text-[color:var(--color-accent)]">
               <TrendingUp size={10} strokeWidth={2.5} />
               +5.3%
             </span>
           </header>
           <div className="mb-1 flex items-baseline gap-2">
-            <span className="font-[family-name:var(--font-display)] text-[28px] font-bold leading-none text-[color:var(--color-text-strong)]">
+            <span className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none text-[color:var(--color-text-strong)]">
               {totalKcal.toLocaleString('es-ES')}
             </span>
-            <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+            <span className="font-mono text-2xs text-[color:var(--color-text-muted)]">
               kcal · 7 días
             </span>
           </div>
@@ -140,17 +140,17 @@ export function MetricsPanel() {
         {/* Zonas */}
         <article className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4">
           <header className="mb-3 flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
               Zonas de intensidad
             </span>
-            <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+            <span className="font-mono text-2xs text-[color:var(--color-text-muted)]">
               {Math.round(zones.reduce((s, z) => s + z.pct, 0))}%
             </span>
           </header>
           <div className="flex flex-col gap-2.5">
             {zones.map((z) => (
               <div key={z.zone} className="flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-2 text-[11px]">
+                <div className="flex items-center justify-between gap-2 text-2xs">
                   <span className="text-[color:var(--color-text)]">
                     <span
                       className="mr-1.5 inline-block h-2 w-2 rounded-sm"
@@ -159,10 +159,10 @@ export function MetricsPanel() {
                     {z.zone} · {z.label}
                   </span>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
+                    <span className="font-mono text-2xs text-[color:var(--color-text-muted)]">
                       {formatDuration(z.durationMin)}
                     </span>
-                    <span className="font-mono text-[11px] font-semibold text-[color:var(--color-text-strong)]">
+                    <span className="font-mono text-2xs font-semibold text-[color:var(--color-text-strong)]">
                       {z.pct}%
                     </span>
                   </div>
@@ -187,7 +187,7 @@ export function MetricsPanel() {
         {/* Tendencia 6 semanas */}
         <article className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4">
           <header className="mb-3 flex items-center gap-2">
-            <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
               Tendencia — Últimas 6 semanas
             </span>
           </header>
@@ -203,21 +203,21 @@ export function MetricsPanel() {
         {/* Progreso temporada */}
         <article className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4">
           <header className="mb-3 flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
               Progreso temporada
             </span>
-            <span className="rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[color:var(--color-accent)]">
+            <span className="rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 font-mono text-2xs font-semibold text-[color:var(--color-accent)]">
               En ritmo
             </span>
           </header>
           {seasonGoal && (
             <div className="mb-4 flex flex-col gap-2 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+                <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
                   <Flame size={11} strokeWidth={2} className="mr-1 inline" />
                   Objetivo · {seasonGoal.name}
                 </span>
-                <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                <span className="font-mono text-2xs text-[color:var(--color-text-muted)]">
                   {new Date(seasonGoal.date).toLocaleDateString('es-ES', {
                     day: 'numeric',
                     month: 'short',
@@ -234,7 +234,7 @@ export function MetricsPanel() {
                   }}
                 />
               </div>
-              <div className="flex items-center justify-between font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
+              <div className="flex items-center justify-between font-mono text-2xs text-[color:var(--color-text-muted)]">
                 <span>Semana 8 de 15</span>
                 <span>52% completado</span>
               </div>
@@ -258,10 +258,10 @@ export function MetricsPanel() {
                         strokeWidth={2}
                       />
                     </span>
-                    <span className="text-[12.5px] font-medium text-[color:var(--color-text-strong)]">
+                    <span className="text-xs font-medium text-[color:var(--color-text-strong)]">
                       {p.label}
                     </span>
-                    <span className="ml-auto font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                    <span className="ml-auto font-mono text-2xs text-[color:var(--color-text-muted)]">
                       <span className="text-[color:var(--color-text-strong)] font-semibold">
                         {p.done.toLocaleString('es-ES')}
                       </span>{' '}
@@ -305,7 +305,7 @@ function SportStackedChart({
         const totalH = (d.tss / max) * 90;
         return (
           <div key={d.day} className="flex flex-1 flex-col items-center gap-1">
-            <span className="font-mono text-[9.5px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="font-mono text-3xs font-semibold text-[color:var(--color-text-strong)]">
               {d.tss}
             </span>
             <div
@@ -330,7 +330,7 @@ function SportStackedChart({
                 );
               })}
             </div>
-            <span className="font-mono text-[9px] uppercase text-[color:var(--color-text-faint)]">
+            <span className="font-mono text-3xs uppercase text-[color:var(--color-text-faint)]">
               {d.day}
             </span>
           </div>
@@ -382,7 +382,7 @@ function CaloriesSparkline({
         {data.map((d) => (
           <span
             key={d.day}
-            className="font-mono text-[9px] uppercase text-[color:var(--color-text-faint)]"
+            className="font-mono text-3xs uppercase text-[color:var(--color-text-faint)]"
           >
             {d.day}
           </span>
@@ -402,7 +402,7 @@ function TrendBars({
     <div className="flex h-[100px] items-end gap-2">
       {data.map((d, i) => (
         <div key={d.weekLabel} className="flex flex-1 flex-col items-center gap-1">
-          <span className="font-mono text-[10px] font-semibold text-[color:var(--color-text-strong)]">
+          <span className="font-mono text-2xs font-semibold text-[color:var(--color-text-strong)]">
             {d.tss}
           </span>
           <div
@@ -415,7 +415,7 @@ function TrendBars({
                   : 'color-mix(in oklch, var(--color-primary) 35%, transparent)',
             }}
           />
-          <span className="font-mono text-[9.5px] uppercase text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-3xs uppercase text-[color:var(--color-text-faint)]">
             {d.weekLabel}
           </span>
         </div>
@@ -443,13 +443,13 @@ function KpiPill({
   };
   return (
     <div className="flex flex-col gap-0.5 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2">
-      <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+      <span className="font-mono text-3xs uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
         {label}
       </span>
       <div className="flex items-baseline gap-1">
-        <span className={cn('font-mono text-[14px] font-bold', TONE[tone])}>{value}</span>
+        <span className={cn('font-mono text-base font-bold', TONE[tone])}>{value}</span>
         {hint && (
-          <span className="font-mono text-[10px] text-[color:var(--color-text-muted)]">{hint}</span>
+          <span className="font-mono text-2xs text-[color:var(--color-text-muted)]">{hint}</span>
         )}
       </div>
     </div>

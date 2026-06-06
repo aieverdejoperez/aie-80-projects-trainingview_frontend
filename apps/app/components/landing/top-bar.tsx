@@ -46,7 +46,7 @@ export function TopBar() {
           <Link
             key={l.href}
             href={l.href}
-            className="text-[14px] font-medium text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]"
+            className="text-base font-medium text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]"
           >
             {l.label}
           </Link>
@@ -59,7 +59,7 @@ export function TopBar() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             onBlur={() => setTimeout(() => setOpen(false), 120)}
-            className="flex items-center gap-1 rounded-md px-2 py-1.5 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+            className="flex items-center gap-1 rounded-md px-2 py-1.5 text-sm font-medium text-[var(--color-text-muted)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             aria-label={`Idioma actual ${lang}, cambiar idioma`}
             aria-expanded={open}
             aria-haspopup="listbox"
@@ -82,14 +82,14 @@ export function TopBar() {
                       setLang(l.code);
                       setOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-[13px] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] ${
+                    className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] ${
                       l.code === lang
                         ? 'font-semibold text-[var(--color-primary)]'
                         : 'text-[var(--color-text)]'
                     }`}
                   >
                     <span>{l.label}</span>
-                    <span className="font-mono text-[11px] text-[var(--color-text-faint)]">
+                    <span className="font-mono text-2xs text-[var(--color-text-faint)]">
                       {l.code}
                     </span>
                   </button>
@@ -101,13 +101,13 @@ export function TopBar() {
 
         <Link
           href={ROUTES.auth.login()}
-          className="flex h-[48px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-[24px] text-[15px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-[24px] text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Iniciar sesión
         </Link>
         <Link
           href={ROUTES.auth.signUp()}
-          className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Empieza gratis
         </Link>

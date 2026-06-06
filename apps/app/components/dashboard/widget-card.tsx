@@ -34,11 +34,11 @@ export function WidgetCard({
           </span>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3 className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-[color:var(--color-text)]">
+          <h3 className="truncate text-base font-semibold tracking-[-0.01em] text-[color:var(--color-text)]">
             {title}
           </h3>
           {subtitle && (
-            <p className="truncate text-[12px] text-[color:var(--color-text-muted)]">{subtitle}</p>
+            <p className="truncate text-xs text-[color:var(--color-text-muted)]">{subtitle}</p>
           )}
         </div>
         {actions && <div className="flex items-center gap-2">{actions}</div>}

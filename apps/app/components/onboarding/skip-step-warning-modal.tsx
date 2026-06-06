@@ -70,10 +70,10 @@ export function SkipStepWarningModal({
               )}
             </span>
             <div className="flex flex-col gap-1">
-              <Dialog.Title className="font-[family-name:var(--font-display)] text-[18px] font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+              <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
                 {t.skip_step_warning.title}
               </Dialog.Title>
-              <Dialog.Description className="text-[13px] leading-[1.5] text-[color:var(--color-text-muted)]">
+              <Dialog.Description className="text-sm leading-[1.5] text-[color:var(--color-text-muted)]">
                 {isMandatory
                   ? t.skip_step_warning.body_mandatory
                   : t.skip_step_warning.body_optional}
@@ -85,7 +85,7 @@ export function SkipStepWarningModal({
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex h-10 items-center rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-[13.5px] font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              className="inline-flex h-10 items-center rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-sm font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
             >
               {t.skip_step_warning.cancel}
             </button>
@@ -93,7 +93,7 @@ export function SkipStepWarningModal({
               <button
                 type="button"
                 onClick={onConfirm}
-                className="inline-flex h-10 items-center rounded-[var(--radius-md)] bg-[color:var(--color-text-strong)] px-4 text-[13.5px] font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+                className="inline-flex h-10 items-center rounded-[var(--radius-md)] bg-[color:var(--color-text-strong)] px-4 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
               >
                 {t.skip_step_warning.confirm}
               </button>

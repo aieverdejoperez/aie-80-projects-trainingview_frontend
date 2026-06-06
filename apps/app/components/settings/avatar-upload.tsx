@@ -67,7 +67,7 @@ export function AvatarUpload({ value, fallbackInitials, onChange, size = 96 }: A
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt="Avatar actual" className="h-full w-full object-cover" />
         ) : (
-          <span className="flex h-full w-full items-center justify-center text-[28px] font-bold text-white">
+          <span className="flex h-full w-full items-center justify-center text-3xl font-bold text-white">
             {fallbackInitials}
           </span>
         )}
@@ -82,10 +82,10 @@ export function AvatarUpload({ value, fallbackInitials, onChange, size = 96 }: A
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="mb-2 text-[13px] font-medium text-[color:var(--color-text)]">
+        <div className="mb-2 text-sm font-medium text-[color:var(--color-text)]">
           Foto de perfil
         </div>
-        <div className="mb-2 text-[12px] leading-[1.45] text-[color:var(--color-text-muted)]">
+        <div className="mb-2 text-xs leading-[1.45] text-[color:var(--color-text-muted)]">
           PNG/JPG/WEBP · máx. 5 MB · se recortará a 1:1.
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -99,7 +99,7 @@ export function AvatarUpload({ value, fallbackInitials, onChange, size = 96 }: A
           )}
         </div>
         {error && (
-          <p role="alert" className="mt-2 text-[12px] font-medium text-[color:var(--color-danger)]">
+          <p role="alert" className="mt-2 text-xs font-medium text-[color:var(--color-danger)]">
             {error}
           </p>
         )}
@@ -161,10 +161,10 @@ function CropModal({
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/55 p-4"
     >
       <div className="w-full max-w-[420px] rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-2xl">
-        <h3 className="mb-1 text-[16px] font-semibold text-[color:var(--color-text-strong)]">
+        <h3 className="mb-1 text-md font-semibold text-[color:var(--color-text-strong)]">
           Recortar avatar
         </h3>
-        <p className="mb-4 text-[12.5px] text-[color:var(--color-text-muted)]">
+        <p className="mb-4 text-xs text-[color:var(--color-text-muted)]">
           Tomaremos el centro de la imagen en 1:1. La imagen final será 256×256 px.
         </p>
         <div className="mx-auto mb-5 h-[220px] w-[220px] overflow-hidden rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]">

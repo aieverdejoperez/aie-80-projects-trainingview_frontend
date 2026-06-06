@@ -161,7 +161,7 @@ export function SeasonsView(props: SeasonsViewProps) {
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className="group inline-flex h-11 w-full items-center justify-start gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-left text-[13px] text-[color:var(--color-text)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
+                    className="group inline-flex h-11 w-full items-center justify-start gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-left text-sm text-[color:var(--color-text)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
                     aria-label="Rango de fechas de la temporada"
                   >
                     <CalendarIcon className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-colors group-data-[state=open]:text-[color:var(--color-primary)]" />
@@ -175,11 +175,11 @@ export function SeasonsView(props: SeasonsViewProps) {
                 <PopoverContent align="start" className="p-0">
                   <div className="space-y-3 p-3">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+                      <h4 className="text-xs font-semibold text-[color:var(--color-text-strong)]">
                         {pickingStart ? 'Fecha de inicio' : 'Fecha final'}
                       </h4>
                       {!pickingStart && draftStart && (
-                        <span className="text-[11px] text-[color:var(--color-text-muted)]">
+                        <span className="text-2xs text-[color:var(--color-text-muted)]">
                           Inicio: {format(draftStart, 'dd/MM/yyyy', { locale: es })}
                         </span>
                       )}
@@ -234,7 +234,7 @@ export function SeasonsView(props: SeasonsViewProps) {
 
           {/* Action Buttons — fuera del stack reordenable */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--color-border)] pt-4">
-            <span className="text-[11px] text-[color:var(--color-text-muted)]">
+            <span className="text-2xs text-[color:var(--color-text-muted)]">
               Los cambios se guardan automáticamente en este dispositivo.
             </span>
             <div className="flex flex-wrap items-center gap-2">
@@ -281,7 +281,7 @@ function SeasonsApiSyncHint({ apiSync }: { apiSync: SeasonsApiSync }) {
   return (
     <div className="flex justify-center pb-2">
       <span
-        className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+        className="font-mono text-3xs uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
         title="Estado del endpoint GET planning/:id (MSW en dev)"
       >
         {label}
@@ -383,7 +383,7 @@ function PlanningSelector({
         <button
           type="button"
           aria-label="Seleccionar planning"
-          className="group/trigger flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-[14px] text-[color:var(--color-text)] outline-none transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
+          className="group/trigger flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-base text-[color:var(--color-text)] outline-none transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
         >
           <span className="truncate">{activeName}</span>
           <ChevronDown
@@ -434,13 +434,13 @@ function PlanningSelector({
                         }
                       }}
                       aria-label="Renombrar planning"
-                      className="min-w-0 flex-1 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-[13px] font-medium text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                      className="min-w-0 flex-1 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
                     />
                   ) : (
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
-                      className="min-w-0 flex-1 truncate text-left text-[13px] font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:underline"
+                      className="min-w-0 flex-1 truncate text-left text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:underline"
                     >
                       {p.name}
                     </button>

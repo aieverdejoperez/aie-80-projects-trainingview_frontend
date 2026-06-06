@@ -39,7 +39,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           ref={ref}
           type={visible ? 'text' : 'password'}
           className={cn(
-            'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pr-12 text-[15px] outline-none transition',
+            'h-12 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] pr-12 text-md outline-none transition',
             hasLeading ? 'pl-10' : 'pl-3.5',
             'border-[color:var(--color-border)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
             'disabled:cursor-not-allowed disabled:bg-[color:var(--color-surface-muted)]',

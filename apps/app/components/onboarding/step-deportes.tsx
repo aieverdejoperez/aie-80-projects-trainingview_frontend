@@ -107,10 +107,10 @@ export function StepDeportes() {
       )}
 
       <header className="mb-6 flex flex-col gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           {t.deportes.title}
         </h1>
-        <p className="text-[14px] leading-[1.5] text-[color:var(--color-text-muted)]">
+        <p className="text-base leading-[1.5] text-[color:var(--color-text-muted)]">
           {t.deportes.subtitle}
         </p>
       </header>
@@ -128,17 +128,17 @@ export function StepDeportes() {
           <Sparkles size={15} className="text-white" />
         </span>
         <div className="flex flex-1 flex-col gap-1">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
             {t.deportes.ai_suggestion_eyebrow}
           </span>
-          <p className="text-[13px] leading-[1.45] text-[color:var(--color-text)]">
+          <p className="text-sm leading-[1.45] text-[color:var(--color-text)]">
             {t.deportes.ai_suggestion_body}
           </p>
         </div>
         <button
           type="button"
           onClick={applyAiSuggestion}
-          className="rounded-[var(--radius-sm)] border border-[color:var(--color-accent)]/40 bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] font-semibold text-[color:var(--color-accent)] transition hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+          className="rounded-[var(--radius-sm)] border border-[color:var(--color-accent)]/40 bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-accent)] transition hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
         >
           {t.deportes.ai_suggestion_cta}
         </button>
@@ -167,7 +167,7 @@ export function StepDeportes() {
         <p
           role="alert"
           className={cn(
-            'mt-4 rounded-[var(--radius-md)] border border-[color:var(--color-danger)]/30 bg-[color:var(--color-danger)]/8 px-3 py-2 text-[12.5px] font-medium text-[color:var(--color-danger)]',
+            'mt-4 rounded-[var(--radius-md)] border border-[color:var(--color-danger)]/30 bg-[color:var(--color-danger)]/8 px-3 py-2 text-xs font-medium text-[color:var(--color-danger)]',
           )}
           data-component-id="CMP-R004.C022-OBR-NoSelectionError"
           data-figma-frame="R004.C022"

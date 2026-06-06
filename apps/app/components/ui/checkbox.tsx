@@ -30,8 +30,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         />
       </span>
       <span className="flex flex-col gap-0.5">
-        <span className="text-[13px] text-[color:var(--color-text)]">{label}</span>
-        {hint && <span className="text-[11px] text-[color:var(--color-text-muted)]">{hint}</span>}
+        <span className="text-sm text-[color:var(--color-text)]">{label}</span>
+        {hint && <span className="text-2xs text-[color:var(--color-text-muted)]">{hint}</span>}
       </span>
     </label>
   );

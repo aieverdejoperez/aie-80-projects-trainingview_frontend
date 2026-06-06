@@ -102,7 +102,7 @@ export function PasswordMeter({
       </div>
       {!hideLabel && (
         <span
-          className="font-body-v2 text-[11.5px] font-semibold leading-none"
+          className="font-body-v2 text-xs font-semibold leading-none"
           style={{ color: 'var(--brand-v2-color-text-secondary)' }}
         >
           {visibleLabel}

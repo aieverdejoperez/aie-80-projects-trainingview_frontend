@@ -39,10 +39,10 @@ export function Audiences() {
       data-figma-node="8458:164"
     >
       <header className="flex w-[880px] flex-col items-center gap-[12px]">
-        <h2 className="text-[36px] font-bold text-[var(--color-primary)]">
+        <h2 className="text-4xl font-bold text-[var(--color-primary)]">
           Hecho para cada actor del ecosistema
         </h2>
-        <p className="h-[24px] w-[880px] text-center text-[16px] text-[var(--color-text)]">
+        <p className="h-[24px] w-[880px] text-center text-md text-[var(--color-text)]">
           Una plataforma, múltiples roles. Cada uno con su flujo, sus métricas, su valor.
         </p>
       </header>
@@ -54,19 +54,19 @@ export function Audiences() {
             className="flex h-[332px] w-[410px] flex-col gap-[16px] rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[32px]"
           >
             <span
-              className="flex h-[64px] w-[64px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-[32px] text-white"
+              className="flex h-[64px] w-[64px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-4xl text-white"
               aria-hidden="true"
             >
               {a.icon}
             </span>
-            <h3 className="text-[24px] font-bold text-[var(--color-primary)]">{a.title}</h3>
-            <p className="h-[84px] w-[346px] text-[14px] leading-[1.55] text-[var(--color-text)]">
+            <h3 className="text-2xl font-bold text-[var(--color-primary)]">{a.title}</h3>
+            <p className="h-[84px] w-[346px] text-base leading-[1.55] text-[var(--color-text)]">
               {a.desc}
             </p>
             <div className="h-[8px] w-px" />
             <Link
               href={a.href}
-              className="flex h-[48px] w-[346px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[48px] w-[346px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               {a.cta}
             </Link>

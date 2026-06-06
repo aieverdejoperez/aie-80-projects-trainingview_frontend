@@ -61,17 +61,17 @@ export function MarketplaceView({
     >
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
             Marketplace
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
             R042
           </span>
         </div>
-        <h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           Marketplace
         </h2>
-        <p className="text-[14px] text-[color:var(--color-text-muted)]">
+        <p className="text-base text-[color:var(--color-text-muted)]">
           Nutrición, material, planes de entrenamiento, ropa y accesorios.
         </p>
       </header>
@@ -367,7 +367,7 @@ function FilterChip({ label, active, onSelect }: FilterChipProps) {
 
 function EmptyBox({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+    <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
       {children}
     </div>
   );

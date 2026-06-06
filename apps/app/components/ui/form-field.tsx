@@ -24,13 +24,13 @@ export function FormField({
   const errorId = htmlFor ? `${htmlFor}-error` : undefined;
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={htmlFor} className="text-[12px] font-semibold text-[color:var(--color-text)]">
+      <label htmlFor={htmlFor} className="text-xs font-semibold text-[color:var(--color-text)]">
         {label}
         {required && <span className="ml-0.5 text-[color:var(--color-danger)]">*</span>}
       </label>
       {children}
       {hint && !error && (
-        <span id={hintId} className="text-[11px] text-[color:var(--color-text-muted)]">
+        <span id={hintId} className="text-2xs text-[color:var(--color-text-muted)]">
           {hint}
         </span>
       )}
@@ -38,7 +38,7 @@ export function FormField({
         <span
           id={errorId}
           role="alert"
-          className="text-[11px] font-medium text-[color:var(--color-danger)]"
+          className="text-2xs font-medium text-[color:var(--color-danger)]"
         >
           {error}
         </span>
@@ -72,7 +72,7 @@ export function AuthCard({ eyebrow, title, subtitle, children, footer, frameId }
               TV
             </div>
             {eyebrow && (
-              <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+              <div className="mb-2 font-mono text-2xs uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
                 {eyebrow}
               </div>
             )}
@@ -80,14 +80,14 @@ export function AuthCard({ eyebrow, title, subtitle, children, footer, frameId }
               {title}
             </h1>
             {subtitle && (
-              <p className="text-[14px] text-[color:var(--color-text-muted)]">{subtitle}</p>
+              <p className="text-base text-[color:var(--color-text-muted)]">{subtitle}</p>
             )}
           </div>
           <div className="flex flex-col gap-4 rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-md)]">
             {children}
           </div>
           {footer && (
-            <p className="mt-6 text-center text-[13px] text-[color:var(--color-text-muted)]">
+            <p className="mt-6 text-center text-sm text-[color:var(--color-text-muted)]">
               {footer}
             </p>
           )}

@@ -200,7 +200,7 @@ export function RegisterForm() {
         />
       </FormField>
 
-      <div className="flex flex-wrap gap-3 text-[12px]">
+      <div className="flex flex-wrap gap-3 text-xs">
         <button
           type="button"
           onClick={() => setShowCoupon((v) => !v)}
@@ -275,7 +275,7 @@ export function RegisterForm() {
       </div>
 
       {(errors.accepted_terms || errors.accepted_privacy) && (
-        <p role="alert" className="text-[12px] text-[color:var(--color-danger)]">
+        <p role="alert" className="text-xs text-[color:var(--color-danger)]">
           Debes aceptar los Términos y la Política de Privacidad.
         </p>
       )}
@@ -284,7 +284,7 @@ export function RegisterForm() {
         {submitting ? 'Creando cuenta…' : 'Crear cuenta'}
       </Button>
 
-      <p className="text-center text-[13px] text-[color:var(--color-text-muted)]">
+      <p className="text-center text-sm text-[color:var(--color-text-muted)]">
         ¿Ya tienes cuenta?{' '}
         <Link
           href={ROUTES.auth.login()}

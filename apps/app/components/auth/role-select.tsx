@@ -77,10 +77,10 @@ export function RoleSelect() {
               <Icon size={18} />
             </span>
             <span className="flex flex-col gap-1">
-              <span className="text-[15px] font-semibold text-[color:var(--color-text-strong)]">
+              <span className="text-md font-semibold text-[color:var(--color-text-strong)]">
                 {card.title}
               </span>
-              <span className="text-[12.5px] leading-[1.45] text-[color:var(--color-text-muted)]">
+              <span className="text-xs leading-[1.45] text-[color:var(--color-text-muted)]">
                 {card.description}
               </span>
             </span>
@@ -88,7 +88,7 @@ export function RoleSelect() {
         );
       })}
 
-      <p className="mt-2 text-center text-[13px] text-[color:var(--color-text-muted)]">
+      <p className="mt-2 text-center text-sm text-[color:var(--color-text-muted)]">
         ¿Ya tienes cuenta?{' '}
         <Link
           href={ROUTES.auth.login()}

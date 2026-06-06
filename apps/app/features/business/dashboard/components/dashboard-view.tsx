@@ -28,17 +28,17 @@ export function DashboardView({ data, loading, error }: DashboardViewProps) {
     >
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
             Negocio
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
             R029
           </span>
         </div>
-        <h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           Dashboard
         </h2>
-        <p className="text-[14px] text-[color:var(--color-text-muted)]">
+        <p className="text-base text-[color:var(--color-text-muted)]">
           Resumen ejecutivo de tu negocio: clientes, ingresos y actividad de la semana.
         </p>
       </header>
@@ -46,11 +46,11 @@ export function DashboardView({ data, loading, error }: DashboardViewProps) {
       {loading ? (
         <DashboardSkeleton />
       ) : error ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No se pudieron cargar los datos del dashboard. Reintenta en unos segundos.
         </div>
       ) : !data ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           Aún no hay datos de negocio que mostrar.
         </div>
       ) : (
@@ -89,10 +89,10 @@ export function DashboardView({ data, loading, error }: DashboardViewProps) {
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <Card padding="lg" elevation="sm">
-      <dt className="text-[12px] font-medium uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+      <dt className="text-xs font-medium uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
         {label}
       </dt>
-      <dd className="mt-1.5 text-[28px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+      <dd className="mt-1.5 text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
         {value}
       </dd>
     </Card>
@@ -125,7 +125,7 @@ function RevenueTrend({
                 aria-hidden="true"
               />
             </div>
-            <span className="text-[10.5px] font-medium uppercase text-[color:var(--color-text-faint)]">
+            <span className="text-2xs font-medium uppercase text-[color:var(--color-text-faint)]">
               {monthLabel(point.month)}
             </span>
           </div>

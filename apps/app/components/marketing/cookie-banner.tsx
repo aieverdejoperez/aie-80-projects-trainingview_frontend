@@ -85,14 +85,14 @@ export function CookieBanner() {
           className="flex h-[84px] w-[1280px] items-center gap-[24px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[24px] py-[20px]"
           style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.15)' }}
         >
-          <span aria-hidden="true" className="text-[24px]">
+          <span aria-hidden="true" className="text-2xl">
             🍪
           </span>
           <div className="flex flex-1 flex-col gap-[2px]">
-            <p className="text-[14px] font-bold text-[var(--color-primary)]">
+            <p className="text-base font-bold text-[var(--color-primary)]">
               Usamos solo cookies esenciales
             </p>
-            <p className="text-[12px] text-[var(--color-text)]">
+            <p className="text-xs text-[var(--color-text)]">
               Ni tracking, ni analítica con cookies. Plausible Analytics sin cookies.{' '}
               <Link
                 href={ROUTES.landing.legal.cookies()}
@@ -107,20 +107,20 @@ export function CookieBanner() {
             <button
               type="button"
               onClick={handleAcceptEssentials}
-              className="flex h-[40px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[13px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Aceptar esenciales
             </button>
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[13px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Personalizar
             </button>
             <Link
               href={ROUTES.landing.legal.cookies()}
-              className="flex h-[40px] w-[120px] items-center justify-center rounded-[var(--radius-md)] text-[13px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] w-[120px] items-center justify-center rounded-[var(--radius-md)] text-sm font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Más info →
             </Link>
@@ -178,11 +178,11 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
           <div className="flex flex-col gap-[4px]">
             <h2
               id="cookie-modal-title"
-              className="font-[family-name:var(--font-display)] text-[22px] font-bold text-[var(--color-primary)]"
+              className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]"
             >
               Personaliza tus cookies
             </h2>
-            <p className="text-[13px] text-[var(--color-text-muted)]">
+            <p className="text-sm text-[var(--color-text-muted)]">
               Actualmente solo usamos cookies esenciales.
             </p>
           </div>
@@ -190,7 +190,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[var(--color-bg)] text-[14px] text-[var(--color-text)] transition-colors duration-150 ease-out hover:bg-[var(--color-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+            className="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[var(--color-bg)] text-base text-[var(--color-text)] transition-colors duration-150 ease-out hover:bg-[var(--color-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             ✕
           </button>
@@ -208,16 +208,16 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
               >
                 <div className="flex flex-1 flex-col gap-[6px]">
                   <div className="flex items-center gap-[8px]">
-                    <span className="text-[14px] font-bold text-[var(--color-primary)]">
+                    <span className="text-base font-bold text-[var(--color-primary)]">
                       {cat.title}
                     </span>
                     <span
-                      className={`flex h-[20px] items-center rounded-[10px] px-[8px] text-[10px] font-bold ${cat.badge.tone === 'mint' ? 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]' : 'bg-[var(--color-border)] text-[var(--color-text)]'}`}
+                      className={`flex h-[20px] items-center rounded-[10px] px-[8px] text-2xs font-bold ${cat.badge.tone === 'mint' ? 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]' : 'bg-[var(--color-border)] text-[var(--color-text)]'}`}
                     >
                       {cat.badge.label}
                     </span>
                   </div>
-                  <p className="text-[12px] leading-[1.5] text-[var(--color-text)]">
+                  <p className="text-xs leading-[1.5] text-[var(--color-text)]">
                     {cat.description}
                   </p>
                 </div>
@@ -237,7 +237,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
         <div className="mt-[24px] flex items-center justify-between">
           <Link
             href={ROUTES.landing.legal.cookies()}
-            className="text-[12px] font-semibold text-[var(--color-primary)] hover:underline"
+            className="text-xs font-semibold text-[var(--color-primary)] hover:underline"
           >
             Política cookies →
           </Link>
@@ -245,14 +245,14 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
             <button
               type="button"
               onClick={onRejectAll}
-              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[13px] font-semibold text-[var(--color-text)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold text-[var(--color-text)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Rechazar todo
             </button>
             <button
               type="button"
               onClick={onSave}
-              className="flex h-[40px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[13px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Guardar preferencias
             </button>

@@ -14,7 +14,7 @@ export function PricingFAQ() {
       data-component-id="CMP-R001.C002-PricingFAQ"
       data-figma-node="8458:469"
     >
-      <h2 className="text-[28px] font-bold text-[var(--color-primary)]">Preguntas frecuentes</h2>
+      <h2 className="text-3xl font-bold text-[var(--color-primary)]">Preguntas frecuentes</h2>
       <ul className="flex w-full flex-col gap-[12px]">
         {PRICING_FAQ.map((item) => {
           const isOpen = openId === item.id;
@@ -28,11 +28,11 @@ export function PricingFAQ() {
                 onClick={() => setOpenId(isOpen ? null : item.id)}
                 aria-expanded={isOpen}
                 aria-controls={`${item.id}-panel`}
-                className="flex h-[72px] w-full items-center justify-between px-[24px] text-left text-[15px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+                className="flex h-[72px] w-full items-center justify-between px-[24px] text-left text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
               >
                 {item.question}
                 <span
-                  className="text-[18px] text-[var(--color-primary)] transition-transform duration-200 ease-out"
+                  className="text-lg text-[var(--color-primary)] transition-transform duration-200 ease-out"
                   style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0)' }}
                   aria-hidden="true"
                 >
@@ -43,7 +43,7 @@ export function PricingFAQ() {
                 <div
                   id={`${item.id}-panel`}
                   role="region"
-                  className="px-[24px] pb-[20px] text-[14px] leading-[1.55] text-[var(--color-text)]"
+                  className="px-[24px] pb-[20px] text-base leading-[1.55] text-[var(--color-text)]"
                 >
                   {item.answer}
                 </div>

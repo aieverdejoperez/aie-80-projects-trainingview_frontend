@@ -61,7 +61,7 @@ export function SportChip({
         <span className="flex flex-col">
           <span
             className={cn(
-              'text-[14px] font-semibold transition',
+              'text-base font-semibold transition',
               selected
                 ? 'text-[color:var(--color-text-strong)]'
                 : 'text-[color:var(--color-text)] group-hover:text-[color:var(--color-text-strong)]',
@@ -71,7 +71,7 @@ export function SportChip({
           </span>
           {isPrimary && (
             <span
-              className="font-mono text-[10px] uppercase tracking-[0.14em]"
+              className="font-mono text-2xs uppercase tracking-[0.14em]"
               style={{ color: sport.cssVar }}
             >
               <Crown size={11} className="mr-1 inline-block" aria-hidden="true" />
@@ -87,7 +87,7 @@ export function SportChip({
             <button
               type="button"
               onClick={onMakePrimary}
-              className="rounded-[var(--radius-sm)] px-2 py-1 text-[11px] font-medium text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              className="rounded-[var(--radius-sm)] px-2 py-1 text-2xs font-medium text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
               aria-label={`Marcar ${label} como principal`}
             >
               Hacer principal

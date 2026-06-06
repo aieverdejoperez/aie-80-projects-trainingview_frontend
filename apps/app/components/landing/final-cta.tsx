@@ -12,22 +12,22 @@ export function FinalCta() {
       data-component-id="CMP-R001.C001-LND-FinalCTA"
       data-figma-node="8458:220"
     >
-      <h2 className="h-[52px] w-[880px] text-center text-[40px] font-bold text-white">
+      <h2 className="h-[52px] w-[880px] text-center text-5xl font-bold text-white">
         Empieza a entrenar de forma inteligente hoy
       </h2>
-      <p className="h-[24px] w-[880px] text-center text-[17px] text-white/80">
+      <p className="h-[24px] w-[880px] text-center text-md text-white/80">
         Únete a la beta abierta. Sin tarjeta. Cancela cuando quieras.
       </p>
       <div className="flex items-start gap-[12px]">
         <Link
           href={ROUTES.auth.signUp()}
-          className="flex h-[56px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-training)] text-[16px] font-semibold text-white transition-[filter] duration-150 ease-out hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-training)]/60"
+          className="flex h-[56px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-training)] text-md font-semibold text-white transition-[filter] duration-150 ease-out hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-training)]/60"
         >
           Crea tu cuenta gratis
         </Link>
         <Link
           href={`${ROUTES.landing.contact()}?intent=demo`}
-          className="flex h-[56px] w-[220px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-surface)] text-[16px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="flex h-[56px] w-[220px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-surface)] text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           Solicita una demo
         </Link>

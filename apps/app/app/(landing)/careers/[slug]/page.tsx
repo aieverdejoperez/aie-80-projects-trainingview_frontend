@@ -25,7 +25,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
           data-component-id="CMP-LND-JobHero"
         >
           <div className="flex w-[1280px] flex-col gap-[16px]">
-            <nav aria-label="Breadcrumb" className="text-[12px] text-[var(--color-text-muted)]">
+            <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-text-muted)]">
               <Link href="/" className="hover:text-[var(--color-primary)]">
                 Empresa
               </Link>
@@ -36,13 +36,13 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
               <span aria-hidden="true"> › </span>
               <span className="font-semibold text-[var(--color-primary)]">{job.title}</span>
             </nav>
-            <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-training)]">
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-training)]">
               {job.areaLabel} · {job.locationLabel}
             </span>
-            <h1 className="font-[family-name:var(--font-display)] text-[40px] font-bold leading-[1.15] text-[var(--color-primary)]">
+            <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
               {job.title}
             </h1>
-            <div className="flex items-center gap-[16px] text-[13px] text-[var(--color-text)]">
+            <div className="flex items-center gap-[16px] text-sm text-[var(--color-text)]">
               <span>📍 {job.locationLabel}</span>
               <span>💼 {job.type}</span>
               <span>💰 {job.salary}</span>
@@ -55,12 +55,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
           <div className="flex w-[1280px] gap-[64px]">
             <article className="flex w-[800px] flex-col gap-[40px]">
               <div className="flex flex-col gap-[12px]">
-                <h2 className="font-[family-name:var(--font-display)] text-[24px] font-bold text-[var(--color-primary)]">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-primary)]">
                   Sobre el rol
                 </h2>
-                <p className="text-[15px] leading-[1.6] text-[var(--color-text)]">
-                  {job.description}
-                </p>
+                <p className="text-md leading-[1.6] text-[var(--color-text)]">{job.description}</p>
               </div>
 
               <Section title="Qué harás" items={job.responsibilities} />
@@ -72,19 +70,19 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
               className="sticky top-[88px] flex h-fit w-[416px] flex-col gap-[16px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[32px]"
               data-component-id="CMP-LND-JobApplyForm"
             >
-              <h3 className="font-[family-name:var(--font-display)] text-[20px] font-bold text-[var(--color-primary)]">
+              <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
                 Aplica al rol
               </h3>
-              <p className="text-[13px] text-[var(--color-text-muted)]">
+              <p className="text-sm text-[var(--color-text-muted)]">
                 Tarda menos de 5 minutos. Te respondemos en 7 días.
               </p>
               <a
                 href={`mailto:carreras@trainingview.com?subject=Aplicación%20${encodeURIComponent(job.title)}`}
-                className="flex h-[48px] w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[14px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+                className="flex h-[48px] w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
               >
                 Enviar candidatura →
               </a>
-              <p className="text-[12px] text-[var(--color-text-muted)]">
+              <p className="text-xs text-[var(--color-text-muted)]">
                 Adjunta tu CV (PDF, máx. 5MB) y, opcionalmente, tu LinkedIn/GitHub.
               </p>
             </aside>
@@ -99,14 +97,14 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
 function Section({ title, items }: { title: string; items: string[] }) {
   return (
     <div className="flex flex-col gap-[12px]">
-      <h2 className="font-[family-name:var(--font-display)] text-[24px] font-bold text-[var(--color-primary)]">
+      <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-primary)]">
         {title}
       </h2>
       <ul className="flex flex-col gap-[10px]">
         {items.map((it) => (
           <li
             key={it}
-            className="flex items-start gap-[12px] text-[14px] leading-[1.55] text-[var(--color-text)]"
+            className="flex items-start gap-[12px] text-base leading-[1.55] text-[var(--color-text)]"
           >
             <span
               className="mt-[8px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-primary)]"

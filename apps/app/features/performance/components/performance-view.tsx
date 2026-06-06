@@ -139,7 +139,7 @@ function PerformanceApiSyncHint({
   return (
     <div className="flex justify-center pt-1 pb-3">
       <span
-        className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+        className="font-mono text-3xs uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
         title="Estado del endpoint GET performance/summary (MSW en dev)"
       >
         {label}
@@ -175,10 +175,10 @@ function PageHeader({
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="flex flex-col">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
             R016 · Performance
           </span>
-          <span className="text-[14px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+          <span className="text-base font-semibold leading-tight text-[color:var(--color-text-strong)]">
             Tu rendimiento en un vistazo
           </span>
         </div>
@@ -192,7 +192,7 @@ function PageHeader({
           onClick={() => onCompareChange(!compare)}
           aria-pressed={compare}
           className={cn(
-            'inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-[12px] font-medium transition-colors duration-150',
+            'inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors duration-150',
             compare
               ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
               : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
@@ -225,7 +225,7 @@ function SportPicker({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="group/sport inline-flex h-9 items-center gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] font-medium text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]"
+        className="group/sport inline-flex h-9 items-center gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-xs font-medium text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]"
       >
         {current ? <SportIcon sport={current.slug} /> : <Activity className="h-3.5 w-3.5" />}
         <span className="capitalize">{labelForSport(sport)}</span>
@@ -255,7 +255,7 @@ function SportPicker({
                       setOpen(false);
                     }}
                     className={cn(
-                      'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-[12px] font-medium transition-colors',
+                      'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs font-medium transition-colors',
                       isActive
                         ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
                         : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
@@ -294,7 +294,7 @@ function PeriodPicker({
             type="button"
             onClick={() => onChange(p.id)}
             className={cn(
-              'h-8 rounded-[4px] px-2.5 text-[11.5px] font-medium transition-colors',
+              'h-8 rounded-[4px] px-2.5 text-xs font-medium transition-colors',
               isActive
                 ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
                 : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
@@ -328,7 +328,7 @@ function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => 
             type="button"
             onClick={() => onTabChange(t.id)}
             className={cn(
-              'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-4 py-2.5 text-[12.5px] font-semibold uppercase tracking-[0.06em] outline-none transition-colors',
+              'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] outline-none transition-colors',
               isActive
                 ? 'text-[color:var(--color-primary)]'
                 : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]/40 hover:text-[color:var(--color-text)]',
@@ -360,10 +360,10 @@ function AlertBanner() {
         <AlertTriangle className="h-3.5 w-3.5" />
       </span>
       <div className="flex flex-1 flex-col gap-0.5">
-        <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+        <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
           ACWR ligeramente alto · 1.42
         </span>
-        <span className="text-[11.5px] leading-snug text-[color:var(--color-text-muted)]">
+        <span className="text-xs leading-snug text-[color:var(--color-text-muted)]">
           La carga de la última semana supera el promedio de las 4 anteriores. Considera reducir
           intensidad mañana o añadir un día de recuperación.
         </span>
@@ -371,7 +371,7 @@ function AlertBanner() {
       <button
         type="button"
         aria-label="Descartar aviso"
-        className="ml-auto inline-flex h-7 items-center rounded-md px-2 text-[11px] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)]"
+        className="ml-auto inline-flex h-7 items-center rounded-md px-2 text-2xs text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)]"
       >
         Descartar
       </button>
@@ -479,20 +479,20 @@ function KPIBand({
             key={kpi.label}
             className="group flex flex-col gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 transition-shadow duration-150 hover:shadow-[var(--shadow-md)]"
           >
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+            <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
               {kpi.label}
             </span>
             <div className="flex items-baseline gap-1">
-              <span className="font-[family-name:var(--font-display)] text-[24px] font-bold leading-none text-[color:var(--color-text-strong)]">
+              <span className="font-[family-name:var(--font-display)] text-2xl font-bold leading-none text-[color:var(--color-text-strong)]">
                 {kpi.value}
               </span>
               {kpi.unit && (
-                <span className="text-[12px] font-medium text-[color:var(--color-text-muted)]">
+                <span className="text-xs font-medium text-[color:var(--color-text-muted)]">
                   {kpi.unit}
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px]">
+            <div className="flex items-center gap-1.5 text-2xs">
               {kpi.delta !== undefined && (
                 <span
                   className={cn(
@@ -531,11 +531,11 @@ function Card({
     <section className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
       <header className="flex items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-[13px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+          <h3 className="text-sm font-semibold leading-tight text-[color:var(--color-text-strong)]">
             {title}
           </h3>
           {subtitle && (
-            <span className="text-[11px] text-[color:var(--color-text-muted)]">{subtitle}</span>
+            <span className="text-2xs text-[color:var(--color-text-muted)]">{subtitle}</span>
           )}
         </div>
         {action}
@@ -729,10 +729,10 @@ function ACWRGauge({ value, color }: { value: number; color: string }) {
         />
         <circle cx={px} cy={py} r="6" fill={color} stroke="var(--color-surface)" strokeWidth="2" />
       </svg>
-      <span className="font-[family-name:var(--font-display)] text-[20px] font-bold leading-none text-[color:var(--color-text-strong)]">
+      <span className="font-[family-name:var(--font-display)] text-xl font-bold leading-none text-[color:var(--color-text-strong)]">
         {value.toFixed(2)}
       </span>
-      <span className="text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
         ACWR
       </span>
     </div>
@@ -785,7 +785,7 @@ function ZoneDonut({
       </div>
       <ul className="flex flex-col gap-1.5">
         {zones.map((z) => (
-          <li key={z.id} className="flex items-center gap-2 text-[12px]">
+          <li key={z.id} className="flex items-center gap-2 text-xs">
             <span
               className="inline-block h-3 w-3 shrink-0 rounded-sm"
               style={{ backgroundColor: z.colorVar }}
@@ -822,7 +822,7 @@ function AdherenceWidget() {
     <div className="grid grid-cols-2 gap-3">
       <SemiGauge label="Adherencia" pct={a.adherencePct} accent="var(--color-success)" />
       <SemiGauge label="Consistencia" pct={a.consistencyPct} accent="var(--color-info)" />
-      <ul className="col-span-2 grid grid-cols-3 gap-2 text-[11px]">
+      <ul className="col-span-2 grid grid-cols-3 gap-2 text-2xs">
         <Stat label="Planificadas" value={a.plannedSessions} />
         <Stat label="Completadas" value={a.completedSessions} accent="success" />
         <Stat label="Perdidas" value={a.missedSessions} accent="danger" />
@@ -855,10 +855,10 @@ function SemiGauge({ label, pct, accent }: { label: string; pct: number; accent:
           strokeDashoffset={offset}
         />
       </svg>
-      <span className="font-[family-name:var(--font-display)] text-[18px] font-bold leading-none text-[color:var(--color-text-strong)]">
+      <span className="font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[color:var(--color-text-strong)]">
         {pct}%
       </span>
-      <span className="text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
         {label}
       </span>
     </div>
@@ -872,12 +872,12 @@ function Stat({
 }: { label: string; value: number | string; accent?: 'success' | 'danger' }) {
   return (
     <li className="flex flex-col gap-0.5 rounded-sm border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2">
-      <span className="text-[10px] uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
         {label}
       </span>
       <span
         className={cn(
-          'font-mono text-[13px] font-bold tabular-nums',
+          'font-mono text-sm font-bold tabular-nums',
           accent === 'success' && 'text-[color:var(--color-success)]',
           accent === 'danger' && 'text-[color:var(--color-danger)]',
           !accent && 'text-[color:var(--color-text-strong)]',
@@ -972,7 +972,7 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
           </text>
         ))}
       </svg>
-      <div className="flex flex-wrap gap-3 text-[11px]">
+      <div className="flex flex-wrap gap-3 text-2xs">
         {series.map((s) => {
           const last = points[points.length - 1]!;
           const value = last[s.key];
@@ -1004,7 +1004,7 @@ function EvolutionChartCard({ sport }: { sport: SportSlug }) {
 
   if (efforts.length === 0) {
     return (
-      <div className="flex h-[200px] items-center justify-center text-[12px] text-[color:var(--color-text-muted)]">
+      <div className="flex h-[200px] items-center justify-center text-xs text-[color:var(--color-text-muted)]">
         Sin datos de evolución para este deporte.
       </div>
     );
@@ -1021,7 +1021,7 @@ function EvolutionChartCard({ sport }: { sport: SportSlug }) {
               type="button"
               onClick={() => setSelected(e.distance)}
               className={cn(
-                'rounded-sm px-2.5 py-1 text-[11.5px] font-medium transition-colors',
+                'rounded-sm px-2.5 py-1 text-xs font-medium transition-colors',
                 isActive
                   ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
                   : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)]',
@@ -1157,7 +1157,7 @@ function PRWidget({
 }) {
   if (efforts.length === 0) {
     return (
-      <div className="flex h-[180px] items-center justify-center text-[12px] text-[color:var(--color-text-muted)]">
+      <div className="flex h-[180px] items-center justify-center text-xs text-[color:var(--color-text-muted)]">
         Aún sin récords. Completa una actividad y aparecerán aquí.
       </div>
     );
@@ -1174,7 +1174,7 @@ function PRWidget({
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex items-center gap-1.5">
-              <span className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+              <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
                 {e.distance}
               </span>
               {e.source === 'activity' ? (
@@ -1189,18 +1189,18 @@ function PRWidget({
                 />
               )}
             </div>
-            <span className="text-[10.5px] text-[color:var(--color-text-muted)]">
+            <span className="text-2xs text-[color:var(--color-text-muted)]">
               {e.date}
               {e.bestPace && ` · ${e.bestPace}`}
             </span>
           </div>
-          <span className="font-mono text-[14px] font-bold tabular-nums text-[color:var(--color-text-strong)]">
+          <span className="font-mono text-base font-bold tabular-nums text-[color:var(--color-text-strong)]">
             {e.bestTime}
           </span>
           {typeof e.delta === 'number' && e.delta !== 0 && (
             <span
               className={cn(
-                'inline-flex h-5 items-center rounded-sm px-1.5 font-mono text-[10px] font-semibold tabular-nums',
+                'inline-flex h-5 items-center rounded-sm px-1.5 font-mono text-2xs font-semibold tabular-nums',
                 e.delta < 0
                   ? 'bg-[color:var(--color-success)]/12 text-[color:var(--color-success)]'
                   : 'bg-[color:var(--color-danger)]/12 text-[color:var(--color-danger)]',
@@ -1245,7 +1245,7 @@ function IntensityProfileHeader({
         </span>
 
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
             Perfil de intensidad activo
           </span>
           <div className="flex items-center gap-2">
@@ -1269,7 +1269,7 @@ function IntensityProfileHeader({
       </div>
 
       <div className="flex items-center gap-2 border-t border-[color:var(--color-border-soft)] pt-3">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+        <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
           Deporte
         </span>
         <ul className="flex flex-wrap gap-1.5">
@@ -1282,7 +1282,7 @@ function IntensityProfileHeader({
                   type="button"
                   onClick={() => onSportChange(s)}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
                     isActive
                       ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
                       : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
@@ -1325,7 +1325,7 @@ function ProfileDropdown({
         onClick={() => setOpen(!open)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="group/profile inline-flex h-9 min-w-[220px] items-center justify-between gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] font-semibold text-[color:var(--color-text-strong)] outline-none transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] data-[state=open]:border-[color:var(--color-primary)]"
+        className="group/profile inline-flex h-9 min-w-[220px] items-center justify-between gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm font-semibold text-[color:var(--color-text-strong)] outline-none transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] data-[state=open]:border-[color:var(--color-primary)]"
         data-state={open ? 'open' : 'closed'}
       >
         <span className="truncate">{active.name}</span>
@@ -1346,7 +1346,7 @@ function ProfileDropdown({
           >
             <li
               role="presentation"
-              className="px-2.5 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]"
+              className="px-2.5 pt-1.5 pb-1 text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]"
             >
               Perfiles de intensidad
             </li>
@@ -1373,7 +1373,7 @@ function ProfileDropdown({
                       />
                       <span
                         className={cn(
-                          'flex-1 text-[12.5px] font-semibold',
+                          'flex-1 text-xs font-semibold',
                           isActive
                             ? 'text-[color:var(--color-primary)]'
                             : 'text-[color:var(--color-text-strong)]',
@@ -1384,11 +1384,11 @@ function ProfileDropdown({
                       {p.isDefault && <Badge variant="secondary">Defecto</Badge>}
                     </div>
                     {p.description && (
-                      <span className="ml-5 text-[10.5px] text-[color:var(--color-text-muted)]">
+                      <span className="ml-5 text-2xs text-[color:var(--color-text-muted)]">
                         {p.description}
                       </span>
                     )}
-                    <span className="ml-5 text-[10px] font-mono tabular-nums text-[color:var(--color-text-faint)]">
+                    <span className="ml-5 text-2xs font-mono tabular-nums text-[color:var(--color-text-faint)]">
                       {p.sportsConfigured.length} deporte
                       {p.sportsConfigured.length !== 1 ? 's' : ''} · editado {p.updatedAt}
                     </span>
@@ -1399,7 +1399,7 @@ function ProfileDropdown({
             <li className="mt-1 border-t border-[color:var(--color-border-soft)] pt-1">
               <button
                 type="button"
-                className="flex w-full items-center gap-1.5 rounded-sm px-2.5 py-2 text-left text-[12px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary-soft)]"
+                className="flex w-full items-center gap-1.5 rounded-sm px-2.5 py-2 text-left text-xs font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary-soft)]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Nuevo perfil de intensidad
@@ -1452,7 +1452,7 @@ function ZonesTab({
             <span className="flex items-center gap-2">
               <span>Zonas de intensidad</span>
               <span className="text-[color:var(--color-text-faint)]">—</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/60 px-2 py-0.5 text-[11.5px] font-medium text-[color:var(--color-text)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/60 px-2 py-0.5 text-xs font-medium text-[color:var(--color-text)]">
                 {(() => {
                   const entry = SPORTS_CATALOG.find((e) => e.slug === sport);
                   return entry ? <SportIcon sport={entry.slug} /> : null;
@@ -1500,23 +1500,21 @@ function ZonesTab({
                   key={f.key}
                   className="flex flex-col gap-0.5 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 p-2"
                 >
-                  <span className="text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+                  <span className="text-2xs uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
                     {f.label}
                   </span>
                   <div className="flex items-baseline gap-1">
-                    <span className="font-mono text-[15px] font-bold tabular-nums text-[color:var(--color-text-strong)]">
+                    <span className="font-mono text-md font-bold tabular-nums text-[color:var(--color-text-strong)]">
                       {f.value}
                     </span>
                     {f.unit && (
-                      <span className="text-[11px] text-[color:var(--color-text-muted)]">
+                      <span className="text-2xs text-[color:var(--color-text-muted)]">
                         {f.unit}
                       </span>
                     )}
                   </div>
                   {f.hint && (
-                    <span className="text-[10px] text-[color:var(--color-text-faint)]">
-                      {f.hint}
-                    </span>
+                    <span className="text-2xs text-[color:var(--color-text-faint)]">{f.hint}</span>
                   )}
                 </li>
               ))}
@@ -1551,7 +1549,7 @@ function ZonesTab({
           </ul>
           <button
             type="button"
-            className="mt-2 inline-flex items-center gap-1.5 self-start rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[11.5px] font-medium text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]"
+            className="mt-2 inline-flex items-center gap-1.5 self-start rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-medium text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]"
           >
             <Plus className="h-3.5 w-3.5" /> Registrar test
           </button>
@@ -1606,7 +1604,7 @@ function ZoneMatrixTable({
   return (
     <div className="flex flex-col gap-1.5">
       <div
-        className="grid items-end gap-0 border border-transparent px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]"
+        className="grid items-end gap-0 border border-transparent px-2 pb-1 text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]"
         style={{ gridTemplateColumns: gridTemplate }}
       >
         <span aria-hidden />
@@ -1617,9 +1615,9 @@ function ZoneMatrixTable({
             className="flex flex-col items-center gap-0.5 border-l border-[color:var(--color-border-soft)] px-1.5 text-center"
             title={m.anchor}
           >
-            <span className="text-[10.5px] text-[color:var(--color-text)]">{m.label}</span>
+            <span className="text-2xs text-[color:var(--color-text)]">{m.label}</span>
             {m.unit && (
-              <span className="font-mono text-[9.5px] normal-case tracking-normal text-[color:var(--color-text-faint)]">
+              <span className="font-mono text-3xs normal-case tracking-normal text-[color:var(--color-text-faint)]">
                 {m.unit}
               </span>
             )}
@@ -1635,17 +1633,17 @@ function ZoneMatrixTable({
             style={{ gridTemplateColumns: gridTemplate }}
           >
             <span
-              className="inline-flex h-6 w-6 items-center justify-center rounded-sm text-[10px] font-bold text-white"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-sm text-2xs font-bold text-white"
               style={{ backgroundColor: row.colorVar }}
             >
               {row.shortLabel}
             </span>
             <div className="flex flex-col pr-2">
-              <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+              <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
                 {row.label}
               </span>
               {row.description && (
-                <span className="text-[10.5px] text-[color:var(--color-text-muted)]">
+                <span className="text-2xs text-[color:var(--color-text-muted)]">
                   {row.description}
                 </span>
               )}
@@ -1731,7 +1729,7 @@ function EditableCell({
   return (
     <div className="flex min-w-0 items-center justify-center gap-0">
       <EditablePart value={parsed.min} ariaLabel={`${ariaLabel} · mínimo`} onCommit={commitMin} />
-      <span aria-hidden className="select-none text-[10px] text-[color:var(--color-text-faint)]">
+      <span aria-hidden className="select-none text-2xs text-[color:var(--color-text-faint)]">
         {parsed.sep === '-' ? '–' : '→'}
       </span>
       <EditablePart value={parsed.max} ariaLabel={`${ariaLabel} · máximo`} onCommit={commitMax} />
@@ -1792,7 +1790,7 @@ function EditablePart({
           }
         }}
         aria-label={`Editar ${ariaLabel}`}
-        className="h-7 w-full min-w-0 flex-1 rounded-sm border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-1.5 text-center font-mono text-[11.5px] tabular-nums text-[color:var(--color-text-strong)] outline-none ring-2 ring-[color:var(--color-primary-soft)]"
+        className="h-7 w-full min-w-0 flex-1 rounded-sm border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-1.5 text-center font-mono text-xs tabular-nums text-[color:var(--color-text-strong)] outline-none ring-2 ring-[color:var(--color-primary-soft)]"
       />
     );
   }
@@ -1806,7 +1804,7 @@ function EditablePart({
       onClick={() => setEditing(true)}
       aria-label={`Editar ${ariaLabel}: valor actual ${isEmpty ? 'vacío' : value}`}
       title="Click para editar"
-      className={`group/cell flex h-7 min-w-[2.25rem] items-center justify-center rounded-sm border border-transparent px-1 text-center font-mono text-[11.5px] tabular-nums transition-colors hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] ${
+      className={`group/cell flex h-7 min-w-[2.25rem] items-center justify-center rounded-sm border border-transparent px-1 text-center font-mono text-xs tabular-nums transition-colors hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] ${
         isEmpty ? 'text-[color:var(--color-text-faint)]' : 'text-[color:var(--color-text-muted)]'
       }`}
     >
@@ -1834,15 +1832,13 @@ function TestRow({
         <Icon className="h-3.5 w-3.5" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
-          {title}
-        </span>
-        <span className="text-[10.5px] text-[color:var(--color-text-muted)]">{date}</span>
+        <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">{title}</span>
+        <span className="text-2xs text-[color:var(--color-text-muted)]">{date}</span>
       </div>
-      <span className="font-mono text-[13px] font-bold tabular-nums text-[color:var(--color-text-strong)]">
+      <span className="font-mono text-sm font-bold tabular-nums text-[color:var(--color-text-strong)]">
         {value}
       </span>
-      <span className="rounded-sm bg-[color:var(--color-success)]/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[color:var(--color-success)]">
+      <span className="rounded-sm bg-[color:var(--color-success)]/12 px-1.5 py-0.5 font-mono text-2xs font-semibold text-[color:var(--color-success)]">
         {delta}
       </span>
     </li>
@@ -1851,7 +1847,7 @@ function TestRow({
 
 function EmptyHint({ message }: { message: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-4 text-[12px] text-[color:var(--color-text-muted)]">
+    <div className="flex items-center gap-2 rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-4 text-xs text-[color:var(--color-text-muted)]">
       <Info className="h-3.5 w-3.5 shrink-0" />
       <span>{message}</span>
     </div>
@@ -1865,7 +1861,7 @@ function GoalsTab() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+          <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
             Objetivos activos
           </span>
           <Badge variant="secondary">
@@ -1904,14 +1900,12 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-center gap-1.5">
-            <span className="text-[14px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+            <span className="text-base font-semibold leading-tight text-[color:var(--color-text-strong)]">
               {goal.title}
             </span>
             {entry && <SportIcon sport={entry.slug} />}
           </div>
-          <span className="text-[11px] text-[color:var(--color-text-muted)]">
-            {goal.description}
-          </span>
+          <span className="text-2xs text-[color:var(--color-text-muted)]">{goal.description}</span>
         </div>
         <Badge variant={goal.source === 'platform' ? 'outline' : 'secondary'}>
           {goal.source === 'platform' ? 'Reto' : goal.source === 'coach' ? 'Coach' : 'Personal'}
@@ -1920,10 +1914,10 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-end justify-between gap-2">
-          <span className="font-mono text-[18px] font-bold tabular-nums text-[color:var(--color-text-strong)]">
+          <span className="font-mono text-lg font-bold tabular-nums text-[color:var(--color-text-strong)]">
             {goal.currentValue}
           </span>
-          <span className="text-[11.5px] text-[color:var(--color-text-muted)]">
+          <span className="text-xs text-[color:var(--color-text-muted)]">
             de <strong className="text-[color:var(--color-text)]">{goal.targetValue}</strong> ·{' '}
             {goal.deadline}
           </span>
@@ -1934,7 +1928,7 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
             style={{ width: `${goal.progressPct}%` }}
           />
         </div>
-        <span className="text-[10.5px] font-mono tabular-nums text-[color:var(--color-text-muted)]">
+        <span className="text-2xs font-mono tabular-nums text-[color:var(--color-text-muted)]">
           {goal.progressPct}% completado
         </span>
       </div>
@@ -1952,14 +1946,12 @@ function ChallengeCard({
     <li className="flex flex-col gap-2 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 p-3 transition-colors hover:bg-[color:var(--color-surface)]">
       <div className="flex items-center gap-1.5">
         {entry && <SportIcon sport={entry.slug} />}
-        <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
-          {title}
-        </span>
+        <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">{title}</span>
       </div>
-      <span className="text-[10.5px] text-[color:var(--color-text-muted)]">{period}</span>
+      <span className="text-2xs text-[color:var(--color-text-muted)]">{period}</span>
       <button
         type="button"
-        className="mt-auto self-start rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2.5 py-1 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-text-on-primary,white)]"
+        className="mt-auto self-start rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-text-on-primary,white)]"
       >
         Suscribirme
       </button>
@@ -1977,30 +1969,28 @@ function AchievementsTab() {
         <StreakCard />
         <Card title="Logros desbloqueados" subtitle="Total acumulado">
           <div className="flex items-baseline gap-2">
-            <span className="font-[family-name:var(--font-display)] text-[36px] font-bold leading-none text-[color:var(--color-text-strong)]">
+            <span className="font-[family-name:var(--font-display)] text-4xl font-bold leading-none text-[color:var(--color-text-strong)]">
               {unlocked.length}
             </span>
-            <span className="text-[12px] text-[color:var(--color-text-muted)]">
+            <span className="text-xs text-[color:var(--color-text-muted)]">
               / {MOCK_ACHIEVEMENTS.length}
             </span>
           </div>
-          <span className="text-[11px] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs text-[color:var(--color-text-muted)]">
             Sigue entrenando para desbloquear más insignias.
           </span>
         </Card>
         <Card title="Tu nivel" subtitle="XP acumulada">
           <div className="flex items-baseline gap-2">
-            <span className="font-[family-name:var(--font-display)] text-[36px] font-bold leading-none text-[color:var(--color-text-strong)]">
+            <span className="font-[family-name:var(--font-display)] text-4xl font-bold leading-none text-[color:var(--color-text-strong)]">
               12
             </span>
-            <span className="text-[12px] text-[color:var(--color-text-muted)]">
-              · Atleta veterano
-            </span>
+            <span className="text-xs text-[color:var(--color-text-muted)]">· Atleta veterano</span>
           </div>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
             <div className="h-full w-3/4 bg-[color:var(--color-primary)]" />
           </div>
-          <span className="text-[10.5px] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs text-[color:var(--color-text-muted)]">
             ~ 240 XP para subir a nivel 13
           </span>
         </Card>
@@ -2036,21 +2026,21 @@ function StreakCard() {
           <Flame className="h-4 w-4" />
         </span>
         <div className="flex flex-col">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
             Racha actual
           </span>
-          <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+          <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
             Días consecutivos entrenando
           </span>
         </div>
       </div>
       <div className="flex items-baseline gap-2">
-        <span className="font-[family-name:var(--font-display)] text-[44px] font-bold leading-none text-[color:var(--color-warning)]">
+        <span className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none text-[color:var(--color-warning)]">
           {STREAK_DAYS}
         </span>
-        <span className="text-[12px] text-[color:var(--color-text-muted)]">días</span>
+        <span className="text-xs text-[color:var(--color-text-muted)]">días</span>
       </div>
-      <span className="text-[10.5px] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs text-[color:var(--color-text-muted)]">
         Mejor racha histórica ·{' '}
         <strong className="text-[color:var(--color-text)]">{STREAK_BEST} días</strong>
       </span>
@@ -2107,10 +2097,10 @@ function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEME
         <Medal className="h-5 w-5" />
       </span>
       <div className="flex flex-col gap-0.5">
-        <span className="text-[12px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+        <span className="text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">
           {achievement.title}
         </span>
-        <span className="text-[10.5px] leading-snug text-[color:var(--color-text-muted)]">
+        <span className="text-2xs leading-snug text-[color:var(--color-text-muted)]">
           {achievement.description}
         </span>
       </div>
@@ -2122,7 +2112,7 @@ function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEME
               style={{ width: `${achievement.progressPct}%` }}
             />
           </div>
-          <span className="mt-0.5 block text-[10px] font-mono tabular-nums text-[color:var(--color-text-muted)]">
+          <span className="mt-0.5 block text-2xs font-mono tabular-nums text-[color:var(--color-text-muted)]">
             {achievement.progressPct}%
           </span>
         </div>
@@ -2134,13 +2124,13 @@ function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEME
 function LeaderRow({ scope, rank, total }: { scope: string; rank: string; total: string }) {
   return (
     <div className="flex items-center gap-3 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-3 py-2">
-      <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
         {scope}
       </span>
-      <span className="font-[family-name:var(--font-display)] text-[18px] font-bold leading-none text-[color:var(--color-text-strong)]">
+      <span className="font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[color:var(--color-text-strong)]">
         {rank}
       </span>
-      <span className="text-[11px] text-[color:var(--color-text-muted)]">de {total}</span>
+      <span className="text-2xs text-[color:var(--color-text-muted)]">de {total}</span>
     </div>
   );
 }

@@ -39,17 +39,17 @@ export function ServicesView({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+            <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
               Negocio
             </span>
-            <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
+            <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
               R031
             </span>
           </div>
-          <h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+          <h2 className="text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
             Servicios
           </h2>
-          <p className="text-[14px] text-[color:var(--color-text-muted)]">
+          <p className="text-base text-[color:var(--color-text-muted)]">
             Catálogo de servicios que ofreces: precio, periodicidad y disponibilidad.
           </p>
         </div>
@@ -61,11 +61,11 @@ export function ServicesView({
       {loading ? (
         <ServicesSkeleton />
       ) : error ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No se pudieron cargar los servicios. Reintenta en unos segundos.
         </div>
       ) : services.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           Aún no tienes servicios en tu catálogo.
         </div>
       ) : (
@@ -103,7 +103,7 @@ function ServiceCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate text-[15px] font-semibold text-[color:var(--color-text)]">
+              <span className="truncate text-md font-semibold text-[color:var(--color-text)]">
                 {service.name}
               </span>
               <Pill tone="neutral" variant="outline">
@@ -114,12 +114,12 @@ function ServiceCard({
               </Pill>
             </div>
             {service.description ? (
-              <p className="mt-1 line-clamp-2 text-[12.5px] text-[color:var(--color-text-muted)]">
+              <p className="mt-1 line-clamp-2 text-xs text-[color:var(--color-text-muted)]">
                 {service.description}
               </p>
             ) : null}
           </div>
-          <span className="shrink-0 text-[18px] font-semibold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+          <span className="shrink-0 text-lg font-semibold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
             {formatMoney(service.priceCents, service.currency)}
           </span>
         </div>

@@ -26,7 +26,7 @@ export function PublicProfileView({
 
   if (error || !profile) {
     return (
-      <div className="mx-auto max-w-[760px] rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-16 text-center text-[13px] text-[color:var(--color-text-muted)]">
+      <div className="mx-auto max-w-[760px] rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-16 text-center text-sm text-[color:var(--color-text-muted)]">
         No se pudo cargar este perfil.
       </div>
     );
@@ -52,20 +52,20 @@ export function PublicProfileView({
                 className="h-20 w-20 rounded-2xl object-cover"
               />
             ) : (
-              <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[image:linear-gradient(135deg,var(--color-primary),var(--color-primary-deep))] text-[24px] font-bold text-white">
+              <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[image:linear-gradient(135deg,var(--color-primary),var(--color-primary-deep))] text-2xl font-bold text-white">
                 {initials}
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+              <h2 className="text-xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
                 {profile.display_name}
               </h2>
-              <div className="font-mono text-[12.5px] text-[color:var(--color-text-faint)]">
+              <div className="font-mono text-xs text-[color:var(--color-text-faint)]">
                 @{profile.handle}
                 {location ? ` · ${location}` : ''}
               </div>
               {profile.bio && (
-                <p className="mt-2 text-[13.5px] leading-[1.5] text-[color:var(--color-text-muted)]">
+                <p className="mt-2 text-sm leading-[1.5] text-[color:var(--color-text-muted)]">
                   {profile.bio}
                 </p>
               )}
@@ -105,7 +105,7 @@ export function PublicProfileView({
       {profile.badges.length > 0 && (
         <Card>
           <CardBody>
-            <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
               Logros
             </h3>
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -114,8 +114,8 @@ export function PublicProfileView({
                   key={badge.code}
                   className="flex items-center gap-3 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3"
                 >
-                  <span className="text-[20px]">{badge.icon}</span>
-                  <span className="truncate text-[12.5px] font-medium text-[color:var(--color-text)]">
+                  <span className="text-xl">{badge.icon}</span>
+                  <span className="truncate text-xs font-medium text-[color:var(--color-text)]">
                     {badge.label}
                   </span>
                 </li>
@@ -131,10 +131,10 @@ export function PublicProfileView({
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col">
-      <span className="text-[18px] font-semibold text-[color:var(--color-text-strong)]">
+      <span className="text-lg font-semibold text-[color:var(--color-text-strong)]">
         {value.toLocaleString('es-ES')}
       </span>
-      <span className="text-[11.5px] text-[color:var(--color-text-faint)]">{label}</span>
+      <span className="text-xs text-[color:var(--color-text-faint)]">{label}</span>
     </div>
   );
 }

@@ -74,10 +74,10 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
               <ArrowLeft size={15} strokeWidth={2} />
             </Link>
             <div>
-              <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+              <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
                 Catálogo de actividades
               </h1>
-              <p className="mt-0.5 text-[13px] text-[color:var(--color-text-muted)]">
+              <p className="mt-0.5 text-sm text-[color:var(--color-text-muted)]">
                 {cameFromCalendar && returnDate
                   ? `Selecciona una actividad para programar el ${formatReturnDate(returnDate)}.`
                   : `${totalCount} actividades · ${categoryCount} categorías · programa cualquier disciplina, sesión profesional, recuperación o pauta nutricional.`}
@@ -95,7 +95,7 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Buscar actividad, deporte…"
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-9 pr-9 text-[13px] text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-9 pr-9 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
             />
             {query && (
               <button
@@ -138,16 +138,16 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
       {/* Sections */}
       {totalFiltered === 0 ? (
         <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-8 text-center">
-          <p className="text-[14px] font-semibold text-[color:var(--color-text-strong)]">
+          <p className="text-base font-semibold text-[color:var(--color-text-strong)]">
             Sin resultados
           </p>
-          <p className="text-[12.5px] text-[color:var(--color-text-muted)]">
+          <p className="text-xs text-[color:var(--color-text-muted)]">
             No encontramos actividades que coincidan con &laquo;{query}&raquo;.
           </p>
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-2 text-[12.5px] font-semibold text-[color:var(--color-primary)] hover:underline"
+            className="mt-2 text-xs font-semibold text-[color:var(--color-primary)] hover:underline"
           >
             Restablecer filtros
           </button>
@@ -189,7 +189,7 @@ function CategoryTab({
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        'flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
+        'flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
         active
           ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
           : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
@@ -205,7 +205,7 @@ function CategoryTab({
       <span>{label}</span>
       <span
         className={cn(
-          'rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none',
+          'rounded-full px-1.5 py-0.5 font-mono text-2xs font-semibold leading-none',
           active
             ? 'bg-[color:var(--color-primary)]/15 text-[color:var(--color-primary)]'
             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)]',
@@ -246,18 +246,18 @@ function CategorySection({
           </span>
           <div>
             <h2
-              className="text-[15.5px] font-semibold leading-tight tracking-tight"
+              className="text-md font-semibold leading-tight tracking-tight"
               style={{ color: cat.accent }}
             >
               {cat.label}
             </h2>
-            <p className="mt-0.5 max-w-[640px] text-[12.5px] leading-snug text-[color:var(--color-text-muted)]">
+            <p className="mt-0.5 max-w-[640px] text-xs leading-snug text-[color:var(--color-text-muted)]">
               {cat.description}
             </p>
           </div>
         </div>
         <span
-          className="shrink-0 rounded-full px-2 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em]"
+          className="shrink-0 rounded-full px-2 py-1 font-mono text-2xs font-semibold uppercase tracking-[0.1em]"
           style={{ background: cat.surface, color: cat.accent }}
         >
           {items.length} {items.length === 1 ? 'actividad' : 'actividades'}
@@ -312,10 +312,10 @@ function ActivityCard({
         />
       </span>
       <div className="min-w-0 flex-1 self-center">
-        <div className="truncate text-[12.5px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+        <div className="truncate text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">
           {highlightText(activity.label, highlight)}
         </div>
-        <div className="truncate text-[10.5px] leading-tight text-[color:var(--color-text-muted)]">
+        <div className="truncate text-2xs leading-tight text-[color:var(--color-text-muted)]">
           {highlightText(activity.description, highlight)}
         </div>
       </div>
@@ -339,7 +339,7 @@ function ApiSyncHint({
   return (
     <div className="flex justify-center pt-1 pb-3">
       <span
-        className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+        className="font-mono text-3xs uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
         title="Estado del endpoint GET activities/catalog (MSW en dev)"
       >
         {label}

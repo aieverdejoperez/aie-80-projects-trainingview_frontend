@@ -137,10 +137,10 @@ export function PasswordChangeForm() {
         >
           <ShieldCheck size={18} className="mt-0.5 text-[color:var(--color-success)]" />
           <div className="flex-1">
-            <p className="text-[13.5px] font-semibold text-[color:var(--color-success)]">
+            <p className="text-sm font-semibold text-[color:var(--color-success)]">
               Contraseña actualizada
             </p>
-            <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[color:var(--color-text-muted)]">
+            <p className="mt-0.5 text-xs leading-[1.5] text-[color:var(--color-text-muted)]">
               {success.revoked > 0
                 ? `Hemos cerrado ${success.revoked} ${success.revoked === 1 ? 'otra sesión activa' : 'otras sesiones activas'} en otros dispositivos.`
                 : 'Esta era la única sesión activa.'}

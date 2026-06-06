@@ -154,17 +154,17 @@ export function StepPerfil() {
       )}
 
       <header className="mb-6 flex flex-col gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           {t.perfil.title}
         </h1>
-        <p className="text-[14px] leading-[1.5] text-[color:var(--color-text-muted)]">
+        <p className="text-base leading-[1.5] text-[color:var(--color-text-muted)]">
           {t.perfil.subtitle}
         </p>
         <p
-          className="mt-1 flex items-start gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)]/20 bg-[color:var(--color-primary-soft)] px-3 py-2 text-[12.5px] leading-[1.45] text-[color:var(--color-primary-deep)]"
+          className="mt-1 flex items-start gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)]/20 bg-[color:var(--color-primary-soft)] px-3 py-2 text-xs leading-[1.45] text-[color:var(--color-primary-deep)]"
           data-component-id="CMP-R004.C010-OBR-MandatoryNote"
         >
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em]">●</span>
+          <span className="font-mono text-2xs uppercase tracking-[0.14em]">●</span>
           {t.perfil.mandatory_note}
         </p>
       </header>
@@ -282,7 +282,7 @@ export function StepPerfil() {
                     markTouched('gender');
                   }}
                   className={cn(
-                    'rounded-[var(--radius-md)] border px-3 py-2 text-[12.5px] font-semibold transition',
+                    'rounded-[var(--radius-md)] border px-3 py-2 text-xs font-semibold transition',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                     active
                       ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
@@ -305,7 +305,7 @@ export function StepPerfil() {
               placeholder={t.perfil.field_bio_placeholder}
               className={cn(inputClass(false), 'min-h-[88px] resize-y pr-14')}
             />
-            <span className="pointer-events-none absolute bottom-2 right-3 font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
+            <span className="pointer-events-none absolute bottom-2 right-3 font-mono text-2xs text-[color:var(--color-text-faint)]">
               {form.bio?.length ?? 0}/280
             </span>
           </div>
@@ -331,7 +331,7 @@ export function StepPerfil() {
 
         {validating && (
           <p
-            className="flex items-center gap-2 text-[12.5px] text-[color:var(--color-text-muted)]"
+            className="flex items-center gap-2 text-xs text-[color:var(--color-text-muted)]"
             data-component-id="CMP-R004.C011-OBR-Validating"
             data-figma-frame="R004.C011"
             role="status"
@@ -360,7 +360,7 @@ interface FieldProps {
 
 function Field({ label, helper, error, required, children }: FieldProps) {
   return (
-    <label className="flex flex-col gap-1.5 text-[12.5px]">
+    <label className="flex flex-col gap-1.5 text-xs">
       <span className="font-semibold text-[color:var(--color-text-strong)]">
         {label}
         {required && <span className="ml-0.5 text-[color:var(--color-primary)]">*</span>}
@@ -370,7 +370,7 @@ function Field({ label, helper, error, required, children }: FieldProps) {
         <span
           role={error ? 'alert' : undefined}
           className={cn(
-            'text-[11.5px]',
+            'text-xs',
             error ? 'text-[color:var(--color-danger)]' : 'text-[color:var(--color-text-muted)]',
           )}
         >
@@ -383,7 +383,7 @@ function Field({ label, helper, error, required, children }: FieldProps) {
 
 function inputClass(invalid: boolean) {
   return cn(
-    'h-11 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] px-3 text-[14px] text-[color:var(--color-text-strong)] transition outline-none',
+    'h-11 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] px-3 text-base text-[color:var(--color-text-strong)] transition outline-none',
     'placeholder:text-[color:var(--color-text-faint)]',
     'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25',
     invalid

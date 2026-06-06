@@ -62,7 +62,7 @@ function PillSelect({ label, value, ariaLabel, iconLeft, className, children }: 
         aria-label={ariaLabel}
         className={cn(
           'group flex h-8 min-w-0 items-center gap-2 rounded-full border border-[color:var(--color-border)]',
-          'bg-[color:var(--color-surface)] px-2.5 text-[12.5px] font-medium text-[color:var(--color-text)]',
+          'bg-[color:var(--color-surface)] px-2.5 text-xs font-medium text-[color:var(--color-text)]',
           'transition-[border-color,background-color,box-shadow] duration-150 outline-none',
           'hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
           'data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]',
@@ -103,7 +103,7 @@ function PillItem({ selected, onSelect, primary, secondary, badge }: PillItemPro
       type="button"
       onClick={onSelect}
       className={cn(
-        'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-[13px] outline-none',
+        'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-sm outline-none',
         'transition-colors',
         selected
           ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
@@ -117,11 +117,11 @@ function PillItem({ selected, onSelect, primary, secondary, badge }: PillItemPro
       <span className="flex flex-1 flex-col">
         <span className="font-medium leading-tight">{primary}</span>
         {secondary && (
-          <span className="text-[11px] text-[color:var(--color-text-muted)]">{secondary}</span>
+          <span className="text-2xs text-[color:var(--color-text-muted)]">{secondary}</span>
         )}
       </span>
       {badge && (
-        <span className="rounded-full bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-primary)]">
+        <span className="rounded-full bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-primary)]">
           {badge}
         </span>
       )}
@@ -192,7 +192,7 @@ export function SessionEditorHeader() {
       <div className="flex items-center gap-2">
         {/* Avatar atleta · degradado coherente con calendar-store */}
         <div
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-white shadow-[var(--shadow-sm)]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-2xs font-semibold text-white shadow-[var(--shadow-sm)]"
           style={{
             background: `linear-gradient(135deg, ${athlete.avatarColor}, color-mix(in oklch, ${athlete.avatarColor} 70%, var(--color-primary)))`,
           }}
@@ -252,13 +252,13 @@ export function SessionEditorHeader() {
           className="max-w-[180px]"
         >
           <div className="flex flex-col gap-2 p-2">
-            <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
+            <label className="flex flex-col gap-1 text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
               Fecha
               <input
                 type="date"
                 value={draft.date}
                 onChange={(e) => setDate(e.target.value)}
-                className="rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-[13px] text-[color:var(--color-text)] outline-none focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
+                className="rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-sm text-[color:var(--color-text)] outline-none focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
               />
             </label>
           </div>
@@ -273,13 +273,13 @@ export function SessionEditorHeader() {
           className="max-w-[140px]"
         >
           <div className="flex flex-col gap-2 p-2">
-            <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
+            <label className="flex flex-col gap-1 text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
               Hora inicio
               <input
                 type="time"
                 value={draft.time}
                 onChange={(e) => setTime(e.target.value)}
-                className="rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-[13px] text-[color:var(--color-text)] outline-none focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
+                className="rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-sm text-[color:var(--color-text)] outline-none focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
               />
             </label>
           </div>

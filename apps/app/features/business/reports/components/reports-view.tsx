@@ -26,17 +26,17 @@ export function ReportsView({ data, loading, error }: ReportsViewProps) {
     >
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
             Negocio
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
             R034
           </span>
         </div>
-        <h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           Reportes
         </h2>
-        <p className="text-[14px] text-[color:var(--color-text-muted)]">
+        <p className="text-base text-[color:var(--color-text-muted)]">
           Evolución de tu negocio: ingresos, crecimiento de clientes y servicios top.
         </p>
       </header>
@@ -44,11 +44,11 @@ export function ReportsView({ data, loading, error }: ReportsViewProps) {
       {loading ? (
         <ReportsSkeleton />
       ) : error ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No se pudieron cargar los reportes. Reintenta en unos segundos.
         </div>
       ) : !data ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           Aún no hay datos suficientes para generar reportes.
         </div>
       ) : (
@@ -113,7 +113,7 @@ function RevenueByMonth({ points }: { points: RevenueByMonthPoint[] }) {
                 aria-hidden="true"
               />
             </div>
-            <span className="text-[10.5px] font-medium uppercase text-[color:var(--color-text-faint)]">
+            <span className="text-2xs font-medium uppercase text-[color:var(--color-text-faint)]">
               {monthLabel(point.month)}
             </span>
           </div>
@@ -132,7 +132,7 @@ function ClientGrowth({ points }: { points: ClientGrowthPoint[] }) {
         const widthPct = Math.max(4, Math.round((point.totalClients / max) * 100));
         return (
           <li key={point.month} className="flex items-center gap-3">
-            <span className="w-10 shrink-0 text-[11px] font-medium uppercase text-[color:var(--color-text-faint)]">
+            <span className="w-10 shrink-0 text-2xs font-medium uppercase text-[color:var(--color-text-faint)]">
               {monthLabel(point.month)}
             </span>
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
@@ -142,7 +142,7 @@ function ClientGrowth({ points }: { points: ClientGrowthPoint[] }) {
                 aria-hidden="true"
               />
             </div>
-            <span className="w-8 shrink-0 text-right text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="w-8 shrink-0 text-right text-xs font-semibold text-[color:var(--color-text-strong)]">
               {point.totalClients}
             </span>
           </li>
@@ -162,11 +162,11 @@ function TopServices({ points }: { points: TopServicePoint[] }) {
         return (
           <li key={point.serviceId} className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-3">
-              <span className="truncate text-[13.5px] font-medium text-[color:var(--color-text)]">
+              <span className="truncate text-sm font-medium text-[color:var(--color-text)]">
                 <span className="mr-2 text-[color:var(--color-text-faint)]">{index + 1}.</span>
                 {point.name}
               </span>
-              <span className="shrink-0 text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+              <span className="shrink-0 text-sm font-semibold text-[color:var(--color-text-strong)]">
                 {(point.revenueCents / 100).toLocaleString('es-ES', {
                   style: 'currency',
                   currency: 'EUR',

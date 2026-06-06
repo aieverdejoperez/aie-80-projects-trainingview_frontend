@@ -177,7 +177,7 @@ export function ProfileForm() {
   }
 
   if (isLoading) {
-    return <p className="text-[13px] text-[color:var(--color-text-muted)]">Cargando perfil...</p>;
+    return <p className="text-sm text-[color:var(--color-text-muted)]">Cargando perfil...</p>;
   }
   if (isError || !profile) {
     return (
@@ -204,7 +204,7 @@ export function ProfileForm() {
             {savedAt && (
               <span
                 role="status"
-                className="rounded-full bg-[rgb(220,252,231)] px-3 py-1 text-[12px] font-semibold text-[var(--color-success)]"
+                className="rounded-full bg-[rgb(220,252,231)] px-3 py-1 text-xs font-semibold text-[var(--color-success)]"
               >
                 ✓ Guardado
               </span>
@@ -286,7 +286,7 @@ export function ProfileForm() {
                 id="locale"
                 {...register('locale')}
                 disabled
-                className="h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[14px] opacity-90 outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                className="h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-base opacity-90 outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
               >
                 {LOCALES.map((l) => (
                   <option key={l.code} value={l.code}>
@@ -304,7 +304,7 @@ export function ProfileForm() {
               maxLength={500}
               {...register('bio')}
               disabled
-              className="min-h-[96px] w-full resize-y rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2.5 text-[14px] opacity-90 outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="min-h-[96px] w-full resize-y rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2.5 text-base opacity-90 outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
             />
           </FormField>
 
@@ -317,7 +317,7 @@ export function ProfileForm() {
                 id="country"
                 {...register('country')}
                 disabled
-                className="h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[14px] opacity-90 outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                className="h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-base opacity-90 outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
               >
                 {COUNTRIES.map((c) => (
                   <option key={c.code || 'none'} value={c.code}>
@@ -368,7 +368,7 @@ export function ProfileForm() {
             <select
               id="timezone"
               {...register('timezone')}
-              className="h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[14px] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-base outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
             >
               {TIMEZONES.map((tz) => (
                 <option key={tz} value={tz}>

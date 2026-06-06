@@ -27,18 +27,18 @@ function HeroLeft() {
           className="h-[8px] w-[8px] rounded-[4px] bg-[var(--color-training)]"
           aria-hidden="true"
         />
-        <span className="text-[12px] font-semibold text-[var(--color-primary-deep)]">
+        <span className="text-xs font-semibold text-[var(--color-primary-deep)]">
           SIKU AI · Beta abierta
         </span>
       </span>
 
-      <h1 className="font-[family-name:var(--font-display)] text-[56px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--color-primary)]">
+      <h1 className="font-[family-name:var(--font-display)] text-6xl font-bold leading-[1.1] tracking-[-0.02em] text-[var(--color-primary)]">
         Tu entrenamiento deportivo,
         <br />
         inteligente y conectado.
       </h1>
 
-      <p className="text-[18px] leading-[1.55] text-[var(--color-text)]">
+      <p className="text-lg leading-[1.55] text-[var(--color-text)]">
         Planifica, entrena, analiza y conecta con la primera plataforma deportiva que integra IA
         generativa, marketplace profesional y red social en un ecosistema multi-deporte.
       </p>
@@ -46,20 +46,20 @@ function HeroLeft() {
       <div className="flex items-start gap-[12px]">
         <Link
           href={ROUTES.auth.signUp()}
-          className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Empieza gratis →
         </Link>
         <Link
           href={`${ROUTES.landing.contact()}?intent=demo`}
-          className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-[24px] text-[15px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-[24px] text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Solicita una demo
         </Link>
       </div>
 
       <ul
-        className="flex items-center gap-[16px] pt-[8px] text-[13px] font-medium text-[var(--color-text-muted)]"
+        className="flex items-center gap-[16px] pt-[8px] text-sm font-medium text-[var(--color-text-muted)]"
         aria-label="Garantías"
       >
         <li>✓&nbsp;&nbsp;Sin tarjeta</li>
@@ -81,17 +81,15 @@ function HeroRight() {
         <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-danger)]" />
         <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-warn)]" />
         <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-success)]" />
-        <span className="ml-1 text-[11px] font-medium text-[var(--color-text-faint)]">
+        <span className="ml-1 text-2xs font-medium text-[var(--color-text-faint)]">
           ·&nbsp;&nbsp;app.trainingview.com/calendar
         </span>
       </div>
 
       <div className="flex h-[400px] w-[528px] flex-col gap-[16px] rounded-[var(--radius-lg)] bg-[var(--color-border-soft)] p-[20px]">
         <div className="flex items-center gap-[12px]">
-          <span className="text-[13px] font-bold text-[var(--color-primary)]">Semana 14 · Abr</span>
-          <span className="text-[12px] text-[var(--color-text-muted)]">
-            Volumen 8h 32min · TSS 412
-          </span>
+          <span className="text-sm font-bold text-[var(--color-primary)]">Semana 14 · Abr</span>
+          <span className="text-xs text-[var(--color-text-muted)]">Volumen 8h 32min · TSS 412</span>
         </div>
 
         <WeekCalendar />
@@ -124,11 +122,11 @@ function WeekCalendar() {
           key={day.d + day.n}
           className="flex h-[160px] w-[66px] flex-col gap-[6px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[8px] pt-[8px]"
         >
-          <span className="text-[11px] font-bold text-[var(--color-text-muted)]">{day.d}</span>
-          <span className="text-[16px] font-bold text-[var(--color-primary)]">{day.n}</span>
+          <span className="text-2xs font-bold text-[var(--color-text-muted)]">{day.d}</span>
+          <span className="text-md font-bold text-[var(--color-primary)]">{day.n}</span>
           {day.chip && (
             <span
-              className="flex h-[60px] w-[50px] flex-col items-start rounded-[4px] pl-[6px] pt-[4px] text-[9px] font-semibold text-white"
+              className="flex h-[60px] w-[50px] flex-col items-start rounded-[4px] pl-[6px] pt-[4px] text-3xs font-semibold text-white"
               style={{ background: day.chip.tone }}
             >
               {day.chip.label}
@@ -143,9 +141,9 @@ function WeekCalendar() {
 function StatCard({ label, value, delta }: { label: string; value: string; delta: string }) {
   return (
     <div className="flex h-[80px] w-[155px] flex-col gap-[4px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-[14px] pt-[12px]">
-      <span className="text-[11px] font-medium text-[var(--color-text-muted)]">{label}</span>
-      <span className="text-[24px] font-bold text-[var(--color-primary)]">{value}</span>
-      <span className="text-[11px] font-semibold text-[var(--color-success)]">{delta}</span>
+      <span className="text-2xs font-medium text-[var(--color-text-muted)]">{label}</span>
+      <span className="text-2xl font-bold text-[var(--color-primary)]">{value}</span>
+      <span className="text-2xs font-semibold text-[var(--color-success)]">{delta}</span>
     </div>
   );
 }

@@ -233,7 +233,7 @@ export function LoginForm() {
               <button
                 type="button"
                 onClick={resendUnlockEmail}
-                className="mt-1 text-[13px] font-semibold underline-offset-4 hover:underline"
+                className="mt-1 text-sm font-semibold underline-offset-4 hover:underline"
               >
                 Reenviar email de desbloqueo
               </button>
@@ -299,7 +299,7 @@ export function LoginForm() {
         />
         <Link
           href={ROUTES.auth.recovery()}
-          className="text-[13px] font-medium text-[color:var(--color-primary)] hover:underline"
+          className="text-sm font-medium text-[color:var(--color-primary)] hover:underline"
         >
           ¿Has olvidado tu contraseña?
         </Link>

@@ -17,7 +17,7 @@ export const SelectTrigger = forwardRef<
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        'group/trigger flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-[14px] text-[color:var(--color-text)]',
+        'group/trigger flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-base text-[color:var(--color-text)]',
         'transition-[border-color,background-color,box-shadow] duration-150 outline-none',
         'hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
         'focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
@@ -74,7 +74,7 @@ export const SelectItem = forwardRef<
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
-        'relative flex w-full cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 pl-8 pr-2 text-[13px] outline-none',
+        'relative flex w-full cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 pl-8 pr-2 text-sm outline-none',
         'focus:bg-[color:var(--color-primary-soft)] focus:text-[color:var(--color-primary)]',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
@@ -99,7 +99,7 @@ export const SelectLabel = forwardRef<
     <SelectPrimitive.Label
       ref={ref}
       className={cn(
-        'px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]',
+        'px-2 py-1.5 text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]',
         className,
       )}
       {...props}

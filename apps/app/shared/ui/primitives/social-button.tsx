@@ -21,7 +21,7 @@ export function SocialButton({ provider, className, children, ...props }: Social
     <button
       type="button"
       className={cn(
-        'group relative inline-flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-[14px] font-medium text-[var(--color-text-strong)] shadow-[var(--shadow-sm)] transition',
+        'group relative inline-flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-base font-medium text-[var(--color-text-strong)] shadow-[var(--shadow-sm)] transition',
         'hover:-translate-y-px hover:bg-[var(--color-surface-muted)] hover:shadow-[var(--shadow-md)] active:translate-y-0',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
         'disabled:cursor-not-allowed disabled:opacity-60',

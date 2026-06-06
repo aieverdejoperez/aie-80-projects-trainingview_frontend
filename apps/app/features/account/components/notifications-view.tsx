@@ -70,7 +70,7 @@ export function NotificationsView({
           <Spinner size="lg" aria-label="Cargando notificaciones" />
         </div>
       ) : error || !preferences ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No se pudieron cargar tus preferencias de notificación. Reintenta en unos segundos.
         </div>
       ) : (

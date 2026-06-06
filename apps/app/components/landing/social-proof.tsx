@@ -12,12 +12,12 @@ export function SocialProof() {
       data-figma-node="8458:89"
       aria-label="Integraciones del ecosistema"
     >
-      <p className="text-[13px] font-medium text-[var(--color-text-muted)]">
+      <p className="text-sm font-medium text-[var(--color-text-muted)]">
         Conecta con tu ecosistema deportivo · 8 deportes soportados
       </p>
       <ul className="flex h-[40px] w-[1280px] items-center justify-center gap-[60px]">
         {PARTNERS.map((p) => (
-          <li key={p} className="text-[16px] font-bold text-[var(--color-text-faint)]">
+          <li key={p} className="text-md font-bold text-[var(--color-text-faint)]">
             {p}
           </li>
         ))}

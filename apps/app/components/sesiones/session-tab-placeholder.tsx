@@ -44,14 +44,14 @@ export function SessionTabPlaceholder({
       <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
         {icon}
       </div>
-      <h3 className="relative mt-4 text-[18px] font-semibold tracking-tight text-[color:var(--color-text-strong)]">
+      <h3 className="relative mt-4 text-lg font-semibold tracking-tight text-[color:var(--color-text-strong)]">
         {title}
       </h3>
-      <p className="relative mt-2 max-w-[460px] text-[13px] text-[color:var(--color-text-muted)] leading-relaxed">
+      <p className="relative mt-2 max-w-[460px] text-sm text-[color:var(--color-text-muted)] leading-relaxed">
         {description}
       </p>
       {bullets && bullets.length > 0 && (
-        <ul className="relative mt-4 grid w-full max-w-[520px] gap-1.5 text-left text-[12.5px] text-[color:var(--color-text)]">
+        <ul className="relative mt-4 grid w-full max-w-[520px] gap-1.5 text-left text-xs text-[color:var(--color-text)]">
           {bullets.map((b) => (
             <li key={b} className="flex items-start gap-2">
               <span
@@ -66,7 +66,7 @@ export function SessionTabPlaceholder({
       {ctaLabel && (
         <button
           type="button"
-          className="relative mt-6 flex items-center gap-2 rounded-full bg-[color:var(--color-primary)] px-4 py-2 text-[13px] font-semibold text-white shadow-[var(--shadow-cta)] transition-[transform,background-color] hover:bg-[color:var(--color-primary-deep)] active:scale-[0.97]"
+          className="relative mt-6 flex items-center gap-2 rounded-full bg-[color:var(--color-primary)] px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-cta)] transition-[transform,background-color] hover:bg-[color:var(--color-primary-deep)] active:scale-[0.97]"
         >
           {ctaLabel}
           <ArrowRight className="h-4 w-4" aria-hidden />

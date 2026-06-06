@@ -84,15 +84,15 @@ export function CmdK({ open, onClose }: CmdKProps) {
               setCursor(0);
             }}
             placeholder="Buscar páginas, atletas, sesiones…"
-            className="flex-1 bg-transparent text-[16px] outline-none placeholder:text-[color:var(--color-text-faint)]"
+            className="flex-1 bg-transparent text-md outline-none placeholder:text-[color:var(--color-text-faint)]"
           />
-          <kbd className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 font-mono text-[11px] text-[color:var(--color-text-muted)]">
+          <kbd className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 font-mono text-2xs text-[color:var(--color-text-muted)]">
             esc
           </kbd>
         </div>
         <div className="flex-1 overflow-y-auto p-2">
           {results.length === 0 && (
-            <div className="px-3 py-6 text-center text-[13px] text-[color:var(--color-text-muted)]">
+            <div className="px-3 py-6 text-center text-sm text-[color:var(--color-text-muted)]">
               Sin resultados para "{query}".
             </div>
           )}
@@ -115,15 +115,15 @@ export function CmdK({ open, onClose }: CmdKProps) {
                   <Icon name={(r.icon as IconName) ?? 'square'} size={14} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-[13.5px] font-medium text-[color:var(--color-text)]">
+                  <span className="truncate text-sm font-medium text-[color:var(--color-text)]">
                     {r.label}
                   </span>
-                  <span className="truncate font-mono text-[11.5px] text-[color:var(--color-text-faint)]">
+                  <span className="truncate font-mono text-xs text-[color:var(--color-text-faint)]">
                     {r.crumb}
                   </span>
                 </span>
                 {r.rId && (
-                  <span className="font-mono text-[10px] text-[color:var(--color-text-faint)]">
+                  <span className="font-mono text-2xs text-[color:var(--color-text-faint)]">
                     {r.rId}
                   </span>
                 )}
@@ -131,7 +131,7 @@ export function CmdK({ open, onClose }: CmdKProps) {
             );
           })}
         </div>
-        <div className="flex items-center gap-4 border-t border-[color:var(--color-border)] px-4 py-2.5 text-[11px] text-[color:var(--color-text-faint)]">
+        <div className="flex items-center gap-4 border-t border-[color:var(--color-border)] px-4 py-2.5 text-2xs text-[color:var(--color-text-faint)]">
           <span>
             <kbd className="font-mono">↑↓</kbd> navegar
           </span>

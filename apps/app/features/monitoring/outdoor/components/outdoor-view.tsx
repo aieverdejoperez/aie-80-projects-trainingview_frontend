@@ -30,17 +30,17 @@ export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
     <div data-page-id="PAGE-R018-outdoor" data-figma-frame="R018" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
             Monitoring
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
             R018
           </span>
         </div>
-        <h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
           Outdoor
         </h2>
-        <p className="text-[14px] text-[color:var(--color-text-muted)]">
+        <p className="text-base text-[color:var(--color-text-muted)]">
           GPS, mapas y métricas en tiempo real de tu sesión al aire libre.
         </p>
       </header>
@@ -48,7 +48,7 @@ export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
       {loading ? (
         <MetricsSkeleton />
       ) : error ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No se pudo cargar la sesión en vivo. Reintenta en unos segundos.
         </div>
       ) : live === null ? (
@@ -56,10 +56,10 @@ export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
           <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
             <Icon name="outdoor" size={22} />
           </span>
-          <div className="text-[15px] font-semibold text-[color:var(--color-text)]">
+          <div className="text-md font-semibold text-[color:var(--color-text)]">
             Sin sesión activa
           </div>
-          <p className="max-w-sm text-[13px] text-[color:var(--color-text-muted)]">
+          <p className="max-w-sm text-sm text-[color:var(--color-text-muted)]">
             Inicia una actividad outdoor desde tu dispositivo para ver las métricas en directo.
           </p>
         </div>
@@ -70,7 +70,7 @@ export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
               En directo
             </Pill>
             {live.sessionId ? (
-              <span className="font-mono text-[11px] text-[color:var(--color-text-faint)]">
+              <span className="font-mono text-2xs text-[color:var(--color-text-faint)]">
                 {live.sessionId}
               </span>
             ) : null}
@@ -101,7 +101,7 @@ export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
                   <Icon name="outdoor" size={18} />
                 </span>
-                <span className="font-mono text-[12.5px] text-[color:var(--color-text-muted)]">
+                <span className="font-mono text-xs text-[color:var(--color-text-muted)]">
                   {live.metrics.gps.lat.toFixed(5)}, {live.metrics.gps.lng.toFixed(5)}
                 </span>
               </CardBody>
@@ -118,13 +118,13 @@ function MetricCard({ label, value, unit }: { label: string; value: string; unit
     <li>
       <Card>
         <CardBody className="gap-1">
-          <span className="text-[11.5px] font-medium uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+          <span className="text-xs font-medium uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
             {label}
           </span>
-          <span className="text-[26px] font-semibold leading-none tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+          <span className="text-3xl font-semibold leading-none tracking-[-0.02em] text-[color:var(--color-text-strong)]">
             {value}
             {unit ? (
-              <span className="ml-1 text-[13px] font-medium text-[color:var(--color-text-muted)]">
+              <span className="ml-1 text-sm font-medium text-[color:var(--color-text-muted)]">
                 {unit}
               </span>
             ) : null}

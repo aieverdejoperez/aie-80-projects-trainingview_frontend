@@ -67,7 +67,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
 
         {/* Badge "SECURE ACCESS" */}
         <div className="relative z-10">
-          <span className="inline-flex items-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-text-primary)] px-4 py-1.5 font-[family-name:var(--brand-v2-font-family-display)] text-[10px] font-bold uppercase tracking-[2px] text-[var(--brand-v2-color-surface-page)]">
+          <span className="inline-flex items-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-text-primary)] px-4 py-1.5 font-[family-name:var(--brand-v2-font-family-display)] text-2xs font-bold uppercase tracking-[2px] text-[var(--brand-v2-color-surface-page)]">
             SECURE ACCESS
           </span>
         </div>
@@ -76,14 +76,14 @@ export function MagicLinkView(props: MagicLinkViewProps) {
         <div className="relative z-10 flex flex-col gap-2">
           <div
             aria-label="ACCESO RÁPIDO."
-            className="font-[family-name:var(--brand-v2-font-family-display)] text-[80px] font-black italic uppercase leading-[72px] tracking-[-4px] text-[var(--brand-v2-color-text-primary)]"
+            className="font-[family-name:var(--brand-v2-font-family-display)] text-7xl font-black italic uppercase leading-[72px] tracking-[-4px] text-[var(--brand-v2-color-text-primary)]"
           >
             <span className="block">ACCESO</span>
             <span className="block text-[var(--brand-v2-color-primary)]">RÁPIDO.</span>
           </div>
           <div
             aria-label="SIN CONTRASEÑAS."
-            className="font-[family-name:var(--brand-v2-font-family-display)] text-[64px] font-black italic uppercase leading-[64px] tracking-[-3.2px] text-[var(--brand-v2-color-text-primary)] opacity-80"
+            className="font-[family-name:var(--brand-v2-font-family-display)] text-6xl font-black italic uppercase leading-[64px] tracking-[-3.2px] text-[var(--brand-v2-color-text-primary)] opacity-80"
           >
             <span className="block">SIN</span>
             <span className="block">CONTRASEÑAS.</span>
@@ -93,7 +93,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
         {/* Brand footer */}
         <div className="relative z-10 flex items-center gap-4">
           <div className="h-[2px] w-12 shrink-0 bg-[var(--brand-v2-color-text-primary)]" />
-          <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[16px] uppercase tracking-[3.2px] text-[var(--brand-v2-color-text-caption)]">
+          <span className="font-[family-name:var(--brand-v2-font-family-display)] text-md uppercase tracking-[3.2px] text-[var(--brand-v2-color-text-caption)]">
             TRAININGVIEW PERFORMANCE SYSTEMS
           </span>
         </div>

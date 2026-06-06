@@ -6,7 +6,7 @@ import { type VariantProps, cva } from 'class-variance-authority';
 import { type ButtonHTMLAttributes, forwardRef } from 'react';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg text-[14px] font-semibold transition disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+  'inline-flex items-center justify-center gap-2 rounded-lg text-base font-semibold transition disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
   {
     variants: {
       variant: {
@@ -20,9 +20,9 @@ const buttonVariants = cva(
         link: 'bg-transparent text-[color:var(--color-primary)] hover:underline p-0 h-auto',
       },
       size: {
-        sm: 'h-9 px-3 text-[13px]',
+        sm: 'h-9 px-3 text-sm',
         md: 'h-11 px-4',
-        lg: 'h-12 px-5 text-[15px]',
+        lg: 'h-12 px-5 text-md',
       },
       full: {
         true: 'w-full',
