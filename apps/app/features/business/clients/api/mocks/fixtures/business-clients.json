@@ -1,0 +1,46 @@
+{
+  "clients": [
+    {
+      "id": "cli_001",
+      "name": "Marta Ferrer",
+      "email": "marta.ferrer@example.com",
+      "avatarUrl": "https://i.pravatar.cc/150?u=cli_001",
+      "status": "active",
+      "plan": "Plan Maratón 12 semanas",
+      "joinedAtUtc": "2026-01-15T09:00:00+00:00"
+    },
+    {
+      "id": "cli_002",
+      "name": "Jordi Salas",
+      "email": "jordi.salas@example.com",
+      "avatarUrl": "https://i.pravatar.cc/150?u=cli_002",
+      "status": "active",
+      "plan": "Coaching mensual",
+      "joinedAtUtc": "2026-02-03T10:30:00+00:00"
+    },
+    {
+      "id": "cli_003",
+      "name": "Lucía Moreno",
+      "email": "lucia.moreno@example.com",
+      "status": "paused",
+      "plan": "Coaching mensual",
+      "joinedAtUtc": "2025-11-20T08:15:00+00:00"
+    },
+    {
+      "id": "cli_004",
+      "name": "Pau Vidal",
+      "email": "pau.vidal@example.com",
+      "avatarUrl": "https://i.pravatar.cc/150?u=cli_004",
+      "status": "lead",
+      "joinedAtUtc": "2026-06-01T17:45:00+00:00"
+    },
+    {
+      "id": "cli_005",
+      "name": "Aina Roca",
+      "email": "aina.roca@example.com",
+      "status": "active",
+      "plan": "Plan Trail trimestral",
+      "joinedAtUtc": "2026-03-28T12:00:00+00:00"
+    }
+  ]
+}

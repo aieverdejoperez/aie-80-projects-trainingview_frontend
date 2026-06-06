@@ -1,0 +1,34 @@
+{
+  "coaches": [
+    {
+      "id": "coach-ana-trail",
+      "name": "Ana Ferrández",
+      "avatarUrl": "https://cdn.trainingview.test/avatars/coach-ana.png",
+      "sports": ["running", "trail"],
+      "relationship": "active",
+      "since": "2025-09-01T00:00:00+00:00"
+    },
+    {
+      "id": "coach-marc-cycling",
+      "name": "Marc Oliveras",
+      "avatarUrl": "https://cdn.trainingview.test/avatars/coach-marc.png",
+      "sports": ["cycling-road", "brick"],
+      "relationship": "active",
+      "since": "2026-01-15T00:00:00+00:00"
+    },
+    {
+      "id": "coach-laia-swim",
+      "name": "Laia Puig",
+      "sports": ["swimming"],
+      "relationship": "invited"
+    },
+    {
+      "id": "coach-jordi-strength",
+      "name": "Jordi Roca",
+      "avatarUrl": "https://cdn.trainingview.test/avatars/coach-jordi.png",
+      "sports": ["strength"],
+      "relationship": "past",
+      "since": "2024-03-10T00:00:00+00:00"
+    }
+  ]
+}

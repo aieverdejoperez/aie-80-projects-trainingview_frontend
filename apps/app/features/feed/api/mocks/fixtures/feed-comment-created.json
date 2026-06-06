@@ -1,0 +1,11 @@
+{
+  "id": "cmt-new-001",
+  "itemId": "feed-001",
+  "author": {
+    "id": "usr-me",
+    "name": "Tú",
+    "avatarUrl": "https://i.pravatar.cc/128?img=15"
+  },
+  "text": "¡Gran sesión! A por la próxima.",
+  "createdAtUtc": "2026-06-06T10:00:00Z"
+}
