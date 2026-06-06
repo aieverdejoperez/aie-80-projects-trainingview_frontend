@@ -7,6 +7,7 @@ import { accountHandlers } from '@/features/account/api/mocks';
 import { authHandlers } from '@/features/auth/api/mocks';
 import { businessHandlers } from '@/features/business/mocks';
 import { feedHandlers } from '@/features/feed/mocks';
+import { homeHandlers } from '@/features/home/mocks';
 import { marketplaceHandlers } from '@/features/marketplace/mocks';
 import { messagingHandlers } from '@/features/messaging/mocks';
 import { monitoringHandlers } from '@/features/monitoring/mocks';
@@ -34,6 +35,7 @@ const APP_HANDLERS = [
   ...trainLinkHandlers,
   ...socialTrainingHandlers,
   ...marketplaceHandlers,
+  ...homeHandlers,
 ];
 
 let workerInstance: SetupWorker | null = null;
