@@ -75,6 +75,8 @@ export type HomeGroupHighlight = z.infer<typeof HomeGroupHighlightSchema>;
 
 export const HomeDashboardResponseSchema = z
   .object({
+    /** Nombre del usuario para el saludo (el endpoint devuelve el contexto del usuario). */
+    userName: z.string().min(1),
     stats: z.array(HomeStatSchema),
     nextSession: HomeNextSessionSchema.nullable(),
     coach: HomeCoachSchema.nullable(),
