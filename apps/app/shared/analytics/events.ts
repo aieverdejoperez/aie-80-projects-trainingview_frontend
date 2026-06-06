@@ -326,6 +326,13 @@ export const Events = {
     category: 'necessary',
     description: 'User opened subscription management.',
   },
+
+  // ── Public profile (R021 /u/[handle]) ───────────────────────────────
+  'profile.public.follow': {
+    category: 'analytics',
+    description: 'User followed/unfollowed a public profile.',
+    props: { action: ['follow', 'unfollow'] },
+  },
 } as const satisfies Record<string, EventSpec>;
 
 export type EventId = keyof typeof Events;

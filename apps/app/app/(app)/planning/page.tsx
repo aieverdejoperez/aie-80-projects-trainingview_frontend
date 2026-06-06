@@ -1,17 +1,11 @@
-import { StubPage } from '@/components/dashboard/stub-page';
+import { ROUTES } from '@/lib/routes/gen';
+import { redirect } from 'next/navigation';
 
+// Índice /planning (R011) — landing: redirige a la sección por defecto (calendario).
 export const metadata = {
   title: 'Planning · TrainingView',
 };
 
 export default function Page() {
-  return (
-    <StubPage
-      frameId="R011"
-      title="Planning"
-      subtitle="Calendario, sesiones, temporadas y biblioteca de entrenamientos."
-      icon="calendar"
-      phase="Fase 4"
-    />
-  );
+  redirect(ROUTES.app.planning.calendar());
 }

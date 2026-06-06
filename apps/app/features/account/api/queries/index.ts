@@ -6,3 +6,4 @@ export * from './use-integrations';
 export * from './use-preferences';
 export * from './use-privacy';
 export * from './use-subscription';
+export * from './use-public-profile';
