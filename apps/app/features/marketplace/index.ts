@@ -7,3 +7,7 @@
 
 export * from './api/contracts';
 export * from './api/queries';
+
+// Capa UI (split view/container): view puro (B8) + container que cablea el contrato.
+export type { MarketplaceViewProps } from './components/marketplace-view-props';
+export { MarketplaceContainer } from './components/marketplace-container';

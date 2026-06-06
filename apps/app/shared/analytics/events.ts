@@ -245,6 +245,87 @@ export const Events = {
     description: 'User disconnected a monitoring device.',
     props: { type: 'string' },
   },
+  'monitoring.test.start': { category: 'analytics', description: 'User started a test protocol.' },
+  'monitoring.streaming.connect': {
+    category: 'analytics',
+    description: 'User connected the streaming source.',
+  },
+
+  // ── Business (coach, R029-R035) ─────────────────────────────────────
+  'business.clients.open': { category: 'analytics', description: 'Coach opened a client.' },
+  'business.services.create': { category: 'analytics', description: 'Coach created a service.' },
+  'business.services.edit': { category: 'analytics', description: 'Coach edited a service.' },
+  'business.services.delete': { category: 'analytics', description: 'Coach deleted a service.' },
+  'business.invoices.create': { category: 'necessary', description: 'Coach created an invoice.' },
+  'business.marketing.campaign.create': {
+    category: 'analytics',
+    description: 'Coach created a marketing campaign.',
+  },
+
+  // ── Train-link (marketplace coaching, R036-R041) ────────────────────
+  'trainlink.network.contact': { category: 'analytics', description: 'Athlete contacted a coach.' },
+  'trainlink.proposals.create': { category: 'necessary', description: 'A proposal was created.' },
+  'trainlink.proposals.accept': { category: 'necessary', description: 'A proposal was accepted.' },
+  'trainlink.proposals.reject': { category: 'necessary', description: 'A proposal was rejected.' },
+  'trainlink.reviews.create': { category: 'analytics', description: 'A review was submitted.' },
+  'trainlink.config.save': {
+    category: 'analytics',
+    description: 'Coach saved train-link config.',
+  },
+
+  // ── Social training (R023-R027) ─────────────────────────────────────
+  'social.groups.join': { category: 'analytics', description: 'User joined a group.' },
+  'social.groups.leave': { category: 'analytics', description: 'User left a group.' },
+  'social.challenges.join': { category: 'analytics', description: 'User joined a challenge.' },
+  'social.routes.save': { category: 'analytics', description: 'User saved a route.' },
+  'social.events.rsvp': { category: 'analytics', description: 'User RSVPed to an event.' },
+
+  // ── Messaging (R010) ────────────────────────────────────────────────
+  'messaging.thread.open': { category: 'analytics', description: 'User opened a message thread.' },
+  'messaging.thread.send': { category: 'necessary', description: 'User sent a message.' },
+
+  // ── Feed (R009) ─────────────────────────────────────────────────────
+  'feed.item.like': { category: 'analytics', description: 'User liked a feed item.' },
+  'feed.item.comment': { category: 'analytics', description: 'User commented on a feed item.' },
+
+  // ── Marketplace (R042) ──────────────────────────────────────────────
+  'marketplace.product.open': { category: 'analytics', description: 'User opened a product.' },
+  'marketplace.cart.add': { category: 'analytics', description: 'User added a product to cart.' },
+  'marketplace.cart.remove': {
+    category: 'analytics',
+    description: 'User removed a product from cart.',
+  },
+  'marketplace.checkout.submit': { category: 'necessary', description: 'User submitted checkout.' },
+
+  // ── Planning sub-stubs (R014/R015/R017) ─────────────────────────────
+  'planning.library.open': { category: 'analytics', description: 'User opened a library item.' },
+  'planning.coaches.invite': { category: 'analytics', description: 'User invited a coach.' },
+  'planning.team.invite': { category: 'analytics', description: 'User invited a team member.' },
+
+  // ── Settings (R048-R052) ────────────────────────────────────────────
+  'settings.notifications.save': {
+    category: 'necessary',
+    description: 'User saved notification preferences.',
+  },
+  'settings.preferences.save': { category: 'necessary', description: 'User saved preferences.' },
+  'settings.privacy.save': { category: 'necessary', description: 'User saved privacy settings.' },
+  'settings.privacy.export': { category: 'necessary', description: 'User requested data export.' },
+  'settings.privacy.delete_account': {
+    category: 'necessary',
+    description: 'User requested account deletion.',
+  },
+  'settings.integrations.connect': {
+    category: 'analytics',
+    description: 'User connected an integration.',
+  },
+  'settings.integrations.disconnect': {
+    category: 'analytics',
+    description: 'User disconnected an integration.',
+  },
+  'settings.subscription.manage': {
+    category: 'necessary',
+    description: 'User opened subscription management.',
+  },
 } as const satisfies Record<string, EventSpec>;
 
 export type EventId = keyof typeof Events;
