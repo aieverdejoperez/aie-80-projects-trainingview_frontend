@@ -438,7 +438,7 @@ export function LoginSplit() {
                 type="submit"
                 disabled={submitting}
                 className={cn(
-                  'mt-2 inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-md font-semibold text-[var(--color-text-strong)] transition',
+                  'mt-2 inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-md font-semibold text-[var(--color-on-primary)] transition',
                   'shadow-[var(--shadow-cta)] hover:bg-[color:var(--color-primary-deep)] hover:-translate-y-px active:translate-y-0',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                   'disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0',

@@ -27,7 +27,7 @@ const buttonStyles = cva(
   [
     'relative inline-flex select-none items-center justify-center gap-2',
     'whitespace-nowrap',
-    // Branding v2: tipografía Hanken + pill universal + foco neón lima.
+    // Branding: tipografía Hanken + pill universal + foco neón lima.
     'font-[family-name:var(--font-body)] font-semibold',
     'rounded-[var(--radius-pill)]',
     'transition-[background-color,border-color,color,box-shadow,transform]',
@@ -40,10 +40,10 @@ const buttonStyles = cva(
   {
     variants: {
       variant: {
-        // CTA v2: fondo lima + texto oscuro (el lima es acento de fondo, nunca texto),
-        // uppercase, plano. Ver app/branding-v2-tokens.css + auth-styles.ts.
+        // CTA: fondo lima + texto on-primary oscuro (el lima es acento de fondo, nunca
+        // texto), uppercase, plano. Ver app/brand-tokens.css + auth-styles.ts.
         primary: [
-          'bg-[var(--color-primary)] text-[var(--color-text-strong)]',
+          'bg-[var(--color-primary)] text-[var(--color-on-primary)]',
           'uppercase tracking-wide',
           'shadow-none',
           'hover:opacity-95',

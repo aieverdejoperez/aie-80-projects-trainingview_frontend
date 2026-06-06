@@ -6,10 +6,12 @@ import { readFileSync, writeFileSync, statSync, readdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
 const BG = String.raw`bg-\[(?:color:)?var\(--color-(?:primary(?:-deep|-light|-accent)?|accent)\)\]`;
-const DARK = 'text-[var(--color-text-strong)]';
+// Foreground a tokenizar: blanco crudo o el text-strong que metió la 1ª pasada.
+const FG = String.raw`(?:text-white|text-\[var\(--color-text-strong\)\])`;
+const DARK = 'text-[var(--color-on-primary)]';
 // Dos órdenes dentro de un mismo string (no cruza comillas/backtick).
-const A = new RegExp(`(${BG}[^"\\\`']*?)text-white`, 'g');
-const B = new RegExp(`text-white([^"\\\`']*?${BG})`, 'g');
+const A = new RegExp(`(${BG}[^"\\\`']*?)${FG}`, 'g');
+const B = new RegExp(`${FG}([^"\\\`']*?${BG})`, 'g');
 
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');

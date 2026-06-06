@@ -94,7 +94,7 @@ export function SportChip({
             </button>
           )}
           <span
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[var(--color-text-strong)]"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[var(--color-on-primary)]"
             aria-hidden="true"
           >
             <Check size={12} strokeWidth={3} />

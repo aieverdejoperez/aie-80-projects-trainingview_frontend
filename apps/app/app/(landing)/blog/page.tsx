@@ -50,7 +50,7 @@ export default function BlogHubPage() {
                     onClick={() => setActive(c.id)}
                     className={`flex h-[32px] items-center rounded-[var(--radius-md)] px-3.5 text-xs font-semibold transition-colors duration-150 ease-out ${
                       isActive
-                        ? 'bg-[var(--color-primary)] text-[var(--color-text-strong)]'
+                        ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]'
                         : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)]/40'
                     } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40`}
                   >
@@ -71,7 +71,7 @@ export default function BlogHubPage() {
             className="flex w-[1280px] gap-10 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-10 transition-[border-color] duration-200 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             <div className="relative flex h-[300px] w-[640px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-bg)]">
-              <span className="absolute left-[16px] top-[16px] rounded-sm bg-[var(--color-primary)] px-2.5 py-1 text-2xs font-bold uppercase tracking-widest text-[var(--color-text-strong)]">
+              <span className="absolute left-[16px] top-[16px] rounded-sm bg-[var(--color-primary)] px-2.5 py-1 text-2xs font-bold uppercase tracking-widest text-[var(--color-on-primary)]">
                 Destacado
               </span>
               <span className="text-base text-[var(--color-text-faint)]">

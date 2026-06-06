@@ -33,7 +33,7 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
       data-plan={plan.slug}
     >
       {plan.badge && (
-        <span className="absolute -top-[14px] right-[28px] flex h-[28px] items-center rounded-lg bg-[var(--color-primary)] px-3 text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-strong)]">
+        <span className="absolute -top-[14px] right-[28px] flex h-[28px] items-center rounded-lg bg-[var(--color-primary)] px-3 text-2xs font-semibold uppercase tracking-widest text-[var(--color-on-primary)]">
           {plan.badge}
         </span>
       )}
@@ -54,7 +54,7 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
         href={plan.ctaHref}
         className={`mt-6 flex h-[48px] items-center justify-center rounded-[var(--radius-md)] px-6 text-md font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
           featured
-            ? 'bg-[var(--color-primary)] text-[var(--color-text-strong)] hover:bg-[var(--color-primary-deep)]'
+            ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-deep)]'
             : 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[var(--color-primary)]/5'
         }`}
       >

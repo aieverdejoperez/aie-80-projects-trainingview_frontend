@@ -741,7 +741,7 @@ function DayToggle({
       className={cn(
         'inline-flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-bold transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
         on
-          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[var(--color-text-strong)] shadow-[var(--shadow-cta)]'
+          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-cta)]'
           : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
       )}
     >

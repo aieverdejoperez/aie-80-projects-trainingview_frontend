@@ -306,7 +306,7 @@ export function WizardShell({
                 onClick={handleNext}
                 disabled={!canProceed || saving}
                 className={cn(
-                  'inline-flex h-11 items-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-5 text-base font-semibold text-[var(--color-text-strong)] shadow-[var(--shadow-cta)] transition',
+                  'inline-flex h-11 items-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-5 text-base font-semibold text-[var(--color-on-primary)] shadow-[var(--shadow-cta)] transition',
                   'hover:bg-[color:var(--color-primary-deep)] hover:-translate-y-px active:translate-y-0',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                   'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0',

@@ -131,7 +131,7 @@ export function StepObjetivos() {
                 'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                 active
-                  ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[var(--color-text-strong)] shadow-[var(--shadow-sm)]'
+                  ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-sm)]'
                   : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)]/55 hover:bg-[color:var(--color-primary-soft)]/45',
               )}
             >
@@ -269,7 +269,7 @@ export function StepObjetivos() {
             type="button"
             onClick={refineWithAi}
             disabled={!aiMessage.trim()}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-accent)] px-3 text-xs font-semibold text-[var(--color-text-strong)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-accent)] px-3 text-xs font-semibold text-[var(--color-on-primary)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] disabled:opacity-50"
           >
             <MessageSquare size={13} aria-hidden="true" />
             Pedir
@@ -372,7 +372,7 @@ function EventForm({ initial, sports, sportLabels, labels, onCancel, onSave }: E
               distance_km: distance === '' ? undefined : Number(distance),
             })
           }
-          className="rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-deep)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+          className="rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--color-on-primary)] transition hover:bg-[color:var(--color-primary-deep)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         >
           Guardar competición
         </button>

@@ -225,7 +225,7 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
           type="button"
           onClick={handleApply}
           disabled={!code.trim() || validateMutation.isPending}
-          className="inline-flex h-10 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3.5 text-sm font-semibold text-[var(--color-text-strong)] transition hover:bg-[var(--color-primary-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-10 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3.5 text-sm font-semibold text-[var(--color-on-primary)] transition hover:bg-[var(--color-primary-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
           data-component-id="CMP-R002.C006-AUTH-PromoApply"
         >
           {validateMutation.isPending ? texts.validating : texts.validate}

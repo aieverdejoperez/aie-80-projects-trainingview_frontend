@@ -78,7 +78,7 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
           />
           <button
             type="submit"
-            className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+            className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             Buscar
           </button>
@@ -105,7 +105,7 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
                   onClick={() => setActiveCategory(c.id)}
                   className={`flex h-[32px] items-center rounded-[var(--radius-md)] px-3.5 text-xs font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
                     active
-                      ? 'bg-[var(--color-primary)] text-[var(--color-text-strong)]'
+                      ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]'
                       : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)]/40'
                   }`}
                 >
@@ -204,7 +204,7 @@ export function FaqContactCta() {
       </div>
       <a
         href={ROUTES.landing.contact()}
-        className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-md font-semibold text-[var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+        className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
       >
         Contactar soporte
       </a>

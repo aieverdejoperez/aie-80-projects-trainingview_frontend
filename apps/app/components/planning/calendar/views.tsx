@@ -246,7 +246,7 @@ function DayHeader({ day, dayTss, dayDuration }: DayHeaderProps) {
             {day.getDate()}
           </span>
           {today && (
-            <span className="rounded-sm bg-[color:var(--color-primary)] px-1 py-px font-mono text-3xs font-semibold uppercase tracking-wider text-[var(--color-text-strong)] tv-today-pulse">
+            <span className="rounded-sm bg-[color:var(--color-primary)] px-1 py-px font-mono text-3xs font-semibold uppercase tracking-wider text-[var(--color-on-primary)] tv-today-pulse">
               Hoy
             </span>
           )}

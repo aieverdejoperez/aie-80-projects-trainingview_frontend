@@ -66,7 +66,7 @@ export function SessionTabPlaceholder({
       {ctaLabel && (
         <button
           type="button"
-          className="relative mt-6 flex items-center gap-2 rounded-full bg-[color:var(--color-primary)] px-4 py-2 text-sm font-semibold text-[var(--color-text-strong)] shadow-[var(--shadow-cta)] transition-[transform,background-color] hover:bg-[color:var(--color-primary-deep)] active:scale-[0.97]"
+          className="relative mt-6 flex items-center gap-2 rounded-full bg-[color:var(--color-primary)] px-4 py-2 text-sm font-semibold text-[var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-[transform,background-color] hover:bg-[color:var(--color-primary-deep)] active:scale-[0.97]"
         >
           {ctaLabel}
           <ArrowRight className="h-4 w-4" aria-hidden />

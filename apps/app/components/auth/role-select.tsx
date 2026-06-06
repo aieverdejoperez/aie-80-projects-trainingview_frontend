@@ -70,7 +70,7 @@ export function RoleSelect() {
               className={cn(
                 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
                 active
-                  ? 'bg-[color:var(--color-primary)] text-[var(--color-text-strong)]'
+                  ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
                   : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
               )}
             >

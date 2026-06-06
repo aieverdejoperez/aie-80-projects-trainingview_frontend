@@ -25,6 +25,8 @@
 
   /* Brand — lima #ccff00 (acento/CTA: fondo + texto oscuro, nunca como texto) */
   --color-primary: #ccff00;
+  /* Texto/icono SOBRE fondo lima (primary/accent). Cambio de marca = 1 línea. */
+  --color-on-primary: #1a1c1d;
   --color-primary-deep: #b2e000;
   --color-primary-light: #d9ff4d;
   --color-primary-soft: #f4ffcc;

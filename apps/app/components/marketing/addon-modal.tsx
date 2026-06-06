@@ -100,7 +100,7 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
               role="radio"
               aria-checked={interval === 'monthly'}
               onClick={() => setInterval('monthly')}
-              className={`h-[28px] rounded-[var(--radius-lg)] px-3 text-xs font-semibold transition-colors duration-150 ${interval === 'monthly' ? 'bg-[var(--color-primary)] text-[var(--color-text-strong)]' : 'text-[var(--color-text)]'}`}
+              className={`h-[28px] rounded-[var(--radius-lg)] px-3 text-xs font-semibold transition-colors duration-150 ${interval === 'monthly' ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]' : 'text-[var(--color-text)]'}`}
             >
               Mensual
             </button>
@@ -109,7 +109,7 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
               role="radio"
               aria-checked={interval === 'annual'}
               onClick={() => setInterval('annual')}
-              className={`h-[28px] rounded-[var(--radius-lg)] px-3 text-xs font-semibold transition-colors duration-150 ${interval === 'annual' ? 'bg-[var(--color-primary)] text-[var(--color-text-strong)]' : 'text-[var(--color-text)]'}`}
+              className={`h-[28px] rounded-[var(--radius-lg)] px-3 text-xs font-semibold transition-colors duration-150 ${interval === 'annual' ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]' : 'text-[var(--color-text)]'}`}
             >
               Anual{' '}
               <span className="ml-1 rounded-full bg-[var(--color-accent)] px-1.5 py-[1px] text-3xs text-[var(--color-primary-deep)]">
@@ -147,7 +147,7 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
           <button
             type="button"
             onClick={() => onActivate(interval)}
-            className="flex h-[44px] flex-1 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+            className="flex h-[44px] flex-1 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             Activar {addon.name} →
           </button>

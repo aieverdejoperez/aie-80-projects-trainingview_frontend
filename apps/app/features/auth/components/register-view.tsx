@@ -295,7 +295,7 @@ export function RegisterView(props: RegisterViewProps) {
                     'flex h-9 flex-1 items-center justify-center rounded-[var(--radius-pill)] font-[family-name:var(--font-body)] text-[length:var(--text-input-value-size)] transition',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
                     active
-                      ? 'bg-[var(--color-primary)] font-[number:var(--text-button-label-weight)] text-[var(--color-text-strong)]'
+                      ? 'bg-[var(--color-primary)] font-[number:var(--text-button-label-weight)] text-[var(--color-on-primary)]'
                       : 'font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)]',
                   )}
                   data-component-id={`CMP-R002.C006-AUTH-IntentTab-${value}`}

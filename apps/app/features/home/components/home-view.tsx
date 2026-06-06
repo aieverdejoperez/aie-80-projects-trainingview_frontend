@@ -103,7 +103,7 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
                   </div>
                   <button
                     type="button"
-                    className="h-10 rounded-lg bg-[color:var(--color-primary)] text-sm font-semibold text-[var(--color-text-strong)] hover:bg-[color:var(--color-primary-deep)]"
+                    className="h-10 rounded-lg bg-[color:var(--color-primary)] text-sm font-semibold text-[var(--color-on-primary)] hover:bg-[color:var(--color-primary-deep)]"
                   >
                     Escribir mensaje
                   </button>

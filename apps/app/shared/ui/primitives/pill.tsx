@@ -49,7 +49,7 @@ const pillVariants = cva(
       {
         variant: 'solid',
         tone: 'primary',
-        class: 'bg-[var(--color-primary)] text-[var(--color-text-strong)]',
+        class: 'bg-[var(--color-primary)] text-[var(--color-on-primary)]',
       },
       {
         variant: 'solid',
@@ -61,7 +61,7 @@ const pillVariants = cva(
         tone: 'success',
         // No hay token v2 dedicado a success aun; se usa primary lime como signal
         // de exito (alineado con AccentLine y BrandBadge en flujos OAuth OK).
-        class: 'bg-[var(--color-primary)] text-[var(--color-text-strong)]',
+        class: 'bg-[var(--color-primary)] text-[var(--color-on-primary)]',
       },
       {
         variant: 'solid',
