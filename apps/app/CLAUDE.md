@@ -415,6 +415,7 @@ Cada feature legacy (`auth`, `account`, `onboarding`, `admin`, `r012-siku`, `r01
 ## 11. References
 
 - [`../CLAUDE.md`](../CLAUDE.md) — workspace doctrine (separation of concerns, sync protocol, command table, Supabase pointer).
+- ⭐ [`handbook` single-source-of-truth.md](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/single-source-of-truth.md) — **regla SSoT (creada por Carles Siles): una sola fuente de verdad por cosa; referenciar, no duplicar.** Incluye el mapa de fuentes de verdad. La mecánica de tokens/import vive en `docs/DESIGN_IMPORT_GUIDE.md` §12; la doctrina figma en el handbook.
 - [`../backend/CLAUDE.md`](../backend/CLAUDE.md) — backend doctrine (modular monolith, vertical slices, Supabase rules).
 - [`../backend/docs/skills/transport-mock-endpoints/SKILL.md`](../backend/docs/skills/transport-mock-endpoints/SKILL.md) — how backend mock endpoints are produced.
 - [`../backend/supabase/README.md`](../backend/supabase/README.md) — Supabase opt-in scaffold.
