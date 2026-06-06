@@ -11,7 +11,7 @@ const COLS = [
   {
     title: 'PRODUCTO',
     links: [
-      { label: 'Funcionalidades', href: '/#producto' },
+      { label: 'Funcionalidades', href: ROUTES.landing.features() },
       { label: 'Pricing', href: ROUTES.landing.pricing() },
       { label: 'Para deportistas', href: `${ROUTES.auth.signUp()}?intent=athlete` },
       { label: 'Para entrenadores', href: `${ROUTES.auth.signUp()}?intent=coach` },

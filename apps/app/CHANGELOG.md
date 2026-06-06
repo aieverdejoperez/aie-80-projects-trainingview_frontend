@@ -16,6 +16,12 @@ Bitácora cronológica de cambios en el frontend. Cada entrada incluye:
 
 ## [Unreleased]
 
+### 2026-06-07 · Carles Siles
+
+- **· sin ticket** — refactor(tokens): fusionar el branding en un **set único** de tokens canónicos y eliminar el namespace `--brand-v2-*`. `themes.ts` (tema por defecto) + `globals.css @theme` toman los valores v2; `branding-v2-tokens.css` → `brand-tokens.css` (solo rol/medida). Codemods `merge-brandv2` (1612 refs) + `strip-v2-names` (141) + `on-primary-text` (token `--color-on-primary` para texto sobre lima). Cero rastro "v2". Por qué: dos sets de tokens = duplicidad; la marca nueva pasa a ser la única.
+- **· sin ticket** — fix(nav): "Producto"/"Funcionalidades" → `ROUTES.landing.features()` (ruta inglesa) en vez de la ancla española `/#producto`.
+- **· sin ticket** — docs: `DESIGN_IMPORT_GUIDE.md` §12 reescrita (sistema de tokens único + codemods + Figma→canónico = mecánica); doctrina movida al handbook. Borrados `BRANDING_V2_GUIDE.md` + `V2_DESIGN_IMPORT_RUNBOOK.md` (obsoletos). README actualizado a puntero.
+
 ### 2026-05-31 · Carles Siles
 
 - **· sin ticket** — feat(branding-v2): 5 primitivas nuevas + migrar /login a v2 (piloto). Primer login con lima neón + Montserrat/Hanken + pill radius. Tokens viejos intactos en otras paginas. workflow branding-v2-primitives-and-login-migration.

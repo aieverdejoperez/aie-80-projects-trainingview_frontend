@@ -74,12 +74,12 @@ frontend/
 
 ### 3.1 Capa de tokens — `app/globals.css` + `shared/design/tokens/`
 
-**Qué contiene:** 44 variables CSS (`--color-*`, `--radius-*`, `--shadow-*`, `--font-*`, `--motion-*`, `--z-*`) declaradas dentro de `@theme` en `globals.css`. Más tokens TS no-CSS en `shared/design/tokens/` para valores que código JavaScript necesita.
+**Qué contiene:** las variables CSS del tema (`--color-*`, `--text-*`, `--radius-*`, `--shadow-*`, `--font-*`, `--space-*`, `--size-*`, `--color-on-*`, `--motion-*`, `--z-*`) declaradas dentro de `@theme` en `globals.css` + `brand-tokens.css` (rol/medida). Más tokens TS no-CSS en `shared/design/tokens/`. **Un solo set canónico** — ver §12 para el sistema completo y los valores en runtime (`themes.ts`).
 
 **Qué NO toques al importar un diseño:**
 
-- Los nombres de las variables. Si Figma trae un color que no encaja con ningún token, **pídelo en un PR aparte** que añada el token al `@theme`. Nunca uses hex literales en componentes.
-- Las variantes de tema en `lib/theme/themes.ts` salvo que el rebrand explícitamente cambie todos los temas.
+- Los nombres de las variables. Si Figma trae un valor que no encaja con ningún token, **añádelo** a `globals.css @theme` (color base) o `brand-tokens.css` (rol/medida), documentándolo. Nunca uses hex literales ni `text-white` en componentes.
+- `lib/theme/themes.ts` salvo que el import sea un **cambio de marca global** (ahí se edita `TV_THEMES[0]`, no las pantallas — ver §12.3).
 
 **Qué SÍ puedes hacer:**
 
@@ -569,14 +569,55 @@ Antes de abrir un PR de import de diseño, confirma:
 
 ---
 
-## 12. Branding v2 (2026-05-31)
+## 12. Sistema de tokens único + reskin (Figma import → tokens canónicos)
 
-Existe un nuevo branding extraido de 32 nodos Figma. Vive en `app/branding-v2-tokens.css` (tokens --brand-v2-*) y se aplica pagina-a-pagina segun migracion documentada en [`BRANDING_V2_GUIDE.md`](./BRANDING_V2_GUIDE.md).
+> **Doctrina (el "por qué") vive en el handbook:** [`specs/03-constraints/figma-design-conventions.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/figma-design-conventions.md). Esta sección es la **mecánica** (el "cómo": ficheros, comandos, codemods). Si chocan, gana el handbook.
 
-Reglas:
-- **Paginas ya migradas**: consumen `var(--brand-v2-*)`.
-- **Paginas no migradas**: siguen con `var(--color-*)` legacy en `globals.css`. NO tocar.
-- Al importar un diseno nuevo desde Figma, asume Branding v2 (consume --brand-v2-*) salvo que el diseno explicitamente sea de pagina legacy aun no migrada.
+Desde 2026-06-07 hay **UN solo set de tokens canónicos**. El namespace `--brand-v2-*` se eliminó: sus valores se fusionaron en los tokens canónicos. **No existe ningún token ni nombre con prefijo `v2`/`brand-v2`.**
+
+### 12.1 Dónde viven los valores
+
+| Sitio | Rol |
+|---|---|
+| `lib/theme/themes.ts` (`TV_THEMES[0]`) | **Lever de runtime.** `applyTheme()` inyecta color/tipo/radio/sombra en `:root` desde el tema activo. El tema por defecto = la marca. **Cambio de marca global = editar este tema.** |
+| `app/globals.css @theme` | Valores base (fallback SSR) + escala tipográfica (`--text-3xs…7xl`), motion, z-index, colores sport/domain. |
+| `app/brand-tokens.css` | Tokens de **rol y medida**: tipografía por uso (`--text-wordmark-*`, `--text-body-*`…), paddings (`--space-*`), tamaños (`--size-*`), `--radius-pill/checkbox/badge`. |
+
+### 12.2 Foreground semántico — NUNCA `text-white`/`text-black` sueltos
+
+El primary/accent es lima: el texto encima debe ser **oscuro**. Usa el token **`--color-on-primary`** (`text-[var(--color-on-primary)]`), nunca `text-white` crudo. Misma idea para futuros `--color-on-danger`/`--color-on-accent`. Así un cambio de marca = 1 línea, no N componentes.
+
+### 12.3 Reskin = swap de VALORES, no reescribir pantallas
+
+Cambiar marca/paleta/tipografía **no** es tocar componentes: es cambiar los **valores** de los tokens (`themes.ts` + `@theme`) y dejar que toda la app (que ya consume `--color-*`/`--text-*`/…) se actualice sola. Si te ves editando muchas pantallas para un cambio de color/tipo, vas mal.
+
+### 12.4 Codemods de tokenización (`scripts/codemod-*.mjs`)
+
+Migraciones **mecánicas** de literales → tokens. **Siempre `--dry` primero**, luego verificar `npm run audit:all` + `npm run build`. Idempotentes.
+
+```bash
+node scripts/codemod-typescale.mjs --dry features/<x>   # preview
+node scripts/codemod-typescale.mjs features/<x>         # aplica
+```
+
+| Script | Qué migra |
+|---|---|
+| `codemod-typescale.mjs` | `text-[Npx]` → escala `--text-*` |
+| `codemod-radius.mjs` | `rounded-[Npx]` → `--radius-*` |
+| `codemod-spacing.mjs` | `<prop>-[Npx]` → escala spacing (solo match exacto, lossless) |
+| `codemod-tracking-leading.mjs` | `tracking-[Xem]` / `leading-[N]` → tokens |
+| `codemod-on-primary-text.mjs` | `text-white`/`text-strong` sobre fondo lima → `--color-on-primary` |
+| `codemod-merge-brandv2.mjs` | (histórico) `--brand-v2-*` → canónico |
+| `codemod-strip-v2-names.mjs` | (histórico) helpers/atributos con "v2" → limpio |
+
+Patrón para uno nuevo: regex sobre el `className`, tabla `MAP`, flag `--dry`, probar en 1 archivo, verificar `typecheck`+`build` tras cada pasada. Nunca detectar por nº de línea ni substring frágil.
+
+### 12.5 Al importar un frame de Figma
+
+- Consume **siempre tokens canónicos** (`--color-*`, `--text-*`, `--radius-*`, `--space-*`, `--size-*`, `--color-on-*`). **Nunca** inventes un namespace nuevo, ni hex, ni `text-white`.
+- Si el frame trae un valor sin token → añádelo a `globals.css @theme` (color base) o `brand-tokens.css` (rol/medida) en el mismo PR, documentándolo en el commit.
+- Si el frame implica **cambio de marca global** (toda la paleta) → edita `TV_THEMES[0]` en `themes.ts`, no las pantallas.
+- El resto del protocolo (split view/container, re-import-safe) = §4-bis.
 
 ---
 
@@ -587,6 +628,7 @@ Reglas:
 | 2026-05-29 | CS | Versión inicial. Consolida reglas dispersas de `CLAUDE.md`, `DESIGN.md`, `CONTRIBUTING.md` y memoria de sesiones en un único punto de entrada para import de diseños. Añade mapping Figma → primitiva, antipatterns y checklist pre-PR. |
 | 2026-05-31 | CS | Anadida §12 Branding v2 con pointer a BRANDING_V2_GUIDE.md |
 | 2026-06-04 | CS | Añadida §4-bis Protocolo de re-import (`split-on-export`): estructura de 3 piezas con contrato en archivo propio (`<screen>-view-props.ts`), algoritmo de re-import de 6 pasos, plantilla copy-paste de los 5 archivos y guard B10 añadido a §5. |
+| 2026-06-07 | CS | §12 reescrita: sistema de tokens **único** (eliminado `--brand-v2-*`, fusionado en canónicos), reskin = swap de valores, tabla de codemods, foreground `--color-on-primary`, Figma → tokens canónicos. Borrados `BRANDING_V2_GUIDE.md` + `V2_DESIGN_IMPORT_RUNBOOK.md` (obsoletos). Doctrina movida al handbook (`figma-design-conventions.md`); esta guía = mecánica. |
 
 ---
 

@@ -10,7 +10,7 @@ import { useState } from 'react';
 // Left: logo mark + wordmark · Nav: Producto/Pricing/Empresa/Soporte/Blog · Right: ES ▾ + 2 CTAs (140×48 + 160×48).
 
 const NAV_LINKS = [
-  { label: 'Producto', href: '/#producto' },
+  { label: 'Producto', href: ROUTES.landing.features() },
   { label: 'Pricing', href: ROUTES.landing.pricing() },
   { label: 'Empresa', href: ROUTES.landing.company() },
   { label: 'Soporte', href: ROUTES.landing.support() },

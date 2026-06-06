@@ -394,41 +394,19 @@ Pedro va a empujar `TV-573_init-backoffice` próximamente. Su branch arrancó pr
 
 ---
 
-## 🎨 Branding v2 — estado de migración
+## 🎨 Branding — sistema de tokens único
 
-Migración a la nueva identidad visual (lima neon `#ccff00` + Montserrat ExtraBold Italic + Hanken Grotesk + sistema plano sin sombras + pill universal). Spec completa en [`docs/BRANDING_V2_GUIDE.md`](./docs/BRANDING_V2_GUIDE.md).
+La identidad visual (lima neon `#ccff00` + Montserrat + Hanken Grotesk + sistema plano sin sombras + pill universal) vive en **un solo set de tokens canónicos**. El namespace `--brand-v2-*` se **eliminó** (fusionado en los canónicos, 2026-06-07): no queda ningún token ni nombre con prefijo `v2`.
 
-| Page | Status v2 | Layout |
-| --- | --- | --- |
-| `/auth/login` | ✅ | split-hero responsive |
-| `/auth/sign-up` | ✅ | split-hero responsive |
-| `/auth/sign-up/verify` | ✅ | split-hero responsive |
-| `/auth/sign-up/welcome` (step 3) | ✅ | split-hero responsive |
-| `/auth/sign-up/sso` (callback) | ✅ | multi-phase responsive |
-| `/auth/recovery` | ✅ | split-hero responsive |
-| `/auth/recovery/confirm` | ✅ | split-hero responsive |
-| `/auth/login/2fa` | ✅ | split-hero responsive |
-| `/auth/login/2fa/recovery` | ✅ | split-hero responsive |
-| `/auth/login/magic-link` | ✅ | split-hero responsive |
-| `/auth/login/sso` (callback) | ✅ | centered card (transient) |
-| `/admin/login` (`apps/back-office` :3200) | ✅ | split-hero responsive |
+- **Valores**: `lib/theme/themes.ts` (`TV_THEMES[0]` = lever de marca en runtime) + `app/globals.css @theme` (base + escala tipográfica) + `app/brand-tokens.css` (rol/medida: tipografía por uso, paddings, tamaños, radios).
+- **Reskin** = cambiar los VALORES de los tokens, **no** reescribir pantallas.
+- **Texto sobre lima** = token `--color-on-primary` (nunca `text-white`/`text-black` sueltos).
+- **Codemods** de tokenización en `scripts/codemod-*.mjs` (siempre `--dry` + verificar `audit:all`+`build`).
 
-**🎉 12/12 pages auth migradas + 3 sub-auth admin — cierre 100% completo (auth + admin sub-flows).**
+> **Mecánica completa** (codemods, Figma → tokens canónicos, reglas): [`docs/DESIGN_IMPORT_GUIDE.md`](./docs/DESIGN_IMPORT_GUIDE.md) §12.
+> **Doctrina** (el porqué): handbook [`figma-design-conventions.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/figma-design-conventions.md).
 
-Adicionales migradas:
-
-- `/admin/login/2fa` (TOTP) — split-hero responsive con `AdminTotpInput`
-- `/admin/login/locked` (cuenta bloqueada) — centered card con `ShieldAlert`
-- `/admin/login/recovery` (código backup) — split-hero responsive con uppercase input mono
-
-Resto del producto (`/home`, `/planning/*`, `/settings/*`, etc) sin migrar todavía — esperará a que Laurent entregue mockups específicos.
-
-### Decisiones cerradas
-
-- **Fonts**: Montserrat + Hanken Grotesk cargadas vía `next/font/google` en `app/layout.tsx`
-- **Tokens v2**: archivo único `app/branding-v2-tokens.css` con prefijo `--brand-v2-*`. Coexiste con tokens legacy `--color-*` durante migración
-- **success / info v2**: deferred — pages que los necesiten usan `--color-success` / `--color-info` legacy hasta que Laurent entregue
-- **Sport colors**: deferred — mismo principio
+Pendiente: los **layouts por pantalla** los afina Laurent desde sus frames Figma; el sistema de tokens ya está aplicado de forma global.
 
 ---
 
