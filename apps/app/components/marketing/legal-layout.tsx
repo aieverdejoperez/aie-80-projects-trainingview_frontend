@@ -109,7 +109,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
         </div>
         <Link
           href={ROUTES.landing.contact()}
-          className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Contactar
         </Link>

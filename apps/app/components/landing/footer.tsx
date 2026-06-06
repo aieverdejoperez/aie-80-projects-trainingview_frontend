@@ -53,7 +53,7 @@ const SOCIALS = [
 export function Footer() {
   return (
     <footer
-      className="flex h-[460px] flex-col bg-[var(--color-primary-deep)] px-20 pb-8 pt-16 text-white"
+      className="flex h-[460px] flex-col bg-[var(--color-primary-deep)] px-20 pb-8 pt-16 text-[var(--color-text-strong)]"
       data-component-id="CMP-R001.C001-LND-Footer"
       data-figma-node="8458:228"
     >

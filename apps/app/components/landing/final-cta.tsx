@@ -8,7 +8,7 @@ import { ROUTES } from '@/lib/routes/gen';
 export function FinalCta() {
   return (
     <section
-      className="flex h-[360px] flex-col items-center gap-6 bg-[var(--color-primary)] px-20 py-24 text-white"
+      className="flex h-[360px] flex-col items-center gap-6 bg-[var(--color-primary)] px-20 py-24 text-[var(--color-text-strong)]"
       data-component-id="CMP-R001.C001-LND-FinalCTA"
       data-figma-node="8458:220"
     >

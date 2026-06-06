@@ -24,7 +24,7 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
       <div
         className={cn(
           'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-2xs font-semibold ring-2 ring-[color:var(--color-surface-muted)]',
-          isUser ? 'bg-[color:var(--color-primary)] text-white' : 'text-white',
+          isUser ? 'bg-[color:var(--color-primary)] text-[var(--color-text-strong)]' : 'text-white',
         )}
         style={
           isUser
@@ -44,7 +44,7 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
             'px-3.5 py-2.5 text-sm leading-relaxed shadow-[var(--shadow-sm)] transition-shadow duration-150',
             // tail asimétrica: lado del avatar más afilado, lado contrario más redondeado.
             isUser
-              ? 'rounded-[var(--radius-lg)] rounded-br-[6px] bg-[color:var(--color-primary)] text-white'
+              ? 'rounded-[var(--radius-lg)] rounded-br-[6px] bg-[color:var(--color-primary)] text-[var(--color-text-strong)]'
               : 'rounded-[var(--radius-lg)] rounded-bl-[6px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)]',
             msg.status === 'thinking' && 'animate-pulse',
             'group-hover/msg:shadow-[var(--shadow-md)]',
@@ -231,7 +231,7 @@ export function SikuChatPanel() {
             type="submit"
             disabled={!input.trim()}
             aria-label="Enviar mensaje"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-white shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:bg-[color:var(--color-primary-deep)] hover:shadow-[0_6px_18px_color-mix(in_oklch,var(--color-primary)_35%,transparent)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[var(--color-text-strong)] shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:bg-[color:var(--color-primary-deep)] hover:shadow-[0_6px_18px_color-mix(in_oklch,var(--color-primary)_35%,transparent)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
           >
             <ArrowUp className="h-4 w-4" aria-hidden />
           </button>

@@ -59,7 +59,7 @@ export default function CasosPage() {
             >
               <div className="flex w-[420px] flex-col gap-6">
                 <span
-                  className="flex h-[96px] w-[96px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-3xl font-bold text-white"
+                  className="flex h-[96px] w-[96px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-3xl font-bold text-[var(--color-text-strong)]"
                   aria-hidden="true"
                 >
                   {c.initials}
@@ -120,7 +120,7 @@ export default function CasosPage() {
           </p>
           <Link
             href={`${ROUTES.landing.contact()}?intent=demo`}
-            className="flex h-[52px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+            className="flex h-[52px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             Solicita una demo
           </Link>

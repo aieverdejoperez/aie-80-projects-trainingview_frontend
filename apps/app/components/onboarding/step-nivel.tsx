@@ -315,7 +315,7 @@ export function StepNivel() {
             <button
               type="button"
               onClick={beginQuiz}
-              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-accent)] px-4 text-sm font-semibold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-text-strong)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
               {t.nivel.ai_intro_cta}
               <ChevronRight size={14} aria-hidden="true" />
@@ -387,7 +387,7 @@ export function StepNivel() {
             <button
               type="button"
               onClick={() => setMode('manual')}
-              className="rounded-[var(--radius-sm)] bg-[color:var(--color-accent)] px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+              className="rounded-[var(--radius-sm)] bg-[color:var(--color-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-strong)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
               Aceptar y continuar
             </button>

@@ -54,7 +54,7 @@ export function Audiences() {
             className="flex h-[332px] w-[410px] flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
           >
             <span
-              className="flex h-[64px] w-[64px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-4xl text-white"
+              className="flex h-[64px] w-[64px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-4xl text-[var(--color-text-strong)]"
               aria-hidden="true"
             >
               {a.icon}
@@ -66,7 +66,7 @@ export function Audiences() {
             <div className="h-[8px] w-px" />
             <Link
               href={a.href}
-              className="flex h-[48px] w-[346px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[48px] w-[346px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-[var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               {a.cta}
             </Link>

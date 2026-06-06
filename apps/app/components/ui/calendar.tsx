@@ -91,7 +91,7 @@ export function Calendar({ selected, onSelect, disabled, className }: CalendarPr
                 inMonth ? 'text-[color:var(--color-text)]' : 'text-[color:var(--color-text-faint)]',
                 !isSelected && !isDisabled && 'hover:bg-[color:var(--color-surface-muted)]',
                 isSelected &&
-                  'bg-[color:var(--color-primary)] text-white hover:bg-[color:var(--color-primary-deep)]',
+                  'bg-[color:var(--color-primary)] text-[var(--color-text-strong)] hover:bg-[color:var(--color-primary-deep)]',
                 isToday && !isSelected && 'ring-1 ring-inset ring-[color:var(--color-primary)]',
                 isDisabled && 'cursor-not-allowed opacity-40',
               )}

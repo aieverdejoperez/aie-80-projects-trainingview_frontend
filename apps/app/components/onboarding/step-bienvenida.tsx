@@ -89,7 +89,7 @@ export function StepBienvenida() {
           onClick={handleStart}
           disabled={submitting}
           className={cn(
-            'group inline-flex h-12 w-full max-w-[420px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-md font-semibold text-white shadow-[var(--shadow-cta)] transition',
+            'group inline-flex h-12 w-full max-w-[420px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-md font-semibold text-[var(--color-text-strong)] shadow-[var(--shadow-cta)] transition',
             'hover:bg-[color:var(--color-primary-deep)] hover:-translate-y-px active:translate-y-0',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
             'disabled:opacity-70',

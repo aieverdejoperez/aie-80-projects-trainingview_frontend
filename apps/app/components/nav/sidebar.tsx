@@ -106,7 +106,7 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
         aria-label={collapsed ? 'Expandir panel' : 'Colapsar panel'}
         aria-expanded={!collapsed}
         title={collapsed ? 'Expandir panel' : 'Colapsar panel'}
-        className="absolute -right-3 top-7 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] shadow-[var(--shadow-md)] transition-all duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)] hover:text-white hover:shadow-[var(--shadow-cta)]"
+        className="absolute -right-3 top-7 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] shadow-[var(--shadow-md)] transition-all duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)] hover:text-[var(--color-text-strong)] hover:shadow-[var(--shadow-cta)]"
         data-component-id="CMP-R06-NAV-CollapseToggle"
       >
         <Icon

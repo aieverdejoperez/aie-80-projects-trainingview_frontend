@@ -243,7 +243,7 @@ export function StepPreferencias() {
                   'rounded-full border px-3 py-1.5 text-xs font-semibold transition',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                   active
-                    ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white'
+                    ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[var(--color-text-strong)]'
                     : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)]/55',
                 )}
               >
@@ -352,7 +352,7 @@ export function StepPreferencias() {
             className={cn(
               'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border transition',
               healthConsent
-                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white'
+                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[var(--color-text-strong)]'
                 : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)]',
             )}
           >
@@ -522,7 +522,7 @@ function IntegrationCard({
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
           isConnected
             ? 'border border-[color:var(--color-accent)] bg-[color:var(--color-surface)] text-[color:var(--color-accent)]'
-            : 'bg-[color:var(--color-primary)] text-white hover:bg-[color:var(--color-primary-deep)]',
+            : 'bg-[color:var(--color-primary)] text-[var(--color-text-strong)] hover:bg-[color:var(--color-primary-deep)]',
           (status === 'connecting' || disabled) && 'opacity-60',
         )}
       >
