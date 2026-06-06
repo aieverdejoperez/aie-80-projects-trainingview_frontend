@@ -233,6 +233,18 @@ export const Events = {
     props: { target: 'string' },
   },
   'nav.cmd.open': { category: 'analytics', description: 'Command palette opened.' },
+
+  // ── Monitoring (R018-R022) ──────────────────────────────────────────
+  'monitoring.devices.connect': {
+    category: 'analytics',
+    description: 'User connected a monitoring device.',
+    props: { type: 'string' },
+  },
+  'monitoring.devices.disconnect': {
+    category: 'analytics',
+    description: 'User disconnected a monitoring device.',
+    props: { type: 'string' },
+  },
 } as const satisfies Record<string, EventSpec>;
 
 export type EventId = keyof typeof Events;
