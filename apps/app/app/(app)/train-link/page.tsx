@@ -1,17 +1,13 @@
-import { StubPage } from '@/components/dashboard/stub-page';
+import { ROUTES } from '@/lib/routes/gen';
+import { redirect } from 'next/navigation';
+
+// PAGE-R036-train-link — la entrada raíz redirige a Red de coaches (sección por
+// defecto). El "hub" visual es el sidebar que el layout renderiza alrededor.
 
 export const metadata = {
   title: 'Train-Link · TrainingView',
 };
 
 export default function Page() {
-  return (
-    <StubPage
-      frameId="R036"
-      title="Train-Link"
-      subtitle="Marketplace coach <-> atleta con contratos + pagos custodia."
-      icon="link"
-      phase="Fase 6"
-    />
-  );
+  redirect(ROUTES.app.trainLink.network());
 }

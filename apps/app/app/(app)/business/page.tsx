@@ -1,17 +1,14 @@
-import { StubPage } from '@/components/dashboard/stub-page';
+import { ROUTES } from '@/lib/routes/gen';
+import { redirect } from 'next/navigation';
+
+// PAGE-R029-business-hub — la entrada raíz del gestor de negocio redirige al
+// Dashboard (sección por defecto). El "hub" visual es la navegación que envuelve
+// las 6 pantallas anidadas (dashboard, clients, services, billing, reports, marketing).
 
 export const metadata = {
   title: 'Gestor Negocio · TrainingView',
 };
 
 export default function Page() {
-  return (
-    <StubPage
-      frameId="R029"
-      title="Gestor Negocio"
-      subtitle="Dashboard, clientes, servicios, facturacion, reportes."
-      icon="briefcase"
-      phase="Fase 6"
-    />
-  );
+  redirect(ROUTES.app.business.dashboard());
 }
