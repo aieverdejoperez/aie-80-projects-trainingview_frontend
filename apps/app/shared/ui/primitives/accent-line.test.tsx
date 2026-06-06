@@ -17,7 +17,7 @@ describe('AccentLine', () => {
     const classes = line.getAttribute('class') ?? '';
     expect(classes).toContain('h-1');
     expect(classes).toContain('w-24');
-    expect(line.style.backgroundColor).toBe('var(--brand-v2-color-primary)');
+    expect(line.style.backgroundColor).toBe('var(--color-primary)');
   });
 
   it('aplica variant vertical lg con dimensiones correctas', () => {
@@ -38,9 +38,9 @@ describe('AccentLine', () => {
   });
 
   it('permite override del color via prop (token v2)', () => {
-    renderWithProviders(<AccentLine color="var(--brand-v2-color-danger)" data-testid="accent" />);
+    renderWithProviders(<AccentLine color="var(--color-danger)" data-testid="accent" />);
     const line = screen.getByTestId('accent');
-    expect(line.style.backgroundColor).toBe('var(--brand-v2-color-danger)');
+    expect(line.style.backgroundColor).toBe('var(--color-danger)');
   });
 
   it('fusiona className personalizado preservando las clases base', () => {

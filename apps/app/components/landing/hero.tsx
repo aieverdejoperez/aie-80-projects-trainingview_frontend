@@ -32,7 +32,7 @@ function HeroLeft() {
         </span>
       </span>
 
-      <h1 className="font-[family-name:var(--font-display)] text-6xl font-bold leading-none tracking-tight text-[var(--color-primary)]">
+      <h1 className="font-[family-name:var(--font-display)] text-6xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
         Tu entrenamiento deportivo,
         <br />
         inteligente y conectado.
@@ -52,7 +52,7 @@ function HeroLeft() {
         </Link>
         <Link
           href={`${ROUTES.landing.contact()}?intent=demo`}
-          className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-6 text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-6 text-md font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Solicita una demo
         </Link>
@@ -88,7 +88,9 @@ function HeroRight() {
 
       <div className="flex h-[400px] w-[528px] flex-col gap-4 rounded-[var(--radius-lg)] bg-[var(--color-border-soft)] p-5">
         <div className="flex items-center gap-3">
-          <span className="text-sm font-bold text-[var(--color-primary)]">Semana 14 · Abr</span>
+          <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
+            Semana 14 · Abr
+          </span>
           <span className="text-xs text-[var(--color-text-muted)]">Volumen 8h 32min · TSS 412</span>
         </div>
 
@@ -123,7 +125,7 @@ function WeekCalendar() {
           className="flex h-[160px] w-[66px] flex-col gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 pt-2"
         >
           <span className="text-2xs font-bold text-[var(--color-text-muted)]">{day.d}</span>
-          <span className="text-md font-bold text-[var(--color-primary)]">{day.n}</span>
+          <span className="text-md font-bold text-[color:var(--color-text-strong)]">{day.n}</span>
           {day.chip && (
             <span
               className="flex h-[60px] w-[50px] flex-col items-start rounded-sm pl-1.5 pt-1 text-3xs font-semibold text-white"
@@ -142,7 +144,7 @@ function StatCard({ label, value, delta }: { label: string; value: string; delta
   return (
     <div className="flex h-[80px] w-[155px] flex-col gap-1 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-3.5 pt-3">
       <span className="text-2xs font-medium text-[var(--color-text-muted)]">{label}</span>
-      <span className="text-2xl font-bold text-[var(--color-primary)]">{value}</span>
+      <span className="text-2xl font-bold text-[color:var(--color-text-strong)]">{value}</span>
       <span className="text-2xs font-semibold text-[var(--color-success)]">{delta}</span>
     </div>
   );

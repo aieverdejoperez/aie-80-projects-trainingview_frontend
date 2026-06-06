@@ -1,7 +1,7 @@
 'use client';
 
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
-// Consume var(--brand-v2-*). Mismo patron que login/register/recovery/2fa/sso/magic-link.
+// Consume var(--*). Mismo patron que login/register/recovery/2fa/sso/magic-link.
 //
 // RegisterWelcomeView — visual puro del paso 3 del wizard registro
 // (personalizacion: athlete / pro / business). RN-A-000: solo persiste
@@ -59,19 +59,19 @@ const CARDS: ReadonlyArray<{
   },
 ];
 
-const buttonV2PrimaryClassName = [
+const buttonPrimaryClassName = [
   'mt-1 inline-flex w-full items-center justify-center gap-2',
   'h-auto',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-primary)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-button-label-weight)]',
-  'text-[length:var(--brand-v2-text-button-label-size)]',
+  'rounded-[var(--radius-pill)]',
+  'bg-[var(--color-primary)]',
+  'text-[var(--color-text-strong)]',
+  'px-[var(--space-button-px)] py-[var(--space-button-py)]',
+  'font-[family-name:var(--font-body)]',
+  'font-[number:var(--text-button-label-weight)]',
+  'text-[length:var(--text-button-label-size)]',
   'uppercase tracking-wide',
   'shadow-none',
-  'hover:bg-[var(--brand-v2-color-primary)] hover:opacity-95',
+  'hover:bg-[var(--color-primary)] hover:opacity-95',
   'disabled:opacity-50 disabled:cursor-not-allowed',
 ].join(' ');
 
@@ -81,63 +81,58 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
 
   return (
     <div
-      data-brand="v2"
       data-page-id="PAGE-R002.C008-register-welcome"
       className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
     >
       <aside
-        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+        <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <BrandBadge tone="neutral" aria-label="TrainingView" />
           <Pill variant="solid" tone="primary">
             Bienvenida
           </Pill>
         </div>
 
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <p className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
+        <div className="flex flex-col gap-[var(--space-hero-stack)]">
+          <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
             <span className="block">Bienvenido</span>
             <span className="block">a tu</span>
             <span className="block">comunidad.</span>
           </p>
           <AccentLine orientation="horizontal" size="md" />
-          <p className="max-w-[420px] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] font-[number:var(--brand-v2-text-body-weight)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+          <p className="max-w-[420px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] font-[number:var(--text-body-weight)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
             Personaliza tu experiencia. Podrás cambiar tu perfil más adelante desde ajustes.
           </p>
         </div>
       </aside>
 
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]"
+        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:p-[var(--space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
+          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
           data-component-id="CMP-R002.C008-AUTH-WelcomeCard"
         >
-          <div className="flex flex-col items-center gap-[var(--brand-v2-space-title-gap)] text-center">
+          <div className="flex flex-col items-center gap-[var(--space-title-gap)] text-center">
             <span
-              className="flex h-14 w-14 items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)]"
+              className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-primary)]"
               aria-hidden="true"
             >
-              <Sparkles
-                size={20}
-                className="text-[var(--brand-v2-color-text-primary)]"
-                aria-hidden="true"
-              />
+              <Sparkles size={20} className="text-[var(--color-text-strong)]" aria-hidden="true" />
             </span>
-            <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
+            <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
               {texts.title.replace('!', `${titleSuffix}!`)}
             </h1>
-            <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+            <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
               {texts.subtitle}
             </p>
           </div>
 
           <div
-            className="flex flex-col gap-[var(--brand-v2-space-checkbox-row)]"
+            className="flex flex-col gap-[var(--space-checkbox-row)]"
             data-component-id="CMP-R002.C008-AUTH-PersonaCards"
           >
             {CARDS.map((card) => {
@@ -150,31 +145,31 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
                   onClick={() => onSelect(card.intent)}
                   aria-pressed={active}
                   className={cn(
-                    'group relative flex items-start gap-3 rounded-[var(--brand-v2-radius-pill)] border p-4 text-left transition',
-                    'font-[family-name:var(--brand-v2-font-family-body)]',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-v2-color-primary)]',
+                    'group relative flex items-start gap-3 rounded-[var(--radius-pill)] border p-4 text-left transition',
+                    'font-[family-name:var(--font-body)]',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
                     active
-                      ? 'border-[var(--brand-v2-color-primary)] bg-[var(--brand-v2-color-surface-muted)]'
-                      : 'border-[var(--brand-v2-color-border-divider)] bg-[var(--brand-v2-color-surface-page)] hover:border-[var(--brand-v2-color-primary)] hover:bg-[var(--brand-v2-color-surface-muted)]',
+                      ? 'border-[var(--color-primary)] bg-[var(--color-surface-muted)]'
+                      : 'border-[var(--color-border-soft)] bg-[var(--color-surface)] hover:border-[var(--color-primary)] hover:bg-[var(--color-surface-muted)]',
                   )}
                   data-component-id={`CMP-R002.C008-AUTH-PersonaCard-${card.intent}`}
                 >
                   <span
                     className={cn(
-                      'flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--brand-v2-radius-pill)] transition',
+                      'flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-pill)] transition',
                       active
-                        ? 'bg-[var(--brand-v2-color-primary)] text-[var(--brand-v2-color-text-primary)]'
-                        : 'bg-[var(--brand-v2-color-surface-muted)] text-[var(--brand-v2-color-text-secondary)] group-hover:bg-[var(--brand-v2-color-primary)] group-hover:text-[var(--brand-v2-color-text-primary)]',
+                        ? 'bg-[var(--color-primary)] text-[var(--color-text-strong)]'
+                        : 'bg-[var(--color-surface-muted)] text-[var(--color-text-muted)] group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-text-strong)]',
                     )}
                   >
                     <Icon size={18} aria-hidden="true" />
                   </span>
 
                   <span className="flex flex-1 flex-col gap-0.5">
-                    <span className="text-[length:var(--brand-v2-text-button-label-size)] font-[number:var(--brand-v2-text-button-label-weight)] text-[var(--brand-v2-color-text-primary)]">
+                    <span className="text-[length:var(--text-button-label-size)] font-[number:var(--text-button-label-weight)] text-[var(--color-text-strong)]">
                       {texts[card.titleKey]}
                     </span>
-                    <span className="text-[length:var(--brand-v2-text-body-hint-size)] leading-normal text-[var(--brand-v2-color-text-secondary)]">
+                    <span className="text-[length:var(--text-body-hint-size)] leading-normal text-[var(--color-text-muted)]">
                       {texts[card.bodyKey]}
                     </span>
                   </span>
@@ -184,7 +179,7 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
                     className={cn(
                       'mt-1 shrink-0 transition',
                       active
-                        ? 'translate-x-0 text-[var(--brand-v2-color-text-primary)] opacity-100'
+                        ? 'translate-x-0 text-[var(--color-text-strong)] opacity-100'
                         : 'opacity-0 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-60',
                     )}
                     aria-hidden="true"
@@ -195,17 +190,17 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
           </div>
 
           {/* RN-A-000 nota */}
-          <div className="flex items-start gap-[var(--brand-v2-space-checkbox-row)] rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]">
+          <div className="flex items-start gap-[var(--space-checkbox-row)] rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)] px-[var(--space-input-px)] py-[var(--space-input-py)]">
             <Info
               size={14}
-              className="mt-0.5 shrink-0 text-[var(--brand-v2-color-text-secondary)]"
+              className="mt-0.5 shrink-0 text-[var(--color-text-muted)]"
               aria-hidden="true"
             />
-            <div className="flex flex-col gap-0.5 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] leading-normal">
-              <span className="font-semibold text-[var(--brand-v2-color-text-primary)]">
+            <div className="flex flex-col gap-0.5 font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] leading-normal">
+              <span className="font-semibold text-[var(--color-text-strong)]">
                 {texts.intentExplanation}
               </span>
-              <span className="text-[var(--brand-v2-color-text-secondary)]">{texts.rnNote}</span>
+              <span className="text-[var(--color-text-muted)]">{texts.rnNote}</span>
             </div>
           </div>
 
@@ -213,7 +208,7 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
             type="button"
             onClick={onContinue}
             disabled={submitting}
-            className={buttonV2PrimaryClassName}
+            className={buttonPrimaryClassName}
             data-component-id="CMP-R002.C008-AUTH-ContinueButton"
           >
             {submitting ? texts.submitLoading : texts.submit}
@@ -222,13 +217,13 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
 
           <Text
             as="p"
-            className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]"
+            className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)]"
           >
             <button
               type="button"
               onClick={onSkip}
               disabled={submitting}
-              className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-v2-color-primary)] disabled:cursor-not-allowed"
+              className="text-[var(--color-text-muted)] underline-offset-4 hover:text-[var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed"
               data-component-id="CMP-R002.C008-AUTH-SkipButton"
             >
               {texts.skip}

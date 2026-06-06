@@ -66,7 +66,7 @@ export function IntegrationsView({
               <li key={integration.provider}>
                 <Card>
                   <CardBody className="flex items-center gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
                       <Icon name="plug" size={20} />
                     </span>
                     <div className="min-w-0 flex-1">

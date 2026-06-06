@@ -147,7 +147,7 @@ export function SeasonRoadmap() {
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <PanelDragHandle />
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
             <CalendarRange className="h-4 w-4" />
           </span>
           <h3 className="text-sm font-semibold text-[color:var(--color-text-strong)]">
@@ -197,7 +197,7 @@ export function SeasonRoadmap() {
                 <span
                   className={
                     marker.isYearStart
-                      ? 'border-l-2 border-[color:var(--color-primary)] pl-1.5 text-2xs font-bold uppercase tracking-wide text-[color:var(--color-primary)]'
+                      ? 'border-l-2 border-[color:var(--color-primary)] pl-1.5 text-2xs font-bold uppercase tracking-wide text-[color:var(--color-text-strong)]'
                       : 'border-l border-[color:var(--color-border)] pl-1.5 text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]'
                   }
                 >

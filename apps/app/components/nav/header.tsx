@@ -73,7 +73,7 @@ export function Header({
         <Icon
           name="search"
           size={16}
-          className="text-[color:var(--color-text-muted)] transition-colors group-hover:text-[color:var(--color-primary)]"
+          className="text-[color:var(--color-text-muted)] transition-colors group-hover:text-[color:var(--color-text-strong)]"
         />
         <span className="flex-1 text-left text-sm text-[color:var(--color-text-faint)]">
           Buscar sesiones, atletas, rutas, eventosâ€¦

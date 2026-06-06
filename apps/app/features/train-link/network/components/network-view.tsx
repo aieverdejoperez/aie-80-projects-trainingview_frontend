@@ -21,7 +21,7 @@ export function NetworkView({ coaches, loading, error, pendingId, onContact }: N
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Train-Link
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
             R036
           </span>
         </div>
@@ -69,7 +69,7 @@ function CoachCardItem({
     <Card>
       <CardBody className="flex flex-col gap-3">
         <div className="flex items-start gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
             <Icon name="network" size={20} />
           </span>
           <div className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ function CoachCardItem({
               ) : null}
             </div>
             <div className="mt-1 flex items-center gap-1.5 text-xs text-[color:var(--color-text-muted)]">
-              <Icon name="star" size={13} className="text-[color:var(--color-primary)]" />
+              <Icon name="star" size={13} className="text-[color:var(--color-text-strong)]" />
               <span>
                 {coach.rating.toFixed(1)} · {coach.reviewCount}{' '}
                 {coach.reviewCount === 1 ? 'reseña' : 'reseñas'}

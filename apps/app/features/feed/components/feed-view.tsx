@@ -48,7 +48,7 @@ export function FeedView({
           >
             Feed social
           </Text>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[length:var(--text-2xs,0.625rem)] font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[length:var(--text-2xs,0.625rem)] font-medium text-[color:var(--color-text-strong)]">
             R009
           </span>
         </div>
@@ -106,7 +106,7 @@ function FeedCard({ item, liking, onLike, onComment }: FeedCardProps) {
     <Card>
       <CardBody className="gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
             <Icon name="profile" size={18} />
           </span>
           <div className="min-w-0 flex-1">

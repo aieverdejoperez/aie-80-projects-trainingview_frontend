@@ -251,7 +251,7 @@ export function AuthSplitShell({
                         aria-current={active ? 'step' : undefined}
                         className={cn(
                           'flex-1 text-center text-2xs uppercase tracking-widest transition',
-                          active && 'font-bold text-[color:var(--color-primary)]',
+                          active && 'font-bold text-[color:var(--color-text-strong)]',
                           completed && 'font-medium text-[color:var(--color-text-muted)]',
                           !completed &&
                             !active &&

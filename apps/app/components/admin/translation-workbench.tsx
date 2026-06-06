@@ -418,7 +418,9 @@ function Metric({
       <div
         className={cn(
           'mt-1 font-[family-name:var(--font-display)] text-lg font-semibold leading-none tracking-tight',
-          tone === 'warn' ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-strong)]',
+          tone === 'warn'
+            ? 'text-[color:var(--color-text-strong)]'
+            : 'text-[var(--color-text-strong)]',
         )}
       >
         {value}

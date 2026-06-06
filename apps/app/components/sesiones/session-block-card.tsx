@@ -108,7 +108,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
           <button
             type="button"
             onClick={() => toggleExpanded(block.id)}
-            className="flex flex-1 items-center justify-between gap-2 truncate text-left text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-primary)]"
+            className="flex flex-1 items-center justify-between gap-2 truncate text-left text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-text-strong)]"
             aria-controls={`block-body-${block.id}`}
           >
             <span className="truncate">{block.label}</span>
@@ -133,7 +133,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
         <Popover.Root>
           <Popover.Trigger
             aria-label="Acciones del bloque"
-            className="flex h-7 w-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)] active:scale-[0.92] data-[state=open]:bg-[color:var(--color-primary-soft)] data-[state=open]:text-[color:var(--color-primary)]"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)] active:scale-[0.92] data-[state=open]:bg-[color:var(--color-primary-soft)] data-[state=open]:text-[color:var(--color-text-strong)]"
           >
             <MoreHorizontal className="h-4 w-4" aria-hidden />
           </Popover.Trigger>
@@ -185,7 +185,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
           type="button"
           onClick={() => toggleExpanded(block.id)}
           aria-label={block.expanded ? 'Contraer bloque' : 'Expandir bloque'}
-          className="flex h-7 w-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)] active:scale-[0.92]"
+          className="flex h-7 w-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)] active:scale-[0.92]"
         >
           <ChevronDown
             className={cn(
@@ -215,7 +215,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
             <ul className="mt-2 flex flex-col gap-1.5 font-mono text-xs text-[color:var(--color-text)]">
               {block.steps.map((step) => (
                 <li key={step.id} className="flex gap-2">
-                  <span className="text-[color:var(--color-primary)]">→</span>
+                  <span className="text-[color:var(--color-text-strong)]">→</span>
                   <span className="flex-1 leading-relaxed">{step.label}</span>
                   {step.meta && (
                     <span className="text-[color:var(--color-text-muted)]">{step.meta}</span>
@@ -232,7 +232,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
                   key={group.id}
                   className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2.5"
                 >
-                  <div className="mb-1.5 flex items-center justify-between text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-primary)]">
+                  <div className="mb-1.5 flex items-center justify-between text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-strong)]">
                     {group.label}
                     <span className="rounded-full bg-[color:var(--color-primary-soft)] px-1.5 py-0.5 text-3xs font-bold">
                       {group.steps.length}

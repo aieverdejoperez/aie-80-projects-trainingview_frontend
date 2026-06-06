@@ -7,6 +7,13 @@
 // <input type="checkbox"> so it inherits keyboard + screen-reader behaviour.
 // Visual fill uses the CSS `accent-color` so the native check mark adopts the
 // brand colour without bespoke SVGs.
+//
+// Branding v2 (2026-06): radio checkbox (--radius-checkbox), borde
+// checkbox (--color-border-checkbox) y relleno lima vía accent-color
+// (el tick nativo queda oscuro sobre lima por contraste del navegador). Foco
+// neón lima coherente con el resto de inputs v2. La API (size/state/invalid) se
+// mantiene; las pantallas NO se tocan. Solo tokens var(--*).
+// NOTA: v2 no tiene token `success` dedicado → el estado success reusa el lima.
 
 import { type VariantProps, cva } from 'class-variance-authority';
 import * as React from 'react';
@@ -15,11 +22,12 @@ import { cn } from '@/shared/utils/cn';
 
 const checkboxStyles = cva(
   [
-    'shrink-0 cursor-pointer appearance-auto rounded-sm border',
+    'shrink-0 cursor-pointer appearance-auto border',
+    'rounded-[var(--radius-checkbox)]',
     'bg-[var(--color-surface)] accent-[var(--color-primary)]',
     'outline-none transition-[border-color,box-shadow] duration-150',
     'ease-[cubic-bezier(0.22,1,0.36,1)]',
-    'focus-visible:ring-2 focus-visible:ring-[var(--color-primary-soft)]',
+    'focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]',
     'disabled:cursor-not-allowed disabled:opacity-60',
   ],
   {
@@ -30,15 +38,9 @@ const checkboxStyles = cva(
         lg: 'h-5 w-5',
       },
       state: {
-        default: 'border-[var(--color-border)]',
-        error: [
-          'border-[var(--color-danger)]',
-          'focus-visible:ring-[color-mix(in_oklch,var(--color-danger)_18%,transparent)]',
-        ],
-        success: [
-          'border-[var(--color-success)]',
-          'focus-visible:ring-[color-mix(in_oklch,var(--color-success)_18%,transparent)]',
-        ],
+        default: 'border-[var(--color-border-checkbox)]',
+        error: ['border-[var(--color-danger)]', 'focus-visible:ring-[var(--color-danger)]'],
+        success: ['border-[var(--color-primary)]', 'focus-visible:ring-[var(--color-primary)]'],
       },
     },
     defaultVariants: {

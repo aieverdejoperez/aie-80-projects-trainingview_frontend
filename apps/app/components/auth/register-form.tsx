@@ -204,14 +204,14 @@ export function RegisterForm() {
         <button
           type="button"
           onClick={() => setShowCoupon((v) => !v)}
-          className="text-[color:var(--color-primary)] hover:underline"
+          className="text-[color:var(--color-text-strong)] hover:underline"
         >
           {showCoupon ? '− Ocultar cupón' : '+ Tengo un cupón'}
         </button>
         <button
           type="button"
           onClick={() => setShowLicense((v) => !v)}
-          className="text-[color:var(--color-primary)] hover:underline"
+          className="text-[color:var(--color-text-strong)] hover:underline"
         >
           {showLicense ? '− Ocultar licencia' : '+ Tengo una licencia gratuita'}
         </button>
@@ -244,7 +244,7 @@ export function RegisterForm() {
               Acepto los{' '}
               <Link
                 href={ROUTES.landing.legal.terms()}
-                className="font-medium text-[color:var(--color-primary)] hover:underline"
+                className="font-medium text-[color:var(--color-text-strong)] hover:underline"
                 target="_blank"
               >
                 Términos y Condiciones
@@ -259,7 +259,7 @@ export function RegisterForm() {
               He leído la{' '}
               <Link
                 href={ROUTES.landing.legal.privacy()}
-                className="font-medium text-[color:var(--color-primary)] hover:underline"
+                className="font-medium text-[color:var(--color-text-strong)] hover:underline"
                 target="_blank"
               >
                 Política de Privacidad
@@ -288,7 +288,7 @@ export function RegisterForm() {
         ¿Ya tienes cuenta?{' '}
         <Link
           href={ROUTES.auth.login()}
-          className="font-semibold text-[color:var(--color-primary)]"
+          className="font-semibold text-[color:var(--color-text-strong)]"
         >
           Inicia sesión
         </Link>

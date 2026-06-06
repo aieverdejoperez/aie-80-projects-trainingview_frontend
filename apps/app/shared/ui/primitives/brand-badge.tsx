@@ -2,8 +2,8 @@
 // Usado en hero sections + brand moments (ej. cabecera de login, OAuth conflict, splash).
 //
 // Spec branding v2:
-//  - 96x96 cuadrado, radius var(--brand-v2-radius-badge) = 48px (medio lado → píldora completa).
-//  - Wordmark "TrainingView" en Montserrat ExtraBold 16, letter-spacing -0.8 (token --brand-v2-text-wordmark).
+//  - 96x96 cuadrado, radius var(--radius-badge) = 48px (medio lado → píldora completa).
+//  - Wordmark "TrainingView" en Montserrat ExtraBold 16, letter-spacing -0.8 (token --text-wordmark).
 //  - Sistema plano: cero box-shadow.
 //  - Tone configurable: neutral (hero-bg), surface (page), warning (OAuth conflict).
 //  - Server component: no requiere estado ni eventos DOM.
@@ -15,13 +15,13 @@ import { cn } from '@/shared/utils/cn';
 const brandBadgeVariants = cva(
   // Caja base: 96x96, centrado, radius badge (48px = píldora completa para un cuadrado 96).
   // Tipografía display v2 (Montserrat) con letter-spacing tight definido en el token wordmark.
-  'inline-flex h-24 w-24 items-center justify-center font-display-v2 text-md font-extrabold leading-none tracking-tighter text-[var(--brand-v2-color-text-primary)]',
+  'inline-flex h-24 w-24 items-center justify-center font-display-v2 text-md font-extrabold leading-none tracking-tighter text-[var(--color-text-strong)]',
   {
     variants: {
       tone: {
-        neutral: 'bg-[var(--brand-v2-color-surface-hero-bg)]',
-        surface: 'bg-[var(--brand-v2-color-surface-page)]',
-        warning: 'bg-[var(--brand-v2-color-warning-bg)]',
+        neutral: 'bg-[var(--color-surface-inset)]',
+        surface: 'bg-[var(--color-surface)]',
+        warning: 'bg-[var(--color-warning-soft)]',
       },
     },
     defaultVariants: {

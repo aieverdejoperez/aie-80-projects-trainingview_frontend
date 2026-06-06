@@ -14,7 +14,7 @@ export function PricingAddons() {
         <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
           Add-ons modulares
         </span>
-        <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-tight text-[var(--color-primary)]">
+        <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-tight text-[color:var(--color-text-strong)]">
           Suma capacidades cuando las necesites
         </h2>
         <p className="max-w-[60ch] text-md leading-normal text-[var(--color-text)]">
@@ -31,10 +31,12 @@ export function PricingAddons() {
             <span className="text-4xl leading-none" aria-hidden="true">
               {a.emoji}
             </span>
-            <h3 className="text-md font-semibold text-[var(--color-primary)]">{a.name}</h3>
+            <h3 className="text-md font-semibold text-[color:var(--color-text-strong)]">
+              {a.name}
+            </h3>
             <p className="flex-1 text-sm leading-normal text-[var(--color-text)]">{a.desc}</p>
             <div className="mt-auto">
-              <span className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
+              <span className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
                 +€{a.pricePerMonth}
               </span>
               <span className="ml-1 text-xs text-[var(--color-text-muted)]">/mes</span>

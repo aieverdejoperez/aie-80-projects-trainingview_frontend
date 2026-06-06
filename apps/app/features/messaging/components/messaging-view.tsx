@@ -45,7 +45,7 @@ export function MessagingView({
           >
             Mensajería
           </Text>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[length:var(--text-2xs,0.625rem)] font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[length:var(--text-2xs,0.625rem)] font-medium text-[color:var(--color-text-strong)]">
             R010
           </span>
         </div>
@@ -84,7 +84,7 @@ export function MessagingView({
         <Card padding="none" className="flex min-h-[420px] flex-col overflow-hidden">
           {selectedThread ? (
             <div className="flex items-center gap-3 border-b border-[color:var(--color-border)] px-4 py-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
                 <Icon name="profile" size={18} />
               </span>
               <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
@@ -182,7 +182,7 @@ function ThreadList({
                 isActive ? 'bg-[color:var(--color-primary-soft)]' : '',
               ].join(' ')}
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
                 <Icon name="profile" size={18} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">

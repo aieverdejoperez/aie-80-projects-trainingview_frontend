@@ -25,10 +25,10 @@ export default function PressPage() {
       <TopBar />
       <main>
         <section className="flex h-[300px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
             Press kit
           </span>
-          <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+          <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
             Recursos para periodistas y partners
           </h1>
           <p className="max-w-[80ch] text-center text-md text-[var(--color-text)]">
@@ -47,7 +47,7 @@ export default function PressPage() {
                 <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
                   {f.title}
                 </span>
-                <span className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
+                <span className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
                   {f.value}
                 </span>
                 <span className="text-xs text-[var(--color-text-muted)]">{f.sub}</span>
@@ -57,7 +57,7 @@ export default function PressPage() {
         </section>
 
         <section className="flex flex-col items-center gap-6 bg-[var(--color-bg)] px-20 py-20">
-          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
+          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
             Recursos descargables
           </h2>
           <ul className="flex w-[1280px] flex-col gap-3">
@@ -72,13 +72,15 @@ export default function PressPage() {
                     {a.emoji}
                   </span>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-md font-bold text-[var(--color-primary)]">{a.title}</span>
+                    <span className="text-md font-bold text-[color:var(--color-text-strong)]">
+                      {a.title}
+                    </span>
                     <span className="text-xs text-[var(--color-text-muted)]">{a.desc}</span>
                   </div>
                 </div>
                 <button
                   type="button"
-                  className="flex h-[36px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+                  className="flex h-[36px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                   onClick={() =>
                     alert('Descarga signed URL pendiente — POST /api/v1/press/assets/[id]')
                   }
@@ -95,7 +97,7 @@ export default function PressPage() {
             className="flex w-[1080px] flex-col gap-5"
             data-component-id="CMP-LND-BoilerplateBlock"
           >
-            <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
+            <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
               Boilerplate corporativo
             </h2>
             <p className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg)] p-10 text-base leading-relaxed text-[var(--color-text)]">
@@ -104,7 +106,7 @@ export default function PressPage() {
             <button
               type="button"
               onClick={copyBoilerplate}
-              className="flex h-[40px] w-[180px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] w-[180px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               {copied ? '✓ Copiado al portapapeles' : '📋 Copiar texto'}
             </button>
@@ -112,7 +114,7 @@ export default function PressPage() {
         </section>
 
         <section className="flex h-[180px] flex-col items-center justify-center gap-3 bg-[var(--color-bg)] px-20">
-          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
+          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
             Contacto prensa
           </h3>
           <p className="text-sm text-[var(--color-text)]">

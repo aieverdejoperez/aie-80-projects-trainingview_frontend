@@ -25,7 +25,7 @@ export function ReviewsView({ reviews, loading, error, creating, onCreate }: Rev
             <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
               Train-Link
             </span>
-            <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
+            <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
               R040
             </span>
           </div>
@@ -99,7 +99,7 @@ function Stars({ rating }: { rating: number }) {
           size={15}
           className={
             star <= rating
-              ? 'text-[color:var(--color-primary)]'
+              ? 'text-[color:var(--color-text-strong)]'
               : 'text-[color:var(--color-text-faint)]'
           }
         />

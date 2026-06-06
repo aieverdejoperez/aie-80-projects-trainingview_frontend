@@ -147,7 +147,7 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
       data-component-id="CMP-R011.C001-CAL-WeekRow"
     >
       <header className="flex flex-wrap items-center gap-3 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-2.5">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <span className="font-mono text-2xs font-semibold">W</span>
         </span>
         <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
@@ -238,7 +238,9 @@ function DayHeader({ day, dayTss, dayDuration }: DayHeaderProps) {
           <span
             className={cn(
               'font-[family-name:var(--font-display)] text-md font-bold leading-none',
-              today ? 'text-[color:var(--color-primary)]' : 'text-[color:var(--color-text-strong)]',
+              today
+                ? 'text-[color:var(--color-text-strong)]'
+                : 'text-[color:var(--color-text-strong)]',
             )}
           >
             {day.getDate()}
@@ -336,7 +338,7 @@ function DayLaneCell({ day, dateISO, lane, items, display, onMove, onCreate }: D
       <button
         type="button"
         onClick={() => onCreate(dateISO, lane)}
-        className="mt-auto flex h-0 w-full items-center justify-center overflow-hidden rounded-md border border-dashed border-transparent text-[color:var(--color-text-faint)] opacity-0 transition-[height,opacity,margin,border-color,background-color] duration-200 ease-out group-hover/lane:mt-1 group-hover/lane:h-7 group-hover/lane:border-[color:var(--color-border)] group-hover/lane:opacity-100 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)] focus-visible:mt-1 focus-visible:h-7 focus-visible:border-[color:var(--color-primary)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+        className="mt-auto flex h-0 w-full items-center justify-center overflow-hidden rounded-md border border-dashed border-transparent text-[color:var(--color-text-faint)] opacity-0 transition-[height,opacity,margin,border-color,background-color] duration-200 ease-out group-hover/lane:mt-1 group-hover/lane:h-7 group-hover/lane:border-[color:var(--color-border)] group-hover/lane:opacity-100 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] focus-visible:mt-1 focus-visible:h-7 focus-visible:border-[color:var(--color-primary)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
         aria-label={`Añadir sesión ${dateISO}`}
       >
         <Plus size={12} strokeWidth={2} />
@@ -412,7 +414,7 @@ export function MonthView({ onCreate }: { onCreate: (dateISO: string) => void })
                   className={cn(
                     'font-mono text-2xs font-semibold',
                     today
-                      ? 'text-[color:var(--color-primary)]'
+                      ? 'text-[color:var(--color-text-strong)]'
                       : inMonth
                         ? 'text-[color:var(--color-text-strong)]'
                         : 'text-[color:var(--color-text-faint)]',
@@ -424,7 +426,7 @@ export function MonthView({ onCreate }: { onCreate: (dateISO: string) => void })
                   type="button"
                   onClick={() => onCreate(dateISO)}
                   aria-label={`Añadir sesión ${dateISO}`}
-                  className="flex h-4 w-4 items-center justify-center rounded text-[color:var(--color-text-faint)] opacity-0 transition hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)] hover:opacity-100 focus-visible:opacity-100"
+                  className="flex h-4 w-4 items-center justify-center rounded text-[color:var(--color-text-faint)] opacity-0 transition hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] hover:opacity-100 focus-visible:opacity-100"
                 >
                   <Plus size={10} strokeWidth={2} />
                 </button>
@@ -517,7 +519,7 @@ export function DayView({ onCreate }: { onCreate: (dateISO: string) => void }) {
                   <button
                     type="button"
                     onClick={() => onCreate(dateISO)}
-                    className="flex h-9 items-center gap-2 rounded-md border border-dashed border-[color:var(--color-border-soft)] px-3 text-xs text-[color:var(--color-text-faint)] transition hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]"
+                    className="flex h-9 items-center gap-2 rounded-md border border-dashed border-[color:var(--color-border-soft)] px-3 text-xs text-[color:var(--color-text-faint)] transition hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)]"
                   >
                     <Plus size={11} strokeWidth={2} />
                     Añadir a las {String(hour).padStart(2, '0')}:00
@@ -586,7 +588,7 @@ export function YearView() {
                       'flex h-6 items-center justify-center rounded text-3xs font-mono',
                       !inMonth && 'opacity-30',
                       today &&
-                        'ring-1 ring-[color:var(--color-primary)] text-[color:var(--color-primary)] font-semibold',
+                        'ring-1 ring-[color:var(--color-primary)] text-[color:var(--color-text-strong)] font-semibold',
                     )}
                     style={
                       inMonth && intensity > 0

@@ -194,7 +194,7 @@ export function StepPreferencias() {
           <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
             {t.preferencias.sessions_label}
           </span>
-          <span className="font-mono text-base font-bold text-[color:var(--color-primary)]">
+          <span className="font-mono text-base font-bold text-[color:var(--color-text-strong)]">
             {weekly}{' '}
             {weekly === 1
               ? t.preferencias.sessions_unit_singular
@@ -260,7 +260,7 @@ export function StepPreferencias() {
         data-component-id="CMP-R004.C051-OBR-AvailabilityGrid"
         data-figma-frame="R004.C051"
       >
-        <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-primary)]">
+        <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
           {t.preferencias.availability_eyebrow}
         </p>
         <p className="mt-1 mb-3 text-xs leading-normal text-[color:var(--color-text-muted)]">
@@ -297,7 +297,7 @@ export function StepPreferencias() {
 
       {/* Integraciones (R004.C070) */}
       <section className="mb-7">
-        <p className="mb-3 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-primary)]">
+        <p className="mb-3 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
           {t.preferencias.integrations_eyebrow}
         </p>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -344,7 +344,7 @@ export function StepPreferencias() {
         data-component-id="CMP-R004.C060-OBR-HealthConsent"
         data-figma-frame="R004.C060"
       >
-        <p className="mb-3 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-primary)]">
+        <p className="mb-3 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
           {t.preferencias.health_eyebrow}
         </p>
         <label className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 transition hover:border-[color:var(--color-primary)]/55 cursor-pointer">

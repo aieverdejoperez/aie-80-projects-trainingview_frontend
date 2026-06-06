@@ -23,10 +23,10 @@ export function FaqHero() {
       data-component-id="CMP-R001.C004-LND-FAQHero"
       data-figma-node="8464:18"
     >
-      <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
+      <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
         FAQ
       </span>
-      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
         Preguntas frecuentes
       </h1>
       <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
@@ -164,11 +164,11 @@ function FaqItemRow({
         <span className="flex h-[20px] w-[52px] shrink-0 items-center justify-center rounded-sm bg-[var(--color-accent)] text-xs font-bold text-[var(--color-primary-deep)]">
           {CATEGORY_LABEL[item.category]}
         </span>
-        <span className="flex-1 text-md font-bold text-[var(--color-primary)]">
+        <span className="flex-1 text-md font-bold text-[color:var(--color-text-strong)]">
           {item.question}
         </span>
         <span
-          className="text-2xl font-bold text-[var(--color-primary)] transition-transform duration-200 ease-out"
+          className="text-2xl font-bold text-[color:var(--color-text-strong)] transition-transform duration-200 ease-out"
           style={{ transform: isOpen ? 'rotate(45deg)' : 'rotate(0)' }}
           aria-hidden="true"
         >
@@ -195,7 +195,7 @@ export function FaqContactCta() {
       data-component-id="CMP-R001.C004-LND-FAQContactCTA"
     >
       <div className="flex max-w-[780px] flex-1 flex-col gap-2">
-        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
+        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
           ¿No encuentras tu pregunta?
         </h2>
         <p className="text-sm text-[var(--color-text)]">

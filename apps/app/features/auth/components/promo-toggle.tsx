@@ -121,7 +121,7 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
             setType('coupon');
             setOpen(true);
           }}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] bg-transparent px-3 text-xs font-medium text-[var(--color-primary)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] bg-transparent px-3 text-xs font-medium text-[color:var(--color-text-strong)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           data-component-id="CMP-R002.C006-AUTH-PromoToggle-coupon"
         >
           <Ticket size={13} aria-hidden="true" />
@@ -133,7 +133,7 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
             setType('license');
             setOpen(true);
           }}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] bg-transparent px-3 text-xs font-medium text-[var(--color-primary)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] bg-transparent px-3 text-xs font-medium text-[color:var(--color-text-strong)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           data-component-id="CMP-R002.C006-AUTH-PromoToggle-license"
         >
           <Tag size={13} aria-hidden="true" />
@@ -166,7 +166,7 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
                 'flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-xs transition',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
                 active
-                  ? 'bg-[var(--color-primary-soft)] font-bold text-[var(--color-primary)]'
+                  ? 'bg-[var(--color-primary-soft)] font-bold text-[color:var(--color-text-strong)]'
                   : 'font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)]',
               )}
               data-component-id={`CMP-R002.C006-AUTH-PromoTab-${kind}`}

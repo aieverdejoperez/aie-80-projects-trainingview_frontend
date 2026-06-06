@@ -19,7 +19,7 @@ export function TestView({ protocols, loading, error, startingId, onStart }: Tes
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Monitoring
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
             R020
           </span>
         </div>
@@ -48,7 +48,7 @@ export function TestView({ protocols, loading, error, startingId, onStart }: Tes
               <Card>
                 <CardBody className="gap-3">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
                       <Icon name="test" size={18} />
                     </span>
                     <div className="min-w-0 flex-1">

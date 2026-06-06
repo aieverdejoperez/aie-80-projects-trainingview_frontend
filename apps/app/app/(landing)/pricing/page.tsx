@@ -142,7 +142,7 @@ function PricingHero({
       <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
         {hero.kicker}
       </span>
-      <h1 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-tight text-[var(--color-primary)]">
+      <h1 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
         {hero.h1}
       </h1>
       <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
@@ -165,7 +165,7 @@ function PricingFinalDemoCta({
       className="flex flex-col items-center gap-5 bg-[var(--color-surface)] px-20 py-20"
       data-component-id="CMP-R001.C012-DemoCTA"
     >
-      <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
+      <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
         {hero.finalCtaH2}
       </h2>
       <p className="max-w-[60ch] text-center text-md leading-normal text-[var(--color-text)]">

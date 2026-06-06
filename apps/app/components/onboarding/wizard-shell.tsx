@@ -173,7 +173,7 @@ export function WizardShell({
                     aria-current={s.active ? 'step' : undefined}
                     className={cn(
                       'hidden text-2xs font-medium tracking-normal transition lg:inline',
-                      s.active && 'font-semibold text-[color:var(--color-primary)]',
+                      s.active && 'font-semibold text-[color:var(--color-text-strong)]',
                       s.completed && 'text-[color:var(--color-text-muted)]',
                       !s.active && !s.completed && 'text-[color:var(--color-text-faint)]',
                     )}
@@ -254,7 +254,7 @@ export function WizardShell({
                 className={cn(
                   'rounded-full px-2.5 py-0.5 text-2xs font-semibold uppercase tracking-widest',
                   isMandatory
-                    ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                    ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                     : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
                 )}
               >

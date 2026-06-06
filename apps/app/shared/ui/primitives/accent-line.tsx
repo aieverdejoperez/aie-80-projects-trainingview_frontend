@@ -1,5 +1,5 @@
 // AccentLine v2 — decorative line in primary lime, used as a strong visual divider in hero sections.
-// Default spec (LoginHeroLeft): 96x4 horizontal, bg var(--brand-v2-color-primary).
+// Default spec (LoginHeroLeft): 96x4 horizontal, bg var(--color-primary).
 // Sistema plano v2: cero shadow, color via token v2.
 
 import { type VariantProps, cva } from 'class-variance-authority';
@@ -35,7 +35,7 @@ const accentLineVariants = cva('block', {
 export interface AccentLineProps
   extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'role' | 'aria-orientation'>,
     VariantProps<typeof accentLineVariants> {
-  /** Override del color (token v2). Default = var(--brand-v2-color-primary). */
+  /** Override del color (token v2). Default = var(--color-primary). */
   color?: string;
 }
 
@@ -55,7 +55,7 @@ export function AccentLine({
       aria-hidden="true"
       className={cn(accentLineVariants({ orientation, size }), className)}
       style={{
-        backgroundColor: color ?? 'var(--brand-v2-color-primary)',
+        backgroundColor: color ?? 'var(--color-primary)',
         ...style,
       }}
       {...rest}

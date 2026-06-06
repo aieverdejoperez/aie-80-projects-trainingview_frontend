@@ -147,7 +147,7 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-2 text-xs font-semibold text-[color:var(--color-primary)] hover:underline"
+            className="mt-2 text-xs font-semibold text-[color:var(--color-text-strong)] hover:underline"
           >
             Restablecer filtros
           </button>
@@ -191,7 +191,7 @@ function CategoryTab({
       className={cn(
         'flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
         active
-          ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+          ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
           : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
       )}
     >
@@ -207,7 +207,7 @@ function CategoryTab({
         className={cn(
           'rounded-full px-1.5 py-0.5 font-mono text-2xs font-semibold leading-none',
           active
-            ? 'bg-[color:var(--color-primary)]/15 text-[color:var(--color-primary)]'
+            ? 'bg-[color:var(--color-primary)]/15 text-[color:var(--color-text-strong)]'
             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)]',
         )}
       >
@@ -366,7 +366,7 @@ function highlightText(text: string, query: string): React.ReactNode {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="rounded bg-[color:var(--color-primary-soft)] px-0.5 text-[color:var(--color-primary)]">
+      <mark className="rounded bg-[color:var(--color-primary-soft)] px-0.5 text-[color:var(--color-text-strong)]">
         {text.slice(idx, idx + query.length)}
       </mark>
       {text.slice(idx + query.length)}

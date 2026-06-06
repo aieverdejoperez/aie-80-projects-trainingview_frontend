@@ -179,7 +179,7 @@ export function LoginSplit() {
           </span>
           <Link
             href={ROUTES.auth.signUp()}
-            className="text-base font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
+            className="text-base font-semibold text-[color:var(--color-text-strong)] underline-offset-4 hover:underline"
             data-component-id="CMP-R002.C001-AUTH-RegisterLink-top"
           >
             {t.topbar.register_cta}
@@ -289,7 +289,7 @@ export function LoginSplit() {
                       'flex h-10 flex-1 items-center justify-center rounded-[var(--radius-sm)] text-sm transition',
                       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                       active
-                        ? 'bg-[color:var(--color-surface)] font-bold text-[color:var(--color-primary)] shadow-[var(--shadow-sm)]'
+                        ? 'bg-[color:var(--color-surface)] font-bold text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
                         : 'font-medium text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
                     )}
                     data-component-id={`CMP-R002.C001-AUTH-IntentTab-${value}`}
@@ -426,7 +426,7 @@ export function LoginSplit() {
                 <Checkbox label={t.card.remember} {...register('remember')} />
                 <Link
                   href={ROUTES.auth.recovery()}
-                  className="text-sm font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
+                  className="text-sm font-semibold text-[color:var(--color-text-strong)] underline-offset-4 hover:underline"
                   data-component-id="CMP-R002.C001-AUTH-ForgotLink"
                 >
                   {t.card.forgot}
@@ -453,7 +453,7 @@ export function LoginSplit() {
                 {t.card.no_account_q}{' '}
                 <Link
                   href={ROUTES.auth.signUp()}
-                  className="font-semibold text-[color:var(--color-primary)] underline-offset-4 hover:underline"
+                  className="font-semibold text-[color:var(--color-text-strong)] underline-offset-4 hover:underline"
                   data-component-id="CMP-R002.C001-AUTH-RegisterLink-bottom"
                 >
                   {t.card.register_link}

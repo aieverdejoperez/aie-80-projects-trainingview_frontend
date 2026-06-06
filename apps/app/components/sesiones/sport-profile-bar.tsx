@@ -87,7 +87,7 @@ function Pill({ label, value, ariaLabel, className, children, disabled }: PillPr
           </span>
         </span>
         <ChevronDown
-          className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-transform duration-200 group-hover:text-[color:var(--color-text)] group-data-[state=open]:rotate-180 group-data-[state=open]:text-[color:var(--color-primary)]"
+          className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-transform duration-200 group-hover:text-[color:var(--color-text)] group-data-[state=open]:rotate-180 group-data-[state=open]:text-[color:var(--color-text-strong)]"
           aria-hidden
         />
       </Popover.Trigger>
@@ -120,12 +120,12 @@ function Item({ selected, onSelect, primary, secondary, swatch }: ItemProps) {
       className={cn(
         'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-sm outline-none transition-colors',
         selected
-          ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+          ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
           : 'hover:bg-[color:var(--color-surface-muted)]',
-        'focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)]',
+        'focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)]',
       )}
     >
-      <span className="flex h-4 w-4 items-center justify-center text-[color:var(--color-primary)]">
+      <span className="flex h-4 w-4 items-center justify-center text-[color:var(--color-text-strong)]">
         {selected && <Check className="h-3.5 w-3.5" />}
       </span>
       {swatch && (

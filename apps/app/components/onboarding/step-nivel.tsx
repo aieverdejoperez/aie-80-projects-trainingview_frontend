@@ -232,7 +232,7 @@ export function StepNivel() {
                         className={cn(
                           'rounded-[var(--radius-sm)] border px-2.5 py-2 text-xs font-semibold transition',
                           active
-                            ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                            ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                             : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-primary)]/55 hover:text-[color:var(--color-text-strong)]',
                           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                         )}

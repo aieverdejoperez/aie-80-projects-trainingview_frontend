@@ -602,7 +602,7 @@ function RestTag({ mode, value }: { mode: 'd' | 'c'; value: string }) {
 function PaceTag({ value }: { value: string }) {
   return (
     <span
-      className="inline-flex h-5 items-center gap-1 rounded-md bg-[color:var(--color-primary-soft)] px-1.5 font-mono text-2xs font-semibold tabular-nums text-[color:var(--color-primary)]"
+      className="inline-flex h-5 items-center gap-1 rounded-md bg-[color:var(--color-primary-soft)] px-1.5 font-mono text-2xs font-semibold tabular-nums text-[color:var(--color-text-strong)]"
       title="Ritmo objetivo"
     >
       <Rocket className="h-3 w-3" aria-hidden />
@@ -625,7 +625,7 @@ function TotalChip({ value }: { value: string }) {
 function SerialIndexChip({ index, total }: { index: number; total: number }) {
   return (
     <span
-      className="inline-flex h-5 min-w-[30px] items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] px-1.5 font-mono text-2xs font-bold tabular-nums tracking-tight text-[color:var(--color-primary)]"
+      className="inline-flex h-5 min-w-[30px] items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] px-1.5 font-mono text-2xs font-bold tabular-nums tracking-tight text-[color:var(--color-text-strong)]"
       title={`Variación ${index} de ${total}`}
     >
       {index}/{total}

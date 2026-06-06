@@ -139,12 +139,12 @@ export function SessionStructurePanel({
                   className={cn(
                     'group/preset flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-2 text-xs text-[color:var(--color-text)]',
                     'transition-[transform,border-color,background-color,color] duration-150 outline-none',
-                    'hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]',
+                    'hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)]',
                     'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
                     'active:scale-[0.97]',
                   )}
                 >
-                  <span className="text-[color:var(--color-text-muted)] transition-colors group-hover/preset:text-[color:var(--color-primary)]">
+                  <span className="text-[color:var(--color-text-muted)] transition-colors group-hover/preset:text-[color:var(--color-text-strong)]">
                     {p.icon}
                   </span>
                   <span className="truncate">{p.label}</span>
@@ -156,7 +156,7 @@ export function SessionStructurePanel({
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="group/add flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-xs font-medium text-[color:var(--color-text-muted)] outline-none transition-[transform,border-color,background-color,color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] active:scale-[0.99]"
+            className="group/add flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-xs font-medium text-[color:var(--color-text-muted)] outline-none transition-[transform,border-color,background-color,color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] active:scale-[0.99]"
           >
             <Plus
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover/add:rotate-90"
@@ -204,7 +204,7 @@ function StructureActionsDropdown() {
           type="button"
           aria-label="Más acciones de la estructura"
           title="Más acciones"
-          className="group/more inline-flex h-8 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-xs font-medium text-[color:var(--color-text-muted)] outline-none transition-[border-color,background-color,color] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:bg-[color:var(--color-primary-soft)] data-[state=open]:text-[color:var(--color-primary)]"
+          className="group/more inline-flex h-8 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-xs font-medium text-[color:var(--color-text-muted)] outline-none transition-[border-color,background-color,color] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:bg-[color:var(--color-primary-soft)] data-[state=open]:text-[color:var(--color-text-strong)]"
         >
           <span>Acciones</span>
           <ChevronDown
@@ -254,7 +254,7 @@ function Stat({ label, value, accent }: StatProps) {
       <span
         className={cn(
           'font-mono text-base font-bold tracking-tight',
-          accent === 'primary' && 'text-[color:var(--color-primary)]',
+          accent === 'primary' && 'text-[color:var(--color-text-strong)]',
           accent === 'accent' && 'text-[color:var(--color-accent)]',
           accent === 'training' && 'text-[color:var(--color-training)]',
         )}

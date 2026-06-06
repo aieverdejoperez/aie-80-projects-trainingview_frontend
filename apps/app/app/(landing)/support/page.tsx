@@ -21,10 +21,10 @@ export default function SoportePage() {
           className="flex h-[440px] flex-col items-center justify-center gap-5 bg-[var(--color-bg)] px-20"
           data-component-id="CMP-LND-HelpSearchHero"
         >
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
             Centro de ayuda
           </span>
-          <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+          <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
             ¿En qué podemos ayudarte?
           </h1>
           <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
@@ -58,7 +58,7 @@ export default function SoportePage() {
           className="flex flex-col items-center gap-10 bg-[var(--color-surface)] px-20 py-20"
           data-component-id="CMP-LND-HelpCategoryGrid"
         >
-          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
+          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
             Explora por categoría
           </h2>
           <div className="grid grid-cols-3 gap-6">
@@ -72,7 +72,9 @@ export default function SoportePage() {
                 <span className="text-5xl" aria-hidden="true">
                   {c.emoji}
                 </span>
-                <h3 className="text-lg font-bold text-[var(--color-primary)]">{c.title}</h3>
+                <h3 className="text-lg font-bold text-[color:var(--color-text-strong)]">
+                  {c.title}
+                </h3>
                 <p className="flex-1 text-sm text-[var(--color-text)]">{c.desc}</p>
                 <span className="text-xs font-semibold text-[var(--color-training)]">
                   {c.count} artículos →
@@ -86,7 +88,7 @@ export default function SoportePage() {
           className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20"
           data-component-id="CMP-LND-HelpPopularArticles"
         >
-          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
+          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
             Artículos populares
           </h2>
           <ul className="flex w-[1280px] flex-col gap-3">
@@ -97,7 +99,7 @@ export default function SoportePage() {
                   className="flex items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-4 transition-[border-color] duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 >
                   <div className="flex flex-col gap-1">
-                    <span className="text-md font-semibold text-[var(--color-primary)]">
+                    <span className="text-md font-semibold text-[color:var(--color-text-strong)]">
                       {a.title}
                     </span>
                     <span className="text-xs text-[var(--color-text-muted)]">
@@ -114,7 +116,7 @@ export default function SoportePage() {
         </section>
 
         <section className="flex h-[280px] flex-col items-center justify-center gap-4 bg-[var(--color-surface)] px-20">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
             ¿No encuentras lo que buscas?
           </h2>
           <p className="text-base text-[var(--color-text)]">
@@ -131,7 +133,7 @@ export default function SoportePage() {
               href="https://status.trainingview.dev"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-[52px] w-[180px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-base font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[52px] w-[180px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-base font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Status del servicio
             </a>

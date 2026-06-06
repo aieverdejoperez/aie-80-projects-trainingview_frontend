@@ -337,7 +337,7 @@ function NavItemRow({
               className={cn(
                 'flex-1 truncate text-sm tracking-normal transition-colors',
                 headerActive
-                  ? 'font-semibold text-[color:var(--color-primary)]'
+                  ? 'font-semibold text-[color:var(--color-text-strong)]'
                   : 'font-medium text-[color:var(--color-text)]',
               )}
             >
@@ -419,7 +419,7 @@ function SubNavItem({
         className={cn(
           'group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors duration-150',
           active
-            ? 'bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] font-semibold text-[color:var(--color-primary)]'
+            ? 'bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] font-semibold text-[color:var(--color-text-strong)]'
             : 'hover:bg-[color:var(--color-surface-muted)]',
         )}
         aria-current={active ? 'page' : undefined}

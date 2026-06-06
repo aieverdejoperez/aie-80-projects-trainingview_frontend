@@ -2,7 +2,7 @@
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
-// Consume var(--brand-v2-*). Mismo patron que login/register/recovery views.
+// Consume var(--*). Mismo patron que login/register/recovery views.
 //
 // TwoFaView — visual puro del formulario 2FA TOTP.
 //
@@ -28,19 +28,19 @@ export interface TwoFaViewProps {
   onComplete?: (value: string) => void;
 }
 
-const buttonV2PrimaryClassName = [
+const buttonPrimaryClassName = [
   'h-auto',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-primary)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-button-label-weight)]',
-  'text-[length:var(--brand-v2-text-button-label-size)]',
+  'rounded-[var(--radius-pill)]',
+  'bg-[var(--color-primary)]',
+  'text-[var(--color-text-strong)]',
+  'px-[var(--space-button-px)] py-[var(--space-button-py)]',
+  'font-[family-name:var(--font-body)]',
+  'font-[number:var(--text-button-label-weight)]',
+  'text-[length:var(--text-button-label-size)]',
   'uppercase tracking-wide',
   'shadow-none',
-  'hover:bg-[var(--brand-v2-color-primary)] hover:opacity-95',
-  'data-[loading]:opacity-[var(--brand-v2-opacity-button-loading)]',
+  'hover:bg-[var(--color-primary)] hover:opacity-95',
+  'data-[loading]:opacity-[var(--opacity-button-loading)]',
   'disabled:opacity-50 disabled:cursor-not-allowed',
 ].join(' ');
 
@@ -52,52 +52,51 @@ export function TwoFaView(props: TwoFaViewProps) {
 
   return (
     <div
-      data-brand="v2"
       data-page-id="PAGE-R01.C04-twofa-default"
       className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
     >
       <aside
-        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
+        <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <BrandBadge tone="neutral" aria-label="TrainingView" />
           <Pill variant="solid" tone="primary">
             Seguridad
           </Pill>
         </div>
 
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <p className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
+        <div className="flex flex-col gap-[var(--space-hero-stack)]">
+          <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
             <span className="block">Verifica</span>
             <span className="block">tu código.</span>
           </p>
           <AccentLine orientation="horizontal" size="md" />
-          <p className="max-w-[420px] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] font-[number:var(--brand-v2-text-body-weight)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+          <p className="max-w-[420px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] font-[number:var(--text-body-weight)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
             Introduce el código de 6 dígitos de tu app de autenticación.
           </p>
         </div>
       </aside>
 
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]"
+        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:p-[var(--space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
+          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
           data-component-id="CMP-R01.C04-AUTH-TwoFaCard"
         >
-          <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
-            <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
+          <header className="flex flex-col gap-[var(--space-title-gap)]">
+            <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
               Verificación en dos pasos
             </h1>
-            <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+            <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
               Introduce el código de tu app de autenticación.
             </p>
           </header>
 
           <div
-            className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
+            className="flex flex-col gap-[var(--space-form-stack)]"
             data-component-id="CMP-R01.C04-AUTH-TwoFaForm"
             aria-busy={loading || undefined}
           >
@@ -113,7 +112,7 @@ export function TwoFaView(props: TwoFaViewProps) {
               </Alert>
             )}
 
-            <div className="flex flex-col items-center gap-[var(--brand-v2-space-title-gap)]">
+            <div className="flex flex-col items-center gap-[var(--space-title-gap)]">
               <OtpInput
                 value={code}
                 onChange={onCodeChange}
@@ -126,7 +125,7 @@ export function TwoFaView(props: TwoFaViewProps) {
               <Text
                 id="otp-hint"
                 as="span"
-                className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]"
+                className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
               >
                 Introduce el código de 6 dígitos de tu app de autenticación.
               </Text>
@@ -141,7 +140,7 @@ export function TwoFaView(props: TwoFaViewProps) {
               loading={loading}
               disabled={code.length !== 6}
               onClick={onSubmit}
-              className={buttonV2PrimaryClassName}
+              className={buttonPrimaryClassName}
             >
               Verificar código
             </Button>
@@ -149,13 +148,13 @@ export function TwoFaView(props: TwoFaViewProps) {
             <div className="flex flex-col gap-1 text-center">
               <Link
                 href={ROUTES.auth.login.twoFa.recovery()}
-                className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
+                className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               >
                 Usar código de recuperación
               </Link>
               <Link
                 href={ROUTES.auth.login()}
-                className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)] hover:text-[var(--brand-v2-color-text-primary)]"
+                className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)]"
               >
                 Cancelar
               </Link>

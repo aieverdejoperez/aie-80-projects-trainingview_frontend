@@ -1,8 +1,8 @@
 // Pill v2 — etiqueta pequena pill-shaped (radius 9999px).
 //
 // Branding v2 (2026-05-31): tipografia caption-tight Montserrat 11 uppercase con
-// letter-spacing 1.98, padding 12x4, radius pill (--brand-v2-radius-pill).
-// Sistema plano: cero shadow. Solo tokens v2 (var(--brand-v2-*)).
+// letter-spacing 1.98, padding 12x4, radius pill (--radius-pill).
+// Sistema plano: cero shadow. Solo tokens v2 (var(--*)).
 //
 // Variants:
 //   - variant: solid | outline | ghost
@@ -21,13 +21,13 @@ const pillVariants = cva(
   // Base: pill shape + caption-tight typography + flex layout + no shadow.
   [
     'inline-flex items-center justify-center gap-1.5',
-    'rounded-[var(--brand-v2-radius-pill)]',
-    'px-[var(--brand-v2-space-pill-px)] py-[var(--brand-v2-space-pill-py)]',
-    'font-[family-name:var(--brand-v2-text-caption-tight-font)]',
-    'text-[length:var(--brand-v2-text-caption-tight-size)]',
-    'font-[number:var(--brand-v2-text-caption-tight-weight)]',
-    'leading-[var(--brand-v2-text-caption-tight-line-height)]',
-    'tracking-[var(--brand-v2-text-caption-tight-letter-spacing)]',
+    'rounded-[var(--radius-pill)]',
+    'px-[var(--space-pill-px)] py-[var(--space-pill-py)]',
+    'font-[family-name:var(--text-caption-tight-font)]',
+    'text-[length:var(--text-caption-tight-size)]',
+    'font-[number:var(--text-caption-tight-weight)]',
+    'leading-[var(--text-caption-tight-line-height)]',
+    'tracking-[var(--text-caption-tight-letter-spacing)]',
     'uppercase whitespace-nowrap select-none',
   ],
   {
@@ -49,67 +49,66 @@ const pillVariants = cva(
       {
         variant: 'solid',
         tone: 'primary',
-        class: 'bg-[var(--brand-v2-color-primary)] text-[var(--brand-v2-color-text-primary)]',
+        class: 'bg-[var(--color-primary)] text-[var(--color-text-strong)]',
       },
       {
         variant: 'solid',
         tone: 'neutral',
-        class: 'bg-[var(--brand-v2-color-surface-muted)] text-[var(--brand-v2-color-text-primary)]',
+        class: 'bg-[var(--color-surface-muted)] text-[var(--color-text-strong)]',
       },
       {
         variant: 'solid',
         tone: 'success',
         // No hay token v2 dedicado a success aun; se usa primary lime como signal
         // de exito (alineado con AccentLine y BrandBadge en flujos OAuth OK).
-        class: 'bg-[var(--brand-v2-color-primary)] text-[var(--brand-v2-color-text-primary)]',
+        class: 'bg-[var(--color-primary)] text-[var(--color-text-strong)]',
       },
       {
         variant: 'solid',
         tone: 'danger',
-        class: 'bg-[var(--brand-v2-color-danger-bg)] text-[var(--brand-v2-color-danger-text)]',
+        class: 'bg-[var(--color-danger-soft)] text-[var(--color-danger-strong)]',
       },
       // OUTLINE — borde coloreado, fondo transparente.
       {
         variant: 'outline',
         tone: 'primary',
-        class: 'border-[var(--brand-v2-color-primary)] text-[var(--brand-v2-color-text-primary)]',
+        class: 'border-[var(--color-primary)] text-[var(--color-text-strong)]',
       },
       {
         variant: 'outline',
         tone: 'neutral',
-        class:
-          'border-[var(--brand-v2-color-border-divider)] text-[var(--brand-v2-color-text-primary)]',
+        class: 'border-[var(--color-border-soft)] text-[var(--color-text-strong)]',
       },
       {
         variant: 'outline',
         tone: 'success',
-        class: 'border-[var(--brand-v2-color-primary)] text-[var(--brand-v2-color-text-primary)]',
+        class: 'border-[var(--color-primary)] text-[var(--color-text-strong)]',
       },
       {
         variant: 'outline',
         tone: 'danger',
-        class: 'border-[var(--brand-v2-color-danger)] text-[var(--brand-v2-color-danger-text)]',
+        class: 'border-[var(--color-danger)] text-[var(--color-danger-strong)]',
       },
       // GHOST — sin borde, sin fondo, solo texto coloreado.
       {
         variant: 'ghost',
         tone: 'primary',
-        class: 'text-[var(--brand-v2-color-text-primary)]',
+        class: 'text-[var(--color-text-strong)]',
       },
       {
         variant: 'ghost',
         tone: 'neutral',
-        class: 'text-[var(--brand-v2-color-text-secondary)]',
+        class: 'text-[var(--color-text-muted)]',
       },
       {
         variant: 'ghost',
         tone: 'success',
-        class: 'text-[var(--brand-v2-color-text-primary)]',
+        class: 'text-[var(--color-text-strong)]',
       },
       {
         variant: 'ghost',
         tone: 'danger',
-        class: 'text-[var(--brand-v2-color-danger-text)]',
+        class: 'text-[var(--color-danger-strong)]',
       },
     ],
     defaultVariants: {

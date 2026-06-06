@@ -12,7 +12,7 @@ export default function NotFound() {
       data-page-id="PAGE-NOT-FOUND"
     >
       <div className="w-full max-w-[560px] text-center">
-        <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+        <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <Icon name="square" size={24} />
         </div>
 

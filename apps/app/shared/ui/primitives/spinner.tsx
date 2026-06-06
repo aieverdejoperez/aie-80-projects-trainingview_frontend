@@ -1,5 +1,12 @@
 // Spinner — used by Button when loading. Pure SVG, no JS animation.
 // Sizes map to the Button size scale.
+//
+// Branding v2 (2026-06): el spinner toma su color de `currentColor`, así que
+// hereda el color de texto de su contenedor. Dentro de Button eso garantiza el
+// contraste correcto en CADA variante (oscuro sobre lima en primary, blanco
+// sobre rojo en danger, etc.) sin forzar un color que rompa alguna. Standalone
+// sobre superficies claras v2 hereda el texto onyx (--color-text-strong),
+// por lo que es visible sin tokens hardcodeados. No hay tokens v1 que migrar.
 
 import { cn } from '@/shared/utils/cn';
 

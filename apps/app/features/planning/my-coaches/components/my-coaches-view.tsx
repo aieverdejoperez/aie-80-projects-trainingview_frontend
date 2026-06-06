@@ -99,7 +99,7 @@ function Avatar({ name, avatarUrl }: { name: string; avatarUrl?: string }) {
     .map((p) => p.charAt(0).toUpperCase())
     .join('');
   return (
-    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
       {avatarUrl ? (
         <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
       ) : (

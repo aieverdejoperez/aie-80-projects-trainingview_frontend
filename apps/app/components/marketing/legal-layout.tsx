@@ -13,17 +13,20 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
         data-component-id="CMP-LND-LegalHero"
       >
         <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-text-muted)]">
-          <Link href="/" className="hover:text-[var(--color-primary)]">
+          <Link href="/" className="hover:text-[color:var(--color-text-strong)]">
             Inicio
           </Link>
           <span aria-hidden="true"> › </span>
-          <Link href={ROUTES.landing.legal.notice()} className="hover:text-[var(--color-primary)]">
+          <Link
+            href={ROUTES.landing.legal.notice()}
+            className="hover:text-[color:var(--color-text-strong)]"
+          >
             Legal
           </Link>
           <span aria-hidden="true"> › </span>
-          <span className="font-semibold text-[var(--color-primary)]">{doc.title}</span>
+          <span className="font-semibold text-[color:var(--color-text-strong)]">{doc.title}</span>
         </nav>
-        <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+        <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
           {doc.title}
         </h1>
         <span className="rounded-[var(--radius-xl)] bg-[var(--color-surface)] px-4 py-1.5 text-xs font-medium text-[var(--color-text)]">
@@ -42,7 +45,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
                 <li key={t.id}>
                   <a
                     href={`#${t.id}`}
-                    className="text-base text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]"
+                    className="text-base text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[color:var(--color-text-strong)]"
                   >
                     {t.label}
                   </a>
@@ -66,7 +69,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
 
             {doc.sections.map((s) => (
               <section key={s.id} id={s.id} className="flex flex-col gap-3">
-                <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-primary)]">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-text-strong)]">
                   {s.title}
                 </h2>
                 <p className="text-base leading-relaxed text-[var(--color-text)]">{s.body}</p>
@@ -97,7 +100,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
         data-component-id="CMP-LND-LegalContactCta"
       >
         <div className="flex max-w-[800px] flex-1 flex-col gap-1">
-          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
+          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
             ¿Dudas sobre este documento?
           </h3>
           <p className="text-sm text-[var(--color-text)]">

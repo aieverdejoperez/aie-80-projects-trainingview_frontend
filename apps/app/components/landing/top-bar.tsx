@@ -46,7 +46,7 @@ export function TopBar() {
           <Link
             key={l.href}
             href={l.href}
-            className="text-base font-medium text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]"
+            className="text-base font-medium text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[color:var(--color-text-strong)]"
           >
             {l.label}
           </Link>
@@ -59,7 +59,7 @@ export function TopBar() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             onBlur={() => setTimeout(() => setOpen(false), 120)}
-            className="flex items-center gap-1 rounded-md px-2 py-1.5 text-sm font-medium text-[var(--color-text-muted)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+            className="flex items-center gap-1 rounded-md px-2 py-1.5 text-sm font-medium text-[var(--color-text-muted)] transition-colors duration-150 ease-out hover:text-[color:var(--color-text-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             aria-label={`Idioma actual ${lang}, cambiar idioma`}
             aria-expanded={open}
             aria-haspopup="listbox"
@@ -84,7 +84,7 @@ export function TopBar() {
                     }}
                     className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] ${
                       l.code === lang
-                        ? 'font-semibold text-[var(--color-primary)]'
+                        ? 'font-semibold text-[color:var(--color-text-strong)]'
                         : 'text-[var(--color-text)]'
                     }`}
                   >
@@ -101,7 +101,7 @@ export function TopBar() {
 
         <Link
           href={ROUTES.auth.login()}
-          className="flex h-[48px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-6 text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-6 text-md font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Iniciar sesión
         </Link>

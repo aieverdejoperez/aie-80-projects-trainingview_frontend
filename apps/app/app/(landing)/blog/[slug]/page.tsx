@@ -65,13 +65,18 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           data-component-id="CMP-LND-ArticleHero"
         >
           <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-text-muted)]">
-            <Link href={ROUTES.landing.blog()} className="hover:text-[var(--color-primary)]">
+            <Link
+              href={ROUTES.landing.blog()}
+              className="hover:text-[color:var(--color-text-strong)]"
+            >
               Blog
             </Link>
             <span aria-hidden="true"> › </span>
-            <span className="font-semibold text-[var(--color-primary)]">{post.categoryLabel}</span>
+            <span className="font-semibold text-[color:var(--color-text-strong)]">
+              {post.categoryLabel}
+            </span>
           </nav>
-          <h1 className="max-w-[1100px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+          <h1 className="max-w-[1100px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
             {post.title}
           </h1>
           <div className="flex items-center gap-4 text-sm text-[var(--color-text)]">
@@ -106,7 +111,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                     <li key={t.id}>
                       <a
                         href={`#${t.id}`}
-                        className="text-base text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]"
+                        className="text-base text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[color:var(--color-text-strong)]"
                       >
                         {t.label}
                       </a>
@@ -121,7 +126,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                 : [{ id: 'lead', title: post.title, body: post.excerpt }]
               ).map((s, _i) => (
                 <section key={s.id} id={s.id} className="flex flex-col gap-4">
-                  <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
+                  <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
                     {s.title}
                   </h2>
                   <p className="text-md leading-relaxed text-[var(--color-text)]">{s.body}</p>
@@ -130,7 +135,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                   )}
                   {'quote' in s && s.quote && (
                     <blockquote
-                      className="rounded-[var(--radius-lg)] border border-[var(--color-accent)] bg-[var(--color-accent)]/15 p-6 text-md italic leading-normal text-[var(--color-primary)]"
+                      className="rounded-[var(--radius-lg)] border border-[var(--color-accent)] bg-[var(--color-accent)]/15 p-6 text-md italic leading-normal text-[color:var(--color-text-strong)]"
                       data-component-id="CMP-MDX-Quote"
                     >
                       <span
@@ -149,7 +154,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         </section>
 
         <section className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20">
-          <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
+          <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
             Sigue leyendo
           </h2>
           <div className="grid grid-cols-3 gap-6">
@@ -167,7 +172,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                   <span className="text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
                     {p.categoryLabel}
                   </span>
-                  <h3 className="text-md font-bold leading-tight text-[var(--color-primary)]">
+                  <h3 className="text-md font-bold leading-tight text-[color:var(--color-text-strong)]">
                     {p.title}
                   </h3>
                   <span className="mt-auto text-xs text-[var(--color-text-muted)]">

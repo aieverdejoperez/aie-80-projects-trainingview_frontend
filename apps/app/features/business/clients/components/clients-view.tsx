@@ -43,7 +43,7 @@ export function ClientsView({ clients, loading, error, onOpen }: ClientsViewProp
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Negocio
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
             R030
           </span>
         </div>
@@ -88,7 +88,7 @@ function ClientRow({
   return (
     <Card>
       <CardBody className="flex items-center gap-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-sm font-semibold text-[color:var(--color-primary)]">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-sm font-semibold text-[color:var(--color-text-strong)]">
           {initials(client.name)}
         </span>
         <div className="min-w-0 flex-1">

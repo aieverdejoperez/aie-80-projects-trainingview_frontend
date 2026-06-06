@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "./branding-v2-tokens.css";
+@import "./brand-tokens.css";
 
 /* TrainingView — tokens base del tema signature.
  * applyTheme() (lib/theme/themes.ts) sobrescribe estos valores en :root style
@@ -7,30 +7,30 @@
  * tipografías, radii, sombras y densidad. Ver frontend/docs/BRAND_SYSTEM.md. */
 
 @theme {
-  /* Surfaces — OKLCH compliance §7 BRAND_SYSTEM (sin #FFF/#000 puros, tintados navy chroma 0.003-0.010) */
-  --color-bg: oklch(99% 0.005 265);
-  --color-surface: oklch(99.5% 0.003 265);
-  --color-surface-muted: oklch(97% 0.008 265);
-  --color-surface-inset: oklch(95% 0.01 265);
+  /* Surfaces — branding consolidado (fallback SSR; applyTheme inyecta en runtime) */
+  --color-bg: #f9f9fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f3f3;
+  --color-surface-inset: #f5f3f3;
 
   /* Borders */
-  --color-border: oklch(92% 0.008 265);
-  --color-border-soft: oklch(95% 0.005 265);
+  --color-border: #e0e0e5;
+  --color-border-soft: #f5f3f3;
 
   /* Text */
-  --color-text-strong: oklch(15% 0.025 265);
-  --color-text: oklch(25% 0.02 265);
-  --color-text-muted: oklch(50% 0.015 265);
-  --color-text-faint: oklch(65% 0.012 265);
+  --color-text-strong: #1a1c1d;
+  --color-text: #1a1c1d;
+  --color-text-muted: #454934;
+  --color-text-faint: #6b6f57;
 
-  /* Brand — OKLCH equivalentes a navy #1e3575 + teal #0D9488 */
-  --color-primary: oklch(31% 0.12 265);
-  --color-primary-deep: oklch(20% 0.1 265);
-  --color-primary-light: oklch(40% 0.13 265);
-  --color-primary-soft: oklch(96% 0.02 265);
-  --color-primary-accent: oklch(56% 0.12 185);
-  --color-accent: oklch(56% 0.12 185);
-  --color-accent-soft: oklch(94% 0.04 185);
+  /* Brand — lima #ccff00 (acento/CTA: fondo + texto oscuro, nunca como texto) */
+  --color-primary: #ccff00;
+  --color-primary-deep: #b2e000;
+  --color-primary-light: #d9ff4d;
+  --color-primary-soft: #f4ffcc;
+  --color-primary-accent: #ccff00;
+  --color-accent: #ccff00;
+  --color-accent-soft: #f4ffcc;
 
   /* Domain accents (invariantes — no cambian con tema) */
   --color-training: oklch(60% 0.118 185); /* teal-600 (~#0d9488) */
@@ -39,7 +39,7 @@
   --color-bussines-soft: oklch(94% 0.03 280); /* violet-100 (~#ede9fe) */
 
   /* Semantic (invariantes) */
-  --color-danger: oklch(58% 0.245 27); /* red-600 (~#dc2626) */
+  --color-danger: #e23c3e; /* v2 danger */
   --color-warn: oklch(77% 0.188 70); /* amber-500 (~#f59e0b) */
   --color-success: oklch(63% 0.194 149); /* green-600 (~#16a34a) */
   --color-info: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
@@ -55,8 +55,8 @@
   --color-sport-climbing: oklch(70% 0.14 182); /* teal-500 (~#14b8a6) */
 
   /* Typography */
-  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-display: var(--font-display-src), "Montserrat", system-ui, sans-serif;
+  --font-body: var(--font-body-src), "Hanken Grotesk", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   --display-weight: 700;

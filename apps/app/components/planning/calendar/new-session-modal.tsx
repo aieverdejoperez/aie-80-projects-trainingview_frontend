@@ -630,7 +630,7 @@ function BrowseStep({
                   pathname: ROUTES.app.planning.activities(),
                   query: { date: dateForCatalog, from: 'calendar' },
                 }}
-                className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[color:var(--color-primary)] transition outline-none hover:bg-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+                className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] transition outline-none hover:bg-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
               >
                 <LayoutGrid size={11} strokeWidth={2.25} />
                 Ver todas las actividades
@@ -691,7 +691,7 @@ function BrowseStep({
                   className={cn(
                     'rounded-md px-2.5 py-1.5 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                     active
-                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                       : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
                   )}
                 >
@@ -745,7 +745,7 @@ function BrowseStep({
       <footer className="border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-6 py-3">
         <button
           type="button"
-          className="flex w-full items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-semibold text-[color:var(--color-primary)] transition hover:bg-[color:var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+          className="flex w-full items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-semibold text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
         >
           Ver biblioteca completa
           <ArrowRight size={13} strokeWidth={2} />
@@ -865,7 +865,7 @@ function LibraryRow({
             {item.metaShort}
           </span>
         </div>
-        <span className="flex shrink-0 items-center gap-1 pr-1 text-xs font-semibold text-[color:var(--color-primary)] transition group-hover:gap-1.5">
+        <span className="flex shrink-0 items-center gap-1 pr-1 text-xs font-semibold text-[color:var(--color-text-strong)] transition group-hover:gap-1.5">
           Añadir
           <ArrowRight size={12} strokeWidth={2.25} />
         </span>
@@ -994,7 +994,7 @@ function FormStep({
                   className={cn(
                     'flex-1 rounded-sm px-1 py-1 font-mono text-2xs font-semibold transition outline-none',
                     zone === z
-                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                       : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
                     'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                   )}

@@ -299,7 +299,7 @@ export function LoginForm() {
         />
         <Link
           href={ROUTES.auth.recovery()}
-          className="text-sm font-medium text-[color:var(--color-primary)] hover:underline"
+          className="text-sm font-medium text-[color:var(--color-text-strong)] hover:underline"
         >
           ¿Has olvidado tu contraseña?
         </Link>

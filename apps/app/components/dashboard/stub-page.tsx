@@ -26,7 +26,7 @@ export function StubPage({
         <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
           Sección en desarrollo
         </span>
-        <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
+        <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
           {frameId}
         </span>
         <span className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-0.5 font-mono text-2xs text-[color:var(--color-text-muted)]">
@@ -47,7 +47,7 @@ export function StubPage({
       )}
 
       <div className="mt-10 flex items-center gap-4 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <Icon name={icon} size={20} />
         </span>
         <div className="min-w-0 flex-1">

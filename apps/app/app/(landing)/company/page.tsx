@@ -21,10 +21,10 @@ export default function EmpresaPage() {
           className="flex h-[360px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20"
           data-component-id="CMP-R001.C015-LND-EmpresaHero"
         >
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
             Sobre nosotros
           </span>
-          <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+          <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
             Construimos la plataforma deportiva que siempre quisimos usar.
           </h1>
           <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
@@ -35,7 +35,7 @@ export default function EmpresaPage() {
 
         <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-20">
           <blockquote className="flex w-[880px] flex-col gap-4">
-            <p className="font-[family-name:var(--font-display)] text-3xl font-bold leading-snug text-[var(--color-primary)]">
+            <p className="font-[family-name:var(--font-display)] text-3xl font-bold leading-snug text-[color:var(--color-text-strong)]">
               «El deportista actual vive fragmentado entre apps que no se hablan. Una para
               registrar, otra para planificar, un Excel del entrenador, un WhatsApp del equipo.
               Decidimos eliminar esa fragmentación.»
@@ -51,7 +51,7 @@ export default function EmpresaPage() {
             <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
               Tres pilares
             </span>
-            <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
+            <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
               Nuestra arquitectura de valor
             </h2>
           </header>
@@ -65,7 +65,9 @@ export default function EmpresaPage() {
                 <span className="text-5xl" aria-hidden="true">
                   {p.emoji}
                 </span>
-                <h3 className="text-xl font-bold text-[var(--color-primary)]">{p.title}</h3>
+                <h3 className="text-xl font-bold text-[color:var(--color-text-strong)]">
+                  {p.title}
+                </h3>
                 <p className="text-base leading-normal text-[var(--color-text)]">{p.body}</p>
               </article>
             ))}
@@ -77,7 +79,7 @@ export default function EmpresaPage() {
             <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
               Equipo
             </span>
-            <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
+            <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
               Quién está detrás
             </h2>
           </header>
@@ -94,7 +96,9 @@ export default function EmpresaPage() {
                 >
                   {m.initials}
                 </span>
-                <h3 className="text-md font-bold text-[var(--color-primary)]">{m.name}</h3>
+                <h3 className="text-md font-bold text-[color:var(--color-text-strong)]">
+                  {m.name}
+                </h3>
                 <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
                   {m.role}
                 </p>
@@ -105,7 +109,7 @@ export default function EmpresaPage() {
         </section>
 
         <section className="flex flex-col items-center gap-5 bg-[var(--color-bg)] px-20 py-20">
-          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
+          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
             ¿Quieres unirte al equipo?
           </h2>
           <div className="flex items-center gap-3">
@@ -117,7 +121,7 @@ export default function EmpresaPage() {
             </Link>
             <Link
               href={ROUTES.landing.contact()}
-              className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-md font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Contacta
             </Link>

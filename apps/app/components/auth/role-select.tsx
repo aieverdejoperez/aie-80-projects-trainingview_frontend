@@ -92,7 +92,7 @@ export function RoleSelect() {
         ¿Ya tienes cuenta?{' '}
         <Link
           href={ROUTES.auth.login()}
-          className="font-semibold text-[color:var(--color-primary)]"
+          className="font-semibold text-[color:var(--color-text-strong)]"
         >
           Inicia sesión
         </Link>

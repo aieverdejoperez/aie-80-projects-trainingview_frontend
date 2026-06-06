@@ -89,7 +89,7 @@ export function CookieBanner() {
             🍪
           </span>
           <div className="flex flex-1 flex-col gap-0.5">
-            <p className="text-base font-bold text-[var(--color-primary)]">
+            <p className="text-base font-bold text-[color:var(--color-text-strong)]">
               Usamos solo cookies esenciales
             </p>
             <p className="text-xs text-[var(--color-text)]">
@@ -114,13 +114,13 @@ export function CookieBanner() {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Personalizar
             </button>
             <Link
               href={ROUTES.landing.legal.cookies()}
-              className="flex h-[40px] w-[120px] items-center justify-center rounded-[var(--radius-md)] text-sm font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] w-[120px] items-center justify-center rounded-[var(--radius-md)] text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Más info →
             </Link>
@@ -178,7 +178,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
           <div className="flex flex-col gap-1">
             <h2
               id="cookie-modal-title"
-              className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]"
+              className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]"
             >
               Personaliza tus cookies
             </h2>
@@ -208,7 +208,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
               >
                 <div className="flex flex-1 flex-col gap-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-[var(--color-primary)]">
+                    <span className="text-base font-bold text-[color:var(--color-text-strong)]">
                       {cat.title}
                     </span>
                     <span
@@ -237,7 +237,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
         <div className="mt-6 flex items-center justify-between">
           <Link
             href={ROUTES.landing.legal.cookies()}
-            className="text-xs font-semibold text-[var(--color-primary)] hover:underline"
+            className="text-xs font-semibold text-[color:var(--color-text-strong)] hover:underline"
           >
             Política cookies →
           </Link>

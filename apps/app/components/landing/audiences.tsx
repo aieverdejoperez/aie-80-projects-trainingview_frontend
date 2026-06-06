@@ -39,7 +39,7 @@ export function Audiences() {
       data-figma-node="8458:164"
     >
       <header className="flex w-[880px] flex-col items-center gap-3">
-        <h2 className="text-4xl font-bold text-[var(--color-primary)]">
+        <h2 className="text-4xl font-bold text-[color:var(--color-text-strong)]">
           Hecho para cada actor del ecosistema
         </h2>
         <p className="h-[24px] w-[880px] text-center text-md text-[var(--color-text)]">
@@ -59,7 +59,7 @@ export function Audiences() {
             >
               {a.icon}
             </span>
-            <h3 className="text-2xl font-bold text-[var(--color-primary)]">{a.title}</h3>
+            <h3 className="text-2xl font-bold text-[color:var(--color-text-strong)]">{a.title}</h3>
             <p className="h-[84px] w-[346px] text-base leading-normal text-[var(--color-text)]">
               {a.desc}
             </p>

@@ -52,7 +52,7 @@ export function LocaleSwitcher() {
                 {active && (
                   <Check
                     size={14}
-                    className="text-[color:var(--color-primary)]"
+                    className="text-[color:var(--color-text-strong)]"
                     aria-hidden="true"
                   />
                 )}

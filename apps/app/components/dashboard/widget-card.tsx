@@ -29,7 +29,7 @@ export function WidgetCard({
     >
       <header className="flex items-center gap-3 border-b border-[color:var(--color-border-soft)] px-5 py-4">
         {icon && (
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
             <Icon name={icon} size={15} />
           </span>
         )}

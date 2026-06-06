@@ -41,7 +41,7 @@ export function SessionTabPlaceholder({
         }}
         aria-hidden
       />
-      <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+      <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
         {icon}
       </div>
       <h3 className="relative mt-4 text-lg font-semibold tracking-tight text-[color:var(--color-text-strong)]">

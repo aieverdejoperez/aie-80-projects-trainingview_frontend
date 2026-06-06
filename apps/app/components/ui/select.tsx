@@ -75,7 +75,7 @@ export const SelectItem = forwardRef<
       ref={ref}
       className={cn(
         'relative flex w-full cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 pl-8 pr-2 text-sm outline-none',
-        'focus:bg-[color:var(--color-primary-soft)] focus:text-[color:var(--color-primary)]',
+        'focus:bg-[color:var(--color-primary-soft)] focus:text-[color:var(--color-text-strong)]',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
       )}
@@ -83,7 +83,7 @@ export const SelectItem = forwardRef<
     >
       <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <Check className="h-3.5 w-3.5 text-[color:var(--color-primary)]" />
+          <Check className="h-3.5 w-3.5 text-[color:var(--color-text-strong)]" />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

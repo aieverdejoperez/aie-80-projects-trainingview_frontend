@@ -92,7 +92,7 @@ export function MetricsPanel() {
             <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
               Training Load
             </span>
-            <span className="font-mono text-xs font-semibold text-[color:var(--color-primary)]">
+            <span className="font-mono text-xs font-semibold text-[color:var(--color-text-strong)]">
               {totalTss} TSS
             </span>
           </header>

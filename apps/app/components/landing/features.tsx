@@ -48,7 +48,7 @@ export function Features() {
         <span className="inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-3 py-1 text-2xs font-bold text-[var(--color-primary-deep)]">
           PLATAFORMA COMPLETA
         </span>
-        <h2 className="w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[var(--color-primary)]">
+        <h2 className="w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[color:var(--color-text-strong)]">
           Todo lo que necesitas para entrenar mejor
         </h2>
         <p className="w-[720px] text-center text-md leading-[26px] text-[var(--color-text)]">
@@ -72,7 +72,9 @@ export function Features() {
                 >
                   {f.icon}
                 </span>
-                <h3 className="text-xl font-bold text-[var(--color-primary)]">{f.title}</h3>
+                <h3 className="text-xl font-bold text-[color:var(--color-text-strong)]">
+                  {f.title}
+                </h3>
                 <p className="h-[72px] w-[346px] text-base leading-normal text-[var(--color-text)]">
                   {f.desc}
                 </p>

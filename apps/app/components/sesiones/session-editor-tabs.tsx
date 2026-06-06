@@ -58,7 +58,7 @@ export function SessionEditorTabs() {
               className={cn(
                 'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-3 py-2.5 text-xs font-semibold uppercase tracking-wider outline-none transition-colors',
                 isActive
-                  ? 'text-[color:var(--color-primary)]'
+                  ? 'text-[color:var(--color-text-strong)]'
                   : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]/50',
                 'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1',
               )}

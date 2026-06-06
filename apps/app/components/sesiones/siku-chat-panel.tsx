@@ -168,7 +168,7 @@ export function SikuChatPanel() {
                     key={p}
                     type="button"
                     onClick={() => send(p)}
-                    className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-xs text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]"
+                    className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-xs text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)]"
                   >
                     {p}
                   </button>
@@ -192,7 +192,7 @@ export function SikuChatPanel() {
             {attachments.map((a, idx) => (
               <li
                 key={`${a}-${idx}`}
-                className="flex items-center gap-1 rounded-full bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-2xs text-[color:var(--color-primary)]"
+                className="flex items-center gap-1 rounded-full bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-2xs text-[color:var(--color-text-strong)]"
               >
                 <Paperclip className="h-3 w-3" aria-hidden />
                 {a}
@@ -213,7 +213,7 @@ export function SikuChatPanel() {
             type="button"
             onClick={() => setAttachments((s) => [...s, `archivo-${s.length + 1}.pdf`])}
             aria-label="Adjuntar archivo"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)] active:scale-[0.94]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)] active:scale-[0.94]"
           >
             <Paperclip className="h-4 w-4" aria-hidden />
           </button>

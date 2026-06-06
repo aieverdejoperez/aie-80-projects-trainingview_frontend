@@ -51,58 +51,54 @@ export interface SsoCallbackViewProps {
   texts: SsoCallbackTexts;
 }
 
-const headingV2ClassName =
-  'font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]';
+const headingClassName =
+  'font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]';
 
-const bodyV2ClassName =
-  'font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]';
+const bodyClassName =
+  'font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]';
 
-const buttonV2PrimaryClassName = [
+const buttonPrimaryClassName = [
   'inline-flex items-center justify-center gap-2',
   'h-auto',
-  'rounded-[var(--brand-v2-radius-pill)]',
-  'bg-[var(--brand-v2-color-primary)]',
-  'text-[var(--brand-v2-color-text-primary)]',
-  'px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
-  'font-[family-name:var(--brand-v2-font-family-body)]',
-  'font-[number:var(--brand-v2-text-button-label-weight)]',
-  'text-[length:var(--brand-v2-text-button-label-size)]',
+  'rounded-[var(--radius-pill)]',
+  'bg-[var(--color-primary)]',
+  'text-[var(--color-text-strong)]',
+  'px-[var(--space-button-px)] py-[var(--space-button-py)]',
+  'font-[family-name:var(--font-body)]',
+  'font-[number:var(--text-button-label-weight)]',
+  'text-[length:var(--text-button-label-size)]',
   'uppercase tracking-wide',
   'shadow-none',
-  'hover:bg-[var(--brand-v2-color-primary)] hover:opacity-95',
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-v2-color-primary)]',
+  'hover:bg-[var(--color-primary)] hover:opacity-95',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
 ].join(' ');
 
 const cardWrapperClassName =
-  'flex min-h-screen flex-col items-center justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)]';
+  'flex min-h-screen flex-col items-center justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)]';
 
 export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewProps) {
   if (phase.kind === 'verifying' || phase.kind === 'logged_in_redirect') {
     return (
-      <div
-        className={cardWrapperClassName}
-        data-brand="v2"
-        data-page-id="PAGE-R002.C010-sso-verify"
-      >
+      <div className={cardWrapperClassName} data-page-id="PAGE-R002.C010-sso-verify">
         <div
-          className="flex w-full max-w-md flex-col items-center gap-[var(--brand-v2-space-form-stack)] text-center"
+          className="flex w-full max-w-md flex-col items-center gap-[var(--space-form-stack)] text-center"
           data-component-id="CMP-R002.C010-AUTH-SsoVerifyCard"
         >
           <span
-            className="flex h-14 w-14 items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)]"
+            className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-primary)]"
             aria-hidden="true"
           >
             <Loader2
               size={26}
-              className="animate-spin text-[var(--brand-v2-color-text-primary)]"
+              className="animate-spin text-[var(--color-text-strong)]"
               aria-hidden="true"
             />
           </span>
-          <div className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
-            <h1 className={headingV2ClassName}>
+          <div className="flex flex-col gap-[var(--space-title-gap)]">
+            <h1 className={headingClassName}>
               {interpolateProvider(texts.verifyingTitle, providerName)}
             </h1>
-            <p className={bodyV2ClassName}>{texts.verifyingSubtitle}</p>
+            <p className={bodyClassName}>{texts.verifyingSubtitle}</p>
           </div>
         </div>
       </div>
@@ -112,47 +108,39 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
   if (phase.kind === 'no_account') {
     const { profile, registerHref } = phase;
     return (
-      <div
-        className={cardWrapperClassName}
-        data-brand="v2"
-        data-page-id="PAGE-R002.C010-sso-noaccount"
-      >
+      <div className={cardWrapperClassName} data-page-id="PAGE-R002.C010-sso-noaccount">
         <div
-          className="flex w-full max-w-md flex-col gap-[var(--brand-v2-space-form-stack)]"
+          className="flex w-full max-w-md flex-col gap-[var(--space-form-stack)]"
           data-component-id="CMP-R002.C010-AUTH-SsoNoAccountCard"
         >
-          <div className="flex flex-col items-center gap-[var(--brand-v2-space-title-gap)] text-center">
+          <div className="flex flex-col items-center gap-[var(--space-title-gap)] text-center">
             <span
-              className="flex h-14 w-14 items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)]"
+              className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)]"
               aria-hidden="true"
             >
-              <UserPlus
-                size={24}
-                className="text-[var(--brand-v2-color-text-primary)]"
-                aria-hidden="true"
-              />
+              <UserPlus size={24} className="text-[var(--color-text-strong)]" aria-hidden="true" />
             </span>
-            <h1 className={headingV2ClassName}>{texts.noAccountTitle}</h1>
-            <p className={bodyV2ClassName}>
+            <h1 className={headingClassName}>{texts.noAccountTitle}</h1>
+            <p className={bodyClassName}>
               {interpolateProvider(texts.noAccountBody, providerName)}
             </p>
           </div>
 
           <div
-            className="flex items-center gap-[var(--brand-v2-space-checkbox-row)] rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]"
+            className="flex items-center gap-[var(--space-checkbox-row)] rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)] px-[var(--space-input-px)] py-[var(--space-input-py)]"
             data-component-id="CMP-R002.C010-AUTH-ProviderChip"
           >
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-page)]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface)]"
               aria-hidden="true"
             >
               <ProviderIcon provider={profile.provider} />
             </span>
             <div className="flex min-w-0 flex-col">
-              <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
+              <span className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]">
                 {interpolateProvider(texts.noAccountEmailLabel, providerName)}
               </span>
-              <span className="truncate font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-value-size)] font-semibold text-[var(--brand-v2-color-text-primary)]">
+              <span className="truncate font-[family-name:var(--font-body)] text-[length:var(--text-input-value-size)] font-semibold text-[var(--color-text-strong)]">
                 {profile.email}
               </span>
             </div>
@@ -160,7 +148,7 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
 
           <Link
             href={registerHref}
-            className={cn('w-full', buttonV2PrimaryClassName)}
+            className={cn('w-full', buttonPrimaryClassName)}
             data-component-id="CMP-R002.C010-AUTH-CreateAccountCTA"
           >
             {interpolateProvider(texts.noAccountCreateCta, providerName)}
@@ -169,7 +157,7 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
 
           <Link
             href={ROUTES.auth.login()}
-            className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
+            className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)] underline-offset-4 hover:text-[var(--color-text-strong)] hover:underline"
             data-component-id="CMP-R002.C010-AUTH-NoAccountBackLink"
           >
             {texts.noAccountBack}
@@ -180,28 +168,24 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
   }
 
   return (
-    <div className={cardWrapperClassName} data-brand="v2" data-page-id="PAGE-R002.C010-sso-error">
+    <div className={cardWrapperClassName} data-page-id="PAGE-R002.C010-sso-error">
       <div
-        className="flex w-full max-w-md flex-col items-center gap-[var(--brand-v2-space-form-stack)] text-center"
+        className="flex w-full max-w-md flex-col items-center gap-[var(--space-form-stack)] text-center"
         data-component-id="CMP-R002.C010-AUTH-SsoErrorCard"
       >
         <span
-          className="flex h-14 w-14 items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-danger-bg)]"
+          className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-danger-soft)]"
           aria-hidden="true"
         >
-          <ShieldAlert
-            size={26}
-            className="text-[var(--brand-v2-color-danger)]"
-            aria-hidden="true"
-          />
+          <ShieldAlert size={26} className="text-[var(--color-danger)]" aria-hidden="true" />
         </span>
-        <div className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
-          <h1 className={headingV2ClassName}>{texts.errorTitle}</h1>
-          <p className={bodyV2ClassName}>{phase.reasonText}</p>
+        <div className="flex flex-col gap-[var(--space-title-gap)]">
+          <h1 className={headingClassName}>{texts.errorTitle}</h1>
+          <p className={bodyClassName}>{phase.reasonText}</p>
         </div>
         <Link
           href={ROUTES.auth.login()}
-          className={buttonV2PrimaryClassName}
+          className={buttonPrimaryClassName}
           data-component-id="CMP-R002.C010-AUTH-SsoErrorBackButton"
         >
           {texts.backToLogin}

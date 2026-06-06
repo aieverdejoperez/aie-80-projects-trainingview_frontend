@@ -31,7 +31,7 @@ export function PricingTabsBar({ active, onChange }: PricingTabsBarProps) {
             className={`flex h-[36px] flex-1 items-center justify-center rounded-xl text-sm font-semibold transition-colors duration-150 ease-out ${
               isActive
                 ? 'bg-[var(--color-primary)] text-white'
-                : 'bg-transparent text-[var(--color-text)] hover:text-[var(--color-primary)]'
+                : 'bg-transparent text-[var(--color-text)] hover:text-[color:var(--color-text-strong)]'
             } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40`}
           >
             {SEGMENT_LABELS[seg]}

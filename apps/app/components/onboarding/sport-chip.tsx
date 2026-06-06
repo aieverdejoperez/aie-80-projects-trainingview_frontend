@@ -47,7 +47,7 @@ export function SportChip({
           className={cn(
             'flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition',
             selected
-              ? 'text-[color:var(--color-primary)]'
+              ? 'text-[color:var(--color-text-strong)]'
               : 'text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',
           )}
           style={{
@@ -87,7 +87,7 @@ export function SportChip({
             <button
               type="button"
               onClick={onMakePrimary}
-              className="rounded-[var(--radius-sm)] px-2 py-1 text-2xs font-medium text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              className="rounded-[var(--radius-sm)] px-2 py-1 text-2xs font-medium text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
               aria-label={`Marcar ${label} como principal`}
             >
               Hacer principal

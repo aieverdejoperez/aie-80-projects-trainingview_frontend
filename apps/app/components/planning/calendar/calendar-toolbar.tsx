@@ -180,7 +180,7 @@ export function CalendarToolbarRow() {
               className={cn(
                 'flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                 filterCount > 0
-                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)] hover:text-white'
+                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-primary)] hover:text-white'
                   : 'bg-[color:var(--color-surface-muted)]/60 text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
               )}
             >
@@ -202,7 +202,7 @@ export function CalendarToolbarRow() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-2xs font-medium text-[color:var(--color-primary)] hover:underline"
+                  className="text-2xs font-medium text-[color:var(--color-text-strong)] hover:underline"
                 >
                   Limpiar
                 </button>
@@ -306,7 +306,7 @@ export function CalendarFiltersBar() {
       <button
         type="button"
         onClick={resetFilters}
-        className="ml-auto text-2xs font-medium text-[color:var(--color-primary)] transition hover:underline focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+        className="ml-auto text-2xs font-medium text-[color:var(--color-text-strong)] transition hover:underline focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
       >
         Limpiar todos
       </button>

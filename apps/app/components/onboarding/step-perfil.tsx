@@ -285,7 +285,7 @@ export function StepPerfil() {
                     'rounded-[var(--radius-md)] border px-3 py-2 text-xs font-semibold transition',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                     active
-                      ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                      ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                       : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)]/55 hover:bg-[color:var(--color-primary-soft)]/45',
                   )}
                 >
@@ -339,7 +339,7 @@ export function StepPerfil() {
           >
             <Loader2
               size={14}
-              className="animate-spin text-[color:var(--color-primary)]"
+              className="animate-spin text-[color:var(--color-text-strong)]"
               aria-hidden="true"
             />
             Validando datos…
@@ -363,7 +363,7 @@ function Field({ label, helper, error, required, children }: FieldProps) {
     <label className="flex flex-col gap-1.5 text-xs">
       <span className="font-semibold text-[color:var(--color-text-strong)]">
         {label}
-        {required && <span className="ml-0.5 text-[color:var(--color-primary)]">*</span>}
+        {required && <span className="ml-0.5 text-[color:var(--color-text-strong)]">*</span>}
       </span>
       {children}
       {(helper || error) && (

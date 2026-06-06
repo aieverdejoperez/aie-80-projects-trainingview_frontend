@@ -30,7 +30,7 @@ export function Testimonials() {
       data-component-id="CMP-R001.C001-LND-Testimonials"
       data-figma-node="8458:193"
     >
-      <h2 className="text-4xl font-bold text-[var(--color-primary)]">
+      <h2 className="text-4xl font-bold text-[color:var(--color-text-strong)]">
         Lo que dicen los pioneros de la beta
       </h2>
 
@@ -55,7 +55,9 @@ export function Testimonials() {
                 aria-hidden="true"
               />
               <span className="flex flex-col">
-                <span className="text-sm font-bold text-[var(--color-primary)]">{q.author}</span>
+                <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
+                  {q.author}
+                </span>
                 <span className="text-xs text-[var(--color-text-muted)]">{q.role}</span>
               </span>
             </figcaption>

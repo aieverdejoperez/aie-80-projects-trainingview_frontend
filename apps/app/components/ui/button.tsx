@@ -17,7 +17,7 @@ const buttonVariants = cva(
         ghost:
           'bg-transparent text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
         danger: 'bg-[color:var(--color-danger)] text-white hover:brightness-95',
-        link: 'bg-transparent text-[color:var(--color-primary)] hover:underline p-0 h-auto',
+        link: 'bg-transparent text-[color:var(--color-text-strong)] hover:underline p-0 h-auto',
       },
       size: {
         sm: 'h-9 px-3 text-sm',

@@ -39,12 +39,12 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
       )}
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-xl font-semibold text-[var(--color-primary)]">{plan.name}</h3>
+        <h3 className="text-xl font-semibold text-[color:var(--color-text-strong)]">{plan.name}</h3>
         <p className="text-base leading-[18px] text-[var(--color-text-muted)]">{plan.tagline}</p>
       </div>
 
       <div className="mt-6 flex items-baseline gap-1.5">
-        <span className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none text-[var(--color-primary)]">
+        <span className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none text-[color:var(--color-text-strong)]">
           {price}
         </span>
         <span className="text-sm text-[var(--color-text-muted)]">{suffix}</span>
@@ -55,7 +55,7 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
         className={`mt-6 flex h-[48px] items-center justify-center rounded-[var(--radius-md)] px-6 text-md font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
           featured
             ? 'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-deep)]'
-            : 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5'
+            : 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[var(--color-primary)]/5'
         }`}
       >
         {plan.ctaLabel}

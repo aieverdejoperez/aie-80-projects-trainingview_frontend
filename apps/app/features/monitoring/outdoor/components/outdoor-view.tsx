@@ -33,7 +33,7 @@ export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Monitoring
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
             R018
           </span>
         </div>
@@ -98,7 +98,7 @@ export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
           {live.metrics.gps ? (
             <Card>
               <CardBody className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
                   <Icon name="outdoor" size={18} />
                 </span>
                 <span className="font-mono text-xs text-[color:var(--color-text-muted)]">

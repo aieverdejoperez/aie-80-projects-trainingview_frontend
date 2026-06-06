@@ -183,7 +183,7 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
                 className={cn(
                   'rounded-md border px-2 py-1.5 text-xs font-medium transition outline-none',
                   session.status === s
-                    ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                    ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                     : 'border-[color:var(--color-border-soft)] text-[color:var(--color-text)] hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)]',
                   'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                 )}
@@ -204,7 +204,7 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
               session.source === 'siku' &&
                 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent)]',
               session.source === 'coach' &&
-                'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]',
+                'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]',
               session.source === 'plan' &&
                 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)] border border-[color:var(--color-border)]',
               session.source === 'manual' &&

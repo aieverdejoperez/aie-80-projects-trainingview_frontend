@@ -129,10 +129,10 @@ function FeaturesHero() {
       data-component-id="CMP-R001.C003-LND-FeaturesHero"
       data-figma-node="8458:557"
     >
-      <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
+      <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
         Producto · 8 deportes · 1 plataforma
       </span>
-      <h1 className="max-w-[24ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+      <h1 className="max-w-[24ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
         Una plataforma única para todo tu flujo deportivo.
       </h1>
       <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
@@ -150,7 +150,7 @@ function FeaturesCta() {
       data-component-id="CMP-R001.C003-LND-FeaturesCTA"
       data-figma-node="8458:723"
     >
-      <h2 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+      <h2 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
         Pruébalo. 14 días Pro gratis.
       </h2>
       <p className="text-md text-[var(--color-text)]">Sin tarjeta. Cancela cuando quieras.</p>

@@ -171,7 +171,7 @@ function PageHeader({
       className="flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 shadow-[var(--shadow-sm)]"
     >
       <div className="flex items-center gap-2">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="flex flex-col">
@@ -194,7 +194,7 @@ function PageHeader({
           className={cn(
             'inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors duration-150',
             compare
-              ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+              ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
               : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
           )}
         >
@@ -257,14 +257,14 @@ function SportPicker({
                     className={cn(
                       'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs font-medium transition-colors',
                       isActive
-                        ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                        ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                         : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
                     )}
                   >
                     {entry && <SportIcon sport={entry.slug} />}
                     <span className="capitalize">{labelForSport(s)}</span>
                     {isActive && (
-                      <CheckCircle2 className="ml-auto h-3.5 w-3.5 text-[color:var(--color-primary)]" />
+                      <CheckCircle2 className="ml-auto h-3.5 w-3.5 text-[color:var(--color-text-strong)]" />
                     )}
                   </button>
                 </li>
@@ -296,7 +296,7 @@ function PeriodPicker({
             className={cn(
               'h-8 rounded-sm px-2.5 text-xs font-medium transition-colors',
               isActive
-                ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                 : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
             )}
           >
@@ -330,7 +330,7 @@ function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => 
             className={cn(
               'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider outline-none transition-colors',
               isActive
-                ? 'text-[color:var(--color-primary)]'
+                ? 'text-[color:var(--color-text-strong)]'
                 : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]/40 hover:text-[color:var(--color-text)]',
             )}
           >
@@ -1023,7 +1023,7 @@ function EvolutionChartCard({ sport }: { sport: SportSlug }) {
               className={cn(
                 'rounded-sm px-2.5 py-1 text-xs font-medium transition-colors',
                 isActive
-                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                   : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)]',
               )}
             >
@@ -1169,7 +1169,7 @@ function PRWidget({
           key={e.id}
           className="group flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2 transition-colors hover:bg-[color:var(--color-surface-muted)]/60"
         >
-          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
             <Award className="h-3.5 w-3.5" />
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
@@ -1240,7 +1240,7 @@ function IntensityProfileHeader({
       className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-4 shadow-[var(--shadow-sm)]"
     >
       <div className="flex flex-wrap items-center gap-3">
-        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <HeartPulse className="h-4 w-4" />
         </span>
 
@@ -1284,7 +1284,7 @@ function IntensityProfileHeader({
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
                     isActive
-                      ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                      ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                       : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
                   )}
                 >
@@ -1368,14 +1368,14 @@ function ProfileDropdown({
                       <CheckCircle2
                         className={cn(
                           'h-3.5 w-3.5 shrink-0',
-                          isActive ? 'text-[color:var(--color-primary)]' : 'text-transparent',
+                          isActive ? 'text-[color:var(--color-text-strong)]' : 'text-transparent',
                         )}
                       />
                       <span
                         className={cn(
                           'flex-1 text-xs font-semibold',
                           isActive
-                            ? 'text-[color:var(--color-primary)]'
+                            ? 'text-[color:var(--color-text-strong)]'
                             : 'text-[color:var(--color-text-strong)]',
                         )}
                       >
@@ -1399,7 +1399,7 @@ function ProfileDropdown({
             <li className="mt-1 border-t border-[color:var(--color-border-soft)] pt-1">
               <button
                 type="button"
-                className="flex w-full items-center gap-1.5 rounded-sm px-2.5 py-2 text-left text-xs font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary-soft)]"
+                className="flex w-full items-center gap-1.5 rounded-sm px-2.5 py-2 text-left text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-primary-soft)]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Nuevo perfil de intensidad
@@ -1828,7 +1828,7 @@ function TestRow({
 }) {
   return (
     <li className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2">
-      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
         <Icon className="h-3.5 w-3.5" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -1895,7 +1895,7 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
   return (
     <li className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]">
       <div className="flex items-start gap-2">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <Flag className="h-4 w-4" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -1951,7 +1951,7 @@ function ChallengeCard({
       <span className="text-2xs text-[color:var(--color-text-muted)]">{period}</span>
       <button
         type="button"
-        className="mt-auto self-start rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-text-on-primary,white)]"
+        className="mt-auto self-start rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-text-on-primary,white)]"
       >
         Suscribirme
       </button>

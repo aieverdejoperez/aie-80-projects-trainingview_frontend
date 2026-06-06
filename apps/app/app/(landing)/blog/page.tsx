@@ -22,10 +22,10 @@ export default function BlogHubPage() {
       <TopBar />
       <main>
         <section className="flex h-[300px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
             Blog
           </span>
-          <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+          <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
             Conocimiento deportivo aplicado
           </h1>
           <p className="max-w-[80ch] text-center text-md text-[var(--color-text)]">
@@ -82,7 +82,7 @@ export default function BlogHubPage() {
               <span className="text-xs font-semibold text-[var(--color-training)]">
                 {FEATURED_POST.categoryLabel} · {FEATURED_POST.readMin} min lectura
               </span>
-              <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[var(--color-primary)]">
+              <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[color:var(--color-text-strong)]">
                 {FEATURED_POST.title}
               </h2>
               <p className="text-base leading-normal text-[var(--color-text)]">
@@ -91,7 +91,7 @@ export default function BlogHubPage() {
               <p className="text-xs text-[var(--color-text-muted)]">
                 {FEATURED_POST.author} · {FEATURED_POST.date}
               </p>
-              <span className="mt-auto text-base font-semibold text-[var(--color-primary)]">
+              <span className="mt-auto text-base font-semibold text-[color:var(--color-text-strong)]">
                 Leer artículo →
               </span>
             </div>
@@ -99,7 +99,7 @@ export default function BlogHubPage() {
         </section>
 
         <section className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20">
-          <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
+          <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
             Últimos artículos
           </h2>
           <div className="grid grid-cols-3 gap-6">
@@ -117,7 +117,7 @@ export default function BlogHubPage() {
                   <span className="text-xs text-[var(--color-text-faint)]">Cover</span>
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-4">
-                  <h3 className="text-lg font-bold leading-tight text-[var(--color-primary)]">
+                  <h3 className="text-lg font-bold leading-tight text-[color:var(--color-text-strong)]">
                     {p.title}
                   </h3>
                   <p className="text-xs text-[var(--color-text-muted)]">

@@ -18,7 +18,7 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Dashboard
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
             R07
           </span>
         </div>
@@ -58,7 +58,7 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
                 className="col-span-2"
               >
                 <div className="flex items-center gap-4 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[color:var(--color-surface)] text-[color:var(--color-primary)]">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)]">
                     <Icon name="perf" size={22} />
                   </span>
                   <div className="min-w-0 flex-1">

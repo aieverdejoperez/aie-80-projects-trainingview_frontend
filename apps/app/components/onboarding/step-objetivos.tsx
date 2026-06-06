@@ -156,7 +156,7 @@ export function StepObjetivos() {
         data-figma-frame="R004.C042"
       >
         <div className="mb-2 flex items-start gap-2">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-primary)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
             {t.objetivos.target_event_eyebrow}
           </span>
         </div>
@@ -173,7 +173,7 @@ export function StepObjetivos() {
             <button
               type="button"
               onClick={() => setShowEventForm(true)}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-3 text-xs font-semibold text-[color:var(--color-primary)] transition hover:bg-[color:var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-3 text-xs font-semibold text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
             >
               <Plus size={13} aria-hidden="true" />
               {t.objetivos.target_event_cta_add}
@@ -188,7 +188,7 @@ export function StepObjetivos() {
               >
                 <CalendarDays
                   size={15}
-                  className="text-[color:var(--color-primary)]"
+                  className="text-[color:var(--color-text-strong)]"
                   aria-hidden="true"
                 />
               </span>
@@ -206,7 +206,7 @@ export function StepObjetivos() {
               <button
                 type="button"
                 onClick={() => setShowEventForm(true)}
-                className="rounded-[var(--radius-sm)] px-2 py-1 text-xs font-medium text-[color:var(--color-primary)] hover:underline"
+                className="rounded-[var(--radius-sm)] px-2 py-1 text-xs font-medium text-[color:var(--color-text-strong)] hover:underline"
               >
                 Editar
               </button>

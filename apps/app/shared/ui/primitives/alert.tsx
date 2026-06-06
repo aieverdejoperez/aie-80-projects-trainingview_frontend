@@ -2,6 +2,18 @@
 //
 // Spec: shared/design/DESIGN.md §2. Token-clean (zero hex literales).
 // `role="alert"` por defecto para que SR anuncie cambios urgentes.
+//
+// Branding v2 (2026-06): fondos tintados suaves + texto/borde legibles, sistema
+// PLANO (sin sombras). Solo tokens var(--*). La API (tone/title/
+// children/className) se mantiene; las pantallas NO se tocan.
+// NOTA sobre tokens disponibles en v2:
+//   - danger → tokens dedicados danger-bg + danger-text.
+//   - warn   → warning-bg (no hay token de texto warn) → texto onyx (text-primary),
+//              legible sobre el amarillo pálido.
+//   - success/info → v2 no tiene tokens dedicados; se usa surface-muted como
+//              fondo neutro + texto onyx (legible sobre fondo claro), con el
+//              borde como acento (lima para success/info — coherente con
+//              Pill/AccentLine; danger para danger).
 
 import { AlertTriangle, CheckCircle2, Info, type LucideIcon, XCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -17,11 +29,14 @@ export interface AlertProps {
   className?: string;
 }
 
-const TONE_TOKEN: Record<AlertTone, string> = {
-  danger: '--color-danger',
-  warn: '--color-warn',
-  success: '--color-success',
-  info: '--color-primary',
+// Clases por tono: fondo + texto + borde, todo con tokens v2 (cero hex/inline).
+const TONE_CLASS: Record<AlertTone, string> = {
+  danger:
+    'bg-[var(--color-danger-soft)] text-[var(--color-danger-strong)] border-[var(--color-danger)]',
+  warn: 'bg-[var(--color-warning-soft)] text-[var(--color-text-strong)] border-[var(--color-border-checkbox)]',
+  success:
+    'bg-[var(--color-surface-muted)] text-[var(--color-text-strong)] border-[var(--color-primary)]',
+  info: 'bg-[var(--color-surface-muted)] text-[var(--color-text-strong)] border-[var(--color-border-soft)]',
 };
 
 const TONE_ICON: Record<AlertTone, LucideIcon> = {
@@ -32,20 +47,16 @@ const TONE_ICON: Record<AlertTone, LucideIcon> = {
 };
 
 export function Alert({ tone = 'info', title, children, className }: AlertProps) {
-  const token = TONE_TOKEN[tone];
   const Icon = TONE_ICON[tone];
   return (
     <div
       role="alert"
       className={cn(
-        'flex items-start gap-3 rounded-[var(--radius-md)] border px-3.5 py-3 text-sm leading-snug',
+        'flex items-start gap-3 rounded-md border px-3.5 py-3 text-sm leading-snug',
+        'font-[family-name:var(--font-body)]',
+        TONE_CLASS[tone],
         className,
       )}
-      style={{
-        background: `color-mix(in oklch, var(${token}) 12%, transparent)`,
-        borderColor: `var(${token})`,
-        color: `var(${token})`,
-      }}
     >
       <Icon size={18} className="mt-0.5 shrink-0" />
       <div className="flex flex-col gap-0.5">

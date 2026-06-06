@@ -26,20 +26,25 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
         >
           <div className="flex w-[1280px] flex-col gap-4">
             <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-text-muted)]">
-              <Link href="/" className="hover:text-[var(--color-primary)]">
+              <Link href="/" className="hover:text-[color:var(--color-text-strong)]">
                 Empresa
               </Link>
               <span aria-hidden="true"> › </span>
-              <Link href={ROUTES.landing.careers()} className="hover:text-[var(--color-primary)]">
+              <Link
+                href={ROUTES.landing.careers()}
+                className="hover:text-[color:var(--color-text-strong)]"
+              >
                 Carreras
               </Link>
               <span aria-hidden="true"> › </span>
-              <span className="font-semibold text-[var(--color-primary)]">{job.title}</span>
+              <span className="font-semibold text-[color:var(--color-text-strong)]">
+                {job.title}
+              </span>
             </nav>
             <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
               {job.areaLabel} · {job.locationLabel}
             </span>
-            <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+            <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
               {job.title}
             </h1>
             <div className="flex items-center gap-4 text-sm text-[var(--color-text)]">
@@ -55,7 +60,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
           <div className="flex w-[1280px] gap-16">
             <article className="flex w-[800px] flex-col gap-10">
               <div className="flex flex-col gap-3">
-                <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-primary)]">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-text-strong)]">
                   Sobre el rol
                 </h2>
                 <p className="text-md leading-relaxed text-[var(--color-text)]">
@@ -72,7 +77,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
               className="sticky top-[88px] flex h-fit w-[416px] flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
               data-component-id="CMP-LND-JobApplyForm"
             >
-              <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
+              <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
                 Aplica al rol
               </h3>
               <p className="text-sm text-[var(--color-text-muted)]">
@@ -99,7 +104,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
 function Section({ title, items }: { title: string; items: string[] }) {
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-primary)]">
+      <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-text-strong)]">
         {title}
       </h2>
       <ul className="flex flex-col gap-2.5">

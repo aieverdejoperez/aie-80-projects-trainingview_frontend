@@ -106,12 +106,12 @@ function PillItem({ selected, onSelect, primary, secondary, badge }: PillItemPro
         'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-sm outline-none',
         'transition-colors',
         selected
-          ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+          ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
           : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
-        'focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)]',
+        'focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)]',
       )}
     >
-      <span className="flex h-4 w-4 items-center justify-center text-[color:var(--color-primary)]">
+      <span className="flex h-4 w-4 items-center justify-center text-[color:var(--color-text-strong)]">
         {selected && <Check className="h-3.5 w-3.5" />}
       </span>
       <span className="flex flex-1 flex-col">
@@ -121,7 +121,7 @@ function PillItem({ selected, onSelect, primary, secondary, badge }: PillItemPro
         )}
       </span>
       {badge && (
-        <span className="rounded-full bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-primary)]">
+        <span className="rounded-full bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-strong)]">
           {badge}
         </span>
       )}
@@ -148,10 +148,10 @@ function ActionIcon({ label, onClick, highlight, spinning, children }: ActionIco
         'group/act relative flex h-7 w-7 items-center justify-center rounded-full outline-none',
         'text-[color:var(--color-text-muted)] transition-[transform,background-color,color,box-shadow] duration-150',
         'hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
-        'focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)]',
+        'focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)]',
         'active:scale-[0.94]',
         highlight &&
-          'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)] shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--color-primary)_30%,transparent)] hover:bg-[color:var(--color-primary-soft)]',
+          'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)] shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--color-primary)_30%,transparent)] hover:bg-[color:var(--color-primary-soft)]',
       )}
     >
       <span className={cn('inline-flex', spinning && 'animate-spin')}>{children}</span>

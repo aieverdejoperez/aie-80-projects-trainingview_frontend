@@ -64,7 +64,7 @@ export function MarketplaceView({
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Marketplace
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
             R042
           </span>
         </div>
@@ -219,7 +219,7 @@ function ProductName({ name, interactive = false }: { name: string; interactive?
       weight="semibold"
       tone="strong"
       className={
-        interactive ? 'line-clamp-2 hover:text-[color:var(--color-primary)]' : 'line-clamp-2'
+        interactive ? 'line-clamp-2 hover:text-[color:var(--color-text-strong)]' : 'line-clamp-2'
       }
     >
       {name}

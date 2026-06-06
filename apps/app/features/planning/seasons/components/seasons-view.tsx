@@ -164,7 +164,7 @@ export function SeasonsView(props: SeasonsViewProps) {
                     className="group inline-flex h-11 w-full items-center justify-start gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-left text-sm text-[color:var(--color-text)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
                     aria-label="Rango de fechas de la temporada"
                   >
-                    <CalendarIcon className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-colors group-data-[state=open]:text-[color:var(--color-primary)]" />
+                    <CalendarIcon className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-colors group-data-[state=open]:text-[color:var(--color-text-strong)]" />
                     <span className="truncate tabular-nums">
                       {format(startDate, 'dd/MM/yyyy', { locale: es })}
                       <span className="mx-1 text-[color:var(--color-text-faint)]">→</span>
@@ -414,7 +414,7 @@ function PlanningSelector({
                   <Check
                     className={cn(
                       'h-3.5 w-3.5 shrink-0',
-                      isActive ? 'text-[color:var(--color-primary)]' : 'text-transparent',
+                      isActive ? 'text-[color:var(--color-text-strong)]' : 'text-transparent',
                     )}
                     aria-hidden
                   />

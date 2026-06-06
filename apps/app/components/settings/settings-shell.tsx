@@ -45,7 +45,7 @@ function SettingsSidebar({ pathname }: { pathname: string }) {
                   className={cn(
                     'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition',
                     active
-                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                       : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface)]',
                   )}
                   data-component-id={`CMP-R24-NAV-${item.id}`}

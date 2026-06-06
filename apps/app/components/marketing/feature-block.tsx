@@ -34,10 +34,10 @@ export function FeatureBlock({
         className={`flex w-full max-w-[1280px] mx-auto items-center gap-20 ${isVisualLeft ? 'flex-row-reverse' : ''}`}
       >
         <div className="flex h-[360px] w-[520px] flex-col gap-7">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
             {eyebrow}
           </span>
-          <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-tight text-[var(--color-primary)]">
+          <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-tight text-[color:var(--color-text-strong)]">
             {title}
           </h2>
           <p className="text-md leading-normal text-[var(--color-text)]">{body}</p>

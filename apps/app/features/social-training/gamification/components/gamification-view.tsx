@@ -29,7 +29,7 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Social Training
           </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
+          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
             R027
           </span>
         </div>
@@ -57,7 +57,7 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
           <Card>
             <CardBody className="gap-3">
               <div className="flex items-center gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
                   <Icon name="zap" size={20} />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -90,7 +90,7 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Card>
               <CardBody className="flex items-center gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
                   <Icon name="trending" size={20} />
                 </span>
                 <div className="min-w-0">
@@ -105,7 +105,7 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
             </Card>
             <Card>
               <CardBody className="flex items-center gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
                   <Icon name="trophy" size={20} />
                 </span>
                 <div className="min-w-0">
@@ -142,7 +142,7 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
                         <span
                           className={
                             earned
-                              ? 'flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                              ? 'flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                               : 'flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)]'
                           }
                         >

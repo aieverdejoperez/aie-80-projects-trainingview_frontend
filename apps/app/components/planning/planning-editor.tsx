@@ -147,7 +147,7 @@ export function PlanningEditor() {
         )}
       >
         <PanelDragHandle />
-        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <Layers className="h-3.5 w-3.5" />
         </span>
         <h3 className="text-sm font-semibold leading-none text-[color:var(--color-text-strong)]">
@@ -406,7 +406,7 @@ export function PlanningEditor() {
               className="tv-fade-up border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-5"
             >
               <div className="mb-4 flex items-center gap-1.5 text-xs">
-                <Target className="h-3.5 w-3.5 text-[color:var(--color-primary)]" />
+                <Target className="h-3.5 w-3.5 text-[color:var(--color-text-strong)]" />
                 <span className="font-semibold text-[color:var(--color-text-strong)]">
                   {selectedMacro.name}
                 </span>

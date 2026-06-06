@@ -39,8 +39,10 @@ export default function ContactPage() {
                     {c.icon}
                   </span>
                   <span className="flex flex-1 flex-col gap-1">
-                    <span className="text-sm font-bold text-[var(--color-primary)]">{c.title}</span>
-                    <span className="text-sm text-[var(--color-primary)]">{c.email}</span>
+                    <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
+                      {c.title}
+                    </span>
+                    <span className="text-sm text-[color:var(--color-text-strong)]">{c.email}</span>
                     <span className="text-2xs text-[var(--color-text-muted)]">{c.helper}</span>
                   </span>
                 </a>
@@ -61,10 +63,10 @@ function ContactHero() {
       data-component-id="CMP-R001.C005-LND-ContactHero"
       data-figma-node="8460:18"
     >
-      <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
+      <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
         Contacto
       </span>
-      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
+      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
         Estamos aquí para ayudarte
       </h1>
       <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">

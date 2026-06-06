@@ -62,7 +62,7 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
             <div className="flex flex-col gap-1">
               <h2
                 id="addon-modal-title"
-                className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]"
+                className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]"
               >
                 {addon.name}
               </h2>
@@ -85,7 +85,7 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
 
         <div className="mt-5 flex items-center justify-between rounded-[var(--radius-lg)] bg-[var(--color-bg)] p-5">
           <div className="flex items-baseline gap-1.5">
-            <span className="font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
+            <span className="font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
               +€{addon.pricePerMonth}
             </span>
             <span className="text-xs text-[var(--color-text-muted)]">/mes sobre tu plan base</span>

@@ -29,7 +29,7 @@ export function PricingMonthlyAnnualToggle({
         className={`flex h-[40px] w-[160px] items-center justify-center rounded-xl text-base font-semibold transition-colors duration-150 ease-out ${
           interval === 'monthly'
             ? 'bg-[var(--color-primary)] text-white'
-            : 'text-[var(--color-text)] hover:text-[var(--color-primary)]'
+            : 'text-[var(--color-text)] hover:text-[color:var(--color-text-strong)]'
         } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40`}
       >
         Mensual
@@ -42,7 +42,7 @@ export function PricingMonthlyAnnualToggle({
         className={`flex h-[40px] w-[180px] items-center justify-center gap-2 rounded-xl text-base font-semibold transition-colors duration-150 ease-out ${
           interval === 'annual'
             ? 'bg-[var(--color-primary)] text-white'
-            : 'text-[var(--color-text)] hover:text-[var(--color-primary)]'
+            : 'text-[var(--color-text)] hover:text-[color:var(--color-text-strong)]'
         } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40`}
       >
         Anual

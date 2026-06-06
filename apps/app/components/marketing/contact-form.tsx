@@ -85,7 +85,7 @@ export function ContactForm() {
         <span className="flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[var(--color-training)]/15 text-2xl text-[var(--color-training)]">
           ✓
         </span>
-        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
+        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
           Mensaje enviado
         </h2>
         <p className="text-base leading-normal text-[var(--color-text)]">
@@ -99,7 +99,7 @@ export function ContactForm() {
             setErrors({});
             setStatus('idle');
           }}
-          className="mt-2 inline-flex w-fit text-sm font-semibold text-[var(--color-primary)] underline-offset-2 hover:underline"
+          className="mt-2 inline-flex w-fit text-sm font-semibold text-[color:var(--color-text-strong)] underline-offset-2 hover:underline"
         >
           Enviar otro mensaje
         </button>
@@ -115,7 +115,7 @@ export function ContactForm() {
       data-component-id="CMP-R001.C005-LND-ContactForm"
       data-figma-node="8460:22"
     >
-      <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
+      <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
         Envíanos un mensaje
       </h2>
 
@@ -212,7 +212,7 @@ export function ContactForm() {
           Acepto la{' '}
           <Link
             href={ROUTES.landing.legal.privacy()}
-            className="text-[var(--color-primary)] underline underline-offset-2 hover:text-[var(--color-primary-deep)]"
+            className="text-[color:var(--color-text-strong)] underline underline-offset-2 hover:text-[var(--color-primary-deep)]"
           >
             política de privacidad
           </Link>{' '}
@@ -262,7 +262,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-semibold text-[var(--color-primary)]">
+      <label htmlFor={id} className="text-xs font-semibold text-[color:var(--color-text-strong)]">
         {label}
         {required && <span className="ml-1 text-[var(--color-danger)]">*</span>}
       </label>

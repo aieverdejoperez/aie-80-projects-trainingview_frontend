@@ -84,7 +84,7 @@ export function LibraryView({
               <Card className="h-full">
                 <CardBody className="gap-3">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-primary)]">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
                       <Icon name="library" size={20} />
                     </span>
                     <div className="min-w-0 flex-1">

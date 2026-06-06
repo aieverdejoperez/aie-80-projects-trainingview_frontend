@@ -14,7 +14,9 @@ export function PricingFAQ() {
       data-component-id="CMP-R001.C002-PricingFAQ"
       data-figma-node="8458:469"
     >
-      <h2 className="text-3xl font-bold text-[var(--color-primary)]">Preguntas frecuentes</h2>
+      <h2 className="text-3xl font-bold text-[color:var(--color-text-strong)]">
+        Preguntas frecuentes
+      </h2>
       <ul className="flex w-full flex-col gap-3">
         {PRICING_FAQ.map((item) => {
           const isOpen = openId === item.id;
@@ -28,11 +30,11 @@ export function PricingFAQ() {
                 onClick={() => setOpenId(isOpen ? null : item.id)}
                 aria-expanded={isOpen}
                 aria-controls={`${item.id}-panel`}
-                className="flex h-[72px] w-full items-center justify-between px-6 text-left text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+                className="flex h-[72px] w-full items-center justify-between px-6 text-left text-md font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
               >
                 {item.question}
                 <span
-                  className="text-lg text-[var(--color-primary)] transition-transform duration-200 ease-out"
+                  className="text-lg text-[color:var(--color-text-strong)] transition-transform duration-200 ease-out"
                   style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0)' }}
                   aria-hidden="true"
                 >
