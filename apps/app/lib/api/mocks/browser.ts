@@ -8,6 +8,7 @@ import { authHandlers } from '@/features/auth/api/mocks';
 import { onboardingHandlers } from '@/features/onboarding/api/mocks';
 import { performanceHandlers } from '@/features/performance/api/mocks';
 import { planningHandlers } from '@/features/planning/mocks';
+import { sikuHandlers } from '@/features/siku/api/mocks';
 import { userProfileHandlers } from '@/features/user-profile/api/mocks';
 import { type SetupWorker, setupWorker } from 'msw/browser';
 
@@ -17,6 +18,7 @@ const APP_HANDLERS = [
   ...accountHandlers,
   ...planningHandlers,
   ...performanceHandlers,
+  ...sikuHandlers,
   ...userProfileHandlers,
 ];
 

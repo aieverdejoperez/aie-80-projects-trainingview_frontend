@@ -6,6 +6,7 @@
 // el backend no expone esta ruta; el contrato + mock son la spec ejecutable.
 // El request es el `SessionDraftSchema` (ya `.strict()` en `_shared.ts`).
 
+import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
 import { SessionDraftSchema } from './_shared';
@@ -20,3 +21,13 @@ export const SaveSessionResponseSchema = z
   })
   .strict();
 export type SaveSessionResponse = z.infer<typeof SaveSessionResponseSchema>;
+
+/**
+ * POST sessions/save — persiste un draft de sesión completo.
+ * Valida el draft out-bound (SessionDraftSchema) y parsea la respuesta strict.
+ */
+export async function postSaveSession(body: SaveSessionRequest): Promise<SaveSessionResponse> {
+  const parsed = SaveSessionRequestSchema.parse(body);
+  const response = await apiClient.post('sessions/save', { json: parsed }).json();
+  return SaveSessionResponseSchema.parse(response);
+}
