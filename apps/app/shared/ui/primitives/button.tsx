@@ -26,34 +26,46 @@ const buttonStyles = cva(
   // Base — applies to every variant. Token references only.
   [
     'relative inline-flex select-none items-center justify-center gap-2',
-    'whitespace-nowrap font-medium',
-    'rounded-md',
+    'whitespace-nowrap',
+    // Branding v2: tipografía Hanken + pill universal + foco neón lima.
+    'font-[family-name:var(--brand-v2-font-family-body)] font-semibold',
+    'rounded-[var(--brand-v2-radius-pill)]',
     'transition-[background-color,border-color,color,box-shadow,transform]',
     'duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
     'focus-visible:outline-2 focus-visible:outline-offset-2',
-    'focus-visible:outline-[var(--color-primary)]',
+    'focus-visible:outline-[var(--brand-v2-color-primary)]',
     'disabled:cursor-not-allowed disabled:opacity-60',
     'active:scale-[0.98] motion-reduce:active:scale-100',
   ],
   {
     variants: {
       variant: {
+        // CTA v2: fondo lima + texto oscuro (el lima es acento de fondo, nunca texto),
+        // uppercase, plano. Ver app/branding-v2-tokens.css + auth-v2-styles.ts.
         primary: [
-          'bg-[var(--color-primary)] text-white',
-          'shadow-[var(--shadow-cta)]',
-          'hover:bg-[var(--color-primary-deep)]',
-          'active:shadow-none',
+          'bg-[var(--brand-v2-color-primary)] text-[var(--brand-v2-color-text-primary)]',
+          'uppercase tracking-wide',
+          'shadow-none',
+          'hover:opacity-95',
         ],
         secondary: [
-          'bg-[var(--color-surface)] text-[var(--color-text)]',
-          'border border-[var(--color-border)]',
-          'hover:bg-[var(--color-surface-muted)]',
+          'bg-[var(--brand-v2-color-surface-muted)] text-[var(--brand-v2-color-text-primary)]',
+          'uppercase tracking-wide',
+          'hover:opacity-90',
         ],
-        ghost: ['bg-transparent text-[var(--color-text)]', 'hover:bg-[var(--color-surface-muted)]'],
-        danger: ['bg-[var(--color-danger)] text-white', 'hover:opacity-90'],
+        ghost: [
+          'bg-transparent text-[var(--brand-v2-color-text-primary)]',
+          'hover:bg-[var(--brand-v2-color-surface-muted)]',
+        ],
+        danger: [
+          'bg-[var(--brand-v2-color-danger)] text-white',
+          'uppercase tracking-wide',
+          'hover:opacity-90',
+        ],
+        // Link legible: texto oscuro subrayado (NO lima — sería ilegible).
         link: [
-          'bg-transparent text-[var(--color-primary)] underline-offset-4',
-          'hover:underline',
+          'bg-transparent text-[var(--brand-v2-color-text-primary)] underline underline-offset-4',
+          'hover:opacity-80',
           'active:scale-100', // links do not press
         ],
       },
