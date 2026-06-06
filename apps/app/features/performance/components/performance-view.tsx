@@ -139,7 +139,7 @@ function PerformanceApiSyncHint({
   return (
     <div className="flex justify-center pt-1 pb-3">
       <span
-        className="font-mono text-3xs uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+        className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"
         title="Estado del endpoint GET performance/summary (MSW en dev)"
       >
         {label}
@@ -175,7 +175,7 @@ function PageHeader({
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="flex flex-col">
-          <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
             R016 · Performance
           </span>
           <span className="text-base font-semibold leading-tight text-[color:var(--color-text-strong)]">
@@ -294,7 +294,7 @@ function PeriodPicker({
             type="button"
             onClick={() => onChange(p.id)}
             className={cn(
-              'h-8 rounded-[4px] px-2.5 text-xs font-medium transition-colors',
+              'h-8 rounded-sm px-2.5 text-xs font-medium transition-colors',
               isActive
                 ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
                 : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
@@ -328,7 +328,7 @@ function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => 
             type="button"
             onClick={() => onTabChange(t.id)}
             className={cn(
-              'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] outline-none transition-colors',
+              'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider outline-none transition-colors',
               isActive
                 ? 'text-[color:var(--color-primary)]'
                 : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]/40 hover:text-[color:var(--color-text)]',
@@ -479,7 +479,7 @@ function KPIBand({
             key={kpi.label}
             className="group flex flex-col gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 transition-shadow duration-150 hover:shadow-[var(--shadow-md)]"
           >
-            <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+            <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
               {kpi.label}
             </span>
             <div className="flex items-baseline gap-1">
@@ -732,7 +732,7 @@ function ACWRGauge({ value, color }: { value: number; color: string }) {
       <span className="font-[family-name:var(--font-display)] text-xl font-bold leading-none text-[color:var(--color-text-strong)]">
         {value.toFixed(2)}
       </span>
-      <span className="text-2xs uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs uppercase tracking-widest text-[color:var(--color-text-muted)]">
         ACWR
       </span>
     </div>
@@ -858,7 +858,7 @@ function SemiGauge({ label, pct, accent }: { label: string; pct: number; accent:
       <span className="font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[color:var(--color-text-strong)]">
         {pct}%
       </span>
-      <span className="text-2xs uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs uppercase tracking-widest text-[color:var(--color-text-muted)]">
         {label}
       </span>
     </div>
@@ -872,7 +872,7 @@ function Stat({
 }: { label: string; value: number | string; accent?: 'success' | 'danger' }) {
   return (
     <li className="flex flex-col gap-0.5 rounded-sm border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2">
-      <span className="text-2xs uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs uppercase tracking-wider text-[color:var(--color-text-muted)]">
         {label}
       </span>
       <span
@@ -1245,7 +1245,7 @@ function IntensityProfileHeader({
         </span>
 
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
             Perfil de intensidad activo
           </span>
           <div className="flex items-center gap-2">
@@ -1269,7 +1269,7 @@ function IntensityProfileHeader({
       </div>
 
       <div className="flex items-center gap-2 border-t border-[color:var(--color-border-soft)] pt-3">
-        <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+        <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
           Deporte
         </span>
         <ul className="flex flex-wrap gap-1.5">
@@ -1346,7 +1346,7 @@ function ProfileDropdown({
           >
             <li
               role="presentation"
-              className="px-2.5 pt-1.5 pb-1 text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]"
+              className="px-2.5 pt-1.5 pb-1 text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]"
             >
               Perfiles de intensidad
             </li>
@@ -1500,7 +1500,7 @@ function ZonesTab({
                   key={f.key}
                   className="flex flex-col gap-0.5 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 p-2"
                 >
-                  <span className="text-2xs uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+                  <span className="text-2xs uppercase tracking-widest text-[color:var(--color-text-muted)]">
                     {f.label}
                   </span>
                   <div className="flex items-baseline gap-1">
@@ -1604,7 +1604,7 @@ function ZoneMatrixTable({
   return (
     <div className="flex flex-col gap-1.5">
       <div
-        className="grid items-end gap-0 border border-transparent px-2 pb-1 text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]"
+        className="grid items-end gap-0 border border-transparent px-2 pb-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
         style={{ gridTemplateColumns: gridTemplate }}
       >
         <span aria-hidden />
@@ -2026,7 +2026,7 @@ function StreakCard() {
           <Flame className="h-4 w-4" />
         </span>
         <div className="flex flex-col">
-          <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
             Racha actual
           </span>
           <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
@@ -2124,7 +2124,7 @@ function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEME
 function LeaderRow({ scope, rank, total }: { scope: string; rank: string; total: string }) {
   return (
     <div className="flex items-center gap-3 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-3 py-2">
-      <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
         {scope}
       </span>
       <span className="font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[color:var(--color-text-strong)]">

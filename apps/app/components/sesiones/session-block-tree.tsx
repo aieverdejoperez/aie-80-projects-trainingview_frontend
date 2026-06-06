@@ -225,7 +225,7 @@ function ZoneEditor({
   const baseCurrent = (current.match(/Z\d/) ?? [''])[0];
   return (
     <div className="flex flex-col gap-2">
-      <p className="px-1 text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+      <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
         Zona de intensidad
       </p>
       <div className="grid grid-cols-3 gap-1">
@@ -283,7 +283,7 @@ function NumberStepperEditor({
   };
   return (
     <div className="flex flex-col gap-2">
-      <p className="px-1 text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+      <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
         {label}
       </p>
       <div className="flex items-center gap-1">
@@ -340,7 +340,7 @@ function RestEditor({
   };
   return (
     <div className="flex flex-col gap-2">
-      <p className="px-1 text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+      <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
         Descanso
       </p>
       <div className="flex gap-1 rounded-md bg-[color:var(--color-surface-muted)] p-0.5">
@@ -350,7 +350,7 @@ function RestEditor({
             type="button"
             onClick={() => commit({ mode: m })}
             className={cn(
-              'flex-1 rounded-[5px] px-2 py-1 font-mono text-2xs font-semibold transition-colors',
+              'flex-1 rounded-sm px-2 py-1 font-mono text-2xs font-semibold transition-colors',
               mode === m
                 ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
                 : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
@@ -387,7 +387,7 @@ function PaceEditor({
   const [value, setValue] = useState(current);
   return (
     <div className="flex flex-col gap-2">
-      <p className="px-1 text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+      <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
         Ritmo objetivo
       </p>
       <input
@@ -527,7 +527,7 @@ function StyleChip({ name }: { name: string }) {
   const color = STYLE_HUE[name] ?? 'var(--color-text-muted)';
   return (
     <span
-      className="inline-flex h-5 items-center gap-1 rounded-md px-1.5 text-2xs font-semibold uppercase tracking-[0.04em]"
+      className="inline-flex h-5 items-center gap-1 rounded-md px-1.5 text-2xs font-semibold uppercase tracking-wider"
       style={{
         color,
         backgroundColor: `color-mix(in oklch, ${color} 14%, transparent)`,
@@ -550,7 +550,7 @@ function TypeBadge({ value }: { value: string }) {
           : 'oklch(54% 0.06 235)';
   return (
     <span
-      className="inline-flex h-5 items-center rounded-md px-1.5 text-2xs font-bold uppercase tracking-[0.06em]"
+      className="inline-flex h-5 items-center rounded-md px-1.5 text-2xs font-bold uppercase tracking-wider"
       style={{
         color: tone,
         backgroundColor: `color-mix(in oklch, ${tone} 12%, transparent)`,
@@ -580,7 +580,7 @@ function ZoneChip({ zone }: { zone: string }) {
 
 function MaterialChip({ name }: { name: string }) {
   return (
-    <span className="inline-flex h-5 items-center rounded-md bg-[color:var(--color-accent-soft)] px-1.5 text-2xs font-semibold uppercase tracking-[0.04em] text-[color:var(--color-accent)]">
+    <span className="inline-flex h-5 items-center rounded-md bg-[color:var(--color-accent-soft)] px-1.5 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-accent)]">
       {name}
     </span>
   );
@@ -816,7 +816,7 @@ function ExerciseRowCells({
         <div className="col-[2/-2] flex items-center gap-1.5 text-xs leading-snug">
           <Icon className="h-3.5 w-3.5 shrink-0 text-[color:var(--color-text-faint)]" aria-hidden />
           {serialIndex && <SerialIndexChip index={serialIndex.index} total={serialIndex.total} />}
-          <span className="text-2xs font-semibold uppercase tracking-[0.04em] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
             {node.prefix}:
           </span>
           {node.text && (
@@ -985,7 +985,7 @@ export function BlockHeaderRow({
     return (
       <div className="flex flex-1 items-center gap-1.5 text-xs text-[color:var(--color-text-strong)]">
         <Icon className="h-3.5 w-3.5 shrink-0 text-[color:var(--color-text-faint)]" aria-hidden />
-        <span className="text-2xs font-semibold uppercase tracking-[0.04em] text-[color:var(--color-text-muted)]">
+        <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
           {node.prefix}:
         </span>
         {node.text && <span className="font-mono text-xs">{node.text}</span>}

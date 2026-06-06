@@ -18,24 +18,24 @@ export default function EmpresaPage() {
       <TopBar />
       <main>
         <section
-          className="flex h-[360px] flex-col items-center justify-center gap-[16px] bg-[var(--color-bg)] px-[80px]"
+          className="flex h-[360px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20"
           data-component-id="CMP-R001.C015-LND-EmpresaHero"
         >
-          <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
             Sobre nosotros
           </span>
-          <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
+          <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
             Construimos la plataforma deportiva que siempre quisimos usar.
           </h1>
-          <p className="max-w-[80ch] text-center text-md leading-[1.55] text-[var(--color-text)]">
+          <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
             Somos VERDEJO PEREZ AIE. Una agrupación de profesionales del deporte y la tecnología que
             decidió arreglar la fragmentación del entrenamiento digital.
           </p>
         </section>
 
-        <section className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] py-[80px]">
-          <blockquote className="flex w-[880px] flex-col gap-[16px]">
-            <p className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.4] text-[var(--color-primary)]">
+        <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-20">
+          <blockquote className="flex w-[880px] flex-col gap-4">
+            <p className="font-[family-name:var(--font-display)] text-3xl font-bold leading-snug text-[var(--color-primary)]">
               «El deportista actual vive fragmentado entre apps que no se hablan. Una para
               registrar, otra para planificar, un Excel del entrenador, un WhatsApp del equipo.
               Decidimos eliminar esa fragmentación.»
@@ -46,46 +46,46 @@ export default function EmpresaPage() {
           </blockquote>
         </section>
 
-        <section className="flex flex-col items-center gap-[40px] bg-[var(--color-bg)] px-[80px] py-[80px]">
-          <header className="flex flex-col items-center gap-[12px]">
-            <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--color-training)]">
+        <section className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20">
+          <header className="flex flex-col items-center gap-3">
+            <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
               Tres pilares
             </span>
             <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
               Nuestra arquitectura de valor
             </h2>
           </header>
-          <div className="grid grid-cols-3 gap-[24px]">
+          <div className="grid grid-cols-3 gap-6">
             {PILLARS.map((p) => (
               <article
                 key={p.title}
-                className="flex h-[360px] w-[410px] flex-col gap-[16px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[32px]"
+                className="flex h-[360px] w-[410px] flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
                 data-component-id="CMP-LND-PillarCard"
               >
                 <span className="text-5xl" aria-hidden="true">
                   {p.emoji}
                 </span>
                 <h3 className="text-xl font-bold text-[var(--color-primary)]">{p.title}</h3>
-                <p className="text-base leading-[1.55] text-[var(--color-text)]">{p.body}</p>
+                <p className="text-base leading-normal text-[var(--color-text)]">{p.body}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="flex flex-col items-center gap-[40px] bg-[var(--color-surface)] px-[80px] py-[80px]">
-          <header className="flex flex-col items-center gap-[12px]">
-            <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--color-training)]">
+        <section className="flex flex-col items-center gap-10 bg-[var(--color-surface)] px-20 py-20">
+          <header className="flex flex-col items-center gap-3">
+            <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
               Equipo
             </span>
             <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
               Quién está detrás
             </h2>
           </header>
-          <div className="grid grid-cols-4 gap-[24px]">
+          <div className="grid grid-cols-4 gap-6">
             {TEAM.map((m) => (
               <article
                 key={m.initials}
-                className="flex w-[280px] flex-col items-center gap-[12px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px] text-center"
+                className="flex w-[280px] flex-col items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center"
                 data-component-id="CMP-LND-TeamCard"
               >
                 <span
@@ -95,20 +95,20 @@ export default function EmpresaPage() {
                   {m.initials}
                 </span>
                 <h3 className="text-md font-bold text-[var(--color-primary)]">{m.name}</h3>
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-training)]">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
                   {m.role}
                 </p>
-                <p className="text-sm leading-[1.5] text-[var(--color-text)]">{m.bio}</p>
+                <p className="text-sm leading-normal text-[var(--color-text)]">{m.bio}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="flex flex-col items-center gap-[20px] bg-[var(--color-bg)] px-[80px] py-[80px]">
+        <section className="flex flex-col items-center gap-5 bg-[var(--color-bg)] px-20 py-20">
           <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
             ¿Quieres unirte al equipo?
           </h2>
-          <div className="flex items-center gap-[12px]">
+          <div className="flex items-center gap-3">
             <Link
               href={ROUTES.landing.careers()}
               className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"

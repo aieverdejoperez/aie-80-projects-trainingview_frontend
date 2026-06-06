@@ -56,7 +56,7 @@ export function Header({
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <h1
-          className="whitespace-nowrap font-[family-name:var(--font-display)] text-lg font-bold leading-[22px] tracking-[-0.02em] text-[color:var(--color-text-strong)]"
+          className="whitespace-nowrap font-[family-name:var(--font-display)] text-lg font-bold leading-[22px] tracking-tight text-[color:var(--color-text-strong)]"
           style={{ textTransform: 'var(--display-transform)' as 'none' }}
         >
           {title}

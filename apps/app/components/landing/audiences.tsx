@@ -34,11 +34,11 @@ const AUDIENCES = [
 export function Audiences() {
   return (
     <section
-      className="flex h-[640px] flex-col items-center gap-[48px] bg-[var(--color-bg)] px-[80px] py-[120px]"
+      className="flex h-[640px] flex-col items-center gap-12 bg-[var(--color-bg)] px-20 py-[120px]"
       data-component-id="CMP-R001.C001-LND-Audiences"
       data-figma-node="8458:164"
     >
-      <header className="flex w-[880px] flex-col items-center gap-[12px]">
+      <header className="flex w-[880px] flex-col items-center gap-3">
         <h2 className="text-4xl font-bold text-[var(--color-primary)]">
           Hecho para cada actor del ecosistema
         </h2>
@@ -47,11 +47,11 @@ export function Audiences() {
         </p>
       </header>
 
-      <div className="flex h-[332px] w-[1280px] gap-[24px]">
+      <div className="flex h-[332px] w-[1280px] gap-6">
         {AUDIENCES.map((a) => (
           <article
             key={a.title}
-            className="flex h-[332px] w-[410px] flex-col gap-[16px] rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[32px]"
+            className="flex h-[332px] w-[410px] flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
           >
             <span
               className="flex h-[64px] w-[64px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-4xl text-white"
@@ -60,13 +60,13 @@ export function Audiences() {
               {a.icon}
             </span>
             <h3 className="text-2xl font-bold text-[var(--color-primary)]">{a.title}</h3>
-            <p className="h-[84px] w-[346px] text-base leading-[1.55] text-[var(--color-text)]">
+            <p className="h-[84px] w-[346px] text-base leading-normal text-[var(--color-text)]">
               {a.desc}
             </p>
             <div className="h-[8px] w-px" />
             <Link
               href={a.href}
-              className="flex h-[48px] w-[346px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[48px] w-[346px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               {a.cta}
             </Link>

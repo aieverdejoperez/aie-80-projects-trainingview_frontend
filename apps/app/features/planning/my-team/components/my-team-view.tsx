@@ -35,7 +35,7 @@ export function MyTeamView({ members, teamName, loading, error, onInvite }: MyTe
               size="xs"
               weight="semibold"
               tone="faint"
-              className="uppercase tracking-[0.14em]"
+              className="uppercase tracking-widest"
             >
               Planning
             </Text>

@@ -188,7 +188,7 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
         </span>
 
         {/* 3 líneas: distancia · tiempo · carga + indicadores */}
-        <div className="flex min-w-0 flex-1 flex-col justify-center leading-[1.15]">
+        <div className="flex min-w-0 flex-1 flex-col justify-center leading-tight">
           <span className="truncate text-2xs font-semibold tabular-nums text-[color:var(--color-text-strong)]">
             {primaryMetric ?? '—'}
           </span>

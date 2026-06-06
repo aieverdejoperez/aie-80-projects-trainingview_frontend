@@ -17,11 +17,11 @@ export default function CasosPage() {
     <div data-page-id="PAGE-R001.C021-casos-default" data-figma-frame="R001.C021">
       <TopBar />
       <main>
-        <section className="flex h-[360px] flex-col items-center justify-center gap-[16px] bg-[var(--color-bg)] px-[80px]">
-          <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+        <section className="flex h-[360px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
             Casos de éxito
           </span>
-          <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
+          <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
             Equipos reales, resultados reales.
           </h1>
           <p className="max-w-[80ch] text-center text-md text-[var(--color-text)]">
@@ -30,14 +30,14 @@ export default function CasosPage() {
         </section>
 
         <section
-          className="flex justify-center bg-[var(--color-surface)] px-[80px] py-[40px]"
+          className="flex justify-center bg-[var(--color-surface)] px-20 py-10"
           data-component-id="CMP-LND-StatsBar"
         >
-          <ul className="grid w-[1280px] grid-cols-4 gap-[24px]">
+          <ul className="grid w-[1280px] grid-cols-4 gap-6">
             {HERO_STATS.map((s) => (
               <li
                 key={s.label}
-                className="flex flex-col items-center gap-[6px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px]"
+                className="flex flex-col items-center gap-1.5 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
               >
                 <span className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none text-[var(--color-primary)]">
                   {s.value}
@@ -50,31 +50,31 @@ export default function CasosPage() {
           </ul>
         </section>
 
-        <section className="flex flex-col items-center gap-[40px] bg-[var(--color-bg)] px-[80px] py-[80px]">
+        <section className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20">
           {CASES.map((c) => (
             <article
               key={c.slug}
-              className="flex w-[1280px] gap-[48px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[48px]"
+              className="flex w-[1280px] gap-12 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-12"
               data-component-id="CMP-LND-CaseCard"
             >
-              <div className="flex w-[420px] flex-col gap-[24px]">
+              <div className="flex w-[420px] flex-col gap-6">
                 <span
                   className="flex h-[96px] w-[96px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-3xl font-bold text-white"
                   aria-hidden="true"
                 >
                   {c.initials}
                 </span>
-                <div className="flex flex-col gap-[6px]">
+                <div className="flex flex-col gap-1.5">
                   <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-primary)]">
                     {c.name}
                   </h2>
                   <p className="text-sm text-[var(--color-text-muted)]">{c.sport}</p>
                 </div>
                 <div
-                  className="flex flex-col gap-[6px] rounded-[var(--radius-lg)] bg-[var(--color-accent)]/30 p-[20px]"
+                  className="flex flex-col gap-1.5 rounded-[var(--radius-lg)] bg-[var(--color-accent)]/30 p-5"
                   data-component-id="CMP-LND-MetricBadge"
                 >
-                  <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--color-primary-deep)]">
+                  <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-primary-deep)]">
                     Resultado clave
                   </span>
                   <span className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none text-[var(--color-training)]">
@@ -83,22 +83,22 @@ export default function CasosPage() {
                   <span className="text-xs text-[var(--color-primary-deep)]">{c.metricLabel}</span>
                 </div>
               </div>
-              <div className="flex flex-1 flex-col gap-[24px]">
-                <blockquote className="text-md italic leading-[1.55] text-[var(--color-primary)]">
+              <div className="flex flex-1 flex-col gap-6">
+                <blockquote className="text-md italic leading-normal text-[var(--color-primary)]">
                   «{c.quote}»
                 </blockquote>
-                <div className="flex flex-col gap-[8px]">
-                  <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
+                <div className="flex flex-col gap-2">
+                  <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
                     Cómo lo usan
                   </span>
-                  <ul className="flex flex-col gap-[8px]">
+                  <ul className="flex flex-col gap-2">
                     {c.bullets.map((b) => (
                       <li
                         key={b}
-                        className="flex items-start gap-[10px] text-sm leading-[1.5] text-[var(--color-text)]"
+                        className="flex items-start gap-2.5 text-sm leading-normal text-[var(--color-text)]"
                       >
                         <span
-                          className="mt-[8px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-training)]"
+                          className="mt-2 h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-training)]"
                           aria-hidden="true"
                         />
                         <span>{b}</span>
@@ -111,7 +111,7 @@ export default function CasosPage() {
           ))}
         </section>
 
-        <section className="flex h-[280px] flex-col items-center justify-center gap-[16px] bg-[var(--color-surface)] px-[80px]">
+        <section className="flex h-[280px] flex-col items-center justify-center gap-4 bg-[var(--color-surface)] px-20">
           <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
             ¿Quieres ser el próximo caso de éxito?
           </h2>

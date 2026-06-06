@@ -15,7 +15,7 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
     <div data-page-id="PAGE-R07-home-default" data-figma-frame="R07">
       <header className="mb-8 flex flex-col gap-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Dashboard
           </span>
           <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
@@ -23,12 +23,12 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
           </span>
         </div>
         <h2
-          className="font-[family-name:var(--font-display)] text-6xl font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--color-text-strong)]"
+          className="font-[family-name:var(--font-display)] text-6xl font-normal leading-none tracking-tight text-[color:var(--color-text-strong)]"
           style={{ textTransform: 'var(--display-transform)' as 'none' }}
         >
           Bienvenido de nuevo, {greetingName}
         </h2>
-        <p className="max-w-[640px] text-md leading-[1.6] text-[color:var(--color-text-muted)]">
+        <p className="max-w-[640px] text-md leading-relaxed text-[color:var(--color-text-muted)]">
           Tu panel personal. Últimas métricas, sesiones planificadas y notificaciones del equipo.
         </p>
       </header>
@@ -72,14 +72,14 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
                         : ''}
                     </div>
                   </div>
-                  <span className="font-mono text-2xs uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+                  <span className="font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
                     {dashboard.nextSession.status === 'pending'
                       ? 'Pendiente'
                       : dashboard.nextSession.status}
                   </span>
                 </div>
                 {dashboard.nextSession.detail && (
-                  <p className="mt-4 text-xs leading-[1.5] text-[color:var(--color-text-muted)]">
+                  <p className="mt-4 text-xs leading-normal text-[color:var(--color-text-muted)]">
                     {dashboard.nextSession.detail}
                   </p>
                 )}

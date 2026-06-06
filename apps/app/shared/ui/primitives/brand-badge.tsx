@@ -15,7 +15,7 @@ import { cn } from '@/shared/utils/cn';
 const brandBadgeVariants = cva(
   // Caja base: 96x96, centrado, radius badge (48px = píldora completa para un cuadrado 96).
   // Tipografía display v2 (Montserrat) con letter-spacing tight definido en el token wordmark.
-  'inline-flex h-24 w-24 items-center justify-center font-display-v2 text-md font-extrabold leading-none tracking-[-0.05em] text-[var(--brand-v2-color-text-primary)]',
+  'inline-flex h-24 w-24 items-center justify-center font-display-v2 text-md font-extrabold leading-none tracking-tighter text-[var(--brand-v2-color-text-primary)]',
   {
     variants: {
       tone: {

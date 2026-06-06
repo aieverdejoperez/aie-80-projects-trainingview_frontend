@@ -559,7 +559,7 @@ function Column({
   return (
     <div className="flex flex-col border-b border-[color:var(--color-border)] last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0">
       <header className="flex h-11 items-center justify-between border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-4">
-        <span className="text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+        <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
           {title}
         </span>
         {headerAction}

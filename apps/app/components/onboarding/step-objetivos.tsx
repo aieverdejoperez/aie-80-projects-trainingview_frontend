@@ -103,10 +103,10 @@ export function StepObjetivos() {
       showSkipStep
     >
       <header className="mb-6 flex flex-col gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
           {t.objetivos.title}
         </h1>
-        <p className="text-base leading-[1.5] text-[color:var(--color-text-muted)]">
+        <p className="text-base leading-normal text-[color:var(--color-text-muted)]">
           {t.objetivos.subtitle}
         </p>
       </header>
@@ -138,7 +138,7 @@ export function StepObjetivos() {
               {t.objetivos.goal_options[g]}
               {recommended && !active && (
                 <span
-                  className="rounded-full px-1.5 py-0.5 text-3xs font-bold uppercase tracking-[0.12em]"
+                  className="rounded-full px-1.5 py-0.5 text-3xs font-bold uppercase tracking-widest"
                   style={{ background: 'var(--color-accent-soft)', color: 'var(--color-accent)' }}
                 >
                   ★ Sugerido
@@ -156,7 +156,7 @@ export function StepObjetivos() {
         data-figma-frame="R004.C042"
       >
         <div className="mb-2 flex items-start gap-2">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-primary)]">
             {t.objetivos.target_event_eyebrow}
           </span>
         </div>
@@ -166,7 +166,7 @@ export function StepObjetivos() {
               <h3 className="text-base font-semibold text-[color:var(--color-text-strong)]">
                 {t.objetivos.target_event_title}
               </h3>
-              <p className="text-xs leading-[1.45] text-[color:var(--color-text-muted)]">
+              <p className="text-xs leading-normal text-[color:var(--color-text-muted)]">
                 {t.objetivos.target_event_body}
               </p>
             </div>
@@ -253,7 +253,7 @@ export function StepObjetivos() {
           >
             <Sparkles size={12} className="text-white" />
           </span>
-          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">
             {t.objetivos.ai_chat_eyebrow}
           </span>
         </div>
@@ -276,7 +276,7 @@ export function StepObjetivos() {
           </button>
         </div>
         {aiResponse && (
-          <p className="mt-3 rounded-[var(--radius-md)] border border-[color:var(--color-accent)]/30 bg-[color:var(--color-surface)] px-3 py-2 text-xs leading-[1.5] text-[color:var(--color-text)]">
+          <p className="mt-3 rounded-[var(--radius-md)] border border-[color:var(--color-accent)]/30 bg-[color:var(--color-surface)] px-3 py-2 text-xs leading-normal text-[color:var(--color-text)]">
             <span className="font-semibold text-[color:var(--color-accent)]">SIKU: </span>
             {aiResponse}
           </p>

@@ -210,13 +210,13 @@ export function LoginSplit() {
 
           <div className="relative tv-hero-entrance">
             <Logo variant="horizontal" tone="inverse" size={48} className="mb-4" />
-            <p className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-white/65">
+            <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-white/65">
               {t.brand_panel.eyebrow}
             </p>
           </div>
 
           <div className="relative max-w-[576px] tv-fade-up tv-stagger-2">
-            <h2 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.05] tracking-[-0.02em] text-white">
+            <h2 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-tight text-white">
               {t.brand_panel.headline_a}
               <br />
               {t.brand_panel.headline_b}
@@ -262,7 +262,7 @@ export function LoginSplit() {
             data-figma-frame="R002.C001"
           >
             <div className="mb-6 flex flex-col gap-1">
-              <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+              <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-[color:var(--color-text-strong)]">
                 {t.card.title}
               </h1>
               <p className="text-base text-[color:var(--color-text-muted)]">{t.card.subtitle}</p>
@@ -337,7 +337,7 @@ export function LoginSplit() {
             {/* DIVIDER */}
             <div className="my-5 flex items-center gap-3">
               <span className="h-px flex-1 bg-[color:var(--color-border)]" aria-hidden="true" />
-              <span className="text-xs font-medium uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+              <span className="text-xs font-medium uppercase tracking-wider text-[color:var(--color-text-muted)]">
                 {t.card.divider}
               </span>
               <span className="h-px flex-1 bg-[color:var(--color-border)]" aria-hidden="true" />

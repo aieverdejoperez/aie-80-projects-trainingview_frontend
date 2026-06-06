@@ -53,14 +53,14 @@ export function MarketingView({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+            <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
               Negocio
             </span>
             <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
               R035
             </span>
           </div>
-          <h2 className="text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+          <h2 className="text-3xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
             Marketing
           </h2>
           <p className="text-base text-[color:var(--color-text-muted)]">
@@ -90,7 +90,7 @@ export function MarketingView({
                   <Text size="sm" tone="muted">
                     Compártelo: tus clientes lo usan para unirse y tú sumas referidos.
                   </Text>
-                  <span className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-1.5 font-mono text-base font-semibold tracking-[0.04em] text-[color:var(--color-text-strong)]">
+                  <span className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-1.5 font-mono text-base font-semibold tracking-wider text-[color:var(--color-text-strong)]">
                     {referralCode}
                   </span>
                 </div>
@@ -136,7 +136,7 @@ function CampaignCard({ campaign }: { campaign: MarketingCampaign }) {
 
         <dl className="mt-1 grid grid-cols-2 gap-3 border-t border-[color:var(--color-border)] pt-3">
           <div>
-            <dt className="text-2xs font-medium uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+            <dt className="text-2xs font-medium uppercase tracking-wider text-[color:var(--color-text-muted)]">
               Alcance
             </dt>
             <dd className="mt-0.5 text-lg font-semibold text-[color:var(--color-text-strong)]">
@@ -144,7 +144,7 @@ function CampaignCard({ campaign }: { campaign: MarketingCampaign }) {
             </dd>
           </div>
           <div>
-            <dt className="text-2xs font-medium uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+            <dt className="text-2xs font-medium uppercase tracking-wider text-[color:var(--color-text-muted)]">
               Conversiones
             </dt>
             <dd className="mt-0.5 text-lg font-semibold text-[color:var(--color-text-strong)]">

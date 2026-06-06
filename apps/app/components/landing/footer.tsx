@@ -53,18 +53,18 @@ const SOCIALS = [
 export function Footer() {
   return (
     <footer
-      className="flex h-[460px] flex-col bg-[var(--color-primary-deep)] px-[80px] pb-[32px] pt-[64px] text-white"
+      className="flex h-[460px] flex-col bg-[var(--color-primary-deep)] px-20 pb-8 pt-16 text-white"
       data-component-id="CMP-R001.C001-LND-Footer"
       data-figma-node="8458:228"
     >
-      <div className="flex h-[260px] w-[1280px] gap-[80px]">
-        <div className="flex h-[260px] w-[280px] flex-col gap-[16px]">
+      <div className="flex h-[260px] w-[1280px] gap-20">
+        <div className="flex h-[260px] w-[280px] flex-col gap-4">
           <Logo variant="horizontal" size={26} tone="inverse" />
           <p className="h-[80px] w-[280px] text-sm text-white/70">
             Tu entrenamiento deportivo, inteligente y conectado. Planifica, registra, analiza y
             conecta.
           </p>
-          <div className="flex items-start gap-[12px]">
+          <div className="flex items-start gap-3">
             {SOCIALS.map((s) => (
               <a
                 key={s.code}
@@ -84,7 +84,7 @@ export function Footer() {
           <nav
             key={col.title}
             aria-label={col.title}
-            className="flex h-[260px] w-[200px] flex-col gap-[14px]"
+            className="flex h-[260px] w-[200px] flex-col gap-3.5"
           >
             <p className="text-sm font-bold text-white">{col.title}</p>
             {col.links.map((l) => (
@@ -102,7 +102,7 @@ export function Footer() {
 
       <div className="h-px w-[1280px] bg-white/10" />
 
-      <div className="flex h-[40px] w-[1280px] items-center justify-between pt-[24px] text-xs">
+      <div className="flex h-[40px] w-[1280px] items-center justify-between pt-6 text-xs">
         <p className="text-white/60">
           © 2026 VERDEJO PEREZ AIE · CIF [TBD] · Todos los derechos reservados
         </p>

@@ -71,7 +71,7 @@ export function SportChip({
           </span>
           {isPrimary && (
             <span
-              className="font-mono text-2xs uppercase tracking-[0.14em]"
+              className="font-mono text-2xs uppercase tracking-widest"
               style={{ color: sport.cssVar }}
             >
               <Crown size={11} className="mr-1 inline-block" aria-hidden="true" />

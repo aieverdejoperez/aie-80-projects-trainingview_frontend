@@ -8,7 +8,7 @@ import { ROUTES } from '@/lib/routes/gen';
 export function FinalCta() {
   return (
     <section
-      className="flex h-[360px] flex-col items-center gap-[24px] bg-[var(--color-primary)] px-[80px] py-[96px] text-white"
+      className="flex h-[360px] flex-col items-center gap-6 bg-[var(--color-primary)] px-20 py-24 text-white"
       data-component-id="CMP-R001.C001-LND-FinalCTA"
       data-figma-node="8458:220"
     >
@@ -18,7 +18,7 @@ export function FinalCta() {
       <p className="h-[24px] w-[880px] text-center text-md text-white/80">
         Únete a la beta abierta. Sin tarjeta. Cancela cuando quieras.
       </p>
-      <div className="flex items-start gap-[12px]">
+      <div className="flex items-start gap-3">
         <Link
           href={ROUTES.auth.signUp()}
           className="flex h-[56px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-training)] text-md font-semibold text-white transition-[filter] duration-150 ease-out hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-training)]/60"

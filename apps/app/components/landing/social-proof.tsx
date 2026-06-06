@@ -7,7 +7,7 @@ const PARTNERS = ['GARMIN', 'STRAVA', 'APPLE HEALTH', 'ZWIFT', 'STRIPE', 'ELITEC
 export function SocialProof() {
   return (
     <section
-      className="flex h-[120px] flex-col items-center gap-[20px] bg-[var(--color-surface)] px-[80px] py-[32px]"
+      className="flex h-[120px] flex-col items-center gap-5 bg-[var(--color-surface)] px-20 py-8"
       data-component-id="CMP-R001.C001-LND-SocialProof"
       data-figma-node="8458:89"
       aria-label="Integraciones del ecosistema"

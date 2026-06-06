@@ -84,7 +84,7 @@ export function NotificationsView({
                     size="xs"
                     weight="semibold"
                     tone="faint"
-                    className="uppercase tracking-[0.08em]"
+                    className="uppercase tracking-widest"
                   >
                     Categoría
                   </Text>
@@ -96,7 +96,7 @@ export function NotificationsView({
                       size="xs"
                       weight="semibold"
                       tone="faint"
-                      className="uppercase tracking-[0.08em]"
+                      className="uppercase tracking-widest"
                     >
                       {channel.label}
                     </Text>

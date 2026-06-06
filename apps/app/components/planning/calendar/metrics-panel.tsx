@@ -56,7 +56,7 @@ export function MetricsPanel() {
       aria-label="Métricas generales"
     >
       <header className="mb-5 flex flex-wrap items-center gap-3">
-        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-normal text-[color:var(--color-text-strong)]">
           Métricas generales
         </h2>
         <div
@@ -72,7 +72,7 @@ export function MetricsPanel() {
               aria-selected={range === t.id}
               onClick={() => setRange(t.id)}
               className={cn(
-                'h-7 rounded-[5px] px-3 text-xs font-medium transition outline-none',
+                'h-7 rounded-sm px-3 text-xs font-medium transition outline-none',
                 range === t.id
                   ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
                   : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
@@ -443,7 +443,7 @@ function KpiPill({
   };
   return (
     <div className="flex flex-col gap-0.5 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2">
-      <span className="font-mono text-3xs uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+      <span className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
         {label}
       </span>
       <div className="flex items-baseline gap-1">

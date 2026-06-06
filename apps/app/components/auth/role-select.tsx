@@ -80,7 +80,7 @@ export function RoleSelect() {
               <span className="text-md font-semibold text-[color:var(--color-text-strong)]">
                 {card.title}
               </span>
-              <span className="text-xs leading-[1.45] text-[color:var(--color-text-muted)]">
+              <span className="text-xs leading-normal text-[color:var(--color-text-muted)]">
                 {card.description}
               </span>
             </span>

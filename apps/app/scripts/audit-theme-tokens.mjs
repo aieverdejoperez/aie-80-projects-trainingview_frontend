@@ -89,13 +89,6 @@ const RULES = [
       'Color hex hardcoded en utility Tailwind. Considera token: `var(--color-primary)`, `var(--color-text-strong)`, etc.',
   },
   {
-    id: 'tv-no-hardcoded-radius-12',
-    severity: 'WARNING',
-    pattern: /\brounded-\[12px\]/g,
-    message:
-      'Radius literal 12px. Usa `rounded-[var(--radius-lg)]` para respetar Editorial 0px / Track 6px.',
-  },
-  {
     id: 'tv-no-arbitrary-text-size',
     severity: 'WARNING',
     // Tamaño de fuente literal `text-[14.5px]` — se salta la escala tipográfica y rompe el
@@ -103,6 +96,30 @@ const RULES = [
     pattern: /\btext-\[\d+(?:\.\d+)?px\]/g,
     message:
       'Tamaño de fuente literal. Usa la escala tipográfica (text-3xs … text-7xl; tokens --text-* en app/globals.css). Codemod: scripts/codemod-typescale.mjs.',
+  },
+  {
+    id: 'tv-no-arbitrary-radius',
+    severity: 'WARNING',
+    // Radio literal `rounded-[Npx]` — se salta la escala. NO matchea rounded-[var(...)] ni [N%].
+    pattern: /\brounded-\[\d+(?:\.\d+)?px\]/g,
+    message:
+      'Radius literal. Usa la escala: rounded-sm/md/lg/xl (tokens --radius-* en globals.css). Codemod: scripts/codemod-radius.mjs.',
+  },
+  {
+    id: 'tv-no-arbitrary-tracking',
+    severity: 'WARNING',
+    // letter-spacing literal en em `tracking-[0.14em]`. NO matchea tracking-[var(...)] ni px.
+    pattern: /\btracking-\[-?\d+(?:\.\d+)?em\]/g,
+    message:
+      'Letter-spacing literal. Usa la escala tracking-tight/normal/wide/wider/widest. Codemod: scripts/codemod-tracking-leading.mjs.',
+  },
+  {
+    id: 'tv-no-arbitrary-leading',
+    severity: 'WARNING',
+    // line-height unitless literal `leading-[1.5]`. NO matchea leading-[var(...)] ni px absoluto.
+    pattern: /\bleading-\[\d+(?:\.\d+)?\]/g,
+    message:
+      'Line-height literal. Usa la escala leading-none/tight/snug/normal/relaxed/loose. Codemod: scripts/codemod-tracking-leading.mjs.',
   },
 ];
 

@@ -16,7 +16,7 @@ const SPORTS = [
 export function SportsStrip() {
   return (
     <section
-      className="flex h-[280px] flex-col items-center gap-[32px] bg-[var(--color-surface)] px-[80px] py-[72px]"
+      className="flex h-[280px] flex-col items-center gap-8 bg-[var(--color-surface)] px-20 py-[72px]"
       id="deportes"
       data-component-id="CMP-R001.C001-LND-SportsStrip"
       data-figma-node="8458:137"
@@ -25,11 +25,11 @@ export function SportsStrip() {
       <h2 className="h-[36px] w-[1280px] text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
         8 deportes soportados al lanzamiento
       </h2>
-      <ul className="flex h-[72px] w-[1280px] items-center justify-center gap-[24px]">
+      <ul className="flex h-[72px] w-[1280px] items-center justify-center gap-6">
         {SPORTS.map((s) => (
           <li
             key={s.name}
-            className="flex h-[72px] w-[140px] flex-col items-center gap-[6px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg)] pt-[12px]"
+            className="flex h-[72px] w-[140px] flex-col items-center gap-1.5 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg)] pt-3"
           >
             <span className="text-2xl" aria-hidden="true">
               {s.emoji}

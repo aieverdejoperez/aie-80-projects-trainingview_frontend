@@ -174,7 +174,7 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
                     <span className="text-[length:var(--brand-v2-text-button-label-size)] font-[number:var(--brand-v2-text-button-label-weight)] text-[var(--brand-v2-color-text-primary)]">
                       {texts[card.titleKey]}
                     </span>
-                    <span className="text-[length:var(--brand-v2-text-body-hint-size)] leading-[1.45] text-[var(--brand-v2-color-text-secondary)]">
+                    <span className="text-[length:var(--brand-v2-text-body-hint-size)] leading-normal text-[var(--brand-v2-color-text-secondary)]">
                       {texts[card.bodyKey]}
                     </span>
                   </span>
@@ -201,7 +201,7 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
               className="mt-0.5 shrink-0 text-[var(--brand-v2-color-text-secondary)]"
               aria-hidden="true"
             />
-            <div className="flex flex-col gap-0.5 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] leading-[1.5]">
+            <div className="flex flex-col gap-0.5 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] leading-normal">
               <span className="font-semibold text-[var(--brand-v2-color-text-primary)]">
                 {texts.intentExplanation}
               </span>

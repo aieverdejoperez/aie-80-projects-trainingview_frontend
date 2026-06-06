@@ -26,7 +26,7 @@ const QUOTES = [
 export function Testimonials() {
   return (
     <section
-      className="flex h-[520px] flex-col items-center gap-[48px] bg-[var(--color-surface)] px-[80px] py-[96px]"
+      className="flex h-[520px] flex-col items-center gap-12 bg-[var(--color-surface)] px-20 py-24"
       data-component-id="CMP-R001.C001-LND-Testimonials"
       data-figma-node="8458:193"
     >
@@ -34,11 +34,11 @@ export function Testimonials() {
         Lo que dicen los pioneros de la beta
       </h2>
 
-      <div className="flex h-[260px] w-[1280px] gap-[24px]">
+      <div className="flex h-[260px] w-[1280px] gap-6">
         {QUOTES.map((q) => (
           <figure
             key={q.author}
-            className="flex h-[260px] w-[410px] flex-col gap-[16px] rounded-[var(--radius-xl)] bg-[var(--color-bg)] p-[28px]"
+            className="flex h-[260px] w-[410px] flex-col gap-4 rounded-[var(--radius-xl)] bg-[var(--color-bg)] p-7"
           >
             <span
               className="text-base font-bold text-[var(--color-warn)]"
@@ -46,12 +46,12 @@ export function Testimonials() {
             >
               ★ ★ ★ ★ ★
             </span>
-            <blockquote className="h-[84px] w-[354px] text-base leading-[1.55] text-[var(--color-text-strong)]">
+            <blockquote className="h-[84px] w-[354px] text-base leading-normal text-[var(--color-text-strong)]">
               {q.quote}
             </blockquote>
-            <figcaption className="flex items-center gap-[12px]">
+            <figcaption className="flex items-center gap-3">
               <span
-                className="h-[40px] w-[40px] rounded-[20px] bg-[var(--color-primary)]"
+                className="h-[40px] w-[40px] rounded-xl bg-[var(--color-primary)]"
                 aria-hidden="true"
               />
               <span className="flex flex-col">

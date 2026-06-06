@@ -153,7 +153,7 @@ export function SubscriptionView({
                             size="xs"
                             weight="semibold"
                             tone="faint"
-                            className="uppercase tracking-[0.08em]"
+                            className="uppercase tracking-widest"
                           >
                             {h}
                           </Text>

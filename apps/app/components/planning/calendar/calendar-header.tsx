@@ -80,7 +80,7 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
                   <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
                     {athlete.name.split(' ')[0]} {athlete.name.split(' ')[1]?.[0]}.
                   </span>
-                  <span className="font-mono text-2xs font-medium uppercase tracking-[0.05em] text-[color:var(--color-text-muted)]">
+                  <span className="font-mono text-2xs font-medium uppercase tracking-wider text-[color:var(--color-text-muted)]">
                     {seasonShort}
                   </span>
                 </span>
@@ -152,7 +152,7 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
                       type="button"
                       onClick={() => setWeeksVisible(n as WeeksVisible)}
                       className={cn(
-                        'flex-1 rounded-[5px] py-1 font-mono text-2xs font-semibold transition outline-none',
+                        'flex-1 rounded-sm py-1 font-mono text-2xs font-semibold transition outline-none',
                         weeksVisible === n
                           ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
                           : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
@@ -245,7 +245,7 @@ function ActionsMenu() {
 function ContextField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="font-mono text-2xs font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+      <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
         {label}
       </span>
       {children}

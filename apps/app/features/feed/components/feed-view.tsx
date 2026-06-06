@@ -44,7 +44,7 @@ export function FeedView({
             size="xs"
             tone="faint"
             weight="semibold"
-            className="uppercase tracking-[0.14em]"
+            className="uppercase tracking-widest"
           >
             Feed social
           </Text>
@@ -52,7 +52,7 @@ export function FeedView({
             R009
           </span>
         </div>
-        <Text as="h2" size="2xl" weight="semibold" tone="strong" className="tracking-[-0.02em]">
+        <Text as="h2" size="2xl" weight="semibold" tone="strong" className="tracking-tight">
           Feed Social
         </Text>
         <Text as="p" size="sm" tone="muted">

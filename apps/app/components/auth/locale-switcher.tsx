@@ -45,7 +45,7 @@ export function LocaleSwitcher() {
                 <span className="flex items-center gap-2">
                   <span aria-hidden="true">{meta.flag}</span>
                   {meta.native}
-                  <span className="text-2xs uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+                  <span className="text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
                     {meta.code}
                   </span>
                 </span>

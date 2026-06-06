@@ -19,17 +19,17 @@ const CATEGORY_LABEL: Record<Exclude<FaqCategory, 'all'>, string> = {
 export function FaqHero() {
   return (
     <section
-      className="flex h-[440px] flex-col items-center justify-center gap-[20px] bg-[var(--color-bg)] px-[80px]"
+      className="flex h-[440px] flex-col items-center justify-center gap-5 bg-[var(--color-bg)] px-20"
       data-component-id="CMP-R001.C004-LND-FAQHero"
       data-figma-node="8464:18"
     >
-      <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+      <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
         FAQ
       </span>
-      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
+      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
         Preguntas frecuentes
       </h1>
-      <p className="max-w-[80ch] text-center text-md leading-[1.55] text-[var(--color-text)]">
+      <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
         Las dudas más comunes sobre TrainingView, SIKU AI, planes, Train-Link y más.
       </p>
     </section>
@@ -58,12 +58,12 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
   return (
     <>
       <section
-        className="flex flex-col items-center bg-[var(--color-bg)] px-[80px] pb-[40px]"
+        className="flex flex-col items-center bg-[var(--color-bg)] px-20 pb-10"
         data-component-id="CMP-R001.C004-LND-FAQSearchBar"
       >
         <form
           onSubmit={(e) => e.preventDefault()}
-          className="flex h-[56px] w-[640px] items-center gap-[8px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-[20px] pr-[8px]"
+          className="flex h-[56px] w-[640px] items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-5 pr-2"
         >
           <span aria-hidden="true" className="text-lg text-[var(--color-text-muted)]">
             🔍
@@ -86,13 +86,13 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
       </section>
 
       <section
-        className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] py-[24px]"
+        className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-6"
         data-component-id="CMP-R001.C004-LND-FAQCategoryChips"
       >
         <ul
           role="tablist"
           aria-label="Filtrar por categoría"
-          className="flex w-full max-w-[1280px] flex-wrap items-center justify-center gap-[8px]"
+          className="flex w-full max-w-[1280px] flex-wrap items-center justify-center gap-2"
         >
           {FAQ_CATEGORIES.map((c) => {
             const active = c.id === activeCategory;
@@ -103,7 +103,7 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveCategory(c.id)}
-                  className={`flex h-[32px] items-center rounded-[var(--radius-md)] px-[14px] text-xs font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
+                  className={`flex h-[32px] items-center rounded-[var(--radius-md)] px-3.5 text-xs font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
                     active
                       ? 'bg-[var(--color-primary)] text-white'
                       : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)]/40'
@@ -118,7 +118,7 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
       </section>
 
       <section
-        className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] pb-[80px] pt-[24px]"
+        className="flex flex-col items-center bg-[var(--color-surface)] px-20 pb-20 pt-6"
         data-component-id="CMP-R001.C004-LND-FAQList"
       >
         {filtered.length === 0 ? (
@@ -127,7 +127,7 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
             categoría.
           </p>
         ) : (
-          <ul className="flex w-full max-w-[1280px] flex-col gap-[12px]">
+          <ul className="flex w-full max-w-[1280px] flex-col gap-3">
             {filtered.map((item) => (
               <FaqItemRow
                 key={item.id}
@@ -159,9 +159,9 @@ function FaqItemRow({
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls={`${item.id}-panel`}
-        className="flex w-full items-start gap-[16px] px-[32px] py-[20px] text-left transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+        className="flex w-full items-start gap-4 px-8 py-5 text-left transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
       >
-        <span className="flex h-[20px] w-[52px] shrink-0 items-center justify-center rounded-[4px] bg-[var(--color-accent)] text-xs font-bold text-[var(--color-primary-deep)]">
+        <span className="flex h-[20px] w-[52px] shrink-0 items-center justify-center rounded-sm bg-[var(--color-accent)] text-xs font-bold text-[var(--color-primary-deep)]">
           {CATEGORY_LABEL[item.category]}
         </span>
         <span className="flex-1 text-md font-bold text-[var(--color-primary)]">
@@ -179,7 +179,7 @@ function FaqItemRow({
         <div
           id={`${item.id}-panel`}
           role="region"
-          className="border-t border-[var(--color-border)] px-[32px] pb-[20px] pt-[16px] text-sm leading-[1.5] text-[var(--color-text)]"
+          className="border-t border-[var(--color-border)] px-8 pb-5 pt-4 text-sm leading-normal text-[var(--color-text)]"
         >
           {item.answer}
         </div>
@@ -191,10 +191,10 @@ function FaqItemRow({
 export function FaqContactCta() {
   return (
     <section
-      className="flex h-[200px] items-center justify-center gap-[40px] bg-[var(--color-bg)] px-[80px]"
+      className="flex h-[200px] items-center justify-center gap-10 bg-[var(--color-bg)] px-20"
       data-component-id="CMP-R001.C004-LND-FAQContactCTA"
     >
-      <div className="flex max-w-[780px] flex-1 flex-col gap-[8px]">
+      <div className="flex max-w-[780px] flex-1 flex-col gap-2">
         <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
           ¿No encuentras tu pregunta?
         </h2>

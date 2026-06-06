@@ -140,7 +140,7 @@ export function PasswordChangeForm() {
             <p className="text-sm font-semibold text-[color:var(--color-success)]">
               Contraseña actualizada
             </p>
-            <p className="mt-0.5 text-xs leading-[1.5] text-[color:var(--color-text-muted)]">
+            <p className="mt-0.5 text-xs leading-normal text-[color:var(--color-text-muted)]">
               {success.revoked > 0
                 ? `Hemos cerrado ${success.revoked} ${success.revoked === 1 ? 'otra sesión activa' : 'otras sesiones activas'} en otros dispositivos.`
                 : 'Esta era la única sesión activa.'}

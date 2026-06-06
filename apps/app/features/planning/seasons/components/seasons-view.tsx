@@ -281,7 +281,7 @@ function SeasonsApiSyncHint({ apiSync }: { apiSync: SeasonsApiSync }) {
   return (
     <div className="flex justify-center pb-2">
       <span
-        className="font-mono text-3xs uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+        className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"
         title="Estado del endpoint GET planning/:id (MSW en dev)"
       >
         {label}

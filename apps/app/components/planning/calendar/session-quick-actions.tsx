@@ -103,7 +103,7 @@ function Item({
         onSelect();
       }}
       className={cn(
-        'flex cursor-pointer select-none items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-xs outline-none transition',
+        'flex cursor-pointer select-none items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs outline-none transition',
         destructive
           ? 'text-[color:var(--color-danger)] focus:bg-[color-mix(in_oklch,var(--color-danger)_8%,transparent)]'
           : 'text-[color:var(--color-text)] focus:bg-[color:var(--color-surface-muted)]',

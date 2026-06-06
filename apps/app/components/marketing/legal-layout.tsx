@@ -9,7 +9,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
   return (
     <main data-page-id={`PAGE-R001-legal-${doc.slug}`} data-figma-frame={`R001.legal-${doc.slug}`}>
       <section
-        className="flex flex-col items-center gap-[16px] bg-[var(--color-bg)] px-[80px] py-[64px]"
+        className="flex flex-col items-center gap-4 bg-[var(--color-bg)] px-20 py-16"
         data-component-id="CMP-LND-LegalHero"
       >
         <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-text-muted)]">
@@ -23,21 +23,21 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
           <span aria-hidden="true"> › </span>
           <span className="font-semibold text-[var(--color-primary)]">{doc.title}</span>
         </nav>
-        <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
+        <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
           {doc.title}
         </h1>
-        <span className="rounded-[var(--radius-xl)] bg-[var(--color-surface)] px-[16px] py-[6px] text-xs font-medium text-[var(--color-text)]">
+        <span className="rounded-[var(--radius-xl)] bg-[var(--color-surface)] px-4 py-1.5 text-xs font-medium text-[var(--color-text)]">
           Versión {doc.version} · Última actualización: {doc.updatedAt}
         </span>
       </section>
 
-      <section className="flex justify-center bg-[var(--color-surface)] px-[80px] py-[64px]">
-        <div className="flex w-[1280px] gap-[40px]">
-          <aside className="sticky top-[88px] flex h-fit w-[240px] flex-col gap-[16px]">
-            <p className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
+      <section className="flex justify-center bg-[var(--color-surface)] px-20 py-16">
+        <div className="flex w-[1280px] gap-10">
+          <aside className="sticky top-[88px] flex h-fit w-[240px] flex-col gap-4">
+            <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
               Contenido
             </p>
-            <ul className="flex flex-col gap-[8px]">
+            <ul className="flex flex-col gap-2">
               {doc.toc.map((t) => (
                 <li key={t.id}>
                   <a
@@ -51,34 +51,34 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
             </ul>
           </aside>
 
-          <article className="flex w-[720px] flex-col gap-[40px]">
-            <p className="text-md leading-[1.6] text-[var(--color-text)]">{doc.lead}</p>
+          <article className="flex w-[720px] flex-col gap-10">
+            <p className="text-md leading-relaxed text-[var(--color-text)]">{doc.lead}</p>
 
             <div
               role="alert"
-              className="flex items-start gap-[12px] rounded-[var(--radius-md)] border border-[var(--color-warn)]/30 bg-[var(--color-warn)] p-[16px]"
+              className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-warn)]/30 bg-[var(--color-warn)] p-4"
             >
               <span aria-hidden="true" className="text-lg">
                 ⚠
               </span>
-              <p className="text-sm leading-[1.55] text-[var(--color-warn)]">{doc.alert}</p>
+              <p className="text-sm leading-normal text-[var(--color-warn)]">{doc.alert}</p>
             </div>
 
             {doc.sections.map((s) => (
-              <section key={s.id} id={s.id} className="flex flex-col gap-[12px]">
+              <section key={s.id} id={s.id} className="flex flex-col gap-3">
                 <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-primary)]">
                   {s.title}
                 </h2>
-                <p className="text-base leading-[1.6] text-[var(--color-text)]">{s.body}</p>
+                <p className="text-base leading-relaxed text-[var(--color-text)]">{s.body}</p>
                 {s.bullets && (
-                  <ul className="flex flex-col gap-[8px]">
+                  <ul className="flex flex-col gap-2">
                     {s.bullets.map((b) => (
                       <li
                         key={b}
-                        className="flex items-start gap-[10px] text-base leading-[1.5] text-[var(--color-text)]"
+                        className="flex items-start gap-2.5 text-base leading-normal text-[var(--color-text)]"
                       >
                         <span
-                          className="mt-[8px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-primary)]"
+                          className="mt-2 h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-primary)]"
                           aria-hidden="true"
                         />
                         <span>{b}</span>
@@ -93,10 +93,10 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
       </section>
 
       <section
-        className="flex items-center justify-center gap-[40px] bg-[var(--color-bg)] px-[80px] py-[40px]"
+        className="flex items-center justify-center gap-10 bg-[var(--color-bg)] px-20 py-10"
         data-component-id="CMP-LND-LegalContactCta"
       >
-        <div className="flex max-w-[800px] flex-1 flex-col gap-[4px]">
+        <div className="flex max-w-[800px] flex-1 flex-col gap-1">
           <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
             ¿Dudas sobre este documento?
           </h3>

@@ -72,11 +72,11 @@ export function AuthCard({ eyebrow, title, subtitle, children, footer, frameId }
               TV
             </div>
             {eyebrow && (
-              <div className="mb-2 font-mono text-2xs uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+              <div className="mb-2 font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
                 {eyebrow}
               </div>
             )}
-            <h1 className="mb-2 font-[family-name:var(--font-display)] text-4xl font-normal tracking-[-0.025em] text-[color:var(--color-text-strong)]">
+            <h1 className="mb-2 font-[family-name:var(--font-display)] text-4xl font-normal tracking-tight text-[color:var(--color-text-strong)]">
               {title}
             </h1>
             {subtitle && (

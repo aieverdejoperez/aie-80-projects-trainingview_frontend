@@ -40,14 +40,14 @@ export function ChallengesView({
     >
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Social Training
           </span>
           <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
             R024
           </span>
         </div>
-        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h2 className="text-3xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
           Retos
         </h2>
         <p className="text-base text-[color:var(--color-text-muted)]">

@@ -172,7 +172,7 @@ export function WizardShell({
                   <span
                     aria-current={s.active ? 'step' : undefined}
                     className={cn(
-                      'hidden text-2xs font-medium tracking-[-0.005em] transition lg:inline',
+                      'hidden text-2xs font-medium tracking-normal transition lg:inline',
                       s.active && 'font-semibold text-[color:var(--color-primary)]',
                       s.completed && 'text-[color:var(--color-text-muted)]',
                       !s.active && !s.completed && 'text-[color:var(--color-text-faint)]',
@@ -213,7 +213,7 @@ export function WizardShell({
       {/* MOBILE STEPPER COMPACT — visible < md, debajo del header */}
       <div className="border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]/70 px-4 py-3 md:hidden">
         <div className="flex items-center justify-between">
-          <span className="text-2xs font-mono uppercase tracking-[0.14em] text-[color:var(--color-text-muted)]">
+          <span className="text-2xs font-mono uppercase tracking-widest text-[color:var(--color-text-muted)]">
             Paso {idx + 1}/{totalSteps}
           </span>
           <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
@@ -246,13 +246,13 @@ export function WizardShell({
           {/* Pill obligatorio/opcional + step number — el pill solo aplica a steps de datos
               (perfil/deportes/nivel/objetivos/preferencias). En bienvenida es ruido visual. */}
           <div className="mb-5 flex items-center justify-between">
-            <span className="font-mono text-2xs uppercase tracking-[0.18em] text-[color:var(--color-text-muted)]">
+            <span className="font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-muted)]">
               {`0${idx + 1} · ${t.steps[step]}`}
             </span>
             {step !== 'bienvenida' && (
               <span
                 className={cn(
-                  'rounded-full px-2.5 py-0.5 text-2xs font-semibold uppercase tracking-[0.12em]',
+                  'rounded-full px-2.5 py-0.5 text-2xs font-semibold uppercase tracking-widest',
                   isMandatory
                     ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
                     : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',

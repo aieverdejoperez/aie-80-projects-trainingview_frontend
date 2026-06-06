@@ -57,7 +57,7 @@ export function PublicProfileView({
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <h2 className="text-xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+              <h2 className="text-xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
                 {profile.display_name}
               </h2>
               <div className="font-mono text-xs text-[color:var(--color-text-faint)]">
@@ -65,7 +65,7 @@ export function PublicProfileView({
                 {location ? ` · ${location}` : ''}
               </div>
               {profile.bio && (
-                <p className="mt-2 text-sm leading-[1.5] text-[color:var(--color-text-muted)]">
+                <p className="mt-2 text-sm leading-normal text-[color:var(--color-text-muted)]">
                   {profile.bio}
                 </p>
               )}
@@ -105,7 +105,7 @@ export function PublicProfileView({
       {profile.badges.length > 0 && (
         <Card>
           <CardBody>
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
               Logros
             </h3>
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">

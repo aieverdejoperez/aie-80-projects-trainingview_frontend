@@ -21,11 +21,11 @@ export default function BlogHubPage() {
     <div data-page-id="PAGE-R001.C019-blog-hub" data-figma-frame="R001.C019">
       <TopBar />
       <main>
-        <section className="flex h-[300px] flex-col items-center justify-center gap-[16px] bg-[var(--color-bg)] px-[80px]">
-          <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+        <section className="flex h-[300px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
             Blog
           </span>
-          <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
+          <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
             Conocimiento deportivo aplicado
           </h1>
           <p className="max-w-[80ch] text-center text-md text-[var(--color-text)]">
@@ -33,11 +33,11 @@ export default function BlogHubPage() {
           </p>
         </section>
 
-        <section className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] py-[24px]">
+        <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-6">
           <ul
             role="tablist"
             aria-label="Filtrar por categoría"
-            className="flex flex-wrap items-center justify-center gap-[8px]"
+            className="flex flex-wrap items-center justify-center gap-2"
           >
             {BLOG_CATEGORIES.map((c) => {
               const isActive = c.id === active;
@@ -48,7 +48,7 @@ export default function BlogHubPage() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActive(c.id)}
-                    className={`flex h-[32px] items-center rounded-[var(--radius-md)] px-[14px] text-xs font-semibold transition-colors duration-150 ease-out ${
+                    className={`flex h-[32px] items-center rounded-[var(--radius-md)] px-3.5 text-xs font-semibold transition-colors duration-150 ease-out ${
                       isActive
                         ? 'bg-[var(--color-primary)] text-white'
                         : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)]/40'
@@ -63,29 +63,29 @@ export default function BlogHubPage() {
         </section>
 
         <section
-          className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] py-[40px]"
+          className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-10"
           data-component-id="CMP-LND-BlogFeaturedCard"
         >
           <Link
             href={`${ROUTES.landing.blog()}/${FEATURED_POST.slug}`}
-            className="flex w-[1280px] gap-[40px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[40px] transition-[border-color] duration-200 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+            className="flex w-[1280px] gap-10 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-10 transition-[border-color] duration-200 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             <div className="relative flex h-[300px] w-[640px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-bg)]">
-              <span className="absolute left-[16px] top-[16px] rounded-[4px] bg-[var(--color-primary)] px-[10px] py-[4px] text-2xs font-bold uppercase tracking-[0.08em] text-white">
+              <span className="absolute left-[16px] top-[16px] rounded-sm bg-[var(--color-primary)] px-2.5 py-1 text-2xs font-bold uppercase tracking-widest text-white">
                 Destacado
               </span>
               <span className="text-base text-[var(--color-text-faint)]">
                 Cover image placeholder
               </span>
             </div>
-            <div className="flex flex-1 flex-col gap-[16px]">
+            <div className="flex flex-1 flex-col gap-4">
               <span className="text-xs font-semibold text-[var(--color-training)]">
                 {FEATURED_POST.categoryLabel} · {FEATURED_POST.readMin} min lectura
               </span>
-              <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.2] text-[var(--color-primary)]">
+              <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[var(--color-primary)]">
                 {FEATURED_POST.title}
               </h2>
-              <p className="text-base leading-[1.55] text-[var(--color-text)]">
+              <p className="text-base leading-normal text-[var(--color-text)]">
                 {FEATURED_POST.excerpt}
               </p>
               <p className="text-xs text-[var(--color-text-muted)]">
@@ -98,26 +98,26 @@ export default function BlogHubPage() {
           </Link>
         </section>
 
-        <section className="flex flex-col items-center gap-[40px] bg-[var(--color-bg)] px-[80px] py-[80px]">
+        <section className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20">
           <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
             Últimos artículos
           </h2>
-          <div className="grid grid-cols-3 gap-[24px]">
+          <div className="grid grid-cols-3 gap-6">
             {filtered.map((p) => (
               <Link
                 key={p.slug}
                 href={`${ROUTES.landing.blog()}/${p.slug}`}
-                className="flex h-[420px] w-[410px] flex-col gap-[12px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+                className="flex h-[420px] w-[410px] flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 data-component-id="CMP-LND-BlogPostCard"
               >
                 <div className="relative flex h-[200px] w-full items-center justify-center rounded-t-[16px] bg-[var(--color-bg)]">
-                  <span className="absolute left-[16px] top-[16px] rounded-[4px] bg-[var(--color-accent)] px-[8px] py-[2px] text-2xs font-bold text-[var(--color-primary-deep)]">
+                  <span className="absolute left-[16px] top-[16px] rounded-sm bg-[var(--color-accent)] px-2 py-0.5 text-2xs font-bold text-[var(--color-primary-deep)]">
                     {p.categoryLabel}
                   </span>
                   <span className="text-xs text-[var(--color-text-faint)]">Cover</span>
                 </div>
-                <div className="flex flex-1 flex-col gap-[8px] p-[16px]">
-                  <h3 className="text-lg font-bold leading-[1.3] text-[var(--color-primary)]">
+                <div className="flex flex-1 flex-col gap-2 p-4">
+                  <h3 className="text-lg font-bold leading-tight text-[var(--color-primary)]">
                     {p.title}
                   </h3>
                   <p className="text-xs text-[var(--color-text-muted)]">

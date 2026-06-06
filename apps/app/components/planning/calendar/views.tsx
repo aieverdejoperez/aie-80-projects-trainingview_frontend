@@ -202,7 +202,7 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
 function SummaryStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <span className="text-2xs uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+      <span className="text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
         {label}
       </span>
       <span className="font-mono text-xs font-semibold text-[color:var(--color-text-strong)]">
@@ -232,7 +232,7 @@ function DayHeader({ day, dayTss, dayDuration }: DayHeaderProps) {
     >
       <div className="flex items-center justify-between gap-1">
         <div className="flex items-baseline gap-1.5">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             {shortWeekday(day)}
           </span>
           <span
@@ -373,7 +373,7 @@ export function MonthView({ onCreate }: { onCreate: (dateISO: string) => void })
         {(['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'] as const).map((d) => (
           <div
             key={d}
-            className="px-3 py-2 font-mono text-2xs font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]"
+            className="px-3 py-2 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]"
           >
             {d}
           </div>
@@ -657,7 +657,7 @@ export function ListView() {
       {grouped.map(([key, group]) => (
         <div key={key}>
           <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-2">
-            <span className="font-mono text-2xs font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-strong)]">
+            <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
               Semana {group.weekNumber}
               <span className="ml-1.5 font-normal text-[color:var(--color-text-muted)]">
                 {group.year}

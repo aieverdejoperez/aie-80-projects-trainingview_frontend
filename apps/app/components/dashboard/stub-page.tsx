@@ -23,7 +23,7 @@ export function StubPage({
   return (
     <div data-page-id={`PAGE-${frameId}-stub`} data-figma-frame={frameId}>
       <div className="mb-8 flex items-center gap-3">
-        <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+        <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
           Sección en desarrollo
         </span>
         <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
@@ -35,13 +35,13 @@ export function StubPage({
       </div>
 
       <h1
-        className="mb-3 font-[family-name:var(--font-display)] text-6xl font-bold leading-[1.02] tracking-[-0.02em] text-[color:var(--color-text-strong)]"
+        className="mb-3 font-[family-name:var(--font-display)] text-6xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]"
         style={{ textTransform: 'var(--display-transform)' as 'none' }}
       >
         {title}
       </h1>
       {subtitle && (
-        <p className="max-w-[640px] text-md leading-[1.6] text-[color:var(--color-text-muted)]">
+        <p className="max-w-[640px] text-md leading-relaxed text-[color:var(--color-text-muted)]">
           {subtitle}
         </p>
       )}
@@ -63,7 +63,7 @@ export function StubPage({
 
       {artifacts && artifacts.length > 0 && (
         <div className="mt-6 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-5">
-          <div className="mb-3 font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <div className="mb-3 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Artefactos previstos
           </div>
           <ul className="flex flex-col gap-1.5 text-sm text-[color:var(--color-text)]">

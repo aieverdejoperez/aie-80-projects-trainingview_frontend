@@ -74,7 +74,7 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
               <ArrowLeft size={15} strokeWidth={2} />
             </Link>
             <div>
-              <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+              <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[color:var(--color-text-strong)]">
                 Catálogo de actividades
               </h1>
               <p className="mt-0.5 text-sm text-[color:var(--color-text-muted)]">
@@ -257,7 +257,7 @@ function CategorySection({
           </div>
         </div>
         <span
-          className="shrink-0 rounded-full px-2 py-1 font-mono text-2xs font-semibold uppercase tracking-[0.1em]"
+          className="shrink-0 rounded-full px-2 py-1 font-mono text-2xs font-semibold uppercase tracking-widest"
           style={{ background: cat.surface, color: cat.accent }}
         >
           {items.length} {items.length === 1 ? 'actividad' : 'actividades'}
@@ -339,7 +339,7 @@ function ApiSyncHint({
   return (
     <div className="flex justify-center pt-1 pb-3">
       <span
-        className="font-mono text-3xs uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+        className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"
         title="Estado del endpoint GET activities/catalog (MSW en dev)"
       >
         {label}

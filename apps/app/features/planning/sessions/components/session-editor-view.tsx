@@ -135,7 +135,7 @@ function ApiSyncHint({ apiSync }: { apiSync: SessionApiSync }) {
           : 'Editor local (sin sesión cargada)';
   return (
     <span
-      className="self-center font-mono text-3xs uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+      className="self-center font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"
       title="Estado del endpoint GET training-sessions/{id} (MSW en dev)"
     >
       {label}

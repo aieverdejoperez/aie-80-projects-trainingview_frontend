@@ -39,13 +39,13 @@ const FEATURES = [
 export function Features() {
   return (
     <section
-      className="flex h-[880px] flex-col items-center gap-[64px] bg-[var(--color-bg)] px-[80px] py-[120px]"
+      className="flex h-[880px] flex-col items-center gap-16 bg-[var(--color-bg)] px-20 py-[120px]"
       id="producto"
       data-component-id="CMP-R001.C001-LND-Features"
       data-figma-node="8458:98"
     >
-      <header className="flex w-[880px] flex-col items-center gap-[16px]">
-        <span className="inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-[12px] py-[4px] text-2xs font-bold text-[var(--color-primary-deep)]">
+      <header className="flex w-[880px] flex-col items-center gap-4">
+        <span className="inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-3 py-1 text-2xs font-bold text-[var(--color-primary-deep)]">
           PLATAFORMA COMPLETA
         </span>
         <h2 className="w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[var(--color-primary)]">
@@ -57,13 +57,13 @@ export function Features() {
         </p>
       </header>
 
-      <div className="flex w-[1280px] flex-col gap-[24px]">
+      <div className="flex w-[1280px] flex-col gap-6">
         {[FEATURES.slice(0, 3), FEATURES.slice(3, 6)].map((row, rowIdx) => (
-          <div key={rowIdx} className="flex h-[248px] w-[1280px] gap-[24px]">
+          <div key={rowIdx} className="flex h-[248px] w-[1280px] gap-6">
             {row.map((f, colIdx) => (
               <article
                 key={f.title}
-                className="flex h-[248px] w-[410px] flex-col gap-[12px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[32px] motion-safe:tv-fade-up"
+                className="flex h-[248px] w-[410px] flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 motion-safe:tv-fade-up"
                 style={{ animationDelay: `${(rowIdx * 3 + colIdx) * 60}ms` }}
               >
                 <span
@@ -73,7 +73,7 @@ export function Features() {
                   {f.icon}
                 </span>
                 <h3 className="text-xl font-bold text-[var(--color-primary)]">{f.title}</h3>
-                <p className="h-[72px] w-[346px] text-base leading-[1.55] text-[var(--color-text)]">
+                <p className="h-[72px] w-[346px] text-base leading-normal text-[var(--color-text)]">
                   {f.desc}
                 </p>
               </article>

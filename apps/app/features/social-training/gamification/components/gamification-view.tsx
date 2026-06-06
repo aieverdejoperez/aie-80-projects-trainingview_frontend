@@ -26,14 +26,14 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
     >
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Social Training
           </span>
           <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
             R027
           </span>
         </div>
-        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h2 className="text-3xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
           Gamificación
         </h2>
         <p className="text-base text-[color:var(--color-text-muted)]">
@@ -94,7 +94,7 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
                   <Icon name="trending" size={20} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+                  <div className="text-xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
                     {summary.streakDays}
                   </div>
                   <div className="text-xs text-[color:var(--color-text-muted)]">
@@ -109,7 +109,7 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
                   <Icon name="trophy" size={20} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+                  <div className="text-xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
                     {typeof summary.rank === 'number' ? `#${summary.rank}` : '—'}
                   </div>
                   <div className="text-xs text-[color:var(--color-text-muted)]">
@@ -123,7 +123,7 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
           {/* Insignias */}
           <Card>
             <CardBody className="gap-3">
-              <div className="text-sm font-semibold uppercase tracking-[0.04em] text-[color:var(--color-text-muted)]">
+              <div className="text-sm font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
                 Insignias
               </div>
               {summary.badges.length === 0 ? (

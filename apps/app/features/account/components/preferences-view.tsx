@@ -212,7 +212,7 @@ export function PreferencesView({
               size="xs"
               weight="semibold"
               tone="faint"
-              className="uppercase tracking-[0.08em]"
+              className="uppercase tracking-widest"
             >
               Accesibilidad
             </Text>

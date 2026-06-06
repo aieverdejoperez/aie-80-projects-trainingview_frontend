@@ -137,7 +137,7 @@ function CalendarFooter({
         className="flex flex-wrap items-center justify-center gap-3 text-2xs text-[color:var(--color-text-faint)]"
         aria-hidden
       >
-        <span className="font-mono uppercase tracking-[0.1em]">Atajos</span>
+        <span className="font-mono uppercase tracking-widest">Atajos</span>
         <ShortKey k="T" label="Hoy" />
         <ShortKey k="←/→" label="Navegar" />
         <ShortKey k="1-5" label="Vistas" />
@@ -163,7 +163,7 @@ function ApiSyncHint({
         : `Contrato calendar OK · ${apiEventCount} cabeceras`;
   return (
     <span
-      className="font-mono text-3xs uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+      className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"
       title="Estado del endpoint GET activities/calendar (MSW en dev)"
     >
       {label}

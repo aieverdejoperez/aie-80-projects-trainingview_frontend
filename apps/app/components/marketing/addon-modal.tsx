@@ -37,7 +37,7 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 px-[16px]"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 px-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="addon-modal-title"
@@ -48,18 +48,18 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
       data-figma-node="8455:22"
     >
       <div
-        className="flex w-[640px] max-w-full flex-col rounded-[var(--radius-xl)] bg-[var(--color-surface)] p-[32px]"
+        className="flex w-[640px] max-w-full flex-col rounded-[var(--radius-xl)] bg-[var(--color-surface)] p-8"
         style={{ boxShadow: '0 24px 64px rgba(0,0,0,0.20)' }}
       >
-        <div className="flex items-start justify-between gap-[16px]">
-          <div className="flex items-start gap-[16px]">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start gap-4">
             <span
               className="flex h-[56px] w-[56px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-accent)]/30 text-3xl"
               aria-hidden="true"
             >
               {addon.emoji}
             </span>
-            <div className="flex flex-col gap-[4px]">
+            <div className="flex flex-col gap-1">
               <h2
                 id="addon-modal-title"
                 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]"
@@ -79,12 +79,12 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
           </button>
         </div>
 
-        <p className="mt-[16px] text-base leading-[1.6] text-[var(--color-text)]">
+        <p className="mt-4 text-base leading-relaxed text-[var(--color-text)]">
           {addon.description}
         </p>
 
-        <div className="mt-[20px] flex items-center justify-between rounded-[var(--radius-lg)] bg-[var(--color-bg)] p-[20px]">
-          <div className="flex items-baseline gap-[6px]">
+        <div className="mt-5 flex items-center justify-between rounded-[var(--radius-lg)] bg-[var(--color-bg)] p-5">
+          <div className="flex items-baseline gap-1.5">
             <span className="font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
               +€{addon.pricePerMonth}
             </span>
@@ -93,14 +93,14 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
           <div
             role="radiogroup"
             aria-label="Intervalo facturación"
-            className="flex items-center gap-[6px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[4px]"
+            className="flex items-center gap-1.5 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1"
           >
             <button
               type="button"
               role="radio"
               aria-checked={interval === 'monthly'}
               onClick={() => setInterval('monthly')}
-              className={`h-[28px] rounded-[var(--radius-lg)] px-[12px] text-xs font-semibold transition-colors duration-150 ${interval === 'monthly' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-text)]'}`}
+              className={`h-[28px] rounded-[var(--radius-lg)] px-3 text-xs font-semibold transition-colors duration-150 ${interval === 'monthly' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-text)]'}`}
             >
               Mensual
             </button>
@@ -109,21 +109,21 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
               role="radio"
               aria-checked={interval === 'annual'}
               onClick={() => setInterval('annual')}
-              className={`h-[28px] rounded-[var(--radius-lg)] px-[12px] text-xs font-semibold transition-colors duration-150 ${interval === 'annual' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-text)]'}`}
+              className={`h-[28px] rounded-[var(--radius-lg)] px-3 text-xs font-semibold transition-colors duration-150 ${interval === 'annual' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-text)]'}`}
             >
               Anual{' '}
-              <span className="ml-1 rounded-full bg-[var(--color-accent)] px-[6px] py-[1px] text-3xs text-[var(--color-primary-deep)]">
+              <span className="ml-1 rounded-full bg-[var(--color-accent)] px-1.5 py-[1px] text-3xs text-[var(--color-primary-deep)]">
                 -17%
               </span>
             </button>
           </div>
         </div>
 
-        <ul className="mt-[20px] flex flex-col gap-[10px]">
+        <ul className="mt-5 flex flex-col gap-2.5">
           {addon.features.map((f) => (
             <li
               key={f}
-              className="flex items-start gap-[10px] text-sm leading-[1.5] text-[var(--color-text)]"
+              className="flex items-start gap-2.5 text-sm leading-normal text-[var(--color-text)]"
             >
               <span
                 className="mt-[3px] flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--color-training)]/12 text-[var(--color-training)]"
@@ -136,7 +136,7 @@ export function AddonModal({ addon, onClose, onActivate }: AddonModalProps) {
           ))}
         </ul>
 
-        <div className="mt-[24px] flex items-center gap-[12px]">
+        <div className="mt-6 flex items-center gap-3">
           <button
             type="button"
             onClick={onClose}

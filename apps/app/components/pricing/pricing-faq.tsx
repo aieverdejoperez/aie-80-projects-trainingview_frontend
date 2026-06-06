@@ -10,12 +10,12 @@ export function PricingFAQ() {
 
   return (
     <section
-      className="flex w-[880px] flex-col items-center gap-[24px]"
+      className="flex w-[880px] flex-col items-center gap-6"
       data-component-id="CMP-R001.C002-PricingFAQ"
       data-figma-node="8458:469"
     >
       <h2 className="text-3xl font-bold text-[var(--color-primary)]">Preguntas frecuentes</h2>
-      <ul className="flex w-full flex-col gap-[12px]">
+      <ul className="flex w-full flex-col gap-3">
         {PRICING_FAQ.map((item) => {
           const isOpen = openId === item.id;
           return (
@@ -28,7 +28,7 @@ export function PricingFAQ() {
                 onClick={() => setOpenId(isOpen ? null : item.id)}
                 aria-expanded={isOpen}
                 aria-controls={`${item.id}-panel`}
-                className="flex h-[72px] w-full items-center justify-between px-[24px] text-left text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+                className="flex h-[72px] w-full items-center justify-between px-6 text-left text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
               >
                 {item.question}
                 <span
@@ -43,7 +43,7 @@ export function PricingFAQ() {
                 <div
                   id={`${item.id}-panel`}
                   role="region"
-                  className="px-[24px] pb-[20px] text-base leading-[1.55] text-[var(--color-text)]"
+                  className="px-6 pb-5 text-base leading-normal text-[var(--color-text)]"
                 >
                   {item.answer}
                 </div>

@@ -85,7 +85,7 @@ export function AvatarUpload({ value, fallbackInitials, onChange, size = 96 }: A
         <div className="mb-2 text-sm font-medium text-[color:var(--color-text)]">
           Foto de perfil
         </div>
-        <div className="mb-2 text-xs leading-[1.45] text-[color:var(--color-text-muted)]">
+        <div className="mb-2 text-xs leading-normal text-[color:var(--color-text-muted)]">
           PNG/JPG/WEBP · máx. 5 MB · se recortará a 1:1.
         </div>
         <div className="flex flex-wrap items-center gap-2">

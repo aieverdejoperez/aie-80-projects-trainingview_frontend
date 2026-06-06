@@ -107,10 +107,10 @@ export function StepDeportes() {
       )}
 
       <header className="mb-6 flex flex-col gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
           {t.deportes.title}
         </h1>
-        <p className="text-base leading-[1.5] text-[color:var(--color-text-muted)]">
+        <p className="text-base leading-normal text-[color:var(--color-text-muted)]">
           {t.deportes.subtitle}
         </p>
       </header>
@@ -128,10 +128,10 @@ export function StepDeportes() {
           <Sparkles size={15} className="text-white" />
         </span>
         <div className="flex flex-1 flex-col gap-1">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">
             {t.deportes.ai_suggestion_eyebrow}
           </span>
-          <p className="text-sm leading-[1.45] text-[color:var(--color-text)]">
+          <p className="text-sm leading-normal text-[color:var(--color-text)]">
             {t.deportes.ai_suggestion_body}
           </p>
         </div>

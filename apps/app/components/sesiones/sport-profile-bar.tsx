@@ -79,7 +79,7 @@ function Pill({ label, value, ariaLabel, className, children, disabled }: PillPr
         )}
       >
         <span className="flex min-w-0 flex-col items-start truncate text-left">
-          <span className="text-3xs font-semibold uppercase tracking-[0.08em] leading-tight text-[color:var(--color-text-muted)]">
+          <span className="text-3xs font-semibold uppercase tracking-widest leading-tight text-[color:var(--color-text-muted)]">
             {label}
           </span>
           <span className="max-w-full truncate text-sm font-semibold leading-tight text-[color:var(--color-text-strong)]">

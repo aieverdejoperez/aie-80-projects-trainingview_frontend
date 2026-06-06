@@ -504,7 +504,7 @@ export function NewSessionModal({
                 </button>
               )}
               <div>
-                <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold leading-tight tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+                <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold leading-tight tracking-normal text-[color:var(--color-text-strong)]">
                   {step === 'browse' ? 'Nueva sesión' : 'Configurar sesión'}
                 </Dialog.Title>
                 <Dialog.Description className="mt-0.5 text-xs text-[color:var(--color-text-muted)]">
@@ -734,7 +734,7 @@ function BrowseStep({
           )}
 
           {hasMoreLibrary && (
-            <p className="mt-2 text-center font-mono text-2xs uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+            <p className="mt-2 text-center font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
               Mostrando {filteredLibrary.length} primeras · refina con buscador
             </p>
           )}
@@ -992,7 +992,7 @@ function FormStep({
                   type="button"
                   onClick={() => setZone(zone === z ? null : z)}
                   className={cn(
-                    'flex-1 rounded-[5px] px-1 py-1 font-mono text-2xs font-semibold transition outline-none',
+                    'flex-1 rounded-sm px-1 py-1 font-mono text-2xs font-semibold transition outline-none',
                     zone === z
                       ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
                       : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
@@ -1042,7 +1042,7 @@ function SectionLabel({
 }) {
   return (
     <div className="mb-2 flex items-baseline gap-1.5">
-      <span className="font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
+      <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
         {children}
       </span>
       {count !== undefined && (
@@ -1056,7 +1056,7 @@ function SectionLabel({
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="mb-1.5 block font-mono text-2xs font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+    <span className="mb-1.5 block font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
       {children}
     </span>
   );

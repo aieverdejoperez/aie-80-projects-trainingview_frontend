@@ -66,16 +66,16 @@ export function SkipModal({ open, onOpenChange }: SkipModalProps) {
               />
             </span>
             <div className="flex flex-col gap-1">
-              <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+              <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold tracking-normal text-[color:var(--color-text-strong)]">
                 {t.skip_modal.title}
               </Dialog.Title>
-              <Dialog.Description className="text-sm leading-[1.5] text-[color:var(--color-text-muted)]">
+              <Dialog.Description className="text-sm leading-normal text-[color:var(--color-text-muted)]">
                 {t.skip_modal.body}
               </Dialog.Description>
             </div>
           </div>
 
-          <p className="mb-5 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-xs leading-[1.45] text-[color:var(--color-text-muted)]">
+          <p className="mb-5 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-xs leading-normal text-[color:var(--color-text-muted)]">
             {t.skip_modal.reminder_note}
           </p>
 

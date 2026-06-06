@@ -38,7 +38,7 @@ export function Alert({ tone = 'info', title, children, className }: AlertProps)
     <div
       role="alert"
       className={cn(
-        'flex items-start gap-3 rounded-[var(--radius-md)] border px-3.5 py-3 text-sm leading-[1.4]',
+        'flex items-start gap-3 rounded-[var(--radius-md)] border px-3.5 py-3 text-sm leading-snug',
         className,
       )}
       style={{

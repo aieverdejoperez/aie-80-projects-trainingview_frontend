@@ -39,14 +39,14 @@ export function ServicesView({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+            <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
               Negocio
             </span>
             <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-primary)]">
               R031
             </span>
           </div>
-          <h2 className="text-3xl font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+          <h2 className="text-3xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
             Servicios
           </h2>
           <p className="text-base text-[color:var(--color-text-muted)]">
@@ -119,7 +119,7 @@ function ServiceCard({
               </p>
             ) : null}
           </div>
-          <span className="shrink-0 text-lg font-semibold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+          <span className="shrink-0 text-lg font-semibold tracking-normal text-[color:var(--color-text-strong)]">
             {formatMoney(service.priceCents, service.currency)}
           </span>
         </div>

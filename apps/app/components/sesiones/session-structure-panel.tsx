@@ -118,7 +118,7 @@ export function SessionStructurePanel({
         {addOpen ? (
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <p className="text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+              <p className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
                 Añadir bloque
               </p>
               <button
@@ -248,7 +248,7 @@ function StructureActionsDropdown() {
 function Stat({ label, value, accent }: StatProps) {
   return (
     <span className="flex items-baseline gap-1.5 leading-none">
-      <span className="text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
         {label}
       </span>
       <span

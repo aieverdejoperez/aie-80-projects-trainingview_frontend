@@ -88,7 +88,7 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
             aria-hidden="true"
           />
           <div className="flex min-w-0 flex-col">
-            <span className="font-mono text-2xs uppercase tracking-[0.08em] text-[var(--color-text-faint)]">
+            <span className="font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]">
               {applied.type === 'coupon' ? texts.labelCoupon : texts.labelLicense} ·{' '}
               <span className="font-semibold text-[var(--color-success)]">
                 {code.toUpperCase()}

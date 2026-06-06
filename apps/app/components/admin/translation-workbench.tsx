@@ -102,7 +102,7 @@ export function TranslationWorkbench({
   if (loading) {
     return (
       <Card data-component-id={`${componentPrefix}-Loading`} padding="lg" elevation="sm">
-        <div className="flex h-32 items-center justify-center font-mono text-2xs uppercase tracking-[0.12em] text-[var(--color-text-faint)]">
+        <div className="flex h-32 items-center justify-center font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]">
           Cargando traducciones…
         </div>
       </Card>
@@ -132,7 +132,7 @@ export function TranslationWorkbench({
           </div>
           {modelContext && (
             <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3 text-sm text-[var(--color-text-muted)]">
-              <span className="font-mono text-2xs uppercase tracking-[0.12em] text-[var(--color-text-faint)]">
+              <span className="font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]">
                 Contexto
               </span>
               <p className="mt-1">{modelContext}</p>
@@ -163,7 +163,7 @@ export function TranslationWorkbench({
           <div className="flex min-w-[220px] flex-1 flex-col gap-1.5">
             <label
               htmlFor={`${componentPrefix}-locale-mode`}
-              className="font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-faint)]"
+              className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-faint)]"
             >
               Filtro de locale
             </label>
@@ -185,7 +185,7 @@ export function TranslationWorkbench({
           <div className="flex min-w-[240px] flex-1 flex-col gap-1.5">
             <label
               htmlFor={`${componentPrefix}-search`}
-              className="font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-faint)]"
+              className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-faint)]"
             >
               Buscar clave o valor
             </label>
@@ -200,11 +200,11 @@ export function TranslationWorkbench({
           </div>
 
           <div className="flex items-center gap-2 self-start rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 py-2">
-            <span className="font-mono text-2xs uppercase tracking-[0.12em] text-[var(--color-text-faint)]">
+            <span className="font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]">
               {filteredEntries.length} visibles
             </span>
             <span className="text-[var(--color-text-faint)]">·</span>
-            <span className="font-mono text-2xs uppercase tracking-[0.12em] text-[var(--color-text-faint)]">
+            <span className="font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]">
               {supportedLocales.length} locales
             </span>
           </div>
@@ -224,19 +224,19 @@ export function TranslationWorkbench({
             <table className="min-w-full text-left text-xs">
               <thead className="border-b border-[var(--color-border)] bg-[var(--color-surface-muted)]">
                 <tr>
-                  <th className="px-3 py-2 font-mono text-3xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-faint)]">
+                  <th className="px-3 py-2 font-mono text-3xs font-semibold uppercase tracking-widest text-[var(--color-text-faint)]">
                     Clave
                   </th>
                   {activeLocales.map((locale) => (
                     <th
                       key={locale}
-                      className="px-3 py-2 font-mono text-3xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-faint)]"
+                      className="px-3 py-2 font-mono text-3xs font-semibold uppercase tracking-widest text-[var(--color-text-faint)]"
                     >
                       {locale.toUpperCase()}
                     </th>
                   ))}
                   {localeMode === 'all' && (
-                    <th className="px-3 py-2 font-mono text-3xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-faint)]">
+                    <th className="px-3 py-2 font-mono text-3xs font-semibold uppercase tracking-widest text-[var(--color-text-faint)]">
                       Cobertura
                     </th>
                   )}
@@ -253,7 +253,7 @@ export function TranslationWorkbench({
                         <code className="font-mono text-2xs font-semibold text-[var(--color-text-strong)]">
                           {entry.key}
                         </code>
-                        <span className="font-mono text-3xs uppercase tracking-[0.08em] text-[var(--color-text-faint)]">
+                        <span className="font-mono text-3xs uppercase tracking-widest text-[var(--color-text-faint)]">
                           Actualizado {new Date(entry.updatedAt).toLocaleDateString('es-ES')}
                         </span>
                       </div>
@@ -294,7 +294,7 @@ export function TranslationWorkbench({
                             const pct = coverageByLocale[locale] ?? 0;
                             return (
                               <div key={locale} className="flex items-center gap-2">
-                                <span className="w-8 font-mono text-2xs uppercase tracking-[0.08em] text-[var(--color-text-faint)]">
+                                <span className="w-8 font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]">
                                   {locale}
                                 </span>
                                 <div className="h-1.5 flex-1 overflow-hidden rounded bg-[var(--color-surface-muted)]">
@@ -319,7 +319,7 @@ export function TranslationWorkbench({
                   <tr>
                     <td
                       colSpan={activeLocales.length + 1 + (localeMode === 'all' ? 1 : 0)}
-                      className="px-3 py-8 text-center font-mono text-2xs uppercase tracking-[0.12em] text-[var(--color-text-faint)]"
+                      className="px-3 py-8 text-center font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]"
                     >
                       Sin resultados
                     </td>
@@ -348,7 +348,7 @@ export function TranslationWorkbench({
 
             <CardBody>
               <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3">
-                <span className="font-mono text-3xs uppercase tracking-[0.12em] text-[var(--color-text-faint)]">
+                <span className="font-mono text-3xs uppercase tracking-widest text-[var(--color-text-faint)]">
                   Referencia {defaultLocale.toUpperCase()}
                 </span>
                 <p className="mt-1 text-sm text-[var(--color-text)]">
@@ -359,7 +359,7 @@ export function TranslationWorkbench({
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor={`${componentPrefix}-edit-text`}
-                  className="font-mono text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-faint)]"
+                  className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-faint)]"
                 >
                   Valor traducido
                 </label>
@@ -412,12 +412,12 @@ function Metric({
 }) {
   return (
     <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3">
-      <div className="font-mono text-3xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-faint)]">
+      <div className="font-mono text-3xs font-semibold uppercase tracking-widest text-[var(--color-text-faint)]">
         {label}
       </div>
       <div
         className={cn(
-          'mt-1 font-[family-name:var(--font-display)] text-lg font-semibold leading-none tracking-[-0.015em]',
+          'mt-1 font-[family-name:var(--font-display)] text-lg font-semibold leading-none tracking-tight',
           tone === 'warn' ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-strong)]',
         )}
       >

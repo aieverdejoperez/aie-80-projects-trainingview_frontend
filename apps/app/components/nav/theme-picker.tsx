@@ -97,10 +97,10 @@ export function ThemePicker() {
           {/* Header */}
           <div className="flex items-start justify-between gap-3 border-b border-[color:var(--color-border)] px-4 pb-3 pt-3.5">
             <div className="flex flex-col gap-0.5">
-              <span className="font-mono text-3xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
+              <span className="font-mono text-3xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
                 Brand · 19 variantes
               </span>
-              <span className="font-[family-name:var(--font-display)] text-md font-bold leading-tight tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+              <span className="font-[family-name:var(--font-display)] text-md font-bold leading-tight tracking-tight text-[color:var(--color-text-strong)]">
                 Identidad visual
               </span>
             </div>
@@ -120,7 +120,7 @@ export function ThemePicker() {
               return (
                 <div key={cat.id} className="mb-3 last:mb-0">
                   <div className="mb-1.5 flex items-center gap-1.5 px-1">
-                    <span className="font-mono text-3xs font-bold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
+                    <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
                       {cat.label}
                     </span>
                     <span className="h-px flex-1 bg-[color:var(--color-border-soft)]" />
@@ -146,7 +146,7 @@ export function ThemePicker() {
           {/* Footer info del tema activo */}
           <div className="flex items-center gap-2.5 border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/50 px-4 py-2.5">
             <ThemeChip theme={activeTheme} />
-            <div className="flex-1 text-2xs leading-[1.4] text-[color:var(--color-text-muted)]">
+            <div className="flex-1 text-2xs leading-snug text-[color:var(--color-text-muted)]">
               <b className="font-semibold text-[color:var(--color-text)]">{activeTheme.name}</b>{' '}
               <span className="text-[color:var(--color-text-faint)]">·</span>{' '}
               {activeTheme.description}

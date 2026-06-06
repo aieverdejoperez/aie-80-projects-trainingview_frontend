@@ -24,11 +24,11 @@ export default function PressPage() {
     <div data-page-id="PAGE-R001.C022-press-kit" data-figma-frame="R001.C022">
       <TopBar />
       <main>
-        <section className="flex h-[300px] flex-col items-center justify-center gap-[16px] bg-[var(--color-bg)] px-[80px]">
-          <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+        <section className="flex h-[300px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
             Press kit
           </span>
-          <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
+          <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
             Recursos para periodistas y partners
           </h1>
           <p className="max-w-[80ch] text-center text-md text-[var(--color-text)]">
@@ -36,15 +36,15 @@ export default function PressPage() {
           </p>
         </section>
 
-        <section className="flex justify-center bg-[var(--color-surface)] px-[80px] py-[40px]">
-          <ul className="grid w-[1280px] grid-cols-4 gap-[24px]">
+        <section className="flex justify-center bg-[var(--color-surface)] px-20 py-10">
+          <ul className="grid w-[1280px] grid-cols-4 gap-6">
             {QUICK_FACTS.map((f) => (
               <li
                 key={f.title}
-                className="flex flex-col gap-[6px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px]"
+                className="flex flex-col gap-1.5 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
                 data-component-id="CMP-LND-QuickFactCard"
               >
-                <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
+                <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
                   {f.title}
                 </span>
                 <span className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
@@ -56,22 +56,22 @@ export default function PressPage() {
           </ul>
         </section>
 
-        <section className="flex flex-col items-center gap-[24px] bg-[var(--color-bg)] px-[80px] py-[80px]">
+        <section className="flex flex-col items-center gap-6 bg-[var(--color-bg)] px-20 py-20">
           <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-primary)]">
             Recursos descargables
           </h2>
-          <ul className="flex w-[1280px] flex-col gap-[12px]">
+          <ul className="flex w-[1280px] flex-col gap-3">
             {PRESS_ASSETS.map((a) => (
               <li
                 key={a.title}
-                className="flex items-center justify-between gap-[24px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[20px]"
+                className="flex items-center justify-between gap-6 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
                 data-component-id="CMP-LND-PressAssetRow"
               >
-                <div className="flex items-start gap-[16px]">
+                <div className="flex items-start gap-4">
                   <span className="text-3xl" aria-hidden="true">
                     {a.emoji}
                   </span>
-                  <div className="flex flex-col gap-[2px]">
+                  <div className="flex flex-col gap-0.5">
                     <span className="text-md font-bold text-[var(--color-primary)]">{a.title}</span>
                     <span className="text-xs text-[var(--color-text-muted)]">{a.desc}</span>
                   </div>
@@ -90,15 +90,15 @@ export default function PressPage() {
           </ul>
         </section>
 
-        <section className="flex justify-center bg-[var(--color-surface)] px-[80px] py-[80px]">
+        <section className="flex justify-center bg-[var(--color-surface)] px-20 py-20">
           <div
-            className="flex w-[1080px] flex-col gap-[20px]"
+            className="flex w-[1080px] flex-col gap-5"
             data-component-id="CMP-LND-BoilerplateBlock"
           >
             <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-primary)]">
               Boilerplate corporativo
             </h2>
-            <p className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg)] p-[40px] text-base leading-[1.7] text-[var(--color-text)]">
+            <p className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg)] p-10 text-base leading-relaxed text-[var(--color-text)]">
               {PRESS_BOILERPLATE}
             </p>
             <button
@@ -111,7 +111,7 @@ export default function PressPage() {
           </div>
         </section>
 
-        <section className="flex h-[180px] flex-col items-center justify-center gap-[12px] bg-[var(--color-bg)] px-[80px]">
+        <section className="flex h-[180px] flex-col items-center justify-center gap-3 bg-[var(--color-bg)] px-20">
           <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
             Contacto prensa
           </h3>

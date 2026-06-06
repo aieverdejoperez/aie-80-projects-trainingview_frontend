@@ -167,14 +167,14 @@ export function AuthSplitShell({
           <div className="relative tv-hero-entrance">
             <Logo variant="horizontal" tone="inverse" size={48} className="mb-4" />
             {eyebrow && (
-              <p className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-white/65">
+              <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-white/65">
                 {eyebrow}
               </p>
             )}
           </div>
 
           <div className="relative max-w-[576px] tv-fade-up tv-stagger-2">
-            <h2 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.05] tracking-[-0.02em] text-white">
+            <h2 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-tight text-white">
               {headline.map((line) => (
                 <span key={line} className="block">
                   {line}
@@ -250,7 +250,7 @@ export function AuthSplitShell({
                         key={s}
                         aria-current={active ? 'step' : undefined}
                         className={cn(
-                          'flex-1 text-center text-2xs uppercase tracking-[0.14em] transition',
+                          'flex-1 text-center text-2xs uppercase tracking-widest transition',
                           active && 'font-bold text-[color:var(--color-primary)]',
                           completed && 'font-medium text-[color:var(--color-text-muted)]',
                           !completed &&

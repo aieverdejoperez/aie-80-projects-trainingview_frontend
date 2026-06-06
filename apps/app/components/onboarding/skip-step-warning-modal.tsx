@@ -70,10 +70,10 @@ export function SkipStepWarningModal({
               )}
             </span>
             <div className="flex flex-col gap-1">
-              <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+              <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold tracking-normal text-[color:var(--color-text-strong)]">
                 {t.skip_step_warning.title}
               </Dialog.Title>
-              <Dialog.Description className="text-sm leading-[1.5] text-[color:var(--color-text-muted)]">
+              <Dialog.Description className="text-sm leading-normal text-[color:var(--color-text-muted)]">
                 {isMandatory
                   ? t.skip_step_warning.body_mandatory
                   : t.skip_step_warning.body_optional}

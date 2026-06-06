@@ -13,7 +13,7 @@
 //
 // Nota: cuando aterrice TV-592 (app/[locale]/), actualizar el glob base.
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,7 +34,10 @@ function findPages(dir) {
 
 /** app/(landing)/pricing/page.tsx -> '/pricing' ; app/(landing)/page.tsx -> '/' */
 function toRoute(file) {
-  const rel = file.slice(LANDING_DIR.length).replace(/\\/g, '/').replace(/\/page\.tsx$/, '');
+  const rel = file
+    .slice(LANDING_DIR.length)
+    .replace(/\\/g, '/')
+    .replace(/\/page\.tsx$/, '');
   return rel === '' ? '/' : rel;
 }
 
@@ -59,10 +62,12 @@ if (orphans.length === 0 && stale.length === 0) {
 
 if (orphans.length) {
   console.error(`❌ ${orphans.length} página(s) pública(s) SIN entrada en el sitemap (orphan):`);
-  for (const r of orphans) console.error(`    ${r}  — declara meta.sitemap en lib/routes/config.ts`);
+  for (const r of orphans)
+    console.error(`    ${r}  — declara meta.sitemap en lib/routes/config.ts`);
 }
 if (stale.length) {
   console.error(`❌ ${stale.length} entrada(s) de sitemap SIN page.tsx (stale → 404):`);
-  for (const r of stale) console.error(`    ${r}  — crea la página o quita meta.sitemap del registry`);
+  for (const r of stale)
+    console.error(`    ${r}  — crea la página o quita meta.sitemap del registry`);
 }
 process.exit(1);

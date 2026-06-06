@@ -29,7 +29,7 @@ export function TopBar() {
 
   return (
     <header
-      className="sticky top-0 z-40 flex h-[72px] items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-[80px]"
+      className="sticky top-0 z-40 flex h-[72px] items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-20"
       data-component-id="CMP-R001.C001-LND-TopBar"
       data-figma-node="8458:2"
     >
@@ -41,7 +41,7 @@ export function TopBar() {
         <Logo variant="horizontal" size={26} />
       </Link>
 
-      <nav className="flex items-center gap-[32px]" aria-label="Principal">
+      <nav className="flex items-center gap-8" aria-label="Principal">
         {NAV_LINKS.map((l) => (
           <Link
             key={l.href}
@@ -53,7 +53,7 @@ export function TopBar() {
         ))}
       </nav>
 
-      <div className="flex items-center gap-[12px]">
+      <div className="flex items-center gap-3">
         <div className="relative">
           <button
             type="button"
@@ -101,13 +101,13 @@ export function TopBar() {
 
         <Link
           href={ROUTES.auth.login()}
-          className="flex h-[48px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-[24px] text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-6 text-md font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Iniciar sesión
         </Link>
         <Link
           href={ROUTES.auth.signUp()}
-          className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Empieza gratis
         </Link>

@@ -124,7 +124,7 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
         )}
       >
         <div
-          className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] text-xs font-extrabold tracking-tight text-white shadow-[var(--shadow-md)]"
+          className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md text-xs font-extrabold tracking-tight text-white shadow-[var(--shadow-md)]"
           style={{
             background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
           }}
@@ -138,7 +138,7 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
         </div>
         {!collapsed && (
           <div
-            className="font-[family-name:var(--font-display)] text-base font-bold leading-none tracking-[-0.025em] text-[color:var(--color-text-strong)]"
+            className="font-[family-name:var(--font-display)] text-base font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]"
             style={{ textTransform: 'var(--display-transform)' as 'none' }}
           >
             TRAININGVIEW
@@ -213,7 +213,7 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
                 <div className="truncate text-sm font-semibold text-[color:var(--color-text)]">
                   {displayName}
                 </div>
-                <div className="truncate font-mono text-2xs tracking-[0.04em] text-[color:var(--color-text-faint)]">
+                <div className="truncate font-mono text-2xs tracking-wider text-[color:var(--color-text-faint)]">
                   {email}
                 </div>
               </div>
@@ -255,7 +255,7 @@ function SectionHeader({ section, collapsed }: { section: NavSection; collapsed:
         style={{ background: SECTION_BAR[section.color] }}
         aria-hidden="true"
       />
-      <span className="font-mono text-2xs font-semibold uppercase tracking-[0.16em] text-[rgb(110,120,134)]">
+      <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[rgb(110,120,134)]">
         {section.section}
       </span>
     </div>
@@ -335,7 +335,7 @@ function NavItemRow({
           <>
             <span
               className={cn(
-                'flex-1 truncate text-sm tracking-[-0.005em] transition-colors',
+                'flex-1 truncate text-sm tracking-normal transition-colors',
                 headerActive
                   ? 'font-semibold text-[color:var(--color-primary)]'
                   : 'font-medium text-[color:var(--color-text)]',
@@ -426,7 +426,7 @@ function SubNavItem({
         data-component-id={`CMP-R06-NAV-SubItem-${leaf.id}`}
       >
         <span
-          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] transition-transform duration-150 group-hover:scale-[1.06]"
+          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm transition-transform duration-150 group-hover:scale-[1.06]"
           style={{ background: `${tint}14`, color: tint }}
         >
           <Icon name={leaf.icon as IconName} size={12} strokeWidth={2} />

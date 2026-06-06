@@ -16,18 +16,18 @@ export default function NotFound() {
           <Icon name="square" size={24} />
         </div>
 
-        <span className="font-mono text-2xs font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+        <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
           Sección en desarrollo
         </span>
 
         <h1
-          className="mt-3 font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.05] tracking-[-0.02em] text-[color:var(--color-text-strong)]"
+          className="mt-3 font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]"
           style={{ textTransform: 'var(--display-transform)' as 'none' }}
         >
           Esta página todavía no existe
         </h1>
 
-        <p className="mx-auto mt-4 max-w-[440px] text-md leading-[1.6] text-[color:var(--color-text-muted)]">
+        <p className="mx-auto mt-4 max-w-[440px] text-md leading-relaxed text-[color:var(--color-text-muted)]">
           La ruta forma parte del inventario TrainingView (R001-R071) pero aún no está implementada
           en el frontend. Llegará en próximas fases del sprint.
         </p>

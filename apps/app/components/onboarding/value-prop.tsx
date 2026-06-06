@@ -28,7 +28,7 @@ export function ValueProp({ icon: Icon, title, body, delay = 1 }: ValuePropProps
       </span>
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">{title}</span>
-        <span className="text-xs leading-[1.45] text-[color:var(--color-text-muted)]">{body}</span>
+        <span className="text-xs leading-normal text-[color:var(--color-text-muted)]">{body}</span>
       </div>
     </div>
   );

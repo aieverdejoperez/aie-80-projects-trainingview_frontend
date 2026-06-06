@@ -183,7 +183,7 @@ export function SeasonRoadmap() {
             prominente y etiqueta del año embebida. */}
         <div className="flex items-center">
           <span
-            className={`${LABEL_COL} pr-3 text-right text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]`}
+            className={`${LABEL_COL} pr-3 text-right text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]`}
           >
             Meses
           </span>
@@ -288,7 +288,7 @@ function Row({
   return (
     <div className="flex items-center">
       <span
-        className={`${LABEL_COL} pr-3 text-right text-2xs font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]`}
+        className={`${LABEL_COL} pr-3 text-right text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]`}
       >
         {label}
       </span>
@@ -453,7 +453,7 @@ function MicroBar({
     <button
       type="button"
       onClick={() => selectMicro(macroId, mesoId, isSelected ? null : micro.id)}
-      className={`tv-bar-grow group absolute top-0 h-full min-w-[8px] cursor-pointer overflow-hidden rounded-[2px] shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+      className={`tv-bar-grow group absolute top-0 h-full min-w-[8px] cursor-pointer overflow-hidden rounded-sm shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
         isSelected ? SELECTED_RING : ''
       }`}
       style={{

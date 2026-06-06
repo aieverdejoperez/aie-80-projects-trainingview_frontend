@@ -154,17 +154,17 @@ export function StepPerfil() {
       )}
 
       <header className="mb-6 flex flex-col gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
           {t.perfil.title}
         </h1>
-        <p className="text-base leading-[1.5] text-[color:var(--color-text-muted)]">
+        <p className="text-base leading-normal text-[color:var(--color-text-muted)]">
           {t.perfil.subtitle}
         </p>
         <p
-          className="mt-1 flex items-start gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)]/20 bg-[color:var(--color-primary-soft)] px-3 py-2 text-xs leading-[1.45] text-[color:var(--color-primary-deep)]"
+          className="mt-1 flex items-start gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)]/20 bg-[color:var(--color-primary-soft)] px-3 py-2 text-xs leading-normal text-[color:var(--color-primary-deep)]"
           data-component-id="CMP-R004.C010-OBR-MandatoryNote"
         >
-          <span className="font-mono text-2xs uppercase tracking-[0.14em]">●</span>
+          <span className="font-mono text-2xs uppercase tracking-widest">●</span>
           {t.perfil.mandatory_note}
         </p>
       </header>

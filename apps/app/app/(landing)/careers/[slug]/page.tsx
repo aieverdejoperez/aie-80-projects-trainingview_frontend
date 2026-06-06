@@ -21,10 +21,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
       <TopBar />
       <main>
         <section
-          className="flex flex-col items-center bg-[var(--color-bg)] px-[80px] py-[64px]"
+          className="flex flex-col items-center bg-[var(--color-bg)] px-20 py-16"
           data-component-id="CMP-LND-JobHero"
         >
-          <div className="flex w-[1280px] flex-col gap-[16px]">
+          <div className="flex w-[1280px] flex-col gap-4">
             <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-text-muted)]">
               <Link href="/" className="hover:text-[var(--color-primary)]">
                 Empresa
@@ -36,13 +36,13 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
               <span aria-hidden="true"> › </span>
               <span className="font-semibold text-[var(--color-primary)]">{job.title}</span>
             </nav>
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-training)]">
+            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
               {job.areaLabel} · {job.locationLabel}
             </span>
-            <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
+            <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
               {job.title}
             </h1>
-            <div className="flex items-center gap-[16px] text-sm text-[var(--color-text)]">
+            <div className="flex items-center gap-4 text-sm text-[var(--color-text)]">
               <span>📍 {job.locationLabel}</span>
               <span>💼 {job.type}</span>
               <span>💰 {job.salary}</span>
@@ -51,14 +51,16 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
           </div>
         </section>
 
-        <section className="flex justify-center bg-[var(--color-surface)] px-[80px] py-[64px]">
-          <div className="flex w-[1280px] gap-[64px]">
-            <article className="flex w-[800px] flex-col gap-[40px]">
-              <div className="flex flex-col gap-[12px]">
+        <section className="flex justify-center bg-[var(--color-surface)] px-20 py-16">
+          <div className="flex w-[1280px] gap-16">
+            <article className="flex w-[800px] flex-col gap-10">
+              <div className="flex flex-col gap-3">
                 <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-primary)]">
                   Sobre el rol
                 </h2>
-                <p className="text-md leading-[1.6] text-[var(--color-text)]">{job.description}</p>
+                <p className="text-md leading-relaxed text-[var(--color-text)]">
+                  {job.description}
+                </p>
               </div>
 
               <Section title="Qué harás" items={job.responsibilities} />
@@ -67,7 +69,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
             </article>
 
             <aside
-              className="sticky top-[88px] flex h-fit w-[416px] flex-col gap-[16px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[32px]"
+              className="sticky top-[88px] flex h-fit w-[416px] flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
               data-component-id="CMP-LND-JobApplyForm"
             >
               <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
@@ -96,18 +98,18 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
 
 function Section({ title, items }: { title: string; items: string[] }) {
   return (
-    <div className="flex flex-col gap-[12px]">
+    <div className="flex flex-col gap-3">
       <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-primary)]">
         {title}
       </h2>
-      <ul className="flex flex-col gap-[10px]">
+      <ul className="flex flex-col gap-2.5">
         {items.map((it) => (
           <li
             key={it}
-            className="flex items-start gap-[12px] text-base leading-[1.55] text-[var(--color-text)]"
+            className="flex items-start gap-3 text-base leading-normal text-[var(--color-text)]"
           >
             <span
-              className="mt-[8px] h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-primary)]"
+              className="mt-2 h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-primary)]"
               aria-hidden="true"
             />
             <span>{it}</span>

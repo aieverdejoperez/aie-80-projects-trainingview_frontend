@@ -153,10 +153,10 @@ export function StepNivel() {
       showSkipStep
     >
       <header className="mb-6 flex flex-col gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
           {t.nivel.title}
         </h1>
-        <p className="text-base leading-[1.5] text-[color:var(--color-text-muted)]">
+        <p className="text-base leading-normal text-[color:var(--color-text-muted)]">
           {t.nivel.subtitle}
         </p>
       </header>
@@ -214,7 +214,7 @@ export function StepNivel() {
                     {t.deportes.sport_labels[entry.sport]}
                   </h3>
                   {entry.ai_calibrated && (
-                    <span className="ml-auto rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 text-2xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-accent)]">
+                    <span className="ml-auto rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">
                       Calibrado SIKU
                     </span>
                   )}
@@ -294,10 +294,10 @@ export function StepNivel() {
           >
             <Sparkles size={20} className="text-white" />
           </span>
-          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-normal text-[color:var(--color-text-strong)]">
             {t.nivel.ai_intro_title}
           </h3>
-          <p className="mx-auto mt-2 max-w-[420px] text-sm leading-[1.5] text-[color:var(--color-text)]">
+          <p className="mx-auto mt-2 max-w-[420px] text-sm leading-normal text-[color:var(--color-text)]">
             {t.nivel.ai_intro_body}
           </p>
           <div className="mt-4 flex items-center justify-center gap-2">
@@ -337,10 +337,10 @@ export function StepNivel() {
           data-component-id="CMP-R004.C032-OBR-AIQuiz"
           data-figma-frame="R004.C032"
         >
-          <p className="font-mono text-2xs uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+          <p className="font-mono text-2xs uppercase tracking-widest text-[color:var(--color-accent)]">
             {t.nivel.ai_quiz_progress.replace('{n}', String(quizIdx + 1))}
           </p>
-          <h3 className="mt-1 font-[family-name:var(--font-display)] text-lg font-semibold leading-[1.3] text-[color:var(--color-text-strong)]">
+          <h3 className="mt-1 font-[family-name:var(--font-display)] text-lg font-semibold leading-tight text-[color:var(--color-text-strong)]">
             {QUIZ_QUESTIONS[quizIdx]}
           </h3>
           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -364,16 +364,16 @@ export function StepNivel() {
           data-component-id="CMP-R004.C033-OBR-AIResult"
           data-figma-frame="R004.C033"
         >
-          <p className="font-mono text-2xs uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+          <p className="font-mono text-2xs uppercase tracking-widest text-[color:var(--color-accent)]">
             SIKU calibración
           </p>
-          <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+          <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold tracking-normal text-[color:var(--color-text-strong)]">
             {t.nivel.ai_result_title}{' '}
             <span className="text-[color:var(--color-accent)]">
               {t.nivel.level_options[aiResult]}
             </span>
           </h3>
-          <p className="mt-2 text-sm leading-[1.5] text-[color:var(--color-text)]">
+          <p className="mt-2 text-sm leading-normal text-[color:var(--color-text)]">
             {t.nivel.ai_result_body}
           </p>
           <div className="mt-4 flex gap-2">
@@ -436,7 +436,7 @@ function ModeCard({ icon: Icon, title, body, onSelect, tone, badge }: ModeCardPr
       </span>
       {badge && (
         <span
-          className="absolute right-4 top-4 rounded-full px-2 py-0.5 text-2xs font-semibold uppercase tracking-[0.14em]"
+          className="absolute right-4 top-4 rounded-full px-2 py-0.5 text-2xs font-semibold uppercase tracking-widest"
           style={{
             background: 'var(--color-accent)',
             color: 'white',
@@ -446,7 +446,7 @@ function ModeCard({ icon: Icon, title, body, onSelect, tone, badge }: ModeCardPr
         </span>
       )}
       <span className="text-md font-bold text-[color:var(--color-text-strong)]">{title}</span>
-      <span className="text-xs leading-[1.5] text-[color:var(--color-text-muted)]">{body}</span>
+      <span className="text-xs leading-normal text-[color:var(--color-text-muted)]">{body}</span>
       <span
         className="mt-1 inline-flex items-center gap-1 text-xs font-semibold"
         style={{ color: tonePrimary ? 'var(--color-primary)' : 'var(--color-accent)' }}

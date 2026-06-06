@@ -19,17 +19,17 @@ export default function ContactPage() {
       <main>
         <ContactHero />
         <section
-          className="flex justify-center bg-[var(--color-surface)] px-[80px] py-[64px]"
+          className="flex justify-center bg-[var(--color-surface)] px-20 py-16"
           data-component-id="CMP-R001.C005-LND-ContactBody"
         >
           <div className="flex w-[1280px] gap-[144px]">
             <ContactForm />
-            <aside className="flex w-[456px] flex-col gap-[24px]" aria-label="Canales de contacto">
+            <aside className="flex w-[456px] flex-col gap-6" aria-label="Canales de contacto">
               {CONTACT_CHANNELS.map((c) => (
                 <a
                   key={c.email}
                   href={c.href}
-                  className="flex h-[108px] items-start gap-[16px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[20px] transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 hover:shadow-[0_8px_24px_0_rgba(26,38,77,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+                  className="flex h-[108px] items-start gap-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 hover:shadow-[0_8px_24px_0_rgba(26,38,77,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                   data-component-id="CMP-R001.C005-LND-ContactChannelCard"
                 >
                   <span
@@ -38,7 +38,7 @@ export default function ContactPage() {
                   >
                     {c.icon}
                   </span>
-                  <span className="flex flex-1 flex-col gap-[4px]">
+                  <span className="flex flex-1 flex-col gap-1">
                     <span className="text-sm font-bold text-[var(--color-primary)]">{c.title}</span>
                     <span className="text-sm text-[var(--color-primary)]">{c.email}</span>
                     <span className="text-2xs text-[var(--color-text-muted)]">{c.helper}</span>
@@ -57,17 +57,17 @@ export default function ContactPage() {
 function ContactHero() {
   return (
     <section
-      className="flex h-[300px] flex-col items-center justify-center gap-[16px] bg-[var(--color-bg)] px-[80px]"
+      className="flex h-[300px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20"
       data-component-id="CMP-R001.C005-LND-ContactHero"
       data-figma-node="8460:18"
     >
-      <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+      <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
         Contacto
       </span>
-      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.15] text-[var(--color-primary)]">
+      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[var(--color-primary)]">
         Estamos aquí para ayudarte
       </h1>
-      <p className="max-w-[80ch] text-center text-md leading-[1.55] text-[var(--color-text)]">
+      <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
         Comercial, demos, partners, prensa, soporte: cuéntanos qué necesitas y te respondemos en
         menos de 24h laborables.
       </p>

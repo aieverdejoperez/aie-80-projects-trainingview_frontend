@@ -78,7 +78,7 @@ export function ContactForm() {
   if (status === 'success') {
     return (
       <div
-        className="flex w-[640px] flex-col gap-[16px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[40px]"
+        className="flex w-[640px] flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-10"
         data-component-id="CMP-R001.C005-LND-ContactFormSuccess"
         role="status"
       >
@@ -88,7 +88,7 @@ export function ContactForm() {
         <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-primary)]">
           Mensaje enviado
         </h2>
-        <p className="text-base leading-[1.55] text-[var(--color-text)]">
+        <p className="text-base leading-normal text-[var(--color-text)]">
           Hemos recibido tu mensaje. Te responderemos en menos de 24h laborables. Te llegará una
           confirmación a {state.email}.
         </p>
@@ -99,7 +99,7 @@ export function ContactForm() {
             setErrors({});
             setStatus('idle');
           }}
-          className="mt-[8px] inline-flex w-fit text-sm font-semibold text-[var(--color-primary)] underline-offset-2 hover:underline"
+          className="mt-2 inline-flex w-fit text-sm font-semibold text-[var(--color-primary)] underline-offset-2 hover:underline"
         >
           Enviar otro mensaje
         </button>
@@ -111,7 +111,7 @@ export function ContactForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex w-[640px] flex-col gap-[20px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[40px]"
+      className="flex w-[640px] flex-col gap-5 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-10"
       data-component-id="CMP-R001.C005-LND-ContactForm"
       data-figma-node="8460:22"
     >
@@ -122,7 +122,7 @@ export function ContactForm() {
       {status === 'error' && (
         <div
           role="alert"
-          className="flex items-start gap-[8px] rounded-[var(--radius-md)] border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 p-[12px] text-sm text-[var(--color-danger)]"
+          className="flex items-start gap-2 rounded-[var(--radius-md)] border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 p-3 text-sm text-[var(--color-danger)]"
         >
           <span aria-hidden="true">⚠</span>
           <span>Ha ocurrido un error. Inténtalo de nuevo en unos segundos.</span>
@@ -134,7 +134,7 @@ export function ContactForm() {
           id="reason"
           value={state.reason}
           onChange={(e) => setState({ ...state, reason: e.target.value as ContactReason })}
-          className="h-[48px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[16px] text-base text-[var(--color-text-strong)] focus-visible:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="h-[48px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-base text-[var(--color-text-strong)] focus-visible:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           {CONTACT_REASONS.map((r) => (
             <option key={r.id} value={r.id}>
@@ -144,7 +144,7 @@ export function ContactForm() {
         </select>
       </Field>
 
-      <div className="grid grid-cols-2 gap-[16px]">
+      <div className="grid grid-cols-2 gap-4">
         <Field id="firstName" label="Nombre" required error={errors.firstName}>
           <Input
             id="firstName"
@@ -196,17 +196,17 @@ export function ContactForm() {
           placeholder="Cuéntanos qué necesitas. Por ejemplo: agendar una demo de 30 minutos para mi equipo de 12 entrenadores..."
           rows={6}
           aria-invalid={!!errors.message}
-          className={`min-h-[168px] w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-[16px] py-[12px] text-base leading-[1.55] text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${errors.message ? 'border-[var(--color-danger)]' : 'border-[var(--color-border)] focus-visible:border-[var(--color-primary)]'}`}
+          className={`min-h-[168px] w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-4 py-3 text-base leading-normal text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${errors.message ? 'border-[var(--color-danger)]' : 'border-[var(--color-border)] focus-visible:border-[var(--color-primary)]'}`}
         />
       </Field>
 
-      <label className="flex items-start gap-[10px] text-sm leading-[1.5] text-[var(--color-text)]">
+      <label className="flex items-start gap-2.5 text-sm leading-normal text-[var(--color-text)]">
         <input
           type="checkbox"
           checked={state.gdprConsent}
           onChange={(e) => setState({ ...state, gdprConsent: e.target.checked })}
           aria-invalid={!!errors.gdprConsent}
-          className="mt-[3px] h-[16px] w-[16px] shrink-0 rounded-[4px] border border-[var(--color-text-faint)] accent-[var(--color-primary)]"
+          className="mt-[3px] h-[16px] w-[16px] shrink-0 rounded-sm border border-[var(--color-text-faint)] accent-[var(--color-primary)]"
         />
         <span>
           Acepto la{' '}
@@ -220,7 +220,7 @@ export function ContactForm() {
         </span>
       </label>
       {errors.gdprConsent && (
-        <p className="-mt-[12px] text-xs text-[var(--color-danger)]" role="alert">
+        <p className="-mt-3 text-xs text-[var(--color-danger)]" role="alert">
           {errors.gdprConsent}
         </p>
       )}
@@ -261,7 +261,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-[6px]">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-xs font-semibold text-[var(--color-primary)]">
         {label}
         {required && <span className="ml-1 text-[var(--color-danger)]">*</span>}
@@ -302,7 +302,7 @@ function Input({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       aria-invalid={invalid}
-      className={`h-[48px] w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-[16px] text-base text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${invalid ? 'border-[var(--color-danger)]' : 'border-[var(--color-border)] focus-visible:border-[var(--color-primary)]'}`}
+      className={`h-[48px] w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-4 text-base text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${invalid ? 'border-[var(--color-danger)]' : 'border-[var(--color-border)] focus-visible:border-[var(--color-primary)]'}`}
     />
   );
 }
