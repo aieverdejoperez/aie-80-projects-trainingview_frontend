@@ -53,28 +53,28 @@ const PLANS: Plan[] = [
 export function PricingSection() {
   return (
     <section
-      className="flex flex-col items-center gap-16 bg-[var(--color-bg)] px-20 py-[120px]"
+      className="flex flex-col items-center gap-16 bg-[var(--color-bg)] px-6 py-[120px] md:px-12 lg:px-20"
       id="precios"
       data-component-id="CMP-R001.C001-LND-Pricing"
     >
-      <header className="flex w-[880px] flex-col items-center gap-4">
+      <header className="flex w-full max-w-[880px] flex-col items-center gap-4">
         <span className="inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-3 py-1 text-2xs font-bold text-[var(--color-primary-deep)]">
           PRECIOS
         </span>
-        <h2 className="w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[color:var(--color-text-strong)]">
+        <h2 className="w-full max-w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[color:var(--color-text-strong)]">
           Empieza gratis. Crece cuando quieras.
         </h2>
-        <p className="w-[720px] text-center text-md leading-[26px] text-[var(--color-text)]">
+        <p className="w-full max-w-[720px] text-center text-md leading-[26px] text-[var(--color-text)]">
           Un plan para cada etapa: del primer entrenamiento al rendimiento de élite. Sin
           permanencia, cambia o cancela cuando quieras.
         </p>
       </header>
 
-      <div className="flex w-[1280px] items-stretch justify-center gap-6">
+      <div className="grid w-full max-w-[1280px] grid-cols-1 items-stretch gap-6 md:grid-cols-3">
         {PLANS.map((plan, idx) => (
           <article
             key={plan.name}
-            className={`relative flex w-[410px] flex-col gap-6 rounded-[var(--radius-xl)] bg-[var(--color-surface)] p-8 motion-safe:tv-fade-up ${
+            className={`relative flex w-full flex-col gap-6 rounded-[var(--radius-xl)] bg-[var(--color-surface)] p-8 motion-safe:tv-fade-up ${
               plan.featured
                 ? 'border-[2px] border-[var(--color-primary)] shadow-[var(--shadow-lg)]'
                 : 'border border-[var(--color-border)]'

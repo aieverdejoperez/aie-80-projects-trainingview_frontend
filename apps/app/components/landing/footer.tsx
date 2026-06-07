@@ -53,12 +53,12 @@ const SOCIALS = [
 export function Footer() {
   return (
     <footer
-      className="flex h-[460px] flex-col bg-[var(--color-primary-deep)] px-20 pb-8 pt-16 text-[var(--color-on-primary)]"
+      className="mx-auto flex min-h-[460px] w-full max-w-[1280px] flex-col bg-[var(--color-primary-deep)] px-6 pb-8 pt-16 text-[var(--color-on-primary)] md:px-12 lg:px-20"
       data-component-id="CMP-R001.C001-LND-Footer"
       data-figma-node="8458:228"
     >
-      <div className="flex h-[260px] w-[1280px] gap-20">
-        <div className="flex h-[260px] w-[280px] flex-col gap-4">
+      <div className="grid w-full grid-cols-2 gap-10 md:grid-cols-4 lg:gap-20">
+        <div className="col-span-2 flex flex-col gap-4 md:col-span-1">
           <Link
             href="/"
             aria-label="TrainingView, ir a inicio"
@@ -66,7 +66,7 @@ export function Footer() {
           >
             <BrandLockup tone="inverse" />
           </Link>
-          <p className="h-[80px] w-[280px] text-sm text-white/70">
+          <p className="w-full max-w-[280px] text-sm text-white/70">
             Tu entrenamiento deportivo, inteligente y conectado. Planifica, registra, analiza y
             conecta.
           </p>
@@ -87,11 +87,7 @@ export function Footer() {
         </div>
 
         {COLS.map((col) => (
-          <nav
-            key={col.title}
-            aria-label={col.title}
-            className="flex h-[260px] w-[200px] flex-col gap-3.5"
-          >
+          <nav key={col.title} aria-label={col.title} className="flex w-full flex-col gap-3.5">
             <p className="text-sm font-bold text-white">{col.title}</p>
             {col.links.map((l) => (
               <Link
@@ -106,9 +102,9 @@ export function Footer() {
         ))}
       </div>
 
-      <div className="h-px w-[1280px] bg-white/10" />
+      <div className="mt-16 h-px w-full bg-white/10" />
 
-      <div className="flex h-[40px] w-[1280px] items-center justify-between pt-6 text-xs">
+      <div className="flex w-full flex-col items-start justify-between gap-3 pt-6 text-xs sm:flex-row sm:items-center sm:gap-0">
         <p className="text-white/60">
           © 2026 VERDEJO PEREZ AIE · CIF [TBD] · Todos los derechos reservados
         </p>

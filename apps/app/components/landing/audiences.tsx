@@ -34,24 +34,24 @@ const AUDIENCES = [
 export function Audiences() {
   return (
     <section
-      className="flex h-[640px] flex-col items-center gap-12 bg-[var(--color-bg)] px-20 py-[120px]"
+      className="flex min-h-[640px] flex-col items-center gap-12 bg-[var(--color-bg)] px-6 py-[120px] md:px-12 lg:px-20"
       data-component-id="CMP-R001.C001-LND-Audiences"
       data-figma-node="8458:164"
     >
-      <header className="flex w-[880px] flex-col items-center gap-3">
-        <h2 className="text-4xl font-bold text-[color:var(--color-text-strong)]">
+      <header className="flex w-full max-w-[880px] flex-col items-center gap-3">
+        <h2 className="text-center text-4xl font-bold text-[color:var(--color-text-strong)]">
           Hecho para cada actor del ecosistema
         </h2>
-        <p className="h-[24px] w-[880px] text-center text-md text-[var(--color-text)]">
+        <p className="w-full text-center text-md text-[var(--color-text)]">
           Una plataforma, múltiples roles. Cada uno con su flujo, sus métricas, su valor.
         </p>
       </header>
 
-      <div className="flex h-[332px] w-[1280px] gap-6">
+      <div className="grid w-full max-w-[1280px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {AUDIENCES.map((a) => (
           <article
             key={a.title}
-            className="flex h-[332px] w-[410px] flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
+            className="flex min-h-[332px] w-full flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
           >
             <span
               className="flex h-[64px] w-[64px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-4xl text-[var(--color-on-primary)]"
@@ -60,13 +60,13 @@ export function Audiences() {
               {a.icon}
             </span>
             <h3 className="text-2xl font-bold text-[color:var(--color-text-strong)]">{a.title}</h3>
-            <p className="h-[84px] w-[346px] text-base leading-normal text-[var(--color-text)]">
+            <p className="min-h-[84px] w-full text-base leading-normal text-[var(--color-text)]">
               {a.desc}
             </p>
-            <div className="h-[8px] w-px" />
+            <div className="mt-auto h-[8px] w-px" />
             <Link
               href={a.href}
-              className="flex h-[48px] w-[346px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[48px] w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               {a.cta}
             </Link>

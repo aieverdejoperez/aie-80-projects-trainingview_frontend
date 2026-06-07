@@ -73,6 +73,16 @@ const nextConfig = {
   // En dev se desactiva por defecto; CI/build siguen generándolos.
   // Movido fuera de experimental.* en Next 15.5 (la flag se promocionó a top-level).
   typedRoutes: process.env.NODE_ENV !== 'development',
+  // Router Cache (client-side): por defecto en Next 15 las rutas dinámicas tienen
+  // staleTime 0 → cada revisita re-pide el RSC al servidor y re-muestra el skeleton
+  // (gasto de servidor inútil + parpadeo). Con staleTimes cacheamos el RSC en cliente:
+  // revisitar una ruta ya vista dentro de la ventana NO toca el servidor ni recarga.
+  experimental: {
+    staleTimes: {
+      dynamic: 180, // s — rutas dinámicas (la mayoría): 3 min de caché de navegación
+      static: 300, // s — rutas estáticas
+    },
+  },
   async headers() {
     return [
       {

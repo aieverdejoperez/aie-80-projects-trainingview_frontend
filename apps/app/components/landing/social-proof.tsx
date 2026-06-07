@@ -7,15 +7,15 @@ const PARTNERS = ['GARMIN', 'STRAVA', 'APPLE HEALTH', 'ZWIFT', 'STRIPE', 'ELITEC
 export function SocialProof() {
   return (
     <section
-      className="flex h-[120px] flex-col items-center gap-5 bg-[var(--color-surface)] px-20 py-8"
+      className="flex min-h-[120px] flex-col items-center gap-5 bg-[var(--color-surface)] px-6 py-8 md:px-12 lg:px-20"
       data-component-id="CMP-R001.C001-LND-SocialProof"
       data-figma-node="8458:89"
       aria-label="Integraciones del ecosistema"
     >
-      <p className="text-sm font-medium text-[var(--color-text-muted)]">
+      <p className="text-center text-sm font-medium text-[var(--color-text-muted)]">
         Conecta con tu ecosistema deportivo · 8 deportes soportados
       </p>
-      <ul className="flex h-[40px] w-[1280px] items-center justify-center gap-[60px]">
+      <ul className="flex w-full max-w-[1280px] flex-wrap items-center justify-center gap-x-[60px] gap-y-4">
         {PARTNERS.map((p) => (
           <li key={p} className="text-md font-bold text-[var(--color-text-faint)]">
             {p}

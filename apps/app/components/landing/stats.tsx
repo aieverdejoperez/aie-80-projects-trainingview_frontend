@@ -11,7 +11,7 @@ const STATS = [
 export function Stats() {
   return (
     <section
-      className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-[80px]"
+      className="flex flex-col items-center bg-[var(--color-surface)] px-6 py-[80px] md:px-12 lg:px-20"
       data-component-id="CMP-R001.C001-LND-Stats"
     >
       <dl className="grid w-full max-w-[1280px] grid-cols-2 gap-y-12 md:grid-cols-4 md:gap-y-0">

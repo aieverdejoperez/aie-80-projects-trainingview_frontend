@@ -10,23 +10,23 @@ const PARTICIPANTS = ['AM', 'JC', 'LP', 'RS'];
 export function Challenges() {
   return (
     <section
-      className="flex flex-col items-center gap-16 bg-[var(--color-bg)] px-20 py-[120px]"
+      className="flex flex-col items-center gap-16 bg-[var(--color-bg)] px-6 py-[120px] md:px-12 lg:px-20"
       id="retos"
       data-component-id="CMP-R001.C001-LND-Challenges"
     >
-      <header className="flex w-[880px] flex-col items-center gap-4">
+      <header className="flex w-full max-w-[880px] flex-col items-center gap-4">
         <span className="inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-3 py-1 text-2xs font-bold text-[var(--color-primary-deep)]">
           RETOS &amp; COMUNIDAD
         </span>
-        <h2 className="w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[color:var(--color-text-strong)]">
+        <h2 className="w-full max-w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[color:var(--color-text-strong)]">
           Reta, compite, sube en la clasificación.
         </h2>
-        <p className="w-[720px] text-center text-md leading-[26px] text-[var(--color-text)]">
+        <p className="w-full max-w-[720px] text-center text-md leading-[26px] text-[var(--color-text)]">
           Únete a retos mensuales, compite con la comunidad y mantén la motivación.
         </p>
       </header>
 
-      <article className="flex w-[640px] flex-col gap-6 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
+      <article className="flex w-full max-w-[640px] flex-col gap-6 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
         <div className="flex items-center justify-between gap-4">
           <h3 className="text-xl font-bold text-[color:var(--color-text-strong)]">
             Reto: 100 km en Marzo

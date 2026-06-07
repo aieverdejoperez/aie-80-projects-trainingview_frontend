@@ -24,7 +24,7 @@ const STEPS = [
 export function HowItWorks() {
   return (
     <section
-      className="flex flex-col items-center gap-16 bg-[var(--color-bg)] px-20 py-[120px]"
+      className="flex flex-col items-center gap-16 bg-[var(--color-bg)] px-6 py-[120px] md:px-12 lg:px-20"
       id="como-funciona"
       data-component-id="CMP-R001.C001-LND-HowItWorks"
     >

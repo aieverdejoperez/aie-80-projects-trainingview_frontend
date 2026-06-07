@@ -39,48 +39,40 @@ const FEATURES = [
 export function Features() {
   return (
     <section
-      className="flex h-[880px] flex-col items-center gap-16 bg-[var(--color-bg)] px-20 py-[120px]"
+      className="flex min-h-[880px] flex-col items-center gap-16 bg-[var(--color-bg)] px-6 py-[120px] md:px-12 lg:px-20"
       id="producto"
       data-component-id="CMP-R001.C001-LND-Features"
       data-figma-node="8458:98"
     >
-      <header className="flex w-[880px] flex-col items-center gap-4">
+      <header className="flex w-full max-w-[880px] flex-col items-center gap-4">
         <span className="inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-3 py-1 text-2xs font-bold text-[var(--color-primary-deep)]">
           PLATAFORMA COMPLETA
         </span>
-        <h2 className="w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[color:var(--color-text-strong)]">
+        <h2 className="w-full max-w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[color:var(--color-text-strong)]">
           Todo lo que necesitas para entrenar mejor
         </h2>
-        <p className="w-[720px] text-center text-md leading-[26px] text-[var(--color-text)]">
+        <p className="w-full max-w-[720px] text-center text-md leading-[26px] text-[var(--color-text)]">
           Una plataforma única donde convergen planificación, registro, análisis, socialización y
           marketplace profesional.
         </p>
       </header>
 
-      <div className="flex w-[1280px] flex-col gap-6">
-        {[FEATURES.slice(0, 3), FEATURES.slice(3, 6)].map((row, rowIdx) => (
-          <div key={rowIdx} className="flex h-[248px] w-[1280px] gap-6">
-            {row.map((f, colIdx) => (
-              <article
-                key={f.title}
-                className="flex h-[248px] w-[410px] flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 motion-safe:tv-fade-up"
-                style={{ animationDelay: `${(rowIdx * 3 + colIdx) * 60}ms` }}
-              >
-                <span
-                  className="flex h-[56px] w-[56px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-accent)] text-3xl"
-                  aria-hidden="true"
-                >
-                  {f.icon}
-                </span>
-                <h3 className="text-xl font-bold text-[color:var(--color-text-strong)]">
-                  {f.title}
-                </h3>
-                <p className="h-[72px] w-[346px] text-base leading-normal text-[var(--color-text)]">
-                  {f.desc}
-                </p>
-              </article>
-            ))}
-          </div>
+      <div className="grid w-full max-w-[1280px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {FEATURES.map((f, idx) => (
+          <article
+            key={f.title}
+            className="flex min-h-[248px] w-full flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 motion-safe:tv-fade-up"
+            style={{ animationDelay: `${idx * 60}ms` }}
+          >
+            <span
+              className="flex h-[56px] w-[56px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-accent)] text-3xl"
+              aria-hidden="true"
+            >
+              {f.icon}
+            </span>
+            <h3 className="text-xl font-bold text-[color:var(--color-text-strong)]">{f.title}</h3>
+            <p className="w-full text-base leading-normal text-[var(--color-text)]">{f.desc}</p>
+          </article>
         ))}
       </div>
     </section>

@@ -133,6 +133,10 @@ body {
   -webkit-font-smoothing: antialiased;
   font-feature-settings: "ss01", "cv11";
   transition: background-color 200ms ease-out, color 200ms ease-out;
+  /* Guard anti-overflow horizontal: ningún elemento debe provocar scroll lateral.
+     `clip` (no `hidden`) no rompe position:sticky. Red de seguridad — la maqueta
+     debe ser responsive de por sí (ver DESIGN_IMPORT_GUIDE: regla responsive). */
+  overflow-x: clip;
 }
 
 /* Variante dark — invierte algunos behaviours */
