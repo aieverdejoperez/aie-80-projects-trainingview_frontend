@@ -4,11 +4,11 @@ import { Link } from '@/lib/i18n/link';
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { LocaleSwitcher } from '@/components/auth/locale-switcher';
 import { Logo } from '@/components/ui/logo';
 import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { useLocale } from '@/lib/i18n/provider';
+import { LocaleSwitcher } from '@/shared/i18n';
 import { cn } from '@/shared/utils/cn';
 
 import type { AuthSsoProvider } from '../api/contracts';

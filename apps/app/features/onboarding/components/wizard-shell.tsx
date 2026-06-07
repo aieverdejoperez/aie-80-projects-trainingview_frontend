@@ -1,6 +1,5 @@
 'use client';
 
-import { LocaleSwitcher } from '@/components/auth/locale-switcher';
 import { Logo } from '@/components/ui/logo';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { Link } from '@/lib/i18n/link';
@@ -14,6 +13,7 @@ import {
   useOnboardingStore,
 } from '@/lib/onboarding/onboarding-store';
 import { ROUTES } from '@/lib/routes/gen';
+import { LocaleSwitcher } from '@/shared/i18n';
 import { cn } from '@/shared/utils/cn';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';

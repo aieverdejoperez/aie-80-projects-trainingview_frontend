@@ -213,9 +213,14 @@ function scan(file) {
     // RegisterView: IntentTabs role="tab" (B4) + email/username con 4 estados de borde
     // y leading icon (B5) que no encajan con las variantes de Input primitive.
     // Ambos exentos B4+B5.
+    // LocaleSwitcher: el trigger es un DropdownMenu.Trigger de Radix (asChild) que
+    // necesita un <button> nativo con estilo propio (radius-md, no pill); mapearlo a
+    // la primitiva Button cambiaría el look y forzaría un eventId de analytics en cada
+    // cambio de idioma. Exento B4 — mismo criterio que promo-toggle/register-view.
     const isExemptComponent =
       rel === 'features/auth/components/promo-toggle.tsx' ||
-      rel === 'features/auth/components/register-view.tsx';
+      rel === 'features/auth/components/register-view.tsx' ||
+      rel === 'shared/i18n/locale-switcher.tsx';
 
     // B4 raw <button>
     if (/<button[\s>]/.test(line) && !isButtonPrimitive && !isTestFile && !isExemptComponent) {
