@@ -102,12 +102,16 @@ export function ProfileContainer() {
 
   const handleSubmit = () => {
     setSaveError(null);
-    // Solo se persisten los campos que hoy acepta el backend (profile.contract PATCH):
-    // first_name, last_name, timezone, avatar_url. birthdate/phone quedan en el draft
-    // pero el contrato strict aún no los expone (gap §8 FE↔BE, ver profile.contract F2).
+    // FE-first: enviamos también birthdate/phone (el contrato account los expone y el
+    // backend los soporta en PUT). birthdate solo si tiene formato YYYY-MM-DD; phone
+    // vacío → null. El alineamiento PATCH↔PUT del backend queda para Pedro (gap §8).
+    const birthdate = /^\d{4}-\d{2}-\d{2}$/.test(draft.birthdate) ? draft.birthdate : undefined;
+    const phone = draft.phone.trim() === '' ? null : draft.phone.trim();
     const payload = {
       first_name: draft.first_name.trim(),
       last_name: draft.last_name.trim(),
+      birthdate,
+      phone,
       timezone: draft.timezone,
       avatar_url:
         typeof draft.avatar_url === 'string' && draft.avatar_url !== '' ? draft.avatar_url : null,

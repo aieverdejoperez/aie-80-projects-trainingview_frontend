@@ -154,6 +154,14 @@ export function composeUserProfile(
 export const UserProfileUpdateSchema = z.object({
   first_name: z.string().trim().min(0).max(40).optional(),
   last_name: z.string().trim().min(0).max(40).optional(),
+  // FE-first: el FE decide que birthdate/phone forman parte de la escritura de perfil.
+  // El backend YA los soporta en PUT /users/me/profile (birthdate DateOnly, phone?);
+  // el alineamiento del verbo (PATCH vs PUT) + extras queda para Pedro (gap §8).
+  birthdate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  phone: z.string().trim().max(24).nullable().optional(),
   handle: z
     .string()
     .regex(/^[a-z0-9_-]{3,30}$/)

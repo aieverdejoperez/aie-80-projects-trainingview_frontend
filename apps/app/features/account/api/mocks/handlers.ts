@@ -132,6 +132,8 @@ export const accountHandlers = [
       ...profileState,
       firstName: (body.first_name as string) ?? profileState.firstName,
       lastName: (body.last_name as string) ?? profileState.lastName,
+      birthDate: (body.birthdate as string) ?? profileState.birthDate,
+      phone: body.phone !== undefined ? (body.phone as string | null) : profileState.phone,
       timeZone: (body.timezone as string) ?? profileState.timeZone,
       avatarUrl:
         body.avatar_url !== undefined ? (body.avatar_url as string | null) : profileState.avatarUrl,
