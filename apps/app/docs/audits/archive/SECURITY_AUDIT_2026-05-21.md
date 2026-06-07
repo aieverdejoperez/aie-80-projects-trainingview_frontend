@@ -8,12 +8,12 @@
 
 | Severity | Count | Status |
 |---|---|---|
-| 🔴 Critical | 3 | 0 / 3 fixed |
-| 🟠 High | 4 | 0 / 4 fixed |
-| 🟡 Medium | 5 | 0 / 5 fixed |
+| 🔴 Critical | 3 | 3 / 3 fixed |
+| 🟠 High | 4 | 4 / 4 fixed |
+| 🟡 Medium | 5 | 5 / 5 fixed |
 | 🟢 OK (validated clean) | 7 | n/a |
 
-Total findings to remediate: **12**. Estimated effort: ~4 hours of focused work, no business-logic impact.
+Total findings to remediate: **12 — todos ✅ cerrados (2026-06-04)**. Verificación en código (2026-06-07): C1 gate `NODE_ENV` en login-form, C2 token solo en memoria (sin `sessionStorage`/`localStorage`), C3/H1 cookies `httpOnly: true`, H2 CSP Report-Only + `productionBrowserSourceMaps: false`, H4 SSO sin token en URL. `npm audit` = 0 vulnerabilidades de dependencias. Único follow-up abierto: **backend TV-679** (poblar `challenge_token` en la respuesta SSO real) — no es fuga, es completitud del flujo SSO+2FA.
 
 ---
 
