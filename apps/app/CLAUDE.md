@@ -420,6 +420,7 @@ Cada feature legacy (`auth`, `account`, `onboarding`, `admin`, `r012-siku`, `r01
 - [`../backend/docs/skills/transport-mock-endpoints/SKILL.md`](../backend/docs/skills/transport-mock-endpoints/SKILL.md) — how backend mock endpoints are produced.
 - [`../backend/supabase/README.md`](../backend/supabase/README.md) — Supabase opt-in scaffold.
 - ⭐ [`docs/DESIGN_IMPORT_GUIDE.md`](./docs/DESIGN_IMPORT_GUIDE.md) — **referencia obligatoria** antes de importar cualquier diseño nuevo (Figma, HTML, capturas). Explica qué tocar, qué NO tocar, mapping primitivas, antipatterns y checklist pre-PR.
+- ⭐ [`docs/CANONICAL_COMPONENTS.md`](./docs/CANONICAL_COMPONENTS.md) — **registro de componentes canónicos + regla "reuse-first"**: qué componente reusar por cada elemento de UI (logo → `BrandLogo`, shell auth → `AuthSplitShell`, etc.). Al importar de Figma se REUSA el canónico, nunca se forka una copia divergente. Consultar ANTES de crear cualquier componente.
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) — engineering workflow + PR checklist.
 - [`shared/design/DESIGN.md`](./shared/design/DESIGN.md) — design system contract (tokens, primitives, motion, z-index, breakpoints, a11y budget).
 - [`shared/analytics/ANALYTICS.md`](./shared/analytics/ANALYTICS.md) — event taxonomy + adapters + consent model.

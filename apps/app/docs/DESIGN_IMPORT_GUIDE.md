@@ -502,6 +502,15 @@ const NewSessionModal = dynamic(
 
 ## 7. Mapping rápido Figma → primitiva existente
 
+> ⭐ **REGLA "reuse-first" (antes de mapear nada):** consulta el **[registro de
+> componentes canónicos](./CANONICAL_COMPONENTS.md)**. Si el elemento ya tiene
+> componente bendecido (logo → `BrandLogo`, shell de auth → `AuthSplitShell`,
+> shell app → `AppShell`, selector idioma → `LocaleSwitcher`, primitivas…) →
+> **reúsalo/adáptalo, NUNCA crees una copia paralela.** Forkar componentes
+> "parecidos" es lo que produjo logos distintos, splits de auth descuadrados y
+> logos sin enlace a inicio. Un re-export regenera solo el `*-view.tsx` consumiendo
+> esos canónicos; no toca `api/` (mocks/contratos).
+
 | Componente Figma típico | Primitiva en `@/shared/ui` |
 |---|---|
 | Botón primario / secundario / ghost | `<Button variant="primary"\|"secondary"\|"ghost">` |
@@ -529,6 +538,7 @@ Si el Figma trae un componente nuevo sin equivalente, **propón añadirlo a `sha
 - ❌ Hacer `fetch('/api/users/me')` desde un view. Crea contract + query.
 - ❌ Importar de `@/features/admin` desde `features/account`. Cross-feature prohibido.
 - ❌ Duplicar un componente en dos features porque "el diseño es ligeramente diferente". Extrae primitiva común con props de variante.
+- ❌ Montar un shell/logo/header propio en una pantalla cuando ya existe el canónico (ver [`CANONICAL_COMPONENTS.md`](./CANONICAL_COMPONENTS.md)). Reusa `AuthSplitShell`, `BrandLogo` (siempre con `<Link>` a inicio), etc. Cuando un elemento ya es correcto en una pantalla, se coge ése — no se crea otro separado.
 - ❌ Mover un archivo de `components/` a `features/` sin actualizar imports en toda la app.
 - ❌ Añadir un endpoint nuevo en `lib/api/` (legacy). Usa `features/<x>/api/`.
 - ❌ Tocar `globals.css @theme` sin documentar el motivo + acordar el nombre del token.
