@@ -246,7 +246,7 @@ export const routesConfig = {
         // Slug `u` provisional (decisión de IA de producto reversible: 1 línea aquí).
         // params es metadata: el builder devuelve `/u`; los consumidores hacen
         // `${ROUTES.app.publicProfile()}/${handle}`. UI real pendiente de mockup
-        // (Laurent) — hoy renderiza StubPage. Ver docs/ROUTES.md §2.
+        // (Laurent). Ver docs/ROUTES.md §2.
         publicProfile: {
           path: 'u',
           params: ['handle'],
