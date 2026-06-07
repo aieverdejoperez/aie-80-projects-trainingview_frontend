@@ -4,11 +4,11 @@ import { Link } from '@/lib/i18n/link';
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Logo } from '@/components/ui/logo';
 import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { useLocale } from '@/lib/i18n/provider';
 import { LocaleSwitcher } from '@/shared/i18n';
+import { BrandLockup } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 import type { AuthSsoProvider } from '../api/contracts';
@@ -135,7 +135,7 @@ export function AuthSplitShell({
           aria-label="TrainingView"
           className="rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         >
-          <Logo variant="horizontal" tone="brand" size={28} />
+          <BrandLockup />
         </Link>
 
         <div className="flex items-center gap-4">
@@ -165,7 +165,7 @@ export function AuthSplitShell({
           />
 
           <div className="relative tv-hero-entrance">
-            <Logo variant="horizontal" tone="inverse" size={48} className="mb-4" />
+            <BrandLockup tone="inverse" className="mb-4" />
             {eyebrow && (
               <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-white/65">
                 {eyebrow}

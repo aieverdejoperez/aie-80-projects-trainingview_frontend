@@ -13,6 +13,7 @@ import {
 } from '@/lib/nav/config';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
+import { BrandLockup, BrandLogo } from '@/shared/ui';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -117,34 +118,20 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
         />
       </button>
 
-      <div
+      <Link
+        href="/"
+        aria-label="TrainingView, ir a inicio"
         className={cn(
-          'mb-2 flex items-center pb-3',
+          'mb-2 flex items-center rounded-md pb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2',
           collapsed ? 'justify-center px-0' : 'gap-2 px-1',
         )}
       >
-        <div
-          className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md text-xs font-extrabold tracking-tight text-white shadow-[var(--shadow-md)]"
-          style={{
-            background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
-          }}
-        >
-          <span className="relative z-10">TV</span>
-          <span
-            className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full opacity-90 blur-[2px]"
-            style={{ background: 'var(--color-accent)' }}
-            aria-hidden="true"
-          />
-        </div>
-        {!collapsed && (
-          <div
-            className="font-[family-name:var(--font-display)] text-base font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]"
-            style={{ textTransform: 'var(--display-transform)' as 'none' }}
-          >
-            TRAININGVIEW
-          </div>
+        {collapsed ? (
+          <BrandLogo aria-label="TrainingView" className="h-7 w-auto" />
+        ) : (
+          <BrandLockup />
         )}
-      </div>
+      </Link>
 
       <nav className={cn('-mx-1 flex-1 overflow-y-auto', collapsed ? 'px-0' : 'px-1')}>
         {NAV.map((sec) => (

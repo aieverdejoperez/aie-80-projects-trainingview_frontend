@@ -35,7 +35,7 @@ import { useState } from 'react';
 
 import {
   AccentLine,
-  BrandLogo,
+  BrandLockup,
   Button,
   Checkbox,
   Input,
@@ -113,13 +113,14 @@ export function LoginView(props: LoginViewProps) {
           className="pointer-events-none hidden select-none object-cover opacity-10 grayscale lg:block"
         />
 
-        {/* Lockup: isotipo + wordmark */}
-        <div className="relative z-10 flex items-center gap-2">
-          <BrandLogo aria-label="" className="h-7 w-auto" />
-          <p className="font-[family-name:var(--text-wordmark-font)] text-[length:var(--text-wordmark-size)] font-[number:var(--text-wordmark-weight)] italic leading-[var(--text-wordmark-line-height)] tracking-[var(--text-wordmark-letter-spacing)] text-[var(--color-text-strong)]">
-            TRAININGVIEW
-          </p>
-        </div>
+        {/* Lockup canónico: isotipo + wordmark (BrandLockup) → enlaza a inicio */}
+        <Link
+          href="/"
+          aria-label="TrainingView, ir a inicio"
+          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+        >
+          <BrandLockup />
+        </Link>
 
         {/* Bloque central: pill + titular + accent line — solo desktop (en móvil
             recarga demasiado; se deja únicamente el logo + 'Bienvenido'). */}

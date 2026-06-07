@@ -47,5 +47,8 @@ export type { BrandBadgeProps } from './brand-badge';
 export { BrandLogo } from './brand-logo';
 export type { BrandLogoProps } from './brand-logo';
 
+export { BrandLockup } from './brand-lockup';
+export type { BrandLockupProps } from './brand-lockup';
+
 export { ProgressHint } from './progress-hint';
 export type { ProgressHintProps } from './progress-hint';

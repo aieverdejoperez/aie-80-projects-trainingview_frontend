@@ -1,6 +1,5 @@
 'use client';
 
-import { Logo } from '@/components/ui/logo';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
@@ -14,6 +13,7 @@ import {
 } from '@/lib/onboarding/onboarding-store';
 import { ROUTES } from '@/lib/routes/gen';
 import { LocaleSwitcher } from '@/shared/i18n';
+import { BrandLockup } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -145,7 +145,7 @@ export function WizardShell({
           aria-label="TrainingView"
           className="rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         >
-          <Logo variant="horizontal" tone="brand" size={28} />
+          <BrandLockup />
         </Link>
 
         {/* Stepper desktop — oculto < md (los pasos se ven en stepper compact arriba del card) */}

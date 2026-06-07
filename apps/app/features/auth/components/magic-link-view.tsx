@@ -10,7 +10,7 @@ import { ROUTES } from '@/lib/routes/gen';
 import { Link } from '@/lib/i18n/link';
 import { Inbox, KeyRound, Mail, ShieldCheck, Zap } from 'lucide-react';
 
-import { BrandLogo, Button, Input, Label, Text } from '@/shared/ui';
+import { BrandLockup, Button, Input, Label, Text } from '@/shared/ui';
 
 import {
   buttonPrimaryClassName,
@@ -103,13 +103,14 @@ export function MagicLinkView(props: MagicLinkViewProps) {
         className="relative z-10 flex flex-1 flex-col items-center justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
-        {/* Logo — solo móvil (el hero está oculto en móvil) */}
-        <div className="mb-6 flex items-center gap-2 self-start lg:hidden">
-          <BrandLogo aria-label="" className="h-7 w-auto" />
-          <p className="font-[family-name:var(--text-wordmark-font)] text-[length:var(--text-wordmark-size)] font-[number:var(--text-wordmark-weight)] italic leading-[var(--text-wordmark-line-height)] tracking-[var(--text-wordmark-letter-spacing)] text-[var(--color-text-strong)]">
-            TRAININGVIEW
-          </p>
-        </div>
+        {/* Logo — solo móvil (el hero está oculto en móvil) → enlaza a inicio */}
+        <Link
+          href="/"
+          aria-label="TrainingView, ir a inicio"
+          className="mb-6 inline-flex w-fit self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2 lg:hidden"
+        >
+          <BrandLockup />
+        </Link>
 
         <div className="flex w-full flex-col items-center gap-[var(--space-form-stack)] text-center lg:max-w-[var(--space-form-column-width)]">
           {/* Badge con icono */}

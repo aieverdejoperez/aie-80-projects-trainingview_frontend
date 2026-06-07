@@ -1,6 +1,6 @@
-import { Logo } from '@/components/ui/logo';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
+import { BrandLockup } from '@/shared/ui';
 
 // CMP-R001.C001-LND-Footer — réplica fiel del Figma 8454:6 / 8458:228.
 // h=460 · bg deep navy #142452 · pt-64 pb-32 px-80.
@@ -59,7 +59,13 @@ export function Footer() {
     >
       <div className="flex h-[260px] w-[1280px] gap-20">
         <div className="flex h-[260px] w-[280px] flex-col gap-4">
-          <Logo variant="horizontal" size={26} tone="inverse" />
+          <Link
+            href="/"
+            aria-label="TrainingView, ir a inicio"
+            className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-on-primary)]/40 focus-visible:ring-offset-2"
+          >
+            <BrandLockup tone="inverse" />
+          </Link>
           <p className="h-[80px] w-[280px] text-sm text-white/70">
             Tu entrenamiento deportivo, inteligente y conectado. Planifica, registra, analiza y
             conecta.

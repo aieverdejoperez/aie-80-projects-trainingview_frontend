@@ -1,8 +1,8 @@
 'use client';
 
-import { Logo } from '@/components/ui/logo';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
+import { BrandLockup } from '@/shared/ui';
 import { useState } from 'react';
 
 // CMP-R001.C001-LND-TopBar — réplica fiel del frame Figma 8454:6 / 8458:2 LandingHeader.
@@ -38,7 +38,7 @@ export function TopBar() {
         className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         aria-label="TrainingView, ir a inicio"
       >
-        <Logo variant="horizontal" size={26} />
+        <BrandLockup />
       </Link>
 
       <nav className="flex items-center gap-8" aria-label="Principal">
