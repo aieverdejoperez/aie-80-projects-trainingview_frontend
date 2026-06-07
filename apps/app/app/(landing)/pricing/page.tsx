@@ -1,7 +1,5 @@
 'use client';
 
-import { Footer } from '@/components/landing/footer';
-import { TopBar } from '@/components/landing/top-bar';
 import { PricingAddons } from '@/components/pricing/pricing-addons';
 import { PricingCard } from '@/components/pricing/pricing-card';
 import { PricingComparatorTease } from '@/components/pricing/pricing-comparator-tease';
@@ -53,65 +51,61 @@ export default function PricingPage() {
 
   return (
     <div data-page-id="PAGE-R001.C002-pricing-default" data-figma-frame="R001.C002">
-      <TopBar />
-      <main>
-        <PricingHero
-          segment={segment}
-          interval={interval}
-          onSegmentChange={setSegment}
-          onIntervalChange={setInterval}
-          hero={hero}
-          showTabs={!isAthleteDefault}
-        />
+      <PricingHero
+        segment={segment}
+        interval={interval}
+        onSegmentChange={setSegment}
+        onIntervalChange={setInterval}
+        hero={hero}
+        showTabs={!isAthleteDefault}
+      />
 
-        <section
-          className={'flex flex-col items-center gap-4 bg-[var(--color-bg)] px-20 py-20'}
-          data-component-id={
-            isHealthSingle ? 'CMP-R001.C013-PCardsSingle' : 'CMP-R001.C002-PricingCardsGrid'
-          }
+      <section
+        className={'flex flex-col items-center gap-4 bg-[var(--color-bg)] px-20 py-20'}
+        data-component-id={
+          isHealthSingle ? 'CMP-R001.C013-PCardsSingle' : 'CMP-R001.C002-PricingCardsGrid'
+        }
+      >
+        <div
+          className={`flex w-[1280px] items-stretch ${isHealthSingle ? 'justify-center' : 'justify-between'} gap-6`}
         >
-          <div
-            className={`flex w-[1280px] items-stretch ${isHealthSingle ? 'justify-center' : 'justify-between'} gap-6`}
-          >
-            {plans.map((p) => (
-              <PricingCard
-                key={p.slug}
-                plan={p}
-                interval={interval}
-                variant={isHealthSingle ? 'wide' : 'standard'}
-              />
-            ))}
-          </div>
-        </section>
+          {plans.map((p) => (
+            <PricingCard
+              key={p.slug}
+              plan={p}
+              interval={interval}
+              variant={isHealthSingle ? 'wide' : 'standard'}
+            />
+          ))}
+        </div>
+      </section>
 
-        {isAthleteDefault && (
-          <>
-            <section className="flex flex-col items-center bg-[var(--color-bg)] px-20 py-20">
-              <PricingAddons />
-            </section>
-            <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-20">
-              <PricingComparatorTease />
-            </section>
-            <section className="flex flex-col items-center bg-[var(--color-bg)] px-20 py-20">
-              <PricingFAQ />
-            </section>
-          </>
-        )}
+      {isAthleteDefault && (
+        <>
+          <section className="flex flex-col items-center bg-[var(--color-bg)] px-20 py-20">
+            <PricingAddons />
+          </section>
+          <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-20">
+            <PricingComparatorTease />
+          </section>
+          <section className="flex flex-col items-center bg-[var(--color-bg)] px-20 py-20">
+            <PricingFAQ />
+          </section>
+        </>
+      )}
 
-        {!isAthleteDefault && (
-          <>
-            {footnote && (
-              <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-10">
-                <p className="max-w-[80ch] text-center text-xs italic leading-normal text-[var(--color-text-muted)]">
-                  {footnote}
-                </p>
-              </section>
-            )}
-            <PricingFinalDemoCta hero={hero} segment={segment} />
-          </>
-        )}
-      </main>
-      <Footer />
+      {!isAthleteDefault && (
+        <>
+          {footnote && (
+            <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-10">
+              <p className="max-w-[80ch] text-center text-xs italic leading-normal text-[var(--color-text-muted)]">
+                {footnote}
+              </p>
+            </section>
+          )}
+          <PricingFinalDemoCta hero={hero} segment={segment} />
+        </>
+      )}
     </div>
   );
 }

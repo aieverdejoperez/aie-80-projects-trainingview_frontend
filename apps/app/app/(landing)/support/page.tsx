@@ -1,5 +1,3 @@
-import { Footer } from '@/components/landing/footer';
-import { TopBar } from '@/components/landing/top-bar';
 import { HELP_CATEGORIES, POPULAR_ARTICLES } from '@/lib/data/helphub';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -15,132 +13,126 @@ export const metadata = {
 export default function SoportePage() {
   return (
     <div data-page-id="PAGE-R001.C018-soporte-helphub" data-figma-frame="R001.C018">
-      <TopBar />
-      <main>
-        <section
-          className="flex h-[440px] flex-col items-center justify-center gap-5 bg-[var(--color-bg)] px-20"
-          data-component-id="CMP-LND-HelpSearchHero"
+      <section
+        className="flex h-[440px] flex-col items-center justify-center gap-5 bg-[var(--color-bg)] px-20"
+        data-component-id="CMP-LND-HelpSearchHero"
+      >
+        <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
+          Centro de ayuda
+        </span>
+        <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
+          ¿En qué podemos ayudarte?
+        </h1>
+        <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
+          Encuentra tutoriales, guías y soluciones a las dudas más frecuentes.
+        </p>
+        <form
+          action={`${ROUTES.landing.support()}/buscar`}
+          method="get"
+          className="flex h-[56px] w-[640px] items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-5 pr-2"
         >
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
-            Centro de ayuda
+          <span aria-hidden="true" className="text-lg text-[var(--color-text-muted)]">
+            🔍
           </span>
-          <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
-            ¿En qué podemos ayudarte?
-          </h1>
-          <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
-            Encuentra tutoriales, guías y soluciones a las dudas más frecuentes.
-          </p>
-          <form
-            action={`${ROUTES.landing.support()}/buscar`}
-            method="get"
-            className="flex h-[56px] w-[640px] items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-5 pr-2"
+          <input
+            type="search"
+            name="q"
+            placeholder='Busca: ej. "cómo conectar Garmin", "facturación anual", "SIKU AI"...'
+            aria-label="Buscar en el centro de ayuda"
+            className="flex-1 bg-transparent text-base text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none"
+          />
+          <button
+            type="submit"
+            className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
-            <span aria-hidden="true" className="text-lg text-[var(--color-text-muted)]">
-              🔍
-            </span>
-            <input
-              type="search"
-              name="q"
-              placeholder='Busca: ej. "cómo conectar Garmin", "facturación anual", "SIKU AI"...'
-              aria-label="Buscar en el centro de ayuda"
-              className="flex-1 bg-transparent text-base text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] focus-visible:outline-none"
-            />
-            <button
-              type="submit"
-              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
-            >
-              Buscar
-            </button>
-          </form>
-        </section>
+            Buscar
+          </button>
+        </form>
+      </section>
 
-        <section
-          className="flex flex-col items-center gap-10 bg-[var(--color-surface)] px-20 py-20"
-          data-component-id="CMP-LND-HelpCategoryGrid"
-        >
-          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
-            Explora por categoría
-          </h2>
-          <div className="grid grid-cols-3 gap-6">
-            {HELP_CATEGORIES.map((c) => (
+      <section
+        className="flex flex-col items-center gap-10 bg-[var(--color-surface)] px-20 py-20"
+        data-component-id="CMP-LND-HelpCategoryGrid"
+      >
+        <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
+          Explora por categoría
+        </h2>
+        <div className="grid grid-cols-3 gap-6">
+          {HELP_CATEGORIES.map((c) => (
+            <Link
+              key={c.slug}
+              href={`${ROUTES.landing.support()}/categoria/${c.slug}`}
+              className="flex h-[208px] w-[410px] flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              data-component-id="CMP-LND-HelpCategoryCard"
+            >
+              <span className="text-5xl" aria-hidden="true">
+                {c.emoji}
+              </span>
+              <h3 className="text-lg font-bold text-[color:var(--color-text-strong)]">{c.title}</h3>
+              <p className="flex-1 text-sm text-[var(--color-text)]">{c.desc}</p>
+              <span className="text-xs font-semibold text-[var(--color-training)]">
+                {c.count} artículos →
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section
+        className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20"
+        data-component-id="CMP-LND-HelpPopularArticles"
+      >
+        <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
+          Artículos populares
+        </h2>
+        <ul className="flex w-[1280px] flex-col gap-3">
+          {POPULAR_ARTICLES.map((a) => (
+            <li key={a.slug} data-component-id="CMP-LND-HelpArticleRow">
               <Link
-                key={c.slug}
-                href={`${ROUTES.landing.support()}/categoria/${c.slug}`}
-                className="flex h-[208px] w-[410px] flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
-                data-component-id="CMP-LND-HelpCategoryCard"
+                href={`${ROUTES.landing.support()}/articulo/${a.slug}`}
+                className="flex items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-4 transition-[border-color] duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
               >
-                <span className="text-5xl" aria-hidden="true">
-                  {c.emoji}
-                </span>
-                <h3 className="text-lg font-bold text-[color:var(--color-text-strong)]">
-                  {c.title}
-                </h3>
-                <p className="flex-1 text-sm text-[var(--color-text)]">{c.desc}</p>
+                <div className="flex flex-col gap-1">
+                  <span className="text-md font-semibold text-[color:var(--color-text-strong)]">
+                    {a.title}
+                  </span>
+                  <span className="text-xs text-[var(--color-text-muted)]">
+                    {a.category} · {a.readMin} min lectura
+                  </span>
+                </div>
                 <span className="text-xs font-semibold text-[var(--color-training)]">
-                  {c.count} artículos →
+                  {a.views} vistas →
                 </span>
               </Link>
-            ))}
-          </div>
-        </section>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <section
-          className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20"
-          data-component-id="CMP-LND-HelpPopularArticles"
-        >
-          <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
-            Artículos populares
-          </h2>
-          <ul className="flex w-[1280px] flex-col gap-3">
-            {POPULAR_ARTICLES.map((a) => (
-              <li key={a.slug} data-component-id="CMP-LND-HelpArticleRow">
-                <Link
-                  href={`${ROUTES.landing.support()}/articulo/${a.slug}`}
-                  className="flex items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-4 transition-[border-color] duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
-                >
-                  <div className="flex flex-col gap-1">
-                    <span className="text-md font-semibold text-[color:var(--color-text-strong)]">
-                      {a.title}
-                    </span>
-                    <span className="text-xs text-[var(--color-text-muted)]">
-                      {a.category} · {a.readMin} min lectura
-                    </span>
-                  </div>
-                  <span className="text-xs font-semibold text-[var(--color-training)]">
-                    {a.views} vistas →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="flex h-[280px] flex-col items-center justify-center gap-4 bg-[var(--color-surface)] px-20">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
-            ¿No encuentras lo que buscas?
-          </h2>
-          <p className="text-base text-[var(--color-text)]">
-            Nuestro equipo te responde en menos de 24h laborables.
-          </p>
-          <div className="flex items-center gap-3">
-            <Link
-              href={ROUTES.landing.contact()}
-              className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
-            >
-              Contacta soporte
-            </Link>
-            <a
-              href="https://status.trainingview.dev"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-[52px] w-[180px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-base font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
-            >
-              Status del servicio
-            </a>
-          </div>
-        </section>
-      </main>
-      <Footer />
+      <section className="flex h-[280px] flex-col items-center justify-center gap-4 bg-[var(--color-surface)] px-20">
+        <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
+          ¿No encuentras lo que buscas?
+        </h2>
+        <p className="text-base text-[var(--color-text)]">
+          Nuestro equipo te responde en menos de 24h laborables.
+        </p>
+        <div className="flex items-center gap-3">
+          <Link
+            href={ROUTES.landing.contact()}
+            className="flex h-[52px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          >
+            Contacta soporte
+          </Link>
+          <a
+            href="https://status.trainingview.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-[52px] w-[180px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-base font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          >
+            Status del servicio
+          </a>
+        </div>
+      </section>
     </div>
   );
 }

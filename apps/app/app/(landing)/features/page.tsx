@@ -1,5 +1,3 @@
-import { Footer } from '@/components/landing/footer';
-import { TopBar } from '@/components/landing/top-bar';
 import { FeatureBlock } from '@/components/marketing/feature-block';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -109,15 +107,11 @@ const FEATURES = [
 export default function FeaturesPage() {
   return (
     <div data-page-id="PAGE-R001.C003-features-default" data-figma-frame="R001.C003">
-      <TopBar />
-      <main>
-        <FeaturesHero />
-        {FEATURES.map((f) => (
-          <FeatureBlock key={f.id} {...f} />
-        ))}
-        <FeaturesCta />
-      </main>
-      <Footer />
+      <FeaturesHero />
+      {FEATURES.map((f) => (
+        <FeatureBlock key={f.id} {...f} />
+      ))}
+      <FeaturesCta />
     </div>
   );
 }

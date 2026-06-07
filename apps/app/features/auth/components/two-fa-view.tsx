@@ -13,9 +13,12 @@ import { ROUTES } from '@/lib/routes/gen';
 //
 // Parte de TV-170 (split inicial) + branding v2 (2026-06-02).
 
+import { tInterpolate } from '@/lib/i18n/dictionaries/auth';
+import { TWO_FA_DICTIONARIES } from '@/lib/i18n/dictionaries/two-fa';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 
-import { AccentLine, Alert, BrandBadge, Button, OtpInput, Pill, Text } from '@/shared/ui';
+import { AccentLine, Alert, BrandLockup, Button, OtpInput, Pill, Text } from '@/shared/ui';
 
 export interface TwoFaViewProps {
   code: string;
@@ -48,6 +51,7 @@ export function TwoFaView(props: TwoFaViewProps) {
   const { code, errorTitle, errorBody, attemptsLeft, loading, onCodeChange, onSubmit, onComplete } =
     props;
 
+  const t = useDict(TWO_FA_DICTIONARIES).totp;
   const hasError = Boolean(errorTitle);
 
   return (
@@ -60,20 +64,26 @@ export function TwoFaView(props: TwoFaViewProps) {
         data-component-id="CMP-AUTH-v2-Hero"
       >
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
-          <BrandBadge tone="neutral" aria-label="TrainingView" />
+          <Link
+            href="/"
+            aria-label={`${t.brand_label}, ir a inicio`}
+            className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          >
+            <BrandLockup />
+          </Link>
           <Pill variant="solid" tone="primary">
-            Seguridad
+            {t.pill}
           </Pill>
         </div>
 
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">Verifica</span>
-            <span className="block">tu código.</span>
+            <span className="block">{t.hero_headline_a}</span>
+            <span className="block">{t.hero_headline_b}</span>
           </p>
           <AccentLine orientation="horizontal" size="md" />
           <p className="max-w-[420px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] font-[number:var(--text-body-weight)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-            Introduce el código de 6 dígitos de tu app de autenticación.
+            {t.hero_subhead}
           </p>
         </div>
       </aside>
@@ -88,10 +98,10 @@ export function TwoFaView(props: TwoFaViewProps) {
         >
           <header className="flex flex-col gap-[var(--space-title-gap)]">
             <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-              Verificación en dos pasos
+              {t.title}
             </h1>
             <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-              Introduce el código de tu app de autenticación.
+              {t.subtitle}
             </p>
           </header>
 
@@ -101,12 +111,12 @@ export function TwoFaView(props: TwoFaViewProps) {
             aria-busy={loading || undefined}
           >
             {hasError && (
-              <Alert tone="danger" title={errorTitle ?? 'Verificación fallida'}>
+              <Alert tone="danger" title={errorTitle ?? t.error_default_title}>
                 {errorBody}
                 {attemptsLeft !== null && attemptsLeft > 0 && (
                   <>
                     <br />
-                    Te quedan {attemptsLeft} intentos antes del bloqueo.
+                    {tInterpolate(t.attempts_left, { count: attemptsLeft })}
                   </>
                 )}
               </Alert>
@@ -127,7 +137,7 @@ export function TwoFaView(props: TwoFaViewProps) {
                 as="span"
                 className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
               >
-                Introduce el código de 6 dígitos de tu app de autenticación.
+                {t.otp_hint}
               </Text>
             </div>
 
@@ -142,7 +152,7 @@ export function TwoFaView(props: TwoFaViewProps) {
               onClick={onSubmit}
               className={buttonPrimaryClassName}
             >
-              Verificar código
+              {t.submit}
             </Button>
 
             <div className="flex flex-col gap-1 text-center">
@@ -150,13 +160,13 @@ export function TwoFaView(props: TwoFaViewProps) {
                 href={ROUTES.auth.login.twoFa.recovery()}
                 className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               >
-                Usar código de recuperación
+                {t.use_recovery}
               </Link>
               <Link
                 href={ROUTES.auth.login()}
                 className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)]"
               >
-                Cancelar
+                {t.cancel}
               </Link>
             </div>
           </div>

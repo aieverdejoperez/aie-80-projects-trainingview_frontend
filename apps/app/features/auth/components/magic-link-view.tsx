@@ -7,7 +7,9 @@ import { ROUTES } from '@/lib/routes/gen';
 //
 // MagicLinkView — presentación pura. NO importa `api/` (regla B8). Parte de TV-547.
 
+import { MAGIC_LINK_DICTIONARIES, type MagicLinkDict } from '@/lib/i18n/dictionaries/magic-link';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { Inbox, KeyRound, Mail, ShieldCheck, Zap } from 'lucide-react';
 
 import { BrandLockup, Button, Input, Label, Text } from '@/shared/ui';
@@ -47,6 +49,8 @@ export function MagicLinkView(props: MagicLinkViewProps) {
     onResend,
   } = props;
 
+  const t = useDict(MAGIC_LINK_DICTIONARIES);
+
   return (
     <div
       data-page-id="PAGE-R002-magic-link"
@@ -67,25 +71,27 @@ export function MagicLinkView(props: MagicLinkViewProps) {
         {/* Badge "SECURE ACCESS" */}
         <div className="relative z-10">
           <span className="inline-flex items-center rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-1.5 font-[family-name:var(--font-display)] text-2xs font-bold uppercase tracking-[2px] text-[var(--color-surface)]">
-            SECURE ACCESS
+            {t.hero.badge}
           </span>
         </div>
 
         {/* Display text */}
         <div className="relative z-10 flex flex-col gap-2">
           <div
-            aria-label="ACCESO RÁPIDO."
+            aria-label={t.hero.headline_top_aria}
             className="font-[family-name:var(--font-display)] text-7xl font-black italic uppercase leading-[72px] tracking-[-4px] text-[var(--color-text-strong)]"
           >
-            <span className="block">ACCESO</span>
-            <span className="block text-[color:var(--color-text-strong)]">RÁPIDO.</span>
+            <span className="block">{t.hero.headline_top_a}</span>
+            <span className="block text-[color:var(--color-text-strong)]">
+              {t.hero.headline_top_b}
+            </span>
           </div>
           <div
-            aria-label="SIN CONTRASEÑAS."
+            aria-label={t.hero.headline_bottom_aria}
             className="font-[family-name:var(--font-display)] text-6xl font-black italic uppercase leading-[64px] tracking-[-3.2px] text-[var(--color-text-strong)] opacity-80"
           >
-            <span className="block">SIN</span>
-            <span className="block">CONTRASEÑAS.</span>
+            <span className="block">{t.hero.headline_bottom_a}</span>
+            <span className="block">{t.hero.headline_bottom_b}</span>
           </div>
         </div>
 
@@ -93,7 +99,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
         <div className="relative z-10 flex items-center gap-4">
           <div className="h-[2px] w-12 shrink-0 bg-[var(--color-text-strong)]" />
           <span className="font-[family-name:var(--font-display)] text-md uppercase tracking-[3.2px] text-[var(--color-text-faint)]">
-            TRAININGVIEW PERFORMANCE SYSTEMS
+            {t.hero.brand_footer}
           </span>
         </div>
       </aside>
@@ -106,7 +112,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
         {/* Logo — solo móvil (el hero está oculto en móvil) → enlaza a inicio */}
         <Link
           href="/"
-          aria-label="TrainingView, ir a inicio"
+          aria-label={t.brand_aria}
           className="mb-6 inline-flex w-fit self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2 lg:hidden"
         >
           <BrandLockup />
@@ -132,6 +138,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
 
           {sent ? (
             <SentState
+              t={t}
               sentToEmail={sentToEmail}
               cooldownSeconds={cooldownSeconds}
               loading={loading}
@@ -139,6 +146,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
             />
           ) : (
             <FormState
+              t={t}
               email={email}
               emailError={emailError}
               serverError={serverError}
@@ -154,6 +162,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
 }
 
 interface FormStateProps {
+  t: MagicLinkDict;
   email: string;
   emailError?: string;
   serverError?: string;
@@ -163,16 +172,16 @@ interface FormStateProps {
 }
 
 function FormState(props: FormStateProps) {
-  const { email, emailError, serverError, loading, onEmailChange, onSubmit } = props;
+  const { t, email, emailError, serverError, loading, onEmailChange, onSubmit } = props;
 
   return (
     <>
       <div className="flex flex-col gap-[var(--space-title-gap)]">
         <h2 className="font-[family-name:var(--text-title-status-font)] text-[length:var(--text-title-status-size)] font-[number:var(--text-title-status-weight)] leading-[var(--text-title-status-line-height)] text-[var(--color-text-strong)]">
-          Entra con un enlace mágico
+          {t.form.title}
         </h2>
         <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-          Escribe tu email y te enviaremos un enlace para acceder sin contraseña.
+          {t.form.subtitle}
         </p>
       </div>
 
@@ -187,7 +196,7 @@ function FormState(props: FormStateProps) {
       >
         <div className="flex flex-col gap-[var(--space-input-stack)] text-left">
           <Label htmlFor="magic-email" className={labelUppercaseClassName}>
-            Email
+            {t.form.email_label}
           </Label>
           <Input
             id="magic-email"
@@ -195,7 +204,7 @@ function FormState(props: FormStateProps) {
             type="email"
             autoComplete="email"
             required
-            placeholder="tu@email.com"
+            placeholder={t.form.email_placeholder}
             value={email}
             onChange={(event) => onEmailChange(event.target.value)}
             invalid={Boolean(emailError)}
@@ -231,7 +240,7 @@ function FormState(props: FormStateProps) {
           loading={loading}
           className={buttonPrimaryClassName}
         >
-          Enviar enlace mágico{loading ? '…' : ''}
+          {loading ? t.form.submit_loading : t.form.submit}
         </Button>
       </form>
 
@@ -246,7 +255,7 @@ function FormState(props: FormStateProps) {
           as="span"
           className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-[number:var(--text-checkbox-label-weight)] text-[var(--color-text-faint)]"
         >
-          Sin contraseñas. Sin riesgos de phishing.
+          {t.form.trust}
         </Text>
       </div>
 
@@ -255,24 +264,25 @@ function FormState(props: FormStateProps) {
         href={ROUTES.auth.login()}
         className={`flex w-full items-center justify-center ${buttonSecondaryClassName}`}
       >
-        Prefiero mi contraseña
+        {t.form.prefer_password}
       </Link>
 
       <Link
         href={ROUTES.auth.signUp()}
         className="font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] font-[number:var(--text-button-label-weight)] text-[var(--color-text-strong)] underline-offset-4 hover:underline"
       >
-        Crear cuenta nueva
+        {t.form.create_account}
       </Link>
 
       <p className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-faint)]">
-        Al continuar aceptas los Términos y la Política de Privacidad
+        {t.form.terms_notice}
       </p>
     </>
   );
 }
 
 interface SentStateProps {
+  t: MagicLinkDict;
   sentToEmail: string;
   cooldownSeconds: number;
   loading: boolean;
@@ -280,7 +290,7 @@ interface SentStateProps {
 }
 
 function SentState(props: SentStateProps) {
-  const { sentToEmail, cooldownSeconds, loading, onResend } = props;
+  const { t, sentToEmail, cooldownSeconds, loading, onResend } = props;
 
   return (
     <div
@@ -289,11 +299,11 @@ function SentState(props: SentStateProps) {
     >
       <div className="flex flex-col gap-[var(--space-title-gap)]">
         <h2 className="font-[family-name:var(--text-title-status-font)] text-[length:var(--text-title-status-size)] font-[number:var(--text-title-status-weight)] leading-[var(--text-title-status-line-height)] text-[var(--color-text-strong)]">
-          Revisa tu correo
+          {t.sent.title}
         </h2>
         <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-          Te enviamos un enlace mágico a <span className="font-semibold">{sentToEmail}</span>.
-          Ábrelo para entrar — sin contraseñas.
+          {t.sent.body_a} <span className="font-semibold">{sentToEmail}</span>
+          {t.sent.body_b}
         </p>
       </div>
 
@@ -308,7 +318,7 @@ function SentState(props: SentStateProps) {
           as="span"
           className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
         >
-          ¿No lo ves? Revisa tu carpeta de spam.
+          {t.sent.spam_hint}
         </Text>
       </div>
 
@@ -321,14 +331,16 @@ function SentState(props: SentStateProps) {
         eventId="auth.magic_link.resend"
         className={buttonPrimaryClassName}
       >
-        {cooldownSeconds > 0 ? `Reenviar en ${cooldownSeconds}s` : 'Reenviar enlace'}
+        {cooldownSeconds > 0
+          ? t.sent.resend_cooldown.replace('{seconds}', String(cooldownSeconds))
+          : t.sent.resend}
       </Button>
 
       <Link
         href={ROUTES.auth.login()}
         className={`flex w-full items-center justify-center ${buttonSecondaryClassName}`}
       >
-        Prefiero mi contraseña
+        {t.sent.prefer_password}
       </Link>
     </div>
   );

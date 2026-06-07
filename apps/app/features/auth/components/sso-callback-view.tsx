@@ -18,6 +18,7 @@ import { ROUTES } from '@/lib/routes/gen';
 import { Link } from '@/lib/i18n/link';
 import { ArrowRight, Loader2, ShieldAlert, UserPlus } from 'lucide-react';
 
+import { BrandLockup } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
@@ -84,6 +85,7 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
           className="flex w-full max-w-md flex-col items-center gap-[var(--space-form-stack)] text-center"
           data-component-id="CMP-R002.C010-AUTH-SsoVerifyCard"
         >
+          <BrandHomeLink />
           <span
             className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-primary)]"
             aria-hidden="true"
@@ -114,6 +116,7 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
           data-component-id="CMP-R002.C010-AUTH-SsoNoAccountCard"
         >
           <div className="flex flex-col items-center gap-[var(--space-title-gap)] text-center">
+            <BrandHomeLink />
             <span
               className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)]"
               aria-hidden="true"
@@ -173,6 +176,7 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
         className="flex w-full max-w-md flex-col items-center gap-[var(--space-form-stack)] text-center"
         data-component-id="CMP-R002.C010-AUTH-SsoErrorCard"
       >
+        <BrandHomeLink />
         <span
           className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-danger-soft)]"
           aria-hidden="true"
@@ -197,6 +201,20 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
 
 function interpolateProvider(template: string, providerName: string): string {
   return template.replace(/\{provider\}/g, providerName);
+}
+
+// Lockup canónico: isotipo + wordmark (BrandLockup) → enlaza a inicio.
+// Mismo patrón que login-view; presente en las 3 cards del callback.
+function BrandHomeLink() {
+  return (
+    <Link
+      href="/"
+      aria-label="TrainingView, ir a inicio"
+      className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+    >
+      <BrandLockup />
+    </Link>
+  );
 }
 
 function ProviderIcon({ provider }: { provider: SsoProvider }) {

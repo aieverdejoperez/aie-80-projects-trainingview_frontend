@@ -12,9 +12,11 @@ import { ROUTES } from '@/lib/routes/gen';
 //
 // Parte de TV-172 (split inicial) + branding v2 (2026-06-02).
 
+import { TWO_FA_DICTIONARIES } from '@/lib/i18n/dictionaries/two-fa';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 
-import { AccentLine, Alert, BrandBadge, Button, Input, Label, Pill, Text } from '@/shared/ui';
+import { AccentLine, Alert, BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
 
 export interface TwoFaRecoveryViewProps {
   code: string;
@@ -70,6 +72,8 @@ const labelUppercaseClassName = [
 export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
   const { code, codeError, serverError, loading, onCodeChange, onSubmit } = props;
 
+  const t = useDict(TWO_FA_DICTIONARIES).recovery;
+
   return (
     <div
       data-page-id="PAGE-R01.C04-twofa-recovery"
@@ -80,20 +84,26 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
         data-component-id="CMP-AUTH-v2-Hero"
       >
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
-          <BrandBadge tone="neutral" aria-label="TrainingView" />
+          <Link
+            href="/"
+            aria-label={`${t.brand_label}, ir a inicio`}
+            className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          >
+            <BrandLockup />
+          </Link>
           <Pill variant="solid" tone="primary">
-            Seguridad
+            {t.pill}
           </Pill>
         </div>
 
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">Código de</span>
-            <span className="block">respaldo.</span>
+            <span className="block">{t.hero_headline_a}</span>
+            <span className="block">{t.hero_headline_b}</span>
           </p>
           <AccentLine orientation="horizontal" size="md" />
           <p className="max-w-[420px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] font-[number:var(--text-body-weight)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-            Usa uno de los códigos que guardaste al activar 2FA. Cada uno es de un solo uso.
+            {t.hero_subhead}
           </p>
         </div>
       </aside>
@@ -108,11 +118,10 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
         >
           <header className="flex flex-col gap-[var(--space-title-gap)]">
             <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-              Código de recuperación
+              {t.title}
             </h1>
             <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-              Usa uno de los códigos de respaldo que guardaste al activar la verificación en dos
-              pasos. Cada código es de un solo uso.
+              {t.subtitle}
             </p>
           </header>
 
@@ -134,7 +143,7 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
 
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor="twofa-recovery-code" className={labelUppercaseClassName}>
-                Código de respaldo
+                {t.code_label}
               </Label>
               <Input
                 id="twofa-recovery-code"
@@ -163,7 +172,7 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
                   id="twofa-recovery-code-hint"
                   className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]"
                 >
-                  Suele tener 8 o más caracteres alfanuméricos.
+                  {t.code_hint}
                 </span>
               )}
             </div>
@@ -178,14 +187,14 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
               disabled={code.length < 8}
               className={buttonPrimaryClassName}
             >
-              Verificar código
+              {t.submit}
             </Button>
 
             <Text
               as="p"
               className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
             >
-              ¿No encuentras tus códigos? Contacta con soporte para restablecer el acceso.
+              {t.support}
             </Text>
 
             <Text
@@ -196,7 +205,7 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
                 href={ROUTES.auth.login.twoFa()}
                 className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               >
-                ← Volver al código del autenticador
+                {t.back_to_totp}
               </Link>
             </Text>
           </form>

@@ -10,9 +10,11 @@ import { ROUTES } from '@/lib/routes/gen';
 // Layout responsive (un solo CSS): mobile stack vertical, lg split-hero 50/50.
 // Hero headline "Recupera tu acceso" (Figma 9405:172).
 
+import { RECOVERY_DICTIONARIES } from '@/lib/i18n/dictionaries/recovery';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 
-import { AccentLine, Alert, BrandBadge, Button, Input, Label, Pill, Text } from '@/shared/ui';
+import { AccentLine, Alert, BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
 
 export interface RecoveryRequestViewProps {
   email: string;
@@ -65,6 +67,7 @@ const labelUppercaseClassName = [
 
 export function RecoveryRequestView(props: RecoveryRequestViewProps) {
   const { email, emailError, serverError, loading, onEmailChange, onSubmit } = props;
+  const t = useDict(RECOVERY_DICTIONARIES);
 
   return (
     <div
@@ -76,20 +79,26 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
         data-component-id="CMP-AUTH-v2-Hero"
       >
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
-          <BrandBadge tone="neutral" aria-label="TrainingView" />
+          <Link
+            href="/"
+            aria-label={t.hero.brand_aria}
+            className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          >
+            <BrandLockup />
+          </Link>
           <Pill variant="solid" tone="primary">
-            Performance
+            {t.hero.eyebrow}
           </Pill>
         </div>
 
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">Recupera</span>
-            <span className="block">tu acceso.</span>
+            <span className="block">{t.request.hero_headline_a}</span>
+            <span className="block">{t.request.hero_headline_b}</span>
           </p>
           <AccentLine orientation="horizontal" size="md" />
           <p className="max-w-[420px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] font-[number:var(--text-body-weight)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-            Te enviamos una contraseña temporal por email para que puedas restablecerla.
+            {t.request.hero_lead}
           </p>
         </div>
       </aside>
@@ -104,10 +113,10 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
         >
           <header className="flex flex-col gap-[var(--space-title-gap)]">
             <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-              Recuperar contraseña
+              {t.request.title}
             </h1>
             <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-              Te enviaremos una contraseña temporal por email para que puedas cambiarla.
+              {t.request.subtitle}
             </p>
           </header>
 
@@ -121,14 +130,14 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
             aria-busy={loading || undefined}
           >
             {serverError && (
-              <Alert tone="danger" title="No hemos podido enviar el correo">
+              <Alert tone="danger" title={t.request.server_error_title}>
                 {serverError}
               </Alert>
             )}
 
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor="recovery-email" className={labelUppercaseClassName}>
-                Email
+                {t.request.email_label}
               </Label>
               <Input
                 id="recovery-email"
@@ -155,7 +164,7 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
                   id="recovery-email-hint"
                   className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]"
                 >
-                  Te enviaremos una contraseña temporal para validar el cambio.
+                  {t.request.email_hint}
                 </span>
               )}
             </div>
@@ -169,7 +178,7 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
               loading={loading}
               className={buttonPrimaryClassName}
             >
-              Enviar contraseña temporal
+              {t.request.submit}
             </Button>
 
             <Text
@@ -180,7 +189,7 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
                 href={ROUTES.auth.login()}
                 className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               >
-                ← Volver a iniciar sesión
+                {t.request.back_to_login}
               </Link>
             </Text>
           </form>

@@ -9,9 +9,11 @@ import { ROUTES } from '@/lib/routes/gen';
 //
 // Layout responsive (un solo CSS): mobile stack vertical, lg split-hero 50/50.
 
+import { RECOVERY_DICTIONARIES } from '@/lib/i18n/dictionaries/recovery';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 
-import { AccentLine, Alert, BrandBadge, Button, Input, Label, Pill, Text } from '@/shared/ui';
+import { AccentLine, Alert, BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
 
 export interface RecoveryConfirmViewProps {
   email: string;
@@ -95,6 +97,7 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
     onNewPasswordConfirmChange,
     onSubmit,
   } = props;
+  const t = useDict(RECOVERY_DICTIONARIES);
 
   return (
     <div
@@ -106,20 +109,26 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
         data-component-id="CMP-AUTH-v2-Hero"
       >
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
-          <BrandBadge tone="neutral" aria-label="TrainingView" />
+          <Link
+            href="/"
+            aria-label={t.hero.brand_aria}
+            className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          >
+            <BrandLockup />
+          </Link>
           <Pill variant="solid" tone="primary">
-            Performance
+            {t.hero.eyebrow}
           </Pill>
         </div>
 
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">Nueva</span>
-            <span className="block">contraseña.</span>
+            <span className="block">{t.confirm.hero_headline_a}</span>
+            <span className="block">{t.confirm.hero_headline_b}</span>
           </p>
           <AccentLine orientation="horizontal" size="md" />
           <p className="max-w-[420px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] font-[number:var(--text-body-weight)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-            Introduce la contraseña temporal que te hemos enviado y elige una nueva.
+            {t.confirm.hero_lead}
           </p>
         </div>
       </aside>
@@ -134,10 +143,10 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
         >
           <header className="flex flex-col gap-[var(--space-title-gap)]">
             <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-              Establecer nueva contraseña
+              {t.confirm.title}
             </h1>
             <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-              Introduce la contraseña temporal que te hemos enviado y elige una nueva.
+              {t.confirm.subtitle}
             </p>
           </header>
 
@@ -159,7 +168,7 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
             {/* EMAIL */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor="recovery-confirm-email" className={labelUppercaseClassName}>
-                Email
+                {t.confirm.email_label}
               </Label>
               <Input
                 id="recovery-confirm-email"
@@ -187,7 +196,7 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
             {/* TEMPORARY PASSWORD */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor="recovery-confirm-temp" className={labelUppercaseClassName}>
-                Contraseña temporal
+                {t.confirm.temp_label}
               </Label>
               <Input
                 id="recovery-confirm-temp"
@@ -215,7 +224,7 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
                 </span>
               ) : (
                 <span id="recovery-confirm-temp-hint" className={inlineHintClassName}>
-                  Es la clave que te hemos enviado por email.
+                  {t.confirm.temp_hint}
                 </span>
               )}
             </div>
@@ -223,7 +232,7 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
             {/* NEW PASSWORD */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor="recovery-confirm-new" className={labelUppercaseClassName}>
-                Nueva contraseña
+                {t.confirm.new_label}
               </Label>
               <Input
                 id="recovery-confirm-new"
@@ -245,23 +254,23 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
                 </span>
               ) : (
                 <span id="recovery-confirm-new-hint" className={inlineHintClassName}>
-                  Mínimo 8 caracteres.
+                  {t.confirm.new_hint}
                 </span>
               )}
             </div>
 
             <Text size="xs" tone="muted">
-              Fortaleza actual:{' '}
+              {t.confirm.strength_prefix}{' '}
               <span className="font-semibold text-[var(--color-text-strong)]">
                 {newPassword.length}
               </span>{' '}
-              caracteres
+              {t.confirm.strength_suffix}
             </Text>
 
             {/* NEW PASSWORD CONFIRM */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor="recovery-confirm-confirm" className={labelUppercaseClassName}>
-                Confirma la contraseña
+                {t.confirm.confirm_label}
               </Label>
               <Input
                 id="recovery-confirm-confirm"
@@ -297,7 +306,7 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
               loading={loading}
               className={buttonPrimaryClassName}
             >
-              Cambiar contraseña
+              {t.confirm.submit}
             </Button>
 
             <Text
@@ -308,7 +317,7 @@ export function RecoveryConfirmView(props: RecoveryConfirmViewProps) {
                 href={ROUTES.auth.recovery()}
                 className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               >
-                ← Volver
+                {t.confirm.back}
               </Link>
             </Text>
           </form>

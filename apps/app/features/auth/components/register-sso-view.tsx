@@ -14,7 +14,7 @@ import { Link } from '@/lib/i18n/link';
 import { CheckCircle2, Loader2, ShieldAlert, User } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 
-import { AccentLine, Alert, BrandBadge, Checkbox, Input, Label, Pill, Text } from '@/shared/ui';
+import { AccentLine, Alert, BrandLockup, Checkbox, Input, Label, Pill, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 import type { AuthInitialIntent, AuthSsoCallbackResponse, AuthSsoProvider } from '../api/contracts';
@@ -241,7 +241,14 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
         data-component-id="CMP-AUTH-v2-Hero"
       >
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
-          <BrandBadge tone="neutral" aria-label="TrainingView" />
+          {/* Lockup canónico: isotipo + wordmark (BrandLockup) → enlaza a inicio */}
+          <Link
+            href="/"
+            aria-label="TrainingView, ir a inicio"
+            className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          >
+            <BrandLockup />
+          </Link>
           <Pill variant="solid" tone="primary">
             Casi dentro
           </Pill>
