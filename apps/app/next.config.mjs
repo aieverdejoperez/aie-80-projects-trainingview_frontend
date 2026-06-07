@@ -58,7 +58,11 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
-  output: 'standalone',
+  // NOTA: sin `output: 'standalone'`. El despliegue en Railway (servicios `beta` y
+  // `frontend`) usa Railpack + `next start`, que es incompatible con standalone
+  // (genera warning y un build standalone que nadie consume). `main` ya no lo tenía;
+  // se alinea `beta`. Si en el futuro se despliega vía Dockerfile (node server.js),
+  // reañadir `output: 'standalone'` aquí.
   reactStrictMode: true,
   poweredByHeader: false,
   // Source maps de producción deshabilitados explícitamente (TV-672/H3, audit 2026-05-21).
