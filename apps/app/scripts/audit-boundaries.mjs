@@ -197,28 +197,15 @@ function scan(file) {
       }
 
       // B6 direct useForm import
+      // (Los forms legacy de auth/settings que tenían exención ya están migrados a
+      // features/ y borrados — sin exenciones: useForm directo solo en use-typed-form.ts.)
       if (line.includes('useForm') && target === 'react-hook-form' && !isTypedFormFile) {
-        // Legacy auth/settings forms scheduled for migration into
-        // features/auth/ and features/account/. Tracked in
-        // features/auth/README.md — do not introduce new violations.
-        const LEGACY_FORM_FILES = new Set([
-          'components/auth/login-form.tsx',
-          'components/auth/login-split.tsx',
-          'components/auth/magic-link-form.tsx',
-          'components/auth/recovery-confirm-form.tsx',
-          'components/auth/recovery-request-form.tsx',
-          'components/auth/register-form.tsx',
-          'components/auth/register-sso.tsx',
-          'components/auth/register-step1.tsx',
-        ]);
-        if (!LEGACY_FORM_FILES.has(rel)) {
-          record(
-            'B6',
-            file,
-            ln,
-            `react-hook-form's useForm() is reserved for shared/forms/use-typed-form.ts — use useTypedForm() instead`,
-          );
-        }
+        record(
+          'B6',
+          file,
+          ln,
+          `react-hook-form's useForm() is reserved for shared/forms/use-typed-form.ts — use useTypedForm() instead`,
+        );
       }
     }
 
