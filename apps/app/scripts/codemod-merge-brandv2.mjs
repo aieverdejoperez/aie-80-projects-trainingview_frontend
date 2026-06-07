@@ -9,8 +9,8 @@
 // Fase 3: el primary ahora es lima → `text-[…var(--color-primary)]` (texto) pasa a
 //         `--color-text-strong` (en v2 el texto nunca es lima). Solo afecta a TEXTO.
 
-import { readFileSync, writeFileSync, statSync, readdirSync } from 'node:fs';
-import { join, extname, basename } from 'node:path';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { basename, extname, join } from 'node:path';
 
 // Fase 1 — renombrados específicos (orden no importa; son literales distintos).
 const MAP = {

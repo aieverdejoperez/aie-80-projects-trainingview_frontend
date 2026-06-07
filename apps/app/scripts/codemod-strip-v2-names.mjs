@@ -1,8 +1,8 @@
 // Codemod — borra el rastro "v2" de identificadores, paths y atributos.
 // Renombra los helpers xxxV2yyyClassName → xxxyyyClassName, el módulo
 // auth-v2-styles → auth-styles, y quita data-brand="v2" (foco ya global).
-import { readFileSync, writeFileSync, statSync, readdirSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
 
 const MAP = {
   inputV2ErrorClassName: 'inputErrorClassName',

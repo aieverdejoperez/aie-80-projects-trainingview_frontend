@@ -2,8 +2,8 @@
 // no blanco. Voltea `text-white` → `text-[var(--color-text-strong)]` SOLO cuando el
 // mismo className lleva un fondo lima (bg primary/-deep/-light/-accent o accent).
 // NO toca text-white sobre danger (rojo) ni sobre superficies oscuras.
-import { readFileSync, writeFileSync, statSync, readdirSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
 
 const BG = String.raw`bg-\[(?:color:)?var\(--color-(?:primary(?:-deep|-light|-accent)?|accent)\)\]`;
 // Foreground a tokenizar: blanco crudo o el text-strong que metió la 1ª pasada.
@@ -23,8 +23,14 @@ let repl = 0;
 function transform(src) {
   let out = src;
   let n = 0;
-  out = out.replace(A, (_m, pre) => { n += 1; return pre + DARK; });
-  out = out.replace(B, (_m, post) => { n += 1; return DARK + post; });
+  out = out.replace(A, (_m, pre) => {
+    n += 1;
+    return pre + DARK;
+  });
+  out = out.replace(B, (_m, post) => {
+    n += 1;
+    return DARK + post;
+  });
   return { out, n };
 }
 

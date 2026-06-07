@@ -45,7 +45,6 @@ export function PublicProfileView({
         <CardBody className="flex flex-col gap-5">
           <div className="flex items-start gap-4">
             {profile.avatar_url ? (
-              // biome-ignore lint/nursery/noImgElement: avatar remoto v0; next/image llega con el diseño
               <img
                 src={profile.avatar_url}
                 alt={profile.display_name}

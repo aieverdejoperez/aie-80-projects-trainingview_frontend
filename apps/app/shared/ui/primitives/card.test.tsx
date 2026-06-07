@@ -108,6 +108,7 @@ describe('Card', () => {
     })();
 
     renderWithProviders(
+      // biome-ignore lint/a11y/useSemanticElements: el test verifica precisamente el comportamiento role="button" sobre Card
       <Card aria-label="Tarjeta de plan" data-testid="card" onClick={handleClick} role="button">
         contenido
       </Card>,
