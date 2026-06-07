@@ -1,27 +1,26 @@
 'use client';
+// figma-frame: R004.C010
+
+// StepPerfilView — presentación pura del Step 2 (Perfil) del wizard atleta.
+//
+// Paso OBLIGATORIO. Recibe form + errores + touched + handlers desde el container.
+// NO importa de api/ (regla B8); tipos type-only permitidos. Textos del diccionario
+// i18n. Tokens var(--*). El estado del formulario vive en el container.
+//
+// Migrado 1:1 de components/onboarding/step-perfil.tsx (TV-526, split view/container).
 
 import { Alert } from '@/components/ui/alert';
-import {
-  type PerfilStep,
-  PerfilStepSchema,
-  saveOnboardingStep,
-} from '@/features/onboarding/api/contracts';
-import { updateProfileRequest } from '@/features/user-profile/api/contracts';
-import { normalizeApiError } from '@/lib/api/api-error';
+import type { PerfilStep } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
-import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/shared/utils/cn';
 import { CalendarDays, Loader2, Phone } from 'lucide-react';
-import { useMemo, useState } from 'react';
+
 import { AvatarUpload } from './avatar-upload';
+import type { StepPerfilViewProps } from './step-perfil-view-props';
 import { WizardShell } from './wizard-shell';
 
-// CMP-R004.C010-OBR-PerfilForm — Step 2 Perfil. PASO OBLIGATORIO (mandatory).
-// Captura: first_name, last_name, birthdate, gender, country (req) + bio + phone + avatar (opt).
-// Validación inline async (R004.C011 estado validating) y skip-warning bloqueante (R004.C012).
-//
-// Skills: /ui-ux-pro-max + /frontend-design + /ui-a11y + /impeccable + /brand-guidelines.
+export type { StepPerfilViewProps } from './step-perfil-view-props';
 
 const COUNTRIES_TOP: ReadonlyArray<{ code: string; name: string }> = [
   { code: 'ES', name: 'España' },
@@ -37,106 +36,21 @@ const COUNTRIES_TOP: ReadonlyArray<{ code: string; name: string }> = [
   { code: 'CL', name: 'Chile' },
 ];
 
-function calcAge(birthdate: string): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthdate)) return null;
-  const b = new Date(birthdate);
-  const now = new Date('2026-04-26');
-  let age = now.getFullYear() - b.getFullYear();
-  const m = now.getMonth() - b.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < b.getDate())) age -= 1;
-  return age;
-}
+export function StepPerfilView(props: StepPerfilViewProps) {
+  const {
+    form,
+    errors,
+    touched,
+    age,
+    validating,
+    canProceed,
+    errorMessage,
+    onFieldChange,
+    onFieldBlur,
+    onNext,
+  } = props;
 
-export function StepPerfil() {
   const t = useDict(ONBOARDING_DICTIONARIES);
-  const draft = useOnboardingStore((s) => s.responses.perfil);
-  const patchStep = useOnboardingStore((s) => s.patchStep);
-  const saveStep = useOnboardingStore((s) => s.saveStep);
-
-  const [form, setForm] = useState<Partial<PerfilStep>>({
-    first_name: draft?.first_name ?? '',
-    last_name: draft?.last_name ?? '',
-    birthdate: draft?.birthdate ?? '',
-    gender: draft?.gender ?? undefined,
-    country: draft?.country ?? 'ES',
-    bio: draft?.bio ?? '',
-    phone: draft?.phone ?? '',
-    avatar_url: draft?.avatar_url ?? null,
-  });
-  const [validating, setValidating] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [touched, setTouched] = useState<Partial<Record<keyof PerfilStep, boolean>>>({});
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
-
-  function update<K extends keyof PerfilStep>(key: K, value: PerfilStep[K] | null | undefined) {
-    setForm((f) => ({ ...f, [key]: value }));
-    patchStep('perfil', { [key]: value } as Partial<PerfilStep>);
-  }
-
-  function markTouched(key: keyof PerfilStep) {
-    setTouched((t) => ({ ...t, [key]: true }));
-  }
-
-  const age = useMemo(() => (form.birthdate ? calcAge(form.birthdate) : null), [form.birthdate]);
-
-  const errors = useMemo(() => {
-    const e: Partial<Record<keyof PerfilStep, string>> = {};
-    if (!form.first_name || form.first_name.trim().length < 2)
-      e.first_name = t.perfil.error_required;
-    if (!form.last_name || form.last_name.trim().length < 2) e.last_name = t.perfil.error_required;
-    if (!form.birthdate || !/^\d{4}-\d{2}-\d{2}$/.test(form.birthdate))
-      e.birthdate = t.perfil.error_required;
-    else if (age !== null && age < 14) e.birthdate = t.perfil.error_min_age;
-    if (!form.gender) e.gender = t.perfil.error_required;
-    if (!form.country || form.country.length !== 2) e.country = t.perfil.error_required;
-    return e;
-  }, [form, age, t.perfil]);
-
-  const canProceed = Object.keys(errors).length === 0;
-
-  async function handleSave(): Promise<boolean> {
-    const parsed = PerfilStepSchema.safeParse({
-      first_name: form.first_name?.trim(),
-      last_name: form.last_name?.trim(),
-      birthdate: form.birthdate,
-      gender: form.gender,
-      country: form.country,
-      bio: form.bio?.trim() || null,
-      phone: form.phone?.trim() || null,
-      avatar_url: form.avatar_url ?? null,
-    });
-    if (!parsed.success) {
-      setTouched({
-        first_name: true,
-        last_name: true,
-        birthdate: true,
-        gender: true,
-        country: true,
-      });
-      return false;
-    }
-    setValidating(true);
-    setErrorMessage(null);
-    try {
-      await saveOnboardingStep({ step: 'perfil', data: parsed.data });
-      await updateProfileRequest({
-        first_name: parsed.data.first_name,
-        last_name: parsed.data.last_name,
-        birthdate: parsed.data.birthdate,
-        phone: parsed.data.phone ?? null,
-        avatar_url: parsed.data.avatar_url ?? null,
-        time_zone: timeZone,
-      });
-      saveStep('perfil', parsed.data);
-      return true;
-    } catch (error) {
-      const apiError = await normalizeApiError(error);
-      setErrorMessage(apiError.message || 'No hemos podido guardar tu perfil. Inténtalo de nuevo.');
-      return false;
-    } finally {
-      setValidating(false);
-    }
-  }
 
   return (
     <WizardShell
@@ -145,7 +59,7 @@ export function StepPerfil() {
       step="perfil"
       canProceed={canProceed}
       saving={validating}
-      onNext={handleSave}
+      onNext={onNext}
     >
       {errorMessage && (
         <Alert tone="danger" className="mb-4">
@@ -172,7 +86,7 @@ export function StepPerfil() {
       <div className="flex flex-col gap-5">
         <AvatarUpload
           value={form.avatar_url ?? null}
-          onChange={(next) => update('avatar_url', next)}
+          onChange={(next) => onFieldChange('avatar_url', next)}
           label={t.perfil.avatar_upload_label}
           hint={t.perfil.avatar_upload_hint}
           changeLabel={t.perfil.avatar_change}
@@ -187,8 +101,8 @@ export function StepPerfil() {
             <input
               type="text"
               value={form.first_name ?? ''}
-              onChange={(e) => update('first_name', e.target.value)}
-              onBlur={() => markTouched('first_name')}
+              onChange={(e) => onFieldChange('first_name', e.target.value)}
+              onBlur={() => onFieldBlur('first_name')}
               placeholder={t.perfil.field_first_name_placeholder}
               aria-invalid={!!(touched.first_name && errors.first_name)}
               className={inputClass(!!(touched.first_name && errors.first_name))}
@@ -204,8 +118,8 @@ export function StepPerfil() {
             <input
               type="text"
               value={form.last_name ?? ''}
-              onChange={(e) => update('last_name', e.target.value)}
-              onBlur={() => markTouched('last_name')}
+              onChange={(e) => onFieldChange('last_name', e.target.value)}
+              onBlur={() => onFieldBlur('last_name')}
               placeholder={t.perfil.field_last_name_placeholder}
               aria-invalid={!!(touched.last_name && errors.last_name)}
               className={inputClass(!!(touched.last_name && errors.last_name))}
@@ -225,8 +139,8 @@ export function StepPerfil() {
               <input
                 type="date"
                 value={form.birthdate ?? ''}
-                onChange={(e) => update('birthdate', e.target.value)}
-                onBlur={() => markTouched('birthdate')}
+                onChange={(e) => onFieldChange('birthdate', e.target.value)}
+                onBlur={() => onFieldBlur('birthdate')}
                 aria-invalid={!!(touched.birthdate && errors.birthdate)}
                 className={cn(inputClass(!!(touched.birthdate && errors.birthdate)), 'pr-10')}
                 max="2026-04-26"
@@ -246,8 +160,8 @@ export function StepPerfil() {
           >
             <select
               value={form.country ?? 'ES'}
-              onChange={(e) => update('country', e.target.value)}
-              onBlur={() => markTouched('country')}
+              onChange={(e) => onFieldChange('country', e.target.value)}
+              onBlur={() => onFieldBlur('country')}
               className={inputClass(!!(touched.country && errors.country))}
             >
               {COUNTRIES_TOP.map((c) => (
@@ -278,8 +192,8 @@ export function StepPerfil() {
                   role="radio"
                   aria-checked={active}
                   onClick={() => {
-                    update('gender', g as PerfilStep['gender']);
-                    markTouched('gender');
+                    onFieldChange('gender', g as PerfilStep['gender']);
+                    onFieldBlur('gender');
                   }}
                   className={cn(
                     'rounded-[var(--radius-md)] border px-3 py-2 text-xs font-semibold transition',
@@ -301,7 +215,7 @@ export function StepPerfil() {
             <textarea
               rows={3}
               value={form.bio ?? ''}
-              onChange={(e) => update('bio', e.target.value.slice(0, 280))}
+              onChange={(e) => onFieldChange('bio', e.target.value.slice(0, 280))}
               placeholder={t.perfil.field_bio_placeholder}
               className={cn(inputClass(false), 'min-h-[88px] resize-y pr-14')}
             />
@@ -321,7 +235,7 @@ export function StepPerfil() {
             <input
               type="tel"
               value={form.phone ?? ''}
-              onChange={(e) => update('phone', e.target.value)}
+              onChange={(e) => onFieldChange('phone', e.target.value)}
               placeholder={t.perfil.field_phone_placeholder}
               className={cn(inputClass(false), 'pl-9')}
               autoComplete="tel"

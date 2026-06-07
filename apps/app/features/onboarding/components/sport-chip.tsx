@@ -2,11 +2,12 @@
 
 import { SportIcon } from '@/components/ui/sport-icon';
 import type { SportEntry } from '@/lib/onboarding/sports-catalog';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/shared/utils/cn';
 import { Check, Crown } from 'lucide-react';
 
 // CMP-R004.C020-OBR-SportChip — chip de deporte con border-left 4px en color sport.
 // Estados: default, selected, primary (corona). Multi-select con click; primary = first selected.
+// Presentacional puro — migrado de components/onboarding/sport-chip.tsx (TV-526).
 
 interface SportChipProps {
   sport: SportEntry;

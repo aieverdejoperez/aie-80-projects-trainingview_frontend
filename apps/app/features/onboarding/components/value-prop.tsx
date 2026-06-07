@@ -1,7 +1,9 @@
-import { cn } from '@/lib/utils/cn';
 import type { LucideIcon } from 'lucide-react';
 
+import { cn } from '@/shared/utils/cn';
+
 // CMP-R004.C001-OBR-ValueProp — bullet de valor del Welcome.
+// Presentacional puro — migrado de components/onboarding/value-prop.tsx (TV-526).
 
 interface ValuePropProps {
   icon: LucideIcon;

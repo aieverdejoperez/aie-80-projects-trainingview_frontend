@@ -1,20 +1,21 @@
 'use client';
 
-import { skipOnboarding } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { ROUTES } from '@/lib/routes/gen';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 
+import { useSkipOnboardingMutation } from '../api/queries';
+
 // CMP-R004.C120-OBR-SkipAllModal — confirmación destructiva al saltar el wizard completo.
 // RN-01-042: skip-able · RN-01-043 reminder card 7 días en /inicio post-skip.
-//
-// Skills: /ui-ux-pro-max + /impeccable + /brand-guidelines.
+// Migrado de components/onboarding/skip-modal.tsx (TV-526). Ahora consume el hook
+// useSkipOnboardingMutation en vez de llamar al contract directamente.
 
 interface SkipModalProps {
   open: boolean;
@@ -26,11 +27,12 @@ export function SkipModal({ open, onOpenChange }: SkipModalProps) {
   const t = useDict(ONBOARDING_DICTIONARIES);
   const skipWizard = useOnboardingStore((s) => s.skipWizard);
   const [submitting, setSubmitting] = useState(false);
+  const skipMutation = useSkipOnboardingMutation();
 
   async function handleConfirm() {
     setSubmitting(true);
     try {
-      await skipOnboarding();
+      await skipMutation.mutateAsync();
     } catch {
       // Silencioso — el skip es client-side primero; si el backend falla, ya tiene la flag.
     }
@@ -92,7 +94,7 @@ export function SkipModal({ open, onOpenChange }: SkipModalProps) {
               type="button"
               onClick={handleConfirm}
               disabled={submitting}
-              className="inline-flex h-10 items-center rounded-[var(--radius-md)] bg-[color:var(--color-warn)] px-4 text-sm font-semibold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-warn)] disabled:opacity-60"
+              className="inline-flex h-10 items-center rounded-[var(--radius-md)] bg-[color:var(--color-warn)] px-4 text-sm font-semibold text-[color:var(--color-surface)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-warn)] disabled:opacity-60"
             >
               {submitting ? t.shell.saving : t.skip_modal.confirm}
             </button>

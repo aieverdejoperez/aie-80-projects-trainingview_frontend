@@ -156,6 +156,36 @@ export const Events = {
     description: 'Account deletion requested.',
   },
 
+  // ── Account / settings · profile + security (R047 / R24.C01-C02) ────
+  'settings.profile.discard': {
+    category: 'analytics',
+    description: 'User discarded unsaved profile changes.',
+  },
+  'settings.profile.avatar.change': {
+    category: 'analytics',
+    description: 'User opened the avatar file picker.',
+  },
+  'settings.profile.avatar.remove': {
+    category: 'analytics',
+    description: 'User removed the profile avatar.',
+  },
+  'settings.profile.avatar.crop_cancel': {
+    category: 'analytics',
+    description: 'User cancelled the avatar crop modal.',
+  },
+  'settings.profile.avatar.crop_confirm': {
+    category: 'analytics',
+    description: 'User confirmed the avatar crop.',
+  },
+  'settings.security.password.change': {
+    category: 'necessary',
+    description: 'User submitted a password change.',
+  },
+  'settings.security.password.discard': {
+    category: 'analytics',
+    description: 'User discarded the password change form.',
+  },
+
   // ── Planning ────────────────────────────────────────────────────────
   'planning.session.create': {
     category: 'analytics',

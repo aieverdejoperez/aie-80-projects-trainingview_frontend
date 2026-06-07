@@ -1,37 +1,26 @@
 'use client';
+// figma-frame: R004.C030
+
+// StepNivelView — presentación pura del Step 4 (Nivel) del wizard atleta.
+//
+// Variantes: C030 modo selector + manual · C031 ai intro · C032 quiz · C033 result.
+// Recibe entries + mode + quiz state + handlers desde el container. NO importa de
+// api/ (regla B8); tipos type-only permitidos. Textos del diccionario i18n.
+//
+// Migrado 1:1 de components/onboarding/step-nivel.tsx (TV-526, split view/container).
 
 import { SportIcon } from '@/components/ui/sport-icon';
-import {
-  type ExperienceLevel,
-  ExperienceLevelSchema,
-  NivelStepSchema,
-  type SportSlug,
-  saveOnboardingStep,
-} from '@/features/onboarding/api/contracts';
+import type { ExperienceLevel } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
-import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/shared/utils/cn';
 import { Brain, ChevronRight, Hand, Sparkles } from 'lucide-react';
-import { useState } from 'react';
-import type { z } from 'zod';
+
+import type { StepNivelViewProps } from './step-nivel-view-props';
 import { WizardShell } from './wizard-shell';
 
-// CMP-R004.C030-OBR-Nivel — Step 4 nivel por deporte. Variantes:
-// C030 manual selector · C031 auto-calibración intro · C032 quiz · C033 result.
-// El user puede mezclar — calibrar 1 deporte con IA y otros manualmente.
-//
-// Skills: /ui-ux-pro-max + /frontend-design + /multi-agent-brainstorming.
-
-type Mode = 'choose' | 'manual' | 'ai_intro' | 'ai_quiz' | 'ai_result';
-
-interface NivelEntry {
-  sport: SportSlug;
-  level: ExperienceLevel;
-  experience_years: number;
-  ai_calibrated: boolean;
-}
+export type { StepNivelViewProps } from './step-nivel-view-props';
 
 const QUIZ_QUESTIONS = [
   '¿Cuántos km/sesión semanales acumulas habitualmente?',
@@ -47,100 +36,25 @@ const QUIZ_OPTIONS: ReadonlyArray<{ score: number; label: string }> = [
   { score: 3, label: 'Mucho / a buen nivel' },
 ];
 
-function scoreToLevel(score: number): ExperienceLevel {
-  if (score <= 3) return 'beginner';
-  if (score <= 6) return 'intermediate';
-  if (score <= 9) return 'advanced';
-  return 'elite';
-}
+export function StepNivelView(props: StepNivelViewProps) {
+  const {
+    sports,
+    entries,
+    mode,
+    quizSport,
+    quizIdx,
+    aiResult,
+    saving,
+    canProceed,
+    onSetMode,
+    onUpdateEntry,
+    onSetQuizSport,
+    onBeginQuiz,
+    onAnswerQuiz,
+    onNext,
+  } = props;
 
-const EMPTY_SPORTS: ReadonlyArray<SportSlug> = [];
-
-export function StepNivel() {
   const t = useDict(ONBOARDING_DICTIONARIES);
-  const deportesDraft = useOnboardingStore((s) => s.responses.deportes);
-  const sports = deportesDraft?.sports ?? EMPTY_SPORTS;
-  const draft = useOnboardingStore((s) => s.responses.nivel);
-  const patchStep = useOnboardingStore((s) => s.patchStep);
-  const saveStep = useOnboardingStore((s) => s.saveStep);
-
-  const initialEntries: NivelEntry[] =
-    draft?.entries?.map((e) => ({
-      sport: e.sport,
-      level: e.level,
-      experience_years: e.experience_years ?? 0,
-      ai_calibrated: e.ai_calibrated ?? false,
-    })) ??
-    sports.map((s) => ({
-      sport: s,
-      level: 'intermediate' as ExperienceLevel,
-      experience_years: 1,
-      ai_calibrated: false,
-    }));
-
-  const [mode, setMode] = useState<Mode>('choose');
-  const [entries, setEntries] = useState<NivelEntry[]>(initialEntries);
-  const [quizSport, setQuizSport] = useState<SportSlug | null>(sports[0] ?? null);
-  const [quizIdx, setQuizIdx] = useState(0);
-  const [quizScores, setQuizScores] = useState<number[]>([]);
-  const [aiResult, setAiResult] = useState<ExperienceLevel | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  function updateEntry<K extends keyof NivelEntry>(sport: SportSlug, key: K, value: NivelEntry[K]) {
-    const next = entries.map((e) => (e.sport === sport ? { ...e, [key]: value } : e));
-    setEntries(next);
-    patchStep('nivel', { entries: next });
-  }
-
-  function startAi() {
-    setMode('ai_intro');
-  }
-  function beginQuiz() {
-    setQuizIdx(0);
-    setQuizScores([]);
-    setMode('ai_quiz');
-  }
-  function answerQuiz(score: number) {
-    const next = [...quizScores, score];
-    setQuizScores(next);
-    if (quizIdx < QUIZ_QUESTIONS.length - 1) {
-      setQuizIdx((i) => i + 1);
-    } else {
-      const total = next.reduce((s, x) => s + x, 0);
-      const lvl = scoreToLevel(total);
-      setAiResult(lvl);
-      if (quizSport) updateEntry(quizSport, 'level', lvl);
-      if (quizSport) updateEntry(quizSport, 'ai_calibrated', true);
-      setMode('ai_result');
-    }
-  }
-
-  const canProceed = entries.length > 0 || sports.length === 0;
-
-  async function handleNext(): Promise<boolean> {
-    if (sports.length === 0) {
-      // Sin deportes seleccionados, no hay nivel — saltar paso.
-      return true;
-    }
-    const payload: z.infer<typeof NivelStepSchema> = {
-      entries: entries.map((e) => ({
-        sport: e.sport,
-        level: ExperienceLevelSchema.parse(e.level),
-        experience_years: e.experience_years,
-        ai_calibrated: e.ai_calibrated,
-      })),
-    };
-    const parsed = NivelStepSchema.safeParse(payload);
-    if (!parsed.success) return false;
-    setSaving(true);
-    try {
-      await saveOnboardingStep({ step: 'nivel', data: parsed.data });
-      saveStep('nivel', parsed.data);
-      return true;
-    } finally {
-      setSaving(false);
-    }
-  }
 
   return (
     <WizardShell
@@ -149,7 +63,7 @@ export function StepNivel() {
       step="nivel"
       canProceed={canProceed && !saving}
       saving={saving}
-      onNext={handleNext}
+      onNext={onNext}
       showSkipStep
     >
       <header className="mb-6 flex flex-col gap-2">
@@ -177,14 +91,14 @@ export function StepNivel() {
             icon={Hand}
             title={t.nivel.manual_card_title}
             body={t.nivel.manual_card_body}
-            onSelect={() => setMode('manual')}
+            onSelect={() => onSetMode('manual')}
             tone="primary"
           />
           <ModeCard
             icon={Brain}
             title={t.nivel.ai_card_title}
             body={t.nivel.ai_card_body}
-            onSelect={startAi}
+            onSelect={() => onSetMode('ai_intro')}
             tone="accent"
             badge="SIKU"
           />
@@ -227,7 +141,7 @@ export function StepNivel() {
                       <button
                         key={lvl}
                         type="button"
-                        onClick={() => updateEntry(entry.sport, 'level', lvl)}
+                        onClick={() => onUpdateEntry(entry.sport, 'level', lvl)}
                         aria-pressed={active}
                         className={cn(
                           'rounded-[var(--radius-sm)] border px-2.5 py-2 text-xs font-semibold transition',
@@ -257,7 +171,7 @@ export function StepNivel() {
                     max={60}
                     value={entry.experience_years}
                     onChange={(e) =>
-                      updateEntry(
+                      onUpdateEntry(
                         entry.sport,
                         'experience_years',
                         Math.max(0, Math.min(60, Number(e.target.value) || 0)),
@@ -274,7 +188,7 @@ export function StepNivel() {
           })}
           <button
             type="button"
-            onClick={() => setMode('choose')}
+            onClick={() => onSetMode('choose')}
             className="self-start rounded-[var(--radius-sm)] px-2 py-1 text-xs font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
           >
             ← Cambiar de modo
@@ -292,7 +206,7 @@ export function StepNivel() {
             className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-accent)]"
             aria-hidden="true"
           >
-            <Sparkles size={20} className="text-white" />
+            <Sparkles size={20} className="text-[color:var(--color-on-primary)]" />
           </span>
           <h3 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-normal text-[color:var(--color-text-strong)]">
             {t.nivel.ai_intro_title}
@@ -303,7 +217,9 @@ export function StepNivel() {
           <div className="mt-4 flex items-center justify-center gap-2">
             <select
               value={quizSport ?? ''}
-              onChange={(e) => setQuizSport(e.target.value as SportSlug)}
+              onChange={(e) =>
+                onSetQuizSport(e.target.value as StepNivelViewProps['sports'][number])
+              }
               className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm"
             >
               {sports.map((s) => (
@@ -314,7 +230,7 @@ export function StepNivel() {
             </select>
             <button
               type="button"
-              onClick={beginQuiz}
+              onClick={onBeginQuiz}
               className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-on-primary)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
               {t.nivel.ai_intro_cta}
@@ -323,7 +239,7 @@ export function StepNivel() {
           </div>
           <button
             type="button"
-            onClick={() => setMode('choose')}
+            onClick={() => onSetMode('choose')}
             className="mt-3 text-xs font-medium text-[color:var(--color-text-muted)] underline-offset-4 hover:underline"
           >
             ← Cambiar de modo
@@ -348,7 +264,7 @@ export function StepNivel() {
               <button
                 key={opt.score}
                 type="button"
-                onClick={() => answerQuiz(opt.score)}
+                onClick={() => onAnswerQuiz(opt.score)}
                 className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-left text-sm font-medium text-[color:var(--color-text)] transition hover:border-[color:var(--color-accent)] hover:bg-[color:var(--color-accent-soft)]/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
               >
                 {opt.label}
@@ -379,14 +295,14 @@ export function StepNivel() {
           <div className="mt-4 flex gap-2">
             <button
               type="button"
-              onClick={() => setMode('manual')}
+              onClick={() => onSetMode('manual')}
               className="rounded-[var(--radius-sm)] border border-[color:var(--color-accent)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-accent)] transition hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
               Revisar manualmente
             </button>
             <button
               type="button"
-              onClick={() => setMode('manual')}
+              onClick={() => onSetMode('manual')}
               className="rounded-[var(--radius-sm)] bg-[color:var(--color-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-on-primary)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
             >
               Aceptar y continuar
@@ -439,7 +355,7 @@ function ModeCard({ icon: Icon, title, body, onSelect, tone, badge }: ModeCardPr
           className="absolute right-4 top-4 rounded-full px-2 py-0.5 text-2xs font-semibold uppercase tracking-widest"
           style={{
             background: 'var(--color-accent)',
-            color: 'white',
+            color: 'var(--color-on-primary)',
           }}
         >
           {badge}

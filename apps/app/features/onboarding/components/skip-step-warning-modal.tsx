@@ -1,17 +1,17 @@
 'use client';
 
-import type { OnboardingStep } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { MANDATORY_STEPS } from '@/lib/onboarding/onboarding-store';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Info, ShieldAlert } from 'lucide-react';
 
+import type { OnboardingStep } from '../api/contracts';
+
 // CMP-R004.C012/C121-OBR-SkipStepWarning — warning contextual al saltar paso individual.
 // Variante "mandatory" bloquea con CTA "Volver" (no permite confirmación destructiva).
-//
-// Skills: /ui-ux-pro-max + /impeccable + /ui-a11y.
+// Presentacional puro — migrado de components/onboarding/skip-step-warning-modal.tsx (TV-526).
 
 interface SkipStepWarningModalProps {
   open: boolean;
@@ -93,7 +93,7 @@ export function SkipStepWarningModal({
               <button
                 type="button"
                 onClick={onConfirm}
-                className="inline-flex h-10 items-center rounded-[var(--radius-md)] bg-[color:var(--color-text-strong)] px-4 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+                className="inline-flex h-10 items-center rounded-[var(--radius-md)] bg-[color:var(--color-text-strong)] px-4 text-sm font-semibold text-[color:var(--color-surface)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
               >
                 {t.skip_step_warning.confirm}
               </button>

@@ -1,167 +1,50 @@
 'use client';
+// figma-frame: R004.C050
+
+// StepPreferenciasView — presentación pura del Step 6 (Preferencias, FINAL).
+//
+// Combina: C050 frecuencia + duración · C051 disponibilidad · C060 salud consent ·
+// C070 integraciones · C091 SIKU tono. Recibe estado + handlers desde el container.
+// NO importa de api/ (regla B8); tipos type-only permitidos. Textos del diccionario.
+//
+// Migrado 1:1 de components/onboarding/step-preferencias.tsx (TV-526, split view/container).
 
 import { Alert } from '@/components/ui/alert';
-import {
-  type IntegrationProvider,
-  PreferenciasStepSchema,
-  type SessionDuration,
-  completeOnboarding,
-  saveOnboardingStep,
-  startIntegrationOAuth,
-} from '@/features/onboarding/api/contracts';
-import { normalizeApiError } from '@/lib/api/api-error';
+import type { IntegrationProvider, SessionDuration } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
-import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
-import { ROUTES } from '@/lib/routes/gen';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/shared/utils/cn';
 import { Apple, Cable, Check, ChevronRight, Heart, ShieldCheck, Sparkles } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+
+import type { IntegrationStatus, StepPreferenciasViewProps } from './step-preferencias-view-props';
 import { WizardShell } from './wizard-shell';
 
-// CMP-R004.C050-OBR-Preferencias — Step 6 (final). Combina UIUX:
-// - C050 Frecuencia semanal (slider 1-7)
-// - C051 Disponibilidad horaria (grid 7×3 mañana/mediodía/tarde)
-// - C060 Salud disclaimer + consent
-// - C070 Integraciones hub (Garmin/Strava/Apple Health)
-// - C091 SIKU tono preferencias
-// Al pulsar "Finalizar configuración" → POST /onboarding/complete → /inicio.
-//
-// Skills: /ui-ux-pro-max + /frontend-design + /multi-agent-task-orchestrator + /impeccable.
-
-type IntegrationStatus = 'idle' | 'connecting' | 'connected';
+export type { StepPreferenciasViewProps } from './step-preferencias-view-props';
 
 const DURATIONS: ReadonlyArray<SessionDuration> = ['30', '45', '60', '90', '120', '150', '180+'];
 const SLOT_KEYS = ['morning', 'midday', 'evening'] as const;
 type SlotKey = (typeof SLOT_KEYS)[number];
 
-export function StepPreferencias() {
-  const router = useRouter();
+export function StepPreferenciasView(props: StepPreferenciasViewProps) {
+  const {
+    weekly,
+    duration,
+    matrix,
+    integrations,
+    healthConsent,
+    sikuTone,
+    saving,
+    errorMessage,
+    onWeeklyChange,
+    onDurationChange,
+    onToggleSlot,
+    onConnect,
+    onHealthConsentChange,
+    onSikuToneChange,
+    onNext,
+  } = props;
+
   const t = useDict(ONBOARDING_DICTIONARIES);
-  const draft = useOnboardingStore((s) => s.responses.preferencias);
-  const patchStep = useOnboardingStore((s) => s.patchStep);
-  const saveStep = useOnboardingStore((s) => s.saveStep);
-  const resetOnboarding = useOnboardingStore((s) => s.reset);
-
-  const [weekly, setWeekly] = useState<number>(draft?.weekly_sessions ?? 3);
-  const [duration, setDuration] = useState<SessionDuration>(draft?.session_duration ?? '60');
-  const [matrix, setMatrix] = useState<Record<string, boolean>>(() => {
-    const m: Record<string, boolean> = {};
-    if (draft?.availability) {
-      for (const slot of draft.availability) {
-        m[`${slot.day}-${slot.hour}`] = true;
-      }
-    } else {
-      // Default: tarde (17h) Lun-Vie + mañana (9h) Sáb-Dom
-      for (let d = 0; d < 5; d++) m[`${d}-19`] = true;
-      m['5-9'] = true;
-      m['6-10'] = true;
-    }
-    return m;
-  });
-  const [integrations, setIntegrations] = useState<{
-    garmin: IntegrationStatus;
-    strava: IntegrationStatus;
-    apple_health: IntegrationStatus;
-  }>(() => ({
-    garmin: draft?.integrations?.garmin ? 'connected' : 'idle',
-    strava: draft?.integrations?.strava ? 'connected' : 'idle',
-    apple_health: draft?.integrations?.apple_health ? 'connected' : 'idle',
-  }));
-  const [healthConsent, setHealthConsent] = useState<boolean>(
-    draft?.health?.consent_given ?? false,
-  );
-  const [sikuTone, setSikuTone] = useState<'friendly' | 'pro' | 'strict'>(
-    draft?.siku_tone ?? 'friendly',
-  );
-  const [saving, setSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  function toggleSlot(day: number, slot: SlotKey) {
-    const hour = slot === 'morning' ? 9 : slot === 'midday' ? 14 : 19;
-    const key = `${day}-${hour}`;
-    const next = { ...matrix, [key]: !matrix[key] };
-    setMatrix(next);
-    patchStep('preferencias', {
-      availability: Object.entries(next)
-        .filter(([, v]) => v)
-        .map(([k]) => {
-          const [d, h] = k.split('-').map(Number) as [number, number];
-          return { day: d, hour: h };
-        }),
-    });
-  }
-
-  async function handleConnect(provider: IntegrationProvider) {
-    setIntegrations((p) => ({ ...p, [provider]: 'connecting' }));
-    setErrorMessage(null);
-    try {
-      // Mock OAuth — backend real abriría popup. Aquí simulamos delay 800ms.
-      await startIntegrationOAuth({ provider, return_to: ROUTES.onboarding.preferences() });
-      await new Promise((r) => setTimeout(r, 700));
-      const next = { ...integrations, [provider]: 'connected' as IntegrationStatus };
-      setIntegrations(next);
-      patchStep('preferencias', {
-        integrations: {
-          garmin: next.garmin === 'connected',
-          strava: next.strava === 'connected',
-          apple_health: next.apple_health === 'connected',
-        },
-      });
-    } catch (error) {
-      setIntegrations((p) => ({ ...p, [provider]: 'idle' }));
-      const apiError = await normalizeApiError(error);
-      setErrorMessage(
-        apiError.message || 'No hemos podido conectar la integración. Inténtalo de nuevo.',
-      );
-    }
-  }
-
-  async function handleNext(): Promise<boolean> {
-    setSaving(true);
-    setErrorMessage(null);
-    try {
-      const availability = Object.entries(matrix)
-        .filter(([, v]) => v)
-        .map(([k]) => {
-          const [d, h] = k.split('-').map(Number) as [number, number];
-          return { day: d, hour: h };
-        });
-
-      const payload = PreferenciasStepSchema.safeParse({
-        weekly_sessions: weekly,
-        session_duration: duration,
-        availability,
-        integrations: {
-          garmin: integrations.garmin === 'connected',
-          strava: integrations.strava === 'connected',
-          apple_health: integrations.apple_health === 'connected',
-        },
-        health: { consent_given: healthConsent },
-        siku_tone: sikuTone,
-      });
-      if (!payload.success) return false;
-      await saveOnboardingStep({ step: 'preferencias', data: payload.data });
-      saveStep('preferencias', payload.data);
-      // Último paso del wizard → POST /onboarding/complete y redirect a Dashboard.
-      // RN-01-041: tras completar onboarding, push a /inicio con flag de bienvenida tour.
-      const result = await completeOnboarding();
-      const target = result.redirect_to ?? ROUTES.app.home();
-      resetOnboarding();
-      router.push(`${target}?onboarding_completed=1`);
-      router.refresh();
-      return false; // evita doble navegación: WizardShell no debe push (no hay next).
-    } catch (error) {
-      const apiError = await normalizeApiError(error);
-      setErrorMessage(
-        apiError.message || 'No hemos podido completar el onboarding. Inténtalo de nuevo.',
-      );
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }
 
   return (
     <WizardShell
@@ -170,7 +53,7 @@ export function StepPreferencias() {
       step="preferencias"
       canProceed={!saving}
       saving={saving}
-      onNext={handleNext}
+      onNext={onNext}
       nextLabel={t.shell.finish}
     >
       {errorMessage && (
@@ -207,11 +90,7 @@ export function StepPreferencias() {
           max={7}
           step={1}
           value={weekly}
-          onChange={(e) => {
-            const v = Number(e.target.value);
-            setWeekly(v);
-            patchStep('preferencias', { weekly_sessions: v });
-          }}
+          onChange={(e) => onWeeklyChange(Number(e.target.value))}
           className="w-full accent-[color:var(--color-primary)]"
           aria-label={t.preferencias.sessions_label}
         />
@@ -234,10 +113,7 @@ export function StepPreferencias() {
               <button
                 key={d}
                 type="button"
-                onClick={() => {
-                  setDuration(d);
-                  patchStep('preferencias', { session_duration: d });
-                }}
+                onClick={() => onDurationChange(d)}
                 aria-pressed={active}
                 className={cn(
                   'rounded-full border px-3 py-1.5 text-xs font-semibold transition',
@@ -289,7 +165,7 @@ export function StepPreferencias() {
               days={t.preferencias.availability_days.length}
               hour={slot === 'morning' ? 9 : slot === 'midday' ? 14 : 19}
               matrix={matrix}
-              onToggle={(day) => toggleSlot(day, slot)}
+              onToggle={(day) => onToggleSlot(day, slot)}
             />
           ))}
         </div>
@@ -310,7 +186,7 @@ export function StepPreferencias() {
             connectLabel={t.preferencias.integrations_connect}
             connectingLabel={t.preferencias.integrations_connecting}
             connectedLabel={t.preferencias.integrations_connected}
-            onConnect={() => handleConnect('garmin')}
+            onConnect={() => onConnect('garmin')}
           />
           <IntegrationCard
             provider="strava"
@@ -321,7 +197,7 @@ export function StepPreferencias() {
             connectLabel={t.preferencias.integrations_connect}
             connectingLabel={t.preferencias.integrations_connecting}
             connectedLabel={t.preferencias.integrations_connected}
-            onConnect={() => handleConnect('strava')}
+            onConnect={() => onConnect('strava')}
           />
           <IntegrationCard
             provider="apple_health"
@@ -332,7 +208,7 @@ export function StepPreferencias() {
             connectLabel={t.preferencias.integrations_connect}
             connectingLabel={t.preferencias.integrations_connecting}
             connectedLabel={t.preferencias.integrations_connected}
-            onConnect={() => handleConnect('apple_health')}
+            onConnect={() => onConnect('apple_health')}
             disabled
           />
         </div>
@@ -361,10 +237,7 @@ export function StepPreferencias() {
           <input
             type="checkbox"
             checked={healthConsent}
-            onChange={(e) => {
-              setHealthConsent(e.target.checked);
-              patchStep('preferencias', { health: { consent_given: e.target.checked } });
-            }}
+            onChange={(e) => onHealthConsentChange(e.target.checked)}
             className="sr-only"
           />
           <div className="flex flex-col gap-0.5">
@@ -402,10 +275,7 @@ export function StepPreferencias() {
               <button
                 key={tone}
                 type="button"
-                onClick={() => {
-                  setSikuTone(tone);
-                  patchStep('preferencias', { siku_tone: tone });
-                }}
+                onClick={() => onSikuToneChange(tone)}
                 aria-pressed={active}
                 className={cn(
                   'rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] px-3 py-2.5 text-left text-xs font-semibold transition',

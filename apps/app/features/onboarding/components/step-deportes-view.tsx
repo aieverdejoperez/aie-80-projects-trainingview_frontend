@@ -1,94 +1,43 @@
 'use client';
+// figma-frame: R004.C020
+
+// StepDeportesView — presentación pura del Step 3 (Deportes) del wizard atleta.
+//
+// Recibe selección + primary + handlers desde el container. NO importa de api/
+// (regla B8); los tipos de slug se importan type-only (permitido). Los textos
+// estáticos salen del diccionario i18n (no es capa de datos/red). Tokens var(--*).
+//
+// Migrado 1:1 de components/onboarding/step-deportes.tsx (TV-526, split view/container).
 
 import { Alert } from '@/components/ui/alert';
-import {
-  DeportesStepSchema,
-  type SportSlug,
-  saveOnboardingStep,
-} from '@/features/onboarding/api/contracts';
-import { normalizeApiError } from '@/lib/api/api-error';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
-import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/shared/utils/cn';
 import { Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+
 import { SportChip } from './sport-chip';
+import type { StepDeportesViewProps } from './step-deportes-view-props';
 import { WizardShell } from './wizard-shell';
 
-// CMP-R004.C020-OBR-Deportes — Step 3 selección deportes (multi-select).
-// Variantes: C020 grid · C021 panel SIKU IA suggestion · C022 sin selección error.
-//
-// Skills: /ui-ux-pro-max + /frontend-design + /brand-guidelines + /impeccable.
+export type { StepDeportesViewProps } from './step-deportes-view-props';
 
-const AI_SUGGESTION: ReadonlyArray<SportSlug> = ['running', 'strength'];
+export function StepDeportesView(props: StepDeportesViewProps) {
+  const {
+    selected,
+    primary,
+    sportLabels,
+    errorEmpty,
+    errorMessage,
+    saving,
+    canProceed,
+    onToggle,
+    onMakePrimary,
+    onApplyAiSuggestion,
+    onNext,
+  } = props;
 
-export function StepDeportes() {
   const t = useDict(ONBOARDING_DICTIONARIES);
-  const draft = useOnboardingStore((s) => s.responses.deportes);
-  const patchStep = useOnboardingStore((s) => s.patchStep);
-  const saveStep = useOnboardingStore((s) => s.saveStep);
-
-  const [selected, setSelected] = useState<SportSlug[]>(draft?.sports ?? []);
-  const [primary, setPrimary] = useState<SportSlug | null>(draft?.primary_sport ?? null);
-  const [saving, setSaving] = useState(false);
-  const [touched, setTouched] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  function toggle(slug: SportSlug) {
-    const wasSelected = selected.includes(slug);
-    const next = wasSelected ? selected.filter((s) => s !== slug) : [...selected, slug];
-    // Auto-asigna principal al primero seleccionado.
-    const newPrimary = wasSelected
-      ? primary === slug
-        ? (next[0] ?? null)
-        : primary
-      : selected.length === 0
-        ? slug
-        : primary;
-    setSelected(next);
-    setPrimary(newPrimary);
-    patchStep('deportes', { sports: next, primary_sport: newPrimary });
-  }
-
-  function setAsPrimary(slug: SportSlug) {
-    setPrimary(slug);
-    patchStep('deportes', { sports: selected, primary_sport: slug });
-  }
-
-  function applyAiSuggestion() {
-    const sports = Array.from(AI_SUGGESTION);
-    const primarySport = AI_SUGGESTION[0] ?? null;
-    setSelected(sports);
-    setPrimary(primarySport);
-    patchStep('deportes', { sports, primary_sport: primarySport });
-  }
-
-  const errorEmpty = useMemo(() => touched && selected.length === 0, [touched, selected]);
-  const canProceed = selected.length > 0;
-
-  async function handleNext(): Promise<boolean> {
-    setTouched(true);
-    if (!canProceed) return false;
-    const parsed = DeportesStepSchema.safeParse({ sports: selected, primary_sport: primary });
-    if (!parsed.success) return false;
-    setSaving(true);
-    setErrorMessage(null);
-    try {
-      await saveOnboardingStep({ step: 'deportes', data: parsed.data });
-      saveStep('deportes', parsed.data);
-      return true;
-    } catch (error) {
-      const apiError = await normalizeApiError(error);
-      setErrorMessage(
-        apiError.message || 'No hemos podido guardar tus deportes. Inténtalo de nuevo.',
-      );
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }
 
   return (
     <WizardShell
@@ -97,7 +46,7 @@ export function StepDeportes() {
       step="deportes"
       canProceed={canProceed && !saving}
       saving={saving}
-      onNext={handleNext}
+      onNext={onNext}
       showSkipStep
     >
       {errorMessage && (
@@ -125,7 +74,7 @@ export function StepDeportes() {
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-accent)]"
           aria-hidden="true"
         >
-          <Sparkles size={15} className="text-white" />
+          <Sparkles size={15} className="text-[color:var(--color-on-primary)]" />
         </span>
         <div className="flex flex-1 flex-col gap-1">
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">
@@ -137,7 +86,7 @@ export function StepDeportes() {
         </div>
         <button
           type="button"
-          onClick={applyAiSuggestion}
+          onClick={onApplyAiSuggestion}
           className="rounded-[var(--radius-sm)] border border-[color:var(--color-accent)]/40 bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-accent)] transition hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
         >
           {t.deportes.ai_suggestion_cta}
@@ -154,11 +103,11 @@ export function StepDeportes() {
           <SportChip
             key={sport.slug}
             sport={sport}
-            label={t.deportes.sport_labels[sport.slug]}
+            label={sportLabels[sport.slug]}
             selected={selected.includes(sport.slug)}
             isPrimary={primary === sport.slug}
-            onToggle={() => toggle(sport.slug)}
-            onMakePrimary={() => setAsPrimary(sport.slug)}
+            onToggle={() => onToggle(sport.slug)}
+            onMakePrimary={() => onMakePrimary(sport.slug)}
           />
         ))}
       </div>

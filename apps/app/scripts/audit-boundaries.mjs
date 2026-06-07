@@ -210,8 +210,6 @@ function scan(file) {
           'components/auth/register-form.tsx',
           'components/auth/register-sso.tsx',
           'components/auth/register-step1.tsx',
-          'components/settings/password-change-form.tsx',
-          'components/settings/profile-form.tsx',
         ]);
         if (!LEGACY_FORM_FILES.has(rel)) {
           record(

@@ -10,3 +10,4 @@ export * from './skip-step.contract';
 export * from './complete.contract';
 export * from './complete-extras.contract';
 export * from './integration-oauth-start.contract';
+export * from './sync-profile.contract';

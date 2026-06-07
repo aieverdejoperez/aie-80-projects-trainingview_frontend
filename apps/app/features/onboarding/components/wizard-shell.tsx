@@ -2,7 +2,6 @@
 
 import { LocaleSwitcher } from '@/components/auth/locale-switcher';
 import { Logo } from '@/components/ui/logo';
-import type { OnboardingStep } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
@@ -15,10 +14,12 @@ import {
   useOnboardingStore,
 } from '@/lib/onboarding/onboarding-store';
 import { ROUTES } from '@/lib/routes/gen';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/shared/utils/cn';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
+
+import type { OnboardingStep } from '../api/contracts';
 import { SkipModal } from './skip-modal';
 import { SkipStepWarningModal } from './skip-step-warning-modal';
 
@@ -27,8 +28,9 @@ import { SkipStepWarningModal } from './skip-step-warning-modal';
 // + locale switcher + link "Saltar por ahora" derecha. Footer fijo con botones Anterior/
 // Siguiente + variante destructiva si el paso es mandatorio. Inspirado en Figma R004.C001.
 //
-// Skills aplicadas: /ui-ux-pro-max + /frontend-design + /frontend-ui-ux + /ui-ux-designer
-// + /brand-guidelines + /multi-agent-task-orchestrator + /multi-agent-brainstorming.
+// Presentacional shell — migrado de components/onboarding/wizard-shell.tsx (TV-526).
+// Lo consumen los *-view de cada paso (envuelve su contenido). No es un *-view, así
+// que puede leer el store/router del flujo (navegación entre pasos del wizard).
 
 // El step-id (OnboardingStep) es identificador interno en español; el slug de la
 // URL es inglés y sale del registro (routing-002). Mapeo id→builder, desacoplado.

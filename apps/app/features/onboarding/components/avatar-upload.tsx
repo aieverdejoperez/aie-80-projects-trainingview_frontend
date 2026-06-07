@@ -1,11 +1,12 @@
 'use client';
 
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/shared/utils/cn';
 import { Camera, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 // CMP-CORE-AvatarUpload — círculo 96px con overlay de cámara, file picker JPG/PNG max 5MB.
 // Mock: no se sube real; usa URL.createObjectURL para preview. Backend real reemplazará a S3.
+// Presentacional puro — migrado de components/onboarding/avatar-upload.tsx (TV-526).
 
 interface AvatarUploadProps {
   value: string | null;
@@ -60,7 +61,7 @@ export function AvatarUpload({ value, onChange, label, hint, changeLabel }: Avat
 
         <span
           className={cn(
-            'absolute inset-0 flex items-center justify-center bg-[color:var(--color-text-strong)]/55 text-white opacity-0 transition group-hover:opacity-100',
+            'absolute inset-0 flex items-center justify-center bg-[color:var(--color-text-strong)]/55 text-[color:var(--color-surface)] opacity-0 transition group-hover:opacity-100',
             !value && 'hidden',
           )}
         >

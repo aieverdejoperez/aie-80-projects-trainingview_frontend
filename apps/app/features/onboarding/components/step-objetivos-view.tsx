@@ -1,27 +1,25 @@
 'use client';
+// figma-frame: R004.C040
 
-import {
-  ObjetivosStepSchema,
-  type SportSlug,
-  type TargetEventSchema,
-  type TrainingGoal,
-  saveOnboardingStep,
-} from '@/features/onboarding/api/contracts';
+// StepObjetivosView — presentación pura del Step 5 (Objetivos) del wizard atleta.
+//
+// Variantes: C040 chips multi-select · C041 IA chat refinement · C042 target event.
+// Recibe goals + event + ai state + handlers desde el container. NO importa de api/
+// (regla B8); tipos type-only permitidos. Textos del diccionario i18n.
+//
+// Migrado 1:1 de components/onboarding/step-objetivos.tsx (TV-526, split view/container).
+
+import type { SportSlug, TrainingGoal } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
-import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/shared/utils/cn';
 import { CalendarDays, MessageSquare, Plus, Sparkles, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import type { z } from 'zod';
+import { useState } from 'react';
+
+import type { StepObjetivosViewProps, TargetEvent } from './step-objetivos-view-props';
 import { WizardShell } from './wizard-shell';
 
-// CMP-R004.C040-OBR-Objetivos — Step 5 objetivos. Variantes:
-// C040 chips multi-select · C041 IA chat refinement · C042 target event form.
-//
-// Skills: /ui-ux-pro-max + /frontend-design + /multi-agent-brainstorming.
-
-type TargetEvent = z.infer<typeof TargetEventSchema>;
+export type { StepObjetivosViewProps } from './step-objetivos-view-props';
 
 const GOAL_ORDER: ReadonlyArray<TrainingGoal> = [
   'performance',
@@ -33,64 +31,26 @@ const GOAL_ORDER: ReadonlyArray<TrainingGoal> = [
   'fun',
 ];
 
-const EMPTY_SPORTS_OBJ: ReadonlyArray<SportSlug> = [];
+export function StepObjetivosView(props: StepObjetivosViewProps) {
+  const {
+    sports,
+    goals,
+    recommendedGoals,
+    event,
+    showEventForm,
+    aiMessage,
+    aiResponse,
+    saving,
+    canProceed,
+    onToggleGoal,
+    onCommitEvent,
+    onShowEventForm,
+    onAiMessageChange,
+    onRefineWithAi,
+    onNext,
+  } = props;
 
-export function StepObjetivos() {
   const t = useDict(ONBOARDING_DICTIONARIES);
-  const deportesDraft = useOnboardingStore((s) => s.responses.deportes);
-  const sports = deportesDraft?.sports ?? EMPTY_SPORTS_OBJ;
-  const draft = useOnboardingStore((s) => s.responses.objetivos);
-  const patchStep = useOnboardingStore((s) => s.patchStep);
-  const saveStep = useOnboardingStore((s) => s.saveStep);
-
-  const [goals, setGoals] = useState<TrainingGoal[]>(draft?.goals ?? []);
-  const [event, setEvent] = useState<TargetEvent | null>(draft?.target_event ?? null);
-  const [showEventForm, setShowEventForm] = useState(false);
-  const [aiMessage, setAiMessage] = useState('');
-  const [aiResponse, setAiResponse] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  function toggleGoal(g: TrainingGoal) {
-    const next = goals.includes(g) ? goals.filter((x) => x !== g) : [...goals, g];
-    setGoals(next);
-    patchStep('objetivos', { goals: next, target_event: event });
-  }
-
-  function commitEvent(next: TargetEvent | null) {
-    setEvent(next);
-    patchStep('objetivos', { goals, target_event: next });
-  }
-
-  function refineWithAi() {
-    if (!aiMessage.trim()) return;
-    // Stub IA: respuesta determinista para demo. Backend SIKU real conectará.
-    setAiResponse(
-      'Perfecto. Apuntaré tu objetivo en SIKU y, cuando definamos la frecuencia, planificaré bloques de carga progresiva con un tapering de 2 semanas antes del evento.',
-    );
-  }
-
-  const recommendedGoals = useMemo<ReadonlyArray<TrainingGoal>>(() => {
-    if (event) return ['competition_prep', 'performance'];
-    if (sports.includes('strength')) return ['strength_gain', 'performance'];
-    if (sports.length === 0) return ['fun', 'maintenance'];
-    return ['performance', 'maintenance'];
-  }, [event, sports]);
-
-  const canProceed = goals.length > 0;
-
-  async function handleNext(): Promise<boolean> {
-    if (!canProceed) return false;
-    const payload = ObjetivosStepSchema.safeParse({ goals, target_event: event });
-    if (!payload.success) return false;
-    setSaving(true);
-    try {
-      await saveOnboardingStep({ step: 'objetivos', data: payload.data });
-      saveStep('objetivos', payload.data);
-      return true;
-    } finally {
-      setSaving(false);
-    }
-  }
 
   return (
     <WizardShell
@@ -99,7 +59,7 @@ export function StepObjetivos() {
       step="objetivos"
       canProceed={canProceed && !saving}
       saving={saving}
-      onNext={handleNext}
+      onNext={onNext}
       showSkipStep
     >
       <header className="mb-6 flex flex-col gap-2">
@@ -125,7 +85,7 @@ export function StepObjetivos() {
             <button
               key={g}
               type="button"
-              onClick={() => toggleGoal(g)}
+              onClick={() => onToggleGoal(g)}
               aria-pressed={active}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition',
@@ -172,7 +132,7 @@ export function StepObjetivos() {
             </div>
             <button
               type="button"
-              onClick={() => setShowEventForm(true)}
+              onClick={() => onShowEventForm(true)}
               className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-3 text-xs font-semibold text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
             >
               <Plus size={13} aria-hidden="true" />
@@ -205,14 +165,14 @@ export function StepObjetivos() {
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => setShowEventForm(true)}
+                onClick={() => onShowEventForm(true)}
                 className="rounded-[var(--radius-sm)] px-2 py-1 text-xs font-medium text-[color:var(--color-text-strong)] hover:underline"
               >
                 Editar
               </button>
               <button
                 type="button"
-                onClick={() => commitEvent(null)}
+                onClick={() => onCommitEvent(null)}
                 className="rounded-[var(--radius-sm)] p-1 text-[color:var(--color-text-muted)] hover:text-[color:var(--color-danger)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
                 aria-label="Quitar competición"
               >
@@ -231,10 +191,10 @@ export function StepObjetivos() {
               sport: t.objetivos.target_event_form_sport,
               distance: t.objetivos.target_event_form_distance,
             }}
-            onCancel={() => setShowEventForm(false)}
+            onCancel={() => onShowEventForm(false)}
             onSave={(next) => {
-              commitEvent(next);
-              setShowEventForm(false);
+              onCommitEvent(next);
+              onShowEventForm(false);
             }}
           />
         )}
@@ -251,7 +211,7 @@ export function StepObjetivos() {
             className="flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--color-accent)]"
             aria-hidden="true"
           >
-            <Sparkles size={12} className="text-white" />
+            <Sparkles size={12} className="text-[color:var(--color-on-primary)]" />
           </span>
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">
             {t.objetivos.ai_chat_eyebrow}
@@ -261,13 +221,13 @@ export function StepObjetivos() {
           <textarea
             rows={2}
             value={aiMessage}
-            onChange={(e) => setAiMessage(e.target.value)}
+            onChange={(e) => onAiMessageChange(e.target.value)}
             placeholder={t.objetivos.ai_chat_placeholder}
             className="flex-1 resize-none rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text-strong)] placeholder:text-[color:var(--color-text-faint)] focus-visible:border-[color:var(--color-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]/25"
           />
           <button
             type="button"
-            onClick={refineWithAi}
+            onClick={onRefineWithAi}
             disabled={!aiMessage.trim()}
             className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-accent)] px-3 text-xs font-semibold text-[var(--color-on-primary)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] disabled:opacity-50"
           >

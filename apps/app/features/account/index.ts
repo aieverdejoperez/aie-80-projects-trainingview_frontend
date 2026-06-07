@@ -8,6 +8,8 @@ export * from './api/contracts';
 export * from './api/queries';
 
 // Capa UI (split view/container): containers que cablean los contratos.
+export { ProfileContainer } from './components/profile-container';
+export { SecurityContainer } from './components/security-container';
 export { NotificationsContainer } from './components/notifications-container';
 export { IntegrationsContainer } from './components/integrations-container';
 export { PreferencesContainer } from './components/preferences-container';
@@ -16,6 +18,8 @@ export { SubscriptionContainer } from './components/subscription-container';
 export { PublicProfileContainer } from './components/public-profile-container';
 
 // Contratos visuales (view-props) — útiles para tests del view.
+export type { ProfileViewProps } from './components/profile-view-props';
+export type { SecurityViewProps } from './components/security-view-props';
 export type { NotificationsViewProps } from './components/notifications-view-props';
 export type { IntegrationsViewProps } from './components/integrations-view-props';
 export type { PreferencesViewProps } from './components/preferences-view-props';
