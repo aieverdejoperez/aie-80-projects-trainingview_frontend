@@ -51,6 +51,9 @@ Detalle del protocolo de re-import: [`DESIGN_IMPORT_GUIDE.md §4-bis`](./DESIGN_
 - ❌ Logo sin `<Link>` a inicio (clic no navega).
 - ❌ Copiar-pegar un componente "parecido" en otra pantalla en vez de reusar el canónico.
 - ❌ Hardcodear estilos en el view en vez de tokens/primitivas.
+- ❌ Maquetar a ancho fijo (`w-[1280px]`) en vez de responsive (`w-full max-w-[1280px]` + grids responsive). Provoca scroll horizontal. **Todo responsive 320→1920px** — ver `DESIGN_IMPORT_GUIDE.md §5.1`.
+- ❌ Poner header/footer en cada `page.tsx` en vez de en el layout del grupo (se recargan + mal SEO). Van en el layout; el contenido en `<main>` — ver §5.1.
+- ❌ Texto de UI hardcoded en español. Todo texto visible va por `useDict` + diccionario (es+en mínimo; `Record<Locale>` exige los 7 locales — usar fallback `en` para los no traducidos).
 
 ## Consolidaciones en curso (deuda detectada 2026-06-07)
 

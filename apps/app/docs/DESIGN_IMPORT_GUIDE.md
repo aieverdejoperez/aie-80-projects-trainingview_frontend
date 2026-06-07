@@ -473,6 +473,20 @@ export function <Screen>Page() { return <<Screen>Container />; }
 
 **Si el linter te bloquea, NO lo bypasses con `// biome-ignore` ni `--no-verify`.** Pregunta antes — probablemente el diseño está pidiendo algo que viola la doctrina y hay una alternativa correcta.
 
+### 5.1 Reglas de maqueta (no auto-verificadas, pero OBLIGATORIAS al importar)
+
+El linter no las bloquea, pero son vinculantes — verifícalas a mano (y con build) al importar/maquetar:
+
+- ⭐ **TODO responsive — cero overflow horizontal (320px → 1920px).** El Figma viene a ancho fijo (1280px), pero el código NO se maqueta a ancho fijo. Reglas:
+  - Contenedores: NUNCA `w-[Npx]` fijo → usar `w-full max-w-[Npx]` (+ `mx-auto` si centrado). Encoge en pantallas pequeñas, tope en grandes.
+  - Filas de tarjetas/columnas: NUNCA anchos fijos en una fila flex → grid responsive (`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-N`) o `flex-wrap`; tarjetas `w-full`/`flex-1 min-w-0`.
+  - Padding horizontal: `px-6 md:px-12 lg:px-20` (no `px-20`/`px-80` fijo).
+  - Imágenes/mockups: `max-w-full h-auto`. Alturas: `min-h-[…]` si el contenido crece en móvil (no `h-[…]` que corta).
+  - Guard global: `overflow-x: clip` en `html,body` (red de seguridad — NO sustituye la maqueta responsive).
+  - Comprobar en build + mentalmente a 375px / 768px / 1280px. Nunca debe aparecer scroll horizontal.
+- ⭐ **Header/footer persistentes + SEO/GEO.** El header y el footer van en el **layout del grupo de ruta** (`app/(landing)/layout.tsx`, `app/(app)/layout.tsx` con AppShell), NO en cada `page.tsx`. Así NO se re-renderizan al navegar (gasto inútil) y el contenido va dentro de un `<main>` dinámico. Para que Google/IA lean la landing: SSR (server components), landmarks semánticos (`<header>`/`<main>`/`<footer>`), `<html lang>` correcto, metadata por página. Cada página devuelve solo su contenido (sin su propio header/footer/main).
+- ⭐ **Router Cache — no re-pedir lo ya visto.** `next.config.mjs` → `experimental.staleTimes` (dynamic 180s / static 300s): revisitar una ruta ya vista usa caché de cliente, no toca el servidor ni re-muestra skeleton. No bajar a 0.
+
 ---
 
 ## 6. Cuándo aplicar dynamic imports
