@@ -585,6 +585,16 @@ Antes de abrir un PR de import de diseño, confirma:
 
 Desde 2026-06-07 hay **UN solo set de tokens canónicos**. El namespace `--brand-v2-*` se eliminó: sus valores se fusionaron en los tokens canónicos. **No existe ningún token ni nombre con prefijo `v2`/`brand-v2`.**
 
+> ⭐ **REGLA: medir antes de tokenizar — lo ya tokenizado NO se rehace.** Antes de
+> "tokenizar" una superficie, COMPRUEBA si ya lo está: `npm run tokens:audit:full`
+> (cubre `features/` + `shared/` + legacy `components/`/`app/`). Si sale **sin
+> violaciones**, esa superficie YA está tokenizada → **no toques los tokens**, sería
+> trabajo redundante. Que el Figma esté bien tokenizado tampoco implica trabajo: es la
+> fuente, no una tarea. Lo que sí puede faltar es **maquetar secciones/elementos
+> nuevos** del diseño (eso es construir, no re-tokenizar) o **alinear** layout — pero
+> los tokens en sí solo se tocan si el audit señala un literal. No re-tokenizar por
+> inercia: primero el dato del audit, luego (si hace falta) la acción.
+
 ### 12.1 Dónde viven los valores
 
 | Sitio | Rol |

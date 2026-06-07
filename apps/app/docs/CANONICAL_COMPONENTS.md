@@ -39,6 +39,7 @@
 2. **Consultar este registro**: ¿qué shell/logo/primitivas canónicas aplican? Reusar ESOS.
 3. Regenerar solo el `<screen>-view.tsx` contra `<screen>-view-props.ts` (contrato estable). NO tocar container ni `api/`.
 4. Estilo = tokens + primitivas. Cero hex / `text-white` / clases estáticas.
+   - ⭐ **Medir antes de tokenizar:** si `npm run tokens:audit:full` sale sin violaciones, esa superficie YA está tokenizada — **no re-tokenizar** (sería trabajo redundante). Solo se tocan tokens si el audit señala un literal. Lo que falte suele ser **maquetar secciones nuevas** del diseño, no re-tokenizar. Detalle: [`DESIGN_IMPORT_GUIDE.md §12`](./DESIGN_IMPORT_GUIDE.md).
 5. Verificar: `npm run audit:all` (tokens+boundaries+typecheck+lint) + tests verdes.
 
 Detalle del protocolo de re-import: [`DESIGN_IMPORT_GUIDE.md §4-bis`](./DESIGN_IMPORT_GUIDE.md). Mecánica de tokens: §12.
