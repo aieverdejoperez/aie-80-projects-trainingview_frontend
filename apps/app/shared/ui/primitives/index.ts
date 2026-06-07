@@ -6,6 +6,8 @@ export type { ButtonProps, ButtonVariant, ButtonSize } from './button';
 
 export { Spinner } from './spinner';
 
+export { Skeleton } from './skeleton';
+
 export { Input } from './input';
 export type { InputProps } from './input';
 
