@@ -11,8 +11,8 @@ import { BrandLockup } from '@/shared/ui';
 // Right gap-18: Iniciar sesión (14px semibold) + Empieza gratis (pill lima px-18 py-11, 14px).
 
 const NAV_LINKS = [
-  { label: 'Producto', href: ROUTES.landing.features(), active: true },
-  { label: 'Funciones', href: ROUTES.landing.siku(), active: false },
+  { label: 'Producto', href: ROUTES.landing.home(), active: true },
+  { label: 'Funciones', href: ROUTES.landing.features(), active: false },
   { label: 'Precios', href: ROUTES.landing.pricing(), active: false },
   { label: 'Recursos', href: ROUTES.landing.blog(), active: false },
 ];
