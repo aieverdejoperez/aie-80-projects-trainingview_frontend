@@ -1,8 +1,8 @@
 // CMP-R001.C001-LND-Pricing — réplica fiel del Figma Sec-Pricing (11139:256).
-// h≈711 · bg var(--color-bg) · py-120 px-80 · header (chip PRECIOS + H2 display + subhead) · grid 3 planes.
-// FREE / PRO / ELITE. El PRO destacado: card con tinte acento (--color-primary/10) + borde acento + badge "POPULAR"
-// arriba a la izquierda + ligeramente elevado (md:-mt-7). Checks con icono <Icon name="check"> en color text-strong.
-// CTAs: PRO lime relleno (ELEGIR PRO); FREE/ELITE outline.
+// Sec: bg var(--color-bg) · py-80 px-48 · gap-40 · header (eyebrow PRECIOS texto plano + H2 38px + subhead 18px) · grid 3 planes.
+// FREE / PRO / ELITE. PRO destacado: bg tinte lima (--color-primary/10) + borde lima 1.5px + badge "POPULAR"
+// arriba a la izquierda + más alto por mayor padding vertical (py-[34px] vs p-[28px], no negative margin).
+// Checks <Icon name="check"> sobre texto muted. CTAs: PRO lima relleno (ELEGIR PRO); FREE/ELITE outline oscuro.
 
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -55,19 +55,19 @@ const PLANS: Plan[] = [
 export function PricingSection() {
   return (
     <section
-      className="flex flex-col items-center gap-16 bg-[var(--color-bg)] px-6 py-[120px] md:px-12 lg:px-20"
+      className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-6 py-20 md:px-12 lg:px-20"
       id="precios"
       data-component-id="CMP-R001.C001-LND-Pricing"
       data-figma-node="11139:256"
     >
-      <header className="flex w-full max-w-[880px] flex-col items-center gap-4">
-        <span className="inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-3 py-1 text-2xs font-bold tracking-widest text-[var(--color-primary-deep)]">
+      <header className="flex w-full max-w-[880px] flex-col items-center gap-3">
+        <span className="text-sm font-semibold uppercase tracking-[2px] text-[var(--color-text-muted)]">
           PRECIOS
         </span>
-        <h2 className="w-full max-w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[color:var(--color-text-strong)]">
+        <h2 className="w-full text-center font-[family-name:var(--font-display)] text-[38px] font-bold leading-tight tracking-[-0.76px] text-[color:var(--color-text-strong)]">
           Empieza gratis. Crece cuando quieras.
         </h2>
-        <p className="w-full max-w-[720px] text-center text-md leading-[26px] text-[var(--color-text)]">
+        <p className="w-full max-w-[720px] text-center text-lg leading-normal text-[var(--color-text)]">
           Sin tarjeta para empezar. 14 días de Premium gratis.
         </p>
       </header>
@@ -76,50 +76,48 @@ export function PricingSection() {
         {PLANS.map((plan, idx) => (
           <article
             key={plan.name}
-            className={`relative flex w-full flex-col gap-6 rounded-[var(--radius-xl)] p-8 motion-safe:tv-fade-up ${
+            className={`relative flex h-full w-full flex-col gap-[18px] rounded-[var(--radius-xl)] motion-safe:tv-fade-up ${
               plan.featured
-                ? 'border-[2px] border-[var(--color-primary)] bg-[var(--color-primary)]/10 shadow-[var(--shadow-lg)] md:-mt-7'
-                : 'border border-[var(--color-border)] bg-[var(--color-surface)]'
+                ? 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary)]/10 px-7 py-[34px] shadow-[var(--shadow-lg)]'
+                : 'border border-[var(--color-border)] bg-[var(--color-surface)] p-7'
             }`}
             style={{ animationDelay: `${idx * 60}ms` }}
           >
-            <div className="flex flex-col gap-4">
-              {plan.badge && (
-                <span className="inline-flex w-fit items-center rounded-full bg-[var(--color-primary)] px-3 py-1 text-2xs font-bold uppercase tracking-widest text-[var(--color-on-primary)]">
-                  {plan.badge}
-                </span>
-              )}
-              <h3 className="text-md font-bold uppercase tracking-wide text-[color:var(--color-text-strong)]">
-                {plan.name}
-              </h3>
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none text-[color:var(--color-text-strong)]">
-                  {plan.price}
-                </span>
-                <span className="text-sm text-[var(--color-text-muted)]">/mes</span>
-              </div>
+            {plan.badge && (
+              <span className="inline-flex w-fit items-center rounded-full bg-[var(--color-primary)] px-3 py-1 text-2xs font-semibold uppercase tracking-[1px] text-[var(--color-on-primary)]">
+                {plan.badge}
+              </span>
+            )}
+            <h3 className="text-sm font-semibold uppercase tracking-[1px] text-[var(--color-text-muted)]">
+              {plan.name}
+            </h3>
+            <div className="flex items-baseline gap-1">
+              <span className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-[-1.32px] text-[color:var(--color-text-strong)]">
+                {plan.price}
+              </span>
+              <span className="text-base text-[var(--color-text-muted)]">/mes</span>
             </div>
 
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-3 pb-1.5 pt-1">
               {plan.features.map((f) => (
                 <li
                   key={f}
-                  className="flex items-start gap-3 text-base leading-normal text-[var(--color-text)]"
+                  className="flex items-center gap-2.5 text-md leading-normal text-[var(--color-text)]"
                 >
                   <Icon
                     name="check"
                     size={18}
-                    className="mt-0.5 shrink-0 text-[color:var(--color-text-strong)]"
+                    className="shrink-0 text-[color:var(--color-text-strong)]"
                     strokeWidth={2.5}
                   />
-                  <span>{f}</span>
+                  <span className="flex-1">{f}</span>
                 </li>
               ))}
             </ul>
 
             <Link
               href={ROUTES.auth.signUp()}
-              className={`mt-auto flex h-[44px] items-center justify-center rounded-full px-6 text-md font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
+              className={`mt-auto flex w-full items-center justify-center rounded-full px-6 py-[13px] text-base font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
                 plan.featured
                   ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-deep)]'
                   : 'border-[1.5px] border-[var(--color-text-strong)] bg-transparent text-[color:var(--color-text-strong)] hover:bg-[var(--color-text-strong)]/5'

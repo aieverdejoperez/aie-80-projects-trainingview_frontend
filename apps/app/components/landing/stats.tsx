@@ -1,7 +1,15 @@
 // CMP-R001.C001-LND-Stats — réplica fiel del Figma 11240:289 (Sec-Stats).
-// Banda horizontal de 4 KPIs (1280×141) sobre fondo de superficie.
-// 4 columnas de 296px separadas por divisores verticales. Cada KPI: número display 32px bold
-// (el 2.º en accent) + label 13px text-muted, centrados. Responsive: 2×2 en móvil, 4 en md+.
+// Banda horizontal de 4 KPIs (1280×141) con borde superior e inferior sobre superficie.
+// 4 columnas separadas por divisores verticales. Cada KPI: número display 34px extrabold
+// (tracking -0.68px; el 2.º en primary-deep) + label 13px text-muted, centrados.
+// Responsive: 2×2 en móvil, 4 en md+.
+//
+// Mapeo hex → token (Figma generado por AI tiene drift):
+//   #ffffff (bg)        → var(--color-surface)
+//   #ececea (borders)   → var(--color-border)
+//   #1a1c1d (número)    → var(--color-text-strong)
+//   #7d9f00 (oliva 2,4M)→ var(--color-primary-deep)  ← DRIFT AI: oliva ilegible → verde de marca
+//   #5b5d62 (label)     → var(--color-text-muted)
 
 const STATS = [
   { value: '+12.000', label: 'Atletas activos', accent: false },
@@ -13,7 +21,7 @@ const STATS = [
 export function Stats() {
   return (
     <section
-      className="flex flex-col items-center bg-[var(--color-surface)] px-6 py-9 md:px-12 lg:px-20"
+      className="flex flex-col items-center border-[var(--color-border)] border-t border-b bg-[var(--color-surface)] px-6 py-9 md:px-12 lg:px-20"
       data-component-id="CMP-R001.C001-LND-Stats"
       data-figma-node="11240:289"
     >
@@ -21,14 +29,14 @@ export function Stats() {
         {STATS.map((stat, idx) => (
           <div
             key={stat.label}
-            className={`flex flex-col items-center gap-1.5 px-6 text-center ${
+            className={`flex flex-col items-center gap-1 px-6 py-1 text-center ${
               idx > 0 ? 'md:border-l md:border-[var(--color-border)]' : ''
             }`}
           >
             <dt className="sr-only">{stat.label}</dt>
-            <dd className="flex flex-col items-center gap-1.5">
+            <dd className="flex flex-col items-center gap-1">
               <span
-                className={`font-[family-name:var(--font-display)] text-[32px] font-bold leading-none ${
+                className={`font-[family-name:var(--font-display)] text-[34px] font-extrabold leading-none tracking-[-0.68px] ${
                   stat.accent
                     ? 'text-[color:var(--color-primary-deep)]'
                     : 'text-[color:var(--color-text-strong)]'
@@ -36,7 +44,7 @@ export function Stats() {
               >
                 {stat.value}
               </span>
-              <span className="text-sm font-medium text-[var(--color-text-muted)]">
+              <span className="font-[family-name:var(--font-body)] text-[13px] font-medium text-[var(--color-text-muted)]">
                 {stat.label}
               </span>
             </dd>

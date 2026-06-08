@@ -3,10 +3,12 @@ import { ROUTES } from '@/lib/routes/gen';
 import { Icon, type IconName } from '@/shared/ui';
 
 // CMP-R001.C001-LND-Hero — réplica fiel del Figma Hero (11118:175).
-// Izq (Hero-Copy 11118:176): H1 + subhead + 2 CTAs (Empieza gratis / Ver demo →) +
-//   microcopy + social-proof (avatares + 4,9 + atletas) + "Sincroniza con" chips.
-// Der (Hero-Mock 11119:175): WeekCard "Esta semana" · pill Semana 32 · strip LUN-DOM
-//   (VIE 16 activo) · 3 eventos + footer SIKU.
+// Figma: gap-40 px-48 py-76 · bg --color-bg.
+// Izq (Hero-Copy 11118:176, gap-26): H1 56px/-1.68px/leading-1.02 en 2 líneas + subhead 18px/leading-1.6
+//   + 2 CTAs (Empieza gratis / Ver demo →) px-24 py-15 + microcopy 13px + social-proof
+//   (3 avatares 34px + ★ 4,9 + atletas) + "Sincroniza con" + 4 chips integración.
+// Der (Hero-Mock 11119:175, w-500): WeekCard p-22 r-20 "Esta semana" · pill Semana 32 · strip LUN-DOM
+//   (VIE 16 activo lima) · 3 eventos (chip icono claro) + footer SIKU lima-soft.
 
 const INTEGRATIONS: { label: string; icon: IconName }[] = [
   { label: 'Garmin', icon: 'device' },
@@ -20,7 +22,7 @@ const AVATARS = ['MG', 'CL', 'LM'];
 export function Hero() {
   return (
     <section
-      className="relative flex flex-col items-center gap-12 overflow-hidden bg-[var(--color-bg)] px-6 py-16 md:px-12 lg:flex-row lg:items-center lg:gap-12 lg:px-12 lg:py-20"
+      className="relative flex flex-col items-center gap-10 overflow-hidden bg-[var(--color-bg)] px-6 py-16 md:px-12 lg:flex-row lg:items-center lg:gap-10 lg:px-12 lg:py-[76px]"
       data-component-id="CMP-R001.C001-LND-Hero"
       data-figma-node="11118:175"
     >
@@ -32,53 +34,58 @@ export function Hero() {
 
 function HeroCopy() {
   return (
-    <div className="flex w-full max-w-[644px] flex-col gap-7 motion-safe:tv-hero-entrance">
-      <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-[color:var(--color-text-strong)] sm:text-5xl lg:text-6xl">
-        Entrena con datos. Progresa con intención.
+    <div className="flex w-full max-w-[644px] flex-col gap-[26px] motion-safe:tv-hero-entrance">
+      <h1 className="font-[family-name:var(--font-display)] text-4xl font-extrabold leading-[1.02] tracking-[-0.03em] text-[color:var(--color-text-strong)] sm:text-5xl lg:text-[56px] lg:tracking-[-1.68px]">
+        Entrena con datos.
+        <br />
+        Progresa con intención.
       </h1>
 
-      <p className="max-w-[520px] text-lg leading-relaxed text-[var(--color-text)]">
+      <p className="max-w-[520px] text-lg leading-[1.6] text-[var(--color-text)]">
         Planificación, análisis, comunidad y marketplace en una sola plataforma — potenciada por
         SIKU AI. Diseñada para 8 deportes y todos los niveles.
       </p>
 
-      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-start">
+      <div className="flex flex-col items-stretch gap-[14px] pt-1.5 sm:flex-row sm:items-start">
         <Link
           href={ROUTES.auth.signUp()}
-          className="inline-flex h-[48px] items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="inline-flex items-center justify-center rounded-full bg-[var(--color-primary)] px-6 py-[15px] text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Empieza gratis
         </Link>
         <Link
           href={`${ROUTES.landing.contact()}?intent=demo`}
-          className="inline-flex h-[48px] items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--color-border)] bg-[var(--color-surface)] px-6 text-md font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--color-text-strong)] bg-transparent px-6 py-[15px] text-md font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)] hover:text-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Ver demo <span aria-hidden="true">→</span>
         </Link>
       </div>
 
-      <p className="text-sm text-[var(--color-text-muted)]">
+      <p className="text-sm text-[var(--color-text-faint)]">
         Sin tarjeta de crédito · Cancela cuando quieras
       </p>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-[14px] pt-1">
         <ul className="flex items-center" aria-hidden="true">
           {AVATARS.map((initials, i) => (
             <li
               key={initials}
-              className="-ml-2 flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-[var(--color-surface)] bg-[var(--color-surface-muted)] text-2xs font-bold text-[color:var(--color-text-strong)] first:ml-0"
+              className="-mr-2.5 flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-[var(--color-surface)] bg-[var(--color-text-strong)] text-2xs font-semibold text-[var(--color-surface)] last:mr-0"
               style={{ zIndex: AVATARS.length - i }}
             >
               {initials}
             </li>
           ))}
         </ul>
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-[var(--color-primary)]" aria-hidden="true">
+        <div className="flex flex-col gap-px">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="text-sm tracking-[1px] text-[var(--color-primary-deep)]"
+              aria-hidden="true"
+            >
               ★★★★★
             </span>
-            <span className="text-sm font-bold text-[color:var(--color-text-strong)]">4,9</span>
+            <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">4,9</span>
           </div>
           <span className="text-xs text-[var(--color-text-muted)]">
             +12.000 atletas ya entrenan con TrainingView
@@ -86,18 +93,18 @@ function HeroCopy() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 pt-1">
-        <span className="text-sm text-[var(--color-text-muted)]">Sincroniza con</span>
+      <div className="flex flex-wrap items-center gap-3 pt-2.5">
+        <span className="text-sm text-[var(--color-text-faint)]">Sincroniza con</span>
         {INTEGRATIONS.map((it) => (
           <span
             key={it.label}
-            className="inline-flex h-[46px] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5"
+            className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] py-2.5 pl-3 pr-4"
           >
             <span
-              className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-text-strong)] text-[var(--color-surface)]"
+              className="flex h-[26px] w-[26px] items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-text-strong)] text-[var(--color-surface)]"
               aria-hidden="true"
             >
-              <Icon name={it.icon} size={16} />
+              <Icon name={it.icon} size={17} />
             </span>
             <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
               {it.label}
@@ -128,27 +135,30 @@ const EVENTS: { icon: IconName; title: string; detail: string; time: string }[] 
 function HeroMock() {
   return (
     <div
-      className="w-full max-w-[500px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[22px] motion-safe:tv-hero-entrance"
-      style={{ boxShadow: '0px 24px 48px 0px rgba(26, 38, 77, 0.08)' }}
+      className="w-full max-w-[500px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[22px] shadow-[var(--shadow-lg)] motion-safe:tv-hero-entrance"
       aria-hidden="true"
     >
       <div className="flex items-center justify-between">
-        <span className="text-lg font-bold text-[color:var(--color-text-strong)]">Esta semana</span>
-        <span className="inline-flex items-center rounded-full bg-[var(--color-accent)] px-2.5 py-1 text-2xs font-semibold text-[var(--color-primary-deep)]">
+        <span className="font-[family-name:var(--font-display)] text-md font-semibold text-[color:var(--color-text-strong)]">
+          Esta semana
+        </span>
+        <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[var(--color-primary-deep)]">
           Semana 32
         </span>
       </div>
 
-      <div className="mt-5 flex">
+      <div className="mt-4 flex gap-1">
         {WEEK_DAYS.map((day) => (
-          <div key={day.d} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-            <span className="text-2xs font-semibold text-[var(--color-text-muted)]">{day.d}</span>
+          <div key={day.d} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 py-1.5">
+            <span className="text-2xs font-medium tracking-[0.5px] text-[var(--color-text-faint)]">
+              {day.d}
+            </span>
             {day.active ? (
-              <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[var(--color-primary)] text-md font-bold text-[var(--color-on-primary)]">
+              <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[var(--color-primary)] font-[family-name:var(--font-display)] text-sm font-semibold text-[var(--color-on-primary)]">
                 {day.n}
               </span>
             ) : (
-              <span className="flex h-[30px] items-center justify-center text-md font-bold text-[color:var(--color-text-strong)]">
+              <span className="flex h-[30px] items-center justify-center font-[family-name:var(--font-display)] text-sm font-semibold text-[color:var(--color-text-strong)]">
                 {day.n}
               </span>
             )}
@@ -158,33 +168,33 @@ function HeroMock() {
 
       <div className="mt-4 h-px w-full bg-[var(--color-border)]" />
 
-      <ul className="mt-3 flex flex-col gap-2">
+      <ul className="mt-4 flex flex-col gap-2">
         {EVENTS.map((ev) => (
           <li
             key={ev.title}
-            className="flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] px-2.5 py-2"
+            className="flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] py-[9px] pl-2.5 pr-3.5"
           >
-            <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-text-strong)] text-[var(--color-surface)]">
-              <Icon name={ev.icon} size={18} />
+            <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] text-[color:var(--color-text-strong)]">
+              <Icon name={ev.icon} size={20} />
             </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
+            <span className="flex min-w-0 flex-1 flex-col gap-px">
+              <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
                 {ev.title}
               </span>
-              <span className="truncate text-xs text-[var(--color-text-muted)]">{ev.detail}</span>
+              <span className="truncate text-xs text-[var(--color-text-faint)]">{ev.detail}</span>
             </span>
-            <span className="flex-none text-sm font-semibold text-[var(--color-text-muted)]">
+            <span className="flex-none text-sm font-medium text-[var(--color-text-muted)]">
               {ev.time}
             </span>
           </li>
         ))}
       </ul>
 
-      <div className="mt-3 flex items-center gap-2.5 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-3 py-2.5">
+      <div className="mt-4 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] px-3 py-2.5">
         <span className="text-[var(--color-primary-deep)]">
           <Icon name="zap" size={16} />
         </span>
-        <span className="text-sm font-semibold text-[var(--color-primary-deep)]">
+        <span className="text-xs font-semibold text-[var(--color-primary-deep)]">
           SIKU AI optimizó tu semana
         </span>
       </div>

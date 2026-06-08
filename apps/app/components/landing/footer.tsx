@@ -3,10 +3,14 @@ import { EXTERNAL, ROUTES } from '@/lib/routes/gen';
 import { BrandLockup } from '@/shared/ui';
 
 // CMP-R001.C001-LND-Footer — réplica fiel del Figma 11148:298 (Footer).
-// h=302 · bg-[var(--color-bg)] (CLARO) · pt-48 pb-... px-80.
-// ftop: brand (wordmark + tagline) + 4 cols de links (Producto, Empresa, Legal, Soporte).
+// bg-[var(--color-bg)] (CLARO #fafaf9) · border-t · gap-32 · pt-48 pb-36 px-48 (responsive).
+// ftop: brand (wordmark + tagline w-300) + 4 cols de links (Producto, Empresa, Legal, Soporte).
 // divider 1px + legal row: copyright izquierda + selector idioma "ES | EN | CA" derecha.
 // Footer CLARO → BrandLockup tone="brand" (inverse es solo para footers oscuros).
+// Responsive §5.1: cols de links grid-cols-2 → md:grid-cols-4; brand encima en mobile.
+// Mapeo color: #ececea (border-top) / #e2e8d9 (divider) → --color-border;
+// títulos #1a1c1d → --color-text-strong; links/tagline #6b6e73 → --color-text-muted;
+// legal #6b6e73 → --color-text-muted.
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
@@ -55,12 +59,12 @@ const linkClass =
 export function Footer() {
   return (
     <footer
-      className="flex w-full flex-col items-center bg-[var(--color-bg)] px-6 pb-12 pt-12 md:px-12 lg:px-20"
+      className="flex w-full flex-col items-center gap-8 border-t border-[var(--color-border)] bg-[var(--color-bg)] px-6 pb-9 pt-12 md:px-12 lg:px-20"
       data-component-id="CMP-R001.C001-LND-Footer"
       data-figma-node="11148:298"
     >
-      <div className="grid w-full max-w-[1184px] grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
-        <div className="col-span-2 flex flex-col gap-4 md:col-span-1">
+      <div className="flex w-full max-w-[1184px] flex-col gap-10 md:flex-row md:items-start md:justify-between">
+        <div className="flex w-full max-w-[300px] flex-col gap-3">
           <Link
             href="/"
             aria-label="TrainingView, ir a inicio"
@@ -68,40 +72,44 @@ export function Footer() {
           >
             <BrandLockup tone="brand" />
           </Link>
-          <p className="w-full max-w-[280px] text-base text-[var(--color-text-muted)]">
+          <p className="w-full text-base leading-[1.6] text-[var(--color-text-muted)]">
             Planificación, análisis, comunidad y marketplace para 8 deportes.
           </p>
         </div>
 
-        {COLS.map((col) => (
-          <nav key={col.title} aria-label={col.title} className="flex w-full flex-col gap-[14px]">
-            <p className="text-base font-bold text-[color:var(--color-text-strong)]">{col.title}</p>
-            {col.links.map((l) =>
-              l.external ? (
-                <a
-                  key={l.label}
-                  href={l.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  {l.label}
-                </a>
-              ) : (
-                <Link key={l.label} href={l.href} className={linkClass}>
-                  {l.label}
-                </Link>
-              ),
-            )}
-          </nav>
-        ))}
+        <div className="grid w-full grid-cols-2 gap-x-8 gap-y-10 md:w-auto md:grid-cols-4 md:gap-x-16">
+          {COLS.map((col) => (
+            <nav key={col.title} aria-label={col.title} className="flex w-full flex-col gap-3">
+              <p className="text-base font-semibold text-[color:var(--color-text-strong)]">
+                {col.title}
+              </p>
+              {col.links.map((l) =>
+                l.external ? (
+                  <a
+                    key={l.label}
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                  >
+                    {l.label}
+                  </a>
+                ) : (
+                  <Link key={l.label} href={l.href} className={linkClass}>
+                    {l.label}
+                  </Link>
+                ),
+              )}
+            </nav>
+          ))}
+        </div>
       </div>
 
-      <div className="mt-12 h-px w-full max-w-[1184px] bg-[var(--color-border)]" />
+      <div className="h-px w-full max-w-[1184px] bg-[var(--color-border)]" />
 
-      <div className="flex w-full max-w-[1184px] flex-col items-start justify-between gap-3 pt-6 text-sm sm:flex-row sm:items-center sm:gap-0">
-        <p className="text-[var(--color-text-faint)]">© 2026 TrainingView · VERDEJO PEREZ AIE</p>
-        <p className="font-medium text-[var(--color-text-faint)]">ES | EN | CA</p>
+      <div className="flex w-full max-w-[1184px] flex-col items-start justify-between gap-3 text-xs sm:flex-row sm:items-center sm:gap-0">
+        <p className="text-[var(--color-text-muted)]">© 2026 TrainingView · VERDEJO PEREZ AIE</p>
+        <p className="text-[var(--color-text-muted)]">ES | EN | CA</p>
       </div>
     </footer>
   );

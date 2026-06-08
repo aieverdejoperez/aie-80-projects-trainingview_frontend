@@ -1,8 +1,8 @@
 // CMP-R001.C001-LND-Audiences — réplica fiel del Figma Sec-Roles (11142:278).
-// h≈638 · bg var(--color-bg) · py-120 px-80 · header (chip PARA QUIÉN + H2 display, sin subhead) · grid 2 roles.
-// Card: header row [icono 48×48 con tinte acento + (título 24px bold + subtítulo 14px muted)], divisor 1px,
+// Sec: bg var(--color-surface-muted) (#fafaf9) · py-80 px-48 · gap-36 · header (eyebrow PARA QUIÉN texto plano + H2 38px, sin subhead) · grid 2 roles.
+// Card: header row [icono 48×48 con tinte lima 18% + (título 24px bold + subtítulo 15px muted)], divisor 1px,
 // checklist de 5 items (<Icon name="check">), y CTA full-width al fondo.
-// Deportistas → CTA "Empieza gratis" (lime relleno). Entrenadores → CTA "Prueba 14 días gratis" (outline).
+// Deportistas → CTA "Empieza gratis" (lima relleno). Entrenadores → CTA "Prueba 14 días gratis" (outline oscuro).
 
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -54,16 +54,16 @@ const ROLES: Role[] = [
 export function Audiences() {
   return (
     <section
-      className="flex flex-col items-center gap-12 bg-[var(--color-bg)] px-6 py-[120px] md:px-12 lg:px-20"
+      className="flex flex-col items-center gap-9 bg-[var(--color-surface-muted)] px-6 py-20 md:px-12 lg:px-20"
       id="para-quien"
       data-component-id="CMP-R001.C001-LND-Audiences"
       data-figma-node="11142:278"
     >
-      <header className="flex w-full max-w-[880px] flex-col items-center gap-4">
-        <span className="inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-3 py-1 text-2xs font-bold tracking-widest text-[var(--color-primary-deep)]">
+      <header className="flex w-full max-w-[880px] flex-col items-center gap-3">
+        <span className="text-sm font-semibold uppercase tracking-[2px] text-[var(--color-text-muted)]">
           PARA QUIÉN
         </span>
-        <h2 className="w-full max-w-[880px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-[52px] text-[color:var(--color-text-strong)]">
+        <h2 className="w-full text-center font-[family-name:var(--font-display)] text-[38px] font-bold leading-tight tracking-[-0.76px] text-[color:var(--color-text-strong)]">
           Una plataforma, dos formas de usarla.
         </h2>
       </header>
@@ -72,46 +72,46 @@ export function Audiences() {
         {ROLES.map((role, idx) => (
           <article
             key={role.title}
-            className="flex w-full flex-col gap-6 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 motion-safe:tv-fade-up"
+            className="flex w-full flex-col gap-[18px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 shadow-[var(--shadow-lg)] motion-safe:tv-fade-up"
             style={{ animationDelay: `${idx * 60}ms` }}
           >
-            <div className="flex items-start gap-4">
+            <div className="flex items-center gap-3.5">
               <span
-                className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-accent)] text-[color:var(--color-primary-deep)]"
+                className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-primary)]/[0.18] text-[color:var(--color-primary-deep)]"
                 aria-hidden="true"
               >
                 <Icon name={role.icon} size={24} strokeWidth={2} />
               </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="text-2xl font-bold leading-tight text-[color:var(--color-text-strong)]">
+              <div className="flex flex-1 flex-col gap-0.5">
+                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold leading-tight tracking-[-0.48px] text-[color:var(--color-text-strong)]">
                   {role.title}
                 </h3>
-                <p className="text-base text-[var(--color-text-muted)]">{role.subtitle}</p>
+                <p className="text-md text-[var(--color-text-muted)]">{role.subtitle}</p>
               </div>
             </div>
 
             <div className="h-px w-full bg-[var(--color-border)]" />
 
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-[13px]">
               {role.features.map((f) => (
                 <li
                   key={f}
-                  className="flex items-start gap-3 text-base leading-normal text-[var(--color-text)]"
+                  className="flex items-center gap-2.5 text-md leading-normal text-[var(--color-text)]"
                 >
                   <Icon
                     name="check"
                     size={18}
-                    className="mt-0.5 shrink-0 text-[color:var(--color-text-strong)]"
+                    className="shrink-0 text-[color:var(--color-text-strong)]"
                     strokeWidth={2.5}
                   />
-                  <span>{f}</span>
+                  <span className="flex-1">{f}</span>
                 </li>
               ))}
             </ul>
 
             <Link
               href={role.href}
-              className={`mt-auto flex h-[46px] w-full items-center justify-center rounded-full px-6 text-md font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
+              className={`mt-auto flex w-full items-center justify-center rounded-full px-6 py-3.5 text-md font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
                 role.featured
                   ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-deep)]'
                   : 'border-[1.5px] border-[var(--color-text-strong)] bg-transparent text-[color:var(--color-text-strong)] hover:bg-[var(--color-text-strong)]/5'
