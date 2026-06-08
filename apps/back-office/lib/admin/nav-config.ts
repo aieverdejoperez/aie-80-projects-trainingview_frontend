@@ -107,7 +107,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.sports(),
         icon: 'bookopen',
         requires: 'dictionaries.read',
-        frame: 'TV-454',
+        frame: 'TV-447',
       },
       {
         id: 'disciplines',

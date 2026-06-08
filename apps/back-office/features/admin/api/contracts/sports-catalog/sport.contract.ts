@@ -20,7 +20,9 @@ export const SportCatalogUpsertRequestSchema = z
 export type SportCatalogUpsertRequest = z.infer<typeof SportCatalogUpsertRequestSchema>;
 
 export async function fetchSportsCatalog(): Promise<SportCatalogItem[]> {
-  const response = await apiClient.get('backoffice/sports', { throwHttpErrors: false }).json();
+  const response = await apiClient
+    .get('backoffice/sports-catalog/sports', { throwHttpErrors: false })
+    .json();
   return z.array(SportCatalogItemSchema).parse(response);
 }
 
@@ -28,7 +30,7 @@ export async function createSportCatalogItem(
   body: SportCatalogUpsertRequest,
 ): Promise<SportCatalogItem> {
   const response = await apiClient
-    .post('backoffice/sports', {
+    .post('backoffice/sports-catalog/sports', {
       json: SportCatalogUpsertRequestSchema.parse(body),
       throwHttpErrors: false,
     })
@@ -41,7 +43,7 @@ export async function updateSportCatalogItem(
   body: SportCatalogUpsertRequest,
 ): Promise<SportCatalogItem> {
   const response = await apiClient
-    .patch(`backoffice/sports/${id}`, {
+    .put(`backoffice/sports-catalog/sports/${id}`, {
       json: SportCatalogUpsertRequestSchema.parse(body),
       throwHttpErrors: false,
     })

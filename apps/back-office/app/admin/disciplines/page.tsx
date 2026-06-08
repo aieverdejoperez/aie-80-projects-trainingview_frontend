@@ -242,7 +242,6 @@ export default function AdminDisciplinesPage() {
             <Metric label="Modalidades" value={`${disciplines.length}`} />
             <Metric label="Deportes" value={`${sports.length}`} />
             <Metric label="Filtradas" value={`${filteredDisciplines.length}`} />
-            <Metric label="Acceso" value={canWrite ? 'Edición' : 'Solo lectura'} />
           </div>
         </header>
 
@@ -316,8 +315,6 @@ export default function AdminDisciplinesPage() {
                               </span>
                             </div>
                             <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[color:var(--color-text-muted)]">
-                              <code className="font-mono">{discipline.id}</code>
-                              <span>·</span>
                               <span>{discipline.exerciseIds.length} ejercicios vinculados</span>
                             </div>
                           </div>
@@ -375,20 +372,10 @@ export default function AdminDisciplinesPage() {
                       <Icon name="cog" size={11} strokeWidth={2.3} />
                       Editar
                     </button>
-                    <button
-                      type="button"
-                      onClick={openCreate}
-                      disabled={!canWrite}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--color-border)] px-2.5 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      <Icon name="plus" size={11} strokeWidth={2.3} />
-                      Nueva
-                    </button>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 px-5 py-4">
-                  <DetailField label="ID">{selected.id}</DetailField>
                   <DetailField label="Deporte">
                     {sportNameById.get(selected.sportId) ?? selected.sportId}
                   </DetailField>

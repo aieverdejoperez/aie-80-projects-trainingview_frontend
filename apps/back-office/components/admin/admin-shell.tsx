@@ -3,8 +3,10 @@
 import { useImpersonateStore } from '@/lib/admin/impersonate-store';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
+import { refreshSession } from '@/lib/auth/refresh-session';
+import { getAccessToken } from '@/lib/auth/session';
 import { applyTheme, getThemeById } from '@shared/theme';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { AdminImpersonateBanner } from './admin-impersonate-banner';
 import { AdminSidebarNav } from './admin-sidebar-nav';
 import { AdminTopHeader } from './admin-top-header';
@@ -25,6 +27,7 @@ export function AdminShell({ children, pageTitle, crumb }: AdminShellProps) {
   const isHydrated = useAdminSessionStore((s) => s.isHydrated);
   const setRole = useAdminPermissionStore((s) => s.setRole);
   const hydrateImpersonate = useImpersonateStore((s) => s.hydrate);
+  const [isAuthReady, setIsAuthReady] = useState(false);
 
   // Aplicar theme admin (data-executive) al montar el shell.
   useEffect(() => {
@@ -43,8 +46,37 @@ export function AdminShell({ children, pageTitle, crumb }: AdminShellProps) {
     setRole(user?.role ?? null);
   }, [user, setRole]);
 
+  // Rehidratar access token desde la cookie de refresh antes de pintar el shell.
+  useEffect(() => {
+    if (!isHydrated) return;
+
+    let cancelled = false;
+
+    async function bootstrapAuth() {
+      if (!user) {
+        if (!cancelled) setIsAuthReady(true);
+        return;
+      }
+
+      if (getAccessToken()) {
+        if (!cancelled) setIsAuthReady(true);
+        return;
+      }
+
+      await refreshSession().catch(() => false);
+      if (!cancelled) setIsAuthReady(true);
+    }
+
+    setIsAuthReady(false);
+    void bootstrapAuth();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isHydrated, user]);
+
   // Loading state mientras hidrata (evita flash de contenido).
-  if (!isHydrated) {
+  if (!isHydrated || !isAuthReady) {
     return (
       <div
         className="flex h-screen items-center justify-center bg-[color:var(--color-bg)]"
