@@ -31,6 +31,7 @@ import {
   MOCK_DISCIPLINES,
   MOCK_EXERCISES,
   MOCK_FACTORS,
+  MOCK_FACTOR_CATEGORIES,
   MOCK_SPORTS,
   MOCK_SUPPORTED_LOCALES,
 } from './sports-catalog-fixtures';
@@ -971,10 +972,173 @@ export const adminAuthHandlers = [
   ),
   http.get(`${API}/backoffice/sports-catalog/exercises`, () => HttpResponse.json(MOCK_EXERCISES)),
   http.get(`${API}/backoffice/sports-catalog/factors`, () => HttpResponse.json(MOCK_FACTORS)),
+  http.get(`${API}/backoffice/sports-catalog/training-factor-categories`, () =>
+    HttpResponse.json(MOCK_FACTOR_CATEGORIES),
+  ),
   http.get(`${API}/backoffice/sports-catalog/locales`, () =>
     HttpResponse.json({ items: MOCK_SUPPORTED_LOCALES }),
   ),
+
+  // ─── Sports Catalog · CRUD (POST/PUT · BE-REAL) ───────────────
+  // Mutan los fixtures in-memory para que la lista refleje el cambio con
+  // MOCK_API=true. IDs deterministas (contador incremental, sin crypto) para
+  // evitar mismatch SSR/hidratación. Devuelven la entidad creada/actualizada.
+  http.post(`${API}/backoffice/sports-catalog/sports`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as { name?: string } | null;
+    if (!body?.name?.trim()) {
+      return HttpResponse.json({ error: 'name_required' }, { status: 400 });
+    }
+    const sport = { id: nextCatalogId(), name: body.name.trim() };
+    MOCK_SPORTS.push(sport);
+    return HttpResponse.json(sport, { status: 201 });
+  }),
+  http.put(`${API}/backoffice/sports-catalog/sports/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as { name?: string } | null;
+    const idx = MOCK_SPORTS.findIndex((s) => s.id === params.id);
+    const current = MOCK_SPORTS[idx];
+    if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    if (!body?.name?.trim()) {
+      return HttpResponse.json({ error: 'name_required' }, { status: 400 });
+    }
+    const updated = { ...current, name: body.name.trim() };
+    MOCK_SPORTS[idx] = updated;
+    return HttpResponse.json(updated);
+  }),
+
+  http.post(`${API}/backoffice/sports-catalog/disciplines`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      sportId?: string;
+      name?: string;
+      exerciseIds?: string[];
+    } | null;
+    if (!body?.sportId || !body?.name?.trim()) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+    const discipline = {
+      id: nextCatalogId(),
+      sportId: body.sportId,
+      name: body.name.trim(),
+      exerciseIds: body.exerciseIds ?? [],
+    };
+    MOCK_DISCIPLINES.push(discipline);
+    return HttpResponse.json(discipline, { status: 201 });
+  }),
+  http.put(`${API}/backoffice/sports-catalog/disciplines/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      sportId?: string;
+      name?: string;
+      exerciseIds?: string[];
+    } | null;
+    const idx = MOCK_DISCIPLINES.findIndex((d) => d.id === params.id);
+    const current = MOCK_DISCIPLINES[idx];
+    if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    if (!body?.sportId || !body?.name?.trim()) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+    const updated = {
+      ...current,
+      sportId: body.sportId,
+      name: body.name.trim(),
+      exerciseIds: body.exerciseIds ?? current.exerciseIds,
+    };
+    MOCK_DISCIPLINES[idx] = updated;
+    return HttpResponse.json(updated);
+  }),
+
+  http.post(`${API}/backoffice/sports-catalog/exercises`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      sportId?: string;
+      name?: string;
+      requiredFactorIds?: string[];
+    } | null;
+    if (!body?.sportId || !body?.name?.trim()) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+    const exercise = {
+      id: nextCatalogId(),
+      sportId: body.sportId,
+      name: body.name.trim(),
+      requiredFactorIds: body.requiredFactorIds ?? [],
+    };
+    MOCK_EXERCISES.push(exercise);
+    return HttpResponse.json(exercise, { status: 201 });
+  }),
+  http.put(`${API}/backoffice/sports-catalog/exercises/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      sportId?: string;
+      name?: string;
+      requiredFactorIds?: string[];
+    } | null;
+    const idx = MOCK_EXERCISES.findIndex((e) => e.id === params.id);
+    const current = MOCK_EXERCISES[idx];
+    if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    if (!body?.sportId || !body?.name?.trim()) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+    const updated = {
+      ...current,
+      sportId: body.sportId,
+      name: body.name.trim(),
+      requiredFactorIds: body.requiredFactorIds ?? current.requiredFactorIds,
+    };
+    MOCK_EXERCISES[idx] = updated;
+    return HttpResponse.json(updated);
+  }),
+
+  http.post(`${API}/backoffice/sports-catalog/factors`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      categoryId?: string;
+      name?: string;
+      applicableSportIds?: string[];
+    } | null;
+    if (!body?.categoryId || !body?.name?.trim()) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+    const applicableSportIds = body.applicableSportIds ?? [];
+    const factor = {
+      id: nextCatalogId(),
+      categoryId: body.categoryId,
+      name: body.name.trim(),
+      applicableSportIds,
+      // Derivado en backend: lista vacía → aplica a todos los deportes.
+      appliesToAllSports: applicableSportIds.length === 0,
+    };
+    MOCK_FACTORS.push(factor);
+    return HttpResponse.json(factor, { status: 201 });
+  }),
+  http.put(`${API}/backoffice/sports-catalog/factors/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      categoryId?: string;
+      name?: string;
+      applicableSportIds?: string[];
+    } | null;
+    const idx = MOCK_FACTORS.findIndex((f) => f.id === params.id);
+    const current = MOCK_FACTORS[idx];
+    if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    if (!body?.categoryId || !body?.name?.trim()) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+    const applicableSportIds = body.applicableSportIds ?? current.applicableSportIds;
+    const updated = {
+      ...current,
+      categoryId: body.categoryId,
+      name: body.name.trim(),
+      applicableSportIds,
+      appliesToAllSports: applicableSportIds.length === 0,
+    };
+    MOCK_FACTORS[idx] = updated;
+    return HttpResponse.json(updated);
+  }),
 ];
+
+// ─── ID generator catálogo · contador incremental determinista (no crypto) ──
+// GUID v4-shaped con sufijo correlativo para no romper validación uuid Zod.
+let catalogIdSeq = 900;
+function nextCatalogId(): string {
+  catalogIdSeq += 1;
+  const tail = String(catalogIdSeq).padStart(12, '0');
+  return `99999999-9999-4999-8999-${tail}`;
+}
 
 // ─── Dashboard fixture builder (mock realista · 30 puntos sparkline) ───
 function buildDashboardFixture(range: '7d' | '30d' | '90d' | 'custom') {

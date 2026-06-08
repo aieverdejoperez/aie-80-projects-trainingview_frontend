@@ -1,22 +1,26 @@
 'use client';
 
+import { SportsCatalogFormModal } from '@/components/admin/sports-catalog-form-modal';
 import {
   type Discipline,
   type Exercise,
   type Factor,
+  type FactorCategory,
   type Sport,
   fetchDisciplines,
   fetchExercises,
+  fetchFactorCategories,
   fetchFactors,
   fetchSports,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
 import * as Tabs from '@radix-ui/react-tabs';
+import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
-// Catálogo de deportes (back-office). MVP read-only: 4 listas (Sports · Disciplines
-// · Exercises · Factors) contra el módulo real BackofficeApi SportsCatalog.
-// Sin CRUD aún (create/edit = follow-up). Solo primitivas + tokens.
+// Catálogo de deportes (back-office). 4 listas (Sports · Disciplines · Exercises
+// · Factors) contra el módulo real BackofficeApi SportsCatalog + CRUD create/edit
+// (POST/PUT reales). Solo primitivas + tokens.
 
 type TabId = 'sports' | 'disciplines' | 'exercises' | 'factors';
 
@@ -27,77 +31,140 @@ const TABS: Array<{ id: TabId; label: string }> = [
   { id: 'factors', label: 'Factors' },
 ];
 
+// Estado compartido: los selects del modal necesitan sports/exercises/factors/
+// categories aunque la pestaña activa sea otra. Se cargan a nivel de página.
 export default function AdminSportsCatalogPage() {
   const [tab, setTab] = useState<TabId>('sports');
 
-  return (
-    <Tabs.Root
-      value={tab}
-      onValueChange={(v) => setTab(v as TabId)}
-      className="flex flex-col gap-4"
-    >
-      <Tabs.List className="flex flex-wrap gap-1 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-1">
-        {TABS.map((t) => (
-          <Tabs.Trigger
-            key={t.id}
-            value={t.id}
-            className={cn(
-              'rounded-md px-3 py-1.5 text-[11.5px] font-semibold transition-colors',
-              'data-[state=active]:bg-[color:var(--color-primary)]',
-              'data-[state=inactive]:text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
-            )}
-            style={{ color: tab === t.id ? 'var(--color-text-on-primary)' : undefined }}
-          >
-            {t.label}
-          </Tabs.Trigger>
-        ))}
-      </Tabs.List>
+  const sports = useCatalogList<Sport>(fetchSports);
+  const disciplines = useCatalogList<Discipline>(fetchDisciplines);
+  const exercises = useCatalogList<Exercise>(fetchExercises);
+  const factors = useCatalogList<Factor>(fetchFactors);
+  const categories = useCatalogList<FactorCategory>(fetchFactorCategories);
 
-      <Tabs.Content value="sports">
-        <SportsTable />
-      </Tabs.Content>
-      <Tabs.Content value="disciplines">
-        <DisciplinesTable />
-      </Tabs.Content>
-      <Tabs.Content value="exercises">
-        <ExercisesTable />
-      </Tabs.Content>
-      <Tabs.Content value="factors">
-        <FactorsTable />
-      </Tabs.Content>
-    </Tabs.Root>
+  // Editor: entidad activa + fila en edición (null = creación).
+  const [modalEntity, setModalEntity] = useState<
+    'sport' | 'discipline' | 'exercise' | 'factor' | null
+  >(null);
+  const [editing, setEditing] = useState<Sport | Discipline | Exercise | Factor | null>(null);
+
+  const openCreate = useCallback((entity: 'sport' | 'discipline' | 'exercise' | 'factor') => {
+    setEditing(null);
+    setModalEntity(entity);
+  }, []);
+  const openEdit = useCallback(
+    (
+      entity: 'sport' | 'discipline' | 'exercise' | 'factor',
+      row: Sport | Discipline | Exercise | Factor,
+    ) => {
+      setEditing(row);
+      setModalEntity(entity);
+    },
+    [],
+  );
+
+  // Tras crear/editar refrescamos la lista mutada + las que pueblan selects.
+  const handleSaved = useCallback(() => {
+    sports.reload();
+    disciplines.reload();
+    exercises.reload();
+    factors.reload();
+    categories.reload();
+  }, [sports, disciplines, exercises, factors, categories]);
+
+  return (
+    <>
+      <Tabs.Root
+        value={tab}
+        onValueChange={(v) => setTab(v as TabId)}
+        className="flex flex-col gap-4"
+      >
+        <Tabs.List className="flex flex-wrap gap-1 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-1">
+          {TABS.map((t) => (
+            <Tabs.Trigger
+              key={t.id}
+              value={t.id}
+              className={cn(
+                'rounded-md px-3 py-1.5 text-[11.5px] font-semibold transition-colors',
+                'data-[state=active]:bg-[color:var(--color-primary)]',
+                'data-[state=inactive]:text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
+              )}
+              style={{ color: tab === t.id ? 'var(--color-on-primary)' : undefined }}
+            >
+              {t.label}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+
+        <Tabs.Content value="sports">
+          <SportsTable list={sports} onCreate={() => openCreate('sport')} onEdit={openEdit} />
+        </Tabs.Content>
+        <Tabs.Content value="disciplines">
+          <DisciplinesTable
+            list={disciplines}
+            onCreate={() => openCreate('discipline')}
+            onEdit={openEdit}
+          />
+        </Tabs.Content>
+        <Tabs.Content value="exercises">
+          <ExercisesTable
+            list={exercises}
+            onCreate={() => openCreate('exercise')}
+            onEdit={openEdit}
+          />
+        </Tabs.Content>
+        <Tabs.Content value="factors">
+          <FactorsTable list={factors} onCreate={() => openCreate('factor')} onEdit={openEdit} />
+        </Tabs.Content>
+      </Tabs.Root>
+
+      {modalEntity && (
+        <SportsCatalogFormModal
+          entity={modalEntity}
+          open={modalEntity !== null}
+          onOpenChange={(o) => {
+            if (!o) setModalEntity(null);
+          }}
+          editing={editing}
+          onSaved={handleSaved}
+          sports={sports.rows}
+          exercises={exercises.rows}
+          factors={factors.rows}
+          categories={categories.rows}
+        />
+      )}
+    </>
   );
 }
 
 // ── Shared list primitives ────────────────────────────────────────────────────
 
-function useCatalogList<T>(loader: () => Promise<T[]>) {
+interface CatalogList<T> {
+  rows: T[];
+  loading: boolean;
+  error: boolean;
+  reload: () => void;
+}
+
+function useCatalogList<T>(loader: () => Promise<T[]>): CatalogList<T> {
   const [rows, setRows] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
-    let active = true;
+  const reload = useCallback(() => {
     setLoading(true);
     setError(false);
     loader()
-      .then((data) => {
-        if (active) setRows(data);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-    // loader es estable por tab (módulo-level fn); intencional dep vacía.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+      .then((data) => setRows(data))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  }, [loader]);
 
-  return { rows, loading, error };
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  return { rows, loading, error, reload };
 }
 
 function Th({ children, align = 'left' }: { children: ReactNode; align?: 'left' | 'right' }) {
@@ -117,19 +184,33 @@ function CatalogTable({
   count,
   loading,
   error,
+  createLabel,
+  onCreate,
   head,
   children,
 }: {
   count: number;
   loading: boolean;
   error: boolean;
+  createLabel: string;
+  onCreate: () => void;
   head: ReactNode;
   children: ReactNode;
 }) {
   const colSpan = 99;
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onCreate}
+          className="flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight shadow-[var(--shadow-cta)] transition-colors hover:bg-[color:var(--color-primary-deep)]"
+          style={{ color: 'var(--color-on-primary)' }}
+          data-component-id="CMP-SportsCatalog-Create"
+        >
+          <Icon name="plus" size={13} strokeWidth={2.5} />
+          {createLabel}
+        </button>
         <span className="ml-auto font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
           {loading ? 'Cargando…' : `${count} entradas`}
         </span>
@@ -209,23 +290,54 @@ function CountBadge({ value }: { value: number }) {
   );
 }
 
+function EditCell({ onEdit }: { onEdit: () => void }) {
+  return (
+    <td className="px-3 py-2 text-right">
+      <button
+        type="button"
+        onClick={onEdit}
+        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+        data-component-id="CMP-SportsCatalog-Edit"
+      >
+        Editar
+      </button>
+    </td>
+  );
+}
+
 function shortId(id: string): string {
   return id.split('-')[0] ?? id;
 }
 
 // ── Per-tab tables ────────────────────────────────────────────────────────────
 
-function SportsTable() {
-  const { rows, loading, error } = useCatalogList<Sport>(fetchSports);
+type EditHandler = (
+  entity: 'sport' | 'discipline' | 'exercise' | 'factor',
+  row: Sport | Discipline | Exercise | Factor,
+) => void;
+
+function SportsTable({
+  list,
+  onCreate,
+  onEdit,
+}: {
+  list: CatalogList<Sport>;
+  onCreate: () => void;
+  onEdit: EditHandler;
+}) {
+  const { rows, loading, error } = list;
   return (
     <CatalogTable
       count={rows.length}
       loading={loading}
       error={error}
+      createLabel="Nuevo deporte"
+      onCreate={onCreate}
       head={
         <>
           <Th>Nombre</Th>
           <Th>ID</Th>
+          <Th align="right">Acciones</Th>
         </>
       }
     >
@@ -233,24 +345,36 @@ function SportsTable() {
         <tr key={s.id} className="border-t border-[color:var(--color-border-soft)]">
           <NameCell>{s.name}</NameCell>
           <MonoCell>{shortId(s.id)}</MonoCell>
+          <EditCell onEdit={() => onEdit('sport', s)} />
         </tr>
       ))}
     </CatalogTable>
   );
 }
 
-function DisciplinesTable() {
-  const { rows, loading, error } = useCatalogList<Discipline>(fetchDisciplines);
+function DisciplinesTable({
+  list,
+  onCreate,
+  onEdit,
+}: {
+  list: CatalogList<Discipline>;
+  onCreate: () => void;
+  onEdit: EditHandler;
+}) {
+  const { rows, loading, error } = list;
   return (
     <CatalogTable
       count={rows.length}
       loading={loading}
       error={error}
+      createLabel="Nueva disciplina"
+      onCreate={onCreate}
       head={
         <>
           <Th>Nombre</Th>
           <Th>Deporte</Th>
           <Th align="right">Ejercicios</Th>
+          <Th align="right">Acciones</Th>
         </>
       }
     >
@@ -261,24 +385,36 @@ function DisciplinesTable() {
           <td className="px-3 py-2 text-right">
             <CountBadge value={d.exerciseIds.length} />
           </td>
+          <EditCell onEdit={() => onEdit('discipline', d)} />
         </tr>
       ))}
     </CatalogTable>
   );
 }
 
-function ExercisesTable() {
-  const { rows, loading, error } = useCatalogList<Exercise>(fetchExercises);
+function ExercisesTable({
+  list,
+  onCreate,
+  onEdit,
+}: {
+  list: CatalogList<Exercise>;
+  onCreate: () => void;
+  onEdit: EditHandler;
+}) {
+  const { rows, loading, error } = list;
   return (
     <CatalogTable
       count={rows.length}
       loading={loading}
       error={error}
+      createLabel="Nuevo ejercicio"
+      onCreate={onCreate}
       head={
         <>
           <Th>Nombre</Th>
           <Th>Deporte</Th>
           <Th align="right">Factores req.</Th>
+          <Th align="right">Acciones</Th>
         </>
       }
     >
@@ -289,24 +425,36 @@ function ExercisesTable() {
           <td className="px-3 py-2 text-right">
             <CountBadge value={e.requiredFactorIds.length} />
           </td>
+          <EditCell onEdit={() => onEdit('exercise', e)} />
         </tr>
       ))}
     </CatalogTable>
   );
 }
 
-function FactorsTable() {
-  const { rows, loading, error } = useCatalogList<Factor>(fetchFactors);
+function FactorsTable({
+  list,
+  onCreate,
+  onEdit,
+}: {
+  list: CatalogList<Factor>;
+  onCreate: () => void;
+  onEdit: EditHandler;
+}) {
+  const { rows, loading, error } = list;
   return (
     <CatalogTable
       count={rows.length}
       loading={loading}
       error={error}
+      createLabel="Nuevo factor"
+      onCreate={onCreate}
       head={
         <>
           <Th>Nombre</Th>
           <Th>Categoría</Th>
           <Th>Alcance</Th>
+          <Th align="right">Acciones</Th>
         </>
       }
     >
@@ -329,6 +477,7 @@ function FactorsTable() {
                 : `${f.applicableSportIds.length} deportes`}
             </span>
           </td>
+          <EditCell onEdit={() => onEdit('factor', f)} />
         </tr>
       ))}
     </CatalogTable>
