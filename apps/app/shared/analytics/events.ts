@@ -77,6 +77,10 @@ export const Events = {
     category: 'necessary',
     description: 'User requested password recovery.',
   },
+  'auth.password.reset_token': {
+    category: 'necessary',
+    description: 'User set a new password via a recovery token (magic-link).',
+  },
   'auth.logout': { category: 'necessary', description: 'User logged out.' },
 
   // ── Landing / marketing ─────────────────────────────────────────────

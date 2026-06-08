@@ -38,6 +38,23 @@ export type RecoveryDict = {
     submit: string;
     back: string;
   };
+  verify: {
+    hero_headline_a: string;
+    hero_headline_b: string;
+    hero_lead: string;
+    title: string;
+    subtitle: string;
+    validating: string;
+    invalid_title: string;
+    invalid_body: string;
+    invalid_cta: string;
+    new_label: string;
+    new_hint: string;
+    confirm_label: string;
+    submit: string;
+    server_error_title: string;
+    back: string;
+  };
 };
 
 const es: RecoveryDict = {
@@ -73,6 +90,24 @@ const es: RecoveryDict = {
     confirm_label: 'Confirma la contraseña',
     submit: 'Cambiar contraseña',
     back: '← Volver',
+  },
+  verify: {
+    hero_headline_a: 'Nueva',
+    hero_headline_b: 'contraseña.',
+    hero_lead: 'Elige una nueva contraseña para tu cuenta desde el enlace seguro de tu email.',
+    title: 'Elige una nueva contraseña',
+    subtitle: 'Crea una contraseña nueva para volver a acceder a tu cuenta.',
+    validating: 'Verificando el enlace…',
+    invalid_title: 'Enlace no válido o caducado',
+    invalid_body:
+      'Este enlace de recuperación ya no es válido o ha caducado. Solicita uno nuevo para continuar.',
+    invalid_cta: 'Solicitar un nuevo enlace',
+    new_label: 'Nueva contraseña',
+    new_hint: 'Mínimo 8 caracteres.',
+    confirm_label: 'Confirma la contraseña',
+    submit: 'Guardar contraseña',
+    server_error_title: 'No hemos podido cambiar la contraseña',
+    back: '← Volver a iniciar sesión',
   },
 };
 
@@ -110,6 +145,24 @@ const en: RecoveryDict = {
     submit: 'Change password',
     back: '← Back',
   },
+  verify: {
+    hero_headline_a: 'New',
+    hero_headline_b: 'password.',
+    hero_lead: 'Choose a new password for your account from the secure link in your email.',
+    title: 'Choose a new password',
+    subtitle: 'Create a new password to get back into your account.',
+    validating: 'Verifying the link…',
+    invalid_title: 'Invalid or expired link',
+    invalid_body:
+      'This recovery link is no longer valid or has expired. Request a new one to continue.',
+    invalid_cta: 'Request a new link',
+    new_label: 'New password',
+    new_hint: 'At least 8 characters.',
+    confirm_label: 'Confirm password',
+    submit: 'Save password',
+    server_error_title: "We couldn't change the password",
+    back: '← Back to sign in',
+  },
 };
 
 const ca: RecoveryDict = {
@@ -145,6 +198,24 @@ const ca: RecoveryDict = {
     confirm_label: 'Confirma la contrasenya',
     submit: 'Canviar contrasenya',
     back: '← Tornar',
+  },
+  verify: {
+    hero_headline_a: 'Nova',
+    hero_headline_b: 'contrasenya.',
+    hero_lead: "Tria una nova contrasenya per al teu compte des de l'enllaç segur del teu correu.",
+    title: 'Tria una nova contrasenya',
+    subtitle: 'Crea una contrasenya nova per tornar a accedir al teu compte.',
+    validating: "Verificant l'enllaç…",
+    invalid_title: 'Enllaç no vàlid o caducat',
+    invalid_body:
+      "Aquest enllaç de recuperació ja no és vàlid o ha caducat. Sol·licita'n un de nou per continuar.",
+    invalid_cta: 'Sol·licitar un enllaç nou',
+    new_label: 'Nova contrasenya',
+    new_hint: 'Mínim 8 caràcters.',
+    confirm_label: 'Confirma la contrasenya',
+    submit: 'Desar contrasenya',
+    server_error_title: 'No hem pogut canviar la contrasenya',
+    back: '← Tornar a iniciar sessió',
   },
 };
 
@@ -186,6 +257,25 @@ const fr: RecoveryDict = {
     submit: 'Changer le mot de passe',
     back: '← Retour',
   },
+  verify: {
+    hero_headline_a: 'Nouveau',
+    hero_headline_b: 'mot de passe.',
+    hero_lead:
+      'Choisissez un nouveau mot de passe pour votre compte depuis le lien sécurisé de votre e-mail.',
+    title: 'Choisissez un nouveau mot de passe',
+    subtitle: 'Créez un nouveau mot de passe pour retrouver l’accès à votre compte.',
+    validating: 'Vérification du lien…',
+    invalid_title: 'Lien invalide ou expiré',
+    invalid_body:
+      "Ce lien de récupération n'est plus valide ou a expiré. Demandez-en un nouveau pour continuer.",
+    invalid_cta: 'Demander un nouveau lien',
+    new_label: 'Nouveau mot de passe',
+    new_hint: 'Minimum 8 caractères.',
+    confirm_label: 'Confirmez le mot de passe',
+    submit: 'Enregistrer le mot de passe',
+    server_error_title: "Nous n'avons pas pu changer le mot de passe",
+    back: '← Retour à la connexion',
+  },
 };
 
 const de: RecoveryDict = {
@@ -223,6 +313,24 @@ const de: RecoveryDict = {
     submit: 'Passwort ändern',
     back: '← Zurück',
   },
+  verify: {
+    hero_headline_a: 'Neues',
+    hero_headline_b: 'Passwort.',
+    hero_lead: 'Wähle über den sicheren Link in deiner E-Mail ein neues Passwort für dein Konto.',
+    title: 'Wähle ein neues Passwort',
+    subtitle: 'Erstelle ein neues Passwort, um wieder Zugang zu deinem Konto zu erhalten.',
+    validating: 'Link wird überprüft…',
+    invalid_title: 'Ungültiger oder abgelaufener Link',
+    invalid_body:
+      'Dieser Wiederherstellungslink ist nicht mehr gültig oder abgelaufen. Fordere einen neuen an, um fortzufahren.',
+    invalid_cta: 'Neuen Link anfordern',
+    new_label: 'Neues Passwort',
+    new_hint: 'Mindestens 8 Zeichen.',
+    confirm_label: 'Passwort bestätigen',
+    submit: 'Passwort speichern',
+    server_error_title: 'Wir konnten das Passwort nicht ändern',
+    back: '← Zurück zur Anmeldung',
+  },
 };
 
 const it: RecoveryDict = {
@@ -259,6 +367,24 @@ const it: RecoveryDict = {
     submit: 'Cambia password',
     back: '← Indietro',
   },
+  verify: {
+    hero_headline_a: 'Nuova',
+    hero_headline_b: 'password.',
+    hero_lead: 'Scegli una nuova password per il tuo account dal link sicuro nella tua email.',
+    title: 'Scegli una nuova password',
+    subtitle: 'Crea una nuova password per tornare ad accedere al tuo account.',
+    validating: 'Verifica del link in corso…',
+    invalid_title: 'Link non valido o scaduto',
+    invalid_body:
+      'Questo link di recupero non è più valido o è scaduto. Richiedine uno nuovo per continuare.',
+    invalid_cta: 'Richiedi un nuovo link',
+    new_label: 'Nuova password',
+    new_hint: 'Minimo 8 caratteri.',
+    confirm_label: 'Conferma la password',
+    submit: 'Salva password',
+    server_error_title: 'Non siamo riusciti a cambiare la password',
+    back: '← Torna ad accedere',
+  },
 };
 
 const pt: RecoveryDict = {
@@ -294,6 +420,25 @@ const pt: RecoveryDict = {
     confirm_label: 'Confirme a palavra-passe',
     submit: 'Alterar palavra-passe',
     back: '← Voltar',
+  },
+  verify: {
+    hero_headline_a: 'Nova',
+    hero_headline_b: 'palavra-passe.',
+    hero_lead:
+      'Escolha uma nova palavra-passe para a sua conta a partir do link seguro do seu e-mail.',
+    title: 'Escolha uma nova palavra-passe',
+    subtitle: 'Crie uma nova palavra-passe para voltar a aceder à sua conta.',
+    validating: 'A verificar o link…',
+    invalid_title: 'Link inválido ou expirado',
+    invalid_body:
+      'Este link de recuperação já não é válido ou expirou. Solicite um novo para continuar.',
+    invalid_cta: 'Solicitar um novo link',
+    new_label: 'Nova palavra-passe',
+    new_hint: 'Mínimo de 8 caracteres.',
+    confirm_label: 'Confirme a palavra-passe',
+    submit: 'Guardar palavra-passe',
+    server_error_title: 'Não conseguimos alterar a palavra-passe',
+    back: '← Voltar a iniciar sessão',
   },
 };
 
