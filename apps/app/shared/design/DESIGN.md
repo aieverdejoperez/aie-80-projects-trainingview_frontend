@@ -431,7 +431,69 @@ npm run test
 
 ---
 
-## 13. References
+## 13. Section composition patterns (marketing/landing)
+
+> La "gramática" recurrente con la que se maquetan las secciones de marketing. Reutilizar
+> SIEMPRE — así toda superficie nueva sale **casi idéntica** sin re-decidir. Derivado de la
+> landing (`components/landing/*`). Candidatas a extraer a `shared/ui` como `SectionShell` /
+> `Eyebrow` / `SectionHeading` (hoy documentadas; la extracción las vuelve *enforced*).
+
+**Section shell** — todas las secciones:
+```tsx
+<section className="flex flex-col items-center gap-10 px-6 md:px-12 lg:px-20 py-20">
+  <div className="mx-auto flex w-full max-w-[1280px] flex-col ...">…</div>
+</section>
+```
+Padding horizontal SIEMPRE `px-6 md:px-12 lg:px-20`; ancho `w-full max-w-[1280px] mx-auto` (nunca fijo); `py-20` (80px) de ritmo vertical.
+
+**Header de sección** — eyebrow + título + subhead:
+- **Eyebrow** = TEXTO PLANO (no pastilla): `text-sm font-semibold uppercase tracking-[2px] text-[var(--color-text-faint)]`.
+- **H2 display**: `font-[family-name:var(--font-display)] text-[38px] font-extrabold tracking-[-0.76px] text-[color:var(--color-text-strong)]`.
+- **Subhead**: `text-lg leading-[1.55] text-[var(--color-text-muted)]`.
+
+**Card**: `rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-7`. Destacada (PRO): borde `--color-primary` + `--shadow-lg`.
+
+**Grids**: `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6` (cards), `md:grid-cols-2` (pares), `md:grid-cols-4` (footer). Tarjetas `w-full` (el grid manda el ancho).
+
+**Uso de los verdes de marca** (clave para no perder branding):
+| Token | Uso | NUNCA |
+|---|---|---|
+| `--color-primary` (#ccff00 lima) | fondos, dots, día activo, fills de acento | como TEXTO sobre claro (ilegible) |
+| `--color-primary-deep` (#b2e000) | verde legible como TEXTO: eyebrows de fila, links, estrellas, énfasis numérico | — |
+| `--color-primary-soft` (#f4ffcc) | tintes: icon-boxes, pills, gradientes de stage | — |
+| `--color-on-primary` (#1a1c1d) | texto/icono SOBRE fondo lima | — |
+| `font-display` (Montserrat) | titulares + números | body largo |
+| `font-body` (Inter) | body | titulares |
+
+## 14. Figma (AI-generado) → token: mapa de normalización
+
+> El Figma de TrainingView está **generado por AI** y trae *drift* (colores off-brand, hex
+> sueltos). Al importar (`get_design_context`): se clava **layout/spacing/copy**, pero
+> color/tipo/radio **SIEMPRE** se normalizan a este mapa. Nunca pegar hex crudo, nunca crear
+> token. Si todos normalizamos igual → branding coherente. (Mecánica: `docs/DESIGN_IMPORT_GUIDE.md` §5.1.)
+
+| Hex del Figma (drift) | Token de marca |
+|---|---|
+| `#1a1c1d` | `--color-text-strong` (titulares, números, botón sólido, avatares carbón) |
+| `#5b5d62` `#52555a` `#383d42` `#666b73` | `--color-text` / `--color-text-muted` |
+| `#8a8e94` `#6b6f76` | `--color-text-faint` / `--color-text-muted` |
+| `#ccff00` `#cf0` | `--color-primary` (fills/acentos, NUNCA texto sobre claro) |
+| **`#7d9f00` `#5c7300` `#526600` (OLIVA = drift)** | **`--color-primary-deep`** (verde de marca legible — NO usar el oliva) |
+| `#b2e000` | `--color-primary-deep` |
+| `#f8ffd6` `#f4ffcc` `#f3f7e1` `#f7ffd5` | `--color-primary-soft` |
+| `rgba(204,255,0,.18–.2)` | `color-mix(in oklch, var(--color-primary) N%, transparent)` |
+| `#ffffff` | `--color-surface` |
+| `#f9f9fb` `#fbfbfc` | `--color-bg` |
+| `#f5f3f3` `#f5f5f3` `#f6f6f7` `#fafaf9` | `--color-surface-muted` |
+| `#efeff1` | `--color-surface-inset` |
+| `#e0e0e5` `#ececea` `#e6e5e3` `#e8e8ea` `#e2e8d9` | `--color-border` |
+| sombras `rgba(...)` | `--shadow-md` / `--shadow-lg` |
+| radios `8/12/16` | `--radius-md/lg/xl` · `pill` → `--radius-pill` |
+| radios `10/18/20/24/28` (sin token) | el token de radio MÁS CERCANO (no crear token) |
+
+---
+
+## 15. References
 
 - [`app/globals.css`](../../app/globals.css) — runtime CSS variables (`@theme` block).
 - [`lib/theme/themes.ts`](../../lib/theme/themes.ts) — 19 brand themes.
@@ -443,7 +505,7 @@ npm run test
 
 ---
 
-## 14. Changelog
+## 16. Changelog
 
 | Date | PR | Change |
 |---|---|---|
