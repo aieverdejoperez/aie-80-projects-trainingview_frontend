@@ -21,7 +21,6 @@ export interface SportsCatalogDict {
   };
   columns: {
     name: string;
-    id: string;
     sport: string;
     category: string;
     scope: string;
@@ -60,7 +59,6 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
     },
     columns: {
       name: 'Nombre',
-      id: 'ID',
       sport: 'Deporte',
       category: 'Categoría',
       scope: 'Alcance',

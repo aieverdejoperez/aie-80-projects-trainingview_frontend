@@ -17,7 +17,7 @@ import { type SportsCatalogDict, sportsCatalogDict, useDict } from '@/lib/i18n-a
 import * as Tabs from '@radix-ui/react-tabs';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 
 // Catálogo de deportes (back-office). 4 listas (Sports · Disciplines · Exercises
 // · Factors) contra el módulo real BackofficeApi SportsCatalog + CRUD create/edit
@@ -39,6 +39,18 @@ export default function AdminSportsCatalogPage() {
   const exercises = useCatalogList<Exercise>(fetchExercises);
   const factors = useCatalogList<Factor>(fetchFactors);
   const categories = useCatalogList<FactorCategory>(fetchFactorCategories);
+
+  // Lookups id→nombre para resolver las columnas de relación (Sport/Category) a
+  // nombre legible en vez de un GUID truncado. Las listas ya viven en estado de
+  // página (las pueblan también los selects del modal), así que reusamos esas.
+  const sportNameById = useMemo(
+    () => new Map(sports.rows.map((s) => [s.id, s.name])),
+    [sports.rows],
+  );
+  const categoryNameById = useMemo(
+    () => new Map(categories.rows.map((c) => [c.id, c.name])),
+    [categories.rows],
+  );
 
   // Editor: entidad activa + fila en edición (null = creación).
   const [modalEntity, setModalEntity] = useState<
@@ -101,6 +113,7 @@ export default function AdminSportsCatalogPage() {
           <DisciplinesTable
             t={t}
             list={disciplines}
+            sportNameById={sportNameById}
             onCreate={() => openCreate('discipline')}
             onEdit={openEdit}
           />
@@ -109,6 +122,7 @@ export default function AdminSportsCatalogPage() {
           <ExercisesTable
             t={t}
             list={exercises}
+            sportNameById={sportNameById}
             onCreate={() => openCreate('exercise')}
             onEdit={openEdit}
           />
@@ -117,6 +131,7 @@ export default function AdminSportsCatalogPage() {
           <FactorsTable
             t={t}
             list={factors}
+            categoryNameById={categoryNameById}
             onCreate={() => openCreate('factor')}
             onEdit={openEdit}
           />
@@ -275,12 +290,10 @@ function NameCell({ children }: { children: ReactNode }) {
   );
 }
 
-function MonoCell({ children }: { children: ReactNode }) {
-  return (
-    <td className="px-3 py-2 font-mono text-[11px] text-[color:var(--color-text-muted)]">
-      {children}
-    </td>
-  );
+// Celda de columna de relación: muestra el NOMBRE de la entidad referenciada
+// (deporte / categoría), resuelto vía lookup id→nombre, no el GUID.
+function RelationCell({ children }: { children: ReactNode }) {
+  return <td className="px-3 py-2 text-[color:var(--color-text-muted)]">{children}</td>;
 }
 
 function CountBadge({ value }: { value: number }) {
@@ -310,10 +323,6 @@ function EditCell({ onEdit, label }: { onEdit: () => void; label: string }) {
       </button>
     </td>
   );
-}
-
-function shortId(id: string): string {
-  return id.split('-')[0] ?? id;
 }
 
 // ── Per-tab tables ────────────────────────────────────────────────────────────
@@ -346,7 +355,6 @@ function SportsTable({
       head={
         <>
           <Th>{t.columns.name}</Th>
-          <Th>{t.columns.id}</Th>
           <Th align="right">{t.columns.actions}</Th>
         </>
       }
@@ -354,7 +362,6 @@ function SportsTable({
       {rows.map((s) => (
         <tr key={s.id} className="border-t border-[color:var(--color-border-soft)]">
           <NameCell>{s.name}</NameCell>
-          <MonoCell>{shortId(s.id)}</MonoCell>
           <EditCell label={t.actions.edit} onEdit={() => onEdit('sport', s)} />
         </tr>
       ))}
@@ -365,11 +372,13 @@ function SportsTable({
 function DisciplinesTable({
   t,
   list,
+  sportNameById,
   onCreate,
   onEdit,
 }: {
   t: SportsCatalogDict;
   list: CatalogList<Discipline>;
+  sportNameById: Map<string, string>;
   onCreate: () => void;
   onEdit: EditHandler;
 }) {
@@ -394,7 +403,7 @@ function DisciplinesTable({
       {rows.map((d) => (
         <tr key={d.id} className="border-t border-[color:var(--color-border-soft)]">
           <NameCell>{d.name}</NameCell>
-          <MonoCell>{shortId(d.sportId)}</MonoCell>
+          <RelationCell>{sportNameById.get(d.sportId) ?? '—'}</RelationCell>
           <td className="px-3 py-2 text-right">
             <CountBadge value={d.exerciseIds.length} />
           </td>
@@ -408,11 +417,13 @@ function DisciplinesTable({
 function ExercisesTable({
   t,
   list,
+  sportNameById,
   onCreate,
   onEdit,
 }: {
   t: SportsCatalogDict;
   list: CatalogList<Exercise>;
+  sportNameById: Map<string, string>;
   onCreate: () => void;
   onEdit: EditHandler;
 }) {
@@ -437,7 +448,7 @@ function ExercisesTable({
       {rows.map((e) => (
         <tr key={e.id} className="border-t border-[color:var(--color-border-soft)]">
           <NameCell>{e.name}</NameCell>
-          <MonoCell>{shortId(e.sportId)}</MonoCell>
+          <RelationCell>{sportNameById.get(e.sportId) ?? '—'}</RelationCell>
           <td className="px-3 py-2 text-right">
             <CountBadge value={e.requiredFactorIds.length} />
           </td>
@@ -451,11 +462,13 @@ function ExercisesTable({
 function FactorsTable({
   t,
   list,
+  categoryNameById,
   onCreate,
   onEdit,
 }: {
   t: SportsCatalogDict;
   list: CatalogList<Factor>;
+  categoryNameById: Map<string, string>;
   onCreate: () => void;
   onEdit: EditHandler;
 }) {
@@ -480,7 +493,7 @@ function FactorsTable({
       {rows.map((f) => (
         <tr key={f.id} className="border-t border-[color:var(--color-border-soft)]">
           <NameCell>{f.name}</NameCell>
-          <MonoCell>{shortId(f.categoryId)}</MonoCell>
+          <RelationCell>{categoryNameById.get(f.categoryId) ?? '—'}</RelationCell>
           <td className="px-3 py-2">
             <span
               className="rounded-sm px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em]"
