@@ -16,7 +16,7 @@ import { emitAudit } from '@/lib/admin/audit-client';
 import { useHasPermission, useRequirePermission } from '@/lib/admin/use-require-permission';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 
 // TV-657 · Modalidades del sports catalog.
 
@@ -50,13 +50,18 @@ export default function AdminSportsCatalogPage() {
   const [sportFilter, setSportFilter] = useState<'all' | string>('all');
   const [formOpen, setFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<DisciplineFormMode>('create');
-  const [formSeed, setFormSeed] = useState<DisciplineFormState>({ sportId: '', name: '' });
+  const [formSeed, setFormSeed] = useState<DisciplineFormState>({
+    sportId: '',
+    name: '',
+  });
   const [formSaving, setFormSaving] = useState(false);
   const [formErrors, setFormErrors] = useState<DisciplineFormErrors>({});
 
   const sportNameById = useMemo(() => {
     const map = new Map<string, string>();
-    sports.forEach((sport) => map.set(sport.id, sport.name));
+    for (const sport of sports) {
+      map.set(sport.id, sport.name);
+    }
     return map;
   }, [sports]);
 
@@ -76,7 +81,7 @@ export default function AdminSportsCatalogPage() {
 
   const selected = detail ?? disciplines.find((discipline) => discipline.id === selectedId) ?? null;
 
-  async function reloadCatalog(nextSelectedId?: string | null) {
+  const reloadCatalog = useCallback(async (nextSelectedId?: string | null) => {
     setLoading(true);
     try {
       const [sportsData, disciplinesData] = await Promise.all([
@@ -100,11 +105,11 @@ export default function AdminSportsCatalogPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     void reloadCatalog();
-  }, []);
+  }, [reloadCatalog]);
 
   useEffect(() => {
     if (!selectedId) {
@@ -642,7 +647,7 @@ function Field({
   error?: string;
 }) {
   return (
-    <label className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5">
       <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
         {label}
       </span>
@@ -650,7 +655,7 @@ function Field({
       {error && (
         <span className="text-[11.5px] text-[color:var(--color-primary-deep)]">{error}</span>
       )}
-    </label>
+    </div>
   );
 }
 

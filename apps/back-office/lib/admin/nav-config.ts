@@ -110,6 +110,14 @@ export const ADMIN_NAV: AdminNavSection[] = [
         frame: 'R25.C20',
       },
       {
+        id: 'catalogos',
+        label: 'Catálogos',
+        route: ADMIN_ROUTES.catalogos(),
+        icon: 'library',
+        requires: 'dictionaries.read',
+        frame: 'TV-454',
+      },
+      {
         id: 'siku',
         label: 'SIKU AI',
         route: ADMIN_ROUTES.siku(),
