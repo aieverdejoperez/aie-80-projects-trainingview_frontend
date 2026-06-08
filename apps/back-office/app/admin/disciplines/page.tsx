@@ -11,7 +11,7 @@ import {
   fetchSportsCatalogDisciplines,
   fetchSportsCatalogSports,
   updateSportsCatalogDiscipline,
-} from '@/features/admin/api/contracts/sports-catalog.contract';
+} from '@/features/admin/api/contracts/sports-catalog';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useHasPermission, useRequirePermission } from '@/lib/admin/use-require-permission';
 import { Icon } from '@shared/ui';
@@ -33,7 +33,7 @@ interface DisciplineFormErrors {
   form?: string;
 }
 
-export default function AdminSportsCatalogPage() {
+export default function AdminDisciplinesPage() {
   useRequirePermission('dictionaries.read');
   const canWrite = useHasPermission('dictionaries.write');
 
@@ -179,7 +179,7 @@ export default function AdminSportsCatalogPage() {
           name: form.name,
         });
         await emitAudit({
-          action: 'admin.sports_catalog.create',
+          action: 'admin.disciplines.create',
           entity: { type: 'discipline', id: created.id },
           severity: 'INFO',
           reason: `Creada modalidad "${created.name}"`,
@@ -196,7 +196,7 @@ export default function AdminSportsCatalogPage() {
         name: form.name,
       });
       await emitAudit({
-        action: 'admin.sports_catalog.update',
+        action: 'admin.disciplines.update',
         entity: { type: 'discipline', id: updated.id },
         severity: 'INFO',
         reason: `Actualizada modalidad "${updated.name}"`,

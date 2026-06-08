@@ -66,15 +66,15 @@ const VISUAL_ROUTES: AdminVisualRoute[] = [
     settleMs: 300,
   },
   {
-    id: 'C20-sports-catalog',
-    route: '/admin/sports-catalog',
-    pageMarker: '[data-component-id="CMP-R025.C20-CreateBtn"]',
+    id: 'TV-454-sports',
+    route: '/admin/sports',
+    pageMarker: '[data-component-id="CMP-TV454-Sports"]',
     settleMs: 300,
   },
   {
-    id: 'TV-454-catalogos',
-    route: '/admin/catalogos',
-    pageMarker: '[data-component-id="CMP-TV454-SportsCatalog"]',
+    id: 'TV-657-disciplines',
+    route: '/admin/disciplines',
+    pageMarker: '[data-component-id="CMP-R025.C20-CreateBtn"]',
     settleMs: 300,
   },
   {

@@ -1,12 +1,5 @@
-// API contract: Sports catalog admin (TV-454).
-//
-// ENDURECIDO strict-by-default.
-//
-// ── Verdad FE↔BE ────────────────────────────────────────────────────────────
-//   REAL-BE · Este contrato apunta al catálogo de deportes del backoffice real.
-//   La pantalla solo expone `name` en formulario y listado, sin traducciones ni
-//   columnas extra. Se mantiene el shape mínimo para que el frontend no invente
-//   campos que no existen en el modelo vigente.
+// Sport catalog admin contract.
+// Aligns strictly with the backend model.
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';

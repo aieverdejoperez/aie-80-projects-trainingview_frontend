@@ -71,18 +71,18 @@ const ADMIN_ROUTES: AdminRoute[] = [
     crumb: 'C08',
   },
   {
-    id: 'sports-catalog',
-    route: '/admin/sports-catalog',
-    navItem: 'CMP-R025-NAV-Item-sports-catalog',
-    pageMarker: '[data-component-id="CMP-R025.C20-CreateBtn"]',
-    crumb: 'TV-657',
+    id: 'sports',
+    route: '/admin/sports',
+    navItem: 'CMP-R025-NAV-Item-sports',
+    pageMarker: '[data-component-id="CMP-TV454-Sports"]',
+    crumb: 'TV-454',
   },
   {
-    id: 'catalogos',
-    route: '/admin/catalogos',
-    navItem: 'CMP-R025-NAV-Item-catalogos',
-    pageMarker: '[data-component-id="CMP-TV454-SportsCatalog"]',
-    crumb: 'TV-454',
+    id: 'disciplines',
+    route: '/admin/disciplines',
+    navItem: 'CMP-R025-NAV-Item-disciplines',
+    pageMarker: '[data-component-id="CMP-R025.C20-CreateBtn"]',
+    crumb: 'TV-657',
   },
   {
     id: 'siku',
@@ -198,7 +198,7 @@ test.describe('R025 · EJ-16 Cross-page navigation', () => {
 
   test('click en nav item navega + actualiza aria-current=page', async ({ page }) => {
     // Click en 7 items aleatorios para validar el comportamiento sin gastar 21 ciclos.
-    const sample = ['users', 'sports-catalog', 'catalogos', 'siku', 'billing', 'audit', 'kyc'];
+    const sample = ['users', 'sports', 'disciplines', 'siku', 'billing', 'audit', 'kyc'];
     for (const id of sample) {
       const item = page.locator(`[data-component-id="CMP-R025-NAV-Item-${id}"]`);
       await item.click();

@@ -7,7 +7,7 @@ import {
   createSportCatalogItem,
   fetchSportsCatalog,
   updateSportCatalogItem,
-} from '@/features/admin/api/contracts/sports.contract';
+} from '@/features/admin/api/contracts/sports-catalog';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useHasPermission, useRequirePermission } from '@/lib/admin/use-require-permission';
 import { Icon } from '@shared/ui';
@@ -16,7 +16,7 @@ import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react
 
 type SportFormMode = 'create' | 'edit';
 
-export default function AdminCatalogosPage() {
+export default function AdminSportsPage() {
   useRequirePermission('dictionaries.read');
 
   const canWrite = useHasPermission('dictionaries.write');
@@ -105,7 +105,7 @@ export default function AdminCatalogosPage() {
       if (isEditing && activeFormSport) {
         const updated = await updateSportCatalogItem(activeFormSport.id, parsed.data);
         await emitAudit({
-          action: 'admin.catalogos.sport.update',
+          action: 'admin.sports.update',
           entity: { type: 'sport_catalog', id: updated.id },
           severity: 'INFO',
           reason: `Sport catalog updated: ${activeFormSport.name} → ${updated.name}`,
@@ -116,7 +116,7 @@ export default function AdminCatalogosPage() {
       } else {
         const created = await createSportCatalogItem(parsed.data);
         await emitAudit({
-          action: 'admin.catalogos.sport.create',
+          action: 'admin.sports.create',
           entity: { type: 'sport_catalog', id: created.id },
           severity: 'INFO',
           reason: `Sport catalog created: ${created.name}`,
@@ -135,11 +135,11 @@ export default function AdminCatalogosPage() {
   }
 
   return (
-    <AdminShell pageTitle="Catálogo de deportes" crumb="TV-454">
+    <AdminShell pageTitle="Deportes" crumb="TV-454">
       <div
         className="flex flex-col gap-4"
-        data-component-id="CMP-TV454-SportsCatalog"
-        data-page-id="PAGE-TV-454-sports-catalog"
+        data-component-id="CMP-TV454-Sports"
+        data-page-id="PAGE-TV-454-sports"
       >
         <header className="flex items-center gap-3">
           <div>
