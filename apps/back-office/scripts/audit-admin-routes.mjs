@@ -22,7 +22,10 @@ const EXT = new Set(['.ts', '.tsx']);
 const SKIP = ['node_modules', '.next', 'out', 'build'];
 
 // El SSoT es el único sitio donde los literales '/admin/...' están permitidos.
-const SSOT = 'lib/admin/routes.ts';
+// Ahora son DOS ficheros: el config declarativo (`routes-config.ts`, donde vive
+// el prefix '/admin') y el derive de la API pública (`routes.ts`). Ambos son la
+// fuente de verdad de las rutas; el resto del código usa ADMIN_ROUTES.*.
+const SSOT = new Set(['lib/admin/routes.ts', 'lib/admin/routes-config.ts']);
 
 // Slugs español/legacy de la app de PRODUCTO que nunca deben aparecer en el
 // backoffice (eran bugs: el backoffice no tiene esas rutas).
@@ -51,7 +54,7 @@ function* walk(dir) {
 
 function scan(file) {
   const rel = relative(ROOT, file).replace(/\\/g, '/');
-  if (rel === SSOT) return;
+  if (SSOT.has(rel)) return;
   if (/\.(test|spec)\.[tj]sx?$/.test(rel)) return;
   const lines = readFileSync(file, 'utf8').split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
