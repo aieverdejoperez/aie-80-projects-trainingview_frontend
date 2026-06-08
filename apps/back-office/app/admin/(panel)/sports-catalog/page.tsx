@@ -13,6 +13,7 @@ import {
   fetchFactors,
   fetchSports,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
+import { type SportsCatalogDict, sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import * as Tabs from '@radix-ui/react-tabs';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
@@ -20,20 +21,17 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 // Catálogo de deportes (back-office). 4 listas (Sports · Disciplines · Exercises
 // · Factors) contra el módulo real BackofficeApi SportsCatalog + CRUD create/edit
-// (POST/PUT reales). Solo primitivas + tokens.
+// (POST/PUT reales). Solo primitivas + tokens. Textos visibles vía i18n propio
+// del back-office (useDict(sportsCatalogDict)).
 
 type TabId = 'sports' | 'disciplines' | 'exercises' | 'factors';
 
-const TABS: Array<{ id: TabId; label: string }> = [
-  { id: 'sports', label: 'Sports' },
-  { id: 'disciplines', label: 'Disciplines' },
-  { id: 'exercises', label: 'Exercises' },
-  { id: 'factors', label: 'Factors' },
-];
+const TAB_IDS: TabId[] = ['sports', 'disciplines', 'exercises', 'factors'];
 
 // Estado compartido: los selects del modal necesitan sports/exercises/factors/
 // categories aunque la pestaña activa sea otra. Se cargan a nivel de página.
 export default function AdminSportsCatalogPage() {
+  const t = useDict(sportsCatalogDict);
   const [tab, setTab] = useState<TabId>('sports');
 
   const sports = useCatalogList<Sport>(fetchSports);
@@ -80,27 +78,28 @@ export default function AdminSportsCatalogPage() {
         className="flex flex-col gap-4"
       >
         <Tabs.List className="flex flex-wrap gap-1 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-1">
-          {TABS.map((t) => (
+          {TAB_IDS.map((id) => (
             <Tabs.Trigger
-              key={t.id}
-              value={t.id}
+              key={id}
+              value={id}
               className={cn(
                 'rounded-md px-3 py-1.5 text-[11.5px] font-semibold transition-colors',
                 'data-[state=active]:bg-[color:var(--color-primary)]',
                 'data-[state=inactive]:text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
               )}
-              style={{ color: tab === t.id ? 'var(--color-on-primary)' : undefined }}
+              style={{ color: tab === id ? 'var(--color-on-primary)' : undefined }}
             >
-              {t.label}
+              {t.tabs[id]}
             </Tabs.Trigger>
           ))}
         </Tabs.List>
 
         <Tabs.Content value="sports">
-          <SportsTable list={sports} onCreate={() => openCreate('sport')} onEdit={openEdit} />
+          <SportsTable t={t} list={sports} onCreate={() => openCreate('sport')} onEdit={openEdit} />
         </Tabs.Content>
         <Tabs.Content value="disciplines">
           <DisciplinesTable
+            t={t}
             list={disciplines}
             onCreate={() => openCreate('discipline')}
             onEdit={openEdit}
@@ -108,13 +107,19 @@ export default function AdminSportsCatalogPage() {
         </Tabs.Content>
         <Tabs.Content value="exercises">
           <ExercisesTable
+            t={t}
             list={exercises}
             onCreate={() => openCreate('exercise')}
             onEdit={openEdit}
           />
         </Tabs.Content>
         <Tabs.Content value="factors">
-          <FactorsTable list={factors} onCreate={() => openCreate('factor')} onEdit={openEdit} />
+          <FactorsTable
+            t={t}
+            list={factors}
+            onCreate={() => openCreate('factor')}
+            onEdit={openEdit}
+          />
         </Tabs.Content>
       </Tabs.Root>
 
@@ -181,6 +186,7 @@ function Th({ children, align = 'left' }: { children: ReactNode; align?: 'left' 
 }
 
 function CatalogTable({
+  t,
   count,
   loading,
   error,
@@ -189,6 +195,7 @@ function CatalogTable({
   head,
   children,
 }: {
+  t: SportsCatalogDict;
   count: number;
   loading: boolean;
   error: boolean;
@@ -212,7 +219,7 @@ function CatalogTable({
           {createLabel}
         </button>
         <span className="ml-auto font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
-          {loading ? 'Cargando…' : `${count} entradas`}
+          {loading ? t.states.loading : t.states.entries(count)}
         </span>
       </div>
 
@@ -229,7 +236,7 @@ function CatalogTable({
                   colSpan={colSpan}
                   className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
                 >
-                  Error al cargar el catálogo
+                  {t.states.error}
                 </td>
               </tr>
             )}
@@ -239,7 +246,7 @@ function CatalogTable({
                   colSpan={colSpan}
                   className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
                 >
-                  Sin entradas en el catálogo
+                  {t.states.empty}
                 </td>
               </tr>
             )}
@@ -290,7 +297,7 @@ function CountBadge({ value }: { value: number }) {
   );
 }
 
-function EditCell({ onEdit }: { onEdit: () => void }) {
+function EditCell({ onEdit, label }: { onEdit: () => void; label: string }) {
   return (
     <td className="px-3 py-2 text-right">
       <button
@@ -299,7 +306,7 @@ function EditCell({ onEdit }: { onEdit: () => void }) {
         className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
         data-component-id="CMP-SportsCatalog-Edit"
       >
-        Editar
+        {label}
       </button>
     </td>
   );
@@ -317,10 +324,12 @@ type EditHandler = (
 ) => void;
 
 function SportsTable({
+  t,
   list,
   onCreate,
   onEdit,
 }: {
+  t: SportsCatalogDict;
   list: CatalogList<Sport>;
   onCreate: () => void;
   onEdit: EditHandler;
@@ -328,16 +337,17 @@ function SportsTable({
   const { rows, loading, error } = list;
   return (
     <CatalogTable
+      t={t}
       count={rows.length}
       loading={loading}
       error={error}
-      createLabel="Nuevo deporte"
+      createLabel={t.create.sport}
       onCreate={onCreate}
       head={
         <>
-          <Th>Nombre</Th>
-          <Th>ID</Th>
-          <Th align="right">Acciones</Th>
+          <Th>{t.columns.name}</Th>
+          <Th>{t.columns.id}</Th>
+          <Th align="right">{t.columns.actions}</Th>
         </>
       }
     >
@@ -345,7 +355,7 @@ function SportsTable({
         <tr key={s.id} className="border-t border-[color:var(--color-border-soft)]">
           <NameCell>{s.name}</NameCell>
           <MonoCell>{shortId(s.id)}</MonoCell>
-          <EditCell onEdit={() => onEdit('sport', s)} />
+          <EditCell label={t.actions.edit} onEdit={() => onEdit('sport', s)} />
         </tr>
       ))}
     </CatalogTable>
@@ -353,10 +363,12 @@ function SportsTable({
 }
 
 function DisciplinesTable({
+  t,
   list,
   onCreate,
   onEdit,
 }: {
+  t: SportsCatalogDict;
   list: CatalogList<Discipline>;
   onCreate: () => void;
   onEdit: EditHandler;
@@ -364,17 +376,18 @@ function DisciplinesTable({
   const { rows, loading, error } = list;
   return (
     <CatalogTable
+      t={t}
       count={rows.length}
       loading={loading}
       error={error}
-      createLabel="Nueva disciplina"
+      createLabel={t.create.discipline}
       onCreate={onCreate}
       head={
         <>
-          <Th>Nombre</Th>
-          <Th>Deporte</Th>
-          <Th align="right">Ejercicios</Th>
-          <Th align="right">Acciones</Th>
+          <Th>{t.columns.name}</Th>
+          <Th>{t.columns.sport}</Th>
+          <Th align="right">{t.columns.exercises}</Th>
+          <Th align="right">{t.columns.actions}</Th>
         </>
       }
     >
@@ -385,7 +398,7 @@ function DisciplinesTable({
           <td className="px-3 py-2 text-right">
             <CountBadge value={d.exerciseIds.length} />
           </td>
-          <EditCell onEdit={() => onEdit('discipline', d)} />
+          <EditCell label={t.actions.edit} onEdit={() => onEdit('discipline', d)} />
         </tr>
       ))}
     </CatalogTable>
@@ -393,10 +406,12 @@ function DisciplinesTable({
 }
 
 function ExercisesTable({
+  t,
   list,
   onCreate,
   onEdit,
 }: {
+  t: SportsCatalogDict;
   list: CatalogList<Exercise>;
   onCreate: () => void;
   onEdit: EditHandler;
@@ -404,17 +419,18 @@ function ExercisesTable({
   const { rows, loading, error } = list;
   return (
     <CatalogTable
+      t={t}
       count={rows.length}
       loading={loading}
       error={error}
-      createLabel="Nuevo ejercicio"
+      createLabel={t.create.exercise}
       onCreate={onCreate}
       head={
         <>
-          <Th>Nombre</Th>
-          <Th>Deporte</Th>
-          <Th align="right">Factores req.</Th>
-          <Th align="right">Acciones</Th>
+          <Th>{t.columns.name}</Th>
+          <Th>{t.columns.sport}</Th>
+          <Th align="right">{t.columns.requiredFactors}</Th>
+          <Th align="right">{t.columns.actions}</Th>
         </>
       }
     >
@@ -425,7 +441,7 @@ function ExercisesTable({
           <td className="px-3 py-2 text-right">
             <CountBadge value={e.requiredFactorIds.length} />
           </td>
-          <EditCell onEdit={() => onEdit('exercise', e)} />
+          <EditCell label={t.actions.edit} onEdit={() => onEdit('exercise', e)} />
         </tr>
       ))}
     </CatalogTable>
@@ -433,10 +449,12 @@ function ExercisesTable({
 }
 
 function FactorsTable({
+  t,
   list,
   onCreate,
   onEdit,
 }: {
+  t: SportsCatalogDict;
   list: CatalogList<Factor>;
   onCreate: () => void;
   onEdit: EditHandler;
@@ -444,17 +462,18 @@ function FactorsTable({
   const { rows, loading, error } = list;
   return (
     <CatalogTable
+      t={t}
       count={rows.length}
       loading={loading}
       error={error}
-      createLabel="Nuevo factor"
+      createLabel={t.create.factor}
       onCreate={onCreate}
       head={
         <>
-          <Th>Nombre</Th>
-          <Th>Categoría</Th>
-          <Th>Alcance</Th>
-          <Th align="right">Acciones</Th>
+          <Th>{t.columns.name}</Th>
+          <Th>{t.columns.category}</Th>
+          <Th>{t.columns.scope}</Th>
+          <Th align="right">{t.columns.actions}</Th>
         </>
       }
     >
@@ -473,11 +492,11 @@ function FactorsTable({
               }}
             >
               {f.appliesToAllSports
-                ? 'Todos los deportes'
-                : `${f.applicableSportIds.length} deportes`}
+                ? t.scope.allSports
+                : t.scope.someSports(f.applicableSportIds.length)}
             </span>
           </td>
-          <EditCell onEdit={() => onEdit('factor', f)} />
+          <EditCell label={t.actions.edit} onEdit={() => onEdit('factor', f)} />
         </tr>
       ))}
     </CatalogTable>

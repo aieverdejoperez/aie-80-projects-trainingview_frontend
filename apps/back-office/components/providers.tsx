@@ -1,6 +1,6 @@
 'use client';
 
-import { LocaleProvider } from '@shared/i18n';
+import { LocaleProvider } from '@/lib/i18n-admin';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -32,7 +32,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LocaleProvider>{children}</LocaleProvider>
+      <LocaleProvider initial="es">{children}</LocaleProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

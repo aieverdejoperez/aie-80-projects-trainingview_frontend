@@ -3,6 +3,7 @@
 import { ADMIN_NAV, ADMIN_SECTION_COLORS, type AdminNavLeaf } from '@/lib/admin/nav-config';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_HOME } from '@/lib/admin/routes';
+import { type NavDict, navDict, useDict } from '@/lib/i18n-admin';
 import { BrandLockup, Icon, type IconName } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import Link from 'next/link';
@@ -15,6 +16,8 @@ export function AdminSidebarNav() {
   const pathname = usePathname();
   const role = useAdminPermissionStore((s) => s.role);
   const has = useAdminPermissionStore((s) => s.has);
+  // Labels del menú vía i18n del back-office (sistema propio) — no hardcodeadas.
+  const t = useDict(navDict);
 
   return (
     <aside
@@ -52,10 +55,18 @@ export function AdminSidebarNav() {
           const visibleItems = sec.items.filter((it) => !it.requires || has(it.requires));
           if (visibleItems.length === 0) return null;
           return (
-            <div key={sec.section}>
-              <SectionHeader section={sec.section} color={ADMIN_SECTION_COLORS[sec.color]} />
+            <div key={sec.sectionId}>
+              <SectionHeader
+                section={t.sections[sec.sectionId]}
+                color={ADMIN_SECTION_COLORS[sec.color]}
+              />
               {visibleItems.map((it) => (
-                <NavItem key={it.id} item={it} active={isActive(pathname, it.route)} />
+                <NavItem
+                  key={it.id}
+                  item={it}
+                  label={navLabel(t, it)}
+                  active={isActive(pathname, it.route)}
+                />
               ))}
             </div>
           );
@@ -99,7 +110,14 @@ function SectionHeader({ section, color }: { section: string; color: string }) {
   );
 }
 
-function NavItem({ item, active }: { item: AdminNavLeaf; active: boolean }) {
+// Resuelve la label de un leaf por id desde el diccionario nav. Fallback al
+// `label` estático de nav-config si el id no estuviera mapeado (defensa por si
+// se añade un item nuevo sin entrada de diccionario).
+function navLabel(t: NavDict, item: AdminNavLeaf): string {
+  return (t.items as Record<string, string>)[item.id] ?? item.label;
+}
+
+function NavItem({ item, label, active }: { item: AdminNavLeaf; label: string; active: boolean }) {
   return (
     <Link
       href={item.route}
@@ -140,7 +158,7 @@ function NavItem({ item, active }: { item: AdminNavLeaf; active: boolean }) {
             : 'font-medium text-[color:var(--color-text)]',
         )}
       >
-        {item.label}
+        {label}
       </span>
     </Link>
   );
