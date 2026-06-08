@@ -112,13 +112,197 @@ const en: RecoveryDict = {
   },
 };
 
-// TODO i18n: traducir ca/fr/de/it/pt (fallback en)
+const ca: RecoveryDict = {
+  hero: {
+    eyebrow: 'Performance',
+    brand_aria: "TrainingView, anar a l'inici",
+  },
+  request: {
+    hero_headline_a: 'Recupera',
+    hero_headline_b: 'el teu accés.',
+    hero_lead: "T'enviem una contrasenya temporal per correu perquè la puguis restablir.",
+    title: 'Recuperar contrasenya',
+    subtitle: "T'enviarem una contrasenya temporal per correu perquè la puguis canviar.",
+    server_error_title: 'No hem pogut enviar el correu',
+    email_label: 'Correu',
+    email_hint: "T'enviarem una contrasenya temporal per validar el canvi.",
+    submit: 'Enviar contrasenya temporal',
+    back_to_login: '← Tornar a iniciar sessió',
+  },
+  confirm: {
+    hero_headline_a: 'Nova',
+    hero_headline_b: 'contrasenya.',
+    hero_lead: "Introdueix la contrasenya temporal que t'hem enviat i tria'n una de nova.",
+    title: 'Establir una nova contrasenya',
+    subtitle: "Introdueix la contrasenya temporal que t'hem enviat i tria'n una de nova.",
+    email_label: 'Correu',
+    temp_label: 'Contrasenya temporal',
+    temp_hint: "És la clau que t'hem enviat per correu.",
+    new_label: 'Nova contrasenya',
+    new_hint: 'Mínim 8 caràcters.',
+    strength_prefix: 'Fortalesa actual:',
+    strength_suffix: 'caràcters',
+    confirm_label: 'Confirma la contrasenya',
+    submit: 'Canviar contrasenya',
+    back: '← Tornar',
+  },
+};
+
+const fr: RecoveryDict = {
+  hero: {
+    eyebrow: 'Performance',
+    brand_aria: "TrainingView, aller à l'accueil",
+  },
+  request: {
+    hero_headline_a: 'Récupérez',
+    hero_headline_b: 'votre accès.',
+    hero_lead:
+      'Nous vous envoyons un mot de passe temporaire par e-mail pour que vous puissiez le réinitialiser.',
+    title: 'Récupérer le mot de passe',
+    subtitle:
+      'Nous vous enverrons un mot de passe temporaire par e-mail pour que vous puissiez le changer.',
+    server_error_title: "Nous n'avons pas pu envoyer l'e-mail",
+    email_label: 'E-mail',
+    email_hint: 'Nous vous enverrons un mot de passe temporaire pour valider le changement.',
+    submit: 'Envoyer le mot de passe temporaire',
+    back_to_login: '← Retour à la connexion',
+  },
+  confirm: {
+    hero_headline_a: 'Nouveau',
+    hero_headline_b: 'mot de passe.',
+    hero_lead:
+      'Saisissez le mot de passe temporaire que nous vous avons envoyé et choisissez-en un nouveau.',
+    title: 'Définir un nouveau mot de passe',
+    subtitle:
+      'Saisissez le mot de passe temporaire que nous vous avons envoyé et choisissez-en un nouveau.',
+    email_label: 'E-mail',
+    temp_label: 'Mot de passe temporaire',
+    temp_hint: "C'est le code que nous vous avons envoyé par e-mail.",
+    new_label: 'Nouveau mot de passe',
+    new_hint: 'Minimum 8 caractères.',
+    strength_prefix: 'Force actuelle :',
+    strength_suffix: 'caractères',
+    confirm_label: 'Confirmez le mot de passe',
+    submit: 'Changer le mot de passe',
+    back: '← Retour',
+  },
+};
+
+const de: RecoveryDict = {
+  hero: {
+    eyebrow: 'Performance',
+    brand_aria: 'TrainingView, zur Startseite',
+  },
+  request: {
+    hero_headline_a: 'Stelle',
+    hero_headline_b: 'deinen Zugang wieder her.',
+    hero_lead:
+      'Wir senden dir ein temporäres Passwort per E-Mail, damit du es zurücksetzen kannst.',
+    title: 'Passwort wiederherstellen',
+    subtitle: 'Wir senden dir ein temporäres Passwort per E-Mail, damit du es ändern kannst.',
+    server_error_title: 'Wir konnten die E-Mail nicht senden',
+    email_label: 'E-Mail',
+    email_hint: 'Wir senden dir ein temporäres Passwort, um die Änderung zu bestätigen.',
+    submit: 'Temporäres Passwort senden',
+    back_to_login: '← Zurück zur Anmeldung',
+  },
+  confirm: {
+    hero_headline_a: 'Neues',
+    hero_headline_b: 'Passwort.',
+    hero_lead: 'Gib das temporäre Passwort ein, das wir dir gesendet haben, und wähle ein neues.',
+    title: 'Neues Passwort festlegen',
+    subtitle: 'Gib das temporäre Passwort ein, das wir dir gesendet haben, und wähle ein neues.',
+    email_label: 'E-Mail',
+    temp_label: 'Temporäres Passwort',
+    temp_hint: 'Es ist das Passwort, das wir dir per E-Mail gesendet haben.',
+    new_label: 'Neues Passwort',
+    new_hint: 'Mindestens 8 Zeichen.',
+    strength_prefix: 'Aktuelle Stärke:',
+    strength_suffix: 'Zeichen',
+    confirm_label: 'Passwort bestätigen',
+    submit: 'Passwort ändern',
+    back: '← Zurück',
+  },
+};
+
+const it: RecoveryDict = {
+  hero: {
+    eyebrow: 'Performance',
+    brand_aria: 'TrainingView, vai alla home',
+  },
+  request: {
+    hero_headline_a: 'Recupera',
+    hero_headline_b: 'il tuo accesso.',
+    hero_lead: 'Ti inviamo una password temporanea via email così puoi reimpostarla.',
+    title: 'Recupera password',
+    subtitle: 'Ti invieremo una password temporanea via email così puoi cambiarla.',
+    server_error_title: "Non siamo riusciti a inviare l'email",
+    email_label: 'Email',
+    email_hint: 'Ti invieremo una password temporanea per convalidare il cambio.',
+    submit: 'Invia password temporanea',
+    back_to_login: '← Torna ad accedere',
+  },
+  confirm: {
+    hero_headline_a: 'Nuova',
+    hero_headline_b: 'password.',
+    hero_lead: 'Inserisci la password temporanea che ti abbiamo inviato e scegline una nuova.',
+    title: 'Imposta una nuova password',
+    subtitle: 'Inserisci la password temporanea che ti abbiamo inviato e scegline una nuova.',
+    email_label: 'Email',
+    temp_label: 'Password temporanea',
+    temp_hint: 'È la chiave che ti abbiamo inviato via email.',
+    new_label: 'Nuova password',
+    new_hint: 'Minimo 8 caratteri.',
+    strength_prefix: 'Forza attuale:',
+    strength_suffix: 'caratteri',
+    confirm_label: 'Conferma la password',
+    submit: 'Cambia password',
+    back: '← Indietro',
+  },
+};
+
+const pt: RecoveryDict = {
+  hero: {
+    eyebrow: 'Performance',
+    brand_aria: 'TrainingView, ir para o início',
+  },
+  request: {
+    hero_headline_a: 'Recupere',
+    hero_headline_b: 'o seu acesso.',
+    hero_lead: 'Enviamos-lhe uma palavra-passe temporária por e-mail para que a possa redefinir.',
+    title: 'Recuperar palavra-passe',
+    subtitle: 'Enviar-lhe-emos uma palavra-passe temporária por e-mail para que a possa alterar.',
+    server_error_title: 'Não conseguimos enviar o e-mail',
+    email_label: 'E-mail',
+    email_hint: 'Enviar-lhe-emos uma palavra-passe temporária para validar a alteração.',
+    submit: 'Enviar palavra-passe temporária',
+    back_to_login: '← Voltar a iniciar sessão',
+  },
+  confirm: {
+    hero_headline_a: 'Nova',
+    hero_headline_b: 'palavra-passe.',
+    hero_lead: 'Introduza a palavra-passe temporária que lhe enviámos e escolha uma nova.',
+    title: 'Definir uma nova palavra-passe',
+    subtitle: 'Introduza a palavra-passe temporária que lhe enviámos e escolha uma nova.',
+    email_label: 'E-mail',
+    temp_label: 'Palavra-passe temporária',
+    temp_hint: 'É a chave que lhe enviámos por e-mail.',
+    new_label: 'Nova palavra-passe',
+    new_hint: 'Mínimo de 8 caracteres.',
+    strength_prefix: 'Força atual:',
+    strength_suffix: 'caracteres',
+    confirm_label: 'Confirme a palavra-passe',
+    submit: 'Alterar palavra-passe',
+    back: '← Voltar',
+  },
+};
+
 export const RECOVERY_DICTIONARIES: Record<Locale, RecoveryDict> = {
   es,
   en,
-  ca: en,
-  fr: en,
-  de: en,
-  it: en,
-  pt: en,
+  ca,
+  fr,
+  de,
+  it,
+  pt,
 };
