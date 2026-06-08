@@ -45,17 +45,17 @@ export default function EmpresaPage() {
       <section className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20">
         <header className="flex flex-col items-center gap-3">
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
-            Tres pilares
+            Cuatro pilares
           </span>
           <h2 className="text-center font-[family-name:var(--font-display)] text-4xl font-bold text-[color:var(--color-text-strong)]">
             Nuestra arquitectura de valor
           </h2>
         </header>
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid w-full max-w-[1280px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((p) => (
             <article
               key={p.title}
-              className="flex h-[360px] w-[410px] flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
+              className="flex min-h-[360px] w-full flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
               data-component-id="CMP-LND-PillarCard"
             >
               <span className="text-5xl" aria-hidden="true">
@@ -77,11 +77,11 @@ export default function EmpresaPage() {
             Quién está detrás
           </h2>
         </header>
-        <div className="grid grid-cols-4 gap-6">
+        <div className="grid w-full max-w-[1280px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {TEAM.map((m) => (
             <article
               key={m.initials}
-              className="flex w-[280px] flex-col items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center"
+              className="flex w-full flex-col items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center"
               data-component-id="CMP-LND-TeamCard"
             >
               <span

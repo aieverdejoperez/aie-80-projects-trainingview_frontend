@@ -1,3 +1,4 @@
+import { ArticleShare } from '@/components/marketing/article-share';
 import { BLOG_POSTS, FEATURED_POST, FEATURED_POST_TOC } from '@/lib/data/blog';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -82,6 +83,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           <span aria-hidden="true">·</span>
           <span>{post.readMin} min lectura</span>
         </div>
+        <ArticleShare title={post.title} />
       </section>
 
       <section className="flex justify-center bg-[var(--color-surface)] px-20 py-10">

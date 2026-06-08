@@ -154,6 +154,36 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
                 </div>
               </WidgetCard>
             )}
+
+            {dashboard.challenges.length > 0 && (
+              <WidgetCard title="Retos activos" subtitle="Tu progreso" icon="trophy">
+                <ul className="flex flex-col gap-4">
+                  {dashboard.challenges.map((challenge) => (
+                    <li key={challenge.id} className="flex flex-col gap-1.5">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="font-semibold text-[color:var(--color-text)]">
+                          {challenge.title}
+                        </span>
+                        <span className="font-mono text-xs text-[color:var(--color-text-muted)]">
+                          {challenge.progressLabel}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
+                        <div
+                          className="h-full rounded-full bg-[color:var(--color-primary)]"
+                          style={{ width: `${challenge.progressPct}%` }}
+                          role="progressbar"
+                          aria-valuenow={challenge.progressPct}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={`${challenge.title}: ${challenge.progressLabel}`}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </WidgetCard>
+            )}
           </section>
         </>
       )}
@@ -173,7 +203,7 @@ function HomeSkeleton() {
         ))}
       </section>
       <section className="grid grid-cols-3 gap-4">
-        {[0, 1, 2, 3].map((i) => (
+        {[0, 1, 2, 3, 4].map((i) => (
           <div
             key={i}
             className={`h-[180px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] ${

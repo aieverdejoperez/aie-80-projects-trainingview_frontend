@@ -2,7 +2,7 @@
 //
 // FRONTEND-FIRST: el backend no expone esta ruta; el contrato strict + el mock SON la
 // spec ejecutable. Modela los widgets de la home: 4 stat cards + próxima sesión + tarjeta
-// de coach + actividad reciente (7d) + destacado de grupo. Shape preliminar — validar con
+// de coach + actividad reciente (7d) + destacado de grupo + retos activos. Shape preliminar — validar con
 // el diseño de Laurent cuando exporte el frame R007. Hoy la página usa datos placeholder;
 // este contrato es a lo que se cableará (ver app/(app)/home/page.tsx).
 
@@ -73,6 +73,19 @@ export const HomeGroupHighlightSchema = z
   .strict();
 export type HomeGroupHighlight = z.infer<typeof HomeGroupHighlightSchema>;
 
+export const HomeChallengeSchema = z
+  .object({
+    id: z.string().min(1),
+    /** "Reto semanal · 50 km". */
+    title: z.string().min(1),
+    /** Progreso formateado: "32 / 50 km". */
+    progressLabel: z.string().min(1),
+    /** Porcentaje 0–100 para la barra de progreso. */
+    progressPct: z.number().int().min(0).max(100),
+  })
+  .strict();
+export type HomeChallenge = z.infer<typeof HomeChallengeSchema>;
+
 export const HomeDashboardResponseSchema = z
   .object({
     /** Nombre del usuario para el saludo (el endpoint devuelve el contexto del usuario). */
@@ -82,6 +95,7 @@ export const HomeDashboardResponseSchema = z
     coach: HomeCoachSchema.nullable(),
     recentActivity: z.array(HomeRecentActivitySchema),
     groupHighlight: HomeGroupHighlightSchema.nullable(),
+    challenges: z.array(HomeChallengeSchema),
   })
   .strict();
 export type HomeDashboardResponse = z.infer<typeof HomeDashboardResponseSchema>;

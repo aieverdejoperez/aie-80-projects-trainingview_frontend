@@ -2,6 +2,7 @@
 
 import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqCategory, type FaqItem } from '@/lib/data/faq';
 import { ROUTES } from '@/lib/routes/gen';
+import { useDebounce } from '@/shared/utils/use-debounce';
 import { useMemo, useState } from 'react';
 
 // CMP-R001.C004-LND-FAQ* — réplica fiel del Figma 8454:18.
@@ -45,15 +46,19 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
   const [activeCategory, setActiveCategory] = useState<FaqCategory>(initialCategory);
   const [openId, setOpenId] = useState<string | null>(null);
 
+  // El input se mantiene bound a `query` (responsivo); solo el FILTRADO se
+  // debouncea ~250ms para no recorrer la lista en cada pulsación de tecla.
+  const debouncedQuery = useDebounce(query, 250);
+
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
     return FAQ_ITEMS.filter((item) => {
       const matchCat = activeCategory === 'all' || item.category === activeCategory;
       if (!matchCat) return false;
       if (!q) return true;
       return item.question.toLowerCase().includes(q) || item.answer.toLowerCase().includes(q);
     });
-  }, [query, activeCategory]);
+  }, [debouncedQuery, activeCategory]);
 
   return (
     <>
@@ -123,8 +128,8 @@ export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
       >
         {filtered.length === 0 ? (
           <p className="max-w-[60ch] text-center text-base text-[var(--color-text-muted)]">
-            No se han encontrado preguntas para «{query}». Prueba con otra palabra o cambia la
-            categoría.
+            No se han encontrado preguntas para «{debouncedQuery}». Prueba con otra palabra o cambia
+            la categoría.
           </p>
         ) : (
           <ul className="flex w-full max-w-[1280px] flex-col gap-3">
