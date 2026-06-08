@@ -1,4 +1,4 @@
-// API contracts — POST /auth/reset-password/verify + POST /auth/reset-password/token.
+// API contracts — POST /auth/recovery-confirm/verify + POST /auth/recovery-confirm.
 // Flujo NUEVO de recuperación vía token en la URL (magic-link). El email lleva un
 // link `…/auth/recovery/verify/{token}`; el FE valida el token al cargar y luego
 // fija la nueva contraseña con ese mismo token. snake_case en request/response.
@@ -11,7 +11,7 @@ import { normalizeApiError } from '@/lib/api/api-error';
 import { apiClient } from '@/lib/api/client';
 
 // ═══════════════════════════════════════════════════════════════════════════
-// POST /auth/reset-password/verify — valida el token al cargar la pantalla.
+// POST /auth/recovery-confirm/verify — valida el token al cargar la pantalla.
 // Si el token es inválido/caducado el backend devuelve 400/410.
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -31,7 +31,7 @@ export async function verifyResetTokenRequest(
 ): Promise<AuthResetTokenVerifyResponse> {
   const parsed = AuthResetTokenVerifyRequestSchema.parse(body);
   try {
-    const response = await apiClient.post('auth/reset-password/verify', { json: parsed }).json();
+    const response = await apiClient.post('auth/recovery-confirm/verify', { json: parsed }).json();
     return AuthResetTokenVerifyResponseSchema.parse(response);
   } catch (error) {
     throw await normalizeApiError(error);
@@ -39,7 +39,7 @@ export async function verifyResetTokenRequest(
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// POST /auth/reset-password/token — fija la nueva contraseña con el token.
+// POST /auth/recovery-confirm — fija la nueva contraseña con el token.
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const AuthResetPasswordWithTokenRequestSchema = z
@@ -69,7 +69,7 @@ export async function resetPasswordWithTokenRequest(
   const parsed = AuthResetPasswordWithTokenRequestSchema.parse(body);
   try {
     const response = await apiClient
-      .post('auth/reset-password/token', {
+      .post('auth/recovery-confirm', {
         json: {
           token: parsed.token,
           new_password: parsed.new_password,
