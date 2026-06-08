@@ -1,6 +1,7 @@
-/* Back-office — CONECTADO al design system canónico de la app principal (SSoT).
- * Importa el mismo theme.css que apps/app (tokens lima, tipografía, radii, sombras,
- * motion, base). NO duplicar tokens aquí: si el branding cambia, cambia en un sitio.
- * La parte visual propia del back-office (si la hubiera) se separará aparte. */
+/* Back-office — design system canónico de la app principal (SSoT de tokens base).
+ * Importa el mismo theme.css que apps/app (tokens lima, tipografía, radii, sombras).
+ * branding-v2-tokens.css = capa de tokens propia del back-office (--brand-v2-*, usada
+ * por sus componentes admin); sus fuentes + colores apuntan a los canónicos. */
 @import "tailwindcss";
 @import "../../app/app/theme.css";
+@import "./branding-v2-tokens.css";
