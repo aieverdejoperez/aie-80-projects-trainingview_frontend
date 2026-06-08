@@ -27,6 +27,13 @@ import { MOCK_KB_ADMIN, MOCK_TICKETS_ADMIN } from './kb-tickets-fixtures';
 import { filterModerationQueue } from './moderation-fixtures';
 import { MOCK_I18N, MOCK_SIKU_CONFIG, MOCK_THEMES_ADMIN } from './product-config-fixtures';
 import { MOCK_COUPONS_ADMIN, MOCK_KYC_ADMIN } from './promo-kyc-fixtures';
+import {
+  MOCK_DISCIPLINES,
+  MOCK_EXERCISES,
+  MOCK_FACTORS,
+  MOCK_SPORTS,
+  MOCK_SUPPORTED_LOCALES,
+} from './sports-catalog-fixtures';
 import { MOCK_USERS_DATASET, getMockUserDetail } from './users-fixtures';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
@@ -955,6 +962,18 @@ export const adminAuthHandlers = [
     }
     return HttpResponse.json({ ok: true });
   }),
+
+  // ─── Sports Catalog (Catálogo de deportes · BE-REAL) ───────────
+  // Mapean al módulo real BackofficeApi SportsCatalog. GET lista read-only.
+  http.get(`${API}/backoffice/sports-catalog/sports`, () => HttpResponse.json(MOCK_SPORTS)),
+  http.get(`${API}/backoffice/sports-catalog/disciplines`, () =>
+    HttpResponse.json(MOCK_DISCIPLINES),
+  ),
+  http.get(`${API}/backoffice/sports-catalog/exercises`, () => HttpResponse.json(MOCK_EXERCISES)),
+  http.get(`${API}/backoffice/sports-catalog/factors`, () => HttpResponse.json(MOCK_FACTORS)),
+  http.get(`${API}/backoffice/sports-catalog/locales`, () =>
+    HttpResponse.json({ items: MOCK_SUPPORTED_LOCALES }),
+  ),
 ];
 
 // ─── Dashboard fixture builder (mock realista · 30 puntos sparkline) ───

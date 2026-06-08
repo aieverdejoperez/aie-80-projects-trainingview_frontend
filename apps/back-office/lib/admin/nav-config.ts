@@ -93,6 +93,12 @@ export const ADMIN_NAV: AdminNavSection[] = [
         requires: 'dictionaries.read',
       },
       {
+        id: 'sports-catalog',
+        label: 'Catálogo de deportes',
+        route: ADMIN_ROUTES.sportsCatalog(),
+        icon: 'trophy',
+      },
+      {
         id: 'siku',
         label: 'SIKU AI',
         route: ADMIN_ROUTES.siku(),
