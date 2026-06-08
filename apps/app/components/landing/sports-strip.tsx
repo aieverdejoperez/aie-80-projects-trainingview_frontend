@@ -14,6 +14,7 @@
 //   shadow 0 6px 20px /.05  → var(--shadow-md)  (sombra suave de marca, nunca hardcode)
 //   iconos de deporte (img Figma) → lucide-react (assets del repo, no se inventan)
 
+import { SectionShell } from '@/shared/ui';
 import {
   Activity,
   Bike,
@@ -40,14 +41,14 @@ const SPORTS: ReadonlyArray<{ icon: LucideIcon; name: string }> = [
 
 export function SportsStrip() {
   return (
-    <section
-      className="flex flex-col items-center bg-[var(--color-surface)] px-6 py-12 md:px-12 md:py-16 lg:px-20"
+    <SectionShell
+      className="bg-[var(--color-surface)]"
       id="deportes"
       data-component-id="CMP-R001.C001-LND-SportsStrip"
       data-figma-node="13724:6174"
       aria-label="Deportes soportados"
     >
-      <div className="flex w-full max-w-[1280px] flex-col items-start gap-8 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-bg)] p-8 shadow-[var(--shadow-md)] md:p-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+      <div className="flex w-full flex-col items-start gap-8 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-bg)] p-8 shadow-[var(--shadow-md)] md:p-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
         <div className="flex w-full flex-col gap-3 lg:w-[300px] lg:shrink-0">
           <h2 className="font-[family-name:var(--font-display)] text-[27px] font-extrabold leading-[1.12] text-[color:var(--color-text-strong)]">
             8 disciplinas,
@@ -81,6 +82,6 @@ export function SportsStrip() {
           })}
         </ul>
       </div>
-    </section>
+    </SectionShell>
   );
 }

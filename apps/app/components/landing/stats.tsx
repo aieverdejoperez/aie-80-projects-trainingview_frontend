@@ -11,6 +11,8 @@
 //   #7d9f00 (oliva 2,4M)→ var(--color-primary-deep)  ← DRIFT AI: oliva ilegible → verde de marca
 //   #5b5d62 (label)     → var(--color-text-muted)
 
+import { SectionShell } from '@/shared/ui';
+
 const STATS = [
   { value: '+12.000', label: 'Atletas activos', accent: false },
   { value: '2,4M', label: 'Sesiones al mes', accent: true },
@@ -20,12 +22,13 @@ const STATS = [
 
 export function Stats() {
   return (
-    <section
-      className="flex flex-col items-center border-[var(--color-border)] border-t border-b bg-[var(--color-surface)] px-6 py-9 md:px-12 lg:px-20"
+    <SectionShell
+      className="border-[var(--color-border)] border-t border-b bg-[var(--color-surface)]"
+      innerClassName="grid grid-cols-2 gap-x-0 gap-y-10 md:grid-cols-4 md:gap-y-0"
       data-component-id="CMP-R001.C001-LND-Stats"
       data-figma-node="11240:289"
     >
-      <dl className="grid w-full max-w-[1280px] grid-cols-2 gap-y-10 md:grid-cols-4 md:gap-y-0">
+      <dl className="contents">
         {STATS.map((stat, idx) => (
           <div
             key={stat.label}
@@ -51,6 +54,6 @@ export function Stats() {
           </div>
         ))}
       </dl>
-    </section>
+    </SectionShell>
   );
 }

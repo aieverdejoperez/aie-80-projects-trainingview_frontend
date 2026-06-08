@@ -1,6 +1,6 @@
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { Icon, type IconName } from '@/shared/ui';
+import { Icon, type IconName, SectionShell } from '@/shared/ui';
 
 // CMP-R001.C001-LND-Hero — réplica fiel del Figma Hero (11118:175).
 // Figma: gap-40 px-48 py-76 · bg --color-bg.
@@ -21,14 +21,15 @@ const AVATARS = ['MG', 'CL', 'LM'];
 
 export function Hero() {
   return (
-    <section
-      className="relative flex flex-col items-center gap-10 overflow-hidden bg-[var(--color-bg)] px-6 py-16 md:px-12 lg:flex-row lg:items-center lg:gap-10 lg:px-12 lg:py-[76px]"
+    <SectionShell
+      className="relative overflow-hidden bg-[var(--color-bg)]"
+      innerClassName="lg:flex-row lg:items-center"
       data-component-id="CMP-R001.C001-LND-Hero"
       data-figma-node="11118:175"
     >
       <HeroCopy />
       <HeroMock />
-    </section>
+    </SectionShell>
   );
 }
 

@@ -10,27 +10,21 @@
 
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { Icon } from '@/shared/ui';
+import { Icon, SectionHeader, SectionShell } from '@/shared/ui';
 
 const PARTICIPANTS = ['AS', 'JM', 'CL'];
 const PROGRESS_PCT = 72;
 
 export function Challenges() {
   return (
-    <section
-      className="flex flex-col items-center gap-9 bg-[var(--color-bg)] px-6 py-20 md:px-12 lg:px-20"
+    <SectionShell
       id="retos"
+      className="bg-[var(--color-bg)]"
+      innerClassName="gap-9"
       data-component-id="CMP-R001.C001-LND-Challenges"
       data-figma-node="11245:318"
     >
-      <header className="flex w-full max-w-[1184px] flex-col items-center gap-3 text-center">
-        <span className="text-[13px] font-semibold uppercase leading-none tracking-[2px] text-[var(--color-text-faint)]">
-          Retos &amp; Comunidad
-        </span>
-        <h2 className="w-full font-[family-name:var(--font-display)] text-[38px] font-extrabold leading-tight tracking-[-0.76px] text-[color:var(--color-text-strong)]">
-          Entrena acompañado. Compite. Mejora.
-        </h2>
-      </header>
+      <SectionHeader eyebrow="Retos & Comunidad" title="Entrena acompañado. Compite. Mejora." />
 
       <div className="grid w-full max-w-[1184px] grid-cols-1 items-center gap-9 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-8 lg:grid-cols-[1fr_440px]">
         {/* Columna izquierda */}
@@ -106,6 +100,6 @@ export function Challenges() {
           </div>
         </div>
       </div>
-    </section>
+    </SectionShell>
   );
 }

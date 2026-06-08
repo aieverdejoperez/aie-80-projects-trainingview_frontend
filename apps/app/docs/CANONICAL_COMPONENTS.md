@@ -26,6 +26,7 @@
 | **Botón** | `Button` | `@/shared/ui` | Variantes primary/secondary/ghost/danger/link. `eventId` obligatorio. Nunca `<button>` crudo. |
 | **Input / campo de formulario** | `Input`, `FormField`, `Checkbox`, `OtpInput` | `@/shared/ui` | Formularios vía `useTypedForm` (`@/shared/forms`). Nunca `<input>` crudo ni `useForm` directo. |
 | **Card / Texto / Etiqueta / Alert / Pill / Badge** | `Card`, `Text`, `Heading`, `Label`, `Alert`, `Pill`, `BrandBadge` | `@/shared/ui` | — |
+| **Sección de marketing (shell + cabecera)** | `SectionShell`, `SectionHeader`, `Eyebrow` | `@/shared/ui` | Toda sección de landing/marketing usa `SectionShell` (padding `px-6 md:px-12 lg:px-20` + `py-20` + `max-w-[1280px]` + ritmo) + `SectionHeader` (eyebrow plano + H2 display + subhead). NUNCA repetir ese markup inline. Gramática + mapa Figma→token en [`DESIGN.md §13-14`](../shared/design/DESIGN.md). |
 | **Loading / Skeleton** | `Skeleton`, `Spinner` + `loading.tsx` por grupo de ruta | `@/shared/ui` | Estado de carga = skeleton del contenido, no spinner suelto (salvo dentro de Button). |
 | **Tokens** (color, radius, shadow, spacing, tipografía) | variables CSS | `var(--color-*)`, `var(--radius-*)`, `var(--shadow-*)`, `var(--space-*)` | Único modo de estilar. Reskin = swap de valores (ver `DESIGN_IMPORT_GUIDE.md §12`). |
 

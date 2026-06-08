@@ -6,7 +6,7 @@
 // semibold; desc 15px line-1.55. Solo tokens de marca; el lima translúcido (rgba(204,255,0,.18))
 // se reproduce con color-mix sobre --color-primary.
 
-import { Icon, type IconName } from '@/shared/ui';
+import { Icon, type IconName, SectionHeader, SectionShell } from '@/shared/ui';
 
 const STEPS: { number: string; icon: IconName; title: string; desc: string }[] = [
   {
@@ -31,22 +31,15 @@ const STEPS: { number: string; icon: IconName; title: string; desc: string }[] =
 
 export function HowItWorks() {
   return (
-    <section
-      className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-6 py-20 md:px-12 lg:px-20"
+    <SectionShell
+      className="bg-[var(--color-bg)]"
       id="como-funciona"
       data-component-id="CMP-R001.C001-LND-HowItWorks"
       data-figma-node="11241:289"
     >
-      <header className="flex w-full max-w-[1184px] flex-col items-center gap-3 text-center">
-        <span className="text-[13px] font-semibold uppercase leading-none tracking-[2px] text-[var(--color-text-faint)]">
-          Cómo funciona
-        </span>
-        <h2 className="w-full font-[family-name:var(--font-display)] text-[38px] font-extrabold leading-tight tracking-[-0.76px] text-[color:var(--color-text-strong)]">
-          Empieza en tres pasos.
-        </h2>
-      </header>
+      <SectionHeader eyebrow="Cómo funciona" title="Empieza en tres pasos." />
 
-      <div className="grid w-full max-w-[1184px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {STEPS.map((step, idx) => (
           <article
             key={step.number}
@@ -78,6 +71,6 @@ export function HowItWorks() {
           </article>
         ))}
       </div>
-    </section>
+    </SectionShell>
   );
 }

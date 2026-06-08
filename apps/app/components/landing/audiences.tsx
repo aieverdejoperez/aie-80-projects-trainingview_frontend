@@ -6,7 +6,7 @@
 
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { Icon, type IconName } from '@/shared/ui';
+import { Icon, type IconName, SectionHeader, SectionShell } from '@/shared/ui';
 
 interface Role {
   icon: IconName;
@@ -53,22 +53,15 @@ const ROLES: Role[] = [
 
 export function Audiences() {
   return (
-    <section
-      className="flex flex-col items-center gap-9 bg-[var(--color-surface-muted)] px-6 py-20 md:px-12 lg:px-20"
+    <SectionShell
+      className="bg-[var(--color-surface-muted)]"
       id="para-quien"
       data-component-id="CMP-R001.C001-LND-Audiences"
       data-figma-node="11142:278"
     >
-      <header className="flex w-full max-w-[880px] flex-col items-center gap-3">
-        <span className="text-sm font-semibold uppercase tracking-[2px] text-[var(--color-text-muted)]">
-          PARA QUIÉN
-        </span>
-        <h2 className="w-full text-center font-[family-name:var(--font-display)] text-[38px] font-bold leading-tight tracking-[-0.76px] text-[color:var(--color-text-strong)]">
-          Una plataforma, dos formas de usarla.
-        </h2>
-      </header>
+      <SectionHeader eyebrow="PARA QUIÉN" title="Una plataforma, dos formas de usarla." />
 
-      <div className="grid w-full max-w-[1280px] grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+      <div className="grid w-full grid-cols-1 items-stretch gap-6 md:grid-cols-2">
         {ROLES.map((role, idx) => (
           <article
             key={role.title}
@@ -122,6 +115,6 @@ export function Audiences() {
           </article>
         ))}
       </div>
-    </section>
+    </SectionShell>
   );
 }

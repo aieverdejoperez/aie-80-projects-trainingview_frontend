@@ -17,7 +17,7 @@
 
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { Icon, type IconName } from '@/shared/ui';
+import { Icon, type IconName, SectionHeader, SectionShell } from '@/shared/ui';
 
 type Bullet = string;
 
@@ -542,25 +542,19 @@ const ROWS: {
 
 export function Features() {
   return (
-    <section
-      className="flex flex-col items-center gap-20 bg-[var(--color-bg)] px-6 py-[120px] md:px-12 lg:px-20"
+    <SectionShell
       id="producto"
+      className="bg-[var(--color-bg)]"
+      innerClassName="gap-20"
       data-component-id="CMP-R001.C001-LND-Features"
       data-figma-node="11127:175"
     >
       {/* head — eyebrow gris (#8a8e94 → text-faint), no olivo */}
-      <header className="flex w-full max-w-[820px] flex-col items-center gap-3 text-center">
-        <span className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
-          Todo en una plataforma
-        </span>
-        <h2 className="font-[family-name:var(--font-display)] text-[40px] font-extrabold leading-tight tracking-[-0.8px] text-[color:var(--color-text-strong)]">
-          Todo tu deporte, en un flujo.
-        </h2>
-        <p className="w-full max-w-[620px] text-lg leading-[1.55] text-[var(--color-text-muted)]">
-          Planifica, entrena, analiza y comparte sin salir de TrainingView. Todo conectado por los
-          mismos datos.
-        </p>
-      </header>
+      <SectionHeader
+        eyebrow="Todo en una plataforma"
+        title="Todo tu deporte, en un flujo."
+        subtitle="Planifica, entrena, analiza y comparte sin salir de TrainingView. Todo conectado por los mismos datos."
+      />
 
       {/* Filas alternas: texto ↔ stage/mockup. gap-72 del Figma → lg:gap-[72px] */}
       <div className="flex w-full max-w-[1184px] flex-col gap-24">
@@ -608,6 +602,6 @@ export function Features() {
           </article>
         ))}
       </div>
-    </section>
+    </SectionShell>
   );
 }

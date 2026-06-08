@@ -8,6 +8,8 @@
 // → --color-primary-deep; badge #f7ffd5 → --color-primary-soft; avatares neutros #26292d/#454a52
 // → --color-text-strong (no son verdes, son carbón) sobre --color-surface.
 
+import { SectionHeader, SectionShell } from '@/shared/ui';
+
 const STARS = '★★★★★';
 
 const FEATURED = {
@@ -64,19 +66,12 @@ function Avatar({ initials, size = 38 }: { initials: string; size?: 38 | 52 }) {
 
 export function Testimonials() {
   return (
-    <section
-      className="flex w-full flex-col items-center gap-9 bg-[var(--color-bg)] px-6 py-20 md:px-12 lg:px-20"
+    <SectionShell
+      className="bg-[var(--color-bg)]"
       data-component-id="CMP-R001.C001-LND-Testimonials"
       data-figma-node="11145:289"
     >
-      <header className="flex w-full max-w-[1184px] flex-col items-center gap-3 text-center">
-        <span className="text-sm font-semibold uppercase tracking-[2px] text-[var(--color-text-faint)]">
-          Testimonios
-        </span>
-        <h2 className="w-full font-[family-name:var(--font-display)] text-4xl font-extrabold leading-tight tracking-[-0.02em] text-[color:var(--color-text-strong)]">
-          Lo que dicen quienes ya entrenan.
-        </h2>
-      </header>
+      <SectionHeader eyebrow="Testimonios" title="Lo que dicen quienes ya entrenan." />
 
       <div className="grid w-full max-w-[1184px] grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {/* Featured testimonial — ocupa 2 columnas en lg para replicar w-640 del Figma */}
@@ -136,6 +131,6 @@ export function Testimonials() {
           ))}
         </div>
       </div>
-    </section>
+    </SectionShell>
   );
 }

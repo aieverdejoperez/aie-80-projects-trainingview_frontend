@@ -6,7 +6,7 @@
 
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { Icon } from '@/shared/ui';
+import { Icon, SectionHeader, SectionShell } from '@/shared/ui';
 
 interface Plan {
   name: string;
@@ -54,25 +54,19 @@ const PLANS: Plan[] = [
 
 export function PricingSection() {
   return (
-    <section
-      className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-6 py-20 md:px-12 lg:px-20"
+    <SectionShell
       id="precios"
+      className="bg-[var(--color-bg)]"
       data-component-id="CMP-R001.C001-LND-Pricing"
       data-figma-node="11139:256"
     >
-      <header className="flex w-full max-w-[880px] flex-col items-center gap-3">
-        <span className="text-sm font-semibold uppercase tracking-[2px] text-[var(--color-text-muted)]">
-          PRECIOS
-        </span>
-        <h2 className="w-full text-center font-[family-name:var(--font-display)] text-[38px] font-bold leading-tight tracking-[-0.76px] text-[color:var(--color-text-strong)]">
-          Empieza gratis. Crece cuando quieras.
-        </h2>
-        <p className="w-full max-w-[720px] text-center text-lg leading-normal text-[var(--color-text)]">
-          Sin tarjeta para empezar. 14 días de Premium gratis.
-        </p>
-      </header>
+      <SectionHeader
+        eyebrow="PRECIOS"
+        title="Empieza gratis. Crece cuando quieras."
+        subtitle="Sin tarjeta para empezar. 14 días de Premium gratis."
+      />
 
-      <div className="grid w-full max-w-[1280px] grid-cols-1 items-start gap-6 md:grid-cols-3">
+      <div className="grid w-full grid-cols-1 items-start gap-6 md:grid-cols-3">
         {PLANS.map((plan, idx) => (
           <article
             key={plan.name}
@@ -128,6 +122,6 @@ export function PricingSection() {
           </article>
         ))}
       </div>
-    </section>
+    </SectionShell>
   );
 }

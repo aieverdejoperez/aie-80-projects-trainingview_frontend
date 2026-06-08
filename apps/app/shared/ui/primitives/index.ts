@@ -52,3 +52,6 @@ export type { BrandLockupProps } from './brand-lockup';
 
 export { ProgressHint } from './progress-hint';
 export type { ProgressHintProps } from './progress-hint';
+
+export { SectionShell, Eyebrow, SectionHeader } from './section';
+export type { SectionShellProps, EyebrowProps, SectionHeaderProps } from './section';

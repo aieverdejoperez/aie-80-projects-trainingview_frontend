@@ -1,5 +1,6 @@
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
+import { SectionHeader, SectionShell } from '@/shared/ui';
 
 // CMP-R001.C001-LND-FinalCTA — réplica fiel del Figma 11148:289 (Sec-CTA).
 // bg-[var(--color-surface-muted)] (#f5f5f3, NO bg) · gap-22 · py-84 px-48 (responsive) · centered.
@@ -11,21 +12,16 @@ import { ROUTES } from '@/lib/routes/gen';
 
 export function FinalCta() {
   return (
-    <section
-      className="flex w-full flex-col items-center gap-5 bg-[var(--color-surface-muted)] px-6 py-20 text-center md:px-12 md:py-[84px] lg:px-20"
+    <SectionShell
+      className="bg-[var(--color-surface-muted)]"
       data-component-id="CMP-R001.C001-LND-FinalCTA"
       data-figma-node="11148:289"
     >
-      <span className="text-xs font-semibold uppercase tracking-[2px] text-[var(--color-text-faint)]">
-        Empieza hoy
-      </span>
-      <h2 className="w-full max-w-[880px] font-[family-name:var(--font-display)] text-4xl font-extrabold leading-tight tracking-[-0.02em] text-[color:var(--color-text-strong)] md:text-5xl">
-        Tu próxima sesión empieza hoy.
-      </h2>
-      <p className="w-full max-w-[600px] text-lg leading-[1.55] text-[var(--color-text-muted)]">
-        Únete a miles de deportistas que ya entrenan de forma inteligente. 14 días de Premium
-        gratis, sin tarjeta.
-      </p>
+      <SectionHeader
+        eyebrow="Empieza hoy"
+        title="Tu próxima sesión empieza hoy."
+        subtitle="Únete a miles de deportistas que ya entrenan de forma inteligente. 14 días de Premium gratis, sin tarjeta."
+      />
       <div className="mt-2 flex w-full flex-col items-center justify-center gap-3.5 sm:flex-row">
         <Link
           href={ROUTES.auth.signUp()}
@@ -40,6 +36,6 @@ export function FinalCta() {
           Hablar con ventas
         </Link>
       </div>
-    </section>
+    </SectionShell>
   );
 }
