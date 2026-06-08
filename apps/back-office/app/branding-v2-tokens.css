@@ -32,35 +32,34 @@
    * como tokens separados para preservar la semantica de uso.
    * ------------------------------------------------------------------------ */
 
+  /* Colores = ALIAS a los tokens canónicos (theme.css). Single-source: si cambia
+     la marca, el back-office la sigue sin tocar este fichero. Solo se mantienen
+     hardcoded los tints específicos sin equivalente canónico (danger-bg, warning-bg). */
+
   /* Surfaces */
-  --brand-v2-color-surface-page: #ffffff;
-  --brand-v2-color-surface-hero-bg: #f9f9fb;
-  --brand-v2-color-surface-muted: #f5f3f3;
+  --brand-v2-color-surface-page: var(--color-surface);
+  --brand-v2-color-surface-hero-bg: var(--color-bg);
+  --brand-v2-color-surface-muted: var(--color-surface-muted);
 
   /* Primary (accent / CTA) */
-  --brand-v2-color-primary: #ccff00;
+  --brand-v2-color-primary: var(--color-primary);
 
   /* Text */
-  --brand-v2-color-text-primary: #1a1c1d;
-  --brand-v2-color-text-secondary: #454934;
-  /* NOTE: --brand-v2-color-text-caption comparte valor con text-secondary
-     (#454934). Se mantiene separado por semantica (caption vs body
-     secundario); consolidar si la migracion confirma uso intercambiable. */
-  --brand-v2-color-text-caption: #454934;
+  --brand-v2-color-text-primary: var(--color-text-strong);
+  --brand-v2-color-text-secondary: var(--color-text-muted);
+  --brand-v2-color-text-caption: var(--color-text-muted);
 
   /* Borders */
-  /* NOTE: --brand-v2-color-border-divider comparte valor con surface-muted
-     (#f5f3f3). Mantener separado: rol semantico distinto (borde vs fondo). */
-  --brand-v2-color-border-divider: #f5f3f3;
-  --brand-v2-color-border-checkbox: #c6c9ae;
+  --brand-v2-color-border-divider: var(--color-border-soft);
+  --brand-v2-color-border-checkbox: var(--color-border);
 
   /* Danger */
-  --brand-v2-color-danger: #e23c3e;
-  --brand-v2-color-danger-bg: #fdeaea;
-  --brand-v2-color-danger-text: #c7292e;
+  --brand-v2-color-danger: var(--color-danger);
+  --brand-v2-color-danger-bg: #fdeaea; /* tint suave sin equivalente canónico */
+  --brand-v2-color-danger-text: var(--color-danger);
 
   /* Warning */
-  --brand-v2-color-warning-bg: #fffbeb;
+  --brand-v2-color-warning-bg: #fffbeb; /* tint suave sin equivalente canónico */
 
   /* ==========================================================================
    * Typography

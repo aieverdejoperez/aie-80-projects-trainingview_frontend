@@ -58,7 +58,7 @@ export default function AdminSecurityPage() {
               value={t.id}
               className={cn(
                 'rounded-md px-3 py-1.5 text-[11.5px] font-semibold transition-colors',
-                'data-[state=active]:bg-[color:var(--color-primary)] data-[state=active]:text-white',
+                'data-[state=active]:bg-[color:var(--color-primary)] data-[state=active]:text-[color:var(--color-on-primary)]',
                 'data-[state=inactive]:text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
               )}
               style={{

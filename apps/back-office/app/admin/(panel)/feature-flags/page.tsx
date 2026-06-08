@@ -443,7 +443,7 @@ function StatusBtn({
       className={cn(
         'flex h-8 items-center rounded-md border px-3 text-[11.5px] font-semibold transition-colors disabled:opacity-50',
         isCurrent
-          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white'
+          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]'
           : 'border-[color:var(--color-border)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)]',
       )}
       style={isCurrent ? { color: 'rgb(255 255 255)' } : undefined}
