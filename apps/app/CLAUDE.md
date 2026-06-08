@@ -162,10 +162,12 @@ The backend host serializes camelCase by default. Frontend contracts may demand 
 
 1. Write the Zod schema in `lib/api/contracts/<feature>.contract.ts`.
 2. Add an MSW handler in `lib/api/mocks/<feature>-handlers.ts` so the UI can be developed offline.
-3. Ask the backend repo to expose the route per `backend/docs/skills/transport-mock-endpoints/SKILL.md`. Three outcomes:
-   - real endpoint already exists → point the contract at it,
-   - close real endpoint exists → backend adds a transport-only mock that matches the frontend shape,
-   - nothing exists → backend creates a transport-only mock now, real implementation later.
+3. **Dejar el endpoint ESTRUCTURADO en el host backend correcto** (⭐ regla de Carles, muy importante). Todo endpoint que nace en el frontend debe quedar listo en el backend como **transport-only mock** en el host que corresponda:
+   - **¿Es del producto/app?** → `backend/src/Apps/AppApi/` (Endpoints/MockEndpoints.cs).
+   - **¿Es de backoffice/admin?** → `backend/src/Apps/BackofficeApi/` (Endpoints/MockEndpoints.cs).
+   - El mock se estructura siguiendo `backend/docs/skills/transport-mock-endpoints/SKILL.md`, con la **misma forma** (ruta + shape) que el contrato Zod del frontend. Así el backend **sirve datos mock sin tocar la BD** hasta que el módulo real + la conexión a PostgreSQL estén listos; cuando lo estén, se sustituye el mock por la implementación real sin cambiar el contrato.
+   - Tres casos: real ya existe → apuntar el contrato; cercano existe → mock transport-only que case la forma FE; nada → crear el mock transport-only ahora, implementación real después.
+   - ⚠️ **Quién escribe el C#**: histórico = Pedro (FE no edita `backend/`). Si esta regla implica que el FE deje el stub mock estructurado en esos hosts, confirmar el alcance con Carles antes de escribir en `backend/` (ver memoria `feedback_backend_endpoints_structured`). El stub mock NO es lógica de negocio real (eso siempre es de Pedro).
 4. Once the backend mock is up, flip `NEXT_PUBLIC_MOCK_API=false` and verify the contract parses the live response.
 
 Never duplicate business logic on the frontend that belongs in the backend. The Zod schema is a transport contract, not a domain model.
