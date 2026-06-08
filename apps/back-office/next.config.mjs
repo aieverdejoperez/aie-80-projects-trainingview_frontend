@@ -43,6 +43,11 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   typedRoutes: true,
+  // Router Cache: revisitar una sección ya vista usa caché de cliente (no re-pide al
+  // servidor ni re-muestra skeleton), igual que la app principal.
+  experimental: {
+    staleTimes: { dynamic: 180, static: 300 },
+  },
   async headers() {
     return [
       {

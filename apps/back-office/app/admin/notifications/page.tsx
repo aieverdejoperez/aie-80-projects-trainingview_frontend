@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type NotificationChannel,
   type NotificationsAdmin,
@@ -96,16 +95,16 @@ export default function AdminNotificationsPage() {
 
   if (loading || !data) {
     return (
-      <AdminShell pageTitle="Notificaciones" crumb="R025 · C12">
+      <>
         <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
           Cargando…
         </div>
-      </AdminShell>
+      </>
     );
   }
 
   return (
-    <AdminShell pageTitle="Notificaciones" crumb="R025 · C12">
+    <>
       <div className="flex flex-col gap-4">
         {/* Métricas 24h */}
         <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C12-Metrics">
@@ -411,7 +410,7 @@ export default function AdminNotificationsPage() {
           </ul>
         )}
       </div>
-    </AdminShell>
+    </>
   );
 }
 

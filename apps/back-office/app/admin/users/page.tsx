@@ -2,7 +2,6 @@
 
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
 import { AdminImpersonateConfirmModal } from '@/components/admin/admin-impersonate-confirm-modal';
-import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminUserBulkToolbar } from '@/components/admin/admin-user-bulk-toolbar';
 import { AdminUserDrawer } from '@/components/admin/admin-user-drawer';
 import {
@@ -198,7 +197,7 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <AdminShell pageTitle="Gestión de usuarios" crumb="R025 · C02">
+    <>
       <div className="flex flex-col gap-4">
         <AdminUserFilterBar
           filters={filters}
@@ -296,7 +295,7 @@ export default function AdminUsersPage() {
           onConfirm={handleAnonymizeConfirm}
         />
       )}
-    </AdminShell>
+    </>
   );
 }
 

@@ -8,7 +8,6 @@ import {
   AdminTopAdvertisers,
 } from '@/components/admin/admin-dashboard-blocks';
 import { AdminKpiCard } from '@/components/admin/admin-kpi-card';
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type AdminDashboardMetricsResponse,
   type AdminDashboardRange,
@@ -91,10 +90,7 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <AdminShell
-      pageTitle="Dashboard plataforma"
-      crumb={`R025 · C01${user?.name ? ` · Hola ${user.name.split(' ')[0]}` : ''}`}
-    >
+    <>
       <div className="flex flex-col gap-5">
         <Toolbar
           range={range}
@@ -245,7 +241,7 @@ export default function AdminDashboardPage() {
           </>
         )}
       </div>
-    </AdminShell>
+    </>
   );
 }
 

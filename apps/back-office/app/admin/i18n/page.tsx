@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import { TranslationWorkbench } from '@/components/admin/translation-workbench';
 import {
   type I18nResponse,
@@ -110,7 +109,7 @@ export default function AdminI18nPage() {
   }
 
   return (
-    <AdminShell pageTitle="Traducciones" crumb="R025 · C11">
+    <>
       <TranslationWorkbench
         componentPrefix="CMP-R025.C11"
         modelLabel={modelLabel}
@@ -126,6 +125,6 @@ export default function AdminI18nPage() {
         onConfirmAllLocales={handleConfirmAllLocales}
         onSaveTranslation={handleSaveTranslation}
       />
-    </AdminShell>
+    </>
   );
 }

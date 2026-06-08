@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type AuditLogEntry,
   type AuditLogQueryRequest,
@@ -95,7 +94,7 @@ export default function AdminAuditPage() {
   }
 
   return (
-    <AdminShell pageTitle="Audit log" crumb="R025 · C05">
+    <>
       <div className="flex flex-col gap-3">
         <FilterBar
           filters={filters}
@@ -183,7 +182,7 @@ export default function AdminAuditPage() {
           hasNext={nextCursor !== null}
         />
       </div>
-    </AdminShell>
+    </>
   );
 }
 

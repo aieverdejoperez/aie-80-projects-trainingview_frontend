@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type KycAdmin,
   type KycQueueType,
@@ -78,18 +77,18 @@ export default function AdminKycPage() {
 
   if (loading || !data) {
     return (
-      <AdminShell pageTitle="KYC / KYB" crumb="R025 · C15">
+      <>
         <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
           Cargando…
         </div>
-      </AdminShell>
+      </>
     );
   }
 
   const totalCases = data.cases.length;
 
   return (
-    <AdminShell pageTitle="KYC / KYB" crumb="R025 · C15">
+    <>
       <div className="flex flex-col gap-4">
         {/* Métricas globales */}
         <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C15-Metrics">
@@ -407,7 +406,7 @@ export default function AdminKycPage() {
           </div>
         </div>
       </div>
-    </AdminShell>
+    </>
   );
 }
 

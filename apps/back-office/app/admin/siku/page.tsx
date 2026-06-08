@@ -1,7 +1,6 @@
 'use client';
 
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type SikuConfig,
   type SikuModel,
@@ -89,11 +88,11 @@ export default function AdminSikuPage() {
 
   if (loading || !config) {
     return (
-      <AdminShell pageTitle="SIKU AI" crumb="R025 · C09">
+      <>
         <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
           Cargando…
         </div>
-      </AdminShell>
+      </>
     );
   }
 
@@ -101,7 +100,7 @@ export default function AdminSikuPage() {
   const selectedPrompt = config.prompts.find((p) => p.key === selectedPromptKey);
 
   return (
-    <AdminShell pageTitle="SIKU AI" crumb="R025 · C09">
+    <>
       <div className="flex flex-col gap-4">
         {/* Kill switch banner */}
         {config.killSwitchActive && (
@@ -379,7 +378,7 @@ export default function AdminSikuPage() {
         tone="danger"
         onConfirm={handleKillSwitch}
       />
-    </AdminShell>
+    </>
   );
 }
 

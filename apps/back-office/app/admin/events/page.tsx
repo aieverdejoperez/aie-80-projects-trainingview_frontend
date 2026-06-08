@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type EventsAdmin,
   fetchEventsAdmin,
@@ -77,16 +76,16 @@ export default function AdminEventsPage() {
 
   if (loading || !data) {
     return (
-      <AdminShell pageTitle="Eventos" crumb="R025 · C18">
+      <>
         <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
           Cargando…
         </div>
-      </AdminShell>
+      </>
     );
   }
 
   return (
-    <AdminShell pageTitle="Eventos" crumb="R025 · C18">
+    <>
       <div className="flex flex-col gap-4">
         {/* Métricas */}
         <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C18-Metrics">
@@ -308,7 +307,7 @@ export default function AdminEventsPage() {
           </div>
         </div>
       </div>
-    </AdminShell>
+    </>
   );
 }
 

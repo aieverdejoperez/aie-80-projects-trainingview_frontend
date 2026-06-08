@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type DictionaryEntry,
   type DictionaryType,
@@ -36,7 +35,7 @@ export default function AdminDictionariesPage() {
   const [tab, setTab] = useState<DictionaryType>('sports');
 
   return (
-    <AdminShell pageTitle="Diccionarios deportivos" crumb="R025 · C08">
+    <>
       <Tabs.Root
         value={tab}
         onValueChange={(v) => setTab(v as DictionaryType)}
@@ -75,7 +74,7 @@ export default function AdminDictionariesPage() {
           </Tabs.Content>
         ))}
       </Tabs.Root>
-    </AdminShell>
+    </>
   );
 }
 

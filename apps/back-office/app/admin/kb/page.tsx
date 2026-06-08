@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type KbAdmin,
   type KbArticle,
@@ -114,16 +113,16 @@ export default function AdminKbPage() {
 
   if (loading || !data) {
     return (
-      <AdminShell pageTitle="Knowledge Base" crumb="R025 · C16">
+      <>
         <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
           Cargando…
         </div>
-      </AdminShell>
+      </>
     );
   }
 
   return (
-    <AdminShell pageTitle="Knowledge Base" crumb="R025 · C16">
+    <>
       <div className="flex flex-col gap-4">
         {/* Métricas */}
         <div className="grid grid-cols-5 gap-3" data-component-id="CMP-R025.C16-Metrics">
@@ -421,7 +420,7 @@ export default function AdminKbPage() {
           </div>
         </div>
       </div>
-    </AdminShell>
+    </>
   );
 }
 

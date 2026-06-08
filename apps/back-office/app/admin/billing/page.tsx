@@ -1,7 +1,6 @@
 'use client';
 
 import { AdminMakerCheckerModal } from '@/components/admin/admin-maker-checker-modal';
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type BillingAdmin,
   type RefundRequest,
@@ -77,16 +76,16 @@ export default function AdminBillingPage() {
 
   if (loading || !data) {
     return (
-      <AdminShell pageTitle="Billing" crumb="R025 · C13">
+      <>
         <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
           Cargando…
         </div>
-      </AdminShell>
+      </>
     );
   }
 
   return (
-    <AdminShell pageTitle="Billing" crumb="R025 · C13">
+    <>
       <div className="flex flex-col gap-4">
         {/* Métricas */}
         <div className="grid grid-cols-6 gap-3" data-component-id="CMP-R025.C13-Metrics">
@@ -334,7 +333,7 @@ export default function AdminBillingPage() {
         destructive
         onConfirm={handleMakerCheckerRefund}
       />
-    </AdminShell>
+    </>
   );
 }
 

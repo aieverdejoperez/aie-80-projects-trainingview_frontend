@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type CouponsAdmin,
   type PromoCode,
@@ -101,16 +100,16 @@ export default function AdminCouponsPage() {
 
   if (loading || !data) {
     return (
-      <AdminShell pageTitle="Cupones" crumb="R025 · C14">
+      <>
         <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
           Cargando…
         </div>
-      </AdminShell>
+      </>
     );
   }
 
   return (
-    <AdminShell pageTitle="Cupones" crumb="R025 · C14">
+    <>
       <div className="flex flex-col gap-4">
         {/* Métricas */}
         <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C14-Metrics">
@@ -267,7 +266,7 @@ export default function AdminCouponsPage() {
       {showCreate && (
         <CreateCouponModal onClose={() => setShowCreate(false)} onSubmit={handleCreate} />
       )}
-    </AdminShell>
+    </>
   );
 }
 

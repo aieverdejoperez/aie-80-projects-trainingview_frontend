@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type MarketplaceAdmin,
   type TokensAdmin,
@@ -43,16 +42,16 @@ export default function AdminTokensMarketplacePage() {
 
   if (loading || !tokensData || !marketData) {
     return (
-      <AdminShell pageTitle="Tokens · Marketplace" crumb="R025 · C19">
+      <>
         <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
           Cargando…
         </div>
-      </AdminShell>
+      </>
     );
   }
 
   return (
-    <AdminShell pageTitle="Tokens · Marketplace" crumb="R025 · C19">
+    <>
       <div className="flex flex-col gap-4">
         {/* Tabs */}
         <div
@@ -86,7 +85,7 @@ export default function AdminTokensMarketplacePage() {
         {tab === 'tokens' && <TokensSection data={tokensData} onReload={reload} />}
         {tab === 'marketplace' && <MarketplaceSection data={marketData} onReload={reload} />}
       </div>
-    </AdminShell>
+    </>
   );
 }
 

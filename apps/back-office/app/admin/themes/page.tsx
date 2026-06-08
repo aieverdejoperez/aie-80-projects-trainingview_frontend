@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type ThemeAdminEntry,
   fetchThemesAdmin,
@@ -69,16 +68,16 @@ export default function AdminThemesPage() {
 
   if (loading) {
     return (
-      <AdminShell pageTitle="Themes" crumb="R025 · C10">
+      <>
         <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
           Cargando…
         </div>
-      </AdminShell>
+      </>
     );
   }
 
   return (
-    <AdminShell pageTitle="Themes" crumb="R025 · C10">
+    <>
       <div className="flex flex-col gap-4">
         {/* Resumen */}
         <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C10-Summary">
@@ -295,7 +294,7 @@ export default function AdminThemesPage() {
           </aside>
         </div>
       </div>
-    </AdminShell>
+    </>
   );
 }
 

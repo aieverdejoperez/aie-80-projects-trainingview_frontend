@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type BreachItem,
   type DsrRequest,
@@ -42,7 +41,7 @@ export default function AdminSecurityPage() {
   const [tab, setTab] = useState<(typeof TAB_CONFIG)[number]['id']>('dashboard');
 
   return (
-    <AdminShell pageTitle="Seguridad y compliance" crumb="R025 · C06">
+    <>
       <Tabs.Root
         value={tab}
         onValueChange={(v) => setTab(v as never)}
@@ -103,7 +102,7 @@ export default function AdminSecurityPage() {
           <ConfigTab />
         </Tabs.Content>
       </Tabs.Root>
-    </AdminShell>
+    </>
   );
 }
 

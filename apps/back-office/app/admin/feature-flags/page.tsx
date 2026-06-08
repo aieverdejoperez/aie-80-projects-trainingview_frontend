@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type FeatureFlag,
   fetchFeatureFlags,
@@ -80,7 +79,7 @@ export default function AdminFeatureFlagsPage() {
   }
 
   return (
-    <AdminShell pageTitle="Feature flags" crumb="R025 · C07">
+    <>
       <div className="flex flex-col gap-3">
         <FilterBar
           scopeFilter={scopeFilter}
@@ -116,7 +115,7 @@ export default function AdminFeatureFlagsPage() {
           </div>
         </div>
       </div>
-    </AdminShell>
+    </>
   );
 }
 

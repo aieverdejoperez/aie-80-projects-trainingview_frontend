@@ -3,7 +3,6 @@
 import { AdminModerationAiScore } from '@/components/admin/admin-moderation-ai-score';
 import { AdminModerationDetail } from '@/components/admin/admin-moderation-detail';
 import { AdminModerationQueue } from '@/components/admin/admin-moderation-queue';
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type ModerationContentType,
   type ModerationDecision,
@@ -153,7 +152,7 @@ export default function AdminModerationPage() {
   }, [items, selectedId, selectedItem, submitting, decide]);
 
   return (
-    <AdminShell pageTitle="Moderación de contenido" crumb="R025 · C03">
+    <>
       <div className="flex flex-col gap-3">
         <FilterBar
           filters={filters}
@@ -210,7 +209,7 @@ export default function AdminModerationPage() {
 
         <ShortcutsCheatsheet />
       </div>
-    </AdminShell>
+    </>
   );
 }
 

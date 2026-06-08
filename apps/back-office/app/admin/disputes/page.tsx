@@ -4,7 +4,6 @@ import { AdminDisputeDetailView } from '@/components/admin/admin-dispute-detail'
 import { AdminDisputeResolveModal } from '@/components/admin/admin-dispute-resolve-modal';
 import { AdminDisputesList } from '@/components/admin/admin-disputes-list';
 import { AdminMakerCheckerModal } from '@/components/admin/admin-maker-checker-modal';
-import { AdminShell } from '@/components/admin/admin-shell';
 import {
   type AdminDisputeDetail,
   type AdminDisputeListItem,
@@ -124,7 +123,7 @@ export default function AdminDisputesPage() {
   }
 
   return (
-    <AdminShell pageTitle="Disputas" crumb="R025 · C04">
+    <>
       <div className="flex flex-col gap-3">
         <FilterBar filters={filters} onChange={setFilters} totalCount={items.length} />
 
@@ -187,7 +186,7 @@ export default function AdminDisputesPage() {
           onConfirm={handleEscalate}
         />
       )}
-    </AdminShell>
+    </>
   );
 }
 

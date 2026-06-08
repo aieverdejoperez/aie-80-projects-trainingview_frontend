@@ -1,6 +1,5 @@
 'use client';
 
-import { AdminShell } from '@/components/admin/admin-shell';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -13,7 +12,7 @@ export default function AdminForbiddenPage() {
   const missing = searchParams.get('missing');
 
   return (
-    <AdminShell pageTitle="Acceso denegado" crumb="403">
+    <>
       <div
         className="mx-auto flex max-w-[560px] flex-col gap-4 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-8 shadow-[var(--shadow-sm)]"
         data-component-id="CMP-R025-ForbiddenCard"
@@ -56,6 +55,6 @@ export default function AdminForbiddenPage() {
           </button>
         </div>
       </div>
-    </AdminShell>
+    </>
   );
 }
