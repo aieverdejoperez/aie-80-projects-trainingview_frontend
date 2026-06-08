@@ -16,6 +16,7 @@ import { useTrack } from '@/shared/analytics';
 
 import { AuthResetPasswordWithTokenRequestSchema } from '../api/contracts';
 import { useResetPasswordWithTokenMutation, useVerifyResetTokenQuery } from '../api/queries';
+import { evaluatePassword } from './password-strength';
 import { RecoveryVerifyView } from './recovery-verify-view';
 import type { RecoveryVerifyPhase } from './recovery-verify-view-props';
 
@@ -81,6 +82,18 @@ export function RecoveryVerifyContainer({ token }: RecoveryVerifyContainerProps)
 
   function handleSubmit() {
     setServerError(undefined);
+
+    // Validación cliente de fortaleza (restricciones TV-141: longitud ≥ 12, zxcvbn ≥ 3).
+    // Se hace antes del parse Zod para mostrar mensajes localizados y bloquear el submit.
+    if (newPassword.length < 12) {
+      setFieldErrors({ new_password: t.verify.too_short });
+      return;
+    }
+    if (evaluatePassword(newPassword) < 3) {
+      setFieldErrors({ new_password: t.verify.too_weak });
+      return;
+    }
+
     const parsed = AuthResetPasswordWithTokenRequestSchema.safeParse({
       token,
       new_password: newPassword,

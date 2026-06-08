@@ -45,8 +45,8 @@ export async function verifyResetTokenRequest(
 export const AuthResetPasswordWithTokenRequestSchema = z
   .object({
     token: z.string().min(1),
-    new_password: z.string().min(8).max(128),
-    new_password_confirm: z.string().min(8).max(128),
+    new_password: z.string().min(12).max(128),
+    new_password_confirm: z.string().min(12).max(128),
   })
   .refine((data) => data.new_password === data.new_password_confirm, {
     message: 'passwords_do_not_match',

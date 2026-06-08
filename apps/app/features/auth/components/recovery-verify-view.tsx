@@ -23,6 +23,7 @@ import {
   Text,
 } from '@/shared/ui';
 
+import { PasswordStrengthMeter } from './password-strength';
 import type { RecoveryVerifyViewProps } from './recovery-verify-view-props';
 
 const inputClassName = [
@@ -209,6 +210,7 @@ export function RecoveryVerifyView(props: RecoveryVerifyViewProps) {
                       newPasswordError ? 'recovery-verify-new-error' : 'recovery-verify-new-hint'
                     }
                   />
+                  <PasswordStrengthMeter password={newPassword} labels={t.verify.strength} />
                   {newPasswordError ? (
                     <span
                       id="recovery-verify-new-error"
@@ -219,7 +221,7 @@ export function RecoveryVerifyView(props: RecoveryVerifyViewProps) {
                     </span>
                   ) : (
                     <span id="recovery-verify-new-hint" className={inlineHintClassName}>
-                      {t.verify.new_hint}
+                      {t.verify.criteria}
                     </span>
                   )}
                 </div>

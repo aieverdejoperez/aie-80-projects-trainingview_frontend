@@ -47,6 +47,22 @@ describe('RecoveryVerifyView', () => {
     expect(screen.getByRole('button', { name: /Guardar contraseña/i })).toBeInTheDocument();
   });
 
+  it('fase valid: muestra los criterios de contraseña (mínimo 12 caracteres)', () => {
+    renderWithProviders(<RecoveryVerifyView {...makeProps()} />);
+    expect(screen.getByText(/Mínimo 12 caracteres/i)).toBeInTheDocument();
+  });
+
+  it('fase valid: muestra el medidor de fortaleza cuando hay contraseña', () => {
+    renderWithProviders(<RecoveryVerifyView {...makeProps({ newPassword: 'Sup3rSecret!Pwd' })} />);
+    // El meter renderiza un label de fortaleza (Débil/Aceptable/Buena/Fuerte).
+    expect(screen.getByText(/Débil|Aceptable|Buena|Fuerte/)).toBeInTheDocument();
+  });
+
+  it('fase valid: no muestra el medidor cuando la contraseña está vacía', () => {
+    renderWithProviders(<RecoveryVerifyView {...makeProps({ newPassword: '' })} />);
+    expect(screen.queryByText(/^(Débil|Aceptable|Buena|Fuerte)$/)).not.toBeInTheDocument();
+  });
+
   it('fase valid: refleja errores por campo', () => {
     renderWithProviders(
       <RecoveryVerifyView

@@ -36,6 +36,15 @@ export type RecoveryDict = {
     invalid_cta: string;
     new_label: string;
     new_hint: string;
+    criteria: string;
+    too_short: string;
+    too_weak: string;
+    strength: {
+      weak: string;
+      fair: string;
+      good: string;
+      strong: string;
+    };
     confirm_label: string;
     submit: string;
     server_error_title: string;
@@ -75,7 +84,11 @@ const es: RecoveryDict = {
       'Este enlace de recuperación ya no es válido o ha caducado. Solicita uno nuevo para continuar.',
     invalid_cta: 'Solicitar un nuevo enlace',
     new_label: 'Nueva contraseña',
-    new_hint: 'Mínimo 8 caracteres.',
+    new_hint: 'Mínimo 12 caracteres.',
+    criteria: 'Mínimo 12 caracteres, con mayúsculas y minúsculas, un número y un símbolo.',
+    too_short: 'La contraseña debe tener al menos 12 caracteres.',
+    too_weak: 'La contraseña es demasiado débil. Añade mayúsculas, números y símbolos.',
+    strength: { weak: 'Débil', fair: 'Aceptable', good: 'Buena', strong: 'Fuerte' },
     confirm_label: 'Confirma la contraseña',
     submit: 'Guardar contraseña',
     server_error_title: 'No hemos podido cambiar la contraseña',
@@ -115,7 +128,11 @@ const en: RecoveryDict = {
       'This recovery link is no longer valid or has expired. Request a new one to continue.',
     invalid_cta: 'Request a new link',
     new_label: 'New password',
-    new_hint: 'At least 8 characters.',
+    new_hint: 'At least 12 characters.',
+    criteria: 'At least 12 characters, with upper and lower case, a number and a symbol.',
+    too_short: 'The password must be at least 12 characters long.',
+    too_weak: 'The password is too weak. Add upper case, numbers and symbols.',
+    strength: { weak: 'Weak', fair: 'Fair', good: 'Good', strong: 'Strong' },
     confirm_label: 'Confirm password',
     submit: 'Save password',
     server_error_title: "We couldn't change the password",
@@ -155,7 +172,11 @@ const ca: RecoveryDict = {
       "Aquest enllaç de recuperació ja no és vàlid o ha caducat. Sol·licita'n un de nou per continuar.",
     invalid_cta: 'Sol·licitar un enllaç nou',
     new_label: 'Nova contrasenya',
-    new_hint: 'Mínim 8 caràcters.',
+    new_hint: 'Mínim 12 caràcters.',
+    criteria: 'Mínim 12 caràcters, amb majúscules i minúscules, un número i un símbol.',
+    too_short: 'La contrasenya ha de tenir com a mínim 12 caràcters.',
+    too_weak: 'La contrasenya és massa feble. Afegeix majúscules, números i símbols.',
+    strength: { weak: 'Feble', fair: 'Acceptable', good: 'Bona', strong: 'Forta' },
     confirm_label: 'Confirma la contrasenya',
     submit: 'Desar contrasenya',
     server_error_title: 'No hem pogut canviar la contrasenya',
@@ -198,7 +219,12 @@ const fr: RecoveryDict = {
       "Ce lien de récupération n'est plus valide ou a expiré. Demandez-en un nouveau pour continuer.",
     invalid_cta: 'Demander un nouveau lien',
     new_label: 'Nouveau mot de passe',
-    new_hint: 'Minimum 8 caractères.',
+    new_hint: 'Minimum 12 caractères.',
+    criteria: 'Au moins 12 caractères, avec majuscules et minuscules, un chiffre et un symbole.',
+    too_short: 'Le mot de passe doit comporter au moins 12 caractères.',
+    too_weak:
+      'Le mot de passe est trop faible. Ajoutez des majuscules, des chiffres et des symboles.',
+    strength: { weak: 'Faible', fair: 'Acceptable', good: 'Bon', strong: 'Fort' },
     confirm_label: 'Confirmez le mot de passe',
     submit: 'Enregistrer le mot de passe',
     server_error_title: "Nous n'avons pas pu changer le mot de passe",
@@ -238,7 +264,11 @@ const de: RecoveryDict = {
       'Dieser Wiederherstellungslink ist nicht mehr gültig oder abgelaufen. Fordere einen neuen an, um fortzufahren.',
     invalid_cta: 'Neuen Link anfordern',
     new_label: 'Neues Passwort',
-    new_hint: 'Mindestens 8 Zeichen.',
+    new_hint: 'Mindestens 12 Zeichen.',
+    criteria: 'Mindestens 12 Zeichen, mit Groß- und Kleinbuchstaben, einer Zahl und einem Symbol.',
+    too_short: 'Das Passwort muss mindestens 12 Zeichen lang sein.',
+    too_weak: 'Das Passwort ist zu schwach. Füge Großbuchstaben, Zahlen und Symbole hinzu.',
+    strength: { weak: 'Schwach', fair: 'Ausreichend', good: 'Gut', strong: 'Stark' },
     confirm_label: 'Passwort bestätigen',
     submit: 'Passwort speichern',
     server_error_title: 'Wir konnten das Passwort nicht ändern',
@@ -278,7 +308,11 @@ const it: RecoveryDict = {
       'Questo link di recupero non è più valido o è scaduto. Richiedine uno nuovo per continuare.',
     invalid_cta: 'Richiedi un nuovo link',
     new_label: 'Nuova password',
-    new_hint: 'Minimo 8 caratteri.',
+    new_hint: 'Minimo 12 caratteri.',
+    criteria: 'Almeno 12 caratteri, con maiuscole e minuscole, un numero e un simbolo.',
+    too_short: 'La password deve contenere almeno 12 caratteri.',
+    too_weak: 'La password è troppo debole. Aggiungi maiuscole, numeri e simboli.',
+    strength: { weak: 'Debole', fair: 'Accettabile', good: 'Buona', strong: 'Forte' },
     confirm_label: 'Conferma la password',
     submit: 'Salva password',
     server_error_title: 'Non siamo riusciti a cambiare la password',
@@ -319,7 +353,11 @@ const pt: RecoveryDict = {
       'Este link de recuperação já não é válido ou expirou. Solicite um novo para continuar.',
     invalid_cta: 'Solicitar um novo link',
     new_label: 'Nova palavra-passe',
-    new_hint: 'Mínimo de 8 caracteres.',
+    new_hint: 'Mínimo de 12 caracteres.',
+    criteria: 'No mínimo 12 caracteres, com maiúsculas e minúsculas, um número e um símbolo.',
+    too_short: 'A palavra-passe deve ter pelo menos 12 caracteres.',
+    too_weak: 'A palavra-passe é demasiado fraca. Adicione maiúsculas, números e símbolos.',
+    strength: { weak: 'Fraca', fair: 'Aceitável', good: 'Boa', strong: 'Forte' },
     confirm_label: 'Confirme a palavra-passe',
     submit: 'Guardar palavra-passe',
     server_error_title: 'Não conseguimos alterar a palavra-passe',
