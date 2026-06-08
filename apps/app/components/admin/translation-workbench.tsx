@@ -12,7 +12,7 @@ import {
 } from '@/shared/ui/primitives/card';
 import { Input } from '@/shared/ui/primitives/input';
 import { cn } from '@/shared/utils/cn';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 
 export interface TranslationEntry {
   key: string;
@@ -243,77 +243,106 @@ export function TranslationWorkbench({
                 </tr>
               </thead>
               <tbody>
-                {filteredEntries.map((entry) => (
-                  <tr
-                    key={entry.key}
-                    className="border-b border-[var(--color-border)] last:border-b-0 hover:bg-[var(--color-surface-muted)]"
-                  >
-                    <td className="px-3 py-2 align-top">
-                      <div className="flex flex-col gap-1">
-                        <code className="font-mono text-2xs font-semibold text-[var(--color-text-strong)]">
-                          {entry.key}
-                        </code>
-                        <span className="font-mono text-3xs uppercase tracking-widest text-[var(--color-text-faint)]">
-                          Actualizado {new Date(entry.updatedAt).toLocaleDateString('es-ES')}
-                        </span>
-                      </div>
-                    </td>
-
-                    {activeLocales.map((locale) => {
-                      const value = entry.values[locale];
-                      const isMissing = !value;
-                      return (
-                        <td key={locale} className="px-3 py-2 align-top">
-                          <Button
-                            eventId="backoffice.translation.edit.open"
-                            variant="ghost"
-                            size="sm"
-                            fullWidth
-                            className={cn(
-                              'justify-start px-2 py-2 text-left font-normal',
-                              isMissing &&
-                                'border border-dashed border-[var(--color-primary-deep)] bg-[color-mix(in_oklch,var(--color-primary-deep)_8%,transparent)] text-[var(--color-primary-deep)]',
-                            )}
-                            onClick={() =>
-                              setEditing({ key: entry.key, locale, value: value ?? '' })
-                            }
-                            eventProps={{ key: entry.key, locale, model: modelLabel }}
+                {filteredEntries.map((entry, index) => {
+                  const moduleName = entry.key.split('.')[0] ?? entry.key;
+                  const prevModule =
+                    index > 0 ? (filteredEntries[index - 1]?.key.split('.')[0] ?? '') : null;
+                  const isModuleStart = moduleName !== prevModule;
+                  const moduleKeyCount = filteredEntries.filter(
+                    (e) => (e.key.split('.')[0] ?? e.key) === moduleName,
+                  ).length;
+                  const totalColumns = activeLocales.length + 1 + (localeMode === 'all' ? 1 : 0);
+                  return (
+                    <Fragment key={entry.key}>
+                      {isModuleStart && (
+                        <tr
+                          key={`module-${moduleName}`}
+                          className="border-b border-[var(--color-border)] bg-[var(--color-surface-muted)]"
+                        >
+                          <th
+                            scope="colgroup"
+                            colSpan={totalColumns}
+                            className="px-3 py-2 text-left font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-strong)]"
                           >
-                            <span className="block max-w-[260px] truncate">
-                              {value ?? 'Falta traducción'}
+                            {moduleName}
+                            <span className="ml-2 font-normal text-[var(--color-text-faint)]">
+                              · {moduleKeyCount} claves
                             </span>
-                          </Button>
+                          </th>
+                        </tr>
+                      )}
+                      <tr
+                        key={entry.key}
+                        className="border-b border-[var(--color-border)] last:border-b-0 hover:bg-[var(--color-surface-muted)]"
+                      >
+                        <td className="px-3 py-2 align-top">
+                          <div className="flex flex-col gap-1">
+                            <code className="font-mono text-2xs font-semibold text-[var(--color-text-strong)]">
+                              {entry.key}
+                            </code>
+                            <span className="font-mono text-3xs uppercase tracking-widest text-[var(--color-text-faint)]">
+                              Actualizado {new Date(entry.updatedAt).toLocaleDateString('es-ES')}
+                            </span>
+                          </div>
                         </td>
-                      );
-                    })}
 
-                    {localeMode === 'all' && (
-                      <td className="px-3 py-2 align-top">
-                        <div className="flex flex-col gap-1">
-                          {activeLocales.map((locale) => {
-                            const pct = coverageByLocale[locale] ?? 0;
-                            return (
-                              <div key={locale} className="flex items-center gap-2">
-                                <span className="w-8 font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]">
-                                  {locale}
+                        {activeLocales.map((locale) => {
+                          const value = entry.values[locale];
+                          const isMissing = !value;
+                          return (
+                            <td key={locale} className="px-3 py-2 align-top">
+                              <Button
+                                eventId="backoffice.translation.edit.open"
+                                variant="ghost"
+                                size="sm"
+                                fullWidth
+                                className={cn(
+                                  'justify-start px-2 py-2 text-left font-normal',
+                                  isMissing &&
+                                    'border border-dashed border-[var(--color-primary-deep)] bg-[color-mix(in_oklch,var(--color-primary-deep)_8%,transparent)] text-[var(--color-primary-deep)]',
+                                )}
+                                onClick={() =>
+                                  setEditing({ key: entry.key, locale, value: value ?? '' })
+                                }
+                                eventProps={{ key: entry.key, locale, model: modelLabel }}
+                              >
+                                <span className="block max-w-[260px] truncate">
+                                  {value ?? 'Falta traducción'}
                                 </span>
-                                <div className="h-1.5 flex-1 overflow-hidden rounded bg-[var(--color-surface-muted)]">
-                                  <div
-                                    className="h-full rounded"
-                                    style={{
-                                      width: `${pct}%`,
-                                      background: 'var(--color-primary)',
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))}
+                              </Button>
+                            </td>
+                          );
+                        })}
+
+                        {localeMode === 'all' && (
+                          <td className="px-3 py-2 align-top">
+                            <div className="flex flex-col gap-1">
+                              {activeLocales.map((locale) => {
+                                const pct = coverageByLocale[locale] ?? 0;
+                                return (
+                                  <div key={locale} className="flex items-center gap-2">
+                                    <span className="w-8 font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]">
+                                      {locale}
+                                    </span>
+                                    <div className="h-1.5 flex-1 overflow-hidden rounded bg-[var(--color-surface-muted)]">
+                                      <div
+                                        className="h-full rounded"
+                                        style={{
+                                          width: `${pct}%`,
+                                          background: 'var(--color-primary)',
+                                        }}
+                                      />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    </Fragment>
+                  );
+                })}
 
                 {filteredEntries.length === 0 && (
                   <tr>

@@ -8,10 +8,12 @@ import {
 } from '@/features/admin/api/contracts/product-config.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { SUPPORTED_LOCALES } from '@/lib/i18n/locales';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
-const FALLBACK_SUPPORTED_LOCALES = ['es', 'en', 'fr', 'it', 'pt', 'de'] as const;
+// SSoT de locales = apps/app/lib/i18n/locales.ts (7 idiomas, incluye `ca`).
+const FALLBACK_SUPPORTED_LOCALES = SUPPORTED_LOCALES;
 
 export default function AdminI18nPage() {
   useRequirePermission('i18n.read');
