@@ -35,6 +35,7 @@ export const ADMIN_ROUTES = {
   security: r('/admin/security'),
   featureFlags: r('/admin/feature-flags'),
   dictionaries: r('/admin/dictionaries'),
+  catalogos: r('/admin/catalogos'),
   siku: r('/admin/siku'),
   themes: r('/admin/themes'),
   i18n: r('/admin/i18n'),
