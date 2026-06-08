@@ -167,7 +167,11 @@ The backend host serializes camelCase by default. Frontend contracts may demand 
    - **¿Es de backoffice/admin?** → `backend/src/Apps/BackofficeApi/` (Endpoints/MockEndpoints.cs).
    - El mock se estructura siguiendo `backend/docs/skills/transport-mock-endpoints/SKILL.md`, con la **misma forma** (ruta + shape) que el contrato Zod del frontend. Así el backend **sirve datos mock sin tocar la BD** hasta que el módulo real + la conexión a PostgreSQL estén listos; cuando lo estén, se sustituye el mock por la implementación real sin cambiar el contrato.
    - Tres casos: real ya existe → apuntar el contrato; cercano existe → mock transport-only que case la forma FE; nada → crear el mock transport-only ahora, implementación real después.
-   - ⚠️ **Quién escribe el C#**: histórico = Pedro (FE no edita `backend/`). Si esta regla implica que el FE deje el stub mock estructurado en esos hosts, confirmar el alcance con Carles antes de escribir en `backend/` (ver memoria `feedback_backend_endpoints_structured`). El stub mock NO es lógica de negocio real (eso siempre es de Pedro).
+   - **Workflow acordado (Carles + Pedro)** para dejar el stub en `backend/` sin pisar a Pedro:
+     1. Crear rama en **backend** nombrada por la Necesidad que pide el endpoint: **`TV-NNN_MOCK_FRONTEND`** (nunca a `main`/`beta`).
+     2. Añadir el stub transport-mock (solo forma/respuesta, **cero lógica de negocio**) en el host correcto (`AppApi`/`BackofficeApi`).
+     3. **Comentar en el Jira de la Necesidad**: endpoint listo en frontend + apuntado/mockeado en backend (rama `TV-NNN_MOCK_FRONTEND`).
+     4. **Asignar la Necesidad a Pedro** al terminar (implementación real + merge backend = Pedro).
 4. Once the backend mock is up, flip `NEXT_PUBLIC_MOCK_API=false` and verify the contract parses the live response.
 
 Never duplicate business logic on the frontend that belongs in the backend. The Zod schema is a transport contract, not a domain model.
