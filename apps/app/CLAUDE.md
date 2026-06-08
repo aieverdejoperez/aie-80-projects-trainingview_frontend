@@ -172,6 +172,7 @@ The backend host serializes camelCase by default. Frontend contracts may demand 
      2. Añadir el stub transport-mock (solo forma/respuesta, **cero lógica de negocio**) en el host correcto (`AppApi`/`BackofficeApi`).
      3. **Comentar en el Jira de la Necesidad**: endpoint listo en frontend + apuntado/mockeado en backend (rama `TV-NNN_MOCK_FRONTEND`).
      4. **Asignar la Necesidad a Pedro** al terminar (implementación real + merge backend = Pedro).
+     - ⛔ **La rama `TV-NNN_MOCK_FRONTEND` NO se mergea NUNCA. Se deja ABIERTA.** Es solo el portador del stub mock para que Pedro lo tome como referencia en la implementación real; nadie del FE la mergea a `main`/`beta` del backend.
 4. Once the backend mock is up, flip `NEXT_PUBLIC_MOCK_API=false` and verify the contract parses the live response.
 
 Never duplicate business logic on the frontend that belongs in the backend. The Zod schema is a transport contract, not a domain model.
