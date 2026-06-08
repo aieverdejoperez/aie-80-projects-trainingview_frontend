@@ -14,10 +14,9 @@ import { useRouter } from 'next/navigation';
 
 interface AdminTopHeaderProps {
   pageTitle?: string;
-  crumb?: string;
 }
 
-export function AdminTopHeader({ pageTitle, crumb }: AdminTopHeaderProps) {
+export function AdminTopHeader({ pageTitle }: AdminTopHeaderProps) {
   const router = useRouter();
   const user = useAdminSessionStore((s) => s.user);
   const twoFactorVerified = useAdminSessionStore((s) => s.twoFactorVerified);
@@ -45,13 +44,8 @@ export function AdminTopHeader({ pageTitle, crumb }: AdminTopHeaderProps) {
       className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5"
       data-component-id="CMP-R025-NAV-TopHeader"
     >
-      {/* Title + crumb */}
+      {/* Title */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {crumb && (
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
-            {crumb}
-          </span>
-        )}
         {pageTitle && (
           <h1 className="truncate text-[15.5px] font-semibold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
             {pageTitle}

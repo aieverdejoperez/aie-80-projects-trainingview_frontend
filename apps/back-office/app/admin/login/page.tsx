@@ -80,7 +80,7 @@ export default function AdminLoginPage() {
             Solo personal autorizado. 2FA obligatorio. Toda acción queda registrada en audit log.
           </p>
           <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
-            R025 · executive-grade access
+            executive-grade access
           </span>
         </div>
       </aside>

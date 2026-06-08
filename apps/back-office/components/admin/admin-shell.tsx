@@ -12,17 +12,16 @@ import { AdminTopHeader } from './admin-top-header';
 
 // CMP-R025-NAV-AdminShell — orquesta Sidebar + TopHeader + main content.
 // Usa los tokens canónicos (lima) del theme.css global; NO aplica tema navy.
-// Hidrata session + permission stores. pageTitle/crumb se DERIVAN de la ruta
-// activa (nav-config) cuando no se pasan por prop, para que las páginas no
-// tengan que declararlos. Detalle ADRs: admin-001/002/003 + R025_BACKOFFICE_SPEC.md §6.
+// Hidrata session + permission stores. pageTitle se DERIVA de la ruta
+// activa (nav-config) cuando no se pasa por prop, para que las páginas no
+// tengan que declararlo. Detalle ADRs: admin-001/002/003 + R025_BACKOFFICE_SPEC.md §6.
 
 interface AdminShellProps {
   children: ReactNode;
   pageTitle?: string;
-  crumb?: string;
 }
 
-export function AdminShell({ children, pageTitle, crumb }: AdminShellProps) {
+export function AdminShell({ children, pageTitle }: AdminShellProps) {
   const hydrate = useAdminSessionStore((s) => s.hydrate);
   const user = useAdminSessionStore((s) => s.user);
   const isHydrated = useAdminSessionStore((s) => s.isHydrated);
@@ -30,10 +29,11 @@ export function AdminShell({ children, pageTitle, crumb }: AdminShellProps) {
   const hydrateImpersonate = useImpersonateStore((s) => s.hydrate);
   const pathname = usePathname();
 
-  // Derivar título + crumb del item de nav activo si no se pasan por prop.
-  const derived = useMemo(() => deriveFromPath(pathname), [pathname]);
-  const resolvedTitle = pageTitle ?? derived.title;
-  const resolvedCrumb = crumb ?? derived.crumb;
+  // Derivar título del item de nav activo si no se pasa por prop.
+  const resolvedTitle = useMemo(
+    () => pageTitle ?? deriveTitleFromPath(pathname),
+    [pageTitle, pathname],
+  );
 
   // Hidratar sesión + impersonate desde cookies.
   useEffect(() => {
@@ -73,23 +73,23 @@ export function AdminShell({ children, pageTitle, crumb }: AdminShellProps) {
       <AdminSidebarNav />
       <main id="main" className="flex min-w-0 flex-1 flex-col">
         <AdminImpersonateBanner />
-        <AdminTopHeader pageTitle={resolvedTitle} crumb={resolvedCrumb} />
+        <AdminTopHeader pageTitle={resolvedTitle} />
         <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
       </main>
     </div>
   );
 }
 
-/** Deriva título (label del item activo) + crumb (frame) desde la ruta. */
-function deriveFromPath(pathname: string): { title?: string; crumb?: string } {
+/** Deriva el título (label del item activo) desde la ruta. */
+function deriveTitleFromPath(pathname: string): string | undefined {
   for (const sec of ADMIN_NAV) {
     for (const it of sec.items) {
       if (pathname === it.route || pathname.startsWith(`${it.route}/`)) {
-        return { title: it.label, crumb: it.frame };
+        return it.label;
       }
     }
   }
-  return {};
+  return undefined;
 }
 
 function slug(s: string): string {

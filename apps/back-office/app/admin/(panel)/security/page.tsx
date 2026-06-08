@@ -195,8 +195,8 @@ function AuditPlaceholder() {
           className="font-mono text-[color:var(--color-primary)] underline-offset-2 hover:underline"
         >
           /admin/audit
-        </a>{' '}
-        (R025.C05). Esta tab existe en el panel para descubribilidad pero re-usa la misma vista.
+        </a>
+        . Esta tab existe en el panel para descubribilidad pero re-usa la misma vista.
       </p>
     </SectionPanel>
   );

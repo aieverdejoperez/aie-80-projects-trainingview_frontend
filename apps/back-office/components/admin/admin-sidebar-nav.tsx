@@ -63,7 +63,7 @@ export function AdminSidebarNav() {
       </nav>
 
       <div className="mt-2 border-t border-[color:var(--color-border)] pt-2.5 px-1 text-[11px] text-[color:var(--color-text-faint)]">
-        R025 · 19 frames · {process.env.NODE_ENV === 'production' ? 'prod' : 'dev'}
+        {process.env.NODE_ENV === 'production' ? 'prod' : 'dev'}
       </div>
     </aside>
   );
@@ -142,11 +142,6 @@ function NavItem({ item, active }: { item: AdminNavLeaf; active: boolean }) {
       >
         {item.label}
       </span>
-      {item.frame && (
-        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-faint)]">
-          {item.frame}
-        </span>
-      )}
     </Link>
   );
 }
