@@ -6,6 +6,8 @@
 // ── Pages ────────────────────────────────────────────────────────────
 export { LoginPage } from './pages/login-page';
 export { MagicLinkPage } from './pages/magic-link-page';
+export { MagicLinkVerifyPage } from './pages/magic-link-verify-page';
+export type { MagicLinkVerifyPageProps } from './pages/magic-link-verify-page';
 export { RecoveryRequestPage } from './pages/recovery-request-page';
 export { RecoveryVerifyPage } from './pages/recovery-verify-page';
 export type { RecoveryVerifyPageProps } from './pages/recovery-verify-page';
@@ -26,6 +28,14 @@ export type { LoginViewProps, SsoProvider } from './components/login-view';
 export { MagicLinkContainer } from './components/magic-link-container';
 export { MagicLinkView } from './components/magic-link-view';
 export type { MagicLinkViewProps } from './components/magic-link-view';
+
+export { MagicLinkVerifyContainer } from './components/magic-link-verify-container';
+export type { MagicLinkVerifyContainerProps } from './components/magic-link-verify-container';
+export { MagicLinkVerifyView } from './components/magic-link-verify-view';
+export type {
+  MagicLinkVerifyViewProps,
+  MagicLinkVerifyPhase,
+} from './components/magic-link-verify-view-props';
 
 export { RecoveryRequestContainer } from './components/recovery-request-container';
 export { RecoveryRequestView } from './components/recovery-request-view';

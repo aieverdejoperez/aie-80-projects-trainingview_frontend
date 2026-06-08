@@ -65,6 +65,10 @@ export const Events = {
     category: 'analytics',
     description: 'User clicked resend on the magic-link sent screen.',
   },
+  'auth.magic_link.verify': {
+    category: 'necessary',
+    description: 'User exchanged a magic-link token for a session (login callback).',
+  },
   'auth.sso.start': {
     category: 'analytics',
     description: 'User initiated an SSO login.',

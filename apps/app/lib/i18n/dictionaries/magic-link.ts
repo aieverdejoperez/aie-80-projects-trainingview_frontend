@@ -43,6 +43,19 @@ export type MagicLinkDict = {
     resend: string;
     prefer_password: string;
   };
+  /** Callback del magic-link: canje del token en /auth/login/magic-link/verify/{token}. */
+  verify: {
+    /** Headline del hero (2 líneas grandes). */
+    hero_headline_a: string;
+    hero_headline_b: string;
+    hero_lead: string;
+    /** Fase verificando: spinner + mensaje "Te estamos identificando…". */
+    verifying_title: string;
+    /** Fase error: título + cuerpo + CTA para pedir un nuevo enlace. */
+    error_title: string;
+    error_body: string;
+    resend_cta: string;
+  };
 };
 
 const es: MagicLinkDict = {
@@ -77,6 +90,16 @@ const es: MagicLinkDict = {
     resend_cooldown: 'Reenviar en {seconds}s',
     resend: 'Reenviar enlace',
     prefer_password: 'Prefiero mi contraseña',
+  },
+  verify: {
+    hero_headline_a: 'CASI',
+    hero_headline_b: 'DENTRO.',
+    hero_lead: 'Estamos validando tu enlace de acceso. Tardará solo un instante.',
+    verifying_title: 'Te estamos identificando…',
+    error_title: 'Enlace no válido o caducado',
+    error_body:
+      'Este enlace de acceso ya no sirve: puede haber caducado o haberse usado antes. Solicita uno nuevo y te enviaremos otro al correo.',
+    resend_cta: 'Solicitar un nuevo enlace',
   },
 };
 
@@ -113,6 +136,16 @@ const en: MagicLinkDict = {
     resend: 'Resend link',
     prefer_password: 'I prefer my password',
   },
+  verify: {
+    hero_headline_a: 'ALMOST',
+    hero_headline_b: 'IN.',
+    hero_lead: 'We are validating your sign-in link. It will only take a moment.',
+    verifying_title: 'Signing you in…',
+    error_title: 'Invalid or expired link',
+    error_body:
+      'This sign-in link no longer works: it may have expired or already been used. Request a new one and we will email you another.',
+    resend_cta: 'Request a new link',
+  },
 };
 
 const ca: MagicLinkDict = {
@@ -147,6 +180,16 @@ const ca: MagicLinkDict = {
     resend_cooldown: 'Reenvia en {seconds}s',
     resend: "Reenvia l'enllaç",
     prefer_password: 'Prefereixo la meva contrasenya',
+  },
+  verify: {
+    hero_headline_a: 'GAIREBÉ',
+    hero_headline_b: 'A DINS.',
+    hero_lead: "Estem validant el teu enllaç d'accés. Només trigarà un instant.",
+    verifying_title: "T'estem identificant…",
+    error_title: 'Enllaç no vàlid o caducat',
+    error_body:
+      "Aquest enllaç d'accés ja no funciona: pot haver caducat o haver-se utilitzat abans. Sol·licita'n un de nou i te n'enviarem un altre al correu.",
+    resend_cta: 'Sol·licita un nou enllaç',
   },
 };
 
@@ -183,6 +226,16 @@ const fr: MagicLinkDict = {
     resend_cooldown: 'Renvoyer dans {seconds}s',
     resend: 'Renvoyer le lien',
     prefer_password: 'Je préfère mon mot de passe',
+  },
+  verify: {
+    hero_headline_a: 'PRESQUE',
+    hero_headline_b: 'CONNECTÉ.',
+    hero_lead: 'Nous validons votre lien de connexion. Cela ne prendra qu’un instant.',
+    verifying_title: 'Nous vous identifions…',
+    error_title: 'Lien invalide ou expiré',
+    error_body:
+      'Ce lien de connexion ne fonctionne plus : il a peut-être expiré ou déjà été utilisé. Demandez-en un nouveau et nous vous en enverrons un autre par e-mail.',
+    resend_cta: 'Demander un nouveau lien',
   },
 };
 
@@ -221,6 +274,16 @@ const de: MagicLinkDict = {
     resend: 'Link erneut senden',
     prefer_password: 'Ich bevorzuge mein Passwort',
   },
+  verify: {
+    hero_headline_a: 'FAST',
+    hero_headline_b: 'DRIN.',
+    hero_lead: 'Wir überprüfen deinen Anmeldelink. Es dauert nur einen Moment.',
+    verifying_title: 'Wir melden dich an…',
+    error_title: 'Ungültiger oder abgelaufener Link',
+    error_body:
+      'Dieser Anmeldelink funktioniert nicht mehr: Er ist möglicherweise abgelaufen oder wurde bereits verwendet. Fordere einen neuen an und wir senden dir per E-Mail einen weiteren.',
+    resend_cta: 'Neuen Link anfordern',
+  },
 };
 
 const it: MagicLinkDict = {
@@ -256,6 +319,16 @@ const it: MagicLinkDict = {
     resend: 'Reinvia link',
     prefer_password: 'Preferisco la mia password',
   },
+  verify: {
+    hero_headline_a: 'QUASI',
+    hero_headline_b: 'DENTRO.',
+    hero_lead: 'Stiamo convalidando il tuo link di accesso. Ci vorrà solo un istante.',
+    verifying_title: 'Ti stiamo identificando…',
+    error_title: 'Link non valido o scaduto',
+    error_body:
+      'Questo link di accesso non funziona più: potrebbe essere scaduto o già stato usato. Richiedine uno nuovo e te ne invieremo un altro via email.',
+    resend_cta: 'Richiedi un nuovo link',
+  },
 };
 
 const pt: MagicLinkDict = {
@@ -290,6 +363,16 @@ const pt: MagicLinkDict = {
     resend_cooldown: 'Reenviar em {seconds}s',
     resend: 'Reenviar link',
     prefer_password: 'Prefiro a minha palavra-passe',
+  },
+  verify: {
+    hero_headline_a: 'QUASE',
+    hero_headline_b: 'DENTRO.',
+    hero_lead: 'Estamos a validar o teu link de acesso. Só vai demorar um instante.',
+    verifying_title: 'A identificar-te…',
+    error_title: 'Link inválido ou expirado',
+    error_body:
+      'Este link de acesso já não funciona: pode ter expirado ou já ter sido usado. Solicita um novo e enviar-te-emos outro por email.',
+    resend_cta: 'Solicitar um novo link',
   },
 };
 

@@ -9,6 +9,7 @@ export * from './login.contract';
 export * from './logout.contract';
 export * from './current-user.contract';
 export * from './magic-link.contract';
+export * from './magic-verify.contract';
 export * from './sso.contract';
 export * from './register.contract';
 export * from './validate-promo.contract';

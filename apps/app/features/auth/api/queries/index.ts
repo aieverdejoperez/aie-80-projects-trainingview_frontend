@@ -8,6 +8,8 @@ export { useLoginMutation } from './use-login-mutation';
 export type { UseLoginMutationOptions } from './use-login-mutation';
 export { useMagicLinkMutation } from './use-magic-link-mutation';
 export type { UseMagicLinkMutationOptions } from './use-magic-link-mutation';
+export { useMagicVerifyMutation } from './use-magic-verify-mutation';
+export type { UseMagicVerifyMutationOptions } from './use-magic-verify-mutation';
 export { useRecoveryRequestMutation } from './use-recovery-request-mutation';
 export type { UseRecoveryRequestMutationOptions } from './use-recovery-request-mutation';
 export { useVerifyResetTokenQuery, resetTokenQueryKey } from './use-verify-reset-token-query';
