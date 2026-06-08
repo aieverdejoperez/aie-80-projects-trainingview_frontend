@@ -12,6 +12,8 @@ export interface AdminNavLeaf {
   icon: IconName;
   /** Permiso necesario para mostrar el link. Si null → siempre visible para admins. */
   requires?: AdminPermission | null;
+  /** Tag opcional de rastreo / auditoría UI. */
+  frame?: string;
 }
 
 export interface AdminNavSection {
@@ -99,6 +101,14 @@ export const ADMIN_NAV: AdminNavSection[] = [
         icon: 'bookopen',
         requires: 'dictionaries.read',
         frame: 'TV-447',
+      },
+      {
+        id: 'exercises',
+        label: 'Ejercicios',
+        route: ADMIN_ROUTES.exercises(),
+        icon: 'library',
+        requires: 'dictionaries.read',
+        frame: 'R25.C21',
       },
       {
         id: 'disciplines',

@@ -36,6 +36,7 @@ export const ADMIN_ROUTES = {
   featureFlags: r('/admin/feature-flags'),
   dictionaries: r('/admin/dictionaries'),
   sports: r('/admin/sports'),
+  exercises: r('/admin/exercises'),
   disciplines: r('/admin/disciplines'),
   siku: r('/admin/siku'),
   themes: r('/admin/themes'),
