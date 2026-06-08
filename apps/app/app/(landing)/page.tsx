@@ -8,7 +8,6 @@ import { Hero } from '@/components/landing/hero';
 import { HowItWorks } from '@/components/landing/how-it-works';
 import { LogoutToast } from '@/components/landing/logout-toast';
 import { PricingSection } from '@/components/landing/pricing-section';
-import { SocialProof } from '@/components/landing/social-proof';
 import { SportsStrip } from '@/components/landing/sports-strip';
 import { Stats } from '@/components/landing/stats';
 import { Testimonials } from '@/components/landing/testimonials';
@@ -20,9 +19,9 @@ export const metadata = {
 };
 
 // PAGE-R001.C001-home-default — public landing.
-// Alineada al diseño Figma "Landing (Moderna)" (node 11117:311). Orden de secciones:
-// TopBar · Hero · Stats · Deportes · Cómo funciona · Integraciones · Features · Retos ·
-// Pricing · Roles · Testimonios · CTA · Footer.
+// Implementa fielmente el diseño Figma "Landing (Moderna)" (node 11117:311). Orden:
+// TopBar · Hero · Stats · Deportes · Cómo funciona · Features · Retos · Pricing ·
+// Roles · Testimonios · CTA · Footer. (Integraciones viven en el Hero, no como tira.)
 export default function LandingPage() {
   return (
     <div data-page-id="PAGE-R001.C001-home-default" data-figma-frame="R001.C001">
@@ -33,7 +32,6 @@ export default function LandingPage() {
       <Stats />
       <SportsStrip />
       <HowItWorks />
-      <SocialProof />
       <Features />
       <Challenges />
       <PricingSection />

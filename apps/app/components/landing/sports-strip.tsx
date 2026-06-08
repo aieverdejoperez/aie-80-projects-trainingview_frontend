@@ -1,45 +1,75 @@
-// CMP-R001.C001-LND-SportsStrip — réplica fiel del Figma 8454:6 / 8458:137 Sports.
-// h=280 · bg-[var(--color-surface)] · py-72 px-80 · gap-32.
-// H2 28px bold navy centered + 8 cards 140×72 (bg #fbfbf9 border #e5e5e5 rounded-12, gap 24): emoji 24px + name 12px semibold navy.
+// CMP-R001.C001-LND-SportsStrip — réplica fiel del Figma 13724:6174 (Sec-Deportes).
+// Banda-card (1184×188) sobre fondo de superficie: a la izquierda intro (title 2 líneas
+// 28px bold navy + sub 15px muted), a la derecha tira de 8 tiles cuadradas (84×84):
+// icono de línea 28px + nombre 12px semibold navy. Responsive: en móvil la card apila
+// intro arriba y los tiles en grid auto-fit; en lg+ intro | tiles en fila.
 
-const SPORTS = [
-  { emoji: '🏊', name: 'Natación' },
-  { emoji: '🚴', name: 'Ciclismo' },
-  { emoji: '🏃', name: 'Running' },
-  { emoji: '🏆', name: 'Triatlón' },
-  { emoji: '🛶', name: 'Piragüismo' },
-  { emoji: '🥾', name: 'Trail' },
-  { emoji: '⛰️', name: 'Senderismo' },
-  { emoji: '💪', name: 'Fuerza' },
+import {
+  Activity,
+  Bike,
+  Dumbbell,
+  Flower2,
+  Footprints,
+  type LucideIcon,
+  Mountain,
+  Snowflake,
+  Waves,
+} from 'lucide-react';
+
+const SPORTS: ReadonlyArray<{ icon: LucideIcon; name: string }> = [
+  { icon: Footprints, name: 'Running' },
+  { icon: Bike, name: 'Ciclismo' },
+  { icon: Waves, name: 'Natación' },
+  { icon: Dumbbell, name: 'Fuerza' },
+  { icon: Mountain, name: 'Trail' },
+  { icon: Flower2, name: 'Yoga' },
+  { icon: Activity, name: 'CrossFit' },
+  { icon: Snowflake, name: 'Esquí' },
 ];
 
 export function SportsStrip() {
   return (
     <section
-      className="flex min-h-[280px] flex-col items-center gap-8 bg-[var(--color-surface)] px-6 py-[72px] md:px-12 lg:px-20"
+      className="flex flex-col items-center bg-[var(--color-surface)] px-6 py-8 md:px-12 lg:px-20"
       id="deportes"
       data-component-id="CMP-R001.C001-LND-SportsStrip"
-      data-figma-node="8458:137"
+      data-figma-node="13724:6174"
       aria-label="Deportes soportados"
     >
-      <h2 className="w-full max-w-[1280px] text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
-        8 deportes soportados al lanzamiento
-      </h2>
-      <ul className="flex w-full max-w-[1280px] flex-wrap items-center justify-center gap-6">
-        {SPORTS.map((s) => (
-          <li
-            key={s.name}
-            className="flex h-[72px] w-[140px] flex-col items-center gap-1.5 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg)] pt-3"
-          >
-            <span className="text-2xl" aria-hidden="true">
-              {s.emoji}
-            </span>
-            <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
-              {s.name}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <div className="flex w-full max-w-[1280px] flex-col items-start gap-8 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-bg)] p-8 md:p-12 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+        <div className="flex w-full max-w-[300px] flex-col gap-3">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[color:var(--color-text-strong)]">
+            8 disciplinas,
+            <br />
+            un mismo lenguaje
+          </h2>
+          <p className="text-md leading-normal text-[var(--color-text-muted)]">
+            Iconografía y métricas consistentes para cada deporte.
+          </p>
+        </div>
+
+        <ul className="flex flex-wrap items-center justify-center gap-2.5 lg:flex-nowrap">
+          {SPORTS.map((sport) => {
+            const SportIcon = sport.icon;
+            return (
+              <li
+                key={sport.name}
+                className="flex h-[84px] w-[84px] shrink-0 flex-col items-center justify-center gap-2.5 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]"
+              >
+                <SportIcon
+                  size={28}
+                  strokeWidth={1.75}
+                  className="text-[color:var(--color-text-strong)]"
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
+                  {sport.name}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
