@@ -23,7 +23,6 @@
     "auth.signUp.welcome": "/auth/sign-up/welcome",
     "auth.signUp.sso": "/auth/sign-up/sso",
     "auth.recovery": "/auth/recovery",
-    "auth.recovery.confirm": "/auth/recovery/confirm",
     "app.home": "/home",
     "app.feed": "/feed",
     "app.messages": "/messages",
@@ -103,13 +102,6 @@
       "path": "/auth/sign-up/verify",
       "consumers": [
         "email-verify"
-      ]
-    },
-    {
-      "key": "auth.recovery.confirm",
-      "path": "/auth/recovery/confirm",
-      "consumers": [
-        "email-recovery"
       ]
     }
   ],

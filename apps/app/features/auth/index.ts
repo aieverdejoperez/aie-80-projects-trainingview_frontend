@@ -7,7 +7,6 @@
 export { LoginPage } from './pages/login-page';
 export { MagicLinkPage } from './pages/magic-link-page';
 export { RecoveryRequestPage } from './pages/recovery-request-page';
-export { RecoveryConfirmPage } from './pages/recovery-confirm-page';
 export { RecoveryVerifyPage } from './pages/recovery-verify-page';
 export type { RecoveryVerifyPageProps } from './pages/recovery-verify-page';
 export { TwoFaPage } from './pages/two-fa-page';
@@ -31,10 +30,6 @@ export type { MagicLinkViewProps } from './components/magic-link-view';
 export { RecoveryRequestContainer } from './components/recovery-request-container';
 export { RecoveryRequestView } from './components/recovery-request-view';
 export type { RecoveryRequestViewProps } from './components/recovery-request-view';
-
-export { RecoveryConfirmContainer } from './components/recovery-confirm-container';
-export { RecoveryConfirmView } from './components/recovery-confirm-view';
-export type { RecoveryConfirmViewProps } from './components/recovery-confirm-view';
 
 export { RecoveryVerifyContainer } from './components/recovery-verify-container';
 export type { RecoveryVerifyContainerProps } from './components/recovery-verify-container';

@@ -11,6 +11,7 @@ function makeProps(overrides: Partial<RecoveryRequestViewProps> = {}): RecoveryR
   return {
     email: '',
     loading: false,
+    sent: false,
     onEmailChange: vi.fn(),
     onSubmit: vi.fn(),
     ...overrides,
@@ -21,7 +22,9 @@ describe('RecoveryRequestView', () => {
   it('renderiza campo email + botón', () => {
     renderWithProviders(<RecoveryRequestView {...makeProps()} />);
     expect(screen.getByLabelText(/^Email/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Enviar contraseña temporal/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Enviar enlace de recuperación/i }),
+    ).toBeInTheDocument();
   });
 
   it('llama onEmailChange al teclear', async () => {
@@ -36,7 +39,7 @@ describe('RecoveryRequestView', () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     renderWithProviders(<RecoveryRequestView {...makeProps({ email: 'a@b.com', onSubmit })} />);
-    await user.click(screen.getByRole('button', { name: /Enviar contraseña temporal/i }));
+    await user.click(screen.getByRole('button', { name: /Enviar enlace de recuperación/i }));
     expect(onSubmit).toHaveBeenCalled();
   });
 
@@ -52,9 +55,18 @@ describe('RecoveryRequestView', () => {
 
   it('marca loading=true en el botón', () => {
     renderWithProviders(<RecoveryRequestView {...makeProps({ loading: true })} />);
-    expect(screen.getByRole('button', { name: /Enviar contraseña temporal/i })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Enviar enlace de recuperación/i })).toHaveAttribute(
       'aria-busy',
       'true',
     );
+  });
+
+  it('en estado enviado muestra la confirmación anti-enum y oculta el formulario', () => {
+    renderWithProviders(<RecoveryRequestView {...makeProps({ sent: true })} />);
+    expect(screen.getByText(/Revisa tu correo/i)).toBeInTheDocument();
+    expect(screen.getByText(/Si existe una cuenta con ese correo/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Enviar enlace de recuperación/i }),
+    ).not.toBeInTheDocument();
   });
 });

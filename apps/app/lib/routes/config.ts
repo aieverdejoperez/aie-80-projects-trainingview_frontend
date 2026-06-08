@@ -165,17 +165,6 @@ export const routesConfig = {
           path: 'recovery',
           analytics: 'auth.recovery.view',
           meta: { figmaFrame: 'PAGE-R01.C16-recovery-request' },
-          children: {
-            confirm: {
-              path: 'confirm',
-              query: { token: 'string?', email: 'string?' },
-              analytics: 'auth.recovery.confirm.view',
-              meta: {
-                figmaFrame: 'PAGE-R01.C17-recovery-confirm',
-                backendConsumers: ['email-recovery'],
-              },
-            },
-          },
         },
         // NOTA: `/logout` NO se declara aquí. Es una infra route (route handler en
         // app/logout/route.ts) que limpia cookies server-side y redirige a la

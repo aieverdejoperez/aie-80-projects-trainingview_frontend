@@ -10,8 +10,6 @@ export { useMagicLinkMutation } from './use-magic-link-mutation';
 export type { UseMagicLinkMutationOptions } from './use-magic-link-mutation';
 export { useRecoveryRequestMutation } from './use-recovery-request-mutation';
 export type { UseRecoveryRequestMutationOptions } from './use-recovery-request-mutation';
-export { useRecoveryConfirmMutation } from './use-recovery-confirm-mutation';
-export type { UseRecoveryConfirmMutationOptions } from './use-recovery-confirm-mutation';
 export { useVerifyResetTokenQuery, resetTokenQueryKey } from './use-verify-reset-token-query';
 export type { UseVerifyResetTokenQueryOptions } from './use-verify-reset-token-query';
 export { useResetPasswordWithTokenMutation } from './use-reset-password-with-token-mutation';

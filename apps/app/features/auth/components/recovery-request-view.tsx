@@ -21,6 +21,8 @@ export interface RecoveryRequestViewProps {
   emailError?: string;
   serverError?: string;
   loading: boolean;
+  /** Si true, la solicitud ya se envió: se muestra la confirmación anti-enum. */
+  sent: boolean;
   onEmailChange: (value: string) => void;
   onSubmit: () => void;
 }
@@ -66,7 +68,7 @@ const labelUppercaseClassName = [
 ].join(' ');
 
 export function RecoveryRequestView(props: RecoveryRequestViewProps) {
-  const { email, emailError, serverError, loading, onEmailChange, onSubmit } = props;
+  const { email, emailError, serverError, loading, sent, onEmailChange, onSubmit } = props;
   const t = useDict(RECOVERY_DICTIONARIES);
 
   return (
@@ -111,88 +113,118 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
           className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
           data-component-id="CMP-R01.C16-AUTH-RecoveryRequestCard"
         >
-          <header className="flex flex-col gap-[var(--space-title-gap)]">
-            <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-              {t.request.title}
-            </h1>
-            <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-              {t.request.subtitle}
-            </p>
-          </header>
-
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              onSubmit();
-            }}
-            className="flex flex-col gap-[var(--space-form-stack)]"
-            noValidate
-            aria-busy={loading || undefined}
-          >
-            {serverError && (
-              <Alert tone="danger" title={t.request.server_error_title}>
-                {serverError}
-              </Alert>
-            )}
-
-            <div className="flex flex-col gap-[var(--space-input-stack)]">
-              <Label htmlFor="recovery-email" className={labelUppercaseClassName}>
-                {t.request.email_label}
-              </Label>
-              <Input
-                id="recovery-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => onEmailChange(event.target.value)}
-                invalid={Boolean(emailError)}
-                className={`${inputClassName} ${emailError ? inputErrorClassName : ''}`.trim()}
-                aria-describedby={emailError ? 'recovery-email-error' : 'recovery-email-hint'}
-              />
-              {emailError ? (
-                <span
-                  id="recovery-email-error"
-                  role="alert"
-                  className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-danger-strong)]"
-                >
-                  {emailError}
-                </span>
-              ) : (
-                <span
-                  id="recovery-email-hint"
-                  className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]"
-                >
-                  {t.request.email_hint}
-                </span>
-              )}
-            </div>
-
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              fullWidth
-              eventId="auth.password.recovery"
-              loading={loading}
-              className={buttonPrimaryClassName}
+          {sent ? (
+            <div
+              className="flex flex-col gap-[var(--space-form-stack)]"
+              data-component-id="CMP-R01.C16-AUTH-RecoveryRequestSent"
             >
-              {t.request.submit}
-            </Button>
+              <header className="flex flex-col gap-[var(--space-title-gap)]">
+                <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
+                  {t.request.sent_title}
+                </h1>
+                <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
+                  {t.request.sent_body}
+                </p>
+              </header>
 
-            <Text
-              as="p"
-              className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
-            >
-              <Link
-                href={ROUTES.auth.login()}
-                className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
+              <Text
+                as="p"
+                className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
               >
-                {t.request.back_to_login}
-              </Link>
-            </Text>
-          </form>
+                <Link
+                  href={ROUTES.auth.login()}
+                  className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
+                >
+                  {t.request.back_to_login}
+                </Link>
+              </Text>
+            </div>
+          ) : (
+            <>
+              <header className="flex flex-col gap-[var(--space-title-gap)]">
+                <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
+                  {t.request.title}
+                </h1>
+                <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
+                  {t.request.subtitle}
+                </p>
+              </header>
+
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  onSubmit();
+                }}
+                className="flex flex-col gap-[var(--space-form-stack)]"
+                noValidate
+                aria-busy={loading || undefined}
+              >
+                {serverError && (
+                  <Alert tone="danger" title={t.request.server_error_title}>
+                    {serverError}
+                  </Alert>
+                )}
+
+                <div className="flex flex-col gap-[var(--space-input-stack)]">
+                  <Label htmlFor="recovery-email" className={labelUppercaseClassName}>
+                    {t.request.email_label}
+                  </Label>
+                  <Input
+                    id="recovery-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(event) => onEmailChange(event.target.value)}
+                    invalid={Boolean(emailError)}
+                    className={`${inputClassName} ${emailError ? inputErrorClassName : ''}`.trim()}
+                    aria-describedby={emailError ? 'recovery-email-error' : 'recovery-email-hint'}
+                  />
+                  {emailError ? (
+                    <span
+                      id="recovery-email-error"
+                      role="alert"
+                      className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-danger-strong)]"
+                    >
+                      {emailError}
+                    </span>
+                  ) : (
+                    <span
+                      id="recovery-email-hint"
+                      className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]"
+                    >
+                      {t.request.email_hint}
+                    </span>
+                  )}
+                </div>
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  eventId="auth.password.recovery"
+                  loading={loading}
+                  className={buttonPrimaryClassName}
+                >
+                  {t.request.submit}
+                </Button>
+
+                <Text
+                  as="p"
+                  className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
+                >
+                  <Link
+                    href={ROUTES.auth.login()}
+                    className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
+                  >
+                    {t.request.back_to_login}
+                  </Link>
+                </Text>
+              </form>
+            </>
+          )}
         </div>
       </section>
     </div>

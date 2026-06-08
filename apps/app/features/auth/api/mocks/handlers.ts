@@ -309,22 +309,6 @@ export const authHandlers = [
   // ─── API-POST-auth-recovery-request ──────────────────────────────────
   http.post(`${API}/auth/forgot-password`, () => HttpResponse.json(recoverySent)),
 
-  // ─── API-POST-auth-recovery-confirm ──────────────────────────────────
-  http.post(`${API}/auth/reset-password`, async ({ request }) => {
-    const body = (await request.json()) as {
-      email?: string;
-      temporary_password?: string;
-      new_password?: string;
-    };
-    if (!body?.email || !body?.temporary_password || !body?.new_password) {
-      return HttpResponse.json({ error: 'invalid_recovery_secret' }, { status: 400 });
-    }
-    if (body.temporary_password.startsWith('expired')) {
-      return HttpResponse.json({ error: 'invalid_recovery_secret' }, { status: 400 });
-    }
-    return HttpResponse.json({ success: true });
-  }),
-
   // ─── API-POST-auth-2fa-verify ────────────────────────────────────────
   http.post(`${API}/auth/2fa/verify`, async ({ request }) => {
     const body = (await request.json()) as { code?: string };
