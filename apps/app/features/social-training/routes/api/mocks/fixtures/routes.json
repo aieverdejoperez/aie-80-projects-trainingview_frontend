@@ -1,0 +1,50 @@
+{
+  "routes": [
+    {
+      "id": "rte-collserola-loop",
+      "name": "Vuelta a Collserola",
+      "sport": "trail",
+      "distanceM": 21400,
+      "elevationGainM": 780,
+      "surface": "trail",
+      "savedByMe": true,
+      "thumbnailUrl": "https://cdn.trainingview.test/routes/collserola.png"
+    },
+    {
+      "id": "rte-diagonal-mar",
+      "name": "Diagonal hasta el mar",
+      "sport": "running",
+      "distanceM": 8200,
+      "elevationGainM": 35,
+      "surface": "road",
+      "savedByMe": false
+    },
+    {
+      "id": "rte-montseny-grand",
+      "name": "Gran fondo Montseny",
+      "sport": "cycling",
+      "distanceM": 96500,
+      "elevationGainM": 2150,
+      "surface": "mixed",
+      "savedByMe": false,
+      "thumbnailUrl": "https://cdn.trainingview.test/routes/montseny.png"
+    },
+    {
+      "id": "rte-port-swim",
+      "name": "Travesía Port Olímpic",
+      "sport": "swimming",
+      "distanceM": 2000,
+      "elevationGainM": 0,
+      "savedByMe": true
+    },
+    {
+      "id": "rte-carretera-aigues",
+      "name": "Carretera de les Aigües",
+      "sport": "running",
+      "distanceM": 12000,
+      "elevationGainM": 160,
+      "surface": "trail",
+      "savedByMe": false
+    }
+  ]
+}

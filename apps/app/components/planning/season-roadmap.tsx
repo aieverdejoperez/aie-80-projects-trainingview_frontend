@@ -147,10 +147,10 @@ export function SeasonRoadmap() {
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <PanelDragHandle />
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
             <CalendarRange className="h-4 w-4" />
           </span>
-          <h3 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+          <h3 className="text-sm font-semibold text-[color:var(--color-text-strong)]">
             Línea temporal de la temporada
           </h3>
         </div>
@@ -183,7 +183,7 @@ export function SeasonRoadmap() {
             prominente y etiqueta del año embebida. */}
         <div className="flex items-center">
           <span
-            className={`${LABEL_COL} pr-3 text-right text-[10px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]`}
+            className={`${LABEL_COL} pr-3 text-right text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]`}
           >
             Meses
           </span>
@@ -197,8 +197,8 @@ export function SeasonRoadmap() {
                 <span
                   className={
                     marker.isYearStart
-                      ? 'border-l-2 border-[color:var(--color-primary)] pl-1.5 text-[10px] font-bold uppercase tracking-wide text-[color:var(--color-primary)]'
-                      : 'border-l border-[color:var(--color-border)] pl-1.5 text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]'
+                      ? 'border-l-2 border-[color:var(--color-primary)] pl-1.5 text-2xs font-bold uppercase tracking-wide text-[color:var(--color-text-strong)]'
+                      : 'border-l border-[color:var(--color-border)] pl-1.5 text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]'
                   }
                 >
                   {marker.label}
@@ -288,7 +288,7 @@ function Row({
   return (
     <div className="flex items-center">
       <span
-        className={`${LABEL_COL} pr-3 text-right text-[10px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]`}
+        className={`${LABEL_COL} pr-3 text-right text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]`}
       >
         {label}
       </span>
@@ -304,7 +304,7 @@ function Row({
 
 function EmptyHint({ text }: { text: string }) {
   return (
-    <span className="absolute inset-0 flex items-center justify-center px-2 text-[10px] italic text-[color:var(--color-text-faint)]">
+    <span className="absolute inset-0 flex items-center justify-center px-2 text-2xs italic text-[color:var(--color-text-faint)]">
       {text}
     </span>
   );
@@ -347,7 +347,7 @@ function MacroBar({
     <button
       type="button"
       onClick={() => selectMacro(macro.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[24px] cursor-pointer items-center justify-center overflow-hidden rounded-md px-2 text-center text-[11px] font-semibold text-white shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[24px] cursor-pointer items-center justify-center overflow-hidden rounded-md px-2 text-center text-2xs font-semibold text-white shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
         isSelected ? SELECTED_RING : ''
       }`}
       style={{
@@ -397,7 +397,7 @@ function MesoBar({
     <button
       type="button"
       onClick={() => selectMeso(macroId, meso.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[18px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-[10px] font-semibold text-white shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[18px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-2xs font-semibold text-white shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
         isSelected ? SELECTED_RING : ''
       }`}
       style={{
@@ -453,7 +453,7 @@ function MicroBar({
     <button
       type="button"
       onClick={() => selectMicro(macroId, mesoId, isSelected ? null : micro.id)}
-      className={`tv-bar-grow group absolute top-0 h-full min-w-[8px] cursor-pointer overflow-hidden rounded-[2px] shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+      className={`tv-bar-grow group absolute top-0 h-full min-w-[8px] cursor-pointer overflow-hidden rounded-sm shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
         isSelected ? SELECTED_RING : ''
       }`}
       style={{
@@ -487,7 +487,7 @@ function FamilySwatch({ name, macroIdx }: { name: string; macroIdx: number }) {
           style={{ backgroundColor: microPaletteColor(macroIdx, 0, 0) }}
         />
       </div>
-      <span className="text-[10px] font-medium text-[color:var(--color-text-muted)]">{name}</span>
+      <span className="text-2xs font-medium text-[color:var(--color-text-muted)]">{name}</span>
     </div>
   );
 }

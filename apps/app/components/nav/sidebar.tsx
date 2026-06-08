@@ -13,6 +13,7 @@ import {
 } from '@/lib/nav/config';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
+import { BrandLockup, BrandLogo } from '@/shared/ui';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -106,7 +107,7 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
         aria-label={collapsed ? 'Expandir panel' : 'Colapsar panel'}
         aria-expanded={!collapsed}
         title={collapsed ? 'Expandir panel' : 'Colapsar panel'}
-        className="absolute -right-3 top-7 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] shadow-[var(--shadow-md)] transition-all duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)] hover:text-white hover:shadow-[var(--shadow-cta)]"
+        className="absolute -right-3 top-7 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] shadow-[var(--shadow-md)] transition-all duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)] hover:text-[var(--color-on-primary)] hover:shadow-[var(--shadow-cta)]"
         data-component-id="CMP-R06-NAV-CollapseToggle"
       >
         <Icon
@@ -117,34 +118,20 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
         />
       </button>
 
-      <div
+      <Link
+        href="/"
+        aria-label="TrainingView, ir a inicio"
         className={cn(
-          'mb-2 flex items-center pb-3',
+          'mb-2 flex items-center rounded-md pb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2',
           collapsed ? 'justify-center px-0' : 'gap-2 px-1',
         )}
       >
-        <div
-          className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] text-[12px] font-extrabold tracking-tight text-white shadow-[var(--shadow-md)]"
-          style={{
-            background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
-          }}
-        >
-          <span className="relative z-10">TV</span>
-          <span
-            className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full opacity-90 blur-[2px]"
-            style={{ background: 'var(--color-accent)' }}
-            aria-hidden="true"
-          />
-        </div>
-        {!collapsed && (
-          <div
-            className="font-[family-name:var(--font-display)] text-[14.5px] font-bold leading-none tracking-[-0.025em] text-[color:var(--color-text-strong)]"
-            style={{ textTransform: 'var(--display-transform)' as 'none' }}
-          >
-            TRAININGVIEW
-          </div>
+        {collapsed ? (
+          <BrandLogo aria-label="TrainingView" className="h-7 w-auto" />
+        ) : (
+          <BrandLockup />
         )}
-      </div>
+      </Link>
 
       <nav className={cn('-mx-1 flex-1 overflow-y-auto', collapsed ? 'px-0' : 'px-1')}>
         {NAV.map((sec) => (
@@ -187,7 +174,7 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
           data-component-id="CMP-R06-NAV-UserTrigger"
         >
           <div
-            className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full text-[13px] font-bold text-white shadow-[var(--shadow-md)] ring-2 ring-[color:var(--color-surface)]"
+            className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full text-sm font-bold text-white shadow-[var(--shadow-md)] ring-2 ring-[color:var(--color-surface)]"
             style={{
               background:
                 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
@@ -210,10 +197,10 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
           {!collapsed && (
             <>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <div className="truncate text-[13.5px] font-semibold text-[color:var(--color-text)]">
+                <div className="truncate text-sm font-semibold text-[color:var(--color-text)]">
                   {displayName}
                 </div>
-                <div className="truncate font-mono text-[10.5px] tracking-[0.04em] text-[color:var(--color-text-faint)]">
+                <div className="truncate font-mono text-2xs tracking-wider text-[color:var(--color-text-faint)]">
                   {email}
                 </div>
               </div>
@@ -255,7 +242,7 @@ function SectionHeader({ section, collapsed }: { section: NavSection; collapsed:
         style={{ background: SECTION_BAR[section.color] }}
         aria-hidden="true"
       />
-      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[rgb(110,120,134)]">
+      <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[rgb(110,120,134)]">
         {section.section}
       </span>
     </div>
@@ -335,9 +322,9 @@ function NavItemRow({
           <>
             <span
               className={cn(
-                'flex-1 truncate text-[13px] tracking-[-0.005em] transition-colors',
+                'flex-1 truncate text-sm tracking-normal transition-colors',
                 headerActive
-                  ? 'font-semibold text-[color:var(--color-primary)]'
+                  ? 'font-semibold text-[color:var(--color-text-strong)]'
                   : 'font-medium text-[color:var(--color-text)]',
               )}
             >
@@ -417,23 +404,23 @@ function SubNavItem({
           onNavigate(leaf.route);
         }}
         className={cn(
-          'group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12.5px] transition-colors duration-150',
+          'group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors duration-150',
           active
-            ? 'bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] font-semibold text-[color:var(--color-primary)]'
+            ? 'bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] font-semibold text-[color:var(--color-text-strong)]'
             : 'hover:bg-[color:var(--color-surface-muted)]',
         )}
         aria-current={active ? 'page' : undefined}
         data-component-id={`CMP-R06-NAV-SubItem-${leaf.id}`}
       >
         <span
-          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] transition-transform duration-150 group-hover:scale-[1.06]"
+          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm transition-transform duration-150 group-hover:scale-[1.06]"
           style={{ background: `${tint}14`, color: tint }}
         >
           <Icon name={leaf.icon as IconName} size={12} strokeWidth={2} />
         </span>
         <span className="flex-1 truncate text-[color:var(--color-text)]">{leaf.label}</span>
         {leaf.soon && (
-          <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-[color:var(--color-text-muted)]">
+          <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-3xs font-bold tracking-wider text-[color:var(--color-text-muted)]">
             PRÓX
           </span>
         )}
@@ -445,7 +432,7 @@ function SubNavItem({
 function NavBadge({ badge }: { badge: string | { text: string; kind?: string } }) {
   if (typeof badge === 'string') {
     return (
-      <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-danger)] px-1.5 text-[10px] font-bold leading-none text-white shadow-[0_1px_3px_rgba(220,38,38,0.4)]">
+      <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-danger)] px-1.5 text-2xs font-bold leading-none text-white shadow-[0_1px_3px_rgba(220,38,38,0.4)]">
         {badge}
       </span>
     );
@@ -460,7 +447,7 @@ function NavBadge({ badge }: { badge: string | { text: string; kind?: string } }
   return (
     <span
       className={cn(
-        'rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-bold leading-none tracking-wider',
+        'rounded-full px-1.5 py-0.5 font-mono text-3xs font-bold leading-none tracking-wider',
         styles,
       )}
     >

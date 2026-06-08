@@ -21,7 +21,6 @@ export const PATHS = {
   "auth.signUp.welcome": "/auth/sign-up/welcome",
   "auth.signUp.sso": "/auth/sign-up/sso",
   "auth.recovery": "/auth/recovery",
-  "auth.recovery.confirm": "/auth/recovery/confirm",
   "app.home": "/home",
   "app.feed": "/feed",
   "app.messages": "/messages",
@@ -122,9 +121,7 @@ export const ROUTES = {
         welcome: (locale?: Locale) => withLocale("/auth/sign-up/welcome", locale),
         sso: (locale?: Locale) => withLocale("/auth/sign-up/sso", locale),
       }),
-    recovery: Object.assign((locale?: Locale) => withLocale("/auth/recovery", locale), {
-        confirm: (locale?: Locale) => withLocale("/auth/recovery/confirm", locale),
-      }),
+    recovery: (locale?: Locale) => withLocale("/auth/recovery", locale),
   },
   app: {
     home: (locale?: Locale) => withLocale("/home", locale),
@@ -244,4 +241,4 @@ export const PROTECTED_PATHS = ["/home","/feed","/messages","/planning","/planni
 export const ADMIN_PATHS = [] as const;
 
 /** Paths del cluster de auth (consumido por middleware). */
-export const AUTH_PATHS = ["/auth/login","/auth/login/2fa","/auth/login/2fa/recovery","/auth/login/sso","/auth/login/magic-link","/auth/sign-up","/auth/sign-up/verify","/auth/sign-up/welcome","/auth/sign-up/sso","/auth/recovery","/auth/recovery/confirm"] as const;
+export const AUTH_PATHS = ["/auth/login","/auth/login/2fa","/auth/login/2fa/recovery","/auth/login/sso","/auth/login/magic-link","/auth/sign-up","/auth/sign-up/verify","/auth/sign-up/welcome","/auth/sign-up/sso","/auth/recovery"] as const;

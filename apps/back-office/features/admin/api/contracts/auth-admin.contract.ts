@@ -9,6 +9,24 @@
 // Lockout (vinculante ADR admin-001 · §3.3 EXECUTION_PLAN T02.02):
 // Tras 5 fallos en 15min para mismo (ip, email_lower) → 401 account_locked retry_after_seconds.
 // Backend usa Redis para state · MSW dev simula con Map en memoria.
+//
+// ENDURECIDO strict-by-default (réplica del patrón de referencia
+// apps/app/features/account/api/contracts/profile.contract.ts).
+//
+// ── Verdad FE↔BE ────────────────────────────────────────────────────────────
+//   GAP-SHAPE (importante): el BackofficeApi real (AuthEndpoints.cs) NO tiene flujo
+//     2FA en login. `POST /api/v1/backoffice/auth/login` devuelve directamente
+//     `AuthSessionResponse` (userId, sessionId, accessToken, accessTokenExpiresAt,
+//     refreshTokenExpiresAt; refreshToken en cookie httpOnly) y rechaza con 403
+//     Forbid si el rol no tiene backoffice access. NO existe /2fa/verify ni /recovery
+//     ni el envelope {ok,requires_2fa,challenge}. Ese shape strict real vive en
+//     `backoffice-auth.contract.ts` (BackofficeAuthSessionResponseSchema).
+//   FE-FIRST: este contrato modela el flujo 2FA del DISEÑO (R025.C001-003) contra el
+//     mock MSW (challenge + TOTP + recovery codes). Strict-match al mock. La
+//     señalización 2FA real es un acuerdo FE↔BE pendiente (igual que TV-705 en app).
+//   CASING: campos snake_case (requires_2fa, email_canonical, remember_device,
+//     retry_after_seconds, remaining_codes) son transport estable consumido por
+//     app/admin/login/* + components/admin/admin-login-form.tsx. Se mantienen.
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
@@ -30,36 +48,42 @@ export const AdminAuthErrorCodeSchema = z.enum([
 ]);
 export type AdminAuthErrorCode = z.infer<typeof AdminAuthErrorCodeSchema>;
 
-export const AdminAuthErrorSchema = z.object({
-  ok: z.literal(false),
-  code: AdminAuthErrorCodeSchema,
-  message: z.string(),
-  retry_after_seconds: z.number().int().nonnegative().optional(),
-});
+export const AdminAuthErrorSchema = z
+  .object({
+    ok: z.literal(false),
+    code: AdminAuthErrorCodeSchema,
+    message: z.string(),
+    retry_after_seconds: z.number().int().nonnegative().optional(),
+  })
+  .strict();
 export type AdminAuthError = z.infer<typeof AdminAuthErrorSchema>;
 
 // ═══════════════════════════════════════════════════════════════════════════
 // API-POST-auth-admin-login (R-admin.C001 — login estricto anti-enum)
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const AdminLoginRequestSchema = z.object({
-  email: z.string().email().max(254),
-  password: z.string().min(1).max(128),
-  remember_device: z.boolean().default(false),
-});
+export const AdminLoginRequestSchema = z
+  .object({
+    email: z.string().email().max(254),
+    password: z.string().min(1).max(128),
+    remember_device: z.boolean().default(false),
+  })
+  .strict();
 export type AdminLoginRequest = z.infer<typeof AdminLoginRequestSchema>;
 
 // Discriminated union — la API responde un único shape determinístico.
-const AdminLoginSuccessSchema = z.object({
-  ok: z.literal(true),
-  /** True si el rol del user requiere 2FA (siempre true para admin per PRD §22.3). */
-  requires_2fa: z.boolean(),
-  /** Token efímero usado solo durante /admin/login/2fa para identificar la sesión pre-2FA.
-   *  En dev mock = `mock-challenge-<uuid>`. En prod = JWT corto firmado HS256 TTL 5min. */
-  challenge: z.string().min(8),
-  /** Email canónico (lowercased) — UX: prefill 2FA screen sin re-pedir. */
-  email_canonical: z.string().email(),
-});
+const AdminLoginSuccessSchema = z
+  .object({
+    ok: z.literal(true),
+    /** True si el rol del user requiere 2FA (siempre true para admin per PRD §22.3). */
+    requires_2fa: z.boolean(),
+    /** Token efímero usado solo durante /admin/login/2fa para identificar la sesión pre-2FA.
+     *  En dev mock = `mock-challenge-<uuid>`. En prod = JWT corto firmado HS256 TTL 5min. */
+    challenge: z.string().min(8),
+    /** Email canónico (lowercased) — UX: prefill 2FA screen sin re-pedir. */
+    email_canonical: z.string().email(),
+  })
+  .strict();
 
 export const AdminLoginResponseSchema = z.discriminatedUnion('ok', [
   AdminLoginSuccessSchema,
@@ -81,29 +105,35 @@ export async function adminLoginRequest(body: AdminLoginRequest): Promise<AdminL
 // API-POST-auth-admin-2fa-verify (R-admin.C002 — TOTP 6 dígitos · EJ-03)
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const Admin2FAVerifyRequestSchema = z.object({
-  challenge: z.string().min(8),
-  code: z.string().regex(/^\d{6}$/),
-});
+export const Admin2FAVerifyRequestSchema = z
+  .object({
+    challenge: z.string().min(8),
+    code: z.string().regex(/^\d{6}$/),
+  })
+  .strict();
 export type Admin2FAVerifyRequest = z.infer<typeof Admin2FAVerifyRequestSchema>;
 
-const Admin2FAVerifySuccessSchema = z.object({
-  ok: z.literal(true),
-  user: z.object({
-    id: z.string().uuid(),
-    email: z.string().email(),
-    name: z.string(),
-    role: z.enum([
-      'super_admin',
-      'platform_admin',
-      'compliance_officer',
-      'dpo',
-      'media_ops',
-      'partner_ops',
-      'sales_internal',
-    ]),
-  }),
-});
+const Admin2FAVerifySuccessSchema = z
+  .object({
+    ok: z.literal(true),
+    user: z
+      .object({
+        id: z.string().uuid(),
+        email: z.string().email(),
+        name: z.string(),
+        role: z.enum([
+          'super_admin',
+          'platform_admin',
+          'compliance_officer',
+          'dpo',
+          'media_ops',
+          'partner_ops',
+          'sales_internal',
+        ]),
+      })
+      .strict(),
+  })
+  .strict();
 
 export const Admin2FAVerifyResponseSchema = z.discriminatedUnion('ok', [
   Admin2FAVerifySuccessSchema,
@@ -128,10 +158,12 @@ export async function admin2FAVerifyRequest(
 // API-POST-auth-admin-recovery (R-admin.C003 — recovery code · EJ-03)
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const AdminRecoveryRequestSchema = z.object({
-  challenge: z.string().min(8),
-  code: z.string().regex(/^[A-Z0-9]{8}$/),
-});
+export const AdminRecoveryRequestSchema = z
+  .object({
+    challenge: z.string().min(8),
+    code: z.string().regex(/^[A-Z0-9]{8}$/),
+  })
+  .strict();
 export type AdminRecoveryRequest = z.infer<typeof AdminRecoveryRequestSchema>;
 
 const AdminRecoverySuccessSchema = Admin2FAVerifySuccessSchema.extend({

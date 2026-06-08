@@ -1,0 +1,78 @@
+{
+  "thr-001": {
+    "messages": [
+      {
+        "id": "msg-001-01",
+        "threadId": "thr-001",
+        "senderId": "usr-me",
+        "text": "Hola Marc, ¿cómo ves la sesión de mañana?",
+        "sentAtUtc": "2026-06-05T16:30:00Z",
+        "readAtUtc": "2026-06-05T16:35:00Z"
+      },
+      {
+        "id": "msg-001-02",
+        "threadId": "thr-001",
+        "senderId": "usr-coach-marc",
+        "text": "Buena, pero subiría un poco el volumen del bloque principal.",
+        "sentAtUtc": "2026-06-05T17:40:00Z"
+      },
+      {
+        "id": "msg-001-03",
+        "threadId": "thr-001",
+        "senderId": "usr-coach-marc",
+        "text": "Perfecto, mañana ajustamos las series de umbral.",
+        "sentAtUtc": "2026-06-05T17:42:00Z"
+      }
+    ]
+  },
+  "thr-002": {
+    "messages": [
+      {
+        "id": "msg-002-01",
+        "threadId": "thr-002",
+        "senderId": "usr-me",
+        "text": "Laia, recuerda hacer el rodaje suave en Z2.",
+        "sentAtUtc": "2026-06-05T08:00:00Z",
+        "readAtUtc": "2026-06-05T08:12:00Z"
+      },
+      {
+        "id": "msg-002-02",
+        "threadId": "thr-002",
+        "senderId": "usr-athlete-laia",
+        "text": "Gracias, hoy he salido a rodar 12 km muy cómoda.",
+        "sentAtUtc": "2026-06-05T09:18:00Z",
+        "readAtUtc": "2026-06-05T09:25:00Z"
+      }
+    ]
+  },
+  "thr-003": {
+    "messages": [
+      {
+        "id": "msg-003-01",
+        "threadId": "thr-003",
+        "senderId": "usr-athlete-pol",
+        "text": "He terminado la tirada larga del domingo.",
+        "sentAtUtc": "2026-06-04T19:50:00Z",
+        "readAtUtc": "2026-06-04T19:55:00Z"
+      },
+      {
+        "id": "msg-003-02",
+        "threadId": "thr-003",
+        "senderId": "usr-me",
+        "text": "¿Te paso el enlace de la actividad de Strava?",
+        "sentAtUtc": "2026-06-04T20:05:00Z"
+      }
+    ]
+  },
+  "thr-004": {
+    "messages": [
+      {
+        "id": "msg-004-01",
+        "threadId": "thr-004",
+        "senderId": "usr-athlete-nora",
+        "text": "Tengo molestias en el gemelo, ¿paramos la carga?",
+        "sentAtUtc": "2026-06-03T11:27:00Z"
+      }
+    ]
+  }
+}

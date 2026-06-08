@@ -1,0 +1,54 @@
+{
+  "invoices": [
+    {
+      "id": "inv_001",
+      "clientId": "cli_001",
+      "clientName": "Marta Ferrer",
+      "amountCents": 24900,
+      "currency": "EUR",
+      "status": "paid",
+      "issuedAtUtc": "2026-01-15T09:00:00+00:00",
+      "dueAtUtc": "2026-01-29T09:00:00+00:00"
+    },
+    {
+      "id": "inv_002",
+      "clientId": "cli_002",
+      "clientName": "Jordi Salas",
+      "amountCents": 7900,
+      "currency": "EUR",
+      "status": "paid",
+      "issuedAtUtc": "2026-05-03T10:30:00+00:00",
+      "dueAtUtc": "2026-05-17T10:30:00+00:00"
+    },
+    {
+      "id": "inv_003",
+      "clientId": "cli_002",
+      "clientName": "Jordi Salas",
+      "amountCents": 7900,
+      "currency": "EUR",
+      "status": "sent",
+      "issuedAtUtc": "2026-06-03T10:30:00+00:00",
+      "dueAtUtc": "2026-06-17T10:30:00+00:00"
+    },
+    {
+      "id": "inv_004",
+      "clientId": "cli_005",
+      "clientName": "Aina Roca",
+      "amountCents": 19900,
+      "currency": "EUR",
+      "status": "overdue",
+      "issuedAtUtc": "2026-04-28T12:00:00+00:00",
+      "dueAtUtc": "2026-05-12T12:00:00+00:00"
+    },
+    {
+      "id": "inv_005",
+      "clientId": "cli_001",
+      "clientName": "Marta Ferrer",
+      "amountCents": 7900,
+      "currency": "EUR",
+      "status": "draft",
+      "issuedAtUtc": "2026-06-05T08:00:00+00:00",
+      "dueAtUtc": "2026-06-19T08:00:00+00:00"
+    }
+  ]
+}

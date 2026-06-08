@@ -1,0 +1,53 @@
+{
+  "reply": "He preparado una sesión de natación en Z2-Z3 de 2.400 m centrada en técnica y umbral. Empieza con un calentamiento progresivo, sigue con la serie principal por bloques y cierra con vuelta a la calma suave.",
+  "blocks": [
+    {
+      "id": "blk-warmup-1",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "detail": "Activación progresiva con foco en técnica.",
+      "steps": [
+        { "id": "stp-wu-1", "label": "400 m crol suave", "meta": "Z1" },
+        { "id": "stp-wu-2", "label": "4x50 m técnica (pull/catch)", "meta": "15\" rec" }
+      ],
+      "duration_min": 12,
+      "distance_m": 600,
+      "intensity": "Z1"
+    },
+    {
+      "id": "blk-mainset-1",
+      "kind": "mainset",
+      "label": "Serie principal",
+      "detail": "Trabajo de umbral por bloques.",
+      "groups": [
+        {
+          "id": "grp-ms-1",
+          "label": "Bloque 1",
+          "steps": [
+            { "id": "stp-ms-1", "label": "6x100 m crol", "meta": "Z3 · 20\" rec" },
+            { "id": "stp-ms-2", "label": "200 m suave", "meta": "Z1" }
+          ]
+        },
+        {
+          "id": "grp-ms-2",
+          "label": "Bloque 2",
+          "steps": [{ "id": "stp-ms-3", "label": "4x200 m crol", "meta": "Z2-Z3 · 30\" rec" }]
+        }
+      ],
+      "duration_min": 38,
+      "distance_m": 1600,
+      "intensity": "Z3"
+    },
+    {
+      "id": "blk-cooldown-1",
+      "kind": "cooldown",
+      "label": "Vuelta a la calma",
+      "steps": [{ "id": "stp-cd-1", "label": "200 m espalda suave", "meta": "Z1" }],
+      "duration_min": 6,
+      "distance_m": 200,
+      "intensity": "Z1"
+    }
+  ],
+  "total_distance_m": 2400,
+  "total_duration_min": 56
+}

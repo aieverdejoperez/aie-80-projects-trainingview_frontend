@@ -1,18 +1,9 @@
-import { StubPage } from '@/components/dashboard/stub-page';
+import { GroupsContainer } from '@/features/social-training/groups';
 
 export const metadata = {
   title: 'Grupos · TrainingView',
 };
 
 export default function Page() {
-  return (
-    <StubPage
-      frameId="R023"
-      title="Grupos"
-      subtitle="Comunidades por deporte/ciudad/equipo."
-      icon="group"
-      phase="Fase 5"
-      artifacts={['PAGE-R023-Groups']}
-    />
-  );
+  return <GroupsContainer />;
 }

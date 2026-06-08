@@ -4,3 +4,6 @@ export * from './calendar';
 export * from './sessions';
 export * from './seasons';
 export * from './activities';
+export * from './library';
+export * from './my-coaches';
+export * from './my-team';

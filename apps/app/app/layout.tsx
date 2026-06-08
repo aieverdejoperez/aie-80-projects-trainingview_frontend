@@ -16,14 +16,14 @@ const montserrat = Montserrat({
   subsets: ['latin'],
   weight: ['400', '700', '800'],
   style: ['normal', 'italic'],
-  variable: '--brand-v2-font-montserrat',
+  variable: '--font-display-src',
   display: 'swap',
 });
 
 const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--brand-v2-font-hanken',
+  variable: '--font-body-src',
   display: 'swap',
 });
 

@@ -2,7 +2,8 @@
 
 import { ADMIN_NAV, ADMIN_SECTION_COLORS, type AdminNavLeaf } from '@/lib/admin/nav-config';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
-import { Icon, type IconName } from '@shared/ui';
+import { ADMIN_HOME } from '@/lib/admin/routes';
+import { BrandLockup, Icon, type IconName } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -21,33 +22,17 @@ export function AdminSidebarNav() {
       aria-label="Navegación backoffice"
       data-component-id="CMP-R025-NAV-Sidebar"
     >
-      {/* Brand admin */}
-      <div className="mb-3 flex items-center gap-2 px-1 pb-3">
-        <div
-          className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] text-[12px] font-extrabold tracking-tight text-white shadow-[var(--shadow-md)]"
-          style={{
-            background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
-          }}
-        >
-          <span className="relative z-10">TV</span>
-          <span
-            className="absolute -bottom-1 -right-1 h-2.5 w-2.5 rounded-full opacity-90 blur-[2px]"
-            style={{ background: 'var(--color-accent)' }}
-            aria-hidden="true"
-          />
-        </div>
-        <div className="flex min-w-0 flex-col">
-          <span
-            className="font-[family-name:var(--font-display)] text-[13.5px] font-bold leading-none tracking-[-0.025em] text-[color:var(--color-text-strong)]"
-            style={{ textTransform: 'var(--display-transform)' as 'none' }}
-          >
-            TRAININGVIEW
-          </span>
-          <span className="mt-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
-            BACKOFFICE
-          </span>
-        </div>
-      </div>
+      {/* Brand admin — logo canónico compartido (BrandLockup) + sello backoffice */}
+      <Link
+        href={ADMIN_HOME}
+        aria-label="TrainingView Backoffice — inicio"
+        className="mb-3 flex min-w-0 flex-col gap-0.5 px-1 pb-3"
+      >
+        <BrandLockup />
+        <span className="font-mono text-[length:var(--text-2xs)] font-bold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
+          BACKOFFICE
+        </span>
+      </Link>
 
       {/* Role badge */}
       {role && (
@@ -78,7 +63,7 @@ export function AdminSidebarNav() {
       </nav>
 
       <div className="mt-2 border-t border-[color:var(--color-border)] pt-2.5 px-1 text-[11px] text-[color:var(--color-text-faint)]">
-        R025 · 19 frames · {process.env.NODE_ENV === 'production' ? 'prod' : 'dev'}
+        {process.env.NODE_ENV === 'production' ? 'prod' : 'dev'}
       </div>
     </aside>
   );
@@ -157,11 +142,6 @@ function NavItem({ item, active }: { item: AdminNavLeaf; active: boolean }) {
       >
         {item.label}
       </span>
-      {item.frame && (
-        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-faint)]">
-          {item.frame}
-        </span>
-      )}
     </Link>
   );
 }

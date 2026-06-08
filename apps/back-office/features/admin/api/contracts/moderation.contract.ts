@@ -1,5 +1,14 @@
 // API contract: Admin moderation queue (R025.C03 EJ-07)
 // Detalle: R025_BACKOFFICE_SPEC.md §4.3 + PRD §22.3.2 (moderación contenido reportado).
+//
+// ENDURECIDO strict-by-default (réplica del patrón de referencia
+// apps/app/features/account/api/contracts/profile.contract.ts).
+//
+// ── Verdad FE↔BE ────────────────────────────────────────────────────────────
+//   FE-FIRST · No existe endpoint de moderación en BackofficeApi real. →
+//     strict-match al mock (filterModerationQueue). camelCase salvo aiScore (cuyas
+//     dimensiones usan snake_case: pii/offensive/spam/medical_third_party/copyright/
+//     minor_safety/impersonation — alineadas al mock, se mantienen). prefix backoffice/*.
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
@@ -23,17 +32,19 @@ export type ModerationContentType = z.infer<typeof ModerationContentTypeSchema>;
 
 // ─── AI score (7 dimensiones · PRD §19.1.4 + §22.3.2) ────────────
 
-export const ModerationAiScoreSchema = z.object({
-  pii: z.number().min(0).max(1),
-  offensive: z.number().min(0).max(1),
-  spam: z.number().min(0).max(1),
-  medical_third_party: z.number().min(0).max(1),
-  copyright: z.number().min(0).max(1),
-  minor_safety: z.number().min(0).max(1),
-  impersonation: z.number().min(0).max(1),
-  /** Explicación textual breve por dimensión que dispara flag (>0.5). */
-  explanation: z.string(),
-});
+export const ModerationAiScoreSchema = z
+  .object({
+    pii: z.number().min(0).max(1),
+    offensive: z.number().min(0).max(1),
+    spam: z.number().min(0).max(1),
+    medical_third_party: z.number().min(0).max(1),
+    copyright: z.number().min(0).max(1),
+    minor_safety: z.number().min(0).max(1),
+    impersonation: z.number().min(0).max(1),
+    /** Explicación textual breve por dimensión que dispara flag (>0.5). */
+    explanation: z.string(),
+  })
+  .strict();
 export type ModerationAiScore = z.infer<typeof ModerationAiScoreSchema>;
 
 // ─── Item discriminated por contentType ──────────────────────────
@@ -60,32 +71,32 @@ export const ModerationReviewItemSchema = ModerationBaseSchema.extend({
   title: z.string().nullable(),
   body: z.string(),
   serviceListingId: z.string(),
-});
+}).strict();
 
 export const ModerationPostItemSchema = ModerationBaseSchema.extend({
   contentType: z.literal('post'),
   body: z.string(),
   attachments: z.array(z.string()),
-});
+}).strict();
 
 export const ModerationChatMessageItemSchema = ModerationBaseSchema.extend({
   contentType: z.literal('chat_message'),
   body: z.string(),
   threadContextSnippet: z.string(),
-});
+}).strict();
 
 export const ModerationProfileItemSchema = ModerationBaseSchema.extend({
   contentType: z.literal('profile'),
   bio: z.string(),
   displayName: z.string(),
   flaggedFields: z.array(z.enum(['bio', 'displayName', 'avatar'])),
-});
+}).strict();
 
 export const ModerationExerciseItemSchema = ModerationBaseSchema.extend({
   contentType: z.literal('exercise'),
   exerciseName: z.string(),
   description: z.string(),
-});
+}).strict();
 
 export const ModerationItemSchema = z.discriminatedUnion('contentType', [
   ModerationReviewItemSchema,
@@ -98,19 +109,23 @@ export type ModerationItem = z.infer<typeof ModerationItemSchema>;
 
 // ─── List request/response ───────────────────────────────────────
 
-export const ModerationListRequestSchema = z.object({
-  category: ModerationContentTypeSchema.optional(),
-  severity: ModerationSeveritySchema.optional(),
-  status: ModerationStatusSchema.optional(),
-  /** 'breach' = SLA pasado · 'warning' = <24h · 'ok' = >24h. */
-  slaFilter: z.enum(['breach', 'warning', 'ok']).optional(),
-});
+export const ModerationListRequestSchema = z
+  .object({
+    category: ModerationContentTypeSchema.optional(),
+    severity: ModerationSeveritySchema.optional(),
+    status: ModerationStatusSchema.optional(),
+    /** 'breach' = SLA pasado · 'warning' = <24h · 'ok' = >24h. */
+    slaFilter: z.enum(['breach', 'warning', 'ok']).optional(),
+  })
+  .strict();
 export type ModerationListRequest = z.infer<typeof ModerationListRequestSchema>;
 
-export const ModerationListResponseSchema = z.object({
-  items: z.array(ModerationItemSchema),
-  totalCount: z.number().int().nonnegative(),
-});
+export const ModerationListResponseSchema = z
+  .object({
+    items: z.array(ModerationItemSchema),
+    totalCount: z.number().int().nonnegative(),
+  })
+  .strict();
 export type ModerationListResponse = z.infer<typeof ModerationListResponseSchema>;
 
 export async function fetchModerationQueue(
@@ -144,11 +159,13 @@ export const ModerationDecisionSchema = z.enum([
 ]);
 export type ModerationDecision = z.infer<typeof ModerationDecisionSchema>;
 
-export const ModerationDecideRequestSchema = z.object({
-  decision: ModerationDecisionSchema,
-  reason: z.string().min(10).max(500).optional(),
-  applyToVariants: z.boolean().optional(),
-});
+export const ModerationDecideRequestSchema = z
+  .object({
+    decision: ModerationDecisionSchema,
+    reason: z.string().min(10).max(500).optional(),
+    applyToVariants: z.boolean().optional(),
+  })
+  .strict();
 export type ModerationDecideRequest = z.infer<typeof ModerationDecideRequestSchema>;
 
 export async function moderationDecide(

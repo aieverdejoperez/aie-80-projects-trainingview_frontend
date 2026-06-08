@@ -21,16 +21,16 @@ export function StatCard({ label, value, delta, deltaTone = 'up' }: StatCardProp
         }}
         aria-hidden="true"
       />
-      <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+      <div className="mb-3 text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
         {label}
       </div>
-      <div className="font-[family-name:var(--font-display)] text-[40px] font-normal leading-none tracking-[-0.025em] text-[color:var(--color-text-strong)]">
+      <div className="font-[family-name:var(--font-display)] text-5xl font-normal leading-none tracking-tight text-[color:var(--color-text-strong)]">
         {value}
       </div>
       {delta && (
         <div
           className={cn(
-            'mt-2 font-mono text-[12px]',
+            'mt-2 font-mono text-xs',
             deltaTone === 'down' && 'text-[color:var(--color-danger)]',
             deltaTone === 'up' && 'text-[color:var(--color-success)]',
             deltaTone === 'neutral' && 'text-[color:var(--color-text-muted)]',

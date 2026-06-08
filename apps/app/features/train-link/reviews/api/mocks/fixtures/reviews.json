@@ -1,0 +1,27 @@
+{
+  "reviews": [
+    {
+      "id": "rev-4001",
+      "coachId": "coach-marc-vidal",
+      "athleteName": "Pau Serra",
+      "rating": 5,
+      "comment": "Subí mi FTP 25W en dos meses. Planificación impecable.",
+      "createdAtUtc": "2026-05-25T16:20:00+00:00"
+    },
+    {
+      "id": "rev-4002",
+      "coachId": "coach-ana-ruiz",
+      "athleteName": "Marta López",
+      "rating": 5,
+      "comment": "Acabé mi primer maratón sin lesiones. Muy recomendable.",
+      "createdAtUtc": "2026-04-18T11:05:00+00:00"
+    },
+    {
+      "id": "rev-4003",
+      "coachId": "coach-marc-vidal",
+      "athleteName": "Jordi Mas",
+      "rating": 4,
+      "createdAtUtc": "2026-03-30T19:40:00+00:00"
+    }
+  ]
+}

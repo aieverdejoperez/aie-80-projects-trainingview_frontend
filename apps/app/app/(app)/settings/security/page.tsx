@@ -1,5 +1,5 @@
-import { PasswordChangeForm } from '@/components/settings/password-change-form';
 import { SettingsSectionHeader } from '@/components/settings/settings-shell';
+import { SecurityContainer } from '@/features/account';
 import type { Metadata } from 'next';
 
 // PAGE-R24.C02-settings-seguridad — cambio contraseña + 2FA + sesiones + security events.
@@ -26,7 +26,7 @@ export default function SettingsSeguridadPage() {
         frameId="R24.C02"
       />
 
-      <PasswordChangeForm />
+      <SecurityContainer />
 
       {/*
         TODO post-Daily 2026-05-06:

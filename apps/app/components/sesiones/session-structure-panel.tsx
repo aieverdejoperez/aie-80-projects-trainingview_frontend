@@ -104,10 +104,8 @@ export function SessionStructurePanel({
 
           {draft.blocks.length === 0 && (
             <div className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] py-10 text-center">
-              <p className="text-[13px] text-[color:var(--color-text-muted)]">
-                Tu sesión está vacía.
-              </p>
-              <p className="mt-1 text-[12px] text-[color:var(--color-text-faint)]">
+              <p className="text-sm text-[color:var(--color-text-muted)]">Tu sesión está vacía.</p>
+              <p className="mt-1 text-xs text-[color:var(--color-text-faint)]">
                 Pídele a SIKU que la genere o añade un bloque manualmente.
               </p>
             </div>
@@ -120,14 +118,14 @@ export function SessionStructurePanel({
         {addOpen ? (
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+              <p className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
                 Añadir bloque
               </p>
               <button
                 type="button"
                 onClick={() => setAddOpen(false)}
                 aria-label="Cancelar"
-                className="rounded-full px-2 py-0.5 text-[11px] text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-surface)]"
+                className="rounded-full px-2 py-0.5 text-2xs text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-surface)]"
               >
                 Cancelar
               </button>
@@ -139,14 +137,14 @@ export function SessionStructurePanel({
                   type="button"
                   onClick={() => setAddOpen(false)}
                   className={cn(
-                    'group/preset flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-2 text-[11.5px] text-[color:var(--color-text)]',
+                    'group/preset flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-2 text-xs text-[color:var(--color-text)]',
                     'transition-[transform,border-color,background-color,color] duration-150 outline-none',
-                    'hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]',
+                    'hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)]',
                     'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
                     'active:scale-[0.97]',
                   )}
                 >
-                  <span className="text-[color:var(--color-text-muted)] transition-colors group-hover/preset:text-[color:var(--color-primary)]">
+                  <span className="text-[color:var(--color-text-muted)] transition-colors group-hover/preset:text-[color:var(--color-text-strong)]">
                     {p.icon}
                   </span>
                   <span className="truncate">{p.label}</span>
@@ -158,7 +156,7 @@ export function SessionStructurePanel({
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="group/add flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-[12px] font-medium text-[color:var(--color-text-muted)] outline-none transition-[transform,border-color,background-color,color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] active:scale-[0.99]"
+            className="group/add flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-xs font-medium text-[color:var(--color-text-muted)] outline-none transition-[transform,border-color,background-color,color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] active:scale-[0.99]"
           >
             <Plus
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover/add:rotate-90"
@@ -206,7 +204,7 @@ function StructureActionsDropdown() {
           type="button"
           aria-label="Más acciones de la estructura"
           title="Más acciones"
-          className="group/more inline-flex h-8 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11.5px] font-medium text-[color:var(--color-text-muted)] outline-none transition-[border-color,background-color,color] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:bg-[color:var(--color-primary-soft)] data-[state=open]:text-[color:var(--color-primary)]"
+          className="group/more inline-flex h-8 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-xs font-medium text-[color:var(--color-text-muted)] outline-none transition-[border-color,background-color,color] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:bg-[color:var(--color-primary-soft)] data-[state=open]:text-[color:var(--color-text-strong)]"
         >
           <span>Acciones</span>
           <ChevronDown
@@ -229,11 +227,11 @@ function StructureActionsDropdown() {
                   aria-hidden
                 />
                 <span className="flex flex-col leading-tight">
-                  <span className="text-[12.5px] font-medium text-[color:var(--color-text)]">
+                  <span className="text-xs font-medium text-[color:var(--color-text)]">
                     {label}
                   </span>
                   {hint && (
-                    <span className="mt-0.5 text-[10.5px] text-[color:var(--color-text-faint)]">
+                    <span className="mt-0.5 text-2xs text-[color:var(--color-text-faint)]">
                       {hint}
                     </span>
                   )}
@@ -250,13 +248,13 @@ function StructureActionsDropdown() {
 function Stat({ label, value, accent }: StatProps) {
   return (
     <span className="flex items-baseline gap-1.5 leading-none">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+      <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
         {label}
       </span>
       <span
         className={cn(
-          'font-mono text-[14px] font-bold tracking-tight',
-          accent === 'primary' && 'text-[color:var(--color-primary)]',
+          'font-mono text-base font-bold tracking-tight',
+          accent === 'primary' && 'text-[color:var(--color-text-strong)]',
           accent === 'accent' && 'text-[color:var(--color-accent)]',
           accent === 'training' && 'text-[color:var(--color-training)]',
         )}

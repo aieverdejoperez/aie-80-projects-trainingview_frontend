@@ -94,14 +94,14 @@ export function CalendarToolbarRow() {
             type="button"
             onClick={goPrev}
             aria-label="Periodo anterior"
-            className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[color:var(--color-text-muted)] transition-colors duration-150 ease-out hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] hover:shadow-[var(--shadow-sm)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+            className="flex h-6 w-6 items-center justify-center rounded-sm text-[color:var(--color-text-muted)] transition-colors duration-150 ease-out hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] hover:shadow-[var(--shadow-sm)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
           >
             <ChevronLeft size={14} strokeWidth={2} />
           </button>
           <button
             type="button"
             onClick={goToday}
-            className="h-6 rounded-[5px] px-2 text-[11.5px] font-semibold text-[color:var(--color-text)] transition-colors duration-150 ease-out hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] hover:shadow-[var(--shadow-sm)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+            className="h-6 rounded-sm px-2 text-xs font-semibold text-[color:var(--color-text)] transition-colors duration-150 ease-out hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] hover:shadow-[var(--shadow-sm)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
           >
             Hoy
           </button>
@@ -109,13 +109,13 @@ export function CalendarToolbarRow() {
             type="button"
             onClick={goNext}
             aria-label="Periodo siguiente"
-            className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[color:var(--color-text-muted)] transition-colors duration-150 ease-out hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] hover:shadow-[var(--shadow-sm)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+            className="flex h-6 w-6 items-center justify-center rounded-sm text-[color:var(--color-text-muted)] transition-colors duration-150 ease-out hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] hover:shadow-[var(--shadow-sm)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
           >
             <ChevronRight size={14} strokeWidth={2} />
           </button>
         </div>
 
-        <h2 className="text-[14px] font-semibold capitalize leading-none tracking-[-0.005em] text-[color:var(--color-text-strong)]">
+        <h2 className="text-base font-semibold capitalize leading-none tracking-normal text-[color:var(--color-text-strong)]">
           {rangeLabel}
         </h2>
       </div>
@@ -134,7 +134,7 @@ export function CalendarToolbarRow() {
               aria-selected={view === v.id}
               onClick={() => setView(v.id)}
               className={cn(
-                'h-6 rounded-[5px] px-2.5 text-[11.5px] font-semibold transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
+                'h-6 rounded-sm px-2.5 text-xs font-semibold transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                 view === v.id
                   ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
                   : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
@@ -162,7 +162,7 @@ export function CalendarToolbarRow() {
               title={label}
               onClick={() => setDisplay(id)}
               className={cn(
-                'flex h-6 w-6 items-center justify-center rounded-[5px] transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
+                'flex h-6 w-6 items-center justify-center rounded-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                 display === id
                   ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
                   : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
@@ -178,16 +178,16 @@ export function CalendarToolbarRow() {
             <button
               type="button"
               className={cn(
-                'flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[11.5px] font-semibold transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
+                'flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                 filterCount > 0
-                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)] hover:text-white'
+                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-primary)] hover:text-[var(--color-on-primary)]'
                   : 'bg-[color:var(--color-surface-muted)]/60 text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
               )}
             >
               <Filter size={12} strokeWidth={2} />
               Filtros
               {filterCount > 0 && (
-                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[color:var(--color-primary)] px-1 font-mono text-[9.5px] font-semibold tabular-nums text-white">
+                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[color:var(--color-primary)] px-1 font-mono text-3xs font-semibold tabular-nums text-[var(--color-on-primary)]">
                   {filterCount}
                 </span>
               )}
@@ -195,14 +195,14 @@ export function CalendarToolbarRow() {
           </PopoverTrigger>
           <PopoverContent align="end" className="w-[320px]">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+              <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
                 Tipos de actividad
               </span>
               {filterCount > 0 && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-[11px] font-medium text-[color:var(--color-primary)] hover:underline"
+                  className="text-2xs font-medium text-[color:var(--color-text-strong)] hover:underline"
                 >
                   Limpiar
                 </button>
@@ -218,7 +218,7 @@ export function CalendarToolbarRow() {
                     type="button"
                     onClick={() => toggleSport(type)}
                     className={cn(
-                      'flex items-center gap-2 rounded-md border px-2 py-1.5 text-left text-[12px] transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
+                      'flex items-center gap-2 rounded-md border px-2 py-1.5 text-left text-xs transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                       active
                         ? 'border-transparent text-[color:var(--color-text-strong)]'
                         : 'border-[color:var(--color-border-soft)] text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
@@ -256,7 +256,7 @@ export function CalendarFiltersBar() {
 
   return (
     <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]/95 px-3 py-2 backdrop-blur-md">
-      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+      <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
         Filtros activos
       </span>
       {filters.sports.map((type) => {
@@ -266,7 +266,7 @@ export function CalendarFiltersBar() {
             key={`sport-${type}`}
             type="button"
             onClick={() => toggleSport(type)}
-            className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+            className="flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
             style={{ background: m.surface, color: m.color }}
             aria-label={`Quitar filtro ${m.label}`}
           >
@@ -277,7 +277,7 @@ export function CalendarFiltersBar() {
               strokeWidth={2}
             />
             {m.label}
-            <span className="ml-1 text-[12px] leading-none opacity-60">×</span>
+            <span className="ml-1 text-xs leading-none opacity-60">×</span>
           </button>
         );
       })}
@@ -286,10 +286,10 @@ export function CalendarFiltersBar() {
           key={`status-${s}`}
           type="button"
           onClick={() => toggleStatus(s)}
-          className="flex items-center gap-1 rounded-full bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-[11px] font-medium text-[color:var(--color-text)] transition outline-none hover:bg-[color:var(--color-surface-inset)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+          className="flex items-center gap-1 rounded-full bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-2xs font-medium text-[color:var(--color-text)] transition outline-none hover:bg-[color:var(--color-surface-inset)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
         >
           {STATUS_LABELS[s]}
-          <span className="ml-1 text-[12px] leading-none opacity-60">×</span>
+          <span className="ml-1 text-xs leading-none opacity-60">×</span>
         </button>
       ))}
       {filters.sources.map((src) => (
@@ -297,16 +297,16 @@ export function CalendarFiltersBar() {
           key={`source-${src}`}
           type="button"
           onClick={() => toggleSource(src)}
-          className="flex items-center gap-1 rounded-full bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-[11px] font-medium text-[color:var(--color-text)] transition outline-none hover:bg-[color:var(--color-surface-inset)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+          className="flex items-center gap-1 rounded-full bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-2xs font-medium text-[color:var(--color-text)] transition outline-none hover:bg-[color:var(--color-surface-inset)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
         >
           {SOURCE_LABELS[src]}
-          <span className="ml-1 text-[12px] leading-none opacity-60">×</span>
+          <span className="ml-1 text-xs leading-none opacity-60">×</span>
         </button>
       ))}
       <button
         type="button"
         onClick={resetFilters}
-        className="ml-auto text-[11px] font-medium text-[color:var(--color-primary)] transition hover:underline focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+        className="ml-auto text-2xs font-medium text-[color:var(--color-text-strong)] transition hover:underline focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
       >
         Limpiar todos
       </button>

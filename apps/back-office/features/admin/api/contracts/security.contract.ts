@@ -1,21 +1,31 @@
 // API contract: Admin security panel (R025.C06 · Bloque 18.14 PRD).
 // Sub-tabs: Dashboard · Audit · Events · Breaches · DSR · Retention · Rate Limits · DPA · Data Processing · Config.
+//
+// ENDURECIDO strict-by-default (réplica del patrón de referencia
+// apps/app/features/account/api/contracts/profile.contract.ts).
+//
+// ── Verdad FE↔BE ────────────────────────────────────────────────────────────
+//   FE-FIRST · No existen estos sub-recursos de seguridad/RGPD en BackofficeApi real
+//     (la auditoría real es `backoffice/audits` → AuditLogView, otro shape). →
+//     strict-match a los mocks (MOCK_SECURITY_*). camelCase, prefix backoffice/*.
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 // ─── Security dashboard KPIs ─────────────────────────────────────
 
-export const SecurityDashboardKpisSchema = z.object({
-  dsrPendingCount: z.number().int().nonnegative(),
-  dsrSlaCriticalCount: z.number().int().nonnegative(), // <7d
-  breachesOpenCount: z.number().int().nonnegative(),
-  breachesWithin72hCount: z.number().int().nonnegative(),
-  dpaProvidersExpiringSoonCount: z.number().int().nonnegative(), // <60d
-  alertsCriticalLast24hCount: z.number().int().nonnegative(),
-  alertsHighLast24hCount: z.number().int().nonnegative(),
-  retentionPurgePendingCategories: z.number().int().nonnegative(),
-});
+export const SecurityDashboardKpisSchema = z
+  .object({
+    dsrPendingCount: z.number().int().nonnegative(),
+    dsrSlaCriticalCount: z.number().int().nonnegative(), // <7d
+    breachesOpenCount: z.number().int().nonnegative(),
+    breachesWithin72hCount: z.number().int().nonnegative(),
+    dpaProvidersExpiringSoonCount: z.number().int().nonnegative(), // <60d
+    alertsCriticalLast24hCount: z.number().int().nonnegative(),
+    alertsHighLast24hCount: z.number().int().nonnegative(),
+    retentionPurgePendingCategories: z.number().int().nonnegative(),
+  })
+  .strict();
 export type SecurityDashboardKpis = z.infer<typeof SecurityDashboardKpisSchema>;
 
 export async function fetchSecurityDashboard(): Promise<SecurityDashboardKpis> {
@@ -36,16 +46,18 @@ export const BreachStatusSchema = z.enum([
 ]);
 export type BreachStatus = z.infer<typeof BreachStatusSchema>;
 
-export const BreachItemSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  detectedAt: z.string().datetime(),
-  status: BreachStatusSchema,
-  /** Segundos hasta plazo 72h AEPD · negativo = ya pasado. */
-  hours72RemainingSeconds: z.number().int(),
-  affectedUsersCount: z.number().int().nonnegative(),
-  category: z.string(),
-});
+export const BreachItemSchema = z
+  .object({
+    id: z.string(),
+    title: z.string(),
+    detectedAt: z.string().datetime(),
+    status: BreachStatusSchema,
+    /** Segundos hasta plazo 72h AEPD · negativo = ya pasado. */
+    hours72RemainingSeconds: z.number().int(),
+    affectedUsersCount: z.number().int().nonnegative(),
+    category: z.string(),
+  })
+  .strict();
 export type BreachItem = z.infer<typeof BreachItemSchema>;
 
 export async function fetchBreaches(): Promise<BreachItem[]> {
@@ -69,16 +81,18 @@ export type DsrType = z.infer<typeof DsrTypeSchema>;
 
 export const DsrStatusSchema = z.enum(['pending', 'in_progress', 'completed', 'rejected']);
 
-export const DsrRequestSchema = z.object({
-  id: z.string(),
-  type: DsrTypeSchema,
-  status: DsrStatusSchema,
-  requesterEmail: z.string().email(),
-  requesterUserId: z.string().uuid().nullable(),
-  receivedAt: z.string().datetime(),
-  /** Segundos hasta SLA 30 días. */
-  slaSecondsRemaining: z.number().int(),
-});
+export const DsrRequestSchema = z
+  .object({
+    id: z.string(),
+    type: DsrTypeSchema,
+    status: DsrStatusSchema,
+    requesterEmail: z.string().email(),
+    requesterUserId: z.string().uuid().nullable(),
+    receivedAt: z.string().datetime(),
+    /** Segundos hasta SLA 30 días. */
+    slaSecondsRemaining: z.number().int(),
+  })
+  .strict();
 export type DsrRequest = z.infer<typeof DsrRequestSchema>;
 
 export async function fetchDsrRequests(): Promise<DsrRequest[]> {
@@ -90,16 +104,18 @@ export async function fetchDsrRequests(): Promise<DsrRequest[]> {
 
 // ─── Retention ──────────────────────────────────────────────────
 
-export const RetentionCategorySchema = z.object({
-  category: z.string(),
-  hotPeriodDays: z.number().int().nonnegative(),
-  coldPeriodDays: z.number().int().nonnegative(),
-  currentVolumeRecords: z.number().int().nonnegative(),
-  currentVolumeMb: z.number().nonnegative(),
-  pendingPurgeRecords: z.number().int().nonnegative(),
-  lastPurgeAt: z.string().datetime().nullable(),
-  nextScheduledPurgeAt: z.string().datetime().nullable(),
-});
+export const RetentionCategorySchema = z
+  .object({
+    category: z.string(),
+    hotPeriodDays: z.number().int().nonnegative(),
+    coldPeriodDays: z.number().int().nonnegative(),
+    currentVolumeRecords: z.number().int().nonnegative(),
+    currentVolumeMb: z.number().nonnegative(),
+    pendingPurgeRecords: z.number().int().nonnegative(),
+    lastPurgeAt: z.string().datetime().nullable(),
+    nextScheduledPurgeAt: z.string().datetime().nullable(),
+  })
+  .strict();
 export type RetentionCategory = z.infer<typeof RetentionCategorySchema>;
 
 export async function fetchRetention(): Promise<RetentionCategory[]> {
@@ -111,13 +127,15 @@ export async function fetchRetention(): Promise<RetentionCategory[]> {
 
 // ─── Rate limits ────────────────────────────────────────────────
 
-export const RateLimitItemSchema = z.object({
-  endpoint: z.string(),
-  method: z.string(),
-  limit: z.number().int().positive(),
-  windowSeconds: z.number().int().positive(),
-  violationsLast24h: z.number().int().nonnegative(),
-});
+export const RateLimitItemSchema = z
+  .object({
+    endpoint: z.string(),
+    method: z.string(),
+    limit: z.number().int().positive(),
+    windowSeconds: z.number().int().positive(),
+    violationsLast24h: z.number().int().nonnegative(),
+  })
+  .strict();
 export type RateLimitItem = z.infer<typeof RateLimitItemSchema>;
 
 export async function fetchRateLimits(): Promise<RateLimitItem[]> {
@@ -129,13 +147,15 @@ export async function fetchRateLimits(): Promise<RateLimitItem[]> {
 
 // ─── DPA Providers ──────────────────────────────────────────────
 
-export const DpaProviderSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  category: z.string(),
-  expiresAt: z.string().datetime(),
-  daysUntilExpiry: z.number().int(),
-});
+export const DpaProviderSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    category: z.string(),
+    expiresAt: z.string().datetime(),
+    daysUntilExpiry: z.number().int(),
+  })
+  .strict();
 export type DpaProvider = z.infer<typeof DpaProviderSchema>;
 
 export async function fetchDpaProviders(): Promise<DpaProvider[]> {
@@ -147,13 +167,15 @@ export async function fetchDpaProviders(): Promise<DpaProvider[]> {
 
 // ─── Data Processing (Art.30 RGPD) ──────────────────────────────
 
-export const DataProcessingEntrySchema = z.object({
-  id: z.string(),
-  purpose: z.string(),
-  legalBasis: z.string(),
-  dataCategories: z.array(z.string()),
-  retention: z.string(),
-});
+export const DataProcessingEntrySchema = z
+  .object({
+    id: z.string(),
+    purpose: z.string(),
+    legalBasis: z.string(),
+    dataCategories: z.array(z.string()),
+    retention: z.string(),
+  })
+  .strict();
 export type DataProcessingEntry = z.infer<typeof DataProcessingEntrySchema>;
 
 export async function fetchDataProcessing(): Promise<DataProcessingEntry[]> {
@@ -165,22 +187,24 @@ export async function fetchDataProcessing(): Promise<DataProcessingEntry[]> {
 
 // ─── Security events ────────────────────────────────────────────
 
-export const SecurityEventSchema = z.object({
-  id: z.string(),
-  timestamp: z.string().datetime(),
-  category: z.enum([
-    'auth_anomaly',
-    'permission_change',
-    'pii_access',
-    'config_change',
-    'rate_limit_breach',
-    'csp_violation',
-  ]),
-  severity: z.enum(['INFO', 'WARN', 'ERROR', 'CRITICAL']),
-  description: z.string(),
-  actorEmail: z.string().email().nullable(),
-  ipAddress: z.string().nullable(),
-});
+export const SecurityEventSchema = z
+  .object({
+    id: z.string(),
+    timestamp: z.string().datetime(),
+    category: z.enum([
+      'auth_anomaly',
+      'permission_change',
+      'pii_access',
+      'config_change',
+      'rate_limit_breach',
+      'csp_violation',
+    ]),
+    severity: z.enum(['INFO', 'WARN', 'ERROR', 'CRITICAL']),
+    description: z.string(),
+    actorEmail: z.string().email().nullable(),
+    ipAddress: z.string().nullable(),
+  })
+  .strict();
 export type SecurityEvent = z.infer<typeof SecurityEventSchema>;
 
 export async function fetchSecurityEvents(): Promise<SecurityEvent[]> {

@@ -2,7 +2,7 @@
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-01. Responsive mobile-first.
-// Consume var(--brand-v2-*). Mismo patron que login-view (shell + tokens).
+// Consume var(--*). Mismo patron que login-view (shell + tokens).
 //
 // RegisterView — presentación pura del paso 1 del wizard registro en branding v2.
 //
@@ -28,7 +28,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import {
   AccentLine,
   Alert,
-  BrandLogo,
+  BrandLockup,
   Button,
   Checkbox,
   Input,
@@ -44,12 +44,12 @@ import type { AuthInitialIntent, AuthSsoProvider } from '../api/contracts';
 // para tipar correctamente sus props (intent + ssoLoading), pero NO importa
 // funciones del api layer.
 import {
-  buttonV2PrimaryClassName,
-  inputV2ClassName,
-  inputV2ErrorClassName,
-  labelV2UppercaseClassName,
-  socialButtonV2ClassName,
-} from './auth-v2-styles';
+  buttonPrimaryClassName,
+  inputClassName,
+  inputErrorClassName,
+  labelUppercaseClassName,
+  socialButtonClassName,
+} from './auth-styles';
 import { type PasswordStrengthLabels, PasswordStrengthMeter } from './password-strength';
 import { type AppliedPromo, PromoToggle, type PromoToggleTexts } from './promo-toggle';
 import type { RegisterFormValues } from './register-schema';
@@ -130,10 +130,10 @@ const SSO_PROVIDERS: ReadonlyArray<{
 ];
 
 const inlineErrorClassName =
-  'font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]';
+  'font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-danger-strong)]';
 
 const inlineHintClassName =
-  'font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-text-secondary)]';
+  'font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]';
 
 export interface RegisterViewProps {
   formApi: RegisterFormApi;
@@ -183,9 +183,8 @@ export function RegisterView(props: RegisterViewProps) {
 
   return (
     <div
-      data-brand="v2"
       data-page-id="PAGE-R002.C006-register-account"
-      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--brand-v2-color-surface-page)] lg:grid lg:grid-cols-2 lg:bg-transparent"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
     >
       {/* Foto de fondo — solo MÓVIL: backdrop superior anclado arriba (Figma 9405). */}
       <Image
@@ -200,7 +199,7 @@ export function RegisterView(props: RegisterViewProps) {
 
       {/* HERO — idéntico al de login (foto + logo + pill + caption). */}
       <aside
-        className="relative z-10 flex flex-col gap-[var(--brand-v2-space-hero-stack)] overflow-hidden bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-mobile-y)] pb-[var(--brand-v2-space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--brand-v2-color-surface-hero-bg)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative z-10 flex flex-col gap-[var(--space-hero-stack)] overflow-hidden bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-mobile-y)] pb-[var(--space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--color-surface-inset)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
         {/* Foto del hero — solo DESKTOP (en móvil usa el backdrop superior) */}
@@ -213,38 +212,39 @@ export function RegisterView(props: RegisterViewProps) {
           className="pointer-events-none hidden select-none object-cover opacity-10 grayscale lg:block"
         />
 
-        {/* Lockup: isotipo + wordmark */}
-        <div className="relative z-10 flex items-center gap-2">
-          <BrandLogo aria-label="" className="h-7 w-auto" />
-          <p className="font-[family-name:var(--brand-v2-text-wordmark-font)] text-[length:var(--brand-v2-text-wordmark-size)] font-[number:var(--brand-v2-text-wordmark-weight)] italic leading-[var(--brand-v2-text-wordmark-line-height)] tracking-[var(--brand-v2-text-wordmark-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
-            TRAININGVIEW
-          </p>
-        </div>
+        {/* Lockup canónico: isotipo + wordmark (BrandLockup) → enlaza a inicio */}
+        <Link
+          href="/"
+          aria-label="TrainingView, ir a inicio"
+          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+        >
+          <BrandLockup />
+        </Link>
 
         {/* Bloque central: pill + titular + accent — solo desktop (en móvil
             recarga; se deja solo el logo + 'Crea tu cuenta'). */}
-        <div className="relative z-10 hidden flex-col gap-[var(--brand-v2-space-hero-stack)] lg:flex">
+        <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
           <Pill variant="solid" tone="primary" className="self-start">
             Performance
           </Pill>
-          <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
+          <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
             <span className="block">Únete</span>
             <span className="block">al</span>
-            <span className="block text-[var(--brand-v2-color-primary)]">equipo.</span>
+            <span className="block text-[color:var(--color-text-strong)]">equipo.</span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
         </div>
 
         {/* Caption inferior con icono rayo — solo desktop */}
-        <div className="relative z-10 hidden items-center gap-[var(--brand-v2-space-checkbox-row)] lg:flex">
+        <div className="relative z-10 hidden items-center gap-[var(--space-checkbox-row)] lg:flex">
           <Zap
             aria-hidden="true"
-            className="h-[var(--brand-v2-size-icon-md)] w-[var(--brand-v2-size-icon-md)] text-[var(--brand-v2-color-text-caption)]"
+            className="h-[var(--size-icon-md)] w-[var(--size-icon-md)] text-[var(--color-text-faint)]"
             fill="currentColor"
           />
           <Text
             as="span"
-            className="font-[family-name:var(--brand-v2-text-caption-wide-font)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase leading-[var(--brand-v2-text-caption-wide-line-height)] tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-caption)]"
+            className="font-[family-name:var(--text-caption-wide-font)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase leading-[var(--text-caption-wide-line-height)] tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
           >
             Optimización de alto rendimiento
           </Text>
@@ -253,22 +253,22 @@ export function RegisterView(props: RegisterViewProps) {
 
       {/* FORM — abajo en mobile (stack), panel derecho 50% en desktop */}
       <section
-        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--brand-v2-space-mobile-x)] pt-[var(--brand-v2-space-hero-stack)] pb-[var(--brand-v2-space-mobile-y)] lg:items-center lg:bg-[var(--brand-v2-color-surface-page)] lg:p-[var(--brand-v2-space-hero-right)]"
+        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-mobile-y)] lg:items-center lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
+          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
           data-component-id="CMP-R002.C006-AUTH-RegisterCard"
         >
-          <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
-            <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
+          <header className="flex flex-col gap-[var(--space-title-gap)]">
+            <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
               {texts.title}
             </h1>
-            <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+            <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
               {texts.haveAccountQ}{' '}
               <Link
                 href={ROUTES.auth.login()}
-                className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
+                className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
                 data-component-id="CMP-R002.C006-AUTH-LoginLink-top"
               >
                 {texts.loginLink}
@@ -280,7 +280,7 @@ export function RegisterView(props: RegisterViewProps) {
           <div
             role="tablist"
             aria-label="Initial intent"
-            className="flex h-11 items-center gap-1 rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] p-1"
+            className="flex h-11 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)] p-1"
             data-component-id="CMP-R002.C006-AUTH-IntentTabs"
           >
             {INTENTS.map(({ value, key }) => {
@@ -293,11 +293,11 @@ export function RegisterView(props: RegisterViewProps) {
                   aria-selected={active}
                   onClick={() => onIntentChange(value)}
                   className={cn(
-                    'flex h-9 flex-1 items-center justify-center rounded-[var(--brand-v2-radius-pill)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-value-size)] transition',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-v2-color-primary)]',
+                    'flex h-9 flex-1 items-center justify-center rounded-[var(--radius-pill)] font-[family-name:var(--font-body)] text-[length:var(--text-input-value-size)] transition',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
                     active
-                      ? 'bg-[var(--brand-v2-color-primary)] font-[number:var(--brand-v2-text-button-label-weight)] text-[var(--brand-v2-color-text-primary)]'
-                      : 'font-medium text-[var(--brand-v2-color-text-secondary)] hover:text-[var(--brand-v2-color-text-primary)]',
+                      ? 'bg-[var(--color-primary)] font-[number:var(--text-button-label-weight)] text-[var(--color-on-primary)]'
+                      : 'font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)]',
                   )}
                   data-component-id={`CMP-R002.C006-AUTH-IntentTab-${value}`}
                 >
@@ -323,13 +323,13 @@ export function RegisterView(props: RegisterViewProps) {
           <form
             onSubmit={onSubmit}
             noValidate
-            className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
+            className="flex flex-col gap-[var(--space-form-stack)]"
             data-component-id="CMP-R002.C006-AUTH-RegisterForm"
             aria-busy={submitting || undefined}
           >
             {/* USERNAME */}
-            <div className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
-              <Label htmlFor="reg-name" className={labelV2UppercaseClassName}>
+            <div className="flex flex-col gap-[var(--space-input-stack)]">
+              <Label htmlFor="reg-name" className={labelUppercaseClassName}>
                 {texts.usernameLabel}
               </Label>
               <Input
@@ -338,7 +338,7 @@ export function RegisterView(props: RegisterViewProps) {
                 autoComplete="username"
                 placeholder={texts.usernamePlaceholder}
                 invalid={Boolean(errors.username)}
-                className={`${inputV2ClassName} ${errors.username ? inputV2ErrorClassName : ''}`.trim()}
+                className={`${inputClassName} ${errors.username ? inputErrorClassName : ''}`.trim()}
                 aria-describedby={errors.username ? 'reg-name-error' : undefined}
                 data-component-id="CMP-R002.C006-AUTH-NameField"
                 {...register('username')}
@@ -351,8 +351,8 @@ export function RegisterView(props: RegisterViewProps) {
             </div>
 
             {/* EMAIL — onBlur 3 estados */}
-            <div className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
-              <Label htmlFor="reg-email" className={labelV2UppercaseClassName}>
+            <div className="flex flex-col gap-[var(--space-input-stack)]">
+              <Label htmlFor="reg-email" className={labelUppercaseClassName}>
                 {texts.emailLabel}
               </Label>
               <Input
@@ -362,8 +362,8 @@ export function RegisterView(props: RegisterViewProps) {
                 placeholder={texts.emailPlaceholder}
                 invalid={Boolean(errors.email) || emailStatus?.status === 'registered'}
                 className={cn(
-                  inputV2ClassName,
-                  (errors.email || emailStatus?.status === 'registered') && inputV2ErrorClassName,
+                  inputClassName,
+                  (errors.email || emailStatus?.status === 'registered') && inputErrorClassName,
                 )}
                 aria-describedby={
                   errors.email ? 'reg-email-error' : emailStatus ? 'reg-email-status' : undefined
@@ -398,7 +398,7 @@ export function RegisterView(props: RegisterViewProps) {
                         ?.value;
                       if (v) onEmailPendingContinue(v);
                     }}
-                    className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
+                    className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
                   >
                     {texts.emailPendingCta}
                   </button>
@@ -423,8 +423,8 @@ export function RegisterView(props: RegisterViewProps) {
             </div>
 
             {/* PASSWORD */}
-            <div className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
-              <Label htmlFor="reg-password" className={labelV2UppercaseClassName}>
+            <div className="flex flex-col gap-[var(--space-input-stack)]">
+              <Label htmlFor="reg-password" className={labelUppercaseClassName}>
                 {texts.passwordLabel}
               </Label>
               <Input
@@ -433,7 +433,7 @@ export function RegisterView(props: RegisterViewProps) {
                 autoComplete="new-password"
                 placeholder={texts.passwordPlaceholder}
                 invalid={Boolean(errors.password)}
-                className={`${inputV2ClassName} ${errors.password ? inputV2ErrorClassName : ''}`.trim()}
+                className={`${inputClassName} ${errors.password ? inputErrorClassName : ''}`.trim()}
                 aria-describedby={errors.password ? 'reg-password-error' : undefined}
                 data-component-id="CMP-R002.C006-AUTH-PasswordField"
                 {...register('password')}
@@ -447,8 +447,8 @@ export function RegisterView(props: RegisterViewProps) {
             </div>
 
             {/* PASSWORD CONFIRM */}
-            <div className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
-              <Label htmlFor="reg-password-confirm" className={labelV2UppercaseClassName}>
+            <div className="flex flex-col gap-[var(--space-input-stack)]">
+              <Label htmlFor="reg-password-confirm" className={labelUppercaseClassName}>
                 {texts.passwordConfirmLabel}
               </Label>
               <Input
@@ -457,7 +457,7 @@ export function RegisterView(props: RegisterViewProps) {
                 autoComplete="new-password"
                 placeholder={texts.passwordConfirmPlaceholder}
                 invalid={Boolean(errors.password_confirm)}
-                className={`${inputV2ClassName} ${errors.password_confirm ? inputV2ErrorClassName : ''}`.trim()}
+                className={`${inputClassName} ${errors.password_confirm ? inputErrorClassName : ''}`.trim()}
                 aria-describedby={
                   errors.password_confirm ? 'reg-password-confirm-error' : undefined
                 }
@@ -475,10 +475,10 @@ export function RegisterView(props: RegisterViewProps) {
             <PromoToggle onApply={onPromoApply} texts={texts.promoTexts} />
 
             {/* ACCEPTANCE */}
-            <div className="flex flex-col gap-[var(--brand-v2-space-checkbox-row)]">
-              <label className="flex items-start gap-[var(--brand-v2-space-checkbox-row)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-checkbox-label-size)] text-[var(--brand-v2-color-text-primary)]">
+            <div className="flex flex-col gap-[var(--space-checkbox-row)]">
+              <label className="flex items-start gap-[var(--space-checkbox-row)] font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] text-[var(--color-text-strong)]">
                 <Checkbox
-                  className="rounded-[var(--brand-v2-radius-checkbox)] border-[1.5px] border-[var(--brand-v2-color-border-checkbox)]"
+                  className="rounded-[var(--radius-checkbox)] border-[1.5px] border-[var(--color-border-checkbox)]"
                   data-component-id="CMP-R002.C006-AUTH-AcceptTerms"
                   {...register('accepted_terms')}
                 />
@@ -486,7 +486,7 @@ export function RegisterView(props: RegisterViewProps) {
                   {texts.acceptTermsA}{' '}
                   <Link
                     href={ROUTES.landing.legal.terms()}
-                    className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
+                    className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -494,9 +494,9 @@ export function RegisterView(props: RegisterViewProps) {
                   </Link>
                 </span>
               </label>
-              <label className="flex items-start gap-[var(--brand-v2-space-checkbox-row)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-checkbox-label-size)] text-[var(--brand-v2-color-text-primary)]">
+              <label className="flex items-start gap-[var(--space-checkbox-row)] font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] text-[var(--color-text-strong)]">
                 <Checkbox
-                  className="rounded-[var(--brand-v2-radius-checkbox)] border-[1.5px] border-[var(--brand-v2-color-border-checkbox)]"
+                  className="rounded-[var(--radius-checkbox)] border-[1.5px] border-[var(--color-border-checkbox)]"
                   data-component-id="CMP-R002.C006-AUTH-AcceptPrivacy"
                   {...register('accepted_privacy')}
                 />
@@ -504,7 +504,7 @@ export function RegisterView(props: RegisterViewProps) {
                   {texts.acceptPrivacyA}{' '}
                   <Link
                     href={ROUTES.landing.legal.privacy()}
-                    className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
+                    className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -512,9 +512,9 @@ export function RegisterView(props: RegisterViewProps) {
                   </Link>
                 </span>
               </label>
-              <label className="flex items-start gap-[var(--brand-v2-space-checkbox-row)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-checkbox-label-size)] text-[var(--brand-v2-color-text-primary)]">
+              <label className="flex items-start gap-[var(--space-checkbox-row)] font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] text-[var(--color-text-strong)]">
                 <Checkbox
-                  className="rounded-[var(--brand-v2-radius-checkbox)] border-[1.5px] border-[var(--brand-v2-color-border-checkbox)]"
+                  className="rounded-[var(--radius-checkbox)] border-[1.5px] border-[var(--color-border-checkbox)]"
                   data-component-id="CMP-R002.C006-AUTH-AcceptMarketing"
                   {...register('marketing_opt_in')}
                 />
@@ -535,7 +535,7 @@ export function RegisterView(props: RegisterViewProps) {
               fullWidth
               eventId="auth.register.submit"
               loading={submitting}
-              className={buttonV2PrimaryClassName}
+              className={buttonPrimaryClassName}
               data-component-id="CMP-R002.C006-AUTH-SubmitButton"
             >
               {submitting ? texts.submitLoading : texts.submit}
@@ -552,12 +552,12 @@ export function RegisterView(props: RegisterViewProps) {
 
           <Text
             as="p"
-            className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]"
+            className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
           >
             {texts.haveAccountQ}{' '}
             <Link
               href={ROUTES.auth.login()}
-              className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
+              className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               data-component-id="CMP-R002.C006-AUTH-LoginLink-bottom"
             >
               {texts.loginLink}
@@ -578,30 +578,24 @@ interface SsoBlockProps {
 
 function SsoBlock({ ssoLoading, submitting, texts, onSsoClick }: SsoBlockProps) {
   return (
-    <div className="flex flex-col gap-[var(--brand-v2-space-form-stack)]">
+    <div className="flex flex-col gap-[var(--space-form-stack)]">
       <div
-        className="flex items-center gap-[var(--brand-v2-space-divider-gap)]"
+        className="flex items-center gap-[var(--space-divider-gap)]"
         role="separator"
         aria-label={texts.divider}
       >
-        <span
-          aria-hidden="true"
-          className="h-px flex-1 bg-[var(--brand-v2-color-border-divider)]"
-        />
+        <span aria-hidden="true" className="h-px flex-1 bg-[var(--color-border-soft)]" />
         <Text
           as="span"
-          className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase leading-[var(--brand-v2-text-caption-wide-line-height)] tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-caption)]"
+          className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase leading-[var(--text-caption-wide-line-height)] tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
         >
           {texts.divider}
         </Text>
-        <span
-          aria-hidden="true"
-          className="h-px flex-1 bg-[var(--brand-v2-color-border-divider)]"
-        />
+        <span aria-hidden="true" className="h-px flex-1 bg-[var(--color-border-soft)]" />
       </div>
 
       <div
-        className="flex items-center justify-center gap-[var(--brand-v2-space-oauth-row)]"
+        className="flex items-center justify-center gap-[var(--space-oauth-row)]"
         data-component-id="CMP-R002.C006-AUTH-OAuthRow"
       >
         {SSO_PROVIDERS.map(({ value, key }) => (
@@ -611,7 +605,7 @@ function SsoBlock({ ssoLoading, submitting, texts, onSsoClick }: SsoBlockProps) 
             aria-label={texts[key]}
             onClick={() => onSsoClick(value)}
             disabled={ssoLoading !== null || submitting}
-            className={socialButtonV2ClassName}
+            className={socialButtonClassName}
             data-component-id={`CMP-R002.C006-AUTH-Sso${value.charAt(0).toUpperCase()}${value.slice(1)}`}
           >
             {texts[key]}

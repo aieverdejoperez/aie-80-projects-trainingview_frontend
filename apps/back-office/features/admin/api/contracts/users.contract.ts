@@ -1,5 +1,19 @@
 // API contract: Admin users management (R025.C02 EJ-06)
 // Detalle: R025_BACKOFFICE_SPEC.md §4.2 + PRD §22.3.2.
+//
+// ENDURECIDO strict-by-default (réplica del patrón de referencia
+// apps/app/features/account/api/contracts/profile.contract.ts).
+//
+// ── Verdad FE↔BE ────────────────────────────────────────────────────────────
+//   FE-FIRST · El BackofficeApi real NO expone `GET backoffice/users` (gestión de
+//     usuarios fin). Lo más cercano es `POST/PUT backoffice/administrators`
+//     (CreateAdministrator/UpdateAdministrator), shape distinto y solo para admins.
+//     Este contrato (lista + drawer + mutations RGPD) es del diseño R025.C02 y va
+//     contra el mock (MOCK_USERS_DATASET). → strict-match al mock.
+//   GAP-PREFIX: ya `backoffice/*` (canónico §8). No usa `/admin/*`.
+//   CASING: respuestas de mutation con snake_case (job_id, estimated_minutes,
+//     user_ids) son transport estable consumido por app/admin/users/page.tsx; se
+//     mantienen. Resto del shape (list/detail) camelCase.
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
@@ -36,43 +50,49 @@ export const AdminUserSortSchema = z.enum([
 ]);
 export type AdminUserSort = z.infer<typeof AdminUserSortSchema>;
 
-export const AdminUserListRequestSchema = z.object({
-  cursor: z.string().nullish(),
-  limit: z.number().int().min(1).max(100).default(50),
-  q: z.string().max(254).nullish(),
-  role: AdminUserRoleFilterSchema.optional(),
-  status: AdminUserStatusFilterSchema.optional(),
-  plan: z.string().optional(),
-  country: z.string().length(2).optional(),
-  kyc: AdminUserKycFilterSchema.optional(),
-  twoFA: z.boolean().optional(),
-  sort: AdminUserSortSchema.default('created_desc'),
-});
+export const AdminUserListRequestSchema = z
+  .object({
+    cursor: z.string().nullish(),
+    limit: z.number().int().min(1).max(100).default(50),
+    q: z.string().max(254).nullish(),
+    role: AdminUserRoleFilterSchema.optional(),
+    status: AdminUserStatusFilterSchema.optional(),
+    plan: z.string().optional(),
+    country: z.string().length(2).optional(),
+    kyc: AdminUserKycFilterSchema.optional(),
+    twoFA: z.boolean().optional(),
+    sort: AdminUserSortSchema.default('created_desc'),
+  })
+  .strict();
 export type AdminUserListRequest = z.infer<typeof AdminUserListRequestSchema>;
 
 // ─── Item de listado ─────────────────────────────────────────────
 
-export const AdminUserListItemSchema = z.object({
-  id: z.string().uuid(),
-  email: z.string().email(),
-  name: z.string(),
-  avatarUrl: z.string().url().nullable(),
-  roles: z.array(z.string()),
-  plan: z.string(),
-  country: z.string().length(2),
-  isActive: z.boolean(),
-  is2faEnabled: z.boolean(),
-  kycStatus: AdminUserKycFilterSchema,
-  lastLoginAt: z.string().datetime().nullable(),
-  createdAt: z.string().datetime(),
-});
+export const AdminUserListItemSchema = z
+  .object({
+    id: z.string().uuid(),
+    email: z.string().email(),
+    name: z.string(),
+    avatarUrl: z.string().url().nullable(),
+    roles: z.array(z.string()),
+    plan: z.string(),
+    country: z.string().length(2),
+    isActive: z.boolean(),
+    is2faEnabled: z.boolean(),
+    kycStatus: AdminUserKycFilterSchema,
+    lastLoginAt: z.string().datetime().nullable(),
+    createdAt: z.string().datetime(),
+  })
+  .strict();
 export type AdminUserListItem = z.infer<typeof AdminUserListItemSchema>;
 
-export const AdminUserListResponseSchema = z.object({
-  items: z.array(AdminUserListItemSchema),
-  nextCursor: z.string().nullable(),
-  totalCount: z.number().int().nonnegative(),
-});
+export const AdminUserListResponseSchema = z
+  .object({
+    items: z.array(AdminUserListItemSchema),
+    nextCursor: z.string().nullable(),
+    totalCount: z.number().int().nonnegative(),
+  })
+  .strict();
 export type AdminUserListResponse = z.infer<typeof AdminUserListResponseSchema>;
 
 export async function fetchAdminUserList(
@@ -108,7 +128,7 @@ export const AdminUserDetailSchema = AdminUserListItemSchema.extend({
   reviewsReceived: z.number().int().nonnegative(),
   reportsReceived: z.number().int().nonnegative(),
   internalNotes: z.string(),
-});
+}).strict();
 export type AdminUserDetail = z.infer<typeof AdminUserDetailSchema>;
 
 export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail> {
@@ -118,9 +138,11 @@ export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail>
 
 // ─── Mutations ───────────────────────────────────────────────────
 
-export const AdminUserSuspendRequestSchema = z.object({
-  reason: z.string().min(10).max(500),
-});
+export const AdminUserSuspendRequestSchema = z
+  .object({
+    reason: z.string().min(10).max(500),
+  })
+  .strict();
 
 export async function adminUserSuspend(id: string, reason: string): Promise<void> {
   await apiClient.post(`backoffice/users/${id}/suspend`, {
@@ -147,11 +169,13 @@ export async function adminUserForceLogout(id: string): Promise<void> {
   });
 }
 
-export const AdminUserExportRgpdResponseSchema = z.object({
-  ok: z.literal(true),
-  job_id: z.string().uuid(),
-  estimated_minutes: z.number().int().positive(),
-});
+export const AdminUserExportRgpdResponseSchema = z
+  .object({
+    ok: z.literal(true),
+    job_id: z.string().uuid(),
+    estimated_minutes: z.number().int().positive(),
+  })
+  .strict();
 
 export async function adminUserExportRgpd(
   id: string,
@@ -179,11 +203,14 @@ export const AdminUserBulkActionSchema = z.enum([
 ]);
 export type AdminUserBulkAction = z.infer<typeof AdminUserBulkActionSchema>;
 
-export const AdminUserBulkRequestSchema = z.object({
-  user_ids: z.array(z.string().uuid()).min(1).max(500),
-  action: AdminUserBulkActionSchema,
-  payload: z.record(z.unknown()).optional(),
-});
+export const AdminUserBulkRequestSchema = z
+  .object({
+    user_ids: z.array(z.string().uuid()).min(1).max(500),
+    action: AdminUserBulkActionSchema,
+    /** Payload libre dependiente de la action (ej. tag string, segment query). */
+    payload: z.record(z.unknown()).optional(),
+  })
+  .strict();
 
 export async function adminUserBulk(
   body: z.infer<typeof AdminUserBulkRequestSchema>,

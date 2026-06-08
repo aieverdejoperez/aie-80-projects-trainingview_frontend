@@ -5,6 +5,14 @@
 // Spec: shared/design/DESIGN.md §2.2.
 // Three sizes, three states, optional icon slots, accessible by default.
 // Integrates with FormField (composite) which feeds it the `id` + ARIA wiring.
+//
+// Branding v2 (2026-06): réplica del patrón `inputClassName` de
+// features/auth/components/auth-styles.ts — fondo muted, pill, borde input
+// sutil permanente, foco SOLO borde neón lima (sin ring ni outline, evita el
+// doble efecto), tipografía Hanken. La API (size/state/icons/invalid) se
+// mantiene intacta; las pantallas NO se tocan. Solo tokens var(--*).
+// NOTA: v2 no tiene token `success` dedicado → el estado success usa el lima
+// (primary) como señal de éxito, alineado con Pill/AccentLine en flujos OAuth OK.
 
 import { type VariantProps, cva } from 'class-variance-authority';
 import * as React from 'react';
@@ -13,14 +21,16 @@ import { cn } from '@/shared/utils/cn';
 
 const inputStyles = cva(
   [
-    'w-full rounded-md border bg-[var(--color-surface)] text-[var(--color-text)]',
+    'w-full rounded-[var(--radius-pill)] border',
+    'bg-[var(--color-surface-muted)] text-[var(--color-text-strong)]',
+    'font-[family-name:var(--font-body)]',
     'placeholder:text-[var(--color-text-faint)]',
-    'outline-none transition-[border-color,box-shadow] duration-150',
+    'outline-none transition-[border-color] duration-150',
     'ease-[cubic-bezier(0.22,1,0.36,1)]',
+    // Foco v2: único borde neón lima, sin ring ni outline (un solo recuadro).
     'focus-visible:border-[var(--color-primary)]',
-    'focus-visible:ring-2 focus-visible:ring-[var(--color-primary-soft)]',
-    'disabled:cursor-not-allowed disabled:bg-[var(--color-surface-muted)] disabled:opacity-60',
-    'read-only:bg-[var(--color-surface-muted)]',
+    'focus-visible:ring-0 focus-visible:outline-none',
+    'disabled:cursor-not-allowed disabled:opacity-60',
   ],
   {
     variants: {
@@ -31,16 +41,8 @@ const inputStyles = cva(
       },
       state: {
         default: 'border-[var(--color-border)]',
-        error: [
-          'border-[var(--color-danger)]',
-          'focus-visible:border-[var(--color-danger)]',
-          'focus-visible:ring-[color-mix(in_oklch,var(--color-danger)_18%,transparent)]',
-        ],
-        success: [
-          'border-[var(--color-success)]',
-          'focus-visible:border-[var(--color-success)]',
-          'focus-visible:ring-[color-mix(in_oklch,var(--color-success)_18%,transparent)]',
-        ],
+        error: ['border-[var(--color-danger)]', 'focus-visible:border-[var(--color-danger)]'],
+        success: ['border-[var(--color-primary)]', 'focus-visible:border-[var(--color-primary)]'],
       },
       hasIconLeft: { true: '', false: '' },
       hasIconRight: { true: '', false: '' },
@@ -110,7 +112,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         <span
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute inset-y-0 left-0 flex items-center text-[var(--color-text-muted)]',
+            'pointer-events-none absolute inset-y-0 left-0 flex items-center text-[var(--color-text-faint)]',
             size === 'sm' && 'pl-2.5',
             size === 'lg' && 'pl-4',
             (!size || size === 'md') && 'pl-3',
@@ -124,7 +126,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         <span
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute inset-y-0 right-0 flex items-center text-[var(--color-text-muted)]',
+            'pointer-events-none absolute inset-y-0 right-0 flex items-center text-[var(--color-text-faint)]',
             size === 'sm' && 'pr-2.5',
             size === 'lg' && 'pr-4',
             (!size || size === 'md') && 'pr-3',

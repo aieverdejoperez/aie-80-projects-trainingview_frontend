@@ -4,11 +4,11 @@ import { Link } from '@/lib/i18n/link';
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { LocaleSwitcher } from '@/components/auth/locale-switcher';
-import { Logo } from '@/components/ui/logo';
 import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { useLocale } from '@/lib/i18n/provider';
+import { LocaleSwitcher } from '@/shared/i18n';
+import { BrandLockup } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 import type { AuthSsoProvider } from '../api/contracts';
@@ -135,7 +135,7 @@ export function AuthSplitShell({
           aria-label="TrainingView"
           className="rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         >
-          <Logo variant="horizontal" tone="brand" size={28} />
+          <BrandLockup />
         </Link>
 
         <div className="flex items-center gap-4">
@@ -165,25 +165,23 @@ export function AuthSplitShell({
           />
 
           <div className="relative tv-hero-entrance">
-            <Logo variant="horizontal" tone="inverse" size={48} className="mb-4" />
+            <BrandLockup tone="inverse" className="mb-4" />
             {eyebrow && (
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65">
+              <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-white/65">
                 {eyebrow}
               </p>
             )}
           </div>
 
           <div className="relative max-w-[576px] tv-fade-up tv-stagger-2">
-            <h2 className="font-[family-name:var(--font-display)] text-[40px] font-bold leading-[1.05] tracking-[-0.02em] text-white">
+            <h2 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-tight text-white">
               {headline.map((line) => (
                 <span key={line} className="block">
                   {line}
                 </span>
               ))}
             </h2>
-            <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-white/85">
-              {subhead}
-            </p>
+            <p className="mt-5 max-w-[520px] text-md leading-relaxed text-white/85">{subhead}</p>
 
             <ul className="mt-8 space-y-3">
               {bullets.map((label, i) => (
@@ -198,7 +196,7 @@ export function AuthSplitShell({
                   >
                     <Check size={12} strokeWidth={3} className="text-white" />
                   </span>
-                  <span className="text-[14px] font-medium text-white/90">{label}</span>
+                  <span className="text-base font-medium text-white/90">{label}</span>
                 </li>
               ))}
             </ul>
@@ -252,8 +250,8 @@ export function AuthSplitShell({
                         key={s}
                         aria-current={active ? 'step' : undefined}
                         className={cn(
-                          'flex-1 text-center text-[10px] uppercase tracking-[0.14em] transition',
-                          active && 'font-bold text-[color:var(--color-primary)]',
+                          'flex-1 text-center text-2xs uppercase tracking-widest transition',
+                          active && 'font-bold text-[color:var(--color-text-strong)]',
                           completed && 'font-medium text-[color:var(--color-text-muted)]',
                           !completed &&
                             !active &&

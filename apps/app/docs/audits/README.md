@@ -18,9 +18,11 @@ Security audits are **not optional** and run on the following schedule:
 
 | Audit | Date | Critical | High | Medium | Status |
 |---|---|---|---|---|---|
-| [SECURITY_AUDIT_2026-05-21](./SECURITY_AUDIT_2026-05-21.md) | 2026-05-21 | 3 | 4 | 5 | ⏳ Open · fixes pending |
+| [SECURITY_AUDIT_2026-05-21](./archive/SECURITY_AUDIT_2026-05-21.md) | 2026-05-21 | 3 | 4 | 5 | ✅ Closed · 12/12 fixed (2026-06-04), verificado en código 2026-06-07 · archivado |
 
 When an audit reaches "all green", move it to `archive/` and add the next-quarter slot here.
+
+**Próximo audit:** trimestral pendiente (Q3 2026). Requiere `semgrep` instalado para el SAST de `npm run security:scan` (hoy ausente en el entorno; `npm audit` = 0 vulns de deps). Único follow-up de seguridad abierto: **backend TV-679** (poblar `challenge_token` en la respuesta SSO real — completitud del flujo SSO+2FA, no es fuga).
 
 ## How to run an audit
 

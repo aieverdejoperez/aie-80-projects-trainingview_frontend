@@ -78,9 +78,8 @@
    * monta (SSR error / tests jsdom) o el FOUT muestra la familia nombrada.
    * TODO futuro: si se decide consolidar a una sola familia o cambiar a
    * alternativas mas ligeras, actualizar AQUI + `app/layout.tsx`. */
-  --brand-v2-font-family-display: var(--brand-v2-font-montserrat, "Montserrat"), system-ui,
-    sans-serif;
-  --brand-v2-font-family-body: var(--brand-v2-font-hanken, "Hanken Grotesk"), system-ui, sans-serif;
+  --brand-v2-font-family-display: var(--font-display), system-ui, sans-serif;
+  --brand-v2-font-family-body: var(--font-body), system-ui, sans-serif;
 
   /* Wordmark */
   --brand-v2-text-wordmark-font: var(--brand-v2-font-family-display);

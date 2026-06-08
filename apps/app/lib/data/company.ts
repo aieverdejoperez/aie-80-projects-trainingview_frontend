@@ -33,6 +33,30 @@ export const TEAM: TeamMember[] = [
     role: 'Design & UX',
     bio: 'UI/UX, design system, accesibilidad WCAG AA.',
   },
+  {
+    initials: 'AS',
+    name: 'AI Science Lead',
+    role: 'Sport Science & AI',
+    bio: 'Periodización aplicada y validación de los modelos SIKU con coaches certificados.',
+  },
+  {
+    initials: 'OP',
+    name: 'Ops Lead',
+    role: 'Operations & Success',
+    bio: 'Onboarding de clubes y federaciones. QBRs, NPS y prevención de churn.',
+  },
+  {
+    initials: 'GR',
+    name: 'Growth Lead',
+    role: 'Growth & Partnerships',
+    bio: 'SEO programático, adquisición multicanal y acuerdos con federaciones.',
+  },
+  {
+    initials: 'DT',
+    name: 'Data Lead',
+    role: 'Data & Analytics',
+    bio: 'Modelo de datos unificado, métricas de producto y reporting agregado.',
+  },
 ];
 
 export interface Pillar {
@@ -56,6 +80,11 @@ export const PILLARS: Pillar[] = [
     emoji: '🏗️',
     title: 'Multi-deporte real',
     body: 'Modelo de datos unificado desde el origen. Soporta 8 deportes al lanzamiento con métricas específicas. Integraciones nativas con Garmin, Strava, Apple Health, Zwift.',
+  },
+  {
+    emoji: '🔒',
+    title: 'Privacidad por diseño',
+    body: 'RGPD desde el primer commit. Datos cifrados, control granular de visibilidad y propiedad real del deportista sobre su información. La confianza es parte del producto.',
   },
 ];
 

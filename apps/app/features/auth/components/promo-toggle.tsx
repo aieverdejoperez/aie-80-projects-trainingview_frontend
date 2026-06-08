@@ -88,13 +88,13 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
             aria-hidden="true"
           />
           <div className="flex min-w-0 flex-col">
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--color-text-faint)]">
+            <span className="font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]">
               {applied.type === 'coupon' ? texts.labelCoupon : texts.labelLicense} ·{' '}
               <span className="font-semibold text-[var(--color-success)]">
                 {code.toUpperCase()}
               </span>
             </span>
-            <span className="truncate text-[13px] font-medium text-[var(--color-text-strong)]">
+            <span className="truncate text-sm font-medium text-[var(--color-text-strong)]">
               {applied.label}
             </span>
           </div>
@@ -121,7 +121,7 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
             setType('coupon');
             setOpen(true);
           }}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] bg-transparent px-3 text-[12px] font-medium text-[var(--color-primary)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] bg-transparent px-3 text-xs font-medium text-[color:var(--color-text-strong)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           data-component-id="CMP-R002.C006-AUTH-PromoToggle-coupon"
         >
           <Ticket size={13} aria-hidden="true" />
@@ -133,7 +133,7 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
             setType('license');
             setOpen(true);
           }}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] bg-transparent px-3 text-[12px] font-medium text-[var(--color-primary)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-border)] bg-transparent px-3 text-xs font-medium text-[color:var(--color-text-strong)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           data-component-id="CMP-R002.C006-AUTH-PromoToggle-license"
         >
           <Tag size={13} aria-hidden="true" />
@@ -163,10 +163,10 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
                 setCode('');
               }}
               className={cn(
-                'flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[12px] transition',
+                'flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-xs transition',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
                 active
-                  ? 'bg-[var(--color-primary-soft)] font-bold text-[var(--color-primary)]'
+                  ? 'bg-[var(--color-primary-soft)] font-bold text-[color:var(--color-text-strong)]'
                   : 'font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)]',
               )}
               data-component-id={`CMP-R002.C006-AUTH-PromoTab-${kind}`}
@@ -212,7 +212,7 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
           }}
           placeholder={type === 'coupon' ? texts.placeholderCoupon : texts.placeholderLicense}
           className={cn(
-            'h-10 flex-1 rounded-[var(--radius-sm)] border bg-[var(--color-surface)] px-3 font-mono text-[13px] uppercase outline-none transition',
+            'h-10 flex-1 rounded-[var(--radius-sm)] border bg-[var(--color-surface)] px-3 font-mono text-sm uppercase outline-none transition',
             'border-[var(--color-border)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]',
             error &&
               'border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[color-mix(in_oklch,var(--color-danger)_20%,transparent)]',
@@ -225,7 +225,7 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
           type="button"
           onClick={handleApply}
           disabled={!code.trim() || validateMutation.isPending}
-          className="inline-flex h-10 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[var(--color-primary-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-10 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3.5 text-sm font-semibold text-[var(--color-on-primary)] transition hover:bg-[var(--color-primary-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
           data-component-id="CMP-R002.C006-AUTH-PromoApply"
         >
           {validateMutation.isPending ? texts.validating : texts.validate}
@@ -233,7 +233,7 @@ export function PromoToggle({ onApply, texts }: PromoToggleProps) {
       </div>
 
       {error && (
-        <p role="alert" className="text-[11px] font-medium text-[var(--color-danger)]">
+        <p role="alert" className="text-2xs font-medium text-[var(--color-danger)]">
           {error === 'expired' ? texts.expired : error === 'used' ? texts.used : texts.invalid}
         </p>
       )}

@@ -5,9 +5,18 @@
 
 import { accountHandlers } from '@/features/account/api/mocks';
 import { authHandlers } from '@/features/auth/api/mocks';
+import { businessHandlers } from '@/features/business/mocks';
+import { feedHandlers } from '@/features/feed/mocks';
+import { homeHandlers } from '@/features/home/mocks';
+import { marketplaceHandlers } from '@/features/marketplace/mocks';
+import { messagingHandlers } from '@/features/messaging/mocks';
+import { monitoringHandlers } from '@/features/monitoring/mocks';
 import { onboardingHandlers } from '@/features/onboarding/api/mocks';
 import { performanceHandlers } from '@/features/performance/api/mocks';
 import { planningHandlers } from '@/features/planning/mocks';
+import { sikuHandlers } from '@/features/siku/api/mocks';
+import { socialTrainingHandlers } from '@/features/social-training/mocks';
+import { trainLinkHandlers } from '@/features/train-link/mocks';
 import { userProfileHandlers } from '@/features/user-profile/api/mocks';
 import { type SetupWorker, setupWorker } from 'msw/browser';
 
@@ -17,7 +26,16 @@ const APP_HANDLERS = [
   ...accountHandlers,
   ...planningHandlers,
   ...performanceHandlers,
+  ...sikuHandlers,
   ...userProfileHandlers,
+  ...messagingHandlers,
+  ...feedHandlers,
+  ...monitoringHandlers,
+  ...businessHandlers,
+  ...trainLinkHandlers,
+  ...socialTrainingHandlers,
+  ...marketplaceHandlers,
+  ...homeHandlers,
 ];
 
 let workerInstance: SetupWorker | null = null;

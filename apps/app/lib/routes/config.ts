@@ -165,17 +165,6 @@ export const routesConfig = {
           path: 'recovery',
           analytics: 'auth.recovery.view',
           meta: { figmaFrame: 'PAGE-R01.C16-recovery-request' },
-          children: {
-            confirm: {
-              path: 'confirm',
-              query: { token: 'string?', email: 'string?' },
-              analytics: 'auth.recovery.confirm.view',
-              meta: {
-                figmaFrame: 'PAGE-R01.C17-recovery-confirm',
-                backendConsumers: ['email-recovery'],
-              },
-            },
-          },
         },
         // NOTA: `/logout` NO se declara aquí. Es una infra route (route handler en
         // app/logout/route.ts) que limpia cookies server-side y redirige a la
@@ -246,7 +235,7 @@ export const routesConfig = {
         // Slug `u` provisional (decisión de IA de producto reversible: 1 línea aquí).
         // params es metadata: el builder devuelve `/u`; los consumidores hacen
         // `${ROUTES.app.publicProfile()}/${handle}`. UI real pendiente de mockup
-        // (Laurent) — hoy renderiza StubPage. Ver docs/ROUTES.md §2.
+        // (Laurent). Ver docs/ROUTES.md §2.
         publicProfile: {
           path: 'u',
           params: ['handle'],

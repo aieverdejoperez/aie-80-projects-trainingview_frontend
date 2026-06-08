@@ -86,7 +86,7 @@ export function NotifPanel({ open, onClose }: NotifPanelProps) {
         data-component-id="CMP-R06-FLOAT-NotifPanel"
       >
         <div className="flex items-center justify-between border-b border-[color:var(--color-border)] px-5 py-5">
-          <h2 className="text-[17px] font-bold">Notificaciones</h2>
+          <h2 className="text-md font-bold">Notificaciones</h2>
           <button
             type="button"
             onClick={onClose}
@@ -108,7 +108,7 @@ export function NotifPanel({ open, onClose }: NotifPanelProps) {
 function NotifGroup({ label, items }: { label: string; items: NotifItem[] }) {
   return (
     <div>
-      <div className="px-3.5 pb-2 pt-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+      <div className="px-3.5 pb-2 pt-3.5 font-mono text-2xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
         {label}
       </div>
       {items.map((n) => (
@@ -123,21 +123,21 @@ function NotifGroup({ label, items }: { label: string; items: NotifItem[] }) {
         >
           {n.unread && (
             <span
-              className="absolute left-1 top-1/2 h-6 w-1 -translate-y-1/2 rounded-[2px] bg-[color:var(--color-primary)]"
+              className="absolute left-1 top-1/2 h-6 w-1 -translate-y-1/2 rounded-sm bg-[color:var(--color-primary)]"
               aria-hidden="true"
             />
           )}
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[16px]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-md">
             {n.avatar}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="mb-0.5 text-[13px] font-semibold leading-[1.3] text-[color:var(--color-text)]">
+            <div className="mb-0.5 text-sm font-semibold leading-tight text-[color:var(--color-text)]">
               {n.title}
             </div>
-            <div className="text-[12.5px] leading-[1.4] text-[color:var(--color-text-muted)]">
+            <div className="text-xs leading-snug text-[color:var(--color-text-muted)]">
               {n.desc}
             </div>
-            <div className="mt-1 font-mono text-[11px] text-[color:var(--color-text-faint)]">
+            <div className="mt-1 font-mono text-2xs text-[color:var(--color-text-faint)]">
               {n.time}
             </div>
           </div>

@@ -21,7 +21,6 @@ describe('routes/gen', () => {
       expect(PATHS['auth.signUp']).toBe('/auth/sign-up');
       expect(PATHS['auth.signUp.verify']).toBe('/auth/sign-up/verify');
       expect(PATHS['auth.recovery']).toBe('/auth/recovery');
-      expect(PATHS['auth.recovery.confirm']).toBe('/auth/recovery/confirm');
       // `/logout` NO está en el registro: es infra (route handler), no página de
       // producto. Vive fuera del namespace /auth/ y del prefijo de locale.
       expect('auth.logout' in PATHS).toBe(false);
@@ -51,7 +50,6 @@ describe('routes/gen', () => {
       expect(ROUTES.auth.signUp()).toBe('/auth/sign-up');
       expect(ROUTES.auth.signUp.verify()).toBe('/auth/sign-up/verify');
       expect(ROUTES.auth.recovery()).toBe('/auth/recovery');
-      expect(ROUTES.auth.recovery.confirm()).toBe('/auth/recovery/confirm');
       expect(ROUTES.auth.signUp.welcome()).toBe('/auth/sign-up/welcome');
     });
 

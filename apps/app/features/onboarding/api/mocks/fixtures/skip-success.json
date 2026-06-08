@@ -1,4 +1,8 @@
 {
-  "skipped": true,
-  "reminder_card_expires_at": "2026-05-03T00:00:00.000Z"
+  "onboardingType": "athlete",
+  "currentStep": 1,
+  "totalSteps": 6,
+  "isCompleted": false,
+  "isSkipped": true,
+  "responses": {}
 }

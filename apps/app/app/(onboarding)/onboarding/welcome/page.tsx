@@ -1,4 +1,4 @@
-import { StepBienvenida } from '@/components/onboarding/step-bienvenida';
+import { StepBienvenidaContainer } from '@/features/onboarding';
 
 export const metadata = {
   title: 'Bienvenida · TrainingView',
@@ -7,5 +7,5 @@ export const metadata = {
 
 // PAGE-R004.C001-onboarding-bienvenida — Step 1 wizard atleta. CTA inicia setup.
 export default function OnboardingBienvenidaPage() {
-  return <StepBienvenida />;
+  return <StepBienvenidaContainer />;
 }

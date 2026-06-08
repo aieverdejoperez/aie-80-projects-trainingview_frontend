@@ -6,8 +6,11 @@
 // ── Pages ────────────────────────────────────────────────────────────
 export { LoginPage } from './pages/login-page';
 export { MagicLinkPage } from './pages/magic-link-page';
+export { MagicLinkVerifyPage } from './pages/magic-link-verify-page';
+export type { MagicLinkVerifyPageProps } from './pages/magic-link-verify-page';
 export { RecoveryRequestPage } from './pages/recovery-request-page';
-export { RecoveryConfirmPage } from './pages/recovery-confirm-page';
+export { RecoveryVerifyPage } from './pages/recovery-verify-page';
+export type { RecoveryVerifyPageProps } from './pages/recovery-verify-page';
 export { TwoFaPage } from './pages/two-fa-page';
 export { TwoFaRecoveryPage } from './pages/two-fa-recovery-page';
 export { RegisterVerifyPage } from './pages/register-verify-page';
@@ -26,13 +29,25 @@ export { MagicLinkContainer } from './components/magic-link-container';
 export { MagicLinkView } from './components/magic-link-view';
 export type { MagicLinkViewProps } from './components/magic-link-view';
 
+export { MagicLinkVerifyContainer } from './components/magic-link-verify-container';
+export type { MagicLinkVerifyContainerProps } from './components/magic-link-verify-container';
+export { MagicLinkVerifyView } from './components/magic-link-verify-view';
+export type {
+  MagicLinkVerifyViewProps,
+  MagicLinkVerifyPhase,
+} from './components/magic-link-verify-view-props';
+
 export { RecoveryRequestContainer } from './components/recovery-request-container';
 export { RecoveryRequestView } from './components/recovery-request-view';
 export type { RecoveryRequestViewProps } from './components/recovery-request-view';
 
-export { RecoveryConfirmContainer } from './components/recovery-confirm-container';
-export { RecoveryConfirmView } from './components/recovery-confirm-view';
-export type { RecoveryConfirmViewProps } from './components/recovery-confirm-view';
+export { RecoveryVerifyContainer } from './components/recovery-verify-container';
+export type { RecoveryVerifyContainerProps } from './components/recovery-verify-container';
+export { RecoveryVerifyView } from './components/recovery-verify-view';
+export type {
+  RecoveryVerifyViewProps,
+  RecoveryVerifyPhase,
+} from './components/recovery-verify-view-props';
 
 export { TwoFaContainer } from './components/two-fa-container';
 export { TwoFaView } from './components/two-fa-view';

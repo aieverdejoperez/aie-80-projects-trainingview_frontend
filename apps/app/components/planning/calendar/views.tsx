@@ -147,16 +147,14 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
       data-component-id="CMP-R011.C001-CAL-WeekRow"
     >
       <header className="flex flex-wrap items-center gap-3 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-2.5">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
-          <span className="font-mono text-[10.5px] font-semibold">W</span>
+        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
+          <span className="font-mono text-2xs font-semibold">W</span>
         </span>
-        <span className="text-[13.5px] font-semibold text-[color:var(--color-text-strong)]">
+        <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
           Semana {summary.weekNumber}
         </span>
         <span className="text-[color:var(--color-text-faint)]">·</span>
-        <span className="text-[12.5px] text-[color:var(--color-text-muted)]">
-          {summary.rangeLabel}
-        </span>
+        <span className="text-xs text-[color:var(--color-text-muted)]">{summary.rangeLabel}</span>
         <div className="ml-auto flex items-center gap-5">
           <SummaryStat label="Duración" value={formatTotalsHours(summary.totals.durationMin)} />
           <SummaryStat label="Distancia" value={`${summary.totals.distanceKm} km`} />
@@ -204,10 +202,10 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
 function SummaryStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <span className="text-[10.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+      <span className="text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
         {label}
       </span>
-      <span className="font-mono text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+      <span className="font-mono text-xs font-semibold text-[color:var(--color-text-strong)]">
         {value}
       </span>
     </div>
@@ -234,26 +232,28 @@ function DayHeader({ day, dayTss, dayDuration }: DayHeaderProps) {
     >
       <div className="flex items-center justify-between gap-1">
         <div className="flex items-baseline gap-1.5">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             {shortWeekday(day)}
           </span>
           <span
             className={cn(
-              'font-[family-name:var(--font-display)] text-[15px] font-bold leading-none',
-              today ? 'text-[color:var(--color-primary)]' : 'text-[color:var(--color-text-strong)]',
+              'font-[family-name:var(--font-display)] text-md font-bold leading-none',
+              today
+                ? 'text-[color:var(--color-text-strong)]'
+                : 'text-[color:var(--color-text-strong)]',
             )}
           >
             {day.getDate()}
           </span>
           {today && (
-            <span className="rounded-sm bg-[color:var(--color-primary)] px-1 py-px font-mono text-[8.5px] font-semibold uppercase tracking-wider text-white tv-today-pulse">
+            <span className="rounded-sm bg-[color:var(--color-primary)] px-1 py-px font-mono text-3xs font-semibold uppercase tracking-wider text-[var(--color-on-primary)] tv-today-pulse">
               Hoy
             </span>
           )}
         </div>
         {dayTss > 0 && (
           <span
-            className="font-mono text-[9.5px] font-semibold tabular-nums"
+            className="font-mono text-3xs font-semibold tabular-nums"
             style={{
               color:
                 dayTss > 200
@@ -338,7 +338,7 @@ function DayLaneCell({ day, dateISO, lane, items, display, onMove, onCreate }: D
       <button
         type="button"
         onClick={() => onCreate(dateISO, lane)}
-        className="mt-auto flex h-0 w-full items-center justify-center overflow-hidden rounded-md border border-dashed border-transparent text-[color:var(--color-text-faint)] opacity-0 transition-[height,opacity,margin,border-color,background-color] duration-200 ease-out group-hover/lane:mt-1 group-hover/lane:h-7 group-hover/lane:border-[color:var(--color-border)] group-hover/lane:opacity-100 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)] focus-visible:mt-1 focus-visible:h-7 focus-visible:border-[color:var(--color-primary)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+        className="mt-auto flex h-0 w-full items-center justify-center overflow-hidden rounded-md border border-dashed border-transparent text-[color:var(--color-text-faint)] opacity-0 transition-[height,opacity,margin,border-color,background-color] duration-200 ease-out group-hover/lane:mt-1 group-hover/lane:h-7 group-hover/lane:border-[color:var(--color-border)] group-hover/lane:opacity-100 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] focus-visible:mt-1 focus-visible:h-7 focus-visible:border-[color:var(--color-primary)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
         aria-label={`Añadir sesión ${dateISO}`}
       >
         <Plus size={12} strokeWidth={2} />
@@ -375,7 +375,7 @@ export function MonthView({ onCreate }: { onCreate: (dateISO: string) => void })
         {(['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'] as const).map((d) => (
           <div
             key={d}
-            className="px-3 py-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]"
+            className="px-3 py-2 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]"
           >
             {d}
           </div>
@@ -412,9 +412,9 @@ export function MonthView({ onCreate }: { onCreate: (dateISO: string) => void })
               <div className="mb-0.5 flex items-center justify-between">
                 <span
                   className={cn(
-                    'font-mono text-[11px] font-semibold',
+                    'font-mono text-2xs font-semibold',
                     today
-                      ? 'text-[color:var(--color-primary)]'
+                      ? 'text-[color:var(--color-text-strong)]'
                       : inMonth
                         ? 'text-[color:var(--color-text-strong)]'
                         : 'text-[color:var(--color-text-faint)]',
@@ -426,7 +426,7 @@ export function MonthView({ onCreate }: { onCreate: (dateISO: string) => void })
                   type="button"
                   onClick={() => onCreate(dateISO)}
                   aria-label={`Añadir sesión ${dateISO}`}
-                  className="flex h-4 w-4 items-center justify-center rounded text-[color:var(--color-text-faint)] opacity-0 transition hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)] hover:opacity-100 focus-visible:opacity-100"
+                  className="flex h-4 w-4 items-center justify-center rounded text-[color:var(--color-text-faint)] opacity-0 transition hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] hover:opacity-100 focus-visible:opacity-100"
                 >
                   <Plus size={10} strokeWidth={2} />
                 </button>
@@ -436,7 +436,7 @@ export function MonthView({ onCreate }: { onCreate: (dateISO: string) => void })
                   <SessionCard key={s.id} session={s} variant="pill" />
                 ))}
                 {overflow > 0 && (
-                  <span className="px-1 font-mono text-[9.5px] text-[color:var(--color-text-faint)]">
+                  <span className="px-1 font-mono text-3xs text-[color:var(--color-text-faint)]">
                     +{overflow} más
                   </span>
                 )}
@@ -480,14 +480,14 @@ export function DayView({ onCreate }: { onCreate: (dateISO: string) => void }) {
       data-component-id="CMP-R011.C001-CAL-DayView"
     >
       <header className="mb-5 flex flex-wrap items-center gap-3 border-b border-[color:var(--color-border-soft)] pb-4">
-        <span className="font-[family-name:var(--font-display)] text-[28px] font-bold leading-none text-[color:var(--color-text-strong)]">
+        <span className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none text-[color:var(--color-text-strong)]">
           {currentDate.getDate()}
         </span>
         <div className="flex flex-col gap-0.5">
-          <span className="text-[15px] font-semibold capitalize text-[color:var(--color-text-strong)]">
+          <span className="text-md font-semibold capitalize text-[color:var(--color-text-strong)]">
             {longWeekday(currentDate)}
           </span>
-          <span className="text-[12.5px] text-[color:var(--color-text-muted)]">
+          <span className="text-xs text-[color:var(--color-text-muted)]">
             {monthName(currentDate)} {currentDate.getFullYear()}
           </span>
         </div>
@@ -508,7 +508,7 @@ export function DayView({ onCreate }: { onCreate: (dateISO: string) => void }) {
           const slotItems = slottedItems.filter((x) => x.hour === hour).map((x) => x.session);
           return (
             <div key={hour} className="contents">
-              <div className="border-r border-[color:var(--color-border-soft)] pr-3 text-right font-mono text-[11px] uppercase tracking-wider text-[color:var(--color-text-faint)]">
+              <div className="border-r border-[color:var(--color-border-soft)] pr-3 text-right font-mono text-2xs uppercase tracking-wider text-[color:var(--color-text-faint)]">
                 {String(hour).padStart(2, '0')}:00
               </div>
               <div className="flex min-h-[44px] flex-col gap-1.5 pl-3">
@@ -519,7 +519,7 @@ export function DayView({ onCreate }: { onCreate: (dateISO: string) => void }) {
                   <button
                     type="button"
                     onClick={() => onCreate(dateISO)}
-                    className="flex h-9 items-center gap-2 rounded-md border border-dashed border-[color:var(--color-border-soft)] px-3 text-[11.5px] text-[color:var(--color-text-faint)] transition hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]"
+                    className="flex h-9 items-center gap-2 rounded-md border border-dashed border-[color:var(--color-border-soft)] px-3 text-xs text-[color:var(--color-text-faint)] transition hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)]"
                   >
                     <Plus size={11} strokeWidth={2} />
                     Añadir a las {String(hour).padStart(2, '0')}:00
@@ -558,18 +558,16 @@ export function YearView() {
           className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4"
         >
           <header className="mb-3 flex items-center justify-between">
-            <span className="font-[family-name:var(--font-display)] text-[14px] font-bold capitalize text-[color:var(--color-text-strong)]">
+            <span className="font-[family-name:var(--font-display)] text-base font-bold capitalize text-[color:var(--color-text-strong)]">
               {monthName(m)}
             </span>
-            <span className="font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
-              {year}
-            </span>
+            <span className="font-mono text-2xs text-[color:var(--color-text-faint)]">{year}</span>
           </header>
           <div className="grid grid-cols-7 gap-0.5">
             {(['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const).map((d) => (
               <div
                 key={d}
-                className="text-center font-mono text-[8.5px] text-[color:var(--color-text-faint)]"
+                className="text-center font-mono text-3xs text-[color:var(--color-text-faint)]"
               >
                 {d}
               </div>
@@ -587,10 +585,10 @@ export function YearView() {
                   <div
                     key={dateISO}
                     className={cn(
-                      'flex h-6 items-center justify-center rounded text-[9.5px] font-mono',
+                      'flex h-6 items-center justify-center rounded text-3xs font-mono',
                       !inMonth && 'opacity-30',
                       today &&
-                        'ring-1 ring-[color:var(--color-primary)] text-[color:var(--color-primary)] font-semibold',
+                        'ring-1 ring-[color:var(--color-primary)] text-[color:var(--color-text-strong)] font-semibold',
                     )}
                     style={
                       inMonth && intensity > 0
@@ -661,13 +659,13 @@ export function ListView() {
       {grouped.map(([key, group]) => (
         <div key={key}>
           <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-strong)]">
+            <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
               Semana {group.weekNumber}
               <span className="ml-1.5 font-normal text-[color:var(--color-text-muted)]">
                 {group.year}
               </span>
             </span>
-            <span className="text-[11.5px] text-[color:var(--color-text-muted)]">
+            <span className="text-xs text-[color:var(--color-text-muted)]">
               {group.sessions.length} sesiones
             </span>
           </div>
@@ -683,10 +681,10 @@ export function ListView() {
                     className="flex w-full items-center gap-4 px-4 py-3 text-left transition hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
                   >
                     <div className="flex w-12 shrink-0 flex-col items-center">
-                      <span className="font-mono text-[10px] uppercase text-[color:var(--color-text-faint)]">
+                      <span className="font-mono text-2xs uppercase text-[color:var(--color-text-faint)]">
                         {shortWeekday(date)}
                       </span>
-                      <span className="font-[family-name:var(--font-display)] text-[18px] font-bold text-[color:var(--color-text-strong)]">
+                      <span className="font-[family-name:var(--font-display)] text-lg font-bold text-[color:var(--color-text-strong)]">
                         {date.getDate()}
                       </span>
                     </div>
@@ -702,10 +700,10 @@ export function ListView() {
                       />
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-[14px] font-semibold text-[color:var(--color-text-strong)]">
+                      <span className="truncate text-base font-semibold text-[color:var(--color-text-strong)]">
                         {s.title}
                       </span>
-                      <span className="truncate text-[12px] text-[color:var(--color-text-muted)]">
+                      <span className="truncate text-xs text-[color:var(--color-text-muted)]">
                         {meta.label}
                         {s.metrics.distanceKm ? ` · ${formatDistance(s.metrics.distanceKm)}` : ''}
                         {s.metrics.intensityZone ? ` · ${s.metrics.intensityZone}` : ''}
@@ -713,12 +711,12 @@ export function ListView() {
                       </span>
                     </div>
                     {s.metrics.durationMin && (
-                      <span className="shrink-0 font-mono text-[12px] font-medium text-[color:var(--color-text)]">
+                      <span className="shrink-0 font-mono text-xs font-medium text-[color:var(--color-text)]">
                         {formatDuration(s.metrics.durationMin)}
                       </span>
                     )}
                     {s.metrics.tss && (
-                      <span className="w-12 shrink-0 text-right font-mono text-[11.5px] text-[color:var(--color-text-muted)]">
+                      <span className="w-12 shrink-0 text-right font-mono text-xs text-[color:var(--color-text-muted)]">
                         {s.metrics.tss} TSS
                       </span>
                     )}
@@ -730,7 +728,7 @@ export function ListView() {
         </div>
       ))}
       {grouped.length === 0 && (
-        <output className="block px-6 py-12 text-center text-[13px] text-[color:var(--color-text-muted)]">
+        <output className="block px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           No hay sesiones en este rango con los filtros activos.
         </output>
       )}

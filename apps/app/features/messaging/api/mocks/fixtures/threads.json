@@ -1,0 +1,61 @@
+[
+  {
+    "id": "thr-001",
+    "participant": {
+      "id": "usr-coach-marc",
+      "name": "Marc Vidal",
+      "avatarUrl": "https://i.pravatar.cc/120?img=12"
+    },
+    "lastMessage": {
+      "text": "Perfecto, mañana ajustamos las series de umbral.",
+      "sentAtUtc": "2026-06-05T17:42:00Z",
+      "senderId": "usr-coach-marc"
+    },
+    "unreadCount": 2,
+    "updatedAtUtc": "2026-06-05T17:42:00Z"
+  },
+  {
+    "id": "thr-002",
+    "participant": {
+      "id": "usr-athlete-laia",
+      "name": "Laia Soler",
+      "avatarUrl": "https://i.pravatar.cc/120?img=45"
+    },
+    "lastMessage": {
+      "text": "Gracias, hoy he salido a rodar 12 km muy cómoda.",
+      "sentAtUtc": "2026-06-05T09:18:00Z",
+      "senderId": "usr-athlete-laia"
+    },
+    "unreadCount": 0,
+    "updatedAtUtc": "2026-06-05T09:18:00Z"
+  },
+  {
+    "id": "thr-003",
+    "participant": {
+      "id": "usr-athlete-pol",
+      "name": "Pol Esteve"
+    },
+    "lastMessage": {
+      "text": "¿Te paso el enlace de la actividad de Strava?",
+      "sentAtUtc": "2026-06-04T20:05:00Z",
+      "senderId": "usr-me"
+    },
+    "unreadCount": 0,
+    "updatedAtUtc": "2026-06-04T20:05:00Z"
+  },
+  {
+    "id": "thr-004",
+    "participant": {
+      "id": "usr-athlete-nora",
+      "name": "Nora Camps",
+      "avatarUrl": "https://i.pravatar.cc/120?img=32"
+    },
+    "lastMessage": {
+      "text": "Tengo molestias en el gemelo, ¿paramos la carga?",
+      "sentAtUtc": "2026-06-03T11:27:00Z",
+      "senderId": "usr-athlete-nora"
+    },
+    "unreadCount": 1,
+    "updatedAtUtc": "2026-06-03T11:27:00Z"
+  }
+]

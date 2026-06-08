@@ -24,7 +24,7 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
 
   return (
     <article
-      className={`relative flex h-[720px] ${widthClass} flex-col rounded-[var(--radius-xl)] bg-[var(--color-surface)] p-[32px] ${
+      className={`relative flex h-[720px] ${widthClass} flex-col rounded-[var(--radius-xl)] bg-[var(--color-surface)] p-8 ${
         featured
           ? 'border-[2px] border-[var(--color-primary)] shadow-[0_24px_48px_0_rgba(26,38,77,0.12)]'
           : 'border border-[var(--color-border)]'
@@ -33,44 +33,44 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
       data-plan={plan.slug}
     >
       {plan.badge && (
-        <span className="absolute -top-[14px] right-[28px] flex h-[28px] items-center rounded-[14px] bg-[var(--color-primary)] px-[12px] text-[11px] font-semibold uppercase tracking-[0.08em] text-white">
+        <span className="absolute -top-[14px] right-[28px] flex h-[28px] items-center rounded-lg bg-[var(--color-primary)] px-3 text-2xs font-semibold uppercase tracking-widest text-[var(--color-on-primary)]">
           {plan.badge}
         </span>
       )}
 
-      <div className="flex flex-col gap-[8px]">
-        <h3 className="text-[22px] font-semibold text-[var(--color-primary)]">{plan.name}</h3>
-        <p className="text-[14px] leading-[18px] text-[var(--color-text-muted)]">{plan.tagline}</p>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-xl font-semibold text-[color:var(--color-text-strong)]">{plan.name}</h3>
+        <p className="text-base leading-[18px] text-[var(--color-text-muted)]">{plan.tagline}</p>
       </div>
 
-      <div className="mt-[24px] flex items-baseline gap-[6px]">
-        <span className="font-[family-name:var(--font-display)] text-[44px] font-bold leading-none text-[var(--color-primary)]">
+      <div className="mt-6 flex items-baseline gap-1.5">
+        <span className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none text-[color:var(--color-text-strong)]">
           {price}
         </span>
-        <span className="text-[13px] text-[var(--color-text-muted)]">{suffix}</span>
+        <span className="text-sm text-[var(--color-text-muted)]">{suffix}</span>
       </div>
 
       <Link
         href={plan.ctaHref}
-        className={`mt-[24px] flex h-[48px] items-center justify-center rounded-[var(--radius-md)] px-[24px] text-[15px] font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
+        className={`mt-6 flex h-[48px] items-center justify-center rounded-[var(--radius-md)] px-6 text-md font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
           featured
-            ? 'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-deep)]'
-            : 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5'
+            ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-deep)]'
+            : 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[var(--color-primary)]/5'
         }`}
       >
         {plan.ctaLabel}
       </Link>
 
-      <div className="my-[24px] h-px bg-[var(--color-border)]" />
+      <div className="my-6 h-px bg-[var(--color-border)]" />
 
-      <ul className="flex flex-col gap-[12px]">
+      <ul className="flex flex-col gap-3">
         {plan.features.map((f) => (
           <li
             key={f}
-            className="flex items-start gap-[10px] text-[13px] leading-[18px] text-[var(--color-text)]"
+            className="flex items-start gap-2.5 text-sm leading-[18px] text-[var(--color-text)]"
           >
             <span
-              className="mt-[2px] flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--color-training)]/12 text-[var(--color-training)]"
+              className="mt-0.5 flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--color-training)]/12 text-[var(--color-training)]"
               aria-hidden="true"
             >
               ✓

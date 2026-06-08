@@ -1,0 +1,15 @@
+{
+  "activeClients": 18,
+  "monthlyRevenueCents": 284500,
+  "currency": "EUR",
+  "pendingInvoices": 3,
+  "sessionsThisWeek": 12,
+  "revenueTrend": [
+    { "month": "2026-01", "amountCents": 198000 },
+    { "month": "2026-02", "amountCents": 214500 },
+    { "month": "2026-03", "amountCents": 233000 },
+    { "month": "2026-04", "amountCents": 251500 },
+    { "month": "2026-05", "amountCents": 269000 },
+    { "month": "2026-06", "amountCents": 284500 }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "live": {
+    "sessionId": "out-sess-20260606-001",
+    "metrics": {
+      "hr": 148,
+      "paceMinKm": 4.85,
+      "speedKmh": 12.4,
+      "powerW": 240,
+      "distanceM": 6420,
+      "elapsedSec": 1860,
+      "gps": {
+        "lat": 41.3874,
+        "lng": 2.1686
+      }
+    }
+  }
+}

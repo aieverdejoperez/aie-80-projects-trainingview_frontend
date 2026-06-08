@@ -1,151 +1,204 @@
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
+import { Icon, type IconName, SectionShell } from '@/shared/ui';
 
-// CMP-R001.C001-LND-Hero — réplica fiel del Figma 8454:6 / 8458:18.
-// h=680 · bg #fbfbf9 · py-96 px-80 · gap-64.
-// HL (640×488): chip + H1 56px + subhead + 2 CTAs (200×48) + trust marks.
-// HR (576×488): mockup browser con calendario semanal Lun-Dom + 3 stats CTL/ATL/TSB.
+// CMP-R001.C001-LND-Hero — réplica fiel del Figma Hero (11118:175).
+// Figma: gap-40 px-48 py-76 · bg --color-bg.
+// Izq (Hero-Copy 11118:176, gap-26): H1 56px/-1.68px/leading-1.02 en 2 líneas + subhead 18px/leading-1.6
+//   + 2 CTAs (Empieza gratis / Ver demo →) px-24 py-15 + microcopy 13px + social-proof
+//   (3 avatares 34px + ★ 4,9 + atletas) + "Sincroniza con" + 4 chips integración.
+// Der (Hero-Mock 11119:175, w-500): WeekCard p-22 r-20 "Esta semana" · pill Semana 32 · strip LUN-DOM
+//   (VIE 16 activo lima) · 3 eventos (chip icono claro) + footer SIKU lima-soft.
+
+const INTEGRATIONS: { label: string; icon: IconName }[] = [
+  { label: 'Garmin', icon: 'device' },
+  { label: 'Strava', icon: 'monitor' },
+  { label: 'Stripe', icon: 'pay' },
+  { label: 'Apple Health', icon: 'heart' },
+];
+
+const AVATARS = ['MG', 'CL', 'LM'];
 
 export function Hero() {
   return (
-    <section
-      className="flex h-[680px] items-center gap-[64px] bg-[var(--color-bg)] px-[80px] py-[96px]"
+    <SectionShell
+      className="relative overflow-hidden bg-[var(--color-bg)]"
+      innerClassName="lg:flex-row lg:items-center"
       data-component-id="CMP-R001.C001-LND-Hero"
-      data-figma-node="8458:18"
+      data-figma-node="11118:175"
     >
-      <HeroLeft />
-      <HeroRight />
-    </section>
+      <HeroCopy />
+      <HeroMock />
+    </SectionShell>
   );
 }
 
-function HeroLeft() {
+function HeroCopy() {
   return (
-    <div className="flex h-[488px] w-[640px] flex-col gap-[24px] motion-safe:tv-hero-entrance">
-      <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-accent)] px-[12px] py-[4px]">
-        <span
-          className="h-[8px] w-[8px] rounded-[4px] bg-[var(--color-training)]"
-          aria-hidden="true"
-        />
-        <span className="text-[12px] font-semibold text-[var(--color-primary-deep)]">
-          SIKU AI · Beta abierta
-        </span>
-      </span>
-
-      <h1 className="font-[family-name:var(--font-display)] text-[56px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--color-primary)]">
-        Tu entrenamiento deportivo,
+    <div className="flex w-full max-w-[644px] flex-col gap-[26px] motion-safe:tv-hero-entrance">
+      <h1 className="font-[family-name:var(--font-display)] text-4xl font-extrabold leading-[1.02] tracking-[-0.03em] text-[color:var(--color-text-strong)] sm:text-5xl lg:text-[56px] lg:tracking-[-1.68px]">
+        Entrena con datos.
         <br />
-        inteligente y conectado.
+        Progresa con intención.
       </h1>
 
-      <p className="text-[18px] leading-[1.55] text-[var(--color-text)]">
-        Planifica, entrena, analiza y conecta con la primera plataforma deportiva que integra IA
-        generativa, marketplace profesional y red social en un ecosistema multi-deporte.
+      <p className="max-w-[520px] text-lg leading-[1.6] text-[var(--color-text)]">
+        Planificación, análisis, comunidad y marketplace en una sola plataforma — potenciada por
+        SIKU AI. Diseñada para 8 deportes y todos los niveles.
       </p>
 
-      <div className="flex items-start gap-[12px]">
+      <div className="flex flex-col items-stretch gap-[14px] pt-1.5 sm:flex-row sm:items-start">
         <Link
           href={ROUTES.auth.signUp()}
-          className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="inline-flex items-center justify-center rounded-full bg-[var(--color-primary)] px-6 py-[15px] text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
-          Empieza gratis →
+          Empieza gratis
         </Link>
         <Link
           href={`${ROUTES.landing.contact()}?intent=demo`}
-          className="flex h-[48px] w-[200px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-[24px] text-[15px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--color-text-strong)] bg-transparent px-6 py-[15px] text-md font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)] hover:text-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
-          Solicita una demo
+          Ver demo <span aria-hidden="true">→</span>
         </Link>
       </div>
 
-      <ul
-        className="flex items-center gap-[16px] pt-[8px] text-[13px] font-medium text-[var(--color-text-muted)]"
-        aria-label="Garantías"
-      >
-        <li>✓&nbsp;&nbsp;Sin tarjeta</li>
-        <li>✓&nbsp;&nbsp;14 días Pro gratis</li>
-        <li>✓&nbsp;&nbsp;Cancela cuando quieras</li>
-      </ul>
+      <p className="text-sm text-[var(--color-text-faint)]">
+        Sin tarjeta de crédito · Cancela cuando quieras
+      </p>
+
+      <div className="flex flex-wrap items-center gap-[14px] pt-1">
+        <ul className="flex items-center" aria-hidden="true">
+          {AVATARS.map((initials, i) => (
+            <li
+              key={initials}
+              className="-mr-2.5 flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-[var(--color-surface)] bg-[var(--color-text-strong)] text-2xs font-semibold text-[var(--color-surface)] last:mr-0"
+              style={{ zIndex: AVATARS.length - i }}
+            >
+              {initials}
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-col gap-px">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="text-sm tracking-[1px] text-[var(--color-primary-deep)]"
+              aria-hidden="true"
+            >
+              ★★★★★
+            </span>
+            <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">4,9</span>
+          </div>
+          <span className="text-xs text-[var(--color-text-muted)]">
+            +12.000 atletas ya entrenan con TrainingView
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 pt-2.5">
+        <span className="text-sm text-[var(--color-text-faint)]">Sincroniza con</span>
+        {INTEGRATIONS.map((it) => (
+          <span
+            key={it.label}
+            className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] py-2.5 pl-3 pr-4"
+          >
+            <span
+              className="flex h-[26px] w-[26px] items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-text-strong)] text-[var(--color-surface)]"
+              aria-hidden="true"
+            >
+              <Icon name={it.icon} size={17} />
+            </span>
+            <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+              {it.label}
+            </span>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
 
-function HeroRight() {
+const WEEK_DAYS = [
+  { d: 'LUN', n: '12' },
+  { d: 'MAR', n: '13' },
+  { d: 'MIÉ', n: '14' },
+  { d: 'JUE', n: '15' },
+  { d: 'VIE', n: '16', active: true },
+  { d: 'SÁB', n: '17' },
+  { d: 'DOM', n: '18' },
+];
+
+const EVENTS: { icon: IconName; title: string; detail: string; time: string }[] = [
+  { icon: 'monitor', title: 'Natación', detail: '1.500 m · técnica', time: '07:00' },
+  { icon: 'session', title: 'Fuerza', detail: '5 series · 45 min', time: '18:00' },
+  { icon: 'route', title: 'Tirada larga', detail: '18 km · Z2', time: '09:00' },
+];
+
+function HeroMock() {
   return (
     <div
-      className="flex h-[488px] w-[576px] flex-col gap-[16px] rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[24px] motion-safe:tv-hero-entrance"
-      style={{ boxShadow: '0px 24px 48px 0px rgba(26, 38, 77, 0.08)' }}
+      className="w-full max-w-[500px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[22px] shadow-[var(--shadow-lg)] motion-safe:tv-hero-entrance"
       aria-hidden="true"
     >
-      <div className="flex items-center gap-[8px]">
-        <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-danger)]" />
-        <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-warn)]" />
-        <span className="h-[12px] w-[12px] rounded-[var(--radius-sm)] bg-[var(--color-success)]" />
-        <span className="ml-1 text-[11px] font-medium text-[var(--color-text-faint)]">
-          ·&nbsp;&nbsp;app.trainingview.com/calendar
+      <div className="flex items-center justify-between">
+        <span className="font-[family-name:var(--font-display)] text-md font-semibold text-[color:var(--color-text-strong)]">
+          Esta semana
+        </span>
+        <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[var(--color-primary-deep)]">
+          Semana 32
         </span>
       </div>
 
-      <div className="flex h-[400px] w-[528px] flex-col gap-[16px] rounded-[var(--radius-lg)] bg-[var(--color-border-soft)] p-[20px]">
-        <div className="flex items-center gap-[12px]">
-          <span className="text-[13px] font-bold text-[var(--color-primary)]">Semana 14 · Abr</span>
-          <span className="text-[12px] text-[var(--color-text-muted)]">
-            Volumen 8h 32min · TSS 412
-          </span>
-        </div>
-
-        <WeekCalendar />
-
-        <div className="flex h-[80px] gap-[12px]">
-          <StatCard label="CTL" value="58" delta="+3" />
-          <StatCard label="ATL" value="62" delta="-2" />
-          <StatCard label="TSB" value="-4" delta="↑" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const WEEK_DAYS: { d: string; n: string; chip?: { label: string; tone: string } }[] = [
-  { d: 'L', n: '6', chip: { label: 'Z2 60min', tone: 'var(--color-training)' } },
-  { d: 'M', n: '7', chip: { label: 'SIKU', tone: 'var(--color-primary)' } },
-  { d: 'X', n: '8' },
-  { d: 'J', n: '9', chip: { label: 'Z3 90min', tone: 'var(--color-training)' } },
-  { d: 'V', n: '10', chip: { label: 'Test', tone: 'var(--color-warn)' } },
-  { d: 'S', n: '11', chip: { label: 'Long 2h', tone: 'var(--color-primary)' } },
-  { d: 'D', n: '12' },
-];
-
-function WeekCalendar() {
-  return (
-    <div className="flex h-[160px] w-[488px] gap-[6px]">
-      {WEEK_DAYS.map((day) => (
-        <div
-          key={day.d + day.n}
-          className="flex h-[160px] w-[66px] flex-col gap-[6px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[8px] pt-[8px]"
-        >
-          <span className="text-[11px] font-bold text-[var(--color-text-muted)]">{day.d}</span>
-          <span className="text-[16px] font-bold text-[var(--color-primary)]">{day.n}</span>
-          {day.chip && (
-            <span
-              className="flex h-[60px] w-[50px] flex-col items-start rounded-[4px] pl-[6px] pt-[4px] text-[9px] font-semibold text-white"
-              style={{ background: day.chip.tone }}
-            >
-              {day.chip.label}
+      <div className="mt-4 flex gap-1">
+        {WEEK_DAYS.map((day) => (
+          <div key={day.d} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 py-1.5">
+            <span className="text-2xs font-medium tracking-[0.5px] text-[var(--color-text-faint)]">
+              {day.d}
             </span>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
+            {day.active ? (
+              <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[var(--color-primary)] font-[family-name:var(--font-display)] text-sm font-semibold text-[var(--color-on-primary)]">
+                {day.n}
+              </span>
+            ) : (
+              <span className="flex h-[30px] items-center justify-center font-[family-name:var(--font-display)] text-sm font-semibold text-[color:var(--color-text-strong)]">
+                {day.n}
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
 
-function StatCard({ label, value, delta }: { label: string; value: string; delta: string }) {
-  return (
-    <div className="flex h-[80px] w-[155px] flex-col gap-[4px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-[14px] pt-[12px]">
-      <span className="text-[11px] font-medium text-[var(--color-text-muted)]">{label}</span>
-      <span className="text-[24px] font-bold text-[var(--color-primary)]">{value}</span>
-      <span className="text-[11px] font-semibold text-[var(--color-success)]">{delta}</span>
+      <div className="mt-4 h-px w-full bg-[var(--color-border)]" />
+
+      <ul className="mt-4 flex flex-col gap-2">
+        {EVENTS.map((ev) => (
+          <li
+            key={ev.title}
+            className="flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] py-[9px] pl-2.5 pr-3.5"
+          >
+            <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] text-[color:var(--color-text-strong)]">
+              <Icon name={ev.icon} size={20} />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-px">
+              <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
+                {ev.title}
+              </span>
+              <span className="truncate text-xs text-[var(--color-text-faint)]">{ev.detail}</span>
+            </span>
+            <span className="flex-none text-sm font-medium text-[var(--color-text-muted)]">
+              {ev.time}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-4 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] px-3 py-2.5">
+        <span className="text-[var(--color-primary-deep)]">
+          <Icon name="zap" size={16} />
+        </span>
+        <span className="text-xs font-semibold text-[var(--color-primary-deep)]">
+          SIKU AI optimizó tu semana
+        </span>
+      </div>
     </div>
   );
 }

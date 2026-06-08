@@ -197,30 +197,15 @@ function scan(file) {
       }
 
       // B6 direct useForm import
+      // (Los forms legacy de auth/settings que tenían exención ya están migrados a
+      // features/ y borrados — sin exenciones: useForm directo solo en use-typed-form.ts.)
       if (line.includes('useForm') && target === 'react-hook-form' && !isTypedFormFile) {
-        // Legacy auth/settings forms scheduled for migration into
-        // features/auth/ and features/account/. Tracked in
-        // features/auth/README.md — do not introduce new violations.
-        const LEGACY_FORM_FILES = new Set([
-          'components/auth/login-form.tsx',
-          'components/auth/login-split.tsx',
-          'components/auth/magic-link-form.tsx',
-          'components/auth/recovery-confirm-form.tsx',
-          'components/auth/recovery-request-form.tsx',
-          'components/auth/register-form.tsx',
-          'components/auth/register-sso.tsx',
-          'components/auth/register-step1.tsx',
-          'components/settings/password-change-form.tsx',
-          'components/settings/profile-form.tsx',
-        ]);
-        if (!LEGACY_FORM_FILES.has(rel)) {
-          record(
-            'B6',
-            file,
-            ln,
-            `react-hook-form's useForm() is reserved for shared/forms/use-typed-form.ts — use useTypedForm() instead`,
-          );
-        }
+        record(
+          'B6',
+          file,
+          ln,
+          `react-hook-form's useForm() is reserved for shared/forms/use-typed-form.ts — use useTypedForm() instead`,
+        );
       }
     }
 
@@ -228,9 +213,14 @@ function scan(file) {
     // RegisterView: IntentTabs role="tab" (B4) + email/username con 4 estados de borde
     // y leading icon (B5) que no encajan con las variantes de Input primitive.
     // Ambos exentos B4+B5.
+    // LocaleSwitcher: el trigger es un DropdownMenu.Trigger de Radix (asChild) que
+    // necesita un <button> nativo con estilo propio (radius-md, no pill); mapearlo a
+    // la primitiva Button cambiaría el look y forzaría un eventId de analytics en cada
+    // cambio de idioma. Exento B4 — mismo criterio que promo-toggle/register-view.
     const isExemptComponent =
       rel === 'features/auth/components/promo-toggle.tsx' ||
-      rel === 'features/auth/components/register-view.tsx';
+      rel === 'features/auth/components/register-view.tsx' ||
+      rel === 'shared/i18n/locale-switcher.tsx';
 
     // B4 raw <button>
     if (/<button[\s>]/.test(line) && !isButtonPrimitive && !isTestFile && !isExemptComponent) {

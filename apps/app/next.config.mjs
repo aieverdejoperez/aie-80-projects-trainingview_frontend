@@ -8,8 +8,11 @@
 const isProduction = process.env.NODE_ENV === 'production';
 
 const securityHeaders = [
-  // Clickjacking protection
-  { key: 'X-Frame-Options', value: 'DENY' },
+  // Clickjacking protection. En PROD: DENY total (sin cambios). En DEV: se OMITE para
+  // que el editor visual interno (Anonfy, http://localhost:3000) pueda embeber el
+  // frontend (http://localhost:3100) en su iframe de edición. La postura de prod no se
+  // relaja: el editor solo corre en local contra el frontend en local.
+  ...(isProduction ? [{ key: 'X-Frame-Options', value: 'DENY' }] : []),
   // MIME sniff protection
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   // Referrer mínimo
@@ -43,7 +46,9 @@ const securityHeaders = [
       "font-src 'self' data:",
       "connect-src 'self' http://localhost:5174 http://localhost:5274 https://*.supabase.co https://api.stripe.com",
       "frame-src 'self' https://js.stripe.com",
-      "frame-ancestors 'none'",
+      // En prod nadie puede embebernos. En dev, permitir al editor Anonfy (localhost:3000)
+      // embeber el frontend para edición visual vía iframe.
+      isProduction ? "frame-ancestors 'none'" : "frame-ancestors 'self' http://localhost:3000",
       "base-uri 'self'",
       "form-action 'self'",
       "object-src 'none'",
@@ -53,7 +58,11 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
-  output: 'standalone',
+  // NOTA: sin `output: 'standalone'`. El despliegue en Railway (servicios `beta` y
+  // `frontend`) usa Railpack + `next start`, que es incompatible con standalone
+  // (genera warning y un build standalone que nadie consume). `main` ya no lo tenía;
+  // se alinea `beta`. Si en el futuro se despliega vía Dockerfile (node server.js),
+  // reañadir `output: 'standalone'` aquí.
   reactStrictMode: true,
   poweredByHeader: false,
   // Source maps de producción deshabilitados explícitamente (TV-672/H3, audit 2026-05-21).
@@ -64,6 +73,16 @@ const nextConfig = {
   // En dev se desactiva por defecto; CI/build siguen generándolos.
   // Movido fuera de experimental.* en Next 15.5 (la flag se promocionó a top-level).
   typedRoutes: process.env.NODE_ENV !== 'development',
+  // Router Cache (client-side): por defecto en Next 15 las rutas dinámicas tienen
+  // staleTime 0 → cada revisita re-pide el RSC al servidor y re-muestra el skeleton
+  // (gasto de servidor inútil + parpadeo). Con staleTimes cacheamos el RSC en cliente:
+  // revisitar una ruta ya vista dentro de la ventana NO toca el servidor ni recarga.
+  experimental: {
+    staleTimes: {
+      dynamic: 180, // s — rutas dinámicas (la mayoría): 3 min de caché de navegación
+      static: 300, // s — rutas estáticas
+    },
+  },
   async headers() {
     return [
       {

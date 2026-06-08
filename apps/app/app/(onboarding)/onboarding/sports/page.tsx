@@ -1,4 +1,4 @@
-import { StepDeportes } from '@/components/onboarding/step-deportes';
+import { StepDeportesContainer } from '@/features/onboarding';
 
 export const metadata = {
   title: 'Tus deportes · Onboarding · TrainingView',
@@ -6,5 +6,5 @@ export const metadata = {
 
 // PAGE-R004.C020-onboarding-deportes — Step 3 (opcional). Multi-select 8 deportes.
 export default function OnboardingDeportesPage() {
-  return <StepDeportes />;
+  return <StepDeportesContainer />;
 }

@@ -6,6 +6,8 @@ export type { ButtonProps, ButtonVariant, ButtonSize } from './button';
 
 export { Spinner } from './spinner';
 
+export { Skeleton } from './skeleton';
+
 export { Input } from './input';
 export type { InputProps } from './input';
 
@@ -45,5 +47,11 @@ export type { BrandBadgeProps } from './brand-badge';
 export { BrandLogo } from './brand-logo';
 export type { BrandLogoProps } from './brand-logo';
 
+export { BrandLockup } from './brand-lockup';
+export type { BrandLockupProps } from './brand-lockup';
+
 export { ProgressHint } from './progress-hint';
 export type { ProgressHintProps } from './progress-hint';
+
+export { SectionShell, Eyebrow, SectionHeader } from './section';
+export type { SectionShellProps, EyebrowProps, SectionHeaderProps } from './section';

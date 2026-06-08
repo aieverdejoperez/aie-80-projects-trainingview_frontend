@@ -1,10 +1,12 @@
 'use client';
 
-// RecoveryRequestContainer — wiring de /recovery (paso 1).
+// RecoveryRequestContainer — wiring de /recovery (paso único: pedir email).
 // TV-548 — Fase 2A migración UI auth.
+//
+// El flujo nuevo manda un enlace-con-token por email (/auth/recovery/verify/[token]).
+// Al enviar la solicitud no se navega: se muestra una confirmación anti-enum
+// (mismo mensaje exista o no la cuenta).
 
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { ROUTES } from '@/lib/routes/gen';
 import { useState } from 'react';
 
 import { useTrack } from '@/shared/analytics';
@@ -14,19 +16,19 @@ import { useRecoveryRequestMutation } from '../api/queries';
 import { RecoveryRequestView } from './recovery-request-view';
 
 export function RecoveryRequestContainer() {
-  const router = useLocalizedRouter();
   const track = useTrack();
 
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | undefined>();
   const [serverError, setServerError] = useState<string | undefined>();
+  const [sent, setSent] = useState(false);
 
   const mutation = useRecoveryRequestMutation({
-    onSuccess: (_data, vars) => {
-      // Anti-enum: backend siempre 200; redirige siempre a confirm con email en query
-      // para pre-rellenar el form de paso 2.
+    onSuccess: () => {
+      // Anti-enum: backend siempre 200; mostramos la confirmación sin revelar
+      // si el correo existe. El enlace de recuperación viaja por email.
       track('auth.password.recovery', {});
-      router.push(`${ROUTES.auth.recovery.confirm()}?email=${encodeURIComponent(vars.email)}`);
+      setSent(true);
     },
     onError: () => {
       setServerError('No hemos podido procesar la solicitud. Inténtalo de nuevo.');
@@ -51,6 +53,7 @@ export function RecoveryRequestContainer() {
       emailError={emailError}
       serverError={serverError}
       loading={mutation.isPending}
+      sent={sent}
       onEmailChange={setEmail}
       onSubmit={handleSubmit}
     />

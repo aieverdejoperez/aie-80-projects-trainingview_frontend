@@ -1,9 +1,9 @@
 // PasswordMeter v2 — indicador de fuerza de password con 4 barras + texto helper.
 //
 // Branding v2 (sistema plano):
-//   - Track: var(--brand-v2-color-surface-muted) #f5f3f3
-//   - Activo: var(--brand-v2-color-primary) #ccff00 (lima)
-//   - Texto helper: --brand-v2-text-meter-helper (Hanken Grotesk 11.5 / weight 600)
+//   - Track: var(--color-surface-muted) #f5f3f3
+//   - Activo: var(--color-primary) #ccff00 (lima)
+//   - Texto helper: --text-meter-helper (Hanken Grotesk 11.5 / weight 600)
 //   - Pill radius en cada barra (rounded-full)
 //   - Cero sombras
 //
@@ -92,9 +92,7 @@ export function PasswordMeter({
               data-active={active}
               className="h-1 flex-1 rounded-full"
               style={{
-                backgroundColor: active
-                  ? 'var(--brand-v2-color-primary)'
-                  : 'var(--brand-v2-color-surface-muted)',
+                backgroundColor: active ? 'var(--color-primary)' : 'var(--color-surface-muted)',
               }}
             />
           );
@@ -102,8 +100,8 @@ export function PasswordMeter({
       </div>
       {!hideLabel && (
         <span
-          className="font-body-v2 text-[11.5px] font-semibold leading-none"
-          style={{ color: 'var(--brand-v2-color-text-secondary)' }}
+          className="font-body-v2 text-xs font-semibold leading-none"
+          style={{ color: 'var(--color-text-muted)' }}
         >
           {visibleLabel}
         </span>

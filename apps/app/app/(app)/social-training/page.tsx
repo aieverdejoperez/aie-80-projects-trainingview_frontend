@@ -1,17 +1,14 @@
-import { StubPage } from '@/components/dashboard/stub-page';
+import { ROUTES } from '@/lib/routes/gen';
+import { redirect } from 'next/navigation';
+
+// PAGE-R023 — la entrada raíz de Social Training redirige a Grupos (sección por
+// defecto). El "hub" visual son las sub-pantallas anidadas (grupos, retos, rutas,
+// eventos, gamificación), siguiendo el patrón de settings/page.tsx.
 
 export const metadata = {
   title: 'Social Training · TrainingView',
 };
 
 export default function Page() {
-  return (
-    <StubPage
-      frameId="R023"
-      title="Social Training"
-      subtitle="Grupos, retos, rutas, eventos, gamificacion."
-      icon="globe"
-      phase="Fase 5"
-    />
-  );
+  redirect(ROUTES.app.socialTraining.groups());
 }

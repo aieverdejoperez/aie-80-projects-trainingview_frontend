@@ -2,6 +2,11 @@
 // so feature code never owns layout decisions.
 //
 // Spec: shared/design/DESIGN.md §2.3.
+//
+// Branding v2 (2026-06): superficie blanca (surface-page) + borde divider, texto
+// onyx, radio suave (la card NO es pill). Sistema PLANO — sin sombras pesadas: la
+// variante `elevation` se conserva en la API pero ya no inyecta shadow (v2 es
+// plano por diseño). Solo tokens var(--*). Las pantallas NO se tocan.
 
 import { type VariantProps, cva } from 'class-variance-authority';
 import * as React from 'react';
@@ -9,7 +14,7 @@ import * as React from 'react';
 import { cn } from '@/shared/utils/cn';
 
 const cardStyles = cva(
-  'flex flex-col bg-[var(--color-surface)] border border-[var(--color-border)]',
+  'flex flex-col bg-[var(--color-surface)] border border-[var(--color-border-soft)] text-[var(--color-text-strong)]',
   {
     variants: {
       padding: {
@@ -19,12 +24,16 @@ const cardStyles = cva(
         lg: 'p-6',
         xl: 'p-8',
       },
+      // v2 es plano (shadows = [] en todos los nodos Figma). La API se conserva
+      // por compatibilidad con las pantallas pero no aplica sombra alguna.
       elevation: {
         none: '',
-        sm: 'shadow-[var(--shadow-sm)]',
-        md: 'shadow-[var(--shadow-md)]',
-        lg: 'shadow-[var(--shadow-lg)]',
+        sm: 'shadow-none',
+        md: 'shadow-none',
+        lg: 'shadow-none',
       },
+      // Radio suave (no pill). Usa la escala de radios; la card mantiene esquinas
+      // redondeadas discretas coherentes con v2.
       radius: {
         md: 'rounded-md',
         lg: 'rounded-lg',
@@ -32,8 +41,8 @@ const cardStyles = cva(
       },
       interactive: {
         true: [
-          'cursor-pointer transition-shadow duration-200',
-          'hover:shadow-[var(--shadow-md)]',
+          'cursor-pointer transition-colors duration-200',
+          'hover:border-[var(--color-border-checkbox)]',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
         ],
         false: '',
@@ -80,6 +89,7 @@ export const CardTitle = React.forwardRef<
       ref={ref}
       className={cn(
         'text-base font-semibold leading-tight text-[var(--color-text-strong)]',
+        'font-[family-name:var(--font-display)]',
         className,
       )}
       {...rest}
@@ -92,7 +102,15 @@ export const CardDescription = React.forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(function CardDescription({ className, ...rest }, ref) {
   return (
-    <p ref={ref} className={cn('text-sm text-[var(--color-text-muted)]', className)} {...rest} />
+    <p
+      ref={ref}
+      className={cn(
+        'text-sm text-[var(--color-text-muted)]',
+        'font-[family-name:var(--font-body)]',
+        className,
+      )}
+      {...rest}
+    />
   );
 });
 
@@ -108,7 +126,7 @@ export const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
       <div
         ref={ref}
         className={cn(
-          'flex items-center justify-end gap-2 border-t border-[var(--color-border)] pt-3 mt-3',
+          'flex items-center justify-end gap-2 border-t border-[var(--color-border-soft)] pt-3 mt-3',
           className,
         )}
         {...rest}

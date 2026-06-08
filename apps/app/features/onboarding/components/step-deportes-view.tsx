@@ -1,0 +1,132 @@
+'use client';
+// figma-frame: R004.C020
+
+// StepDeportesView — presentación pura del Step 3 (Deportes) del wizard atleta.
+//
+// Recibe selección + primary + handlers desde el container. NO importa de api/
+// (regla B8); los tipos de slug se importan type-only (permitido). Los textos
+// estáticos salen del diccionario i18n (no es capa de datos/red). Tokens var(--*).
+//
+// Migrado 1:1 de components/onboarding/step-deportes.tsx (TV-526, split view/container).
+
+import { Alert } from '@/components/ui/alert';
+import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
+import { useDict } from '@/lib/i18n/provider';
+import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
+import { cn } from '@/shared/utils/cn';
+import { Sparkles } from 'lucide-react';
+
+import { SportChip } from './sport-chip';
+import type { StepDeportesViewProps } from './step-deportes-view-props';
+import { WizardShell } from './wizard-shell';
+
+export type { StepDeportesViewProps } from './step-deportes-view-props';
+
+export function StepDeportesView(props: StepDeportesViewProps) {
+  const {
+    selected,
+    primary,
+    sportLabels,
+    errorEmpty,
+    errorMessage,
+    saving,
+    canProceed,
+    onToggle,
+    onMakePrimary,
+    onApplyAiSuggestion,
+    onNext,
+  } = props;
+
+  const t = useDict(ONBOARDING_DICTIONARIES);
+
+  return (
+    <WizardShell
+      pageId="PAGE-R004.C020-onboarding-deportes"
+      figmaFrame="R004.C020"
+      step="deportes"
+      canProceed={canProceed && !saving}
+      saving={saving}
+      onNext={onNext}
+      showSkipStep
+    >
+      {errorMessage && (
+        <Alert tone="danger" className="mb-4">
+          {errorMessage}
+        </Alert>
+      )}
+
+      <header className="mb-6 flex flex-col gap-2">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
+          {t.deportes.title}
+        </h1>
+        <p className="text-base leading-normal text-[color:var(--color-text-muted)]">
+          {t.deportes.subtitle}
+        </p>
+      </header>
+
+      {/* AI panel R004.C021 — sugerencia SIKU lateral */}
+      <div
+        className="mb-5 flex items-start gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/25 bg-[color:var(--color-accent-soft)] p-3"
+        data-component-id="CMP-R004.C021-OBR-AISuggestionPanel"
+        data-figma-frame="R004.C021"
+      >
+        <span
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-accent)]"
+          aria-hidden="true"
+        >
+          <Sparkles size={15} className="text-[color:var(--color-on-primary)]" />
+        </span>
+        <div className="flex flex-1 flex-col gap-1">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">
+            {t.deportes.ai_suggestion_eyebrow}
+          </span>
+          <p className="text-sm leading-normal text-[color:var(--color-text)]">
+            {t.deportes.ai_suggestion_body}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onApplyAiSuggestion}
+          className="rounded-[var(--radius-sm)] border border-[color:var(--color-accent)]/40 bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-accent)] transition hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+        >
+          {t.deportes.ai_suggestion_cta}
+        </button>
+      </div>
+
+      {/* Grid 2x4 (desktop) / 1x8 (mobile) */}
+      <div
+        className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+        role="group"
+        aria-label="Deportes disponibles"
+      >
+        {SPORTS_CATALOG.map((sport) => (
+          <SportChip
+            key={sport.slug}
+            sport={sport}
+            label={sportLabels[sport.slug]}
+            selected={selected.includes(sport.slug)}
+            isPrimary={primary === sport.slug}
+            onToggle={() => onToggle(sport.slug)}
+            onMakePrimary={() => onMakePrimary(sport.slug)}
+          />
+        ))}
+      </div>
+
+      {errorEmpty && (
+        <p
+          role="alert"
+          className={cn(
+            'mt-4 rounded-[var(--radius-md)] border border-[color:var(--color-danger)]/30 bg-[color:var(--color-danger)]/8 px-3 py-2 text-xs font-medium text-[color:var(--color-danger)]',
+          )}
+          data-component-id="CMP-R004.C022-OBR-NoSelectionError"
+          data-figma-frame="R004.C022"
+          style={{
+            background: 'color-mix(in oklch, var(--color-danger) 8%, var(--color-surface))',
+          }}
+        >
+          {t.deportes.select_at_least_one}
+        </p>
+      )}
+    </WizardShell>
+  );
+}

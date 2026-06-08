@@ -162,10 +162,17 @@ The backend host serializes camelCase by default. Frontend contracts may demand 
 
 1. Write the Zod schema in `lib/api/contracts/<feature>.contract.ts`.
 2. Add an MSW handler in `lib/api/mocks/<feature>-handlers.ts` so the UI can be developed offline.
-3. Ask the backend repo to expose the route per `backend/docs/skills/transport-mock-endpoints/SKILL.md`. Three outcomes:
-   - real endpoint already exists → point the contract at it,
-   - close real endpoint exists → backend adds a transport-only mock that matches the frontend shape,
-   - nothing exists → backend creates a transport-only mock now, real implementation later.
+3. **Dejar el endpoint ESTRUCTURADO en el host backend correcto** (⭐ regla de Carles, muy importante). Todo endpoint que nace en el frontend debe quedar listo en el backend como **transport-only mock** en el host que corresponda:
+   - **¿Es del producto/app?** → `backend/src/Apps/AppApi/` (Endpoints/MockEndpoints.cs).
+   - **¿Es de backoffice/admin?** → `backend/src/Apps/BackofficeApi/` (Endpoints/MockEndpoints.cs).
+   - El mock se estructura siguiendo `backend/docs/skills/transport-mock-endpoints/SKILL.md`, con la **misma forma** (ruta + shape) que el contrato Zod del frontend. Así el backend **sirve datos mock sin tocar la BD** hasta que el módulo real + la conexión a PostgreSQL estén listos; cuando lo estén, se sustituye el mock por la implementación real sin cambiar el contrato.
+   - Tres casos: real ya existe → apuntar el contrato; cercano existe → mock transport-only que case la forma FE; nada → crear el mock transport-only ahora, implementación real después.
+   - **Workflow acordado (Carles + Pedro)** para dejar el stub en `backend/` sin pisar a Pedro:
+     1. Crear rama en **backend** nombrada por la Necesidad que pide el endpoint: **`TV-NNN_MOCK_FRONTEND`** (nunca a `main`/`beta`).
+     2. Añadir el stub transport-mock (solo forma/respuesta, **cero lógica de negocio**) en el host correcto (`AppApi`/`BackofficeApi`).
+     3. **Comentar en el Jira de la Necesidad**: endpoint listo en frontend + apuntado/mockeado en backend (rama `TV-NNN_MOCK_FRONTEND`).
+     4. **Asignar la Necesidad a Pedro** al terminar (implementación real + merge backend = Pedro).
+     - ⛔ **La rama `TV-NNN_MOCK_FRONTEND` NO se mergea NUNCA. Se deja ABIERTA.** Es solo el portador del stub mock para que Pedro lo tome como referencia en la implementación real; nadie del FE la mergea a `main`/`beta` del backend.
 4. Once the backend mock is up, flip `NEXT_PUBLIC_MOCK_API=false` and verify the contract parses the live response.
 
 Never duplicate business logic on the frontend that belongs in the backend. The Zod schema is a transport contract, not a domain model.
@@ -415,10 +422,12 @@ Cada feature legacy (`auth`, `account`, `onboarding`, `admin`, `r012-siku`, `r01
 ## 11. References
 
 - [`../CLAUDE.md`](../CLAUDE.md) — workspace doctrine (separation of concerns, sync protocol, command table, Supabase pointer).
+- ⭐ [`handbook` single-source-of-truth.md](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/single-source-of-truth.md) — **regla SSoT (creada por Carles Siles): una sola fuente de verdad por cosa; referenciar, no duplicar.** Incluye el mapa de fuentes de verdad. La mecánica de tokens/import vive en `docs/DESIGN_IMPORT_GUIDE.md` §12; la doctrina figma en el handbook.
 - [`../backend/CLAUDE.md`](../backend/CLAUDE.md) — backend doctrine (modular monolith, vertical slices, Supabase rules).
 - [`../backend/docs/skills/transport-mock-endpoints/SKILL.md`](../backend/docs/skills/transport-mock-endpoints/SKILL.md) — how backend mock endpoints are produced.
 - [`../backend/supabase/README.md`](../backend/supabase/README.md) — Supabase opt-in scaffold.
 - ⭐ [`docs/DESIGN_IMPORT_GUIDE.md`](./docs/DESIGN_IMPORT_GUIDE.md) — **referencia obligatoria** antes de importar cualquier diseño nuevo (Figma, HTML, capturas). Explica qué tocar, qué NO tocar, mapping primitivas, antipatterns y checklist pre-PR.
+- ⭐ [`docs/CANONICAL_COMPONENTS.md`](./docs/CANONICAL_COMPONENTS.md) — **registro de componentes canónicos + regla "reuse-first"**: qué componente reusar por cada elemento de UI (logo → `BrandLogo`, shell auth → `AuthSplitShell`, etc.). Al importar de Figma se REUSA el canónico, nunca se forka una copia divergente. Consultar ANTES de crear cualquier componente.
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) — engineering workflow + PR checklist.
 - [`shared/design/DESIGN.md`](./shared/design/DESIGN.md) — design system contract (tokens, primitives, motion, z-index, breakpoints, a11y budget).
 - [`shared/analytics/ANALYTICS.md`](./shared/analytics/ANALYTICS.md) — event taxonomy + adapters + consent model.

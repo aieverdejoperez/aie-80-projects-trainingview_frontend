@@ -3,7 +3,7 @@
 // Branding v2 (plano, sin sombras). Pinta una linea de texto-hint + una barra
 // fina de progreso con track muted y fill primario.
 //
-// Tokens exclusivamente v2 (var(--brand-v2-*)). Tipografia body via la clase
+// Tokens exclusivamente v2 (var(--*)). Tipografia body via la clase
 // `font-body-v2` declarada en la guia v2.
 
 import { cn } from '@/shared/utils/cn';
@@ -50,7 +50,7 @@ export function ProgressHint({
 
   return (
     <div
-      className={cn('flex w-full flex-col gap-[var(--brand-v2-space-progress-hint)]', className)}
+      className={cn('flex w-full flex-col gap-[var(--space-progress-hint)]', className)}
       aria-label={accessibleLabel}
       data-variant={variant}
     >
@@ -58,13 +58,13 @@ export function ProgressHint({
         <div
           className={cn(
             'font-body-v2 flex items-center justify-between',
-            'text-[length:var(--brand-v2-text-body-hint-size)]',
-            'font-[number:var(--brand-v2-text-body-hint-weight)]',
-            'text-[color:var(--brand-v2-color-text-secondary)]',
+            'text-[length:var(--text-body-hint-size)]',
+            'font-[number:var(--text-body-hint-weight)]',
+            'text-[color:var(--color-text-muted)]',
           )}
         >
           <span>{resolvedLabel}</span>
-          <span aria-hidden="true" className="text-[color:var(--brand-v2-color-text-caption)]">
+          <span aria-hidden="true" className="text-[color:var(--color-text-faint)]">
             {safeCurrent}/{safeTotal}
           </span>
         </div>
@@ -77,15 +77,15 @@ export function ProgressHint({
         aria-valuenow={safeCurrent}
         aria-label={accessibleLabel}
         className={cn(
-          'relative h-[var(--brand-v2-size-meter-bar-h)] w-full overflow-hidden',
-          'rounded-[var(--brand-v2-radius-pill)]',
-          'bg-[color:var(--brand-v2-color-surface-muted)]',
+          'relative h-[var(--size-meter-bar-h)] w-full overflow-hidden',
+          'rounded-[var(--radius-pill)]',
+          'bg-[color:var(--color-surface-muted)]',
         )}
       >
         <div
           className={cn(
-            'h-full rounded-[var(--brand-v2-radius-pill)]',
-            'bg-[color:var(--brand-v2-color-primary)]',
+            'h-full rounded-[var(--radius-pill)]',
+            'bg-[color:var(--color-primary)]',
             'transition-[width] duration-200 ease-out',
           )}
           style={{ width: `${percent}%` }}

@@ -1,5 +1,4 @@
-import { Footer } from '@/components/landing/footer';
-import { TopBar } from '@/components/landing/top-bar';
+import { ArticleShare } from '@/components/marketing/article-share';
 import { BLOG_POSTS, FEATURED_POST, FEATURED_POST_TOC } from '@/lib/data/blog';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -58,83 +57,83 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
   return (
     <div data-page-id="PAGE-R001.C020-blog-article" data-figma-frame="R001.C020">
-      <TopBar />
-      <main>
-        <section
-          className="flex flex-col items-center gap-[16px] bg-[var(--color-bg)] px-[80px] py-[64px]"
-          data-component-id="CMP-LND-ArticleHero"
-        >
-          <nav aria-label="Breadcrumb" className="text-[12px] text-[var(--color-text-muted)]">
-            <Link href={ROUTES.landing.blog()} className="hover:text-[var(--color-primary)]">
-              Blog
-            </Link>
-            <span aria-hidden="true"> › </span>
-            <span className="font-semibold text-[var(--color-primary)]">{post.categoryLabel}</span>
-          </nav>
-          <h1 className="max-w-[1100px] text-center font-[family-name:var(--font-display)] text-[40px] font-bold leading-[1.2] text-[var(--color-primary)]">
-            {post.title}
-          </h1>
-          <div className="flex items-center gap-[16px] text-[13px] text-[var(--color-text)]">
-            <span>{post.author}</span>
-            <span aria-hidden="true">·</span>
-            <span>{post.date}</span>
-            <span aria-hidden="true">·</span>
-            <span>{post.readMin} min lectura</span>
-          </div>
-        </section>
+      <section
+        className="flex flex-col items-center gap-4 bg-[var(--color-bg)] px-20 py-16"
+        data-component-id="CMP-LND-ArticleHero"
+      >
+        <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-text-muted)]">
+          <Link
+            href={ROUTES.landing.blog()}
+            className="hover:text-[color:var(--color-text-strong)]"
+          >
+            Blog
+          </Link>
+          <span aria-hidden="true"> › </span>
+          <span className="font-semibold text-[color:var(--color-text-strong)]">
+            {post.categoryLabel}
+          </span>
+        </nav>
+        <h1 className="max-w-[1100px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
+          {post.title}
+        </h1>
+        <div className="flex items-center gap-4 text-sm text-[var(--color-text)]">
+          <span>{post.author}</span>
+          <span aria-hidden="true">·</span>
+          <span>{post.date}</span>
+          <span aria-hidden="true">·</span>
+          <span>{post.readMin} min lectura</span>
+        </div>
+        <ArticleShare title={post.title} />
+      </section>
 
-        <section className="flex justify-center bg-[var(--color-surface)] px-[80px] py-[40px]">
-          <div className="flex h-[420px] w-[1280px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-bg)]">
-            <span className="text-[14px] text-[var(--color-text-faint)]">
-              Cover image placeholder
-            </span>
-          </div>
-        </section>
+      <section className="flex justify-center bg-[var(--color-surface)] px-20 py-10">
+        <div className="flex h-[420px] w-[1280px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-bg)]">
+          <span className="text-base text-[var(--color-text-faint)]">Cover image placeholder</span>
+        </div>
+      </section>
 
-        <section className="flex justify-center bg-[var(--color-surface)] px-[80px] pb-[80px]">
-          <div className="flex w-[1280px] gap-[64px]">
-            {isFeatured && (
-              <aside
-                className="sticky top-[88px] flex h-fit w-[240px] flex-col gap-[16px]"
-                data-component-id="CMP-LND-ArticleTOC"
-              >
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
-                  Contenido
-                </p>
-                <ul className="flex flex-col gap-[8px]">
-                  {FEATURED_POST_TOC.map((t) => (
-                    <li key={t.id}>
-                      <a
-                        href={`#${t.id}`}
-                        className="text-[14px] text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]"
-                      >
-                        {t.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </aside>
-            )}
-            <article className="flex w-[720px] flex-col gap-[40px]">
-              {(isFeatured
-                ? SECTIONS
-                : [{ id: 'lead', title: post.title, body: post.excerpt }]
-              ).map((s, _i) => (
-                <section key={s.id} id={s.id} className="flex flex-col gap-[16px]">
-                  <h2 className="font-[family-name:var(--font-display)] text-[26px] font-bold text-[var(--color-primary)]">
+      <section className="flex justify-center bg-[var(--color-surface)] px-20 pb-20">
+        <div className="flex w-[1280px] gap-16">
+          {isFeatured && (
+            <aside
+              className="sticky top-[88px] flex h-fit w-[240px] flex-col gap-4"
+              data-component-id="CMP-LND-ArticleTOC"
+            >
+              <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
+                Contenido
+              </p>
+              <ul className="flex flex-col gap-2">
+                {FEATURED_POST_TOC.map((t) => (
+                  <li key={t.id}>
+                    <a
+                      href={`#${t.id}`}
+                      className="text-base text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[color:var(--color-text-strong)]"
+                    >
+                      {t.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+          <article className="flex w-[720px] flex-col gap-10">
+            {(isFeatured ? SECTIONS : [{ id: 'lead', title: post.title, body: post.excerpt }]).map(
+              (s, _i) => (
+                <section key={s.id} id={s.id} className="flex flex-col gap-4">
+                  <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
                     {s.title}
                   </h2>
-                  <p className="text-[15px] leading-[1.7] text-[var(--color-text)]">{s.body}</p>
+                  <p className="text-md leading-relaxed text-[var(--color-text)]">{s.body}</p>
                   {'body2' in s && s.body2 && (
-                    <p className="text-[15px] leading-[1.7] text-[var(--color-text)]">{s.body2}</p>
+                    <p className="text-md leading-relaxed text-[var(--color-text)]">{s.body2}</p>
                   )}
                   {'quote' in s && s.quote && (
                     <blockquote
-                      className="rounded-[var(--radius-lg)] border border-[var(--color-accent)] bg-[var(--color-accent)]/15 p-[24px] text-[16px] italic leading-[1.55] text-[var(--color-primary)]"
+                      className="rounded-[var(--radius-lg)] border border-[var(--color-accent)] bg-[var(--color-accent)]/15 p-6 text-md italic leading-normal text-[color:var(--color-text-strong)]"
                       data-component-id="CMP-MDX-Quote"
                     >
                       <span
-                        className="mb-[8px] block text-[20px] text-[var(--color-training)]"
+                        className="mb-2 block text-xl text-[var(--color-training)]"
                         aria-hidden="true"
                       >
                         “
@@ -143,43 +142,42 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                     </blockquote>
                   )}
                 </section>
-              ))}
-            </article>
-          </div>
-        </section>
+              ),
+            )}
+          </article>
+        </div>
+      </section>
 
-        <section className="flex flex-col items-center gap-[40px] bg-[var(--color-bg)] px-[80px] py-[80px]">
-          <h2 className="text-center font-[family-name:var(--font-display)] text-[28px] font-bold text-[var(--color-primary)]">
-            Sigue leyendo
-          </h2>
-          <div className="grid grid-cols-3 gap-[24px]">
-            {related.map((p) => (
-              <Link
-                key={p.slug}
-                href={`${ROUTES.landing.blog()}/${p.slug}`}
-                className="flex h-[260px] w-[410px] flex-col gap-[8px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
-                data-component-id="CMP-LND-RelatedPostCard"
-              >
-                <div className="flex h-[140px] w-full items-center justify-center rounded-t-[16px] bg-[var(--color-bg)]">
-                  <span className="text-[12px] text-[var(--color-text-faint)]">Cover</span>
-                </div>
-                <div className="flex flex-1 flex-col gap-[6px] p-[16px]">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--color-training)]">
-                    {p.categoryLabel}
-                  </span>
-                  <h3 className="text-[15px] font-bold leading-[1.3] text-[var(--color-primary)]">
-                    {p.title}
-                  </h3>
-                  <span className="mt-auto text-[12px] text-[var(--color-text-muted)]">
-                    {p.readMin} min lectura
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </main>
-      <Footer />
+      <section className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20">
+        <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
+          Sigue leyendo
+        </h2>
+        <div className="grid grid-cols-3 gap-6">
+          {related.map((p) => (
+            <Link
+              key={p.slug}
+              href={`${ROUTES.landing.blog()}/${p.slug}`}
+              className="flex h-[260px] w-[410px] flex-col gap-2 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              data-component-id="CMP-LND-RelatedPostCard"
+            >
+              <div className="flex h-[140px] w-full items-center justify-center rounded-t-[16px] bg-[var(--color-bg)]">
+                <span className="text-xs text-[var(--color-text-faint)]">Cover</span>
+              </div>
+              <div className="flex flex-1 flex-col gap-1.5 p-4">
+                <span className="text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
+                  {p.categoryLabel}
+                </span>
+                <h3 className="text-md font-bold leading-tight text-[color:var(--color-text-strong)]">
+                  {p.title}
+                </h3>
+                <span className="mt-auto text-xs text-[var(--color-text-muted)]">
+                  {p.readMin} min lectura
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

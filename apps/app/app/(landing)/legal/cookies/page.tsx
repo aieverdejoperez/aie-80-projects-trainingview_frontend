@@ -1,5 +1,3 @@
-import { Footer } from '@/components/landing/footer';
-import { TopBar } from '@/components/landing/top-bar';
 import { LegalLayout } from '@/components/marketing/legal-layout';
 import { LEGAL_DOCS } from '@/lib/data/legal';
 
@@ -14,9 +12,7 @@ export const metadata = {
 export default function CookiesLegalPage() {
   return (
     <div data-page-id="PAGE-R001.C026-legal-cookies" data-figma-frame="R001.C026">
-      <TopBar />
       <LegalLayout doc={LEGAL_DOCS.cookies} />
-      <Footer />
     </div>
   );
 }

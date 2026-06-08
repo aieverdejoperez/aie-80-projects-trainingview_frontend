@@ -4,21 +4,21 @@ import { Hanken_Grotesk, Montserrat } from 'next/font/google';
 import type { ReactNode } from 'react';
 import './globals.css';
 
-// Branding v2 (2026-06-02) — mismas familias que el producto principal para
-// coherencia visual. TODO post-MVP: evaluar alternativas más ligeras o
-// consolidar a una sola familia. Ver frontend/docs/BRANDING_V2_GUIDE.md.
+// Mismas familias + MISMAS variables CSS que la app principal (--font-display-src /
+// --font-body-src), que es lo que consume el theme.css canónico. Así la fuente del
+// back-office es idéntica a la de la web.
 const montserrat = Montserrat({
   subsets: ['latin'],
   weight: ['400', '700', '800'],
   style: ['normal', 'italic'],
-  variable: '--brand-v2-font-montserrat',
+  variable: '--font-display-src',
   display: 'swap',
 });
 
 const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--brand-v2-font-hanken',
+  variable: '--font-body-src',
   display: 'swap',
 });
 

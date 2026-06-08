@@ -1,5 +1,3 @@
-import { Footer } from '@/components/landing/footer';
-import { TopBar } from '@/components/landing/top-bar';
 import { LegalLayout } from '@/components/marketing/legal-layout';
 import { LEGAL_DOCS } from '@/lib/data/legal';
 
@@ -13,9 +11,7 @@ export const metadata = {
 export default function TermsPage() {
   return (
     <div data-page-id="PAGE-R001.C025-legal-terms" data-figma-frame="R001.C025">
-      <TopBar />
       <LegalLayout doc={LEGAL_DOCS.terms} />
-      <Footer />
     </div>
   );
 }

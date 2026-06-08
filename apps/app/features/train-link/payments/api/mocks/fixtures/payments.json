@@ -1,0 +1,48 @@
+{
+  "payments": [
+    {
+      "id": "pay-3001",
+      "contractId": "ctr-2001",
+      "amountCents": 9000,
+      "currency": "EUR",
+      "status": "paid",
+      "feeCents": 900,
+      "paidAtUtc": "2026-05-21T10:00:00+00:00"
+    },
+    {
+      "id": "pay-3002",
+      "contractId": "ctr-2001",
+      "amountCents": 9000,
+      "currency": "EUR",
+      "status": "pending",
+      "feeCents": 900
+    },
+    {
+      "id": "pay-3003",
+      "contractId": "ctr-2002",
+      "amountCents": 12000,
+      "currency": "EUR",
+      "status": "paid",
+      "feeCents": 1200,
+      "paidAtUtc": "2026-03-01T10:00:00+00:00"
+    },
+    {
+      "id": "pay-3004",
+      "contractId": "ctr-2003",
+      "amountCents": 8000,
+      "currency": "EUR",
+      "status": "refunded",
+      "feeCents": 800,
+      "paidAtUtc": "2025-11-01T10:00:00+00:00"
+    },
+    {
+      "id": "pay-3005",
+      "contractId": "ctr-2002",
+      "amountCents": 12000,
+      "currency": "EUR",
+      "status": "failed",
+      "feeCents": 1200
+    }
+  ],
+  "balanceCents": 18900
+}

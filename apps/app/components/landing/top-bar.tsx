@@ -1,113 +1,88 @@
 'use client';
 
-import { Logo } from '@/components/ui/logo';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { useState } from 'react';
+import { BrandLockup } from '@/shared/ui';
+import { usePathname } from 'next/navigation';
 
-// CMP-R001.C001-LND-TopBar — réplica fiel del frame Figma 8454:6 / 8458:2 LandingHeader.
-// h=72px · bg-[var(--color-surface)] · border-b #e5e5e5 · px-80 · justify-between.
-// Left: logo mark + wordmark · Nav: Producto/Pricing/Empresa/Soporte/Blog · Right: ES ▾ + 2 CTAs (140×48 + 160×48).
+// CMP-R001.C001-LND-TopBar — réplica fiel del frame Figma Navbar (11117:313).
+// Figma: px-48 py-20 · bg surface · border-b (#e6e5e3 → --color-border).
+// Left: BrandLockup (wordmark 19px ExtraBold) · Center nav gap-30: Producto (activo, subrayado lima w20 h2)
+//   / Funciones / Precios / Recursos (15px, activo semibold / resto medium muted).
+// Right gap-18: Iniciar sesión (14px semibold) + Empieza gratis (pill lima px-18 py-11, 14px).
+
+const HOME_HREF = ROUTES.landing.home();
 
 const NAV_LINKS = [
-  { label: 'Producto', href: '/#producto' },
-  { label: 'Pricing', href: ROUTES.landing.pricing() },
-  { label: 'Empresa', href: ROUTES.landing.company() },
-  { label: 'Soporte', href: ROUTES.landing.support() },
-  { label: 'Blog', href: ROUTES.landing.blog() },
+  { label: 'Producto', href: HOME_HREF },
+  { label: 'Funciones', href: ROUTES.landing.features() },
+  { label: 'Precios', href: ROUTES.landing.pricing() },
+  { label: 'Recursos', href: ROUTES.landing.blog() },
 ];
 
-const LANGS = [
-  { code: 'ES', label: 'Español' },
-  { code: 'EN', label: 'English' },
-  { code: 'CA', label: 'Català' },
-];
+// Quita el prefijo de locale (/es, /en…) para comparar con los hrefs sin locale.
+const LOCALE_PREFIX = /^\/(?:es|en|ca|fr|de|it|pt)(?=\/|$)/;
 
 export function TopBar() {
-  const [lang, setLang] = useState('ES');
-  const [open, setOpen] = useState(false);
+  const rawPath = usePathname() ?? '/';
+  const path = rawPath.replace(LOCALE_PREFIX, '') || '/';
+  // Activo = la ruta actual coincide con el link. El home (entry) NUNCA se subraya.
+  const isActive = (href: string) =>
+    href !== HOME_HREF && (path === href || path.startsWith(`${href}/`));
 
   return (
     <header
-      className="sticky top-0 z-40 flex h-[72px] items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-[80px]"
+      className="sticky top-0 z-40 flex min-h-[63px] items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-5 md:px-12 lg:px-12"
       data-component-id="CMP-R001.C001-LND-TopBar"
-      data-figma-node="8458:2"
+      data-figma-node="11117:313"
     >
       <Link
         href="/"
         className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         aria-label="TrainingView, ir a inicio"
       >
-        <Logo variant="horizontal" size={26} />
+        <BrandLockup />
       </Link>
 
-      <nav className="flex items-center gap-[32px]" aria-label="Principal">
-        {NAV_LINKS.map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            className="text-[14px] font-medium text-[var(--color-text)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)]"
-          >
-            {l.label}
-          </Link>
-        ))}
+      <nav
+        className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-[30px] lg:flex"
+        aria-label="Principal"
+      >
+        {NAV_LINKS.map((l) => {
+          const active = isActive(l.href);
+          return (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={active ? 'page' : undefined}
+              className={`relative text-md transition-colors duration-150 ease-out ${
+                active
+                  ? 'font-semibold text-[color:var(--color-text-strong)]'
+                  : 'font-medium text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
+              }`}
+            >
+              {l.label}
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1.5 left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-[var(--color-primary)]"
+                />
+              )}
+            </Link>
+          );
+        })}
       </nav>
 
-      <div className="flex items-center gap-[12px]">
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            onBlur={() => setTimeout(() => setOpen(false), 120)}
-            className="flex items-center gap-1 rounded-md px-2 py-1.5 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors duration-150 ease-out hover:text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
-            aria-label={`Idioma actual ${lang}, cambiar idioma`}
-            aria-expanded={open}
-            aria-haspopup="listbox"
-          >
-            {lang} <span aria-hidden="true">▾</span>
-          </button>
-          {open && (
-            <ul
-              role="listbox"
-              className="absolute right-0 top-[calc(100%+4px)] flex min-w-[140px] flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-lg"
-            >
-              {LANGS.map((l) => (
-                <li key={l.code}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={l.code === lang}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      setLang(l.code);
-                      setOpen(false);
-                    }}
-                    className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-[13px] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] ${
-                      l.code === lang
-                        ? 'font-semibold text-[var(--color-primary)]'
-                        : 'text-[var(--color-text)]'
-                    }`}
-                  >
-                    <span>{l.label}</span>
-                    <span className="font-mono text-[11px] text-[var(--color-text-faint)]">
-                      {l.code}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
+      <div className="flex items-center gap-4 md:gap-[18px]">
         <Link
           href={ROUTES.auth.login()}
-          className="flex h-[48px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] px-[24px] text-[15px] font-semibold text-[var(--color-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="hidden text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:text-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:inline-flex"
         >
           Iniciar sesión
         </Link>
         <Link
           href={ROUTES.auth.signUp()}
-          className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="inline-flex items-center justify-center rounded-full bg-[var(--color-primary)] px-[18px] py-[11px] text-sm font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Empieza gratis
         </Link>

@@ -12,7 +12,6 @@ export interface AdminNavLeaf {
   icon: IconName;
   /** Permiso necesario para mostrar el link. Si null → siempre visible para admins. */
   requires?: AdminPermission | null;
-  frame?: string; // R25.C0NN — para Excel/registry
 }
 
 export interface AdminNavSection {
@@ -31,7 +30,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         label: 'Dashboard',
         route: ADMIN_ROUTES.dashboard(),
         icon: 'dashboard',
-        frame: 'R25.C01',
       },
       {
         id: 'users',
@@ -39,7 +37,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.users(),
         icon: 'users',
         requires: 'users.read',
-        frame: 'R25.C02',
       },
       {
         id: 'moderation',
@@ -47,7 +44,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.moderation(),
         icon: 'review',
         requires: 'moderation.read',
-        frame: 'R25.C03',
       },
       {
         id: 'disputes',
@@ -55,7 +51,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.disputes(),
         icon: 'contract',
         requires: 'disputes.read',
-        frame: 'R25.C04',
       },
     ],
   },
@@ -69,7 +64,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.audit(),
         icon: 'report',
         requires: 'audit.read',
-        frame: 'R25.C05',
       },
       {
         id: 'security',
@@ -77,7 +71,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.security(),
         icon: 'privacy',
         requires: 'security.read',
-        frame: 'R25.C06',
       },
     ],
   },
@@ -91,7 +84,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.featureFlags(),
         icon: 'sliders',
         requires: 'feature_flags.read',
-        frame: 'R25.C07',
       },
       {
         id: 'dictionaries',
@@ -99,7 +91,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.dictionaries(),
         icon: 'library',
         requires: 'dictionaries.read',
-        frame: 'R25.C08',
       },
       {
         id: 'sports',
@@ -123,7 +114,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.siku(),
         icon: 'zap',
         requires: 'siku.read',
-        frame: 'R25.C09',
       },
       {
         id: 'themes',
@@ -131,7 +121,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.themes(),
         icon: 'palette',
         requires: 'themes.read',
-        frame: 'R25.C10',
       },
       {
         id: 'i18n',
@@ -139,7 +128,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.i18n(),
         icon: 'globe',
         requires: 'i18n.read',
-        frame: 'R25.C11',
       },
     ],
   },
@@ -153,7 +141,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.notifications(),
         icon: 'bell',
         requires: 'notifications.read',
-        frame: 'R25.C12',
       },
       {
         id: 'billing',
@@ -161,7 +148,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.billing(),
         icon: 'pay',
         requires: 'billing.read',
-        frame: 'R25.C13',
       },
       {
         id: 'coupons',
@@ -169,7 +155,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.coupons(),
         icon: 'star',
         requires: 'coupons.read',
-        frame: 'R25.C14',
       },
       {
         id: 'kyc',
@@ -177,7 +162,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.kyc(),
         icon: 'profile',
         requires: 'kyc.read',
-        frame: 'R25.C15',
       },
       {
         id: 'kb',
@@ -185,7 +169,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.kb(),
         icon: 'bookopen',
         requires: 'kb.read',
-        frame: 'R25.C16',
       },
       {
         id: 'tickets',
@@ -193,7 +176,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.tickets(),
         icon: 'ticket',
         requires: 'tickets.read',
-        frame: 'R25.C17',
       },
       {
         id: 'events',
@@ -201,7 +183,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.events(),
         icon: 'event',
         requires: 'events.read',
-        frame: 'R25.C18',
       },
       {
         id: 'tokens-mkt',
@@ -209,7 +190,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.tokens(),
         icon: 'store',
         requires: 'tokens.read',
-        frame: 'R25.C19',
       },
     ],
   },

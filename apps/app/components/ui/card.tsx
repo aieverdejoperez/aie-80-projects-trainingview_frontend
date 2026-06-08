@@ -31,7 +31,7 @@ export const CardTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadi
       <h3
         ref={ref}
         className={cn(
-          'text-[15px] font-semibold leading-tight text-[color:var(--color-text-strong)]',
+          'text-md font-semibold leading-tight text-[color:var(--color-text-strong)]',
           className,
         )}
         {...props}
@@ -47,7 +47,7 @@ export const CardDescription = forwardRef<
   return (
     <p
       ref={ref}
-      className={cn('text-[13px] text-[color:var(--color-text-muted)]', className)}
+      className={cn('text-sm text-[color:var(--color-text-muted)]', className)}
       {...props}
     />
   );

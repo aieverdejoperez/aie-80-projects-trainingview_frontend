@@ -77,7 +77,7 @@ export function CalendarView(props: CalendarViewProps) {
       <CalendarHeader />
 
       {!hydrated ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-16 text-center text-[12.5px] text-[color:var(--color-text-muted)]">
+        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-text-muted)]">
           Cargando calendario…
         </div>
       ) : (
@@ -134,10 +134,10 @@ function CalendarFooter({
   return (
     <div className="flex flex-col items-center gap-2 pt-2 pb-4">
       <div
-        className="flex flex-wrap items-center justify-center gap-3 text-[10.5px] text-[color:var(--color-text-faint)]"
+        className="flex flex-wrap items-center justify-center gap-3 text-2xs text-[color:var(--color-text-faint)]"
         aria-hidden
       >
-        <span className="font-mono uppercase tracking-[0.1em]">Atajos</span>
+        <span className="font-mono uppercase tracking-widest">Atajos</span>
         <ShortKey k="T" label="Hoy" />
         <ShortKey k="←/→" label="Navegar" />
         <ShortKey k="1-5" label="Vistas" />
@@ -163,7 +163,7 @@ function ApiSyncHint({
         : `Contrato calendar OK · ${apiEventCount} cabeceras`;
   return (
     <span
-      className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+      className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"
       title="Estado del endpoint GET activities/calendar (MSW en dev)"
     >
       {label}
@@ -174,7 +174,7 @@ function ApiSyncHint({
 function ShortKey({ k, label }: { k: string; label: string }) {
   return (
     <span className="flex items-center gap-1">
-      <kbd className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-text-muted)]">
+      <kbd className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-muted)]">
         {k}
       </kbd>
       <span>{label}</span>

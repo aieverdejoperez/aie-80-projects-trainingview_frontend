@@ -47,7 +47,7 @@ export function Calendar({ selected, onSelect, disabled, className }: CalendarPr
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <span className="text-[13px] font-semibold capitalize text-[color:var(--color-text-strong)]">
+        <span className="text-sm font-semibold capitalize text-[color:var(--color-text-strong)]">
           {format(viewDate, 'MMMM yyyy', { locale: es })}
         </span>
         <button
@@ -64,7 +64,7 @@ export function Calendar({ selected, onSelect, disabled, className }: CalendarPr
         {WEEKDAY_LABELS.map((d) => (
           <span
             key={d}
-            className="text-center text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]"
+            className="text-center text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]"
           >
             {d}
           </span>
@@ -86,12 +86,12 @@ export function Calendar({ selected, onSelect, disabled, className }: CalendarPr
               aria-label={format(day, "d 'de' MMMM yyyy", { locale: es })}
               aria-pressed={isSelected || undefined}
               className={cn(
-                'relative inline-flex h-8 w-8 items-center justify-center rounded-md text-[12px] transition',
+                'relative inline-flex h-8 w-8 items-center justify-center rounded-md text-xs transition',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                 inMonth ? 'text-[color:var(--color-text)]' : 'text-[color:var(--color-text-faint)]',
                 !isSelected && !isDisabled && 'hover:bg-[color:var(--color-surface-muted)]',
                 isSelected &&
-                  'bg-[color:var(--color-primary)] text-white hover:bg-[color:var(--color-primary-deep)]',
+                  'bg-[color:var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[color:var(--color-primary-deep)]',
                 isToday && !isSelected && 'ring-1 ring-inset ring-[color:var(--color-primary)]',
                 isDisabled && 'cursor-not-allowed opacity-40',
               )}

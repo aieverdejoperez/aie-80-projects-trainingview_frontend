@@ -66,7 +66,7 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         className={cn(
-          'group flex w-full items-center gap-1.5 truncate rounded-md px-1.5 py-1 text-left text-[10.5px] font-medium leading-tight transition outline-none',
+          'group flex w-full items-center gap-1.5 truncate rounded-md px-1.5 py-1 text-left text-2xs font-medium leading-tight transition outline-none',
           'hover:brightness-95 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
           selected && 'ring-2 ring-[color:var(--color-primary)]',
         )}
@@ -127,19 +127,17 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-[12px] font-medium text-[color:var(--color-text-strong)]">
+            <span className="truncate text-xs font-medium text-[color:var(--color-text-strong)]">
               {session.title}
             </span>
             <SourceBadge source={session.source} compact />
           </div>
           {sub && (
-            <span className="truncate text-[10.5px] text-[color:var(--color-text-muted)]">
-              {sub}
-            </span>
+            <span className="truncate text-2xs text-[color:var(--color-text-muted)]">{sub}</span>
           )}
         </div>
         {dur && (
-          <span className="shrink-0 font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
+          <span className="shrink-0 font-mono text-2xs text-[color:var(--color-text-muted)]">
             {dur}
           </span>
         )}
@@ -190,20 +188,20 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
         </span>
 
         {/* 3 líneas: distancia · tiempo · carga + indicadores */}
-        <div className="flex min-w-0 flex-1 flex-col justify-center leading-[1.15]">
-          <span className="truncate text-[11px] font-semibold tabular-nums text-[color:var(--color-text-strong)]">
+        <div className="flex min-w-0 flex-1 flex-col justify-center leading-tight">
+          <span className="truncate text-2xs font-semibold tabular-nums text-[color:var(--color-text-strong)]">
             {primaryMetric ?? '—'}
           </span>
-          <span className="truncate font-mono text-[10px] text-[color:var(--color-text-muted)]">
+          <span className="truncate font-mono text-2xs text-[color:var(--color-text-muted)]">
             {durationFull ?? '—'}
           </span>
           <span className="flex items-center gap-1 overflow-hidden">
-            <span className="truncate font-mono text-[9.5px] text-[color:var(--color-text-faint)]">
+            <span className="truncate font-mono text-3xs text-[color:var(--color-text-faint)]">
               {loadMetric ?? '—'}
             </span>
             {session.metrics.intensityZone && (
               <span
-                className="shrink-0 rounded px-1 font-mono text-[9px] font-semibold uppercase leading-tight"
+                className="shrink-0 rounded px-1 font-mono text-3xs font-semibold uppercase leading-tight"
                 style={{ background: meta.surface, color: meta.color }}
               >
                 {session.metrics.intensityZone}
@@ -297,7 +295,7 @@ function SourceBadge({
   }
   return (
     <span
-      className="flex items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-semibold"
+      className="flex items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-3xs font-semibold"
       style={{ background: bg, color }}
     >
       <Icon size={10} strokeWidth={2} />

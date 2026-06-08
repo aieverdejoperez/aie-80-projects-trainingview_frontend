@@ -45,7 +45,7 @@ export function WeeklySummaryStack({ collapsed = false, onToggle }: WeeklySummar
           aria-hidden
         />
         <span
-          className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[color:var(--color-text-faint)]"
+          className="font-mono text-3xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]"
           style={{ writingMode: 'vertical-rl' }}
         >
           Resumen
@@ -92,11 +92,11 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
     >
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Resumen
           </span>
-          <span className="text-[11px] text-[color:var(--color-text-faint)]">·</span>
-          <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+          <span className="text-2xs text-[color:var(--color-text-faint)]">·</span>
+          <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
             Semana {summary.weekNumber}
           </span>
         </div>
@@ -110,7 +110,7 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
       </div>
 
       <div>
-        <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+        <div className="mb-2 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
           Distribución semanal
         </div>
         <div className="flex h-[80px] items-end gap-1.5">
@@ -128,7 +128,7 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
                   }}
                   title={`${d.tss} TSS`}
                 />
-                <span className="font-mono text-[9px] uppercase text-[color:var(--color-text-faint)]">
+                <span className="font-mono text-3xs uppercase text-[color:var(--color-text-faint)]">
                   {d.day}
                 </span>
               </div>
@@ -143,10 +143,10 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
             <Sparkles size={13} strokeWidth={2} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-accent)]">
+            <span className="font-mono text-3xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">
               Feedback SIKU
             </span>
-            <p className="text-[11.5px] leading-[1.45] text-[color:var(--color-text)]">
+            <p className="text-xs leading-normal text-[color:var(--color-text)]">
               {summary.sikuFeedback}
             </p>
           </div>
@@ -159,15 +159,15 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
 function Metric({ label, value, unit }: { label: string; value: string; unit: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+      <span className="font-mono text-3xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
         {label}
       </span>
       <div className="flex items-baseline gap-1">
-        <span className="font-[family-name:var(--font-display)] text-[20px] font-bold leading-none text-[color:var(--color-text-strong)]">
+        <span className="font-[family-name:var(--font-display)] text-xl font-bold leading-none text-[color:var(--color-text-strong)]">
           {value}
         </span>
         {unit && (
-          <span className="font-mono text-[10px] text-[color:var(--color-text-muted)]">{unit}</span>
+          <span className="font-mono text-2xs text-[color:var(--color-text-muted)]">{unit}</span>
         )}
       </div>
     </div>

@@ -75,7 +75,7 @@ export function PasswordStrengthMeter({
           />
         ))}
       </div>
-      <span className={cn('text-[11px] font-medium', TEXT_COLORS[score])} aria-live="polite">
+      <span className={cn('text-2xs font-medium', TEXT_COLORS[score])} aria-live="polite">
         {orderedLabels[score]}
       </span>
     </div>

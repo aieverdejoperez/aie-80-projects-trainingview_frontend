@@ -1,78 +1,120 @@
+// CMP-R001.C001-LND-Audiences — réplica fiel del Figma Sec-Roles (11142:278).
+// Sec: bg var(--color-surface-muted) (#fafaf9) · py-80 px-48 · gap-36 · header (eyebrow PARA QUIÉN texto plano + H2 38px, sin subhead) · grid 2 roles.
+// Card: header row [icono 48×48 con tinte lima 18% + (título 24px bold + subtítulo 15px muted)], divisor 1px,
+// checklist de 5 items (<Icon name="check">), y CTA full-width al fondo.
+// Deportistas → CTA "Empieza gratis" (lima relleno). Entrenadores → CTA "Prueba 14 días gratis" (outline oscuro).
+
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
+import { Icon, type IconName, SectionHeader, SectionShell } from '@/shared/ui';
 
-// CMP-R001.C001-LND-Audiences — réplica fiel del Figma 8454:6 / 8458:164 Segments.
-// h=640 · bg #fbfbf9 · py-120 px-80 · gap-48.
-// SGH (880×80): H2 36px bold navy + subhead 16px centered.
-// SGG (1280×332): 3 cards 410×332 bg-[var(--color-surface)] rounded-20 p-32. Card: icon navy 64×64 + emoji blanco 32px,
-// title 24px bold navy, body 14px #404040 (h=84), CTA 346×48 navy text white.
+interface Role {
+  icon: IconName;
+  title: string;
+  subtitle: string;
+  features: string[];
+  cta: string;
+  href: string;
+  featured: boolean;
+}
 
-const AUDIENCES = [
+const ROLES: Role[] = [
   {
-    icon: '🏃',
+    icon: 'monitor',
     title: 'Para Deportistas',
-    desc: 'Planifica, registra y analiza con SIKU AI. Conecta con entrenadores y comunidad. Multi-deporte.',
-    cta: 'Crea tu cuenta gratis  →',
+    subtitle: 'Tu entrenamiento, bajo control.',
+    features: [
+      'Planifica y registra tus entrenamientos',
+      'Análisis de rendimiento con SIKU AI',
+      'Sincroniza Garmin, Strava y wearables',
+      'Comunidad, retos y feed social',
+      'Marketplace de entrenadores y planes',
+    ],
+    cta: 'Empieza gratis',
     href: `${ROUTES.auth.signUp()}?intent=athlete`,
+    featured: true,
   },
   {
-    icon: '🎯',
+    icon: 'users',
     title: 'Para Entrenadores',
-    desc: 'Gestiona tu cartera de atletas, asistido por SIKU. Monetiza tus servicios en Train-Link.',
-    cta: 'Prueba 14 días gratis  →',
+    subtitle: 'Gestiona y haz crecer a tus atletas.',
+    features: [
+      'Gestiona múltiples atletas desde un panel',
+      'Crea plantillas y programas reutilizables',
+      'Dashboard de seguimiento y alertas',
+      'Sesiones en directo con tus atletas',
+      'Vende tus servicios en el Marketplace',
+    ],
+    cta: 'Prueba 14 días gratis',
     href: `${ROUTES.auth.signUp()}?intent=coach`,
-  },
-  {
-    icon: '🏛️',
-    title: 'Para Clubs y Centros',
-    desc: 'Equipos, temporadas, cuotas, comunicación. Reporting agregado multi-equipo.',
-    cta: 'Solicita una demo  →',
-    href: `${ROUTES.landing.contact()}?intent=demo`,
+    featured: false,
   },
 ];
 
 export function Audiences() {
   return (
-    <section
-      className="flex h-[640px] flex-col items-center gap-[48px] bg-[var(--color-bg)] px-[80px] py-[120px]"
+    <SectionShell
+      className="bg-[var(--color-surface-muted)]"
+      id="para-quien"
       data-component-id="CMP-R001.C001-LND-Audiences"
-      data-figma-node="8458:164"
+      data-figma-node="11142:278"
     >
-      <header className="flex w-[880px] flex-col items-center gap-[12px]">
-        <h2 className="text-[36px] font-bold text-[var(--color-primary)]">
-          Hecho para cada actor del ecosistema
-        </h2>
-        <p className="h-[24px] w-[880px] text-center text-[16px] text-[var(--color-text)]">
-          Una plataforma, múltiples roles. Cada uno con su flujo, sus métricas, su valor.
-        </p>
-      </header>
+      <SectionHeader eyebrow="PARA QUIÉN" title="Una plataforma, dos formas de usarla." />
 
-      <div className="flex h-[332px] w-[1280px] gap-[24px]">
-        {AUDIENCES.map((a) => (
+      <div className="grid w-full grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+        {ROLES.map((role, idx) => (
           <article
-            key={a.title}
-            className="flex h-[332px] w-[410px] flex-col gap-[16px] rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[32px]"
+            key={role.title}
+            className="flex w-full flex-col gap-[18px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 shadow-[var(--shadow-lg)] motion-safe:tv-fade-up"
+            style={{ animationDelay: `${idx * 60}ms` }}
           >
-            <span
-              className="flex h-[64px] w-[64px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary)] text-[32px] text-white"
-              aria-hidden="true"
-            >
-              {a.icon}
-            </span>
-            <h3 className="text-[24px] font-bold text-[var(--color-primary)]">{a.title}</h3>
-            <p className="h-[84px] w-[346px] text-[14px] leading-[1.55] text-[var(--color-text)]">
-              {a.desc}
-            </p>
-            <div className="h-[8px] w-px" />
+            <div className="flex items-center gap-3.5">
+              <span
+                className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-primary)]/[0.18] text-[color:var(--color-primary-deep)]"
+                aria-hidden="true"
+              >
+                <Icon name={role.icon} size={24} strokeWidth={2} />
+              </span>
+              <div className="flex flex-1 flex-col gap-0.5">
+                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold leading-tight tracking-[-0.48px] text-[color:var(--color-text-strong)]">
+                  {role.title}
+                </h3>
+                <p className="text-md text-[var(--color-text-muted)]">{role.subtitle}</p>
+              </div>
+            </div>
+
+            <div className="h-px w-full bg-[var(--color-border)]" />
+
+            <ul className="flex flex-col gap-[13px]">
+              {role.features.map((f) => (
+                <li
+                  key={f}
+                  className="flex items-center gap-2.5 text-md leading-normal text-[var(--color-text)]"
+                >
+                  <Icon
+                    name="check"
+                    size={18}
+                    className="shrink-0 text-[color:var(--color-text-strong)]"
+                    strokeWidth={2.5}
+                  />
+                  <span className="flex-1">{f}</span>
+                </li>
+              ))}
+            </ul>
+
             <Link
-              href={a.href}
-              className="flex h-[48px] w-[346px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              href={role.href}
+              className={`mt-auto flex w-full items-center justify-center rounded-full px-6 py-3.5 text-md font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
+                role.featured
+                  ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-deep)]'
+                  : 'border-[1.5px] border-[var(--color-text-strong)] bg-transparent text-[color:var(--color-text-strong)] hover:bg-[var(--color-text-strong)]/5'
+              }`}
             >
-              {a.cta}
+              {role.cta}
             </Link>
           </article>
         ))}
       </div>
-    </section>
+    </SectionShell>
   );
 }

@@ -39,14 +39,33 @@ describe('Alert', () => {
   });
 
   it.each<AlertTone>(['info', 'success', 'warn', 'danger'])(
-    'aplica los tokens de color para el tono %s',
+    'aplica los tokens de color v2 (fondo + texto + borde) para el tono %s',
     (tono) => {
-      const tokenPorTono: Record<AlertTone, string> = {
-        danger: '--color-danger',
-        warn: '--color-warn',
-        success: '--color-success',
-        info: '--color-primary',
-      };
+      // v2: el color del tono se aplica vía clases con tokens var(--*)
+      // (fondo + texto + borde), no inline styles. Verificamos las clases clave.
+      const claseEsperadaPorTono: Record<AlertTone, { bg: string; text: string; border: string }> =
+        {
+          danger: {
+            bg: 'bg-[var(--color-danger-soft)]',
+            text: 'text-[var(--color-danger-strong)]',
+            border: 'border-[var(--color-danger)]',
+          },
+          warn: {
+            bg: 'bg-[var(--color-warning-soft)]',
+            text: 'text-[var(--color-text-strong)]',
+            border: 'border-[var(--color-border-checkbox)]',
+          },
+          success: {
+            bg: 'bg-[var(--color-surface-muted)]',
+            text: 'text-[var(--color-text-strong)]',
+            border: 'border-[var(--color-primary)]',
+          },
+          info: {
+            bg: 'bg-[var(--color-surface-muted)]',
+            text: 'text-[var(--color-text-strong)]',
+            border: 'border-[var(--color-border-soft)]',
+          },
+        };
 
       renderWithProviders(
         <Alert tone={tono} title={`Título ${tono}`}>
@@ -55,11 +74,11 @@ describe('Alert', () => {
       );
 
       const alert = screen.getByRole('alert');
-      const token = tokenPorTono[tono];
+      const esperado = claseEsperadaPorTono[tono];
 
-      expect(alert.style.borderColor).toBe(`var(${token})`);
-      expect(alert.style.color).toBe(`var(${token})`);
-      expect(alert.style.background).toContain(`var(${token})`);
+      expect(alert.className).toContain(esperado.bg);
+      expect(alert.className).toContain(esperado.text);
+      expect(alert.className).toContain(esperado.border);
     },
   );
 

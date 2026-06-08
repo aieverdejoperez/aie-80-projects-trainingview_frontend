@@ -100,9 +100,11 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(function Otp
   }
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: grupo de inputs OTP; role="group" + aria-describedby es el patrón ARIA correcto, no hay elemento nativo equivalente
     <div className="flex gap-2" role="group" aria-describedby={ariaDescribedBy}>
       {Array.from({ length }).map((_, i) => (
         <input
+          // biome-ignore lint/suspicious/noArrayIndexKey: dígitos OTP de longitud fija que nunca se reordenan; el índice es la clave estable
           key={i}
           ref={(el) => {
             inputsRef.current[i] = el;
@@ -120,7 +122,7 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(function Otp
           aria-label={`Dígito ${i + 1} de ${length}`}
           aria-invalid={invalid || undefined}
           className={cn(
-            'h-12 w-11 rounded-lg border bg-[var(--color-surface)] text-center font-mono text-[18px] font-semibold outline-none transition',
+            'h-12 w-11 rounded-lg border bg-[var(--color-surface)] text-center font-mono text-lg font-semibold outline-none transition',
             'border-[var(--color-border)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]',
             invalid && 'border-[var(--color-danger)] focus:border-[var(--color-danger)]',
           )}

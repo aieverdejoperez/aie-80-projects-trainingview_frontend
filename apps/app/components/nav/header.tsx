@@ -56,7 +56,7 @@ export function Header({
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <h1
-          className="whitespace-nowrap font-[family-name:var(--font-display)] text-[18px] font-bold leading-[22px] tracking-[-0.02em] text-[color:var(--color-text-strong)]"
+          className="whitespace-nowrap font-[family-name:var(--font-display)] text-lg font-bold leading-[22px] tracking-tight text-[color:var(--color-text-strong)]"
           style={{ textTransform: 'var(--display-transform)' as 'none' }}
         >
           {title}
@@ -73,20 +73,20 @@ export function Header({
         <Icon
           name="search"
           size={16}
-          className="text-[color:var(--color-text-muted)] transition-colors group-hover:text-[color:var(--color-primary)]"
+          className="text-[color:var(--color-text-muted)] transition-colors group-hover:text-[color:var(--color-text-strong)]"
         />
-        <span className="flex-1 text-left text-[13.5px] text-[color:var(--color-text-faint)]">
+        <span className="flex-1 text-left text-sm text-[color:var(--color-text-faint)]">
           Buscar sesiones, atletas, rutas, eventosâ€¦
         </span>
         <span
           className="flex h-7 shrink-0 items-center gap-1 rounded-full bg-[color:var(--color-surface)] px-2 ring-1 ring-[color:var(--color-border)]"
           aria-hidden="true"
         >
-          <kbd className="inline-flex h-3.5 w-3.5 items-center justify-center font-mono text-[12px] font-semibold leading-none text-[color:var(--color-text-muted)]">
+          <kbd className="inline-flex h-3.5 w-3.5 items-center justify-center font-mono text-xs font-semibold leading-none text-[color:var(--color-text-muted)]">
             âŒ˜
           </kbd>
           <span className="h-3 w-px bg-[color:var(--color-border)]" />
-          <kbd className="inline-flex h-3.5 w-3.5 items-center justify-center font-mono text-[11px] font-semibold leading-none text-[color:var(--color-text-muted)]">
+          <kbd className="inline-flex h-3.5 w-3.5 items-center justify-center font-mono text-2xs font-semibold leading-none text-[color:var(--color-text-muted)]">
             K
           </kbd>
         </span>
@@ -107,7 +107,7 @@ export function Header({
         <button
           type="button"
           aria-label="Idioma"
-          className="flex h-10 items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3.5 text-[13px] font-medium text-[color:var(--color-text)] transition hover:bg-[color:var(--color-border-soft)]"
+          className="flex h-10 items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3.5 text-sm font-medium text-[color:var(--color-text)] transition hover:bg-[color:var(--color-border-soft)]"
           data-component-id="CMP-R06-HEADER-LangPicker"
         >
           <Icon name="globe" size={14} />
@@ -137,7 +137,7 @@ export function Header({
           data-component-id="CMP-R06-HEADER-UserTrigger"
         >
           <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12px] font-bold text-white shadow-[0_0_0_1px_var(--color-border)]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-white shadow-[0_0_0_1px_var(--color-border)]"
             style={{
               background:
                 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
@@ -154,12 +154,10 @@ export function Header({
             )}
           </span>
           <span className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="truncate text-xs font-semibold text-[color:var(--color-text-strong)]">
               {displayName}
             </span>
-            <span className="truncate text-[11px] text-[color:var(--color-text-faint)]">
-              {email}
-            </span>
+            <span className="truncate text-2xs text-[color:var(--color-text-faint)]">{email}</span>
           </span>
         </button>
       </div>

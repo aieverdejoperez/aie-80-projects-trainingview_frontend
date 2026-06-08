@@ -1,5 +1,10 @@
 // Label — pairs with Input via FormField. Standalone usable when a custom
 // composite is built. Renders a real <label> so click-to-focus works.
+//
+// Branding v2 (2026-06): fuente display (Montserrat) + color de texto onyx.
+// La API (required) y la semántica <label> se mantienen; las pantallas que
+// pasan su propio className (p.ej. labelUppercaseClassName en auth) siguen
+// ganando vía cn/twMerge. Solo tokens var(--*).
 
 import * as React from 'react';
 
@@ -19,7 +24,8 @@ export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(function Lab
     <label
       ref={ref}
       className={cn(
-        'inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-text)]',
+        'inline-flex items-center gap-1 text-xs font-semibold',
+        'font-[family-name:var(--font-display)] text-[var(--color-text-strong)]',
         'select-none',
         className,
       )}

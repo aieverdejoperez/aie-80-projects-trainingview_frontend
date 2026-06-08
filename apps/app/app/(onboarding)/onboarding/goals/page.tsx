@@ -1,4 +1,4 @@
-import { StepObjetivos } from '@/components/onboarding/step-objetivos';
+import { StepObjetivosContainer } from '@/features/onboarding';
 
 export const metadata = {
   title: 'Tus objetivos · Onboarding · TrainingView',
@@ -6,5 +6,5 @@ export const metadata = {
 
 // PAGE-R004.C040-onboarding-objetivos — Step 5 (opcional). Goals + target event + AI chat.
 export default function OnboardingObjetivosPage() {
-  return <StepObjetivos />;
+  return <StepObjetivosContainer />;
 }

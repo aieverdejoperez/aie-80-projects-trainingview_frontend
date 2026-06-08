@@ -26,8 +26,10 @@ const buttonStyles = cva(
   // Base — applies to every variant. Token references only.
   [
     'relative inline-flex select-none items-center justify-center gap-2',
-    'whitespace-nowrap font-medium',
-    'rounded-md',
+    'whitespace-nowrap',
+    // Branding: tipografía Hanken + pill universal + foco neón lima.
+    'font-[family-name:var(--font-body)] font-semibold',
+    'rounded-[var(--radius-pill)]',
     'transition-[background-color,border-color,color,box-shadow,transform]',
     'duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
     'focus-visible:outline-2 focus-visible:outline-offset-2',
@@ -38,22 +40,32 @@ const buttonStyles = cva(
   {
     variants: {
       variant: {
+        // CTA: fondo lima + texto on-primary oscuro (el lima es acento de fondo, nunca
+        // texto), uppercase, plano. Ver app/brand-tokens.css + auth-styles.ts.
         primary: [
-          'bg-[var(--color-primary)] text-white',
-          'shadow-[var(--shadow-cta)]',
-          'hover:bg-[var(--color-primary-deep)]',
-          'active:shadow-none',
+          'bg-[var(--color-primary)] text-[var(--color-on-primary)]',
+          'uppercase tracking-wide',
+          'shadow-none',
+          'hover:opacity-95',
         ],
         secondary: [
-          'bg-[var(--color-surface)] text-[var(--color-text)]',
-          'border border-[var(--color-border)]',
+          'bg-[var(--color-surface-muted)] text-[var(--color-text-strong)]',
+          'uppercase tracking-wide',
+          'hover:opacity-90',
+        ],
+        ghost: [
+          'bg-transparent text-[var(--color-text-strong)]',
           'hover:bg-[var(--color-surface-muted)]',
         ],
-        ghost: ['bg-transparent text-[var(--color-text)]', 'hover:bg-[var(--color-surface-muted)]'],
-        danger: ['bg-[var(--color-danger)] text-white', 'hover:opacity-90'],
+        danger: [
+          'bg-[var(--color-danger)] text-white',
+          'uppercase tracking-wide',
+          'hover:opacity-90',
+        ],
+        // Link legible: texto oscuro subrayado (NO lima — sería ilegible).
         link: [
-          'bg-transparent text-[var(--color-primary)] underline-offset-4',
-          'hover:underline',
+          'bg-transparent text-[var(--color-text-strong)] underline underline-offset-4',
+          'hover:opacity-80',
           'active:scale-100', // links do not press
         ],
       },

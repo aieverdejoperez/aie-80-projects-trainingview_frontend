@@ -2,6 +2,17 @@
 // elements. Use this instead of raw <h1>/<p> so the scale stays the contract.
 //
 // Spec: shared/design/DESIGN.md §4.
+//
+// Branding v2 (2026-06): el sistema de color (tone) y de fuente (family) apunta
+// a tokens var(--*). Por defecto: fuente body Hanken + color onyx
+// (text-primary). El API agnóstico por variantes se mantiene intacto; las
+// pantallas que ya usan <Text tone/family> heredan v2 sin tocarse.
+// Mapeos donde v2 no tiene token dedicado:
+//   - success → primary (lima como señal de éxito, igual que Pill/Input v2).
+//   - warn    → text-secondary (v2 no define color warn; oliva oscuro legible).
+//   - faint   → text-caption.  strong/base → text-primary.  muted → text-secondary.
+//   - inverse → blanco (no es token; contraste sobre superficies lima/oscuras).
+//   - mono    → stack monospace del sistema (v2 no define familia mono).
 
 import { type VariantProps, cva } from 'class-variance-authority';
 import * as React from 'react';
@@ -28,19 +39,22 @@ const textStyles = cva('', {
     },
     tone: {
       strong: 'text-[var(--color-text-strong)]',
-      base: 'text-[var(--color-text)]',
+      base: 'text-[var(--color-text-strong)]',
       muted: 'text-[var(--color-text-muted)]',
       faint: 'text-[var(--color-text-faint)]',
-      primary: 'text-[var(--color-primary)]',
+      primary: 'text-[color:var(--color-text-strong)]',
       danger: 'text-[var(--color-danger)]',
-      success: 'text-[var(--color-success)]',
-      warn: 'text-[var(--color-warn)]',
+      // v2 no tiene token success → lima (señal de éxito, igual que Pill/Input).
+      success: 'text-[color:var(--color-text-strong)]',
+      // v2 no tiene token warn → oliva oscuro (text-secondary), legible.
+      warn: 'text-[var(--color-text-muted)]',
       inverse: 'text-white',
     },
     family: {
       body: 'font-[family-name:var(--font-body)]',
-      display: 'font-[family-name:var(--font-display)] tracking-[var(--display-track)]',
-      mono: 'font-[family-name:var(--font-mono)]',
+      display: 'font-[family-name:var(--font-display)]',
+      // v2 no define familia mono → stack monospace del sistema.
+      mono: 'font-mono',
     },
     align: {
       left: 'text-left',

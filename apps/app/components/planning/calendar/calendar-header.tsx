@@ -71,16 +71,16 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
                 aria-label="Cambiar atleta o temporada"
               >
                 <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold tracking-wide text-white shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)]"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-2xs font-semibold tracking-wide text-white shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)]"
                   style={{ background: athlete.avatarColor }}
                 >
                   {initials}
                 </span>
                 <span className="hidden items-baseline gap-1.5 sm:flex">
-                  <span className="text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+                  <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
                     {athlete.name.split(' ')[0]} {athlete.name.split(' ')[1]?.[0]}.
                   </span>
-                  <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.05em] text-[color:var(--color-text-muted)]">
+                  <span className="font-mono text-2xs font-medium uppercase tracking-wider text-[color:var(--color-text-muted)]">
                     {seasonShort}
                   </span>
                 </span>
@@ -95,7 +95,7 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
               <div className="flex flex-col gap-3">
                 <ContextField label="Atleta">
                   <Select value={athleteId} onValueChange={setAthlete}>
-                    <SelectTrigger className="h-9 px-3 text-[13px]">
+                    <SelectTrigger className="h-9 px-3 text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -109,7 +109,7 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
                 </ContextField>
                 <ContextField label="Temporada">
                   <Select value={seasonId} onValueChange={setSeason}>
-                    <SelectTrigger className="h-9 px-3 text-[13px]">
+                    <SelectTrigger className="h-9 px-3 text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -133,7 +133,7 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
                 title="Nº de semanas visibles"
                 className="group flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-surface-muted)]/60 px-1.5 transition-colors duration-150 ease-out outline-none hover:bg-[color:var(--color-surface-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:bg-[color:var(--color-surface-muted)]"
               >
-                <span className="font-mono text-[10.5px] font-semibold tabular-nums text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)] group-data-[state=open]:text-[color:var(--color-text-strong)]">
+                <span className="font-mono text-2xs font-semibold tabular-nums text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)] group-data-[state=open]:text-[color:var(--color-text-strong)]">
                   {weeksVisible}w
                 </span>
                 <ChevronDown
@@ -152,7 +152,7 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
                       type="button"
                       onClick={() => setWeeksVisible(n as WeeksVisible)}
                       className={cn(
-                        'flex-1 rounded-[5px] py-1 font-mono text-[11px] font-semibold transition outline-none',
+                        'flex-1 rounded-sm py-1 font-mono text-2xs font-semibold transition outline-none',
                         weeksVisible === n
                           ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
                           : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
@@ -172,7 +172,7 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
               <button
                 type="button"
                 onClick={onSikuGenerate}
-                className="group flex h-7 items-center gap-1.5 rounded-md bg-[color:var(--color-accent-soft)] px-2.5 text-[11.5px] font-semibold text-[color:var(--color-accent)] transition-colors duration-150 ease-out outline-none hover:bg-[color:var(--color-accent)] hover:text-white focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
+                className="group flex h-7 items-center gap-1.5 rounded-md bg-[color:var(--color-accent-soft)] px-2.5 text-xs font-semibold text-[color:var(--color-accent)] transition-colors duration-150 ease-out outline-none hover:bg-[color:var(--color-accent)] hover:text-[var(--color-on-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
               >
                 <Sparkles
                   size={12}
@@ -225,7 +225,7 @@ function ActionsMenu() {
               <button
                 type="button"
                 role="menuitem"
-                className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[12.5px] text-[color:var(--color-text)] transition outline-none hover:bg-[color:var(--color-surface-muted)] focus-visible:bg-[color:var(--color-surface-muted)]"
+                className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] transition outline-none hover:bg-[color:var(--color-surface-muted)] focus-visible:bg-[color:var(--color-surface-muted)]"
               >
                 <Icon
                   size={14}
@@ -245,7 +245,7 @@ function ActionsMenu() {
 function ContextField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+      <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
         {label}
       </span>
       {children}

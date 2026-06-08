@@ -97,15 +97,15 @@ export function ThemePicker() {
           {/* Header */}
           <div className="flex items-start justify-between gap-3 border-b border-[color:var(--color-border)] px-4 pb-3 pt-3.5">
             <div className="flex flex-col gap-0.5">
-              <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
+              <span className="font-mono text-3xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
                 Brand · 19 variantes
               </span>
-              <span className="font-[family-name:var(--font-display)] text-[16px] font-bold leading-tight tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+              <span className="font-[family-name:var(--font-display)] text-md font-bold leading-tight tracking-tight text-[color:var(--color-text-strong)]">
                 Identidad visual
               </span>
             </div>
             <span
-              className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] text-[color:var(--color-text-muted)]"
+              className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-2xs text-[color:var(--color-text-muted)]"
               aria-hidden="true"
             >
               {activeTheme.id}
@@ -120,11 +120,11 @@ export function ThemePicker() {
               return (
                 <div key={cat.id} className="mb-3 last:mb-0">
                   <div className="mb-1.5 flex items-center gap-1.5 px-1">
-                    <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
+                    <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
                       {cat.label}
                     </span>
                     <span className="h-px flex-1 bg-[color:var(--color-border-soft)]" />
-                    <span className="font-mono text-[9px] tabular-nums text-[color:var(--color-text-faint)]">
+                    <span className="font-mono text-3xs tabular-nums text-[color:var(--color-text-faint)]">
                       {themesInCat.length}
                     </span>
                   </div>
@@ -146,7 +146,7 @@ export function ThemePicker() {
           {/* Footer info del tema activo */}
           <div className="flex items-center gap-2.5 border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/50 px-4 py-2.5">
             <ThemeChip theme={activeTheme} />
-            <div className="flex-1 text-[11px] leading-[1.4] text-[color:var(--color-text-muted)]">
+            <div className="flex-1 text-2xs leading-snug text-[color:var(--color-text-muted)]">
               <b className="font-semibold text-[color:var(--color-text)]">{activeTheme.name}</b>{' '}
               <span className="text-[color:var(--color-text-faint)]">·</span>{' '}
               {activeTheme.description}
@@ -249,7 +249,7 @@ function ThemeTile({
       {/* Label */}
       <div className="flex items-center justify-between gap-1 border-t border-[color:var(--color-border-soft)] px-2 py-1.5">
         <span
-          className="truncate text-[11.5px] font-semibold leading-tight"
+          className="truncate text-xs font-semibold leading-tight"
           style={{
             color: isActive ? theme.primary : 'var(--color-text)',
             fontFamily: 'inherit',
@@ -259,7 +259,7 @@ function ThemeTile({
         </span>
         {theme.isDark && (
           <span
-            className="ml-auto flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[7px] font-bold text-white"
+            className="ml-auto flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-3xs font-bold text-white"
             aria-label="Tema oscuro"
             title="Tema oscuro"
           >

@@ -1,0 +1,75 @@
+{
+  "userName": "Martí Verdejo",
+  "stats": [
+    {
+      "key": "weekly_distance",
+      "label": "Distancia esta semana",
+      "value": "42.8 km",
+      "delta": "↑ +12% vs. la anterior",
+      "deltaTone": "up"
+    },
+    {
+      "key": "total_time",
+      "label": "Tiempo total",
+      "value": "5h 32'",
+      "delta": "↑ +48 min",
+      "deltaTone": "up"
+    },
+    {
+      "key": "plan_adherence",
+      "label": "Adherencia al plan",
+      "value": "92%",
+      "delta": "↑ +4 pts",
+      "deltaTone": "up"
+    },
+    {
+      "key": "tss",
+      "label": "TSS acumulado",
+      "value": "318",
+      "delta": "↓ -8%",
+      "deltaTone": "down"
+    }
+  ],
+  "nextSession": {
+    "id": "ses-next-001",
+    "title": "Intervalos Z4 · 5×4 min",
+    "scheduleLabel": "Hoy · 18:30",
+    "durationLabel": "45 min · Recuperación 2 min",
+    "detail": "5 series de 4 min en Z4 con 2 min de recuperación activa.",
+    "assignedBy": "Sergi Martínez",
+    "status": "pending"
+  },
+  "coach": {
+    "id": "coach-sergi",
+    "name": "Sergi Martínez",
+    "initials": "SM",
+    "online": true,
+    "responseTime": "responde en <1h"
+  },
+  "recentActivity": [
+    { "id": "act-001", "label": "Ayer · Run Z2 fácil", "metric": "8.2 km · 45'" },
+    { "id": "act-002", "label": "Martes · Bike fondo", "metric": "62 km · 2h 18'" },
+    { "id": "act-003", "label": "Lunes · Fuerza tren inf.", "metric": "—" }
+  ],
+  "groupHighlight": {
+    "id": "grp-running-bcn",
+    "name": "Running BCN",
+    "activeMembers": 5,
+    "memberInitials": ["M", "S", "A", "L", "J"],
+    "summary": "Marta ha publicado su ruta del sábado. Álex ha aceptado el reto semanal."
+  },
+  "challenges": [
+    {
+      "id": "chl-001",
+      "title": "Reto semanal · 50 km",
+      "progressLabel": "32 / 50 km",
+      "progressPct": 64
+    },
+    {
+      "id": "chl-002",
+      "title": "Racha de constancia",
+      "progressLabel": "6 / 7 días",
+      "progressPct": 86
+    }
+  ]
+}

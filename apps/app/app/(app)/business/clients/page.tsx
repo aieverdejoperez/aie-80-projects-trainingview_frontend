@@ -1,18 +1,9 @@
-import { StubPage } from '@/components/dashboard/stub-page';
+import { ClientsContainer } from '@/features/business/clients';
 
 export const metadata = {
   title: 'Clientes · TrainingView',
 };
 
 export default function Page() {
-  return (
-    <StubPage
-      frameId="R030"
-      title="Clientes"
-      subtitle="CRM coach: atletas activos, plan progress."
-      icon="client"
-      phase="Fase 6"
-      artifacts={['PAGE-R030-Clients']}
-    />
-  );
+  return <ClientsContainer />;
 }

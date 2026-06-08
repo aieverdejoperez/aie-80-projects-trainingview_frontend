@@ -1,54 +1,26 @@
 // API contract — GET /onboarding/progress
-// Devuelve el estado actual del wizard del usuario. Soporta el shape canónico
-// del backend (`onboardingType`, `currentStep`, ...) y la variante legacy
-// (`onboarding_type`, `current_step`, ...) vía discriminated union + transform.
 //
-// Migrado de `lib/api/contracts/onboarding.contract.ts` en TV-527.
-
-import { z } from 'zod';
+// ENDURECIDO strict-by-default (fase Zods, CONTRACT_AUDIT_2026-06-03 §5/§7.2).
+// Devuelve el estado actual del wizard del usuario.
+//
+// ── Verdad del backend (read-only review) ──────────────────────────────────
+//   GET /api/v1/onboarding/progress  → OnboardingProgressView  (RequireAuthorization)
+//     backend/src/Apps/AppApi/Endpoints/UserProfile/OnboardingEndpoints.cs (MapGet "/progress")
+//     backend/src/Modules/UserProfile/Application/Onboarding/GetOnboardingProgress/OnboardingProgressView.cs
+//   Campos REALES (camelCase, todos requeridos): onboardingType, currentStep,
+//   totalSteps, isCompleted, isSkipped, responses (JSONB libre).
+//
+// Antes este contrato aceptaba una variante legacy snake_case (`current_step`,
+// `is_completed`, ...) vía union + `.passthrough()` + transform. El backend real
+// NUNCA emite ese shape → eliminado. El contrato Zod ES la spec ejecutable: si el
+// backend omite o renombra un campo, el parse falla ruidoso (no silencioso).
 
 import { apiClient } from '@/lib/api/client';
 
-import { OnboardingStepSchema, stepToNumber } from './_shared';
+import { type OnboardingProgressView, OnboardingProgressViewSchema } from './_shared';
 
-const OnboardingProgressBackendSchema = z.object({
-  onboardingType: z.string(),
-  currentStep: z.number().int(),
-  totalSteps: z.number().int(),
-  isCompleted: z.boolean(),
-  isSkipped: z.boolean(),
-  responses: z.record(z.string(), z.unknown()),
-});
-
-const OnboardingProgressLegacySchema = z
-  .object({
-    onboarding_type: z.string().optional(),
-    current_step: z.union([OnboardingStepSchema, z.number().int()]).optional(),
-    total_steps: z.number().int().optional(),
-    is_completed: z.boolean().optional(),
-    is_skipped: z.boolean().optional(),
-    skipped_at: z.string().datetime().nullable().optional(),
-    completed_at: z.string().datetime().nullable().optional(),
-    responses: z.record(z.string(), z.unknown()).optional(),
-  })
-  .passthrough();
-
-export const OnboardingProgressResponseSchema = z
-  .union([OnboardingProgressBackendSchema, OnboardingProgressLegacySchema])
-  .transform((response) => ({
-    onboardingType:
-      'onboardingType' in response
-        ? response.onboardingType
-        : (response.onboarding_type ?? 'athlete'),
-    currentStep:
-      'currentStep' in response ? response.currentStep : stepToNumber(response.current_step),
-    totalSteps: 'totalSteps' in response ? response.totalSteps : (response.total_steps ?? 6),
-    isCompleted:
-      'isCompleted' in response ? response.isCompleted : (response.is_completed ?? false),
-    isSkipped: 'isSkipped' in response ? response.isSkipped : (response.is_skipped ?? false),
-    responses: 'responses' in response ? response.responses : {},
-  }));
-export type OnboardingProgressResponse = z.infer<typeof OnboardingProgressResponseSchema>;
+export const OnboardingProgressResponseSchema = OnboardingProgressViewSchema;
+export type OnboardingProgressResponse = OnboardingProgressView;
 
 export async function getOnboardingProgress(): Promise<OnboardingProgressResponse> {
   const response = await apiClient.get('onboarding/progress').json();

@@ -53,14 +53,15 @@ describe('Card', () => {
     });
   });
 
-  it('aplica elevation y radius simultáneamente con padding', () => {
+  it('aplica elevation (plano v2) y radius simultáneamente con padding', () => {
     renderWithProviders(
       <Card data-testid="x" elevation="lg" padding="xl" radius="xl">
         body
       </Card>,
     );
     const el = screen.getByTestId('x');
-    expect(el.className).toContain('shadow-');
+    // v2 es plano: la variante elevation existe en la API pero no inyecta sombra.
+    expect(el.className).toContain('shadow-none');
     expect(el.className).toContain('p-8');
     expect(el.className).toContain('rounded-xl');
   });
@@ -70,7 +71,7 @@ describe('Card', () => {
       renderWithProviders(<Card data-testid="card">contenido</Card>);
       const el = screen.getByTestId('card');
       expect(el.className).toContain('border');
-      expect(el.className).toContain('var(--color-border)');
+      expect(el.className).toContain('var(--color-border-soft)');
     });
 
     it('permite anular el borde mediante className (border-0)', () => {
@@ -107,6 +108,7 @@ describe('Card', () => {
     })();
 
     renderWithProviders(
+      // biome-ignore lint/a11y/useSemanticElements: el test verifica precisamente el comportamiento role="button" sobre Card
       <Card aria-label="Tarjeta de plan" data-testid="card" onClick={handleClick} role="button">
         contenido
       </Card>,

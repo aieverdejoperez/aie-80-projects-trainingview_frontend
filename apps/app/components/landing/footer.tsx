@@ -1,114 +1,115 @@
-import { Logo } from '@/components/ui/logo';
 import { Link } from '@/lib/i18n/link';
-import { ROUTES } from '@/lib/routes/gen';
+import { EXTERNAL, ROUTES } from '@/lib/routes/gen';
+import { BrandLockup } from '@/shared/ui';
 
-// CMP-R001.C001-LND-Footer — réplica fiel del Figma 8454:6 / 8458:228.
-// h=460 · bg deep navy #142452 · pt-64 pb-32 px-80.
-// Cols (1280×260, gap 80): C1 brand (280) + 3 link cols (200 each).
-// Bot (1280×40): copyright + lang switcher.
+// CMP-R001.C001-LND-Footer — réplica fiel del Figma 11148:298 (Footer).
+// bg-[var(--color-bg)] (CLARO #fafaf9) · border-t · gap-32 · pt-48 pb-36 px-48 (responsive).
+// ftop: brand (wordmark + tagline w-300) + 4 cols de links (Producto, Empresa, Legal, Soporte).
+// divider 1px + legal row: copyright izquierda + selector idioma "ES | EN | CA" derecha.
+// Footer CLARO → BrandLockup tone="brand" (inverse es solo para footers oscuros).
+// Responsive §5.1: cols de links grid-cols-2 → md:grid-cols-4; brand encima en mobile.
+// Mapeo color: #ececea (border-top) / #e2e8d9 (divider) → --color-border;
+// títulos #1a1c1d → --color-text-strong; links/tagline #6b6e73 → --color-text-muted;
+// legal #6b6e73 → --color-text-muted.
 
-const COLS = [
+type FooterLink = { label: string; href: string; external?: boolean };
+
+const COLS: { title: string; links: FooterLink[] }[] = [
   {
-    title: 'PRODUCTO',
+    title: 'Producto',
     links: [
-      { label: 'Funcionalidades', href: '/#producto' },
-      { label: 'Pricing', href: ROUTES.landing.pricing() },
-      { label: 'Para deportistas', href: `${ROUTES.auth.signUp()}?intent=athlete` },
-      { label: 'Para entrenadores', href: `${ROUTES.auth.signUp()}?intent=coach` },
-      { label: 'Para clubs', href: `${ROUTES.landing.contact()}?intent=club` },
+      { label: 'Funcionalidades', href: ROUTES.landing.features() },
+      { label: 'Precios', href: ROUTES.landing.pricing() },
       { label: 'Integraciones', href: '/#deportes' },
+      { label: 'SIKU AI', href: `${ROUTES.landing.features()}#siku` },
     ],
   },
   {
-    title: 'EMPRESA',
+    title: 'Empresa',
     links: [
       { label: 'Sobre nosotros', href: ROUTES.landing.company() },
-      { label: 'Equipo', href: `${ROUTES.landing.company()}#equipo` },
+      { label: 'Blog', href: ROUTES.landing.blog() },
       { label: 'Carreras', href: ROUTES.landing.careers() },
-      { label: 'Casos de éxito', href: ROUTES.landing.cases() },
-      { label: 'Press kit', href: ROUTES.landing.press() },
-      { label: 'Contacto', href: ROUTES.landing.contact() },
+      { label: 'Partners', href: `${ROUTES.landing.contact()}?intent=partner` },
     ],
   },
   {
-    title: 'LEGAL & SOPORTE',
+    title: 'Legal',
     links: [
-      { label: 'Centro de ayuda', href: ROUTES.landing.support() },
-      { label: 'Blog', href: ROUTES.landing.blog() },
       { label: 'Términos', href: ROUTES.landing.legal.terms() },
       { label: 'Privacidad', href: ROUTES.landing.legal.privacy() },
       { label: 'Cookies', href: ROUTES.landing.legal.cookies() },
-      { label: 'Aviso legal', href: ROUTES.landing.legal.notice() },
+      { label: 'RGPD', href: ROUTES.landing.legal.notice() },
+    ],
+  },
+  {
+    title: 'Soporte',
+    links: [
+      { label: 'Centro de ayuda', href: ROUTES.landing.support() },
+      { label: 'Contacto', href: ROUTES.landing.contact() },
+      { label: 'Estado', href: EXTERNAL.status, external: true },
+      { label: 'Comunidad', href: '/#comunidad' },
     ],
   },
 ];
 
-const SOCIALS = [
-  { code: 'IG', label: 'Instagram', href: 'https://instagram.com/trainingview' },
-  { code: 'X', label: 'X / Twitter', href: 'https://x.com/trainingview' },
-  { code: 'LI', label: 'LinkedIn', href: 'https://linkedin.com/company/trainingview' },
-  { code: 'YT', label: 'YouTube', href: 'https://youtube.com/@trainingview' },
-];
+const linkClass =
+  'text-base text-[var(--color-text-muted)] transition-colors duration-150 ease-out hover:text-[var(--color-text-strong)] focus-visible:underline focus-visible:outline-none';
 
 export function Footer() {
   return (
     <footer
-      className="flex h-[460px] flex-col bg-[var(--color-primary-deep)] px-[80px] pb-[32px] pt-[64px] text-white"
+      className="flex w-full flex-col items-center gap-8 border-t border-[var(--color-border)] bg-[var(--color-bg)] px-6 pb-9 pt-12 md:px-12 lg:px-20"
       data-component-id="CMP-R001.C001-LND-Footer"
-      data-figma-node="8458:228"
+      data-figma-node="11148:298"
     >
-      <div className="flex h-[260px] w-[1280px] gap-[80px]">
-        <div className="flex h-[260px] w-[280px] flex-col gap-[16px]">
-          <Logo variant="horizontal" size={26} tone="inverse" />
-          <p className="h-[80px] w-[280px] text-[13px] text-white/70">
-            Tu entrenamiento deportivo, inteligente y conectado. Planifica, registra, analiza y
-            conecta.
+      <div className="flex w-full max-w-[1184px] flex-col gap-10 md:flex-row md:items-start md:justify-between">
+        <div className="flex w-full max-w-[300px] flex-col gap-3">
+          <Link
+            href="/"
+            aria-label="TrainingView, ir a inicio"
+            className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-deep)] focus-visible:ring-offset-2"
+          >
+            <BrandLockup tone="brand" />
+          </Link>
+          <p className="w-full text-base leading-[1.6] text-[var(--color-text-muted)]">
+            Planificación, análisis, comunidad y marketplace para 8 deportes.
           </p>
-          <div className="flex items-start gap-[12px]">
-            {SOCIALS.map((s) => (
-              <a
-                key={s.code}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.label}
-                className="relative flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-sm)] bg-white/15 text-[10px] font-bold text-white transition-colors duration-150 ease-out hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-              >
-                {s.code}
-              </a>
-            ))}
-          </div>
         </div>
 
-        {COLS.map((col) => (
-          <nav
-            key={col.title}
-            aria-label={col.title}
-            className="flex h-[260px] w-[200px] flex-col gap-[14px]"
-          >
-            <p className="text-[13px] font-bold text-white">{col.title}</p>
-            {col.links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="text-[13px] text-white/75 transition-colors duration-150 ease-out hover:text-white focus-visible:underline focus-visible:outline-none"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-        ))}
+        <div className="grid w-full grid-cols-2 gap-x-8 gap-y-10 md:w-auto md:grid-cols-4 md:gap-x-16">
+          {COLS.map((col) => (
+            <nav key={col.title} aria-label={col.title} className="flex w-full flex-col gap-3">
+              <p className="text-base font-semibold text-[color:var(--color-text-strong)]">
+                {col.title}
+              </p>
+              {col.links.map((l) =>
+                l.external ? (
+                  <a
+                    key={l.label}
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                  >
+                    {l.label}
+                  </a>
+                ) : (
+                  <Link key={l.label} href={l.href} className={linkClass}>
+                    {l.label}
+                  </Link>
+                ),
+              )}
+            </nav>
+          ))}
+        </div>
       </div>
 
-      <div className="h-px w-[1280px] bg-white/10" />
+      <div className="h-px w-full max-w-[1184px] bg-[var(--color-border)]" />
 
-      <div className="flex h-[40px] w-[1280px] items-center justify-between pt-[24px] text-[12px]">
-        <p className="text-white/60">
-          © 2026 VERDEJO PEREZ AIE · CIF [TBD] · Todos los derechos reservados
-        </p>
-        <p className="font-medium text-white/70">
-          🌐&nbsp;&nbsp;ES&nbsp;&nbsp;·&nbsp;&nbsp;EN&nbsp;&nbsp;·&nbsp;&nbsp;CA
-        </p>
+      <div className="flex w-full max-w-[1184px] flex-col items-start justify-between gap-3 text-xs sm:flex-row sm:items-center sm:gap-0">
+        <p className="text-[var(--color-text-muted)]">© 2026 TrainingView · VERDEJO PEREZ AIE</p>
+        <p className="text-[var(--color-text-muted)]">ES | EN | CA</p>
       </div>
     </footer>
   );

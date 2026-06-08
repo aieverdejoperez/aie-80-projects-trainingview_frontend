@@ -14,6 +14,8 @@ let mockSearch = new URLSearchParams();
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: mockReplace, push: vi.fn(), refresh: vi.fn() }),
   useSearchParams: () => mockSearch,
+  // LocaleProvider (en el render helper) usa usePathname → el mock debe definirlo.
+  usePathname: () => '/es',
 }));
 
 describe('LogoutToast', () => {

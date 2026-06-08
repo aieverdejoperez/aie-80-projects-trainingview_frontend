@@ -23,8 +23,8 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
       {/* Avatar */}
       <div
         className={cn(
-          'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ring-2 ring-[color:var(--color-surface-muted)]',
-          isUser ? 'bg-[color:var(--color-primary)] text-white' : 'text-white',
+          'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-2xs font-semibold ring-2 ring-[color:var(--color-surface-muted)]',
+          isUser ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]' : 'text-white',
         )}
         style={
           isUser
@@ -41,10 +41,10 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
       <div className="flex max-w-[78%] flex-col gap-1">
         <div
           className={cn(
-            'px-3.5 py-2.5 text-[13px] leading-relaxed shadow-[var(--shadow-sm)] transition-shadow duration-150',
+            'px-3.5 py-2.5 text-sm leading-relaxed shadow-[var(--shadow-sm)] transition-shadow duration-150',
             // tail asimétrica: lado del avatar más afilado, lado contrario más redondeado.
             isUser
-              ? 'rounded-[var(--radius-lg)] rounded-br-[6px] bg-[color:var(--color-primary)] text-white'
+              ? 'rounded-[var(--radius-lg)] rounded-br-[6px] bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
               : 'rounded-[var(--radius-lg)] rounded-bl-[6px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)]',
             msg.status === 'thinking' && 'animate-pulse',
             'group-hover/msg:shadow-[var(--shadow-md)]',
@@ -61,7 +61,7 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
         </div>
         <span
           className={cn(
-            'flex items-center gap-1 text-[10px] text-[color:var(--color-text-faint)]',
+            'flex items-center gap-1 text-2xs text-[color:var(--color-text-faint)]',
             isUser ? 'self-end' : 'self-start',
           )}
         >
@@ -127,15 +127,15 @@ export function SikuChatPanel() {
             <Sparkles className="h-3.5 w-3.5" />
           </div>
           <div className="flex flex-col leading-tight">
-            <span className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
               SIKU
             </span>
-            <span className="text-[10.5px] text-[color:var(--color-text-muted)]">
+            <span className="text-2xs text-[color:var(--color-text-muted)]">
               Asistente IA · respuesta &lt; 2s
             </span>
           </div>
         </div>
-        <span className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-success)]/10 px-2 py-0.5 text-[10px] font-semibold text-[color:var(--color-success)]">
+        <span className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-success)]/10 px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-success)]">
           <span
             className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--color-success)]"
             aria-hidden
@@ -158,7 +158,7 @@ export function SikuChatPanel() {
           {chat.length === 0 && (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
               <Sparkles className="h-6 w-6 text-[color:var(--color-accent)]" aria-hidden />
-              <p className="text-[13px] text-[color:var(--color-text-muted)]">
+              <p className="text-sm text-[color:var(--color-text-muted)]">
                 Cuéntale a SIKU cómo quieres tu sesión y la generaremos respetando tus zonas y
                 material.
               </p>
@@ -168,7 +168,7 @@ export function SikuChatPanel() {
                     key={p}
                     type="button"
                     onClick={() => send(p)}
-                    className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-[12px] text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]"
+                    className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-xs text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)]"
                   >
                     {p}
                   </button>
@@ -192,7 +192,7 @@ export function SikuChatPanel() {
             {attachments.map((a, idx) => (
               <li
                 key={`${a}-${idx}`}
-                className="flex items-center gap-1 rounded-full bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-[11px] text-[color:var(--color-primary)]"
+                className="flex items-center gap-1 rounded-full bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-2xs text-[color:var(--color-text-strong)]"
               >
                 <Paperclip className="h-3 w-3" aria-hidden />
                 {a}
@@ -213,7 +213,7 @@ export function SikuChatPanel() {
             type="button"
             onClick={() => setAttachments((s) => [...s, `archivo-${s.length + 1}.pdf`])}
             aria-label="Adjuntar archivo"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-primary)] active:scale-[0.94]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)] active:scale-[0.94]"
           >
             <Paperclip className="h-4 w-4" aria-hidden />
           </button>
@@ -224,19 +224,19 @@ export function SikuChatPanel() {
             rows={1}
             placeholder="Escribe a SIKU… (Enter para enviar · Shift+Enter salto)"
             aria-label="Mensaje para SIKU"
-            className="flex-1 resize-none bg-transparent px-1 py-1.5 text-[13px] leading-relaxed text-[color:var(--color-text)] outline-none placeholder:text-[color:var(--color-text-muted)]"
+            className="flex-1 resize-none bg-transparent px-1 py-1.5 text-sm leading-relaxed text-[color:var(--color-text)] outline-none placeholder:text-[color:var(--color-text-muted)]"
             style={{ maxHeight: 120 }}
           />
           <button
             type="submit"
             disabled={!input.trim()}
             aria-label="Enviar mensaje"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-white shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:bg-[color:var(--color-primary-deep)] hover:shadow-[0_6px_18px_color-mix(in_oklch,var(--color-primary)_35%,transparent)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:bg-[color:var(--color-primary-deep)] hover:shadow-[0_6px_18px_color-mix(in_oklch,var(--color-primary)_35%,transparent)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
           >
             <ArrowUp className="h-4 w-4" aria-hidden />
           </button>
         </div>
-        <p className="text-center text-[10px] text-[color:var(--color-text-faint)]">
+        <p className="text-center text-2xs text-[color:var(--color-text-faint)]">
           SIKU puede equivocarse. Revisa los datos críticos antes de planificar.
         </p>
       </form>

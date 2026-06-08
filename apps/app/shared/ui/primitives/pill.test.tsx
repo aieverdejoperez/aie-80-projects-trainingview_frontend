@@ -41,7 +41,7 @@ describe('Pill', () => {
   it('aplica forma pill via radius token v2 + uppercase', () => {
     renderWithProviders(<Pill>Pro</Pill>);
     const pill = screen.getByText('Pro');
-    expect(pill.className).toContain('rounded-[var(--brand-v2-radius-pill)]');
+    expect(pill.className).toContain('rounded-[var(--radius-pill)]');
     expect(pill.className).toContain('uppercase');
   });
 

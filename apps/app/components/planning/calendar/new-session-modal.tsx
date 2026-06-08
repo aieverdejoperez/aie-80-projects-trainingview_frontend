@@ -504,10 +504,10 @@ export function NewSessionModal({
                 </button>
               )}
               <div>
-                <Dialog.Title className="font-[family-name:var(--font-display)] text-[19px] font-bold leading-tight tracking-[-0.01em] text-[color:var(--color-text-strong)]">
+                <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold leading-tight tracking-normal text-[color:var(--color-text-strong)]">
                   {step === 'browse' ? 'Nueva sesión' : 'Configurar sesión'}
                 </Dialog.Title>
-                <Dialog.Description className="mt-0.5 text-[12.5px] text-[color:var(--color-text-muted)]">
+                <Dialog.Description className="mt-0.5 text-xs text-[color:var(--color-text-muted)]">
                   {step === 'browse'
                     ? 'Selecciona deporte, plantilla o sesión guardada'
                     : `${getActivityMeta(type).label} · revisa y ajusta los detalles.`}
@@ -630,7 +630,7 @@ function BrowseStep({
                   pathname: ROUTES.app.planning.activities(),
                   query: { date: dateForCatalog, from: 'calendar' },
                 }}
-                className="flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold text-[color:var(--color-primary)] transition outline-none hover:bg-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+                className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] transition outline-none hover:bg-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
               >
                 <LayoutGrid size={11} strokeWidth={2.25} />
                 Ver todas las actividades
@@ -689,9 +689,9 @@ function BrowseStep({
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    'rounded-md px-2.5 py-1.5 text-[12px] font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
+                    'rounded-md px-2.5 py-1.5 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                     active
-                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                       : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
                   )}
                 >
@@ -715,12 +715,12 @@ function BrowseStep({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar en biblioteca…"
               aria-label="Buscar sesiones en biblioteca"
-              className="w-full rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1.5 pl-7 pr-2.5 text-[12px] text-[color:var(--color-text)] placeholder:text-[color:var(--color-text-faint)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="w-full rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1.5 pl-7 pr-2.5 text-xs text-[color:var(--color-text)] placeholder:text-[color:var(--color-text-faint)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
             />
           </div>
 
           {filteredLibrary.length === 0 ? (
-            <div className="flex min-h-[80px] items-center justify-center rounded-lg border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-4 text-center text-[12px] text-[color:var(--color-text-muted)]">
+            <div className="flex min-h-[80px] items-center justify-center rounded-lg border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-4 text-center text-xs text-[color:var(--color-text-muted)]">
               {searchQuery.trim()
                 ? `Sin resultados para "${searchQuery.trim()}"`
                 : 'Sin sesiones en este origen.'}
@@ -734,7 +734,7 @@ function BrowseStep({
           )}
 
           {hasMoreLibrary && (
-            <p className="mt-2 text-center font-mono text-[10.5px] uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+            <p className="mt-2 text-center font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
               Mostrando {filteredLibrary.length} primeras · refina con buscador
             </p>
           )}
@@ -745,7 +745,7 @@ function BrowseStep({
       <footer className="border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-6 py-3">
         <button
           type="button"
-          className="flex w-full items-center justify-center gap-1.5 rounded-md py-1.5 text-[12.5px] font-semibold text-[color:var(--color-primary)] transition hover:bg-[color:var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+          className="flex w-full items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-semibold text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
         >
           Ver biblioteca completa
           <ArrowRight size={13} strokeWidth={2} />
@@ -784,10 +784,10 @@ function SportCard({ sport, onPick }: { sport: SportDef; onPick: (s: SportDef) =
         />
       </span>
       <div className="min-w-0 flex-1 self-center text-left">
-        <div className="truncate text-[12.5px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+        <div className="truncate text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">
           {sport.label}
         </div>
-        <div className="truncate text-[10.5px] leading-tight text-[color:var(--color-text-muted)]">
+        <div className="truncate text-2xs leading-tight text-[color:var(--color-text-muted)]">
           {sport.description}
         </div>
       </div>
@@ -826,10 +826,10 @@ function HealthPill({ item, onPick }: { item: HealthDef; onPick: (h: HealthDef) 
         />
       </span>
       <div className="min-w-0 flex-1 self-center text-left">
-        <div className="truncate text-[12.5px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+        <div className="truncate text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">
           {item.label}
         </div>
-        <div className="truncate text-[10.5px] leading-tight text-[color:var(--color-text-muted)]">
+        <div className="truncate text-2xs leading-tight text-[color:var(--color-text-muted)]">
           {item.description}
         </div>
       </div>
@@ -858,14 +858,14 @@ function LibraryRow({
           aria-hidden
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+          <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
             {item.title}
           </span>
-          <span className="truncate text-[11.5px] text-[color:var(--color-text-muted)]">
+          <span className="truncate text-xs text-[color:var(--color-text-muted)]">
             {item.metaShort}
           </span>
         </div>
-        <span className="flex shrink-0 items-center gap-1 pr-1 text-[12px] font-semibold text-[color:var(--color-primary)] transition group-hover:gap-1.5">
+        <span className="flex shrink-0 items-center gap-1 pr-1 text-xs font-semibold text-[color:var(--color-text-strong)] transition group-hover:gap-1.5">
           Añadir
           <ArrowRight size={12} strokeWidth={2.25} />
         </span>
@@ -924,7 +924,7 @@ function FormStep({
             strokeWidth={2}
             style={{ color: meta.color }}
           />
-          <span className="text-[12.5px] font-semibold" style={{ color: meta.color }}>
+          <span className="text-xs font-semibold" style={{ color: meta.color }}>
             {meta.label}
           </span>
         </div>
@@ -938,7 +938,7 @@ function FormStep({
             placeholder="Ej. Rodaje Z2 + 4×30''"
             required
             autoFocus
-            className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13.5px] text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+            className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
           />
         </div>
 
@@ -949,7 +949,7 @@ function FormStep({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
             />
           </div>
           <div>
@@ -964,7 +964,7 @@ function FormStep({
                 const n = Math.max(0, Number(v));
                 setDuration(Number.isFinite(n) ? n : '');
               }}
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
             />
           </div>
           <div>
@@ -980,7 +980,7 @@ function FormStep({
                 const n = Math.max(0, Number(v));
                 setDistance(Number.isFinite(n) ? n : '');
               }}
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
             />
           </div>
           <div>
@@ -992,9 +992,9 @@ function FormStep({
                   type="button"
                   onClick={() => setZone(zone === z ? null : z)}
                   className={cn(
-                    'flex-1 rounded-[5px] px-1 py-1 font-mono text-[11px] font-semibold transition outline-none',
+                    'flex-1 rounded-sm px-1 py-1 font-mono text-2xs font-semibold transition outline-none',
                     zone === z
-                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]'
+                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                       : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
                     'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                   )}
@@ -1014,7 +1014,7 @@ function FormStep({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Descripción, intervalos, condiciones…"
-            className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] resize-none"
+            className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] resize-none"
           />
         </div>
       </div>
@@ -1042,11 +1042,11 @@ function SectionLabel({
 }) {
   return (
     <div className="mb-2 flex items-baseline gap-1.5">
-      <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
+      <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
         {children}
       </span>
       {count !== undefined && (
-        <span className="font-mono text-[10.5px] font-semibold text-[color:var(--color-text-faint)]">
+        <span className="font-mono text-2xs font-semibold text-[color:var(--color-text-faint)]">
           ({count})
         </span>
       )}
@@ -1056,7 +1056,7 @@ function SectionLabel({
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="mb-1.5 block font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+    <span className="mb-1.5 block font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
       {children}
     </span>
   );

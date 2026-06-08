@@ -8,10 +8,12 @@ import { z } from 'zod';
 
 import { apiClient } from '@/lib/api/client';
 
-export const AuthEmailStatusSchema = z.object({
-  email: z.string().email(),
-  status: z.enum(['available', 'pending_verification', 'registered']),
-});
+export const AuthEmailStatusSchema = z
+  .object({
+    email: z.string().email(),
+    status: z.enum(['available', 'pending_verification', 'registered']),
+  })
+  .strict();
 export type AuthEmailStatus = z.infer<typeof AuthEmailStatusSchema>;
 
 export async function authEmailStatusRequest(email: string): Promise<AuthEmailStatus> {

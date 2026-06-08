@@ -5,16 +5,28 @@
 //     POST /api/v1/activities            → ConfigureActivity (body ConfigureActivityRequest) → 201 ActivityView
 //     POST /api/v1/activities/{id}/schedule → ScheduleActivity (body ScheduleActivityRequest) → 201 CalendarEventHeader
 //
+// ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3).
 // Casing: el host .NET serializa camelCase por defecto (los records no llevan
 // [JsonPropertyName]); estos schemas usan camelCase en consecuencia.
 //
-// El catálogo de actividades (getActivitiesCatalog) es FRONTEND-FIRST: el backend
-// AÚN no expone GET /api/v1/activities/catalog. El contrato se deriva de la shape
-// local lib/data/activities-catalog.ts y se sirve por mock MSW. Cuando backend lo
-// implemente, apuntar este contrato a la ruta real sin cambiar la firma.
+// ── Verdad del backend (read-only review) ──────────────────────────────────
+//   ConfigureActivityRequest (ActivityEndpoints.cs): Title (Required, ≤200) +
+//     Blocks[] → Sets[] → Iterations[] → PerformedExercises[] → Measurements[].
+//     Todos los campos del árbol son requeridos (records C# posicionales).
+//   ActivityView (Application/Activities/Shared/ActivityView.cs): ActivityId, UserId,
+//     Title, BlockCount → 4 campos, todos requeridos.
+//   ScheduleActivityRequest: StartAtUtc (DateTimeOffset) + DurationMinutes (Range 1..).
+//   Respuesta 201 schedule = CalendarEventHeader (mismo record que calendar-view):
+//     subtitle = `string? = null` → nullable (serializado siempre), NO optional.
 //
-// Estado: contratos + mocks listos (spec ejecutable). Migración de la UID del
-// catálogo/planificador a estos contratos es trabajo aparte (no incluido aquí).
+// ── Findings FE↔BE ──────────────────────────────────────────────────────────
+//   F1 · `getActivitiesCatalog` es FRONTEND-FIRST (TV-699): el backend AÚN no expone
+//        GET /api/v1/activities/catalog. El mock/fixture ES la spec; strict-match a él.
+//        `facet` queda `.optional()` porque el fixture tiene actividades sin facet.
+//   F2 · El render del catálogo usa el dataset local (lib/data/activities-catalog) por
+//        sus campos visuales (icon/accent/surface). El swap requiere enriquecer el DTO.
+//
+// Estado: contratos + mocks listos (spec ejecutable).
 
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
@@ -24,55 +36,69 @@ import { z } from 'zod';
 // (ActivityEndpoints.cs): Title + árbol Blocks → Sets → Iterations →
 // PerformedExercises → Measurements.
 
-export const ConfigureMeasuredFactorRequestSchema = z.object({
-  factorId: z.string().uuid(),
-  value: z.number(),
-});
+export const ConfigureMeasuredFactorRequestSchema = z
+  .object({
+    factorId: z.string().uuid(),
+    value: z.number(),
+  })
+  .strict();
 export type ConfigureMeasuredFactorRequest = z.infer<typeof ConfigureMeasuredFactorRequestSchema>;
 
-export const ConfigurePerformedExerciseRequestSchema = z.object({
-  exerciseId: z.string().uuid(),
-  measurements: z.array(ConfigureMeasuredFactorRequestSchema),
-});
+export const ConfigurePerformedExerciseRequestSchema = z
+  .object({
+    exerciseId: z.string().uuid(),
+    measurements: z.array(ConfigureMeasuredFactorRequestSchema),
+  })
+  .strict();
 export type ConfigurePerformedExerciseRequest = z.infer<
   typeof ConfigurePerformedExerciseRequestSchema
 >;
 
-export const ConfigureActivityIterationRequestSchema = z.object({
-  sequence: z.number().int(),
-  performedExercises: z.array(ConfigurePerformedExerciseRequestSchema),
-});
+export const ConfigureActivityIterationRequestSchema = z
+  .object({
+    sequence: z.number().int(),
+    performedExercises: z.array(ConfigurePerformedExerciseRequestSchema),
+  })
+  .strict();
 export type ConfigureActivityIterationRequest = z.infer<
   typeof ConfigureActivityIterationRequestSchema
 >;
 
-export const ConfigureActivitySetRequestSchema = z.object({
-  goal: z.string().max(160),
-  order: z.number().int(),
-  iterations: z.array(ConfigureActivityIterationRequestSchema),
-});
+export const ConfigureActivitySetRequestSchema = z
+  .object({
+    goal: z.string().max(160),
+    order: z.number().int(),
+    iterations: z.array(ConfigureActivityIterationRequestSchema),
+  })
+  .strict();
 export type ConfigureActivitySetRequest = z.infer<typeof ConfigureActivitySetRequestSchema>;
 
-export const ConfigureActivityBlockRequestSchema = z.object({
-  label: z.string().max(120),
-  order: z.number().int(),
-  sets: z.array(ConfigureActivitySetRequestSchema),
-});
+export const ConfigureActivityBlockRequestSchema = z
+  .object({
+    label: z.string().max(120),
+    order: z.number().int(),
+    sets: z.array(ConfigureActivitySetRequestSchema),
+  })
+  .strict();
 export type ConfigureActivityBlockRequest = z.infer<typeof ConfigureActivityBlockRequestSchema>;
 
-export const ConfigureActivityRequestSchema = z.object({
-  title: z.string().max(200),
-  blocks: z.array(ConfigureActivityBlockRequestSchema),
-});
+export const ConfigureActivityRequestSchema = z
+  .object({
+    title: z.string().max(200),
+    blocks: z.array(ConfigureActivityBlockRequestSchema),
+  })
+  .strict();
 export type ConfigureActivityRequest = z.infer<typeof ConfigureActivityRequestSchema>;
 
 /** Respuesta 201 de ConfigureActivity (ActivityView). */
-export const ActivityViewSchema = z.object({
-  activityId: z.string().uuid(),
-  userId: z.string().uuid(),
-  title: z.string(),
-  blockCount: z.number().int(),
-});
+export const ActivityViewSchema = z
+  .object({
+    activityId: z.string().uuid(),
+    userId: z.string().uuid(),
+    title: z.string(),
+    blockCount: z.number().int(),
+  })
+  .strict();
 export type ActivityView = z.infer<typeof ActivityViewSchema>;
 
 export async function configureActivityRequest(
@@ -87,22 +113,27 @@ export async function configureActivityRequest(
 // Respuesta 201 = CalendarEventHeader (SharedKernel.Calendar), mismo shape que
 // usa calendar-view.contract.ts.
 
-export const ScheduleActivityRequestSchema = z.object({
-  startAtUtc: z.string().datetime({ offset: true }),
-  durationMinutes: z.number().int().min(1),
-});
+export const ScheduleActivityRequestSchema = z
+  .object({
+    startAtUtc: z.string().datetime({ offset: true }),
+    durationMinutes: z.number().int().min(1),
+  })
+  .strict();
 export type ScheduleActivityRequest = z.infer<typeof ScheduleActivityRequestSchema>;
 
-export const ScheduledActivityHeaderSchema = z.object({
-  eventId: z.string().uuid(),
-  sourceModule: z.string(),
-  eventType: z.string(),
-  userId: z.string().uuid(),
-  title: z.string(),
-  startAtUtc: z.string().datetime({ offset: true }),
-  endAtUtc: z.string().datetime({ offset: true }),
-  subtitle: z.string().nullable().optional(),
-});
+/** Respuesta 201 = CalendarEventHeader (.NET); `subtitle` nullable, no optional. */
+export const ScheduledActivityHeaderSchema = z
+  .object({
+    eventId: z.string().uuid(),
+    sourceModule: z.string().min(1),
+    eventType: z.string().min(1),
+    userId: z.string().uuid(),
+    title: z.string(),
+    startAtUtc: z.string().datetime({ offset: true }),
+    endAtUtc: z.string().datetime({ offset: true }),
+    subtitle: z.string().nullable(),
+  })
+  .strict();
 export type ScheduledActivityHeader = z.infer<typeof ScheduledActivityHeaderSchema>;
 
 export async function scheduleActivityRequest(
@@ -128,29 +159,36 @@ export const CatalogCategoryIdSchema = z.enum([
 ]);
 export type CatalogCategoryId = z.infer<typeof CatalogCategoryIdSchema>;
 
-export const CatalogCategorySchema = z.object({
-  id: CatalogCategoryIdSchema,
-  label: z.string(),
-  description: z.string(),
-});
+export const CatalogCategorySchema = z
+  .object({
+    id: CatalogCategoryIdSchema,
+    label: z.string().min(1),
+    description: z.string().min(1),
+  })
+  .strict();
 export type CatalogCategory = z.infer<typeof CatalogCategorySchema>;
 
-export const CatalogActivitySchema = z.object({
-  id: z.string(),
-  category: CatalogCategoryIdSchema,
-  label: z.string(),
-  description: z.string(),
-  /** Tipo del store al que mapea al crear una sesión desde aquí. */
-  mapsTo: z.string(),
-  /** Tag corto para facetar (Resistencia, Equipo, Raqueta…). */
-  facet: z.string().optional(),
-});
+export const CatalogActivitySchema = z
+  .object({
+    id: z.string().min(1),
+    category: CatalogCategoryIdSchema,
+    label: z.string().min(1),
+    description: z.string().min(1),
+    /** Tipo del store al que mapea al crear una sesión desde aquí. */
+    mapsTo: z.string().min(1),
+    /** Tag corto para facetar (Resistencia, Equipo, Raqueta…). FE-first: fixture
+     *  tiene actividades sin facet → opcional legítimo de la spec. */
+    facet: z.string().optional(),
+  })
+  .strict();
 export type CatalogActivity = z.infer<typeof CatalogActivitySchema>;
 
-export const ActivitiesCatalogResponseSchema = z.object({
-  categories: z.array(CatalogCategorySchema),
-  activities: z.array(CatalogActivitySchema),
-});
+export const ActivitiesCatalogResponseSchema = z
+  .object({
+    categories: z.array(CatalogCategorySchema),
+    activities: z.array(CatalogActivitySchema),
+  })
+  .strict();
 export type ActivitiesCatalogResponse = z.infer<typeof ActivitiesCatalogResponseSchema>;
 
 export async function getActivitiesCatalog(): Promise<ActivitiesCatalogResponse> {

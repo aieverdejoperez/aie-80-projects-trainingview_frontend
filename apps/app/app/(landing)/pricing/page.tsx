@@ -1,7 +1,5 @@
 'use client';
 
-import { Footer } from '@/components/landing/footer';
-import { TopBar } from '@/components/landing/top-bar';
 import { PricingAddons } from '@/components/pricing/pricing-addons';
 import { PricingCard } from '@/components/pricing/pricing-card';
 import { PricingComparatorTease } from '@/components/pricing/pricing-comparator-tease';
@@ -53,67 +51,61 @@ export default function PricingPage() {
 
   return (
     <div data-page-id="PAGE-R001.C002-pricing-default" data-figma-frame="R001.C002">
-      <TopBar />
-      <main>
-        <PricingHero
-          segment={segment}
-          interval={interval}
-          onSegmentChange={setSegment}
-          onIntervalChange={setInterval}
-          hero={hero}
-          showTabs={!isAthleteDefault}
-        />
+      <PricingHero
+        segment={segment}
+        interval={interval}
+        onSegmentChange={setSegment}
+        onIntervalChange={setInterval}
+        hero={hero}
+        showTabs={!isAthleteDefault}
+      />
 
-        <section
-          className={
-            'flex flex-col items-center gap-[16px] bg-[var(--color-bg)] px-[80px] py-[80px]'
-          }
-          data-component-id={
-            isHealthSingle ? 'CMP-R001.C013-PCardsSingle' : 'CMP-R001.C002-PricingCardsGrid'
-          }
+      <section
+        className={'flex flex-col items-center gap-4 bg-[var(--color-bg)] px-20 py-20'}
+        data-component-id={
+          isHealthSingle ? 'CMP-R001.C013-PCardsSingle' : 'CMP-R001.C002-PricingCardsGrid'
+        }
+      >
+        <div
+          className={`flex w-[1280px] items-stretch ${isHealthSingle ? 'justify-center' : 'justify-between'} gap-6`}
         >
-          <div
-            className={`flex w-[1280px] items-stretch ${isHealthSingle ? 'justify-center' : 'justify-between'} gap-[24px]`}
-          >
-            {plans.map((p) => (
-              <PricingCard
-                key={p.slug}
-                plan={p}
-                interval={interval}
-                variant={isHealthSingle ? 'wide' : 'standard'}
-              />
-            ))}
-          </div>
-        </section>
+          {plans.map((p) => (
+            <PricingCard
+              key={p.slug}
+              plan={p}
+              interval={interval}
+              variant={isHealthSingle ? 'wide' : 'standard'}
+            />
+          ))}
+        </div>
+      </section>
 
-        {isAthleteDefault && (
-          <>
-            <section className="flex flex-col items-center bg-[var(--color-bg)] px-[80px] py-[80px]">
-              <PricingAddons />
-            </section>
-            <section className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] py-[80px]">
-              <PricingComparatorTease />
-            </section>
-            <section className="flex flex-col items-center bg-[var(--color-bg)] px-[80px] py-[80px]">
-              <PricingFAQ />
-            </section>
-          </>
-        )}
+      {isAthleteDefault && (
+        <>
+          <section className="flex flex-col items-center bg-[var(--color-bg)] px-20 py-20">
+            <PricingAddons />
+          </section>
+          <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-20">
+            <PricingComparatorTease />
+          </section>
+          <section className="flex flex-col items-center bg-[var(--color-bg)] px-20 py-20">
+            <PricingFAQ />
+          </section>
+        </>
+      )}
 
-        {!isAthleteDefault && (
-          <>
-            {footnote && (
-              <section className="flex flex-col items-center bg-[var(--color-surface)] px-[80px] py-[40px]">
-                <p className="max-w-[80ch] text-center text-[12.5px] italic leading-[1.55] text-[var(--color-text-muted)]">
-                  {footnote}
-                </p>
-              </section>
-            )}
-            <PricingFinalDemoCta hero={hero} segment={segment} />
-          </>
-        )}
-      </main>
-      <Footer />
+      {!isAthleteDefault && (
+        <>
+          {footnote && (
+            <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-10">
+              <p className="max-w-[80ch] text-center text-xs italic leading-normal text-[var(--color-text-muted)]">
+                {footnote}
+              </p>
+            </section>
+          )}
+          <PricingFinalDemoCta hero={hero} segment={segment} />
+        </>
+      )}
     </div>
   );
 }
@@ -137,20 +129,20 @@ function PricingHero({
 }: PricingHeroProps) {
   return (
     <section
-      className="flex h-[360px] flex-col items-center gap-[20px] bg-[var(--color-bg)] px-[80px] py-[64px]"
+      className="flex h-[360px] flex-col items-center gap-5 bg-[var(--color-bg)] px-20 py-16"
       data-component-id="CMP-R001.C002-PHero"
       data-figma-node="8458:288"
     >
-      <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-training)]">
+      <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
         {hero.kicker}
       </span>
-      <h1 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-[44px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--color-primary)]">
+      <h1 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
         {hero.h1}
       </h1>
-      <p className="max-w-[80ch] text-center text-[15px] leading-[1.55] text-[var(--color-text)]">
+      <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
         {hero.sub}
       </p>
-      <div className="mt-[8px] flex items-center gap-[24px]">
+      <div className="mt-2 flex items-center gap-6">
         {showTabs && <PricingTabsBar active={segment} onChange={onSegmentChange} />}
         <PricingMonthlyAnnualToggle interval={interval} onChange={onIntervalChange} />
       </div>
@@ -164,18 +156,18 @@ function PricingFinalDemoCta({
 }: { hero: (typeof SEGMENT_HERO)['athlete']; segment: PricingSegment }) {
   return (
     <section
-      className="flex flex-col items-center gap-[20px] bg-[var(--color-surface)] px-[80px] py-[80px]"
+      className="flex flex-col items-center gap-5 bg-[var(--color-surface)] px-20 py-20"
       data-component-id="CMP-R001.C012-DemoCTA"
     >
-      <h2 className="text-center font-[family-name:var(--font-display)] text-[28px] font-bold text-[var(--color-primary)]">
+      <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
         {hero.finalCtaH2}
       </h2>
-      <p className="max-w-[60ch] text-center text-[15px] leading-[1.55] text-[var(--color-text)]">
+      <p className="max-w-[60ch] text-center text-md leading-normal text-[var(--color-text)]">
         {hero.finalCtaSub}
       </p>
       <a
         href={`${ROUTES.landing.contact()}?reason=demo&source=${hero.finalCtaSource}`}
-        className="flex h-[52px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[24px] text-[15px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+        className="flex h-[52px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         data-segment={segment}
       >
         Solicita una demo
