@@ -215,7 +215,7 @@ export default function AdminSportsCatalogPage() {
                 Modalidades del catálogo
               </h1>
               <p className="mt-1 max-w-3xl text-[13px] leading-relaxed text-[color:var(--color-text-muted)]">
-                Gestiona las modalidades del sports catalog
+                Gestiona las modalidades del catálogo.
               </p>
             </div>
 
@@ -236,8 +236,8 @@ export default function AdminSportsCatalogPage() {
           <div className="mt-4 grid grid-cols-4 gap-3">
             <Metric label="Modalidades" value={`${disciplines.length}`} />
             <Metric label="Deportes" value={`${sports.length}`} />
-            <Metric label="Visibles" value={`${filteredDisciplines.length}`} />
-            <Metric label="Edición" value={canWrite ? 'Habilitada' : 'Solo lectura'} />
+            <Metric label="Filtradas" value={`${filteredDisciplines.length}`} />
+            <Metric label="Acceso" value={canWrite ? 'Edición' : 'Solo lectura'} />
           </div>
         </header>
 
@@ -355,7 +355,7 @@ export default function AdminSportsCatalogPage() {
                         </span>
                       </div>
                       <p className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
-                        Detalle de la modalidad y sus traducciones canónicas.
+                        Detalle de la modalidad seleccionada.
                       </p>
                     </div>
                   </div>
@@ -384,7 +384,7 @@ export default function AdminSportsCatalogPage() {
 
                 <div className="grid grid-cols-2 gap-3 px-5 py-4">
                   <DetailField label="ID">{selected.id}</DetailField>
-                  <DetailField label="Deporte padre">
+                  <DetailField label="Deporte">
                     {sportNameById.get(selected.sportId) ?? selected.sportId}
                   </DetailField>
                   <DetailField label="Ejercicios vinculados">
@@ -468,7 +468,7 @@ export default function AdminSportsCatalogPage() {
                     </ul>
                   ) : (
                     <p className="mt-2 text-[12px] text-[color:var(--color-text-muted)]">
-                      Sin vínculos de ejercicio en esta vista.
+                      Sin ejercicios vinculados.
                     </p>
                   )}
                 </div>
@@ -476,7 +476,7 @@ export default function AdminSportsCatalogPage() {
             ) : (
               <EmptyState
                 title="Selecciona una modalidad"
-                body="El panel de detalle muestra deporte padre, traducciones y vínculos cuando eliges una fila."
+                body="El detalle aparece aquí cuando seleccionas una fila del listado."
               />
             )}
           </aside>
@@ -535,7 +535,7 @@ function DisciplineFormDialog({
               {mode === 'create' ? 'Nueva modalidad' : 'Editar modalidad'}
             </h3>
             <p className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
-              El formulario valida el deporte padre y el nombre antes de enviar.
+              Completa el deporte y el nombre para continuar.
             </p>
           </div>
           <button
@@ -549,7 +549,7 @@ function DisciplineFormDialog({
         </div>
 
         <div className="grid grid-cols-2 gap-4 px-5 py-4">
-          <Field label="Deporte padre" error={errors.sportId}>
+          <Field label="Deporte" error={errors.sportId}>
             <select
               value={form.sportId}
               onChange={(e) => setForm((prev) => ({ ...prev, sportId: e.target.value }))}
@@ -578,8 +578,7 @@ function DisciplineFormDialog({
 
         <div className="px-5 pb-4">
           <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3 text-[12px] text-[color:var(--color-text-muted)]">
-            Los vínculos de ejercicios existen en el modelo backend, pero en esta iteración se
-            mantienen fuera del formulario para no mezclar lógica de catálogo con reglas operativas.
+            Los ejercicios vinculados se muestran en el detalle de la modalidad.
           </div>
           {errors.form && (
             <p className="mt-2 text-[12px] font-medium text-[color:var(--color-primary-deep)]">
@@ -613,7 +612,7 @@ function DisciplineFormDialog({
 function validateForm(form: DisciplineFormState): DisciplineFormErrors {
   const errors: DisciplineFormErrors = {};
   if (!form.sportId) {
-    errors.sportId = 'Selecciona un deporte padre.';
+    errors.sportId = 'Selecciona un deporte.';
   }
   const normalizedName = form.name.trim();
   if (normalizedName.length < 2) {
