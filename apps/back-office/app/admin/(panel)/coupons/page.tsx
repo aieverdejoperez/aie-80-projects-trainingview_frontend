@@ -1,43 +1,54 @@
 'use client';
 
 import {
-  type CouponsAdmin,
-  type PromoCode,
-  fetchCouponsAdmin,
-  patchPromoCodeStatus,
-  postCreatePromoCode,
+  type Coupon,
+  DISCOUNT_TYPE_TO_VALUE,
+  type DiscountType,
+  createCoupon,
+  fetchCoupons,
+  setCouponActive,
 } from '@/features/admin/api/contracts/promo-kyc.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { useEffect, useMemo, useState } from 'react';
 
-// PAGE-R025.C14-coupons — CRUD promo_codes + métricas redención + ROI.
+// Coupons admin (back-office) contra el módulo real BillingSales del BackofficeApi
+// (GET/POST/PUT /backoffice/billing-sales/coupons · CouponView + Create/Update
+// CouponCommand). Lista + alta + activar/pausar (PUT parcial isActive). Solo
+// primitivas + tokens.
 
-const STATUS_TONE: Record<PromoCode['status'], { bg: string; label: string }> = {
-  active: { bg: 'var(--color-accent)', label: 'ACTIVE' },
-  paused: { bg: 'var(--color-text-muted)', label: 'PAUSED' },
-  expired: { bg: 'var(--color-text-faint)', label: 'EXPIRED' },
-  depleted: { bg: 'var(--color-primary-deep)', label: 'DEPLETED' },
+type StatusFilter = 'all' | 'active' | 'inactive';
+
+const DISCOUNT_TYPE_LABEL: Record<DiscountType, string> = {
+  Percent: '% off',
+  Amount: '€ off',
 };
 
-const TYPE_LABEL: Record<PromoCode['type'], string> = {
-  percentage: '% off',
-  fixed: '€ off',
-  trial_extend: 'trial +N días',
-  bundle_unlock: 'bundle unlock',
-};
+function formatDate(value: string | null): string {
+  return value ?? '—';
+}
+
+function isExpired(coupon: Coupon): boolean {
+  if (!coupon.expiresOn) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return coupon.expiresOn < today;
+}
+
+function isDepleted(coupon: Coupon): boolean {
+  return coupon.maxRedemptions !== null && coupon.redemptionCount >= coupon.maxRedemptions;
+}
 
 export default function AdminCouponsPage() {
   useRequirePermission('coupons.read');
-  const [data, setData] = useState<CouponsAdmin | null>(null);
+  const [coupons, setCoupons] = useState<Coupon[] | null>(null);
   const [loading, setLoading] = useState(true);
-  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [filterStatus, setFilterStatus] = useState<StatusFilter>('all');
   const [showCreate, setShowCreate] = useState(false);
 
   async function reload() {
     setLoading(true);
     try {
-      setData(await fetchCouponsAdmin());
+      setCoupons(await fetchCoupons());
     } finally {
       setLoading(false);
     }
@@ -48,63 +59,64 @@ export default function AdminCouponsPage() {
   }, []);
 
   const filtered = useMemo(() => {
-    if (!data) return [];
-    if (filterStatus === 'all') return data.codes;
-    return data.codes.filter((c) => c.status === filterStatus);
-  }, [data, filterStatus]);
+    if (!coupons) return [];
+    if (filterStatus === 'all') return coupons;
+    return coupons.filter((c) => (filterStatus === 'active' ? c.isActive : !c.isActive));
+  }, [coupons, filterStatus]);
 
-  async function handleToggleStatus(code: PromoCode) {
-    const next = code.status === 'active' ? 'paused' : 'active';
-    if (code.status !== 'active' && code.status !== 'paused') return;
-    await patchPromoCodeStatus(code.id, next);
+  const metrics = useMemo(() => {
+    const list = coupons ?? [];
+    const activeCodes = list.filter((c) => c.isActive).length;
+    const totalRedemptions = list.reduce((acc, c) => acc + c.redemptionCount, 0);
+    const totalCapacity = list.reduce((acc, c) => acc + (c.maxRedemptions ?? 0), 0);
+    const avgRedemptionRate = totalCapacity > 0 ? Math.min(1, totalRedemptions / totalCapacity) : 0;
+    return { activeCodes, totalRedemptions, totalCodes: list.length, avgRedemptionRate };
+  }, [coupons]);
+
+  async function handleToggleStatus(coupon: Coupon) {
+    const next = !coupon.isActive;
+    await setCouponActive(coupon.id, next);
     await emitAudit({
-      action: next === 'paused' ? 'admin.coupons.pause' : 'admin.coupons.activate',
-      entity: { type: 'promo_code', id: code.id },
+      action: next ? 'admin.coupons.activate' : 'admin.coupons.pause',
+      entity: { type: 'coupon', id: coupon.id },
       severity: 'INFO',
-      reason: `Promo ${code.code} ${next === 'paused' ? 'pausado' : 'reactivado'}`,
+      reason: `Cupón ${coupon.code} ${next ? 'reactivado' : 'pausado'}`,
     });
     void reload();
   }
 
   async function handleCreate(form: {
     code: string;
-    type: PromoCode['type'];
-    value: number;
-    days: number;
-    maxUses: number;
-    plansCsv: string;
-    newUsersOnly: boolean;
+    discountType: DiscountType;
+    discountValue: number;
+    maxRedemptions: number;
+    startsOn: string;
+    expiresOn: string;
   }) {
-    const now = new Date();
-    const until = new Date(now.getTime() + form.days * 86400000);
-    await postCreatePromoCode({
+    await createCoupon({
       code: form.code.toUpperCase(),
-      type: form.type,
-      value: form.value,
-      validFrom: now.toISOString(),
-      validUntil: until.toISOString(),
-      maxUses: form.maxUses > 0 ? form.maxUses : null,
-      maxUsesPerUser: 1,
-      plans: form.plansCsv ? form.plansCsv.split(',').map((p) => p.trim()) : null,
-      newUsersOnly: form.newUsersOnly,
+      discountType: DISCOUNT_TYPE_TO_VALUE[form.discountType],
+      discountValue: form.discountValue,
+      maxRedemptions: form.maxRedemptions > 0 ? form.maxRedemptions : null,
+      startsOn: form.startsOn || null,
+      expiresOn: form.expiresOn || null,
+      isActive: true,
     });
     await emitAudit({
       action: 'admin.coupons.create',
-      entity: { type: 'promo_code', id: form.code.toUpperCase() },
+      entity: { type: 'coupon', id: form.code.toUpperCase() },
       severity: 'INFO',
-      reason: `Promo ${form.code.toUpperCase()} creado · ${form.type} ${form.value} · ${form.days}d vigencia`,
+      reason: `Cupón ${form.code.toUpperCase()} creado · ${DISCOUNT_TYPE_LABEL[form.discountType]} ${form.discountValue}`,
     });
     setShowCreate(false);
     void reload();
   }
 
-  if (loading || !data) {
+  if (loading || !coupons) {
     return (
-      <>
-        <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-          Cargando…
-        </div>
-      </>
+      <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+        Cargando…
+      </div>
     );
   }
 
@@ -112,148 +124,108 @@ export default function AdminCouponsPage() {
     <>
       <div className="flex flex-col gap-4">
         {/* Métricas */}
-        <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C14-Metrics">
-          <Metric label="Active codes" value={`${data.metrics.activeCodes}`} />
-          <Metric
-            label="Redenciones 30d"
-            value={data.metrics.totalRedemptions30d.toLocaleString('es-ES')}
-          />
-          <Metric
-            label="Discount 30d"
-            value={`€${data.metrics.totalDiscountEur30d.toLocaleString('es-ES')}`}
-          />
-          <Metric
-            label="Avg redemption"
-            value={`${(data.metrics.avgRedemptionRate * 100).toFixed(1)}%`}
-          />
+        <div
+          className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+          data-component-id="CMP-coupons-Metrics"
+        >
+          <Metric label="Cupones activos" value={`${metrics.activeCodes}`} />
+          <Metric label="Total cupones" value={`${metrics.totalCodes}`} />
+          <Metric label="Redenciones" value={metrics.totalRedemptions.toLocaleString('es-ES')} />
+          <Metric label="Uso medio" value={`${(metrics.avgRedemptionRate * 100).toFixed(1)}%`} />
         </div>
 
         {/* Toolbar */}
         <div
-          className="flex items-center justify-between gap-3 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2"
-          data-component-id="CMP-R025.C14-Toolbar"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2"
+          data-component-id="CMP-coupons-Toolbar"
         >
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
-              Status:
+              Estado:
             </span>
             <select
               value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
+              onChange={(e) => setFilterStatus(e.target.value as StatusFilter)}
               className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[10.5px] uppercase tracking-[0.06em] outline-none focus-visible:border-[color:var(--color-primary)]"
-              data-component-id="CMP-R025.C14-StatusFilter"
+              data-component-id="CMP-coupons-StatusFilter"
             >
               <option value="all">Todos</option>
-              <option value="active">Active</option>
-              <option value="paused">Paused</option>
-              <option value="depleted">Depleted</option>
-              <option value="expired">Expired</option>
+              <option value="active">Activos</option>
+              <option value="inactive">Inactivos</option>
             </select>
             <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
-              {filtered.length} / {data.codes.length}
+              {filtered.length} / {coupons.length}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-primary-deep)]"
-            style={{ color: 'rgb(255 255 255)' }}
-            data-component-id="CMP-R025.C14-NewCodeBtn"
+            className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)]"
+            data-component-id="CMP-coupons-NewCodeBtn"
           >
-            + Nuevo código
+            + Nuevo cupón
           </button>
         </div>
 
         {/* Tabla */}
         <div
-          className="overflow-hidden rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
-          data-component-id="CMP-R025.C14-Table"
+          className="overflow-x-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
+          data-component-id="CMP-coupons-Table"
         >
-          <table className="w-full text-left text-[12px]">
+          <table className="w-full min-w-[640px] text-left text-[12px]">
             <thead className="bg-[color:var(--color-surface-muted)]">
               <tr>
                 <Th>Código</Th>
                 <Th>Tipo</Th>
                 <Th>Valor</Th>
                 <Th>Vigencia</Th>
-                <Th>Uses</Th>
-                <Th>Status</Th>
-                <Th>Redención</Th>
-                <Th>Revenue</Th>
+                <Th>Usos</Th>
+                <Th>Estado</Th>
                 <Th>Acciones</Th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((c) => {
-                const validUntil = new Date(c.validUntil);
-                const daysLeft = Math.ceil((validUntil.getTime() - Date.now()) / 86400000);
+                const expired = isExpired(c);
+                const depleted = isDepleted(c);
                 return (
                   <tr
                     key={c.id}
                     className="border-b border-[color:var(--color-border-soft)] last:border-b-0 hover:bg-[color:var(--color-surface-muted)]"
-                    data-component-id={`CMP-R025.C14-Row-${c.id}`}
+                    data-component-id={`CMP-coupons-Row-${c.id}`}
                   >
                     <td className="px-3 py-2">
-                      <div className="flex flex-col">
-                        <code className="font-mono text-[11.5px] font-bold text-[color:var(--color-text-strong)]">
-                          {c.code}
-                        </code>
-                        {c.campaignName && (
-                          <span className="text-[10px] text-[color:var(--color-text-muted)]">
-                            {c.campaignName}
-                          </span>
-                        )}
-                      </div>
+                      <code className="font-mono text-[11.5px] font-bold text-[color:var(--color-text-strong)]">
+                        {c.code}
+                      </code>
                     </td>
                     <td className="px-3 py-2">
                       <span className="font-mono text-[10.5px] uppercase tracking-[0.04em] text-[color:var(--color-text-muted)]">
-                        {TYPE_LABEL[c.type]}
+                        {DISCOUNT_TYPE_LABEL[c.discountType]}
                       </span>
                     </td>
                     <td className="px-3 py-2 font-mono font-semibold tabular-nums text-[color:var(--color-text-strong)]">
-                      {c.type === 'percentage'
-                        ? `${c.value}%`
-                        : c.type === 'fixed'
-                          ? `€${c.value}`
-                          : c.type === 'trial_extend'
-                            ? `+${c.value}d`
-                            : `${c.value}d unlock`}
+                      {c.discountType === 'Percent' ? `${c.discountValue}%` : `€${c.discountValue}`}
                     </td>
                     <td className="px-3 py-2 font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
-                      {daysLeft > 0 ? `${daysLeft}d` : `-${Math.abs(daysLeft)}d`}
+                      {formatDate(c.startsOn)} → {formatDate(c.expiresOn)}
                     </td>
                     <td className="px-3 py-2 font-mono tabular-nums">
-                      {c.currentUses}
-                      {c.maxUses ? ` / ${c.maxUses}` : ''}
+                      {c.redemptionCount}
+                      {c.maxRedemptions ? ` / ${c.maxRedemptions}` : ''}
                     </td>
                     <td className="px-3 py-2">
-                      <span
-                        className="rounded-sm px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.06em]"
-                        style={{
-                          background: STATUS_TONE[c.status].bg,
-                          color: 'rgb(255 255 255)',
-                        }}
+                      <StatusBadge active={c.isActive} expired={expired} depleted={depleted} />
+                    </td>
+                    <td className="px-3 py-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleStatus(c)}
+                        className="rounded-md border border-[color:var(--color-border)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+                        data-component-id={`CMP-coupons-ToggleBtn-${c.id}`}
                       >
-                        {STATUS_TONE[c.status].label}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 font-mono tabular-nums">
-                      {(c.redemptionRate * 100).toFixed(1)}%
-                    </td>
-                    <td className="px-3 py-2 font-mono tabular-nums text-[color:var(--color-accent)]">
-                      €{c.revenueImpactEur.toLocaleString('es-ES')}
-                    </td>
-                    <td className="px-3 py-2">
-                      {(c.status === 'active' || c.status === 'paused') && (
-                        <button
-                          type="button"
-                          onClick={() => void handleToggleStatus(c)}
-                          className="rounded-md border border-[color:var(--color-border)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] transition-colors hover:bg-[color:var(--color-surface-muted)]"
-                          data-component-id={`CMP-R025.C14-ToggleBtn-${c.id}`}
-                        >
-                          {c.status === 'active' ? 'Pausar' : 'Reactivar'}
-                        </button>
-                      )}
+                        {c.isActive ? 'Pausar' : 'Reactivar'}
+                      </button>
                     </td>
                   </tr>
                 );
@@ -270,6 +242,32 @@ export default function AdminCouponsPage() {
   );
 }
 
+function StatusBadge({
+  active,
+  expired,
+  depleted,
+}: {
+  active: boolean;
+  expired: boolean;
+  depleted: boolean;
+}) {
+  const { bg, label } = !active
+    ? { bg: 'var(--color-text-muted)', label: 'PAUSADO' }
+    : expired
+      ? { bg: 'var(--color-text-faint)', label: 'CADUCADO' }
+      : depleted
+        ? { bg: 'var(--color-primary-deep)', label: 'AGOTADO' }
+        : { bg: 'var(--color-accent)', label: 'ACTIVO' };
+  return (
+    <span
+      className="rounded-sm px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.06em] text-[color:var(--color-on-primary)]"
+      style={{ background: bg }}
+    >
+      {label}
+    </span>
+  );
+}
+
 function CreateCouponModal({
   onClose,
   onSubmit,
@@ -277,27 +275,27 @@ function CreateCouponModal({
   onClose: () => void;
   onSubmit: (form: {
     code: string;
-    type: PromoCode['type'];
-    value: number;
-    days: number;
-    maxUses: number;
-    plansCsv: string;
-    newUsersOnly: boolean;
+    discountType: DiscountType;
+    discountValue: number;
+    maxRedemptions: number;
+    startsOn: string;
+    expiresOn: string;
   }) => Promise<void>;
 }) {
   const [form, setForm] = useState({
     code: '',
-    type: 'percentage' as PromoCode['type'],
-    value: 10,
-    days: 30,
-    maxUses: 1000,
-    plansCsv: '',
-    newUsersOnly: false,
+    discountType: 'Percent' as DiscountType,
+    discountValue: 10,
+    maxRedemptions: 1000,
+    startsOn: '',
+    expiresOn: '',
   });
   const [submitting, setSubmitting] = useState(false);
 
+  const codeValid = form.code.trim().length >= 3;
+
   async function handleSubmit() {
-    if (!form.code.trim() || form.value <= 0) return;
+    if (!codeValid || form.discountValue <= 0) return;
     setSubmitting(true);
     try {
       await onSubmit(form);
@@ -311,14 +309,14 @@ function CreateCouponModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[color-mix(in_srgb,var(--color-text)_50%,transparent)] p-4"
       role="dialog"
       aria-modal="true"
-      data-component-id="CMP-R025.C14-CreateModal"
+      data-component-id="CMP-coupons-CreateModal"
     >
       <div className="flex w-full max-w-lg flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-lg)]">
         <h3 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
-          Nuevo código promocional
+          Nuevo cupón
         </h3>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Código (uppercase)">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field label="Código (mín. 3 · uppercase)">
             <input
               type="text"
               value={form.code}
@@ -326,87 +324,72 @@ function CreateCouponModal({
               maxLength={40}
               placeholder="TRAIN30"
               className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[12px] outline-none focus-visible:border-[color:var(--color-primary)]"
-              data-component-id="CMP-R025.C14-CodeInput"
+              data-component-id="CMP-coupons-CodeInput"
             />
           </Field>
-          <Field label="Tipo">
+          <Field label="Tipo de descuento">
             <select
-              value={form.type}
-              onChange={(e) => setForm({ ...form, type: e.target.value as PromoCode['type'] })}
+              value={form.discountType}
+              onChange={(e) => setForm({ ...form, discountType: e.target.value as DiscountType })}
               className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-[12px] outline-none focus-visible:border-[color:var(--color-primary)]"
-              data-component-id="CMP-R025.C14-TypeSelect"
+              data-component-id="CMP-coupons-TypeSelect"
             >
-              <option value="percentage">% off</option>
-              <option value="fixed">€ off</option>
-              <option value="trial_extend">trial +N días</option>
-              <option value="bundle_unlock">bundle unlock</option>
+              <option value="Percent">% off</option>
+              <option value="Amount">€ off</option>
             </select>
           </Field>
           <Field label="Valor">
             <input
               type="number"
-              value={form.value}
-              onChange={(e) => setForm({ ...form, value: Number(e.target.value) })}
+              value={form.discountValue}
+              onChange={(e) => setForm({ ...form, discountValue: Number(e.target.value) })}
               min={1}
               className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[12px] tabular-nums outline-none focus-visible:border-[color:var(--color-primary)]"
             />
           </Field>
-          <Field label="Vigencia (días)">
+          <Field label="Máx. redenciones (0 = ilimitado)">
             <input
               type="number"
-              value={form.days}
-              onChange={(e) => setForm({ ...form, days: Number(e.target.value) })}
-              min={1}
-              max={365}
-              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[12px] tabular-nums outline-none focus-visible:border-[color:var(--color-primary)]"
-            />
-          </Field>
-          <Field label="Max uses (0 = ilimitado)">
-            <input
-              type="number"
-              value={form.maxUses}
-              onChange={(e) => setForm({ ...form, maxUses: Number(e.target.value) })}
+              value={form.maxRedemptions}
+              onChange={(e) => setForm({ ...form, maxRedemptions: Number(e.target.value) })}
               min={0}
               className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[12px] tabular-nums outline-none focus-visible:border-[color:var(--color-primary)]"
             />
           </Field>
-          <Field label="Planes (csv · vacío = todos)">
+          <Field label="Inicio (opcional)">
             <input
-              type="text"
-              value={form.plansCsv}
-              onChange={(e) => setForm({ ...form, plansCsv: e.target.value })}
-              placeholder="athlete_premium,coach_pro"
-              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[11px] outline-none focus-visible:border-[color:var(--color-primary)]"
+              type="date"
+              value={form.startsOn}
+              onChange={(e) => setForm({ ...form, startsOn: e.target.value })}
+              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[12px] outline-none focus-visible:border-[color:var(--color-primary)]"
+            />
+          </Field>
+          <Field label="Caducidad (opcional)">
+            <input
+              type="date"
+              value={form.expiresOn}
+              onChange={(e) => setForm({ ...form, expiresOn: e.target.value })}
+              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[12px] outline-none focus-visible:border-[color:var(--color-primary)]"
             />
           </Field>
         </div>
-        <label className="flex items-center gap-2 text-[12px]">
-          <input
-            type="checkbox"
-            checked={form.newUsersOnly}
-            onChange={(e) => setForm({ ...form, newUsersOnly: e.target.checked })}
-            className="accent-[color:var(--color-primary)]"
-          />
-          Solo nuevos usuarios
-        </label>
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
             onClick={onClose}
             className="rounded-md border border-[color:var(--color-border)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-surface-muted)]"
-            data-component-id="CMP-R025.C14-CancelBtn"
+            data-component-id="CMP-coupons-CancelBtn"
           >
             Cancelar
           </button>
           <button
             type="button"
             onClick={() => void handleSubmit()}
-            disabled={submitting || !form.code.trim() || form.value <= 0}
-            className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:opacity-40"
-            style={{ color: 'rgb(255 255 255)' }}
-            data-component-id="CMP-R025.C14-SubmitCreateBtn"
+            disabled={submitting || !codeValid || form.discountValue <= 0}
+            className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:opacity-40"
+            data-component-id="CMP-coupons-SubmitCreateBtn"
           >
-            {submitting ? 'Creando…' : 'Crear código'}
+            {submitting ? 'Creando…' : 'Crear cupón'}
           </button>
         </div>
       </div>
@@ -439,10 +422,7 @@ function Metric({ label, value }: { label: string; value: string }) {
       <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
         {label}
       </div>
-      <div
-        className="mt-1 font-[family-name:var(--font-display)] text-[18px] font-semibold leading-none tracking-[-0.015em] tabular-nums"
-        style={{ color: 'var(--color-text-strong)' }}
-      >
+      <div className="mt-1 font-[family-name:var(--font-display)] text-[18px] font-semibold leading-none tracking-[-0.015em] tabular-nums text-[color:var(--color-text-strong)]">
         {value}
       </div>
     </div>

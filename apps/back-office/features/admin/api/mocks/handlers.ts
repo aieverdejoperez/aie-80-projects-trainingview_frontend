@@ -26,7 +26,7 @@ import { MOCK_DICTIONARIES, MOCK_FEATURE_FLAGS } from './flags-dicts-fixtures';
 import { MOCK_KB_ADMIN, MOCK_TICKETS_ADMIN } from './kb-tickets-fixtures';
 import { filterModerationQueue } from './moderation-fixtures';
 import { MOCK_I18N, MOCK_SIKU_CONFIG, MOCK_THEMES_ADMIN } from './product-config-fixtures';
-import { MOCK_COUPONS_ADMIN, MOCK_KYC_ADMIN } from './promo-kyc-fixtures';
+import { MOCK_COUPONS, MOCK_KYC_ADMIN } from './promo-kyc-fixtures';
 import {
   MOCK_DISCIPLINES,
   MOCK_EXERCISES,
@@ -835,22 +835,71 @@ export const adminAuthHandlers = [
     return HttpResponse.json({ ok: true });
   }),
 
-  // ─── R025.C14 Coupons admin (EJ-13) ────────────────────────────
-  http.get(`${API}/backoffice/coupons`, () => HttpResponse.json(MOCK_COUPONS_ADMIN)),
-  http.post(`${API}/backoffice/coupons`, async ({ request }) => {
-    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-    if (!body || typeof body.code !== 'string') {
+  // ─── Coupons admin (BillingSales · BE-REAL · CouponView shape) ──
+  // Path real: /api/v1/backoffice/billing-sales/coupons. Mutan el fixture
+  // in-memory para que la lista refleje los cambios con MOCK_API=true.
+  // discountType en el View = string ("Percent"|"Amount"); en los Command
+  // llega como int (1=Percent, 2=Amount) → se mapea al string al persistir.
+  http.get(`${API}/backoffice/billing-sales/coupons`, () => HttpResponse.json(MOCK_COUPONS)),
+  http.get(`${API}/backoffice/billing-sales/coupons/:id`, ({ params }) => {
+    const coupon = MOCK_COUPONS.find((c) => c.id === params.id);
+    if (!coupon) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    return HttpResponse.json(coupon);
+  }),
+  http.post(`${API}/backoffice/billing-sales/coupons`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      code?: string;
+      discountType?: number;
+      discountValue?: number;
+      startsOn?: string | null;
+      expiresOn?: string | null;
+      maxRedemptions?: number | null;
+      isActive?: boolean;
+    } | null;
+    if (!body?.code?.trim() || (body.discountType !== 1 && body.discountType !== 2)) {
       return HttpResponse.json({ error: 'invalid' }, { status: 400 });
     }
-    return HttpResponse.json({ ok: true, id: `cp-${Date.now()}` });
+    const created = {
+      id: nextCatalogId(),
+      code: body.code.trim().toUpperCase(),
+      discountType: body.discountType === 1 ? ('Percent' as const) : ('Amount' as const),
+      discountValue: body.discountValue ?? 0,
+      startsOn: body.startsOn ?? null,
+      expiresOn: body.expiresOn ?? null,
+      maxRedemptions: body.maxRedemptions ?? null,
+      redemptionCount: 0,
+      isActive: body.isActive ?? true,
+    };
+    MOCK_COUPONS.push(created);
+    return HttpResponse.json(created, { status: 201 });
   }),
-  http.patch(`${API}/backoffice/coupons/:id`, async ({ params, request }) => {
+  http.put(`${API}/backoffice/billing-sales/coupons/:id`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
-      status?: 'active' | 'paused';
+      code?: string;
+      discountType?: number;
+      discountValue?: number;
+      startsOn?: string | null;
+      expiresOn?: string | null;
+      maxRedemptions?: number | null;
+      isActive?: boolean;
     } | null;
-    const code = MOCK_COUPONS_ADMIN.codes.find((c) => c.id === params.id);
-    if (code && body?.status) code.status = body.status;
-    return HttpResponse.json({ ok: true });
+    const idx = MOCK_COUPONS.findIndex((c) => c.id === params.id);
+    const current = MOCK_COUPONS[idx];
+    if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    const updated = {
+      ...current,
+      ...(body?.code !== undefined ? { code: body.code.trim().toUpperCase() } : {}),
+      ...(body?.discountType !== undefined
+        ? { discountType: body.discountType === 1 ? ('Percent' as const) : ('Amount' as const) }
+        : {}),
+      ...(body?.discountValue !== undefined ? { discountValue: body.discountValue } : {}),
+      ...(body?.startsOn !== undefined ? { startsOn: body.startsOn } : {}),
+      ...(body?.expiresOn !== undefined ? { expiresOn: body.expiresOn } : {}),
+      ...(body?.maxRedemptions !== undefined ? { maxRedemptions: body.maxRedemptions } : {}),
+      ...(body?.isActive !== undefined ? { isActive: body.isActive } : {}),
+    };
+    MOCK_COUPONS[idx] = updated;
+    return HttpResponse.json(updated);
   }),
 
   // ─── R025.C15 KYC / KYB admin (EJ-13) ──────────────────────────
