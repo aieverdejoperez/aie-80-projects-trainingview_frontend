@@ -3,6 +3,7 @@
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { BrandLockup } from '@/shared/ui';
+import { usePathname } from 'next/navigation';
 
 // CMP-R001.C001-LND-TopBar — réplica fiel del frame Figma Navbar (11117:313).
 // Figma: px-48 py-20 · bg surface · border-b (#e6e5e3 → --color-border).
@@ -10,14 +11,25 @@ import { BrandLockup } from '@/shared/ui';
 //   / Funciones / Precios / Recursos (15px, activo semibold / resto medium muted).
 // Right gap-18: Iniciar sesión (14px semibold) + Empieza gratis (pill lima px-18 py-11, 14px).
 
+const HOME_HREF = ROUTES.landing.home();
+
 const NAV_LINKS = [
-  { label: 'Producto', href: ROUTES.landing.home(), active: true },
-  { label: 'Funciones', href: ROUTES.landing.features(), active: false },
-  { label: 'Precios', href: ROUTES.landing.pricing(), active: false },
-  { label: 'Recursos', href: ROUTES.landing.blog(), active: false },
+  { label: 'Producto', href: HOME_HREF },
+  { label: 'Funciones', href: ROUTES.landing.features() },
+  { label: 'Precios', href: ROUTES.landing.pricing() },
+  { label: 'Recursos', href: ROUTES.landing.blog() },
 ];
 
+// Quita el prefijo de locale (/es, /en…) para comparar con los hrefs sin locale.
+const LOCALE_PREFIX = /^\/(?:es|en|ca|fr|de|it|pt)(?=\/|$)/;
+
 export function TopBar() {
+  const rawPath = usePathname() ?? '/';
+  const path = rawPath.replace(LOCALE_PREFIX, '') || '/';
+  // Activo = la ruta actual coincide con el link. El home (entry) NUNCA se subraya.
+  const isActive = (href: string) =>
+    href !== HOME_HREF && (path === href || path.startsWith(`${href}/`));
+
   return (
     <header
       className="sticky top-0 z-40 flex min-h-[63px] items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-5 md:px-12 lg:px-12"
@@ -36,26 +48,29 @@ export function TopBar() {
         className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-[30px] lg:flex"
         aria-label="Principal"
       >
-        {NAV_LINKS.map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            aria-current={l.active ? 'page' : undefined}
-            className={`relative text-md transition-colors duration-150 ease-out ${
-              l.active
-                ? 'font-semibold text-[color:var(--color-text-strong)]'
-                : 'font-medium text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
-            }`}
-          >
-            {l.label}
-            {l.active && (
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-1.5 left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-[var(--color-primary)]"
-              />
-            )}
-          </Link>
-        ))}
+        {NAV_LINKS.map((l) => {
+          const active = isActive(l.href);
+          return (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={active ? 'page' : undefined}
+              className={`relative text-md transition-colors duration-150 ease-out ${
+                active
+                  ? 'font-semibold text-[color:var(--color-text-strong)]'
+                  : 'font-medium text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
+              }`}
+            >
+              {l.label}
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1.5 left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-[var(--color-primary)]"
+                />
+              )}
+            </Link>
+          );
+        })}
       </nav>
 
       <div className="flex items-center gap-4 md:gap-[18px]">
