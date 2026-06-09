@@ -1,11 +1,15 @@
 import { type Page, expect, test } from '@playwright/test';
 
-// E2E · R025 EJ-16 · Visual regression · 21 admin pages.
+// E2E · R025 EJ-16 · Visual regression · 22 admin pages.
 // Snapshots vía Playwright `toHaveScreenshot()` (parte de @playwright/test).
 // Generación inicial: `npx playwright test admin-visual.spec.ts --update-snapshots`.
 // CI runs compara contra baseline · falla si delta > maxDiffPixelRatio.
 
 const ADMIN_PWD = 'Test1234!';
+
+test.use({
+  baseURL: process.env.BACKOFFICE_E2E_BASE_URL ?? 'http://localhost:3200',
+});
 
 interface AdminVisualRoute {
   id: string;
@@ -75,6 +79,12 @@ const VISUAL_ROUTES: AdminVisualRoute[] = [
     id: 'TV-657-disciplines',
     route: '/admin/disciplines',
     pageMarker: '[data-component-id="CMP-R025.C20-CreateBtn"]',
+    settleMs: 300,
+  },
+  {
+    id: 'TV-658-exercises',
+    route: '/admin/exercises',
+    pageMarker: '[data-component-id="CMP-TV658-ExerciseCatalog"]',
     settleMs: 300,
   },
   {
@@ -154,13 +164,15 @@ async function loginAdmin(page: Page) {
   await page.getByLabel(/Email/i).fill('platform.admin@trainingview.test');
   await page.getByLabel(/Password/i).fill(ADMIN_PWD);
   await page.locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]').click();
-  await expect(page).toHaveURL(/\/admin\/login\/2fa/);
-  const cells = page.locator('[data-component-id="CMP-R-admin.C002-AdminTotpInput"] input');
-  for (let i = 0; i < 6; i++) await cells.nth(i).fill('123456'[i] ?? '');
+  await page.waitForURL(/\/admin\/(login\/2fa|dashboard)/, { timeout: 5000 });
+  if (page.url().includes('/admin/login/2fa')) {
+    const cells = page.locator('[data-component-id="CMP-R-admin.C002-AdminTotpInput"] input');
+    for (let i = 0; i < 6; i++) await cells.nth(i).fill('123456'[i] ?? '');
+  }
   await expect(page).toHaveURL('/admin/dashboard', { timeout: 5000 });
 }
 
-test.describe('R025 · EJ-16 Visual regression · 21 admin pages', () => {
+test.describe('R025 · EJ-16 Visual regression · 22 admin pages', () => {
   test.beforeEach(async ({ page }) => {
     await page.context().clearCookies();
     await loginAdmin(page);

@@ -1,4 +1,4 @@
-// Admin sidebar navigation config — 21 secciones R025.C01–C21 + acceso/security agrupados.
+// Admin sidebar navigation config — 22 secciones R025.C01–C22 + acceso/security agrupados.
 // Cada item declara su permiso requerido (mostrar/ocultar UI). Server enforce es separate.
 
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
@@ -117,6 +117,14 @@ export const ADMIN_NAV: AdminNavSection[] = [
         icon: 'library',
         requires: 'dictionaries.read',
         frame: 'R25.C20',
+      },
+      {
+        id: 'exercises',
+        label: 'Ejercicios',
+        route: ADMIN_ROUTES.exercises(),
+        icon: 'library',
+        requires: 'dictionaries.read',
+        frame: 'R25.C21',
       },
       {
         id: 'siku',

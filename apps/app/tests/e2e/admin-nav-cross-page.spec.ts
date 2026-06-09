@@ -1,9 +1,13 @@
 import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-16 · Cross-page navigation + layout consistency.
-// Verifies sidebar nav works to all 21 admin pages + AdminShell ubica title/crumb correctos.
+// Verifies sidebar nav works to all 22 admin pages + AdminShell ubica title/crumb correctos.
 
 const ADMIN_PWD = 'Test1234!';
+
+test.use({
+  baseURL: process.env.BACKOFFICE_E2E_BASE_URL ?? 'http://localhost:3200',
+});
 
 interface AdminRoute {
   id: string;
@@ -83,6 +87,13 @@ const ADMIN_ROUTES: AdminRoute[] = [
     navItem: 'CMP-R025-NAV-Item-disciplines',
     pageMarker: '[data-component-id="CMP-R025.C20-CreateBtn"]',
     crumb: 'TV-657',
+  },
+  {
+    id: 'exercises',
+    route: '/admin/exercises',
+    navItem: 'CMP-R025-NAV-Item-exercises',
+    pageMarker: '[data-component-id="CMP-TV658-ExerciseCatalog"]',
+    crumb: 'R25.C21',
   },
   {
     id: 'siku',
@@ -172,9 +183,11 @@ async function loginAdmin(page: Page) {
   await page.getByLabel(/Email/i).fill('platform.admin@trainingview.test');
   await page.getByLabel(/Password/i).fill(ADMIN_PWD);
   await page.locator('[data-component-id="CMP-R-admin.C001-LoginSubmit"]').click();
-  await expect(page).toHaveURL(/\/admin\/login\/2fa/);
-  const cells = page.locator('[data-component-id="CMP-R-admin.C002-AdminTotpInput"] input');
-  for (let i = 0; i < 6; i++) await cells.nth(i).fill('123456'[i] ?? '');
+  await page.waitForURL(/\/admin\/(login\/2fa|dashboard)/, { timeout: 5000 });
+  if (page.url().includes('/admin/login/2fa')) {
+    const cells = page.locator('[data-component-id="CMP-R-admin.C002-AdminTotpInput"] input');
+    for (let i = 0; i < 6; i++) await cells.nth(i).fill('123456'[i] ?? '');
+  }
   await expect(page).toHaveURL('/admin/dashboard', { timeout: 5000 });
 }
 
@@ -184,12 +197,12 @@ test.describe('R025 · EJ-16 Cross-page navigation', () => {
     await loginAdmin(page);
   });
 
-  test('sidebar tiene 21 nav items visibles tras login', async ({ page }) => {
+  test('sidebar tiene 22 nav items visibles tras login', async ({ page }) => {
     const items = page.locator('[data-component-id^="CMP-R025-NAV-Item-"]');
-    await expect(items).toHaveCount(21);
+    await expect(items).toHaveCount(22);
   });
 
-  test('nav directo via URL · 21 páginas renderizan su marker', async ({ page }) => {
+  test('nav directo via URL · 22 páginas renderizan su marker', async ({ page }) => {
     for (const r of ADMIN_ROUTES) {
       await page.goto(r.route);
       await page.locator(r.pageMarker).first().waitFor({ timeout: 8000 });
@@ -197,8 +210,17 @@ test.describe('R025 · EJ-16 Cross-page navigation', () => {
   });
 
   test('click en nav item navega + actualiza aria-current=page', async ({ page }) => {
-    // Click en 7 items aleatorios para validar el comportamiento sin gastar 21 ciclos.
-    const sample = ['users', 'sports', 'disciplines', 'siku', 'billing', 'audit', 'kyc'];
+    // Click en 8 items aleatorios para validar el comportamiento sin gastar 22 ciclos.
+    const sample = [
+      'users',
+      'sports',
+      'disciplines',
+      'exercises',
+      'siku',
+      'billing',
+      'audit',
+      'kyc',
+    ];
     for (const id of sample) {
       const item = page.locator(`[data-component-id="CMP-R025-NAV-Item-${id}"]`);
       await item.click();

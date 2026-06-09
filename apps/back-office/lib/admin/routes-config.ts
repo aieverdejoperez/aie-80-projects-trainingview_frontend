@@ -110,6 +110,7 @@ export const adminRoutesConfig = {
         dictionaries: { path: 'dictionaries', section: 'content' },
         sports: { path: 'sports', section: 'content' },
         disciplines: { path: 'disciplines', section: 'content' },
+        exercises: { path: 'exercises', section: 'content' },
         siku: { path: 'siku', section: 'content' },
         themes: { path: 'themes', section: 'platform' },
         i18n: { path: 'i18n', section: 'content' },
