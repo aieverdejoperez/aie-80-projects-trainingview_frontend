@@ -70,10 +70,13 @@
   - Login (7 estados) · Register (varios) · Magic-Link · EmailVerify · OAuth
     (Google/Apple/Microsoft/Facebook) · Perfil-Inicial · flujos de menores.
   - 2FA: enroll · verify · disable · regenerate.
-- **❓ Decisión abierta**: las pantallas de login/register usan hoy `AuthSplitShell` con panel
-  **navy/lima**; el board R003 usa el panel **gris `HeroVisual`**. Falta confirmar en el Figma de
-  R002 si login/register deben pasar también al `HeroVisual` gris o mantener el navy. (El logo
-  arriba ya lo cumplen vía el TopBar de `AuthSplitShell`.)
+- **✅ Decisión resuelta (Figma `8528:229`)**: login/register usan el **panel claro estilo
+  `HeroVisual`**, NO el navy actual. Fondo claro con **foto de atleta** tenue + **logo arriba** +
+  pill "PERFORMANCE" + titular **"SUPERA / TUS / LÍMITES."** (lima+onyx uppercase italic) + badge
+  inferior con rayo "OPTIMIZACIÓN DE ALTO RENDIMIENTO". El panel navy de `AuthSplitShell` está
+  **desactualizado**. Reconciliar login/register = **refactor del shell compartido** (panel claro,
+  sin card, OAuth en círculos) + asset de la foto. Es la siguiente pieza, y al ser shell compartido
+  + zona sensible (auth) se hace con cuidado, paso a paso y verificando.
 
 ## 7. Limitaciones de la sesión (honestas)
 
