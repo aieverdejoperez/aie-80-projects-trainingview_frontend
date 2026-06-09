@@ -146,42 +146,36 @@ export function AuthSplitShell({
 
       {/* SPLIT BODY */}
       <div className="grid min-h-[calc(100vh-72px)] grid-cols-1 lg:grid-cols-2">
-        {/* LEFT: Brand panel (gradient navy) */}
+        {/* LEFT: Brand panel — diseño CLARO (lenguaje del landing/recovery). El navy quedó
+            deprecado; se usa el panel claro para todo el auth. Titular uppercase italic con la
+            primera línea en lima-deep (legible) y el resto onyx. */}
         <aside
-          className="relative hidden overflow-hidden px-[72px] py-[60px] lg:flex lg:flex-col lg:justify-between"
-          style={{
-            background:
-              'linear-gradient(135deg, var(--color-primary-deep) 0%, var(--color-primary) 60%, var(--color-primary-light) 100%)',
-          }}
+          className="relative hidden overflow-hidden bg-[var(--color-surface-inset)] px-[72px] py-[60px] lg:flex lg:flex-col lg:justify-between"
           data-component-id="CMP-AUTH-BrandPanel"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-60"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 80% 0%, color-mix(in oklch, var(--color-accent) 24%, transparent), transparent 55%), radial-gradient(circle at 0% 100%, color-mix(in oklch, var(--color-primary-light) 30%, transparent), transparent 50%)',
-            }}
-          />
-
           <div className="relative tv-hero-entrance">
-            <BrandLockup tone="inverse" className="mb-4" />
+            <BrandLockup className="mb-4" />
             {eyebrow && (
-              <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-white/65">
+              <span className="inline-flex w-fit items-center rounded-full bg-[var(--color-primary-soft)] px-3 py-1 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-primary-deep)]">
                 {eyebrow}
-              </p>
+              </span>
             )}
           </div>
 
           <div className="relative max-w-[576px] tv-fade-up tv-stagger-2">
-            <h2 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-tight text-white">
-              {headline.map((line) => (
-                <span key={line} className="block">
+            <h2 className="font-[family-name:var(--font-display)] text-5xl font-extrabold uppercase italic leading-[1.02] tracking-tight text-[color:var(--color-text-strong)]">
+              {headline.map((line, i) => (
+                <span
+                  key={line}
+                  className={cn('block', i === 0 && 'text-[color:var(--color-primary-deep)]')}
+                >
                   {line}
                 </span>
               ))}
             </h2>
-            <p className="mt-5 max-w-[520px] text-md leading-relaxed text-white/85">{subhead}</p>
+            <p className="mt-5 max-w-[520px] text-md leading-relaxed text-[var(--color-text-muted)]">
+              {subhead}
+            </p>
 
             <ul className="mt-8 space-y-3">
               {bullets.map((label, i) => (
@@ -190,13 +184,12 @@ export function AuthSplitShell({
                   className={cn('flex items-center gap-3 tv-fade-up', `tv-stagger-${i + 3}`)}
                 >
                   <span
-                    className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full"
-                    style={{ background: 'var(--color-accent)' }}
+                    className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)]"
                     aria-hidden="true"
                   >
-                    <Check size={12} strokeWidth={3} className="text-white" />
+                    <Check size={12} strokeWidth={3} className="text-[color:var(--color-text-strong)]" />
                   </span>
-                  <span className="text-base font-medium text-white/90">{label}</span>
+                  <span className="text-base font-medium text-[var(--color-text-muted)]">{label}</span>
                 </li>
               ))}
             </ul>
