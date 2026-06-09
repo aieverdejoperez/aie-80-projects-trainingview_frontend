@@ -38,6 +38,7 @@ import {
   LogOut,
   type LucideProps,
   Megaphone,
+  Mail,
   MessageCircle,
   Mic,
   MoreHorizontal,
@@ -77,6 +78,7 @@ const ICON_MAP = {
   // App nav
   home: Home,
   users: Users,
+  mail: Mail,
   message: MessageCircle,
   calendar: Calendar,
   session: Dumbbell,

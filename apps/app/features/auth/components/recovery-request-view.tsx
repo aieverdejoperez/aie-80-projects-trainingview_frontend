@@ -36,7 +36,8 @@ const inputClassName = [
   'text-[length:var(--text-input-value-size)]',
   'font-[family-name:var(--font-body)]',
   'font-[number:var(--text-input-value-weight)]',
-  'px-[var(--space-input-px)] py-[var(--space-input-py)]',
+  // pr-only: el hueco izquierdo lo aporta la variante hasIconLeft del Input (icono de sobre).
+  'pr-[var(--space-input-px)] py-[var(--space-input-py)]',
   'shadow-none',
   'focus-visible:border-[var(--color-primary)]',
   'focus-visible:ring-[var(--color-primary)]',
@@ -195,6 +196,7 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
                     type="email"
                     autoComplete="email"
                     required
+                    iconLeft={<Icon name="mail" size={17} />}
                     value={email}
                     onChange={(event) => onEmailChange(event.target.value)}
                     invalid={Boolean(emailError)}
