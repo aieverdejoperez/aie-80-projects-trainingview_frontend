@@ -83,19 +83,19 @@ export function MagicLinkView(props: MagicLinkViewProps) {
           <Pill variant="solid" tone="primary" className="w-fit">
             {t.hero.badge}
           </Pill>
+          {/* Titular al MISMO tamaño que el resto de pantallas de auth: token
+              --text-display-hero-size (no text-7xl/6xl sueltos). Mismas clases en ambas líneas. */}
           <div className="flex flex-col gap-2">
             <div
               aria-label={t.hero.headline_top_aria}
-              className="font-[family-name:var(--font-display)] text-7xl font-black italic uppercase leading-[72px] tracking-[-4px] text-[var(--color-text-strong)]"
+              className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]"
             >
               <span className="block">{t.hero.headline_top_a}</span>
-              <span className="block text-[color:var(--color-text-strong)]">
-                {t.hero.headline_top_b}
-              </span>
+              <span className="block">{t.hero.headline_top_b}</span>
             </div>
             <div
               aria-label={t.hero.headline_bottom_aria}
-              className="font-[family-name:var(--font-display)] text-6xl font-black italic uppercase leading-[64px] tracking-[-3.2px] text-[var(--color-text-strong)] opacity-80"
+              className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]"
             >
               <span className="block">{t.hero.headline_bottom_a}</span>
               <span className="block">{t.hero.headline_bottom_b}</span>
