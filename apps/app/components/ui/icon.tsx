@@ -9,6 +9,7 @@ import {
   BedDouble,
   Bell,
   BookOpen,
+  Bot,
   Briefcase,
   Calendar,
   CalendarRange,
@@ -146,6 +147,7 @@ const ICON_MAP = {
   heart: Heart,
   trending: TrendingUp,
   bookopen: BookOpen,
+  bot: Bot,
   settings: Settings,
   line: LineChart,
 } as const;
