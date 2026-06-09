@@ -61,8 +61,9 @@ const nextConfig = {
       },
       // HTML del back-office (admin, por-usuario, sensible) → NUNCA cachear en CDN/navegador.
       // Señal explícita para que Cloudflare no sirva HTML viejo apuntando a chunks borrados.
+      // Las rutas llevan prefijo de locale (`/es/...`).
       {
-        source: '/admin/:path*',
+        source: '/:locale/:path*',
         headers: [{ key: 'Cache-Control', value: 'private, no-store, must-revalidate' }],
       },
       {

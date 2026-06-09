@@ -490,7 +490,7 @@ function MarketplaceSection({
                   <p className="mt-1">
                     Existen disputas abiertas relacionadas con este vendedor. Revisar en{' '}
                     <a className="underline" href={ADMIN_ROUTES.disputes()}>
-                      /admin/disputes
+                      /es/disputes
                     </a>{' '}
                     antes de aprobar.
                   </p>

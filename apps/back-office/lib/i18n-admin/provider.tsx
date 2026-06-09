@@ -7,11 +7,12 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, type Locale, isLocale } from './locales'
 // Espeja la API del provider del app (mismos nombres de export: LocaleProvider,
 // useLocale, useLocaleValue, useDict) pero sobre los locales del back-office.
 //
-// Diferencia con el app: el back-office NO lleva el locale como prefijo de URL
-// (las rutas son /admin/...), así que la fuente de verdad del locale es el valor
-// `initial` (que un layout/server puede leer de la cookie) con fallback al
-// DEFAULT_LOCALE. Con un único locale (`es`) esto siempre resuelve a `es`, pero
-// la estructura queda lista para añadir idiomas sin tocar los call sites.
+// El back-office lleva el locale como primer segmento de la URL (`/es/...`),
+// igual que el app. La fuente de verdad del locale es el segmento de URL: el
+// layout de `[locale]` lo extrae de `params`, lo valida y lo pasa como `initial`
+// (fallback al DEFAULT_LOCALE). Con un único locale (`es`) esto siempre resuelve
+// a `es`, pero la estructura queda lista para añadir idiomas sin tocar los call
+// sites. La cookie `tv_admin_locale` queda solo como hint de preferencia.
 
 type LocaleContextValue = {
   locale: Locale;

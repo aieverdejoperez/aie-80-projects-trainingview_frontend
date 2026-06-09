@@ -10,7 +10,7 @@ import { useState } from 'react';
 
 // PAGE-R-admin.C001-login-strict — login estricto anti-enumeración (EJ-02).
 // Consume AdminLoginForm que emite contract real /auth/admin/login con MSW.
-// Tras éxito → redirect /admin/login/2fa?challenge=...&email=...&continue=...
+// Tras éxito → redirect /es/login/2fa?challenge=...&email=...&continue=...
 // MIGRADO A BRANDING V2 — 2026-06-02. Mismo split-hero responsive que el
 // producto principal. Distinguido por badge "Backoffice" + copy admin-tone.
 

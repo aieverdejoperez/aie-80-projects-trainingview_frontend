@@ -1,6 +1,40 @@
 import { ADMIN_MOCK_COOKIE, ADMIN_SESSION_COOKIE } from '@/lib/admin/cookie';
-import { ADMIN_PREFIX, ADMIN_PUBLIC_PATHS, ADMIN_ROUTES } from '@/lib/admin/routes';
+import {
+  ADMIN_PANEL_PREFIX,
+  ADMIN_PREFIX,
+  ADMIN_PUBLIC_PATHS_NO_LOCALE,
+  ADMIN_ROUTES,
+} from '@/lib/admin/routes';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/lib/i18n-admin/locales';
 import { type NextRequest, NextResponse } from 'next/server';
+
+// ============================================================================
+// Middleware del back-office — routing locale-prefixed (`/<locale>/...`).
+// ----------------------------------------------------------------------------
+// Dos superficies bajo el locale: AUTH (público) directo bajo `/<locale>`
+// (`/login*`, `/forbidden`) y el PANEL (autenticado) bajo el segmento `admin`
+// (`/<locale>/admin/*`). TODO el routing se deriva del config (routes-config.ts
+// vía routes.ts): ni el locale ni el segmento `admin`/`login`/`forbidden`
+// aparecen como literal aquí. Responsabilidades, en orden:
+//   1. Saltar infra (_next, api, ficheros).
+//   2. Host allowlist en producción (boundary server-side, M5/TV-678).
+//   3. Compat legacy: `/admin/*` (sin locale) → `/<DEFAULT>/...` (308).
+//   4. Asegurar prefijo de locale: cualquier ruta sin locale → prepende DEFAULT.
+//   5. Guard de auth sobre la parte de la ruta sin el locale (`rest`).
+// ============================================================================
+
+const SUPPORTED = SUPPORTED_LOCALES as readonly string[];
+const DEFAULT = DEFAULT_LOCALE;
+
+// Derivados del SSoT (routes-config.ts), SIN prefijo de locale:
+//   - PANEL: el segmento del panel autenticado (`/admin`).
+//   - PUBLIC_PATHS: rutas accesibles sin sesión (`/login*`, `/forbidden`).
+//   - LOGIN: el path de login (`/login`), derivado quitando el prefijo de locale
+//     al builder canónico — no se escribe el literal aquí.
+const PANEL = ADMIN_PANEL_PREFIX;
+const PUBLIC_PATHS = ADMIN_PUBLIC_PATHS_NO_LOCALE;
+const LOGIN = ADMIN_ROUTES.login().slice(ADMIN_PREFIX.length) || '/';
+const DASHBOARD_NO_LOCALE = ADMIN_ROUTES.dashboard().slice(ADMIN_PREFIX.length);
 
 // M5 (TV-678, audit 2026-05-21): allowlist de hosts donde se sirve el back-office.
 // Configurable via env ADMIN_HOSTS (CSV) para no hardcodear infraestructura. Los
@@ -12,15 +46,21 @@ const ADMIN_HOSTS = (ADMIN_HOSTS_ENV ?? 'admin.trainingview.com,admin.trainingvi
   .map((h) => h.trim())
   .filter(Boolean);
 
+/** ¿`rest` cae dentro de una ruta pública (exacta o sub-ruta)? */
+function isPublicPath(rest: string): boolean {
+  return PUBLIC_PATHS.some((p) => rest === p || rest.startsWith(`${p}/`));
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get('host') ?? '';
 
+  // 1. Infra: nunca tocar assets, API ni ficheros con extensión.
   if (pathname.startsWith('/_next') || pathname.startsWith('/api') || pathname.includes('.')) {
     return NextResponse.next();
   }
 
-  // M5: en producción, el back-office solo responde desde un host admin permitido.
+  // 2. M5: en producción, el back-office solo responde desde un host admin permitido.
   // Boundary server-side (no UI): si el host no está en el allowlist configurado → 404.
   // Solo enforce cuando ADMIN_HOSTS está definido en el entorno para evitar bloquear
   // un despliegue cuyo dominio real aún no se haya añadido al allowlist.
@@ -32,35 +72,59 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  const isAdminHost = ADMIN_HOSTS.some((h) => host === h || host.startsWith(`${h}:`));
-  if (isAdminHost && !pathname.startsWith(ADMIN_PREFIX)) {
-    const rewritten = pathname === '/' ? ADMIN_ROUTES.login() : `${ADMIN_PREFIX}${pathname}`;
-    return NextResponse.rewrite(new URL(rewritten, request.url));
+  // 3. Compat del esquema antiguo SIN locale (`/admin/...`) → nuevo CON locale (308).
+  //   - `/admin` + ruta pública (login/forbidden) → `/<DEFAULT>/<ruta>` (auth fuera de /admin).
+  //   - `/admin/<panelPage>` → `/<DEFAULT>/admin/<panelPage>` (el panel mantiene `admin`).
+  //   - `/admin` a secas → raíz del locale `/<DEFAULT>`.
+  // Solo aplica cuando `/admin` NO va precedido de locale (el panel real es `/es/admin/*`).
+  const seg1raw = pathname.split('/')[1] ?? '';
+  if (!SUPPORTED.includes(seg1raw) && (pathname === PANEL || pathname.startsWith(`${PANEL}/`))) {
+    const stripped = pathname.slice(PANEL.length) || '/'; // p.ej. '/login', '/users', '/'
+    let target: string;
+    if (stripped === '/') {
+      target = `/${DEFAULT}`;
+    } else if (isPublicPath(stripped)) {
+      // auth vive fuera de /admin → /<DEFAULT>/login*  ·  /<DEFAULT>/forbidden
+      target = `/${DEFAULT}${stripped}`;
+    } else {
+      // página de panel → conserva el segmento admin: /<DEFAULT>/admin/<page>
+      target = `/${DEFAULT}${PANEL}${stripped}`;
+    }
+    return NextResponse.redirect(new URL(target, request.url), 308);
   }
 
-  if (pathname.startsWith(ADMIN_PREFIX)) {
-    const isAdminPublic = ADMIN_PUBLIC_PATHS.some(
-      (p) => pathname === p || pathname.startsWith(`${p}/`),
+  // 4. Asegurar prefijo de locale: si el primer segmento no es un locale
+  // soportado (incluye la raíz `/`), prepende el locale por defecto.
+  if (!SUPPORTED.includes(seg1raw)) {
+    const target = `/${DEFAULT}${pathname === '/' ? '' : pathname}`;
+    return NextResponse.redirect(new URL(target, request.url));
+  }
+
+  // 5. Ya hay locale. `rest` = la ruta sin el `/<locale>` (p.ej. '/admin/dashboard', '/login', '/').
+  const locale = seg1raw;
+  const rest = pathname.slice(locale.length + 1) || '/';
+  const isPublic = isPublicPath(rest);
+  const cookie =
+    request.cookies.get(ADMIN_SESSION_COOKIE)?.value ??
+    request.cookies.get(ADMIN_MOCK_COOKIE)?.value;
+
+  // 6. Raíz del locale (`/<locale>`) → dashboard si hay sesión, login si no.
+  if (rest === '/') {
+    return NextResponse.redirect(
+      new URL(`/${locale}${cookie ? DASHBOARD_NO_LOCALE : LOGIN}`, request.url),
     );
-    const adminCookie =
-      request.cookies.get(ADMIN_SESSION_COOKIE)?.value ??
-      request.cookies.get(ADMIN_MOCK_COOKIE)?.value;
-
-    if (!adminCookie && !isAdminPublic) {
-      const loginUrl = new URL(ADMIN_ROUTES.login(), request.url);
-      loginUrl.searchParams.set('continue', pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-
-    if (adminCookie && (pathname === ADMIN_ROUTES.login() || pathname === ADMIN_PREFIX)) {
-      return NextResponse.redirect(new URL(ADMIN_ROUTES.dashboard(), request.url));
-    }
-
-    return NextResponse.next();
   }
 
-  if (pathname === '/') {
-    return NextResponse.rewrite(new URL(ADMIN_ROUTES.login(), request.url));
+  // 7. Sin sesión + ruta privada → login con `continue` para volver tras autenticar.
+  if (!cookie && !isPublic) {
+    const loginUrl = new URL(`/${locale}${LOGIN}`, request.url);
+    loginUrl.searchParams.set('continue', pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // 8. Con sesión + en el login → dashboard (no re-mostrar el login a autenticados).
+  if (cookie && rest === LOGIN) {
+    return NextResponse.redirect(new URL(`/${locale}${DASHBOARD_NO_LOCALE}`, request.url));
   }
 
   return NextResponse.next();

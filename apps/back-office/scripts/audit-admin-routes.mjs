@@ -2,11 +2,16 @@
 // audit-admin-routes.mjs — guard de rutas del backoffice (routing-002).
 // Prohíbe literales de path de navegación: toda URL viene de ADMIN_ROUTES
 // (lib/admin/routes.ts, el SSoT). Análogo a la regla B9 de la app principal,
-// pero para el backoffice (rutas planas /admin/*, sin locale).
+// pero para el backoffice (rutas locale-prefixed `/es/*`).
 //
 // Falla (exit 1) si encuentra:
-//   - un literal de path '/admin/...'  fuera del SSoT  → usa ADMIN_ROUTES.*
+//   - un literal de path '/es/...'  fuera del SSoT  → usa ADMIN_ROUTES.*
+//   - un literal del esquema legacy '/admin/...'  → migrado a '/es/...'
 //   - un literal de slug español/legacy de la app de producto (/inicio, /soporte…)
+//
+// El SSoT (routes.ts / routes-config.ts) y el middleware (autoridad de routing y
+// compat /admin→/es) están exentos: son los únicos sitios donde estos literales
+// son legítimos.
 //
 // Uso: node scripts/audit-admin-routes.mjs
 // (se ejecuta en `npm run audit` y, idealmente, en pre-commit/CI)
@@ -21,18 +26,24 @@ const EXTRA_FILES = ['middleware.ts'];
 const EXT = new Set(['.ts', '.tsx']);
 const SKIP = ['node_modules', '.next', 'out', 'build'];
 
-// El SSoT es el único sitio donde los literales '/admin/...' están permitidos.
-// Ahora son DOS ficheros: el config declarativo (`routes-config.ts`, donde vive
-// el prefix '/admin') y el derive de la API pública (`routes.ts`). Ambos son la
-// fuente de verdad de las rutas; el resto del código usa ADMIN_ROUTES.*.
+// Sitios donde los literales de path del backoffice están permitidos:
+//   - El SSoT declarativo (`routes-config.ts`: prefix derivado de DEFAULT_LOCALE,
+//     segmentos `admin`/`login`/… como valores) y el derive de la API pública
+//     (`routes.ts`). Son los ÚNICOS dos sitios exentos.
+//
+// El `middleware.ts` YA NO está exento: deriva locale, segmento de panel y rutas
+// públicas del config (ADMIN_PREFIX, ADMIN_PANEL_PREFIX, ADMIN_PUBLIC_PATHS_NO_LOCALE,
+// ADMIN_ROUTES) — no debe contener ningún literal de path/locale, y el guard lo
+// vigila como a cualquier otro archivo.
 const SSOT = new Set(['lib/admin/routes.ts', 'lib/admin/routes-config.ts']);
 
 // Slugs español/legacy de la app de PRODUCTO que nunca deben aparecer en el
 // backoffice (eran bugs: el backoffice no tiene esas rutas).
 const LEGACY = ['inicio', 'mensajes', 'soporte', 'empresa', 'negocio', 'casos', 'carreras'];
 
-// quote/backtick + /admin (con boundary) | + /<legacy>
-const ADMIN_RE = /['"`]\/admin(?![A-Za-z0-9-])/;
+// quote/backtick + /es (con boundary, p.ej. '/es/dashboard') — fuerza ADMIN_ROUTES.*.
+// También se prohíbe el esquema legacy '/admin/...' (migrado a '/es/...').
+const ROUTE_RE = /['"`]\/(es|admin)(?![A-Za-z0-9-])/;
 const LEGACY_RE = new RegExp(`['"\`]/(${LEGACY.join('|')})(?![A-Za-z0-9-])`);
 
 const violations = [];
@@ -59,11 +70,12 @@ function scan(file) {
   const lines = readFileSync(file, 'utf8').split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const code = lines[i].replace(/\/\/.*$/, '');
-    if (ADMIN_RE.test(code)) {
+    const rm = code.match(ROUTE_RE);
+    if (rm) {
       violations.push({
         rel,
         ln: i + 1,
-        msg: "literal '/admin/…' — usa ADMIN_ROUTES.* (@/lib/admin/routes)",
+        msg: `literal '/${rm[1]}/…' — usa ADMIN_ROUTES.* (@/lib/admin/routes)`,
       });
     }
     const m = code.match(LEGACY_RE);
