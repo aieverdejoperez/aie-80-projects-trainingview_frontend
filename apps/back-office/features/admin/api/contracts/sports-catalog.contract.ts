@@ -129,8 +129,19 @@ export async function fetchExercises(): Promise<Exercise[]> {
 export const CreateExerciseRequestSchema = z
   .object({
     sportId: z.string().uuid('Selecciona un deporte'),
-    name: z.string().trim().min(1, 'El nombre es obligatorio'),
-    requiredFactorIds: z.array(z.string().uuid()).optional(),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'El nombre debe tener al menos 2 caracteres')
+      .max(200, 'El nombre no puede superar 200 caracteres'),
+    // Lista de factores requeridos: sin duplicados (se de-duplica con un Set en el
+    // form, pero el schema también lo rechaza como red de seguridad del contrato).
+    requiredFactorIds: z
+      .array(z.string().uuid())
+      .optional()
+      .refine((ids) => !ids || ids.length === new Set(ids).size, {
+        message: 'La lista de factores no puede contener duplicados',
+      }),
   })
   .strict();
 export type CreateExerciseRequest = z.infer<typeof CreateExerciseRequestSchema>;
@@ -163,6 +174,16 @@ export const FactorSchema = z
   })
   .strict();
 export type Factor = z.infer<typeof FactorSchema>;
+
+/**
+ * ¿Es este factor aplicable al deporte dado? Un factor aplica si está marcado para
+ * TODOS los deportes (`appliesToAllSports`) o si el deporte está en su lista de
+ * deportes aplicables. Se usa para bloquear la selección de factores incompatibles
+ * en el editor de ejercicios (UX) y para validar antes de guardar.
+ */
+export function isFactorApplicableToSport(factor: Factor, sportId: string): boolean {
+  return factor.appliesToAllSports || factor.applicableSportIds.includes(sportId);
+}
 
 export async function fetchFactors(): Promise<Factor[]> {
   const response = await apiClient.get(`${GROUP}/factors`, { throwHttpErrors: false }).json();
