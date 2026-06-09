@@ -194,7 +194,7 @@ function AuditPlaceholder() {
           href={ADMIN_ROUTES.audit()}
           className="font-mono text-[color:var(--color-primary)] underline-offset-2 hover:underline"
         >
-          /admin/audit
+          /es/audit
         </a>
         . Esta tab existe en el panel para descubribilidad pero re-usa la misma vista.
       </p>

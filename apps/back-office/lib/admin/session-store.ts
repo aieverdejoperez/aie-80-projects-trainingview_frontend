@@ -12,8 +12,13 @@ import {
   decodeAdminMockCookie,
   encodeAdminMockCookie,
 } from './cookie';
-import { ADMIN_PREFIX } from './routes';
 import type { AdminUser } from './types';
+
+// Las cookies del backoffice se scopean a la raíz (`/`) para que el navegador
+// las envíe en cualquier ruta `/es/*` (y en el redirect de compat `/admin/*`).
+// El middleware lee estas cookies para decidir auth, así que DEBEN llegar en
+// todas las rutas, no solo bajo un prefijo concreto.
+const COOKIE_PATH = '/';
 
 type AdminSessionState = {
   user: AdminUser | null;
@@ -33,7 +38,7 @@ function readCookie(name: string): string | undefined {
 
 function writeCookie(name: string, value: string, maxAgeSeconds: number) {
   if (typeof document === 'undefined') return;
-  const path = ADMIN_PREFIX;
+  const path = COOKIE_PATH;
   // Secure flag cuando HTTPS · evita downgrade en staging/prod (R025 EJ-17 audit P1).
   const secure =
     typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
@@ -42,7 +47,7 @@ function writeCookie(name: string, value: string, maxAgeSeconds: number) {
 
 function clearCookie(name: string) {
   if (typeof document === 'undefined') return;
-  const path = ADMIN_PREFIX;
+  const path = COOKIE_PATH;
   const secure =
     typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
   document.cookie = `${name}=; path=${path}; max-age=0; samesite=lax${secure}`;

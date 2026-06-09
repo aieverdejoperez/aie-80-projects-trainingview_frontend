@@ -16,18 +16,22 @@
 //      lista de paths en dos sitios (single source of truth).
 //
 // Diferencias deliberadas con el config de la app de producto:
-//   - `localePrefix: 'never'`: el backoffice es single-domain, desktop-only,
-//     subdominio propio (admin.trainingview.*) y NO comparte el locale routing
-//     de la app. El campo está presente (igual que en el app) para dejar el
-//     hueco a un futuro multi-locale sin reescribir el shape.
+//   - `localePrefix: 'always'`: el backoffice lleva SIEMPRE el locale como
+//     prefijo de URL (`/<locale>/...`), igual que la app de producto. El locale
+//     por defecto es `DEFAULT_LOCALE` (ver `lib/i18n-admin/locales.ts`); el
+//     `prefix` base se deriva de él (no se hardcodea aquí).
 //   - `baseUrl`: origen absoluto del backoffice para construir URLs completas
 //     (emails, canonical, cross-service). Vacío por defecto = relativo /
 //     mismo-origen; absoluto cuando se setee el dominio del backoffice.
 //     Ver `adminUrl()` en `routes.ts`.
-//   - Superficie PLANA bajo /admin/ (sin árbol profundo), salvo los hijos de
-//     `login` (2fa / locked / recovery). No alimenta sitemap (admin no se
-//     indexa) ni routes.json para el backend.
+//   - Dos superficies bajo `/<locale>/`: AUTH (público) directo bajo el locale
+//     (`/login`, `/login/2fa|locked|recovery`, `/forbidden`) y el PANEL
+//     (autenticado) bajo el segmento `admin` (`/admin/dashboard`, …). El literal
+//     `admin` vive como `prefix` del módulo `panel` (único sitio). No alimenta
+//     sitemap (admin no se indexa) ni routes.json para el backend.
 // ============================================================================
+
+import { DEFAULT_LOCALE } from '@/lib/i18n-admin/locales';
 
 // ----------------------------------------------------------------------------
 // SCHEMA TYPES (no se exportan como API: son el contract del config)
@@ -45,18 +49,22 @@ interface AdminPageNode {
 }
 
 interface AdminModuleNode {
-  /** Prefix del módulo dentro del backoffice. '' = directo bajo `/admin`. */
+  /** Prefix del módulo dentro del backoffice. '' = directo bajo `/es`. */
   prefix: string;
   pages: Readonly<Record<string, AdminPageNode>>;
 }
 
 interface AdminRoutesConfig {
-  /** Prefijo base del backoffice. Raíz de todas las rutas admin + scope de cookies. */
+  /**
+   * Prefijo base del backoffice = el locale por defecto (`/${DEFAULT_LOCALE}`,
+   * hoy `/es`). DERIVADO de `DEFAULT_LOCALE` — no se escribe el literal aquí.
+   * Raíz de todas las rutas admin. Las cookies se scopean a `/` (no a este
+   * prefix) para que el middleware pueda leerlas en cualquier ruta del locale.
+   */
   prefix: string;
   /**
-   * Estrategia de prefix de locale en URL. `never` = el backoffice no lleva
-   * locale en la URL (single-domain por ahora). Campo presente para futuro,
-   * igual que en el config de la app.
+   * Estrategia de prefix de locale en URL. `always` = toda ruta del backoffice
+   * lleva el locale como primer segmento (`/es/...`). Por ahora solo `es`.
    */
   localePrefix: 'always' | 'as-needed' | 'never';
   /**
@@ -74,12 +82,16 @@ interface AdminRoutesConfig {
 // ----------------------------------------------------------------------------
 
 export const adminRoutesConfig = {
-  prefix: '/admin',
-  localePrefix: 'never',
+  // Prefijo base = `/<DEFAULT_LOCALE>` (hoy `/es`). DERIVADO, no literal: cambiar
+  // `DEFAULT_LOCALE` en `lib/i18n-admin/locales.ts` reescribe el prefijo global.
+  prefix: `/${DEFAULT_LOCALE}`,
+  localePrefix: 'always',
   baseUrl: '',
 
   modules: {
-    // ---------------------------------------------------------------- auth (público)
+    // ---------------------------------------------------------------- auth (público, fuera de /admin)
+    // Las rutas de auth viven directamente bajo `/<locale>` (sin prefijo `admin`):
+    // `/es/login`, `/es/login/2fa`, `/es/forbidden`. Son las únicas rutas públicas.
     auth: {
       prefix: '',
       pages: {
@@ -93,12 +105,16 @@ export const adminRoutesConfig = {
             recovery: { path: 'recovery', public: true, section: 'auth' },
           },
         },
+        forbidden: { path: 'forbidden', public: true, section: 'auth' },
       },
     },
 
-    // ---------------------------------------------------------------- panel (autenticado)
+    // ---------------------------------------------------------------- panel (autenticado, bajo /admin)
+    // TODO el panel cuelga del segmento `admin`: `/es/admin/dashboard`,
+    // `/es/admin/users`, … El literal del prefijo vive AQUÍ (`prefix: 'admin'`),
+    // único sitio donde aparece; cambiarlo reescribe todas las URLs del panel.
     panel: {
-      prefix: '',
+      prefix: 'admin',
       pages: {
         dashboard: { path: 'dashboard', section: 'overview' },
         users: { path: 'users', section: 'people' },
@@ -122,7 +138,6 @@ export const adminRoutesConfig = {
         tickets: { path: 'tickets', section: 'support' },
         events: { path: 'events', section: 'platform' },
         tokens: { path: 'tokens', section: 'platform' },
-        forbidden: { path: 'forbidden', section: 'overview' },
       },
     },
   },

@@ -6,8 +6,8 @@
 // SSoT declarativo). Este archivo DERIVA de ese config los builders tipados y
 // las constantes que consume el resto del código:
 //   - ADMIN_PREFIX, ADMIN_ROUTES, ADMIN_PUBLIC_PATHS, ADMIN_HOME.
-// Ningún literal '/admin/...' suelto en el código — se usa ADMIN_ROUTES.* (lo
-// enforce el guard `scripts/audit-admin-routes.mjs`).
+// Ningún literal de path del backoffice suelto en el código — se usa
+// ADMIN_ROUTES.* (lo enforce el guard `scripts/audit-admin-routes.mjs`).
 //
 // Por qué config-driven (en vez de hand-authored, como estaba antes):
 //   - El árbol de rutas vive en un único sitio declarativo y serializable
@@ -15,9 +15,9 @@
 //     No se mantiene la lista de paths duplicada en dos sitios.
 //   - Los builders se derivan tipados del config: añadir/quitar una ruta en el
 //     config se propaga aquí sin tocar este archivo.
-//   - SIN prefijo de locale: el backoffice es desktop-only, subdominio propio
-//     (admin.trainingview.*), `localePrefix: 'never'` en el config. El campo
-//     existe para un futuro multi-locale sin reescribir el shape.
+//   - CON prefijo de locale: toda ruta del backoffice cuelga de `/es`
+//     (`localePrefix: 'always'` en el config). Por ahora solo existe el locale
+//     `es`; `ADMIN_PREFIX` es ese locale base (`/es`).
 //   - URLs ABSOLUTAS: `adminUrl()` prefija con el dominio del backoffice
 //     (`NEXT_PUBLIC_BACKOFFICE_URL`) para emails / canonical / cross-service.
 //
@@ -27,8 +27,25 @@
 
 import { adminRoutesConfig } from './routes-config';
 
-/** Prefijo base del backoffice. Raíz de todas las rutas admin y scope de cookies. */
-export const ADMIN_PREFIX: '/admin' = adminRoutesConfig.prefix;
+/**
+ * Prefijo base del backoffice = el locale por defecto (`/${DEFAULT_LOCALE}`, hoy
+ * `/es`). DERIVADO del config (que a su vez lo deriva de `DEFAULT_LOCALE`): no se
+ * escribe el literal del locale aquí. Raíz de todas las rutas admin. Las cookies
+ * se scopean a `/` (no a este prefix) para que se envíen en cualquier ruta del
+ * locale y el middleware pueda leerlas.
+ */
+export const ADMIN_PREFIX: string = adminRoutesConfig.prefix;
+
+/**
+ * Segmento del panel autenticado, SIN el prefijo de locale (p.ej. `/admin`).
+ * Derivado del `prefix` del módulo `panel` en el config — único sitio donde vive
+ * el literal `admin`. Lo consume el middleware para distinguir rutas de panel de
+ * las públicas (auth) sin hardcodear el segmento.
+ */
+export const ADMIN_PANEL_PREFIX: string = (() => {
+  const p = adminRoutesConfig.modules.panel.prefix;
+  return p ? `/${p}` : '';
+})();
 
 // ----------------------------------------------------------------------------
 // Derivación de builders desde el config
@@ -98,7 +115,7 @@ type ModuleRoutes<M extends keyof AdminModules> = {
 
 /**
  * Aplana (intersección) los builders de todas las páginas de todos los módulos
- * en un único árbol — todas las páginas viven directamente bajo `/admin`, así
+ * en un único árbol — todas las páginas viven directamente bajo `/es`, así
  * que el shape público es plano (login con sus hijos + el resto de páginas).
  * El tipo se infiere del config: añadir una página allí la añade aquí.
  */
@@ -118,15 +135,24 @@ export const ADMIN_ROUTES = deriveRoutes() as AdminRoutesShape;
 // Derivados (public paths, home) — calculados desde el config, no a mano
 // ----------------------------------------------------------------------------
 
-/** Recolecta los paths marcados `public: true` en el config (login + hijos). */
-function derivePublicPaths(): string[] {
+/**
+ * Recolecta los paths marcados `public: true` en el config (login + hijos +
+ * forbidden). `withLocale` controla si el resultado lleva el prefijo de locale
+ * (`/es/login`) o no (`/login`). El middleware trabaja sobre la ruta SIN locale,
+ * así que consume la variante locale-less; el resto del código la quiere con
+ * locale para enlazar.
+ */
+function derivePublicPaths(withLocale: boolean): string[] {
   const paths: string[] = [];
+  const join = withLocale
+    ? (...segments: string[]) => joinPath(...segments)
+    : (...segments: string[]) => `/${segments.filter(Boolean).join('/')}`;
   const visit = (
     node: { path: string; public?: boolean; children?: Readonly<Record<string, unknown>> },
     parentSegments: readonly string[],
   ) => {
     const segments = [...parentSegments, node.path];
-    if (node.public) paths.push(joinPath(...segments));
+    if (node.public) paths.push(join(...segments));
     if (node.children) {
       for (const child of Object.values(node.children)) {
         visit(
@@ -145,8 +171,14 @@ function derivePublicPaths(): string[] {
   return paths;
 }
 
-/** Paths accesibles sin sesión admin (consumido por el middleware). */
-export const ADMIN_PUBLIC_PATHS: readonly string[] = derivePublicPaths();
+/** Paths públicos CON prefijo de locale (`/es/login`, …) — para enlazar. */
+export const ADMIN_PUBLIC_PATHS: readonly string[] = derivePublicPaths(true);
+
+/**
+ * Paths públicos SIN prefijo de locale (`/login`, `/login/2fa`, `/forbidden`).
+ * Los consume el middleware, que opera sobre la ruta ya despojada del locale.
+ */
+export const ADMIN_PUBLIC_PATHS_NO_LOCALE: readonly string[] = derivePublicPaths(false);
 
 /** Home del backoffice (destino por defecto post-login y de "volver al inicio"). */
 export const ADMIN_HOME: string = ADMIN_ROUTES.dashboard();
@@ -166,7 +198,7 @@ export const ADMIN_HOME: string = ADMIN_ROUTES.dashboard();
  * backoffice: enlaces en emails, `<link rel="canonical">`, o referencias
  * cross-service. Para navegación interna basta con `ADMIN_ROUTES.*` (relativo).
  *
- * @example adminUrl(ADMIN_ROUTES.login.recovery()) // → 'https://admin.trainingview.com/admin/login/recovery'
+ * @example adminUrl(ADMIN_ROUTES.login.recovery()) // → 'https://admin.trainingview.com/es/login/recovery'
  */
 export function adminUrl(path: string): string {
   const base = (process.env.NEXT_PUBLIC_BACKOFFICE_URL ?? adminRoutesConfig.baseUrl ?? '').replace(
