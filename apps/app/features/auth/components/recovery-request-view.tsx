@@ -14,7 +14,7 @@ import { RECOVERY_DICTIONARIES } from '@/lib/i18n/dictionaries/recovery';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 
-import { Alert, Button, Icon, Input, Label, Text } from '@/shared/ui';
+import { Alert, BrandLockup, Button, Icon, Input, Label, Text } from '@/shared/ui';
 
 export interface RecoveryRequestViewProps {
   email: string;
@@ -80,24 +80,49 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
           centrada + titular "RECUPERA / TU ACCESO." (uppercase italic). El verde de marca va en
           --color-primary-deep (legible), NO lima crudo sobre fondo claro (DESIGN.md §14). */}
       <aside
-        className="relative flex flex-col items-center justify-center gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
+        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
         data-figma-node="14642:6585"
       >
-        <span
-          className="flex size-32 items-center justify-center rounded-[24px] bg-[var(--color-surface-muted)]"
-          aria-hidden="true"
+        {/* Logo TrainingView arriba — presente SIEMPRE en toda pantalla de auth. */}
+        <Link
+          href="/"
+          aria-label={t.hero.brand_aria}
+          className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
-          <Icon name="shield" size={48} className="text-[color:var(--color-text-strong)]" />
-        </span>
-        <p className="text-center font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[1.05] tracking-[var(--text-display-hero-letter-spacing-mobile)] lg:text-[length:var(--text-display-hero-size)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-          <span className="block text-[color:var(--color-primary-deep)]">
-            {t.request.hero_headline_a}
+          <BrandLockup />
+        </Link>
+
+        {/* Contenido central: caja escudo + titular "RECUPERA / TU ACCESO." */}
+        <div className="flex flex-1 flex-col items-center justify-center gap-[var(--space-hero-stack)]">
+          <span
+            className="flex size-32 items-center justify-center rounded-[24px] bg-[var(--color-surface-muted)]"
+            aria-hidden="true"
+          >
+            <Icon name="shield" size={48} className="text-[color:var(--color-text-strong)]" />
           </span>
-          <span className="block text-[color:var(--color-text-strong)]">
-            {t.request.hero_headline_b}
+          <p className="text-center font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[1.05] tracking-[var(--text-display-hero-letter-spacing-mobile)] lg:text-[length:var(--text-display-hero-size)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
+            <span className="block text-[color:var(--color-primary-deep)]">
+              {t.request.hero_headline_a}
+            </span>
+            <span className="block text-[color:var(--color-text-strong)]">
+              {t.request.hero_headline_b}
+            </span>
+          </p>
+        </div>
+
+        {/* Texto secundario inferior (Figma badge "ACCESO SEGURO") en token secundario. */}
+        <div className="flex items-center gap-2">
+          <Icon
+            name="zap"
+            size={16}
+            className="text-[var(--color-text-faint)]"
+            aria-hidden="true"
+          />
+          <span className="font-[family-name:var(--font-display)] text-2xs font-medium uppercase tracking-wide text-[var(--color-text-faint)]">
+            {t.request.secure_access}
           </span>
-        </p>
+        </div>
       </aside>
 
       <section
