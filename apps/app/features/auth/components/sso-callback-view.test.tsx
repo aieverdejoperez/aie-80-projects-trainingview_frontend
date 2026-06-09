@@ -11,8 +11,9 @@ import {
 } from './sso-callback-view';
 
 const baseTexts: SsoCallbackTexts = {
-  verifyingTitle: 'Verificando con {provider}',
-  verifyingSubtitle: 'Un momento, por favor.',
+  verifyingTitle: 'Validando tu acceso…',
+  verifyingSubtitle: 'Volviste de {provider}. Estamos comprobando tu identidad.',
+  verifyingStatus: 'Comprobando con {provider}…',
   noAccountTitle: 'No tienes cuenta',
   noAccountBody: 'Quieres crearla con {provider}?',
   noAccountEmailLabel: 'Email de {provider}',
@@ -32,17 +33,21 @@ function makeProps(overrides: Partial<SsoCallbackViewProps> = {}): SsoCallbackVi
 }
 
 describe('SsoCallbackView', () => {
-  it('fase verifying muestra spinner + título interpolado', () => {
+  it('fase verifying muestra titular fijo + estado/subtítulo interpolados + progreso', () => {
     renderWithProviders(<SsoCallbackView {...makeProps()} />);
-    expect(screen.getByRole('heading', { name: /Verificando con Google/i })).toBeInTheDocument();
-    expect(screen.getByText('Un momento, por favor.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Validando tu acceso/i })).toBeInTheDocument();
+    expect(
+      screen.getByText('Volviste de Google. Estamos comprobando tu identidad.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Comprobando con Google…')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
 
-  it('fase logged_in_redirect reusa spinner', () => {
+  it('fase logged_in_redirect reusa el split-hero de validación', () => {
     renderWithProviders(
       <SsoCallbackView {...makeProps({ phase: { kind: 'logged_in_redirect' } })} />,
     );
-    expect(screen.getByRole('heading', { name: /Verificando con Google/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Validando tu acceso/i })).toBeInTheDocument();
   });
 
   it('fase no_account muestra perfil + CTA crear + back', () => {

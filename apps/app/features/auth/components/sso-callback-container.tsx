@@ -21,7 +21,6 @@ import {
 import { useAuthStore } from '@/lib/auth/store';
 import { AUTH_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/auth';
 import { useDict } from '@/lib/i18n/provider';
-import { AuthSplitShell } from './auth-split-shell';
 
 import { type SsoCallbackPhase, type SsoCallbackTexts, SsoCallbackView } from './sso-callback-view';
 
@@ -131,6 +130,7 @@ export function SsoCallbackContainer() {
   const texts: SsoCallbackTexts = {
     verifyingTitle: t.sso.verifying_title,
     verifyingSubtitle: t.sso.verifying_subtitle,
+    verifyingStatus: t.sso.verifying_status,
     noAccountTitle: t.sso.no_account_title,
     noAccountBody: t.sso.no_account_body,
     noAccountEmailLabel: t.sso.no_account_email_label,
@@ -140,23 +140,9 @@ export function SsoCallbackContainer() {
     backToLogin: t.sso.back_to_login,
   };
 
-  const cardComponentId =
-    phase.kind === 'no_account'
-      ? 'CMP-R002.C010-AUTH-SsoNoAccountCard'
-      : phase.kind === 'error'
-        ? 'CMP-R002.C010-AUTH-SsoErrorCard'
-        : 'CMP-R002.C010-AUTH-SsoVerifyCard';
-
-  return (
-    <AuthSplitShell
-      pageId="PAGE-R002.C010-login-sso"
-      figmaFrame="R002.C010"
-      variant="login"
-      cardComponentId={cardComponentId}
-    >
-      <SsoCallbackView phase={phase} providerName={providerName} texts={texts} />
-    </AuthSplitShell>
-  );
+  // El view renderiza su propio split-hero branding v2 (fiel a Figma 9397:82),
+  // por lo que ya NO se envuelve en el AuthSplitShell legacy (evita card-in-card).
+  return <SsoCallbackView phase={phase} providerName={providerName} texts={texts} />;
 }
 
 type AuthT = (typeof AUTH_DICTIONARIES)[keyof typeof AUTH_DICTIONARIES];

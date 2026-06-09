@@ -16,9 +16,9 @@ import { ROUTES } from '@/lib/routes/gen';
 // Parte de TV-174 (split inicial) + branding v2 (2026-06-02).
 
 import { Link } from '@/lib/i18n/link';
-import { ArrowRight, Loader2, ShieldAlert, UserPlus } from 'lucide-react';
+import { ArrowRight, Check, Loader2, ShieldAlert, UserPlus, Zap } from 'lucide-react';
 
-import { BrandLockup } from '@/shared/ui';
+import { AccentLine, BrandLockup, Pill, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
@@ -37,6 +37,7 @@ export type SsoCallbackPhase =
 export interface SsoCallbackTexts {
   verifyingTitle: string;
   verifyingSubtitle: string;
+  verifyingStatus: string;
   noAccountTitle: string;
   noAccountBody: string;
   noAccountEmailLabel: string;
@@ -79,30 +80,128 @@ const cardWrapperClassName =
 
 export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewProps) {
   if (phase.kind === 'verifying' || phase.kind === 'logged_in_redirect') {
+    // Split-hero branding v2 — fiel a Figma 9397:82 (Google · Callback cargando).
+    // Panel izq: logo + pill VALIDANDO + "CASI / DENTRO / YA." + accent + caption.
+    // Panel der: titular + subtítulo + estado con spinner + barra de progreso + callout.
     return (
-      <div className={cardWrapperClassName} data-page-id="PAGE-R002.C010-sso-verify">
-        <div
-          className="flex w-full max-w-md flex-col items-center gap-[var(--space-form-stack)] text-center"
+      <div
+        data-page-id="PAGE-R002.C010-sso-verify"
+        className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
+      >
+        {/* HERO — panel izq de marca (sin foto, fondo inset como en Figma) */}
+        <aside
+          className="relative z-10 flex flex-col gap-[var(--space-hero-stack)] overflow-hidden bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--color-surface-inset)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
+          data-component-id="CMP-AUTH-v2-Hero"
+        >
+          <Link
+            href="/"
+            aria-label="TrainingView, ir a inicio"
+            className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          >
+            <BrandLockup />
+          </Link>
+
+          {/* Bloque central pill + titular + accent — solo desktop (como login). */}
+          <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
+            <Pill variant="solid" tone="primary" className="self-start">
+              Validando
+            </Pill>
+            <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
+              <span className="block">Casi</span>
+              <span className="block">dentro</span>
+              <span className="block text-[color:var(--color-primary)]">ya.</span>
+            </p>
+            <AccentLine orientation="horizontal" size="md" />
+          </div>
+
+          {/* Caption inferior con icono rayo — solo desktop. */}
+          <div className="relative z-10 hidden items-center gap-[var(--space-checkbox-row)] lg:flex">
+            <Zap
+              aria-hidden="true"
+              className="h-[var(--size-icon-md)] w-[var(--size-icon-md)] text-[var(--color-text-faint)]"
+              fill="currentColor"
+            />
+            <Text
+              as="span"
+              className="font-[family-name:var(--text-caption-wide-font)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase leading-[var(--text-caption-wide-line-height)] tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
+            >
+              Optimización de alto rendimiento
+            </Text>
+          </div>
+        </aside>
+
+        {/* CONTENIDO — panel der: validación en curso */}
+        <section
+          className="relative z-10 flex flex-1 flex-col bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
           data-component-id="CMP-R002.C010-AUTH-SsoVerifyCard"
         >
-          <BrandHomeLink />
-          <span
-            className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-primary)]"
-            aria-hidden="true"
-          >
-            <Loader2
-              size={26}
-              className="animate-spin text-[var(--color-text-strong)]"
-              aria-hidden="true"
-            />
-          </span>
-          <div className="flex flex-col gap-[var(--space-title-gap)]">
-            <h1 className={headingClassName}>
-              {interpolateProvider(texts.verifyingTitle, providerName)}
-            </h1>
-            <p className={bodyClassName}>{texts.verifyingSubtitle}</p>
+          <div className="flex flex-1 flex-col items-center justify-center">
+            <div className="flex w-full flex-col items-center gap-[var(--space-form-stack)] text-center lg:max-w-[var(--space-form-column-width)]">
+              <div className="flex flex-col gap-[var(--space-title-gap)]">
+                <h1 className={headingClassName}>{texts.verifyingTitle}</h1>
+                <p className={bodyClassName}>
+                  {interpolateProvider(texts.verifyingSubtitle, providerName)}
+                </p>
+              </div>
+
+              {/* Estado con spinner */}
+              <div className="flex items-center gap-[var(--space-checkbox-row)]">
+                <Loader2
+                  className="h-[var(--size-icon-md)] w-[var(--size-icon-md)] animate-spin text-[var(--color-text-muted)]"
+                  aria-hidden="true"
+                />
+                <span className="font-[family-name:var(--font-body)] text-[length:var(--text-input-value-size)] font-[number:var(--text-button-label-weight)] text-[var(--color-text-strong)]">
+                  {interpolateProvider(texts.verifyingStatus, providerName)}
+                </span>
+              </div>
+
+              {/* Barra de progreso lima (~80%) */}
+              <div
+                className="h-2 w-full overflow-hidden rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)]"
+                role="progressbar"
+                aria-label={interpolateProvider(texts.verifyingStatus, providerName)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={80}
+              >
+                <div className="h-full w-4/5 rounded-[var(--radius-pill)] bg-[var(--color-primary)]" />
+              </div>
+
+              {/* Callout lima: tranquiliza durante el redirect */}
+              <div className="flex w-full items-center gap-[var(--space-checkbox-row)] rounded-[var(--radius-lg)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-[var(--space-input-px)] py-[var(--space-input-py)] text-left">
+                <Check
+                  className="h-[var(--size-icon-md)] w-[var(--size-icon-md)] shrink-0 text-[var(--color-text-strong)]"
+                  strokeWidth={3}
+                  aria-hidden="true"
+                />
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] font-[number:var(--text-button-label-weight)] text-[var(--color-text-strong)]">
+                    Esto tarda un segundo
+                  </span>
+                  <span className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]">
+                    Te llevamos a tu panel automáticamente
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+
+          {/* Footer: nota de seguridad + enlaces legales */}
+          <div className="mt-[var(--space-form-stack)] flex flex-col items-center justify-between gap-[var(--space-progress-hint)] sm:flex-row">
+            <Text
+              as="span"
+              className="font-[family-name:var(--font-body)] text-[length:var(--text-caption-wide-size)] text-[var(--color-text-faint)]"
+            >
+              OAuth 2.0 · cifrado TLS
+            </Text>
+            <Text
+              as="span"
+              className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
+            >
+              Privacidad · Términos · Soporte
+            </Text>
+          </div>
+        </section>
       </div>
     );
   }
