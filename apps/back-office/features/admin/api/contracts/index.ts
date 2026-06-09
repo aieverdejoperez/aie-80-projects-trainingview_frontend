@@ -16,5 +16,5 @@ export * from './moderation.contract';
 export * from './product-config.contract';
 export * from './promo-kyc.contract';
 export * from './security.contract';
-export * from './sports-catalog';
+export * from './sports-catalog.contract';
 export * from './users.contract';

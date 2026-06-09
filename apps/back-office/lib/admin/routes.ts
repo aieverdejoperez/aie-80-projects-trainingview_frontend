@@ -79,7 +79,7 @@ const joinPath = (...segments: string[]): string =>
  */
 function buildNode(
   node: { path: string; children?: Readonly<Record<string, { path: string; children?: unknown }>> },
-  parentSegments: readonly string[] = [],
+  parentSegments: readonly string[],
 ): RouteBuilder {
   const segments = [...parentSegments, node.path];
   const builder = r(joinPath(...segments));
