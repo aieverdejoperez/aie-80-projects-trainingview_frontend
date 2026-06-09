@@ -68,39 +68,38 @@ export function MagicLinkView(props: MagicLinkViewProps) {
           className="pointer-events-none absolute left-[11%] top-[20%] h-[500px] w-[400px] select-none text-[var(--color-text-strong)] opacity-[0.04]"
         />
 
-        {/* Logo TrainingView arriba (SIEMPRE presente, también en desktop) + badge SECURE ACCESS */}
+        {/* Logo TrainingView arriba — markup IDÉNTICO al de login: hijo directo del panel
+            (mismo lugar y tamaño). El badge baja al bloque del titular, como el "PERFORMANCE". */}
+        <Link
+          href="/"
+          aria-label={t.brand_aria}
+          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+        >
+          <BrandLockup />
+        </Link>
+
+        {/* Bloque central: badge (mismo estilo que login) + display text */}
         <div className="relative z-10 flex flex-col gap-6">
-          <Link
-            href="/"
-            aria-label={t.brand_aria}
-            className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
-          >
-            <BrandLockup />
-          </Link>
-          {/* Badge con el MISMO estilo que el de login ("PERFORMANCE"): pill lima (Pill solid
-              primary), mismos colores; solo cambia el texto. */}
           <Pill variant="solid" tone="primary" className="w-fit">
             {t.hero.badge}
           </Pill>
-        </div>
-
-        {/* Display text */}
-        <div className="relative z-10 flex flex-col gap-2">
-          <div
-            aria-label={t.hero.headline_top_aria}
-            className="font-[family-name:var(--font-display)] text-7xl font-black italic uppercase leading-[72px] tracking-[-4px] text-[var(--color-text-strong)]"
-          >
-            <span className="block">{t.hero.headline_top_a}</span>
-            <span className="block text-[color:var(--color-text-strong)]">
-              {t.hero.headline_top_b}
-            </span>
-          </div>
-          <div
-            aria-label={t.hero.headline_bottom_aria}
-            className="font-[family-name:var(--font-display)] text-6xl font-black italic uppercase leading-[64px] tracking-[-3.2px] text-[var(--color-text-strong)] opacity-80"
-          >
-            <span className="block">{t.hero.headline_bottom_a}</span>
-            <span className="block">{t.hero.headline_bottom_b}</span>
+          <div className="flex flex-col gap-2">
+            <div
+              aria-label={t.hero.headline_top_aria}
+              className="font-[family-name:var(--font-display)] text-7xl font-black italic uppercase leading-[72px] tracking-[-4px] text-[var(--color-text-strong)]"
+            >
+              <span className="block">{t.hero.headline_top_a}</span>
+              <span className="block text-[color:var(--color-text-strong)]">
+                {t.hero.headline_top_b}
+              </span>
+            </div>
+            <div
+              aria-label={t.hero.headline_bottom_aria}
+              className="font-[family-name:var(--font-display)] text-6xl font-black italic uppercase leading-[64px] tracking-[-3.2px] text-[var(--color-text-strong)] opacity-80"
+            >
+              <span className="block">{t.hero.headline_bottom_a}</span>
+              <span className="block">{t.hero.headline_bottom_b}</span>
+            </div>
           </div>
         </div>
 
