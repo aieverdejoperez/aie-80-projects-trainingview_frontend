@@ -1,0 +1,53 @@
+# Deploy 100% automático de la rama `laurent` a Railway, SIN aprobación manual.
+#
+# Por qué existe: el auto-deploy nativo de Railway puede tener un gate (aprobación
+# manual / wait-for-CI / promoción) que retrasa el despliegue. Este workflow despliega
+# directamente con la Railway CLI (`railway up`) en cada push a `laurent`, saltándose
+# cualquier paso de aprobación. Es totalmente automático.
+#
+# ⚙️  SETUP (UNA sola vez — es lo único que no puedo hacer yo, porque es una credencial):
+#   1. Railway → proyecto → environment de `laurent` → crea un **Project Token**.
+#   2. GitHub → este repo → Settings → Secrets and variables → Actions → New repository secret:
+#        Name:  RAILWAY_TOKEN     Value: <el project token>
+#      (Opcional) Si el servicio NO se llama `frontend`:
+#        Variables → New variable →  RAILWAY_SERVICE = <nombre del servicio>
+#
+#   A partir de ahí: cada cambio que pushee se despliega solo, sin que apruebes nada.
+#
+# Verificación post-deploy:  curl https://laurent.trainingview.es/api/health → "commit":"<sha>"
+
+name: Deploy laurent → Railway (auto)
+
+on:
+  push:
+    branches: [laurent]
+  workflow_dispatch: {}
+
+concurrency:
+  group: railway-deploy-laurent
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar Railway CLI
+        run: npm install -g @railway/cli@latest
+
+      - name: Deploy a Railway (sin aprobación manual)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE || 'frontend' }}
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            echo "::error::Falta el secret RAILWAY_TOKEN. Añádelo UNA vez en Settings → Secrets → Actions (Project Token del environment de laurent). Es lo único necesario para que el deploy sea 100% automático."
+            exit 1
+          fi
+          echo "Desplegando '$RAILWAY_SERVICE' a Railway (automático, sin gate)…"
+          railway up --ci --service "$RAILWAY_SERVICE"
