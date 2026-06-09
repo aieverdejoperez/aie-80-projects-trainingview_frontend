@@ -1,9 +1,6 @@
-import type { ComponentType } from 'react';
-
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { Icon, SectionShell, SportGlyph, type SportGlyphName } from '@/shared/ui';
-import { AppleHealthMark, GarminMark, StravaMark, StripeMark } from './brand-marks';
+import { Icon, type IconName, SectionShell, SportGlyph, type SportGlyphName } from '@/shared/ui';
 
 // CMP-R001.C001-LND-Hero — réplica fiel del Figma Hero (13960:8287).
 // Figma: gap-40 px-48 py-76 · bg blanco (--color-surface) + Hero-BG decorativo (13960:8288):
@@ -17,11 +14,13 @@ import { AppleHealthMark, GarminMark, StravaMark, StripeMark } from './brand-mar
 //   LUN-DOM (VIE 16 activo GRIS #f3f3f5 → surface-muted, NO lima — así está en este frame) ·
 //   3 eventos (sport-glyph) + footer SIKU (bot, primary-soft).
 
-const INTEGRATIONS: { label: string; Mark: ComponentType<{ size?: number }> }[] = [
-  { label: 'Garmin', Mark: GarminMark },
-  { label: 'Strava', Mark: StravaMark },
-  { label: 'Stripe', Mark: StripeMark },
-  { label: 'Apple Health', Mark: AppleHealthMark },
+// "Sincroniza con" — el Figma (13960:8363) usa iconos Lucide outline blancos sobre chip onyx,
+// NO logos de marca: Garmin→Watch, Strava→Activity (pulso), Stripe→CreditCard, Apple Health→Heart.
+const INTEGRATIONS: { label: string; icon: IconName }[] = [
+  { label: 'Garmin', icon: 'device' },
+  { label: 'Strava', icon: 'monitor' },
+  { label: 'Stripe', icon: 'pay' },
+  { label: 'Apple Health', icon: 'heart' },
 ];
 
 const AVATARS = ['MG', 'CL', 'LM'];
@@ -126,7 +125,7 @@ function HeroCopy() {
               className="flex h-[26px] w-[26px] items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-text-strong)] text-[var(--color-surface)]"
               aria-hidden="true"
             >
-              <it.Mark size={17} />
+              <Icon name={it.icon} size={17} />
             </span>
             <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
               {it.label}
