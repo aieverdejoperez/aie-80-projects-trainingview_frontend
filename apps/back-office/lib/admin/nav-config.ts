@@ -107,6 +107,13 @@ export const ADMIN_NAV: AdminNavSection[] = [
         icon: 'trophy',
       },
       {
+        id: 'catalogos',
+        label: 'Catálogos',
+        route: ADMIN_ROUTES.catalogos(),
+        icon: 'library',
+        requires: 'dictionaries.read',
+      },
+      {
         id: 'siku',
         label: 'SIKU AI',
         route: ADMIN_ROUTES.siku(),

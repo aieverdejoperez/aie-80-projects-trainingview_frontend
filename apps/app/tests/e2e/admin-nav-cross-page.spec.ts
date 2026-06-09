@@ -1,7 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 
 // E2E · R025 EJ-16 · Cross-page navigation + layout consistency.
-// Verifies sidebar nav works to all 19 admin pages + AdminShell ubica title/crumb correctos.
+// Verifies sidebar nav works to all 20 admin pages + AdminShell ubica title/crumb correctos.
 
 const ADMIN_PWD = 'Test1234!';
 
@@ -69,6 +69,13 @@ const ADMIN_ROUTES: AdminRoute[] = [
     navItem: 'CMP-R025-NAV-Item-dictionaries',
     pageMarker: '[data-component-id="CMP-R025.C08-TabsList"]',
     crumb: 'C08',
+  },
+  {
+    id: 'catalogos',
+    route: '/admin/catalogos',
+    navItem: 'CMP-R025-NAV-Item-catalogos',
+    pageMarker: '[data-component-id="CMP-TV454-SportsCatalog"]',
+    crumb: 'TV-454',
   },
   {
     id: 'siku',
@@ -170,9 +177,9 @@ test.describe('R025 · EJ-16 Cross-page navigation', () => {
     await loginAdmin(page);
   });
 
-  test('sidebar tiene 19 nav items visibles tras login', async ({ page }) => {
+  test('sidebar tiene 20 nav items visibles tras login', async ({ page }) => {
     const items = page.locator('[data-component-id^="CMP-R025-NAV-Item-"]');
-    await expect(items).toHaveCount(19);
+    await expect(items).toHaveCount(20);
   });
 
   test('nav directo via URL · 19 páginas renderizan su marker', async ({ page }) => {
@@ -183,12 +190,14 @@ test.describe('R025 · EJ-16 Cross-page navigation', () => {
   });
 
   test('click en nav item navega + actualiza aria-current=page', async ({ page }) => {
-    // Click en 5 items aleatorios para validar el comportamiento sin gastar 19 ciclos.
-    const sample = ['users', 'siku', 'billing', 'audit', 'kyc'];
+    // Click en 6 items aleatorios para validar el comportamiento sin gastar 20 ciclos.
+    const sample = ['users', 'catalogos', 'siku', 'billing', 'audit', 'kyc'];
     for (const id of sample) {
       const item = page.locator(`[data-component-id="CMP-R025-NAV-Item-${id}"]`);
       await item.click();
-      await expect(item).toHaveAttribute('aria-current', 'page', { timeout: 3000 });
+      await expect(item).toHaveAttribute('aria-current', 'page', {
+        timeout: 3000,
+      });
     }
   });
 

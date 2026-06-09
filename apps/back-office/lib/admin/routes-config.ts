@@ -109,6 +109,7 @@ export const adminRoutesConfig = {
         featureFlags: { path: 'feature-flags', section: 'platform' },
         dictionaries: { path: 'dictionaries', section: 'content' },
         sportsCatalog: { path: 'sports-catalog', section: 'content' },
+        catalogos: { path: 'catalogos', section: 'content' },
         siku: { path: 'siku', section: 'content' },
         themes: { path: 'themes', section: 'platform' },
         i18n: { path: 'i18n', section: 'content' },
