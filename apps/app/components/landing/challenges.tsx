@@ -1,8 +1,8 @@
-// CMP-R001.C001-LND-Challenges — réplica fiel del Figma "Sec-Retos" (node 11245:318).
-// figma-frame: 11245:318
+// CMP-R001.C001-LND-Challenges — réplica fiel del Figma "Sec-Retos" (node 13960:8731).
+// figma-frame: 13960:8731
 // Layout Figma: section px-48 py-80, gap-36, fondo bg. Header centrado (eyebrow 13px/track-2px +
 // H2 display 38px/track--0.76). Card ancha (surface-muted, border, rounded, p-32, gap-36) en 2
-// columnas: izquierda (chip lima 48×48 radius-12 + H3 26px/line-1.15/track--0.52 + desc 16px/line-1.6
+// columnas: izquierda (chip GRIS #f3f3f5→surface-inset 48×48 radius-12 + H3 26px/track--0.52 + desc 16px
 // + link "Ver retos activos →" 14px) · derecha (mock card surface 440px, radius, p-22, gap-16,
 // shadow: header 16px + pill "EN CURSO" lima + progress track lima al 72% + valor 20px + avatares
 // 30px + conteo 13px). Responsive: 1 col móvil, 2 cols lg. Solo tokens; lima translúcido vía
@@ -22,7 +22,7 @@ export function Challenges() {
       className="bg-[var(--color-bg)]"
       innerClassName="gap-9"
       data-component-id="CMP-R001.C001-LND-Challenges"
-      data-figma-node="11245:318"
+      data-figma-node="13960:8731"
     >
       <SectionHeader eyebrow="Retos & Comunidad" title="Entrena acompañado. Compite. Mejora." />
 
@@ -30,7 +30,7 @@ export function Challenges() {
         {/* Columna izquierda */}
         <div className="flex flex-col gap-[18px]">
           <span
-            className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-lg)] bg-[color-mix(in_oklch,var(--color-primary)_18%,transparent)]"
+            className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-surface-inset)]"
             aria-hidden="true"
           >
             <Icon name="trophy" size={24} className="text-[color:var(--color-text-strong)]" />
