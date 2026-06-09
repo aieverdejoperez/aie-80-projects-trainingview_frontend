@@ -8,8 +8,9 @@ import { renderWithProviders } from '@/tests/shared/render';
 import { SPORT_GLYPH_NAMES, SportGlyph } from './sport-glyph';
 
 describe('SportGlyph', () => {
-  it('expone los 8 deportes del landing', () => {
-    expect(SPORT_GLYPH_NAMES).toEqual([
+  it('expone los 29 deportes del set Figma, incluidos los 8 del landing', () => {
+    expect(SPORT_GLYPH_NAMES).toHaveLength(29);
+    for (const sport of [
       'running',
       'cycling',
       'swimming',
@@ -18,7 +19,9 @@ describe('SportGlyph', () => {
       'yoga',
       'crossfit',
       'ski',
-    ]);
+    ] as const) {
+      expect(SPORT_GLYPH_NAMES).toContain(sport);
+    }
   });
 
   it('renderiza cada glyph como SVG con paths y sin crashear', () => {
