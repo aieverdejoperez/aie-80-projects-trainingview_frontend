@@ -57,7 +57,7 @@ export function PricingSection() {
   return (
     <SectionShell
       id="precios"
-      className="bg-[var(--color-bg)]"
+      className="bg-[var(--color-surface)]"
       data-component-id="CMP-R001.C001-LND-Pricing"
       data-figma-node="13960:8761"
     >

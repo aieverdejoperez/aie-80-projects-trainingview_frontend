@@ -19,7 +19,7 @@ export function Challenges() {
   return (
     <SectionShell
       id="retos"
-      className="bg-[var(--color-bg)]"
+      className="bg-[var(--color-surface)]"
       innerClassName="gap-9"
       data-component-id="CMP-R001.C001-LND-Challenges"
       data-figma-node="13960:8731"

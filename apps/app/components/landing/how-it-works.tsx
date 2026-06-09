@@ -32,7 +32,7 @@ const STEPS: { number: string; icon: IconName; title: string; desc: string }[] =
 export function HowItWorks() {
   return (
     <SectionShell
-      className="bg-[var(--color-bg)]"
+      className="bg-[var(--color-surface)]"
       id="como-funciona"
       data-component-id="CMP-R001.C001-LND-HowItWorks"
       data-figma-node="13960:8467"

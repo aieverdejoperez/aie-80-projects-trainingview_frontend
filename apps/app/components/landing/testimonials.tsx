@@ -1,5 +1,5 @@
 // CMP-R001.C001-LND-Testimonials — réplica fiel del Figma 13960:8883 (Sec-Testimonios).
-// bg-[var(--color-bg)] · gap-36 · py-80 px-48 (responsive) · centered.
+// bg blanco (--color-surface) · gap-36 · py-80 px-48 (responsive) · centered.
 // head: eyecatch "TESTIMONIOS" 13px tracking-2px faint + H2 38px extrabold tracking-tight.
 // body Figma: 2 cols — featured card (w-640, Carlos López, métrica −6 h/semana) +
 // col derecha con 2 cards apiladas (María García, Laura Martínez).
@@ -67,7 +67,7 @@ function Avatar({ initials, size = 38 }: { initials: string; size?: 38 | 52 }) {
 export function Testimonials() {
   return (
     <SectionShell
-      className="bg-[var(--color-bg)]"
+      className="bg-[var(--color-surface)]"
       data-component-id="CMP-R001.C001-LND-Testimonials"
       data-figma-node="13960:8883"
     >

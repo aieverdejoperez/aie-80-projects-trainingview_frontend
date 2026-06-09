@@ -1,4 +1,4 @@
-// CMP-R001.C001-LND-Features — réplica fiel del Figma Sec-Features (11127:175).
+// CMP-R001.C001-LND-Features — réplica fiel del Figma Sec-Features (13960:8493).
 // Sección más grande de la landing (1280×2280). Estructura:
 //   head        → eyebrow gris + H2 display + subhead centrado.
 //   Feature-Calendario → texto izquierda + stage/mockup calendario derecha (+ float SIKU).
@@ -546,10 +546,10 @@ export function Features() {
   return (
     <SectionShell
       id="producto"
-      className="bg-[var(--color-bg)]"
+      className="bg-[var(--color-surface)]"
       innerClassName="gap-20"
       data-component-id="CMP-R001.C001-LND-Features"
-      data-figma-node="11127:175"
+      data-figma-node="13960:8493"
     >
       {/* head — eyebrow gris (#8a8e94 → text-faint), no olivo */}
       <SectionHeader
@@ -576,7 +576,7 @@ export function Features() {
         ))}
       </div>
 
-      {/* Trio de mini-cards — gap-24, rounded-20→radius-xl, icon box pale-lime */}
+      {/* Trio de mini-cards — gap-24, rounded-20→radius-xl, icon box GRIS (#f3f3f5 → surface-muted), icono onyx */}
       <div className="grid w-full max-w-[1184px] grid-cols-1 gap-6 md:grid-cols-3">
         {TRIO.map((card, idx) => (
           <article
@@ -585,7 +585,7 @@ export function Features() {
             style={{ animationDelay: `${idx * 60}ms` }}
           >
             <span
-              className="flex h-[52px] w-[52px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-primary-soft)] text-[color:var(--color-primary-deep)]"
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
               aria-hidden="true"
             >
               <Icon name={card.iconName} size={24} />

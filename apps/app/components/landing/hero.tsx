@@ -3,10 +3,10 @@ import { ROUTES } from '@/lib/routes/gen';
 import { Icon, type IconName, SectionShell, SportGlyph, type SportGlyphName } from '@/shared/ui';
 
 // CMP-R001.C001-LND-Hero — réplica fiel del Figma Hero (13960:8287).
-// Figma: gap-40 px-48 py-76 · bg --color-bg + Hero-BG decorativo (13960:8288): glow lima
-//   top-right (ellipse 620), glow suave bottom-left (520), grid de puntos bottom-left y
-//   línea-gráfico tenue cruzando a media altura. Reconstruido con tokens (radial-gradient
-//   sobre --color-primary + SVG), anclado a esquinas para sobrevivir al layout responsive.
+// Figma: gap-40 px-48 py-76 · bg blanco (--color-surface) + Hero-BG decorativo (13960:8288):
+//   glow lima top-right (ellipse 620), glow suave bottom-left (520) y grid de puntos bottom-left.
+//   Reconstruido con tokens (radial-gradient sobre --color-primary), anclado a esquinas para
+//   sobrevivir al layout responsive. (La línea-gráfico del Figma se omite a propósito.)
 // Izq (Hero-Copy 13960:8341, gap-26): H1 56px/-1.68px/leading-1.02 en 2 líneas + subhead 18px
 //   + 2 CTAs (Empieza gratis / Ver demo →) + microcopy 13px + social-proof (3 avatares + ★ 4,9)
 //   + "Sincroniza con" + 4 chips integración.
@@ -26,7 +26,7 @@ const AVATARS = ['MG', 'CL', 'LM'];
 export function Hero() {
   return (
     <SectionShell
-      className="relative overflow-hidden bg-[var(--color-bg)]"
+      className="relative overflow-hidden bg-[var(--color-surface)]"
       innerClassName="lg:flex-row lg:items-center"
       data-component-id="CMP-R001.C001-LND-Hero"
       data-figma-node="13960:8287"
@@ -47,20 +47,6 @@ function HeroBackdrop() {
       <div className="absolute -top-40 right-0 h-[620px] w-[620px] translate-x-1/4 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--color-primary)_32%,transparent)_0%,transparent_70%)] blur-[30px]" />
       <div className="absolute -bottom-40 -left-40 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--color-primary)_12%,transparent)_0%,transparent_70%)] blur-[30px]" />
       <div className="absolute bottom-16 left-6 hidden h-20 w-[360px] [background-image:radial-gradient(var(--color-border)_1.5px,transparent_1.5px)] [background-size:25px_25px] lg:block" />
-      <svg
-        className="absolute inset-x-0 top-1/2 hidden h-24 w-full -translate-y-1/2 text-[color-mix(in_oklch,var(--color-text-strong)_12%,transparent)] lg:block"
-        viewBox="0 0 1000 96"
-        fill="none"
-        preserveAspectRatio="none"
-      >
-        <polyline
-          points="0,66 100,58 200,70 300,48 400,60 500,40 600,52 700,38 800,50 900,32 1000,44"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
     </div>
   );
 }
