@@ -1,4 +1,4 @@
-// Admin sidebar navigation config — 19 secciones R025.C01–C19 + acceso/security agrupados.
+// Admin sidebar navigation config — 21 secciones R025.C01–C21 + acceso/security agrupados.
 // Cada item declara su permiso requerido (mostrar/ocultar UI). Server enforce es separate.
 
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
@@ -12,6 +12,8 @@ export interface AdminNavLeaf {
   icon: IconName;
   /** Permiso necesario para mostrar el link. Si null → siempre visible para admins. */
   requires?: AdminPermission | null;
+  /** Figma frame / traceability metadata para tests y auditoría visual. */
+  frame?: string;
 }
 
 // `sectionId` es la clave estable que resuelve la label de la sección vía el
@@ -101,17 +103,20 @@ export const ADMIN_NAV: AdminNavSection[] = [
         requires: 'dictionaries.read',
       },
       {
-        id: 'sports-catalog',
-        label: 'Catálogo de deportes',
-        route: ADMIN_ROUTES.sportsCatalog(),
-        icon: 'trophy',
+        id: 'sports',
+        label: 'Deportes',
+        route: ADMIN_ROUTES.sports(),
+        icon: 'bookopen',
+        requires: 'dictionaries.read',
+        frame: 'TV-447',
       },
       {
-        id: 'catalogos',
-        label: 'Catálogos',
-        route: ADMIN_ROUTES.catalogos(),
+        id: 'disciplines',
+        label: 'Modalidades',
+        route: ADMIN_ROUTES.disciplines(),
         icon: 'library',
         requires: 'dictionaries.read',
+        frame: 'R25.C20',
       },
       {
         id: 'siku',

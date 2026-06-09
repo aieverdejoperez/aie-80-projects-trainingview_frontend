@@ -14,9 +14,10 @@ import { useRouter } from 'next/navigation';
 
 interface AdminTopHeaderProps {
   pageTitle?: string;
+  crumb?: string;
 }
 
-export function AdminTopHeader({ pageTitle }: AdminTopHeaderProps) {
+export function AdminTopHeader({ pageTitle, crumb }: AdminTopHeaderProps) {
   const router = useRouter();
   const user = useAdminSessionStore((s) => s.user);
   const twoFactorVerified = useAdminSessionStore((s) => s.twoFactorVerified);
@@ -50,6 +51,11 @@ export function AdminTopHeader({ pageTitle }: AdminTopHeaderProps) {
           <h1 className="truncate text-[15.5px] font-semibold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
             {pageTitle}
           </h1>
+        )}
+        {crumb && (
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+            {crumb}
+          </span>
         )}
       </div>
 

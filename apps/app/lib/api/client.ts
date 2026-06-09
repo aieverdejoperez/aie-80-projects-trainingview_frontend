@@ -33,9 +33,18 @@ export const apiClient = ky.create({
   credentials: 'include',
   hooks: {
     beforeRequest: [
-      (request) => {
+      async (request) => {
         request.headers.set('X-TV-Client', 'frontend-web');
-        const accessToken = getAccessToken();
+
+        const isAdminRoute =
+          typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+        let accessToken = getAccessToken();
+
+        if (isAdminRoute && !accessToken && !shouldSkipRefresh(request)) {
+          await refreshSession().catch(() => false);
+          accessToken = getAccessToken();
+        }
+
         if (accessToken) {
           request.headers.set('Authorization', `Bearer ${accessToken}`);
         }

@@ -36,7 +36,9 @@ async function refreshSessionInternal(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
 
   const baseUrl = getApiBaseUrl().replace(/\/$/, '');
-  const response = await fetch(`${baseUrl}/auth/refresh`, {
+  const isAdminRoute = window.location.pathname.startsWith('/admin');
+  const refreshPath = isAdminRoute ? '/backoffice/auth/refresh' : '/auth/refresh';
+  const response = await fetch(`${baseUrl}${refreshPath}`, {
     method: 'POST',
     credentials: 'include',
     headers: {
@@ -45,11 +47,10 @@ async function refreshSessionInternal(): Promise<boolean> {
   });
 
   if (!response.ok) {
+    setAccessToken(null);
     useAuthStore.getState().logout();
     clearBackofficeSessionCookies();
-    const loginPath = window.location.pathname.startsWith('/admin')
-      ? '/admin/login'
-      : ROUTES.auth.login();
+    const loginPath = isAdminRoute ? '/admin/login' : ROUTES.auth.login();
     const loginUrl = new URL(loginPath, window.location.origin);
     const from = `${window.location.pathname}${window.location.search}`;
     if (from !== loginPath) {
@@ -62,11 +63,10 @@ async function refreshSessionInternal(): Promise<boolean> {
   const payload = (await response.json().catch(() => null)) as RefreshResponse | null;
   const accessToken = payload?.accessToken ?? payload?.access_token ?? null;
   if (!accessToken) {
+    setAccessToken(null);
     useAuthStore.getState().logout();
     clearBackofficeSessionCookies();
-    window.location.assign(
-      window.location.pathname.startsWith('/admin') ? '/admin/login' : ROUTES.auth.login(),
-    );
+    window.location.assign(isAdminRoute ? '/admin/login' : ROUTES.auth.login());
     return false;
   }
 

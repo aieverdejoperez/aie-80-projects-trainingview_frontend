@@ -1,6 +1,6 @@
 import { type Page, expect, test } from '@playwright/test';
 
-// E2E · R025 EJ-16 · Visual regression · 20 admin pages.
+// E2E · R025 EJ-16 · Visual regression · 21 admin pages.
 // Snapshots vía Playwright `toHaveScreenshot()` (parte de @playwright/test).
 // Generación inicial: `npx playwright test admin-visual.spec.ts --update-snapshots`.
 // CI runs compara contra baseline · falla si delta > maxDiffPixelRatio.
@@ -66,9 +66,15 @@ const VISUAL_ROUTES: AdminVisualRoute[] = [
     settleMs: 300,
   },
   {
-    id: 'TV-454-catalogos',
-    route: '/admin/catalogos',
-    pageMarker: '[data-component-id="CMP-TV454-SportsCatalog"]',
+    id: 'TV-454-sports',
+    route: '/admin/sports',
+    pageMarker: '[data-component-id="CMP-TV454-Sports"]',
+    settleMs: 300,
+  },
+  {
+    id: 'TV-657-disciplines',
+    route: '/admin/disciplines',
+    pageMarker: '[data-component-id="CMP-R025.C20-CreateBtn"]',
     settleMs: 300,
   },
   {
@@ -154,7 +160,7 @@ async function loginAdmin(page: Page) {
   await expect(page).toHaveURL('/admin/dashboard', { timeout: 5000 });
 }
 
-test.describe('R025 · EJ-16 Visual regression · 20 admin pages', () => {
+test.describe('R025 · EJ-16 Visual regression · 21 admin pages', () => {
   test.beforeEach(async ({ page }) => {
     await page.context().clearCookies();
     await loginAdmin(page);
