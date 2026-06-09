@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 // CMP-R025-NAV-Sidebar — admin sidebar 19 secciones agrupadas (Plataforma · Seguridad · Producto · Negocio).
-// Tema admin = data-executive. NO collapsible (admin desktop only ≥1280px).
+// Tokens canónicos (lima) del theme.css. NO collapsible (admin desktop only ≥1280px).
 
 export function AdminSidebarNav() {
   const pathname = usePathname();

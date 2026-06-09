@@ -1,10 +1,8 @@
 'use client';
 
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
-import { applyTheme, getThemeById } from '@shared/theme';
 import { ShieldAlert } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
 
 // PAGE-R-admin.C004-locked — cuenta bloqueada (5 fallos password o 5 fallos 2FA).
 // Mensaje + razón + CTA contacto super_admin. NO countdown (info dura).
@@ -31,11 +29,6 @@ export default function AdminLockedPage() {
   const searchParams = useSearchParams();
   const reason = searchParams.get('reason') ?? 'default';
   const copy = REASON_COPY[reason] ?? REASON_COPY.default!;
-
-  useEffect(() => {
-    const theme = getThemeById('data-executive');
-    if (theme) applyTheme(theme);
-  }, []);
 
   return (
     <div

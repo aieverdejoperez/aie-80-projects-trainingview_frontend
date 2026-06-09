@@ -4,10 +4,9 @@ import { AdminLoginForm } from '@/components/admin/admin-login-form';
 import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { MOCK_ADMIN_PASSWORD, MOCK_ADMIN_USERS } from '@/lib/admin/mock-fixtures';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
-import { applyTheme, getThemeById } from '@shared/theme';
 import { BrandLockup } from '@shared/ui';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 // PAGE-R-admin.C001-login-strict — login estricto anti-enumeración (EJ-02).
 // Consume AdminLoginForm que emite contract real /auth/admin/login con MSW.
@@ -28,11 +27,6 @@ export default function AdminLoginPage() {
 
   // Dev helper · click credencial mock prefill email · también acepta stepUp.
   const [prefillEmail, setPrefillEmail] = useState<string>(stepUpEmail);
-
-  useEffect(() => {
-    const theme = getThemeById('data-executive');
-    if (theme) applyTheme(theme);
-  }, []);
 
   function handleLoginSuccess({
     challenge,

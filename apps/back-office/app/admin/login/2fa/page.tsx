@@ -11,7 +11,6 @@ import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { logError } from '@/lib/log-error';
-import { applyTheme, getThemeById } from '@shared/theme';
 import { BrandLockup } from '@shared/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -44,11 +43,6 @@ export default function Admin2FAPage() {
   const [state, setState] = useState<SubmitState>({ kind: 'idle' });
   const [lockoutCountdown, setLockoutCountdown] = useState<number | null>(null);
   const errorId = useId();
-
-  useEffect(() => {
-    const theme = getThemeById('data-executive');
-    if (theme) applyTheme(theme);
-  }, []);
 
   useEffect(() => {
     if (!challenge) router.replace(ADMIN_ROUTES.login());
