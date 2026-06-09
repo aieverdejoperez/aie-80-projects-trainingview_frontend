@@ -5,7 +5,7 @@ import { ROUTES } from '@/lib/routes/gen';
 import { BrandLockup } from '@/shared/ui';
 import { usePathname } from 'next/navigation';
 
-// CMP-R001.C001-LND-TopBar — réplica fiel del frame Figma Navbar (11117:313).
+// CMP-R001.C001-LND-TopBar — réplica fiel del frame Figma Navbar (15740:9399).
 // Figma: px-48 py-20 · bg surface · border-b (#e6e5e3 → --color-border).
 // Left: BrandLockup (wordmark 19px ExtraBold) · Center nav gap-30: Producto (activo, subrayado lima w20 h2)
 //   / Funciones / Precios / Recursos (15px, activo semibold / resto medium muted).
@@ -26,15 +26,16 @@ const LOCALE_PREFIX = /^\/(?:es|en|ca|fr|de|it|pt)(?=\/|$)/;
 export function TopBar() {
   const rawPath = usePathname() ?? '/';
   const path = rawPath.replace(LOCALE_PREFIX, '') || '/';
-  // Activo = la ruta actual coincide con el link. El home (entry) NUNCA se subraya.
+  // Activo = la ruta actual coincide con el link. "Producto" (home) SÍ se subraya en el
+  // landing root, como en el Figma (subrayado lima bajo "Producto").
   const isActive = (href: string) =>
-    href !== HOME_HREF && (path === href || path.startsWith(`${href}/`));
+    href === HOME_HREF ? path === HOME_HREF : path === href || path.startsWith(`${href}/`);
 
   return (
     <header
       className="sticky top-0 z-40 flex min-h-[63px] items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-5 md:px-12 lg:px-12"
       data-component-id="CMP-R001.C001-LND-TopBar"
-      data-figma-node="11117:313"
+      data-figma-node="15740:9399"
     >
       <Link
         href="/"
@@ -82,7 +83,7 @@ export function TopBar() {
         </Link>
         <Link
           href={ROUTES.auth.signUp()}
-          className="inline-flex items-center justify-center rounded-full bg-[var(--color-primary)] px-[18px] py-[11px] text-sm font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="inline-flex items-center justify-center rounded-full bg-[var(--color-primary)] px-[18px] py-[11px] text-sm font-bold uppercase text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Empieza gratis
         </Link>
