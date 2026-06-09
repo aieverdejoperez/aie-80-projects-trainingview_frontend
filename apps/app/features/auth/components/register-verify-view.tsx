@@ -15,7 +15,7 @@ import { ROUTES } from '@/lib/routes/gen';
 import { Link } from '@/lib/i18n/link';
 import { Mail } from 'lucide-react';
 
-import { AccentLine, Alert, BrandBadge, Button, OtpInput, Pill, Text } from '@/shared/ui';
+import { AccentLine, Alert, BrandLockup, Button, OtpInput, Pill, Text } from '@/shared/ui';
 
 export interface RegisterVerifyViewProps {
   email: string;
@@ -105,14 +105,20 @@ export function RegisterVerifyView(props: RegisterVerifyViewProps) {
         className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
+        {/* Logo arriba, SOLO y como hijo directo del panel — markup idéntico a login. */}
+        <Link
+          href="/"
+          aria-label="TrainingView, ir a inicio"
+          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+        >
+          <BrandLockup />
+        </Link>
+
+        {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + lead. */}
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
-          <BrandBadge tone="neutral" aria-label="TrainingView" />
-          <Pill variant="solid" tone="primary">
+          <Pill variant="solid" tone="primary" className="w-fit">
             Verificación
           </Pill>
-        </div>
-
-        <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
             <span className="block">Revisa</span>
             <span className="block">tu email.</span>
