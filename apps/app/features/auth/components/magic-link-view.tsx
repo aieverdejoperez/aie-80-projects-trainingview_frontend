@@ -68,9 +68,16 @@ export function MagicLinkView(props: MagicLinkViewProps) {
           className="pointer-events-none absolute left-[11%] top-[20%] h-[500px] w-[400px] select-none text-[var(--color-text-strong)] opacity-[0.04]"
         />
 
-        {/* Badge "SECURE ACCESS" */}
-        <div className="relative z-10">
-          <span className="inline-flex items-center rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-1.5 font-[family-name:var(--font-display)] text-2xs font-bold uppercase tracking-[2px] text-[var(--color-surface)]">
+        {/* Logo TrainingView arriba (SIEMPRE presente, también en desktop) + badge SECURE ACCESS */}
+        <div className="relative z-10 flex flex-col gap-6">
+          <Link
+            href="/"
+            aria-label={t.brand_aria}
+            className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          >
+            <BrandLockup />
+          </Link>
+          <span className="inline-flex w-fit items-center rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-1.5 font-[family-name:var(--font-display)] text-2xs font-bold uppercase tracking-[2px] text-[var(--color-surface)]">
             {t.hero.badge}
           </span>
         </div>
