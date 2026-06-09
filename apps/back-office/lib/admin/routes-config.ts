@@ -124,7 +124,19 @@ export const adminRoutesConfig = {
         security: { path: 'security', section: 'platform' },
         featureFlags: { path: 'feature-flags', section: 'platform' },
         dictionaries: { path: 'dictionaries', section: 'content' },
-        sportsCatalog: { path: 'sports-catalog', section: 'content' },
+        // El Catálogo de deportes es un módulo con 4 sub-rutas reales deep-linkables
+        // (sports/disciplines/exercises/factors). El padre `/sports-catalog` redirige
+        // a `.sports`. Los segmentos viven aquí como única fuente (cambiables global).
+        sportsCatalog: {
+          path: 'sports-catalog',
+          section: 'content',
+          children: {
+            sports: { path: 'sports', section: 'content' },
+            disciplines: { path: 'disciplines', section: 'content' },
+            exercises: { path: 'exercises', section: 'content' },
+            factors: { path: 'factors', section: 'content' },
+          },
+        },
         siku: { path: 'siku', section: 'content' },
         themes: { path: 'themes', section: 'platform' },
         i18n: { path: 'i18n', section: 'content' },

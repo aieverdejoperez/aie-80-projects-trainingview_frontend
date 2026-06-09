@@ -1,0 +1,55 @@
+'use client';
+
+import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
+import { useCatalog } from '../_components/catalog-context';
+import { CatalogTable, EditCell, NameCell, RelationCell, Th } from '../_components/catalog-table';
+
+// Sub-ruta `/es/admin/sports-catalog/factors` — solo la tabla de factores.
+// Relación Categoría resuelta a NOMBRE vía categoryNameById (lookup del context).
+export default function FactorsTabPage() {
+  const t = useDict(sportsCatalogDict);
+  const { factors, categoryNameById, openCreate, openEdit } = useCatalog();
+  const { rows, loading, error } = factors;
+
+  return (
+    <CatalogTable
+      t={t}
+      count={rows.length}
+      loading={loading}
+      error={error}
+      createLabel={t.create.factor}
+      onCreate={() => openCreate('factor')}
+      head={
+        <>
+          <Th>{t.columns.name}</Th>
+          <Th>{t.columns.category}</Th>
+          <Th>{t.columns.scope}</Th>
+          <Th align="right">{t.columns.actions}</Th>
+        </>
+      }
+    >
+      {rows.map((f) => (
+        <tr key={f.id} className="border-t border-[color:var(--color-border-soft)]">
+          <NameCell>{f.name}</NameCell>
+          <RelationCell>{categoryNameById.get(f.categoryId) ?? '—'}</RelationCell>
+          <td className="px-3 py-2">
+            <span
+              className="rounded-sm px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em]"
+              style={{
+                background: f.appliesToAllSports
+                  ? 'color-mix(in srgb, var(--color-accent) 14%, transparent)'
+                  : 'color-mix(in srgb, var(--color-text-muted) 14%, transparent)',
+                color: f.appliesToAllSports ? 'var(--color-accent)' : 'var(--color-text-muted)',
+              }}
+            >
+              {f.appliesToAllSports
+                ? t.scope.allSports
+                : t.scope.someSports(f.applicableSportIds.length)}
+            </span>
+          </td>
+          <EditCell label={t.actions.edit} onEdit={() => openEdit('factor', f)} />
+        </tr>
+      ))}
+    </CatalogTable>
+  );
+}
