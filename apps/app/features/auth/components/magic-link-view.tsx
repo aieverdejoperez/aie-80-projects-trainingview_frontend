@@ -12,7 +12,7 @@ import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { Inbox, KeyRound, Mail, ShieldCheck, Zap } from 'lucide-react';
 
-import { BrandLockup, Button, Input, Label, Text } from '@/shared/ui';
+import { BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
 
 import {
   buttonPrimaryClassName,
@@ -77,9 +77,11 @@ export function MagicLinkView(props: MagicLinkViewProps) {
           >
             <BrandLockup />
           </Link>
-          <span className="inline-flex w-fit items-center rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-1.5 font-[family-name:var(--font-display)] text-2xs font-bold uppercase tracking-[2px] text-[var(--color-surface)]">
+          {/* Badge con el MISMO estilo que el de login ("PERFORMANCE"): pill lima (Pill solid
+              primary), mismos colores; solo cambia el texto. */}
+          <Pill variant="solid" tone="primary" className="w-fit">
             {t.hero.badge}
-          </span>
+          </Pill>
         </div>
 
         {/* Display text */}
