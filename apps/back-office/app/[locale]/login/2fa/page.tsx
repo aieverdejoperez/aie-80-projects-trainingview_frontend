@@ -7,6 +7,7 @@ import {
   formatLockoutMessage,
 } from '@/features/admin/api/contracts/auth-admin.contract';
 import { isMockAdminApi } from '@/lib/admin/auth-mode';
+import { MOCK_TOTP_CODE } from '@/lib/admin/mock-fixtures';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
@@ -14,7 +15,7 @@ import { logError } from '@/lib/log-error';
 import { BrandLockup } from '@shared/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 // PAGE-R-admin.C002-2fa-verify — TOTP 6 dígitos · auto-advance · lockout 24h.
 // Step-up: ?stepUp=true viene de sesión global app principal sin re-pedir password.
@@ -52,6 +53,17 @@ export default function Admin2FAPage() {
     if (isMockApi) return;
     router.replace(ADMIN_ROUTES.login());
   }, [isMockApi, router]);
+
+  // DEV/MOCK (temporal): el código TOTP es fijo (123456). Se auto-rellena y auto-verifica
+  // para poder continuar sin teclear. TODO: quitar cuando el 2FA real esté cableado.
+  const autoSubmitted = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: auto-submit una sola vez (ref guard)
+  useEffect(() => {
+    if (!isMockApi || !challenge || autoSubmitted.current || state.kind !== 'idle') return;
+    autoSubmitted.current = true;
+    setCode(MOCK_TOTP_CODE);
+    void submitCode(MOCK_TOTP_CODE);
+  }, [isMockApi, challenge, state.kind]);
 
   useEffect(() => {
     if (state.kind !== 'locked') {
