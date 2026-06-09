@@ -215,10 +215,10 @@ function HeroMock() {
       </ul>
 
       <div className="mt-4 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] px-3 py-2.5">
-        <span className="text-[var(--color-primary-deep)]">
+        <span className="text-[color:var(--color-text-strong)]">
           <Icon name="bot" size={16} />
         </span>
-        <span className="text-xs font-semibold text-[var(--color-primary-deep)]">
+        <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
           SIKU AI optimizó tu semana
         </span>
       </div>

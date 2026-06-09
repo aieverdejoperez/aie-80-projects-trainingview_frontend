@@ -338,7 +338,7 @@ function MockSiku() {
       </MockWindow>
       {/* float-stat — esquina inferior derecha */}
       <FloatCard className="-bottom-6 -right-1">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[color:var(--color-primary-deep)]">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <Icon name="trending" size={18} />
         </span>
         <span className="flex flex-col">
@@ -465,7 +465,7 @@ function MockDashboard() {
       </MockWindow>
       {/* float-stat — esquina inferior izquierda */}
       <FloatCard className="-bottom-6 -left-1">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[color:var(--color-primary-deep)]">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <Icon name="trending" size={18} />
         </span>
         <span className="flex flex-col">
