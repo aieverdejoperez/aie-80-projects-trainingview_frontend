@@ -5,6 +5,7 @@ import { MOCK_ADMIN_PASSWORD, findMockAdmin } from '@/lib/admin/mock-fixtures';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { http, HttpResponse } from 'msw';
 import {
+  MOCK_AUDIT_LOG,
   MOCK_BREACHES,
   MOCK_DATA_PROCESSING,
   MOCK_DPA,
@@ -13,7 +14,6 @@ import {
   MOCK_RETENTION,
   MOCK_SECURITY_DASHBOARD,
   MOCK_SECURITY_EVENTS,
-  filterAuditLog,
 } from './audit-security-fixtures';
 import { MOCK_BILLING_ADMIN, MOCK_NOTIFICATIONS_ADMIN } from './comm-billing-fixtures';
 import { buildDisputeDetail, filterDisputes } from './disputes-fixtures';
@@ -653,29 +653,11 @@ export const adminAuthHandlers = [
   http.post(`${API}/backoffice/disputes/:id/approve`, () => HttpResponse.json({ ok: true })),
   http.post(`${API}/backoffice/disputes/:id/escalate`, () => HttpResponse.json({ ok: true })),
 
-  // ─── R025.C05 Audit log query (EJ-09) ─────────────────────────
-  http.get(`${API}/backoffice/audit-log/query`, ({ request }) => {
-    const url = new URL(request.url);
-    const cursor = url.searchParams.get('cursor');
-    const limit = Math.min(200, Number(url.searchParams.get('limit') ?? 100));
-    const filtered = filterAuditLog({
-      actorEmail: url.searchParams.get('actorEmail') ?? undefined,
-      action: url.searchParams.get('action') ?? undefined,
-      entityType: url.searchParams.get('entityType') ?? undefined,
-      severity: (url.searchParams.get('severity') as never) ?? undefined,
-      ipAddress: url.searchParams.get('ipAddress') ?? undefined,
-      dateFrom: url.searchParams.get('dateFrom') ?? undefined,
-      dateTo: url.searchParams.get('dateTo') ?? undefined,
-    });
-    const startIdx = cursor ? Number.parseInt(cursor, 10) : 0;
-    const items = filtered.slice(startIdx, startIdx + limit);
-    const nextCursor = startIdx + limit < filtered.length ? String(startIdx + limit) : null;
-    return HttpResponse.json({
-      items,
-      nextCursor,
-      totalCount: filtered.length,
-    });
-  }),
+  // ─── R025.C05 Audit log list (EJ-09 · shape REAL · array directo) ──────
+  // Path real BackofficeApi: GET /api/v1/backoffice/audits. Sin query params ni
+  // wrapper de paginación: devuelve el array completo de AuditLogView. El visor
+  // filtra/busca en cliente. Flip a real: `audits` en REAL_BACKOFFICE_MODULES.
+  http.get(`${API}/backoffice/audits`, () => HttpResponse.json(MOCK_AUDIT_LOG)),
 
   // ─── R025.C06 Security panel (EJ-09) · 6 sub-resources ────────
   http.get(`${API}/backoffice/security/dashboard`, () =>
