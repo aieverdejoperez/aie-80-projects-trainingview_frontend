@@ -53,15 +53,14 @@ ENV NEXT_PUBLIC_API_TRANSPORT=${NEXT_PUBLIC_API_TRANSPORT}
 ENV API_INTERNAL_ORIGIN=${API_INTERNAL_ORIGIN}
 ENV PORT=3100
 ENV HOSTNAME=0.0.0.0
-ENV PATH=/app/node_modules/.bin:$PATH
 
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 
-COPY --from=builder /app/node_modules /app/node_modules
-COPY --from=builder /app/apps/app/.next ./.next
+COPY --from=builder /app/apps/app/.next/standalone/apps/app ./
+COPY --from=builder /app/apps/app/.next/standalone/node_modules ./node_modules
 COPY --from=builder /app/apps/app/.next/static ./.next/static
 COPY --from=builder /app/apps/app/public ./public
 
 EXPOSE 3100
 USER nextjs
-CMD ["next", "start", "-p", "3100"]
+CMD ["node", "server.js"]
