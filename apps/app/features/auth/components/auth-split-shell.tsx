@@ -187,9 +187,15 @@ export function AuthSplitShell({
                     className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)]"
                     aria-hidden="true"
                   >
-                    <Check size={12} strokeWidth={3} className="text-[color:var(--color-text-strong)]" />
+                    <Check
+                      size={12}
+                      strokeWidth={3}
+                      className="text-[color:var(--color-text-strong)]"
+                    />
                   </span>
-                  <span className="text-base font-medium text-[var(--color-text-muted)]">{label}</span>
+                  <span className="text-base font-medium text-[var(--color-text-muted)]">
+                    {label}
+                  </span>
                 </li>
               ))}
             </ul>
