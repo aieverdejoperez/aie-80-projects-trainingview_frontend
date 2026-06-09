@@ -105,14 +105,15 @@ export function RegisterVerifyView(props: RegisterVerifyViewProps) {
         className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <div className="flex flex-col gap-[var(--space-hero-stack)]">
-          <BrandBadge tone="neutral" aria-label="TrainingView" />
-          <Pill variant="solid" tone="primary">
+        {/* Logo SIEMPRE visible (también en móvil), igual que login. */}
+        <BrandBadge tone="neutral" aria-label="TrainingView" />
+
+        {/* Pill + titular + accent + lead — SOLO desktop. En móvil se deja únicamente el
+            logo (el hero recarga demasiado en pantallas pequeñas), igual que login. */}
+        <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
+          <Pill variant="solid" tone="primary" className="self-start">
             Verificación
           </Pill>
-        </div>
-
-        <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
             <span className="block">Revisa</span>
             <span className="block">tu email.</span>
