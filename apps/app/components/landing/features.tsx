@@ -253,7 +253,7 @@ function MockCalendario() {
       {/* float-siku — esquina inferior izquierda */}
       <FloatCard className="-bottom-5 -left-1">
         <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[color:var(--color-on-primary)]">
-          <Icon name="zap" size={18} />
+          <Icon name="bot" size={18} />
         </span>
         <span className="flex flex-col gap-px">
           <span className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
@@ -294,7 +294,7 @@ function MockSiku() {
           {/* burbuja de mensaje (bubble) */}
           <div className="flex gap-3">
             <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[color:var(--color-on-primary)]">
-              <Icon name="zap" size={20} />
+              <Icon name="bot" size={20} />
             </span>
             <p className="flex-1 rounded-[var(--radius-lg)] rounded-tl-[2px] bg-[var(--color-surface-muted)] px-3.5 py-3 text-sm leading-[1.5] text-[color:var(--color-text)]">
               Tu fatiga está alta (TSB +18 bajando). Hoy mejor un rodaje suave en Z2 — ya ajusté tu
@@ -507,7 +507,7 @@ const ROWS: {
   {
     row: {
       eyebrow: 'Inteligencia · SIKU AI',
-      iconName: 'zap',
+      iconName: 'bot',
       title: 'Un copiloto que entrena contigo',
       body: 'SIKU lee tu sueño, tu carga y tu frecuencia cardíaca para recomendarte cada día qué hacer — y por qué. No es un dato más: es una decisión de entrenamiento.',
       bullets: [
