@@ -35,6 +35,9 @@ export function CatalogTable({
   onCreate,
   head,
   children,
+  searchValue,
+  onSearchChange,
+  searchPlaceholder,
 }: {
   t: SportsCatalogDict;
   count: number;
@@ -44,11 +47,35 @@ export function CatalogTable({
   onCreate: () => void;
   head: ReactNode;
   children: ReactNode;
+  /** Buscador (izquierda): filtra en cliente los resultados de la sección por nombre. */
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+  searchPlaceholder?: string;
 }) {
   const colSpan = 99;
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3">
+      {/* Cabecera: buscador a la IZQUIERDA · contador + botón "Nuevo" a la DERECHA. */}
+      <div className="flex flex-wrap items-center gap-3">
+        {onSearchChange ? (
+          <div className="relative w-full max-w-[300px] flex-1">
+            <span className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 text-[color:var(--color-text-faint)]">
+              <Icon name="search" size={14} strokeWidth={2} />
+            </span>
+            <input
+              type="search"
+              value={searchValue ?? ''}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={searchPlaceholder ?? t.search.placeholder}
+              aria-label={searchPlaceholder ?? t.search.placeholder}
+              className="h-9 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pr-3 pl-8 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)]"
+              data-component-id="CMP-SportsCatalog-Search"
+            />
+          </div>
+        ) : null}
+        <span className="ml-auto font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
+          {loading ? t.states.loading : t.states.entries(count)}
+        </span>
         <button
           type="button"
           onClick={onCreate}
@@ -59,9 +86,6 @@ export function CatalogTable({
           <Icon name="plus" size={13} strokeWidth={2.5} />
           {createLabel}
         </button>
-        <span className="ml-auto font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
-          {loading ? t.states.loading : t.states.entries(count)}
-        </span>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">

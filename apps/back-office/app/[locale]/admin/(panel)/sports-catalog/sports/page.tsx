@@ -1,6 +1,7 @@
 'use client';
 
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
+import { useState } from 'react';
 import { useCatalog } from '../_components/catalog-context';
 import { CatalogTable, EditCell, NameCell, Th } from '../_components/catalog-table';
 
@@ -11,10 +12,18 @@ export default function SportsTabPage() {
   const { sports, openCreate, openEdit } = useCatalog();
   const { rows, loading, error } = sports;
 
+  // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const filtered = q ? rows.filter((r) => r.name.toLowerCase().includes(q)) : rows;
+
   return (
     <CatalogTable
       t={t}
-      count={rows.length}
+      count={filtered.length}
+      searchValue={query}
+      onSearchChange={setQuery}
+      searchPlaceholder={t.search.placeholder}
       loading={loading}
       error={error}
       createLabel={t.create.sport}
@@ -26,7 +35,7 @@ export default function SportsTabPage() {
         </>
       }
     >
-      {rows.map((s) => (
+      {filtered.map((s) => (
         <tr key={s.id} className="border-t border-[color:var(--color-border-soft)]">
           <NameCell>{s.name}</NameCell>
           <EditCell label={t.actions.edit} onEdit={() => openEdit('sport', s)} />

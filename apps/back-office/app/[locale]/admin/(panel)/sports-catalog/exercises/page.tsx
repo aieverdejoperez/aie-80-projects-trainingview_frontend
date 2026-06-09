@@ -1,6 +1,7 @@
 'use client';
 
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
+import { useState } from 'react';
 import { useCatalog } from '../_components/catalog-context';
 import {
   CatalogTable,
@@ -18,10 +19,18 @@ export default function ExercisesTabPage() {
   const { exercises, sportNameById, openCreate, openEdit } = useCatalog();
   const { rows, loading, error } = exercises;
 
+  // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const filtered = q ? rows.filter((r) => r.name.toLowerCase().includes(q)) : rows;
+
   return (
     <CatalogTable
       t={t}
-      count={rows.length}
+      count={filtered.length}
+      searchValue={query}
+      onSearchChange={setQuery}
+      searchPlaceholder={t.search.placeholder}
       loading={loading}
       error={error}
       createLabel={t.create.exercise}
@@ -35,7 +44,7 @@ export default function ExercisesTabPage() {
         </>
       }
     >
-      {rows.map((e) => (
+      {filtered.map((e) => (
         <tr key={e.id} className="border-t border-[color:var(--color-border-soft)]">
           <NameCell>{e.name}</NameCell>
           <RelationCell>{sportNameById.get(e.sportId) ?? '—'}</RelationCell>

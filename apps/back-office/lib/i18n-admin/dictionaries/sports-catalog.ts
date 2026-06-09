@@ -41,6 +41,7 @@ export interface SportsCatalogDict {
     allSports: string;
     someSports: (n: number) => string;
   };
+  search: { placeholder: string };
 }
 
 export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
@@ -79,5 +80,6 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
       allSports: 'Todos los deportes',
       someSports: (n) => `${n} deportes`,
     },
+    search: { placeholder: 'Buscar…' },
   },
 };
