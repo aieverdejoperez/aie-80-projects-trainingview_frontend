@@ -206,6 +206,25 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
                   {t.request.submit}
                 </Button>
 
+                {/* Caja anti-enum (Figma C001, 14020:6231): escudo + aviso de seguridad sobre
+                    fondo lima-soft. Icono en onyx por doctrina (DESIGN.md §13: icono sobre
+                    primary-soft = --color-text-strong, no verde). */}
+                <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-4 py-3.5">
+                  <Icon
+                    name="shield"
+                    size={18}
+                    className="mt-px shrink-0 text-[color:var(--color-text-strong)]"
+                  />
+                  <div className="flex flex-col gap-px">
+                    <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-semibold text-[var(--color-text-strong)]">
+                      {t.request.security_title}
+                    </p>
+                    <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]">
+                      {t.request.security_body}
+                    </p>
+                  </div>
+                </div>
+
                 <Text
                   as="p"
                   className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"

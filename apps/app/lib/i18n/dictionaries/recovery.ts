@@ -20,6 +20,8 @@ export type RecoveryDict = {
     email_label: string;
     email_hint: string;
     submit: string;
+    security_title: string;
+    security_body: string;
     back_to_login: string;
     sent_title: string;
     sent_body: string;
@@ -67,6 +69,8 @@ const es: RecoveryDict = {
     email_label: 'Email',
     email_hint: 'Te enviaremos un enlace seguro para restablecer la contraseña.',
     submit: 'Enviar enlace de recuperación',
+    security_title: 'Por tu seguridad, no revelamos si el email existe',
+    security_body: 'Si está registrado, recibirás el enlace en segundos',
     back_to_login: '← Volver a iniciar sesión',
     sent_title: 'Revisa tu correo',
     sent_body:
@@ -111,6 +115,8 @@ const en: RecoveryDict = {
     email_label: 'Email',
     email_hint: 'We will send you a secure link to reset your password.',
     submit: 'Send recovery link',
+    security_title: "For your security, we don't reveal whether the email exists",
+    security_body: "If it's registered, you'll receive the link in seconds",
     back_to_login: '← Back to sign in',
     sent_title: 'Check your email',
     sent_body:
@@ -155,6 +161,8 @@ const ca: RecoveryDict = {
     email_label: 'Correu',
     email_hint: "T'enviarem un enllaç segur per restablir la contrasenya.",
     submit: 'Enviar enllaç de recuperació',
+    security_title: 'Per la teva seguretat, no revelem si el correu existeix',
+    security_body: "Si està registrat, rebràs l'enllaç en segons",
     back_to_login: '← Tornar a iniciar sessió',
     sent_title: 'Revisa el teu correu',
     sent_body:
@@ -201,6 +209,8 @@ const fr: RecoveryDict = {
     email_label: 'E-mail',
     email_hint: 'Nous vous enverrons un lien sécurisé pour réinitialiser votre mot de passe.',
     submit: 'Envoyer le lien de récupération',
+    security_title: "Pour ta sécurité, nous ne révélons pas si l'e-mail existe",
+    security_body: "S'il est enregistré, tu recevras le lien en quelques secondes",
     back_to_login: '← Retour à la connexion',
     sent_title: 'Vérifiez votre e-mail',
     sent_body:
@@ -247,6 +257,8 @@ const de: RecoveryDict = {
     email_label: 'E-Mail',
     email_hint: 'Wir senden dir einen sicheren Link, um dein Passwort zurückzusetzen.',
     submit: 'Wiederherstellungslink senden',
+    security_title: 'Zu deiner Sicherheit verraten wir nicht, ob die E-Mail existiert',
+    security_body: 'Falls sie registriert ist, erhältst du den Link in Sekunden',
     back_to_login: '← Zurück zur Anmeldung',
     sent_title: 'Prüfe deine E-Mail',
     sent_body:
@@ -291,6 +303,8 @@ const it: RecoveryDict = {
     email_label: 'Email',
     email_hint: 'Ti invieremo un link sicuro per reimpostare la password.',
     submit: 'Invia link di recupero',
+    security_title: "Per la tua sicurezza, non riveliamo se l'email esiste",
+    security_body: 'Se è registrata, riceverai il link in pochi secondi',
     back_to_login: '← Torna ad accedere',
     sent_title: 'Controlla la tua email',
     sent_body:
@@ -335,6 +349,8 @@ const pt: RecoveryDict = {
     email_label: 'E-mail',
     email_hint: 'Enviar-lhe-emos um link seguro para redefinir a palavra-passe.',
     submit: 'Enviar link de recuperação',
+    security_title: 'Para a tua segurança, não revelamos se o e-mail existe',
+    security_body: 'Se estiver registado, receberás o link em segundos',
     back_to_login: '← Voltar a iniciar sessão',
     sent_title: 'Verifique o seu e-mail',
     sent_body:
