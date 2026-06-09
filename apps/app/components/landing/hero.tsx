@@ -2,13 +2,17 @@ import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { Icon, type IconName, SectionShell, SportGlyph, type SportGlyphName } from '@/shared/ui';
 
-// CMP-R001.C001-LND-Hero — réplica fiel del Figma Hero (11118:175).
-// Figma: gap-40 px-48 py-76 · bg --color-bg.
-// Izq (Hero-Copy 11118:176, gap-26): H1 56px/-1.68px/leading-1.02 en 2 líneas + subhead 18px/leading-1.6
-//   + 2 CTAs (Empieza gratis / Ver demo →) px-24 py-15 + microcopy 13px + social-proof
-//   (3 avatares 34px + ★ 4,9 + atletas) + "Sincroniza con" + 4 chips integración.
-// Der (Hero-Mock 11119:175, w-500): WeekCard p-22 r-20 "Esta semana" · pill Semana 32 · strip LUN-DOM
-//   (VIE 16 activo lima) · 3 eventos (chip icono claro) + footer SIKU lima-soft.
+// CMP-R001.C001-LND-Hero — réplica fiel del Figma Hero (13960:8287).
+// Figma: gap-40 px-48 py-76 · bg --color-bg + Hero-BG decorativo (13960:8288): glow lima
+//   top-right (ellipse 620), glow suave bottom-left (520), grid de puntos bottom-left y
+//   línea-gráfico tenue cruzando a media altura. Reconstruido con tokens (radial-gradient
+//   sobre --color-primary + SVG), anclado a esquinas para sobrevivir al layout responsive.
+// Izq (Hero-Copy 13960:8341, gap-26): H1 56px/-1.68px/leading-1.02 en 2 líneas + subhead 18px
+//   + 2 CTAs (Empieza gratis / Ver demo →) + microcopy 13px + social-proof (3 avatares + ★ 4,9)
+//   + "Sincroniza con" + 4 chips integración.
+// Der (Hero-Mock 13960:8369, w-500): WeekCard p-22 r-20 "Esta semana" · pill Semana 32 · strip
+//   LUN-DOM (VIE 16 activo GRIS #f3f3f5 → surface-muted, NO lima — así está en este frame) ·
+//   3 eventos (sport-glyph) + footer SIKU (bot, primary-soft).
 
 const INTEGRATIONS: { label: string; icon: IconName }[] = [
   { label: 'Garmin', icon: 'device' },
@@ -25,17 +29,45 @@ export function Hero() {
       className="relative overflow-hidden bg-[var(--color-bg)]"
       innerClassName="lg:flex-row lg:items-center"
       data-component-id="CMP-R001.C001-LND-Hero"
-      data-figma-node="11118:175"
+      data-figma-node="13960:8287"
     >
+      <HeroBackdrop />
       <HeroCopy />
       <HeroMock />
     </SectionShell>
   );
 }
 
+// Hero-BG (Figma 13960:8288): decoración reconstruida con tokens y anclada a esquinas para
+// sobrevivir al layout responsive (el Figma es un lienzo fijo de 1280×739). Glows lima +
+// grid de puntos + línea-gráfico; aria-hidden y detrás del contenido (z-0).
+function HeroBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+      <div className="absolute -top-40 right-0 h-[620px] w-[620px] translate-x-1/4 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--color-primary)_32%,transparent)_0%,transparent_70%)] blur-[30px]" />
+      <div className="absolute -bottom-40 -left-40 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--color-primary)_12%,transparent)_0%,transparent_70%)] blur-[30px]" />
+      <div className="absolute bottom-16 left-6 hidden h-20 w-[360px] [background-image:radial-gradient(var(--color-border)_1.5px,transparent_1.5px)] [background-size:25px_25px] lg:block" />
+      <svg
+        className="absolute inset-x-0 top-1/2 hidden h-24 w-full -translate-y-1/2 text-[color-mix(in_oklch,var(--color-text-strong)_12%,transparent)] lg:block"
+        viewBox="0 0 1000 96"
+        fill="none"
+        preserveAspectRatio="none"
+      >
+        <polyline
+          points="0,66 100,58 200,70 300,48 400,60 500,40 600,52 700,38 800,50 900,32 1000,44"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  );
+}
+
 function HeroCopy() {
   return (
-    <div className="flex w-full max-w-[644px] flex-col gap-[26px] motion-safe:tv-hero-entrance">
+    <div className="relative z-[1] flex w-full max-w-[644px] flex-col gap-[26px] motion-safe:tv-hero-entrance">
       <h1 className="font-[family-name:var(--font-display)] text-4xl font-extrabold leading-[1.02] tracking-[-0.03em] text-[color:var(--color-text-strong)] sm:text-5xl lg:text-[56px] lg:tracking-[-1.68px]">
         Entrena con datos.
         <br />
@@ -138,7 +170,7 @@ const EVENTS: { glyph: SportGlyphName; title: string; detail: string; time: stri
 function HeroMock() {
   return (
     <div
-      className="w-full max-w-[500px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[22px] shadow-[var(--shadow-lg)] motion-safe:tv-hero-entrance"
+      className="relative z-[1] w-full max-w-[500px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[22px] shadow-[var(--shadow-lg)] motion-safe:tv-hero-entrance"
       aria-hidden="true"
     >
       <div className="flex items-center justify-between">
@@ -157,7 +189,7 @@ function HeroMock() {
               {day.d}
             </span>
             {day.active ? (
-              <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[var(--color-primary)] font-[family-name:var(--font-display)] text-sm font-semibold text-[var(--color-on-primary)]">
+              <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[var(--color-surface-muted)] font-[family-name:var(--font-display)] text-sm font-semibold text-[color:var(--color-text-strong)]">
                 {day.n}
               </span>
             ) : (
@@ -195,7 +227,7 @@ function HeroMock() {
 
       <div className="mt-4 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] px-3 py-2.5">
         <span className="text-[var(--color-primary-deep)]">
-          <Icon name="zap" size={16} />
+          <Icon name="bot" size={16} />
         </span>
         <span className="text-xs font-semibold text-[var(--color-primary-deep)]">
           SIKU AI optimizó tu semana
