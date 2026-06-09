@@ -374,6 +374,7 @@ export const routesConfig = {
     github: 'https://github.com/TrainingView',
     twitter: 'https://twitter.com/trainingview',
     linkedin: 'https://www.linkedin.com/company/trainingview',
+    aieVerdejo: 'https://www.aieverdejoperez.com',
   },
 } as const satisfies RoutesConfig;
 

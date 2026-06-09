@@ -1,6 +1,7 @@
 import { Link } from '@/lib/i18n/link';
 import { EXTERNAL, ROUTES } from '@/lib/routes/gen';
 import { BrandLockup } from '@/shared/ui';
+import { FooterLocaleSwitch } from './footer-locale-switch';
 
 // CMP-R001.C001-LND-Footer — réplica fiel del Figma 11148:298 (Footer).
 // bg-[var(--color-bg)] (CLARO #fafaf9) · border-t · gap-32 · pt-48 pb-36 px-48 (responsive).
@@ -108,8 +109,18 @@ export function Footer() {
       <div className="h-px w-full max-w-[1184px] bg-[var(--color-border)]" />
 
       <div className="flex w-full max-w-[1184px] flex-col items-start justify-between gap-3 text-xs sm:flex-row sm:items-center sm:gap-0">
-        <p className="text-[var(--color-text-muted)]">© 2026 TrainingView · VERDEJO PEREZ AIE</p>
-        <p className="text-[var(--color-text-muted)]">ES | EN | CA</p>
+        <p className="text-[var(--color-text-muted)]">
+          © 2026 TrainingView · Un producto de{' '}
+          <a
+            href={EXTERNAL.aieVerdejo}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[var(--color-text-muted)] underline-offset-2 transition-colors duration-150 ease-out hover:text-[var(--color-primary-deep)] hover:underline focus-visible:underline focus-visible:outline-none"
+          >
+            VERDEJO PEREZ AIE
+          </a>
+        </p>
+        <FooterLocaleSwitch />
       </div>
     </footer>
   );

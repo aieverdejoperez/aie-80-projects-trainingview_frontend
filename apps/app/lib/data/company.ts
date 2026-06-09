@@ -16,10 +16,10 @@ export const TEAM: TeamMember[] = [
     bio: 'Sport scientist · Tech entrepreneur. 12 años en el sector deportivo profesional.',
   },
   {
-    initials: 'CL',
-    name: 'Co-Lead Tech',
+    initials: 'CS',
+    name: 'Carles Siles',
     role: 'CTO',
-    bio: 'Arquitectura backend y SIKU AI. Antes en proyectos LLM aplicados.',
+    bio: '15 años en proyectos digitales y gestión de proyectos AI.',
   },
   {
     initials: 'MD',
