@@ -1,6 +1,6 @@
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { Icon, type IconName, SectionShell } from '@/shared/ui';
+import { Icon, type IconName, SectionShell, SportGlyph, type SportGlyphName } from '@/shared/ui';
 
 // CMP-R001.C001-LND-Hero — réplica fiel del Figma Hero (11118:175).
 // Figma: gap-40 px-48 py-76 · bg --color-bg.
@@ -127,10 +127,12 @@ const WEEK_DAYS = [
   { d: 'DOM', n: '18' },
 ];
 
-const EVENTS: { icon: IconName; title: string; detail: string; time: string }[] = [
-  { icon: 'monitor', title: 'Natación', detail: '1.500 m · técnica', time: '07:00' },
-  { icon: 'session', title: 'Fuerza', detail: '5 series · 45 min', time: '18:00' },
-  { icon: 'route', title: 'Tirada larga', detail: '18 km · Z2', time: '09:00' },
+// Eventos del WeekCard: el Figma usa CMP-ICON-Sports (pictogramas de disciplina),
+// no iconos genéricos. Natación→swimming, Fuerza→strength, Tirada larga→running.
+const EVENTS: { glyph: SportGlyphName; title: string; detail: string; time: string }[] = [
+  { glyph: 'swimming', title: 'Natación', detail: '1.500 m · técnica', time: '07:00' },
+  { glyph: 'strength', title: 'Fuerza', detail: '5 series · 45 min', time: '18:00' },
+  { glyph: 'running', title: 'Tirada larga', detail: '18 km · Z2', time: '09:00' },
 ];
 
 function HeroMock() {
@@ -176,7 +178,7 @@ function HeroMock() {
             className="flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] py-[9px] pl-2.5 pr-3.5"
           >
             <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] text-[color:var(--color-text-strong)]">
-              <Icon name={ev.icon} size={20} />
+              <SportGlyph name={ev.glyph} size={20} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-px">
               <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">

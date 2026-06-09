@@ -65,8 +65,10 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 function FeatureCopy({ row }: { row: FeatureRow }) {
   return (
     <div className="flex w-full max-w-[532px] flex-col items-start gap-[18px]">
+      {/* Figma 13960:8500: badge gris neutro (#f3f3f5 → --color-surface-muted) con icono
+          onyx (--color-text-strong). NO lima/oliva — esos iconos van en gris, no amarillo. */}
       <span
-        className="flex h-[60px] w-[60px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary-soft)] text-[color:var(--color-primary-deep)]"
+        className="flex h-[60px] w-[60px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
         aria-hidden="true"
       >
         <Icon name={row.iconName} size={28} />
