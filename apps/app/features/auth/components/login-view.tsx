@@ -131,7 +131,10 @@ export function LoginView(props: LoginViewProps) {
           <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
             <span className="block text-[color:var(--color-text-strong)]">Supera</span>
             <span className="block">tus</span>
-            <span className="block">límites.</span>
+            {/* El punto en verde lima (--color-primary), como el botón/logo. */}
+            <span className="block">
+              límites<span className="text-[color:var(--color-primary)]">.</span>
+            </span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
         </div>
