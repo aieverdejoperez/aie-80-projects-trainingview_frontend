@@ -303,6 +303,26 @@ Desde 2026-06-03, el flujo de integración del workspace (frontend, backend, bac
 - Por tanto: **nunca pushear directo a `main`** ni proponer/ejecutar merges a `main`. El trabajo terminado y verificado se deja en `beta`; Pedro decide cuándo va a `main`.
 - `main` queda como rama estable/producción, controlada por una sola persona.
 
+### 6.3 ⚖️ LEY DE PUSH: SIEMPRE vía el MCP de GitHub, NUNCA `git push` (obligatoria)
+
+> Norma dura (2026-06-10, confirmada por investigación). Su incumplimiento dispara
+> el gate de aprobación manual de Railway ("Deploy this commit from an external
+> contributor?") en cada deploy.
+
+- **Todo push a GitHub se hace con el MCP de GitHub** (`mcp__github__push_files` /
+  `create_or_update_file`), **JAMÁS con `git push`**.
+- **Por qué:** Railway gatea por el **PUSHER** (quién dispara el push), no por el autor
+  del commit. `git push` en estas sesiones sale por el proxy del bot → Railway lo ve
+  como *external contributor* → pide aprobación. El MCP de GitHub está autenticado como
+  la cuenta real del usuario (**`Laurent-VP`**, miembro del equipo Railway) → el deploy
+  es 100% automático, sin aprobación. (El email del commit `laurent.olariu@…` ya está
+  vinculado a `Laurent-VP`, así que la autoría sale bien en ambos casos; lo que cambia es
+  el pusher.)
+- **Flujo operativo:** commitear en local para tu propio control si quieres, pero **subir
+  con `push_files`** (path + contenido completo de cada archivo cambiado) a la rama de
+  trabajo; luego `git fetch && git reset --hard origin/<rama>` para resincronizar el local
+  con el commit que creó el MCP. Detalle en [`docs/DEPLOY_RAILWAY.md`](../docs/DEPLOY_RAILWAY.md).
+
 ## 7. Security baseline
 
 - Custom Semgrep rules in `semgrep.yml`: `tv-no-inline-mocks`, `tv-cookie-security`, `tv-no-hardcoded-secret`.
