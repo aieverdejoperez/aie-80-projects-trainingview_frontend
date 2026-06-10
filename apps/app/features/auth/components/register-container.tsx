@@ -165,14 +165,18 @@ export function RegisterContainer() {
     router.push(`${ROUTES.auth.signUp.verify()}?email=${encodeURIComponent(email)}`);
   }
 
+  const ssoCancelledRef = useRef(false);
+
   async function handleSso(provider: AuthSsoProvider) {
     setSsoLoading(provider);
+    ssoCancelledRef.current = false;
     try {
       const { redirect_url } = await ssoStartRequest({
         provider,
         intent: 'register',
         initial_intent: intent,
       });
+      if (ssoCancelledRef.current) return; // el usuario pulsó Cancelar mientras tanto
       window.location.href = redirect_url;
     } catch (error) {
       const apiError = await normalizeApiError(error);
@@ -180,6 +184,11 @@ export function RegisterContainer() {
       setErrorMessage(apiError.message || t.step1.error_generic_body);
       setSsoLoading(null);
     }
+  }
+
+  function handleSsoCancel() {
+    ssoCancelledRef.current = true;
+    setSsoLoading(null);
   }
 
   const texts: RegisterTexts = {
@@ -251,7 +260,7 @@ export function RegisterContainer() {
   // "Conectando con {provider}" (Figma 9397:42); si el start falla, handleSso
   // resetea ssoLoading y se vuelve al form con el error visible.
   if (ssoLoading) {
-    return <SsoRedirectView provider={ssoLoading} />;
+    return <SsoRedirectView provider={ssoLoading} onCancel={handleSsoCancel} />;
   }
 
   return (
