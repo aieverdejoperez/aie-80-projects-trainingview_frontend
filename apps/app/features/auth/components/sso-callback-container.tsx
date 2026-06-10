@@ -3,11 +3,13 @@
 import { ROUTES } from '@/lib/routes/gen';
 // SsoCallbackContainer — wiring de /login/sso (callback exchange).
 //
-// State machine 4 fases: verifying → logged_in_redirect / no_account / error.
-// Envuelve el view con AuthSplitShell legacy (pendiente TV-552). En éxito hace
-// login store + push según requires_2fa.
+// State machine: verifying → logged_in_redirect / no_account / email_conflict /
+// linked_success / error{cancelled|denied|generic}. El raw `result` se mantiene
+// separado de los handlers (onLink/onRetry), que se inyectan al construir la
+// `SsoCallbackPhase` en render. En éxito hace login store + push según 2FA.
 //
-// TV-174 — Fase 2A migración UI auth.
+// TV-174 — Fase 2A migración UI auth. Estados de resultado fieles a Figma
+// (sección OAuth 9388:2) — 2026-06-10.
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -17,14 +19,31 @@ import {
   type AuthSsoCallbackResponse,
   type AuthSsoProvider,
   ssoCallbackRequest,
+  ssoLinkRequest,
+  ssoStartRequest,
 } from '@/features/auth/api/contracts';
 import { useAuthStore } from '@/lib/auth/store';
 import { AUTH_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/auth';
 import { useDict } from '@/lib/i18n/provider';
 
-import { type SsoCallbackPhase, type SsoCallbackTexts, SsoCallbackView } from './sso-callback-view';
+import {
+  type SsoCallbackPhase,
+  type SsoCallbackProviderProfile,
+  type SsoCallbackTexts,
+  SsoCallbackView,
+  type SsoErrorVariant,
+} from './sso-callback-view';
 
 type CallbackError = Extract<AuthSsoCallbackResponse, { status: 'error' }>;
+
+// Outcome puro del exchange — sin handlers (se inyectan en render).
+type CallbackResult =
+  | { kind: 'verifying' }
+  | { kind: 'logged_in_redirect' }
+  | { kind: 'no_account'; profile: SsoCallbackProviderProfile; registerHref: string }
+  | { kind: 'email_conflict'; profile: SsoCallbackProviderProfile; linkToken: string }
+  | { kind: 'linked_success' }
+  | { kind: 'error'; variant: SsoErrorVariant; reasonText: string };
 
 const PROVIDER_NAMES: Record<AuthSsoProvider, string> = {
   google: 'Google',
@@ -38,6 +57,18 @@ const ERROR_REASON_KEY_MAP: Record<CallbackError['reason'], string> = {
   state_mismatch: 'error_state_mismatch',
   token_expired: 'error_token_expired',
   provider_unavailable: 'error_provider_unavailable',
+  access_cancelled: 'error_access_cancelled',
+  permissions_denied: 'error_permissions_denied',
+};
+
+// Motivo del backend → variante visual del estado de error (Figma 9397:164/209).
+const ERROR_VARIANT_MAP: Record<CallbackError['reason'], SsoErrorVariant> = {
+  access_cancelled: 'cancelled',
+  permissions_denied: 'denied',
+  oauth_failed: 'generic',
+  state_mismatch: 'generic',
+  token_expired: 'generic',
+  provider_unavailable: 'generic',
 };
 
 const MIN_VERIFY_DELAY_MS = 1100;
@@ -51,8 +82,10 @@ export function SsoCallbackContainer() {
   const provider = (searchParams.get('provider') as AuthSsoProvider | null) ?? null;
   const code = searchParams.get('code');
   const state = searchParams.get('state');
+  const providerName = provider ? PROVIDER_NAMES[provider] : '—';
 
-  const [phase, setPhase] = useState<SsoCallbackPhase>({ kind: 'verifying' });
+  const [result, setResult] = useState<CallbackResult>({ kind: 'verifying' });
+  const [linking, setLinking] = useState(false);
   const callbackFiredRef = useRef(false);
 
   useEffect(() => {
@@ -60,11 +93,15 @@ export function SsoCallbackContainer() {
     callbackFiredRef.current = true;
 
     if (!provider || !code || !state) {
-      setPhase({ kind: 'error', reasonText: errorReasonText(t, 'oauth_failed', '—') });
+      setResult({
+        kind: 'error',
+        variant: 'generic',
+        reasonText: errorReasonText(t, 'oauth_failed', '—'),
+      });
       return;
     }
 
-    const providerName = PROVIDER_NAMES[provider];
+    const name = PROVIDER_NAMES[provider];
     const startTime = Date.now();
 
     ssoCallbackRequest({ provider, code, state, intent: 'login' })
@@ -73,10 +110,8 @@ export function SsoCallbackContainer() {
         setTimeout(() => {
           if (response.status === 'logged_in') {
             if (response.requires_2fa) {
-              // H4 (TV-673): NUNCA pasar el access token por la URL (replay / account
-              // takeover / fuga en logs/Referer/history). Tampoco hacemos login() aún: con
-              // 2FA pendiente la sesión no está completa. Se usa el challenge_token dedicado
-              // que expone el backend (TV-679); mientras no llegue, se redirige sin token.
+              // H4 (TV-673): NUNCA pasar el access token por la URL. Con 2FA pendiente
+              // la sesión no está completa; se usa el challenge_token dedicado (TV-679).
               const challengeToken = response.challenge_token ?? '';
               const params = new URLSearchParams(
                 challengeToken ? { challenge: challengeToken } : {},
@@ -87,7 +122,7 @@ export function SsoCallbackContainer() {
                 response.access_token ?? response.accessToken ?? response.token.access;
               const sessionId = response.session_id ?? response.sessionId ?? null;
               login(response.user.email, accessToken, sessionId);
-              setPhase({ kind: 'logged_in_redirect' });
+              setResult({ kind: 'logged_in_redirect' });
               router.push(ROUTES.app.home());
               router.refresh();
             }
@@ -98,7 +133,7 @@ export function SsoCallbackContainer() {
               code: code ?? '',
               state: state ?? '',
             });
-            setPhase({
+            setResult({
               kind: 'no_account',
               profile: {
                 provider: response.provider_profile.provider,
@@ -106,26 +141,74 @@ export function SsoCallbackContainer() {
               },
               registerHref: `${ROUTES.auth.signUp.sso()}?${registerParams.toString()}`,
             });
+          } else if (response.status === 'email_conflict') {
+            setResult({
+              kind: 'email_conflict',
+              profile: {
+                provider: response.provider_profile.provider,
+                email: response.provider_profile.email,
+              },
+              linkToken: response.link_token,
+            });
           } else if (response.status === 'error') {
-            setPhase({
+            setResult({
               kind: 'error',
-              reasonText: errorReasonText(t, response.reason, providerName),
+              variant: ERROR_VARIANT_MAP[response.reason],
+              reasonText: errorReasonText(t, response.reason, name),
             });
           } else {
-            // status === 'needs_completion' — fallback graceful (no debería pasar para intent=login)
-            setPhase({
+            // needs_completion — no debería pasar para intent=login; fallback graceful.
+            setResult({
               kind: 'error',
-              reasonText: errorReasonText(t, 'oauth_failed', providerName),
+              variant: 'generic',
+              reasonText: errorReasonText(t, 'oauth_failed', name),
             });
           }
         }, remaining);
       })
       .catch(() => {
-        setPhase({ kind: 'error', reasonText: errorReasonText(t, 'oauth_failed', providerName) });
+        setResult({
+          kind: 'error',
+          variant: 'generic',
+          reasonText: errorReasonText(t, 'oauth_failed', name),
+        });
       });
   }, [provider, code, state, login, router, t]);
 
-  const providerName = provider ? PROVIDER_NAMES[provider] : '—';
+  // Vincular el provider a la cuenta existente (Figma 9397:119 → 9397:249).
+  async function handleLink(linkToken: string) {
+    if (!provider) return;
+    setLinking(true);
+    try {
+      const res = await ssoLinkRequest({ provider, link_token: linkToken });
+      const accessToken = res.access_token ?? res.accessToken ?? res.token.access;
+      const sessionId = res.session_id ?? res.sessionId ?? null;
+      login(res.user.email, accessToken, sessionId);
+      setResult({ kind: 'linked_success' });
+    } catch {
+      setResult({
+        kind: 'error',
+        variant: 'generic',
+        reasonText: errorReasonText(t, 'oauth_failed', providerName),
+      });
+    } finally {
+      setLinking(false);
+    }
+  }
+
+  // Reintentar el acceso (botón rojo): re-inicia el flujo OAuth con el provider.
+  async function handleRetry() {
+    if (!provider) {
+      router.push(ROUTES.auth.login());
+      return;
+    }
+    try {
+      const { redirect_url } = await ssoStartRequest({ provider, intent: 'login' });
+      router.push(redirect_url);
+    } catch {
+      router.push(ROUTES.auth.login());
+    }
+  }
 
   const texts: SsoCallbackTexts = {
     verifyingTitle: t.sso.verifying_title,
@@ -140,8 +223,25 @@ export function SsoCallbackContainer() {
     backToLogin: t.sso.back_to_login,
   };
 
-  // El view renderiza su propio split-hero branding v2 (fiel a Figma 9397:82),
-  // por lo que ya NO se envuelve en el AuthSplitShell legacy (evita card-in-card).
+  // Mapea el outcome puro → fase del view inyectando los handlers.
+  const phase: SsoCallbackPhase =
+    result.kind === 'email_conflict'
+      ? {
+          kind: 'email_conflict',
+          profile: result.profile,
+          linking,
+          onLink: () => handleLink(result.linkToken),
+        }
+      : result.kind === 'error'
+        ? {
+            kind: 'error',
+            variant: result.variant,
+            reasonText: result.reasonText,
+            onRetry: handleRetry,
+          }
+        : result;
+
+  // El view renderiza su propio split-hero branding v2 (sin AuthSplitShell legacy).
   return <SsoCallbackView phase={phase} providerName={providerName} texts={texts} />;
 }
 

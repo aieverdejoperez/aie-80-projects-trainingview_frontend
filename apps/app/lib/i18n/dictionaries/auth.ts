@@ -73,6 +73,10 @@ export type AuthDict = {
     error_state_mismatch: string;
     error_token_expired: string;
     error_provider_unavailable: string;
+    /** Figma 9397:164 — cerró el popup del proveedor (recuperable). */
+    error_access_cancelled: string;
+    /** Figma 9397:209 — rechazó los permisos de nombre/email. */
+    error_permissions_denied: string;
     back_to_login: string;
   };
 };
@@ -145,6 +149,10 @@ const es: AuthDict = {
     error_state_mismatch: 'La sesión ha expirado por seguridad. Vuelve a intentarlo.',
     error_token_expired: 'El enlace de verificación ha caducado. Vuelve a intentarlo.',
     error_provider_unavailable: '{provider} no está disponible ahora. Prueba con otro método.',
+    error_access_cancelled:
+      'Cerraste la ventana de {provider} antes de terminar. No pasa nada, puedes intentarlo otra vez.',
+    error_permissions_denied:
+      'Para crear tu cuenta necesitamos tu nombre y tu email. Acéptalos en {provider} o entra con email.',
     back_to_login: 'Volver al inicio de sesión',
   },
 };
@@ -217,6 +225,10 @@ const en: AuthDict = {
     error_state_mismatch: 'The session expired for security. Please try again.',
     error_token_expired: 'The verification link expired. Please try again.',
     error_provider_unavailable: '{provider} is unavailable right now. Try another method.',
+    error_access_cancelled:
+      'You closed the {provider} window before finishing. No problem, you can try again.',
+    error_permissions_denied:
+      'To create your account we need your name and email. Accept them in {provider} or sign in with email.',
     back_to_login: 'Back to sign in',
   },
 };
@@ -289,6 +301,10 @@ const ca: AuthDict = {
     error_state_mismatch: 'La sessió ha caducat per seguretat. Torna-ho a provar.',
     error_token_expired: 'L’enllaç de verificació ha caducat. Torna-ho a provar.',
     error_provider_unavailable: '{provider} no està disponible ara. Prova un altre mètode.',
+    error_access_cancelled:
+      "Has tancat la finestra de {provider} abans d'acabar. No passa res, ho pots tornar a provar.",
+    error_permissions_denied:
+      "Per crear el teu compte necessitem el teu nom i el teu email. Accepta'ls a {provider} o entra amb email.",
     back_to_login: 'Tornar a l’inici de sessió',
   },
 };
@@ -361,6 +377,10 @@ const fr: AuthDict = {
     error_state_mismatch: 'La session a expiré pour des raisons de sécurité. Réessayez.',
     error_token_expired: 'Le lien de vérification a expiré. Réessayez.',
     error_provider_unavailable: '{provider} est indisponible. Essayez une autre méthode.',
+    error_access_cancelled:
+      'Vous avez fermé la fenêtre {provider} avant la fin. Pas de souci, réessayez.',
+    error_permissions_denied:
+      'Pour créer votre compte, nous avons besoin de votre nom et e-mail. Acceptez-les sur {provider} ou connectez-vous par e-mail.',
     back_to_login: 'Retour à la connexion',
   },
 };
@@ -433,6 +453,10 @@ const de: AuthDict = {
     error_state_mismatch: 'Die Sitzung ist aus Sicherheitsgründen abgelaufen. Erneut versuchen.',
     error_token_expired: 'Der Verifizierungslink ist abgelaufen. Erneut versuchen.',
     error_provider_unavailable: '{provider} ist nicht verfügbar. Andere Methode versuchen.',
+    error_access_cancelled:
+      'Du hast das {provider}-Fenster vor dem Ende geschlossen. Kein Problem, versuch es nochmal.',
+    error_permissions_denied:
+      'Für dein Konto brauchen wir deinen Namen und deine E-Mail. Akzeptiere sie bei {provider} oder melde dich per E-Mail an.',
     back_to_login: 'Zurück zur Anmeldung',
   },
 };
@@ -505,6 +529,10 @@ const it: AuthDict = {
     error_state_mismatch: 'La sessione è scaduta per sicurezza. Riprova.',
     error_token_expired: 'Il link di verifica è scaduto. Riprova.',
     error_provider_unavailable: '{provider} non è disponibile. Prova un altro metodo.',
+    error_access_cancelled:
+      'Hai chiuso la finestra di {provider} prima di finire. Nessun problema, puoi riprovare.',
+    error_permissions_denied:
+      'Per creare il tuo account servono nome ed email. Accettali su {provider} o accedi con email.',
     back_to_login: 'Torna all’accesso',
   },
 };
@@ -577,6 +605,10 @@ const pt: AuthDict = {
     error_state_mismatch: 'A sessão expirou por segurança. Tenta de novo.',
     error_token_expired: 'O link de verificação caducou. Tenta de novo.',
     error_provider_unavailable: '{provider} não está disponível. Tenta outro método.',
+    error_access_cancelled:
+      'Fechaste a janela do {provider} antes de terminar. Não faz mal, podes tentar outra vez.',
+    error_permissions_denied:
+      'Para criar a tua conta precisamos do teu nome e email. Aceita-os no {provider} ou entra com email.',
     back_to_login: 'Voltar ao início de sessão',
   },
 };

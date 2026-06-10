@@ -1,8 +1,8 @@
 // Tests del view puro sso-callback — sin MSW, sin red, sin providers. TV-174.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders, screen } from '@/tests/shared/render';
+import { fireEvent, renderWithProviders, screen } from '@/tests/shared/render';
 
 import {
   type SsoCallbackTexts,
@@ -69,19 +69,78 @@ describe('SsoCallbackView', () => {
     expect(screen.getByRole('link', { name: /Volver al inicio/i })).toBeInTheDocument();
   });
 
-  it('fase error muestra reasonText + back to login', () => {
+  it('fase error cancelled muestra titular rojo + reasonText + reintentar + back', () => {
+    const onRetry = vi.fn();
     renderWithProviders(
       <SsoCallbackView
         {...makeProps({
-          phase: { kind: 'error', reasonText: 'El proveedor no respondió a tiempo.' },
+          phase: {
+            kind: 'error',
+            variant: 'cancelled',
+            reasonText: 'Cerraste la ventana de Apple antes de terminar.',
+            onRetry,
+          },
           providerName: 'Apple',
         })}
       />,
     );
-    expect(screen.getByRole('heading', { name: /No hemos podido verificar/i })).toBeInTheDocument();
-    expect(screen.getByText('El proveedor no respondió a tiempo.')).toBeInTheDocument();
-    const back = screen.getByRole('link', { name: /Volver al login/i });
-    expect(back).toHaveAttribute('href', '/es/auth/login');
+    expect(screen.getByRole('heading', { name: /Cancelaste el acceso/i })).toBeInTheDocument();
+    expect(screen.getByText('Cerraste la ventana de Apple antes de terminar.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Reintentar con Apple/i }));
+    expect(onRetry).toHaveBeenCalledOnce();
+    expect(screen.getByRole('link', { name: /Volver al login/i })).toHaveAttribute(
+      'href',
+      '/es/auth/login',
+    );
+  });
+
+  it('fase error denied usa el titular de permisos', () => {
+    renderWithProviders(
+      <SsoCallbackView
+        {...makeProps({
+          phase: { kind: 'error', variant: 'denied', reasonText: 'Permisos rechazados.' },
+          providerName: 'Google',
+        })}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: /No diste los permisos/i })).toBeInTheDocument();
+  });
+
+  it('fase email_conflict ofrece vincular + entrar con email', () => {
+    const onLink = vi.fn();
+    renderWithProviders(
+      <SsoCallbackView
+        {...makeProps({
+          providerName: 'Google',
+          phase: {
+            kind: 'email_conflict',
+            profile: { provider: 'google', email: 'alex@gmail.com' },
+            linking: false,
+            onLink,
+          },
+        })}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: /Ese email ya tiene cuenta/i })).toBeInTheDocument();
+    expect(screen.getByText(/alex@gmail.com/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Vincular con mi cuenta/i }));
+    expect(onLink).toHaveBeenCalledOnce();
+    expect(
+      screen.getByRole('link', { name: /Mejor entro con email y contraseña/i }),
+    ).toHaveAttribute('href', '/es/auth/login');
+  });
+
+  it('fase linked_success muestra éxito + entrar al panel', () => {
+    renderWithProviders(
+      <SsoCallbackView
+        {...makeProps({ phase: { kind: 'linked_success' }, providerName: 'Google' })}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: /Conexión correcta/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Entrar a mi panel/i })).toHaveAttribute(
+      'href',
+      '/es/home',
+    );
   });
 
   it('interpola {provider} en multiples campos no_account', () => {

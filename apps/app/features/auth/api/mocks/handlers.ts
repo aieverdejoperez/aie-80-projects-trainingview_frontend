@@ -169,6 +169,27 @@ export const authHandlers = [
           provider_profile: profileFixture.provider_profile,
         });
       }
+      // Conflicto: el email del provider ya tiene cuenta con password → vincular
+      // (Figma 9397:119). Trigger dev: code que incluye 'conflict_'.
+      if (body.code.includes('conflict_')) {
+        const profileFixture = providerFixtures[body.provider];
+        return HttpResponse.json({
+          status: 'email_conflict',
+          provider_profile: profileFixture.provider_profile,
+          link_token: `mock_sso_link_token_${body.provider}_0123456789`,
+        });
+      }
+      // Acceso cancelado (Figma 9397:164) — cerró el popup, recuperable.
+      if (body.code.includes('cancelled_')) {
+        return HttpResponse.json({ status: 'error', reason: 'access_cancelled' }, { status: 200 });
+      }
+      // Permisos denegados (Figma 9397:209) — rechazó nombre/email.
+      if (body.code.includes('denied_')) {
+        return HttpResponse.json(
+          { status: 'error', reason: 'permissions_denied' },
+          { status: 200 },
+        );
+      }
       if (body.code.includes('2fa_')) {
         return HttpResponse.json({
           ...ssoLoginSuccess,
@@ -192,6 +213,17 @@ export const authHandlers = [
     }
 
     return HttpResponse.json(providerFixtures[body.provider]);
+  }),
+
+  // ─── API-POST-auth-sso-link ──────────────────────────────────────────
+  // Confirma la vinculación del provider a una cuenta existente (Figma 9397:119
+  // → 9397:249). Valida link_token y devuelve la sesión iniciada (logged_in).
+  http.post(`${API}/auth/sso/link`, async ({ request }) => {
+    const body = (await request.json()) as { provider?: string; link_token?: string };
+    if (!body?.provider || !body?.link_token || body.link_token.length < 10) {
+      return HttpResponse.json({ error: 'invalid_link_token' }, { status: 400 });
+    }
+    return HttpResponse.json(ssoLoginSuccess);
   }),
 
   // ─── API-POST-auth-sso-complete ──────────────────────────────────────

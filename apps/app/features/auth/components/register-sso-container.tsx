@@ -138,6 +138,11 @@ export function RegisterSsoContainer() {
               state_mismatch: 'error_state_mismatch',
               token_expired: 'error_token_expired',
               provider_unavailable: 'error_provider_unavailable',
+              // El flujo register-sso (alta vía SSO) muestra un error genérico; las
+              // variantes cancelado/denegado solo tienen pantalla propia en el callback
+              // de login (Figma 9397:164/209), así que aquí caen al mensaje genérico.
+              access_cancelled: 'error_oauth_failed',
+              permissions_denied: 'error_oauth_failed',
             };
             const reasonText = tInterpolate(t.sso[reasonKeyMap[response.reason]] as string, {
               provider: providerLabel(provider),

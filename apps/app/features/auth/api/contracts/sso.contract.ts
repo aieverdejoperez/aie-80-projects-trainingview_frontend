@@ -106,9 +106,27 @@ export const AuthSsoCallbackResponseSchema = z.discriminatedUnion('status', [
     signup_token: z.string().min(10),
     provider_profile: AuthSsoProviderProfileSchema,
   }),
+  // El email del provider ya existe con otro método (password) → ofrecer vincular
+  // (Figma 9397:119). NO es error destructivo: el usuario mantiene su cuenta.
+  z.object({
+    status: z.literal('email_conflict'),
+    provider_profile: AuthSsoProviderProfileSchema,
+    // Token de un solo uso para confirmar la vinculación (TTL corto). El FE lo
+    // reenvía a /auth/sso/link; nunca se expone por la URL.
+    link_token: z.string().min(10),
+  }),
   z.object({
     status: z.literal('error'),
-    reason: z.enum(['oauth_failed', 'state_mismatch', 'token_expired', 'provider_unavailable']),
+    // access_cancelled = cerró el popup del proveedor (Figma 9397:164, recuperable).
+    // permissions_denied = rechazó los scopes nombre/email (Figma 9397:209).
+    reason: z.enum([
+      'oauth_failed',
+      'state_mismatch',
+      'token_expired',
+      'provider_unavailable',
+      'access_cancelled',
+      'permissions_denied',
+    ]),
   }),
 ]);
 export type AuthSsoCallbackResponse = z.infer<typeof AuthSsoCallbackResponseSchema>;
@@ -168,6 +186,41 @@ export async function ssoCompleteRequest(
   try {
     const response = await apiClient.post('auth/sso/complete', { json: parsed }).json();
     return AuthSsoCompleteResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// POST /auth/sso/link (Figma 9397:119 → 9397:249)
+// El email del provider ya tenía cuenta (password): el usuario confirma vincular
+// el provider a esa cuenta. Backend valida link_token y devuelve sesión iniciada.
+// ═══════════════════════════════════════════════════════════════════════════
+
+export const AuthSsoLinkRequestSchema = z.object({
+  provider: AuthSsoProviderSchema,
+  link_token: z.string().min(10),
+});
+export type AuthSsoLinkRequest = z.infer<typeof AuthSsoLinkRequestSchema>;
+
+// Reusa la forma de sesión del callback (logged_in) — misma sesión, ya vinculada.
+export const AuthSsoLinkResponseSchema = z.object({
+  user: AuthCurrentUserResponseSchema,
+  token: AuthTokenSchema,
+  sessionId: z.string().uuid().optional(),
+  session_id: z.string().uuid().optional(),
+  accessToken: z.string().min(1).optional(),
+  access_token: z.string().min(1).optional(),
+  requires_2fa: z.boolean().default(false),
+  challenge_token: z.string().min(1).optional(),
+});
+export type AuthSsoLinkResponse = z.infer<typeof AuthSsoLinkResponseSchema>;
+
+export async function ssoLinkRequest(body: AuthSsoLinkRequest): Promise<AuthSsoLinkResponse> {
+  const parsed = AuthSsoLinkRequestSchema.parse(body);
+  try {
+    const response = await apiClient.post('auth/sso/link', { json: parsed }).json();
+    return AuthSsoLinkResponseSchema.parse(response);
   } catch (error) {
     throw await normalizeApiError(error);
   }
