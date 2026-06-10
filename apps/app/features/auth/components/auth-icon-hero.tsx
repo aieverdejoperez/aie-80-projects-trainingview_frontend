@@ -1,12 +1,21 @@
 'use client';
 
-// AuthIconHero — hero canónico "icon" del manual de marca (frames Figma 9690:678
-// magic-link, 9665:541 google, 9681:588 apple, 14237:7696 recovery, 14239:7820
-// 2FA, 14239:8160 códigos…). Estructura: logo arriba · badge con icono +
-// titular en 2 líneas (1ª lima, 2ª onyx) · caption con rayo abajo.
+// AuthIconHero — hero canónico ÚNICO, fiel al componente de Figma
+// `Component/Auth/HeroVisual` (14757:8814), usado por magic-link (9690:678),
+// google (9665:541), apple (9681:588), recovery (14237:7696), 2FA (14239:7820)
+// y códigos (14239:8160).
 //
-// Componente canónico ÚNICO para este arquetipo: las pantallas de auth que lo
-// usan NO replican el panel, lo consumen. View puro (regla B8).
+// Spec exacto del componente:
+//   - Panel 640px (50%), fondo claro, padding 48px, columna justify-between:
+//     [logo arriba] · [contenido central] · [caption rayo abajo].
+//   - Logo TrainingView arriba-izquierda: requisito de marca del producto
+//     (presente SIEMPRE en auth), aunque el componente Figma lo omita.
+//   - Contenido central CENTRADO: badge 128×128 rounded-24 (surface-muted) con
+//     icono 48px + titular 56px CENTRADO en 2 líneas (1ª lima, 2ª onyx).
+//   - Caption inferior: icono rayo 16px + texto 10px uppercase (faint).
+//
+// View puro (regla B8). Solo desktop (lg+): en móvil el panel del formulario
+// muestra su propio logo y el hero se oculta.
 
 import { Link } from '@/lib/i18n/link';
 import { type LucideIcon, ShieldCheck, Zap } from 'lucide-react';
@@ -15,7 +24,7 @@ import type { ReactNode } from 'react';
 import { BrandLockup, Text } from '@/shared/ui';
 
 export interface AuthIconHeroProps {
-  /** 1ª línea del titular (se pinta en lima). */
+  /** 1ª línea del titular (lima). */
   headlineA: string;
   /** 2ª línea del titular (onyx, normalmente acaba en "."). */
   headlineB: string;
@@ -23,7 +32,7 @@ export interface AuthIconHeroProps {
   icon?: LucideIcon;
   /** Caption inferior (default brand). */
   caption?: string;
-  /** Slot opcional para un icono custom (p.ej. logo de proveedor) en el badge. */
+  /** Slot opcional para un glyph custom en el badge (p.ej. logo de proveedor). */
   badge?: ReactNode;
 }
 
@@ -36,9 +45,10 @@ export function AuthIconHero({
 }: AuthIconHeroProps) {
   return (
     <aside
-      className="relative z-10 flex flex-col gap-[var(--space-hero-stack)] overflow-hidden bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--color-surface-inset)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
+      className="relative hidden flex-col justify-between overflow-hidden bg-[var(--color-surface-inset)] p-12 lg:flex"
       data-component-id="CMP-AUTH-v2-IconHero"
     >
+      {/* Logo TrainingView arriba-izquierda (presente SIEMPRE en auth). */}
       <Link
         href="/"
         aria-label="TrainingView, ir a inicio"
@@ -47,26 +57,27 @@ export function AuthIconHero({
         <BrandLockup />
       </Link>
 
-      {/* Badge icono + titular — solo desktop (móvil queda limpio con logo + form). */}
-      <div className="relative z-10 hidden flex-col items-start gap-[var(--space-hero-stack)] lg:flex">
+      {/* Contenido central — badge + titular, centrado vertical y horizontalmente. */}
+      <div className="flex flex-1 flex-col items-center justify-center">
         <span
-          className="flex h-16 w-16 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-surface-muted)]"
+          className="mb-10 flex size-32 items-center justify-center rounded-[24px] bg-[var(--color-surface-muted)]"
           aria-hidden="true"
         >
           {badge ?? (
-            <BadgeIcon className="h-7 w-7 text-[var(--color-text-strong)]" strokeWidth={2} />
+            <BadgeIcon className="size-12 text-[var(--color-text-strong)]" strokeWidth={2} />
           )}
         </span>
-        <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
+        <p className="max-w-[448px] text-center font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
           <span className="block text-[color:var(--color-primary)]">{headlineA}</span>
           <span className="block">{headlineB}</span>
         </p>
       </div>
 
-      <div className="relative z-10 hidden items-center gap-[var(--space-checkbox-row)] lg:flex">
+      {/* Caption inferior con rayo. */}
+      <div className="flex items-center gap-[var(--space-checkbox-row)]">
         <Zap
           aria-hidden="true"
-          className="h-[var(--size-icon-md)] w-[var(--size-icon-md)] text-[var(--color-text-faint)]"
+          className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)] text-[var(--color-text-faint)]"
           fill="currentColor"
         />
         <Text

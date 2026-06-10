@@ -227,11 +227,15 @@ docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 > lista existe porque su ausencia produjo un defecto que hubo que rehacer. NO se da por
 > terminado ningún apartado nuevo sin cumplir TODOS los puntos.
 
-1. **Figma PRIMERO, siempre.** Antes de construir (o juzgar) una pantalla, localizar el
-   frame real vía MCP de Figma (fileKey `YYxnM1ZL3VM9VXW3c0NPYj`, mapa de node-ids en
-   [`docs/FIGMA_MAP.md`](./docs/FIGMA_MAP.md)) y construir 1:1: layout, copy exacta e
-   **iconos exactos** (ej.: el error OAuth lleva triángulo `AlertTriangle`, no escudo).
-   Nunca inventar diseño "parecido" — el manual de marca es la fuente de verdad.
+1. **Figma PRIMERO, siempre — con SPEC EXACTO, no a ojo.** Antes de construir (o juzgar)
+   una pantalla, localizar el frame real vía MCP de Figma (fileKey
+   `YYxnM1ZL3VM9VXW3c0NPYj`, mapa en [`docs/FIGMA_MAP.md`](./docs/FIGMA_MAP.md)) y pedir
+   `get_design_context` del **componente/frame concreto** para leer **medidas, posición y
+   color en px reales** — NUNCA dimensionar "a ojo" desde un screenshot (error real:
+   badge a 64px cuando el componente `Component/Auth/HeroVisual` lo define a **128px**,
+   icono 48px, contenido **centrado** y **sin wordmark**). Construir 1:1: layout, copy,
+   **iconos exactos** (ej.: error OAuth = triángulo `AlertTriangle`, no escudo), tamaños,
+   alineación. El manual de marca es la fuente de verdad.
 2. **Componentes canónicos, nunca réplicas.** Consultar
    [`docs/CANONICAL_COMPONENTS.md`](./docs/CANONICAL_COMPONENTS.md) y reutilizar
    (`Pill`, `AccentLine`, `BrandLockup`, `Button`, `SocialButton`…). Prohibido replicar
@@ -251,9 +255,22 @@ docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
    al fallar es un bug, no un detalle.
 6. **i18n completo o nada.** Una clave nueva de diccionario se añade al interface + los
    **7 locales** (es/en/ca/fr/de/it/pt) en el mismo commit.
-7. **Verificación antes de afirmar "hecho":** `typecheck` + tests + `tokens:audit` +
-   `boundaries:audit` + biome en verde, **y** captura en navegador real (mock mode)
-   comparada contra el frame de Figma. Lo no verificado se reporta como no verificado.
+7. **Logo de marca SIEMPRE presente en auth.** El wordmark `BrandLockup` va arriba-
+   izquierda en TODA pantalla de auth (login, magic-link, recovery, 2FA, SSO, etc.),
+   aunque el componente Figma del hero lo omita: es requisito de producto. Quitarlo es
+   un error grave (lección 2026-06-10).
+8. **Renderizar en la RUTA real y revisar wrappers de página.** Los `*-view.tsx` de auth
+   son **split-screen full-bleed** (gestionan su propio `min-h-screen`). El `*-page.tsx`
+   debe renderizar el container **directo** (`return <XContainer />`), NUNCA envolverlo en
+   un wrapper centrado (`flex min-h-screen items-center justify-center px-4 py-12`) — eso
+   hace flotar la pantalla como una tarjeta rota (error real en magic-link/2FA/códigos).
+   Verificar siempre en la URL real, no solo el componente aislado.
+9. **Verificación antes de afirmar "hecho" — con DIFF CRÍTICO.** `typecheck` + tests +
+   `tokens:audit` + `boundaries:audit` + biome en verde, **y** captura en navegador real
+   (mock mode) que se **compara lado a lado con el frame de Figma** y se **muestra al
+   usuario en el chat**. PROHIBIDO decir "coincide/fiel" sin haber verificado de verdad
+   tamaño de badge/icono, alineación, presencia del logo y ausencia de wrappers/tarjetas
+   espurias. Lo no verificado se reporta como no verificado.
 
 ### 6.1 Convención de commits (obligatoria)
 
