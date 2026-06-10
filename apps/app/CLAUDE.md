@@ -220,6 +220,7 @@ docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 | `getAccessToken` is the only place that reads the token | Avoid scattering token access; refresh logic lives in `apiClient.afterResponse`. |
 | Type-check before pushing | `npm run typecheck` is part of CI and pre-push. |
 | Tests for contracts and utilities | E2E covers golden paths; unit covers parsing, transforms, and edge cases. |
+| **Doc funcional al día** — al cambiar una página/feature, actualizar su doc en [`docs/functional/<página>.md`](./docs/functional/) en el mismo cambio | La documentación funcional (TV-549) es la spec viva de qué hace cada apartado; si el código cambia y el doc no, deja de ser fuente de verdad. Cada doc cita sus archivos fuente en la cabecera: si tocas esos archivos, revisa el doc. Índice + regla en [`docs/functional/README.md`](./docs/functional/README.md). |
 
 ### 6.1 Convención de commits (obligatoria)
 

@@ -1,0 +1,60 @@
+# Documentación funcional — Temporadas (/es/app/planning/seasons)
+
+> Ticket: TV-641 · Padre: TV-549. **Mantener al día**: si cambian los archivos fuente de abajo, actualizar este doc.
+> Fuente (código):
+> - `features/planning/seasons/components/seasons-view.tsx` (visual puro)
+> - `features/planning/seasons/components/seasons-container.tsx` (wiring de datos)
+> - `features/planning/seasons/components/seasons-view-props.ts` (contrato visual)
+> - `features/planning/seasons/api/contracts/_shared.ts` (modelo jerárquico Planning→Macro→Meso→Micro→Día→Sesión)
+> - `features/planning/seasons/api/contracts/planning-detail.contract.ts` (GET/PATCH detalle)
+> - `features/planning/seasons/api/contracts/planning-list.contract.ts` · `planning-create.contract.ts` (schema-only)
+> - `features/planning/seasons/api/mocks/planning-detail.handlers.ts` · `planning-list.handlers.ts` (+ `fixtures/*.json`)
+> - `features/planning/seasons/api/queries/use-planning.ts` (hooks TanStack Query)
+> - `lib/data/planning-store.ts` (store zustand, localStorage `tv:planning:v1`) — fuente de verdad real de la edición
+> - `components/planning/*` (sub-componentes legacy: `season-roadmap`, `planning-editor`, `planning-chart-frame`, `reorderable-panel`)
+> - `app/(app)/planning/seasons/page.tsx` (ruta, dynamic import) · `lib/routes/config.ts` (`figmaFrame: PAGE-R013.C001-seasons`)
+
+## Funciones
+
+- **Selector de plannings** (`PlanningSelector`, popover custom): lista los plannings disponibles del usuario; el activo lleva check. Cada fila ofrece **renombrar inline** (icono lápiz → input editable con commit en Enter/blur, cancelación en Escape) y un botón de **configuración** (placeholder, sin acción aún). Sustituye al `Select` genérico para tener filas espaciadas y acciones por item.
+- **Crear macrociclo** (botón `+` primario): añade un nuevo macrociclo al planning activo (`onAddMacrocycle`).
+- **Selector de modo** (`Select`): `Competiciones y eventos` / `Solo entrenamientos` (`PlanningMode`).
+- **Selector de deporte** (`Select`): 8 deportes canónicos TV (Triatlón, Running, Ciclismo, Natación, Fuerza, Trail, Yoga, Escalada).
+- **Rango de fechas** (popover con `Calendar`): selección en dos pasos (primero inicio, luego fin; el fin no puede ser anterior al inicio). Botones Limpiar / Cerrar. Al completar, recalcula el árbol vía `onRangeChange(startISO, endISO)`.
+- **Árbol de periodización (paneles reordenables)** (`ReorderablePanelsStack`): tres paneles que el usuario reordena arrastrando desde el grip; el orden se persiste en `localStorage` (`tv-planning-panel-order`):
+  - **Línea temporal de la temporada** (`SeasonRoadmap`): roadmap Gantt de la jerarquía **Macrociclo → Mesociclo → Microciclo → Día → Sesión**.
+  - **Gráfica Volumen / Tiempo** (`PlanningChartFrame`).
+  - **Editor de periodización** (`PlanningEditor`): edición por columnas del árbol.
+- **Acciones de pie**: Configurar / Compartir / Exportar (placeholders), más el aviso "Los cambios se guardan automáticamente en este dispositivo." (refleja la persistencia en localStorage).
+- **Indicador de sincronización** (`SeasonsApiSyncHint`): estado del contrato `GET planning/:id` (`Sincronizando…` / `Contrato planning no disponible` / `Contrato planning OK` / `Sin planning activo`).
+
+## Propósito
+
+- Ser el **tablero de periodización deportiva** (visión R013): planificar la temporada completa siguiendo la jerarquía canónica **Planning → Macrociclo → Mesociclo → Microciclo → Día → Sesión** (modelo Bompa/Issurin para tipos de meso y orientación de micro).
+- Permitir definir cabecera de temporada (nombre, deporte, modo, rango de fechas) y construir/editar el árbol de ciclos con vista timeline + editor + gráfica.
+- Gestionar **varios plannings** por usuario, con renombrado inline y cambio del activo desde el selector.
+
+## Comportamiento esperado
+
+- El planning activo, los plannings disponibles y todos los setters (rename, sport, mode, rango, addMacrocycle) provienen del **store zustand** (`usePlanningStore`), persistido en `localStorage` (`tv:planning:v1`). El árbol editable **no** se sustituye por la respuesta del mock.
+- En paralelo, el container cablea `usePlanningDetailQuery(planning.id)` como **capa API-ready**: solo expone `apiSync`; su respuesta no muta el render (decisión honesta de migración para no perder el árbol editable).
+- `apiSync`: `idle` si no hay planning activo; `loading`/`error`/`ready` según el estado del fetch del contrato.
+- El modelo jerárquico (`_shared.ts`) es **strict** con casing **snake_case** (histórico R013, fijado en el fixture y consumido por el store): `Planning{ macrocycles[] }`, `Macrocycle{ mesocycles[] }`, `Mesocycle{ type, objectives[], microcycles[] }`, `Microcycle{ focus, days[] }`, `Day{ date, sessions[] }`, `Session{ name, type, duration_min, intensity, description }`.
+- Enums: `MesoType` (preparation_general, preparation_specific, pre_competition, competition, transition, recovery), `MicroFocus` (volume, intensity, recovery, capacity, base, taper), `Sport` (8), `PlanningMode` (competitions, training_only).
+- La pantalla se carga vía **dynamic import** (`next/dynamic`, con Spinner) porque el render rico (timeline + drag&drop + editor + gráfica) es pesado; el container es `'use client'`.
+
+## Conexiones
+
+- **`GET /planning/:id`** — detalle completo de la temporada (árbol entero). MOCK (frontend-first): AppApi no expone hoy planning-detalle (solo `activities/*` + visibility); el mock devuelve el fixture `planning-detail.json` (`sample-1`) inyectando el id solicitado. Hook: `usePlanningDetailQuery` (cableado como API-ready, no muta el render).
+- **`PATCH /planning/:id`** — guardar el árbol editado. Contrato + handler MOCK listos (echo del body + id + `updated_at` fresco); existe `useUpdatePlanningMutation` pero **el render sigue guardando en el store local**, no vía este endpoint.
+- **`GET /planning/list`** — lista resumida de plannings (cards). MOCK. **Schema-only**: `planning-list.contract.ts` exporta solo el schema, sin función tipada → no hay `usePlanningListQuery`; el selector se alimenta del store (`availablePlannings`). La lista incluye `sample-1`, coherente con el detalle.
+- **`POST /planning/create`** — alta de cabecera de planning. MOCK. **Schema-only** (sin función tipada → sin hook); el mock hace echo del body + id determinista (`planning_created_mock`) + `macrocycles:[]`.
+- **Store**: `lib/data/planning-store.ts` (zustand + localStorage) es la **fuente de verdad real** de la edición del árbol mientras el backend no implemente los endpoints de planning.
+
+## Estado actual
+
+- **View limpio (cumple B8)**: `seasons-view.tsx` no importa `api/`. Pero sus hijos (`SeasonRoadmap`, `PlanningEditor`, `PlanningChartFrame`, paneles reordenables) **todavía leen el store/localStorage internamente** — su conversión a props es la siguiente capa del split.
+- **Sin marcador `// figma-frame:`** en el view: el legacy (`CMP-R013-PlanningSchedulePage`) no llevaba `data-figma-frame`, solo `data-page-id="PAGE-R013-Seasons"`; se conserva el `data-page-id`.
+- **Edición vive en el store local**, no en el backend: el contrato `planning/:id` es frontend-first y el swap store→contrato queda como **finding** (requiere que el backend, Pedro, implemente GET/PATCH `planning/:id` contra el shape del contrato sin perder el árbol editable).
+- **List/create son schema-only**: faltan las funciones tipadas (`getPlanningList`/`createPlanning`) para poder cablear hooks; documentado en `use-planning.ts`.
+- Persistencia actual: **local al dispositivo** (localStorage), reflejado en el aviso de pie de la UI.
