@@ -75,6 +75,10 @@ export const Events = {
     props: { provider: ['google', 'apple', 'microsoft', 'facebook'] },
   },
   'auth.2fa.verify': { category: 'necessary', description: '2FA TOTP code verified.' },
+  'auth.2fa.paste_code': {
+    category: 'necessary',
+    description: '2FA code pasted from clipboard.',
+  },
   'auth.2fa.recovery': { category: 'necessary', description: '2FA recovery code used.' },
   'auth.password.change': { category: 'necessary', description: 'User changed their password.' },
   'auth.password.recovery': {
