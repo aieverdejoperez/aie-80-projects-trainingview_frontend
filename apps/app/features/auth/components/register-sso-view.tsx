@@ -19,6 +19,7 @@ import { cn } from '@/shared/utils/cn';
 
 import type { AuthInitialIntent, AuthSsoCallbackResponse, AuthSsoProvider } from '../api/contracts';
 import { type AppliedPromo, PromoToggle, type PromoToggleTexts } from './promo-toggle';
+import { SsoAppleRelayView } from './sso-apple-relay-view';
 
 type CallbackNeedsCompletion = Extract<AuthSsoCallbackResponse, { status: 'needs_completion' }>;
 
@@ -33,6 +34,8 @@ export type RegisterSsoFormApi = UseFormReturn<RegisterSsoFormValues>;
 
 export type RegisterSsoPhase =
   | { kind: 'verifying' }
+  // Apple private relay (Figma 9402:124) — paso previo al form, solo para Apple.
+  | { kind: 'apple_relay'; relayEmail: string }
   | { kind: 'completing'; data: CallbackNeedsCompletion }
   | { kind: 'logged_in_redirect' }
   | { kind: 'error'; reasonText: string };
@@ -77,6 +80,11 @@ export interface RegisterSsoViewProps {
   onIntentChange: (intent: AuthInitialIntent) => void;
   onPromoApply: (promo: AppliedPromo | null) => void;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  // Apple private relay (fase apple_relay) — toggle + continuar.
+  relayHideEmail: boolean;
+  relaySubmitting: boolean;
+  onRelayToggle: (next: boolean) => void;
+  onRelayContinue: () => void;
 }
 
 const INTENTS: ReadonlyArray<{
@@ -160,9 +168,26 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
     onIntentChange,
     onPromoApply,
     onSubmit,
+    relayHideEmail,
+    relaySubmitting,
+    onRelayToggle,
+    onRelayContinue,
   } = props;
 
   const providerName = providerLabel(provider);
+
+  // ─── Phase: APPLE PRIVATE RELAY (Figma 9402:124) ───
+  if (phase.kind === 'apple_relay') {
+    return (
+      <SsoAppleRelayView
+        relayEmail={phase.relayEmail}
+        hideEmail={relayHideEmail}
+        submitting={relaySubmitting}
+        onToggle={onRelayToggle}
+        onContinue={onRelayContinue}
+      />
+    );
+  }
 
   // ─── Phase: VERIFYING / LOGGED_IN_REDIRECT (spinner) ───
   if (phase.kind === 'verifying' || phase.kind === 'logged_in_redirect') {

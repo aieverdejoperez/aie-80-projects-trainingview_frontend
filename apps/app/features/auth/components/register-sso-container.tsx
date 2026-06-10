@@ -34,6 +34,7 @@ import {
 } from './register-sso-view';
 
 type CallbackError = Extract<AuthSsoCallbackResponse, { status: 'error' }>;
+type CallbackNeedsCompletion = Extract<AuthSsoCallbackResponse, { status: 'needs_completion' }>;
 
 const FormSchema = z.object({
   username: z.string().trim().min(3).max(40),
@@ -73,6 +74,10 @@ export function RegisterSsoContainer() {
   const [intent, setIntent] = useState<AuthInitialIntent>(initialIntentParam ?? 'athlete');
   const [appliedPromo, setLocalPromo] = useState<AppliedPromo | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Apple private relay: el toggle "Ocultar mi email" (ON por defecto = recomendado).
+  const [relayHideEmail, setRelayHideEmail] = useState(true);
+  // Data de needs_completion pendiente mientras se muestra el paso de Apple relay.
+  const pendingCompletionRef = useRef<CallbackNeedsCompletion | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const callbackFiredRef = useRef(false);
 
@@ -117,12 +122,19 @@ export function RegisterSsoContainer() {
         const remaining = Math.max(0, minDelay - elapsed);
         setTimeout(() => {
           if (response.status === 'needs_completion') {
-            setPhase({ kind: 'completing', data: response });
             const profile = response.provider_profile;
             if (profile.full_name) {
               setValue('username', toUsername(profile.full_name));
             } else {
               setValue('username', toUsername(profile.email.split('@')[0] ?? ''));
+            }
+            // Apple: paso previo de private relay (Figma 9402:124) antes del form.
+            // Para el resto de proveedores se va directo al form de completar.
+            if (provider === 'apple') {
+              pendingCompletionRef.current = response;
+              setPhase({ kind: 'apple_relay', relayEmail: profile.email });
+            } else {
+              setPhase({ kind: 'completing', data: response });
             }
           } else if (response.status === 'logged_in') {
             const accessToken =
@@ -167,6 +179,15 @@ export function RegisterSsoContainer() {
         });
       });
   }, [provider, code, state, initialIntentParam, setValue, login, router, t]);
+
+  // ─── Apple relay: continuar al form de completar registro ─────────────
+  function handleRelayContinue() {
+    const data = pendingCompletionRef.current;
+    if (!data) return;
+    // El toggle (relayHideEmail) es informativo: Apple ya decide qué email
+    // comparte; el registro continúa con el signup_token del callback.
+    setPhase({ kind: 'completing', data });
+  }
 
   // ─── Submit completion form ──────────────────────────────────────────
   async function handleCompletionSubmit(values: RegisterSsoFormValues) {
@@ -262,6 +283,10 @@ export function RegisterSsoContainer() {
       onIntentChange={setIntent}
       onPromoApply={setLocalPromo}
       onSubmit={submit}
+      relayHideEmail={relayHideEmail}
+      relaySubmitting={false}
+      onRelayToggle={setRelayHideEmail}
+      onRelayContinue={handleRelayContinue}
     />
   );
 }

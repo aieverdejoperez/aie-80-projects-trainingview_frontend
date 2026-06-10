@@ -22,7 +22,7 @@ import { Link } from '@/lib/i18n/link';
 import { AlertTriangle, ArrowRight, Check, Link2, Loader2, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { BrandLockup, Text } from '@/shared/ui';
+import { AccentLine, BrandLockup, Pill, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 import { buttonPrimaryClassName, buttonSecondaryClassName } from './auth-styles';
@@ -350,7 +350,7 @@ function SsoStateScreen({
   badge,
   children,
 }: SsoStateScreenProps) {
-  const accent = tone === 'danger' ? 'var(--color-danger)' : 'var(--color-primary)';
+  const isDanger = tone === 'danger';
   return (
     <div
       data-page-id={pageId}
@@ -370,27 +370,25 @@ function SsoStateScreen({
         </Link>
 
         <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
-          <span
-            className="inline-flex w-fit items-center self-start rounded-[var(--radius-pill)] px-[var(--space-input-px)] py-[var(--space-progress-hint)] font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)]"
-            style={
-              tone === 'danger'
-                ? { background: 'var(--color-danger-soft)', color: 'var(--color-danger)' }
-                : { background: 'var(--color-primary)', color: 'var(--color-on-primary)' }
-            }
-          >
+          <Pill variant="solid" tone={isDanger ? 'danger' : 'primary'} className="self-start">
             {eyebrow}
-          </span>
+          </Pill>
           <p className={displayHeroClassName}>
             <span className="block">{headlineLines[0]}</span>
             <span className="block">{headlineLines[1]}</span>
-            <span className="block" style={{ color: accent }}>
+            <span
+              className={cn(
+                'block',
+                isDanger ? 'text-[var(--color-danger)]' : 'text-[color:var(--color-primary)]',
+              )}
+            >
               {headlineLines[2]}
             </span>
           </p>
-          <span
-            className="block h-1 w-12 rounded-[var(--radius-pill)]"
-            style={{ background: accent }}
-            aria-hidden="true"
+          <AccentLine
+            orientation="horizontal"
+            size="md"
+            color={isDanger ? 'var(--color-danger)' : undefined}
           />
         </div>
 
@@ -474,18 +472,21 @@ function Callout({
   icon: ReactNode;
   children: ReactNode;
 }) {
-  const style =
-    tone === 'danger'
-      ? { background: 'var(--color-danger-soft)', borderColor: 'var(--color-danger)' }
-      : { background: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)' };
+  const isDanger = tone === 'danger';
   return (
     <div
-      className="flex w-full items-center gap-[var(--space-checkbox-row)] rounded-[var(--radius-lg)] border-[1.5px] px-[var(--space-input-px)] py-[var(--space-input-py)] text-left"
-      style={style}
+      className={cn(
+        'flex w-full items-center gap-[var(--space-checkbox-row)] rounded-[var(--radius-lg)] border-[1.5px] px-[var(--space-input-px)] py-[var(--space-input-py)] text-left',
+        isDanger
+          ? 'border-[var(--color-danger)] bg-[var(--color-danger-soft)]'
+          : 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]',
+      )}
     >
       <span
-        className="flex h-[var(--size-icon-md)] w-[var(--size-icon-md)] shrink-0 items-center justify-center"
-        style={{ color: tone === 'danger' ? 'var(--color-danger)' : 'var(--color-text-strong)' }}
+        className={cn(
+          'flex h-[var(--size-icon-md)] w-[var(--size-icon-md)] shrink-0 items-center justify-center',
+          isDanger ? 'text-[var(--color-danger)]' : 'text-[var(--color-text-strong)]',
+        )}
         aria-hidden="true"
       >
         {icon}
