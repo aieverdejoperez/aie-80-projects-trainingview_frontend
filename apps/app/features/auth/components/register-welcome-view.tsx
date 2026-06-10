@@ -1,243 +1,236 @@
 'use client';
 
-// MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
-// Consume var(--*). Mismo patron que login/register/recovery/2fa/sso/magic-link.
+// WIZARD POR FASES — Paso 2 "¿Cuál es tu enfoque?" (R002.C008). Fiel a Figma
+// 16249:16825. 2026-06-10.
 //
-// RegisterWelcomeView — visual puro del paso 3 del wizard registro
-// (personalizacion: athlete / pro / business). RN-A-000: solo persiste
-// users.initial_intent, no asigna role.
+// RegisterWelcomeView — pantalla full-width (NO split-hero) de elección de
+// perfil/intent: 3 cards (Deportista/Profesional/Empresa) + header de
+// navegación (logo + progreso 2/2 + Saltar) + footer (Atrás · autosave ·
+// Continuar). RN-A-000: solo persiste users.initial_intent, no asigna role.
 //
-// El view incluye su propio shell v2 (split-hero responsive). Container ya NO
-// debe envolver con AuthSplitShell. NO importa `api/` (regla B8).
+// Copy ES hardcodeada (exemplar two-fa-view). NO importa api/ (regla B8).
 
-import { ArrowRight, Briefcase, Building2, Info, Sparkles, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, Check, Dumbbell, Lock, Users } from 'lucide-react';
 
 import { Link } from '@/lib/i18n/link';
-// type-only import permitido por B8.
-import { AccentLine, BrandLockup, Pill, Text } from '@/shared/ui';
+import { BrandLockup, Button, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
-import type { AuthInitialIntent } from '../api/contracts';
 
-export interface RegisterWelcomeTexts {
-  title: string;
-  subtitle: string;
-  cardAthleteTitle: string;
-  cardAthleteBody: string;
-  cardProTitle: string;
-  cardProBody: string;
-  cardBusinessTitle: string;
-  cardBusinessBody: string;
-  intentExplanation: string;
-  rnNote: string;
-  submit: string;
-  submitLoading: string;
-  skip: string;
-}
+import type { AuthInitialIntent } from '../api/contracts';
+import { buttonPrimaryClassName, buttonSecondaryClassName } from './auth-styles';
 
 export interface RegisterWelcomeViewProps {
-  greeting: string | null;
   selected: AuthInitialIntent;
   submitting: boolean;
-  texts: RegisterWelcomeTexts;
   onSelect: (intent: AuthInitialIntent) => void;
   onContinue: () => void;
   onSkip: () => void;
+  onBack: () => void;
 }
 
 const CARDS: ReadonlyArray<{
   intent: AuthInitialIntent;
-  icon: typeof User;
-  titleKey: 'cardAthleteTitle' | 'cardProTitle' | 'cardBusinessTitle';
-  bodyKey: 'cardAthleteBody' | 'cardProBody' | 'cardBusinessBody';
+  icon: typeof Dumbbell;
+  title: string;
+  body: string;
+  tag: string;
 }> = [
-  { intent: 'athlete', icon: User, titleKey: 'cardAthleteTitle', bodyKey: 'cardAthleteBody' },
-  { intent: 'pro', icon: Briefcase, titleKey: 'cardProTitle', bodyKey: 'cardProBody' },
+  {
+    intent: 'athlete',
+    icon: Dumbbell,
+    title: 'Deportista',
+    body: 'Optimiza tu rendimiento personal con seguimiento biomecánico y métricas de potencia avanzada.',
+    tag: 'Personal · Pro · Elite',
+  },
+  {
+    intent: 'pro',
+    icon: Users,
+    title: 'Profesional',
+    body: 'Entrena y gestiona a tus atletas con planes, análisis y seguimiento profesional.',
+    tag: 'Coach · Entrenador · Fisio',
+  },
   {
     intent: 'business',
     icon: Building2,
-    titleKey: 'cardBusinessTitle',
-    bodyKey: 'cardBusinessBody',
+    title: 'Empresa',
+    body: 'Soluciones integrales para equipos. Dashboard de gestión grupal y análisis de salud organizacional.',
+    tag: 'Club · Gimnasio · Federación',
   },
 ];
 
-const buttonPrimaryClassName = [
-  'mt-1 inline-flex w-full items-center justify-center gap-2',
-  'h-auto',
-  'rounded-[var(--radius-pill)]',
-  'bg-[var(--color-primary)]',
-  'text-[var(--color-text-strong)]',
-  'px-[var(--space-button-px)] py-[var(--space-button-py)]',
-  'font-[family-name:var(--font-body)]',
-  'font-[number:var(--text-button-label-weight)]',
-  'text-[length:var(--text-button-label-size)]',
-  'uppercase tracking-wide',
-  'shadow-none',
-  'hover:bg-[var(--color-primary)] hover:opacity-95',
-  'disabled:opacity-50 disabled:cursor-not-allowed',
-].join(' ');
+const eyebrowClassName =
+  'font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]';
 
 export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
-  const { greeting, selected, submitting, texts, onSelect, onContinue, onSkip } = props;
-  const titleSuffix = greeting ? `, ${greeting}` : '';
+  const { selected, submitting, onSelect, onContinue, onSkip, onBack } = props;
 
   return (
     <div
       data-page-id="PAGE-R002.C008-register-welcome"
-      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+      className="flex min-h-screen flex-col bg-[var(--color-surface-muted)]"
     >
-      <aside
-        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
-        data-component-id="CMP-AUTH-v2-Hero"
+      {/* NAV HEADER — logo + progreso 2/2 + Saltar. */}
+      <header
+        className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-[var(--color-border-soft)] bg-[color-mix(in_oklch,var(--color-surface)_80%,transparent)] px-[var(--space-mobile-x)] backdrop-blur lg:px-[var(--space-hero-x)]"
+        data-component-id="CMP-R002.C008-AUTH-WelcomeNav"
       >
-        {/* Logo arriba, SOLO y como hijo directo del panel — markup idéntico a login. */}
         <Link
           href="/"
           aria-label="TrainingView, ir a inicio"
-          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />
         </Link>
 
-        {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + lead. */}
-        <div className="flex flex-col gap-[var(--space-hero-stack)]">
-          <Pill variant="solid" tone="primary" className="w-fit">
-            Bienvenida
-          </Pill>
-          <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">Bienvenido</span>
-            <span className="block">a tu</span>
-            <span className="block">comunidad.</span>
-          </p>
-          <AccentLine orientation="horizontal" size="md" />
-          <p className="max-w-[420px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] font-[number:var(--text-body-weight)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-            Personaliza tu experiencia. Podrás cambiar tu perfil más adelante desde ajustes.
-          </p>
-        </div>
-      </aside>
-
-      <section
-        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:p-[var(--space-hero-right)]"
-        data-component-id="CMP-AUTH-v2-FormPanel"
-      >
-        <div
-          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
-          data-component-id="CMP-R002.C008-AUTH-WelcomeCard"
-        >
-          <div className="flex flex-col items-center gap-[var(--space-title-gap)] text-center">
-            <span
-              className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-primary)]"
-              aria-hidden="true"
-            >
-              <Sparkles size={20} className="text-[var(--color-text-strong)]" aria-hidden="true" />
-            </span>
-            <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-              {texts.title.replace('!', `${titleSuffix}!`)}
-            </h1>
-            <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-              {texts.subtitle}
-            </p>
+        <div className="hidden items-center gap-[var(--space-checkbox-row)] sm:flex">
+          <div className="flex items-center gap-[var(--space-progress-hint)]" aria-hidden="true">
+            <span className="h-1 w-8 rounded-[var(--radius-pill)] bg-[var(--color-primary)]" />
+            <span className="h-1 w-8 rounded-[var(--radius-pill)] bg-[var(--color-primary)]" />
           </div>
-
-          <div
-            className="flex flex-col gap-[var(--space-checkbox-row)]"
-            data-component-id="CMP-R002.C008-AUTH-PersonaCards"
-          >
-            {CARDS.map((card) => {
-              const Icon = card.icon;
-              const active = selected === card.intent;
-              return (
-                <button
-                  key={card.intent}
-                  type="button"
-                  onClick={() => onSelect(card.intent)}
-                  aria-pressed={active}
-                  className={cn(
-                    'group relative flex items-start gap-3 rounded-[var(--radius-pill)] border p-4 text-left transition',
-                    'font-[family-name:var(--font-body)]',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
-                    active
-                      ? 'border-[var(--color-primary)] bg-[var(--color-surface-muted)]'
-                      : 'border-[var(--color-border-soft)] bg-[var(--color-surface)] hover:border-[var(--color-primary)] hover:bg-[var(--color-surface-muted)]',
-                  )}
-                  data-component-id={`CMP-R002.C008-AUTH-PersonaCard-${card.intent}`}
-                >
-                  <span
-                    className={cn(
-                      'flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-pill)] transition',
-                      active
-                        ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]'
-                        : 'bg-[var(--color-surface-muted)] text-[var(--color-text-muted)] group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-on-primary)]',
-                    )}
-                  >
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
-
-                  <span className="flex flex-1 flex-col gap-0.5">
-                    <span className="text-[length:var(--text-button-label-size)] font-[number:var(--text-button-label-weight)] text-[var(--color-text-strong)]">
-                      {texts[card.titleKey]}
-                    </span>
-                    <span className="text-[length:var(--text-body-hint-size)] leading-normal text-[var(--color-text-muted)]">
-                      {texts[card.bodyKey]}
-                    </span>
-                  </span>
-
-                  <ArrowRight
-                    size={16}
-                    className={cn(
-                      'mt-1 shrink-0 transition',
-                      active
-                        ? 'translate-x-0 text-[var(--color-text-strong)] opacity-100'
-                        : 'opacity-0 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-60',
-                    )}
-                    aria-hidden="true"
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          {/* RN-A-000 nota */}
-          <div className="flex items-start gap-[var(--space-checkbox-row)] rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)] px-[var(--space-input-px)] py-[var(--space-input-py)]">
-            <Info
-              size={14}
-              className="mt-0.5 shrink-0 text-[var(--color-text-muted)]"
-              aria-hidden="true"
-            />
-            <div className="flex flex-col gap-0.5 font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] leading-normal">
-              <span className="font-semibold text-[var(--color-text-strong)]">
-                {texts.intentExplanation}
-              </span>
-              <span className="text-[var(--color-text-muted)]">{texts.rnNote}</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onContinue}
-            disabled={submitting}
-            className={buttonPrimaryClassName}
-            data-component-id="CMP-R002.C008-AUTH-ContinueButton"
-          >
-            {submitting ? texts.submitLoading : texts.submit}
-            {!submitting && <ArrowRight size={16} aria-hidden="true" />}
-          </button>
-
-          <Text
-            as="p"
-            className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)]"
-          >
-            <button
-              type="button"
-              onClick={onSkip}
-              disabled={submitting}
-              className="text-[var(--color-text-muted)] underline-offset-4 hover:text-[var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed"
-              data-component-id="CMP-R002.C008-AUTH-SkipButton"
-            >
-              {texts.skip}
-            </button>
+          <Text as="span" className={eyebrowClassName}>
+            Paso 2 de 2
           </Text>
         </div>
-      </section>
+
+        <button
+          type="button"
+          onClick={onSkip}
+          disabled={submitting}
+          className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-60"
+          data-component-id="CMP-R002.C008-AUTH-SkipButton"
+        >
+          Saltar por ahora
+        </button>
+      </header>
+
+      {/* MAIN — heading + 3 cards centradas. */}
+      <main className="flex flex-1 flex-col items-center justify-center px-[var(--space-mobile-x)] py-[var(--space-hero-y)]">
+        <div className="mb-[var(--space-hero-y)] flex max-w-[768px] flex-col items-center gap-[var(--space-title-gap)] text-center">
+          <Text as="span" className={eyebrowClassName}>
+            Paso 2 de 2 • Perfil
+          </Text>
+          <h1 className="font-[family-name:var(--font-display)] text-[2.5rem] font-[number:var(--text-display-hero-weight)] leading-[1.05] tracking-[-0.02em] text-[var(--color-text-strong)] sm:text-[3rem] lg:text-[4rem]">
+            ¿Cuál es tu enfoque?
+          </h1>
+          <p className="max-w-[576px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
+            Selecciona el perfil que mejor describa tus necesidades actuales para que podamos
+            configurar tu dashboard.
+          </p>
+        </div>
+
+        <div
+          className="flex w-full max-w-[1120px] flex-col items-stretch justify-center gap-7 lg:flex-row"
+          data-component-id="CMP-R002.C008-AUTH-PathCards"
+        >
+          {CARDS.map((card) => {
+            const Icon = card.icon;
+            const active = selected === card.intent;
+            return (
+              <button
+                key={card.intent}
+                type="button"
+                onClick={() => onSelect(card.intent)}
+                aria-pressed={active}
+                className={cn(
+                  'group relative flex flex-1 flex-col items-center rounded-[2rem] p-10 text-center transition lg:max-w-[352px]',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
+                  active
+                    ? 'border-2 border-[var(--color-primary)] bg-[var(--color-primary-soft)] shadow-[var(--shadow-md)]'
+                    : 'border-2 border-transparent bg-[var(--color-surface)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)]',
+                )}
+                data-component-id={`CMP-R002.C008-AUTH-PathCard-${card.intent}`}
+              >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-[22px] top-[22px] flex size-[22px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)]"
+                  >
+                    <Check className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)] text-[var(--color-text-strong)]" />
+                  </span>
+                )}
+
+                <span
+                  className={cn(
+                    'mb-7 flex size-16 items-center justify-center rounded-[var(--radius-pill)] transition',
+                    active
+                      ? 'bg-[var(--color-primary)] text-[var(--color-text-strong)]'
+                      : 'bg-[var(--color-surface-muted)] text-[var(--color-text-muted)] group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-text-strong)]',
+                  )}
+                >
+                  <Icon className="h-7 w-7" aria-hidden="true" />
+                </span>
+
+                <span className="mb-[var(--space-title-gap)] font-[family-name:var(--font-body)] text-2xl font-semibold text-[var(--color-text-strong)]">
+                  {card.title}
+                </span>
+
+                <span className="mb-[var(--space-form-stack)] max-w-[280px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
+                  {card.body}
+                </span>
+
+                <span className="mt-auto font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]">
+                  {card.tag}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </main>
+
+      {/* FOOTER — Atrás · autosave · Continuar. */}
+      <footer
+        className="sticky bottom-0 z-20 flex flex-col items-center gap-[var(--space-checkbox-row)] border-t border-[var(--color-border-soft)] bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-input-py)] sm:flex-row sm:justify-between lg:px-[var(--space-hero-x)]"
+        data-component-id="CMP-R002.C008-AUTH-WelcomeFooter"
+      >
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onBack}
+          disabled={submitting}
+          className={cn(buttonSecondaryClassName, 'order-2 w-full sm:order-1 sm:w-auto')}
+          iconLeft={
+            <ArrowLeft
+              className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"
+              aria-hidden="true"
+            />
+          }
+          eventId="auth.register.intent_back"
+          data-component-id="CMP-R002.C008-AUTH-BackButton"
+        >
+          Atrás
+        </Button>
+
+        <div className="order-1 hidden items-center gap-[var(--space-progress-hint)] sm:order-2 sm:flex">
+          <Lock
+            className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)] text-[var(--color-text-faint)]"
+            aria-hidden="true"
+          />
+          <Text
+            as="span"
+            className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-faint)]"
+          >
+            Guardado automático · Cifrado
+          </Text>
+        </div>
+
+        <Button
+          type="button"
+          variant="primary"
+          onClick={onContinue}
+          loading={submitting}
+          className={cn(buttonPrimaryClassName, 'order-1 w-full sm:order-3 sm:w-auto')}
+          iconRight={
+            <ArrowRight
+              className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"
+              aria-hidden="true"
+            />
+          }
+          eventId="auth.register.intent_continue"
+          data-component-id="CMP-R002.C008-AUTH-ContinueButton"
+        >
+          Continuar
+        </Button>
+      </footer>
     </div>
   );
 }
