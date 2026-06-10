@@ -137,7 +137,7 @@ export function RegisterView(props: RegisterViewProps) {
   return (
     <div
       data-page-id="PAGE-R002.C006-register-account"
-      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
       {/* Foto de fondo — solo MÓVIL: backdrop superior anclado arriba. */}
       <Image
@@ -201,11 +201,11 @@ export function RegisterView(props: RegisterViewProps) {
 
       {/* FORM derecho — Paso 1 del wizard. */}
       <section
-        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-mobile-y)] lg:items-center lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
+        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-mobile-y)] lg:h-screen lg:items-center lg:overflow-y-auto lg:bg-[var(--color-surface)] lg:px-[var(--space-hero-right)] lg:py-6"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
+          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:my-auto lg:max-w-[var(--space-form-column-width)] lg:gap-4"
           data-component-id="CMP-R002.C006-AUTH-RegisterCard"
         >
           {/* PROGRESS HEADER — 2 barras + "PASO 1 DE 2". */}
@@ -286,7 +286,7 @@ export function RegisterView(props: RegisterViewProps) {
           <form
             onSubmit={onSubmit}
             noValidate
-            className="flex flex-col gap-[var(--space-form-stack)]"
+            className="flex flex-col gap-[var(--space-form-stack)] lg:gap-4"
             data-component-id="CMP-R002.C006-AUTH-RegisterForm"
             aria-busy={submitting || undefined}
           >

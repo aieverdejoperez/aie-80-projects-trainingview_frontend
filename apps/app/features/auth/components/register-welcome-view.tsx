@@ -104,8 +104,8 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
       </header>
 
       {/* MAIN — heading + 3 cards centradas. */}
-      <main className="flex flex-1 flex-col items-center justify-center px-[var(--space-mobile-x)] py-[var(--space-hero-y)]">
-        <div className="mb-[var(--space-hero-y)] flex max-w-[768px] flex-col items-center gap-[var(--space-title-gap)] text-center">
+      <main className="flex flex-1 flex-col items-center justify-center gap-8 px-[var(--space-mobile-x)] py-8">
+        <div className="flex max-w-[768px] flex-col items-center gap-[var(--space-title-gap)] text-center">
           <Text as="span" className={eyebrowClassName}>
             Paso 2 de 2 • Perfil
           </Text>
