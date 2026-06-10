@@ -221,6 +221,40 @@ docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 | Type-check before pushing | `npm run typecheck` is part of CI and pre-push. |
 | Tests for contracts and utilities | E2E covers golden paths; unit covers parsing, transforms, and edge cases. |
 
+### 6.0 Checklist obligatoria al generar un apartado/pantalla nuevo
+
+> Nacida de las correcciones reales del flujo auth/SSO (2026-06-10). Cada punto de esta
+> lista existe porque su ausencia produjo un defecto que hubo que rehacer. NO se da por
+> terminado ningún apartado nuevo sin cumplir TODOS los puntos.
+
+1. **Figma PRIMERO, siempre.** Antes de construir (o juzgar) una pantalla, localizar el
+   frame real vía MCP de Figma (fileKey `YYxnM1ZL3VM9VXW3c0NPYj`, mapa de node-ids en
+   [`docs/FIGMA_MAP.md`](./docs/FIGMA_MAP.md)) y construir 1:1: layout, copy exacta e
+   **iconos exactos** (ej.: el error OAuth lleva triángulo `AlertTriangle`, no escudo).
+   Nunca inventar diseño "parecido" — el manual de marca es la fuente de verdad.
+2. **Componentes canónicos, nunca réplicas.** Consultar
+   [`docs/CANONICAL_COMPONENTS.md`](./docs/CANONICAL_COMPONENTS.md) y reutilizar
+   (`Pill`, `AccentLine`, `BrandLockup`, `Button`, `SocialButton`…). Prohibido replicar
+   una primitiva con `<span>` + `style` inline: si la primitiva no cubre el caso
+   (tono, color), se amplía la primitiva, no se forkea.
+3. **Solo tokens `var(--*)` QUE EXISTEN.** Verificar con grep en `app/brand-tokens.css`
+   / `lib/theme/themes.ts` antes de usar un token (no inventar, ej. `--size-icon-lg`
+   no existe). Cero `style` inline para colores/espaciados; micro-interacciones
+   (hover/press) vía tokens `--motion-*`.
+4. **Endpoint nuevo = 4 piezas en el mismo cambio:** contrato Zod + handler MSW (con
+   triggers de error documentados) + fixture que refleja la respuesta REAL del contrato
+   + caso en el test de contrato golden-parse
+   (`features/<x>/api/contracts/*-mocks.contract.test.ts`). Un fixture desalineado del
+   schema desinforma al backend: el test de contrato lo bloquea en CI.
+5. **Cero fallos silenciosos.** Toda acción async disparada desde UI (click de botón,
+   submit) lleva `catch` con feedback visible y traducido. Un botón que no hace nada
+   al fallar es un bug, no un detalle.
+6. **i18n completo o nada.** Una clave nueva de diccionario se añade al interface + los
+   **7 locales** (es/en/ca/fr/de/it/pt) en el mismo commit.
+7. **Verificación antes de afirmar "hecho":** `typecheck` + tests + `tokens:audit` +
+   `boundaries:audit` + biome en verde, **y** captura en navegador real (mock mode)
+   comparada contra el frame de Figma. Lo no verificado se reporta como no verificado.
+
 ### 6.1 Convención de commits (obligatoria)
 
 Los commits se escriben **en español** y **explican lo hecho por puntos**, como un SDD engineer — no mensajes flojos de una línea. El subject sigue el formato del handbook (`tipo(scope): resumen`); el **body es obligatorio** y desglosa el cambio:
