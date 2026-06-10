@@ -1,0 +1,25 @@
+{
+  "plannings": [
+    {
+      "id": "sample-1",
+      "name": "Planning anual triatlón 2026",
+      "sport": "triathlon",
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31"
+    },
+    {
+      "id": "sample-2",
+      "name": "Maratón otoño 2026",
+      "sport": "running",
+      "start_date": "2026-05-01",
+      "end_date": "2026-10-18"
+    },
+    {
+      "id": "sample-3",
+      "name": "Bloque fuerza pretemporada",
+      "sport": "strength",
+      "start_date": "2026-09-01",
+      "end_date": "2026-11-30"
+    }
+  ]
+}

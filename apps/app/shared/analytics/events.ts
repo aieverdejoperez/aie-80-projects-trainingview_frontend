@@ -215,6 +215,14 @@ export const Events = {
     category: 'analytics',
     description: 'A session was dragged on the calendar.',
   },
+  'planning.calendar.select': {
+    category: 'analytics',
+    description: 'User switched the active calendar (multi-calendar).',
+  },
+  'planning.calendar.create': {
+    category: 'analytics',
+    description: 'User opened the create-session modal from the calendar.',
+  },
 
   // ── Social training ─────────────────────────────────────────────────
   'social.follow': { category: 'analytics', description: 'User followed another user.' },
