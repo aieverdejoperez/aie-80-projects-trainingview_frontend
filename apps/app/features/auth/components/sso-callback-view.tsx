@@ -19,7 +19,7 @@ import { ROUTES } from '@/lib/routes/gen';
 // dinámicos/traducibles (título, subtítulo, motivo de error) llegan por `texts`.
 
 import { Link } from '@/lib/i18n/link';
-import { ArrowRight, Check, Link2, Loader2, ShieldAlert, Zap } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, Link2, Loader2, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { BrandLockup, Text } from '@/shared/ui';
@@ -251,7 +251,7 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
       title={errorCopy.title}
       subtitle={reasonText || texts.errorTitle}
     >
-      <Callout tone="danger" icon={<ShieldAlert />}>
+      <Callout tone="danger" icon={<AlertTriangle />}>
         <CalloutText
           title={interpolateProvider(errorCopy.calloutTitle, providerName)}
           body={errorCopy.calloutBody}
@@ -460,7 +460,7 @@ function StateBadge({ kind }: { kind: 'check' | 'alert' }) {
       className="flex h-16 w-16 items-center justify-center rounded-[var(--radius-pill)] border-[1.5px] border-[var(--color-danger)] bg-[var(--color-danger-soft)]"
       aria-hidden="true"
     >
-      <ShieldAlert className="h-7 w-7 text-[var(--color-danger)]" />
+      <AlertTriangle className="h-7 w-7 text-[var(--color-danger)]" />
     </span>
   );
 }
