@@ -223,6 +223,10 @@ export const Events = {
     category: 'analytics',
     description: 'User opened the create-session modal from the calendar.',
   },
+  'planning.calendar.create-calendar': {
+    category: 'analytics',
+    description: 'User created a new calendar (multi-calendar CRUD).',
+  },
 
   // ── Social training ─────────────────────────────────────────────────
   'social.follow': { category: 'analytics', description: 'User followed another user.' },

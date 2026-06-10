@@ -16,7 +16,12 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CalendarBlock, CalendarEventHeader } from '../api/contracts/calendar-view.contract';
-import { useCalendarSummaryQuery, useCalendarViewQuery, useCalendarsQuery } from '../api/queries';
+import {
+  useCalendarSummaryQuery,
+  useCalendarViewQuery,
+  useCalendarsQuery,
+  useCreateCalendarMutation,
+} from '../api/queries';
 import { CalendarView } from './calendar-view';
 import type {
   CalendarApiSync,
@@ -158,6 +163,17 @@ export function CalendarContainer() {
 
   const onSelectCalendar = useCallback((id: string) => setSelectedCalendarId(id), []);
 
+  // Alta de calendario (CRUD multi-calendario, TV-708). El nombre se deriva del nº de
+  // calendarios existentes (determinista, sin prompt todavía: el modal de nombre/color es
+  // trabajo posterior). Al crear, refresca la lista y selecciona el nuevo calendario.
+  const createCalendarMutation = useCreateCalendarMutation({
+    onSuccess: (created) => setSelectedCalendarId(created.calendarId),
+  });
+  const onCreateCalendar = useCallback(() => {
+    const count = calendarsQuery.data?.length ?? 0;
+    createCalendarMutation.mutate({ name: `Calendario ${count + 1}` });
+  }, [calendarsQuery.data, createCalendarMutation]);
+
   // Alta de sesión: navega al flujo de creación de actividad (sin montar store local).
   const onCreate = useCallback(
     (dateISO?: string) => {
@@ -177,8 +193,10 @@ export function CalendarContainer() {
       summary={summary}
       apiSync={apiSync}
       apiEventCount={apiEventCount}
+      creatingCalendar={createCalendarMutation.isPending}
       onSelectCalendar={onSelectCalendar}
       onCreate={onCreate}
+      onCreateCalendar={onCreateCalendar}
     />
   );
 }

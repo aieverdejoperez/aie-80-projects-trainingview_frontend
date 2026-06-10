@@ -23,9 +23,68 @@ const DEFAULT_CALENDAR_ID = 'c0000000-0000-4000-8000-000000000001';
 const viewById = calendarViewByIdFx as Record<string, unknown[]>;
 const summaryById = calendarSummaryByIdFx as Record<string, unknown>;
 
+// Tipo del fixture de calendarios (shape exacta del CalendarSchema del contrato).
+type CalendarFx = {
+  calendarId: string;
+  name: string;
+  isDefault: boolean;
+  description: string | null;
+  color: string;
+  eventCount: number;
+};
+const calendars = calendarsFx as CalendarFx[];
+
+// Contador determinista para los ids de los calendarios creados vía POST. No usamos
+// Date.now/Math.random (regla: el mock debe ser reproducible). Arranca tras el último
+// id del fixture (…0003) → el primer alta es …0004, la siguiente …0005, etc.
+let nextCalendarSeq = calendars.length;
+function mockCalendarId(seq: number): string {
+  return `c0000000-0000-4000-8000-${String(seq + 1).padStart(12, '0')}`;
+}
+
 export const calendarHandlers = [
   // GET /calendars → Calendar[] (lista de calendarios del usuario).
   http.get(`${API}/calendars`, () => HttpResponse.json(calendarsFx)),
+
+  // POST /calendars → crea un calendario (CRUD multi-calendario, TV-708).
+  // Echo del body editable + id determinista nuevo + isDefault:false. El alta nace sin
+  // descripción ni eventos (description:null, eventCount:0). Spec ejecutable 1:1.
+  http.post(`${API}/calendars`, async ({ request }) => {
+    const body = (await request.json()) as { name: string; color?: string };
+    const created: CalendarFx = {
+      calendarId: mockCalendarId(nextCalendarSeq++),
+      name: body.name,
+      isDefault: false,
+      description: null,
+      color: body.color ?? 'neutral',
+      eventCount: 0,
+    };
+    return HttpResponse.json(created, { status: 201 });
+  }),
+
+  // PATCH /calendars/:id → edición parcial (name/color). Merge sobre el calendario del
+  // fixture; si el id no existe, devuelve un objeto coherente con el merge igualmente.
+  http.patch(`${API}/calendars/:calendarId`, async ({ params, request }) => {
+    const calendarId = params.calendarId as string;
+    const patch = (await request.json()) as { name?: string; color?: string };
+    const base: CalendarFx = calendars.find((c) => c.calendarId === calendarId) ?? {
+      calendarId,
+      name: 'Calendario',
+      isDefault: false,
+      description: null,
+      color: 'neutral',
+      eventCount: 0,
+    };
+    const updated: CalendarFx = {
+      ...base,
+      ...(patch.name !== undefined ? { name: patch.name } : {}),
+      ...(patch.color !== undefined ? { color: patch.color } : {}),
+    };
+    return HttpResponse.json(updated);
+  }),
+
+  // DELETE /calendars/:id → borra el calendario. Devuelve { ok: true } (200).
+  http.delete(`${API}/calendars/:calendarId`, () => HttpResponse.json({ ok: true })),
 
   // GET /activities/calendar?calendarId&fromUtc&toUtc → CalendarEventHeader[] enriquecido.
   // Scopeado por calendarId: el default sirve el fixture principal; el resto, su fixture

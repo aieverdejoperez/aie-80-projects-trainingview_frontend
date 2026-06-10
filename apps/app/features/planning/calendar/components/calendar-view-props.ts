@@ -77,8 +77,13 @@ export interface CalendarViewProps {
   /** Nº total de eventos enriquecidos devueltos por el contrato. */
   apiEventCount: number;
 
+  /** True mientras el alta de un calendario nuevo está en vuelo (POST /calendars). */
+  creatingCalendar: boolean;
+
   /** Cambia el calendario activo (selector). */
   onSelectCalendar: (calendarId: string) => void;
   /** Abre el modal de alta de sesión (opcionalmente con fecha). */
   onCreate: (dateISO?: string) => void;
+  /** Crea un calendario nuevo (CRUD multi-calendario, TV-708). */
+  onCreateCalendar: () => void;
 }

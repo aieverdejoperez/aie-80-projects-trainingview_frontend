@@ -38,8 +38,10 @@ export function CalendarView(props: CalendarViewProps) {
     summary,
     apiSync,
     apiEventCount,
+    creatingCalendar,
     onSelectCalendar,
     onCreate,
+    onCreateCalendar,
   } = props;
 
   return (
@@ -60,8 +62,10 @@ export function CalendarView(props: CalendarViewProps) {
       <CalendarSelector
         calendars={calendars}
         selectedCalendarId={selectedCalendarId}
+        creatingCalendar={creatingCalendar}
         onSelectCalendar={onSelectCalendar}
         onCreate={onCreate}
+        onCreateCalendar={onCreateCalendar}
       />
 
       {apiSync === 'loading' && (
@@ -104,9 +108,19 @@ export function CalendarView(props: CalendarViewProps) {
 function CalendarSelector({
   calendars,
   selectedCalendarId,
+  creatingCalendar,
   onSelectCalendar,
   onCreate,
-}: Pick<CalendarViewProps, 'calendars' | 'selectedCalendarId' | 'onSelectCalendar' | 'onCreate'>) {
+  onCreateCalendar,
+}: Pick<
+  CalendarViewProps,
+  | 'calendars'
+  | 'selectedCalendarId'
+  | 'creatingCalendar'
+  | 'onSelectCalendar'
+  | 'onCreate'
+  | 'onCreateCalendar'
+>) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Text tone="muted" className="mr-1 text-2xs uppercase tracking-widest">
@@ -121,6 +135,16 @@ function CalendarSelector({
             onSelect={onSelectCalendar}
           />
         ))}
+        <Button
+          eventId="planning.calendar.create-calendar"
+          variant="ghost"
+          size="sm"
+          loading={creatingCalendar}
+          disabled={creatingCalendar}
+          onClick={() => onCreateCalendar()}
+        >
+          + Nuevo calendario
+        </Button>
       </div>
       <div className="ml-auto">
         <Button

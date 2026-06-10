@@ -47,3 +47,61 @@ export async function getCalendars(): Promise<CalendarsResponse> {
   const response = await apiClient.get('calendars').json();
   return CalendarsResponseSchema.parse(response);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CRUD multi-calendario (Necesidad TV-708: "entidad Calendar + CRUD multi-calendario").
+//
+// El usuario puede crear / renombrar / borrar calendarios SIN máximo (visión Martí).
+// Estos contratos son la FUENTE DE VERDAD ejecutable para el backend; el mock MSW los
+// sirve 1:1 mientras el módulo real + PostgreSQL no estén listos (FRONTEND-FIRST).
+//
+// ── Reglas de forma ──────────────────────────────────────────────────────────
+//   · Solo los campos EDITABLES viajan en el body: `name` (obligatorio al crear) y
+//     `color` (token de marca). El `calendarId` lo genera el backend; `isDefault`,
+//     `description` y `eventCount` los gobierna el servidor (no se mutan por aquí en
+//     esta iteración — el alta nace con isDefault:false, description:null, eventCount:0).
+//   · camelCase, `.strict()` (rechaza claves inesperadas), alineado con `CalendarSchema`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Body de creación: campos editables del Calendar (NO id/isDefault/eventCount). */
+export const CreateCalendarRequestSchema = z
+  .object({
+    name: z.string().min(1),
+    /** Token semántico de marca (no hex). Opcional: el backend aplica un default. */
+    color: z.string().min(1).optional(),
+  })
+  .strict();
+export type CreateCalendarRequest = z.infer<typeof CreateCalendarRequestSchema>;
+
+/** Body de edición parcial: cualquier subconjunto de los campos editables. */
+export const UpdateCalendarRequestSchema = z
+  .object({
+    name: z.string().min(1).optional(),
+    color: z.string().min(1).optional(),
+  })
+  .strict();
+export type UpdateCalendarRequest = z.infer<typeof UpdateCalendarRequestSchema>;
+
+/** Respuesta de borrado: 204 sin cuerpo o `{ ok: true }` (el mock devuelve el objeto). */
+export const DeleteCalendarResponseSchema = z.object({ ok: z.literal(true) }).strict();
+export type DeleteCalendarResponse = z.infer<typeof DeleteCalendarResponseSchema>;
+
+/** POST /api/v1/calendars → crea un calendario. Devuelve el Calendar creado. */
+export async function createCalendar(body: CreateCalendarRequest): Promise<Calendar> {
+  const parsed = CreateCalendarRequestSchema.parse(body);
+  const response = await apiClient.post('calendars', { json: parsed }).json();
+  return CalendarSchema.parse(response);
+}
+
+/** PATCH /api/v1/calendars/{id} → edición parcial. Devuelve el Calendar actualizado. */
+export async function updateCalendar(id: string, body: UpdateCalendarRequest): Promise<Calendar> {
+  const parsed = UpdateCalendarRequestSchema.parse(body);
+  const response = await apiClient.patch(`calendars/${id}`, { json: parsed }).json();
+  return CalendarSchema.parse(response);
+}
+
+/** DELETE /api/v1/calendars/{id} → borra el calendario. Devuelve `{ ok: true }`. */
+export async function deleteCalendar(id: string): Promise<DeleteCalendarResponse> {
+  const response = await apiClient.delete(`calendars/${id}`).json();
+  return DeleteCalendarResponseSchema.parse(response);
+}
