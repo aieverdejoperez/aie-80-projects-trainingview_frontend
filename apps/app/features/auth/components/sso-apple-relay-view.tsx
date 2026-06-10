@@ -41,7 +41,7 @@ export function SsoAppleRelayView({
   return (
     <div
       data-page-id="PAGE-R002.C009-sso-apple-relay"
-      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
       {/* HERO — panel izq de marca */}
       <aside
@@ -85,7 +85,7 @@ export function SsoAppleRelayView({
 
       {/* CONTENIDO — panel der */}
       <section
-        className="relative z-10 flex flex-1 flex-col bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
+        className="relative z-10 flex flex-1 flex-col bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
         data-component-id="CMP-R002.C009-AUTH-AppleRelayCard"
       >
         <div className="flex flex-1 flex-col items-center justify-center">

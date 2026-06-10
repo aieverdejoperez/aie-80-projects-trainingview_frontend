@@ -59,12 +59,12 @@ export function TwoFaView(props: TwoFaViewProps) {
   return (
     <div
       data-page-id="PAGE-R003.C020-twofa-challenge"
-      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
       <AuthIconHero headlineA="Confirma" headlineB="Que eres tú." />
 
       <section
-        className="relative z-10 flex flex-1 flex-col items-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
+        className="relative z-10 flex flex-1 flex-col items-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div className="flex w-full flex-1 flex-col justify-center lg:max-w-[var(--space-form-column-width)]">

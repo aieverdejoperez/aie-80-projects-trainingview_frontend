@@ -29,13 +29,13 @@ export function SsoRedirectView({ provider, onCancel }: SsoRedirectViewProps) {
   return (
     <div
       data-page-id="PAGE-R002.C010-sso-redirect"
-      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
       <AuthIconHero headlineA="Accede" headlineB={`Con ${name}.`} />
 
       {/* CONTENIDO — redirección en curso (centrado, fiel al frame) */}
       <section
-        className="relative z-10 flex flex-1 items-center justify-center bg-transparent px-[var(--space-mobile-x)] py-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
+        className="relative z-10 flex flex-1 items-center justify-center bg-transparent px-[var(--space-mobile-x)] py-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
         data-component-id="CMP-R002.C010-AUTH-SsoRedirectCard"
       >
         <div
