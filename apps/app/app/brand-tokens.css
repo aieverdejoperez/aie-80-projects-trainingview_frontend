@@ -151,4 +151,10 @@
   --radius-pill: 9999px;
   --radius-checkbox: 4px;
   --radius-badge: 48px;
+
+  /* ── Motion (hover/press de controles interactivos) ─────────────────────────── */
+  /* Única fuente de duración/curva para micro-interacciones; los componentes
+     consumen var(--motion-*) en vez de literales para mantener coherencia. */
+  --motion-duration-fast: 160ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
 }

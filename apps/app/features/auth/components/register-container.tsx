@@ -34,6 +34,7 @@ import {
   type RegisterTexts,
   RegisterView,
 } from './register-view';
+import { SsoRedirectView } from './sso-redirect-view';
 
 export function RegisterContainer() {
   const router = useLocalizedRouter();
@@ -245,6 +246,13 @@ export function RegisterContainer() {
     haveAccountQ: t.step1.have_account_q,
     loginLink: t.step1.login_link,
   };
+
+  // Mientras sale hacia el proveedor OAuth se muestra el interstitial
+  // "Conectando con {provider}" (Figma 9397:42); si el start falla, handleSso
+  // resetea ssoLoading y se vuelve al form con el error visible.
+  if (ssoLoading) {
+    return <SsoRedirectView provider={ssoLoading} />;
+  }
 
   return (
     <RegisterView
