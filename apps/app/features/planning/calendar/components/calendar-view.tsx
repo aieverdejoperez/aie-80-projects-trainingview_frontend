@@ -9,7 +9,6 @@
 // split (este view ya está limpio; sus hijos aún no). El archivo del view cumple B8.
 
 import { CalendarHeader } from '@/components/planning/calendar/calendar-header';
-import { MetricsPanel } from '@/components/planning/calendar/metrics-panel';
 import { MultiWeekView } from '@/components/planning/calendar/views';
 import { WeeklySummaryStack } from '@/components/planning/calendar/weekly-summary';
 import dynamic from 'next/dynamic';
@@ -103,8 +102,6 @@ export function CalendarView(props: CalendarViewProps) {
           {view === 'month' && <MonthView onCreate={onCreate} />}
           {view === 'year' && <YearView />}
           {view === 'list' && <ListView />}
-
-          <MetricsPanel />
 
           <CalendarFooter apiSync={apiSync} apiEventCount={apiEventCount} />
         </>
