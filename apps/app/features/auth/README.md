@@ -72,5 +72,33 @@ Mira `features/auth/components/login-{view,container}.tsx` como template canóni
 
 - **Anti-enumeration:** los flujos públicos (recovery, magic-link) siempre responden 200 al usuario aunque el email no exista. La capa contract devuelve `{ ok: true }` independientemente del estado real.
 - **Mock email prefixes:** `blocked@`, `wrong@`, `ratelimit@`, `2fa@` fuerzan distintas branches en MSW. Códigos `000000` / `111111` para 2FA inválido/caducado.
+- **Mock SSO triggers (por `code` del callback):** `noaccount_` → sin cuenta · `conflict_` → email en uso (vincular) · `cancelled_` → acceso cancelado · `denied_` → permisos denegados · `2fa_` → requiere 2FA · `expired_` → token caducado · `fail_` → oauth_failed · `state=wrong_state` → state_mismatch.
 - **Logout:** siempre via server route `/logout` (borra cookies y redirige). Ningún componente borra estado de auth directamente.
 - **Tokens:** `getAccessToken()` es el único lector. Refresh vive en `apiClient.afterResponse`.
+
+## Endpoints auth — handoff backend (Pedro)
+
+> **Spec ejecutable:** contrato Zod (`api/contracts/*.contract.ts`) + mock MSW (`api/mocks/handlers.ts`).
+> El test `api/contracts/auth-mocks.contract.test.ts` valida que cada fixture/respuesta del mock
+> parsea contra su schema — si está verde, el mock ES la spec. Auditado 2026-06-10.
+
+| Endpoint | Contrato | Backend |
+|---|---|---|
+| `POST /auth/login` | `login.contract.ts` | ✅ real |
+| `GET /auth/me` | `current-user.contract.ts` | ✅ real |
+| `POST /auth/logout` | `logout.contract.ts` | ✅ real |
+| `POST /auth/register` | `register.contract.ts` | ✅ real |
+| `POST /auth/verify-email` | `verify-email.contract.ts` (devuelve **sesión**, no `{success}`) | ✅ real |
+| `POST /auth/resend-verification` | `verify-email.contract.ts` | ✅ real |
+| `POST /auth/forgot-password` | `recovery.contract.ts` | ✅ real |
+| `POST /auth/recovery-confirm[/verify]` | `recovery-verify.contract.ts` | ✅ real |
+| `GET /auth/email-status?email=` | `email-status.contract.ts` · ⚠ contrato duplicado en `account/profile.contract.ts` y mock en `features/account` — unificar en TV-533 | ✅ real |
+| `POST /auth/magic-link` | `magic-link.contract.ts` | ⏳ transport-mock |
+| `POST /auth/magic-verify` | `magic-verify.contract.ts` | ⏳ transport-mock |
+| `POST /auth/2fa/verify` | `two-fa.contract.ts` | ⏳ transport-mock |
+| `POST /auth/2fa/recovery` | `two-fa.contract.ts` | ⏳ transport-mock |
+| `POST /auth/validate-promo` | `validate-promo.contract.ts` | ⏳ transport-mock |
+| `POST /auth/sso/start` | `sso.contract.ts` | ⏳ transport-mock |
+| `POST /auth/sso/callback` | `sso.contract.ts` — status: `logged_in` / `needs_completion` / `no_account` / `email_conflict` · reasons: `oauth_failed`, `state_mismatch`, `token_expired`, `provider_unavailable`, `access_cancelled`, `permissions_denied` | ⏳ transport-mock |
+| `POST /auth/sso/complete` | `sso.contract.ts` | ⏳ transport-mock |
+| `POST /auth/sso/link` | `sso.contract.ts` — **NUEVO 2026-06-10** (vincular provider a cuenta existente con `link_token`; devuelve sesión) | 🆕 sin stub backend — pendiente rama `TV-NNN_MOCK_FRONTEND` |
