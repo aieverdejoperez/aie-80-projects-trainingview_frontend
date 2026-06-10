@@ -56,7 +56,7 @@ export function MagicLinkVerifyView(props: MagicLinkVerifyViewProps) {
         {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + lead. */}
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <Pill variant="solid" tone="primary" className="w-fit">
-            {t.hero.badge}
+            Verificación
           </Pill>
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
             <span className="block">{t.verify.hero_headline_a}</span>

@@ -10,9 +10,11 @@ import { ROUTES } from '@/lib/routes/gen';
 import { MAGIC_LINK_DICTIONARIES, type MagicLinkDict } from '@/lib/i18n/dictionaries/magic-link';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
-import { Inbox, KeyRound, Mail, ShieldCheck, Zap } from 'lucide-react';
+import { Inbox, KeyRound, Mail, ShieldCheck } from 'lucide-react';
 
-import { BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
+import { BrandLockup, Button, Input, Label, Text } from '@/shared/ui';
+
+import { AuthIconHero } from './auth-icon-hero';
 
 import {
   buttonPrimaryClassName,
@@ -56,62 +58,9 @@ export function MagicLinkView(props: MagicLinkViewProps) {
       data-page-id="PAGE-R002-magic-link"
       className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
     >
-      {/* HERO — fiel a Figma 9011-163. Solo desktop. */}
-      <aside
-        className="relative hidden overflow-hidden bg-[var(--color-surface-muted)] px-[var(--space-hero-x)] py-[var(--space-hero-y)] lg:flex lg:flex-col lg:justify-between"
-        data-component-id="CMP-AUTH-v2-Hero"
-      >
-        {/* Rayo de fondo — watermark 4% opacidad */}
-        <Zap
-          aria-hidden="true"
-          fill="currentColor"
-          className="pointer-events-none absolute left-[11%] top-[20%] h-[500px] w-[400px] select-none text-[var(--color-text-strong)] opacity-[0.04]"
-        />
-
-        {/* Logo TrainingView arriba — markup IDÉNTICO al de login: hijo directo del panel
-            (mismo lugar y tamaño). El badge baja al bloque del titular, como el "PERFORMANCE". */}
-        <Link
-          href="/"
-          aria-label={t.brand_aria}
-          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
-        >
-          <BrandLockup />
-        </Link>
-
-        {/* Bloque central: badge (mismo estilo que login) + display text */}
-        <div className="relative z-10 flex flex-col gap-6">
-          <Pill variant="solid" tone="primary" className="w-fit">
-            {t.hero.badge}
-          </Pill>
-          {/* Dos niveles, derivados del token --text-display-hero-size (64px = login):
-              "ACCESO RÁPIDO." a 0.8× para que el uppercase se vea del mismo tamaño que el
-              "Supera tus límites." (mixto) de login; "SIN CONTRASEÑAS." más pequeño (como antes). */}
-          <div className="flex flex-col gap-1">
-            <div
-              aria-label={t.hero.headline_top_aria}
-              className="font-[family-name:var(--font-display)] text-[length:calc(var(--text-display-hero-size-mobile)*0.85)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[1.02] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:calc(var(--text-display-hero-size)*0.8)] lg:tracking-[var(--text-display-hero-letter-spacing)]"
-            >
-              <span className="block">{t.hero.headline_top_a}</span>
-              <span className="block">{t.hero.headline_top_b}</span>
-            </div>
-            <div
-              aria-label={t.hero.headline_bottom_aria}
-              className="font-[family-name:var(--font-display)] text-[length:calc(var(--text-display-hero-size-mobile)*0.7)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[1.02] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] opacity-80 lg:text-[length:calc(var(--text-display-hero-size)*0.62)] lg:tracking-[var(--text-display-hero-letter-spacing)]"
-            >
-              <span className="block">{t.hero.headline_bottom_a}</span>
-              <span className="block">{t.hero.headline_bottom_b}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Brand footer */}
-        <div className="relative z-10 flex items-center gap-4">
-          <div className="h-[2px] w-12 shrink-0 bg-[var(--color-text-strong)]" />
-          <span className="font-[family-name:var(--font-display)] text-md uppercase tracking-[3.2px] text-[var(--color-text-faint)]">
-            {t.hero.brand_footer}
-          </span>
-        </div>
-      </aside>
+      {/* HERO canónico — fiel a Figma 9690:678 (badge escudo + "ACCESO / SIN CLAVES."). */}
+      <AuthIconHero headlineA={t.hero.headline_a} headlineB={t.hero.headline_b} />
+      {/* Hero oculto en móvil → el logo móvil vive en el panel del form (abajo). */}
 
       {/* FORM PANEL — StatusColumn centrada (Figma 9690-692) */}
       <section
