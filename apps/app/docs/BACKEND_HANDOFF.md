@@ -4,13 +4,28 @@
 >
 > Convención: el FE añade el prefijo `/api/v1/` una vez (vía `NEXT_PUBLIC_API_BASE_URL`). Aquí los paths van **sin** ese prefijo (tal cual en los contratos).
 >
-> Generado 2026-06-07. Fuente de verdad de cada forma = el `*.contract.ts` citado. Si esta tabla y un contrato divergen, **manda el contrato**.
+> Generado 2026-06-07 · actualizado 2026-06-10 (índice de stubs backend + corrección de auth real↔mock). Fuente de verdad de cada forma = el `*.contract.ts` citado. Si esta tabla y un contrato divergen, **manda el contrato**.
+
+## 📦 Stubs ya estructurados en backend (ramas never-merge `*_MOCK_FRONTEND`)
+
+> Cada área mock de abajo ya tiene su **stub transport-only** en una rama never-merge del repo `backend` (cero lógica, forma 1:1 del contrato). Pedro toma la rama como referencia e implementa la ruta real; **la rama NO se mergea nunca**. Tracking FDSA en Jira (sin asignar hasta luz verde). Ver doctrina: CLAUDE.md §4.
+
+| Área | Rama backend (never-merge) | Jira |
+| --- | --- | --- |
+| Calendario | `TV-708_MOCK_FRONTEND` | TV-707 |
+| Planning (sesiones/temporadas/performance/biblioteca) | `TV-712_MOCK_FRONTEND` | TV-712/713/714/715 |
+| Settings/Account (notif/prefs/privacy/integrations/subscription/profile-extras/data-export/delete + 2fa-enroll/security-events/revoke-others/public-profile) | `TV-414_MOCK_FRONTEND` | TV-414/415/416/417/441/442/443/444 |
+| Auth login-extras (magic-link, sso, 2fa verify/recovery, recovery-confirm, validate-promo) | `TV-134_MOCK_FRONTEND` | TV-132/134/135/137/138/139/140 |
+| Onboarding (skip-step; resto ya real) | `TV-705_MOCK_FRONTEND` | TV-233…237 |
+| Back-office (dashboard/users/moderation/disputes/kyc + 12 módulos) | `TV-364_MOCK_FRONTEND` | TV-366/367/369/370 |
+| Growth: messaging · feed · marketplace · monitoring · business · social-training · train-link | `MOCK_FRONTEND_growth-surfaces` | Módulos TV-720/722–727 · Nec TV-728…752 |
 
 ## ✅ Ya REAL en backend (no tocar, solo mantener alineado)
 
-Marcados `REAL-BE` en sus contratos / confirmados en CLAUDE.md §4:
+Confirmado leyendo el código real (`backend/src/Apps/AppApi/Endpoints/IdentityAccess/AuthEndpoints.cs`, `UserProfile/*`):
 
-- **Auth** (`features/auth/api/contracts/`): `POST auth/register`, `auth/verify-email`, `auth/resend-verification`, `auth/forgot-password`, `auth/magic-link`, `auth/logout`, `auth/validate-promo`, `auth/sso/{start,callback,complete}`, `auth/2fa/{enroll/start,enroll/verify,verify,disable,recovery,regenerate-recovery}`, `GET auth/me`, `auth/sessions`, `auth/security-events`, `DELETE auth/sessions/{id}`, `POST auth/sessions/revoke-others`.
+- **Auth** (`features/auth/api/contracts/`): `POST auth/register`, `auth/verify-email`, `auth/resend-verification`, `auth/forgot-password`, `auth/reset-password`, `auth/change-password`, `auth/logout`, `GET auth/me`, `GET auth/sessions`, `DELETE auth/sessions/{id}`.
+  - ⚠️ **NO son reales** (transport-mock en las ramas de arriba): `auth/magic-link`, `auth/magic-verify`, `auth/sso/{start,callback,complete}`, `auth/2fa/{enroll/start,enroll/verify,verify,disable,recovery,regenerate-recovery}`, `auth/recovery-confirm/verify`, `auth/validate-promo`, `auth/security-events`, `auth/sessions/revoke-others`. (Coincide con CLAUDE.md §8.)
 - **Perfil** (`features/account/profile.contract.ts`, `features/user-profile/update-profile.contract.ts`): `GET users/me/profile`, `PUT users/me/profile`, `PATCH users/me/profile`, `GET users/by-handle/{handle}`.
 - **Account seguridad/sesiones** (`features/account/{security,sessions}.contract.ts`): cambio de contraseña + sesiones (comparten rutas auth).
 - **Onboarding** (`features/onboarding/api/contracts/`): `GET onboarding/progress`, `POST onboarding/save-step` (vía `save-step.contract`), `onboarding/complete`, `onboarding/skip`, `onboarding/skip-step`.
