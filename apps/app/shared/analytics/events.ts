@@ -49,6 +49,14 @@ export const Events = {
     category: 'analytics',
     description: 'User requested a new email verification code.',
   },
+  'auth.register.intent_continue': {
+    category: 'analytics',
+    description: 'User confirmed their profile/intent in the registration wizard (Step 2).',
+  },
+  'auth.register.intent_back': {
+    category: 'analytics',
+    description: 'User went back from the profile/intent step of the registration wizard.',
+  },
   'auth.magic_link.send': {
     category: 'analytics',
     description: 'User requested a magic-link email.',
@@ -132,6 +140,18 @@ export const Events = {
     description: 'User skipped an onboarding step.',
   },
   'onboarding.complete': { category: 'analytics', description: 'Onboarding completed.' },
+  'onboarding.pro.start': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: user clicked "Empezar configuración" (R005.C001).',
+  },
+  'onboarding.business.continue': {
+    category: 'analytics',
+    description: 'Business onboarding: org type confirmed in R006.C001.',
+  },
+  'onboarding.business.back': {
+    category: 'analytics',
+    description: 'Business onboarding: user went back from R006.C001.',
+  },
 
   // ── Account / settings ──────────────────────────────────────────────
   'settings.profile.save': { category: 'analytics', description: 'Profile changes saved.' },
