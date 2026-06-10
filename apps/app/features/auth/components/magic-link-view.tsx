@@ -56,7 +56,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
   return (
     <div
       data-page-id="PAGE-R002-magic-link"
-      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
       {/* HERO canónico — fiel a Figma 9690:678 (badge escudo + "ACCESO / SIN CLAVES."). */}
       <AuthIconHero headlineA={t.hero.headline_a} headlineB={t.hero.headline_b} />
@@ -64,7 +64,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
 
       {/* FORM PANEL — StatusColumn centrada (Figma 9690-692) */}
       <section
-        className="relative z-10 flex flex-1 flex-col items-center justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
+        className="relative z-10 flex flex-1 flex-col items-center justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         {/* Logo — solo móvil (el hero está oculto en móvil) → enlaza a inicio */}
