@@ -79,7 +79,6 @@ export type {
   RegisterViewProps,
   RegisterTexts,
   RegisterErrorKind,
-  RegisterEmailStatusState,
   RegisterFormApi,
 } from './components/register-view';
 export { RegisterFormSchema, type RegisterFormValues } from './components/register-schema';

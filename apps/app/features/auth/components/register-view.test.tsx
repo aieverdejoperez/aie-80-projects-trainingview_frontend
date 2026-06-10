@@ -31,12 +31,6 @@ const baseTexts: RegisterTexts = {
   emailLabel: 'Email',
   emailPlaceholder: 'tu@email.com',
   emailInvalid: 'Email no válido',
-  emailAvailable: 'Disponible',
-  emailPendingBody: 'Pendiente verificar',
-  emailPendingCta: 'Continuar',
-  emailRegisteredBody: 'Ya registrado',
-  emailRegisteredCta: 'Login',
-  emailChecking: 'Comprobando…',
   passwordLabel: 'Contraseña',
   passwordPlaceholder: 'Mínimo 8 caracteres',
   passwordMin: 'Mínimo 8 caracteres',
@@ -94,15 +88,11 @@ function makeProps(overrides: Partial<RegisterViewProps> = {}): RegisterViewProp
   return {
     formApi: result.current,
     intent: 'athlete',
-    emailStatus: null,
     ssoLoading: null,
     submitting: false,
     errorKind: null,
     texts: baseTexts,
     onIntentChange: vi.fn(),
-    onEmailBlur: vi.fn(),
-    onEmailChangeReset: vi.fn(),
-    onEmailPendingContinue: vi.fn(),
     onSsoClick: vi.fn(),
     onPromoApply: vi.fn(),
     onSubmit: vi.fn(),
@@ -168,17 +158,12 @@ describe('RegisterView', () => {
     expect(screen.getByRole('button', { name: /Creando…/i })).toHaveAttribute('aria-busy', 'true');
   });
 
-  it('hint email pendiente verifica con botón continuar', async () => {
-    const onEmailPendingContinue = vi.fn();
-    renderWithProviders(
-      <RegisterView
-        {...makeProps({
-          emailStatus: { status: 'pending_verification', checking: false },
-          onEmailPendingContinue,
-        })}
-      />,
-    );
-    expect(screen.getByText(/Pendiente verificar/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Continuar$/i })).toBeInTheDocument();
+  it('el campo email NO muestra disponibilidad ni estado de existencia (anti-enumeración)', () => {
+    renderWithProviders(<RegisterView {...makeProps()} />);
+    const email = screen.getByLabelText(/^Email/i);
+    // El input de email no expone data-email-status ni hint de disponibilidad.
+    expect(email).not.toHaveAttribute('data-email-status');
+    expect(screen.queryByText(/Disponible/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Comprobando/i)).not.toBeInTheDocument();
   });
 });

@@ -56,11 +56,6 @@ import type { RegisterFormValues } from './register-schema';
 
 export type RegisterFormApi = UseFormReturn<RegisterFormValues>;
 
-export type RegisterEmailStatusState =
-  | null
-  | { status: 'available' | 'pending_verification' | 'registered'; checking: false }
-  | { status: null; checking: true };
-
 export type RegisterErrorKind = 'email_exists' | 'generic' | null;
 
 export interface RegisterTexts {
@@ -82,12 +77,6 @@ export interface RegisterTexts {
   emailLabel: string;
   emailPlaceholder: string;
   emailInvalid: string;
-  emailAvailable: string;
-  emailPendingBody: string;
-  emailPendingCta: string;
-  emailRegisteredBody: string;
-  emailRegisteredCta: string;
-  emailChecking: string;
   passwordLabel: string;
   passwordPlaceholder: string;
   passwordMin: string;
@@ -132,22 +121,15 @@ const SSO_PROVIDERS: ReadonlyArray<{
 const inlineErrorClassName =
   'font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-danger-strong)]';
 
-const inlineHintClassName =
-  'font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]';
-
 export interface RegisterViewProps {
   formApi: RegisterFormApi;
   intent: AuthInitialIntent;
-  emailStatus: RegisterEmailStatusState;
   ssoLoading: AuthSsoProvider | null;
   submitting: boolean;
   errorKind: RegisterErrorKind;
   errorMessage?: string;
   texts: RegisterTexts;
   onIntentChange: (value: AuthInitialIntent) => void;
-  onEmailBlur: (value: string) => void;
-  onEmailChangeReset: () => void;
-  onEmailPendingContinue: (email: string) => void;
   onSsoClick: (provider: AuthSsoProvider) => void;
   onPromoApply: (promo: AppliedPromo | null) => void;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
@@ -157,16 +139,12 @@ export function RegisterView(props: RegisterViewProps) {
   const {
     formApi,
     intent,
-    emailStatus,
     ssoLoading,
     submitting,
     errorKind,
     errorMessage,
     texts,
     onIntentChange,
-    onEmailBlur,
-    onEmailChangeReset,
-    onEmailPendingContinue,
     onSsoClick,
     onPromoApply,
     onSubmit,
@@ -350,7 +328,8 @@ export function RegisterView(props: RegisterViewProps) {
               )}
             </div>
 
-            {/* EMAIL — onBlur 3 estados */}
+            {/* EMAIL — validación de formato (Zod). Sin verificación de existencia
+                contra backend (anti-enumeración, RN-01-004). */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor="reg-email" className={labelUppercaseClassName}>
                 {texts.emailLabel}
@@ -360,64 +339,15 @@ export function RegisterView(props: RegisterViewProps) {
                 type="email"
                 autoComplete="email"
                 placeholder={texts.emailPlaceholder}
-                invalid={Boolean(errors.email) || emailStatus?.status === 'registered'}
-                className={cn(
-                  inputClassName,
-                  (errors.email || emailStatus?.status === 'registered') && inputErrorClassName,
-                )}
-                aria-describedby={
-                  errors.email ? 'reg-email-error' : emailStatus ? 'reg-email-status' : undefined
-                }
+                invalid={Boolean(errors.email)}
+                className={cn(inputClassName, errors.email && inputErrorClassName)}
+                aria-describedby={errors.email ? 'reg-email-error' : undefined}
                 data-component-id="CMP-R002.C006-AUTH-EmailField"
-                data-email-status={emailStatus?.status ?? undefined}
-                {...register('email', {
-                  onBlur: (e) => onEmailBlur(e.target.value),
-                  onChange: onEmailChangeReset,
-                })}
+                {...register('email')}
               />
               {errors.email && (
                 <span id="reg-email-error" role="alert" className={inlineErrorClassName}>
                   {texts.emailInvalid}
-                </span>
-              )}
-              {!errors.email && emailStatus?.status === 'available' && (
-                <span id="reg-email-status" className={inlineHintClassName}>
-                  {texts.emailAvailable}
-                </span>
-              )}
-              {!errors.email && emailStatus?.status === 'pending_verification' && (
-                <div
-                  id="reg-email-status"
-                  className={`${inlineHintClassName} flex items-center gap-2`}
-                >
-                  <span>{texts.emailPendingBody}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const v = (document.getElementById('reg-email') as HTMLInputElement | null)
-                        ?.value;
-                      if (v) onEmailPendingContinue(v);
-                    }}
-                    className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
-                  >
-                    {texts.emailPendingCta}
-                  </button>
-                </div>
-              )}
-              {!errors.email && emailStatus?.status === 'registered' && (
-                <span id="reg-email-status" className={inlineErrorClassName}>
-                  {texts.emailRegisteredBody}{' '}
-                  <Link
-                    href={ROUTES.auth.login()}
-                    className="font-semibold underline-offset-4 hover:underline"
-                  >
-                    {texts.emailRegisteredCta}
-                  </Link>
-                </span>
-              )}
-              {emailStatus?.checking && (
-                <span id="reg-email-status" className={inlineHintClassName}>
-                  {texts.emailChecking}
                 </span>
               )}
             </div>

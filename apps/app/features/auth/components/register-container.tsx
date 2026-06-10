@@ -3,14 +3,19 @@
 import { ROUTES } from '@/lib/routes/gen';
 // RegisterContainer — wiring de /register (paso 1 wizard registro).
 //
-// useTypedForm + mutation register + handlers SSO + email status onBlur.
+// useTypedForm + mutation register + handlers SSO.
 // View incluye su propio shell v2 (rebrandeo 2026-06-01) — sin AuthSplitShell wrap.
+//
+// La verificación inline de disponibilidad de email (check-email) se eliminó por
+// seguridad (anti-enumeración, RN-01-004): el formulario NO debe revelar si un
+// email existe. El email duplicado se maneja server-side en el registro
+// (201 idéntico + aviso al dueño), no en el formulario.
 //
 // TV-176 (split inicial) + branding v2 (2026-06-01).
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
@@ -18,22 +23,11 @@ import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
 import { useDict, useLocale } from '@/lib/i18n/provider';
 import { useTypedForm } from '@/shared/forms';
 
-import {
-  type AuthEmailStatus,
-  type AuthInitialIntent,
-  type AuthSsoProvider,
-  authEmailStatusRequest,
-  ssoStartRequest,
-} from '../api/contracts';
+import { type AuthInitialIntent, type AuthSsoProvider, ssoStartRequest } from '../api/contracts';
 import { useRegisterMutation } from '../api/queries';
 import type { AppliedPromo } from './promo-toggle';
 import { RegisterFormSchema, type RegisterFormValues } from './register-schema';
-import {
-  type RegisterEmailStatusState,
-  type RegisterErrorKind,
-  type RegisterTexts,
-  RegisterView,
-} from './register-view';
+import { type RegisterErrorKind, type RegisterTexts, RegisterView } from './register-view';
 
 export function RegisterContainer() {
   const router = useLocalizedRouter();
@@ -47,8 +41,6 @@ export function RegisterContainer() {
   const [ssoLoading, setSsoLoading] = useState<AuthSsoProvider | null>(null);
   const [errorKind, setErrorKind] = useState<RegisterErrorKind>(null);
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
-  const [emailStatus, setEmailStatus] = useState<RegisterEmailStatusState>(null);
-  const emailCheckSeq = useRef(0);
 
   useEffect(() => {
     const queryIntent = searchParams.get('intent');
@@ -125,10 +117,6 @@ export function RegisterContainer() {
           apiError.status === 409 ||
           apiError.code === 'email_already_registered'
         ) {
-          if (emailStatus?.status === 'pending_verification') {
-            router.push(`${ROUTES.auth.signUp.verify()}?email=${encodeURIComponent(values.email)}`);
-            return;
-          }
           setErrorKind('email_exists');
           return;
         }
@@ -137,32 +125,6 @@ export function RegisterContainer() {
       }
     },
   });
-
-  async function handleEmailBlur(value: string) {
-    const trimmed = value.trim().toLowerCase();
-    if (!trimmed || !/^\S+@\S+\.\S+$/.test(trimmed)) {
-      setEmailStatus(null);
-      return;
-    }
-    const seq = ++emailCheckSeq.current;
-    setEmailStatus({ status: null, checking: true });
-    try {
-      const res: AuthEmailStatus = await authEmailStatusRequest(trimmed);
-      if (seq !== emailCheckSeq.current) return;
-      setEmailStatus({ status: res.status, checking: false });
-    } catch {
-      if (seq !== emailCheckSeq.current) return;
-      setEmailStatus(null);
-    }
-  }
-
-  function handleEmailChangeReset() {
-    if (emailStatus) setEmailStatus(null);
-  }
-
-  function handleEmailPendingContinue(email: string) {
-    router.push(`${ROUTES.auth.signUp.verify()}?email=${encodeURIComponent(email)}`);
-  }
 
   async function handleSso(provider: AuthSsoProvider) {
     setSsoLoading(provider);
@@ -200,12 +162,6 @@ export function RegisterContainer() {
     emailLabel: t.step1.email_label,
     emailPlaceholder: t.step1.email_placeholder,
     emailInvalid: t.step1.email_invalid,
-    emailAvailable: 'Email disponible · puedes continuar.',
-    emailPendingBody: 'Ya empezaste el registro pero falta validar el email.',
-    emailPendingCta: 'Completar validación →',
-    emailRegisteredBody: 'Este email ya tiene cuenta.',
-    emailRegisteredCta: 'Inicia sesión →',
-    emailChecking: 'Comprobando…',
     passwordLabel: t.step1.password_label,
     passwordPlaceholder: t.step1.password_placeholder,
     passwordMin: t.step1.password_min,
@@ -250,16 +206,12 @@ export function RegisterContainer() {
     <RegisterView
       formApi={formApi}
       intent={intent}
-      emailStatus={emailStatus}
       ssoLoading={ssoLoading}
       submitting={registerMutation.isPending || formApi.formState.isSubmitting}
       errorKind={errorKind}
       errorMessage={errorMessage}
       texts={texts}
       onIntentChange={setIntent}
-      onEmailBlur={handleEmailBlur}
-      onEmailChangeReset={handleEmailChangeReset}
-      onEmailPendingContinue={handleEmailPendingContinue}
       onSsoClick={handleSso}
       onPromoApply={setLocalPromo}
       onSubmit={formApi.submit}

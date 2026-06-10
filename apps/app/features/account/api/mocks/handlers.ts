@@ -68,38 +68,7 @@ let dataExportState: {
   download_url: null,
 };
 
-// Recently registered (pending verification) — alimenta /auth/email-status amarillo §2.2 SÍNTESIS
-const PENDING_EMAILS = new Set<string>(['pending@trainingview.dev']);
-const REGISTERED_EMAILS = new Set<string>([
-  'marti.verdejo@trainingview.es',
-  'pedro@trainingview.dev',
-  'atleta@trainingview.dev',
-]);
-
 export const accountHandlers = [
-  // ─── API-GET-auth-email-status (3 estados onBlur · §2.2 SÍNTESIS) ────────
-  http.get(`${API}/auth/email-status`, ({ request }) => {
-    const url = new URL(request.url);
-    const email = (url.searchParams.get('email') ?? '').toLowerCase();
-    if (!email) {
-      return HttpResponse.json({ error: 'invalid_email' }, { status: 400 });
-    }
-    // Convención de prueba: prefijos usuales de mocks
-    if (email.startsWith('pending@') || PENDING_EMAILS.has(email)) {
-      return HttpResponse.json({ email, status: 'pending_verification' });
-    }
-    if (
-      email.startsWith('exists@') ||
-      email.startsWith('blocked@') ||
-      email.startsWith('wrong@') ||
-      email.startsWith('2fa@') ||
-      REGISTERED_EMAILS.has(email)
-    ) {
-      return HttpResponse.json({ email, status: 'registered' });
-    }
-    return HttpResponse.json({ email, status: 'available' });
-  }),
-
   // ─── API-GET-users-handle-availability ─────────────────────────────────
   http.get(`${API}/users/handle-availability`, ({ request }) => {
     const url = new URL(request.url);
