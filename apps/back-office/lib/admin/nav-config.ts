@@ -12,6 +12,7 @@ export interface AdminNavLeaf {
   icon: IconName;
   /** Permiso necesario para mostrar el link. Si null → siempre visible para admins. */
   requires?: AdminPermission | null;
+  children?: AdminNavLeaf[];
 }
 
 export interface AdminNavSection {
@@ -131,6 +132,15 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.notifications(),
         icon: 'bell',
         requires: 'notifications.read',
+        children: [
+          {
+            id: 'notifications-email-validation',
+            label: 'Email validation',
+            route: ADMIN_ROUTES.notificationsEmailValidation(),
+            icon: 'message',
+            requires: 'notifications.write',
+          },
+        ],
       },
       {
         id: 'billing',

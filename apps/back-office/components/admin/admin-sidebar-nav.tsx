@@ -3,6 +3,7 @@
 import { ADMIN_NAV, ADMIN_SECTION_COLORS, type AdminNavLeaf } from '@/lib/admin/nav-config';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_HOME } from '@/lib/admin/routes';
+import type { AdminPermission } from '@/lib/admin/types';
 import { BrandLockup, Icon, type IconName } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import Link from 'next/link';
@@ -49,13 +50,13 @@ export function AdminSidebarNav() {
       {/* Nav */}
       <nav className="-mx-1 flex-1 overflow-y-auto px-1">
         {ADMIN_NAV.map((sec) => {
-          const visibleItems = sec.items.filter((it) => !it.requires || has(it.requires));
+          const visibleItems = sec.items.filter((it) => isLeafVisible(it, has));
           if (visibleItems.length === 0) return null;
           return (
             <div key={sec.section}>
               <SectionHeader section={sec.section} color={ADMIN_SECTION_COLORS[sec.color]} />
               {visibleItems.map((it) => (
-                <NavItem key={it.id} item={it} active={isActive(pathname, it.route)} />
+                <NavTree key={it.id} item={it} pathname={pathname} has={has} depth={0} />
               ))}
             </div>
           );
@@ -84,6 +85,12 @@ function isActive(pathname: string, route: string): boolean {
   return pathname.startsWith(`${route}/`);
 }
 
+function isLeafVisible(item: AdminNavLeaf, has: (permission: AdminPermission) => boolean): boolean {
+  const selfVisible = !item.requires || has(item.requires);
+  const childVisible = item.children?.some((child) => isLeafVisible(child, has)) ?? false;
+  return selfVisible || childVisible;
+}
+
 function SectionHeader({ section, color }: { section: string; color: string }) {
   return (
     <div className="flex items-center gap-2 px-2.5 pb-1.5 pt-3">
@@ -99,14 +106,51 @@ function SectionHeader({ section, color }: { section: string; color: string }) {
   );
 }
 
-function NavItem({ item, active }: { item: AdminNavLeaf; active: boolean }) {
+function NavTree({
+  item,
+  pathname,
+  has,
+  depth,
+}: {
+  item: AdminNavLeaf;
+  pathname: string;
+  has: (permission: AdminPermission) => boolean;
+  depth: number;
+}) {
+  const active = isActive(pathname, item.route);
+  const visibleChildren = item.children?.filter((child) => isLeafVisible(child, has)) ?? [];
+
+  return (
+    <div>
+      <NavItem item={item} active={active} depth={depth} />
+      {visibleChildren.length > 0 && (
+        <div className="mt-0.5 flex flex-col">
+          {visibleChildren.map((child) => (
+            <NavTree key={child.id} item={child} pathname={pathname} has={has} depth={depth + 1} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NavItem({
+  item,
+  active,
+  depth,
+}: {
+  item: AdminNavLeaf;
+  active: boolean;
+  depth: number;
+}) {
   return (
     <Link
       href={item.route}
       aria-current={active ? 'page' : undefined}
       data-component-id={`CMP-R025-NAV-Item-${item.id}`}
       className={cn(
-        'group relative mb-0.5 flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 transition-all duration-150',
+        'group relative mb-0.5 flex items-center gap-2.5 rounded-lg py-1.5 transition-all duration-150',
+        depth === 0 ? 'px-2.5' : 'ml-4 px-2',
         active
           ? 'bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]'
           : 'hover:bg-[color:var(--color-surface-muted)]',
@@ -135,6 +179,7 @@ function NavItem({ item, active }: { item: AdminNavLeaf; active: boolean }) {
       <span
         className={cn(
           'flex-1 truncate text-[12.5px] tracking-[-0.005em]',
+          depth > 0 && 'text-[11.5px]',
           active
             ? 'font-semibold text-[color:var(--color-primary)]'
             : 'font-medium text-[color:var(--color-text)]',

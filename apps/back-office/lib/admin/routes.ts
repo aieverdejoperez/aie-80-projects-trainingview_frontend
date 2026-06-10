@@ -40,6 +40,7 @@ export const ADMIN_ROUTES = {
   themes: r('/admin/themes'),
   i18n: r('/admin/i18n'),
   notifications: r('/admin/notifications'),
+  notificationsEmailValidation: r('/admin/notifications/email-validation'),
   billing: r('/admin/billing'),
   coupons: r('/admin/coupons'),
   kyc: r('/admin/kyc'),
