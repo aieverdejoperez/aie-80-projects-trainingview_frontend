@@ -64,12 +64,12 @@ export function TwoFaView(props: TwoFaViewProps) {
       <AuthIconHero headlineA="Confirma" headlineB="Que eres tú." />
 
       <section
-        className="relative z-10 flex flex-1 flex-col bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
+        className="relative z-10 flex flex-1 flex-col items-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
-        <div className="flex flex-1 flex-col justify-center">
+        <div className="flex w-full flex-1 flex-col justify-center lg:max-w-[var(--space-form-column-width)]">
           <div
-            className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
+            className="flex w-full flex-col gap-[var(--space-form-stack)]"
             data-component-id="CMP-R003.C020-AUTH-TwoFaCard"
             aria-busy={loading || undefined}
           >
@@ -164,8 +164,8 @@ export function TwoFaView(props: TwoFaViewProps) {
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="mt-[var(--space-form-stack)] flex flex-col items-center justify-between gap-[var(--space-progress-hint)] sm:flex-row">
+        {/* Footer — alineado con la columna de contenido (centrado en el panel). */}
+        <div className="mt-[var(--space-form-stack)] flex w-full flex-col items-center justify-between gap-[var(--space-progress-hint)] sm:flex-row lg:max-w-[var(--space-form-column-width)]">
           <Text
             as="span"
             className="font-[family-name:var(--font-body)] text-[length:var(--text-caption-wide-size)] text-[var(--color-text-faint)]"
