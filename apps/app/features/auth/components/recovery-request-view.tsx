@@ -13,8 +13,11 @@ import { ROUTES } from '@/lib/routes/gen';
 import { RECOVERY_DICTIONARIES } from '@/lib/i18n/dictionaries/recovery';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
+import { ArrowLeft } from 'lucide-react';
 
-import { Alert, BrandLockup, Button, Icon, Input, Label, Text } from '@/shared/ui';
+import { Alert, Button, Icon, Input, Label, Text } from '@/shared/ui';
+
+import { AuthIconHero } from './auth-icon-hero';
 
 export interface RecoveryRequestViewProps {
   email: string;
@@ -74,183 +77,45 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
 
   return (
     <div
-      data-page-id="PAGE-R01.C16-recovery-request"
-      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+      data-page-id="PAGE-R003.C001-recovery-request"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
     >
-      {/* Panel izquierdo = Figma Component/Auth/HeroVisual (14642:6585): caja con icono escudo
-          centrada + titular "RECUPERA / TU ACCESO." (uppercase italic). El verde de marca va en
-          --color-primary-deep (legible), NO lima crudo sobre fondo claro (DESIGN.md §14). */}
-      <aside
-        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
-        data-component-id="CMP-AUTH-v2-Hero"
-        data-figma-node="14642:6585"
-      >
-        {/* Logo TrainingView arriba — presente SIEMPRE en toda pantalla de auth. */}
-        <Link
-          href="/"
-          aria-label={t.hero.brand_aria}
-          className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
-        >
-          <BrandLockup />
-        </Link>
-
-        {/* Contenido central: caja escudo + titular "RECUPERA / TU ACCESO." */}
-        <div className="flex flex-1 flex-col items-center justify-center gap-[var(--space-hero-stack)]">
-          <span
-            className="flex size-32 items-center justify-center rounded-[24px] bg-[var(--color-surface-muted)]"
-            aria-hidden="true"
-          >
-            <Icon name="shield" size={48} className="text-[color:var(--color-text-strong)]" />
-          </span>
-          <p className="text-center font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[1.05] tracking-[var(--text-display-hero-letter-spacing-mobile)] lg:text-[length:var(--text-display-hero-size)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block text-[color:var(--color-primary-deep)]">
-              {t.request.hero_headline_a}
-            </span>
-            <span className="block text-[color:var(--color-text-strong)]">
-              {t.request.hero_headline_b}
-            </span>
-          </p>
-        </div>
-
-        {/* Texto secundario inferior (Figma badge "ACCESO SEGURO") en token secundario. */}
-        <div className="flex items-center gap-2">
-          <Icon
-            name="zap"
-            size={16}
-            className="text-[var(--color-text-faint)]"
-            aria-hidden="true"
-          />
-          <span className="font-[family-name:var(--font-display)] text-2xs font-medium uppercase tracking-wide text-[var(--color-text-faint)]">
-            {t.request.secure_access}
-          </span>
-        </div>
-      </aside>
+      {/* Hero canónico (Figma R003.C001 → Component/Auth/HeroVisual). */}
+      <AuthIconHero headlineA={t.request.hero_headline_a} headlineB={t.request.hero_headline_b} />
 
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:p-[var(--space-hero-right)]"
+        className="relative z-10 flex flex-1 flex-col items-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
-        <div
-          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
-          data-component-id="CMP-R01.C16-AUTH-RecoveryRequestCard"
-        >
-          {sent ? (
-            <div
-              className="flex flex-col gap-[var(--space-form-stack)]"
-              data-component-id="CMP-R01.C16-AUTH-RecoveryRequestSent"
-            >
-              <header className="flex flex-col gap-[var(--space-title-gap)]">
-                <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-                  {t.request.sent_title}
-                </h1>
-                <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-                  {t.request.sent_body}
-                </p>
-              </header>
-
-              <Text
-                as="p"
-                className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
-              >
-                <Link
-                  href={ROUTES.auth.login()}
-                  className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
-                >
-                  {t.request.back_to_login}
-                </Link>
-              </Text>
-            </div>
-          ) : (
-            <>
-              <header className="flex flex-col gap-[var(--space-title-gap)]">
-                <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-                  {t.request.title}
-                </h1>
-                <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-                  {t.request.subtitle}
-                </p>
-              </header>
-
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  onSubmit();
-                }}
+        <div className="flex w-full flex-1 flex-col justify-center lg:max-w-[var(--space-form-column-width)]">
+          {/* ← Volver al login (arriba, como el frame). */}
+          <Link
+            href={ROUTES.auth.login()}
+            className="mb-[var(--space-form-stack)] inline-flex w-fit items-center gap-[var(--space-progress-hint)] font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)]"
+          >
+            <ArrowLeft
+              className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"
+              aria-hidden="true"
+            />
+            {t.request.back_to_login}
+          </Link>
+          <div
+            className="flex w-full flex-col gap-[var(--space-form-stack)]"
+            data-component-id="CMP-R003.C001-AUTH-RecoveryRequestCard"
+          >
+            {sent ? (
+              <div
                 className="flex flex-col gap-[var(--space-form-stack)]"
-                noValidate
-                aria-busy={loading || undefined}
+                data-component-id="CMP-R01.C16-AUTH-RecoveryRequestSent"
               >
-                {serverError && (
-                  <Alert tone="danger" title={t.request.server_error_title}>
-                    {serverError}
-                  </Alert>
-                )}
-
-                <div className="flex flex-col gap-[var(--space-input-stack)]">
-                  <Label htmlFor="recovery-email" className={labelUppercaseClassName}>
-                    {t.request.email_label}
-                  </Label>
-                  <Input
-                    id="recovery-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    iconLeft={<Icon name="mail" size={17} />}
-                    value={email}
-                    onChange={(event) => onEmailChange(event.target.value)}
-                    invalid={Boolean(emailError)}
-                    className={`${inputClassName} ${emailError ? inputErrorClassName : ''}`.trim()}
-                    aria-describedby={emailError ? 'recovery-email-error' : 'recovery-email-hint'}
-                  />
-                  {emailError ? (
-                    <span
-                      id="recovery-email-error"
-                      role="alert"
-                      className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-danger-strong)]"
-                    >
-                      {emailError}
-                    </span>
-                  ) : (
-                    <span
-                      id="recovery-email-hint"
-                      className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]"
-                    >
-                      {t.request.email_hint}
-                    </span>
-                  )}
-                </div>
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  eventId="auth.password.recovery"
-                  loading={loading}
-                  className={buttonPrimaryClassName}
-                >
-                  {t.request.submit}
-                </Button>
-
-                {/* Caja anti-enum (Figma C001, 14020:6231): escudo + aviso de seguridad sobre
-                    fondo lima-soft. Icono en onyx por doctrina (DESIGN.md §13: icono sobre
-                    primary-soft = --color-text-strong, no verde). */}
-                <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-4 py-3.5">
-                  <Icon
-                    name="shield"
-                    size={18}
-                    className="mt-px shrink-0 text-[color:var(--color-text-strong)]"
-                  />
-                  <div className="flex flex-col gap-px">
-                    <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-semibold text-[var(--color-text-strong)]">
-                      {t.request.security_title}
-                    </p>
-                    <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]">
-                      {t.request.security_body}
-                    </p>
-                  </div>
-                </div>
+                <header className="flex flex-col gap-[var(--space-title-gap)]">
+                  <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
+                    {t.request.sent_title}
+                  </h1>
+                  <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
+                    {t.request.sent_body}
+                  </p>
+                </header>
 
                 <Text
                   as="p"
@@ -263,9 +128,130 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
                     {t.request.back_to_login}
                   </Link>
                 </Text>
-              </form>
-            </>
-          )}
+              </div>
+            ) : (
+              <>
+                <header className="flex flex-col gap-[var(--space-title-gap)]">
+                  <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
+                    {t.request.title}
+                  </h1>
+                  <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
+                    {t.request.subtitle}
+                  </p>
+                </header>
+
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    onSubmit();
+                  }}
+                  className="flex flex-col gap-[var(--space-form-stack)]"
+                  noValidate
+                  aria-busy={loading || undefined}
+                >
+                  {serverError && (
+                    <Alert tone="danger" title={t.request.server_error_title}>
+                      {serverError}
+                    </Alert>
+                  )}
+
+                  <div className="flex flex-col gap-[var(--space-input-stack)]">
+                    <Label htmlFor="recovery-email" className={labelUppercaseClassName}>
+                      {t.request.email_label}
+                    </Label>
+                    <Input
+                      id="recovery-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      iconLeft={<Icon name="mail" size={17} />}
+                      value={email}
+                      onChange={(event) => onEmailChange(event.target.value)}
+                      invalid={Boolean(emailError)}
+                      className={`${inputClassName} ${emailError ? inputErrorClassName : ''}`.trim()}
+                      aria-describedby={emailError ? 'recovery-email-error' : 'recovery-email-hint'}
+                    />
+                    {emailError ? (
+                      <span
+                        id="recovery-email-error"
+                        role="alert"
+                        className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-danger-strong)]"
+                      >
+                        {emailError}
+                      </span>
+                    ) : (
+                      <span
+                        id="recovery-email-hint"
+                        className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]"
+                      >
+                        {t.request.email_hint}
+                      </span>
+                    )}
+                  </div>
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    eventId="auth.password.recovery"
+                    loading={loading}
+                    className={buttonPrimaryClassName}
+                  >
+                    {t.request.submit}
+                  </Button>
+
+                  {/* Caja anti-enum (Figma C001, 14020:6231): escudo + aviso de seguridad sobre
+                    fondo lima-soft. Icono en onyx por doctrina (DESIGN.md §13: icono sobre
+                    primary-soft = --color-text-strong, no verde). */}
+                  <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-4 py-3.5">
+                    <Icon
+                      name="shield"
+                      size={18}
+                      className="mt-px shrink-0 text-[color:var(--color-text-strong)]"
+                    />
+                    <div className="flex flex-col gap-px">
+                      <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-semibold text-[var(--color-text-strong)]">
+                        {t.request.security_title}
+                      </p>
+                      <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]">
+                        {t.request.security_body}
+                      </p>
+                    </div>
+                  </div>
+
+                  <Text
+                    as="p"
+                    className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
+                  >
+                    <Link
+                      href={ROUTES.auth.login()}
+                      className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
+                    >
+                      {t.request.back_to_login}
+                    </Link>
+                  </Text>
+                </form>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="mt-[var(--space-form-stack)] flex w-full flex-col items-center justify-between gap-[var(--space-progress-hint)] sm:flex-row lg:max-w-[var(--space-form-column-width)]">
+          <Text
+            as="span"
+            className="font-[family-name:var(--font-body)] text-[length:var(--text-caption-wide-size)] text-[var(--color-text-faint)]"
+          >
+            © 2026 TrainingView
+          </Text>
+          <Text
+            as="span"
+            className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
+          >
+            Privacidad · Términos · Soporte
+          </Text>
         </div>
       </section>
     </div>
