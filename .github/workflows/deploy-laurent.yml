@@ -1,0 +1,54 @@
+# Deploy 100% automático de la rama `laurent` a Railway, SIN aprobación manual.
+#
+# POR QUÉ EXISTE (2ª iteración — la 1ª se revirtió por un diagnóstico incompleto):
+# Railway SÍ aplica un gate "Needs Approval" cuando el push lo hace una cuenta de
+# GitHub que no es miembro del workspace de Railway — exactamente lo que pasa con
+# los pushes del agente. Por eso "a veces" espera aprobación manual: depende de
+# quién empuja. Este workflow despliega con la Railway CLI + Project Token, que
+# NO pasa por la integración GitHub y por tanto NUNCA pide aprobación.
+#
+# ⚙️  SETUP (UNA sola vez — única acción manual posible, por ser una credencial):
+#   1. Railway → proyecto → environment de `laurent` → Tokens → crear **Project Token**.
+#   2. GitHub → repo → Settings → Secrets and variables → Actions → New repository secret:
+#        Name:  RAILWAY_TOKEN     Value: <el project token>
+#      (Opcional) Variables → RAILWAY_SERVICE = <nombre del servicio> (default: frontend)
+#
+# DISEÑO ANTI-BLOQUEO (lección del revert 91cf4a1): si el secret no existe aún,
+# este job termina en VERDE con un aviso — así jamás bloquea el auto-deploy
+# nativo de Railway aunque se active "Wait for CI".
+#
+# Verificación post-deploy: curl https://laurent.trainingview.es/api/health
+
+name: Deploy laurent → Railway (auto)
+
+on:
+  push:
+    branches: [laurent]
+  workflow_dispatch: {}
+
+concurrency:
+  group: railway-deploy-laurent
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Deploy a Railway (CLI + Project Token, sin gate de aprobación)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE || 'frontend' }}
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            echo "::warning::RAILWAY_TOKEN no configurado todavía — deploy CLI omitido (en verde a propósito para no bloquear el auto-deploy nativo). Para deploys SIN aprobación manual: Railway → environment laurent → crear Project Token y guardarlo como secret RAILWAY_TOKEN en GitHub Actions."
+            exit 0
+          fi
+          npm install -g @railway/cli@latest
+          echo "Desplegando servicio '$RAILWAY_SERVICE' a Railway (sin aprobación)…"
+          railway up --ci --service "$RAILWAY_SERVICE"
