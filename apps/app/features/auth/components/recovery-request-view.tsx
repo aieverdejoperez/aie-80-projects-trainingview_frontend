@@ -78,13 +78,13 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
   return (
     <div
       data-page-id="PAGE-R003.C001-recovery-request"
-      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
       {/* Hero canónico (Figma R003.C001 → Component/Auth/HeroVisual). */}
       <AuthIconHero headlineA={t.request.hero_headline_a} headlineB={t.request.hero_headline_b} />
 
       <section
-        className="relative z-10 flex flex-1 flex-col items-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
+        className="relative z-10 flex flex-1 flex-col items-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div className="flex w-full flex-1 flex-col justify-center lg:max-w-[var(--space-form-column-width)]">
