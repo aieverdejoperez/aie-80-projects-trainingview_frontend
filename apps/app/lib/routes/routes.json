@@ -94,7 +94,9 @@
     "onboarding.level": "/onboarding/level",
     "onboarding.goals": "/onboarding/goals",
     "onboarding.profile": "/onboarding/profile",
-    "onboarding.preferences": "/onboarding/preferences"
+    "onboarding.preferences": "/onboarding/preferences",
+    "onboarding.pro": "/onboarding/pro",
+    "onboarding.business": "/onboarding/business"
   },
   "backendConsumers": [
     {

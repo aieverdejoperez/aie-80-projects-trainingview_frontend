@@ -363,6 +363,18 @@ export const routesConfig = {
         goals: { path: 'goals', analytics: 'onboarding.goals.view' },
         profile: { path: 'profile', analytics: 'onboarding.profile.view' },
         preferences: { path: 'preferences', analytics: 'onboarding.preferences.view' },
+        // Ramas por intent elegido en el Paso 2 del registro (¿Cuál es tu enfoque?):
+        // athlete → welcome (R004) · pro → pro (R005) · business → business (R006).
+        pro: {
+          path: 'pro',
+          analytics: 'onboarding.pro.view',
+          meta: { figmaFrame: 'PAGE-R005.C001-onboarding-pro-welcome' },
+        },
+        business: {
+          path: 'business',
+          analytics: 'onboarding.business.view',
+          meta: { figmaFrame: 'PAGE-R006.C001-onboarding-org-tipo' },
+        },
       },
     },
   },
@@ -376,5 +388,3 @@ export const routesConfig = {
     linkedin: 'https://www.linkedin.com/company/trainingview',
   },
 } as const satisfies RoutesConfig;
-
-export type RoutesConfigType = typeof routesConfig;
