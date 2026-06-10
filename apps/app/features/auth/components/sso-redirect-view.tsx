@@ -1,5 +1,8 @@
 'use client';
-// figma-frame: 9397:42 (Google · Redirección — mismo layout para los 4 providers)
+// Diseño base: Figma 9397:42 (Google · Redirección — mismo layout para los 4
+// providers). View interstitial puro consumido inline por login-container y
+// register-container (mismo patrón que sso-callback-view: props inline, sin
+// marcador figma-frame ni container propio, porque no es una pantalla ruteada).
 //
 // SsoRedirectView — interstitial puro mostrado entre el click en un botón
 // social (OAuthRow de login/register) y la salida hacia el proveedor OAuth.
