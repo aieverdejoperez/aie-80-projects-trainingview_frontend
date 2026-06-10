@@ -259,7 +259,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
   return (
     <div
       data-page-id="PAGE-R002.C009-register-sso-completing"
-      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+      className="flex min-h-screen flex-col lg:grid lg:h-screen lg:grid-cols-2"
     >
       <aside
         className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
@@ -291,7 +291,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
       </aside>
 
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:p-[var(--space-hero-right)]"
+        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
