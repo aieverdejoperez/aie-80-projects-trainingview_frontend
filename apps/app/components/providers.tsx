@@ -20,7 +20,10 @@ const ReactQueryDevtools =
       })
     : () => null;
 
-const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK_API === 'true';
+// H-3: el mock NUNCA debe activarse en producción (serviría datos falsos a usuarios
+// reales). Doble gate: NODE_ENV + el flag explícito.
+const MOCK_ENABLED =
+  process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_MOCK_API === 'true';
 
 const SPLASH_KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
