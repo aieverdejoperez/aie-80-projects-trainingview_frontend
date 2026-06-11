@@ -19,7 +19,6 @@
 | Onboarding (skip-step; resto ya real) | `TV-705_MOCK_FRONTEND` | TV-233…237 |
 | Back-office (dashboard/users/moderation/disputes/kyc + 12 módulos) | `TV-364_MOCK_FRONTEND` | TV-366/367/369/370 |
 | Growth: messaging · feed · marketplace · monitoring · business · social-training · train-link | `MOCK_FRONTEND_growth-surfaces` | Módulos TV-720/722–727 · Nec TV-728…752 |
-| i18n híbrido (`GET i18n/{locale}` — overrides de copy del store que gestiona el admin) | `TV-559_MOCK_FRONTEND` | TV-559 |
 
 ## ✅ Ya REAL en backend (no tocar, solo mantener alineado)
 

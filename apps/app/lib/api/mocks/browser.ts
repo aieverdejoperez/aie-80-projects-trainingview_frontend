@@ -18,7 +18,6 @@ import { sikuHandlers } from '@/features/siku/api/mocks';
 import { socialTrainingHandlers } from '@/features/social-training/mocks';
 import { trainLinkHandlers } from '@/features/train-link/mocks';
 import { userProfileHandlers } from '@/features/user-profile/api/mocks';
-import { i18nHandlers } from '@/lib/i18n/mocks';
 import { type SetupWorker, setupWorker } from 'msw/browser';
 
 const APP_HANDLERS = [
@@ -37,7 +36,6 @@ const APP_HANDLERS = [
   ...socialTrainingHandlers,
   ...marketplaceHandlers,
   ...homeHandlers,
-  ...i18nHandlers,
 ];
 
 let workerInstance: SetupWorker | null = null;

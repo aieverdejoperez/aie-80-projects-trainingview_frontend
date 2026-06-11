@@ -1,25 +1,12 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import {
-  type ReactNode,
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import { DEFAULT_LOCALE, LOCALE_COOKIE, type Locale, isLocale } from './locales';
-import { fetchI18nOverrides } from './remote';
 
 type LocaleContextValue = {
   locale: Locale;
   setLocale: (next: Locale) => void;
-  // Overrides de copy editados en el apartado i18n del admin (TV-559). Mapa
-  // clave-dotted → valor, para el locale activo. Vacío = solo diccionarios
-  // estáticos (comportamiento por defecto). El merge lo hace useDict.
-  overrides: Record<string, string>;
 };
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
@@ -46,24 +33,6 @@ export function LocaleProvider({ children, initial }: { children: ReactNode; ini
   const fallback = isLocale(initial) ? initial : DEFAULT_LOCALE;
   const locale = localeFromPathname(pathname ?? '/') ?? fallback;
 
-  // Híbrido (TV-559): trae del backend los overrides del admin para el locale
-  // activo y los mergea sobre la base estática (useDict). Si falla, se queda con
-  // los diccionarios estáticos → nunca deja la UI sin copy.
-  const [overrides, setOverrides] = useState<Record<string, string>>({});
-  useEffect(() => {
-    let active = true;
-    fetchI18nOverrides(locale)
-      .then((r) => {
-        if (active) setOverrides(r.overrides);
-      })
-      .catch(() => {
-        /* fallback silencioso a los diccionarios estáticos */
-      });
-    return () => {
-      active = false;
-    };
-  }, [locale]);
-
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = locale;
@@ -86,7 +55,7 @@ export function LocaleProvider({ children, initial }: { children: ReactNode; ini
     [pathname],
   );
 
-  const value = useMemo(() => ({ locale, setLocale, overrides }), [locale, setLocale, overrides]);
+  const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 
@@ -104,42 +73,7 @@ export function useLocaleValue(): Locale {
   return useContext(LocaleContext)?.locale ?? DEFAULT_LOCALE;
 }
 
-// Aplica un valor en una ruta dotted ("topbar.no_account") clonando los nodos
-// que toca (no muta el diccionario estático original).
-function setPath(target: Record<string, unknown>, path: string, value: string): void {
-  const keys = path.split('.');
-  const leaf = keys.pop();
-  if (leaf === undefined) return;
-  let cur = target;
-  for (const k of keys) {
-    const next = cur[k];
-    cur[k] =
-      typeof next === 'object' && next !== null ? { ...(next as Record<string, unknown>) } : {};
-    cur = cur[k] as Record<string, unknown>;
-  }
-  cur[leaf] = value;
-}
-
-// useDict(dict) → diccionario del locale activo (base estática, como siempre).
-// useDict(dict, 'auth') → además mergea los overrides del admin cuyo prefijo es
-// "auth." sobre esa base (modelo híbrido TV-559). Sin namespace o sin overrides
-// para ese namespace, devuelve la base sin clonar (comportamiento idéntico al
-// anterior). Para conectar un namespace al backend basta pasar su prefijo.
-export function useDict<T>(dictionaries: Record<Locale, T>, namespace?: string): T {
-  const ctx = useContext(LocaleContext);
-  if (!ctx) throw new Error('useDict must be used within <LocaleProvider>');
-  const base = dictionaries[ctx.locale];
-  const { overrides } = ctx;
-  return useMemo(() => {
-    if (!namespace) return base;
-    const prefix = `${namespace}.`;
-    const keys = Object.keys(overrides).filter((k) => k.startsWith(prefix));
-    if (keys.length === 0) return base;
-    const clone = JSON.parse(JSON.stringify(base)) as T;
-    for (const k of keys) {
-      const v = overrides[k];
-      if (v !== undefined) setPath(clone as Record<string, unknown>, k.slice(prefix.length), v);
-    }
-    return clone;
-  }, [base, namespace, overrides]);
+export function useDict<T>(dictionaries: Record<Locale, T>): T {
+  const { locale } = useLocale();
+  return dictionaries[locale];
 }
