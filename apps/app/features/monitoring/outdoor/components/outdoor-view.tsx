@@ -5,6 +5,8 @@
 // importa api/ (B8, salvo tipos). v0 estructura-antes-de-mockup: Laurent refina contra
 // el contrato. Solo display (sin acciones → sin eventId).
 
+import { MONITORING_DICTIONARIES } from '@/lib/i18n/dictionaries/monitoring';
+import { useDict } from '@/lib/i18n/provider';
 import { Card, CardBody } from '@/shared/ui';
 import { Icon } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
@@ -26,6 +28,7 @@ function formatPace(paceMinKm: number): string {
 }
 
 export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
+  const t = useDict(MONITORING_DICTIONARIES);
   return (
     <div data-page-id="PAGE-R018-outdoor" data-figma-frame="R018" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
@@ -76,23 +79,31 @@ export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
             ) : null}
           </div>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            <MetricCard label="Tiempo" value={formatElapsed(live.metrics.elapsedSec)} />
+            <MetricCard label={t.metric_time} value={formatElapsed(live.metrics.elapsedSec)} />
             <MetricCard
-              label="Distancia"
+              label={t.metric_distance}
               value={(live.metrics.distanceM / 1000).toFixed(2)}
               unit="km"
             />
             {typeof live.metrics.hr === 'number' ? (
-              <MetricCard label="Frecuencia cardíaca" value={String(live.metrics.hr)} unit="ppm" />
+              <MetricCard label={t.metric_heart_rate} value={String(live.metrics.hr)} unit="ppm" />
             ) : null}
             {typeof live.metrics.paceMinKm === 'number' ? (
-              <MetricCard label="Ritmo" value={formatPace(live.metrics.paceMinKm)} unit="/km" />
+              <MetricCard
+                label={t.metric_pace}
+                value={formatPace(live.metrics.paceMinKm)}
+                unit={t.unit_pace}
+              />
             ) : null}
             {typeof live.metrics.speedKmh === 'number' ? (
-              <MetricCard label="Velocidad" value={live.metrics.speedKmh.toFixed(1)} unit="km/h" />
+              <MetricCard
+                label={t.metric_speed}
+                value={live.metrics.speedKmh.toFixed(1)}
+                unit="km/h"
+              />
             ) : null}
             {typeof live.metrics.powerW === 'number' ? (
-              <MetricCard label="Potencia" value={String(live.metrics.powerW)} unit="W" />
+              <MetricCard label={t.metric_power} value={String(live.metrics.powerW)} unit="W" />
             ) : null}
           </ul>
           {live.metrics.gps ? (

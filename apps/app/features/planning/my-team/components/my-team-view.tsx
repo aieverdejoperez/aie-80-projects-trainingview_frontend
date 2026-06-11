@@ -5,6 +5,8 @@
 // MyTeamViewProps; NO importa api/ runtime (B8): sólo el tipo TeamMember del
 // contrato. v0 estructura-antes-de-mockup: Laurent refina contra el contrato.
 
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { useDict } from '@/lib/i18n/provider';
 import { Button } from '@/shared/ui';
 import { Card, CardBody } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
@@ -12,18 +14,17 @@ import { Text } from '@/shared/ui';
 import type { TeamMember } from '../api/contracts/my-team.contract';
 import type { MyTeamViewProps } from './my-team-view-props';
 
-const ROLE_LABEL: Record<TeamMember['role'], string> = {
-  athlete: 'Atleta',
-  assistant_coach: 'Coach asistente',
-  staff: 'Staff',
-};
-
-const STATUS: Record<TeamMember['status'], { label: string; tone: 'success' | 'primary' }> = {
-  active: { label: 'Activo', tone: 'success' },
-  invited: { label: 'Invitado', tone: 'primary' },
-};
-
 export function MyTeamView({ members, teamName, loading, error, onInvite }: MyTeamViewProps) {
+  const t = useDict(PLANNING_DICTIONARIES).my_team;
+  const roleLabel: Record<TeamMember['role'], string> = {
+    athlete: t.role_athlete,
+    assistant_coach: t.role_assistant_coach,
+    staff: t.role_staff,
+  };
+  const statusMap: Record<TeamMember['status'], { label: string; tone: 'success' | 'primary' }> = {
+    active: { label: t.status_active, tone: 'success' },
+    invited: { label: t.status_invited, tone: 'primary' },
+  };
   return (
     <div data-page-id="PAGE-R015-MyTeam" data-figma-frame="R015" className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -37,34 +38,34 @@ export function MyTeamView({ members, teamName, loading, error, onInvite }: MyTe
               tone="faint"
               className="uppercase tracking-widest"
             >
-              Planning
+              {t.eyebrow}
             </Text>
             <Pill tone="primary" variant="solid">
               R015
             </Pill>
           </div>
           <Text as="h2" family="display" size="3xl" weight="semibold" tone="strong">
-            {teamName ?? 'Mi Equipo'}
+            {teamName ?? t.title_default}
           </Text>
           <Text as="p" size="sm" tone="muted">
-            Roster del equipo: atletas, coaches asistentes y staff.
+            {t.subtitle}
           </Text>
         </div>
         <Button eventId="planning.team.invite" size="sm" onClick={onInvite}>
-          Invitar
+          {t.invite}
         </Button>
       </header>
 
       {loading ? (
         <TeamSkeleton />
       ) : error ? (
-        <EmptyHint>No se pudo cargar el equipo. Reintenta en unos segundos.</EmptyHint>
+        <EmptyHint>{t.error}</EmptyHint>
       ) : members.length === 0 ? (
-        <EmptyHint>El equipo aún no tiene miembros. Invita al primero.</EmptyHint>
+        <EmptyHint>{t.empty}</EmptyHint>
       ) : (
         <ul className="flex flex-col gap-2">
           {members.map((member) => {
-            const status = STATUS[member.status];
+            const status = statusMap[member.status];
             return (
               <li key={member.id}>
                 <Card padding="none">
@@ -75,7 +76,7 @@ export function MyTeamView({ members, teamName, loading, error, onInvite }: MyTe
                         {member.name}
                       </Text>
                       <Text as="p" size="xs" tone="muted" className="mt-0.5">
-                        {ROLE_LABEL[member.role]}
+                        {roleLabel[member.role]}
                       </Text>
                     </div>
                     <Pill tone={status.tone} variant="outline">

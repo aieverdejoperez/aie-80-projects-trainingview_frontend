@@ -82,6 +82,19 @@ export type AuthDict = {
     footer_security: string;
     footer_links: string;
   };
+  /** Copy de la view de login (branding v2) que el container no interpola. */
+  login_view: {
+    nav_aria_home: string; // aria-label logo "TrainingView, ir a inicio"
+    hero_a: string; // "Supera"
+    hero_b: string; // "tus"
+    hero_c: string; // "límites"
+    email_placeholder: string; // "usuario@trainingview.com"
+    divider_aria: string; // aria-label divider "o continúa con"
+  };
+  /** Copy de la view del callback SSO (branding v2) que el container no interpola. */
+  sso_view: {
+    nav_aria_home: string; // aria-label logo "TrainingView, ir a inicio"
+  };
 };
 
 const es: AuthDict = {
@@ -159,6 +172,17 @@ const es: AuthDict = {
     back_to_login: 'Volver al inicio de sesión',
     footer_security: 'OAuth 2.0 · cifrado TLS',
     footer_links: 'Privacidad · Términos · Soporte',
+  },
+  login_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Supera',
+    hero_b: 'tus',
+    hero_c: 'límites',
+    email_placeholder: 'usuario@trainingview.com',
+    divider_aria: 'o continúa con',
+  },
+  sso_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
   },
 };
 
@@ -238,6 +262,17 @@ const en: AuthDict = {
     footer_security: 'OAuth 2.0 · TLS encryption',
     footer_links: 'Privacy · Terms · Support',
   },
+  login_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Supera',
+    hero_b: 'tus',
+    hero_c: 'límites',
+    email_placeholder: 'usuario@trainingview.com',
+    divider_aria: 'o continúa con',
+  },
+  sso_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+  },
 };
 
 const ca: AuthDict = {
@@ -315,6 +350,17 @@ const ca: AuthDict = {
     back_to_login: 'Tornar a l’inici de sessió',
     footer_security: 'OAuth 2.0 · xifratge TLS',
     footer_links: 'Privacitat · Termes · Suport',
+  },
+  login_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Supera',
+    hero_b: 'tus',
+    hero_c: 'límites',
+    email_placeholder: 'usuario@trainingview.com',
+    divider_aria: 'o continúa con',
+  },
+  sso_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
   },
 };
 
@@ -394,6 +440,17 @@ const fr: AuthDict = {
     footer_security: 'OAuth 2.0 · chiffrement TLS',
     footer_links: 'Confidentialité · Conditions · Assistance',
   },
+  login_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Supera',
+    hero_b: 'tus',
+    hero_c: 'límites',
+    email_placeholder: 'usuario@trainingview.com',
+    divider_aria: 'o continúa con',
+  },
+  sso_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+  },
 };
 
 const de: AuthDict = {
@@ -471,6 +528,17 @@ const de: AuthDict = {
     back_to_login: 'Zurück zur Anmeldung',
     footer_security: 'OAuth 2.0 · TLS-Verschlüsselung',
     footer_links: 'Datenschutz · Bedingungen · Support',
+  },
+  login_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Supera',
+    hero_b: 'tus',
+    hero_c: 'límites',
+    email_placeholder: 'usuario@trainingview.com',
+    divider_aria: 'o continúa con',
+  },
+  sso_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
   },
 };
 
@@ -550,6 +618,17 @@ const it: AuthDict = {
     footer_security: 'OAuth 2.0 · cifratura TLS',
     footer_links: 'Privacy · Termini · Supporto',
   },
+  login_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Supera',
+    hero_b: 'tus',
+    hero_c: 'límites',
+    email_placeholder: 'usuario@trainingview.com',
+    divider_aria: 'o continúa con',
+  },
+  sso_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+  },
 };
 
 const pt: AuthDict = {
@@ -627,6 +706,17 @@ const pt: AuthDict = {
     back_to_login: 'Voltar ao início de sessão',
     footer_security: 'OAuth 2.0 · encriptação TLS',
     footer_links: 'Privacidade · Termos · Suporte',
+  },
+  login_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Supera',
+    hero_b: 'tus',
+    hero_c: 'límites',
+    email_placeholder: 'usuario@trainingview.com',
+    divider_aria: 'o continúa con',
+  },
+  sso_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
   },
 };
 

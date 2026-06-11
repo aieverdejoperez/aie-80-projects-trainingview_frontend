@@ -13,7 +13,9 @@ import { ROUTES } from '@/lib/routes/gen';
 //
 // Parte de TV-178 (split inicial) + branding v2 (2026-06-02).
 
+import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { Mail } from 'lucide-react';
 
 import { AccentLine, Alert, BrandLockup, Button, OtpInput, Pill, Text } from '@/shared/ui';
@@ -71,6 +73,8 @@ export function RegisterVerifyView(props: RegisterVerifyViewProps) {
     onChangeEmail,
   } = props;
 
+  const t = useDict(REGISTER_DICTIONARIES).verify_view;
+
   return (
     <div
       data-page-id="PAGE-R002.C007-register-verify"
@@ -83,7 +87,7 @@ export function RegisterVerifyView(props: RegisterVerifyViewProps) {
         {/* Logo arriba, SOLO y como hijo directo del panel — markup idéntico a login. */}
         <Link
           href="/"
-          aria-label="TrainingView, ir a inicio"
+          aria-label={t.nav_aria_home}
           className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />
@@ -96,8 +100,8 @@ export function RegisterVerifyView(props: RegisterVerifyViewProps) {
             Verificación
           </Pill>
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">Revisa</span>
-            <span className="block">tu email.</span>
+            <span className="block">{t.hero_a}</span>
+            <span className="block">{t.hero_b}</span>
           </p>
           <AccentLine orientation="horizontal" size="md" />
           <p className="max-w-[420px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] font-[number:var(--text-body-weight)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">

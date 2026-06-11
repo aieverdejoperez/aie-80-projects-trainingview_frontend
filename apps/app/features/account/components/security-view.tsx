@@ -14,6 +14,8 @@
 // input/button crudos (B4/B5).
 
 import { SettingsCard } from '@/components/settings/settings-shell';
+import { ACCOUNT_DICTIONARIES } from '@/lib/i18n/dictionaries/account';
+import { useDict } from '@/lib/i18n/provider';
 import { Alert, Button, Label, PasswordMeter, Text } from '@/shared/ui';
 import { PasswordField } from '@/shared/ui';
 import { Lock, ShieldCheck } from 'lucide-react';
@@ -67,11 +69,10 @@ export function SecurityView({
   onSubmit,
   onDiscard,
 }: SecurityViewProps) {
+  const t = useDict(ACCOUNT_DICTIONARIES).security;
+
   return (
-    <SettingsCard
-      title="Cambiar contraseña"
-      description="Tu nueva contraseña cerrará el resto de sesiones activas para mantener la cuenta segura."
-    >
+    <SettingsCard title={t.card_title} description={t.card_description}>
       {successRevoked != null && (
         <div
           role="status"
@@ -82,12 +83,12 @@ export function SecurityView({
           <ShieldCheck size={18} className="mt-0.5 text-[color:var(--color-success)]" />
           <div className="flex-1">
             <Text as="p" size="sm" weight="semibold" tone="success">
-              Contraseña actualizada
+              {t.success_title}
             </Text>
             <Text as="p" size="xs" tone="muted" className="mt-0.5 leading-normal">
               {successRevoked > 0
-                ? `Hemos cerrado ${successRevoked} ${successRevoked === 1 ? 'otra sesión activa' : 'otras sesiones activas'} en otros dispositivos.`
-                : 'Esta era la única sesión activa.'}
+                ? `${t.success_revoked_prefix} ${successRevoked} ${successRevoked === 1 ? t.success_revoked_one : t.success_revoked_many} ${t.success_revoked_suffix}`
+                : t.success_only_session}
             </Text>
           </div>
         </div>
@@ -108,7 +109,11 @@ export function SecurityView({
         data-component-id="CMP-R24.C02-PASSWORD-ChangeForm"
         noValidate
       >
-        <Field label="Contraseña actual" htmlFor="current_password" error={errors.current_password}>
+        <Field
+          label={t.field_current_password}
+          htmlFor="current_password"
+          error={errors.current_password}
+        >
           <PasswordField
             id="current_password"
             name="current_password"
@@ -121,9 +126,9 @@ export function SecurityView({
         </Field>
 
         <Field
-          label="Nueva contraseña"
+          label={t.field_new_password}
           htmlFor="new_password"
-          hint="Mínimo 8 caracteres. Recomendado: mezcla de mayúsculas, minúsculas, números y símbolos."
+          hint={t.field_new_password_hint}
           error={errors.new_password}
         >
           <PasswordField
@@ -143,7 +148,7 @@ export function SecurityView({
         </Field>
 
         <Field
-          label="Repite la nueva contraseña"
+          label={t.field_new_password_confirm}
           htmlFor="new_password_confirm"
           error={errors.new_password_confirm}
         >
@@ -166,7 +171,7 @@ export function SecurityView({
             disabled={!dirty || submitting}
             onClick={onDiscard}
           >
-            Descartar
+            {t.discard}
           </Button>
           <Button
             type="submit"
@@ -174,7 +179,7 @@ export function SecurityView({
             loading={submitting}
             disabled={!canSubmit || submitting}
           >
-            Actualizar contraseña
+            {t.submit}
           </Button>
         </div>
       </form>

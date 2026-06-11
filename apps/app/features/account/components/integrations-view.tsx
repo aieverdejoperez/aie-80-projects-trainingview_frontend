@@ -6,18 +6,11 @@
 // estructura-antes-de-mockup: el rol de diseño refina contra el contrato.
 
 import { SettingsSectionHeader } from '@/components/settings/settings-shell';
+import { ACCOUNT_DICTIONARIES } from '@/lib/i18n/dictionaries/account';
+import { useDict } from '@/lib/i18n/provider';
 import { Button, Card, CardBody, Icon, Pill, Spinner, Text } from '@/shared/ui';
 import type { Integration } from '../api/contracts/integrations.contract';
 import type { IntegrationsViewProps } from './integrations-view-props';
-
-const PROVIDER_LABEL: Record<Integration['provider'], string> = {
-  garmin: 'Garmin Connect',
-  strava: 'Strava',
-  apple_health: 'Apple Health',
-  google_fit: 'Google Fit',
-  polar: 'Polar Flow',
-  wahoo: 'Wahoo',
-};
 
 function formatDate(iso: string | null): string | null {
   if (!iso) return null;
@@ -34,6 +27,17 @@ export function IntegrationsView({
   onConnect,
   onDisconnect,
 }: IntegrationsViewProps) {
+  const t = useDict(ACCOUNT_DICTIONARIES).integrations;
+
+  const PROVIDER_LABEL: Record<Integration['provider'], string> = {
+    garmin: t.provider_garmin,
+    strava: t.provider_strava,
+    apple_health: t.provider_apple_health,
+    google_fit: t.provider_google_fit,
+    polar: t.provider_polar,
+    wahoo: t.provider_wahoo,
+  };
+
   return (
     <div
       data-page-id="PAGE-R050-Integrations"
@@ -41,22 +45,22 @@ export function IntegrationsView({
       className="flex flex-col gap-6"
     >
       <SettingsSectionHeader
-        title="Integraciones"
+        title={t.section_title}
         frameId="R050"
-        description="Conecta tus plataformas para sincronizar actividades y métricas automáticamente."
+        description={t.section_description}
       />
 
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Spinner size="lg" aria-label="Cargando integraciones" />
+          <Spinner size="lg" aria-label={t.loading} />
         </div>
       ) : error ? (
         <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          No se pudieron cargar las integraciones. Reintenta en unos segundos.
+          {t.load_error}
         </div>
       ) : integrations.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          No hay integraciones disponibles.
+          {t.empty}
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -78,15 +82,15 @@ export function IntegrationsView({
                           tone={integration.connected ? 'success' : 'neutral'}
                           variant="outline"
                         >
-                          {integration.connected ? 'Conectado' : 'Sin conectar'}
+                          {integration.connected ? t.status_connected : t.status_disconnected}
                         </Pill>
                       </div>
                       <Text as="span" size="xs" tone="muted" className="mt-0.5 block truncate">
                         {integration.connected
                           ? lastSync
-                            ? `Última sincronización: ${lastSync}`
-                            : 'Conectado'
-                          : 'Vincula tu cuenta para sincronizar.'}
+                            ? `${t.last_sync_prefix} ${lastSync}`
+                            : t.connected_no_sync
+                          : t.not_connected_hint}
                       </Text>
                     </div>
                     {integration.connected ? (
@@ -98,7 +102,7 @@ export function IntegrationsView({
                         loading={pendingProvider === integration.provider}
                         onClick={() => onDisconnect(integration)}
                       >
-                        Desconectar
+                        {t.disconnect}
                       </Button>
                     ) : (
                       <Button
@@ -108,7 +112,7 @@ export function IntegrationsView({
                         loading={pendingProvider === integration.provider}
                         onClick={() => onConnect(integration)}
                       >
-                        Conectar
+                        {t.connect}
                       </Button>
                     )}
                   </CardBody>

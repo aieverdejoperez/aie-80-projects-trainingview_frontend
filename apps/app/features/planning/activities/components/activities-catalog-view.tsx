@@ -10,7 +10,9 @@
 
 import { ActivityIcon } from '@/components/ui/sport-icon';
 import { CATALOG_ACTIVITIES, type CatalogActivity } from '@/lib/data/activities-catalog';
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { getActivityCustomIcon } from '@/lib/onboarding/sport-icon-assets';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
@@ -54,6 +56,7 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
     onResetFilters,
   } = props;
 
+  const t = useDict(PLANNING_DICTIONARIES).activities;
   const normalizedQuery = query.trim().toLowerCase();
 
   return (
@@ -68,19 +71,19 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
           <div className="flex items-center gap-3">
             <Link
               href={calendarHref}
-              aria-label="Volver al calendario"
+              aria-label={t.back_to_calendar}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[color:var(--color-border-soft)] text-[color:var(--color-text-muted)] transition hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
             >
               <ArrowLeft size={15} strokeWidth={2} />
             </Link>
             <div>
               <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[color:var(--color-text-strong)]">
-                Catálogo de actividades
+                {t.title}
               </h1>
               <p className="mt-0.5 text-sm text-[color:var(--color-text-muted)]">
                 {cameFromCalendar && returnDate
-                  ? `Selecciona una actividad para programar el ${formatReturnDate(returnDate)}.`
-                  : `${totalCount} actividades · ${categoryCount} categorías · programa cualquier disciplina, sesión profesional, recuperación o pauta nutricional.`}
+                  ? `${t.subtitle_schedule} ${formatReturnDate(returnDate)}`
+                  : `${totalCount} ${t.activity_other} · ${categoryCount} · ${t.subtitle_overview}`}
               </p>
             </div>
           </div>
@@ -94,14 +97,14 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
               type="search"
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Buscar actividad, deporte…"
+              placeholder={t.search_placeholder}
               className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-9 pr-9 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => onQueryChange('')}
-                aria-label="Limpiar búsqueda"
+                aria-label={t.clear_search}
                 className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]"
               >
                 <X size={13} strokeWidth={2} />
@@ -113,11 +116,11 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
         {/* Tabs categoría */}
         <div
           role="tablist"
-          aria-label="Filtrar por categoría"
+          aria-label={t.filter_by_category}
           className="-mx-1 flex flex-wrap items-center gap-0.5"
         >
           <CategoryTab
-            label="Todas"
+            label={t.tab_all}
             count={totalFiltered}
             active={activeCategory === 'all'}
             onClick={() => onSelectCategory('all')}
@@ -139,17 +142,15 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
       {totalFiltered === 0 ? (
         <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-8 text-center">
           <p className="text-base font-semibold text-[color:var(--color-text-strong)]">
-            Sin resultados
+            {t.empty_title}
           </p>
-          <p className="text-xs text-[color:var(--color-text-muted)]">
-            No encontramos actividades que coincidan con &laquo;{query}&raquo;.
-          </p>
+          <p className="text-xs text-[color:var(--color-text-muted)]">{t.empty_body}</p>
           <button
             type="button"
             onClick={onResetFilters}
             className="mt-2 text-xs font-semibold text-[color:var(--color-text-strong)] hover:underline"
           >
-            Restablecer filtros
+            {t.reset_filters}
           </button>
         </div>
       ) : (
@@ -228,6 +229,7 @@ function CategorySection({
   query: string;
   returnDate?: string;
 }) {
+  const t = useDict(PLANNING_DICTIONARIES).activities;
   const Icon = cat.icon;
   return (
     <section
@@ -260,7 +262,7 @@ function CategorySection({
           className="shrink-0 rounded-full px-2 py-1 font-mono text-2xs font-semibold uppercase tracking-widest"
           style={{ background: cat.surface, color: cat.accent }}
         >
-          {items.length} {items.length === 1 ? 'actividad' : 'actividades'}
+          {items.length} {items.length === 1 ? t.activity_one : t.activity_other}
         </span>
       </header>
 
@@ -330,18 +332,16 @@ function ApiSyncHint({
   apiSync: ActivitiesApiSync;
   apiActivityCount: number;
 }) {
+  const t = useDict(PLANNING_DICTIONARIES).activities;
   const label =
     apiSync === 'loading'
-      ? 'Sincronizando con el contrato…'
+      ? t.hint_loading
       : apiSync === 'error'
-        ? 'Contrato catalog no disponible'
-        : `Contrato catalog OK · ${apiActivityCount} actividades`;
+        ? t.hint_error
+        : `${t.hint_ok} · ${apiActivityCount} ${t.activity_other}`;
   return (
     <div className="flex justify-center pt-1 pb-3">
-      <span
-        className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"
-        title="Estado del endpoint GET activities/catalog (MSW en dev)"
-      >
+      <span className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
         {label}
       </span>
     </div>

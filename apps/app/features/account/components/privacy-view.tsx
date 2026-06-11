@@ -6,24 +6,14 @@
 // estructura-antes-de-mockup: el rol de diseño refina contra el contrato.
 
 import { SettingsSectionHeader } from '@/components/settings/settings-shell';
+import { ACCOUNT_DICTIONARIES } from '@/lib/i18n/dictionaries/account';
+import { useDict } from '@/lib/i18n/provider';
 import { Button, Checkbox, Input, Spinner, Text } from '@/shared/ui';
 import type { PrivacySettings } from '../api/contracts/privacy.contract';
 import type { PrivacyViewProps } from './privacy-view-props';
 
 const SELECT_CLASS =
   'h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition-[border-color,box-shadow] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]';
-
-const VISIBILITY_OPTIONS: { value: PrivacySettings['profile_visibility']; label: string }[] = [
-  { value: 'public', label: 'Público' },
-  { value: 'followers', label: 'Solo seguidores' },
-  { value: 'private', label: 'Privado' },
-];
-
-const DM_OPTIONS: { value: PrivacySettings['allow_dm_from']; label: string }[] = [
-  { value: 'everyone', label: 'Cualquiera' },
-  { value: 'followers', label: 'Solo seguidores' },
-  { value: 'none', label: 'Nadie' },
-];
 
 function ToggleRow({
   label,
@@ -70,14 +60,27 @@ export function PrivacyView({
   onDeleteConfirmationChange,
   onDeleteAccount,
 }: PrivacyViewProps) {
+  const t = useDict(ACCOUNT_DICTIONARIES).privacy;
   const exportStatus = dataExport?.status ?? 'idle';
+
+  const VISIBILITY_OPTIONS: { value: PrivacySettings['profile_visibility']; label: string }[] = [
+    { value: 'public', label: t.visibility_public },
+    { value: 'followers', label: t.visibility_followers },
+    { value: 'private', label: t.visibility_private },
+  ];
+
+  const DM_OPTIONS: { value: PrivacySettings['allow_dm_from']; label: string }[] = [
+    { value: 'everyone', label: t.dm_everyone },
+    { value: 'followers', label: t.dm_followers },
+    { value: 'none', label: t.dm_none },
+  ];
 
   return (
     <div data-page-id="PAGE-R048-Privacy" data-figma-frame="R048" className="flex flex-col gap-6">
       <SettingsSectionHeader
-        title="Privacidad"
+        title={t.section_title}
         frameId="R048"
-        description="Controla quién ve tu perfil y tu actividad, exporta tus datos o elimina tu cuenta."
+        description={t.section_description}
         actions={
           <Button
             eventId="settings.privacy.save"
@@ -86,18 +89,18 @@ export function PrivacyView({
             disabled={!dirty || loading || error}
             onClick={onSave}
           >
-            Guardar
+            {t.save}
           </Button>
         }
       />
 
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Spinner size="lg" aria-label="Cargando privacidad" />
+          <Spinner size="lg" aria-label={t.loading} />
         </div>
       ) : error || !settings ? (
         <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          No se pudieron cargar tus ajustes de privacidad. Reintenta en unos segundos.
+          {t.load_error}
         </div>
       ) : (
         <>
@@ -109,7 +112,7 @@ export function PrivacyView({
                   htmlFor="pv-profile"
                   className="text-sm font-medium leading-5 text-[color:var(--color-text-strong)]"
                 >
-                  Visibilidad del perfil
+                  {t.field_profile_visibility}
                 </label>
                 <select
                   id="pv-profile"
@@ -135,7 +138,7 @@ export function PrivacyView({
                   htmlFor="pv-activity"
                   className="text-sm font-medium leading-5 text-[color:var(--color-text-strong)]"
                 >
-                  Visibilidad de la actividad
+                  {t.field_activity_visibility}
                 </label>
                 <select
                   id="pv-activity"
@@ -161,7 +164,7 @@ export function PrivacyView({
                   htmlFor="pv-dm"
                   className="text-sm font-medium leading-5 text-[color:var(--color-text-strong)]"
                 >
-                  Mensajes directos de
+                  {t.field_dm_from}
                 </label>
                 <select
                   id="pv-dm"
@@ -182,20 +185,20 @@ export function PrivacyView({
 
             <div className="mt-3 flex flex-col divide-y divide-[color:var(--color-border-soft)] border-t border-[color:var(--color-border-soft)] pt-2">
               <ToggleRow
-                label="Buscable por email"
-                description="Permite que otros usuarios te encuentren con tu dirección de correo."
+                label={t.toggle_searchable_label}
+                description={t.toggle_searchable_desc}
                 checked={settings.searchable_by_email}
                 onChange={(v) => onChange('searchable_by_email', v)}
               />
               <ToggleRow
-                label="Mostrar nombre real"
-                description="Muestra tu nombre real en tu perfil público además del handle."
+                label={t.toggle_show_name_label}
+                description={t.toggle_show_name_desc}
                 checked={settings.show_real_name}
                 onChange={(v) => onChange('show_real_name', v)}
               />
               <ToggleRow
-                label="Permitir solicitudes de entrenador"
-                description="Los entrenadores pueden enviarte solicitudes para gestionar tu plan."
+                label={t.toggle_coach_requests_label}
+                description={t.toggle_coach_requests_desc}
                 checked={settings.allow_coach_requests}
                 onChange={(v) => onChange('allow_coach_requests', v)}
               />
@@ -207,14 +210,14 @@ export function PrivacyView({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <Text as="h2" size="base" weight="semibold" tone="strong">
-                  Exportar mis datos
+                  {t.export_title}
                 </Text>
                 <Text as="p" size="xs" tone="muted" className="mt-0.5">
                   {exportStatus === 'pending'
-                    ? 'Estamos preparando tu exportación. Te avisaremos cuando esté lista.'
+                    ? t.export_pending
                     : exportStatus === 'ready'
-                      ? 'Tu exportación está lista para descargar.'
-                      : 'Genera un archivo con todos tus datos (RGPD Art. 20).'}
+                      ? t.export_ready
+                      : t.export_idle}
                 </Text>
               </div>
               <Button
@@ -225,7 +228,7 @@ export function PrivacyView({
                 disabled={exportStatus === 'pending'}
                 onClick={onRequestExport}
               >
-                {exportStatus === 'pending' ? 'En proceso…' : 'Exportar datos'}
+                {exportStatus === 'pending' ? t.export_in_progress : t.export_cta}
               </Button>
             </div>
           </section>
@@ -233,23 +236,22 @@ export function PrivacyView({
           {/* Danger zone: delete account */}
           <section className="rounded-xl border border-[color:var(--color-danger)] bg-[color:var(--color-danger)]/5 p-6">
             <Text as="h2" size="base" weight="semibold" tone="danger">
-              Eliminar cuenta
+              {t.danger_title}
             </Text>
             <Text as="p" size="xs" tone="muted" className="mt-0.5">
-              Esta acción es permanente. Para confirmar, escribe ELIMINAR e introduce tu contraseña
-              actual.
+              {t.danger_description}
             </Text>
             <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
               <Input
                 type="password"
-                placeholder="Contraseña actual"
-                aria-label="Contraseña actual"
+                placeholder={t.delete_password_placeholder}
+                aria-label={t.delete_password_label}
                 value={deletePassword}
                 onChange={(e) => onDeletePasswordChange(e.target.value)}
               />
               <Input
-                placeholder="Escribe ELIMINAR"
-                aria-label="Confirmación de eliminación"
+                placeholder={t.delete_confirmation_placeholder}
+                aria-label={t.delete_confirmation_label}
                 value={deleteConfirmation}
                 onChange={(e) => onDeleteConfirmationChange(e.target.value)}
               />
@@ -268,7 +270,7 @@ export function PrivacyView({
                 disabled={deleteConfirmation !== 'ELIMINAR' || deletePassword.length === 0}
                 onClick={onDeleteAccount}
               >
-                Eliminar mi cuenta
+                {t.delete_cta}
               </Button>
             </div>
           </section>

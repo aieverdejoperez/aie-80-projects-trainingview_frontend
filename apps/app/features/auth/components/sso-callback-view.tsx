@@ -19,7 +19,9 @@ import { ROUTES } from '@/lib/routes/gen';
 // hardcodeada en español como en login-view (exemplar branding v2); los textos
 // dinámicos/traducibles (título, subtítulo, motivo de error) llegan por `texts`.
 
+import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { AlertTriangle, ArrowRight, Check, Link2, Loader2, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -336,6 +338,7 @@ function SsoStateScreen({
   children,
 }: SsoStateScreenProps) {
   const isDanger = tone === 'danger';
+  const t = useDict(AUTH_DICTIONARIES).sso_view;
   return (
     <div
       data-page-id={pageId}
@@ -348,7 +351,7 @@ function SsoStateScreen({
       >
         <Link
           href="/"
-          aria-label="TrainingView, ir a inicio"
+          aria-label={t.nav_aria_home}
           className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />

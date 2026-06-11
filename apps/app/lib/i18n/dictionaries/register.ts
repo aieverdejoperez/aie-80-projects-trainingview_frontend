@@ -163,6 +163,23 @@ export type RegisterDict = {
     autosave: string; // "Guardado automático · Cifrado"
     continue: string; // "Continuar"
   };
+  /** Copy de la view del paso 1 (account) que el container no interpola. */
+  account_view: {
+    nav_aria_home: string; // aria-label logo "TrainingView, ir a inicio"
+    hero_a: string; // "Únete"
+    hero_b: string; // "al"
+    hero_c: string; // "equipo."
+    avatar_upload_aria: string; // "Subir foto de perfil"
+    name_placeholder: string; // "Nombre completo"
+    email_placeholder: string; // "tu@email.com"
+    divider_aria: string; // aria-label divider "O regístrate con"
+  };
+  /** Copy de la view del paso 2 (verify) que el container no interpola. */
+  verify_view: {
+    nav_aria_home: string; // aria-label logo "TrainingView, ir a inicio"
+    hero_a: string; // "Revisa"
+    hero_b: string; // "tu email."
+  };
 };
 
 const es: RegisterDict = {
@@ -336,6 +353,21 @@ const es: RegisterDict = {
     autosave: 'Guardado automático · Cifrado',
     continue: 'Continuar',
   },
+  account_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Únete',
+    hero_b: 'al',
+    hero_c: 'equipo.',
+    avatar_upload_aria: 'Subir foto de perfil',
+    name_placeholder: 'Nombre completo',
+    email_placeholder: 'tu@email.com',
+    divider_aria: 'O regístrate con',
+  },
+  verify_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Revisa',
+    hero_b: 'tu email.',
+  },
 };
 
 const en: RegisterDict = {
@@ -504,6 +536,21 @@ const en: RegisterDict = {
     back: 'Back',
     autosave: 'Auto-saved · Encrypted',
     continue: 'Continue',
+  },
+  account_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Únete',
+    hero_b: 'al',
+    hero_c: 'equipo.',
+    avatar_upload_aria: 'Subir foto de perfil',
+    name_placeholder: 'Nombre completo',
+    email_placeholder: 'tu@email.com',
+    divider_aria: 'O regístrate con',
+  },
+  verify_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Revisa',
+    hero_b: 'tu email.',
   },
 };
 
@@ -676,6 +723,21 @@ const ca: RegisterDict = {
     autosave: 'Desat automàtic · Xifrat',
     continue: 'Continuar',
   },
+  account_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Únete',
+    hero_b: 'al',
+    hero_c: 'equipo.',
+    avatar_upload_aria: 'Subir foto de perfil',
+    name_placeholder: 'Nombre completo',
+    email_placeholder: 'tu@email.com',
+    divider_aria: 'O regístrate con',
+  },
+  verify_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Revisa',
+    hero_b: 'tu email.',
+  },
 };
 
 const fr: RegisterDict = {
@@ -846,6 +908,21 @@ const fr: RegisterDict = {
     back: 'Retour',
     autosave: 'Enregistrement automatique · Chiffré',
     continue: 'Continuer',
+  },
+  account_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Únete',
+    hero_b: 'al',
+    hero_c: 'equipo.',
+    avatar_upload_aria: 'Subir foto de perfil',
+    name_placeholder: 'Nombre completo',
+    email_placeholder: 'tu@email.com',
+    divider_aria: 'O regístrate con',
+  },
+  verify_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Revisa',
+    hero_b: 'tu email.',
   },
 };
 
@@ -1019,6 +1096,21 @@ const de: RegisterDict = {
     autosave: 'Automatisch gespeichert · Verschlüsselt',
     continue: 'Weiter',
   },
+  account_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Únete',
+    hero_b: 'al',
+    hero_c: 'equipo.',
+    avatar_upload_aria: 'Subir foto de perfil',
+    name_placeholder: 'Nombre completo',
+    email_placeholder: 'tu@email.com',
+    divider_aria: 'O regístrate con',
+  },
+  verify_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Revisa',
+    hero_b: 'tu email.',
+  },
 };
 
 const it: RegisterDict = {
@@ -1190,6 +1282,21 @@ const it: RegisterDict = {
     autosave: 'Salvataggio automatico · Crittografato',
     continue: 'Continua',
   },
+  account_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Únete',
+    hero_b: 'al',
+    hero_c: 'equipo.',
+    avatar_upload_aria: 'Subir foto de perfil',
+    name_placeholder: 'Nombre completo',
+    email_placeholder: 'tu@email.com',
+    divider_aria: 'O regístrate con',
+  },
+  verify_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Revisa',
+    hero_b: 'tu email.',
+  },
 };
 
 const pt: RegisterDict = {
@@ -1358,6 +1465,21 @@ const pt: RegisterDict = {
     back: 'Voltar',
     autosave: 'Guardado automaticamente · Encriptado',
     continue: 'Continuar',
+  },
+  account_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Únete',
+    hero_b: 'al',
+    hero_c: 'equipo.',
+    avatar_upload_aria: 'Subir foto de perfil',
+    name_placeholder: 'Nombre completo',
+    email_placeholder: 'tu@email.com',
+    divider_aria: 'O regístrate con',
+  },
+  verify_view: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    hero_a: 'Revisa',
+    hero_b: 'tu email.',
   },
 };
 

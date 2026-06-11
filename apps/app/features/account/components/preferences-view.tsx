@@ -10,23 +10,14 @@
 // Cuando exista la primitiva, este view se regenera sin tocar props ni container.
 
 import { SettingsSectionHeader } from '@/components/settings/settings-shell';
+import { ACCOUNT_DICTIONARIES } from '@/lib/i18n/dictionaries/account';
+import { useDict } from '@/lib/i18n/provider';
 import { Button, Checkbox, Spinner, Text } from '@/shared/ui';
 import type { UserPreferences } from '../api/contracts/preferences.contract';
 import type { PreferencesViewProps } from './preferences-view-props';
 
 const SELECT_CLASS =
   'h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition-[border-color,box-shadow] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]';
-
-const THEME_OPTIONS: { value: UserPreferences['theme']; label: string }[] = [
-  { value: 'tv-default', label: 'TrainingView (por defecto)' },
-  { value: 'executive', label: 'Executive' },
-  { value: 'mountain', label: 'Mountain' },
-  { value: 'studio', label: 'Studio' },
-  { value: 'midnight', label: 'Midnight' },
-  { value: 'paper', label: 'Paper' },
-  { value: 'sport', label: 'Sport' },
-  { value: 'wellness', label: 'Wellness' },
-];
 
 function Field({
   label,
@@ -55,6 +46,19 @@ export function PreferencesView({
   onChange,
   onSave,
 }: PreferencesViewProps) {
+  const t = useDict(ACCOUNT_DICTIONARIES).preferences;
+
+  const THEME_OPTIONS: { value: UserPreferences['theme']; label: string }[] = [
+    { value: 'tv-default', label: t.theme_tv_default },
+    { value: 'executive', label: t.theme_executive },
+    { value: 'mountain', label: t.theme_mountain },
+    { value: 'studio', label: t.theme_studio },
+    { value: 'midnight', label: t.theme_midnight },
+    { value: 'paper', label: t.theme_paper },
+    { value: 'sport', label: t.theme_sport },
+    { value: 'wellness', label: t.theme_wellness },
+  ];
+
   return (
     <div
       data-page-id="PAGE-R052-Preferences"
@@ -62,9 +66,9 @@ export function PreferencesView({
       className="flex flex-col gap-6"
     >
       <SettingsSectionHeader
-        title="Preferencias"
+        title={t.section_title}
         frameId="R052"
-        description="Idioma, tema, unidades y accesibilidad de tu cuenta."
+        description={t.section_description}
         actions={
           <Button
             eventId="settings.preferences.save"
@@ -73,23 +77,23 @@ export function PreferencesView({
             disabled={!dirty || loading || error}
             onClick={onSave}
           >
-            Guardar
+            {t.save}
           </Button>
         }
       />
 
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Spinner size="lg" aria-label="Cargando preferencias" />
+          <Spinner size="lg" aria-label={t.loading} />
         </div>
       ) : error || !preferences ? (
         <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          No se pudieron cargar tus preferencias. Reintenta en unos segundos.
+          {t.load_error}
         </div>
       ) : (
         <div className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <Field label="Tema" htmlFor="pref-theme">
+            <Field label={t.field_theme} htmlFor="pref-theme">
               <select
                 id="pref-theme"
                 className={SELECT_CLASS}
@@ -104,20 +108,20 @@ export function PreferencesView({
               </select>
             </Field>
 
-            <Field label="Idioma" htmlFor="pref-locale">
+            <Field label={t.field_locale} htmlFor="pref-locale">
               <select
                 id="pref-locale"
                 className={SELECT_CLASS}
                 value={preferences.locale}
                 onChange={(e) => onChange('locale', e.target.value)}
               >
-                <option value="es">Español</option>
-                <option value="en">English</option>
-                <option value="ca">Català</option>
+                <option value="es">{t.locale_es}</option>
+                <option value="en">{t.locale_en}</option>
+                <option value="ca">{t.locale_ca}</option>
               </select>
             </Field>
 
-            <Field label="Unidades de distancia" htmlFor="pref-units-distance">
+            <Field label={t.field_units_distance} htmlFor="pref-units-distance">
               <select
                 id="pref-units-distance"
                 className={SELECT_CLASS}
@@ -126,12 +130,12 @@ export function PreferencesView({
                   onChange('units_distance', e.target.value as UserPreferences['units_distance'])
                 }
               >
-                <option value="metric">Métrico (km)</option>
-                <option value="imperial">Imperial (mi)</option>
+                <option value="metric">{t.units_metric}</option>
+                <option value="imperial">{t.units_imperial}</option>
               </select>
             </Field>
 
-            <Field label="Unidades de peso" htmlFor="pref-units-weight">
+            <Field label={t.field_units_weight} htmlFor="pref-units-weight">
               <select
                 id="pref-units-weight"
                 className={SELECT_CLASS}
@@ -140,12 +144,12 @@ export function PreferencesView({
                   onChange('units_weight', e.target.value as UserPreferences['units_weight'])
                 }
               >
-                <option value="kg">Kilogramos (kg)</option>
-                <option value="lbs">Libras (lbs)</option>
+                <option value="kg">{t.units_kg}</option>
+                <option value="lbs">{t.units_lbs}</option>
               </select>
             </Field>
 
-            <Field label="Temperatura" htmlFor="pref-units-temp">
+            <Field label={t.field_units_temperature} htmlFor="pref-units-temp">
               <select
                 id="pref-units-temp"
                 className={SELECT_CLASS}
@@ -157,12 +161,12 @@ export function PreferencesView({
                   )
                 }
               >
-                <option value="celsius">Celsius (°C)</option>
-                <option value="fahrenheit">Fahrenheit (°F)</option>
+                <option value="celsius">{t.units_celsius}</option>
+                <option value="fahrenheit">{t.units_fahrenheit}</option>
               </select>
             </Field>
 
-            <Field label="Inicio de semana" htmlFor="pref-week-start">
+            <Field label={t.field_week_start} htmlFor="pref-week-start">
               <select
                 id="pref-week-start"
                 className={SELECT_CLASS}
@@ -171,12 +175,12 @@ export function PreferencesView({
                   onChange('week_starts_on', e.target.value as UserPreferences['week_starts_on'])
                 }
               >
-                <option value="monday">Lunes</option>
-                <option value="sunday">Domingo</option>
+                <option value="monday">{t.week_monday}</option>
+                <option value="sunday">{t.week_sunday}</option>
               </select>
             </Field>
 
-            <Field label="Formato de fecha" htmlFor="pref-date-format">
+            <Field label={t.field_date_format} htmlFor="pref-date-format">
               <select
                 id="pref-date-format"
                 className={SELECT_CLASS}
@@ -185,23 +189,23 @@ export function PreferencesView({
                   onChange('date_format', e.target.value as UserPreferences['date_format'])
                 }
               >
-                <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-                <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                <option value="DD/MM/YYYY">{t.date_format_dmy}</option>
+                <option value="MM/DD/YYYY">{t.date_format_mdy}</option>
+                <option value="YYYY-MM-DD">{t.date_format_ymd}</option>
               </select>
             </Field>
 
-            <Field label="Zona horaria" htmlFor="pref-timezone">
+            <Field label={t.field_timezone} htmlFor="pref-timezone">
               <select
                 id="pref-timezone"
                 className={SELECT_CLASS}
                 value={preferences.timezone}
                 onChange={(e) => onChange('timezone', e.target.value)}
               >
-                <option value="Europe/Madrid">Europe/Madrid</option>
-                <option value="Europe/London">Europe/London</option>
-                <option value="America/New_York">America/New_York</option>
-                <option value="America/Los_Angeles">America/Los_Angeles</option>
+                <option value="Europe/Madrid">{t.timezone_madrid}</option>
+                <option value="Europe/London">{t.timezone_london}</option>
+                <option value="America/New_York">{t.timezone_new_york}</option>
+                <option value="America/Los_Angeles">{t.timezone_los_angeles}</option>
               </select>
             </Field>
           </div>
@@ -214,7 +218,7 @@ export function PreferencesView({
               tone="faint"
               className="uppercase tracking-widest"
             >
-              Accesibilidad
+              {t.accessibility_title}
             </Text>
             <label className="flex items-center gap-3">
               <Checkbox
@@ -222,7 +226,7 @@ export function PreferencesView({
                 onChange={(e) => onChange('reduce_motion', e.target.checked)}
               />
               <Text as="span" size="sm" tone="base">
-                Reducir animaciones
+                {t.reduce_motion}
               </Text>
             </label>
             <label className="flex items-center gap-3">
@@ -231,7 +235,7 @@ export function PreferencesView({
                 onChange={(e) => onChange('high_contrast', e.target.checked)}
               />
               <Text as="span" size="sm" tone="base">
-                Alto contraste
+                {t.high_contrast}
               </Text>
             </label>
           </div>

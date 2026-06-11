@@ -1,8 +1,12 @@
+'use client';
+
 // figma-frame: /business/reports
 // reports-view.tsx — visual PURO de business/reports. Recibe ReportsViewProps;
 // NO importa api/ (B8, solo type-only del contrato). v0 estructura-antes-de-mockup:
 // el rol de diseño (Laurent) refina contra el contrato estable.
 
+import { BUSINESS_DICTIONARIES } from '@/lib/i18n/dictionaries/business';
+import { useDict } from '@/lib/i18n/provider';
 import { Card, CardBody, CardHeader, CardTitle } from '@/shared/ui';
 import { Text } from '@/shared/ui';
 import type { ClientGrowthPoint } from '../api/contracts/business-reports.contract';
@@ -18,6 +22,7 @@ function monthLabel(month: string): string {
 }
 
 export function ReportsView({ data, loading, error }: ReportsViewProps) {
+  const t = useDict(BUSINESS_DICTIONARIES).reports;
   return (
     <div
       data-page-id="PAGE-R034-business-reports"
@@ -55,7 +60,7 @@ export function ReportsView({ data, loading, error }: ReportsViewProps) {
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>Ingresos por mes</CardTitle>
+              <CardTitle>{t.revenue_by_month_title}</CardTitle>
             </CardHeader>
             <CardBody>
               {data.revenueByMonth.length === 0 ? (
@@ -68,7 +73,7 @@ export function ReportsView({ data, loading, error }: ReportsViewProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Crecimiento de clientes</CardTitle>
+              <CardTitle>{t.client_growth_title}</CardTitle>
             </CardHeader>
             <CardBody>
               {data.clientGrowth.length === 0 ? (
@@ -81,7 +86,7 @@ export function ReportsView({ data, loading, error }: ReportsViewProps) {
 
           <Card className="xl:col-span-2">
             <CardHeader>
-              <CardTitle>Servicios top por ingresos</CardTitle>
+              <CardTitle>{t.top_services_title}</CardTitle>
             </CardHeader>
             <CardBody>
               {data.topServices.length === 0 ? (

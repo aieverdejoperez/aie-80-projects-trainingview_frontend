@@ -6,6 +6,8 @@
 // tipo LibraryItem del contrato. v0 estructura-antes-de-mockup: Laurent refina
 // contra el contrato.
 
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { useDict } from '@/lib/i18n/provider';
 import { Button } from '@/shared/ui';
 import { Card, CardBody } from '@/shared/ui';
 import { Icon } from '@/shared/ui';
@@ -15,13 +17,6 @@ import { Text } from '@/shared/ui';
 import type { LibraryItem } from '../api/contracts/library.contract';
 import type { LibraryViewProps } from './library-view-props';
 
-const KIND_LABEL: Record<LibraryItem['kind'], string> = {
-  activity: 'Actividad',
-  session: 'Sesión',
-  workout: 'Workout',
-  plan: 'Plan',
-};
-
 export function LibraryView({
   items,
   loading,
@@ -30,6 +25,13 @@ export function LibraryView({
   onQueryChange,
   onOpen,
 }: LibraryViewProps) {
+  const t = useDict(PLANNING_DICTIONARIES).library;
+  const kindLabel: Record<LibraryItem['kind'], string> = {
+    activity: t.kind_activity,
+    session: t.kind_session,
+    workout: t.kind_workout,
+    plan: t.kind_plan,
+  };
   return (
     <div data-page-id="PAGE-R017-Library" data-figma-frame="R017" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
@@ -42,17 +44,17 @@ export function LibraryView({
             tone="faint"
             className="uppercase tracking-widest"
           >
-            Planning
+            {t.eyebrow}
           </Text>
           <Pill tone="primary" variant="solid">
             R017
           </Pill>
         </div>
         <Text as="h2" family="display" size="3xl" weight="semibold" tone="strong">
-          Biblioteca
+          {t.title}
         </Text>
         <Text as="p" size="sm" tone="muted">
-          Actividades, sesiones, workouts y planes reutilizables. Búscalos y ábrelos.
+          {t.subtitle}
         </Text>
       </header>
 
@@ -61,22 +63,18 @@ export function LibraryView({
           type="search"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Buscar por nombre o etiqueta…"
+          placeholder={t.search_placeholder}
           iconLeft={<Icon name="search" size={16} />}
-          aria-label="Buscar en la biblioteca"
+          aria-label={t.search_label}
         />
       </div>
 
       {loading ? (
         <LibrarySkeleton />
       ) : error ? (
-        <EmptyHint>No se pudo cargar la biblioteca. Reintenta en unos segundos.</EmptyHint>
+        <EmptyHint>{t.error}</EmptyHint>
       ) : items.length === 0 ? (
-        <EmptyHint>
-          {query.trim()
-            ? `No hay elementos que coincidan con «${query.trim()}».`
-            : 'Tu biblioteca está vacía por ahora.'}
-        </EmptyHint>
+        <EmptyHint>{query.trim() ? t.empty_search : t.empty}</EmptyHint>
       ) : (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => (
@@ -93,14 +91,14 @@ export function LibraryView({
                       </Text>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <Pill tone="primary" variant="outline">
-                          {KIND_LABEL[item.kind]}
+                          {kindLabel[item.kind]}
                         </Pill>
                         <Pill tone="neutral" variant="outline">
                           {item.sport}
                         </Pill>
                         {typeof item.durationMin === 'number' ? (
                           <Pill tone="neutral" variant="ghost">
-                            {item.durationMin} min
+                            {item.durationMin} {t.min_suffix}
                           </Pill>
                         ) : null}
                       </div>
@@ -121,7 +119,7 @@ export function LibraryView({
                       size="sm"
                       onClick={() => onOpen(item)}
                     >
-                      Abrir
+                      {t.open}
                     </Button>
                   </div>
                 </CardBody>

@@ -15,7 +15,9 @@ import { ROUTES } from '@/lib/routes/gen';
 // Layout responsive (un solo CSS): mobile stack vertical, lg split-hero 50/50.
 // Hero izquierdo = foto performance "Únete al equipo" (sin cambios).
 
+import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { Camera, Eye, EyeOff, Zap } from 'lucide-react';
 import Image from 'next/image';
 import { useId, useMemo, useRef, useState } from 'react';
@@ -82,6 +84,7 @@ export function RegisterView(props: RegisterViewProps) {
     formState: { errors },
   } = formApi;
 
+  const t = useDict(REGISTER_DICTIONARIES).account_view;
   const passwordId = useId();
   const [showPassword, setShowPassword] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -137,7 +140,7 @@ export function RegisterView(props: RegisterViewProps) {
 
         <Link
           href="/"
-          aria-label="TrainingView, ir a inicio"
+          aria-label={t.nav_aria_home}
           className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />
@@ -148,9 +151,9 @@ export function RegisterView(props: RegisterViewProps) {
             Performance
           </Pill>
           <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">Únete</span>
-            <span className="block">al</span>
-            <span className="block text-[color:var(--color-text-strong)]">equipo.</span>
+            <span className="block">{t.hero_a}</span>
+            <span className="block">{t.hero_b}</span>
+            <span className="block text-[color:var(--color-text-strong)]">{t.hero_c}</span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
         </div>
@@ -209,7 +212,7 @@ export function RegisterView(props: RegisterViewProps) {
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
                 className="flex size-24 items-center justify-center overflow-hidden rounded-[var(--radius-pill)] border border-[var(--color-text-strong)] bg-[var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-                aria-label="Subir foto de perfil"
+                aria-label={t.avatar_upload_aria}
                 data-component-id="CMP-R002.C006-AUTH-AvatarUploader"
               >
                 {avatarPreview ? (
@@ -270,7 +273,7 @@ export function RegisterView(props: RegisterViewProps) {
                 id="reg-name"
                 type="text"
                 autoComplete="name"
-                placeholder="Nombre completo"
+                placeholder={t.name_placeholder}
                 invalid={Boolean(errors.full_name)}
                 className={`${inputClassName} ${errors.full_name ? inputErrorClassName : ''}`.trim()}
                 aria-describedby={errors.full_name ? 'reg-name-error' : undefined}
@@ -294,7 +297,7 @@ export function RegisterView(props: RegisterViewProps) {
                 id="reg-email"
                 type="email"
                 autoComplete="email"
-                placeholder="tu@email.com"
+                placeholder={t.email_placeholder}
                 invalid={Boolean(errors.email)}
                 className={cn(inputClassName, errors.email && inputErrorClassName)}
                 aria-describedby={errors.email ? 'reg-email-error' : undefined}
@@ -421,7 +424,7 @@ export function RegisterView(props: RegisterViewProps) {
             <div
               className="flex items-center gap-[var(--space-divider-gap)]"
               role="separator"
-              aria-label="O regístrate con"
+              aria-label={t.divider_aria}
             >
               <span aria-hidden="true" className="h-px flex-1 bg-[var(--color-border-soft)]" />
               <Text

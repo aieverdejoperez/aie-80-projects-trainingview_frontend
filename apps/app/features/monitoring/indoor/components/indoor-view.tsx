@@ -5,6 +5,8 @@
 // importa api/ (B8, salvo tipos). v0 estructura-antes-de-mockup: Laurent refina contra
 // el contrato. Solo display (sin acciones → sin eventId).
 
+import { MONITORING_DICTIONARIES } from '@/lib/i18n/dictionaries/monitoring';
+import { useDict } from '@/lib/i18n/provider';
 import { Card, CardBody } from '@/shared/ui';
 import { Icon } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
@@ -20,6 +22,7 @@ function formatElapsed(totalSec: number): string {
 }
 
 export function IndoorView({ live, loading, error }: IndoorViewProps) {
+  const t = useDict(MONITORING_DICTIONARIES);
   return (
     <div data-page-id="PAGE-R019-indoor" data-figma-frame="R019" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
@@ -70,20 +73,24 @@ export function IndoorView({ live, loading, error }: IndoorViewProps) {
             ) : null}
           </div>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            <MetricCard label="Tiempo" value={formatElapsed(live.metrics.elapsedSec)} />
+            <MetricCard label={t.metric_time} value={formatElapsed(live.metrics.elapsedSec)} />
             <MetricCard
-              label="Distancia"
+              label={t.metric_distance}
               value={(live.metrics.distanceM / 1000).toFixed(2)}
               unit="km"
             />
             {typeof live.metrics.hr === 'number' ? (
-              <MetricCard label="Frecuencia cardíaca" value={String(live.metrics.hr)} unit="ppm" />
+              <MetricCard label={t.metric_heart_rate} value={String(live.metrics.hr)} unit="ppm" />
             ) : null}
             {typeof live.metrics.powerW === 'number' ? (
-              <MetricCard label="Potencia" value={String(live.metrics.powerW)} unit="W" />
+              <MetricCard label={t.metric_power} value={String(live.metrics.powerW)} unit="W" />
             ) : null}
             {typeof live.metrics.cadenceRpm === 'number' ? (
-              <MetricCard label="Cadencia" value={String(live.metrics.cadenceRpm)} unit="rpm" />
+              <MetricCard
+                label={t.metric_cadence}
+                value={String(live.metrics.cadenceRpm)}
+                unit="rpm"
+              />
             ) : null}
           </ul>
         </div>

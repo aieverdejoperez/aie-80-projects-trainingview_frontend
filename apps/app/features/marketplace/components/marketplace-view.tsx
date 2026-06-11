@@ -5,6 +5,8 @@
 // MarketplaceViewProps; NO importa api/ runtime (B8, solo tipos). v0
 // estructura-antes-de-mockup: diseño refina contra el contrato estable.
 
+import { MARKETPLACE_DICTIONARIES } from '@/lib/i18n/dictionaries/marketplace';
+import { useDict } from '@/lib/i18n/provider';
 import { Button } from '@/shared/ui';
 import { Card, CardBody } from '@/shared/ui';
 import { Icon } from '@/shared/ui';
@@ -53,6 +55,7 @@ export function MarketplaceView({
   onCheckout,
   onOpenProduct,
 }: MarketplaceViewProps) {
+  const t = useDict(MARKETPLACE_DICTIONARIES);
   return (
     <div
       data-page-id="PAGE-R042-marketplace"
@@ -83,10 +86,10 @@ export function MarketplaceView({
             <div
               className="flex flex-wrap items-center gap-2"
               role="group"
-              aria-label="Filtrar por categoría"
+              aria-label={t.filter_aria}
             >
               <FilterChip
-                label="Todas"
+                label={t.filter_all}
                 active={selectedCategory === null}
                 onSelect={() => onSelectCategory(null)}
               />
@@ -104,9 +107,9 @@ export function MarketplaceView({
           {productsLoading ? (
             <ProductsSkeleton />
           ) : productsError ? (
-            <EmptyBox>No se pudo cargar el catálogo. Reintenta en unos segundos.</EmptyBox>
+            <EmptyBox>{t.catalog_error}</EmptyBox>
           ) : products.length === 0 ? (
-            <EmptyBox>No hay productos en esta categoría.</EmptyBox>
+            <EmptyBox>{t.catalog_empty}</EmptyBox>
           ) : (
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {products.map((product) => (

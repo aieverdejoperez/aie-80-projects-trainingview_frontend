@@ -1,8 +1,12 @@
+'use client';
+
 // figma-frame: /business/marketing
 // marketing-view.tsx — visual PURO de business/marketing. Recibe MarketingViewProps;
 // NO importa api/ (B8, solo type-only del contrato). v0 estructura-antes-de-mockup:
 // el rol de diseño (Laurent) refina contra el contrato estable.
 
+import { BUSINESS_DICTIONARIES } from '@/lib/i18n/dictionaries/business';
+import { useDict } from '@/lib/i18n/provider';
 import { Button } from '@/shared/ui';
 import { Card, CardBody, CardHeader, CardTitle } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
@@ -44,6 +48,7 @@ export function MarketingView({
   error,
   onCreateCampaign,
 }: MarketingViewProps) {
+  const t = useDict(BUSINESS_DICTIONARIES).marketing;
   return (
     <div
       data-page-id="PAGE-R035-business-marketing"
@@ -83,7 +88,7 @@ export function MarketingView({
           {referralCode ? (
             <Card>
               <CardHeader>
-                <CardTitle>Código de referido</CardTitle>
+                <CardTitle>{t.referral_code_title}</CardTitle>
               </CardHeader>
               <CardBody>
                 <div className="flex items-center justify-between gap-3">

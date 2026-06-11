@@ -5,6 +5,8 @@
 // Display-only. Recibe ContractsViewProps; NO importa api/ (B8). v0
 // estructura-antes-de-mockup.
 
+import { TRAIN_LINK_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/train-link';
+import { useDict } from '@/lib/i18n/provider';
 import { Card, CardBody, Icon, Pill, Text } from '@/shared/ui';
 import type { CoachingContract, CoachingContractStatus } from '../api/contracts/contracts.contract';
 import type { ContractsViewProps } from './contracts-view-props';
@@ -21,12 +23,6 @@ function formatDate(isoUtc: string): string {
   });
 }
 
-const STATUS_LABEL: Record<CoachingContractStatus, string> = {
-  active: 'Activo',
-  paused: 'En pausa',
-  ended: 'Finalizado',
-};
-
 const STATUS_TONE: Record<CoachingContractStatus, 'primary' | 'neutral' | 'success' | 'danger'> = {
   active: 'success',
   paused: 'neutral',
@@ -34,31 +30,32 @@ const STATUS_TONE: Record<CoachingContractStatus, 'primary' | 'neutral' | 'succe
 };
 
 export function ContractsView({ contracts, loading, error }: ContractsViewProps) {
+  const t = useDict(TRAIN_LINK_DICTIONARIES);
   return (
     <div data-page-id="PAGE-R038-contracts" data-figma-frame="R038" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-            Train-Link
+            {t.brand}
           </span>
           <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
             R038
           </span>
         </div>
         <Text as="h2" size="2xl" weight="semibold" tone="strong">
-          Contratos
+          {t.contracts.title}
         </Text>
         <Text size="sm" tone="muted">
-          Tus acuerdos de coaching activos, en pausa y finalizados.
+          {t.contracts.subtitle}
         </Text>
       </header>
 
       {loading ? (
         <ContractsSkeleton />
       ) : error ? (
-        <EmptyBox>No se pudieron cargar los contratos. Reintenta en unos segundos.</EmptyBox>
+        <EmptyBox>{t.contracts.error}</EmptyBox>
       ) : contracts.length === 0 ? (
-        <EmptyBox>Aún no tienes contratos de coaching.</EmptyBox>
+        <EmptyBox>{t.contracts.empty}</EmptyBox>
       ) : (
         <ul className="flex flex-col gap-3">
           {contracts.map((contract) => (
@@ -73,6 +70,12 @@ export function ContractsView({ contracts, loading, error }: ContractsViewProps)
 }
 
 function ContractItem({ contract }: { contract: CoachingContract }) {
+  const t = useDict(TRAIN_LINK_DICTIONARIES);
+  const statusLabel: Record<CoachingContractStatus, string> = {
+    active: t.contracts.status_active,
+    paused: t.contracts.status_paused,
+    ended: t.contracts.status_ended,
+  };
   return (
     <Card>
       <CardBody className="flex items-center gap-4">
@@ -83,15 +86,19 @@ function ContractItem({ contract }: { contract: CoachingContract }) {
           <div className="flex items-center gap-2">
             <Text as="span" weight="semibold" truncate className="text-base">
               {formatMoney(contract.monthlyCents, contract.currency)}
-              <span className="font-normal text-[color:var(--color-text-muted)]">/mes</span>
+              <span className="font-normal text-[color:var(--color-text-muted)]">
+                {t.contracts.per_month}
+              </span>
             </Text>
             <Pill tone={STATUS_TONE[contract.status]} variant="outline">
-              {STATUS_LABEL[contract.status]}
+              {statusLabel[contract.status]}
             </Pill>
           </div>
           <Text size="sm" tone="muted" className="mt-0.5">
-            Desde {formatDate(contract.startAtUtc)}
-            {contract.endAtUtc ? ` · hasta ${formatDate(contract.endAtUtc)}` : ''}
+            {tInterpolate(t.contracts.since, { date: formatDate(contract.startAtUtc) })}
+            {contract.endAtUtc
+              ? tInterpolate(t.contracts.until, { date: formatDate(contract.endAtUtc) })
+              : ''}
           </Text>
         </div>
       </CardBody>

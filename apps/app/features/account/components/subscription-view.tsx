@@ -6,42 +6,11 @@
 // estructura-antes-de-mockup: el rol de diseño refina contra el contrato.
 
 import { SettingsSectionHeader } from '@/components/settings/settings-shell';
+import { ACCOUNT_DICTIONARIES } from '@/lib/i18n/dictionaries/account';
+import { useDict } from '@/lib/i18n/provider';
 import { Button, Card, CardBody, Pill, Spinner, Text } from '@/shared/ui';
 import type { Invoice, Subscription } from '../api/contracts/subscription.contract';
 import type { SubscriptionViewProps } from './subscription-view-props';
-
-const PLAN_LABEL: Record<Subscription['plan'], string> = {
-  free: 'Gratis',
-  athlete_basic: 'Atleta Basic',
-  athlete_premium: 'Atleta Premium',
-  coach_basic: 'Coach Basic',
-  coach_pro: 'Coach Pro',
-  coach_elite: 'Coach Elite',
-  health_pro: 'Health Pro',
-  club_basic: 'Club Basic',
-  club_premium: 'Club Premium',
-  club_elite: 'Club Elite',
-  center_basic: 'Center Basic',
-  center_premium: 'Center Premium',
-};
-
-const STATUS: Record<
-  Subscription['status'],
-  { label: string; tone: 'success' | 'neutral' | 'danger' }
-> = {
-  active: { label: 'Activa', tone: 'success' },
-  trialing: { label: 'Prueba', tone: 'neutral' },
-  past_due: { label: 'Pago pendiente', tone: 'danger' },
-  canceled: { label: 'Cancelada', tone: 'danger' },
-  paused: { label: 'Pausada', tone: 'neutral' },
-};
-
-const INVOICE_STATUS: Record<Invoice['status'], string> = {
-  paid: 'Pagada',
-  pending: 'Pendiente',
-  failed: 'Fallida',
-  refunded: 'Reembolsada',
-};
 
 function formatMoney(cents: number, currency: string): string {
   try {
@@ -66,6 +35,41 @@ export function SubscriptionView({
   managing,
   onManage,
 }: SubscriptionViewProps) {
+  const t = useDict(ACCOUNT_DICTIONARIES).subscription;
+
+  const PLAN_LABEL: Record<Subscription['plan'], string> = {
+    free: t.plan_free,
+    athlete_basic: t.plan_athlete_basic,
+    athlete_premium: t.plan_athlete_premium,
+    coach_basic: t.plan_coach_basic,
+    coach_pro: t.plan_coach_pro,
+    coach_elite: t.plan_coach_elite,
+    health_pro: t.plan_health_pro,
+    club_basic: t.plan_club_basic,
+    club_premium: t.plan_club_premium,
+    club_elite: t.plan_club_elite,
+    center_basic: t.plan_center_basic,
+    center_premium: t.plan_center_premium,
+  };
+
+  const STATUS: Record<
+    Subscription['status'],
+    { label: string; tone: 'success' | 'neutral' | 'danger' }
+  > = {
+    active: { label: t.status_active, tone: 'success' },
+    trialing: { label: t.status_trialing, tone: 'neutral' },
+    past_due: { label: t.status_past_due, tone: 'danger' },
+    canceled: { label: t.status_canceled, tone: 'danger' },
+    paused: { label: t.status_paused, tone: 'neutral' },
+  };
+
+  const INVOICE_STATUS: Record<Invoice['status'], string> = {
+    paid: t.invoice_status_paid,
+    pending: t.invoice_status_pending,
+    failed: t.invoice_status_failed,
+    refunded: t.invoice_status_refunded,
+  };
+
   return (
     <div
       data-page-id="PAGE-R051-Subscription"
@@ -73,9 +77,9 @@ export function SubscriptionView({
       className="flex flex-col gap-6"
     >
       <SettingsSectionHeader
-        title="Suscripción"
+        title={t.section_title}
         frameId="R051"
-        description="Tu plan actual, método de pago y el historial de facturas."
+        description={t.section_description}
         actions={
           <Button
             eventId="settings.subscription.manage"
@@ -84,18 +88,18 @@ export function SubscriptionView({
             disabled={loading || error}
             onClick={onManage}
           >
-            Gestionar
+            {t.manage}
           </Button>
         }
       />
 
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Spinner size="lg" aria-label="Cargando suscripción" />
+          <Spinner size="lg" aria-label={t.loading} />
         </div>
       ) : error || !subscription ? (
         <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          No se pudo cargar tu suscripción. Reintenta en unos segundos.
+          {t.load_error}
         </div>
       ) : (
         <>
@@ -113,20 +117,20 @@ export function SubscriptionView({
                     </Pill>
                   </div>
                   <Text as="span" size="sm" tone="muted" className="mt-1 block">
-                    {formatMoney(subscription.amount_cents, subscription.currency)} · renovación{' '}
-                    {formatDate(subscription.current_period_end)}
+                    {formatMoney(subscription.amount_cents, subscription.currency)} ·{' '}
+                    {t.renewal_prefix} {formatDate(subscription.current_period_end)}
                   </Text>
                 </div>
                 {subscription.payment_method_last4 ? (
                   <Text as="span" size="sm" tone="muted">
-                    {subscription.payment_method_brand ?? 'Tarjeta'} ····{' '}
+                    {subscription.payment_method_brand ?? t.card_default} ····{' '}
                     {subscription.payment_method_last4}
                   </Text>
                 ) : null}
               </div>
               {subscription.cancel_at_period_end ? (
                 <Text as="p" size="xs" tone="danger">
-                  Tu suscripción se cancelará al final del periodo actual.
+                  {t.cancel_notice}
                 </Text>
               ) : null}
             </CardBody>
@@ -135,18 +139,23 @@ export function SubscriptionView({
           {/* Facturas */}
           <section className="flex flex-col gap-3">
             <Text as="h2" size="sm" weight="semibold" tone="strong">
-              Facturas
+              {t.invoices_title}
             </Text>
             {invoices.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-8 text-center text-sm text-[color:var(--color-text-muted)]">
-                Todavía no tienes facturas.
+                {t.invoices_empty}
               </div>
             ) : (
               <div className="overflow-hidden rounded-xl border border-[color:var(--color-border)]">
                 <table className="w-full border-collapse text-left">
                   <thead>
                     <tr className="border-b border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]">
-                      {['Número', 'Fecha', 'Importe', 'Estado'].map((h) => (
+                      {[
+                        t.invoice_col_number,
+                        t.invoice_col_date,
+                        t.invoice_col_amount,
+                        t.invoice_col_status,
+                      ].map((h) => (
                         <th key={h} className="px-4 py-3">
                           <Text
                             as="span"

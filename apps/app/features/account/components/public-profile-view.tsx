@@ -4,6 +4,8 @@
 // public-profile-view.tsx — visual PURO del perfil público. Recibe props; NO importa api/
 // (B8). v0 estructura-antes-de-mockup.
 
+import { ACCOUNT_DICTIONARIES } from '@/lib/i18n/dictionaries/account';
+import { useDict } from '@/lib/i18n/provider';
 import { Button } from '@/shared/ui';
 import { Card, CardBody } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
@@ -16,6 +18,8 @@ export function PublicProfileView({
   pendingFollow,
   onToggleFollow,
 }: PublicProfileViewProps) {
+  const t = useDict(ACCOUNT_DICTIONARIES).public_profile;
+
   if (loading) {
     return (
       <div className="mx-auto max-w-[760px]">
@@ -27,7 +31,7 @@ export function PublicProfileView({
   if (error || !profile) {
     return (
       <div className="mx-auto max-w-[760px] rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-16 text-center text-sm text-[color:var(--color-text-muted)]">
-        No se pudo cargar este perfil.
+        {t.load_error}
       </div>
     );
   }
@@ -78,15 +82,15 @@ export function PublicProfileView({
                 loading={pendingFollow}
                 onClick={onToggleFollow}
               >
-                {profile.is_following ? 'Siguiendo' : 'Seguir'}
+                {profile.is_following ? t.following : t.follow}
               </Button>
             )}
           </div>
 
           <div className="flex gap-6 border-t border-[color:var(--color-border-soft)] pt-4">
-            <Stat label="Seguidores" value={profile.followers_count} />
-            <Stat label="Siguiendo" value={profile.following_count} />
-            <Stat label="Entrenos" value={profile.workouts_count} />
+            <Stat label={t.stat_followers} value={profile.followers_count} />
+            <Stat label={t.stat_following} value={profile.following_count} />
+            <Stat label={t.stat_workouts} value={profile.workouts_count} />
           </div>
 
           {profile.primary_sports.length > 0 && (
@@ -105,7 +109,7 @@ export function PublicProfileView({
         <Card>
           <CardBody>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
-              Logros
+              {t.badges_title}
             </h3>
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {profile.badges.map((badge) => (
