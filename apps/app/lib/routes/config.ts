@@ -363,6 +363,16 @@ export const routesConfig = {
         goals: { path: 'goals', analytics: 'onboarding.goals.view' },
         profile: { path: 'profile', analytics: 'onboarding.profile.view' },
         preferences: { path: 'preferences', analytics: 'onboarding.preferences.view' },
+        pro: {
+          path: 'pro',
+          analytics: 'onboarding.pro.view',
+          meta: { figmaFrame: 'PAGE-R005.C001-onboarding-pro-welcome' },
+        },
+        business: {
+          path: 'business',
+          analytics: 'onboarding.business.view',
+          meta: { figmaFrame: 'PAGE-R006.C001-onboarding-org-tipo' },
+        },
       },
     },
   },

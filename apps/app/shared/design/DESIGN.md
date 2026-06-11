@@ -460,7 +460,8 @@ Padding horizontal SIEMPRE `px-6 md:px-12 lg:px-20`; ancho `w-full max-w-[1280px
 |---|---|---|
 | `--color-primary` (#ccff00 lima) | fondos, dots, día activo, fills de acento | como TEXTO sobre claro (ilegible) |
 | `--color-primary-deep` (#b2e000) | verde legible como TEXTO: eyebrows de fila, links, estrellas, énfasis numérico | — |
-| `--color-primary-soft` (#f4ffcc) | tintes: icon-boxes, pills, gradientes de stage | — |
+| `--color-primary-soft` (#f4ffcc) | tintes de FONDO: icon-boxes, pills, gradientes de stage | — |
+| **icono SOBRE `--color-primary-soft`** | **SIEMPRE `--color-text-strong` (onyx/NEGRO)** — los iconos en cajas lima-soft van en negro, no en verde (exemplar: el badge "SIKU AI" del Hero lleva icono + texto en onyx) | **`--color-primary-deep` (verde) encima de soft** |
 | `--color-on-primary` (#1a1c1d) | texto/icono SOBRE fondo lima | — |
 | `font-display` (Montserrat) | titulares + números | body largo |
 | `font-body` (Inter) | body | titulares |

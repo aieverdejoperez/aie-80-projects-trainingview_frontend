@@ -4,7 +4,7 @@
 // `pages/` directly (boundary rule B1/B2). Los handlers MSW se exponen
 // aparte (`api/mocks`) para no arrastrar `msw` al bundle de componentes.
 
-// ── API ──────────────────────────────────────────────────────────────
+// ── API ──────────────────────────────────────────────────────
 export * from './api/contracts';
 export * from './api/queries';
 
@@ -17,3 +17,9 @@ export { StepDeportesContainer } from './components/step-deportes-container';
 export { StepNivelContainer } from './components/step-nivel-container';
 export { StepObjetivosContainer } from './components/step-objetivos-container';
 export { StepPreferenciasContainer } from './components/step-preferencias-container';
+
+// Ramas por intent del Paso 2 del registro: pro (R005) y empresa (R006).
+export { ProWelcomeContainer } from './components/pro-welcome-container';
+export { OrgTipoContainer } from './components/org-tipo-container';
+export type { ProWelcomeViewProps } from './components/pro-welcome-view-props';
+export type { OrgTipo, OrgTipoViewProps } from './components/org-tipo-view-props';

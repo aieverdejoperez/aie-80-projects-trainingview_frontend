@@ -128,6 +128,18 @@ export const Events = {
     description: 'User skipped an onboarding step.',
   },
   'onboarding.complete': { category: 'analytics', description: 'Onboarding completed.' },
+  'onboarding.pro.start': {
+    category: 'analytics',
+    description: 'Pro onboarding (R005) started from the welcome screen.',
+  },
+  'onboarding.business.back': {
+    category: 'analytics',
+    description: 'Business onboarding (R006) org-type: back.',
+  },
+  'onboarding.business.continue': {
+    category: 'analytics',
+    description: 'Business onboarding (R006) org-type: continue with the selected type.',
+  },
 
   // ── Account / settings ──────────────────────────────────────────────
   'settings.profile.save': { category: 'analytics', description: 'Profile changes saved.' },
