@@ -20,10 +20,13 @@ const ReactQueryDevtools =
       })
     : () => null;
 
-// H-3: el mock NUNCA debe activarse en producción (serviría datos falsos a usuarios
-// reales). Doble gate: NODE_ENV + el flag explícito.
-const MOCK_ENABLED =
-  process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_MOCK_API === 'true';
+// El mock se activa SOLO por el flag explícito NEXT_PUBLIC_MOCK_API.
+// ⚠️ Seguridad (revierte H-3): NO gatear por NODE_ENV. El beta/staging corre un
+// build de PRODUCCIÓN con NEXT_PUBLIC_MOCK_API=true (mock-first, sin backend real
+// para casi todo); gatear por `NODE_ENV !== 'production'` apaga el MSW en staging y
+// rompe el login mock. La disciplina anti-mock-en-prod es de CONFIG: el PROD real
+// debe desplegarse con NEXT_PUBLIC_MOCK_API=false (no un gate de código).
+const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK_API === 'true';
 
 const SPLASH_KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
