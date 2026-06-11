@@ -1,8 +1,8 @@
 'use client';
 
 import { Icon, type IconName } from '@/components/ui/icon';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { SEARCH_ROUTES } from '@/lib/nav/config';
-import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 // CMP-R06-FLOAT-CommandPalette — Cmd+K global search.
@@ -13,7 +13,7 @@ interface CmdKProps {
 }
 
 export function CmdK({ open, onClose }: CmdKProps) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const [query, setQuery] = useState('');
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);

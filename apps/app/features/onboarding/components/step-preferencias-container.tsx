@@ -14,9 +14,9 @@ import {
   type SessionDuration,
 } from '@/features/onboarding/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { ROUTES } from '@/lib/routes/gen';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { useTrack } from '@/shared/analytics';
@@ -34,7 +34,7 @@ import type {
 } from './step-preferencias-view-props';
 
 export function StepPreferenciasContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const track = useTrack();
   const draft = useOnboardingStore((s) => s.responses.preferencias);
   const patchStep = useOnboardingStore((s) => s.patchStep);

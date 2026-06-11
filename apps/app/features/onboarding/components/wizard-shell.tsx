@@ -2,6 +2,7 @@
 
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { Link } from '@/lib/i18n/link';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import {
   MANDATORY_STEPS,
@@ -16,7 +17,6 @@ import { LocaleSwitcher } from '@/shared/i18n';
 import { BrandLockup } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
 import type { OnboardingStep } from '../api/contracts';
@@ -78,7 +78,7 @@ export function WizardShell({
   showSkipStep,
   hideFooter,
 }: WizardShellProps) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const t = useDict(ONBOARDING_DICTIONARIES);
   const goTo = useOnboardingStore((s) => s.goTo);
   const skipStep = useOnboardingStore((s) => s.skipStep);

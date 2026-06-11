@@ -4,6 +4,7 @@ import { Icon, type IconName } from '@/components/ui/icon';
 import type { UserProfile } from '@/features/account/api/contracts';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import { Link } from '@/lib/i18n/link';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import {
   NAV,
   NAV_ICON_COLORS,
@@ -14,7 +15,7 @@ import {
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { BrandLockup, BrandLogo } from '@/shared/ui';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface SidebarProps {
@@ -27,7 +28,7 @@ const COLLAPSE_KEY = 'tv_sidebar_collapsed';
 
 export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const [collapsed, setCollapsed] = useState(false);
   const avRef = useRef<HTMLButtonElement>(null);
   const displayName =
