@@ -1,4 +1,4 @@
-// figma-frame: R032
+// figma-frame: /business/billing
 // billing-view.tsx — visual PURO de business/billing. Recibe BillingViewProps;
 // NO importa api/ (B8, solo type-only del contrato). v0 estructura-antes-de-mockup:
 // el rol de diseño (Laurent) refina contra el contrato estable.

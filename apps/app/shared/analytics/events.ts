@@ -49,6 +49,14 @@ export const Events = {
     category: 'analytics',
     description: 'User requested a new email verification code.',
   },
+  'auth.register.intent_back': {
+    category: 'analytics',
+    description: 'Register welcome (intent select): back.',
+  },
+  'auth.register.intent_continue': {
+    category: 'analytics',
+    description: 'Register welcome (intent select): continue with the chosen intent.',
+  },
   'auth.magic_link.send': {
     category: 'analytics',
     description: 'User requested a magic-link email.',
@@ -76,6 +84,7 @@ export const Events = {
   },
   'auth.2fa.verify': { category: 'necessary', description: '2FA TOTP code verified.' },
   'auth.2fa.recovery': { category: 'necessary', description: '2FA recovery code used.' },
+  'auth.2fa.paste_code': { category: 'analytics', description: '2FA: user pasted the code.' },
   'auth.password.change': { category: 'necessary', description: 'User changed their password.' },
   'auth.password.recovery': {
     category: 'necessary',
@@ -128,6 +137,18 @@ export const Events = {
     description: 'User skipped an onboarding step.',
   },
   'onboarding.complete': { category: 'analytics', description: 'Onboarding completed.' },
+  'onboarding.pro.start': {
+    category: 'analytics',
+    description: 'Pro onboarding (R005) started from the welcome screen.',
+  },
+  'onboarding.business.back': {
+    category: 'analytics',
+    description: 'Business onboarding (R006) org-type: back.',
+  },
+  'onboarding.business.continue': {
+    category: 'analytics',
+    description: 'Business onboarding (R006) org-type: continue with the selected type.',
+  },
 
   // ── Account / settings ──────────────────────────────────────────────
   'settings.profile.save': { category: 'analytics', description: 'Profile changes saved.' },
@@ -214,6 +235,18 @@ export const Events = {
   'planning.calendar.drag': {
     category: 'analytics',
     description: 'A session was dragged on the calendar.',
+  },
+  'planning.calendar.select': {
+    category: 'analytics',
+    description: 'User switched the active calendar (multi-calendar).',
+  },
+  'planning.calendar.create': {
+    category: 'analytics',
+    description: 'User opened the create-session modal from the calendar.',
+  },
+  'planning.calendar.create-calendar': {
+    category: 'analytics',
+    description: 'User created a new calendar (multi-calendar CRUD).',
   },
 
   // ── Social training ─────────────────────────────────────────────────

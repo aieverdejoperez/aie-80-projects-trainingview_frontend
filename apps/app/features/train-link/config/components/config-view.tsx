@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R041
+// figma-frame: /train-link/config
 // config-view.tsx — visual PURO de train-link/config (ajustes del coach). Form con
 // valores planos in / callbacks out. Recibe ConfigViewProps; NO importa api/ (B8).
 // v0 estructura-antes-de-mockup.

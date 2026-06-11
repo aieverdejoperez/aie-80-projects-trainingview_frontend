@@ -23,11 +23,19 @@ const ROOT = cwd(); // apps/back-office
 const EXT = new Set(['.ts', '.tsx']);
 const SKIP = new Set(['node_modules', '.next', 'out', 'build', '.git', 'scripts']);
 
-// Allowlist temporal: imports cross-app conocidos pendientes de resolver.
-// translation-workbench es un componente de dominio admin que aún vive en
-// apps/app/components/admin/ y cuyo único test está en apps/app (el back-office
-// no tiene runner de tests todavía). Relocación pendiente → ticket follow-up.
-const CROSS_APP_ALLOWLIST = [/^@\/components\/admin\/translation-workbench$/];
+// Allowlist: imports cross-app conocidos y deliberados.
+// - translation-workbench: componente de dominio admin que aún vive en
+//   apps/app/components/admin/ (su único test está en apps/app). Relocación pendiente.
+// - lib/i18n/locales + lib/i18n/dictionaries/*: el i18n admin (/admin/i18n) lee a
+//   PROPÓSITO los locales (SSoT) y los diccionarios REALES de la app de producto para
+//   mostrar/gestionar sus traducciones (decisión Carles: "ligado al i18n de la app").
+//   Es la fuente de verdad de las traducciones del producto; no se duplica. Follow-up
+//   opcional: exponerlos vía @shared/* si se quiere cerrar el acoplamiento.
+const CROSS_APP_ALLOWLIST = [
+  /^@\/components\/admin\/translation-workbench$/,
+  /^@\/lib\/i18n\/locales$/,
+  /^@\/lib\/i18n\/dictionaries\//,
+];
 
 const violations = [];
 

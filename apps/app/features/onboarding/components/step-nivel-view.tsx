@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: R004.C030
+// figma-frame: /onboarding/level
 
 // StepNivelView — presentación pura del Step 4 (Nivel) del wizard atleta.
 //

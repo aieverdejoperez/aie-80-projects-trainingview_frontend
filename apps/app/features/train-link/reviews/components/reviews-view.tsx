@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R040
+// figma-frame: /train-link/reviews
 // reviews-view.tsx — visual PURO de train-link/reviews (reseñas a coaches). Recibe
 // ReviewsViewProps; NO importa api/ (B8). v0 estructura-antes-de-mockup.
 

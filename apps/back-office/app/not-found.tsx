@@ -35,7 +35,7 @@ export default function NotFound() {
         <div className="mt-8 flex items-center justify-center gap-3">
           <Link
             href={ADMIN_ROUTES.dashboard()}
-            className="inline-flex h-11 items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-5 text-[14px] font-semibold text-white shadow-[var(--shadow-cta)] transition hover:bg-[color:var(--color-primary-deep)]"
+            className="inline-flex h-11 items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-5 text-[14px] font-semibold text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition hover:bg-[color:var(--color-primary-deep)]"
           >
             <Icon name="home" size={16} />
             Ir al Inicio

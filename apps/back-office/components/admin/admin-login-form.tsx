@@ -15,6 +15,7 @@ import {
 import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { mapBackofficeMeToAdminUser } from '@/lib/admin/backoffice-session';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { isRealModule } from '@/lib/admin/real-modules';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { logError } from '@/lib/log-error';
@@ -111,8 +112,13 @@ export function AdminLoginForm({
 
     setState({ kind: 'submitting' });
 
+    // Mock SELECTIVO: aunque MOCK_API=true, si 'auth' es un módulo real el login
+    // pega al backend real (single-step: login→token→me→sessionLogin, SIN 2FA;
+    // el API real no lo pide). El resto de la app sigue mockeado por MSW.
+    const useMockAuth = isMockAdminApi() && !isRealModule('auth');
+
     try {
-      if (isMockAdminApi()) {
+      if (useMockAuth) {
         const response = await adminLoginRequest(parsed.data);
         if (isAdminLoginSuccess(response)) {
           onSuccess?.({
@@ -151,7 +157,9 @@ export function AdminLoginForm({
     } catch (err) {
       // Network error / parse error → mensaje genérico.
       logError('admin-login', err);
-      if (!isMockAdminApi()) {
+      // Si el login fue contra el backend real (auth real o MOCK_API=false),
+      // limpia la sesión real en el servidor antes de borrar el token local.
+      if (!useMockAuth) {
         await backofficeLogoutRequest().catch((logoutError) => {
           console.warn('[admin-login] cleanup logout failed:', logoutError);
         });

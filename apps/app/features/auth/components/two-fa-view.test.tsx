@@ -12,8 +12,10 @@ function makeProps(overrides: Partial<TwoFaViewProps> = {}): TwoFaViewProps {
     code: '',
     attemptsLeft: null,
     loading: false,
+    secondsLeft: 30,
     onCodeChange: vi.fn(),
     onSubmit: vi.fn(),
+    onPaste: vi.fn(),
     ...overrides,
   };
 }
@@ -22,19 +24,19 @@ describe('TwoFaView', () => {
   it('renderiza 6 inputs OTP + botón verificar + enlaces', () => {
     renderWithProviders(<TwoFaView {...makeProps()} />);
     expect(screen.getAllByRole('textbox')).toHaveLength(6);
-    expect(screen.getByRole('button', { name: /Verificar código/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /código de recuperación/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Cancelar/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Verificar y entrar/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Código de respaldo/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Pegar código/i })).toBeInTheDocument();
   });
 
   it('deshabilita verificar cuando code.length !== 6', () => {
     renderWithProviders(<TwoFaView {...makeProps({ code: '123' })} />);
-    expect(screen.getByRole('button', { name: /Verificar código/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Verificar y entrar/i })).toBeDisabled();
   });
 
   it('habilita verificar con código completo de 6 dígitos', () => {
     renderWithProviders(<TwoFaView {...makeProps({ code: '123456' })} />);
-    expect(screen.getByRole('button', { name: /Verificar código/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Verificar y entrar/i })).toBeEnabled();
   });
 
   it('muestra alert con título + body en error', () => {
@@ -78,7 +80,7 @@ describe('TwoFaView', () => {
 
   it('marca aria-busy true cuando loading', () => {
     renderWithProviders(<TwoFaView {...makeProps({ code: '123456', loading: true })} />);
-    expect(screen.getByRole('button', { name: /Verificar código/i })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Verificar y entrar/i })).toHaveAttribute(
       'aria-busy',
       'true',
     );
@@ -88,7 +90,7 @@ describe('TwoFaView', () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     renderWithProviders(<TwoFaView {...makeProps({ code: '123456', onSubmit })} />);
-    await user.click(screen.getByRole('button', { name: /Verificar código/i }));
+    await user.click(screen.getByRole('button', { name: /Verificar y entrar/i }));
     expect(onSubmit).toHaveBeenCalled();
   });
 });

@@ -1,9 +1,6 @@
-// Mock fixtures · Audit log query (200 events) + Security panel data (6 sub-tabs).
+// Mock fixtures · Audit log list (real shape AuditLogView) + Security panel data (6 sub-tabs).
 
-import type {
-  AuditLogEntry,
-  AuditLogSeverity,
-} from '@/features/admin/api/contracts/audit-log.contract';
+import type { AuditLogView } from '@/features/admin/api/contracts/audit-log.contract';
 import type {
   BreachItem,
   DataProcessingEntry,
@@ -20,42 +17,27 @@ function uuid(prefix: string, n: number): string {
   return `${prefix}-0000-4000-8000-${n.toString(16).padStart(12, '0')}`;
 }
 
-// ─── Audit log ─────────────────────────────────────────────────
+// ─── Audit log (shape REAL · AuditLogView · array directo desde backoffice/audits) ──
+// El backend real devuelve un array plano sin paginación. Generamos un dataset
+// determinista (seed fijo) con eventos coherentes login/logout/mutación que casa
+// el `.parse()` de AuditLogListResponseSchema (auditId uuid, createdAt ISO, etc.).
 
-const ACTIONS = [
-  'admin.users.suspend',
-  'admin.users.anonymize',
-  'admin.users.bulk_suspend',
-  'admin.users.export_rgpd',
-  'admin.impersonate.start',
-  'admin.impersonate.end',
-  'admin.moderation.approve',
-  'admin.moderation.remove',
-  'admin.moderation.sanction_warning',
-  'admin.moderation.sanction_ban',
-  'admin.disputes.resolve',
-  'admin.disputes.resolve_pending_approval',
-  'admin.disputes.escalate',
-  'admin.feature_flags.toggle',
-  'admin.security.breach_create',
-  'admin.security.dsr_complete',
-  'admin.refunds.approve',
+const EVENT_CATALOG: { eventType: string; category: string; message: string }[] = [
+  { eventType: 'login', category: 'auth', message: 'Inicio de sesión correcto' },
+  { eventType: 'login_failed', category: 'auth', message: 'Intento de inicio de sesión fallido' },
+  { eventType: 'logout', category: 'auth', message: 'Cierre de sesión' },
+  { eventType: '2fa_verified', category: 'auth', message: 'Verificación 2FA superada' },
+  { eventType: 'user_suspended', category: 'users', message: 'Usuario suspendido por un admin' },
+  { eventType: 'user_anonymized', category: 'users', message: 'Usuario anonimizado (RGPD)' },
+  { eventType: 'role_granted', category: 'security', message: 'Rol asignado a una cuenta' },
+  { eventType: 'impersonate_start', category: 'security', message: 'Inicio de impersonación' },
+  { eventType: 'impersonate_end', category: 'security', message: 'Fin de impersonación' },
+  { eventType: 'feature_flag_toggled', category: 'config', message: 'Feature flag modificado' },
+  { eventType: 'coupon_created', category: 'billing', message: 'Cupón creado' },
+  { eventType: 'refund_approved', category: 'billing', message: 'Reembolso aprobado' },
+  { eventType: 'breach_created', category: 'security', message: 'Brecha de seguridad registrada' },
+  { eventType: 'dsr_completed', category: 'compliance', message: 'Solicitud DSR completada' },
 ];
-
-const ENTITIES = ['user', 'moderation_item', 'dispute', 'feature_flag', 'breach', 'dsr_request'];
-
-function sevForAction(action: string): AuditLogSeverity {
-  if (
-    action.includes('anonymize') ||
-    action.includes('breach') ||
-    action.includes('sanction_ban')
-  ) {
-    return 'CRITICAL';
-  }
-  if (action.includes('escalate') || action.includes('approve')) return 'WARN';
-  if (action.includes('start') || action.includes('toggle')) return 'INFO';
-  return 'INFO';
-}
 
 function seedRand(seed: number) {
   let s = seed;
@@ -65,75 +47,42 @@ function seedRand(seed: number) {
   };
 }
 
-const ADMIN_ACTORS = [
-  {
-    id: '00000001-0000-4000-8000-000000000001',
-    email: 'super.admin@trainingview.test',
-    role: 'super_admin',
-  },
-  {
-    id: '00000001-0000-4000-8000-000000000002',
-    email: 'platform.admin@trainingview.test',
-    role: 'platform_admin',
-  },
-  {
-    id: '00000001-0000-4000-8000-000000000003',
-    email: 'pedro.admin@trainingview.test',
-    role: 'platform_admin',
-  },
-  {
-    id: '00000001-0000-4000-8000-000000000004',
-    email: 'compliance@trainingview.test',
-    role: 'compliance_officer',
-  },
+const ADMIN_ACTOR_IDS = [
+  '00000001-0000-4000-8000-000000000001',
+  '00000001-0000-4000-8000-000000000002',
+  '00000001-0000-4000-8000-000000000003',
+  '00000001-0000-4000-8000-000000000004',
 ];
 
-export const MOCK_AUDIT_LOG: AuditLogEntry[] = (() => {
+const USER_AGENTS = [
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3) AppleWebKit/537.36 Chrome/121',
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120',
+  'curl/8.16.0',
+];
+
+export const MOCK_AUDIT_LOG: AuditLogView[] = (() => {
   const rand = seedRand(7);
-  return Array.from({ length: 200 }, (_, i): AuditLogEntry => {
-    const action = ACTIONS[Math.floor(rand() * ACTIONS.length)] ?? 'admin.unknown';
-    const entityType = ENTITIES[Math.floor(rand() * ENTITIES.length)] ?? 'user';
-    const actor = ADMIN_ACTORS[Math.floor(rand() * ADMIN_ACTORS.length)]!;
+  return Array.from({ length: 120 }, (_, i): AuditLogView => {
+    const evt = EVENT_CATALOG[Math.floor(rand() * EVENT_CATALOG.length)] ?? EVENT_CATALOG[0]!;
+    // Eventos sin actor identificado (login fallido / sistema) → actorUserId null.
+    const hasActor = evt.eventType !== 'login_failed' || rand() > 0.5;
     return {
-      id: uuid('00000006', i + 1),
-      timestamp: new Date(NOW - i * 30 * 60_000).toISOString(),
-      actorUserId: actor.id,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action,
-      entity: { type: entityType, id: `${entityType}-${i + 100}` },
-      severity: sevForAction(action),
-      ipAddress: `192.168.${Math.floor(rand() * 255)}.${Math.floor(rand() * 255)}`,
-      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3) Chrome/121',
-      diff:
-        action.includes('suspend') || action.includes('approve')
-          ? { before: { isActive: true }, after: { isActive: false } }
+      auditId: uuid('00000006', i + 1),
+      actorUserId: hasActor
+        ? (ADMIN_ACTOR_IDS[Math.floor(rand() * ADMIN_ACTOR_IDS.length)] ?? null)
+        : null,
+      eventType: evt.eventType,
+      category: evt.category,
+      message: evt.message,
+      createdAt: new Date(NOW - i * 30 * 60_000).toISOString(),
+      ipAddress:
+        rand() > 0.1
+          ? `::ffff:100.64.${Math.floor(rand() * 255)}.${Math.floor(rand() * 255)}`
           : null,
+      userAgent: USER_AGENTS[Math.floor(rand() * USER_AGENTS.length)] ?? null,
     };
   });
 })();
-
-export function filterAuditLog(params: {
-  actorEmail?: string;
-  action?: string;
-  entityType?: string;
-  severity?: AuditLogSeverity;
-  ipAddress?: string;
-  dateFrom?: string;
-  dateTo?: string;
-}): AuditLogEntry[] {
-  return MOCK_AUDIT_LOG.filter((e) => {
-    if (params.actorEmail && !e.actorEmail?.toLowerCase().includes(params.actorEmail.toLowerCase()))
-      return false;
-    if (params.action && e.action !== params.action) return false;
-    if (params.entityType && e.entity.type !== params.entityType) return false;
-    if (params.severity && e.severity !== params.severity) return false;
-    if (params.ipAddress && e.ipAddress !== params.ipAddress) return false;
-    if (params.dateFrom && new Date(e.timestamp) < new Date(params.dateFrom)) return false;
-    if (params.dateTo && new Date(e.timestamp) > new Date(params.dateTo)) return false;
-    return true;
-  });
-}
 
 // ─── Security dashboard ────────────────────────────────────────
 

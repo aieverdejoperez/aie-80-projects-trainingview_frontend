@@ -4,18 +4,21 @@ import { ADMIN_NAV, ADMIN_SECTION_COLORS, type AdminNavLeaf } from '@/lib/admin/
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_HOME } from '@/lib/admin/routes';
 import type { AdminPermission } from '@/lib/admin/types';
+import { type NavDict, navDict, useDict } from '@/lib/i18n-admin';
 import { BrandLockup, Icon, type IconName } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 // CMP-R025-NAV-Sidebar — admin sidebar 19 secciones agrupadas (Plataforma · Seguridad · Producto · Negocio).
-// Tema admin = data-executive. NO collapsible (admin desktop only ≥1280px).
+// Tokens canónicos (lima) del theme.css. NO collapsible (admin desktop only ≥1280px).
 
 export function AdminSidebarNav() {
   const pathname = usePathname();
   const role = useAdminPermissionStore((s) => s.role);
   const has = useAdminPermissionStore((s) => s.has);
+  // Labels del menú vía i18n del back-office (sistema propio) — no hardcodeadas.
+  const t = useDict(navDict);
 
   return (
     <aside
@@ -53,10 +56,13 @@ export function AdminSidebarNav() {
           const visibleItems = sec.items.filter((it) => isLeafVisible(it, has));
           if (visibleItems.length === 0) return null;
           return (
-            <div key={sec.section}>
-              <SectionHeader section={sec.section} color={ADMIN_SECTION_COLORS[sec.color]} />
+            <div key={sec.sectionId}>
+              <SectionHeader
+                section={t.sections[sec.sectionId]}
+                color={ADMIN_SECTION_COLORS[sec.color]}
+              />
               {visibleItems.map((it) => (
-                <NavTree key={it.id} item={it} pathname={pathname} has={has} depth={0} />
+                <NavTree key={it.id} item={it} pathname={pathname} has={has} t={t} depth={0} />
               ))}
             </div>
           );
@@ -110,11 +116,13 @@ function NavTree({
   item,
   pathname,
   has,
+  t,
   depth,
 }: {
   item: AdminNavLeaf;
   pathname: string;
   has: (permission: AdminPermission) => boolean;
+  t: NavDict;
   depth: number;
 }) {
   const active = isActive(pathname, item.route);
@@ -122,11 +130,18 @@ function NavTree({
 
   return (
     <div>
-      <NavItem item={item} active={active} depth={depth} />
+      <NavItem item={item} label={navLabel(t, item)} active={active} depth={depth} />
       {visibleChildren.length > 0 && (
         <div className="mt-0.5 flex flex-col">
           {visibleChildren.map((child) => (
-            <NavTree key={child.id} item={child} pathname={pathname} has={has} depth={depth + 1} />
+            <NavTree
+              key={child.id}
+              item={child}
+              pathname={pathname}
+              has={has}
+              t={t}
+              depth={depth + 1}
+            />
           ))}
         </div>
       )}
@@ -134,12 +149,21 @@ function NavTree({
   );
 }
 
+// Resuelve la label de un leaf por id desde el diccionario nav. Fallback al
+// `label` estático de nav-config si el id no estuviera mapeado (defensa por si
+// se añade un item nuevo sin entrada de diccionario).
+function navLabel(t: NavDict, item: AdminNavLeaf): string {
+  return (t.items as Record<string, string>)[item.id] ?? item.label;
+}
+
 function NavItem({
   item,
+  label,
   active,
   depth,
 }: {
   item: AdminNavLeaf;
+  label: string;
   active: boolean;
   depth: number;
 }) {
@@ -185,7 +209,7 @@ function NavItem({
             : 'font-medium text-[color:var(--color-text)]',
         )}
       >
-        {item.label}
+        {label}
       </span>
     </Link>
   );

@@ -79,7 +79,7 @@ export function AdminTopHeader({ pageTitle }: AdminTopHeaderProps) {
       {user && (
         <div className="ml-1 flex items-center gap-2 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2 py-1">
           <div
-            className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-[var(--shadow-sm)]"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-[color:var(--color-on-primary)] shadow-[var(--shadow-sm)]"
             style={{
               background:
                 'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',

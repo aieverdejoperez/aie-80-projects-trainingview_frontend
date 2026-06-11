@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R051
+// figma-frame: /settings/subscription
 // subscription-view.tsx — visual PURO de settings/subscription. Recibe
 // SubscriptionViewProps; NO importa runtime de api/ (B8, solo type-only). v0
 // estructura-antes-de-mockup: el rol de diseño refina contra el contrato.

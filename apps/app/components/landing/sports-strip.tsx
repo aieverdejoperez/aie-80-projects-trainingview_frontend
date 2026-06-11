@@ -12,31 +12,21 @@
 //   #ffffff (tile bg)       → var(--color-surface)
 //   rounded 28px / 16px     → var(--radius-xl)  (no existe token de 28px → se usa el mayor)
 //   shadow 0 6px 20px /.05  → var(--shadow-md)  (sombra suave de marca, nunca hardcode)
-//   iconos de deporte (img Figma) → lucide-react (assets del repo, no se inventan)
+//   iconos de deporte → set oficial `SportGlyph` (pictogramas del Figma CMP-ICON-Sports,
+//   node 9576:348). Antes eran Lucide aproximados/incorrectos (Snowflake→Esquí, etc.).
 
-import { SectionShell } from '@/shared/ui';
-import {
-  Activity,
-  Bike,
-  Dumbbell,
-  Flower2,
-  Footprints,
-  type LucideIcon,
-  Mountain,
-  Snowflake,
-  Waves,
-} from 'lucide-react';
+import { SectionShell, SportGlyph, type SportGlyphName } from '@/shared/ui';
 
 // Orden EXACTO del Figma: Running · Ciclismo · Natación · Fuerza · Trail · Yoga · CrossFit · Esquí
-const SPORTS: ReadonlyArray<{ icon: LucideIcon; name: string }> = [
-  { icon: Footprints, name: 'Running' },
-  { icon: Bike, name: 'Ciclismo' },
-  { icon: Waves, name: 'Natación' },
-  { icon: Dumbbell, name: 'Fuerza' },
-  { icon: Mountain, name: 'Trail' },
-  { icon: Flower2, name: 'Yoga' },
-  { icon: Activity, name: 'CrossFit' },
-  { icon: Snowflake, name: 'Esquí' },
+const SPORTS: ReadonlyArray<{ glyph: SportGlyphName; name: string }> = [
+  { glyph: 'running', name: 'Running' },
+  { glyph: 'cycling', name: 'Ciclismo' },
+  { glyph: 'swimming', name: 'Natación' },
+  { glyph: 'strength', name: 'Fuerza' },
+  { glyph: 'trail', name: 'Trail' },
+  { glyph: 'yoga', name: 'Yoga' },
+  { glyph: 'crossfit', name: 'CrossFit' },
+  { glyph: 'ski', name: 'Esquí' },
 ];
 
 export function SportsStrip() {
@@ -61,25 +51,21 @@ export function SportsStrip() {
         </div>
 
         <ul className="flex flex-wrap items-center justify-center gap-2.5 lg:flex-nowrap">
-          {SPORTS.map((sport) => {
-            const SportIcon = sport.icon;
-            return (
-              <li
-                key={sport.name}
-                className="flex h-[84px] w-[84px] shrink-0 flex-col items-center justify-center gap-2.5 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)]"
-              >
-                <SportIcon
-                  size={28}
-                  strokeWidth={1.75}
-                  className="text-[color:var(--color-text-strong)]"
-                  aria-hidden="true"
-                />
-                <span className="font-[family-name:var(--font-body)] text-xs font-semibold text-[color:var(--color-text-strong)]">
-                  {sport.name}
-                </span>
-              </li>
-            );
-          })}
+          {SPORTS.map((sport) => (
+            <li
+              key={sport.name}
+              className="flex h-[84px] w-[84px] shrink-0 flex-col items-center justify-center gap-2.5 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)]"
+            >
+              <SportGlyph
+                name={sport.glyph}
+                size={28}
+                className="text-[color:var(--color-text-strong)]"
+              />
+              <span className="font-[family-name:var(--font-body)] text-xs font-semibold text-[color:var(--color-text-strong)]">
+                {sport.name}
+              </span>
+            </li>
+          ))}
         </ul>
       </div>
     </SectionShell>

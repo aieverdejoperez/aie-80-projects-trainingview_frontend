@@ -1,4 +1,4 @@
-// CMP-R001.C001-LND-Features — réplica fiel del Figma Sec-Features (11127:175).
+// CMP-R001.C001-LND-Features — réplica fiel del Figma Sec-Features (13960:8493).
 // Sección más grande de la landing (1280×2280). Estructura:
 //   head        → eyebrow gris + H2 display + subhead centrado.
 //   Feature-Calendario → texto izquierda + stage/mockup calendario derecha (+ float SIKU).
@@ -65,8 +65,10 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 function FeatureCopy({ row }: { row: FeatureRow }) {
   return (
     <div className="flex w-full max-w-[532px] flex-col items-start gap-[18px]">
+      {/* Figma 13960:8500: badge gris neutro (#f3f3f5 → --color-surface-muted) con icono
+          onyx (--color-text-strong). NO lima/oliva — esos iconos van en gris, no amarillo. */}
       <span
-        className="flex h-[60px] w-[60px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-primary-soft)] text-[color:var(--color-primary-deep)]"
+        className="flex h-[60px] w-[60px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
         aria-hidden="true"
       >
         <Icon name={row.iconName} size={28} />
@@ -251,7 +253,7 @@ function MockCalendario() {
       {/* float-siku — esquina inferior izquierda */}
       <FloatCard className="-bottom-5 -left-1">
         <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[color:var(--color-on-primary)]">
-          <Icon name="zap" size={18} />
+          <Icon name="bot" size={18} />
         </span>
         <span className="flex flex-col gap-px">
           <span className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
@@ -292,7 +294,7 @@ function MockSiku() {
           {/* burbuja de mensaje (bubble) */}
           <div className="flex gap-3">
             <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[color:var(--color-on-primary)]">
-              <Icon name="zap" size={20} />
+              <Icon name="bot" size={20} />
             </span>
             <p className="flex-1 rounded-[var(--radius-lg)] rounded-tl-[2px] bg-[var(--color-surface-muted)] px-3.5 py-3 text-sm leading-[1.5] text-[color:var(--color-text)]">
               Tu fatiga está alta (TSB +18 bajando). Hoy mejor un rodaje suave en Z2 — ya ajusté tu
@@ -336,7 +338,7 @@ function MockSiku() {
       </MockWindow>
       {/* float-stat — esquina inferior derecha */}
       <FloatCard className="-bottom-6 -right-1">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[color:var(--color-primary-deep)]">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <Icon name="trending" size={18} />
         </span>
         <span className="flex flex-col">
@@ -463,7 +465,7 @@ function MockDashboard() {
       </MockWindow>
       {/* float-stat — esquina inferior izquierda */}
       <FloatCard className="-bottom-6 -left-1">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[color:var(--color-primary-deep)]">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
           <Icon name="trending" size={18} />
         </span>
         <span className="flex flex-col">
@@ -505,7 +507,7 @@ const ROWS: {
   {
     row: {
       eyebrow: 'Inteligencia · SIKU AI',
-      iconName: 'zap',
+      iconName: 'bot',
       title: 'Un copiloto que entrena contigo',
       body: 'SIKU lee tu sueño, tu carga y tu frecuencia cardíaca para recomendarte cada día qué hacer — y por qué. No es un dato más: es una decisión de entrenamiento.',
       bullets: [
@@ -544,10 +546,10 @@ export function Features() {
   return (
     <SectionShell
       id="producto"
-      className="bg-[var(--color-bg)]"
+      className="bg-[var(--color-surface)]"
       innerClassName="gap-20"
       data-component-id="CMP-R001.C001-LND-Features"
-      data-figma-node="11127:175"
+      data-figma-node="13960:8493"
     >
       {/* head — eyebrow gris (#8a8e94 → text-faint), no olivo */}
       <SectionHeader
@@ -574,7 +576,7 @@ export function Features() {
         ))}
       </div>
 
-      {/* Trio de mini-cards — gap-24, rounded-20→radius-xl, icon box pale-lime */}
+      {/* Trio de mini-cards — gap-24, rounded-20→radius-xl, icon box GRIS (#f3f3f5 → surface-muted), icono onyx */}
       <div className="grid w-full max-w-[1184px] grid-cols-1 gap-6 md:grid-cols-3">
         {TRIO.map((card, idx) => (
           <article
@@ -583,7 +585,7 @@ export function Features() {
             style={{ animationDelay: `${idx * 60}ms` }}
           >
             <span
-              className="flex h-[52px] w-[52px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-primary-soft)] text-[color:var(--color-primary-deep)]"
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
               aria-hidden="true"
             >
               <Icon name={card.iconName} size={24} />

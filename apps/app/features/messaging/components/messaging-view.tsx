@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R010
+// figma-frame: /messages
 // messaging-view.tsx — visual PURO de la bandeja de mensajería (coach ↔ atleta).
 // Recibe MessagingViewProps; NO importa api/ runtime (B8, solo tipos del contrato).
 // v0 estructura-antes-de-mockup: Laurent refina contra el contrato. Layout: lista

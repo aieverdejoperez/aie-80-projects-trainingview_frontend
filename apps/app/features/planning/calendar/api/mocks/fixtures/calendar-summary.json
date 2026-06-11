@@ -1,0 +1,25 @@
+{
+  "volume": 14,
+  "totalTimeMin": 1120,
+  "totalLoad": 640,
+  "byBlock": [
+    {
+      "block": "deportiva",
+      "volume": 7,
+      "totalTimeMin": 645,
+      "totalLoad": 640
+    },
+    {
+      "block": "profesional",
+      "volume": 3,
+      "totalTimeMin": 390,
+      "totalLoad": 0
+    },
+    {
+      "block": "alimentacion",
+      "volume": 4,
+      "totalTimeMin": 85,
+      "totalLoad": 0
+    }
+  ]
+}

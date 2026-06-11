@@ -4,113 +4,122 @@
 // apps/app/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
-//   GAP-SHAPE+PATH (coupons): el BackofficeApi real SÍ tiene coupons, pero en
-//     `GET/POST/PUT /api/v1/backoffice/billing-sales/coupons` (CouponEndpoints.cs →
-//     CouponView, CreateCouponCommand, UpdateCouponCommand) con OTRO shape (no este
-//     PromoCode con restriction/redemptionRate/revenueImpact). Este contrato apunta a
-//     `backoffice/coupons` (mock) con el modelo promo del diseño R025.C14. Al cablear
-//     el real: alinear path a `billing-sales/coupons` + reconciliar shape con Pedro.
+//   BE-REAL (coupons): el módulo BillingSales del BackofficeApi YA implementa estos
+//     endpoints de verdad (CouponEndpoints.cs · grupo /api/v1/backoffice/billing-sales).
+//     El apiClient añade el prefijo /api[/v1] una vez; aquí los paths van sin él.
+//
+//     GET  /coupons        → IReadOnlyList<CouponView>
+//     GET  /coupons/{id}   → CouponView
+//     POST /coupons        {CreateCouponCommand} → CouponView (201)
+//     PUT  /coupons/{id}   {UpdateCouponCommand} → CouponView (200)
+//
+//     CouponView (Application/Coupons/Shared/CouponView.cs · camelCase):
+//       id(guid) · code(string) · discountType(string "Percent"|"Amount") ·
+//       discountValue(decimal) · startsOn(DateOnly?) · expiresOn(DateOnly?) ·
+//       maxRedemptions(int?) · redemptionCount(int) · isActive(bool).
+//     OJO asimetría enum PriceModifier (Shared/Domain/Constants/PriceModifier.cs ·
+//       Percent=1, Amount=2): el View lo serializa como STRING (.ToString()), pero
+//       los Command lo reciben como NÚMERO (no hay JsonStringEnumConverter en el
+//       host BackofficeApi → System.Text.Json deserializa enums desde su valor int).
+//       → response: z.enum(['Percent','Amount']); request: PriceModifierValueSchema (1|2).
+//     DateOnly viaja como "YYYY-MM-DD".
 //   FE-FIRST (kyc): no existe endpoint KYC/KYB en BackofficeApi real. → strict-match
 //     al mock (MOCK_KYC_ADMIN). camelCase. queueCounts usa z.record (no .strict).
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
-// ─── Coupons (promo_codes) ──────────────────────────────────────
+// ─── Coupons (BillingSales) ─────────────────────────────────────
 
-export const CouponTypeSchema = z.enum([
-  'percentage', // X% off
-  'fixed', // X€ off
-  'trial_extend', // +N días trial
-  'bundle_unlock', // unlock plan superior temporal
-]);
-export type CouponType = z.infer<typeof CouponTypeSchema>;
+const COUPONS = 'backoffice/billing-sales/coupons';
 
-export const CouponRestrictionSchema = z
+/** PriceModifier serializado como string en CouponView (.ToString()). */
+export const DiscountTypeSchema = z.enum(['Percent', 'Amount']);
+export type DiscountType = z.infer<typeof DiscountTypeSchema>;
+
+/** PriceModifier en los Command: valor int del enum (Percent=1, Amount=2). */
+export const PriceModifierValueSchema = z.union([z.literal(1), z.literal(2)]);
+export type PriceModifierValue = z.infer<typeof PriceModifierValueSchema>;
+
+export const DISCOUNT_TYPE_TO_VALUE: Record<DiscountType, PriceModifierValue> = {
+  Percent: 1,
+  Amount: 2,
+};
+
+/** Fecha sin hora "YYYY-MM-DD" (DateOnly del backend). */
+const DateOnlySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha YYYY-MM-DD');
+
+export const CouponSchema = z
   .object({
-    /** Lista planes elegibles · null = todos. */
-    plans: z.array(z.string()).nullable(),
-    /** Países ISO · null = global. */
-    countries: z.array(z.string()).nullable(),
-    /** ID distribuidor exclusive · null = no exclusivo. */
-    distributorId: z.string().nullable(),
-    /** Solo nuevos usuarios. */
-    newUsersOnly: z.boolean(),
-  })
-  .strict();
-
-export const PromoCodeSchema = z
-  .object({
-    id: z.string(),
+    id: z.string().uuid(),
     code: z.string(),
-    type: CouponTypeSchema,
-    /** % si percentage, € si fixed, días si trial_extend. */
-    value: z.number().positive(),
-    validFrom: z.string().datetime(),
-    validUntil: z.string().datetime(),
-    maxUses: z.number().int().positive().nullable(),
-    maxUsesPerUser: z.number().int().positive(),
-    currentUses: z.number().int().nonnegative(),
-    restriction: CouponRestrictionSchema,
-    campaignId: z.string().nullable(),
-    campaignName: z.string().nullable(),
-    status: z.enum(['active', 'paused', 'expired', 'depleted']),
-    /** Métricas. */
-    redemptionRate: z.number().min(0).max(1),
-    revenueImpactEur: z.number(),
-    createdAt: z.string().datetime(),
-    createdBy: z.string(),
+    discountType: DiscountTypeSchema,
+    discountValue: z.number().positive(),
+    startsOn: DateOnlySchema.nullable(),
+    expiresOn: DateOnlySchema.nullable(),
+    maxRedemptions: z.number().int().positive().nullable(),
+    redemptionCount: z.number().int().nonnegative(),
+    isActive: z.boolean(),
   })
   .strict();
-export type PromoCode = z.infer<typeof PromoCodeSchema>;
+export type Coupon = z.infer<typeof CouponSchema>;
 
-export const CouponsAdminSchema = z
-  .object({
-    codes: z.array(PromoCodeSchema),
-    metrics: z
-      .object({
-        activeCodes: z.number().int().nonnegative(),
-        totalRedemptions30d: z.number().int().nonnegative(),
-        totalDiscountEur30d: z.number().nonnegative(),
-        avgRedemptionRate: z.number().min(0).max(1),
-      })
-      .strict(),
-  })
-  .strict();
-export type CouponsAdmin = z.infer<typeof CouponsAdminSchema>;
-
-export async function fetchCouponsAdmin(): Promise<CouponsAdmin> {
-  const response = await apiClient.get('backoffice/coupons', { throwHttpErrors: false }).json();
-  return CouponsAdminSchema.parse(response);
+export async function fetchCoupons(): Promise<Coupon[]> {
+  const response = await apiClient.get(COUPONS, { throwHttpErrors: false }).json();
+  return z.array(CouponSchema).parse(response);
 }
 
-export const CreatePromoCodeRequestSchema = z
-  .object({
-    code: z.string().min(3).max(40),
-    type: CouponTypeSchema,
-    value: z.number().positive(),
-    validFrom: z.string().datetime(),
-    validUntil: z.string().datetime(),
-    maxUses: z.number().int().positive().nullable(),
-    maxUsesPerUser: z.number().int().positive(),
-    plans: z.array(z.string()).nullable(),
-    newUsersOnly: z.boolean(),
-  })
-  .strict();
-export type CreatePromoCodeRequest = z.infer<typeof CreatePromoCodeRequestSchema>;
-
-export async function postCreatePromoCode(body: CreatePromoCodeRequest): Promise<void> {
-  await apiClient.post('backoffice/coupons', {
-    json: body,
-    throwHttpErrors: false,
-  });
+export async function fetchCoupon(id: string): Promise<Coupon> {
+  const response = await apiClient.get(`${COUPONS}/${id}`, { throwHttpErrors: false }).json();
+  return CouponSchema.parse(response);
 }
 
-export async function patchPromoCodeStatus(id: string, status: 'active' | 'paused'): Promise<void> {
-  await apiClient.patch(`backoffice/coupons/${id}`, {
-    json: { status },
-    throwHttpErrors: false,
-  });
+// CreateCouponCommand: code, discountType(PriceModifier), discountValue,
+// startsOn?, expiresOn?, maxRedemptions?, isActive=true.
+export const CreateCouponRequestSchema = z
+  .object({
+    code: z.string().trim().min(3).max(40),
+    discountType: PriceModifierValueSchema,
+    discountValue: z.number().positive(),
+    startsOn: DateOnlySchema.nullable().optional(),
+    expiresOn: DateOnlySchema.nullable().optional(),
+    maxRedemptions: z.number().int().positive().nullable().optional(),
+    isActive: z.boolean().optional(),
+  })
+  .strict();
+export type CreateCouponRequest = z.infer<typeof CreateCouponRequestSchema>;
+
+export async function createCoupon(input: CreateCouponRequest): Promise<Coupon> {
+  const body = CreateCouponRequestSchema.parse(input);
+  const response = await apiClient.post(COUPONS, { json: body, throwHttpErrors: false }).json();
+  return CouponSchema.parse(response);
+}
+
+// UpdateCouponCommand: todos los campos opcionales (partial update).
+export const UpdateCouponRequestSchema = z
+  .object({
+    code: z.string().trim().min(3).max(40).optional(),
+    discountType: PriceModifierValueSchema.optional(),
+    discountValue: z.number().positive().optional(),
+    startsOn: DateOnlySchema.nullable().optional(),
+    expiresOn: DateOnlySchema.nullable().optional(),
+    maxRedemptions: z.number().int().positive().nullable().optional(),
+    isActive: z.boolean().optional(),
+  })
+  .strict();
+export type UpdateCouponRequest = z.infer<typeof UpdateCouponRequestSchema>;
+
+export async function updateCoupon(id: string, input: UpdateCouponRequest): Promise<Coupon> {
+  const body = UpdateCouponRequestSchema.parse(input);
+  const response = await apiClient
+    .put(`${COUPONS}/${id}`, { json: body, throwHttpErrors: false })
+    .json();
+  return CouponSchema.parse(response);
+}
+
+/** Conveniencia: activar/pausar un cupón (PUT parcial isActive). */
+export async function setCouponActive(id: string, isActive: boolean): Promise<Coupon> {
+  return updateCoupon(id, { isActive });
 }
 
 // ─── KYC / KYB ──────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: R004.C010
+// figma-frame: /onboarding/profile
 
 // StepPerfilView — presentación pura del Step 2 (Perfil) del wizard atleta.
 //

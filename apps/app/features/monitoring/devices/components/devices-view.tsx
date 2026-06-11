@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R021
+// figma-frame: /monitoring/devices
 // devices-view.tsx — visual PURO de monitoring/devices. Recibe DevicesViewProps; NO
 // importa api/ (B8). v0 estructura-antes-de-mockup: Laurent refina contra el contrato.
 

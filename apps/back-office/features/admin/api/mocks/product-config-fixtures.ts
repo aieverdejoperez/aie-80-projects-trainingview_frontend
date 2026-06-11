@@ -1,11 +1,11 @@
 // Mock fixtures · SIKU config + Themes admin + i18n entries.
 
 import type {
-  I18nEntry,
   I18nResponse,
   SikuConfig,
   ThemeAdminEntry,
 } from '@/features/admin/api/contracts/product-config.contract';
+import { buildI18nResponseFromDictionaries } from '@/features/admin/api/mocks/i18n-from-dictionaries';
 
 // ─── SIKU ───────────────────────────────────────────────────────
 
@@ -295,156 +295,10 @@ export const MOCK_THEMES_ADMIN: ThemeAdminEntry[] = [
 ];
 
 // ─── i18n ───────────────────────────────────────────────────────
+//
+// Las entries se generan aplanando los diccionarios i18n REALES del producto
+// (apps/app/lib/i18n/dictionaries/*), 6 módulos × 7 locales (incluye `ca`).
+// Cero keys mock sueltas: lo que aquí se muestra refleja el catálogo real.
+// El aplanador vive en `./i18n-from-dictionaries.ts` (solo lectura sobre los dicts).
 
-const I18N_ENTRIES: I18nEntry[] = [
-  {
-    key: 'common.button.save',
-    values: {
-      es: 'Guardar',
-      en: 'Save',
-      fr: 'Enregistrer',
-      it: 'Salva',
-      pt: 'Guardar',
-      de: null,
-    },
-    updatedAt: '2026-04-12T10:00:00Z',
-  },
-  {
-    key: 'common.button.cancel',
-    values: {
-      es: 'Cancelar',
-      en: 'Cancel',
-      fr: 'Annuler',
-      it: 'Annulla',
-      pt: 'Cancelar',
-      de: 'Abbrechen',
-    },
-    updatedAt: '2026-04-12T10:00:00Z',
-  },
-  {
-    key: 'common.button.delete',
-    values: {
-      es: 'Eliminar',
-      en: 'Delete',
-      fr: 'Supprimer',
-      it: null,
-      pt: 'Excluir',
-      de: 'Löschen',
-    },
-    updatedAt: '2026-04-12T10:00:00Z',
-  },
-  {
-    key: 'auth.login.title',
-    values: {
-      es: 'Inicia sesión',
-      en: 'Sign in',
-      fr: 'Connexion',
-      it: 'Accedi',
-      pt: 'Entrar',
-      de: null,
-    },
-    updatedAt: '2026-04-15T11:00:00Z',
-  },
-  {
-    key: 'auth.login.email_placeholder',
-    values: {
-      es: 'tucorreo@ejemplo.com',
-      en: 'you@example.com',
-      fr: 'vous@exemple.com',
-      it: null,
-      pt: null,
-      de: null,
-    },
-    updatedAt: '2026-04-15T11:00:00Z',
-  },
-  {
-    key: 'auth.login.password_placeholder',
-    values: {
-      es: 'Contraseña',
-      en: 'Password',
-      fr: 'Mot de passe',
-      it: 'Password',
-      pt: 'Senha',
-      de: 'Passwort',
-    },
-    updatedAt: '2026-04-15T11:00:00Z',
-  },
-  {
-    key: 'planning.calendar.title',
-    values: {
-      es: 'Calendario de planificación',
-      en: 'Planning calendar',
-      fr: null,
-      it: null,
-      pt: null,
-      de: null,
-    },
-    updatedAt: '2026-04-22T14:00:00Z',
-  },
-  {
-    key: 'planning.session.create',
-    values: {
-      es: 'Crear sesión',
-      en: 'Create session',
-      fr: 'Créer une session',
-      it: null,
-      pt: 'Criar sessão',
-      de: null,
-    },
-    updatedAt: '2026-04-25T09:00:00Z',
-  },
-  {
-    key: 'siku.welcome',
-    values: {
-      es: 'Hola, soy SIKU. ¿Cómo puedo ayudarte hoy?',
-      en: 'Hi, I am SIKU. How can I help you today?',
-      fr: null,
-      it: null,
-      pt: null,
-      de: null,
-    },
-    updatedAt: '2026-04-28T16:00:00Z',
-  },
-  {
-    key: 'siku.suggest.first_session',
-    values: {
-      es: 'Sugerencia: primera sesión de la semana',
-      en: 'Suggestion: first session of the week',
-      fr: null,
-      it: null,
-      pt: null,
-      de: null,
-    },
-    updatedAt: '2026-04-28T16:00:00Z',
-  },
-  {
-    key: 'errors.network.title',
-    values: {
-      es: 'Error de conexión',
-      en: 'Network error',
-      fr: 'Erreur de connexion',
-      it: 'Errore di rete',
-      pt: 'Erro de rede',
-      de: 'Netzwerkfehler',
-    },
-    updatedAt: '2026-03-10T10:00:00Z',
-  },
-  {
-    key: 'errors.network.retry',
-    values: {
-      es: 'Reintentar',
-      en: 'Retry',
-      fr: 'Réessayer',
-      it: 'Riprova',
-      pt: 'Tentar novamente',
-      de: 'Erneut versuchen',
-    },
-    updatedAt: '2026-03-10T10:00:00Z',
-  },
-];
-
-export const MOCK_I18N: I18nResponse = {
-  supportedLocales: ['es', 'en', 'fr', 'it', 'pt', 'de'],
-  defaultLocale: 'es',
-  entries: I18N_ENTRIES,
-};
+export const MOCK_I18N: I18nResponse = buildI18nResponseFromDictionaries();

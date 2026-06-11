@@ -15,7 +15,12 @@ export interface AdminNavLeaf {
   children?: AdminNavLeaf[];
 }
 
+// `sectionId` es la clave estable que resuelve la label de la sección vía el
+// diccionario i18n (navDict.sections). `section` queda como fallback textual.
+export type AdminNavSectionId = 'platform' | 'security' | 'product' | 'business';
+
 export interface AdminNavSection {
+  sectionId: AdminNavSectionId;
   section: string;
   color: 'platform' | 'product' | 'business' | 'system';
   items: AdminNavLeaf[];
@@ -23,6 +28,7 @@ export interface AdminNavSection {
 
 export const ADMIN_NAV: AdminNavSection[] = [
   {
+    sectionId: 'platform',
     section: 'PLATAFORMA',
     color: 'platform',
     items: [
@@ -56,6 +62,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
     ],
   },
   {
+    sectionId: 'security',
     section: 'SEGURIDAD & AUDITORÍA',
     color: 'platform',
     items: [
@@ -76,6 +83,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
     ],
   },
   {
+    sectionId: 'product',
     section: 'PRODUCTO',
     color: 'product',
     items: [
@@ -123,6 +131,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
     ],
   },
   {
+    sectionId: 'business',
     section: 'NEGOCIO',
     color: 'business',
     items: [

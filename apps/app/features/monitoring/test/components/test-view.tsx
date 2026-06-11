@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R020
+// figma-frame: /monitoring/test
 // test-view.tsx — visual PURO de monitoring/test. Recibe TestViewProps; NO importa
 // api/ (B8, salvo tipos). v0 estructura-antes-de-mockup: Laurent refina contra el
 // contrato. Cada acción "Iniciar" emite el evento monitoring.test.start.

@@ -1,6 +1,6 @@
-// CMP-R001.C001-LND-Audiences — réplica fiel del Figma Sec-Roles (11142:278).
+// CMP-R001.C001-LND-Audiences — réplica fiel del Figma Sec-Roles (13960:8826).
 // Sec: bg var(--color-surface-muted) (#fafaf9) · py-80 px-48 · gap-36 · header (eyebrow PARA QUIÉN texto plano + H2 38px, sin subhead) · grid 2 roles.
-// Card: header row [icono 48×48 con tinte lima 18% + (título 24px bold + subtítulo 15px muted)], divisor 1px,
+// Card: header row [icono 48×48 chip GRIS #f3f3f5→surface-muted con icono onyx + (título 24px extrabold + subtítulo 15px muted)], divisor 1px,
 // checklist de 5 items (<Icon name="check">), y CTA full-width al fondo.
 // Deportistas → CTA "Empieza gratis" (lima relleno). Entrenadores → CTA "Prueba 14 días gratis" (outline oscuro).
 
@@ -57,7 +57,7 @@ export function Audiences() {
       className="bg-[var(--color-surface-muted)]"
       id="para-quien"
       data-component-id="CMP-R001.C001-LND-Audiences"
-      data-figma-node="11142:278"
+      data-figma-node="13960:8826"
     >
       <SectionHeader eyebrow="PARA QUIÉN" title="Una plataforma, dos formas de usarla." />
 
@@ -65,18 +65,18 @@ export function Audiences() {
         {ROLES.map((role, idx) => (
           <article
             key={role.title}
-            className="flex w-full flex-col gap-[18px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 shadow-[var(--shadow-lg)] motion-safe:tv-fade-up"
+            className="flex w-full flex-col gap-[18px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 shadow-[var(--shadow-md)] motion-safe:tv-fade-up"
             style={{ animationDelay: `${idx * 60}ms` }}
           >
             <div className="flex items-center gap-3.5">
               <span
-                className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-primary)]/[0.18] text-[color:var(--color-primary-deep)]"
+                className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
                 aria-hidden="true"
               >
                 <Icon name={role.icon} size={24} strokeWidth={2} />
               </span>
               <div className="flex flex-1 flex-col gap-0.5">
-                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold leading-tight tracking-[-0.48px] text-[color:var(--color-text-strong)]">
+                <h3 className="font-[family-name:var(--font-display)] text-2xl font-extrabold leading-tight tracking-[-0.48px] text-[color:var(--color-text-strong)]">
                   {role.title}
                 </h3>
                 <p className="text-md text-[var(--color-text-muted)]">{role.subtitle}</p>

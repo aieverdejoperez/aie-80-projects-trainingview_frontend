@@ -219,5 +219,108 @@
       }
     ],
     "chat": []
+  },
+  {
+    "id": "sess-swim-004",
+    "athleteId": "marti",
+    "seasonId": "tri-2024",
+    "date": "2026-06-11",
+    "time": "07:15",
+    "sportId": "swimming",
+    "specificSportId": "open-water",
+    "intensityProfileId": "swim-pace-pool",
+    "materialProfileId": "swim-openwater",
+    "title": "Aguas abiertas · Umbral CSS",
+    "status": "planned",
+    "dirty": false,
+    "blocks": [
+      {
+        "id": "ow-warmup",
+        "kind": "warmup",
+        "label": "600m · Z1 · Técnica + sighting",
+        "durationMin": 12,
+        "distanceM": 600,
+        "intensity": "Z1",
+        "expanded": true,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "ow-wu-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "600m",
+            "zone": "Z1",
+            "material": ["pull-buoy", "boya-seguridad"],
+            "children": [
+              {
+                "id": "ow-wu-1-pat",
+                "level": 2,
+                "kind": "info",
+                "prefix": "Patron",
+                "text": "(200m suave / 100m sighting cada 6 brazadas) ×2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ow-main",
+        "kind": "mainset",
+        "label": "4×400m · Z3 · CSS · rec 30\"",
+        "durationMin": 26,
+        "distanceM": 1600,
+        "intensity": "Z3",
+        "expanded": true,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "ow-m-1",
+            "level": 1,
+            "kind": "exercise",
+            "multiplier": "4x",
+            "volume": "400m",
+            "zone": "Z3",
+            "exerciseType": "Prog",
+            "rest": { "mode": "c", "value": "30\"" },
+            "pace": "1:38/100m"
+          }
+        ]
+      },
+      {
+        "id": "ow-cooldown",
+        "kind": "cooldown",
+        "label": "200m · Z0 · Suave a nado",
+        "durationMin": 4,
+        "distanceM": 200,
+        "intensity": "Z1",
+        "expanded": false,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "ow-cd-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "200m",
+            "exerciseType": "Suave",
+            "zone": "Z0"
+          }
+        ]
+      }
+    ],
+    "chat": [
+      {
+        "id": "ow-m1",
+        "author": "user",
+        "time": "08:40",
+        "text": "Pásame la de natación a aguas abiertas manteniendo el umbral CSS."
+      },
+      {
+        "id": "ow-m2",
+        "author": "siku",
+        "time": "08:40",
+        "text": "Hecho. Añado sighting en el calentamiento y boya de seguridad al material.",
+        "status": "sent"
+      }
+    ]
   }
 ]

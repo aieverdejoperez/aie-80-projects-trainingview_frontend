@@ -8,16 +8,9 @@ import type { Locale } from '../locales';
 
 export type MagicLinkDict = {
   hero: {
-    badge: string;
-    /** aria-label de la línea grande "ACCESO RÁPIDO." */
-    headline_top_aria: string;
-    headline_top_a: string;
-    headline_top_b: string;
-    /** aria-label de la línea grande "SIN CONTRASEÑAS." */
-    headline_bottom_aria: string;
-    headline_bottom_a: string;
-    headline_bottom_b: string;
-    brand_footer: string;
+    /** 1ª línea lima + 2ª onyx — badge escudo (AuthIconHero). */
+    headline_a: string;
+    headline_b: string;
   };
   brand_aria: string;
   form: {
@@ -60,14 +53,8 @@ export type MagicLinkDict = {
 
 const es: MagicLinkDict = {
   hero: {
-    badge: 'SECURE ACCESS',
-    headline_top_aria: 'ACCESO RÁPIDO.',
-    headline_top_a: 'ACCESO',
-    headline_top_b: 'RÁPIDO.',
-    headline_bottom_aria: 'SIN CONTRASEÑAS.',
-    headline_bottom_a: 'SIN',
-    headline_bottom_b: 'CONTRASEÑAS.',
-    brand_footer: 'TRAININGVIEW PERFORMANCE SYSTEMS',
+    headline_a: 'Acceso',
+    headline_b: 'Sin claves.',
   },
   brand_aria: 'TrainingView, ir a inicio',
   form: {
@@ -105,14 +92,8 @@ const es: MagicLinkDict = {
 
 const en: MagicLinkDict = {
   hero: {
-    badge: 'SECURE ACCESS',
-    headline_top_aria: 'FAST ACCESS.',
-    headline_top_a: 'FAST',
-    headline_top_b: 'ACCESS.',
-    headline_bottom_aria: 'NO PASSWORDS.',
-    headline_bottom_a: 'NO',
-    headline_bottom_b: 'PASSWORDS.',
-    brand_footer: 'TRAININGVIEW PERFORMANCE SYSTEMS',
+    headline_a: 'Access',
+    headline_b: 'No passwords.',
   },
   brand_aria: 'TrainingView, go to home',
   form: {
@@ -150,14 +131,8 @@ const en: MagicLinkDict = {
 
 const ca: MagicLinkDict = {
   hero: {
-    badge: 'SECURE ACCESS',
-    headline_top_aria: 'ACCÉS RÀPID.',
-    headline_top_a: 'ACCÉS',
-    headline_top_b: 'RÀPID.',
-    headline_bottom_aria: 'SENSE CONTRASENYES.',
-    headline_bottom_a: 'SENSE',
-    headline_bottom_b: 'CONTRASENYES.',
-    brand_footer: 'TRAININGVIEW PERFORMANCE SYSTEMS',
+    headline_a: 'Accés',
+    headline_b: 'Sense claus.',
   },
   brand_aria: "TrainingView, anar a l'inici",
   form: {
@@ -195,14 +170,8 @@ const ca: MagicLinkDict = {
 
 const fr: MagicLinkDict = {
   hero: {
-    badge: 'SECURE ACCESS',
-    headline_top_aria: 'ACCÈS RAPIDE.',
-    headline_top_a: 'ACCÈS',
-    headline_top_b: 'RAPIDE.',
-    headline_bottom_aria: 'SANS MOTS DE PASSE.',
-    headline_bottom_a: 'SANS',
-    headline_bottom_b: 'MOTS DE PASSE.',
-    brand_footer: 'TRAININGVIEW PERFORMANCE SYSTEMS',
+    headline_a: 'Accès',
+    headline_b: 'Sans mots de passe.',
   },
   brand_aria: "TrainingView, aller à l'accueil",
   form: {
@@ -241,14 +210,8 @@ const fr: MagicLinkDict = {
 
 const de: MagicLinkDict = {
   hero: {
-    badge: 'SECURE ACCESS',
-    headline_top_aria: 'SCHNELLER ZUGANG.',
-    headline_top_a: 'SCHNELLER',
-    headline_top_b: 'ZUGANG.',
-    headline_bottom_aria: 'OHNE PASSWÖRTER.',
-    headline_bottom_a: 'OHNE',
-    headline_bottom_b: 'PASSWÖRTER.',
-    brand_footer: 'TRAININGVIEW PERFORMANCE SYSTEMS',
+    headline_a: 'Zugang',
+    headline_b: 'Ohne Passwörter.',
   },
   brand_aria: 'TrainingView, zur Startseite',
   form: {
@@ -288,14 +251,8 @@ const de: MagicLinkDict = {
 
 const it: MagicLinkDict = {
   hero: {
-    badge: 'SECURE ACCESS',
-    headline_top_aria: 'ACCESSO RAPIDO.',
-    headline_top_a: 'ACCESSO',
-    headline_top_b: 'RAPIDO.',
-    headline_bottom_aria: 'SENZA PASSWORD.',
-    headline_bottom_a: 'SENZA',
-    headline_bottom_b: 'PASSWORD.',
-    brand_footer: 'TRAININGVIEW PERFORMANCE SYSTEMS',
+    headline_a: 'Accesso',
+    headline_b: 'Senza password.',
   },
   brand_aria: 'TrainingView, vai alla home',
   form: {
@@ -333,14 +290,8 @@ const it: MagicLinkDict = {
 
 const pt: MagicLinkDict = {
   hero: {
-    badge: 'SECURE ACCESS',
-    headline_top_aria: 'ACESSO RÁPIDO.',
-    headline_top_a: 'ACESSO',
-    headline_top_b: 'RÁPIDO.',
-    headline_bottom_aria: 'SEM PALAVRAS-PASSE.',
-    headline_bottom_a: 'SEM',
-    headline_bottom_b: 'PALAVRAS-PASSE.',
-    brand_footer: 'TRAININGVIEW PERFORMANCE SYSTEMS',
+    headline_a: 'Acesso',
+    headline_b: 'Sem palavras-passe.',
   },
   brand_aria: 'TrainingView, ir para o início',
   form: {

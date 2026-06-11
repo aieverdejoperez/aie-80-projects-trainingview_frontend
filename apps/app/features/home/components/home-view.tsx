@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R07
+// figma-frame: /home
 // home-view.tsx — visual PURO del dashboard de inicio. Recibe HomeViewProps; NO importa
 // api/ (guard B8). Los datos llegan ya resueltos del container.
 

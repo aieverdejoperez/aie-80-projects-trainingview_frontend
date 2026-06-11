@@ -1,0 +1,33 @@
+# view-scope guard — hace cumplir CLAUDE.md §6.3 en CI.
+# Las ramas de DISEÑO / RE-EXPORT (rol de diseño) solo pueden tocar *-view.tsx.
+# Si una de esas ramas cambia contratos, mocks, lib/data, i18n, design-system,
+# rutas o containers, este check FALLA y bloquea el merge.
+#
+# Alcance: solo ramas `design/*`, `view/*`, `laurent`, o PRs con label `view-only`.
+# El trabajo normal de Carles (task/*, push a beta) NO se ve afectado.
+name: view-scope-guard
+
+on:
+  pull_request:
+    branches: [beta, main]
+
+jobs:
+  view-scope:
+    name: View-scope (solo capa de views)
+    if: >-
+      startsWith(github.head_ref, 'design/') ||
+      startsWith(github.head_ref, 'view/') ||
+      github.head_ref == 'laurent' ||
+      contains(github.event.pull_request.labels.*.name, 'view-only')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Guard — diseño toca SOLO *-view.tsx
+        env:
+          VIEW_SCOPE_BASE: origin/${{ github.base_ref }}
+        run: |
+          git fetch origin "${{ github.base_ref }}"
+          node apps/app/scripts/audit-view-scope.mjs

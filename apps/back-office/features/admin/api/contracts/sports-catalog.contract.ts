@@ -7,17 +7,28 @@
 //     igual que el resto de contracts admin — ej. dictionaries.contract.ts).
 //
 //   Endpoints GET lista mapeados (BackofficeApi · SportsCatalog/*Endpoints.cs):
-//     GET /sports       → SportEndpoints.cs       · SportView(Id, Name)
-//     GET /disciplines  → DisciplineEndpoints.cs  · DisciplineView(Id, SportId, Name, ExerciseIds[])
-//     GET /exercises    → ExerciseEndpoints.cs    · ExerciseView(Id, SportId, Name, RequiredFactorIds[])
-//     GET /factors      → FactorEndpoints.cs      · FactorView(Id, CategoryId, Name, ApplicableSportIds[], AppliesToAllSports)
-//     GET /locales      → SupportedLocaleEndpoints.cs · SupportedLocalesView { Items: SupportedLocaleView[] }
+//     GET /sports                      → SportEndpoints.cs       · SportView(Id, Name)
+//     GET /disciplines                 → DisciplineEndpoints.cs  · DisciplineView(Id, SportId, Name, ExerciseIds[])
+//     GET /exercises                   → ExerciseEndpoints.cs    · ExerciseView(Id, SportId, Name, RequiredFactorIds[])
+//     GET /factors                     → FactorEndpoints.cs      · FactorView(Id, CategoryId, Name, ApplicableSportIds[], AppliesToAllSports)
+//     GET /training-factor-categories  → TrainingFactorCategoryEndpoints.cs · TrainingFactorCategoryView(Id, Name)
+//     GET /locales                     → SupportedLocaleEndpoints.cs · SupportedLocalesView { Items: SupportedLocaleView[] }
+//
+//   Mutaciones CRUD (BE-REAL · *Endpoints.cs MapPost/MapPut · commands CreateX/UpdateX):
+//     POST /sports          {name}                                   · PUT /sports/{id}          {id,name}
+//     POST /disciplines     {sportId,name,exerciseIds?}              · PUT /disciplines/{id}     {id,sportId,name,exerciseIds?}
+//     POST /exercises       {sportId,name,requiredFactorIds?}        · PUT /exercises/{id}       {id,sportId,name,requiredFactorIds?}
+//     POST /factors         {categoryId,name,applicableSportIds?}    · PUT /factors/{id}         {id,categoryId,name,applicableSportIds?}
+//   El POST devuelve la entidad creada (con su id); el PUT devuelve la entidad
+//   actualizada. Ambos reusan los *View → reusamos los schemas read aquí.
 //
 //   El host serializa camelCase (Program.cs JsonNamingPolicy.CamelCase) → los
-//   campos Zod van en camelCase. MVP read-only: solo los GET de lista.
+//   campos Zod van en camelCase.
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+
+const GROUP = 'backoffice/sports-catalog';
 
 // ── Sports ──────────────────────────────────────────────────────────────────
 export const SportSchema = z
@@ -29,10 +40,32 @@ export const SportSchema = z
 export type Sport = z.infer<typeof SportSchema>;
 
 export async function fetchSports(): Promise<Sport[]> {
-  const response = await apiClient
-    .get('backoffice/sports-catalog/sports', { throwHttpErrors: false })
-    .json();
+  const response = await apiClient.get(`${GROUP}/sports`, { throwHttpErrors: false }).json();
   return z.array(SportSchema).parse(response);
+}
+
+export const CreateSportRequestSchema = z
+  .object({
+    name: z.string().trim().min(1, 'El nombre es obligatorio'),
+  })
+  .strict();
+export type CreateSportRequest = z.infer<typeof CreateSportRequestSchema>;
+
+export const UpdateSportRequestSchema = CreateSportRequestSchema.extend({
+  id: z.string().uuid(),
+}).strict();
+export type UpdateSportRequest = z.infer<typeof UpdateSportRequestSchema>;
+
+export async function createSport(input: CreateSportRequest): Promise<Sport> {
+  const body = CreateSportRequestSchema.parse(input);
+  const response = await apiClient.post(`${GROUP}/sports`, { json: body }).json();
+  return SportSchema.parse(response);
+}
+
+export async function updateSport(input: UpdateSportRequest): Promise<Sport> {
+  const body = UpdateSportRequestSchema.parse(input);
+  const response = await apiClient.put(`${GROUP}/sports/${body.id}`, { json: body }).json();
+  return SportSchema.parse(response);
 }
 
 // ── Disciplines ─────────────────────────────────────────────────────────────
@@ -47,10 +80,34 @@ export const DisciplineSchema = z
 export type Discipline = z.infer<typeof DisciplineSchema>;
 
 export async function fetchDisciplines(): Promise<Discipline[]> {
-  const response = await apiClient
-    .get('backoffice/sports-catalog/disciplines', { throwHttpErrors: false })
-    .json();
+  const response = await apiClient.get(`${GROUP}/disciplines`, { throwHttpErrors: false }).json();
   return z.array(DisciplineSchema).parse(response);
+}
+
+export const CreateDisciplineRequestSchema = z
+  .object({
+    sportId: z.string().uuid('Selecciona un deporte'),
+    name: z.string().trim().min(1, 'El nombre es obligatorio'),
+    exerciseIds: z.array(z.string().uuid()).optional(),
+  })
+  .strict();
+export type CreateDisciplineRequest = z.infer<typeof CreateDisciplineRequestSchema>;
+
+export const UpdateDisciplineRequestSchema = CreateDisciplineRequestSchema.extend({
+  id: z.string().uuid(),
+}).strict();
+export type UpdateDisciplineRequest = z.infer<typeof UpdateDisciplineRequestSchema>;
+
+export async function createDiscipline(input: CreateDisciplineRequest): Promise<Discipline> {
+  const body = CreateDisciplineRequestSchema.parse(input);
+  const response = await apiClient.post(`${GROUP}/disciplines`, { json: body }).json();
+  return DisciplineSchema.parse(response);
+}
+
+export async function updateDiscipline(input: UpdateDisciplineRequest): Promise<Discipline> {
+  const body = UpdateDisciplineRequestSchema.parse(input);
+  const response = await apiClient.put(`${GROUP}/disciplines/${body.id}`, { json: body }).json();
+  return DisciplineSchema.parse(response);
 }
 
 // ── Exercises ───────────────────────────────────────────────────────────────
@@ -65,10 +122,45 @@ export const ExerciseSchema = z
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
 export async function fetchExercises(): Promise<Exercise[]> {
-  const response = await apiClient
-    .get('backoffice/sports-catalog/exercises', { throwHttpErrors: false })
-    .json();
+  const response = await apiClient.get(`${GROUP}/exercises`, { throwHttpErrors: false }).json();
   return z.array(ExerciseSchema).parse(response);
+}
+
+export const CreateExerciseRequestSchema = z
+  .object({
+    sportId: z.string().uuid('Selecciona un deporte'),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'El nombre debe tener al menos 2 caracteres')
+      .max(200, 'El nombre no puede superar 200 caracteres'),
+    // Lista de factores requeridos: sin duplicados (se de-duplica con un Set en el
+    // form, pero el schema también lo rechaza como red de seguridad del contrato).
+    requiredFactorIds: z
+      .array(z.string().uuid())
+      .optional()
+      .refine((ids) => !ids || ids.length === new Set(ids).size, {
+        message: 'La lista de factores no puede contener duplicados',
+      }),
+  })
+  .strict();
+export type CreateExerciseRequest = z.infer<typeof CreateExerciseRequestSchema>;
+
+export const UpdateExerciseRequestSchema = CreateExerciseRequestSchema.extend({
+  id: z.string().uuid(),
+}).strict();
+export type UpdateExerciseRequest = z.infer<typeof UpdateExerciseRequestSchema>;
+
+export async function createExercise(input: CreateExerciseRequest): Promise<Exercise> {
+  const body = CreateExerciseRequestSchema.parse(input);
+  const response = await apiClient.post(`${GROUP}/exercises`, { json: body }).json();
+  return ExerciseSchema.parse(response);
+}
+
+export async function updateExercise(input: UpdateExerciseRequest): Promise<Exercise> {
+  const body = UpdateExerciseRequestSchema.parse(input);
+  const response = await apiClient.put(`${GROUP}/exercises/${body.id}`, { json: body }).json();
+  return ExerciseSchema.parse(response);
 }
 
 // ── Factors ─────────────────────────────────────────────────────────────────
@@ -83,11 +175,61 @@ export const FactorSchema = z
   .strict();
 export type Factor = z.infer<typeof FactorSchema>;
 
+/**
+ * ¿Es este factor aplicable al deporte dado? Un factor aplica si está marcado para
+ * TODOS los deportes (`appliesToAllSports`) o si el deporte está en su lista de
+ * deportes aplicables. Se usa para bloquear la selección de factores incompatibles
+ * en el editor de ejercicios (UX) y para validar antes de guardar.
+ */
+export function isFactorApplicableToSport(factor: Factor, sportId: string): boolean {
+  return factor.appliesToAllSports || factor.applicableSportIds.includes(sportId);
+}
+
 export async function fetchFactors(): Promise<Factor[]> {
-  const response = await apiClient
-    .get('backoffice/sports-catalog/factors', { throwHttpErrors: false })
-    .json();
+  const response = await apiClient.get(`${GROUP}/factors`, { throwHttpErrors: false }).json();
   return z.array(FactorSchema).parse(response);
+}
+
+export const CreateFactorRequestSchema = z
+  .object({
+    categoryId: z.string().uuid('Selecciona una categoría'),
+    name: z.string().trim().min(1, 'El nombre es obligatorio'),
+    applicableSportIds: z.array(z.string().uuid()).optional(),
+  })
+  .strict();
+export type CreateFactorRequest = z.infer<typeof CreateFactorRequestSchema>;
+
+export const UpdateFactorRequestSchema = CreateFactorRequestSchema.extend({
+  id: z.string().uuid(),
+}).strict();
+export type UpdateFactorRequest = z.infer<typeof UpdateFactorRequestSchema>;
+
+export async function createFactor(input: CreateFactorRequest): Promise<Factor> {
+  const body = CreateFactorRequestSchema.parse(input);
+  const response = await apiClient.post(`${GROUP}/factors`, { json: body }).json();
+  return FactorSchema.parse(response);
+}
+
+export async function updateFactor(input: UpdateFactorRequest): Promise<Factor> {
+  const body = UpdateFactorRequestSchema.parse(input);
+  const response = await apiClient.put(`${GROUP}/factors/${body.id}`, { json: body }).json();
+  return FactorSchema.parse(response);
+}
+
+// ── Factor categories (read · pobla el select de categoría en el form Factor) ──
+export const FactorCategorySchema = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+  })
+  .strict();
+export type FactorCategory = z.infer<typeof FactorCategorySchema>;
+
+export async function fetchFactorCategories(): Promise<FactorCategory[]> {
+  const response = await apiClient
+    .get(`${GROUP}/training-factor-categories`, { throwHttpErrors: false })
+    .json();
+  return z.array(FactorCategorySchema).parse(response);
 }
 
 // ── Supported locales (trivial · opcional) ──────────────────────────────────
@@ -110,8 +252,6 @@ export const SupportedLocalesViewSchema = z
   .strict();
 
 export async function fetchSupportedLocales(): Promise<SupportedLocale[]> {
-  const response = await apiClient
-    .get('backoffice/sports-catalog/locales', { throwHttpErrors: false })
-    .json();
+  const response = await apiClient.get(`${GROUP}/locales`, { throwHttpErrors: false }).json();
   return SupportedLocalesViewSchema.parse(response).items;
 }

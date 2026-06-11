@@ -1,5 +1,6 @@
-// Admin cookie helpers — modo dev mock (path /admin) y prod subdomain.
-// Detalle: ADR admin-002.
+// Admin cookie helpers — modo dev mock (scope path `/`) y prod subdomain.
+// Las cookies se scopean a la raíz para que el navegador las envíe en cualquier
+// ruta `/es/*` y el middleware pueda leerlas. Detalle: ADR admin-002.
 
 import type { AdminUser } from './types';
 
