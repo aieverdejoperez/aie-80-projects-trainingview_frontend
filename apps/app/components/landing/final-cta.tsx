@@ -2,7 +2,7 @@ import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { SectionHeader, SectionShell } from '@/shared/ui';
 
-// CMP-R001.C001-LND-FinalCTA — réplica fiel del Figma 11148:289 (Sec-CTA).
+// CMP-R001.C001-LND-FinalCTA — réplica fiel del Figma 13960:8920 (Sec-CTA).
 // bg-[var(--color-surface-muted)] (#f5f5f3, NO bg) · gap-22 · py-84 px-48 (responsive) · centered.
 // eyecatch "EMPIEZA HOY" 12px tracking-2px faint + H2 44px extrabold tracking-tight +
 // subhead 18px leading-1.55 max-w-600 muted +
@@ -15,11 +15,12 @@ export function FinalCta() {
     <SectionShell
       className="bg-[var(--color-surface-muted)]"
       data-component-id="CMP-R001.C001-LND-FinalCTA"
-      data-figma-node="11148:289"
+      data-figma-node="13960:8920"
     >
       <SectionHeader
         eyebrow="Empieza hoy"
         title="Tu próxima sesión empieza hoy."
+        titleClassName="text-[44px] tracking-[-0.88px]"
         subtitle="Únete a miles de deportistas que ya entrenan de forma inteligente. 14 días de Premium gratis, sin tarjeta."
       />
       <div className="mt-2 flex w-full flex-col items-center justify-center gap-3.5 sm:flex-row">

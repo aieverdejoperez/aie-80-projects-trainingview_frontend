@@ -10,9 +10,11 @@ import { ROUTES } from '@/lib/routes/gen';
 import { MAGIC_LINK_DICTIONARIES, type MagicLinkDict } from '@/lib/i18n/dictionaries/magic-link';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
-import { Inbox, KeyRound, Mail, ShieldCheck, Zap } from 'lucide-react';
+import { Inbox, KeyRound, Mail, ShieldCheck } from 'lucide-react';
 
 import { BrandLockup, Button, Input, Label, Text } from '@/shared/ui';
+
+import { AuthIconHero } from './auth-icon-hero';
 
 import {
   buttonPrimaryClassName,
@@ -54,59 +56,15 @@ export function MagicLinkView(props: MagicLinkViewProps) {
   return (
     <div
       data-page-id="PAGE-R002-magic-link"
-      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
-      {/* HERO — fiel a Figma 9011-163. Solo desktop. */}
-      <aside
-        className="relative hidden overflow-hidden bg-[var(--color-surface-muted)] px-[var(--space-hero-x)] py-[var(--space-hero-y)] lg:flex lg:flex-col lg:justify-between"
-        data-component-id="CMP-AUTH-v2-Hero"
-      >
-        {/* Rayo de fondo — watermark 4% opacidad */}
-        <Zap
-          aria-hidden="true"
-          fill="currentColor"
-          className="pointer-events-none absolute left-[11%] top-[20%] h-[500px] w-[400px] select-none text-[var(--color-text-strong)] opacity-[0.04]"
-        />
-
-        {/* Badge "SECURE ACCESS" */}
-        <div className="relative z-10">
-          <span className="inline-flex items-center rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-1.5 font-[family-name:var(--font-display)] text-2xs font-bold uppercase tracking-[2px] text-[var(--color-surface)]">
-            {t.hero.badge}
-          </span>
-        </div>
-
-        {/* Display text */}
-        <div className="relative z-10 flex flex-col gap-2">
-          <div
-            aria-label={t.hero.headline_top_aria}
-            className="font-[family-name:var(--font-display)] text-7xl font-black italic uppercase leading-[72px] tracking-[-4px] text-[var(--color-text-strong)]"
-          >
-            <span className="block">{t.hero.headline_top_a}</span>
-            <span className="block text-[color:var(--color-text-strong)]">
-              {t.hero.headline_top_b}
-            </span>
-          </div>
-          <div
-            aria-label={t.hero.headline_bottom_aria}
-            className="font-[family-name:var(--font-display)] text-6xl font-black italic uppercase leading-[64px] tracking-[-3.2px] text-[var(--color-text-strong)] opacity-80"
-          >
-            <span className="block">{t.hero.headline_bottom_a}</span>
-            <span className="block">{t.hero.headline_bottom_b}</span>
-          </div>
-        </div>
-
-        {/* Brand footer */}
-        <div className="relative z-10 flex items-center gap-4">
-          <div className="h-[2px] w-12 shrink-0 bg-[var(--color-text-strong)]" />
-          <span className="font-[family-name:var(--font-display)] text-md uppercase tracking-[3.2px] text-[var(--color-text-faint)]">
-            {t.hero.brand_footer}
-          </span>
-        </div>
-      </aside>
+      {/* HERO canónico — fiel a Figma 9690:678 (badge escudo + "ACCESO / SIN CLAVES."). */}
+      <AuthIconHero headlineA={t.hero.headline_a} headlineB={t.hero.headline_b} />
+      {/* Hero oculto en móvil → el logo móvil vive en el panel del form (abajo). */}
 
       {/* FORM PANEL — StatusColumn centrada (Figma 9690-692) */}
       <section
-        className="relative z-10 flex flex-1 flex-col items-center justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
+        className="relative z-10 flex flex-1 flex-col items-center justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         {/* Logo — solo móvil (el hero está oculto en móvil) → enlaza a inicio */}

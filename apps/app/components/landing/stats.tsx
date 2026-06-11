@@ -1,5 +1,5 @@
-// CMP-R001.C001-LND-Stats — réplica fiel del Figma 11240:289 (Sec-Stats).
-// Banda horizontal de 4 KPIs (1280×141) con borde superior e inferior sobre superficie.
+// CMP-R001.C001-LND-Stats — réplica fiel del Figma 13960:8424 (Sec-Stats).
+// Banda horizontal FINA de 4 KPIs (1280×141, py-36) con borde superior e inferior sobre superficie.
 // 4 columnas separadas por divisores verticales. Cada KPI: número display 34px extrabold
 // (tracking -0.68px; el 2.º en primary-deep) + label 13px text-muted, centrados.
 // Responsive: 2×2 en móvil, 4 en md+.
@@ -23,10 +23,10 @@ const STATS = [
 export function Stats() {
   return (
     <SectionShell
-      className="border-[var(--color-border)] border-t border-b bg-[var(--color-surface)]"
+      className="border-[var(--color-border)] border-t border-b bg-[var(--color-surface)] py-9"
       innerClassName="grid grid-cols-2 gap-x-0 gap-y-10 md:grid-cols-4 md:gap-y-0"
       data-component-id="CMP-R001.C001-LND-Stats"
-      data-figma-node="11240:289"
+      data-figma-node="13960:8424"
     >
       <dl className="contents">
         {STATS.map((stat, idx) => (

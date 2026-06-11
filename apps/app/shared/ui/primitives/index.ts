@@ -55,3 +55,6 @@ export type { ProgressHintProps } from './progress-hint';
 
 export { SectionShell, Eyebrow, SectionHeader } from './section';
 export type { SectionShellProps, EyebrowProps, SectionHeaderProps } from './section';
+
+export { SportGlyph, SPORT_GLYPH_NAMES } from './sport-glyph';
+export type { SportGlyphProps, SportGlyphName } from './sport-glyph';
