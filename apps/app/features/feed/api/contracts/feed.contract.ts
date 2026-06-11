@@ -25,7 +25,7 @@ export const FeedAuthorSchema = z
   .object({
     id: z.string().min(1),
     name: z.string().min(1),
-    avatarUrl: z.string().url().optional(),
+    avatarUrl: z.string().url().nullable().optional(),
   })
   .strict();
 export type FeedAuthor = z.infer<typeof FeedAuthorSchema>;

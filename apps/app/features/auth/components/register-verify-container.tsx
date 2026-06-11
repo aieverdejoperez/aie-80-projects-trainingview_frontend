@@ -10,7 +10,7 @@ import { ROUTES } from '@/lib/routes/gen';
 // TV-178 (split inicial) + branding v2 (2026-06-02).
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
@@ -32,10 +32,32 @@ export function RegisterVerifyContainer() {
   const [successMessage, setSuccessMessage] = useState<string | undefined>();
   const [resendError, setResendError] = useState<string | undefined>();
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const cooldownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     if (!email) router.replace(ROUTES.auth.signUp());
   }, [email, router]);
+
+  // Limpia el intervalo de cooldown al desmontar (evita setState tras unmount).
+  useEffect(() => {
+    return () => {
+      if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
+    };
+  }, []);
+
+  function startCooldown(seconds: number) {
+    if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
+    setCooldownSeconds(seconds);
+    cooldownTimerRef.current = setInterval(() => {
+      setCooldownSeconds((prev) => {
+        if (prev <= 1) {
+          if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  }
 
   const verifyMutation = useVerifyEmailMutation({
     onSuccess: (response) => {
@@ -56,17 +78,8 @@ export function RegisterVerifyContainer() {
 
   const resendMutation = useResendVerificationMutation({
     onSuccess: (response) => {
-      setCooldownSeconds(response.cooldown_seconds);
       setSuccessMessage('Nuevo código enviado');
-      const tick = setInterval(() => {
-        setCooldownSeconds((prev) => {
-          if (prev <= 1) {
-            clearInterval(tick);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
+      startCooldown(response.cooldown_seconds);
     },
     onError: async (err) => {
       const apiError = await normalizeApiError(err);

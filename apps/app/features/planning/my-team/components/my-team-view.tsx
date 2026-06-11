@@ -70,7 +70,7 @@ export function MyTeamView({ members, teamName, loading, error, onInvite }: MyTe
               <li key={member.id}>
                 <Card padding="none">
                   <CardBody className="flex-row items-center gap-4 px-4 py-3">
-                    <Avatar name={member.name} avatarUrl={member.avatarUrl} />
+                    <Avatar name={member.name} avatarUrl={member.avatarUrl ?? undefined} />
                     <div className="min-w-0 flex-1">
                       <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
                         {member.name}

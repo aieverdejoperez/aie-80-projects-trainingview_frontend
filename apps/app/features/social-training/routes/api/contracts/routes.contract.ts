@@ -38,7 +38,7 @@ export const SharedRouteSchema = z
     elevationGainM: z.number().min(0),
     surface: RouteSurfaceSchema.optional(),
     savedByMe: z.boolean(),
-    thumbnailUrl: z.string().url().optional(),
+    thumbnailUrl: z.string().url().nullable().optional(),
   })
   .strict();
 export type SharedRoute = z.infer<typeof SharedRouteSchema>;

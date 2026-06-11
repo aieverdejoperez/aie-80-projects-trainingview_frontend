@@ -16,7 +16,7 @@ export const StreamingConfigResponseSchema = z
   .object({
     available: z.boolean(),
     provider: z.string().min(1).optional(),
-    streamUrl: z.string().url().optional(),
+    streamUrl: z.string().url().nullable().optional(),
   })
   .strict();
 export type StreamingConfigResponse = z.infer<typeof StreamingConfigResponseSchema>;

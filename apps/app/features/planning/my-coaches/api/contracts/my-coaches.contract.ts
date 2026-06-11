@@ -33,7 +33,7 @@ export const CoachSchema = z
     id: z.string().min(1),
     name: z.string().min(1),
     /** URL del avatar (opcional: puede no tener foto). */
-    avatarUrl: z.string().url().optional(),
+    avatarUrl: z.string().url().nullable().optional(),
     /** Deportes/disciplinas que entrena el coach. */
     sports: z.array(z.string()),
     /** Estado de la relación con este coach. */

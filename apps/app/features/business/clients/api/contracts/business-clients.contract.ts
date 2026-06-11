@@ -25,7 +25,7 @@ export const BusinessClientSchema = z
     id: z.string().min(1),
     name: z.string().min(1),
     email: z.string().email(),
-    avatarUrl: z.string().url().optional(),
+    avatarUrl: z.string().url().nullable().optional(),
     status: ClientStatusSchema,
     /** Nombre del plan/servicio contratado (libre). */
     plan: z.string().optional(),

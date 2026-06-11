@@ -145,7 +145,7 @@ function CalendarSelector({
           />
         ))}
         <Button
-          eventId="planning.calendar.create-calendar"
+          eventId="planning.calendar.create_calendar"
           variant="ghost"
           size="sm"
           loading={creatingCalendar}

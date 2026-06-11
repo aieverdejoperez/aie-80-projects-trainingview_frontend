@@ -34,7 +34,7 @@ export const TeamMemberSchema = z
     id: z.string().min(1),
     name: z.string().min(1),
     /** URL del avatar (opcional: puede no tener foto). */
-    avatarUrl: z.string().url().optional(),
+    avatarUrl: z.string().url().nullable().optional(),
     /** Rol del miembro dentro del equipo. */
     role: TeamMemberRoleSchema,
     /** Estado del miembro (activo o invitación pendiente). */

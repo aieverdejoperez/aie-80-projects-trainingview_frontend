@@ -69,7 +69,7 @@ export function MyCoachesView({ coaches, loading, error, onInvite }: MyCoachesVi
               <li key={coach.id}>
                 <Card className="h-full">
                   <CardBody className="flex-row items-center gap-4">
-                    <Avatar name={coach.name} avatarUrl={coach.avatarUrl} />
+                    <Avatar name={coach.name} avatarUrl={coach.avatarUrl ?? undefined} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <Text as="span" size="sm" weight="semibold" tone="strong" truncate>

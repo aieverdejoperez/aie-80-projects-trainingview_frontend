@@ -24,7 +24,7 @@ export const GamificationBadgeSchema = z
   .object({
     id: z.string().min(1),
     name: z.string().min(1),
-    iconUrl: z.string().url().optional(),
+    iconUrl: z.string().url().nullable().optional(),
     /** Fecha de obtención; ausente si la insignia aún no se ha ganado. */
     earnedAtUtc: z.string().datetime({ offset: true }).optional(),
   })

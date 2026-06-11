@@ -15,7 +15,7 @@ export const CoachCardSchema = z
   .object({
     id: z.string().min(1),
     name: z.string().min(1),
-    avatarUrl: z.string().url().optional(),
+    avatarUrl: z.string().url().nullable().optional(),
     sports: z.array(z.string().min(1)),
     /** Valoración media 0–5 (un decimal en el wire). */
     rating: z.number().min(0).max(5),
