@@ -2,6 +2,7 @@
 
 import { LocaleProvider } from '@/lib/i18n/provider';
 import { installZodSpanishErrors } from '@/lib/i18n/zod-error-map';
+import { Skeleton } from '@/shared/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
@@ -21,23 +22,27 @@ const ReactQueryDevtools =
 
 const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK_API === 'true';
 
+const SPLASH_KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
 function MswBootSplash() {
-  // Fallback minimalista mientras el worker arranca. Sin assets, sin layout
-  // shift visible. Usa tokens semánticos para respetar tema activo.
+  // Solo dev/mock: mientras arranca el worker MSW (en prod, mswReady=true de
+  // inicio y esto nunca se monta). Skeleton neutro del shell — NO un "Cargando…"
+  // barato — para mantener el lenguaje visual de carga sin layout shift.
   return (
     <div
       role="status"
       aria-live="polite"
-      style={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        background: 'var(--color-bg, #fff)',
-        color: 'var(--color-text-muted, #6b7280)',
-        font: '13px/1.4 system-ui, sans-serif',
-      }}
+      aria-busy="true"
+      className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-6 py-8"
     >
-      Cargando…
+      <span className="sr-only">Cargando contenido</span>
+      <Skeleton className="h-8 w-48 max-w-full" />
+      <Skeleton className="h-4 w-72 max-w-full" />
+      <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {SPLASH_KEYS.map((k) => (
+          <Skeleton key={k} className="h-32 w-full" />
+        ))}
+      </div>
     </div>
   );
 }
