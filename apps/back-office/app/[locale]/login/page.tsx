@@ -5,6 +5,7 @@ import { isMockAdminApi } from '@/lib/admin/auth-mode';
 import { MOCK_ADMIN_PASSWORD, MOCK_ADMIN_USERS } from '@/lib/admin/mock-fixtures';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { BrandLockup } from '@shared/ui';
+import { safeInternalPath } from '@shared/utils/safe-path';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
@@ -20,7 +21,8 @@ export default function AdminLoginPage() {
 
   const fromLogout = searchParams.get('logout') === '1';
   const sessionExpired = searchParams.get('reason') === 'session_expired';
-  const continueTo = searchParams.get('continue') ?? ADMIN_ROUTES.dashboard();
+  // H-2: `continue` viene de la URL → validar ruta interna (anti open-redirect).
+  const continueTo = safeInternalPath(searchParams.get('continue'), ADMIN_ROUTES.dashboard());
   const isStepUp = searchParams.get('stepUp') === 'true';
   const stepUpEmail = searchParams.get('email') ?? '';
   const isMockApi = isMockAdminApi();

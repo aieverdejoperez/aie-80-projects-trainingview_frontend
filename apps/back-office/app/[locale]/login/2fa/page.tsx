@@ -13,6 +13,7 @@ import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { logError } from '@/lib/log-error';
 import { BrandLockup } from '@shared/ui';
+import { safeInternalPath } from '@shared/utils/safe-path';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -32,7 +33,8 @@ export default function Admin2FAPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const challenge = searchParams.get('challenge');
-  const continueTo = searchParams.get('continue') ?? ADMIN_ROUTES.dashboard();
+  // H-2: `continue` viene de la URL → validar ruta interna (anti open-redirect).
+  const continueTo = safeInternalPath(searchParams.get('continue'), ADMIN_ROUTES.dashboard());
   const emailHint = searchParams.get('email') ?? '';
   const isStepUp = searchParams.get('stepUp') === 'true';
   const isMockApi = isMockAdminApi();
