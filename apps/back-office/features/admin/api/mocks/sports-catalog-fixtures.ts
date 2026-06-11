@@ -7,6 +7,7 @@ import type {
   Discipline,
   Exercise,
   Factor,
+  FactorCategory,
   Sport,
   SupportedLocale,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
@@ -38,6 +39,14 @@ const FACTOR_POWER = '44444444-4444-4444-4444-444444444402';
 const FACTOR_PACE = '44444444-4444-4444-4444-444444444403';
 const FACTOR_ALTITUDE = '44444444-4444-4444-4444-444444444404';
 const FACTOR_TECHNIQUE = '44444444-4444-4444-4444-444444444405';
+
+// ── Factor categories (read · pobla el select de categoría del form Factor) ──
+// GUIDs == los categoryId referenciados por MOCK_FACTORS para coherencia.
+export const MOCK_FACTOR_CATEGORIES: FactorCategory[] = [
+  { id: CAT_PHYSIO, name: 'Fisiología' },
+  { id: CAT_TECHNIQUE, name: 'Técnica' },
+  { id: CAT_ENVIRONMENT, name: 'Entorno' },
+];
 
 export const MOCK_SPORTS: Sport[] = [
   { id: SPORT_RUNNING, name: 'Running' },

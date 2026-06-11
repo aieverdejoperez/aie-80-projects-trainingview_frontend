@@ -9,6 +9,7 @@ import {
   BedDouble,
   Bell,
   BookOpen,
+  Bot,
   Briefcase,
   Calendar,
   CalendarRange,
@@ -36,6 +37,7 @@ import {
   Link2,
   LogOut,
   type LucideProps,
+  Mail,
   Megaphone,
   MessageCircle,
   Mic,
@@ -76,6 +78,7 @@ const ICON_MAP = {
   // App nav
   home: Home,
   users: Users,
+  mail: Mail,
   message: MessageCircle,
   calendar: Calendar,
   session: Dumbbell,
@@ -146,6 +149,7 @@ const ICON_MAP = {
   heart: Heart,
   trending: TrendingUp,
   bookopen: BookOpen,
+  bot: Bot,
   settings: Settings,
   line: LineChart,
 } as const;

@@ -6,9 +6,6 @@
 import { LoginContainer } from '../components/login-container';
 
 export function LoginPage() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4 py-10">
-      <LoginContainer />
-    </main>
-  );
+  // El view es split-screen full-bleed; sin wrapper centrado (hacía tarjeta).
+  return <LoginContainer />;
 }

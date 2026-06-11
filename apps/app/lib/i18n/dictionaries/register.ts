@@ -10,6 +10,10 @@ export type RegisterDict = {
     step3: string;
   };
   sso: {
+    hero_pill: string; // "Casi dentro"
+    hero_headline_a: string; // "Casi"
+    hero_headline_b: string; // "dentro."
+    hero_subhead: string; // "Solo unos datos más para terminar tu registro."
     brand_eyebrow: string;
     brand_headline_a: string;
     brand_headline_b: string;
@@ -20,6 +24,13 @@ export type RegisterDict = {
     completing_subtitle: string; // "Tu cuenta {provider} está conectada..."
     provider_chip_label: string; // "Verificado por {provider}"
     name_prefilled_hint: string;
+    username_label: string;
+    username_placeholder: string;
+    username_invalid: string;
+    next: string; // botón "Siguiente" del paso 1 SSO
+    next_loading: string;
+    tc_lead: string; // "Al continuar aceptas los"
+    tc_and: string; // "y la"
     submit: string;
     submit_loading: string;
     cancel: string;
@@ -131,6 +142,27 @@ export type RegisterDict = {
     submit_loading: string;
     skip: string;
   };
+  welcome: {
+    nav_aria_home: string; // aria-label logo "TrainingView, ir a inicio"
+    nav_step_label: string; // "Paso 2 de 2"
+    skip: string; // "Saltar por ahora"
+    eyebrow: string; // "Paso 2 de 2 • Perfil"
+    title: string; // "¿Cuál es tu enfoque?"
+    subtitle: string;
+    card_athlete_title: string;
+    card_athlete_body: string;
+    card_athlete_tag: string;
+    card_pro_title: string;
+    card_pro_body: string;
+    card_pro_tag: string;
+    card_business_title: string;
+    card_business_body: string;
+    card_business_tag: string;
+    selected_aria: string; // aria para badge check (decorativo)
+    back: string; // "Atrás"
+    autosave: string; // "Guardado automático · Cifrado"
+    continue: string; // "Continuar"
+  };
 };
 
 const es: RegisterDict = {
@@ -141,6 +173,10 @@ const es: RegisterDict = {
     step3: 'Personalización',
   },
   sso: {
+    hero_pill: 'Casi dentro',
+    hero_headline_a: 'Casi',
+    hero_headline_b: 'dentro.',
+    hero_subhead: 'Solo unos datos más para terminar tu registro.',
     brand_eyebrow: 'CASI LISTO',
     brand_headline_a: 'Conectado.',
     brand_headline_b: 'Solo unos datos más.',
@@ -153,6 +189,13 @@ const es: RegisterDict = {
       'Tu cuenta de {provider} está conectada. Solo nos faltan unos datos para crear tu perfil.',
     provider_chip_label: 'Verificado por {provider}',
     name_prefilled_hint: 'Lo hemos rellenado desde {provider}. Puedes editarlo.',
+    username_label: 'Username',
+    username_placeholder: 'tu_username',
+    username_invalid: 'Introduce un username válido (3-40 caracteres).',
+    next: 'Siguiente',
+    next_loading: 'Continuando…',
+    tc_lead: 'Al continuar aceptas los',
+    tc_and: 'y la',
     submit: 'Completar registro',
     submit_loading: 'Completando…',
     cancel: 'Cancelar y volver',
@@ -268,6 +311,31 @@ const es: RegisterDict = {
     submit_loading: 'Preparando tu espacio…',
     skip: 'Saltar por ahora',
   },
+  welcome: {
+    nav_aria_home: 'TrainingView, ir a inicio',
+    nav_step_label: 'Paso 2 de 2',
+    skip: 'Saltar por ahora',
+    eyebrow: 'Paso 2 de 2 • Perfil',
+    title: '¿Cuál es tu enfoque?',
+    subtitle:
+      'Selecciona el perfil que mejor describa tus necesidades actuales para que podamos configurar tu dashboard.',
+    card_athlete_title: 'Deportista',
+    card_athlete_body:
+      'Optimiza tu rendimiento personal con seguimiento biomecánico y métricas de potencia avanzada.',
+    card_athlete_tag: 'Personal · Pro · Elite',
+    card_pro_title: 'Profesional',
+    card_pro_body:
+      'Entrena y gestiona a tus atletas con planes, análisis y seguimiento profesional.',
+    card_pro_tag: 'Coach · Entrenador · Fisio',
+    card_business_title: 'Empresa',
+    card_business_body:
+      'Soluciones integrales para equipos. Dashboard de gestión grupal y análisis de salud organizacional.',
+    card_business_tag: 'Club · Gimnasio · Federación',
+    selected_aria: 'Seleccionado',
+    back: 'Atrás',
+    autosave: 'Guardado automático · Cifrado',
+    continue: 'Continuar',
+  },
 };
 
 const en: RegisterDict = {
@@ -278,6 +346,10 @@ const en: RegisterDict = {
     step3: 'Personalisation',
   },
   sso: {
+    hero_pill: 'Almost in',
+    hero_headline_a: 'Almost',
+    hero_headline_b: 'in.',
+    hero_subhead: 'Just a few details left to finish your registration.',
     brand_eyebrow: 'ALMOST THERE',
     brand_headline_a: 'Connected.',
     brand_headline_b: 'Just a few more details.',
@@ -289,6 +361,13 @@ const en: RegisterDict = {
       'Your {provider} account is connected. We just need a few more details to create your profile.',
     provider_chip_label: 'Verified by {provider}',
     name_prefilled_hint: 'We filled it from {provider}. You can edit it.',
+    username_label: 'Username',
+    username_placeholder: 'your_username',
+    username_invalid: 'Enter a valid username (3-40 characters).',
+    next: 'Next',
+    next_loading: 'Continuing…',
+    tc_lead: 'By continuing you accept the',
+    tc_and: 'and the',
     submit: 'Complete registration',
     submit_loading: 'Completing…',
     cancel: 'Cancel and go back',
@@ -402,6 +481,30 @@ const en: RegisterDict = {
     submit_loading: 'Preparing your space…',
     skip: 'Skip for now',
   },
+  welcome: {
+    nav_aria_home: 'TrainingView, go to home',
+    nav_step_label: 'Step 2 of 2',
+    skip: 'Skip for now',
+    eyebrow: 'Step 2 of 2 • Profile',
+    title: 'What’s your focus?',
+    subtitle:
+      'Select the profile that best describes your current needs so we can set up your dashboard.',
+    card_athlete_title: 'Athlete',
+    card_athlete_body:
+      'Optimise your personal performance with biomechanical tracking and advanced power metrics.',
+    card_athlete_tag: 'Personal · Pro · Elite',
+    card_pro_title: 'Professional',
+    card_pro_body: 'Train and manage your athletes with plans, analysis and professional tracking.',
+    card_pro_tag: 'Coach · Trainer · Physio',
+    card_business_title: 'Business',
+    card_business_body:
+      'End-to-end solutions for teams. Group management dashboard and organisational health analysis.',
+    card_business_tag: 'Club · Gym · Federation',
+    selected_aria: 'Selected',
+    back: 'Back',
+    autosave: 'Auto-saved · Encrypted',
+    continue: 'Continue',
+  },
 };
 
 const ca: RegisterDict = {
@@ -412,6 +515,10 @@ const ca: RegisterDict = {
     step3: 'Personalització',
   },
   sso: {
+    hero_pill: 'Gairebé dins',
+    hero_headline_a: 'Gairebé',
+    hero_headline_b: 'dins.',
+    hero_subhead: 'Només falten unes dades per acabar el teu registre.',
     brand_eyebrow: 'GAIREBÉ A PUNT',
     brand_headline_a: 'Connectat.',
     brand_headline_b: 'Només falten dades.',
@@ -424,6 +531,13 @@ const ca: RegisterDict = {
       'El teu compte de {provider} està connectat. Només falten unes dades per crear el teu perfil.',
     provider_chip_label: 'Verificat per {provider}',
     name_prefilled_hint: 'Ho hem omplert des de {provider}. Pots editar-ho.',
+    username_label: 'Username',
+    username_placeholder: 'el_teu_username',
+    username_invalid: 'Introdueix un username vàlid (3-40 caràcters).',
+    next: 'Següent',
+    next_loading: 'Continuant…',
+    tc_lead: 'En continuar acceptes els',
+    tc_and: 'i la',
     submit: 'Completar registre',
     submit_loading: 'Completant…',
     cancel: 'Cancel·lar i tornar',
@@ -537,6 +651,31 @@ const ca: RegisterDict = {
     submit_loading: 'Preparant el teu espai…',
     skip: 'Saltar per ara',
   },
+  welcome: {
+    nav_aria_home: 'TrainingView, anar a l’inici',
+    nav_step_label: 'Pas 2 de 2',
+    skip: 'Saltar per ara',
+    eyebrow: 'Pas 2 de 2 • Perfil',
+    title: 'Quin és el teu enfocament?',
+    subtitle:
+      'Selecciona el perfil que millor descrigui les teves necessitats actuals perquè puguem configurar el teu tauler.',
+    card_athlete_title: 'Esportista',
+    card_athlete_body:
+      'Optimitza el teu rendiment personal amb seguiment biomecànic i mètriques de potència avançades.',
+    card_athlete_tag: 'Personal · Pro · Elit',
+    card_pro_title: 'Professional',
+    card_pro_body:
+      'Entrena i gestiona els teus atletes amb plans, anàlisi i seguiment professional.',
+    card_pro_tag: 'Coach · Entrenador · Fisio',
+    card_business_title: 'Empresa',
+    card_business_body:
+      'Solucions integrals per a equips. Tauler de gestió grupal i anàlisi de salut organitzativa.',
+    card_business_tag: 'Club · Gimnàs · Federació',
+    selected_aria: 'Seleccionat',
+    back: 'Enrere',
+    autosave: 'Desat automàtic · Xifrat',
+    continue: 'Continuar',
+  },
 };
 
 const fr: RegisterDict = {
@@ -547,6 +686,10 @@ const fr: RegisterDict = {
     step3: 'Personnalisation',
   },
   sso: {
+    hero_pill: 'Presque dedans',
+    hero_headline_a: 'Presque',
+    hero_headline_b: 'dedans.',
+    hero_subhead: 'Encore quelques infos pour terminer votre inscription.',
     brand_eyebrow: 'PRESQUE FINI',
     brand_headline_a: 'Connecté.',
     brand_headline_b: 'Encore quelques détails.',
@@ -559,6 +702,13 @@ const fr: RegisterDict = {
       'Votre compte {provider} est connecté. Il nous manque quelques infos pour créer votre profil.',
     provider_chip_label: 'Vérifié par {provider}',
     name_prefilled_hint: 'Pré-rempli depuis {provider}. Vous pouvez le modifier.',
+    username_label: 'Username',
+    username_placeholder: 'votre_username',
+    username_invalid: 'Saisissez un username valide (3-40 caractères).',
+    next: 'Suivant',
+    next_loading: 'Poursuite…',
+    tc_lead: 'En continuant, vous acceptez les',
+    tc_and: 'et la',
     submit: 'Finaliser l’inscription',
     submit_loading: 'Finalisation…',
     cancel: 'Annuler et revenir',
@@ -672,6 +822,31 @@ const fr: RegisterDict = {
     submit_loading: 'Préparation de votre espace…',
     skip: 'Passer pour l’instant',
   },
+  welcome: {
+    nav_aria_home: 'TrainingView, aller à l’accueil',
+    nav_step_label: 'Étape 2 sur 2',
+    skip: 'Passer pour l’instant',
+    eyebrow: 'Étape 2 sur 2 • Profil',
+    title: 'Quelle est votre approche ?',
+    subtitle:
+      'Sélectionnez le profil qui décrit le mieux vos besoins actuels afin que nous configurions votre tableau de bord.',
+    card_athlete_title: 'Sportif·ve',
+    card_athlete_body:
+      'Optimisez vos performances personnelles avec un suivi biomécanique et des métriques de puissance avancées.',
+    card_athlete_tag: 'Personnel · Pro · Élite',
+    card_pro_title: 'Professionnel',
+    card_pro_body:
+      'Entraînez et gérez vos athlètes avec des plans, des analyses et un suivi professionnel.',
+    card_pro_tag: 'Coach · Entraîneur · Kiné',
+    card_business_title: 'Entreprise',
+    card_business_body:
+      'Des solutions complètes pour les équipes. Tableau de bord de gestion collective et analyse de la santé organisationnelle.',
+    card_business_tag: 'Club · Salle · Fédération',
+    selected_aria: 'Sélectionné',
+    back: 'Retour',
+    autosave: 'Enregistrement automatique · Chiffré',
+    continue: 'Continuer',
+  },
 };
 
 const de: RegisterDict = {
@@ -682,6 +857,10 @@ const de: RegisterDict = {
     step3: 'Personalisierung',
   },
   sso: {
+    hero_pill: 'Fast drin',
+    hero_headline_a: 'Fast',
+    hero_headline_b: 'drin.',
+    hero_subhead: 'Nur noch ein paar Angaben, um deine Registrierung abzuschließen.',
     brand_eyebrow: 'FAST FERTIG',
     brand_headline_a: 'Verbunden.',
     brand_headline_b: 'Nur ein paar Angaben.',
@@ -693,6 +872,13 @@ const de: RegisterDict = {
       'Dein {provider}-Konto ist verbunden. Wir brauchen noch ein paar Angaben für dein Profil.',
     provider_chip_label: 'Verifiziert durch {provider}',
     name_prefilled_hint: 'Aus {provider} vorausgefüllt. Du kannst es ändern.',
+    username_label: 'Username',
+    username_placeholder: 'dein_username',
+    username_invalid: 'Gib einen gültigen Username ein (3-40 Zeichen).',
+    next: 'Weiter',
+    next_loading: 'Wird fortgesetzt…',
+    tc_lead: 'Mit dem Fortfahren akzeptierst du die',
+    tc_and: 'und die',
     submit: 'Registrierung abschließen',
     submit_loading: 'Wird abgeschlossen…',
     cancel: 'Abbrechen und zurück',
@@ -808,6 +994,31 @@ const de: RegisterDict = {
     submit_loading: 'Bereite deinen Bereich vor…',
     skip: 'Vorerst überspringen',
   },
+  welcome: {
+    nav_aria_home: 'TrainingView, zur Startseite',
+    nav_step_label: 'Schritt 2 von 2',
+    skip: 'Vorerst überspringen',
+    eyebrow: 'Schritt 2 von 2 • Profil',
+    title: 'Was ist dein Schwerpunkt?',
+    subtitle:
+      'Wähle das Profil, das deine aktuellen Bedürfnisse am besten beschreibt, damit wir dein Dashboard einrichten können.',
+    card_athlete_title: 'Athlet',
+    card_athlete_body:
+      'Optimiere deine persönliche Leistung mit biomechanischem Tracking und fortgeschrittenen Leistungsmetriken.',
+    card_athlete_tag: 'Personal · Pro · Elite',
+    card_pro_title: 'Profi',
+    card_pro_body:
+      'Trainiere und verwalte deine Athleten mit Plänen, Analysen und professionellem Tracking.',
+    card_pro_tag: 'Coach · Trainer · Physio',
+    card_business_title: 'Unternehmen',
+    card_business_body:
+      'Ganzheitliche Lösungen für Teams. Dashboard für Gruppenmanagement und Analyse der Organisationsgesundheit.',
+    card_business_tag: 'Verein · Studio · Verband',
+    selected_aria: 'Ausgewählt',
+    back: 'Zurück',
+    autosave: 'Automatisch gespeichert · Verschlüsselt',
+    continue: 'Weiter',
+  },
 };
 
 const it: RegisterDict = {
@@ -818,6 +1029,10 @@ const it: RegisterDict = {
     step3: 'Personalizzazione',
   },
   sso: {
+    hero_pill: 'Quasi dentro',
+    hero_headline_a: 'Quasi',
+    hero_headline_b: 'dentro.',
+    hero_subhead: 'Mancano solo pochi dati per completare la registrazione.',
     brand_eyebrow: 'QUASI FATTO',
     brand_headline_a: 'Connesso.',
     brand_headline_b: 'Ancora pochi dati.',
@@ -830,6 +1045,13 @@ const it: RegisterDict = {
       'Il tuo account {provider} è collegato. Servono solo pochi dati per creare il profilo.',
     provider_chip_label: 'Verificato da {provider}',
     name_prefilled_hint: 'Pre-compilato da {provider}. Puoi modificarlo.',
+    username_label: 'Username',
+    username_placeholder: 'il_tuo_username',
+    username_invalid: 'Inserisci un username valido (3-40 caratteri).',
+    next: 'Avanti',
+    next_loading: 'Continuando…',
+    tc_lead: 'Continuando accetti i',
+    tc_and: 'e la',
     submit: 'Completa registrazione',
     submit_loading: 'Completando…',
     cancel: 'Annulla e torna',
@@ -943,6 +1165,31 @@ const it: RegisterDict = {
     submit_loading: 'Preparando il tuo spazio…',
     skip: 'Salta per ora',
   },
+  welcome: {
+    nav_aria_home: 'TrainingView, vai alla home',
+    nav_step_label: 'Passo 2 di 2',
+    skip: 'Salta per ora',
+    eyebrow: 'Passo 2 di 2 • Profilo',
+    title: 'Qual è il tuo obiettivo?',
+    subtitle:
+      'Seleziona il profilo che meglio descrive le tue esigenze attuali così possiamo configurare la tua dashboard.',
+    card_athlete_title: 'Atleta',
+    card_athlete_body:
+      'Ottimizza le tue prestazioni personali con tracciamento biomeccanico e metriche di potenza avanzate.',
+    card_athlete_tag: 'Personal · Pro · Elite',
+    card_pro_title: 'Professionista',
+    card_pro_body:
+      'Allena e gestisci i tuoi atleti con piani, analisi e monitoraggio professionale.',
+    card_pro_tag: 'Coach · Allenatore · Fisio',
+    card_business_title: 'Azienda',
+    card_business_body:
+      'Soluzioni integrali per i team. Dashboard di gestione di gruppo e analisi della salute organizzativa.',
+    card_business_tag: 'Club · Palestra · Federazione',
+    selected_aria: 'Selezionato',
+    back: 'Indietro',
+    autosave: 'Salvataggio automatico · Crittografato',
+    continue: 'Continua',
+  },
 };
 
 const pt: RegisterDict = {
@@ -953,6 +1200,10 @@ const pt: RegisterDict = {
     step3: 'Personalização',
   },
   sso: {
+    hero_pill: 'Quase dentro',
+    hero_headline_a: 'Quase',
+    hero_headline_b: 'dentro.',
+    hero_subhead: 'Só faltam alguns dados para terminar o teu registo.',
     brand_eyebrow: 'QUASE PRONTO',
     brand_headline_a: 'Conectado.',
     brand_headline_b: 'Só faltam alguns dados.',
@@ -964,6 +1215,13 @@ const pt: RegisterDict = {
       'A tua conta {provider} está ligada. Só faltam alguns dados para criar o teu perfil.',
     provider_chip_label: 'Verificado por {provider}',
     name_prefilled_hint: 'Pré-preenchido a partir de {provider}. Podes editá-lo.',
+    username_label: 'Username',
+    username_placeholder: 'o_teu_username',
+    username_invalid: 'Introduz um username válido (3-40 caracteres).',
+    next: 'Seguinte',
+    next_loading: 'A continuar…',
+    tc_lead: 'Ao continuar aceitas os',
+    tc_and: 'e a',
     submit: 'Completar registo',
     submit_loading: 'A completar…',
     cancel: 'Cancelar e voltar',
@@ -1076,6 +1334,30 @@ const pt: RegisterDict = {
     submit: 'Começar',
     submit_loading: 'A preparar o teu espaço…',
     skip: 'Saltar por agora',
+  },
+  welcome: {
+    nav_aria_home: 'TrainingView, ir para o início',
+    nav_step_label: 'Passo 2 de 2',
+    skip: 'Saltar por agora',
+    eyebrow: 'Passo 2 de 2 • Perfil',
+    title: 'Qual é o teu foco?',
+    subtitle:
+      'Seleciona o perfil que melhor descreve as tuas necessidades atuais para podermos configurar o teu painel.',
+    card_athlete_title: 'Atleta',
+    card_athlete_body:
+      'Otimiza o teu desempenho pessoal com seguimento biomecânico e métricas de potência avançadas.',
+    card_athlete_tag: 'Personal · Pro · Elite',
+    card_pro_title: 'Profissional',
+    card_pro_body: 'Treina e gere os teus atletas com planos, análise e seguimento profissional.',
+    card_pro_tag: 'Coach · Treinador · Fisio',
+    card_business_title: 'Empresa',
+    card_business_body:
+      'Soluções integrais para equipas. Painel de gestão de grupo e análise de saúde organizacional.',
+    card_business_tag: 'Clube · Ginásio · Federação',
+    selected_aria: 'Selecionado',
+    back: 'Voltar',
+    autosave: 'Guardado automaticamente · Encriptado',
+    continue: 'Continuar',
   },
 };
 

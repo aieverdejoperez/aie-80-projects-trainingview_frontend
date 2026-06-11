@@ -220,6 +220,7 @@ docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 | `getAccessToken` is the only place that reads the token | Avoid scattering token access; refresh logic lives in `apiClient.afterResponse`. |
 | Type-check before pushing | `npm run typecheck` is part of CI and pre-push. |
 | Tests for contracts and utilities | E2E covers golden paths; unit covers parsing, transforms, and edge cases. |
+| **Doc funcional al día** — al cambiar una página/feature, actualizar su doc en [`docs/functional/<página>.md`](./docs/functional/) en el mismo cambio | La documentación funcional (TV-549) es la spec viva de qué hace cada apartado; si el código cambia y el doc no, deja de ser fuente de verdad. Cada doc cita sus archivos fuente en la cabecera: si tocas esos archivos, revisa el doc. Índice + regla en [`docs/functional/README.md`](./docs/functional/README.md). |
 
 ### 6.1 Convención de commits (obligatoria)
 
@@ -251,6 +252,25 @@ Desde 2026-06-03, el flujo de integración del workspace (frontend, backend, bac
 - **Solo Pedro mergea `beta` → `main`.** Es el responsable del merge a `main` para todos los repos/áreas. Nadie más toca `main` directamente.
 - Por tanto: **nunca pushear directo a `main`** ni proponer/ejecutar merges a `main`. El trabajo terminado y verificado se deja en `beta`; Pedro decide cuándo va a `main`.
 - `main` queda como rama estable/producción, controlada por una sola persona.
+
+### 6.3 ⚠️ Límite de propiedad — trabajo de diseño / re-export (VINCULANTE)
+
+> **Si esta sesión de Claude está haciendo trabajo de DISEÑO o RE-EXPORT de pantallas** (importar de Figma, regenerar UI, maquetar, ajustar visual), edita **ÚNICAMENTE los `*-view.tsx`** (la capa visual regenerable del split view/container). **Esa es la única superficie del rol de diseño.**
+
+**NO toques nada de lo siguiente — lo gestiona Carles (dueño del frontend); tocarlo rompe el proyecto:**
+
+- **Mockups / assets de diseño / exports crudos de Figma** y cualquier pipeline de import.
+- **Contratos** (`features/*/api/contracts/*.contract.ts`), **mocks MSW** (`features/*/api/mocks/`), **fixtures**, y `lib/data/*` (datos seed).
+- **Sistema de diseño** (`shared/`, tokens), **i18n** (`lib/i18n/*`, diccionarios), **middleware**, **rutas** (`lib/routes/`).
+- **Containers** (`*-container.tsx`), **queries**, **stores**, lógica de negocio.
+
+**Cada `*-view.tsx` se deja i18n-ready:** la copy sale del patrón i18n vigente (`useDict`), **cero strings hardcoded**; el view no importa de `api/` (regla B8) y respeta el contrato `*-view-props.ts` (regla B10). Si un cambio necesita tocar algo fuera de los `*-view.tsx` (contrato, mock, dato, i18n, diseño), **NO lo hagas: déjalo anotado para Carles**. El re-export de diseño jamás modifica la capa de datos ni la de mock.
+
+> ⭐ **Cómo se escribe una view compliant (rutas por `ROUTES.*`, copy por `useDict`, tokens, primitivas, sin hardcodes): spec estricta en [`docs/VIEW_AUTHORING.md`](./docs/VIEW_AUTHORING.md).** Léela antes de tocar una view. Radar advisory: `npm run view-authoring:audit`.
+
+Motivo: el flujo split-on-export separa la capa visual (regenerable por diseño) de la capa estable (datos/mock/i18n, propiedad de Carles). Mezclarlas en un re-export destruye trabajo y desincroniza el proyecto.
+
+**Enforcement (CI):** las ramas de diseño/re-export (`design/*`, `view/*`, `laurent`, o PR con label `view-only`) pasan por el check **`view-scope-guard`** ([`.github/workflows/view-scope-guard.yml`](../../.github/workflows/view-scope-guard.yml) → `npm run view-scope:audit`), que **falla el PR** si toca ficheros fuera de `*-view.tsx`. Además [`.github/CODEOWNERS`](../../.github/CODEOWNERS) hace que la capa estable (api/, lib/, shared/, i18n, rutas, .github) requiera la revisión de Carles (activar "Require review from Code Owners" en la branch protection de `beta`/`main`).
 
 ## 7. Security baseline
 

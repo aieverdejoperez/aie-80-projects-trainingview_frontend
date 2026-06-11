@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R039
+// figma-frame: /train-link/payments
 // payments-view.tsx — visual PURO de train-link/payments (pagos + saldo del coach).
 // Display-only. Recibe PaymentsViewProps; NO importa api/ (B8). v0
 // estructura-antes-de-mockup.

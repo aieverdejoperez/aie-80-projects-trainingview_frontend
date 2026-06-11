@@ -3,7 +3,7 @@
 // Import only from this barrel — never reach into `components/`, `api/`,
 // `pages/` directly. ESLint boundary rule (PR #6) will enforce this.
 
-// ── Pages ────────────────────────────────────────────────────────────
+// ── Pages ───────────────────────────────────────────────────────
 export { LoginPage } from './pages/login-page';
 export { MagicLinkPage } from './pages/magic-link-page';
 export { MagicLinkVerifyPage } from './pages/magic-link-verify-page';
@@ -19,7 +19,7 @@ export { RegisterPage } from './pages/register-page';
 export { RegisterWelcomePage } from './pages/register-welcome-page';
 export { RegisterSsoPage } from './pages/register-sso-page';
 
-// ── Components ───────────────────────────────────────────────────────
+// ── Components ──────────────────────────────────────────────────
 // Cada flow expone container (entry point) + view (para tests + codegen Figma).
 export { LoginContainer } from './components/login-container';
 export { LoginView } from './components/login-view';
@@ -77,19 +77,14 @@ export { RegisterContainer } from './components/register-container';
 export { RegisterView } from './components/register-view';
 export type {
   RegisterViewProps,
-  RegisterTexts,
   RegisterErrorKind,
-  RegisterEmailStatusState,
   RegisterFormApi,
 } from './components/register-view';
 export { RegisterFormSchema, type RegisterFormValues } from './components/register-schema';
 
 export { RegisterWelcomeContainer } from './components/register-welcome-container';
 export { RegisterWelcomeView } from './components/register-welcome-view';
-export type {
-  RegisterWelcomeViewProps,
-  RegisterWelcomeTexts,
-} from './components/register-welcome-view';
+export type { RegisterWelcomeViewProps } from './components/register-welcome-view';
 
 export { RegisterSsoContainer } from './components/register-sso-container';
 export { RegisterSsoView } from './components/register-sso-view';
@@ -111,9 +106,9 @@ export { PromoToggle, type AppliedPromo, type PromoToggleTexts } from './compone
 
 export { AuthSplitShell, type RegisterStep } from './components/auth-split-shell';
 
-// ── API ──────────────────────────────────────────────────────────────
+// ── API ──────────────────────────────────────────────────────
 export * from './api/contracts';
 export * from './api/queries';
 
-// ── Store ────────────────────────────────────────────────────────────
+// ── Store ───────────────────────────────────────────────────
 export * from './store';

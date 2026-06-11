@@ -1,26 +1,13 @@
-// step-bienvenida-view-props.ts — CONTRATO de la pantalla Bienvenida (frame R004.C001).
-// SSoT de la costura view↔container (split-on-export, guard B10). El re-import NO
-// sobrescribe este archivo: solo puede AÑADIR props (opcionales/con default).
-
-import type { LucideIcon } from 'lucide-react';
-
-export interface WelcomeValueProp {
-  icon: LucideIcon;
-  title: string;
-  body: string;
-}
+// step-bienvenida-view-props.ts — CONTRATO de la pantalla Bienvenida Atleta
+// (frame R004.C001 / 8529:2). SSoT de la costura view↔container (split-on-export,
+// guard B10). El re-import NO sobrescribe este archivo: solo puede AÑADIR props.
 
 export interface StepBienvenidaViewProps {
-  /** Headline saludo (incluye el nombre si está disponible). */
-  headline: string;
-  eyebrow: string;
-  subtitle: string;
-  valueProps: ReadonlyArray<WelcomeValueProp>;
-  ctaStartLabel: string;
-  laterSettingsLabel: string;
-  durationMicrocopy: string;
-  /** Href del enlace "configurar más tarde" (saltar a /home). */
-  laterSettingsHref: string;
+  /** Nombre de pila para el hero "BIENVENIDO {nombre}." (null → "BIENVENIDO"). */
+  greeting: string | null;
   submitting: boolean;
+  /** CTA "Comenzar configuración" → primer paso (perfil). */
   onStart: () => void;
+  /** Href de "Configurar más tarde desde Ajustes" (saltar a /home). */
+  laterSettingsHref: string;
 }

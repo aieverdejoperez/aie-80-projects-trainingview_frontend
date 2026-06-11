@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R021
+// figma-frame: /u
 // public-profile-view.tsx — visual PURO del perfil público. Recibe props; NO importa api/
 // (B8). v0 estructura-antes-de-mockup.
 

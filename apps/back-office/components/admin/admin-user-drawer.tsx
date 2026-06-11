@@ -210,7 +210,7 @@ function AuditTab({ detail }: { detail: AdminUserDetail }) {
     <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-4 text-center">
       <p className="text-[12.5px] text-[color:var(--color-text-muted)]">
         Audit log filtrado por user_id = {detail.id}. Vista completa disponible en EJ-09{' '}
-        <code className="font-mono text-[11px]">/admin/audit</code>.
+        <code className="font-mono text-[11px]">/es/audit</code>.
       </p>
     </div>
   );

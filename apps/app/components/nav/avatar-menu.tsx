@@ -5,9 +5,9 @@ import type { UserProfile } from '@/features/account/api/contracts';
 import { useLogoutMutation } from '@/features/auth';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import { useAuthStore } from '@/lib/auth/store';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 interface AvatarMenuProps {
@@ -18,7 +18,7 @@ interface AvatarMenuProps {
 }
 
 export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuProps) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const logout = useAuthStore((s) => s.logout);
   // TV-142: notifica al backend para revocar el refresh-token. Es idempotente:
   // si la red falla o el token ya estaba revocado, igualmente continuamos con el

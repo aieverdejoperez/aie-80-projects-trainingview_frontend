@@ -3,6 +3,7 @@
 
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessToken } from '@/lib/auth/session';
+import { isAdminPathname, isRealModule } from '@/shared/auth/real-backoffice-modules';
 import ky from 'ky';
 import { getApiBaseUrl } from './base-url';
 
@@ -33,8 +34,27 @@ export const apiClient = ky.create({
   credentials: 'include',
   hooks: {
     beforeRequest: [
-      (request) => {
+      async (request) => {
         request.headers.set('X-TV-Client', 'frontend-web');
+
+        // Mock SELECTIVO · auth real del back-office: el access token vive SOLO
+        // en memoria (@shared/auth) y se pierde al refrescar la página. Si
+        // estamos en una ruta admin LOCALE-PREFIXED (`/{locale}/admin`), 'auth'
+        // es un módulo real y no hay token → intentamos `refreshSession()`
+        // (cookie httpOnly de refresh del back-office) ANTES de enviar, para no
+        // disparar un 401 evitable. Se excluyen las rutas auth (login/refresh):
+        // shouldSkipRefresh ya las protege en afterResponse y aquí no deben
+        // recursar el refresh.
+        if (
+          typeof window !== 'undefined' &&
+          isRealModule('auth') &&
+          isAdminPathname(window.location.pathname) &&
+          !getAccessToken() &&
+          !shouldSkipRefresh(request)
+        ) {
+          await refreshSession();
+        }
+
         const accessToken = getAccessToken();
         if (accessToken) {
           request.headers.set('Authorization', `Bearer ${accessToken}`);

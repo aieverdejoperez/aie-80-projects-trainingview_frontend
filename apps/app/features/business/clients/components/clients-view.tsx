@@ -1,4 +1,4 @@
-// figma-frame: R030
+// figma-frame: /business/clients
 // clients-view.tsx — visual PURO de business/clients. Recibe ClientsViewProps;
 // NO importa api/ (B8, solo type-only del contrato). v0 estructura-antes-de-mockup:
 // el rol de diseño (Laurent) refina contra el contrato estable.

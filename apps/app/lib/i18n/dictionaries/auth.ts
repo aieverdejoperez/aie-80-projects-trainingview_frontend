@@ -55,9 +55,11 @@ export type AuthDict = {
     generic_body: string;
   };
   sso: {
-    /** "Iniciando sesión con {provider}" */
+    /** "Validando tu acceso…" (frame Figma 9397:82) */
     verifying_title: string;
     verifying_subtitle: string;
+    /** Línea de estado con spinner: "Comprobando con {provider}…" */
+    verifying_status: string;
     /** "No tenemos una cuenta con {provider}" */
     no_account_title: string;
     /** "El email {email} no tiene cuenta. ¿Quieres crearla?" */
@@ -71,7 +73,14 @@ export type AuthDict = {
     error_state_mismatch: string;
     error_token_expired: string;
     error_provider_unavailable: string;
+    /** Figma 9397:164 — cerró el popup del proveedor (recuperable). */
+    error_access_cancelled: string;
+    /** Figma 9397:209 — rechazó los permisos de nombre/email. */
+    error_permissions_denied: string;
     back_to_login: string;
+    /** Footer del shell SSO (caption seguridad + enlaces legales). */
+    footer_security: string;
+    footer_links: string;
   };
 };
 
@@ -128,8 +137,10 @@ const es: AuthDict = {
     generic_body: 'Algo ha fallado. Prueba de nuevo en unos segundos.',
   },
   sso: {
-    verifying_title: 'Iniciando sesión con {provider}',
-    verifying_subtitle: 'Estamos verificando tu cuenta. Un momento…',
+    verifying_title: 'Validando tu acceso…',
+    verifying_subtitle:
+      'Volviste de {provider}. Estamos comprobando tu identidad y preparando tu sesión.',
+    verifying_status: 'Comprobando con {provider}…',
     no_account_title: 'No encontramos tu cuenta',
     no_account_body:
       'No hay ninguna cuenta de TrainingView vinculada a este email. ¿Quieres crear una con {provider}?',
@@ -141,7 +152,13 @@ const es: AuthDict = {
     error_state_mismatch: 'La sesión ha expirado por seguridad. Vuelve a intentarlo.',
     error_token_expired: 'El enlace de verificación ha caducado. Vuelve a intentarlo.',
     error_provider_unavailable: '{provider} no está disponible ahora. Prueba con otro método.',
+    error_access_cancelled:
+      'Cerraste la ventana de {provider} antes de terminar. No pasa nada, puedes intentarlo otra vez.',
+    error_permissions_denied:
+      'Para crear tu cuenta necesitamos tu nombre y tu email. Acéptalos en {provider} o entra con email.',
     back_to_login: 'Volver al inicio de sesión',
+    footer_security: 'OAuth 2.0 · cifrado TLS',
+    footer_links: 'Privacidad · Términos · Soporte',
   },
 };
 
@@ -198,8 +215,10 @@ const en: AuthDict = {
     generic_body: 'Something went wrong. Please try again in a few seconds.',
   },
   sso: {
-    verifying_title: 'Signing in with {provider}',
-    verifying_subtitle: 'Verifying your account. One moment…',
+    verifying_title: 'Validating your access…',
+    verifying_subtitle:
+      "You're back from {provider}. We're checking your identity and preparing your session.",
+    verifying_status: 'Checking with {provider}…',
     no_account_title: 'We couldn’t find your account',
     no_account_body:
       'No TrainingView account is linked to this email. Want to create one with {provider}?',
@@ -211,7 +230,13 @@ const en: AuthDict = {
     error_state_mismatch: 'The session expired for security. Please try again.',
     error_token_expired: 'The verification link expired. Please try again.',
     error_provider_unavailable: '{provider} is unavailable right now. Try another method.',
+    error_access_cancelled:
+      'You closed the {provider} window before finishing. No problem, you can try again.',
+    error_permissions_denied:
+      'To create your account we need your name and email. Accept them in {provider} or sign in with email.',
     back_to_login: 'Back to sign in',
+    footer_security: 'OAuth 2.0 · TLS encryption',
+    footer_links: 'Privacy · Terms · Support',
   },
 };
 
@@ -268,8 +293,10 @@ const ca: AuthDict = {
     generic_body: 'Quelcom ha fallat. Prova-ho en uns segons.',
   },
   sso: {
-    verifying_title: 'Iniciant sessió amb {provider}',
-    verifying_subtitle: 'Estem verificant el teu compte. Un moment…',
+    verifying_title: 'Validant el teu accés…',
+    verifying_subtitle:
+      'Has tornat de {provider}. Estem comprovant la teva identitat i preparant la teva sessió.',
+    verifying_status: 'Comprovant amb {provider}…',
     no_account_title: 'No hem trobat el teu compte',
     no_account_body:
       'No hi ha cap compte de TrainingView amb aquest email. Vols crear-ne un amb {provider}?',
@@ -281,7 +308,13 @@ const ca: AuthDict = {
     error_state_mismatch: 'La sessió ha caducat per seguretat. Torna-ho a provar.',
     error_token_expired: 'L’enllaç de verificació ha caducat. Torna-ho a provar.',
     error_provider_unavailable: '{provider} no està disponible ara. Prova un altre mètode.',
+    error_access_cancelled:
+      "Has tancat la finestra de {provider} abans d'acabar. No passa res, ho pots tornar a provar.",
+    error_permissions_denied:
+      "Per crear el teu compte necessitem el teu nom i el teu email. Accepta'ls a {provider} o entra amb email.",
     back_to_login: 'Tornar a l’inici de sessió',
+    footer_security: 'OAuth 2.0 · xifratge TLS',
+    footer_links: 'Privacitat · Termes · Suport',
   },
 };
 
@@ -338,8 +371,10 @@ const fr: AuthDict = {
     generic_body: 'Une erreur est survenue. Réessayez dans quelques secondes.',
   },
   sso: {
-    verifying_title: 'Connexion avec {provider}',
-    verifying_subtitle: 'Nous vérifions votre compte. Un instant…',
+    verifying_title: 'Validation de votre accès…',
+    verifying_subtitle:
+      'Vous revenez de {provider}. Nous vérifions votre identité et préparons votre session.',
+    verifying_status: 'Vérification avec {provider}…',
     no_account_title: 'Aucun compte trouvé',
     no_account_body:
       'Aucun compte TrainingView lié à cet email. Voulez-vous en créer un avec {provider} ?',
@@ -351,7 +386,13 @@ const fr: AuthDict = {
     error_state_mismatch: 'La session a expiré pour des raisons de sécurité. Réessayez.',
     error_token_expired: 'Le lien de vérification a expiré. Réessayez.',
     error_provider_unavailable: '{provider} est indisponible. Essayez une autre méthode.',
+    error_access_cancelled:
+      'Vous avez fermé la fenêtre {provider} avant la fin. Pas de souci, réessayez.',
+    error_permissions_denied:
+      'Pour créer votre compte, nous avons besoin de votre nom et e-mail. Acceptez-les sur {provider} ou connectez-vous par e-mail.',
     back_to_login: 'Retour à la connexion',
+    footer_security: 'OAuth 2.0 · chiffrement TLS',
+    footer_links: 'Confidentialité · Conditions · Assistance',
   },
 };
 
@@ -408,8 +449,10 @@ const de: AuthDict = {
     generic_body: 'Etwas ist schiefgelaufen. Bitte in wenigen Sekunden erneut versuchen.',
   },
   sso: {
-    verifying_title: 'Anmeldung mit {provider}',
-    verifying_subtitle: 'Wir verifizieren deinen Account. Einen Moment…',
+    verifying_title: 'Zugang wird geprüft…',
+    verifying_subtitle:
+      'Du kommst von {provider} zurück. Wir prüfen deine Identität und bereiten deine Sitzung vor.',
+    verifying_status: 'Prüfung mit {provider}…',
     no_account_title: 'Account nicht gefunden',
     no_account_body:
       'Kein TrainingView-Account mit dieser E-Mail. Möchtest du einen mit {provider} erstellen?',
@@ -421,7 +464,13 @@ const de: AuthDict = {
     error_state_mismatch: 'Die Sitzung ist aus Sicherheitsgründen abgelaufen. Erneut versuchen.',
     error_token_expired: 'Der Verifizierungslink ist abgelaufen. Erneut versuchen.',
     error_provider_unavailable: '{provider} ist nicht verfügbar. Andere Methode versuchen.',
+    error_access_cancelled:
+      'Du hast das {provider}-Fenster vor dem Ende geschlossen. Kein Problem, versuch es nochmal.',
+    error_permissions_denied:
+      'Für dein Konto brauchen wir deinen Namen und deine E-Mail. Akzeptiere sie bei {provider} oder melde dich per E-Mail an.',
     back_to_login: 'Zurück zur Anmeldung',
+    footer_security: 'OAuth 2.0 · TLS-Verschlüsselung',
+    footer_links: 'Datenschutz · Bedingungen · Support',
   },
 };
 
@@ -478,8 +527,10 @@ const it: AuthDict = {
     generic_body: 'Qualcosa è andato storto. Riprova fra qualche secondo.',
   },
   sso: {
-    verifying_title: 'Accesso con {provider}',
-    verifying_subtitle: 'Stiamo verificando il tuo account. Un momento…',
+    verifying_title: 'Convalida del tuo accesso…',
+    verifying_subtitle:
+      'Sei tornato da {provider}. Stiamo verificando la tua identità e preparando la tua sessione.',
+    verifying_status: 'Verifica con {provider}…',
     no_account_title: 'Account non trovato',
     no_account_body:
       'Nessun account TrainingView collegato a questa email. Vuoi crearne uno con {provider}?',
@@ -491,7 +542,13 @@ const it: AuthDict = {
     error_state_mismatch: 'La sessione è scaduta per sicurezza. Riprova.',
     error_token_expired: 'Il link di verifica è scaduto. Riprova.',
     error_provider_unavailable: '{provider} non è disponibile. Prova un altro metodo.',
+    error_access_cancelled:
+      'Hai chiuso la finestra di {provider} prima di finire. Nessun problema, puoi riprovare.',
+    error_permissions_denied:
+      'Per creare il tuo account servono nome ed email. Accettali su {provider} o accedi con email.',
     back_to_login: 'Torna all’accesso',
+    footer_security: 'OAuth 2.0 · cifratura TLS',
+    footer_links: 'Privacy · Termini · Supporto',
   },
 };
 
@@ -548,8 +605,10 @@ const pt: AuthDict = {
     generic_body: 'Algo correu mal. Tenta de novo dentro de alguns segundos.',
   },
   sso: {
-    verifying_title: 'A iniciar sessão com {provider}',
-    verifying_subtitle: 'A verificar a tua conta. Um momento…',
+    verifying_title: 'A validar o teu acesso…',
+    verifying_subtitle:
+      'Voltaste do {provider}. Estamos a verificar a tua identidade e a preparar a tua sessão.',
+    verifying_status: 'A verificar com {provider}…',
     no_account_title: 'Não encontrámos a tua conta',
     no_account_body:
       'Nenhuma conta TrainingView ligada a este email. Queres criar uma com {provider}?',
@@ -561,7 +620,13 @@ const pt: AuthDict = {
     error_state_mismatch: 'A sessão expirou por segurança. Tenta de novo.',
     error_token_expired: 'O link de verificação caducou. Tenta de novo.',
     error_provider_unavailable: '{provider} não está disponível. Tenta outro método.',
+    error_access_cancelled:
+      'Fechaste a janela do {provider} antes de terminar. Não faz mal, podes tentar outra vez.',
+    error_permissions_denied:
+      'Para criar a tua conta precisamos do teu nome e email. Aceita-os no {provider} ou entra com email.',
     back_to_login: 'Voltar ao início de sessão',
+    footer_security: 'OAuth 2.0 · encriptação TLS',
+    footer_links: 'Privacidade · Termos · Suporte',
   },
 };
 

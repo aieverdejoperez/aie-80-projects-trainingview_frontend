@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R022
+// figma-frame: /monitoring/streaming
 // streaming-view.tsx — visual PURO de monitoring/streaming. Recibe StreamingViewProps;
 // NO importa api/ (B8, salvo tipos). v0 estructura-antes-de-mockup: Laurent refina
 // contra el contrato. El botón "Conectar" emite el evento monitoring.streaming.connect.

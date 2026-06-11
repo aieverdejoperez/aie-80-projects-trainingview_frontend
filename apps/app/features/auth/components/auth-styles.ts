@@ -38,7 +38,12 @@ export const buttonPrimaryClassName = [
   'text-[length:var(--text-button-label-size)]',
   'uppercase tracking-wide',
   'shadow-none',
-  'hover:bg-[var(--color-primary)] hover:opacity-95',
+  'transition-[opacity,transform]',
+  'duration-[var(--motion-duration-fast)]',
+  'ease-[var(--motion-ease)]',
+  'hover:bg-[var(--color-primary)] hover:opacity-95 hover:-translate-y-0.5',
+  'active:translate-y-0',
+  'motion-reduce:transition-none motion-reduce:hover:translate-y-0',
   'data-[loading]:opacity-[var(--opacity-button-loading)]',
 ].join(' ');
 
@@ -59,7 +64,9 @@ export const buttonSecondaryClassName = [
 ].join(' ');
 
 // Botón social v2: círculo 48px, fondo muted, SOLO icono (oculta el label) y en
-// monocromo negro fiel a Figma (no colores de marca).
+// monocromo negro fiel a Figma (no colores de marca) en reposo.
+// Hover: fondo lima suave + leve lift + el logo recupera su color de marca.
+// Motion vía tokens --motion-* (única fuente); sin shadows (sistema plano v2).
 export const socialButtonClassName = [
   'h-[var(--size-social)] w-[var(--size-social)]',
   'rounded-[var(--radius-pill)]',
@@ -69,7 +76,17 @@ export const socialButtonClassName = [
   'p-0',
   '[&>span:last-child]:hidden',
   '[&_svg]:brightness-0',
-  'hover:bg-[var(--color-surface-muted)] hover:translate-y-0 hover:shadow-none',
+  '[&_svg]:transition-[filter]',
+  '[&_svg]:duration-[var(--motion-duration-fast)]',
+  'transition-[background-color,transform]',
+  'duration-[var(--motion-duration-fast)]',
+  'ease-[var(--motion-ease)]',
+  'hover:bg-[var(--color-primary-soft)]',
+  'hover:-translate-y-0.5',
+  'hover:shadow-none',
+  '[&:hover_svg]:brightness-100',
+  'active:translate-y-0 active:scale-95',
+  'motion-reduce:transition-none motion-reduce:hover:translate-y-0',
 ].join(' ');
 
 export const labelUppercaseClassName = [

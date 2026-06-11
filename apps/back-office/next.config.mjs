@@ -54,6 +54,22 @@ const nextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
+      // Assets con hash de contenido → cachear para siempre (seguro: cambia el nombre al cambiar).
+      {
+        source: '/_next/static/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      // HTML del back-office (admin, por-usuario, sensible) → NUNCA cachear en CDN/navegador.
+      // Señal explícita para que Cloudflare no sirva HTML viejo apuntando a chunks borrados.
+      // Las rutas llevan prefijo de locale (`/es/...`).
+      {
+        source: '/:locale/:path*',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store, must-revalidate' }],
+      },
+      {
+        source: '/',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store, must-revalidate' }],
+      },
     ];
   },
   async redirects() {

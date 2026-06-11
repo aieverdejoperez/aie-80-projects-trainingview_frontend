@@ -11,12 +11,12 @@ import { ROUTES } from '@/lib/routes/gen';
 // Cuando el diseño se rediseña en Figma, este archivo NO se toca — solo
 // `login-view.tsx`. Parte del piloto TV-531 del refactor TV-526.
 
-import { AUTH_DICTIONARIES, type AuthDict } from '@/lib/i18n/dictionaries/auth';
+import { AUTH_DICTIONARIES, type AuthDict, tInterpolate } from '@/lib/i18n/dictionaries/auth';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useTrack } from '@/shared/analytics';
 
@@ -26,6 +26,18 @@ import { setAccessToken } from '../store';
 
 import { LoginView } from './login-view';
 import type { SsoProvider } from './login-view-props';
+import { SsoRedirectView } from './sso-redirect-view';
+
+const PROVIDER_NAMES: Record<SsoProvider, string> = {
+  google: 'Google',
+  apple: 'Apple',
+  microsoft: 'Microsoft',
+  facebook: 'Facebook',
+};
+
+/** Mínimo visible del interstitial "Conectando con {provider}" antes de salir
+ *  al proveedor — evita un flash ilegible cuando el start responde rápido. */
+const MIN_REDIRECT_SPLASH_MS = 900;
 
 type LoginErrorCode =
   | 'invalid_credentials'
@@ -51,6 +63,11 @@ export function LoginContainer() {
   const [remember, setRemember] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  // Provider en redirección SSO: mientras está activo se muestra el interstitial
+  // "Accede con {provider}" (Figma 9665:541 / 9681:588) en lugar del form.
+  const [ssoProvider, setSsoProvider] = useState<SsoProvider | null>(null);
+  const ssoRedirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ssoCancelledRef = useRef(false);
 
   const mutation = useLoginMutation({
     onSuccess: async (response) => {
@@ -93,9 +110,38 @@ export function LoginContainer() {
 
   const handleSsoClick = async (provider: SsoProvider) => {
     track('auth.login.submit', { method: 'sso' });
-    const { redirect_url } = await ssoStartRequest({ provider, intent: 'login' });
-    router.push(redirect_url);
+    setServerError(null);
+    setSsoProvider(provider);
+    ssoCancelledRef.current = false;
+    const startedAt = Date.now();
+    try {
+      const { redirect_url } = await ssoStartRequest({ provider, intent: 'login' });
+      if (ssoCancelledRef.current) return; // el usuario pulsó Cancelar mientras tanto
+      // Interstitial "Conectando con {provider}" visible un mínimo antes de salir.
+      const remaining = Math.max(0, MIN_REDIRECT_SPLASH_MS - (Date.now() - startedAt));
+      ssoRedirectTimer.current = setTimeout(() => {
+        if (!ssoCancelledRef.current) router.push(redirect_url);
+      }, remaining);
+    } catch {
+      // El botón NUNCA falla en silencio: si el start no responde (backend caído,
+      // red), se vuelve al form con un error visible y traducido.
+      setSsoProvider(null);
+      track('auth.login.error', { reason: 'sso_start_failed', provider });
+      setServerError(
+        tInterpolate(t.sso.error_provider_unavailable, { provider: PROVIDER_NAMES[provider] }),
+      );
+    }
   };
+
+  const handleSsoCancel = () => {
+    ssoCancelledRef.current = true;
+    if (ssoRedirectTimer.current) clearTimeout(ssoRedirectTimer.current);
+    setSsoProvider(null);
+  };
+
+  if (ssoProvider) {
+    return <SsoRedirectView provider={ssoProvider} onCancel={handleSsoCancel} />;
+  }
 
   return (
     <LoginView

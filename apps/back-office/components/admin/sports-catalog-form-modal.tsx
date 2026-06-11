@@ -1,0 +1,412 @@
+'use client';
+
+import {
+  CreateDisciplineRequestSchema,
+  CreateExerciseRequestSchema,
+  CreateFactorRequestSchema,
+  CreateSportRequestSchema,
+  type Discipline,
+  type Exercise,
+  type Factor,
+  type FactorCategory,
+  type Sport,
+  createDiscipline,
+  createExercise,
+  createFactor,
+  createSport,
+  updateDiscipline,
+  updateExercise,
+  updateFactor,
+  updateSport,
+} from '@/features/admin/api/contracts/sports-catalog.contract';
+import { logError } from '@/lib/log-error';
+import * as Dialog from '@radix-ui/react-dialog';
+import { Icon } from '@shared/ui';
+import { cn } from '@shared/utils/cn';
+import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
+
+// CMP-SportsCatalogFormModal — modal único create/edit para las 4 entidades del
+// Catálogo de deportes (Sport · Discipline · Exercise · Factor). Patrón back-office:
+// Radix Dialog + inputs controlados + tokens. Validación Zod (request schemas del
+// contrato). Tras éxito → cierra + dispara onSaved() para refetch.
+
+type Entity = 'sport' | 'discipline' | 'exercise' | 'factor';
+
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface SportsCatalogFormModalProps {
+  entity: Entity;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Entidad a editar; null → modo creación. */
+  editing: Sport | Discipline | Exercise | Factor | null;
+  /** Refetch de la lista tras crear/editar. */
+  onSaved: () => void;
+  /** Opciones para selects (deportes/ejercicios/factores/categorías). */
+  sports: Sport[];
+  exercises: Exercise[];
+  factors: Factor[];
+  categories: FactorCategory[];
+}
+
+const ENTITY_LABEL: Record<Entity, string> = {
+  sport: 'deporte',
+  discipline: 'disciplina',
+  exercise: 'ejercicio',
+  factor: 'factor',
+};
+
+export function SportsCatalogFormModal({
+  entity,
+  open,
+  onOpenChange,
+  editing,
+  onSaved,
+  sports,
+  exercises,
+  factors,
+  categories,
+}: SportsCatalogFormModalProps) {
+  const titleId = useId();
+  const [name, setName] = useState('');
+  const [sportId, setSportId] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [multi, setMulti] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+
+  // Hidrata el form al abrir (edición → valores actuales · creación → vacío).
+  useEffect(() => {
+    if (!open) return;
+    setError(null);
+    setFieldError(null);
+    setSubmitting(false);
+    if (editing) {
+      setName('name' in editing ? editing.name : '');
+      setSportId('sportId' in editing ? editing.sportId : '');
+      setCategoryId('categoryId' in editing ? editing.categoryId : '');
+      if (entity === 'discipline' && 'exerciseIds' in editing) setMulti(editing.exerciseIds);
+      else if (entity === 'exercise' && 'requiredFactorIds' in editing)
+        setMulti(editing.requiredFactorIds);
+      else if (entity === 'factor' && 'applicableSportIds' in editing)
+        setMulti(editing.applicableSportIds);
+      else setMulti([]);
+    } else {
+      setName('');
+      setSportId('');
+      setCategoryId('');
+      setMulti([]);
+    }
+  }, [open, editing, entity]);
+
+  const multiOptions: Option[] = useMemo(() => {
+    if (entity === 'discipline') return exercises.map((e) => ({ value: e.id, label: e.name }));
+    if (entity === 'exercise') return factors.map((f) => ({ value: f.id, label: f.name }));
+    if (entity === 'factor') return sports.map((s) => ({ value: s.id, label: s.name }));
+    return [];
+  }, [entity, exercises, factors, sports]);
+
+  const multiLabel =
+    entity === 'discipline'
+      ? 'Ejercicios (opcional)'
+      : entity === 'exercise'
+        ? 'Factores requeridos (opcional)'
+        : 'Deportes aplicables (opcional · vacío = todos)';
+
+  function toggleMulti(value: string) {
+    setMulti((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
+  }
+
+  async function handleSubmit() {
+    setError(null);
+    setFieldError(null);
+
+    // Construye + valida el payload con el schema Zod del contrato.
+    try {
+      if (entity === 'sport') {
+        const input = CreateSportRequestSchema.parse({ name });
+        if (editing) await updateSport({ ...input, id: editing.id });
+        else await createSport(input);
+      } else if (entity === 'discipline') {
+        const input = CreateDisciplineRequestSchema.parse({
+          sportId,
+          name,
+          exerciseIds: multi,
+        });
+        if (editing) await updateDiscipline({ ...input, id: editing.id });
+        else await createDiscipline(input);
+      } else if (entity === 'exercise') {
+        const input = CreateExerciseRequestSchema.parse({
+          sportId,
+          name,
+          requiredFactorIds: multi,
+        });
+        if (editing) await updateExercise({ ...input, id: editing.id });
+        else await createExercise(input);
+      } else {
+        const input = CreateFactorRequestSchema.parse({
+          categoryId,
+          name,
+          applicableSportIds: multi,
+        });
+        if (editing) await updateFactor({ ...input, id: editing.id });
+        else await createFactor(input);
+      }
+    } catch (err) {
+      // ZodError → mensaje de campo; resto → error genérico de red.
+      if (err && typeof err === 'object' && 'issues' in err) {
+        const issues = (err as { issues: Array<{ message: string }> }).issues;
+        setFieldError(issues[0]?.message ?? 'Datos no válidos.');
+        return;
+      }
+      logError('sports-catalog-form', err);
+      setError('Error al guardar. Inténtalo de nuevo.');
+      return;
+    }
+
+    onOpenChange(false);
+    onSaved();
+  }
+
+  // Lanza la validación-submit dentro de un estado submitting controlado.
+  async function onConfirm() {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      await handleSubmit();
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const label = ENTITY_LABEL[entity];
+  const heading = editing ? `Editar ${label}` : `Nuevo ${label}`;
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/40 backdrop-blur-[2px]" />
+        <Dialog.Content
+          aria-labelledby={titleId}
+          aria-describedby={undefined}
+          className="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-full max-w-[520px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
+          data-component-id="CMP-SportsCatalogFormModal"
+        >
+          <header className="flex items-start justify-between gap-3 border-b border-[color:var(--color-border-soft)] px-5 py-3.5">
+            <Dialog.Title
+              id={titleId}
+              className="font-[family-name:var(--font-display)] text-[17px] font-semibold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]"
+            >
+              {heading}
+            </Dialog.Title>
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                aria-label="Cerrar"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
+              >
+                <Icon name="x" size={14} strokeWidth={2.25} />
+              </button>
+            </Dialog.Close>
+          </header>
+
+          <div className="flex flex-col gap-4 overflow-y-auto px-5 py-4">
+            {/* Deporte (discipline · exercise) */}
+            {(entity === 'discipline' || entity === 'exercise') && (
+              <SelectField
+                label="Deporte"
+                value={sportId}
+                onChange={setSportId}
+                disabled={submitting}
+                placeholder="Selecciona un deporte…"
+                options={sports.map((s) => ({ value: s.id, label: s.name }))}
+              />
+            )}
+
+            {/* Categoría (factor) */}
+            {entity === 'factor' && (
+              <SelectField
+                label="Categoría"
+                value={categoryId}
+                onChange={setCategoryId}
+                disabled={submitting}
+                placeholder="Selecciona una categoría…"
+                options={categories.map((c) => ({ value: c.id, label: c.name }))}
+              />
+            )}
+
+            {/* Nombre (todas) */}
+            <Field label="Nombre">
+              <input
+                type="text"
+                value={name}
+                disabled={submitting}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={`Nombre del ${label}…`}
+                className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
+                data-component-id="CMP-SportsCatalogFormModal-Name"
+              />
+            </Field>
+
+            {/* Multi-select (discipline · exercise · factor) */}
+            {entity !== 'sport' && (
+              <MultiSelectField
+                label={multiLabel}
+                options={multiOptions}
+                selected={multi}
+                onToggle={toggleMulti}
+                disabled={submitting}
+              />
+            )}
+
+            {fieldError && (
+              <p role="alert" className="text-[12px] font-medium text-[color:var(--color-danger)]">
+                {fieldError}
+              </p>
+            )}
+            {error && (
+              <div
+                role="alert"
+                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px] text-[color:var(--color-text)]"
+              >
+                {error}
+              </div>
+            )}
+          </div>
+
+          <footer className="mt-auto flex justify-end gap-2 border-t border-[color:var(--color-border-soft)] px-5 py-3.5">
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                disabled={submitting}
+                className="flex h-9 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-semibold transition-colors hover:border-[color:var(--color-text-muted)] disabled:opacity-60"
+              >
+                Cancelar
+              </button>
+            </Dialog.Close>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={onConfirm}
+              className="flex h-9 items-center rounded-md bg-[color:var(--color-primary)] px-4 text-[12.5px] font-semibold tracking-tight shadow-[var(--shadow-cta)] transition-all hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+              style={{ color: 'var(--color-on-primary)' }}
+              data-component-id="CMP-SportsCatalogFormModal-Submit"
+            >
+              {submitting ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear'}
+            </button>
+          </footer>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+// ── Sub-componentes de campo (tokens · sin primitivas nuevas) ────────────────
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
+        {label}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+function SelectField({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder,
+  disabled,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: Option[];
+  placeholder: string;
+  disabled?: boolean;
+}) {
+  return (
+    <Field label={label}>
+      <select
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
+      >
+        <option value="">{placeholder}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
+function MultiSelectField({
+  label,
+  options,
+  selected,
+  onToggle,
+  disabled,
+}: {
+  label: string;
+  options: Option[];
+  selected: string[];
+  onToggle: (v: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Field label={label}>
+      {options.length === 0 ? (
+        <p className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[11.5px] text-[color:var(--color-text-muted)]">
+          Sin opciones disponibles.
+        </p>
+      ) : (
+        <div className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-2">
+          {options.map((o) => {
+            const checked = selected.includes(o.value);
+            return (
+              <button
+                key={o.value}
+                type="button"
+                disabled={disabled}
+                onClick={() => onToggle(o.value)}
+                aria-pressed={checked}
+                className={cn(
+                  'flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] transition-colors disabled:opacity-60',
+                  checked
+                    ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)]'
+                    : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)]',
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border',
+                    checked
+                      ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)]'
+                      : 'border-[color:var(--color-border)]',
+                  )}
+                  style={checked ? { color: 'var(--color-on-primary)' } : undefined}
+                >
+                  {checked && <Icon name="check" size={11} strokeWidth={3} />}
+                </span>
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </Field>
+  );
+}

@@ -1,4 +1,4 @@
-// figma-frame: R031
+// figma-frame: /business/services
 // services-view.tsx — visual PURO de business/services. Recibe ServicesViewProps;
 // NO importa api/ (B8, solo type-only del contrato). v0 estructura-antes-de-mockup:
 // el rol de diseño (Laurent) refina contra el contrato estable.

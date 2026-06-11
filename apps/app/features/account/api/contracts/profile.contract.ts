@@ -183,26 +183,6 @@ export async function updateUserProfile(body: UserProfileUpdate): Promise<UserPr
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// API-GET-auth-email-status  (R002.C006 register onBlur 3 estados)
-// Verde libre · Amarillo existe-no-validado · Rojo existe-validado.
-// ═══════════════════════════════════════════════════════════════════════════
-
-export const EmailStatusSchema = z
-  .object({
-    email: z.string().email(),
-    status: z.enum(['available', 'pending_verification', 'registered']),
-  })
-  .strict();
-export type EmailStatus = z.infer<typeof EmailStatusSchema>;
-
-export async function checkEmailStatus(email: string): Promise<EmailStatus> {
-  const response = await apiClient
-    .get(`auth/email-status?email=${encodeURIComponent(email)}`)
-    .json();
-  return EmailStatusSchema.parse(response);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
 // API-GET-users-handle-availability  (R047 + R002.C051 SSO convergence)
 // ═══════════════════════════════════════════════════════════════════════════
 

@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: R002.C001
+// figma-frame: /auth/login
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-05-31. Responsive 2026-06-01.
@@ -84,7 +84,7 @@ export function LoginView(props: LoginViewProps) {
   return (
     <div
       data-page-id="PAGE-R002.C001-login-default"
-      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:grid-cols-2 lg:bg-transparent"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
       {/* Foto de fondo — solo MÓVIL: backdrop superior anclado arriba (Figma 9405),
           sobre superficie blanca continua. En desktop la foto vive en el hero. */}
@@ -131,7 +131,10 @@ export function LoginView(props: LoginViewProps) {
           <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
             <span className="block text-[color:var(--color-text-strong)]">Supera</span>
             <span className="block">tus</span>
-            <span className="block">límites.</span>
+            {/* El punto en verde lima (--color-primary), como el botón/logo. */}
+            <span className="block">
+              límites<span className="text-[color:var(--color-primary)]">.</span>
+            </span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
         </div>
@@ -154,7 +157,7 @@ export function LoginView(props: LoginViewProps) {
 
       {/* FORM — abajo en mobile (stack), panel derecho 50% en desktop */}
       <section
-        className="relative z-10 flex flex-1 items-end justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:items-center lg:bg-[var(--color-surface)] lg:p-[var(--space-hero-right)]"
+        className="relative z-10 flex flex-1 items-end justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:items-center lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div

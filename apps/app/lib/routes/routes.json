@@ -94,8 +94,700 @@
     "onboarding.level": "/onboarding/level",
     "onboarding.goals": "/onboarding/goals",
     "onboarding.profile": "/onboarding/profile",
-    "onboarding.preferences": "/onboarding/preferences"
+    "onboarding.preferences": "/onboarding/preferences",
+    "onboarding.pro": "/onboarding/pro",
+    "onboarding.business": "/onboarding/business"
   },
+  "pages": [
+    {
+      "key": "auth.login",
+      "path": "/auth/login",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "login"
+      },
+      "figmaFrame": "PAGE-R002.C001-login-default"
+    },
+    {
+      "key": "auth.login.twoFa",
+      "path": "/auth/login/2fa",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "two-fa"
+      },
+      "figmaFrame": "PAGE-R002.C002-login-2fa"
+    },
+    {
+      "key": "auth.login.twoFa.recovery",
+      "path": "/auth/login/2fa/recovery",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "two-fa-recovery"
+      },
+      "figmaFrame": "PAGE-R002.C003-login-2fa-recovery"
+    },
+    {
+      "key": "auth.login.sso",
+      "path": "/auth/login/sso",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "sso-callback"
+      },
+      "figmaFrame": "PAGE-R002.C010-login-sso"
+    },
+    {
+      "key": "auth.login.magicLink",
+      "path": "/auth/login/magic-link",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "magic-link"
+      },
+      "figmaFrame": "PAGE-R002.C004-login-magic-link"
+    },
+    {
+      "key": "auth.signUp",
+      "path": "/auth/sign-up",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "register"
+      },
+      "figmaFrame": "PAGE-R002.C006-register-account"
+    },
+    {
+      "key": "auth.signUp.verify",
+      "path": "/auth/sign-up/verify",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "register-verify"
+      },
+      "figmaFrame": "PAGE-R002.C007-register-verify"
+    },
+    {
+      "key": "auth.signUp.welcome",
+      "path": "/auth/sign-up/welcome",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "register-welcome"
+      },
+      "figmaFrame": "PAGE-R002.C008-register-welcome"
+    },
+    {
+      "key": "auth.signUp.sso",
+      "path": "/auth/sign-up/sso",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "register-sso"
+      },
+      "figmaFrame": "PAGE-R002.C009-register-sso"
+    },
+    {
+      "key": "auth.recovery",
+      "path": "/auth/recovery",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "recovery-request"
+      },
+      "figmaFrame": "PAGE-R01.C16-recovery-request"
+    },
+    {
+      "key": "app.home",
+      "path": "/home",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "home",
+        "screen": "home"
+      },
+      "figmaFrame": "PAGE-R007.C001-home-default"
+    },
+    {
+      "key": "app.feed",
+      "path": "/feed",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "feed",
+        "screen": "feed"
+      }
+    },
+    {
+      "key": "app.messages",
+      "path": "/messages",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "messaging",
+        "screen": "messaging"
+      }
+    },
+    {
+      "key": "app.planning",
+      "path": "/planning",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.planning.calendar",
+      "path": "/planning/calendar",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/calendar",
+        "screen": "calendar"
+      },
+      "figmaFrame": "PAGE-R011.C001-calendar"
+    },
+    {
+      "key": "app.planning.activities",
+      "path": "/planning/activities",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/activities",
+        "screen": "activities-catalog"
+      },
+      "figmaFrame": "PAGE-R011.C002-activities"
+    },
+    {
+      "key": "app.planning.sessions",
+      "path": "/planning/sessions",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/sessions",
+        "screen": "session-editor"
+      }
+    },
+    {
+      "key": "app.planning.sessions.editor",
+      "path": "/planning/sessions/editor",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/sessions",
+        "screen": "session-editor"
+      }
+    },
+    {
+      "key": "app.planning.library",
+      "path": "/planning/library",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/library",
+        "screen": "library"
+      }
+    },
+    {
+      "key": "app.planning.seasons",
+      "path": "/planning/seasons",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/seasons",
+        "screen": "seasons"
+      },
+      "figmaFrame": "PAGE-R013.C001-seasons"
+    },
+    {
+      "key": "app.planning.performance",
+      "path": "/planning/performance",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "performance",
+        "screen": "performance"
+      }
+    },
+    {
+      "key": "app.planning.myTeam",
+      "path": "/planning/my-team",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/my-team",
+        "screen": "my-team"
+      }
+    },
+    {
+      "key": "app.planning.myCoaches",
+      "path": "/planning/my-coaches",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/my-coaches",
+        "screen": "my-coaches"
+      }
+    },
+    {
+      "key": "app.settings",
+      "path": "/settings",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.settings.profile",
+      "path": "/settings/profile",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "profile"
+      }
+    },
+    {
+      "key": "app.settings.security",
+      "path": "/settings/security",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "security"
+      }
+    },
+    {
+      "key": "app.settings.notifications",
+      "path": "/settings/notifications",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "notifications"
+      }
+    },
+    {
+      "key": "app.settings.integrations",
+      "path": "/settings/integrations",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "integrations"
+      }
+    },
+    {
+      "key": "app.settings.preferences",
+      "path": "/settings/preferences",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "preferences"
+      }
+    },
+    {
+      "key": "app.settings.privacy",
+      "path": "/settings/privacy",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "privacy"
+      }
+    },
+    {
+      "key": "app.settings.subscription",
+      "path": "/settings/subscription",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "subscription"
+      }
+    },
+    {
+      "key": "app.marketplace",
+      "path": "/marketplace",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "marketplace",
+        "screen": "marketplace"
+      }
+    },
+    {
+      "key": "app.publicProfile",
+      "path": "/u",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "public-profile"
+      },
+      "figmaFrame": "PAGE-R021-public-profile"
+    },
+    {
+      "key": "app.monitoring",
+      "path": "/monitoring",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.monitoring.devices",
+      "path": "/monitoring/devices",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "monitoring/devices",
+        "screen": "devices"
+      }
+    },
+    {
+      "key": "app.monitoring.indoor",
+      "path": "/monitoring/indoor",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "monitoring/indoor",
+        "screen": "indoor"
+      }
+    },
+    {
+      "key": "app.monitoring.outdoor",
+      "path": "/monitoring/outdoor",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "monitoring/outdoor",
+        "screen": "outdoor"
+      }
+    },
+    {
+      "key": "app.monitoring.streaming",
+      "path": "/monitoring/streaming",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "monitoring/streaming",
+        "screen": "streaming"
+      }
+    },
+    {
+      "key": "app.monitoring.test",
+      "path": "/monitoring/test",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "monitoring/test",
+        "screen": "test"
+      }
+    },
+    {
+      "key": "app.business",
+      "path": "/business",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.business.dashboard",
+      "path": "/business/dashboard",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/dashboard",
+        "screen": "dashboard"
+      }
+    },
+    {
+      "key": "app.business.clients",
+      "path": "/business/clients",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/clients",
+        "screen": "clients"
+      }
+    },
+    {
+      "key": "app.business.billing",
+      "path": "/business/billing",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/billing",
+        "screen": "billing"
+      }
+    },
+    {
+      "key": "app.business.marketing",
+      "path": "/business/marketing",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/marketing",
+        "screen": "marketing"
+      }
+    },
+    {
+      "key": "app.business.reports",
+      "path": "/business/reports",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/reports",
+        "screen": "reports"
+      }
+    },
+    {
+      "key": "app.business.services",
+      "path": "/business/services",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/services",
+        "screen": "services"
+      }
+    },
+    {
+      "key": "app.socialTraining",
+      "path": "/social-training",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.socialTraining.events",
+      "path": "/social-training/events",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "social-training/events",
+        "screen": "events"
+      }
+    },
+    {
+      "key": "app.socialTraining.gamification",
+      "path": "/social-training/gamification",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "social-training/gamification",
+        "screen": "gamification"
+      }
+    },
+    {
+      "key": "app.socialTraining.groups",
+      "path": "/social-training/groups",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "social-training/groups",
+        "screen": "groups"
+      }
+    },
+    {
+      "key": "app.socialTraining.challenges",
+      "path": "/social-training/challenges",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "social-training/challenges",
+        "screen": "challenges"
+      }
+    },
+    {
+      "key": "app.socialTraining.routes",
+      "path": "/social-training/routes",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "social-training/routes",
+        "screen": "routes"
+      }
+    },
+    {
+      "key": "app.trainLink",
+      "path": "/train-link",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.trainLink.config",
+      "path": "/train-link/config",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/config",
+        "screen": "config"
+      }
+    },
+    {
+      "key": "app.trainLink.contracts",
+      "path": "/train-link/contracts",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/contracts",
+        "screen": "contracts"
+      }
+    },
+    {
+      "key": "app.trainLink.network",
+      "path": "/train-link/network",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/network",
+        "screen": "network"
+      }
+    },
+    {
+      "key": "app.trainLink.payments",
+      "path": "/train-link/payments",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/payments",
+        "screen": "payments"
+      }
+    },
+    {
+      "key": "app.trainLink.proposals",
+      "path": "/train-link/proposals",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/proposals",
+        "screen": "proposals"
+      }
+    },
+    {
+      "key": "app.trainLink.reviews",
+      "path": "/train-link/reviews",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/reviews",
+        "screen": "reviews"
+      }
+    },
+    {
+      "key": "landing.home",
+      "path": "/",
+      "kind": "marketing",
+      "figmaFrame": "PAGE-R001.C001-home-default"
+    },
+    {
+      "key": "landing.pricing",
+      "path": "/pricing",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.features",
+      "path": "/features",
+      "kind": "marketing",
+      "figmaFrame": "PAGE-R001.C003-features-default"
+    },
+    {
+      "key": "landing.faq",
+      "path": "/faq",
+      "kind": "marketing",
+      "figmaFrame": "PAGE-R001.C004-faq-default"
+    },
+    {
+      "key": "landing.company",
+      "path": "/company",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.contact",
+      "path": "/contact",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.support",
+      "path": "/support",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.blog",
+      "path": "/blog",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.cases",
+      "path": "/cases",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.press",
+      "path": "/press",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.careers",
+      "path": "/careers",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.siku",
+      "path": "/siku",
+      "kind": "marketing",
+      "slice": {
+        "feature": "siku",
+        "screen": "siku"
+      }
+    },
+    {
+      "key": "landing.legal",
+      "path": "/legal",
+      "kind": "legal"
+    },
+    {
+      "key": "landing.legal.terms",
+      "path": "/legal/terms",
+      "kind": "legal"
+    },
+    {
+      "key": "landing.legal.privacy",
+      "path": "/legal/privacy",
+      "kind": "legal"
+    },
+    {
+      "key": "landing.legal.cookies",
+      "path": "/legal/cookies",
+      "kind": "legal"
+    },
+    {
+      "key": "landing.legal.notice",
+      "path": "/legal/notice",
+      "kind": "legal"
+    },
+    {
+      "key": "onboarding.welcome",
+      "path": "/onboarding/welcome",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-bienvenida"
+      }
+    },
+    {
+      "key": "onboarding.sports",
+      "path": "/onboarding/sports",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-deportes"
+      }
+    },
+    {
+      "key": "onboarding.level",
+      "path": "/onboarding/level",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-nivel"
+      }
+    },
+    {
+      "key": "onboarding.goals",
+      "path": "/onboarding/goals",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-objetivos"
+      }
+    },
+    {
+      "key": "onboarding.profile",
+      "path": "/onboarding/profile",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-perfil"
+      }
+    },
+    {
+      "key": "onboarding.preferences",
+      "path": "/onboarding/preferences",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-preferencias"
+      }
+    },
+    {
+      "key": "onboarding.pro",
+      "path": "/onboarding/pro",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "pro-welcome"
+      },
+      "figmaFrame": "PAGE-R005.C001-onboarding-pro-welcome"
+    },
+    {
+      "key": "onboarding.business",
+      "path": "/onboarding/business",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "org-tipo"
+      },
+      "figmaFrame": "PAGE-R006.C001-onboarding-org-tipo"
+    }
+  ],
   "backendConsumers": [
     {
       "key": "auth.signUp.verify",
@@ -111,6 +803,7 @@
     "support": "mailto:soporte@trainingview.es",
     "github": "https://github.com/TrainingView",
     "twitter": "https://twitter.com/trainingview",
-    "linkedin": "https://www.linkedin.com/company/trainingview"
+    "linkedin": "https://www.linkedin.com/company/trainingview",
+    "aieVerdejo": "https://www.aieverdejoperez.com"
   }
 }

@@ -69,6 +69,8 @@ export interface SectionHeaderProps {
   subtitle?: ReactNode;
   align?: 'center' | 'left';
   className?: string;
+  /** Override del H2 (p.ej. la CTA final usa 44px en vez del 38px por defecto). */
+  titleClassName?: string;
 }
 
 /**
@@ -81,6 +83,7 @@ export function SectionHeader({
   subtitle,
   align = 'center',
   className,
+  titleClassName,
 }: SectionHeaderProps) {
   return (
     <header
@@ -91,7 +94,12 @@ export function SectionHeader({
       )}
     >
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-      <h2 className="font-[family-name:var(--font-display)] text-[38px] font-extrabold leading-tight tracking-[-0.76px] text-[color:var(--color-text-strong)]">
+      <h2
+        className={cn(
+          'font-[family-name:var(--font-display)] text-[38px] font-extrabold leading-tight tracking-[-0.76px] text-[color:var(--color-text-strong)]',
+          titleClassName,
+        )}
+      >
         {title}
       </h2>
       {subtitle ? (

@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+// view-scope guard — frena que el trabajo de DISEÑO / RE-EXPORT (rol de diseño,
+// p.ej. ramas `design/*`, `view/*`, `laurent`) toque ficheros fuera de la capa de
+// views. Hace cumplir la regla CLAUDE.md §6.3: el re-export de diseño edita SOLO
+// los `*-view.tsx` (+ su `-view-props.ts`, su test y docs). Contratos, mocks MSW,
+// lib/data, i18n, design-system, rutas, containers/queries/stores = los gestiona
+// Carles; tocarlos en una rama de diseño rompe el split-on-export.
+//
+// Uso:
+//   VIEW_SCOPE_BASE=origin/beta node scripts/audit-view-scope.mjs        (vs beta)
+//   VIEW_SCOPE_BASE=origin/beta VIEW_SCOPE_HEAD=origin/laurent node ...   (auditar otra rama)
+// Exit 0 = limpio · 1 = hay ficheros fuera de scope · 2 = error de diff.
+
+import { execSync } from 'node:child_process';
+
+const base = process.env.VIEW_SCOPE_BASE || 'origin/beta';
+const head = process.env.VIEW_SCOPE_HEAD || 'HEAD';
+
+// Ficheros que el rol de diseño SÍ puede tocar.
+const ALLOW = [/-view\.tsx$/, /-view-props\.ts$/, /-view\.test\.tsx$/, /\.md$/];
+
+let changed;
+try {
+  const out = execSync(`git diff --name-only ${base}...${head}`, { encoding: 'utf8' });
+  changed = out
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean);
+} catch (e) {
+  console.error(`view-scope: no se pudo calcular el diff ${base}...${head} — ${e.message}`);
+  process.exit(2);
+}
+
+const violations = changed.filter((f) => !ALLOW.some((re) => re.test(f)));
+
+if (violations.length === 0) {
+  console.log(
+    `✓ view-scope: ${changed.length} fichero(s) cambiado(s), todos dentro de la capa de views.`,
+  );
+  process.exit(0);
+}
+
+console.error(
+  '✗ view-scope: esta rama de diseño/re-export toca ficheros FUERA de los *-view.tsx:\n',
+);
+for (const f of violations) console.error(`  ✗ ${f}`);
+console.error(
+  `\n${violations.length} fichero(s) fuera de scope (de ${changed.length} cambiados).` +
+    '\nRegla CLAUDE.md §6.3: el trabajo de diseño/re-export edita SOLO *-view.tsx (+ -view-props.ts, su test, .md).' +
+    '\nContratos (api/), mocks MSW, lib/data, lib/i18n, shared/ (design-system), lib/routes,' +
+    '\ncontainers/queries/stores = los gestiona Carles. Si el cambio es legítimo, que lo haga/revise él;' +
+    '\nsi no, quita esos ficheros de la rama de diseño.',
+);
+process.exit(1);

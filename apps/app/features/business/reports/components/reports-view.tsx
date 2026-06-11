@@ -1,4 +1,4 @@
-// figma-frame: R034
+// figma-frame: /business/reports
 // reports-view.tsx — visual PURO de business/reports. Recibe ReportsViewProps;
 // NO importa api/ (B8, solo type-only del contrato). v0 estructura-antes-de-mockup:
 // el rol de diseño (Laurent) refina contra el contrato estable.

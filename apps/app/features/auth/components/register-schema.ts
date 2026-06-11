@@ -1,21 +1,18 @@
-// Schema cliente del form /register step1.
+// Schema cliente del form /sign-up Paso 1 (R002.C006 · "Crea tu cuenta").
+//
+// Wizard por fases (2026-06-10): el Paso 1 solo recoge identidad básica
+// (nombre completo + email + contraseña). La elección de perfil
+// (Deportista/Profesional/Empresa) se traslada al Paso 2 ("¿Cuál es tu
+// enfoque?"). Los T&C pasan a aceptación implícita (nota bajo el botón).
+//
 // Backend valida adicionalmente con zxcvbn ≥60 + email único en RegisterRequest.
 
 import { z } from 'zod';
 
-export const RegisterFormSchema = z
-  .object({
-    username: z.string().trim().min(3).max(40),
-    email: z.string().email(),
-    password: z.string().min(8).max(128),
-    password_confirm: z.string().min(8).max(128),
-    accepted_terms: z.boolean().refine((v) => v === true, { message: 'required' }),
-    accepted_privacy: z.boolean().refine((v) => v === true, { message: 'required' }),
-    marketing_opt_in: z.boolean().default(false),
-  })
-  .refine((d) => d.password === d.password_confirm, {
-    message: 'mismatch',
-    path: ['password_confirm'],
-  });
+export const RegisterFormSchema = z.object({
+  full_name: z.string().trim().min(2).max(80),
+  email: z.string().email(),
+  password: z.string().min(8).max(128),
+});
 
 export type RegisterFormValues = z.infer<typeof RegisterFormSchema>;

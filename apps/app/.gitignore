@@ -1,3 +1,4 @@
 
 # Security audit reports (generados, no versionar)
 security-reports/
+lib/i18n/.generated/

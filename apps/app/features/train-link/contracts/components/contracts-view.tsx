@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R038
+// figma-frame: /train-link/contracts
 // contracts-view.tsx — visual PURO de train-link/contracts (acuerdos coach↔atleta).
 // Display-only. Recibe ContractsViewProps; NO importa api/ (B8). v0
 // estructura-antes-de-mockup.

@@ -1,2 +1,10 @@
 @import "tailwindcss";
 @import "./theme.css";
+
+/*
+ * Los scripts de build (audits, codemods) no contienen UI: solo Node + regex.
+ * Sus comentarios incluyen ejemplos como `rounded-[var(...)]` que Tailwind 4
+ * detectaría como candidatos a utilidad y emitiría CSS inválido
+ * (`border-radius: var(...)`), rompiendo el dev server. Se excluyen del scan.
+ */
+@source not "../scripts";

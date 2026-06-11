@@ -10,7 +10,7 @@ import { ROUTES } from '@/lib/routes/gen';
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useAuthStore } from '@/lib/auth/store';
 import { useTrack } from '@/shared/analytics';
@@ -43,6 +43,25 @@ export function TwoFaContainer() {
   const [code, setCode] = useState('');
   const [errorState, setErrorState] = useState<ErrorState | undefined>();
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
+  // Validez del código TOTP (30s típico). Countdown decorativo "Código válido MM:SS".
+  const [secondsLeft, setSecondsLeft] = useState(30);
+
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const id = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [secondsLeft]);
+
+  // Pegar código desde el portapapeles → rellena el OTP (solo dígitos, máx 6).
+  async function handlePaste() {
+    try {
+      const text = await navigator.clipboard.readText();
+      const digits = text.replace(/\D/g, '').slice(0, 6);
+      if (digits) setCode(digits);
+    } catch {
+      // Sin permiso de portapapeles: no-op silencioso (no es un error de usuario).
+    }
+  }
 
   const mutation = useTwoFaVerifyMutation({
     onSuccess: (response) => {
@@ -76,9 +95,11 @@ export function TwoFaContainer() {
       errorBody={errorState?.body}
       attemptsLeft={attemptsLeft}
       loading={mutation.isPending}
+      secondsLeft={secondsLeft}
       onCodeChange={setCode}
       onSubmit={() => submit(code)}
       onComplete={submit}
+      onPaste={handlePaste}
     />
   );
 }

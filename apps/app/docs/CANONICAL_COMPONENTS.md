@@ -19,7 +19,7 @@
 | Elemento de UI | Componente canónico | Import | Regla de uso |
 |---|---|---|---|
 | **Logo** | `BrandLogo` | `@/shared/ui` | SIEMPRE dentro de `<Link href={ROUTES.app.home()` (o `landing.home()`)}>` → **clic va a inicio**. Mismo componente en TODAS las superficies. *(legacy `@/components/ui/logo` en consolidación → ver abajo.)* |
-| **Shell de pantalla de auth** (login, sign-up, recovery, magic-link, 2FA, SSO) | `AuthSplitShell` | `@/features/auth` | Split 50/50 + topbar (logo+locale) + brand panel. Toda pantalla de auth lo envuelve; NO montar un split propio. |
+| **Shell de pantalla de auth** (login, sign-up, recovery, magic-link, 2FA, SSO) | `AuthSplitShell` | `@/features/auth` | Split 50/50 + topbar (logo+locale) + brand panel. Toda pantalla de auth lo envuelve; NO montar un split propio. **Móvil (`<lg`) = solo el LOGO**: el panel de marca (eyebrow/`Pill` + titular hero + `AccentLine` + lead) va en un bloque `hidden lg:flex`; el logo (`BrandLockup`/`BrandBadge`) va suelto y SIEMPRE visible. Los exports de Figma traen el hero completo → re-aplicar SIEMPRE el `hidden lg:flex` (exemplar: `login-view.tsx`). |
 | **Shell del área app** (sidebar + header) | `AppShell` | `@/components/nav/app-shell` | Rutas protegidas `(app)`. |
 | **Shell del wizard onboarding** | `WizardShell` | `@/features/onboarding` | Pasos del onboarding. |
 | **Selector de idioma** | `LocaleSwitcher` | `@/shared/i18n` | Cross-feature; no recrear. |

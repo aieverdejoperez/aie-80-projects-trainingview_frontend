@@ -1,36 +1,45 @@
-// API contract — GET /api/v1/activities/calendar?fromUtc=...&toUtc=...
+// API contract — GET /api/v1/activities/calendar?calendarId=...&fromUtc=...&toUtc=...
 //
-// Vista de calendario: cabeceras de eventos (entrenos / actividades) del usuario en un
-// rango UTC. El backend YA expone este endpoint:
-//   backend/src/Apps/AppApi/Endpoints/TrainingSession/ActivityEndpoints.cs
-//     activities.MapGet("/calendar", ... GetCalendarView ...)  [RequireAuthorization]
-//   → IReadOnlyList<CalendarEventHeader> (SharedKernel.Calendar.CalendarEventHeader)
+// Vista de calendario ENRIQUECIDA (Necesidad TV-707, visión CEO Martí): cabeceras de
+// eventos (entrenos / actividades) del usuario, scopeadas por `calendarId`, en un rango
+// UTC. Esta es la FUENTE DE VERDAD para que el backend implemente el DTO enriquecido 1:1.
 //
-// ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3).
-//
-// ── Verdad del backend (read-only review) ──────────────────────────────────
-//   CalendarEventHeader (src/Shared/Kernel/Calendar/CalendarEventHeader.cs):
-//     Guid EventId, string SourceModule, string EventType, Guid UserId, string Title,
-//     DateTimeOffset StartAtUtc, DateTimeOffset EndAtUtc, string? Subtitle = null.
-//   → 8 campos. `Subtitle` es el ÚNICO opcional en valor (nullable C#). El host
-//     serializa camelCase y devuelve un ARRAY directo (no envuelto en objeto).
+// ── Estado backend ──────────────────────────────────────────────────────────
+//   El backend HOY expone una versión LEAN de este endpoint:
+//     backend/src/Apps/AppApi/Endpoints/TrainingSession/ActivityEndpoints.cs
+//       activities.MapGet("/calendar", ... GetCalendarView ...)  [RequireAuthorization]
+//     → IReadOnlyList<CalendarEventHeader> (8 campos: eventId, sourceModule, eventType,
+//       userId, title, startAtUtc, endAtUtc, subtitle).
+//   Este contrato ENRIQUECE ese DTO con los campos que pide Martí (calendarId, block,
+//   load, durationMin, position). El backend debe ampliar CalendarEventHeader (o exponer
+//   un DTO de vista) para servir estos campos. Hasta entonces lo resuelve MSW (fixture).
 //
 // ── Findings FE↔BE ──────────────────────────────────────────────────────────
-//   F1 · `subtitle` se modela `.nullable()` (NO `.optional()`): el record .NET
-//        serializa SIEMPRE la propiedad (como null cuando no hay valor), nunca la
-//        omite. Quitar `.optional()` alinea el contrato a la verdad del wire.
-//   F2 · El render rico del calendario (type/status/source/duración) lo aporta el
-//        store local (lib/data/calendar-store); el contrato es solo cabecera lean.
-//        El swap store→contrato requiere ENRIQUECER este DTO en backend. No se falsea.
+//   F1 · `subtitle` se modela `.nullable()` (NO `.optional()`): el record .NET serializa
+//        SIEMPRE la propiedad (null cuando no hay valor), nunca la omite.
+//   F2 · Campos enriquecidos (calendarId/block/load/durationMin/position) son
+//        FRONTEND-FIRST: el backend AÚN no los expone. El mock/fixture ES la spec; el
+//        backend debe añadirlos al DTO de calendario sin cambiar la forma (camelCase).
+//   F3 · `position` ordena el evento dentro del día/lane (render determinista). `block`
+//        agrupa visualmente las 3 áreas de vida del atleta (deportiva/profesional/
+//        alimentación). `load` (carga) y `durationMin` alimentan el panel de resumen.
+//
+// ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3).
 //
 // Estado: contrato + mock listos (spec ejecutable).
 
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
+/** Bloque/área de vida del atleta al que pertenece el evento (visión Martí). */
+export const CalendarBlockSchema = z.enum(['deportiva', 'profesional', 'alimentacion']);
+export type CalendarBlock = z.infer<typeof CalendarBlockSchema>;
+
 export const CalendarEventHeaderSchema = z
   .object({
     eventId: z.string().uuid(),
+    /** Calendario al que pertenece el evento (multi-calendario, sin máximo). */
+    calendarId: z.string().uuid(),
     /** Módulo origen del evento (p.ej. "TrainingSession"). */
     sourceModule: z.string().min(1),
     /** Tipo de evento (p.ej. "ActivityScheduled"). */
@@ -41,6 +50,14 @@ export const CalendarEventHeaderSchema = z
     endAtUtc: z.string().datetime({ offset: true }),
     /** `string? = null` en el record .NET → serializado siempre, nullable, no omitido. */
     subtitle: z.string().nullable(),
+    /** Bloque/área (deportiva | profesional | alimentacion) — agrupación visual. */
+    block: CalendarBlockSchema,
+    /** Carga del evento (TSS-like). Alimenta el resumen (totalLoad). */
+    load: z.number().nonnegative(),
+    /** Duración del evento en minutos. Alimenta el resumen (totalTimeMin). */
+    durationMin: z.number().int().nonnegative(),
+    /** Orden del evento dentro del día/lane (render determinista). */
+    position: z.number().int().nonnegative(),
   })
   .strict();
 export type CalendarEventHeader = z.infer<typeof CalendarEventHeaderSchema>;
@@ -50,6 +67,8 @@ export const CalendarViewResponseSchema = z.array(CalendarEventHeaderSchema);
 export type CalendarViewResponse = z.infer<typeof CalendarViewResponseSchema>;
 
 export interface CalendarViewRequest {
+  /** Calendario a visualizar (scope multi-calendario). */
+  calendarId: string;
   /** Inicio del rango, ISO 8601 en UTC (offset Z). */
   fromUtc: string;
   /** Fin del rango, ISO 8601 en UTC (offset Z). */
@@ -59,7 +78,11 @@ export interface CalendarViewRequest {
 export async function getCalendarView(params: CalendarViewRequest): Promise<CalendarViewResponse> {
   const response = await apiClient
     .get('activities/calendar', {
-      searchParams: { fromUtc: params.fromUtc, toUtc: params.toUtc },
+      searchParams: {
+        calendarId: params.calendarId,
+        fromUtc: params.fromUtc,
+        toUtc: params.toUtc,
+      },
     })
     .json();
   return CalendarViewResponseSchema.parse(response);

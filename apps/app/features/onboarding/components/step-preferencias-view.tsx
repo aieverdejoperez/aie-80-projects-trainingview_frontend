@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: R004.C050
+// figma-frame: /onboarding/preferences
 
 // StepPreferenciasView — presentación pura del Step 6 (Preferencias, FINAL).
 //

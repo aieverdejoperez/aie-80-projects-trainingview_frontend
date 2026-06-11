@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R024
+// figma-frame: /social-training/challenges
 // challenges-view.tsx — visual PURO de social-training/challenges. Recibe
 // ChallengesViewProps; NO importa runtime de api/ (B8). v0 estructura-antes-de-mockup:
 // Laurent refina contra el contrato. Tipos del contrato permitidos vía `import type`.
