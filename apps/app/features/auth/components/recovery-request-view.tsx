@@ -13,7 +13,6 @@ import { ROUTES } from '@/lib/routes/gen';
 import { RECOVERY_DICTIONARIES } from '@/lib/i18n/dictionaries/recovery';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
-import { ArrowLeft } from 'lucide-react';
 
 import { Alert, Button, Icon, Input, Label, Text } from '@/shared/ui';
 
@@ -88,17 +87,8 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div className="flex w-full flex-1 flex-col justify-center lg:max-w-[var(--space-form-column-width)]">
-          {/* ← Volver al login (arriba, como el frame). */}
-          <Link
-            href={ROUTES.auth.login()}
-            className="mb-[var(--space-form-stack)] inline-flex w-fit items-center gap-[var(--space-progress-hint)] font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)]"
-          >
-            <ArrowLeft
-              className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"
-              aria-hidden="true"
-            />
-            {t.request.back_to_login}
-          </Link>
+          {/* Back-to-login único: el enlace de pie (sin flecha). El link-flecha
+              superior se retiró por redundante (estaba pegado al título). */}
           <div
             className="flex w-full flex-col gap-[var(--space-form-stack)]"
             data-component-id="CMP-R003.C001-AUTH-RecoveryRequestCard"
