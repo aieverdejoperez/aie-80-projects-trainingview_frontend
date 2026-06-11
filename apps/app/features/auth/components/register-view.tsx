@@ -211,11 +211,11 @@ export function RegisterView(props: RegisterViewProps) {
 
       {/* FORM derecho — Paso 1 del wizard. */}
       <section
-        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-mobile-y)] lg:h-screen lg:items-center lg:overflow-y-auto lg:bg-[var(--color-surface)] lg:px-[var(--space-hero-right)] lg:py-8"
+        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-mobile-y)] lg:h-screen lg:items-start lg:overflow-y-auto lg:bg-[var(--color-surface)] lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:my-auto lg:max-w-[var(--space-form-column-width)] lg:gap-2.5"
+          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)] lg:gap-2.5"
           data-component-id="CMP-R002.C006-AUTH-RegisterCard"
         >
           {/* PROGRESS HEADER — 2 barras + "PASO 1 DE 2". */}
