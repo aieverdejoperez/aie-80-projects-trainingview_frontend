@@ -44,7 +44,7 @@ export function LoginContainer() {
   const params = useSearchParams();
   const queryClient = useQueryClient();
   const track = useTrack();
-  const t = useDict(AUTH_DICTIONARIES);
+  const t = useDict(AUTH_DICTIONARIES, 'auth');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

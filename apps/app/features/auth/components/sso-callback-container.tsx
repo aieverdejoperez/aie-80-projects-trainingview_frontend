@@ -46,7 +46,7 @@ const MIN_VERIFY_DELAY_MS = 1100;
 export function SsoCallbackContainer() {
   const router = useLocalizedRouter();
   const searchParams = useSearchParams();
-  const t = useDict(AUTH_DICTIONARIES);
+  const t = useDict(AUTH_DICTIONARIES, 'auth');
   const login = useAuthStore((s) => s.login);
 
   const provider = (searchParams.get('provider') as AuthSsoProvider | null) ?? null;
