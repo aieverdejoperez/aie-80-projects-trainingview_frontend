@@ -8,9 +8,10 @@ import {
   postBroadcastSend,
 } from '@/features/admin/api/contracts/comm-billing.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@shared/utils/cn';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C12-notifications — Catálogo events + templates editables + broadcast con doble aprobación.
 
@@ -40,23 +41,22 @@ export default function AdminNotificationsPage() {
     body: string;
   } | null>(null);
 
-  async function reload() {
+  const reload = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetchNotificationsAdmin();
       setData(res);
       if (!selectedEventCode && res.eventTypes.length > 0) {
-        setSelectedEventCode(res.eventTypes[0]!.eventCode);
+        setSelectedEventCode(res.eventTypes[0]?.eventCode ?? null);
       }
     } finally {
       setLoading(false);
     }
-  }
+  }, [selectedEventCode]);
 
   useEffect(() => {
     void reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reload]);
 
   const selectedEvent = useMemo(
     () => data?.eventTypes.find((e) => e.eventCode === selectedEventCode) ?? null,
@@ -106,6 +106,27 @@ export default function AdminNotificationsPage() {
   return (
     <>
       <div className="flex flex-col gap-4">
+        <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
+            <div>
+              <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                Acceso al editor real
+              </h2>
+              <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+                Esta vista mantiene el mock histórico. El editor real de emailValidation vive aparte
+                y usa el backend de plantillas.
+              </p>
+            </div>
+            <a
+              href={ADMIN_ROUTES.notificationsEmailValidation()}
+              className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-primary-deep)]"
+              style={{ color: 'rgb(255 255 255)' }}
+            >
+              Abrir email validation
+            </a>
+          </div>
+        </div>
+
         {/* Métricas 24h */}
         <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C12-Metrics">
           <Metric label="Enviadas 24h" value={data.metrics24h.sent.toLocaleString('es-ES')} />
@@ -273,10 +294,14 @@ export default function AdminNotificationsPage() {
                     >
                       {selectedTemplate.subject !== null && (
                         <div className="flex flex-col gap-1">
-                          <label className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                          <label
+                            htmlFor="notifications-template-subject"
+                            className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+                          >
                             Subject
                           </label>
                           <input
+                            id="notifications-template-subject"
                             type="text"
                             value={editing?.subject ?? selectedTemplate.subject ?? ''}
                             onChange={(e) =>
@@ -291,10 +316,14 @@ export default function AdminNotificationsPage() {
                         </div>
                       )}
                       <div className="flex flex-col gap-1">
-                        <label className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                        <label
+                          htmlFor="notifications-template-body"
+                          className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+                        >
                           Body
                         </label>
                         <textarea
+                          id="notifications-template-body"
                           value={editing?.body ?? selectedTemplate.body}
                           onChange={(e) =>
                             setEditing({
