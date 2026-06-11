@@ -57,20 +57,24 @@ export function AuthIconHero({
         <BrandLockup />
       </Link>
 
-      {/* Contenido central — badge + titular, centrado vertical y horizontalmente. */}
-      <div className="flex flex-1 flex-col items-center justify-center">
-        <span
-          className="mb-10 flex size-32 items-center justify-center rounded-[24px] bg-[var(--color-surface-muted)]"
-          aria-hidden="true"
-        >
-          {badge ?? (
-            <BadgeIcon className="size-12 text-[var(--color-text-strong)]" strokeWidth={2} />
-          )}
-        </span>
-        <p className="max-w-[448px] text-center font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-          <span className="block text-[color:var(--color-primary)]">{headlineA}</span>
-          <span className="block">{headlineB}</span>
-        </p>
+      {/* Contenido central — el TITULAR se centra en el panel completo (a la misma
+          altura que la pill-family: login/sign-up/register-sso). El badge se posiciona
+          ABSOLUTO encima del titular, fuera del flujo, para no empujarlo hacia abajo. */}
+      <div className="flex flex-1 items-center justify-center">
+        <div className="relative flex flex-col items-center">
+          <span
+            className="absolute bottom-full left-1/2 mb-10 flex size-32 -translate-x-1/2 items-center justify-center rounded-[24px] bg-[var(--color-surface-muted)]"
+            aria-hidden="true"
+          >
+            {badge ?? (
+              <BadgeIcon className="size-12 text-[var(--color-text-strong)]" strokeWidth={2} />
+            )}
+          </span>
+          <p className="max-w-[448px] text-center font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
+            <span className="block text-[color:var(--color-primary)]">{headlineA}</span>
+            <span className="block">{headlineB}</span>
+          </p>
+        </div>
       </div>
 
       {/* Caption inferior con rayo. */}
