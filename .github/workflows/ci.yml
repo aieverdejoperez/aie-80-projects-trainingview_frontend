@@ -46,6 +46,9 @@ jobs:
       - name: Route-slice audit (cada ruta = view+container+props · figma-frame=ruta)
         run: npm run route-slice:audit:strict
 
+      - name: View-authoring audit (cero copy/rutas hardcodeadas en views)
+        run: npm run view-authoring:audit
+
       - name: Sitemap audit (orphan/stale public routes · TV-564)
         run: npm run sitemap:audit
 
