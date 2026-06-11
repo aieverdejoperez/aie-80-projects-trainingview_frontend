@@ -1,4 +1,5 @@
 'use client';
+// figma-frame: /auth/login/sso
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Rehecho como split-hero fiel a Figma
@@ -27,43 +28,16 @@ import { cn } from '@/shared/utils/cn';
 
 import { buttonPrimaryClassName, buttonSecondaryClassName } from './auth-styles';
 import { ProviderGlyph } from './provider-glyph';
+import type { SsoCallbackViewProps, SsoErrorVariant } from './sso-callback-view-props';
 
-export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
-
-export interface SsoCallbackProviderProfile {
-  provider: SsoProvider;
-  email: string;
-}
-
-export type SsoErrorVariant = 'cancelled' | 'denied' | 'generic';
-
-export type SsoCallbackPhase =
-  | { kind: 'verifying' }
-  | { kind: 'logged_in_redirect' }
-  | { kind: 'no_account'; profile: SsoCallbackProviderProfile; registerHref: string }
-  | {
-      kind: 'email_conflict';
-      profile: SsoCallbackProviderProfile;
-      linking: boolean;
-      onLink: () => void;
-    }
-  | { kind: 'linked_success' }
-  | { kind: 'error'; variant: SsoErrorVariant; reasonText: string; onRetry?: () => void };
-
-export interface SsoCallbackTexts {
-  verifyingTitle: string;
-  verifyingSubtitle: string;
-  verifyingStatus: string;
-  noAccountTitle: string;
-  noAccountBody: string;
-  noAccountEmailLabel: string;
-  noAccountCreateCta: string;
-  noAccountBack: string;
-  errorTitle: string;
-  backToLogin: string;
-  footerSecurity: string;
-  footerLinks: string;
-}
+export type {
+  SsoProvider,
+  SsoCallbackProviderProfile,
+  SsoErrorVariant,
+  SsoCallbackPhase,
+  SsoCallbackTexts,
+  SsoCallbackViewProps,
+} from './sso-callback-view-props';
 
 const displayHeroClassName =
   'font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]';
@@ -293,12 +267,6 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
       </Link>
     </SsoStateScreen>
   );
-}
-
-export interface SsoCallbackViewProps {
-  phase: SsoCallbackPhase;
-  providerName: string;
-  texts: SsoCallbackTexts;
 }
 
 const ERROR_COPY: Record<

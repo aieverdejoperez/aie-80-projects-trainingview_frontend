@@ -1,4 +1,5 @@
 'use client';
+// figma-frame: /planning/seasons
 
 // seasons-view.tsx — visual PURO de la pantalla seasons (temporadas / planning board).
 //
@@ -9,8 +10,7 @@
 // Nota: los sub-componentes (SeasonRoadmap, PlanningEditor, PlanningChartFrame) y el
 // stack reordenable leen el store/localStorage internamente — su conversión a props es la
 // siguiente capa del split (este view ya está limpio; sus hijos aún no). El archivo del
-// view cumple B8. El legacy NO llevaba `data-figma-frame`, así que NO hay marcador
-// `// figma-frame:` aquí (se conserva el `data-page-id`).
+// view cumple B8. Se conserva el `data-page-id` legacy junto al marcador `// figma-frame:`.
 
 import { PlanningChartFrame } from '@/components/planning/planning-chart-frame';
 import { PlanningEditor } from '@/components/planning/planning-editor';

@@ -1,4 +1,5 @@
 'use client';
+// figma-frame: /auth/sign-up
 
 import { ROUTES } from '@/lib/routes/gen';
 // WIZARD POR FASES — Paso 1 "Crea tu cuenta" (R002.C006). Fiel a Figma 16023:17904.
@@ -18,7 +19,6 @@ import { Link } from '@/lib/i18n/link';
 import { Camera, Eye, EyeOff, Zap } from 'lucide-react';
 import Image from 'next/image';
 import { useId, useMemo, useRef, useState } from 'react';
-import type { UseFormReturn } from 'react-hook-form';
 
 import {
   AccentLine,
@@ -42,11 +42,13 @@ import {
   labelUppercaseClassName,
   socialButtonClassName,
 } from './auth-styles';
-import type { RegisterFormValues } from './register-schema';
+import type { RegisterViewProps } from './register-view-props';
 
-export type RegisterFormApi = UseFormReturn<RegisterFormValues>;
-
-export type RegisterErrorKind = 'email_exists' | 'generic' | null;
+export type {
+  RegisterViewProps,
+  RegisterFormApi,
+  RegisterErrorKind,
+} from './register-view-props';
 
 const SSO_PROVIDERS: ReadonlyArray<{ value: AuthSsoProvider; label: string }> = [
   { value: 'google', label: 'Regístrate con Google' },
@@ -60,16 +62,6 @@ const inlineErrorClassName =
 
 const inlineHintClassName =
   'font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]';
-
-export interface RegisterViewProps {
-  formApi: RegisterFormApi;
-  ssoLoading: AuthSsoProvider | null;
-  submitting: boolean;
-  errorKind: RegisterErrorKind;
-  errorMessage?: string;
-  onSsoClick: (provider: AuthSsoProvider) => void;
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
-}
 
 /** Fuerza de la contraseña en 3 niveles (0..3) — fiel al meter de 3 barras del frame. */
 function passwordStrength(password: string): number {

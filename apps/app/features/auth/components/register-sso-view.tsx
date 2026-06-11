@@ -1,4 +1,5 @@
 'use client';
+// figma-frame: /auth/sign-up/sso
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
@@ -12,75 +13,20 @@ import { ROUTES } from '@/lib/routes/gen';
 
 import { Link } from '@/lib/i18n/link';
 import { CheckCircle2, Loader2, ShieldAlert, User } from 'lucide-react';
-import type { UseFormReturn } from 'react-hook-form';
 
 import { AccentLine, Alert, BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
 
-import type { AuthSsoCallbackResponse, AuthSsoProvider } from '../api/contracts';
+import type { AuthSsoProvider } from '../api/contracts';
+import type { RegisterSsoViewProps } from './register-sso-view-props';
 import { SsoAppleRelayView } from './sso-apple-relay-view';
 
-type CallbackNeedsCompletion = Extract<AuthSsoCallbackResponse, { status: 'needs_completion' }>;
-
-export type RegisterSsoFormValues = {
-  full_name: string;
-  username: string;
-};
-
-export type RegisterSsoFormApi = UseFormReturn<RegisterSsoFormValues>;
-
-export type RegisterSsoPhase =
-  | { kind: 'verifying' }
-  // Apple private relay (Figma 9402:124) — paso previo al form, solo para Apple.
-  | { kind: 'apple_relay'; relayEmail: string }
-  | { kind: 'completing'; data: CallbackNeedsCompletion }
-  | { kind: 'logged_in_redirect' }
-  | { kind: 'error'; reasonText: string };
-
-export interface RegisterSsoTexts {
-  heroNavAria: string;
-  heroPill: string;
-  heroHeadlineA: string;
-  heroHeadlineB: string;
-  heroSubhead: string;
-  verifyingTitle: string;
-  verifyingSubtitle: string;
-  completingTitle: string;
-  completingSubtitle: string;
-  // Progreso "Paso 1 de 2" (ya interpolado por el container).
-  stepLabel: string;
-  providerChipLabel: string;
-  nameLabel: string;
-  namePlaceholder: string;
-  nameInvalid: string;
-  namePrefilledHint: string;
-  usernameLabel: string;
-  usernamePlaceholder: string;
-  usernameInvalid: string;
-  errorGenericTitle: string;
-  errorTitle: string;
-  backToRegister: string;
-  next: string;
-  // Nota T&C implícita bajo el botón.
-  tcLead: string;
-  tcTermsLink: string;
-  tcAnd: string;
-  tcPrivacyLink: string;
-}
-
-export interface RegisterSsoViewProps {
-  phase: RegisterSsoPhase;
-  provider: AuthSsoProvider | null;
-  formApi: RegisterSsoFormApi;
-  submitting: boolean;
-  submitError: string | null;
-  texts: RegisterSsoTexts;
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
-  // Apple private relay (fase apple_relay) — toggle + continuar.
-  relayHideEmail: boolean;
-  relaySubmitting: boolean;
-  onRelayToggle: (next: boolean) => void;
-  onRelayContinue: () => void;
-}
+export type {
+  RegisterSsoViewProps,
+  RegisterSsoTexts,
+  RegisterSsoPhase,
+  RegisterSsoFormValues,
+  RegisterSsoFormApi,
+} from './register-sso-view-props';
 
 const inputClassName = [
   'h-[var(--size-input-height)]',

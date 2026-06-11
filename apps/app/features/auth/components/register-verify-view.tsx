@@ -1,4 +1,5 @@
 'use client';
+// figma-frame: /auth/sign-up/verify
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
@@ -17,35 +18,9 @@ import { Mail } from 'lucide-react';
 
 import { AccentLine, Alert, BrandLockup, Button, OtpInput, Pill, Text } from '@/shared/ui';
 
-export interface RegisterVerifyViewProps {
-  email: string;
-  code: string;
-  errorMessage?: string;
-  successMessage?: string;
-  resendError?: string;
-  hintCode?: string;
-  cooldownSeconds: number;
-  submitting: boolean;
-  resending: boolean;
-  texts: RegisterVerifyTexts;
-  onCodeChange: (value: string) => void;
-  onSubmit: () => void;
-  onResend: () => void;
-  onChangeEmail: () => void;
-}
+import type { RegisterVerifyViewProps } from './register-verify-view-props';
 
-export interface RegisterVerifyTexts {
-  title: string;
-  subtitleA: string;
-  subtitleB: string;
-  submit: string;
-  submitLoading: string;
-  resend: string;
-  resendCooldown: (seconds: number) => string;
-  changeEmail: string;
-  errorInvalid: string;
-  errorExpired: string;
-}
+export type { RegisterVerifyViewProps, RegisterVerifyTexts } from './register-verify-view-props';
 
 const buttonPrimaryClassName = [
   'h-auto',
