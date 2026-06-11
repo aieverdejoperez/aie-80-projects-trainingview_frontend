@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R24.C01
+// figma-frame: /settings/profile
 // profile-view.tsx — visual PURO de settings/profile (R047 / R24.C01). Recibe
 // ProfileViewProps; NO importa runtime de api/ (B8, solo type-only). Migrado 1:1 de
 // components/settings/profile-form.tsx al split view/container.

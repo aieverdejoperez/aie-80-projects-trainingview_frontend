@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R042
+// figma-frame: /marketplace
 // marketplace-view.tsx — visual PURO del marketplace (R042). Recibe
 // MarketplaceViewProps; NO importa api/ runtime (B8, solo tipos). v0
 // estructura-antes-de-mockup: diseño refina contra el contrato estable.

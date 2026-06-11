@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R037
+// figma-frame: /train-link/proposals
 // proposals-view.tsx — visual PURO de train-link/proposals (propuestas coach↔atleta).
 // Recibe ProposalsViewProps; NO importa api/ (B8). v0 estructura-antes-de-mockup.
 

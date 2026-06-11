@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R011.C001
+// figma-frame: /planning/calendar
 // calendar-view.tsx — visual PURO de la pantalla calendar (visión CEO Martí, TV-707).
 //
 // Recibe CalendarViewProps y emite eventos; NO importa store ni api/ (guard B8). Todo el

@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R24.C02
+// figma-frame: /settings/security
 // security-view.tsx — visual PURO de settings/security · cambio de contraseña
 // (R24.C02 §1). Recibe SecurityViewProps; NO importa runtime de api/ (B8, solo
 // type-only). Migrado 1:1 de components/settings/password-change-form.tsx al split

@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R018
+// figma-frame: /monitoring/outdoor
 // outdoor-view.tsx — visual PURO de monitoring/outdoor. Recibe OutdoorViewProps; NO
 // importa api/ (B8, salvo tipos). v0 estructura-antes-de-mockup: Laurent refina contra
 // el contrato. Solo display (sin acciones → sin eventId).

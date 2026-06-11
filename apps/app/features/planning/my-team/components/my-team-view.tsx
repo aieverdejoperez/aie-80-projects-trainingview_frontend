@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R015
+// figma-frame: /planning/my-team
 // my-team-view.tsx — visual PURO de planning/my-team (mi equipo). Recibe
 // MyTeamViewProps; NO importa api/ runtime (B8): sólo el tipo TeamMember del
 // contrato. v0 estructura-antes-de-mockup: Laurent refina contra el contrato.

@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R006.C001 - TipoOrg-Default (8530:981)
+// figma-frame: /onboarding/business
 // OrgTipoView — paso 1 del onboarding de empresa: elegir tipo de organización.
 // Pantalla propia (NO usa WizardShell de R004): TopBar de rama + grid 2×2 de
 // org-cards (seleccionada = lima soft + borde lima + checks lima) + BottomBar

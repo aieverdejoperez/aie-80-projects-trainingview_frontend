@@ -1,4 +1,4 @@
-// figma-frame: R035
+// figma-frame: /business/marketing
 // marketing-view.tsx — visual PURO de business/marketing. Recibe MarketingViewProps;
 // NO importa api/ (B8, solo type-only del contrato). v0 estructura-antes-de-mockup:
 // el rol de diseño (Laurent) refina contra el contrato estable.

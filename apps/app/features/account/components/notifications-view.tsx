@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R049
+// figma-frame: /settings/notifications
 // notifications-view.tsx — visual PURO de settings/notifications. Recibe
 // NotificationsViewProps; NO importa runtime de api/ (B8, solo type-only). v0
 // estructura-antes-de-mockup: el rol de diseño refina contra el contrato.

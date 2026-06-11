@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: R004.C001
+// figma-frame: /onboarding/welcome
 
 // StepBienvenidaView — Intro del onboarding ATLETA (frame R004.C001 / 8529:2).
 // Diseado al lenguaje de las ramas R005/R006: split-screen full-bleed.

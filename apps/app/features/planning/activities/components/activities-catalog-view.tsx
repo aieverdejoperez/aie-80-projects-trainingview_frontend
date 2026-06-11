@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R011.C002
+// figma-frame: /planning/activities
 // activities-catalog-view.tsx — visual PURO de la pantalla ACTIVITIES.
 //
 // Recibe ActivitiesCatalogViewProps y emite eventos; NO importa store ni api/

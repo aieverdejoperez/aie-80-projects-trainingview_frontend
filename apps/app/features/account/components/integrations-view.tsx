@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R050
+// figma-frame: /settings/integrations
 // integrations-view.tsx — visual PURO de settings/integrations. Recibe
 // IntegrationsViewProps; NO importa runtime de api/ (B8, solo type-only). v0
 // estructura-antes-de-mockup: el rol de diseño refina contra el contrato.

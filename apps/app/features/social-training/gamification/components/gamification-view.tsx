@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R027
+// figma-frame: /social-training/gamification
 // gamification-view.tsx — visual PURO de social-training/gamification. Recibe
 // GamificationViewProps; NO importa runtime de api/ (B8). Pantalla de LECTURA (sin
 // mutaciones). v0 estructura-antes-de-mockup: Laurent refina contra el contrato.

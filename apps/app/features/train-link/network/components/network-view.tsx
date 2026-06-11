@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R036
+// figma-frame: /train-link/network
 // network-view.tsx — visual PURO de train-link/network (descubrir coaches). Recibe
 // NetworkViewProps; NO importa api/ (B8). v0 estructura-antes-de-mockup: el diseño
 // (Laurent) refina contra el contrato.

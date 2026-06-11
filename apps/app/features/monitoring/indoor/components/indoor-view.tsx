@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R019
+// figma-frame: /monitoring/indoor
 // indoor-view.tsx — visual PURO de monitoring/indoor. Recibe IndoorViewProps; NO
 // importa api/ (B8, salvo tipos). v0 estructura-antes-de-mockup: Laurent refina contra
 // el contrato. Solo display (sin acciones → sin eventId).

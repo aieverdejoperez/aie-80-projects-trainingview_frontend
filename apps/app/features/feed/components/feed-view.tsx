@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R009
+// figma-frame: /feed
 // feed-view.tsx — visual PURO del stream social (timeline). Recibe FeedViewProps;
 // NO importa api/ runtime (B8, solo tipos del contrato). v0 estructura-antes-de-
 // mockup: Laurent refina contra el contrato. Lista de cards (autor, kind, texto/

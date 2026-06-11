@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R052
+// figma-frame: /settings/preferences
 // preferences-view.tsx — visual PURO de settings/preferences. Recibe
 // PreferencesViewProps; NO importa runtime de api/ (B8, solo type-only). v0
 // estructura-antes-de-mockup: el rol de diseño refina contra el contrato.
