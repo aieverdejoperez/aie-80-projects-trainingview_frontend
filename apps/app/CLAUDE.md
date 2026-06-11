@@ -266,6 +266,8 @@ Desde 2026-06-03, el flujo de integración del workspace (frontend, backend, bac
 
 **Cada `*-view.tsx` se deja i18n-ready:** la copy sale del patrón i18n vigente (`useDict`), **cero strings hardcoded**; el view no importa de `api/` (regla B8) y respeta el contrato `*-view-props.ts` (regla B10). Si un cambio necesita tocar algo fuera de los `*-view.tsx` (contrato, mock, dato, i18n, diseño), **NO lo hagas: déjalo anotado para Carles**. El re-export de diseño jamás modifica la capa de datos ni la de mock.
 
+> ⭐ **Cómo se escribe una view compliant (rutas por `ROUTES.*`, copy por `useDict`, tokens, primitivas, sin hardcodes): spec estricta en [`docs/VIEW_AUTHORING.md`](./docs/VIEW_AUTHORING.md).** Léela antes de tocar una view. Radar advisory: `npm run view-authoring:audit`.
+
 Motivo: el flujo split-on-export separa la capa visual (regenerable por diseño) de la capa estable (datos/mock/i18n, propiedad de Carles). Mezclarlas en un re-export destruye trabajo y desincroniza el proyecto.
 
 **Enforcement (CI):** las ramas de diseño/re-export (`design/*`, `view/*`, `laurent`, o PR con label `view-only`) pasan por el check **`view-scope-guard`** ([`.github/workflows/view-scope-guard.yml`](../../.github/workflows/view-scope-guard.yml) → `npm run view-scope:audit`), que **falla el PR** si toca ficheros fuera de `*-view.tsx`. Además [`.github/CODEOWNERS`](../../.github/CODEOWNERS) hace que la capa estable (api/, lib/, shared/, i18n, rutas, .github) requiera la revisión de Carles (activar "Require review from Code Owners" en la branch protection de `beta`/`main`).
