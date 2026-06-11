@@ -32,6 +32,8 @@
     "i18n:audit": "node scripts/i18n-audit.mjs",
     "i18n:audit:strict": "node scripts/i18n-audit.mjs --strict",
     "i18n:export": "tsx scripts/i18n-sync.mjs --export --out lib/i18n/.generated/i18n-export.json",
+    "i18n:import": "tsx scripts/i18n-sync.mjs --import --in lib/i18n/.generated/i18n-export.json",
+    "i18n:import:write": "tsx scripts/i18n-sync.mjs --import --in lib/i18n/.generated/i18n-export.json --write",
     "view-scope:audit": "node scripts/audit-view-scope.mjs",
     "view-authoring:audit": "node scripts/audit-view-authoring.mjs",
     "routes:gen": "node scripts/route-gen.mjs",
