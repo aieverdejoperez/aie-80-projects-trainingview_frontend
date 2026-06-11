@@ -61,6 +61,8 @@ export interface SsoCallbackTexts {
   noAccountBack: string;
   errorTitle: string;
   backToLogin: string;
+  footerSecurity: string;
+  footerLinks: string;
 }
 
 const displayHeroClassName =
@@ -86,6 +88,8 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
     return (
       <SsoStateScreen
         pageId="PAGE-R002.C010-sso-verify"
+        footerSecurity={texts.footerSecurity}
+        footerLinks={texts.footerLinks}
         cardComponentId="CMP-R002.C010-AUTH-SsoVerifyCard"
         tone="lime"
         eyebrow="Validando"
@@ -128,6 +132,8 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
     return (
       <SsoStateScreen
         pageId="PAGE-R002.C010-sso-noaccount"
+        footerSecurity={texts.footerSecurity}
+        footerLinks={texts.footerLinks}
         cardComponentId="CMP-R002.C010-AUTH-SsoNoAccountCard"
         tone="lime"
         eyebrow="Sin cuenta"
@@ -164,6 +170,8 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
     return (
       <SsoStateScreen
         pageId="PAGE-R002.C010-sso-conflict"
+        footerSecurity={texts.footerSecurity}
+        footerLinks={texts.footerLinks}
         cardComponentId="CMP-R002.C010-AUTH-SsoConflictCard"
         tone="lime"
         eyebrow="Email en uso"
@@ -209,6 +217,8 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
     return (
       <SsoStateScreen
         pageId="PAGE-R002.C010-sso-linked"
+        footerSecurity={texts.footerSecurity}
+        footerLinks={texts.footerLinks}
         cardComponentId="CMP-R002.C010-AUTH-SsoLinkedCard"
         tone="lime"
         eyebrow="Conectado"
@@ -244,6 +254,8 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
   return (
     <SsoStateScreen
       pageId="PAGE-R002.C010-sso-error"
+      footerSecurity={texts.footerSecurity}
+      footerLinks={texts.footerLinks}
       cardComponentId="CMP-R002.C010-AUTH-SsoErrorCard"
       tone="danger"
       eyebrow={errorCopy.eyebrow}
@@ -337,6 +349,8 @@ interface SsoStateScreenProps {
   title: string;
   subtitle: string;
   badge?: 'check' | 'alert';
+  footerSecurity: string;
+  footerLinks: string;
   children: ReactNode;
 }
 
@@ -349,6 +363,8 @@ function SsoStateScreen({
   title,
   subtitle,
   badge,
+  footerSecurity,
+  footerLinks,
   children,
 }: SsoStateScreenProps) {
   const isDanger = tone === 'danger';
@@ -410,7 +426,7 @@ function SsoStateScreen({
 
       {/* CONTENIDO — panel der */}
       <section
-        className="relative z-10 flex flex-1 flex-col bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
+        className="relative z-10 flex flex-1 flex-col bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id={cardComponentId}
       >
         <div className="flex flex-1 flex-col items-center justify-center">
@@ -429,13 +445,13 @@ function SsoStateScreen({
             as="span"
             className="font-[family-name:var(--font-body)] text-[length:var(--text-caption-wide-size)] text-[var(--color-text-faint)]"
           >
-            OAuth 2.0 · cifrado TLS
+            {footerSecurity}
           </Text>
           <Text
             as="span"
             className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
           >
-            Privacidad · Términos · Soporte
+            {footerLinks}
           </Text>
         </div>
       </section>

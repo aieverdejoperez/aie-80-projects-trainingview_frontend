@@ -5,9 +5,12 @@ import { ROUTES } from '@/lib/routes/gen';
 // (R003.C020 · 2FA-Verify-Challenge-Input). 2026-06-10.
 //
 // TwoFaView — visual puro del reto 2FA TOTP. Recibe valores + handlers del
-// container. NO importa `api/` (regla B8). Copy hardcodeada (exemplar login-view).
+// container. NO importa `api/` (regla B8). Copy desde i18n (exemplar
+// two-fa-recovery-view): consume useDict(TWO_FA_DICTIONARIES).totp.
 
+import { TWO_FA_DICTIONARIES } from '@/lib/i18n/dictionaries/two-fa';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { Clipboard, Clock } from 'lucide-react';
 
 import { Alert, Button, OtpInput, Text } from '@/shared/ui';
@@ -54,6 +57,8 @@ export function TwoFaView(props: TwoFaViewProps) {
     onPaste,
   } = props;
 
+  const t = useDict(TWO_FA_DICTIONARIES).totp;
+
   const hasError = Boolean(errorTitle);
 
   return (
@@ -61,10 +66,10 @@ export function TwoFaView(props: TwoFaViewProps) {
       data-page-id="PAGE-R003.C020-twofa-challenge"
       className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
-      <AuthIconHero headlineA="Confirma" headlineB="Que eres tú." />
+      <AuthIconHero headlineA={t.hero_headline_a} headlineB={t.hero_headline_b} />
 
       <section
-        className="relative z-10 flex flex-1 flex-col items-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
+        className="relative z-10 flex flex-1 flex-col items-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div className="flex w-full flex-1 flex-col justify-center lg:max-w-[var(--space-form-column-width)]">
@@ -75,20 +80,20 @@ export function TwoFaView(props: TwoFaViewProps) {
           >
             <div className="flex flex-col gap-[var(--space-title-gap)]">
               <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-                Introduce tu código
+                {t.title}
               </h1>
               <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-                Abre tu app autenticadora e introduce el código de 6 dígitos.
+                {t.subtitle}
               </p>
             </div>
 
             {hasError && (
-              <Alert tone="danger" title={errorTitle ?? 'Verificación fallida'}>
+              <Alert tone="danger" title={errorTitle ?? t.error_default_title}>
                 {errorBody}
                 {attemptsLeft !== null && attemptsLeft > 0 && (
                   <>
                     <br />
-                    Te quedan {attemptsLeft} intentos antes del bloqueo.
+                    {t.attempts_left.replace('{count}', String(attemptsLeft))}
                   </>
                 )}
               </Alert>
@@ -117,7 +122,7 @@ export function TwoFaView(props: TwoFaViewProps) {
                 as="span"
                 className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-[number:var(--text-button-label-weight)] text-[var(--color-danger)]"
               >
-                Código válido {formatTime(secondsLeft)}
+                {t.countdown_label.replace('{time}', formatTime(secondsLeft))}
               </Text>
             </div>
 
@@ -132,7 +137,7 @@ export function TwoFaView(props: TwoFaViewProps) {
               onClick={onSubmit}
               className={buttonPrimaryClassName}
             >
-              Verificar y entrar
+              {t.submit}
             </Button>
 
             {/* Acciones secundarias: pegar código + código de respaldo */}
@@ -148,10 +153,10 @@ export function TwoFaView(props: TwoFaViewProps) {
                   className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"
                   aria-hidden="true"
                 />
-                Pegar código
+                {t.paste_code}
               </Button>
               <Link href={ROUTES.auth.login.twoFa.recovery()} className={ghostButtonClassName}>
-                Código de respaldo
+                {t.recovery_link}
               </Link>
             </div>
 
@@ -159,7 +164,7 @@ export function TwoFaView(props: TwoFaViewProps) {
               as="p"
               className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]"
             >
-              Tus datos están protegidos · 2FA activo desde feb 2026
+              {t.security_note}
             </Text>
           </div>
         </div>
@@ -170,13 +175,13 @@ export function TwoFaView(props: TwoFaViewProps) {
             as="span"
             className="font-[family-name:var(--font-body)] text-[length:var(--text-caption-wide-size)] text-[var(--color-text-faint)]"
           >
-            © 2026 TrainingView
+            {t.footer_copyright}
           </Text>
           <Text
             as="span"
             className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
           >
-            Privacidad · Términos · Soporte
+            {t.footer_links}
           </Text>
         </div>
       </section>

@@ -22,12 +22,48 @@ export interface OnboardingDictionary {
     string
   >;
   bienvenida: {
+    brand_aria: string;
+    pill: string;
+    greeting_line_a: string;
+    greeting_fallback: string;
+    hero_caption: string;
+    panel_title: string;
+    panel_subtitle: string;
+    roadmap: ReadonlyArray<{ title: string; hint: string }>;
+    cta_start: string;
+    later_settings: string;
+  };
+  branch_shell: {
+    brand_aria: string;
+    step_label: string;
+    skip_now: string;
+  };
+  pro_welcome: {
     eyebrow: string;
+    greeting: string;
+    greeting_with_name: string;
+    subtitle: string;
+    value_cards: ReadonlyArray<{ title: string; body: string }>;
+    cta_start: string;
+    skip_explore: string;
+    showcase_title: string;
+    roadmap: ReadonlyArray<string>;
+    kyc_note: string;
+  };
+  org_tipo: {
+    step_label: string;
     title: string;
     subtitle: string;
-    cta_start: string;
-    duration_microcopy: string;
-    value_props: ReadonlyArray<{ title: string; body: string }>;
+    cards: Record<
+      'club' | 'centro' | 'academia' | 'federacion',
+      {
+        title: string;
+        subtitle: string;
+        features: readonly [string, string, string];
+      }
+    >;
+    back: string;
+    continue: string;
   };
   perfil: {
     title: string;
@@ -184,18 +220,95 @@ const es: OnboardingDictionary = {
     preferencias: 'Preferencias',
   },
   bienvenida: {
-    eyebrow: '¡TU VIAJE COMO ATLETA EMPIEZA AQUÍ!',
-    title: 'Hola, bienvenido a TrainingView',
-    subtitle:
-      'Configura tu perfil en solo 3 minutos y recibirás tu primer plan de entrenamiento personalizado con IA.',
-    cta_start: 'Comenzar configuración',
-    duration_microcopy: '~3 minutos · 6 pasos · Puedes volver atrás',
-    value_props: [
-      { title: 'Planes con IA', body: 'Personalizados a tu nivel y objetivos' },
-      { title: 'Sincronización', body: 'Garmin · Strava · Apple Watch' },
-      { title: 'Comunidad', body: 'Comparte y compite con otros atletas' },
-      { title: 'Analíticas PRO', body: 'CTL · TSB · Zonas de intensidad' },
+    brand_aria: 'TrainingView, ir a inicio',
+    pill: 'Performance',
+    greeting_line_a: 'Bienvenido',
+    greeting_fallback: 'Atleta',
+    hero_caption: 'Optimización de alto rendimiento',
+    panel_title: 'Vamos a configurar tu perfil',
+    panel_subtitle:
+      'En 3 minutos tendrás tu primer plan de entrenamiento personalizado con IA. Estos son los pasos:',
+    roadmap: [
+      { title: 'Perfil básico', hint: 'Tus datos físicos' },
+      { title: 'Deportes', hint: 'Qué practicas' },
+      { title: 'Nivel', hint: 'Tu experiencia por deporte' },
+      { title: 'Objetivos', hint: 'Qué quieres conseguir' },
+      { title: 'Preferencias', hint: 'Frecuencia, salud e integraciones' },
     ],
+    cta_start: 'Comenzar configuración',
+    later_settings: 'Configurar más tarde desde Ajustes',
+  },
+  branch_shell: {
+    brand_aria: 'TrainingView, ir a inicio',
+    step_label: 'Paso {current} de {total}',
+    skip_now: 'Saltar por ahora',
+  },
+  pro_welcome: {
+    eyebrow: 'Bienvenida · Coach',
+    greeting: 'Hola',
+    greeting_with_name: 'Hola, {greeting}',
+    subtitle: 'Configura tu negocio de coaching en 8 pasos. Unos 10 minutos.',
+    value_cards: [
+      { title: 'Gestiona tus deportistas', body: '1-to-1 y grupos · planes y seguimiento' },
+      { title: 'SIKU AI diseña tus planes', body: 'Templates + sugerencias por atleta' },
+      { title: 'Cobra con Stripe Connect', body: 'Payouts automáticos · comisión 5%' },
+      { title: 'Analítica Train-Link', body: 'CTL/TSB de todos tus clientes' },
+    ],
+    cta_start: 'Empezar configuración',
+    skip_explore: 'Saltar y explorar primero',
+    showcase_title: 'Tu configuración en 8 pasos',
+    roadmap: [
+      'Datos profesionales',
+      'Deportes y especialización',
+      'Documentos KYC (verificación)',
+      'Verificación automática',
+      'Certificación verificada',
+      'Servicios y precios',
+      'Tour de una sesión',
+      'Invitar primer deportista',
+    ],
+    kyc_note: 'Unos 10 min · el KYC puede tardar 24-48h',
+  },
+  org_tipo: {
+    step_label: 'Paso 1 de 6',
+    title: '¿Qué tipo de organización estás creando?',
+    subtitle: 'Adaptamos la configuración según tu modelo de negocio',
+    cards: {
+      club: {
+        title: 'Club deportivo',
+        subtitle: 'Club amateur o federado · Gestión de socios',
+        features: [
+          'Multi-equipos por categoría',
+          'Categorías por edad',
+          'Cuotas mensuales automáticas',
+        ],
+      },
+      centro: {
+        title: 'Centro deportivo',
+        subtitle: 'Gym, box o centro privado · Reservas',
+        features: [
+          'Reservas online desde la app',
+          'Múltiples instalaciones',
+          'Bonos de acceso flexibles',
+        ],
+      },
+      academia: {
+        title: 'Academia formativa',
+        subtitle: 'Escuela técnica · Cursos y certificaciones',
+        features: [
+          'Planes formativos por nivel',
+          'Alumnos por cohort',
+          'Evaluaciones y certificados',
+        ],
+      },
+      federacion: {
+        title: 'Federación / Asociación',
+        subtitle: 'Organismo regulador · Clubs afiliados',
+        features: ['Jerarquía de clubs', 'Competiciones y ligas', 'Ránkings federados'],
+      },
+    },
+    back: 'Anterior',
+    continue: 'Siguiente',
   },
   perfil: {
     title: 'Cuéntanos quién eres',
@@ -395,18 +508,83 @@ const en: OnboardingDictionary = {
     preferencias: 'Preferences',
   },
   bienvenida: {
-    eyebrow: 'YOUR JOURNEY AS AN ATHLETE STARTS HERE!',
-    title: 'Hi, welcome to TrainingView',
-    subtitle:
-      'Set up your profile in just 3 minutes and get your first AI-powered training plan, tailored to you.',
-    cta_start: 'Start setup',
-    duration_microcopy: '~3 minutes · 6 steps · You can go back',
-    value_props: [
-      { title: 'AI plans', body: 'Tailored to your level and goals' },
-      { title: 'Sync', body: 'Garmin · Strava · Apple Watch' },
-      { title: 'Community', body: 'Share and compete with other athletes' },
-      { title: 'PRO analytics', body: 'CTL · TSB · Intensity zones' },
+    brand_aria: 'TrainingView, go to home',
+    pill: 'Performance',
+    greeting_line_a: 'Welcome',
+    greeting_fallback: 'Athlete',
+    hero_caption: 'High-performance optimization',
+    panel_title: 'Let’s set up your profile',
+    panel_subtitle:
+      'In 3 minutes you’ll have your first AI-powered training plan, tailored to you. These are the steps:',
+    roadmap: [
+      { title: 'Basic profile', hint: 'Your physical data' },
+      { title: 'Sports', hint: 'What you practise' },
+      { title: 'Level', hint: 'Your experience per sport' },
+      { title: 'Goals', hint: 'What you want to achieve' },
+      { title: 'Preferences', hint: 'Frequency, health and integrations' },
     ],
+    cta_start: 'Start setup',
+    later_settings: 'Set up later from Settings',
+  },
+  branch_shell: {
+    brand_aria: 'TrainingView, go to home',
+    step_label: 'Step {current} of {total}',
+    skip_now: 'Skip for now',
+  },
+  pro_welcome: {
+    eyebrow: 'Welcome · Coach',
+    greeting: 'Hi',
+    greeting_with_name: 'Hi, {greeting}',
+    subtitle: 'Set up your coaching business in 8 steps. About 10 minutes.',
+    value_cards: [
+      { title: 'Manage your athletes', body: '1-to-1 and groups · plans and tracking' },
+      { title: 'SIKU AI designs your plans', body: 'Templates + per-athlete suggestions' },
+      { title: 'Get paid with Stripe Connect', body: 'Automatic payouts · 5% fee' },
+      { title: 'Train-Link analytics', body: 'CTL/TSB across all your clients' },
+    ],
+    cta_start: 'Start setup',
+    skip_explore: 'Skip and explore first',
+    showcase_title: 'Your setup in 8 steps',
+    roadmap: [
+      'Professional details',
+      'Sports and specialization',
+      'KYC documents (verification)',
+      'Automatic verification',
+      'Verified certification',
+      'Services and pricing',
+      'Tour of a session',
+      'Invite first athlete',
+    ],
+    kyc_note: 'About 10 min · KYC may take 24-48h',
+  },
+  org_tipo: {
+    step_label: 'Step 1 of 6',
+    title: 'What kind of organization are you creating?',
+    subtitle: 'We tailor the setup to your business model',
+    cards: {
+      club: {
+        title: 'Sports club',
+        subtitle: 'Amateur or federated club · Member management',
+        features: ['Multi-teams by category', 'Age categories', 'Automatic monthly fees'],
+      },
+      centro: {
+        title: 'Sports center',
+        subtitle: 'Gym, box or private center · Bookings',
+        features: ['Online bookings from the app', 'Multiple facilities', 'Flexible access passes'],
+      },
+      academia: {
+        title: 'Training academy',
+        subtitle: 'Technical school · Courses and certifications',
+        features: ['Training plans by level', 'Students by cohort', 'Assessments and certificates'],
+      },
+      federacion: {
+        title: 'Federation / Association',
+        subtitle: 'Regulatory body · Affiliated clubs',
+        features: ['Club hierarchy', 'Competitions and leagues', 'Federated rankings'],
+      },
+    },
+    back: 'Back',
+    continue: 'Next',
   },
   perfil: {
     title: 'Tell us who you are',
@@ -605,18 +783,91 @@ const ca: OnboardingDictionary = {
     preferencias: 'Preferències',
   },
   bienvenida: {
-    eyebrow: 'EL TEU VIATGE COM A ATLETA COMENÇA AQUÍ!',
-    title: 'Hola, et donem la benvinguda a TrainingView',
-    subtitle:
-      'Configura el teu perfil en només 3 minuts i rebràs el teu primer pla d’entrenament personalitzat amb IA.',
-    cta_start: 'Començar la configuració',
-    duration_microcopy: '~3 minuts · 6 passos · Pots tornar enrere',
-    value_props: [
-      { title: 'Plans amb IA', body: 'Personalitzats al teu nivell i objectius' },
-      { title: 'Sincronització', body: 'Garmin · Strava · Apple Watch' },
-      { title: 'Comunitat', body: 'Comparteix i competeix amb altres atletes' },
-      { title: 'Analítiques PRO', body: 'CTL · TSB · Zones d’intensitat' },
+    brand_aria: 'TrainingView, anar a l’inici',
+    pill: 'Performance',
+    greeting_line_a: 'Benvingut',
+    greeting_fallback: 'Atleta',
+    hero_caption: 'Optimització d’alt rendiment',
+    panel_title: 'Configurem el teu perfil',
+    panel_subtitle:
+      'En 3 minuts tindràs el teu primer pla d’entrenament personalitzat amb IA. Aquests són els passos:',
+    roadmap: [
+      { title: 'Perfil bàsic', hint: 'Les teves dades físiques' },
+      { title: 'Esports', hint: 'Què practiques' },
+      { title: 'Nivell', hint: 'La teva experiència per esport' },
+      { title: 'Objectius', hint: 'Què vols aconseguir' },
+      { title: 'Preferències', hint: 'Freqüència, salut i integracions' },
     ],
+    cta_start: 'Començar la configuració',
+    later_settings: 'Configura-ho més tard des d’Ajustos',
+  },
+  branch_shell: {
+    brand_aria: 'TrainingView, anar a l’inici',
+    step_label: 'Pas {current} de {total}',
+    skip_now: 'Ometre per ara',
+  },
+  pro_welcome: {
+    eyebrow: 'Benvinguda · Coach',
+    greeting: 'Hola',
+    greeting_with_name: 'Hola, {greeting}',
+    subtitle: 'Configura el teu negoci de coaching en 8 passos. Uns 10 minuts.',
+    value_cards: [
+      { title: 'Gestiona els teus esportistes', body: '1-to-1 i grups · plans i seguiment' },
+      { title: 'SIKU AI dissenya els teus plans', body: 'Plantilles + suggeriments per atleta' },
+      { title: 'Cobra amb Stripe Connect', body: 'Pagaments automàtics · comissió 5%' },
+      { title: 'Analítica Train-Link', body: 'CTL/TSB de tots els teus clients' },
+    ],
+    cta_start: 'Començar la configuració',
+    skip_explore: 'Ometre i explorar primer',
+    showcase_title: 'La teva configuració en 8 passos',
+    roadmap: [
+      'Dades professionals',
+      'Esports i especialització',
+      'Documents KYC (verificació)',
+      'Verificació automàtica',
+      'Certificació verificada',
+      'Serveis i preus',
+      'Tour d’una sessió',
+      'Convidar el primer esportista',
+    ],
+    kyc_note: 'Uns 10 min · el KYC pot trigar 24-48h',
+  },
+  org_tipo: {
+    step_label: 'Pas 1 de 6',
+    title: 'Quin tipus d’organització estàs creant?',
+    subtitle: 'Adaptem la configuració segons el teu model de negoci',
+    cards: {
+      club: {
+        title: 'Club esportiu',
+        subtitle: 'Club amateur o federat · Gestió de socis',
+        features: [
+          'Multi-equips per categoria',
+          'Categories per edat',
+          'Quotes mensuals automàtiques',
+        ],
+      },
+      centro: {
+        title: 'Centre esportiu',
+        subtitle: 'Gimnàs, box o centre privat · Reserves',
+        features: [
+          'Reserves en línia des de l’app',
+          'Múltiples instal·lacions',
+          'Bons d’accés flexibles',
+        ],
+      },
+      academia: {
+        title: 'Acadèmia formativa',
+        subtitle: 'Escola tècnica · Cursos i certificacions',
+        features: ['Plans formatius per nivell', 'Alumnes per cohort', 'Avaluacions i certificats'],
+      },
+      federacion: {
+        title: 'Federació / Associació',
+        subtitle: 'Organisme regulador · Clubs afiliats',
+        features: ['Jerarquia de clubs', 'Competicions i lligues', 'Rànquings federats'],
+      },
+    },
+    back: 'Anterior',
+    continue: 'Següent',
   },
   perfil: {
     title: 'Explica’ns qui ets',
@@ -816,18 +1067,95 @@ const fr: OnboardingDictionary = {
     preferencias: 'Préférences',
   },
   bienvenida: {
-    eyebrow: 'VOTRE PARCOURS D’ATHLÈTE COMMENCE ICI !',
-    title: 'Bonjour et bienvenue sur TrainingView',
-    subtitle:
-      'Configurez votre profil en 3 minutes seulement et recevez votre premier plan d’entraînement personnalisé par l’IA.',
-    cta_start: 'Démarrer la configuration',
-    duration_microcopy: '~3 minutes · 6 étapes · Vous pouvez revenir en arrière',
-    value_props: [
-      { title: 'Plans par IA', body: 'Adaptés à votre niveau et vos objectifs' },
-      { title: 'Synchronisation', body: 'Garmin · Strava · Apple Watch' },
-      { title: 'Communauté', body: 'Partagez et rivalisez avec d’autres athlètes' },
-      { title: 'Analyses PRO', body: 'CTL · TSB · Zones d’intensité' },
+    brand_aria: 'TrainingView, aller à l’accueil',
+    pill: 'Performance',
+    greeting_line_a: 'Bienvenue',
+    greeting_fallback: 'Athlète',
+    hero_caption: 'Optimisation de haute performance',
+    panel_title: 'Configurons votre profil',
+    panel_subtitle:
+      'En 3 minutes, vous aurez votre premier plan d’entraînement personnalisé par l’IA. Voici les étapes :',
+    roadmap: [
+      { title: 'Profil de base', hint: 'Vos données physiques' },
+      { title: 'Sports', hint: 'Ce que vous pratiquez' },
+      { title: 'Niveau', hint: 'Votre expérience par sport' },
+      { title: 'Objectifs', hint: 'Ce que vous voulez atteindre' },
+      { title: 'Préférences', hint: 'Fréquence, santé et intégrations' },
     ],
+    cta_start: 'Démarrer la configuration',
+    later_settings: 'Configurer plus tard depuis les Réglages',
+  },
+  branch_shell: {
+    brand_aria: 'TrainingView, aller à l’accueil',
+    step_label: 'Étape {current} sur {total}',
+    skip_now: 'Passer pour l’instant',
+  },
+  pro_welcome: {
+    eyebrow: 'Bienvenue · Coach',
+    greeting: 'Bonjour',
+    greeting_with_name: 'Bonjour, {greeting}',
+    subtitle: 'Configurez votre activité de coaching en 8 étapes. Environ 10 minutes.',
+    value_cards: [
+      { title: 'Gérez vos athlètes', body: 'Individuel et groupes · plans et suivi' },
+      { title: 'SIKU AI conçoit vos plans', body: 'Templates + suggestions par athlète' },
+      { title: 'Encaissez avec Stripe Connect', body: 'Virements automatiques · commission 5%' },
+      { title: 'Analytique Train-Link', body: 'CTL/TSB de tous vos clients' },
+    ],
+    cta_start: 'Commencer la configuration',
+    skip_explore: 'Passer et explorer d’abord',
+    showcase_title: 'Votre configuration en 8 étapes',
+    roadmap: [
+      'Données professionnelles',
+      'Sports et spécialisation',
+      'Documents KYC (vérification)',
+      'Vérification automatique',
+      'Certification vérifiée',
+      'Services et tarifs',
+      'Visite d’une séance',
+      'Inviter le premier athlète',
+    ],
+    kyc_note: 'Environ 10 min · le KYC peut prendre 24-48h',
+  },
+  org_tipo: {
+    step_label: 'Étape 1 sur 6',
+    title: 'Quel type d’organisation créez-vous ?',
+    subtitle: 'Nous adaptons la configuration à votre modèle économique',
+    cards: {
+      club: {
+        title: 'Club sportif',
+        subtitle: 'Club amateur ou fédéré · Gestion des membres',
+        features: [
+          'Multi-équipes par catégorie',
+          'Catégories par âge',
+          'Cotisations mensuelles automatiques',
+        ],
+      },
+      centro: {
+        title: 'Centre sportif',
+        subtitle: 'Gym, box ou centre privé · Réservations',
+        features: [
+          'Réservations en ligne depuis l’app',
+          'Plusieurs installations',
+          'Forfaits d’accès flexibles',
+        ],
+      },
+      academia: {
+        title: 'Académie de formation',
+        subtitle: 'École technique · Cours et certifications',
+        features: [
+          'Plans de formation par niveau',
+          'Élèves par cohorte',
+          'Évaluations et certificats',
+        ],
+      },
+      federacion: {
+        title: 'Fédération / Association',
+        subtitle: 'Organisme régulateur · Clubs affiliés',
+        features: ['Hiérarchie de clubs', 'Compétitions et ligues', 'Classements fédérés'],
+      },
+    },
+    back: 'Précédent',
+    continue: 'Suivant',
   },
   perfil: {
     title: 'Dites-nous qui vous êtes',
@@ -1031,18 +1359,91 @@ const de: OnboardingDictionary = {
     preferencias: 'Präferenzen',
   },
   bienvenida: {
-    eyebrow: 'DEINE REISE ALS ATHLET BEGINNT HIER!',
-    title: 'Hallo und willkommen bei TrainingView',
-    subtitle:
-      'Richte dein Profil in nur 3 Minuten ein und erhalte deinen ersten persönlichen Trainingsplan mit KI.',
-    cta_start: 'Einrichtung starten',
-    duration_microcopy: '~3 Minuten · 6 Schritte · Du kannst zurückgehen',
-    value_props: [
-      { title: 'KI-Pläne', body: 'Auf dein Niveau und deine Ziele zugeschnitten' },
-      { title: 'Synchronisierung', body: 'Garmin · Strava · Apple Watch' },
-      { title: 'Community', body: 'Teile und miss dich mit anderen Athleten' },
-      { title: 'PRO-Analysen', body: 'CTL · TSB · Intensitätszonen' },
+    brand_aria: 'TrainingView, zur Startseite',
+    pill: 'Performance',
+    greeting_line_a: 'Willkommen',
+    greeting_fallback: 'Athlet',
+    hero_caption: 'Hochleistungs-Optimierung',
+    panel_title: 'Richten wir dein Profil ein',
+    panel_subtitle:
+      'In 3 Minuten hast du deinen ersten personalisierten KI-Trainingsplan. Das sind die Schritte:',
+    roadmap: [
+      { title: 'Basisprofil', hint: 'Deine körperlichen Daten' },
+      { title: 'Sportarten', hint: 'Was du machst' },
+      { title: 'Niveau', hint: 'Deine Erfahrung pro Sportart' },
+      { title: 'Ziele', hint: 'Was du erreichen willst' },
+      { title: 'Präferenzen', hint: 'Häufigkeit, Gesundheit und Integrationen' },
     ],
+    cta_start: 'Einrichtung starten',
+    later_settings: 'Später in den Einstellungen einrichten',
+  },
+  branch_shell: {
+    brand_aria: 'TrainingView, zur Startseite',
+    step_label: 'Schritt {current} von {total}',
+    skip_now: 'Vorerst überspringen',
+  },
+  pro_welcome: {
+    eyebrow: 'Willkommen · Coach',
+    greeting: 'Hallo',
+    greeting_with_name: 'Hallo, {greeting}',
+    subtitle: 'Richte dein Coaching-Geschäft in 8 Schritten ein. Etwa 10 Minuten.',
+    value_cards: [
+      { title: 'Verwalte deine Athleten', body: '1-zu-1 und Gruppen · Pläne und Tracking' },
+      { title: 'SIKU AI entwirft deine Pläne', body: 'Templates + Vorschläge pro Athlet' },
+      { title: 'Kassiere mit Stripe Connect', body: 'Automatische Auszahlungen · 5% Gebühr' },
+      { title: 'Train-Link-Analytik', body: 'CTL/TSB all deiner Kunden' },
+    ],
+    cta_start: 'Einrichtung starten',
+    skip_explore: 'Überspringen und zuerst erkunden',
+    showcase_title: 'Deine Einrichtung in 8 Schritten',
+    roadmap: [
+      'Berufliche Daten',
+      'Sportarten und Spezialisierung',
+      'KYC-Dokumente (Verifizierung)',
+      'Automatische Verifizierung',
+      'Verifizierte Zertifizierung',
+      'Leistungen und Preise',
+      'Rundgang durch eine Einheit',
+      'Ersten Athleten einladen',
+    ],
+    kyc_note: 'Etwa 10 Min · das KYC kann 24-48h dauern',
+  },
+  org_tipo: {
+    step_label: 'Schritt 1 von 6',
+    title: 'Welche Art von Organisation erstellst du?',
+    subtitle: 'Wir passen die Einrichtung an dein Geschäftsmodell an',
+    cards: {
+      club: {
+        title: 'Sportverein',
+        subtitle: 'Amateur- oder Verbandsverein · Mitgliederverwaltung',
+        features: [
+          'Mehrere Teams nach Kategorie',
+          'Alterskategorien',
+          'Automatische Monatsbeiträge',
+        ],
+      },
+      centro: {
+        title: 'Sportzentrum',
+        subtitle: 'Gym, Box oder Privatzentrum · Buchungen',
+        features: ['Online-Buchungen aus der App', 'Mehrere Anlagen', 'Flexible Zugangspässe'],
+      },
+      academia: {
+        title: 'Ausbildungsakademie',
+        subtitle: 'Technische Schule · Kurse und Zertifizierungen',
+        features: [
+          'Ausbildungspläne nach Niveau',
+          'Schüler nach Kohorte',
+          'Bewertungen und Zertifikate',
+        ],
+      },
+      federacion: {
+        title: 'Verband / Vereinigung',
+        subtitle: 'Regulierungsstelle · Angeschlossene Vereine',
+        features: ['Vereinshierarchie', 'Wettkämpfe und Ligen', 'Verbandsrankings'],
+      },
+    },
+    back: 'Zurück',
+    continue: 'Weiter',
   },
   perfil: {
     title: 'Erzähl uns, wer du bist',
@@ -1244,18 +1645,91 @@ const it: OnboardingDictionary = {
     preferencias: 'Preferenze',
   },
   bienvenida: {
-    eyebrow: 'IL TUO PERCORSO DA ATLETA INIZIA QUI!',
-    title: 'Ciao, ti diamo il benvenuto su TrainingView',
-    subtitle:
-      'Configura il tuo profilo in soli 3 minuti e ricevi il tuo primo piano di allenamento personalizzato con l’IA.',
-    cta_start: 'Inizia la configurazione',
-    duration_microcopy: '~3 minuti · 6 passi · Puoi tornare indietro',
-    value_props: [
-      { title: 'Piani con IA', body: 'Personalizzati sul tuo livello e i tuoi obiettivi' },
-      { title: 'Sincronizzazione', body: 'Garmin · Strava · Apple Watch' },
-      { title: 'Community', body: 'Condividi e gareggia con altri atleti' },
-      { title: 'Analisi PRO', body: 'CTL · TSB · Zone di intensità' },
+    brand_aria: 'TrainingView, vai alla home',
+    pill: 'Performance',
+    greeting_line_a: 'Benvenuto',
+    greeting_fallback: 'Atleta',
+    hero_caption: 'Ottimizzazione ad alte prestazioni',
+    panel_title: 'Configuriamo il tuo profilo',
+    panel_subtitle:
+      'In 3 minuti avrai il tuo primo piano di allenamento personalizzato con l’IA. Questi sono i passaggi:',
+    roadmap: [
+      { title: 'Profilo base', hint: 'I tuoi dati fisici' },
+      { title: 'Sport', hint: 'Cosa pratichi' },
+      { title: 'Livello', hint: 'La tua esperienza per sport' },
+      { title: 'Obiettivi', hint: 'Cosa vuoi ottenere' },
+      { title: 'Preferenze', hint: 'Frequenza, salute e integrazioni' },
     ],
+    cta_start: 'Inizia la configurazione',
+    later_settings: 'Configura più tardi dalle Impostazioni',
+  },
+  branch_shell: {
+    brand_aria: 'TrainingView, vai alla home',
+    step_label: 'Passaggio {current} di {total}',
+    skip_now: 'Salta per ora',
+  },
+  pro_welcome: {
+    eyebrow: 'Benvenuto · Coach',
+    greeting: 'Ciao',
+    greeting_with_name: 'Ciao, {greeting}',
+    subtitle: 'Configura la tua attività di coaching in 8 passaggi. Circa 10 minuti.',
+    value_cards: [
+      { title: 'Gestisci i tuoi atleti', body: '1-to-1 e gruppi · piani e monitoraggio' },
+      { title: 'SIKU AI progetta i tuoi piani', body: 'Template + suggerimenti per atleta' },
+      { title: 'Incassa con Stripe Connect', body: 'Pagamenti automatici · commissione 5%' },
+      { title: 'Analisi Train-Link', body: 'CTL/TSB di tutti i tuoi clienti' },
+    ],
+    cta_start: 'Inizia la configurazione',
+    skip_explore: 'Salta ed esplora prima',
+    showcase_title: 'La tua configurazione in 8 passaggi',
+    roadmap: [
+      'Dati professionali',
+      'Sport e specializzazione',
+      'Documenti KYC (verifica)',
+      'Verifica automatica',
+      'Certificazione verificata',
+      'Servizi e prezzi',
+      'Tour di una sessione',
+      'Invita il primo atleta',
+    ],
+    kyc_note: 'Circa 10 min · il KYC può richiedere 24-48h',
+  },
+  org_tipo: {
+    step_label: 'Passaggio 1 di 6',
+    title: 'Che tipo di organizzazione stai creando?',
+    subtitle: 'Adattiamo la configurazione al tuo modello di business',
+    cards: {
+      club: {
+        title: 'Club sportivo',
+        subtitle: 'Club amatoriale o federato · Gestione soci',
+        features: ['Multi-squadre per categoria', 'Categorie per età', 'Quote mensili automatiche'],
+      },
+      centro: {
+        title: 'Centro sportivo',
+        subtitle: 'Palestra, box o centro privato · Prenotazioni',
+        features: [
+          'Prenotazioni online dall’app',
+          'Più strutture',
+          'Abbonamenti di accesso flessibili',
+        ],
+      },
+      academia: {
+        title: 'Accademia formativa',
+        subtitle: 'Scuola tecnica · Corsi e certificazioni',
+        features: [
+          'Piani formativi per livello',
+          'Studenti per coorte',
+          'Valutazioni e certificati',
+        ],
+      },
+      federacion: {
+        title: 'Federazione / Associazione',
+        subtitle: 'Organismo regolatore · Club affiliati',
+        features: ['Gerarchia di club', 'Competizioni e leghe', 'Classifiche federate'],
+      },
+    },
+    back: 'Indietro',
+    continue: 'Avanti',
   },
   perfil: {
     title: 'Raccontaci chi sei',
@@ -1456,18 +1930,91 @@ const pt: OnboardingDictionary = {
     preferencias: 'Preferências',
   },
   bienvenida: {
-    eyebrow: 'A TUA JORNADA COMO ATLETA COMEÇA AQUI!',
-    title: 'Olá, bem-vindo ao TrainingView',
-    subtitle:
-      'Configura o teu perfil em apenas 3 minutos e recebe o teu primeiro plano de treino personalizado com IA.',
-    cta_start: 'Começar a configuração',
-    duration_microcopy: '~3 minutos · 6 passos · Podes voltar atrás',
-    value_props: [
-      { title: 'Planos com IA', body: 'Personalizados ao teu nível e objetivos' },
-      { title: 'Sincronização', body: 'Garmin · Strava · Apple Watch' },
-      { title: 'Comunidade', body: 'Partilha e compete com outros atletas' },
-      { title: 'Análises PRO', body: 'CTL · TSB · Zonas de intensidade' },
+    brand_aria: 'TrainingView, ir para o início',
+    pill: 'Performance',
+    greeting_line_a: 'Bem-vindo',
+    greeting_fallback: 'Atleta',
+    hero_caption: 'Otimização de alto desempenho',
+    panel_title: 'Vamos configurar o teu perfil',
+    panel_subtitle:
+      'Em 3 minutos terás o teu primeiro plano de treino personalizado com IA. Estes são os passos:',
+    roadmap: [
+      { title: 'Perfil básico', hint: 'Os teus dados físicos' },
+      { title: 'Desportos', hint: 'O que praticas' },
+      { title: 'Nível', hint: 'A tua experiência por desporto' },
+      { title: 'Objetivos', hint: 'O que queres alcançar' },
+      { title: 'Preferências', hint: 'Frequência, saúde e integrações' },
     ],
+    cta_start: 'Começar a configuração',
+    later_settings: 'Configurar mais tarde nas Definições',
+  },
+  branch_shell: {
+    brand_aria: 'TrainingView, ir para o início',
+    step_label: 'Passo {current} de {total}',
+    skip_now: 'Ignorar por agora',
+  },
+  pro_welcome: {
+    eyebrow: 'Boas-vindas · Coach',
+    greeting: 'Olá',
+    greeting_with_name: 'Olá, {greeting}',
+    subtitle: 'Configura o teu negócio de coaching em 8 passos. Cerca de 10 minutos.',
+    value_cards: [
+      { title: 'Gere os teus atletas', body: '1-to-1 e grupos · planos e acompanhamento' },
+      { title: 'SIKU AI desenha os teus planos', body: 'Templates + sugestões por atleta' },
+      { title: 'Cobra com Stripe Connect', body: 'Pagamentos automáticos · comissão 5%' },
+      { title: 'Analítica Train-Link', body: 'CTL/TSB de todos os teus clientes' },
+    ],
+    cta_start: 'Começar a configuração',
+    skip_explore: 'Ignorar e explorar primeiro',
+    showcase_title: 'A tua configuração em 8 passos',
+    roadmap: [
+      'Dados profissionais',
+      'Desportos e especialização',
+      'Documentos KYC (verificação)',
+      'Verificação automática',
+      'Certificação verificada',
+      'Serviços e preços',
+      'Tour de uma sessão',
+      'Convidar primeiro atleta',
+    ],
+    kyc_note: 'Cerca de 10 min · o KYC pode demorar 24-48h',
+  },
+  org_tipo: {
+    step_label: 'Passo 1 de 6',
+    title: 'Que tipo de organização estás a criar?',
+    subtitle: 'Adaptamos a configuração ao teu modelo de negócio',
+    cards: {
+      club: {
+        title: 'Clube desportivo',
+        subtitle: 'Clube amador ou federado · Gestão de sócios',
+        features: [
+          'Multi-equipas por categoria',
+          'Categorias por idade',
+          'Quotas mensais automáticas',
+        ],
+      },
+      centro: {
+        title: 'Centro desportivo',
+        subtitle: 'Ginásio, box ou centro privado · Reservas',
+        features: [
+          'Reservas online a partir da app',
+          'Várias instalações',
+          'Passes de acesso flexíveis',
+        ],
+      },
+      academia: {
+        title: 'Academia formativa',
+        subtitle: 'Escola técnica · Cursos e certificações',
+        features: ['Planos formativos por nível', 'Alunos por cohort', 'Avaliações e certificados'],
+      },
+      federacion: {
+        title: 'Federação / Associação',
+        subtitle: 'Organismo regulador · Clubes afiliados',
+        features: ['Hierarquia de clubes', 'Competições e ligas', 'Rankings federados'],
+      },
+    },
+    back: 'Anterior',
+    continue: 'Seguinte',
   },
   perfil: {
     title: 'Conta-nos quem és',

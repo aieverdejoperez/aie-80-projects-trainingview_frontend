@@ -64,7 +64,7 @@ export function MagicLinkView(props: MagicLinkViewProps) {
 
       {/* FORM PANEL — StatusColumn centrada (Figma 9690-692) */}
       <section
-        className="relative z-10 flex flex-1 flex-col items-center justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
+        className="relative z-10 flex flex-1 flex-col items-center justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         {/* Logo — solo móvil (el hero está oculto en móvil) → enlaza a inicio */}

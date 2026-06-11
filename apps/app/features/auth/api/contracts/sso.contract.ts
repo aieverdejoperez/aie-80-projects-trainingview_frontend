@@ -152,6 +152,8 @@ export async function ssoCallbackRequest(
 export const AuthSsoCompleteRequestSchema = z.object({
   signup_token: z.string().min(10),
   username: z.string().trim().min(3).max(40),
+  // Nombre completo editable (prefill desde el provider). Paso 1 SSO espejo del registro normal.
+  full_name: z.string().trim().min(2).max(80).optional(),
   initial_intent: AuthInitialIntentSchema.optional(),
   accepted_terms: z.literal(true),
   accepted_privacy: z.literal(true),

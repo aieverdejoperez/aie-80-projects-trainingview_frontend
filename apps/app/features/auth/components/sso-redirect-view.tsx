@@ -1,6 +1,9 @@
 'use client';
 import { RefreshCw } from 'lucide-react';
 
+import { SSO_DICTIONARIES } from '@/lib/i18n/dictionaries/sso';
+import { useDict } from '@/lib/i18n/provider';
+
 import { Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
@@ -25,17 +28,21 @@ export interface SsoRedirectViewProps {
 
 export function SsoRedirectView({ provider, onCancel }: SsoRedirectViewProps) {
   const { name, domain } = PROVIDER_META[provider];
+  const t = useDict(SSO_DICTIONARIES).redirect;
 
   return (
     <div
       data-page-id="PAGE-R002.C010-sso-redirect"
       className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
-      <AuthIconHero headlineA="Accede" headlineB={`Con ${name}.`} />
+      <AuthIconHero
+        headlineA={t.hero_headline_a}
+        headlineB={t.hero_headline_b.replace('{provider}', name)}
+      />
 
       {/* CONTENIDO — redirección en curso (centrado, fiel al frame) */}
       <section
-        className="relative z-10 flex flex-1 items-center justify-center bg-transparent px-[var(--space-mobile-x)] py-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
+        className="relative z-10 flex flex-1 items-center justify-center bg-transparent px-[var(--space-mobile-x)] py-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-R002.C010-AUTH-SsoRedirectCard"
       >
         <div
@@ -53,10 +60,10 @@ export function SsoRedirectView({ provider, onCancel }: SsoRedirectViewProps) {
 
           <div className="flex flex-col gap-[var(--space-title-gap)]">
             <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-              Conectando con {name}
+              {t.title.replace('{provider}', name)}
             </h1>
             <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-              Te estamos redirigiendo a {name} de forma segura para continuar.
+              {t.subtitle.replace('{provider}', name)}
             </p>
           </div>
 
@@ -69,7 +76,7 @@ export function SsoRedirectView({ provider, onCancel }: SsoRedirectViewProps) {
               as="span"
               className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]"
             >
-              Redirigiendo a {domain}…
+              {t.redirecting.replace('{domain}', domain)}
             </Text>
           </div>
 
@@ -79,7 +86,7 @@ export function SsoRedirectView({ provider, onCancel }: SsoRedirectViewProps) {
             className={cn('w-full', buttonSecondaryClassName)}
             data-component-id="CMP-R002.C010-AUTH-SsoRedirectCancel"
           >
-            Cancelar
+            {t.cancel}
           </button>
         </div>
       </section>

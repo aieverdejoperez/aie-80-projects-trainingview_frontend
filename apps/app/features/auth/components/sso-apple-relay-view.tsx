@@ -8,10 +8,12 @@
 // usuario confirmar (toggle) y continuar con el email oculto.
 //
 // View puro (regla B8): estado del toggle + handlers llegan por props desde
-// register-sso-container. Copy de marca hardcodeada en español como en
-// login-view (exemplar branding v2).
+// register-sso-container. Copy de usuario vía useDict(SSO_DICTIONARIES).apple_relay
+// (7 locales); {provider}/{domain} no aplican aquí.
 
+import { SSO_DICTIONARIES } from '@/lib/i18n/dictionaries/sso';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { ArrowRight, EyeOff, Zap } from 'lucide-react';
 
 import { AccentLine, BrandLockup, Pill, Text } from '@/shared/ui';
@@ -38,6 +40,8 @@ export function SsoAppleRelayView({
   onToggle,
   onContinue,
 }: SsoAppleRelayViewProps) {
+  const t = useDict(SSO_DICTIONARIES).apple_relay;
+
   return (
     <div
       data-page-id="PAGE-R002.C009-sso-apple-relay"
@@ -50,7 +54,7 @@ export function SsoAppleRelayView({
       >
         <Link
           href="/"
-          aria-label="TrainingView, ir a inicio"
+          aria-label={`${t.brand_label}, ir a inicio`}
           className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />
@@ -58,12 +62,12 @@ export function SsoAppleRelayView({
 
         <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
           <Pill variant="solid" tone="primary" className="self-start">
-            Privacidad
+            {t.pill}
           </Pill>
           <p className={displayHeroClassName}>
-            <span className="block">Tu</span>
-            <span className="block">email</span>
-            <span className="block text-[color:var(--color-primary)]">privado.</span>
+            <span className="block">{t.hero_headline_a}</span>
+            <span className="block">{t.hero_headline_b}</span>
+            <span className="block text-[color:var(--color-primary)]">{t.hero_headline_c}</span>
           </p>
           <AccentLine orientation="horizontal" size="md" />
         </div>
@@ -78,25 +82,24 @@ export function SsoAppleRelayView({
             as="span"
             className="font-[family-name:var(--text-caption-wide-font)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase leading-[var(--text-caption-wide-line-height)] tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
           >
-            Optimización de alto rendimiento
+            {t.hero_caption}
           </Text>
         </div>
       </aside>
 
       {/* CONTENIDO — panel der */}
       <section
-        className="relative z-10 flex flex-1 flex-col bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
+        className="relative z-10 flex flex-1 flex-col bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-R002.C009-AUTH-AppleRelayCard"
       >
         <div className="flex flex-1 flex-col items-center justify-center">
           <div className="flex w-full flex-col items-center gap-[var(--space-form-stack)] text-center lg:max-w-[var(--space-form-column-width)]">
             <div className="flex flex-col gap-[var(--space-title-gap)]">
               <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-                Oculta tu correo real
+                {t.title}
               </h1>
               <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-                Apple puede crear un email privado que reenvía a tu bandeja. TrainingView nunca verá
-                tu correo real.
+                {t.subtitle}
               </p>
             </div>
 
@@ -108,17 +111,17 @@ export function SsoAppleRelayView({
               />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] font-[number:var(--text-button-label-weight)] text-[var(--color-text-strong)]">
-                  Ocultar mi email
+                  {t.toggle_label}
                 </span>
                 <span className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]">
-                  Recomendado por privacidad
+                  {t.toggle_hint}
                 </span>
               </div>
               <button
                 type="button"
                 role="switch"
                 aria-checked={hideEmail}
-                aria-label="Ocultar mi email"
+                aria-label={t.toggle_label}
                 onClick={() => onToggle(!hideEmail)}
                 className={cn(
                   'relative inline-flex h-7 w-12 shrink-0 items-center rounded-[var(--radius-pill)] transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease)]',
@@ -143,7 +146,7 @@ export function SsoAppleRelayView({
               data-component-id="CMP-R002.C009-AUTH-AppleRelayEmail"
             >
               <span className="truncate font-[family-name:var(--font-body)] text-[length:var(--text-input-value-size)] text-[var(--color-text-muted)]">
-                {hideEmail ? relayEmail : 'Se usará tu email real de Apple'}
+                {hideEmail ? relayEmail : t.real_email_notice}
               </span>
             </div>
 
@@ -158,7 +161,7 @@ export function SsoAppleRelayView({
               )}
               data-component-id="CMP-R002.C009-AUTH-AppleRelayContinue"
             >
-              {hideEmail ? 'Continuar con email oculto' : 'Continuar con mi email'}
+              {hideEmail ? t.continue_hidden : t.continue_real}
               <ArrowRight
                 className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"
                 aria-hidden="true"
@@ -172,13 +175,13 @@ export function SsoAppleRelayView({
             as="span"
             className="font-[family-name:var(--font-body)] text-[length:var(--text-caption-wide-size)] text-[var(--color-text-faint)]"
           >
-            OAuth 2.0 · cifrado TLS
+            {t.footer_security}
           </Text>
           <Text
             as="span"
             className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
           >
-            Privacidad · Términos · Soporte
+            {t.footer_links}
           </Text>
         </div>
       </section>

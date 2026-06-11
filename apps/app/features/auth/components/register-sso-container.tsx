@@ -1,12 +1,17 @@
 'use client';
 
 import { ROUTES } from '@/lib/routes/gen';
-// RegisterSsoContainer — wiring de /register/sso (flow SSO completo).
+// RegisterSsoContainer — wiring de /register/sso (alta vía redes, wizard 2 pasos).
 //
-// State machine: verifying → completing → success (redirect /register/welcome)
+// State machine: verifying → (apple_relay) → completing (Paso 1 social) → Paso 2
 //                                      ↓
 //                                    error (back-to-register link)
-// View incluye shell v2.
+//
+// Paso 1 social = espejo del registro normal adaptado a redes: el email lo da el
+// proveedor (read-only), el usuario edita NOMBRE COMPLETO + USERNAME y pulsa
+// "Siguiente". El ENFOQUE (Deportista/Profesional/Empresa) NO se elige aquí: se
+// elige en el Paso 2 ("¿Cuál es tu enfoque?", register-welcome) que ramifica a
+// onboarding. Por eso aquí todos nacen athlete (RN-A-000) y el Paso 2 fija el real.
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -26,7 +31,6 @@ import {
   ssoCallbackRequest,
   ssoCompleteRequest,
 } from '../api/contracts';
-import type { AppliedPromo } from './promo-toggle';
 import {
   type RegisterSsoFormValues,
   type RegisterSsoPhase,
@@ -36,11 +40,12 @@ import {
 type CallbackError = Extract<AuthSsoCallbackResponse, { status: 'error' }>;
 type CallbackNeedsCompletion = Extract<AuthSsoCallbackResponse, { status: 'needs_completion' }>;
 
+// Todos los registros nacen athlete; el enfoque real lo fija el Paso 2.
+const DEFAULT_INTENT: AuthInitialIntent = 'athlete';
+
 const FormSchema = z.object({
+  full_name: z.string().trim().min(2).max(80),
   username: z.string().trim().min(3).max(40),
-  accepted_terms: z.boolean().refine((v) => v === true, { message: 'required' }),
-  accepted_privacy: z.boolean().refine((v) => v === true, { message: 'required' }),
-  marketing_opt_in: z.boolean().default(false),
 });
 
 function providerLabel(provider: AuthSsoProvider | null): string {
@@ -63,7 +68,7 @@ export function RegisterSsoContainer() {
   const t = useDict(REGISTER_DICTIONARIES);
   const { locale } = useLocale();
   const login = useAuthStore((s) => s.login);
-  const { setAfterRegister, setInitialIntent, setAppliedPromo } = useRegisterStore();
+  const { setAfterRegister, setInitialIntent } = useRegisterStore();
 
   const provider = (searchParams.get('provider') as AuthSsoProvider | null) ?? null;
   const code = searchParams.get('code');
@@ -71,8 +76,6 @@ export function RegisterSsoContainer() {
   const initialIntentParam = searchParams.get('initial_intent') as AuthInitialIntent | null;
 
   const [phase, setPhase] = useState<RegisterSsoPhase>({ kind: 'verifying' });
-  const [intent, setIntent] = useState<AuthInitialIntent>(initialIntentParam ?? 'athlete');
-  const [appliedPromo, setLocalPromo] = useState<AppliedPromo | null>(null);
   const [submitting, setSubmitting] = useState(false);
   // Apple private relay: el toggle "Ocultar mi email" (ON por defecto = recomendado).
   const [relayHideEmail, setRelayHideEmail] = useState(true);
@@ -85,10 +88,8 @@ export function RegisterSsoContainer() {
     schema: FormSchema,
     eventId: 'auth.register.submit',
     defaultValues: {
+      full_name: '',
       username: '',
-      accepted_terms: false,
-      accepted_privacy: false,
-      marketing_opt_in: false,
     },
     onSubmit: handleCompletionSubmit,
   });
@@ -123,13 +124,15 @@ export function RegisterSsoContainer() {
         setTimeout(() => {
           if (response.status === 'needs_completion') {
             const profile = response.provider_profile;
+            // Prefill editable: nombre completo + username derivado, desde el provider.
+            setValue('full_name', profile.full_name ?? '');
             if (profile.full_name) {
               setValue('username', toUsername(profile.full_name));
             } else {
               setValue('username', toUsername(profile.email.split('@')[0] ?? ''));
             }
             // Apple: paso previo de private relay (Figma 9402:124) antes del form.
-            // Para el resto de proveedores se va directo al form de completar.
+            // Para el resto de proveedores se va directo al Paso 1 social.
             if (provider === 'apple') {
               pendingCompletionRef.current = response;
               setPhase({ kind: 'apple_relay', relayEmail: profile.email });
@@ -180,7 +183,7 @@ export function RegisterSsoContainer() {
       });
   }, [provider, code, state, initialIntentParam, setValue, login, router, t]);
 
-  // ─── Apple relay: continuar al form de completar registro ─────────────
+  // ─── Apple relay: continuar al Paso 1 social ─────────────────────────
   function handleRelayContinue() {
     const data = pendingCompletionRef.current;
     if (!data) return;
@@ -189,7 +192,7 @@ export function RegisterSsoContainer() {
     setPhase({ kind: 'completing', data });
   }
 
-  // ─── Submit completion form ──────────────────────────────────────────
+  // ─── Submit Paso 1 social → crea cuenta y navega al Paso 2 (enfoque) ──
   async function handleCompletionSubmit(values: RegisterSsoFormValues) {
     if (phase.kind !== 'completing') return;
     setSubmitting(true);
@@ -198,19 +201,18 @@ export function RegisterSsoContainer() {
       const response = await ssoCompleteRequest({
         signup_token: phase.data.signup_token,
         username: values.username,
-        initial_intent: intent,
+        full_name: values.full_name,
+        // Enfoque por defecto; el real lo fija el Paso 2 (register-welcome).
+        initial_intent: DEFAULT_INTENT,
         accepted_terms: true,
         accepted_privacy: true,
-        marketing_opt_in: values.marketing_opt_in,
-        coupon_code: appliedPromo?.type === 'coupon' ? appliedPromo.label : undefined,
-        license_code: appliedPromo?.type === 'license' ? appliedPromo.label : undefined,
+        marketing_opt_in: false,
         locale,
       });
       const accessToken = response.access_token ?? response.accessToken ?? response.token.access;
       const sessionId = response.session_id ?? response.sessionId ?? null;
       login(response.user.email, accessToken, sessionId);
-      setInitialIntent(intent);
-      setAppliedPromo(appliedPromo);
+      setInitialIntent(DEFAULT_INTENT);
       setAfterRegister({
         email: response.user.email,
         user_id: response.user.id,
@@ -219,9 +221,9 @@ export function RegisterSsoContainer() {
           response.accessTokenExpiresAt ??
           response.token.expires_at,
         username: values.username,
-        initial_intent: intent,
-        applied_promo: appliedPromo,
+        initial_intent: DEFAULT_INTENT,
       });
+      // Paso 2: "¿Cuál es tu enfoque?" → ramifica a onboarding R004/R005/R006.
       router.push(ROUTES.auth.signUp.welcome());
       router.refresh();
     } catch {
@@ -235,53 +237,37 @@ export function RegisterSsoContainer() {
     <RegisterSsoView
       phase={phase}
       provider={provider}
-      intent={intent}
-      appliedPromo={appliedPromo}
       formApi={formApi}
       submitting={submitting}
       submitError={submitError}
       texts={{
+        heroNavAria: t.welcome.nav_aria_home,
+        heroPill: t.sso.hero_pill,
+        heroHeadlineA: t.sso.hero_headline_a,
+        heroHeadlineB: t.sso.hero_headline_b,
+        heroSubhead: t.sso.hero_subhead,
         verifyingTitle: t.sso.verifying_title,
         verifyingSubtitle: t.sso.verifying_subtitle,
         completingTitle: t.sso.completing_title,
         completingSubtitle: t.sso.completing_subtitle,
+        stepLabel: tInterpolate(t.steps.label, { current: '1', total: '2' }),
         providerChipLabel: t.sso.provider_chip_label,
-        intentAthlete: t.step1.intent_athlete,
-        intentPro: t.step1.intent_pro,
-        intentBusiness: t.step1.intent_business,
+        nameLabel: t.step1.name_label,
+        namePlaceholder: t.step1.name_placeholder,
+        nameInvalid: t.step1.name_invalid,
         namePrefilledHint: t.sso.name_prefilled_hint,
-        usernameLabel: 'Username',
-        usernamePlaceholder: 'Tu username',
-        usernameInvalid: 'Introduce un username válido.',
+        usernameLabel: t.sso.username_label,
+        usernamePlaceholder: t.sso.username_placeholder,
+        usernameInvalid: t.sso.username_invalid,
         errorGenericTitle: t.step1.error_generic_title,
         errorTitle: t.sso.error_title,
         backToRegister: t.sso.back_to_register,
-        cancel: t.sso.cancel,
-        submit: t.sso.submit,
-        submitLoading: t.sso.submit_loading,
-        acceptTermsA: t.step1.accept_terms_a,
-        acceptTermsLink: t.step1.accept_terms_link,
-        acceptPrivacyA: t.step1.accept_privacy_a,
-        acceptPrivacyLink: t.step1.accept_privacy_link,
-        acceptMarketing: t.step1.accept_marketing,
-        acceptRequiredAlert: t.step1.accept_required_alert,
-        promoTexts: {
-          toggleCoupon: t.step1.promo_toggle_coupon,
-          toggleLicense: t.step1.promo_toggle_license,
-          labelCoupon: t.step1.promo_label_coupon,
-          labelLicense: t.step1.promo_label_license,
-          placeholderCoupon: t.step1.promo_placeholder_coupon,
-          placeholderLicense: t.step1.promo_placeholder_license,
-          validate: t.step1.promo_validate,
-          validating: t.step1.promo_validating,
-          remove: t.step1.promo_remove,
-          invalid: t.step1.promo_invalid,
-          expired: t.step1.promo_expired,
-          used: t.step1.promo_used,
-        },
+        next: t.sso.next,
+        tcLead: t.sso.tc_lead,
+        tcTermsLink: t.step1.accept_terms_link,
+        tcAnd: t.sso.tc_and,
+        tcPrivacyLink: t.step1.accept_privacy_link,
       }}
-      onIntentChange={setIntent}
-      onPromoApply={setLocalPromo}
       onSubmit={submit}
       relayHideEmail={relayHideEmail}
       relaySubmitting={false}

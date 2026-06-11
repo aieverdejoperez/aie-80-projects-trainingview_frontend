@@ -14,20 +14,16 @@ import { Link } from '@/lib/i18n/link';
 import { CheckCircle2, Loader2, ShieldAlert, User } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 
-import { AccentLine, Alert, BrandLockup, Checkbox, Input, Label, Pill, Text } from '@/shared/ui';
-import { cn } from '@/shared/utils/cn';
+import { AccentLine, Alert, BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
 
-import type { AuthInitialIntent, AuthSsoCallbackResponse, AuthSsoProvider } from '../api/contracts';
-import { type AppliedPromo, PromoToggle, type PromoToggleTexts } from './promo-toggle';
+import type { AuthSsoCallbackResponse, AuthSsoProvider } from '../api/contracts';
 import { SsoAppleRelayView } from './sso-apple-relay-view';
 
 type CallbackNeedsCompletion = Extract<AuthSsoCallbackResponse, { status: 'needs_completion' }>;
 
 export type RegisterSsoFormValues = {
+  full_name: string;
   username: string;
-  accepted_terms: boolean;
-  accepted_privacy: boolean;
-  marketing_opt_in: boolean;
 };
 
 export type RegisterSsoFormApi = UseFormReturn<RegisterSsoFormValues>;
@@ -41,14 +37,21 @@ export type RegisterSsoPhase =
   | { kind: 'error'; reasonText: string };
 
 export interface RegisterSsoTexts {
+  heroNavAria: string;
+  heroPill: string;
+  heroHeadlineA: string;
+  heroHeadlineB: string;
+  heroSubhead: string;
   verifyingTitle: string;
   verifyingSubtitle: string;
   completingTitle: string;
   completingSubtitle: string;
+  // Progreso "Paso 1 de 2" (ya interpolado por el container).
+  stepLabel: string;
   providerChipLabel: string;
-  intentAthlete: string;
-  intentPro: string;
-  intentBusiness: string;
+  nameLabel: string;
+  namePlaceholder: string;
+  nameInvalid: string;
   namePrefilledHint: string;
   usernameLabel: string;
   usernamePlaceholder: string;
@@ -56,29 +59,21 @@ export interface RegisterSsoTexts {
   errorGenericTitle: string;
   errorTitle: string;
   backToRegister: string;
-  cancel: string;
-  submit: string;
-  submitLoading: string;
-  acceptTermsA: string;
-  acceptTermsLink: string;
-  acceptPrivacyA: string;
-  acceptPrivacyLink: string;
-  acceptMarketing: string;
-  acceptRequiredAlert: string;
-  promoTexts: PromoToggleTexts;
+  next: string;
+  // Nota T&C implícita bajo el botón.
+  tcLead: string;
+  tcTermsLink: string;
+  tcAnd: string;
+  tcPrivacyLink: string;
 }
 
 export interface RegisterSsoViewProps {
   phase: RegisterSsoPhase;
   provider: AuthSsoProvider | null;
-  intent: AuthInitialIntent;
-  appliedPromo: AppliedPromo | null;
   formApi: RegisterSsoFormApi;
   submitting: boolean;
   submitError: string | null;
   texts: RegisterSsoTexts;
-  onIntentChange: (intent: AuthInitialIntent) => void;
-  onPromoApply: (promo: AppliedPromo | null) => void;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   // Apple private relay (fase apple_relay) — toggle + continuar.
   relayHideEmail: boolean;
@@ -86,15 +81,6 @@ export interface RegisterSsoViewProps {
   onRelayToggle: (next: boolean) => void;
   onRelayContinue: () => void;
 }
-
-const INTENTS: ReadonlyArray<{
-  value: AuthInitialIntent;
-  key: 'intentAthlete' | 'intentPro' | 'intentBusiness';
-}> = [
-  { value: 'athlete', key: 'intentAthlete' },
-  { value: 'pro', key: 'intentPro' },
-  { value: 'business', key: 'intentBusiness' },
-];
 
 const inputClassName = [
   'h-[var(--size-input-height)]',
@@ -160,13 +146,10 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
   const {
     phase,
     provider,
-    intent,
     formApi,
     submitting,
     submitError,
     texts,
-    onIntentChange,
-    onPromoApply,
     onSubmit,
     relayHideEmail,
     relaySubmitting,
@@ -252,9 +235,8 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
   const profile = phase.data.provider_profile;
   const {
     register,
-    formState: { errors, isSubmitted },
+    formState: { errors },
   } = formApi;
-  const requiredAlert = isSubmitted && (errors.accepted_terms || errors.accepted_privacy);
 
   return (
     <div
@@ -268,7 +250,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
         {/* Logo arriba, SOLO y como hijo directo del panel — markup idéntico a login. */}
         <Link
           href="/"
-          aria-label="TrainingView, ir a inicio"
+          aria-label={texts.heroNavAria}
           className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />
@@ -277,27 +259,41 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
         {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + subhead. */}
         <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <Pill variant="solid" tone="primary" className="w-fit">
-            Casi dentro
+            {texts.heroPill}
           </Pill>
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">Casi</span>
-            <span className="block">dentro.</span>
+            <span className="block">{texts.heroHeadlineA}</span>
+            <span className="block">{texts.heroHeadlineB}</span>
           </p>
           <AccentLine orientation="horizontal" size="md" />
           <p className="max-w-[420px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] font-[number:var(--text-body-weight)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-            Solo unos datos más para terminar tu registro.
+            {texts.heroSubhead}
           </p>
         </div>
       </aside>
 
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
+        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
+          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:my-auto lg:max-w-[var(--space-form-column-width)]"
           data-component-id="CMP-R002.C009-AUTH-SsoCompleteCard"
         >
+          {/* PROGRESS HEADER — 2 barras + "PASO 1 DE 2" (espejo de register-view). */}
+          <div className="flex flex-col gap-[var(--space-progress-hint)]">
+            <div className="flex items-center gap-[var(--space-checkbox-row)]" aria-hidden="true">
+              <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-primary-deep)]" />
+              <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-border-soft)]" />
+            </div>
+            <Text
+              as="span"
+              className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]"
+            >
+              {texts.stepLabel}
+            </Text>
+          </div>
+
           <header className="flex flex-col gap-[var(--space-title-gap)]">
             <h1 className={headingClassName}>{texts.completingTitle}</h1>
             <p className={bodyClassName}>
@@ -327,37 +323,6 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
             </div>
           </div>
 
-          {/* INTENT TABS */}
-          <div
-            role="tablist"
-            aria-label="Initial intent"
-            className="flex h-11 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)] p-1"
-            data-component-id="CMP-R002.C009-AUTH-IntentTabs"
-          >
-            {INTENTS.map(({ value, key }) => {
-              const active = intent === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onIntentChange(value)}
-                  className={cn(
-                    'flex h-9 flex-1 items-center justify-center rounded-[var(--radius-pill)] font-[family-name:var(--font-body)] text-[length:var(--text-input-value-size)] transition',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
-                    active
-                      ? 'bg-[var(--color-primary)] font-[number:var(--text-button-label-weight)] text-[var(--color-on-primary)]'
-                      : 'font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)]',
-                  )}
-                  data-component-id={`CMP-R002.C009-AUTH-IntentTab-${value}`}
-                >
-                  {texts[key]}
-                </button>
-              );
-            })}
-          </div>
-
           {submitError && (
             <Alert tone="danger" title={texts.errorGenericTitle}>
               {submitError}
@@ -369,10 +334,45 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
             noValidate
             className="flex flex-col gap-[var(--space-form-stack)]"
             data-component-id="CMP-R002.C009-AUTH-CompleteForm"
+            aria-busy={submitting || undefined}
           >
+            {/* NOMBRE COMPLETO (prefilled desde el provider, editable) */}
+            <div className="flex flex-col gap-[var(--space-input-stack)]">
+              <Label htmlFor="sso-full-name" className={labelUppercaseClassName}>
+                {texts.nameLabel}
+              </Label>
+              <Input
+                id="sso-full-name"
+                type="text"
+                autoComplete="name"
+                placeholder={texts.namePlaceholder}
+                invalid={Boolean(errors.full_name)}
+                className={`${inputClassName} ${errors.full_name ? inputErrorClassName : ''}`.trim()}
+                aria-describedby={errors.full_name ? 'sso-full-name-error' : 'sso-full-name-hint'}
+                data-component-id="CMP-R002.C009-AUTH-FullNameField"
+                {...register('full_name')}
+              />
+              {errors.full_name ? (
+                <span
+                  id="sso-full-name-error"
+                  role="alert"
+                  className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-danger-strong)]"
+                >
+                  {texts.nameInvalid}
+                </span>
+              ) : (
+                <span
+                  id="sso-full-name-hint"
+                  className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]"
+                >
+                  {interpolateProvider(texts.namePrefilledHint, providerName)}
+                </span>
+              )}
+            </div>
+
             {/* USERNAME (prefilled, editable) */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">
-              <Label htmlFor="sso-name" className={labelUppercaseClassName}>
+              <Label htmlFor="sso-username" className={labelUppercaseClassName}>
                 {texts.usernameLabel}
               </Label>
               <div className="relative">
@@ -382,115 +382,65 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
                   aria-hidden="true"
                 />
                 <Input
-                  id="sso-name"
+                  id="sso-username"
                   type="text"
                   autoComplete="username"
                   placeholder={texts.usernamePlaceholder}
                   invalid={Boolean(errors.username)}
                   className={`${inputClassName} ${errors.username ? inputErrorClassName : ''}`.trim()}
-                  aria-describedby={errors.username ? 'sso-name-error' : 'sso-name-hint'}
-                  data-component-id="CMP-R002.C009-AUTH-NameField"
+                  aria-describedby={errors.username ? 'sso-username-error' : undefined}
+                  data-component-id="CMP-R002.C009-AUTH-UsernameField"
                   {...register('username')}
                 />
               </div>
-              {errors.username ? (
+              {errors.username && (
                 <span
-                  id="sso-name-error"
+                  id="sso-username-error"
                   role="alert"
                   className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-danger-strong)]"
                 >
                   {texts.usernameInvalid}
                 </span>
-              ) : (
-                <span
-                  id="sso-name-hint"
-                  className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-text-muted)]"
-                >
-                  {interpolateProvider(texts.namePrefilledHint, providerName)}
-                </span>
               )}
             </div>
 
-            {/* PROMO TOGGLE (sub-componente legacy v1, restyle pendiente) */}
-            <PromoToggle onApply={onPromoApply} texts={texts.promoTexts} />
-
-            {/* ACCEPTANCE */}
-            <div className="flex flex-col gap-[var(--space-checkbox-row)] rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)] px-[var(--space-input-px)] py-[var(--space-input-py)]">
-              <label className="flex items-start gap-[var(--space-checkbox-row)] font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] text-[var(--color-text-strong)]">
-                <Checkbox
-                  className="rounded-[var(--radius-checkbox)] border-[1.5px] border-[var(--color-border-checkbox)]"
-                  data-component-id="CMP-R002.C009-AUTH-AcceptTerms"
-                  {...register('accepted_terms')}
-                />
-                <span>
-                  {texts.acceptTermsA}{' '}
-                  <Link
-                    href={ROUTES.landing.legal.terms()}
-                    className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {texts.acceptTermsLink}
-                  </Link>
-                </span>
-              </label>
-              <label className="flex items-start gap-[var(--space-checkbox-row)] font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] text-[var(--color-text-strong)]">
-                <Checkbox
-                  className="rounded-[var(--radius-checkbox)] border-[1.5px] border-[var(--color-border-checkbox)]"
-                  data-component-id="CMP-R002.C009-AUTH-AcceptPrivacy"
-                  {...register('accepted_privacy')}
-                />
-                <span>
-                  {texts.acceptPrivacyA}{' '}
-                  <Link
-                    href={ROUTES.landing.legal.privacy()}
-                    className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {texts.acceptPrivacyLink}
-                  </Link>
-                </span>
-              </label>
-              <label className="flex items-start gap-[var(--space-checkbox-row)] font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] text-[var(--color-text-strong)]">
-                <Checkbox
-                  className="rounded-[var(--radius-checkbox)] border-[1.5px] border-[var(--color-border-checkbox)]"
-                  data-component-id="CMP-R002.C009-AUTH-AcceptMarketing"
-                  {...register('marketing_opt_in')}
-                />
-                <span>{texts.acceptMarketing}</span>
-              </label>
-            </div>
-
-            {requiredAlert && (
-              <p
-                role="alert"
-                className="font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] text-[var(--color-danger-strong)]"
-              >
-                {texts.acceptRequiredAlert}
-              </p>
-            )}
-
-            <button
+            <Button
               type="submit"
-              disabled={submitting}
+              variant="primary"
+              size="lg"
+              fullWidth
+              eventId="auth.register.submit"
+              loading={submitting}
               className={buttonPrimaryClassName}
               data-component-id="CMP-R002.C009-AUTH-SubmitButton"
             >
-              {submitting ? texts.submitLoading : texts.submit}
-            </button>
+              {texts.next}
+            </Button>
 
+            {/* T&C implícito (espejo de register-view, sin checkboxes). */}
             <Text
               as="p"
-              className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)]"
+              className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] leading-normal text-[var(--color-text-muted)]"
             >
+              {texts.tcLead}{' '}
               <Link
-                href={ROUTES.auth.signUp()}
-                className="text-[var(--color-text-muted)] underline-offset-4 hover:text-[var(--color-text-strong)] hover:underline"
-                data-component-id="CMP-R002.C009-AUTH-CancelLink-bottom"
+                href={ROUTES.landing.legal.terms()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               >
-                {texts.cancel}
+                {texts.tcTermsLink}
+              </Link>{' '}
+              {texts.tcAnd}{' '}
+              <Link
+                href={ROUTES.landing.legal.privacy()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
+              >
+                {texts.tcPrivacyLink}
               </Link>
+              .
             </Text>
           </form>
         </div>

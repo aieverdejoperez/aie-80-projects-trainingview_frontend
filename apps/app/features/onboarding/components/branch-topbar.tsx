@@ -5,8 +5,12 @@
 // "PASO X DE N" con segmentos (activo lima 22px, resto 14px) + "Saltar por ahora".
 // El wizard atleta (R004) usa su propio WizardShell; este TopBar es exclusivo de
 // las ramas nuevas, que traen su layout propio en el frame.
+// Copy del diccionario i18n (sección branch_shell). El `stepLabel` ya llega
+// interpolado por el view consumidor.
 
+import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { BrandLockup, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
@@ -23,6 +27,7 @@ export interface BranchTopBarProps {
 
 export function BranchTopBar(props: BranchTopBarProps) {
   const { stepLabel, totalSegments, activeSegment, onSkip, skipDisabled } = props;
+  const t = useDict(ONBOARDING_DICTIONARIES).branch_shell;
 
   return (
     <header
@@ -31,7 +36,7 @@ export function BranchTopBar(props: BranchTopBarProps) {
     >
       <Link
         href="/"
-        aria-label="TrainingView, ir a inicio"
+        aria-label={t.brand_aria}
         className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
       >
         <BrandLockup />
@@ -69,7 +74,7 @@ export function BranchTopBar(props: BranchTopBarProps) {
         className="font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-60"
         data-component-id="CMP-OBR-BranchTopBar-Skip"
       >
-        Saltar por ahora
+        {t.skip_now}
       </button>
     </header>
   );

@@ -21,6 +21,8 @@ const baseTexts: SsoCallbackTexts = {
   noAccountBack: 'Volver al inicio',
   errorTitle: 'No hemos podido verificar',
   backToLogin: 'Volver al login',
+  footerSecurity: 'OAuth 2.0 · cifrado TLS',
+  footerLinks: 'Privacidad · Términos · Soporte',
 };
 
 function makeProps(overrides: Partial<SsoCallbackViewProps> = {}): SsoCallbackViewProps {

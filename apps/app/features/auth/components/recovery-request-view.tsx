@@ -84,7 +84,7 @@ export function RecoveryRequestView(props: RecoveryRequestViewProps) {
       <AuthIconHero headlineA={t.request.hero_headline_a} headlineB={t.request.hero_headline_b} />
 
       <section
-        className="relative z-10 flex flex-1 flex-col items-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-6"
+        className="relative z-10 flex flex-1 flex-col items-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div className="flex w-full flex-1 flex-col justify-center lg:max-w-[var(--space-form-column-width)]">

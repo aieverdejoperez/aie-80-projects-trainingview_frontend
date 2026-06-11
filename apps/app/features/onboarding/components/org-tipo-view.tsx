@@ -4,7 +4,8 @@
 // OrgTipoView — paso 1 del onboarding de empresa: elegir tipo de organización.
 // Pantalla propia (NO usa WizardShell de R004): TopBar de rama + grid 2×2 de
 // org-cards (seleccionada = lima soft + borde lima + checks lima) + BottomBar
-// Anterior/Siguiente. Copy ES hardcodeada. NO importa api/ (regla B8).
+// Anterior/Siguiente. Copy del diccionario i18n (sección org_tipo). NO importa
+// api/ (regla B8).
 
 import {
   ArrowLeft,
@@ -17,59 +18,26 @@ import {
   Users,
 } from 'lucide-react';
 
+import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
+import { useDict } from '@/lib/i18n/provider';
 import { Button } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 import { BranchTopBar } from './branch-topbar';
 import type { OrgTipo, OrgTipoViewProps } from './org-tipo-view-props';
 
-const ORG_CARDS: ReadonlyArray<{
-  tipo: OrgTipo;
-  icon: LucideIcon;
-  title: string;
-  subtitle: string;
-  features: readonly [string, string, string];
-}> = [
-  {
-    tipo: 'club',
-    icon: Users,
-    title: 'Club deportivo',
-    subtitle: 'Club amateur o federado · Gestión de socios',
-    features: [
-      'Multi-equipos por categoría',
-      'Categorías por edad',
-      'Cuotas mensuales automáticas',
-    ],
-  },
-  {
-    tipo: 'centro',
-    icon: Dumbbell,
-    title: 'Centro deportivo',
-    subtitle: 'Gym, box o centro privado · Reservas',
-    features: [
-      'Reservas online desde la app',
-      'Múltiples instalaciones',
-      'Bonos de acceso flexibles',
-    ],
-  },
-  {
-    tipo: 'academia',
-    icon: GraduationCap,
-    title: 'Academia formativa',
-    subtitle: 'Escuela técnica · Cursos y certificaciones',
-    features: ['Planes formativos por nivel', 'Alumnos por cohort', 'Evaluaciones y certificados'],
-  },
-  {
-    tipo: 'federacion',
-    icon: Landmark,
-    title: 'Federación / Asociación',
-    subtitle: 'Organismo regulador · Clubs afiliados',
-    features: ['Jerarquía de clubs', 'Competiciones y ligas', 'Ránkings federados'],
-  },
+// Tipo + icono de cada org-card; el copy (título, subtítulo, features) viene del
+// diccionario i18n (org_tipo.cards), keyed por `tipo`.
+const ORG_CARDS: ReadonlyArray<{ tipo: OrgTipo; icon: LucideIcon }> = [
+  { tipo: 'club', icon: Users },
+  { tipo: 'centro', icon: Dumbbell },
+  { tipo: 'academia', icon: GraduationCap },
+  { tipo: 'federacion', icon: Landmark },
 ];
 
 export function OrgTipoView(props: OrgTipoViewProps) {
   const { selected, submitting, onSelect, onBack, onContinue, onSkip } = props;
+  const t = useDict(ONBOARDING_DICTIONARIES).org_tipo;
 
   return (
     <div
@@ -77,7 +45,7 @@ export function OrgTipoView(props: OrgTipoViewProps) {
       className="flex min-h-screen flex-col bg-[var(--color-surface-muted)]"
     >
       <BranchTopBar
-        stepLabel="Paso 1 de 6"
+        stepLabel={t.step_label}
         totalSegments={6}
         activeSegment={0}
         onSkip={onSkip}
@@ -87,10 +55,10 @@ export function OrgTipoView(props: OrgTipoViewProps) {
       <main className="flex flex-1 flex-col items-center justify-center gap-[var(--space-form-stack)] px-[var(--space-mobile-x)] py-10 lg:px-10">
         <div className="flex flex-col items-center gap-1.5 text-center">
           <h1 className="font-[family-name:var(--font-display)] text-[1.5rem] font-[number:var(--text-display-hero-weight)] text-[var(--color-text-strong)] lg:text-[1.75rem]">
-            ¿Qué tipo de organización estás creando?
+            {t.title}
           </h1>
           <p className="font-[family-name:var(--font-body)] text-[15px] text-[var(--color-text-muted)]">
-            Adaptamos la configuración según tu modelo de negocio
+            {t.subtitle}
           </p>
         </div>
 
@@ -100,6 +68,7 @@ export function OrgTipoView(props: OrgTipoViewProps) {
         >
           {ORG_CARDS.map((card) => {
             const Icon = card.icon;
+            const copy = t.cards[card.tipo];
             const active = selected === card.tipo;
             return (
               <button
@@ -128,10 +97,10 @@ export function OrgTipoView(props: OrgTipoViewProps) {
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
                     <span className="font-[family-name:var(--font-display)] text-lg font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
-                      {card.title}
+                      {copy.title}
                     </span>
                     <span className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] text-[var(--color-text-muted)]">
-                      {card.subtitle}
+                      {copy.subtitle}
                     </span>
                   </span>
                   {active && (
@@ -147,7 +116,7 @@ export function OrgTipoView(props: OrgTipoViewProps) {
                 <span aria-hidden="true" className="h-px w-full bg-[var(--color-border)]" />
 
                 <span className="flex flex-col gap-[11px]">
-                  {card.features.map((feature) => (
+                  {copy.features.map((feature) => (
                     <span key={feature} className="flex items-center gap-2.5">
                       <span
                         className={cn(
@@ -190,7 +159,7 @@ export function OrgTipoView(props: OrgTipoViewProps) {
           }
           data-component-id="CMP-R006.C001-OBR-BackButton"
         >
-          Anterior
+          {t.back}
         </Button>
 
         <Button
@@ -208,7 +177,7 @@ export function OrgTipoView(props: OrgTipoViewProps) {
           }
           data-component-id="CMP-R006.C001-OBR-ContinueButton"
         >
-          Siguiente
+          {t.continue}
         </Button>
       </footer>
     </div>

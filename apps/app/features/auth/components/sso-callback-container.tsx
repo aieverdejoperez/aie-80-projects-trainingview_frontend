@@ -221,6 +221,8 @@ export function SsoCallbackContainer() {
     noAccountBack: t.sso.no_account_back,
     errorTitle: t.sso.error_title,
     backToLogin: t.sso.back_to_login,
+    footerSecurity: t.sso.footer_security,
+    footerLinks: t.sso.footer_links,
   };
 
   // Mapea el outcome puro → fase del view inyectando los handlers.

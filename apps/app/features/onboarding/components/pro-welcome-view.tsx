@@ -4,7 +4,7 @@
 // ProWelcomeView — intro del onboarding de coach/profesional. Pantalla propia
 // (NO usa WizardShell de R004): TopBar de rama + split body (left = saludo +
 // 4 value-cards + CTA · right = showcase lima con roadmap de 8 pasos + nota KYC).
-// Copy ES hardcodeada (exemplar two-fa-view). NO importa api/ (regla B8).
+// Copy del diccionario i18n (sección pro_welcome). NO importa api/ (regla B8).
 
 import {
   Activity,
@@ -16,48 +16,23 @@ import {
   Users,
 } from 'lucide-react';
 
+import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
+import { useDict } from '@/lib/i18n/provider';
 import { Button, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 import { BranchTopBar } from './branch-topbar';
 import type { ProWelcomeViewProps } from './pro-welcome-view-props';
 
-const VALUE_CARDS: ReadonlyArray<{ icon: LucideIcon; title: string; body: string }> = [
-  {
-    icon: Users,
-    title: 'Gestiona tus deportistas',
-    body: '1-to-1 y grupos · planes y seguimiento',
-  },
-  {
-    icon: Sparkles,
-    title: 'SIKU AI diseña tus planes',
-    body: 'Templates + sugerencias por atleta',
-  },
-  {
-    icon: CreditCard,
-    title: 'Cobra con Stripe Connect',
-    body: 'Payouts automáticos · comisión 5%',
-  },
-  {
-    icon: Activity,
-    title: 'Analítica Train-Link',
-    body: 'CTL/TSB de todos tus clientes',
-  },
-];
-
-const ROADMAP: ReadonlyArray<string> = [
-  'Datos profesionales',
-  'Deportes y especialización',
-  'Documentos KYC (verificación)',
-  'Verificación automática',
-  'Certificación verificada',
-  'Servicios y precios',
-  'Tour de una sesión',
-  'Invitar primer deportista',
-];
+// Iconos de las value-cards, en el mismo orden que pro_welcome.value_cards.
+const VALUE_CARD_ICONS: ReadonlyArray<LucideIcon> = [Users, Sparkles, CreditCard, Activity];
 
 export function ProWelcomeView(props: ProWelcomeViewProps) {
   const { greeting, submitting, onStart, onSkip } = props;
+  const t = useDict(ONBOARDING_DICTIONARIES).pro_welcome;
+  const branch = useDict(ONBOARDING_DICTIONARIES).branch_shell;
+  const stepLabel = branch.step_label.replace('{current}', '1').replace('{total}', '8');
+  const heading = greeting ? t.greeting_with_name.replace('{greeting}', greeting) : t.greeting;
 
   return (
     <div
@@ -65,7 +40,7 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
       className="flex min-h-screen flex-col bg-[var(--color-surface-muted)]"
     >
       <BranchTopBar
-        stepLabel="Paso 1 de 8"
+        stepLabel={stepLabel}
         totalSegments={8}
         activeSegment={0}
         onSkip={onSkip}
@@ -80,13 +55,13 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
               as="span"
               className="font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] font-semibold uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]"
             >
-              Bienvenida · Coach
+              {t.eyebrow}
             </Text>
             <h1 className="font-[family-name:var(--font-display)] text-[2.25rem] font-[number:var(--text-display-hero-weight)] leading-[1.04] text-[var(--color-text-strong)] lg:text-[2.875rem]">
-              {greeting ? `Hola, ${greeting}` : 'Hola'}
+              {heading}
             </h1>
             <p className="font-[family-name:var(--font-body)] text-[17px] leading-[1.38] text-[var(--color-text-muted)]">
-              Configura tu negocio de coaching en 8 pasos. Unos 10 minutos.
+              {t.subtitle}
             </p>
           </div>
 
@@ -94,8 +69,8 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
             className="grid grid-cols-1 gap-3.5 sm:grid-cols-2"
             data-component-id="CMP-R005.C001-OBR-ValueCards"
           >
-            {VALUE_CARDS.map((card) => {
-              const Icon = card.icon;
+            {t.value_cards.map((card, i) => {
+              const Icon = VALUE_CARD_ICONS[i] ?? Users;
               return (
                 <div
                   key={card.title}
@@ -134,7 +109,7 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
               }
               data-component-id="CMP-R005.C001-OBR-StartButton"
             >
-              Empezar configuración
+              {t.cta_start}
             </Button>
             <button
               type="button"
@@ -143,7 +118,7 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
               className="font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-60"
               data-component-id="CMP-R005.C001-OBR-SkipExplore"
             >
-              Saltar y explorar primero
+              {t.skip_explore}
             </button>
           </div>
         </section>
@@ -163,11 +138,11 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
             as="span"
             className="relative font-[family-name:var(--font-body)] text-[length:var(--text-caption-wide-size)] font-semibold uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-strong)]"
           >
-            Tu configuración en 8 pasos
+            {t.showcase_title}
           </Text>
 
           <ol className="relative flex w-[404px] flex-col rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-3.5 shadow-[var(--shadow-md)]">
-            {ROADMAP.map((label, i) => (
+            {t.roadmap.map((label, i) => (
               <li
                 key={label}
                 className={cn(
@@ -209,7 +184,7 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
               as="span"
               className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-semibold text-[var(--color-text-strong)]"
             >
-              Unos 10 min · el KYC puede tardar 24-48h
+              {t.kyc_note}
             </Text>
           </div>
         </aside>

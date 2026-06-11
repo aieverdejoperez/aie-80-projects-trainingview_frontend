@@ -7,9 +7,11 @@
 //           + Pill PERFORMANCE + "BIENVENIDO {nombre}." + AccentLine + caption).
 //   RIGHT = "Vamos a configurar tu perfil" + roadmap de 5 pasos + CTA.
 // NO usa WizardShell (el stepper superior es para los pasos 2-6). NO importa api/
-// (regla B8). Copy ES hardcodeada (exemplar two-fa / pro-welcome). Tokens var(--*).
+// (regla B8). Copy del diccionario i18n (sección bienvenida). Tokens var(--*).
 
+import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { AccentLine, BrandLockup, Button, Pill, Text } from '@/shared/ui';
 import { ArrowRight, Zap } from 'lucide-react';
 import Image from 'next/image';
@@ -18,16 +20,9 @@ import type { StepBienvenidaViewProps } from './step-bienvenida-view-props';
 
 export type { StepBienvenidaViewProps } from './step-bienvenida-view-props';
 
-const ROADMAP: ReadonlyArray<{ title: string; hint: string }> = [
-  { title: 'Perfil básico', hint: 'Tus datos físicos' },
-  { title: 'Deportes', hint: 'Qué practicas' },
-  { title: 'Nivel', hint: 'Tu experiencia por deporte' },
-  { title: 'Objetivos', hint: 'Qué quieres conseguir' },
-  { title: 'Preferencias', hint: 'Frecuencia, salud e integraciones' },
-];
-
 export function StepBienvenidaView(props: StepBienvenidaViewProps) {
   const { greeting, submitting, onStart, laterSettingsHref } = props;
+  const t = useDict(ONBOARDING_DICTIONARIES).bienvenida;
 
   return (
     <div
@@ -61,7 +56,7 @@ export function StepBienvenidaView(props: StepBienvenidaViewProps) {
 
         <Link
           href="/"
-          aria-label="TrainingView, ir a inicio"
+          aria-label={t.brand_aria}
           className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />
@@ -69,12 +64,12 @@ export function StepBienvenidaView(props: StepBienvenidaViewProps) {
 
         <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
           <Pill variant="solid" tone="primary" className="self-start">
-            Performance
+            {t.pill}
           </Pill>
           <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic uppercase leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">Bienvenido</span>
+            <span className="block">{t.greeting_line_a}</span>
             <span className="block">
-              {greeting ?? 'Atleta'}
+              {greeting ?? t.greeting_fallback}
               <span className="text-[color:var(--color-primary)]">.</span>
             </span>
           </h1>
@@ -91,7 +86,7 @@ export function StepBienvenidaView(props: StepBienvenidaViewProps) {
             as="span"
             className="font-[family-name:var(--text-caption-wide-font)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase leading-[var(--text-caption-wide-line-height)] tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
           >
-            Optimización de alto rendimiento
+            {t.hero_caption}
           </Text>
         </div>
       </aside>
@@ -104,17 +99,16 @@ export function StepBienvenidaView(props: StepBienvenidaViewProps) {
         <div className="flex w-full flex-col gap-[var(--space-hero-stack)]">
           <div className="flex flex-col gap-[var(--space-input-stack)]">
             <h2 className="font-[family-name:var(--font-display)] text-[2rem] font-[number:var(--text-display-hero-weight)] leading-[1.14] text-[var(--color-text-strong)]">
-              Vamos a configurar tu perfil
+              {t.panel_title}
             </h2>
             <p className="font-[family-name:var(--font-body)] text-[15.5px] leading-[1.5] text-[var(--color-text-muted)]">
-              En 3 minutos tendrás tu primer plan de entrenamiento personalizado con IA. Estos son
-              los pasos:
+              {t.panel_subtitle}
             </p>
           </div>
 
           {/* ROADMAP de 5 pasos. */}
           <ol className="flex flex-col" data-component-id="CMP-R004.C001-OBR-Roadmap">
-            {ROADMAP.map((step, i) => (
+            {t.roadmap.map((step, i) => (
               <li
                 key={step.title}
                 className={`flex items-center gap-3.5 py-2.5${
@@ -158,14 +152,14 @@ export function StepBienvenidaView(props: StepBienvenidaViewProps) {
               className="h-auto rounded-[var(--radius-pill)] bg-[var(--color-primary)] px-[var(--space-button-px)] py-[var(--space-input-py)] font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] font-[number:var(--text-button-label-weight)] uppercase tracking-wide text-[var(--color-text-strong)] shadow-none hover:bg-[var(--color-primary)] hover:opacity-95"
               data-component-id="CMP-R004.C001-OBR-StartCTA"
             >
-              Comenzar configuración
+              {t.cta_start}
             </Button>
             <Link
               href={laterSettingsHref}
               className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-semibold text-[var(--color-text-muted)] underline-offset-4 transition hover:text-[var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
               data-component-id="CMP-R004.C001-OBR-LaterLink"
             >
-              Configurar más tarde desde Ajustes
+              {t.later_settings}
             </Link>
           </div>
         </div>

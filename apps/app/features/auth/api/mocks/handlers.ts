@@ -231,6 +231,7 @@ export const authHandlers = [
     const body = (await request.json()) as {
       signup_token?: string;
       username?: string;
+      full_name?: string;
       accepted_terms?: boolean;
       accepted_privacy?: boolean;
     };
@@ -242,7 +243,10 @@ export const authHandlers = [
     }
     return HttpResponse.json({
       ...ssoCompleteSuccess,
-      user: { ...ssoCompleteSuccess.user, display_name: body.username },
+      user: {
+        ...ssoCompleteSuccess.user,
+        display_name: body.full_name ?? body.username,
+      },
     });
   }),
 

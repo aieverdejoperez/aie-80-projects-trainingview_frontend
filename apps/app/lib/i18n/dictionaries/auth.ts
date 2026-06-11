@@ -78,6 +78,9 @@ export type AuthDict = {
     /** Figma 9397:209 — rechazó los permisos de nombre/email. */
     error_permissions_denied: string;
     back_to_login: string;
+    /** Footer del shell SSO (caption seguridad + enlaces legales). */
+    footer_security: string;
+    footer_links: string;
   };
 };
 
@@ -154,6 +157,8 @@ const es: AuthDict = {
     error_permissions_denied:
       'Para crear tu cuenta necesitamos tu nombre y tu email. Acéptalos en {provider} o entra con email.',
     back_to_login: 'Volver al inicio de sesión',
+    footer_security: 'OAuth 2.0 · cifrado TLS',
+    footer_links: 'Privacidad · Términos · Soporte',
   },
 };
 
@@ -230,6 +235,8 @@ const en: AuthDict = {
     error_permissions_denied:
       'To create your account we need your name and email. Accept them in {provider} or sign in with email.',
     back_to_login: 'Back to sign in',
+    footer_security: 'OAuth 2.0 · TLS encryption',
+    footer_links: 'Privacy · Terms · Support',
   },
 };
 
@@ -306,6 +313,8 @@ const ca: AuthDict = {
     error_permissions_denied:
       "Per crear el teu compte necessitem el teu nom i el teu email. Accepta'ls a {provider} o entra amb email.",
     back_to_login: 'Tornar a l’inici de sessió',
+    footer_security: 'OAuth 2.0 · xifratge TLS',
+    footer_links: 'Privacitat · Termes · Suport',
   },
 };
 
@@ -382,6 +391,8 @@ const fr: AuthDict = {
     error_permissions_denied:
       'Pour créer votre compte, nous avons besoin de votre nom et e-mail. Acceptez-les sur {provider} ou connectez-vous par e-mail.',
     back_to_login: 'Retour à la connexion',
+    footer_security: 'OAuth 2.0 · chiffrement TLS',
+    footer_links: 'Confidentialité · Conditions · Assistance',
   },
 };
 
@@ -458,6 +469,8 @@ const de: AuthDict = {
     error_permissions_denied:
       'Für dein Konto brauchen wir deinen Namen und deine E-Mail. Akzeptiere sie bei {provider} oder melde dich per E-Mail an.',
     back_to_login: 'Zurück zur Anmeldung',
+    footer_security: 'OAuth 2.0 · TLS-Verschlüsselung',
+    footer_links: 'Datenschutz · Bedingungen · Support',
   },
 };
 
@@ -534,6 +547,8 @@ const it: AuthDict = {
     error_permissions_denied:
       'Per creare il tuo account servono nome ed email. Accettali su {provider} o accedi con email.',
     back_to_login: 'Torna all’accesso',
+    footer_security: 'OAuth 2.0 · cifratura TLS',
+    footer_links: 'Privacy · Termini · Supporto',
   },
 };
 
@@ -610,6 +625,8 @@ const pt: AuthDict = {
     error_permissions_denied:
       'Para criar a tua conta precisamos do teu nome e email. Aceita-os no {provider} ou entra com email.',
     back_to_login: 'Voltar ao início de sessão',
+    footer_security: 'OAuth 2.0 · encriptação TLS',
+    footer_links: 'Privacidade · Termos · Suporte',
   },
 };
 
