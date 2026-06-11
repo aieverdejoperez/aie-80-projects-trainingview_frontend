@@ -244,7 +244,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
       className="flex min-h-screen flex-col lg:grid lg:h-screen lg:grid-cols-2"
     >
       <aside
-        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
+        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
         {/* Logo arriba, SOLO y como hijo directo del panel — markup idéntico a login. */}
@@ -256,8 +256,10 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
           <BrandLockup />
         </Link>
 
-        {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + subhead. */}
-        <div className="flex flex-col gap-[var(--space-hero-stack)]">
+        {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + subhead.
+            Centrado vertical en desktop (lg:flex-1 + justify-center) para que el bloque
+            quede a media altura como en login/recovery — y no pegado al fondo. */}
+        <div className="flex flex-col gap-[var(--space-hero-stack)] lg:flex-1 lg:justify-center">
           <Pill variant="solid" tone="primary" className="w-fit">
             {texts.heroPill}
           </Pill>
@@ -273,11 +275,11 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
       </aside>
 
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
+        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-start lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:my-auto lg:max-w-[var(--space-form-column-width)]"
+          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
           data-component-id="CMP-R002.C009-AUTH-SsoCompleteCard"
         >
           {/* PROGRESS HEADER — 2 barras + "PASO 1 DE 2" (espejo de register-view). */}
@@ -449,7 +451,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
   );
 }
 
-// ─── Provider icon (consistente con SocialButton + login-sso) ────────
+// ─── Provider icon (consistente con SocialButton + login-sso) ────
 function ProviderIcon({ provider }: { provider: AuthSsoProvider }) {
   if (provider === 'google') {
     return (
