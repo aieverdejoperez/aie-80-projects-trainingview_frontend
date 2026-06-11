@@ -253,6 +253,21 @@ Desde 2026-06-03, el flujo de integración del workspace (frontend, backend, bac
 - Por tanto: **nunca pushear directo a `main`** ni proponer/ejecutar merges a `main`. El trabajo terminado y verificado se deja en `beta`; Pedro decide cuándo va a `main`.
 - `main` queda como rama estable/producción, controlada por una sola persona.
 
+### 6.3 ⚠️ Límite de propiedad — trabajo de diseño / re-export (VINCULANTE)
+
+> **Si esta sesión de Claude está haciendo trabajo de DISEÑO o RE-EXPORT de pantallas** (importar de Figma, regenerar UI, maquetar, ajustar visual), edita **ÚNICAMENTE los `*-view.tsx`** (la capa visual regenerable del split view/container). **Esa es la única superficie del rol de diseño.**
+
+**NO toques nada de lo siguiente — lo gestiona Carles (dueño del frontend); tocarlo rompe el proyecto:**
+
+- **Mockups / assets de diseño / exports crudos de Figma** y cualquier pipeline de import.
+- **Contratos** (`features/*/api/contracts/*.contract.ts`), **mocks MSW** (`features/*/api/mocks/`), **fixtures**, y `lib/data/*` (datos seed).
+- **Sistema de diseño** (`shared/`, tokens), **i18n** (`lib/i18n/*`, diccionarios), **middleware**, **rutas** (`lib/routes/`).
+- **Containers** (`*-container.tsx`), **queries**, **stores**, lógica de negocio.
+
+**Cada `*-view.tsx` se deja i18n-ready:** la copy sale del patrón i18n vigente (`useDict`), **cero strings hardcoded**; el view no importa de `api/` (regla B8) y respeta el contrato `*-view-props.ts` (regla B10). Si un cambio necesita tocar algo fuera de los `*-view.tsx` (contrato, mock, dato, i18n, diseño), **NO lo hagas: déjalo anotado para Carles**. El re-export de diseño jamás modifica la capa de datos ni la de mock.
+
+Motivo: el flujo split-on-export separa la capa visual (regenerable por diseño) de la capa estable (datos/mock/i18n, propiedad de Carles). Mezclarlas en un re-export destruye trabajo y desincroniza el proyecto.
+
 ## 7. Security baseline
 
 - Custom Semgrep rules in `semgrep.yml`: `tv-no-inline-mocks`, `tv-cookie-security`, `tv-no-hardcoded-secret`.
