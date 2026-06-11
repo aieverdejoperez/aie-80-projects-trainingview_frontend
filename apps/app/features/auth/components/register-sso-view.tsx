@@ -244,22 +244,24 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
       className="flex min-h-screen flex-col lg:grid lg:h-screen lg:grid-cols-2"
     >
       <aside
-        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
+        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-center lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        {/* Logo arriba, SOLO y como hijo directo del panel — markup idéntico a login. */}
+        {/* Logo arriba-izquierda. En desktop se ancla absoluto al borde superior (tokens
+            hero-x/hero-y) para que el BLOQUE del titular pueda centrarse en el panel
+            COMPLETO y quede a la misma altura que el titular de login/sign-up. */}
         <Link
           href="/"
           aria-label={texts.heroNavAria}
-          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2 lg:absolute lg:left-[var(--space-hero-x)] lg:top-[var(--space-hero-y)]"
         >
           <BrandLockup />
         </Link>
 
         {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + subhead.
-            Centrado vertical en desktop (lg:flex-1 + justify-center) para que el bloque
-            quede a media altura como en login/recovery — y no pegado al fondo. */}
-        <div className="flex flex-col gap-[var(--space-hero-stack)] lg:flex-1 lg:justify-center">
+            Centrado en el panel completo (aside lg:justify-center + logo absoluto) → el
+            titular queda a la misma altura vertical que login/sign-up. */}
+        <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <Pill variant="solid" tone="primary" className="w-fit">
             {texts.heroPill}
           </Pill>
