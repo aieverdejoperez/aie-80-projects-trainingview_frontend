@@ -268,6 +268,8 @@ Desde 2026-06-03, el flujo de integración del workspace (frontend, backend, bac
 
 Motivo: el flujo split-on-export separa la capa visual (regenerable por diseño) de la capa estable (datos/mock/i18n, propiedad de Carles). Mezclarlas en un re-export destruye trabajo y desincroniza el proyecto.
 
+**Enforcement (CI):** las ramas de diseño/re-export (`design/*`, `view/*`, `laurent`, o PR con label `view-only`) pasan por el check **`view-scope-guard`** ([`.github/workflows/view-scope-guard.yml`](../../.github/workflows/view-scope-guard.yml) → `npm run view-scope:audit`), que **falla el PR** si toca ficheros fuera de `*-view.tsx`. Además [`.github/CODEOWNERS`](../../.github/CODEOWNERS) hace que la capa estable (api/, lib/, shared/, i18n, rutas, .github) requiera la revisión de Carles (activar "Require review from Code Owners" en la branch protection de `beta`/`main`).
+
 ## 7. Security baseline
 
 - Custom Semgrep rules in `semgrep.yml`: `tv-no-inline-mocks`, `tv-cookie-security`, `tv-no-hardcoded-secret`.
