@@ -1,6 +1,9 @@
 // Tests del view register Paso 1 (wizard por fases) — sin MSW, sin red.
 // El view usa useTypedForm via formApi prop — pasamos un form real mínimo
 // instanciado con renderHook, así el test cubre el render de los fields.
+// El copy ya NO está hardcodeado: lo sirve useDict(REGISTER_DICTIONARIES).step1;
+// renderWithProviders monta LocaleProvider initial="es", así las asserciones
+// comprueban el copy del locale por defecto ('es') que entrega el diccionario.
 
 import { renderHook } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

@@ -4,9 +4,9 @@
 // ampliable). Reemplazan los Lucide genéricos/incorrectos que se usaban antes
 // (Snowflake→ski, Flower2→yoga, Waves→swimming, Footprints→running, Activity→crossfit).
 //
-// Monocromos de línea: el trazo onyx del Figma (#1A1C1D = `--color-text-strong`) se
-// tokeniza a `currentColor`, de modo que el COLOR lo pone el contenedor vía token
-// (`text-[color:var(--color-...)]`). NUNCA hex en el componente (lo bloquea tokens:audit).
+// Monocromos de línea: el trazo onyx del Figma (#1A1C1D = color-text-strong) se
+// tokeniza a `currentColor`, de modo que el COLOR lo pone el contenedor vía una
+// clase utilitaria de color con token. NUNCA hex en el componente (lo bloquea tokens:audit).
 // Geometría fiel al Figma: viewBox 28×28, stroke-width 2.21667, caps/joins redondos.
 //
 // Nombres EN canónicos (el Figma los rotula en español): ciclismo→cycling, natacion→

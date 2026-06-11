@@ -9,12 +9,16 @@ import { ROUTES } from '@/lib/routes/gen';
 // (Deportista/Profesional/Empresa) se traslada al Paso 2 ("¿Cuál es tu enfoque?").
 // Los T&C pasan a aceptación implícita (nota bajo el botón).
 //
-// Copy ES hardcodeada (exemplar two-fa-view/login-view). NO importa api/ (B8).
+// Copy de usuario vía useDict(REGISTER_DICTIONARIES).step1 (7 locales), igual
+// que register-welcome-view. El hero (pill/titular/caption) queda como login-view.
+// NO importa api/ (B8).
 //
 // Layout responsive (un solo CSS): mobile stack vertical, lg split-hero 50/50.
 // Hero izquierdo = foto performance "Únete al equipo" (sin cambios).
 
+import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { Camera, Eye, EyeOff, Zap } from 'lucide-react';
 import Image from 'next/image';
 import { useId, useMemo, useRef, useState } from 'react';
@@ -53,11 +57,14 @@ export type RegisterEmailStatusState =
 
 export type RegisterErrorKind = 'email_exists' | 'generic' | null;
 
-const SSO_PROVIDERS: ReadonlyArray<{ value: AuthSsoProvider; label: string }> = [
-  { value: 'google', label: 'Regístrate con Google' },
-  { value: 'apple', label: 'Regístrate con Apple' },
-  { value: 'microsoft', label: 'Regístrate con Microsoft' },
-  { value: 'facebook', label: 'Regístrate con Facebook' },
+const SSO_PROVIDERS: ReadonlyArray<{
+  value: AuthSsoProvider;
+  labelKey: 'sso_google' | 'sso_apple' | 'sso_microsoft' | 'sso_facebook';
+}> = [
+  { value: 'google', labelKey: 'sso_google' },
+  { value: 'apple', labelKey: 'sso_apple' },
+  { value: 'microsoft', labelKey: 'sso_microsoft' },
+  { value: 'facebook', labelKey: 'sso_facebook' },
 ];
 
 const inlineErrorClassName =
@@ -110,6 +117,9 @@ export function RegisterView(props: RegisterViewProps) {
     watch,
     formState: { errors },
   } = formApi;
+
+  const dict = useDict(REGISTER_DICTIONARIES);
+  const t = dict.step1;
 
   const passwordId = useId();
   const [showPassword, setShowPassword] = useState(false);
@@ -218,16 +228,16 @@ export function RegisterView(props: RegisterViewProps) {
               as="span"
               className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]"
             >
-              Paso 1 de 2
+              {tInterpolate(dict.steps.label, { current: '1', total: '2' })}
             </Text>
           </div>
 
           <header className="flex flex-col gap-[var(--space-title-gap)]">
             <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-title-h1-size)] font-[number:var(--text-title-h1-weight)] leading-[var(--text-title-h1-line-height)] text-[var(--color-text-strong)]">
-              Crea tu cuenta
+              {t.title}
             </h1>
             <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
-              Únete y empieza a entrenar como un profesional.
+              {t.subtitle}
             </p>
           </header>
 
@@ -238,7 +248,7 @@ export function RegisterView(props: RegisterViewProps) {
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
                 className="flex size-24 items-center justify-center overflow-hidden rounded-[var(--radius-pill)] border border-[var(--color-text-strong)] bg-[var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-                aria-label="Subir foto de perfil"
+                aria-label={t.avatar_aria}
                 data-component-id="CMP-R002.C006-AUTH-AvatarUploader"
               >
                 {avatarPreview ? (
@@ -271,15 +281,15 @@ export function RegisterView(props: RegisterViewProps) {
           </div>
 
           {errorKind === 'email_exists' && (
-            <Alert tone="warn" title="Ya existe una cuenta con este email.">
+            <Alert tone="warn" title={t.email_exists_alert}>
               <Link href={ROUTES.auth.login()} className="font-semibold underline">
-                Inicia sesión
+                {t.login_link}
               </Link>
             </Alert>
           )}
           {errorKind === 'generic' && (
-            <Alert tone="danger" title="No hemos podido completar el registro">
-              {errorMessage ?? 'Algo ha fallado. Inténtalo de nuevo en unos segundos.'}
+            <Alert tone="danger" title={t.error_generic_title}>
+              {errorMessage ?? t.error_generic_body}
             </Alert>
           )}
 
@@ -293,13 +303,13 @@ export function RegisterView(props: RegisterViewProps) {
             {/* NOMBRE COMPLETO */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor="reg-name" className={labelUppercaseClassName}>
-                Nombre completo
+                {t.name_label}
               </Label>
               <Input
                 id="reg-name"
                 type="text"
                 autoComplete="name"
-                placeholder="Nombre completo"
+                placeholder={t.name_placeholder}
                 invalid={Boolean(errors.full_name)}
                 className={`${inputClassName} ${errors.full_name ? inputErrorClassName : ''}`.trim()}
                 aria-describedby={errors.full_name ? 'reg-name-error' : undefined}
@@ -308,7 +318,7 @@ export function RegisterView(props: RegisterViewProps) {
               />
               {errors.full_name && (
                 <span id="reg-name-error" role="alert" className={inlineErrorClassName}>
-                  Introduce tu nombre (mínimo 2 caracteres).
+                  {t.name_invalid}
                 </span>
               )}
             </div>
@@ -316,13 +326,13 @@ export function RegisterView(props: RegisterViewProps) {
             {/* EMAIL — onBlur 3 estados */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor="reg-email" className={labelUppercaseClassName}>
-                Email
+                {t.email_label}
               </Label>
               <Input
                 id="reg-email"
                 type="email"
                 autoComplete="email"
-                placeholder="tu@email.com"
+                placeholder={t.email_placeholder}
                 invalid={Boolean(errors.email) || emailStatus?.status === 'registered'}
                 className={cn(
                   inputClassName,
@@ -340,12 +350,12 @@ export function RegisterView(props: RegisterViewProps) {
               />
               {errors.email && (
                 <span id="reg-email-error" role="alert" className={inlineErrorClassName}>
-                  Introduce un email válido.
+                  {t.email_invalid}
                 </span>
               )}
               {!errors.email && emailStatus?.status === 'available' && (
                 <span id="reg-email-status" className={inlineHintClassName}>
-                  Email disponible · puedes continuar.
+                  {t.email_available}
                 </span>
               )}
               {!errors.email && emailStatus?.status === 'pending_verification' && (
@@ -353,7 +363,7 @@ export function RegisterView(props: RegisterViewProps) {
                   id="reg-email-status"
                   className={`${inlineHintClassName} flex items-center gap-2`}
                 >
-                  <span>Ya empezaste el registro pero falta validar el email.</span>
+                  <span>{t.email_pending}</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -363,24 +373,24 @@ export function RegisterView(props: RegisterViewProps) {
                     }}
                     className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
                   >
-                    Completar validación →
+                    {t.email_pending_cta}
                   </button>
                 </div>
               )}
               {!errors.email && emailStatus?.status === 'registered' && (
                 <span id="reg-email-status" className={inlineErrorClassName}>
-                  Este email ya tiene cuenta.{' '}
+                  {t.email_exists_inline}{' '}
                   <Link
                     href={ROUTES.auth.login()}
                     className="font-semibold underline-offset-4 hover:underline"
                   >
-                    Inicia sesión →
+                    {t.login_link} →
                   </Link>
                 </span>
               )}
               {emailStatus?.checking && (
                 <span id="reg-email-status" className={inlineHintClassName}>
-                  Comprobando…
+                  {t.email_checking}
                 </span>
               )}
             </div>
@@ -388,14 +398,14 @@ export function RegisterView(props: RegisterViewProps) {
             {/* CONTRASEÑA con toggle ojo */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor={passwordId} className={labelUppercaseClassName}>
-                Contraseña
+                {t.password_label}
               </Label>
               <div className="relative">
                 <Input
                   id={passwordId}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  placeholder="••••••••"
+                  placeholder={t.password_placeholder}
                   invalid={Boolean(errors.password)}
                   className={cn(
                     inputClassName,
@@ -410,7 +420,7 @@ export function RegisterView(props: RegisterViewProps) {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   className="absolute right-[var(--space-input-px)] top-1/2 flex -translate-y-1/2 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-label={showPassword ? t.hide_password : t.show_password}
                   aria-pressed={showPassword}
                 >
                   {showPassword ? (
@@ -428,7 +438,7 @@ export function RegisterView(props: RegisterViewProps) {
               </div>
               {errors.password && (
                 <span id="reg-password-error" role="alert" className={inlineErrorClassName}>
-                  Mínimo 8 caracteres.
+                  {t.password_min}
                 </span>
               )}
 
@@ -449,7 +459,7 @@ export function RegisterView(props: RegisterViewProps) {
                 </div>
               </div>
               <span id="reg-password-hint" className={inlineHintClassName}>
-                Usa 8+ caracteres con números y símbolos.
+                {t.password_hint}
               </span>
             </div>
 
@@ -463,7 +473,7 @@ export function RegisterView(props: RegisterViewProps) {
               className={buttonPrimaryClassName}
               data-component-id="CMP-R002.C006-AUTH-SubmitButton"
             >
-              Siguiente
+              {t.submit}
             </Button>
 
             {/* T&C implícito. */}
@@ -471,23 +481,23 @@ export function RegisterView(props: RegisterViewProps) {
               as="p"
               className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-input-helper-error-size)] leading-normal text-[var(--color-text-muted)]"
             >
-              Al continuar aceptas los{' '}
+              {dict.sso.tc_lead}{' '}
               <Link
                 href={ROUTES.landing.legal.terms()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               >
-                Términos
+                {t.accept_terms_link}
               </Link>{' '}
-              y la{' '}
+              {dict.sso.tc_and}{' '}
               <Link
                 href={ROUTES.landing.legal.privacy()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               >
-                Política de Privacidad
+                {t.accept_privacy_link}
               </Link>
               .
             </Text>
@@ -498,14 +508,14 @@ export function RegisterView(props: RegisterViewProps) {
             <div
               className="flex items-center gap-[var(--space-divider-gap)]"
               role="separator"
-              aria-label="O regístrate con"
+              aria-label={t.divider}
             >
               <span aria-hidden="true" className="h-px flex-1 bg-[var(--color-border-soft)]" />
               <Text
                 as="span"
                 className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase leading-[var(--text-caption-wide-line-height)] tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
               >
-                O regístrate con
+                {t.divider}
               </Text>
               <span aria-hidden="true" className="h-px flex-1 bg-[var(--color-border-soft)]" />
             </div>
@@ -514,17 +524,17 @@ export function RegisterView(props: RegisterViewProps) {
               className="flex items-center justify-center gap-[var(--space-oauth-row)]"
               data-component-id="CMP-R002.C006-AUTH-OAuthRow"
             >
-              {SSO_PROVIDERS.map(({ value, label }) => (
+              {SSO_PROVIDERS.map(({ value, labelKey }) => (
                 <SocialButton
                   key={value}
                   provider={value}
-                  aria-label={label}
+                  aria-label={t[labelKey]}
                   onClick={() => onSsoClick(value)}
                   disabled={ssoLoading !== null || submitting}
                   className={socialButtonClassName}
                   data-component-id={`CMP-R002.C006-AUTH-Sso${value.charAt(0).toUpperCase()}${value.slice(1)}`}
                 >
-                  {label}
+                  {t[labelKey]}
                 </SocialButton>
               ))}
             </div>
@@ -534,13 +544,13 @@ export function RegisterView(props: RegisterViewProps) {
             as="p"
             className="text-center font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]"
           >
-            ¿Ya tienes cuenta?{' '}
+            {t.have_account_q}{' '}
             <Link
               href={ROUTES.auth.login()}
               className="font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               data-component-id="CMP-R002.C006-AUTH-LoginLink-bottom"
             >
-              Inicia sesión
+              {t.login_link}
             </Link>
           </Text>
         </div>
