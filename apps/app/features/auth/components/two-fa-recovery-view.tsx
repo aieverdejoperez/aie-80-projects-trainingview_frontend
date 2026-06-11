@@ -77,13 +77,13 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
   return (
     <div
       data-page-id="PAGE-R01.C04-twofa-recovery"
-      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+      className="flex min-h-screen flex-col lg:grid lg:h-screen lg:grid-cols-2"
     >
       <aside
         className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        {/* Logo SIEMPRE visible (también en móvil), igual que login. */}
+        {/* Logo arriba, SOLO y como hijo directo del panel — markup idéntico a login. */}
         <Link
           href="/"
           aria-label={`${t.brand_label}, ir a inicio`}
@@ -92,10 +92,10 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
           <BrandLockup />
         </Link>
 
-        {/* Pill + titular + accent + lead — SOLO desktop. En móvil se deja únicamente el
+        {/* Pill + titular + accent + subhead — SOLO desktop. En móvil se deja únicamente el
             logo (el hero recarga demasiado en pantallas pequeñas), igual que login. */}
         <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
-          <Pill variant="solid" tone="primary" className="self-start">
+          <Pill variant="solid" tone="primary" className="w-fit">
             {t.pill}
           </Pill>
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
@@ -110,7 +110,7 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
       </aside>
 
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:p-[var(--space-hero-right)]"
+        className="flex flex-1 items-start justify-center bg-[var(--color-surface)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:items-center lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div

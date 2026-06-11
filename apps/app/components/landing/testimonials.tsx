@@ -1,10 +1,10 @@
-// CMP-R001.C001-LND-Testimonials — réplica fiel del Figma 11145:289 (Sec-Testimonios).
-// bg-[var(--color-bg)] · gap-36 · py-80 px-48 (responsive) · centered.
+// CMP-R001.C001-LND-Testimonials — réplica fiel del Figma 13960:8883 (Sec-Testimonios).
+// bg blanco (--color-surface) · gap-36 · py-80 px-48 (responsive) · centered.
 // head: eyecatch "TESTIMONIOS" 13px tracking-2px faint + H2 38px extrabold tracking-tight.
 // body Figma: 2 cols — featured card (w-640, Carlos López, métrica −6 h/semana) +
 // col derecha con 2 cards apiladas (María García, Laura Martínez).
 // Responsive §5.1: 1 col → 3 cols en lg (featured ocupa la 1ª columna ancha).
-// Mapeo color: lima #cf0 (comilla) → --color-primary; olive #7d9f00/#5c7300 (estrellas/unit)
+// Mapeo color: comilla #1a1c1d → --color-text-strong (NO lima); olive #7d9f00/#5c7300 (estrellas/unit)
 // → --color-primary-deep; badge #f7ffd5 → --color-primary-soft; avatares neutros #26292d/#454a52
 // → --color-text-strong (no son verdes, son carbón) sobre --color-surface.
 
@@ -67,17 +67,17 @@ function Avatar({ initials, size = 38 }: { initials: string; size?: 38 | 52 }) {
 export function Testimonials() {
   return (
     <SectionShell
-      className="bg-[var(--color-bg)]"
+      className="bg-[var(--color-surface)]"
       data-component-id="CMP-R001.C001-LND-Testimonials"
-      data-figma-node="11145:289"
+      data-figma-node="13960:8883"
     >
       <SectionHeader eyebrow="Testimonios" title="Lo que dicen quienes ya entrenan." />
 
       <div className="grid w-full max-w-[1184px] grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {/* Featured testimonial — ocupa 2 columnas en lg para replicar w-640 del Figma */}
-        <figure className="flex w-full flex-col gap-[18px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-md)] sm:p-9 lg:col-span-2">
+        <figure className="flex w-full flex-col gap-[18px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-lg)] sm:p-9 lg:col-span-2">
           <span
-            className="font-[family-name:var(--font-display)] text-6xl font-extrabold leading-none text-[var(--color-primary)]"
+            className="font-[family-name:var(--font-display)] text-[64px] font-extrabold leading-none text-[color:var(--color-text-strong)]"
             aria-hidden="true"
           >
             “

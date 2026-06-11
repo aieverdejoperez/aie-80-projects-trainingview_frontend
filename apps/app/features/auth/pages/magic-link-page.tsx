@@ -9,13 +9,6 @@ export const metadata = {
 };
 
 export function MagicLinkPage() {
-  return (
-    <div
-      data-page-id="PAGE-R01.C03-login-magic-link"
-      data-figma-frame="R01.C03"
-      className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4 py-12"
-    >
-      <MagicLinkContainer />
-    </div>
-  );
+  // El view es split-screen full-bleed; sin wrapper centrado (hacía tarjeta).
+  return <MagicLinkContainer />;
 }

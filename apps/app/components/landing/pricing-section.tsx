@@ -1,7 +1,8 @@
-// CMP-R001.C001-LND-Pricing — réplica fiel del Figma Sec-Pricing (11139:256).
+// CMP-R001.C001-LND-Pricing — réplica fiel del Figma Sec-Pricing (13960:8761).
 // Sec: bg var(--color-bg) · py-80 px-48 · gap-40 · header (eyebrow PRECIOS texto plano + H2 38px + subhead 18px) · grid 3 planes.
-// FREE / PRO / ELITE. PRO destacado: bg tinte lima (--color-primary/10) + borde lima 1.5px + badge "POPULAR"
+// FREE / PRO / ELITE. PRO destacado: bg primary-soft (#f8ffd6) + borde lima 1.5px + badge "POPULAR"
 // arriba a la izquierda + más alto por mayor padding vertical (py-[34px] vs p-[28px], no negative margin).
+// Precio 44px extrabold/track--1.32. FREE/ELITE con sombra suave (shadow-md); PRO con shadow-lg.
 // Checks <Icon name="check"> sobre texto muted. CTAs: PRO lima relleno (ELEGIR PRO); FREE/ELITE outline oscuro.
 
 import { Link } from '@/lib/i18n/link';
@@ -56,9 +57,9 @@ export function PricingSection() {
   return (
     <SectionShell
       id="precios"
-      className="bg-[var(--color-bg)]"
+      className="bg-[var(--color-surface)]"
       data-component-id="CMP-R001.C001-LND-Pricing"
-      data-figma-node="11139:256"
+      data-figma-node="13960:8761"
     >
       <SectionHeader
         eyebrow="PRECIOS"
@@ -72,8 +73,8 @@ export function PricingSection() {
             key={plan.name}
             className={`relative flex h-full w-full flex-col gap-[18px] rounded-[var(--radius-xl)] motion-safe:tv-fade-up ${
               plan.featured
-                ? 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary)]/10 px-7 py-[34px] shadow-[var(--shadow-lg)]'
-                : 'border border-[var(--color-border)] bg-[var(--color-surface)] p-7'
+                ? 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-7 py-[34px] shadow-[var(--shadow-lg)]'
+                : 'border border-[var(--color-border)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-md)]'
             }`}
             style={{ animationDelay: `${idx * 60}ms` }}
           >
@@ -86,7 +87,7 @@ export function PricingSection() {
               {plan.name}
             </h3>
             <div className="flex items-baseline gap-1">
-              <span className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-[-1.32px] text-[color:var(--color-text-strong)]">
+              <span className="font-[family-name:var(--font-display)] text-[44px] font-extrabold leading-none tracking-[-1.32px] text-[color:var(--color-text-strong)]">
                 {plan.price}
               </span>
               <span className="text-base text-[var(--color-text-muted)]">/mes</span>

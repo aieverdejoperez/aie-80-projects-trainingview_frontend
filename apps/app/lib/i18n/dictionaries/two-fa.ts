@@ -9,18 +9,24 @@ export type TwoFaDict = {
   totp: {
     brand_label: string;
     pill: string;
+    /** 1ª línea del hero (lima) — "Confirma". */
     hero_headline_a: string;
+    /** 2ª línea del hero (onyx) — "Que eres tú.". */
     hero_headline_b: string;
     hero_subhead: string;
     title: string;
     subtitle: string;
+    submit: string;
+    paste_code: string;
+    recovery_link: string;
+    /** Countdown de validez, con placeholder {time} → "Código válido MM:SS". */
+    countdown_label: string;
+    security_note: string;
+    footer_copyright: string;
+    footer_links: string;
     error_default_title: string;
     /** "Te quedan {count} intentos antes del bloqueo." */
     attempts_left: string;
-    otp_hint: string;
-    submit: string;
-    use_recovery: string;
-    cancel: string;
   };
   /** Pantalla /login/2fa/recovery — códigos de respaldo */
   recovery: {
@@ -43,17 +49,20 @@ const es: TwoFaDict = {
   totp: {
     brand_label: 'TrainingView',
     pill: 'Seguridad',
-    hero_headline_a: 'Verifica',
-    hero_headline_b: 'tu código.',
+    hero_headline_a: 'Confirma',
+    hero_headline_b: 'Que eres tú.',
     hero_subhead: 'Introduce el código de 6 dígitos de tu app de autenticación.',
-    title: 'Verificación en dos pasos',
-    subtitle: 'Introduce el código de tu app de autenticación.',
+    title: 'Introduce tu código',
+    subtitle: 'Abre tu app autenticadora e introduce el código de 6 dígitos.',
+    submit: 'Verificar y entrar',
+    paste_code: 'Pegar código',
+    recovery_link: 'Código de respaldo',
+    countdown_label: 'Código válido {time}',
+    security_note: 'Tus datos están protegidos · 2FA activo desde feb 2026',
+    footer_copyright: '© 2026 TrainingView',
+    footer_links: 'Privacidad · Términos · Soporte',
     error_default_title: 'Verificación fallida',
     attempts_left: 'Te quedan {count} intentos antes del bloqueo.',
-    otp_hint: 'Introduce el código de 6 dígitos de tu app de autenticación.',
-    submit: 'Verificar código',
-    use_recovery: 'Usar código de recuperación',
-    cancel: 'Cancelar',
   },
   recovery: {
     brand_label: 'TrainingView',
@@ -77,17 +86,20 @@ const en: TwoFaDict = {
   totp: {
     brand_label: 'TrainingView',
     pill: 'Security',
-    hero_headline_a: 'Verify',
-    hero_headline_b: 'your code.',
+    hero_headline_a: 'Confirm',
+    hero_headline_b: "It's you.",
     hero_subhead: 'Enter the 6-digit code from your authenticator app.',
-    title: 'Two-step verification',
-    subtitle: 'Enter the code from your authenticator app.',
+    title: 'Enter your code',
+    subtitle: 'Open your authenticator app and enter the 6-digit code.',
+    submit: 'Verify and sign in',
+    paste_code: 'Paste code',
+    recovery_link: 'Backup code',
+    countdown_label: 'Code valid {time}',
+    security_note: 'Your data is protected · 2FA active since Feb 2026',
+    footer_copyright: '© 2026 TrainingView',
+    footer_links: 'Privacy · Terms · Support',
     error_default_title: 'Verification failed',
     attempts_left: 'You have {count} attempts left before lockout.',
-    otp_hint: 'Enter the 6-digit code from your authenticator app.',
-    submit: 'Verify code',
-    use_recovery: 'Use a recovery code',
-    cancel: 'Cancel',
   },
   recovery: {
     brand_label: 'TrainingView',
@@ -110,17 +122,20 @@ const ca: TwoFaDict = {
   totp: {
     brand_label: 'TrainingView',
     pill: 'Seguretat',
-    hero_headline_a: 'Verifica',
-    hero_headline_b: 'el teu codi.',
+    hero_headline_a: 'Confirma',
+    hero_headline_b: 'Que ets tu.',
     hero_subhead: "Introdueix el codi de 6 dígits de la teva app d'autenticació.",
-    title: 'Verificació en dos passos',
-    subtitle: "Introdueix el codi de la teva app d'autenticació.",
+    title: 'Introdueix el teu codi',
+    subtitle: 'Obre la teva app autenticadora i introdueix el codi de 6 dígits.',
+    submit: 'Verifica i entra',
+    paste_code: 'Enganxa el codi',
+    recovery_link: 'Codi de respatller',
+    countdown_label: 'Codi vàlid {time}',
+    security_note: 'Les teves dades estan protegides · 2FA actiu des de febr. 2026',
+    footer_copyright: '© 2026 TrainingView',
+    footer_links: 'Privacitat · Termes · Suport',
     error_default_title: 'La verificació ha fallat',
     attempts_left: 'Et queden {count} intents abans del bloqueig.',
-    otp_hint: "Introdueix el codi de 6 dígits de la teva app d'autenticació.",
-    submit: 'Verifica el codi',
-    use_recovery: 'Fes servir un codi de recuperació',
-    cancel: 'Cancel·la',
   },
   recovery: {
     brand_label: 'TrainingView',
@@ -144,17 +159,20 @@ const fr: TwoFaDict = {
   totp: {
     brand_label: 'TrainingView',
     pill: 'Sécurité',
-    hero_headline_a: 'Vérifiez',
-    hero_headline_b: 'votre code.',
+    hero_headline_a: 'Confirmez',
+    hero_headline_b: "Que c'est vous.",
     hero_subhead: "Saisissez le code à 6 chiffres de votre application d'authentification.",
-    title: 'Vérification en deux étapes',
-    subtitle: "Saisissez le code de votre application d'authentification.",
+    title: 'Saisissez votre code',
+    subtitle: "Ouvrez votre application d'authentification et saisissez le code à 6 chiffres.",
+    submit: 'Vérifier et se connecter',
+    paste_code: 'Coller le code',
+    recovery_link: 'Code de secours',
+    countdown_label: 'Code valide {time}',
+    security_note: 'Vos données sont protégées · 2FA actif depuis févr. 2026',
+    footer_copyright: '© 2026 TrainingView',
+    footer_links: 'Confidentialité · Conditions · Assistance',
     error_default_title: 'Échec de la vérification',
     attempts_left: 'Il vous reste {count} tentatives avant le blocage.',
-    otp_hint: "Saisissez le code à 6 chiffres de votre application d'authentification.",
-    submit: 'Vérifier le code',
-    use_recovery: 'Utiliser un code de récupération',
-    cancel: 'Annuler',
   },
   recovery: {
     brand_label: 'TrainingView',
@@ -179,16 +197,19 @@ const de: TwoFaDict = {
     brand_label: 'TrainingView',
     pill: 'Sicherheit',
     hero_headline_a: 'Bestätige',
-    hero_headline_b: 'deinen Code.',
+    hero_headline_b: 'Dass du es bist.',
     hero_subhead: 'Gib den 6-stelligen Code aus deiner Authenticator-App ein.',
-    title: 'Bestätigung in zwei Schritten',
-    subtitle: 'Gib den Code aus deiner Authenticator-App ein.',
+    title: 'Gib deinen Code ein',
+    subtitle: 'Öffne deine Authenticator-App und gib den 6-stelligen Code ein.',
+    submit: 'Bestätigen und anmelden',
+    paste_code: 'Code einfügen',
+    recovery_link: 'Backup-Code',
+    countdown_label: 'Code gültig {time}',
+    security_note: 'Deine Daten sind geschützt · 2FA aktiv seit Feb. 2026',
+    footer_copyright: '© 2026 TrainingView',
+    footer_links: 'Datenschutz · Bedingungen · Support',
     error_default_title: 'Bestätigung fehlgeschlagen',
     attempts_left: 'Dir bleiben {count} Versuche bis zur Sperrung.',
-    otp_hint: 'Gib den 6-stelligen Code aus deiner Authenticator-App ein.',
-    submit: 'Code bestätigen',
-    use_recovery: 'Wiederherstellungscode verwenden',
-    cancel: 'Abbrechen',
   },
   recovery: {
     brand_label: 'TrainingView',
@@ -213,17 +234,20 @@ const it: TwoFaDict = {
   totp: {
     brand_label: 'TrainingView',
     pill: 'Sicurezza',
-    hero_headline_a: 'Verifica',
-    hero_headline_b: 'il tuo codice.',
+    hero_headline_a: 'Conferma',
+    hero_headline_b: 'Che sei tu.',
     hero_subhead: 'Inserisci il codice a 6 cifre della tua app di autenticazione.',
-    title: 'Verifica in due passaggi',
-    subtitle: 'Inserisci il codice della tua app di autenticazione.',
+    title: 'Inserisci il tuo codice',
+    subtitle: 'Apri la tua app di autenticazione e inserisci il codice a 6 cifre.',
+    submit: 'Verifica ed entra',
+    paste_code: 'Incolla il codice',
+    recovery_link: 'Codice di backup',
+    countdown_label: 'Codice valido {time}',
+    security_note: 'I tuoi dati sono protetti · 2FA attivo da feb. 2026',
+    footer_copyright: '© 2026 TrainingView',
+    footer_links: 'Privacy · Termini · Supporto',
     error_default_title: 'Verifica non riuscita',
     attempts_left: 'Ti restano {count} tentativi prima del blocco.',
-    otp_hint: 'Inserisci il codice a 6 cifre della tua app di autenticazione.',
-    submit: 'Verifica il codice',
-    use_recovery: 'Usa un codice di recupero',
-    cancel: 'Annulla',
   },
   recovery: {
     brand_label: 'TrainingView',
@@ -247,17 +271,20 @@ const pt: TwoFaDict = {
   totp: {
     brand_label: 'TrainingView',
     pill: 'Segurança',
-    hero_headline_a: 'Verifique',
-    hero_headline_b: 'o seu código.',
+    hero_headline_a: 'Confirme',
+    hero_headline_b: 'Que é você.',
     hero_subhead: 'Introduza o código de 6 dígitos da sua app de autenticação.',
-    title: 'Verificação em dois passos',
-    subtitle: 'Introduza o código da sua app de autenticação.',
+    title: 'Introduza o seu código',
+    subtitle: 'Abra a sua app de autenticação e introduza o código de 6 dígitos.',
+    submit: 'Verificar e entrar',
+    paste_code: 'Colar código',
+    recovery_link: 'Código de recuperação',
+    countdown_label: 'Código válido {time}',
+    security_note: 'Os seus dados estão protegidos · 2FA ativo desde fev. 2026',
+    footer_copyright: '© 2026 TrainingView',
+    footer_links: 'Privacidade · Termos · Suporte',
     error_default_title: 'Falha na verificação',
     attempts_left: 'Restam-lhe {count} tentativas antes do bloqueio.',
-    otp_hint: 'Introduza o código de 6 dígitos da sua app de autenticação.',
-    submit: 'Verificar código',
-    use_recovery: 'Usar um código de recuperação',
-    cancel: 'Cancelar',
   },
   recovery: {
     brand_label: 'TrainingView',

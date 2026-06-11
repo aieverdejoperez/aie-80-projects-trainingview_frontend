@@ -9,13 +9,6 @@ export const metadata = {
 };
 
 export function TwoFaRecoveryPage() {
-  return (
-    <div
-      data-page-id="PAGE-R01.C04R-login-2fa-recovery"
-      data-figma-frame="R01.C04R"
-      className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4 py-12"
-    >
-      <TwoFaRecoveryContainer />
-    </div>
-  );
+  // El view es split-screen full-bleed; sin wrapper centrado (hacía tarjeta).
+  return <TwoFaRecoveryContainer />;
 }

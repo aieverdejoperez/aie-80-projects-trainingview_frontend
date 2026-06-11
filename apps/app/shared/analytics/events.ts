@@ -49,6 +49,14 @@ export const Events = {
     category: 'analytics',
     description: 'User requested a new email verification code.',
   },
+  'auth.register.intent_back': {
+    category: 'analytics',
+    description: 'Register welcome (intent select): back.',
+  },
+  'auth.register.intent_continue': {
+    category: 'analytics',
+    description: 'Register welcome (intent select): continue with the chosen intent.',
+  },
   'auth.magic_link.send': {
     category: 'analytics',
     description: 'User requested a magic-link email.',
@@ -76,6 +84,7 @@ export const Events = {
   },
   'auth.2fa.verify': { category: 'necessary', description: '2FA TOTP code verified.' },
   'auth.2fa.recovery': { category: 'necessary', description: '2FA recovery code used.' },
+  'auth.2fa.paste_code': { category: 'analytics', description: '2FA: user pasted the code.' },
   'auth.password.change': { category: 'necessary', description: 'User changed their password.' },
   'auth.password.recovery': {
     category: 'necessary',

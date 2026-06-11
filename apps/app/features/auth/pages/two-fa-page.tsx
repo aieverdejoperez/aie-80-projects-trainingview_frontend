@@ -1,6 +1,7 @@
 // TwoFaPage — composición route-level para /login/2fa.
 //
-// Solo wraps el container en un layout centrado. Sin lógica.
+// El view es split-screen full-bleed (gestiona su propio layout); aquí NO se
+// envuelve en un wrapper centrado (eso lo hacía flotar como tarjeta).
 
 import { TwoFaContainer } from '../components/two-fa-container';
 
@@ -9,13 +10,5 @@ export const metadata = {
 };
 
 export function TwoFaPage() {
-  return (
-    <div
-      data-page-id="PAGE-R01.C04-login-2fa"
-      data-figma-frame="R01.C04"
-      className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4 py-12"
-    >
-      <TwoFaContainer />
-    </div>
-  );
+  return <TwoFaContainer />;
 }
