@@ -27,9 +27,59 @@ import { DEFAULT_LOCALE, type Locale, SUPPORTED_LOCALES } from '@/lib/i18n/local
 // SCHEMA TYPES (no se exportan: son contract del config)
 // ----------------------------------------------------------------------------
 
+/**
+ * Clasificación de una ruta de cara al guard de "slice completeness"
+ * (`scripts/audit-route-slice.mjs`). Determina QUÉ artefactos exige el guard:
+ *
+ *  - `app-screen`   — pantalla del producto autenticado (/home, /planning/*, …).
+ *  - `auth-screen`  — pantalla del cluster de auth (/auth/*).
+ *  - `admin`        — pantalla del área admin (cuando exista en este repo).
+ *  - `backoffice`   — pantalla de backoffice (admin interno; hoy vive en apps/back-office).
+ *  - `marketing`    — landing pública indexable (home, pricing, features, …).
+ *  - `legal`        — páginas legales (terms, privacy, cookies, notice).
+ *  - `static`       — cualquier otra ruta sin lógica de slice (placeholder, redirect).
+ *
+ * Campo ADITIVO y OPCIONAL: no afecta al routing ni al codegen de paths.
+ */
+type RouteKind =
+  | 'app-screen'
+  | 'auth-screen'
+  | 'admin'
+  | 'backoffice'
+  | 'marketing'
+  | 'legal'
+  | 'static';
+
+/**
+ * Vertical slice asociado a la ruta. Ancla la ruta a su pantalla física:
+ *  - `feature` — carpeta bajo `features/` (puede anidar: `planning/calendar`,
+ *    `business/dashboard`, `social-training/groups`, …).
+ *  - `screen`  — prefijo `<screen>` de `<screen>-view.tsx` /`-container.tsx`
+ *    /`-view-props.ts` dentro de `features/<feature>/components/`.
+ *
+ * El guard deriva de aquí la ruta de los artefactos. Campo ADITIVO y OPCIONAL.
+ */
+interface RouteSlice {
+  /** Carpeta de feature bajo `features/` (admite anidación con `/`). */
+  feature: string;
+  /** Prefijo `<screen>` del trío view/container/view-props. */
+  screen: string;
+}
+
 interface PageNode {
   /** Segmento de URL — kebab-case obligatorio. NO incluir slashes. */
   path: string;
+  /**
+   * Clasificación de la ruta para el guard de slice-completeness (ADITIVO).
+   * No afecta routing/codegen. Ver `RouteKind` y `scripts/audit-route-slice.mjs`.
+   */
+  kind?: RouteKind;
+  /**
+   * Vertical slice (feature + screen) que materializa esta ruta (ADITIVO).
+   * Presente sólo en rutas que tienen una pantalla física (view) propia.
+   * Nodos puramente de agrupación (p.ej. el padre `/planning`) lo omiten.
+   */
+  slice?: RouteSlice;
   /** Marca como página dinámica con segmento `[param]`. Si presente, el builder pedirá ese param tipado. */
   params?: readonly string[];
   /** Query params permitidos, con tipo. Si presente, builder acepta segundo arg `{ q?: string }`. */
@@ -104,16 +154,22 @@ export const routesConfig = {
       pages: {
         login: {
           path: 'login',
+          kind: 'auth-screen',
+          slice: { feature: 'auth', screen: 'login' },
           analytics: 'auth.login.view',
           meta: { figmaFrame: 'PAGE-R002.C001-login-default' },
           children: {
             twoFa: {
               path: '2fa',
+              kind: 'auth-screen',
+              slice: { feature: 'auth', screen: 'two-fa' },
               analytics: 'auth.login.2fa.view',
               meta: { figmaFrame: 'PAGE-R002.C002-login-2fa' },
               children: {
                 recovery: {
                   path: 'recovery',
+                  kind: 'auth-screen',
+                  slice: { feature: 'auth', screen: 'two-fa-recovery' },
                   analytics: 'auth.login.2fa.recovery.view',
                   meta: { figmaFrame: 'PAGE-R002.C003-login-2fa-recovery' },
                 },
@@ -121,12 +177,16 @@ export const routesConfig = {
             },
             sso: {
               path: 'sso',
+              kind: 'auth-screen',
+              slice: { feature: 'auth', screen: 'sso-callback' },
               query: { provider: 'string?', state: 'string?', error: 'string?' },
               analytics: 'auth.login.sso.callback',
               meta: { figmaFrame: 'PAGE-R002.C010-login-sso' },
             },
             magicLink: {
               path: 'magic-link',
+              kind: 'auth-screen',
+              slice: { feature: 'auth', screen: 'magic-link' },
               query: { token: 'string?' },
               analytics: 'auth.login.magic-link.view',
               meta: { figmaFrame: 'PAGE-R002.C004-login-magic-link' },
@@ -135,12 +195,16 @@ export const routesConfig = {
         },
         signUp: {
           path: 'sign-up',
+          kind: 'auth-screen',
+          slice: { feature: 'auth', screen: 'register' },
           query: { intent: 'string?', promo: 'string?' },
           analytics: 'auth.sign-up.view',
           meta: { figmaFrame: 'PAGE-R002.C006-register-account' },
           children: {
             verify: {
               path: 'verify',
+              kind: 'auth-screen',
+              slice: { feature: 'auth', screen: 'register-verify' },
               query: { email: 'string?' },
               analytics: 'auth.sign-up.verify.view',
               meta: {
@@ -150,11 +214,15 @@ export const routesConfig = {
             },
             welcome: {
               path: 'welcome',
+              kind: 'auth-screen',
+              slice: { feature: 'auth', screen: 'register-welcome' },
               analytics: 'auth.sign-up.welcome.view',
               meta: { figmaFrame: 'PAGE-R002.C008-register-welcome' },
             },
             sso: {
               path: 'sso',
+              kind: 'auth-screen',
+              slice: { feature: 'auth', screen: 'register-sso' },
               query: { provider: 'string?', state: 'string?' },
               analytics: 'auth.sign-up.sso.callback',
               meta: { figmaFrame: 'PAGE-R002.C009-register-sso' },
@@ -163,6 +231,8 @@ export const routesConfig = {
         },
         recovery: {
           path: 'recovery',
+          kind: 'auth-screen',
+          slice: { feature: 'auth', screen: 'recovery-request' },
           analytics: 'auth.recovery.view',
           meta: { figmaFrame: 'PAGE-R01.C16-recovery-request' },
         },
@@ -181,55 +251,146 @@ export const routesConfig = {
       pages: {
         home: {
           path: 'home',
+          kind: 'app-screen',
+          slice: { feature: 'home', screen: 'home' },
           analytics: 'app.home.view',
           meta: { figmaFrame: 'PAGE-R007.C001-home-default' },
         },
-        feed: { path: 'feed', analytics: 'app.feed.view' },
-        messages: { path: 'messages', analytics: 'app.messages.view' },
+        feed: {
+          path: 'feed',
+          kind: 'app-screen',
+          slice: { feature: 'feed', screen: 'feed' },
+          analytics: 'app.feed.view',
+        },
+        messages: {
+          path: 'messages',
+          kind: 'app-screen',
+          slice: { feature: 'messaging', screen: 'messaging' },
+          analytics: 'app.messages.view',
+        },
         planning: {
           path: 'planning',
+          // Nodo de agrupación: /planning redirige a /planning/calendar. Sin view propia.
+          kind: 'app-screen',
           analytics: 'app.planning.view',
           children: {
             calendar: {
               path: 'calendar',
+              kind: 'app-screen',
+              slice: { feature: 'planning/calendar', screen: 'calendar' },
               analytics: 'app.planning.calendar.view',
               meta: { figmaFrame: 'PAGE-R011.C001-calendar' },
             },
             activities: {
               path: 'activities',
+              kind: 'app-screen',
+              slice: { feature: 'planning/activities', screen: 'activities-catalog' },
               analytics: 'app.planning.activities.view',
               meta: { figmaFrame: 'PAGE-R011.C002-activities' },
             },
             sessions: {
               path: 'sessions',
+              kind: 'app-screen',
+              slice: { feature: 'planning/sessions', screen: 'session-editor' },
               analytics: 'app.planning.sessions.view',
-              children: { editor: { path: 'editor', params: ['id'] } },
+              children: {
+                editor: {
+                  path: 'editor',
+                  kind: 'app-screen',
+                  slice: { feature: 'planning/sessions', screen: 'session-editor' },
+                  params: ['id'],
+                },
+              },
             },
-            library: { path: 'library', analytics: 'app.planning.library.view' },
+            library: {
+              path: 'library',
+              kind: 'app-screen',
+              slice: { feature: 'planning/library', screen: 'library' },
+              analytics: 'app.planning.library.view',
+            },
             seasons: {
               path: 'seasons',
+              kind: 'app-screen',
+              slice: { feature: 'planning/seasons', screen: 'seasons' },
               analytics: 'app.planning.seasons.view',
               meta: { figmaFrame: 'PAGE-R013.C001-seasons' },
             },
-            performance: { path: 'performance', analytics: 'app.planning.performance.view' },
-            myTeam: { path: 'my-team', analytics: 'app.planning.my-team.view' },
-            myCoaches: { path: 'my-coaches', analytics: 'app.planning.my-coaches.view' },
+            performance: {
+              path: 'performance',
+              kind: 'app-screen',
+              slice: { feature: 'performance', screen: 'performance' },
+              analytics: 'app.planning.performance.view',
+            },
+            myTeam: {
+              path: 'my-team',
+              kind: 'app-screen',
+              slice: { feature: 'planning/my-team', screen: 'my-team' },
+              analytics: 'app.planning.my-team.view',
+            },
+            myCoaches: {
+              path: 'my-coaches',
+              kind: 'app-screen',
+              slice: { feature: 'planning/my-coaches', screen: 'my-coaches' },
+              analytics: 'app.planning.my-coaches.view',
+            },
           },
         },
         settings: {
           path: 'settings',
+          // Nodo de agrupación: /settings redirige a /settings/profile. Sin view propia.
+          kind: 'app-screen',
           analytics: 'app.settings.view',
           children: {
-            profile: { path: 'profile', analytics: 'app.settings.profile.view' },
-            security: { path: 'security', analytics: 'app.settings.security.view' },
-            notifications: { path: 'notifications', analytics: 'app.settings.notifications.view' },
-            integrations: { path: 'integrations', analytics: 'app.settings.integrations.view' },
-            preferences: { path: 'preferences', analytics: 'app.settings.preferences.view' },
-            privacy: { path: 'privacy', analytics: 'app.settings.privacy.view' },
-            subscription: { path: 'subscription', analytics: 'app.settings.subscription.view' },
+            profile: {
+              path: 'profile',
+              kind: 'app-screen',
+              slice: { feature: 'account', screen: 'profile' },
+              analytics: 'app.settings.profile.view',
+            },
+            security: {
+              path: 'security',
+              kind: 'app-screen',
+              slice: { feature: 'account', screen: 'security' },
+              analytics: 'app.settings.security.view',
+            },
+            notifications: {
+              path: 'notifications',
+              kind: 'app-screen',
+              slice: { feature: 'account', screen: 'notifications' },
+              analytics: 'app.settings.notifications.view',
+            },
+            integrations: {
+              path: 'integrations',
+              kind: 'app-screen',
+              slice: { feature: 'account', screen: 'integrations' },
+              analytics: 'app.settings.integrations.view',
+            },
+            preferences: {
+              path: 'preferences',
+              kind: 'app-screen',
+              slice: { feature: 'account', screen: 'preferences' },
+              analytics: 'app.settings.preferences.view',
+            },
+            privacy: {
+              path: 'privacy',
+              kind: 'app-screen',
+              slice: { feature: 'account', screen: 'privacy' },
+              analytics: 'app.settings.privacy.view',
+            },
+            subscription: {
+              path: 'subscription',
+              kind: 'app-screen',
+              slice: { feature: 'account', screen: 'subscription' },
+              analytics: 'app.settings.subscription.view',
+            },
           },
         },
-        marketplace: { path: 'marketplace', analytics: 'app.marketplace.view' },
+        marketplace: {
+          path: 'marketplace',
+          kind: 'app-screen',
+          slice: { feature: 'marketplace', screen: 'marketplace' },
+          analytics: 'app.marketplace.view',
+        },
         // Perfil público de un usuario por handle. Namespace `/u/[handle]`
         // (FASE 2G). Auth-gated como el resto de `app` (heredaba de `(app)/perfil`).
         // Slug `u` provisional (decisión de IA de producto reversible: 1 línea aquí).
@@ -239,56 +400,173 @@ export const routesConfig = {
         publicProfile: {
           path: 'u',
           params: ['handle'],
+          kind: 'app-screen',
+          slice: { feature: 'account', screen: 'public-profile' },
           analytics: 'app.public-profile.view',
           meta: { figmaFrame: 'PAGE-R021-public-profile' },
         },
         monitoring: {
           path: 'monitoring',
+          // Nodo de agrupación: sin view propia.
+          kind: 'app-screen',
           analytics: 'app.monitoring.view',
           children: {
-            devices: { path: 'devices', analytics: 'app.monitoring.devices.view' },
-            indoor: { path: 'indoor', analytics: 'app.monitoring.indoor.view' },
-            outdoor: { path: 'outdoor', analytics: 'app.monitoring.outdoor.view' },
-            streaming: { path: 'streaming', analytics: 'app.monitoring.streaming.view' },
-            test: { path: 'test', analytics: 'app.monitoring.test.view' },
+            devices: {
+              path: 'devices',
+              kind: 'app-screen',
+              slice: { feature: 'monitoring/devices', screen: 'devices' },
+              analytics: 'app.monitoring.devices.view',
+            },
+            indoor: {
+              path: 'indoor',
+              kind: 'app-screen',
+              slice: { feature: 'monitoring/indoor', screen: 'indoor' },
+              analytics: 'app.monitoring.indoor.view',
+            },
+            outdoor: {
+              path: 'outdoor',
+              kind: 'app-screen',
+              slice: { feature: 'monitoring/outdoor', screen: 'outdoor' },
+              analytics: 'app.monitoring.outdoor.view',
+            },
+            streaming: {
+              path: 'streaming',
+              kind: 'app-screen',
+              slice: { feature: 'monitoring/streaming', screen: 'streaming' },
+              analytics: 'app.monitoring.streaming.view',
+            },
+            test: {
+              path: 'test',
+              kind: 'app-screen',
+              slice: { feature: 'monitoring/test', screen: 'test' },
+              analytics: 'app.monitoring.test.view',
+            },
           },
         },
         business: {
           path: 'business',
+          // Nodo de agrupación: /business redirige a /business/dashboard. Sin view propia.
+          kind: 'app-screen',
           analytics: 'app.business.view',
           children: {
-            dashboard: { path: 'dashboard', analytics: 'app.business.dashboard.view' },
-            clients: { path: 'clients', analytics: 'app.business.clients.view' },
-            billing: { path: 'billing', analytics: 'app.business.billing.view' },
-            marketing: { path: 'marketing', analytics: 'app.business.marketing.view' },
-            reports: { path: 'reports', analytics: 'app.business.reports.view' },
-            services: { path: 'services', analytics: 'app.business.services.view' },
+            dashboard: {
+              path: 'dashboard',
+              kind: 'app-screen',
+              slice: { feature: 'business/dashboard', screen: 'dashboard' },
+              analytics: 'app.business.dashboard.view',
+            },
+            clients: {
+              path: 'clients',
+              kind: 'app-screen',
+              slice: { feature: 'business/clients', screen: 'clients' },
+              analytics: 'app.business.clients.view',
+            },
+            billing: {
+              path: 'billing',
+              kind: 'app-screen',
+              slice: { feature: 'business/billing', screen: 'billing' },
+              analytics: 'app.business.billing.view',
+            },
+            marketing: {
+              path: 'marketing',
+              kind: 'app-screen',
+              slice: { feature: 'business/marketing', screen: 'marketing' },
+              analytics: 'app.business.marketing.view',
+            },
+            reports: {
+              path: 'reports',
+              kind: 'app-screen',
+              slice: { feature: 'business/reports', screen: 'reports' },
+              analytics: 'app.business.reports.view',
+            },
+            services: {
+              path: 'services',
+              kind: 'app-screen',
+              slice: { feature: 'business/services', screen: 'services' },
+              analytics: 'app.business.services.view',
+            },
           },
         },
         socialTraining: {
           path: 'social-training',
+          // Nodo de agrupación: sin view propia.
+          kind: 'app-screen',
           analytics: 'app.social-training.view',
           children: {
-            events: { path: 'events', analytics: 'app.social-training.events.view' },
+            events: {
+              path: 'events',
+              kind: 'app-screen',
+              slice: { feature: 'social-training/events', screen: 'events' },
+              analytics: 'app.social-training.events.view',
+            },
             gamification: {
               path: 'gamification',
+              kind: 'app-screen',
+              slice: { feature: 'social-training/gamification', screen: 'gamification' },
               analytics: 'app.social-training.gamification.view',
             },
-            groups: { path: 'groups', analytics: 'app.social-training.groups.view' },
-            challenges: { path: 'challenges', analytics: 'app.social-training.challenges.view' },
-            routes: { path: 'routes', analytics: 'app.social-training.routes.view' },
+            groups: {
+              path: 'groups',
+              kind: 'app-screen',
+              slice: { feature: 'social-training/groups', screen: 'groups' },
+              analytics: 'app.social-training.groups.view',
+            },
+            challenges: {
+              path: 'challenges',
+              kind: 'app-screen',
+              slice: { feature: 'social-training/challenges', screen: 'challenges' },
+              analytics: 'app.social-training.challenges.view',
+            },
+            routes: {
+              path: 'routes',
+              kind: 'app-screen',
+              slice: { feature: 'social-training/routes', screen: 'routes' },
+              analytics: 'app.social-training.routes.view',
+            },
           },
         },
         trainLink: {
           path: 'train-link',
+          // Nodo de agrupación: sin view propia.
+          kind: 'app-screen',
           analytics: 'app.train-link.view',
           children: {
-            config: { path: 'config', analytics: 'app.train-link.config.view' },
-            contracts: { path: 'contracts', analytics: 'app.train-link.contracts.view' },
-            network: { path: 'network', analytics: 'app.train-link.network.view' },
-            payments: { path: 'payments', analytics: 'app.train-link.payments.view' },
-            proposals: { path: 'proposals', analytics: 'app.train-link.proposals.view' },
-            reviews: { path: 'reviews', analytics: 'app.train-link.reviews.view' },
+            config: {
+              path: 'config',
+              kind: 'app-screen',
+              slice: { feature: 'train-link/config', screen: 'config' },
+              analytics: 'app.train-link.config.view',
+            },
+            contracts: {
+              path: 'contracts',
+              kind: 'app-screen',
+              slice: { feature: 'train-link/contracts', screen: 'contracts' },
+              analytics: 'app.train-link.contracts.view',
+            },
+            network: {
+              path: 'network',
+              kind: 'app-screen',
+              slice: { feature: 'train-link/network', screen: 'network' },
+              analytics: 'app.train-link.network.view',
+            },
+            payments: {
+              path: 'payments',
+              kind: 'app-screen',
+              slice: { feature: 'train-link/payments', screen: 'payments' },
+              analytics: 'app.train-link.payments.view',
+            },
+            proposals: {
+              path: 'proposals',
+              kind: 'app-screen',
+              slice: { feature: 'train-link/proposals', screen: 'proposals' },
+              analytics: 'app.train-link.proposals.view',
+            },
+            reviews: {
+              path: 'reviews',
+              kind: 'app-screen',
+              slice: { feature: 'train-link/reviews', screen: 'reviews' },
+              analytics: 'app.train-link.reviews.view',
+            },
           },
         },
       },
@@ -299,8 +577,14 @@ export const routesConfig = {
       prefix: '',
       meta: { layout: 'landing' },
       pages: {
+        // NOTA: las pages de marketing/legal se renderizan desde `app/(landing)/`,
+        // no desde `features/`. Por eso llevan `kind` pero NO `slice` (no hay un
+        // trío view/container/view-props bajo `features/`). El guard las reporta
+        // como "marketing/legal sin slice (view en app/(landing))" — nota suave,
+        // no un hard gap. La excepción es `siku`, que SÍ tiene feature propia.
         home: {
           path: '',
+          kind: 'marketing',
           analytics: 'landing.home.view',
           meta: {
             sitemap: true,
@@ -311,11 +595,13 @@ export const routesConfig = {
         },
         pricing: {
           path: 'pricing',
+          kind: 'marketing',
           analytics: 'landing.pricing.view',
           meta: { sitemap: true, sitemapPriority: 0.9 },
         },
         features: {
           path: 'features',
+          kind: 'marketing',
           analytics: 'landing.features.view',
           meta: {
             sitemap: true,
@@ -325,26 +611,85 @@ export const routesConfig = {
         },
         faq: {
           path: 'faq',
+          kind: 'marketing',
           analytics: 'landing.faq.view',
           meta: { sitemap: true, figmaFrame: 'PAGE-R001.C004-faq-default' },
         },
-        company: { path: 'company', analytics: 'landing.company.view', meta: { sitemap: true } },
-        contact: { path: 'contact', analytics: 'landing.contact.view', meta: { sitemap: true } },
-        support: { path: 'support', analytics: 'landing.support.view', meta: { sitemap: true } },
-        blog: { path: 'blog', analytics: 'landing.blog.view', meta: { sitemap: true } },
-        cases: { path: 'cases', analytics: 'landing.cases.view', meta: { sitemap: true } },
-        press: { path: 'press', analytics: 'landing.press.view', meta: { sitemap: true } },
-        careers: { path: 'careers', analytics: 'landing.careers.view', meta: { sitemap: true } },
+        company: {
+          path: 'company',
+          kind: 'marketing',
+          analytics: 'landing.company.view',
+          meta: { sitemap: true },
+        },
+        contact: {
+          path: 'contact',
+          kind: 'marketing',
+          analytics: 'landing.contact.view',
+          meta: { sitemap: true },
+        },
+        support: {
+          path: 'support',
+          kind: 'marketing',
+          analytics: 'landing.support.view',
+          meta: { sitemap: true },
+        },
+        blog: {
+          path: 'blog',
+          kind: 'marketing',
+          analytics: 'landing.blog.view',
+          meta: { sitemap: true },
+        },
+        cases: {
+          path: 'cases',
+          kind: 'marketing',
+          analytics: 'landing.cases.view',
+          meta: { sitemap: true },
+        },
+        press: {
+          path: 'press',
+          kind: 'marketing',
+          analytics: 'landing.press.view',
+          meta: { sitemap: true },
+        },
+        careers: {
+          path: 'careers',
+          kind: 'marketing',
+          analytics: 'landing.careers.view',
+          meta: { sitemap: true },
+        },
         // sitemap:false — la página /siku aún no existe (detectado por sitemap-audit, TV-564).
         // Listarla daría un 404 al crawler. Re-añadir meta.sitemap al crear la página.
-        siku: { path: 'siku', analytics: 'landing.siku.view' },
+        // Tiene feature propia (`features/siku`), de ahí el slice.
+        siku: {
+          path: 'siku',
+          kind: 'marketing',
+          slice: { feature: 'siku', screen: 'siku' },
+          analytics: 'landing.siku.view',
+        },
         legal: {
           path: 'legal',
+          kind: 'legal',
           children: {
-            terms: { path: 'terms', meta: { sitemap: true, sitemapChangeFreq: 'yearly' } },
-            privacy: { path: 'privacy', meta: { sitemap: true, sitemapChangeFreq: 'yearly' } },
-            cookies: { path: 'cookies', meta: { sitemap: true, sitemapChangeFreq: 'yearly' } },
-            notice: { path: 'notice', meta: { sitemap: true, sitemapChangeFreq: 'yearly' } },
+            terms: {
+              path: 'terms',
+              kind: 'legal',
+              meta: { sitemap: true, sitemapChangeFreq: 'yearly' },
+            },
+            privacy: {
+              path: 'privacy',
+              kind: 'legal',
+              meta: { sitemap: true, sitemapChangeFreq: 'yearly' },
+            },
+            cookies: {
+              path: 'cookies',
+              kind: 'legal',
+              meta: { sitemap: true, sitemapChangeFreq: 'yearly' },
+            },
+            notice: {
+              path: 'notice',
+              kind: 'legal',
+              meta: { sitemap: true, sitemapChangeFreq: 'yearly' },
+            },
           },
         },
       },
@@ -356,20 +701,57 @@ export const routesConfig = {
       meta: { layout: 'onboarding', requiresAuth: true },
       // Pasos según la implementación física (en inglés). Si el diseño añade
       // pasos (zones, integrations, finish), declararlos aquí primero.
+      // NOTA: los slugs de ruta están en inglés (welcome/sports/level/…) pero las
+      // views físicas conservan nombres en español (step-bienvenida/step-deportes/…).
+      // El `slice.screen` ancla al nombre FÍSICO del fichero, no al slug de URL.
       pages: {
-        welcome: { path: 'welcome', analytics: 'onboarding.welcome.view' },
-        sports: { path: 'sports', analytics: 'onboarding.sports.view' },
-        level: { path: 'level', analytics: 'onboarding.level.view' },
-        goals: { path: 'goals', analytics: 'onboarding.goals.view' },
-        profile: { path: 'profile', analytics: 'onboarding.profile.view' },
-        preferences: { path: 'preferences', analytics: 'onboarding.preferences.view' },
+        welcome: {
+          path: 'welcome',
+          kind: 'app-screen',
+          slice: { feature: 'onboarding', screen: 'step-bienvenida' },
+          analytics: 'onboarding.welcome.view',
+        },
+        sports: {
+          path: 'sports',
+          kind: 'app-screen',
+          slice: { feature: 'onboarding', screen: 'step-deportes' },
+          analytics: 'onboarding.sports.view',
+        },
+        level: {
+          path: 'level',
+          kind: 'app-screen',
+          slice: { feature: 'onboarding', screen: 'step-nivel' },
+          analytics: 'onboarding.level.view',
+        },
+        goals: {
+          path: 'goals',
+          kind: 'app-screen',
+          slice: { feature: 'onboarding', screen: 'step-objetivos' },
+          analytics: 'onboarding.goals.view',
+        },
+        profile: {
+          path: 'profile',
+          kind: 'app-screen',
+          slice: { feature: 'onboarding', screen: 'step-perfil' },
+          analytics: 'onboarding.profile.view',
+        },
+        preferences: {
+          path: 'preferences',
+          kind: 'app-screen',
+          slice: { feature: 'onboarding', screen: 'step-preferencias' },
+          analytics: 'onboarding.preferences.view',
+        },
         pro: {
           path: 'pro',
+          kind: 'app-screen',
+          slice: { feature: 'onboarding', screen: 'pro-welcome' },
           analytics: 'onboarding.pro.view',
           meta: { figmaFrame: 'PAGE-R005.C001-onboarding-pro-welcome' },
         },
         business: {
           path: 'business',
+          kind: 'app-screen',
+          slice: { feature: 'onboarding', screen: 'org-tipo' },
           analytics: 'onboarding.business.view',
           meta: { figmaFrame: 'PAGE-R006.C001-onboarding-org-tipo' },
         },

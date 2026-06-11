@@ -226,6 +226,20 @@ function buildRoutesJson(config, flatPages) {
     defaultLocale: config.defaultLocale,
     localePrefix: config.localePrefix,
     paths: Object.fromEntries(flatPages.map((p) => [p.key, pathTemplate(p.segments)])),
+    // Slice-governance registry (ADITIVO, consumido por scripts/audit-route-slice.mjs).
+    // Por cada page se emiten los campos OPCIONALES kind/slice/figmaFrame + el flag
+    // routeHandler (las route-handler no son pantallas). Los campos undefined se omiten.
+    pages: flatPages.map((p) => {
+      const entry = {
+        key: p.key,
+        path: pathTemplate(p.segments),
+      };
+      if (p.page.kind) entry.kind = p.page.kind;
+      if (p.page.slice) entry.slice = p.page.slice;
+      if (p.page.meta?.figmaFrame) entry.figmaFrame = p.page.meta.figmaFrame;
+      if (p.page.meta?.type === 'route-handler') entry.routeHandler = true;
+      return entry;
+    }),
     backendConsumers: flatPages
       .filter((p) => p.page.meta?.backendConsumers?.length)
       .map((p) => ({
