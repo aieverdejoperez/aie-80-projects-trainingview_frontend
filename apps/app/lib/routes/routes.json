@@ -18,6 +18,7 @@
     "auth.login.twoFa.recovery": "/auth/login/2fa/recovery",
     "auth.login.sso": "/auth/login/sso",
     "auth.login.magicLink": "/auth/login/magic-link",
+    "auth.login.magicLink.verify": "/auth/login/magic-link/verify",
     "auth.signUp": "/auth/sign-up",
     "auth.signUp.verify": "/auth/sign-up/verify",
     "auth.signUp.welcome": "/auth/sign-up/welcome",
@@ -150,6 +151,16 @@
       "figmaFrame": "PAGE-R002.C004-login-magic-link"
     },
     {
+      "key": "auth.login.magicLink.verify",
+      "path": "/auth/login/magic-link/verify",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "magic-link-verify"
+      },
+      "figmaFrame": "PAGE-R002.C004-login-magic-link-verify"
+    },
+    {
       "key": "auth.signUp",
       "path": "/auth/sign-up",
       "kind": "auth-screen",
@@ -255,11 +266,7 @@
     {
       "key": "app.planning.sessions",
       "path": "/planning/sessions",
-      "kind": "app-screen",
-      "slice": {
-        "feature": "planning/sessions",
-        "screen": "session-editor"
-      }
+      "kind": "app-screen"
     },
     {
       "key": "app.planning.sessions.editor",
@@ -682,11 +689,7 @@
     {
       "key": "landing.siku",
       "path": "/siku",
-      "kind": "marketing",
-      "slice": {
-        "feature": "siku",
-        "screen": "siku"
-      }
+      "kind": "marketing"
     },
     {
       "key": "landing.legal",
