@@ -1,24 +1,19 @@
-# CODEOWNERS — Carles (@carlescsb1990) es dueño de la capa estable del frontend.
-# El rol de diseño/re-export solo edita *-view.tsx (ver CLAUDE.md §6.3 + el check
-# view-scope-guard). Estas rutas, en cambio, requieren la revisión de Carles.
+# CODEOWNERS — Carles (@carlescsb1990) es dueño de TODA la capa estable del frontend.
+# El rol de diseño/re-export (Laurent-VP) solo puede MERGEAR cambios a la capa de
+# views (*-view.tsx + su -view-props.ts + su test). Cualquier otro fichero
+# (contratos, mocks, lib/data, i18n, rutas, middleware, design-system, containers,
+# stores, queries, .github, configs…) requiere la revisión de Carles.
 #
-# ⚠️ Para que esto BLOQUEE de verdad hay que activar en GitHub (Settings → Branches
-#    → branch protection de `beta` y `main`): "Require review from Code Owners".
-#    Sin eso, CODEOWNERS solo auto-solicita revisión pero no obliga.
+# Enforcement (activo 2026-06-11): ruleset "laurent-view-only" en beta + main
+# (pull_request + require code owner review) con BYPASS para Carles / Pedro / Ramón.
+# Solo Laurent-VP queda restringido; el resto del equipo sigue con push libre a beta.
+# Complementa el check CI view-scope-guard (feedback rápido sobre PRs de Laurent-VP).
 
-# Capa de datos / contratos / mocks — la spec ejecutable la gestiona Carles.
-/apps/app/features/*/api/                 @carlescsb1990
-/apps/app/lib/data/                       @carlescsb1990
+# Por defecto: Carles posee TODO.
+*                                          @carlescsb1990
 
-# i18n (diccionarios + motor) — fuente única del copy.
-/apps/app/lib/i18n/                        @carlescsb1990
-
-# Rutas, middleware, design-system, analytics — infraestructura compartida.
-/apps/app/lib/routes/                      @carlescsb1990
-/apps/app/middleware.ts                    @carlescsb1990
-/apps/app/shared/                          @carlescsb1990
-/apps/app/app/globals.css                  @carlescsb1990
-/apps/app/app/brand-tokens.css             @carlescsb1990
-
-# CI / infraestructura del repo.
-/.github/                                  @carlescsb1990
+# Capa de views (regenerable por diseño) — SIN owner → Laurent la mergea solo.
+# (Si una de estas toca algo fuera de su scope, lo caza view-scope-guard.)
+*-view.tsx
+*-view-props.ts
+*-view.test.tsx
