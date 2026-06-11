@@ -211,11 +211,11 @@ export function RegisterView(props: RegisterViewProps) {
 
       {/* FORM derecho — Paso 1 del wizard. */}
       <section
-        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-mobile-y)] lg:h-screen lg:items-center lg:overflow-y-auto lg:bg-[var(--color-surface)] lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
+        className="relative z-10 flex flex-1 items-start justify-center bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-mobile-y)] lg:h-screen lg:items-center lg:overflow-y-auto lg:bg-[var(--color-surface)] lg:px-[var(--space-hero-right)] lg:py-8"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:my-auto lg:max-w-[var(--space-form-column-width)] lg:gap-4"
+          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:my-auto lg:max-w-[var(--space-form-column-width)] lg:gap-2.5"
           data-component-id="CMP-R002.C006-AUTH-RegisterCard"
         >
           {/* PROGRESS HEADER — 2 barras + "PASO 1 DE 2". */}
@@ -247,7 +247,7 @@ export function RegisterView(props: RegisterViewProps) {
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="flex size-24 items-center justify-center overflow-hidden rounded-[var(--radius-pill)] border border-[var(--color-text-strong)] bg-[var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                className="flex size-24 items-center justify-center overflow-hidden rounded-[var(--radius-pill)] border border-[var(--color-text-strong)] bg-[var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] lg:size-16"
                 aria-label={t.avatar_aria}
                 data-component-id="CMP-R002.C006-AUTH-AvatarUploader"
               >
@@ -296,7 +296,7 @@ export function RegisterView(props: RegisterViewProps) {
           <form
             onSubmit={onSubmit}
             noValidate
-            className="flex flex-col gap-[var(--space-form-stack)] lg:gap-4"
+            className="flex flex-col gap-[var(--space-form-stack)] lg:gap-2.5"
             data-component-id="CMP-R002.C006-AUTH-RegisterForm"
             aria-busy={submitting || undefined}
           >
@@ -504,7 +504,7 @@ export function RegisterView(props: RegisterViewProps) {
           </form>
 
           {/* DIVIDER + SSO ROW */}
-          <div className="flex flex-col gap-[var(--space-form-stack)]">
+          <div className="flex flex-col gap-[var(--space-form-stack)] lg:gap-3">
             <div
               className="flex items-center gap-[var(--space-divider-gap)]"
               role="separator"
