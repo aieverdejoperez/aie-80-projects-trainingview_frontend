@@ -73,7 +73,7 @@ export default function AdminNotificationsPage() {
     (
       notificationType: NotificationTemplateNotificationType,
       response: NotificationTemplate,
-      message = 'Plantilla cargada desde backend.',
+      message = 'Contenido actualizado y disponible para edición.',
     ) => {
       setSelectedNotificationType(notificationType);
       setTemplate(response);
@@ -349,8 +349,8 @@ export default function AdminNotificationsPage() {
               </span>
             </div>
             <p className="max-w-3xl text-[12.5px] leading-relaxed text-[color:var(--color-text-muted)]">
-              Editor dedicado a la plantilla canonica de verificacion. El backend solo admite este
-              tipo y valida subject, body, traducciones y placeholders permitidos.
+              Gestiona el contenido del correo de verificación que reciben los usuarios al validar
+              su cuenta.
             </p>
             {statusMessage && (
               <div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-3 py-2 text-[12px] text-[color:var(--color-text-strong)]">
@@ -389,8 +389,7 @@ export default function AdminNotificationsPage() {
               Tipo de notificacion
             </h2>
             <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
-              El selector carga el detalle desde backend y evita mezclar otros canales con la
-              plantilla de email validation.
+              Selecciona la plantilla que quieres consultar o editar.
             </p>
           </div>
 
@@ -439,8 +438,8 @@ export default function AdminNotificationsPage() {
                     Plantilla principal
                   </h2>
                   <p className="text-[12px] text-[color:var(--color-text-muted)]">
-                    Usa exactamente los placeholders permitidos por el backend. Longitud maxima:
-                    subject {SUBJECT_MAX_LENGTH} caracteres, body {BODY_MAX_LENGTH} caracteres.
+                    Escribe el asunto y el contenido del email usando solo los placeholders
+                    permitidos.
                   </p>
                 </div>
                 <code className="rounded bg-[color:var(--color-surface-muted)] px-2 py-1 font-mono text-[10px] text-[color:var(--color-text-muted)]">
