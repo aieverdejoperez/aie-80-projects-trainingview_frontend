@@ -9,7 +9,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
   return (
     <main data-page-id={`PAGE-R001-legal-${doc.slug}`} data-figma-frame={`R001.legal-${doc.slug}`}>
       <section
-        className="flex flex-col items-center gap-4 bg-[var(--color-bg)] px-20 py-16"
+        className="flex flex-col items-center gap-4 bg-[var(--color-bg)] px-6 py-12 lg:px-20 lg:py-16"
         data-component-id="CMP-LND-LegalHero"
       >
         <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-text-muted)]">
@@ -26,7 +26,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
           <span aria-hidden="true"> › </span>
           <span className="font-semibold text-[color:var(--color-text-strong)]">{doc.title}</span>
         </nav>
-        <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
+        <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-4xl lg:text-5xl">
           {doc.title}
         </h1>
         <span className="rounded-[var(--radius-xl)] bg-[var(--color-surface)] px-4 py-1.5 text-xs font-medium text-[var(--color-text)]">
@@ -34,9 +34,9 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
         </span>
       </section>
 
-      <section className="flex justify-center bg-[var(--color-surface)] px-20 py-16">
-        <div className="flex w-[1280px] gap-10">
-          <aside className="sticky top-[88px] flex h-fit w-[240px] flex-col gap-4">
+      <section className="flex justify-center bg-[var(--color-surface)] px-6 py-12 lg:px-20 lg:py-16">
+        <div className="flex w-full max-w-[1280px] flex-col gap-8 lg:flex-row lg:gap-10">
+          <aside className="flex h-fit w-full flex-col gap-4 lg:sticky lg:top-[88px] lg:w-[240px]">
             <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
               Contenido
             </p>
@@ -54,17 +54,17 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
             </ul>
           </aside>
 
-          <article className="flex w-[720px] flex-col gap-10">
+          <article className="flex w-full min-w-0 flex-col gap-8 lg:w-[720px] lg:gap-10">
             <p className="text-md leading-relaxed text-[var(--color-text)]">{doc.lead}</p>
 
             <div
               role="alert"
-              className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-warn)]/30 bg-[var(--color-warn)] p-4"
+              className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-warn)]/30 bg-[var(--color-warn)]/10 p-4"
             >
               <span aria-hidden="true" className="text-lg">
                 ⚠
               </span>
-              <p className="text-sm leading-normal text-[var(--color-warn)]">{doc.alert}</p>
+              <p className="text-sm leading-normal text-[var(--color-text)]">{doc.alert}</p>
             </div>
 
             {doc.sections.map((s) => (
@@ -96,7 +96,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
       </section>
 
       <section
-        className="flex items-center justify-center gap-10 bg-[var(--color-bg)] px-20 py-10"
+        className="flex flex-col items-start gap-6 bg-[var(--color-bg)] px-6 py-10 lg:flex-row lg:items-center lg:justify-center lg:gap-10 lg:px-20"
         data-component-id="CMP-LND-LegalContactCta"
       >
         <div className="flex max-w-[800px] flex-1 flex-col gap-1">
@@ -109,7 +109,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
         </div>
         <Link
           href={ROUTES.landing.contact()}
-          className="flex h-[48px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex h-[48px] w-full shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:w-[160px]"
         >
           Contactar
         </Link>
