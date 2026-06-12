@@ -75,6 +75,9 @@ export function RegisterContainer() {
   const formApi = useTypedForm({
     schema: RegisterFormSchema,
     eventId: 'auth.register.submit',
+    // Valida tras el primer blur (y revalida en cada cambio): el error de
+    // contraseñas que no coinciden aparece sin tener que enviar el formulario.
+    mode: 'onTouched',
     defaultValues: {
       full_name: '',
       email: '',
