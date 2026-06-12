@@ -75,19 +75,37 @@ export function CookieBanner() {
   return (
     <>
       <div
-        className="fixed inset-x-0 bottom-[16px] z-[60] flex justify-center px-20"
+        className="fixed inset-x-0 bottom-[16px] z-[60] flex justify-center px-4 lg:px-20"
         data-component-id="CMP-LND-CookieBanner"
         data-figma-node="8454:26"
       >
         <div
           role="region"
           aria-label="Aviso de cookies"
-          className="flex h-[84px] w-[1280px] items-center gap-6 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-5"
+          className="flex h-auto w-full max-w-[1280px] flex-col items-start gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 lg:h-[84px] lg:flex-row lg:items-center lg:gap-6 lg:px-6 lg:py-5"
           style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.15)' }}
         >
-          <span aria-hidden="true" className="text-2xl">
-            🍪
-          </span>
+          {/* Cookie line-glyph — mismo estilo/identidad que SportGlyph: trazo
+              monocromo, viewBox 28, stroke 2.21667, caps/joins redondos, color por token. */}
+          <svg
+            width={28}
+            height={28}
+            viewBox="0 0 28 28"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.21667}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="shrink-0 text-[color:var(--color-text-strong)]"
+          >
+            <path d="M14 2.3333a11.6667 11.6667 0 1 0 11.6667 11.6667 4.6667 4.6667 0 0 1-5.8333-5.8333 4.6667 4.6667 0 0 1-5.8333-5.8333" />
+            <path d="M9.9167 9.9167v0.01" />
+            <path d="M18.6667 18.0833v0.01" />
+            <path d="M14 14v0.01" />
+            <path d="M12.8333 19.8333v0.01" />
+            <path d="M8.1667 16.3333v0.01" />
+          </svg>
           <div className="flex flex-1 flex-col gap-0.5">
             <p className="text-base font-bold text-[color:var(--color-text-strong)]">
               Usamos solo cookies esenciales
@@ -103,24 +121,24 @@ export function CookieBanner() {
               .
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:flex-nowrap">
             <button
               type="button"
               onClick={handleAcceptEssentials}
-              className="flex h-[40px] w-[160px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-sm font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] lg:w-[160px] text-sm font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Aceptar esenciales
             </button>
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="flex h-[40px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] min-w-0 flex-1 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 lg:w-[140px] lg:flex-none"
             >
               Personalizar
             </button>
             <Link
               href={ROUTES.landing.legal.cookies()}
-              className="flex h-[40px] w-[120px] items-center justify-center rounded-[var(--radius-md)] text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex h-[40px] min-w-0 flex-1 items-center justify-center rounded-[var(--radius-md)] text-sm lg:w-[120px] lg:flex-none font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Más info →
             </Link>
