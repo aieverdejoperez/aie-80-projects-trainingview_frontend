@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "skills": {
+    "laurent-merge-review": {
+      "source": "local",
+      "sourceType": "local",
+      "skillPath": "apps/app/docs/skills/laurent-merge-review/SKILL.md",
+      "enforced": true,
+      "trigger": "Antes de mergear origin/laurent (o design/*, view/*, PR de Laurent-VP) a beta/main. OBLIGATORIO."
+    }
+  }
+}

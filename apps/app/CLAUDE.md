@@ -272,6 +272,8 @@ Motivo: el flujo split-on-export separa la capa visual (regenerable por diseño)
 
 **Enforcement (CI):** las ramas de diseño/re-export (`design/*`, `view/*`, `laurent`, o PR con label `view-only`) pasan por el check **`view-scope-guard`** ([`.github/workflows/view-scope-guard.yml`](../../.github/workflows/view-scope-guard.yml) → `npm run view-scope:audit`), que **falla el PR** si toca ficheros fuera de `*-view.tsx`. Además [`.github/CODEOWNERS`](../../.github/CODEOWNERS) hace que la capa estable (api/, lib/, shared/, i18n, rutas, .github) requiera la revisión de Carles (activar "Require review from Code Owners" en la branch protection de `beta`/`main`).
 
+> ⛔ **GATE DE MERGE (obligatorio): antes de mergear `laurent` → `beta`/`main`, correr el skill [`laurent-merge-review`](./docs/skills/laurent-merge-review/SKILL.md)** (registrado en [`skills-lock.json`](../../skills-lock.json)). Es el análisis exhaustivo que evita romper diseño/responsive, mocks o integración con la BD, y que detecta lo que Laurent suele colar fuera de scope. **NUNCA mergear `laurent` a ojo.** Blockers recurrentes: `<button>` crudo en views (B4), supresión `biome-ignore` muerta en `branch-topbar.tsx`, y ediciones de doctrina en `CLAUDE.md` por el rol de diseño (excluir ese fichero del merge).
+
 ## 7. Security baseline
 
 - Custom Semgrep rules in `semgrep.yml`: `tv-no-inline-mocks`, `tv-cookie-security`, `tv-no-hardcoded-secret`.
