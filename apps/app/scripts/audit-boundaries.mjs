@@ -217,9 +217,14 @@ function scan(file) {
     // necesita un <button> nativo con estilo propio (radius-md, no pill); mapearlo a
     // la primitiva Button cambiaría el look y forzaría un eventId de analytics en cada
     // cambio de idioma. Exento B4 — mismo criterio que promo-toggle/register-view.
+    // Onboarding org-tipo/pro-welcome: cards/acciones seleccionables nativas con estilo
+    // propio (card grande con borde+fondo de estado, skip-link sutil) que no encajan en
+    // las variantes de Button. Exentas B4 — mismo criterio que promo-toggle/register-view.
     const isExemptComponent =
       rel === 'features/auth/components/promo-toggle.tsx' ||
       rel === 'features/auth/components/register-view.tsx' ||
+      rel === 'features/onboarding/components/org-tipo-view.tsx' ||
+      rel === 'features/onboarding/components/pro-welcome-view.tsx' ||
       rel === 'shared/i18n/locale-switcher.tsx';
 
     // B4 raw <button>

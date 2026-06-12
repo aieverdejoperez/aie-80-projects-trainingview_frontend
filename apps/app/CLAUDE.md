@@ -220,57 +220,7 @@ docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 | `getAccessToken` is the only place that reads the token | Avoid scattering token access; refresh logic lives in `apiClient.afterResponse`. |
 | Type-check before pushing | `npm run typecheck` is part of CI and pre-push. |
 | Tests for contracts and utilities | E2E covers golden paths; unit covers parsing, transforms, and edge cases. |
-
-### 6.0 Checklist obligatoria al generar un apartado/pantalla nuevo
-
-> Nacida de las correcciones reales del flujo auth/SSO (2026-06-10). Cada punto de esta
-> lista existe porque su ausencia produjo un defecto que hubo que rehacer. NO se da por
-> terminado ningún apartado nuevo sin cumplir TODOS los puntos.
-
-1. **Figma PRIMERO, siempre — con SPEC EXACTO, no a ojo.** Antes de construir (o juzgar)
-   una pantalla, localizar el frame real vía MCP de Figma (fileKey
-   `YYxnM1ZL3VM9VXW3c0NPYj`, mapa en [`docs/FIGMA_MAP.md`](./docs/FIGMA_MAP.md)) y pedir
-   `get_design_context` del **componente/frame concreto** para leer **medidas, posición y
-   color en px reales** — NUNCA dimensionar "a ojo" desde un screenshot (error real:
-   badge a 64px cuando el componente `Component/Auth/HeroVisual` lo define a **128px**,
-   icono 48px, contenido **centrado** y **sin wordmark**). Construir 1:1: layout, copy,
-   **iconos exactos** (ej.: error OAuth = triángulo `AlertTriangle`, no escudo), tamaños,
-   alineación. El manual de marca es la fuente de verdad.
-2. **Componentes canónicos, nunca réplicas.** Consultar
-   [`docs/CANONICAL_COMPONENTS.md`](./docs/CANONICAL_COMPONENTS.md) y reutilizar
-   (`Pill`, `AccentLine`, `BrandLockup`, `Button`, `SocialButton`…). Prohibido replicar
-   una primitiva con `<span>` + `style` inline: si la primitiva no cubre el caso
-   (tono, color), se amplía la primitiva, no se forkea.
-3. **Solo tokens `var(--*)` QUE EXISTEN.** Verificar con grep en `app/brand-tokens.css`
-   / `lib/theme/themes.ts` antes de usar un token (no inventar, ej. `--size-icon-lg`
-   no existe). Cero `style` inline para colores/espaciados; micro-interacciones
-   (hover/press) vía tokens `--motion-*`.
-4. **Endpoint nuevo = 4 piezas en el mismo cambio:** contrato Zod + handler MSW (con
-   triggers de error documentados) + fixture que refleja la respuesta REAL del contrato
-   + caso en el test de contrato golden-parse
-   (`features/<x>/api/contracts/*-mocks.contract.test.ts`). Un fixture desalineado del
-   schema desinforma al backend: el test de contrato lo bloquea en CI.
-5. **Cero fallos silenciosos.** Toda acción async disparada desde UI (click de botón,
-   submit) lleva `catch` con feedback visible y traducido. Un botón que no hace nada
-   al fallar es un bug, no un detalle.
-6. **i18n completo o nada.** Una clave nueva de diccionario se añade al interface + los
-   **7 locales** (es/en/ca/fr/de/it/pt) en el mismo commit.
-7. **Logo de marca SIEMPRE presente en auth.** El wordmark `BrandLockup` va arriba-
-   izquierda en TODA pantalla de auth (login, magic-link, recovery, 2FA, SSO, etc.),
-   aunque el componente Figma del hero lo omita: es requisito de producto. Quitarlo es
-   un error grave (lección 2026-06-10).
-8. **Renderizar en la RUTA real y revisar wrappers de página.** Los `*-view.tsx` de auth
-   son **split-screen full-bleed** (gestionan su propio `min-h-screen`). El `*-page.tsx`
-   debe renderizar el container **directo** (`return <XContainer />`), NUNCA envolverlo en
-   un wrapper centrado (`flex min-h-screen items-center justify-center px-4 py-12`) — eso
-   hace flotar la pantalla como una tarjeta rota (error real en magic-link/2FA/códigos).
-   Verificar siempre en la URL real, no solo el componente aislado.
-9. **Verificación antes de afirmar "hecho" — con DIFF CRÍTICO.** `typecheck` + tests +
-   `tokens:audit` + `boundaries:audit` + biome en verde, **y** captura en navegador real
-   (mock mode) que se **compara lado a lado con el frame de Figma** y se **muestra al
-   usuario en el chat**. PROHIBIDO decir "coincide/fiel" sin haber verificado de verdad
-   tamaño de badge/icono, alineación, presencia del logo y ausencia de wrappers/tarjetas
-   espurias. Lo no verificado se reporta como no verificado.
+| **Doc funcional al día** — al cambiar una página/feature, actualizar su doc en [`docs/functional/<página>.md`](./docs/functional/) en el mismo cambio | La documentación funcional (TV-549) es la spec viva de qué hace cada apartado; si el código cambia y el doc no, deja de ser fuente de verdad. Cada doc cita sus archivos fuente en la cabecera: si tocas esos archivos, revisa el doc. Índice + regla en [`docs/functional/README.md`](./docs/functional/README.md). |
 
 ### 6.1 Convención de commits (obligatoria)
 
@@ -303,25 +253,26 @@ Desde 2026-06-03, el flujo de integración del workspace (frontend, backend, bac
 - Por tanto: **nunca pushear directo a `main`** ni proponer/ejecutar merges a `main`. El trabajo terminado y verificado se deja en `beta`; Pedro decide cuándo va a `main`.
 - `main` queda como rama estable/producción, controlada por una sola persona.
 
-### 6.3 ⚖️ LEY DE PUSH: SIEMPRE vía el MCP de GitHub, NUNCA `git push` (obligatoria)
+### 6.3 ⚠️ Límite de propiedad — trabajo de diseño / re-export (VINCULANTE)
 
-> Norma dura (2026-06-10, confirmada por investigación). Su incumplimiento dispara
-> el gate de aprobación manual de Railway ("Deploy this commit from an external
-> contributor?") en cada deploy.
+> **Si esta sesión de Claude está haciendo trabajo de DISEÑO o RE-EXPORT de pantallas** (importar de Figma, regenerar UI, maquetar, ajustar visual), edita **ÚNICAMENTE los `*-view.tsx`** (la capa visual regenerable del split view/container). **Esa es la única superficie del rol de diseño.**
 
-- **Todo push a GitHub se hace con el MCP de GitHub** (`mcp__github__push_files` /
-  `create_or_update_file`), **JAMÁS con `git push`**.
-- **Por qué:** Railway gatea por el **PUSHER** (quién dispara el push), no por el autor
-  del commit. `git push` en estas sesiones sale por el proxy del bot → Railway lo ve
-  como *external contributor* → pide aprobación. El MCP de GitHub está autenticado como
-  la cuenta real del usuario (**`Laurent-VP`**, miembro del equipo Railway) → el deploy
-  es 100% automático, sin aprobación. (El email del commit `laurent.olariu@…` ya está
-  vinculado a `Laurent-VP`, así que la autoría sale bien en ambos casos; lo que cambia es
-  el pusher.)
-- **Flujo operativo:** commitear en local para tu propio control si quieres, pero **subir
-  con `push_files`** (path + contenido completo de cada archivo cambiado) a la rama de
-  trabajo; luego `git fetch && git reset --hard origin/<rama>` para resincronizar el local
-  con el commit que creó el MCP. Detalle en [`docs/DEPLOY_RAILWAY.md`](../docs/DEPLOY_RAILWAY.md).
+**NO toques nada de lo siguiente — lo gestiona Carles (dueño del frontend); tocarlo rompe el proyecto:**
+
+- **Mockups / assets de diseño / exports crudos de Figma** y cualquier pipeline de import.
+- **Contratos** (`features/*/api/contracts/*.contract.ts`), **mocks MSW** (`features/*/api/mocks/`), **fixtures**, y `lib/data/*` (datos seed).
+- **Sistema de diseño** (`shared/`, tokens), **i18n** (`lib/i18n/*`, diccionarios), **middleware**, **rutas** (`lib/routes/`).
+- **Containers** (`*-container.tsx`), **queries**, **stores**, lógica de negocio.
+
+**Cada `*-view.tsx` se deja i18n-ready:** la copy sale del patrón i18n vigente (`useDict`), **cero strings hardcoded**; el view no importa de `api/` (regla B8) y respeta el contrato `*-view-props.ts` (regla B10). Si un cambio necesita tocar algo fuera de los `*-view.tsx` (contrato, mock, dato, i18n, diseño), **NO lo hagas: déjalo anotado para Carles**. El re-export de diseño jamás modifica la capa de datos ni la de mock.
+
+> ⭐ **Cómo se escribe una view compliant (rutas por `ROUTES.*`, copy por `useDict`, tokens, primitivas, sin hardcodes): spec estricta en [`docs/VIEW_AUTHORING.md`](./docs/VIEW_AUTHORING.md).** Léela antes de tocar una view. Radar advisory: `npm run view-authoring:audit`.
+
+Motivo: el flujo split-on-export separa la capa visual (regenerable por diseño) de la capa estable (datos/mock/i18n, propiedad de Carles). Mezclarlas en un re-export destruye trabajo y desincroniza el proyecto.
+
+**Enforcement (CI):** las ramas de diseño/re-export (`design/*`, `view/*`, `laurent`, o PR con label `view-only`) pasan por el check **`view-scope-guard`** ([`.github/workflows/view-scope-guard.yml`](../../.github/workflows/view-scope-guard.yml) → `npm run view-scope:audit`), que **falla el PR** si toca ficheros fuera de `*-view.tsx`. Además [`.github/CODEOWNERS`](../../.github/CODEOWNERS) hace que la capa estable (api/, lib/, shared/, i18n, rutas, .github) requiera la revisión de Carles (activar "Require review from Code Owners" en la branch protection de `beta`/`main`).
+
+> ⛔ **GATE DE MERGE (obligatorio): antes de mergear `laurent` → `beta`/`main`, correr el skill [`laurent-merge-review`](./docs/skills/laurent-merge-review/SKILL.md)** (registrado en [`skills-lock.json`](../../skills-lock.json)). Es el análisis exhaustivo que evita romper diseño/responsive, mocks o integración con la BD, y que detecta lo que Laurent suele colar fuera de scope. **NUNCA mergear `laurent` a ojo.** Blockers recurrentes: `<button>` crudo en views (B4), supresión `biome-ignore` muerta en `branch-topbar.tsx`, y ediciones de doctrina en `CLAUDE.md` por el rol de diseño (excluir ese fichero del merge).
 
 ## 7. Security baseline
 

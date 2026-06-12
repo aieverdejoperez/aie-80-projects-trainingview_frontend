@@ -52,10 +52,7 @@ export function BranchTopBar(props: BranchTopBarProps) {
         <div className="flex items-center gap-[5px]" aria-hidden="true">
           {Array.from({ length: totalSegments }, (_, i) => (
             <span
-              key={`seg-${
-                // biome-ignore lint/suspicious/noArrayIndexKey: segmentos estáticos
-                i
-              }`}
+              key={`seg-${i}`}
               className={cn(
                 'h-1.5 rounded-[var(--radius-pill)]',
                 i === activeSegment
