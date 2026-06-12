@@ -3,6 +3,7 @@
 // IMPORTANTE: estos datos divergen del Q&A old D-15-058 (12 SKUs canonical).
 // Cuando negocio actualice Figma o Q&A, alinear ambos. Por ahora frontend = Figma fiel.
 
+import type { PricingAddonGlyphName } from '@/components/pricing/pricing-addon-glyph';
 import { ROUTES } from '@/lib/routes/gen';
 
 export type PricingSegment = 'athlete' | 'coach' | 'org' | 'health';
@@ -273,7 +274,7 @@ export const ORG_PLANS: PricingPlan[] = [
 
 export interface PricingAddon {
   slug: string;
-  emoji: string;
+  icon: PricingAddonGlyphName;
   name: string;
   desc: string;
   pricePerMonth: number;
@@ -282,35 +283,35 @@ export interface PricingAddon {
 export const ADDONS: PricingAddon[] = [
   {
     slug: 'coach-pack',
-    emoji: '🎯',
+    icon: 'coach',
     name: 'Coach Pack',
     desc: 'Gestión de cartera de atletas + Train-Link Pro + facturación.',
     pricePerMonth: 19,
   },
   {
     slug: 'club-pack',
-    emoji: '🏛️',
+    icon: 'club',
     name: 'Club Pack',
     desc: 'Gestión de equipos + cuotas + reporting agregado multi-equipo.',
     pricePerMonth: 29,
   },
   {
     slug: 'health-pack',
-    emoji: '🩺',
+    icon: 'health',
     name: 'Health Pack',
     desc: 'KYC verificado + RGPD Art. 9 + AES-256 + facturación profesional.',
     pricePerMonth: 15,
   },
   {
     slug: 'siku-extra',
-    emoji: '🤖',
+    icon: 'siku',
     name: 'SIKU Extra',
     desc: '+500 generaciones IA/mes adicionales sobre tu cuota base.',
     pricePerMonth: 9,
   },
   {
     slug: 'train-link-pro',
-    emoji: '🛒',
+    icon: 'trainlink',
     name: 'Train-Link Pro',
     desc: 'Comisión reducida 3% + perfil destacado + analytics ventas.',
     pricePerMonth: 12,

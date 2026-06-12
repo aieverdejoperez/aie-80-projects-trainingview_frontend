@@ -1,3 +1,4 @@
+import { PricingAddonGlyph } from '@/components/pricing/pricing-addon-glyph';
 import { ADDONS } from '@/lib/data/pricing';
 
 // CMP-R001.C002-PricingAddons — réplica fiel del módulo Addons Figma 8458:409.
@@ -28,8 +29,11 @@ export function PricingAddons() {
             key={a.slug}
             className="flex h-[316px] w-[244px] flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_28px_0_rgba(26,38,77,0.08)]"
           >
-            <span className="text-4xl leading-none" aria-hidden="true">
-              {a.emoji}
+            <span
+              className="flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
+              aria-hidden="true"
+            >
+              <PricingAddonGlyph name={a.icon} />
             </span>
             <h3 className="text-md font-semibold text-[color:var(--color-text-strong)]">
               {a.name}
