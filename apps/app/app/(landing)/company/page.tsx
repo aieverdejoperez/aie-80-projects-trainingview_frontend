@@ -1,3 +1,4 @@
+import { CompanyPillarGlyph } from '@/components/marketing/company-pillar-glyph';
 import { PILLARS, TEAM } from '@/lib/data/company';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -58,8 +59,11 @@ export default function EmpresaPage() {
               className="flex min-h-[360px] w-full flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
               data-component-id="CMP-LND-PillarCard"
             >
-              <span className="text-5xl" aria-hidden="true">
-                {p.emoji}
+              <span
+                className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
+                aria-hidden="true"
+              >
+                <CompanyPillarGlyph name={p.icon} />
               </span>
               <h3 className="text-xl font-bold text-[color:var(--color-text-strong)]">{p.title}</h3>
               <p className="text-base leading-normal text-[var(--color-text)]">{p.body}</p>

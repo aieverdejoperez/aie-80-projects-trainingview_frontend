@@ -1,3 +1,4 @@
+import { ContactChannelGlyph } from '@/components/marketing/contact-channel-glyph';
 import { ContactForm } from '@/components/marketing/contact-form';
 import { CONTACT_CHANNELS } from '@/lib/data/contact';
 
@@ -15,12 +16,15 @@ export default function ContactPage() {
     <div data-page-id="PAGE-R001.C005-contact-default" data-figma-frame="R001.C005">
       <ContactHero />
       <section
-        className="flex justify-center bg-[var(--color-surface)] px-20 py-16"
+        className="flex justify-center bg-[var(--color-surface)] px-4 py-10 lg:px-20 lg:py-16"
         data-component-id="CMP-R001.C005-LND-ContactBody"
       >
-        <div className="flex w-[1280px] gap-[144px]">
+        <div className="flex w-full max-w-[1280px] flex-col gap-10 lg:flex-row lg:gap-[144px]">
           <ContactForm />
-          <aside className="flex w-[456px] flex-col gap-6" aria-label="Canales de contacto">
+          <aside
+            className="flex w-full flex-col gap-6 lg:w-[456px]"
+            aria-label="Canales de contacto"
+          >
             {CONTACT_CHANNELS.map((c) => (
               <a
                 key={c.email}
@@ -29,10 +33,10 @@ export default function ContactPage() {
                 data-component-id="CMP-R001.C005-LND-ContactChannelCard"
               >
                 <span
-                  className="flex h-[48px] w-[48px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-accent)] text-2xl"
+                  className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-accent)] text-[color:var(--color-text-strong)]"
                   aria-hidden="true"
                 >
-                  {c.icon}
+                  <ContactChannelGlyph name={c.icon} />
                 </span>
                 <span className="flex flex-1 flex-col gap-1">
                   <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
@@ -53,14 +57,14 @@ export default function ContactPage() {
 function ContactHero() {
   return (
     <section
-      className="flex h-[300px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20"
+      className="flex min-h-[260px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-4 py-12 lg:h-[300px] lg:px-20 lg:py-0"
       data-component-id="CMP-R001.C005-LND-ContactHero"
       data-figma-node="8460:18"
     >
       <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
         Contacto
       </span>
-      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
+      <h1 className="max-w-[28ch] text-center font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-4xl lg:text-5xl">
         Estamos aquí para ayudarte
       </h1>
       <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">

@@ -1,5 +1,7 @@
 // Contact data — 7 reasons + 5 channel cards literal Figma C005 (8454:22).
 
+import type { ContactChannelGlyphName } from '@/components/marketing/contact-channel-glyph';
+
 export type ContactReason =
   | 'sales'
   | 'demo'
@@ -20,7 +22,7 @@ export const CONTACT_REASONS: ReadonlyArray<{ id: ContactReason; label: string }
 ];
 
 export interface ContactChannel {
-  icon: string;
+  icon: ContactChannelGlyphName;
   title: string;
   email: string;
   helper: string;
@@ -29,35 +31,35 @@ export interface ContactChannel {
 
 export const CONTACT_CHANNELS: ContactChannel[] = [
   {
-    icon: '📧',
+    icon: 'mail',
     title: 'Soporte general',
     email: 'soporte@trainingview.com',
     helper: 'Respuesta <24h laborables',
     href: 'mailto:soporte@trainingview.com',
   },
   {
-    icon: '🤝',
+    icon: 'commercial',
     title: 'Comercial / Demos',
     email: 'ventas@trainingview.com',
     helper: 'Demos personalizadas para clubs y federaciones',
     href: 'mailto:ventas@trainingview.com',
   },
   {
-    icon: '📰',
+    icon: 'press',
     title: 'Prensa',
     email: 'prensa@trainingview.com',
     helper: 'Press kit y entrevistas con CEO',
     href: 'mailto:prensa@trainingview.com',
   },
   {
-    icon: '🔒',
+    icon: 'privacy',
     title: 'Privacidad / DPO',
     email: 'dpo@trainingview.com',
     helper: 'RGPD, derechos ARCO',
     href: 'mailto:dpo@trainingview.com',
   },
   {
-    icon: '🛡️',
+    icon: 'security',
     title: 'Seguridad',
     email: 'security@trainingview.com',
     helper: 'RFC 9116 · responsible disclosure',

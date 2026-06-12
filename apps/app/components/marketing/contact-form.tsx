@@ -78,7 +78,7 @@ export function ContactForm() {
   if (status === 'success') {
     return (
       <div
-        className="flex w-[640px] flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-10"
+        className="flex w-full flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 lg:w-[640px] lg:p-10"
         data-component-id="CMP-R001.C005-LND-ContactFormSuccess"
         role="status"
       >
@@ -111,7 +111,7 @@ export function ContactForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex w-[640px] flex-col gap-5 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-10"
+      className="flex w-full flex-col gap-5 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 lg:w-[640px] lg:p-10"
       data-component-id="CMP-R001.C005-LND-ContactForm"
       data-figma-node="8460:22"
     >
@@ -144,7 +144,7 @@ export function ContactForm() {
         </select>
       </Field>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="firstName" label="Nombre" required error={errors.firstName}>
           <Input
             id="firstName"
