@@ -287,7 +287,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
           {/* PROGRESS HEADER — 2 barras + "PASO 1 DE 2" (espejo de register-view). */}
           <div className="flex flex-col gap-[var(--space-progress-hint)]">
             <div className="flex items-center gap-[var(--space-checkbox-row)]" aria-hidden="true">
-              <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-primary-deep)]" />
+              <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-primary)]" />
               <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-border-soft)]" />
             </div>
             <Text

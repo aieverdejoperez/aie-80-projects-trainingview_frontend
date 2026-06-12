@@ -98,9 +98,9 @@ function passwordStrength(password: string): number {
   return Math.max(1, score);
 }
 
-/** Color de las barras del meter por nivel: 1 rojo · 2 ámbar · 3 verde. */
+/** Color de las barras del meter por nivel: 1 rojo · 2 ámbar · 3 verde lima de marca. */
 function strengthFillClassName(strength: number): string {
-  if (strength >= 3) return 'bg-[var(--color-success)]';
+  if (strength >= 3) return 'bg-[var(--color-primary)]';
   if (strength === 2) return 'bg-[var(--color-warn)]';
   return 'bg-[var(--color-danger)]';
 }
@@ -230,7 +230,7 @@ export function RegisterView(props: RegisterViewProps) {
           {/* PROGRESS HEADER — 2 barras + "PASO 1 DE 2". */}
           <div className="flex flex-col gap-[var(--space-progress-hint)]">
             <div className="flex items-center gap-[var(--space-checkbox-row)]" aria-hidden="true">
-              <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-primary-deep)]" />
+              <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-primary)]" />
               <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-border-soft)]" />
             </div>
             <Text
