@@ -1,4 +1,5 @@
 'use client';
+// figma-frame: /auth/login/2fa/recovery
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
@@ -18,14 +19,9 @@ import { useDict } from '@/lib/i18n/provider';
 
 import { AccentLine, Alert, BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
 
-export interface TwoFaRecoveryViewProps {
-  code: string;
-  codeError?: string;
-  serverError?: { title: string; body: string };
-  loading: boolean;
-  onCodeChange: (value: string) => void;
-  onSubmit: () => void;
-}
+import type { TwoFaRecoveryViewProps } from './two-fa-recovery-view-props';
+
+export type { TwoFaRecoveryViewProps } from './two-fa-recovery-view-props';
 
 const inputClassName = [
   'h-[var(--size-input-height)]',

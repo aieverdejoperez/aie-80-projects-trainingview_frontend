@@ -1,4 +1,5 @@
 'use client';
+// figma-frame: /auth/recovery
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-01. Responsive mobile-first.
@@ -19,16 +20,9 @@ import { Alert, Button, Icon, Input, Label, Text } from '@/shared/ui';
 
 import { AuthIconHero } from './auth-icon-hero';
 
-export interface RecoveryRequestViewProps {
-  email: string;
-  emailError?: string;
-  serverError?: string;
-  loading: boolean;
-  /** Si true, la solicitud ya se envió: se muestra la confirmación anti-enum. */
-  sent: boolean;
-  onEmailChange: (value: string) => void;
-  onSubmit: () => void;
-}
+import type { RecoveryRequestViewProps } from './recovery-request-view-props';
+
+export type { RecoveryRequestViewProps } from './recovery-request-view-props';
 
 const inputClassName = [
   'h-[var(--size-input-height)]',

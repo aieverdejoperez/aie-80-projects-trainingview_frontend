@@ -16,6 +16,8 @@ import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
+
+import { safeInternalPath } from '@/shared/utils/safe-path';
 import { useRef, useState } from 'react';
 
 import { useTrack } from '@/shared/analytics';
@@ -81,7 +83,8 @@ export function LoginContainer() {
       }
       track('auth.login.success', { next: 'home' });
       await queryClient.invalidateQueries({ queryKey: AUTH_ME_QUERY_KEY });
-      router.push(params.get('next') ?? ROUTES.app.home());
+      // H-1: `next` viene de la URL → validar que es ruta interna (anti open-redirect).
+      router.push(safeInternalPath(params.get('next'), ROUTES.app.home()));
     },
     onError: (err) => {
       const code = mapErrorCode(err);

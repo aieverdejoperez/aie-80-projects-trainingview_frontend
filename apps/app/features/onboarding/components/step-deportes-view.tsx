@@ -97,7 +97,7 @@ export function StepDeportesView(props: StepDeportesViewProps) {
       <div
         className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
         role="group"
-        aria-label="Deportes disponibles"
+        aria-label={t.deportes.sports_group_label}
       >
         {SPORTS_CATALOG.map((sport) => (
           <SportChip

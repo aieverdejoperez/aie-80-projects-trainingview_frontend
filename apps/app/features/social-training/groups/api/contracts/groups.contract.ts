@@ -33,7 +33,7 @@ export const TrainingGroupSchema = z
     sport: GroupSportSchema,
     memberCount: z.number().int().min(0),
     isMember: z.boolean(),
-    coverUrl: z.string().url().optional(),
+    coverUrl: z.string().url().nullable().optional(),
     description: z.string().optional(),
   })
   .strict();

@@ -190,6 +190,16 @@ export const routesConfig = {
               query: { token: 'string?' },
               analytics: 'auth.login.magic-link.view',
               meta: { figmaFrame: 'PAGE-R002.C004-login-magic-link' },
+              children: {
+                verify: {
+                  path: 'verify',
+                  kind: 'auth-screen',
+                  slice: { feature: 'auth', screen: 'magic-link-verify' },
+                  query: { token: 'string?' },
+                  analytics: 'auth.login.magic-link.verify.view',
+                  meta: { figmaFrame: 'PAGE-R002.C004-login-magic-link-verify' },
+                },
+              },
             },
           },
         },
@@ -290,8 +300,14 @@ export const routesConfig = {
             },
             sessions: {
               path: 'sessions',
+              // Entry al editor de sesiones: `/planning/sessions` y
+              // `/planning/sessions/editor` renderizan el MISMO `SessionEditorContainer`
+              // (el editor SIKU es la vista por defecto; el listado/biblioteca vive en
+              // `/planning/library`). La pantalla física es el slice `session-editor`,
+              // declarado en el hijo `editor`. Por eso este nodo NO lleva slice propio:
+              // sería un slice falso (dos rutas reclamando el mismo `session-editor-view`).
+              // Honesto: nodo de entrada sin pantalla propia; el view real vive en el hijo.
               kind: 'app-screen',
-              slice: { feature: 'planning/sessions', screen: 'session-editor' },
               analytics: 'app.planning.sessions.view',
               children: {
                 editor: {
@@ -659,11 +675,15 @@ export const routesConfig = {
         },
         // sitemap:false — la página /siku aún no existe (detectado por sitemap-audit, TV-564).
         // Listarla daría un 404 al crawler. Re-añadir meta.sitemap al crear la página.
-        // Tiene feature propia (`features/siku`), de ahí el slice.
+        // PENDIENTE BUILD: `features/siku/` tiene `api/` (contratos + mocks) pero AÚN no
+        // tiene `components/` (no hay `siku-view.tsx`/`-container.tsx`). Sin slice a propósito:
+        // declarar `slice: { feature: 'siku', screen: 'siku' }` generaba un hard gap FALSO
+        // ("falta view/container") cuando en realidad la pantalla simplemente no está
+        // construida todavía. Al crear el trío view/container/view-props bajo
+        // `features/siku/components/`, re-añadir el slice (y meta.sitemap) aquí.
         siku: {
           path: 'siku',
           kind: 'marketing',
-          slice: { feature: 'siku', screen: 'siku' },
           analytics: 'landing.siku.view',
         },
         legal: {

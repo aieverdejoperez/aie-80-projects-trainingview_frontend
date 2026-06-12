@@ -1,5 +1,9 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
+# Design-lock: toggle LOCAL (no versionado) que arma el bloqueo view-only del
+# rol de diseño en el hook pre-commit, en cualquier rama. Ver apps/app/CLAUDE.laurent.md.
+.design-lock
+
 # dependencies
 /node_modules
 node_modules/

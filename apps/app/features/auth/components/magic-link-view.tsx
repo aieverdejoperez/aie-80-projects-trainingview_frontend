@@ -1,4 +1,5 @@
 'use client';
+// figma-frame: /auth/login/magic-link
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Hero fiel a Figma 9011-163 (panel izquierdo
@@ -23,19 +24,9 @@ import {
   inputErrorClassName,
   labelUppercaseClassName,
 } from './auth-styles';
+import type { MagicLinkViewProps } from './magic-link-view-props';
 
-export interface MagicLinkViewProps {
-  email: string;
-  emailError?: string;
-  serverError?: string;
-  loading: boolean;
-  sent: boolean;
-  cooldownSeconds: number;
-  sentToEmail: string;
-  onEmailChange: (value: string) => void;
-  onSubmit: () => void;
-  onResend: () => void;
-}
+export type { MagicLinkViewProps } from './magic-link-view-props';
 
 export function MagicLinkView(props: MagicLinkViewProps) {
   const {

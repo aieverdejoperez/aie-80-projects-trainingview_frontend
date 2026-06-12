@@ -62,6 +62,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
+import { useDict } from '@/lib/i18n/provider';
 import type { PerformanceApiSync, PerformanceViewProps } from './performance-view-props';
 
 const TABS = [
@@ -311,10 +313,11 @@ function PeriodPicker({
 // ─── Tabs ───────────────────────────────────────────────────────────────────
 
 function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => void }) {
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
   return (
     <nav
       role="tablist"
-      aria-label="Secciones de Performance"
+      aria-label={dict.tabs_aria}
       className="flex items-end border-b border-[color:var(--color-border)]"
     >
       {TABS.map((t) => {
@@ -351,6 +354,7 @@ function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => 
 }
 
 function AlertBanner() {
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
   return (
     <div
       role="status"
@@ -370,7 +374,7 @@ function AlertBanner() {
       </div>
       <button
         type="button"
-        aria-label="Descartar aviso"
+        aria-label={dict.dismiss_notice_aria}
         className="ml-auto inline-flex h-7 items-center rounded-md px-2 text-2xs text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)]"
       >
         Descartar
@@ -548,6 +552,7 @@ function Card({
 // ─── Volume chart ───────────────────────────────────────────────────────────
 
 function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> }) {
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
   const max = Math.max(1, ...weekly.map((w) => w.distance_km));
   const W = 600;
   const H = 180;
@@ -567,7 +572,7 @@ function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> 
         viewBox={`0 0 ${W} ${H}`}
         className="h-[180px] w-full"
         role="img"
-        aria-label="Volumen semanal"
+        aria-label={dict.weekly_volume_aria}
       >
         {ticks.map((tick, i) => {
           const y = padT + innerH - (tick / max) * innerH;
@@ -817,15 +822,16 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
 // ─── Adherence widget ───────────────────────────────────────────────────────
 
 function AdherenceWidget() {
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
   const a = ADHERENCE_DATA;
   return (
     <div className="grid grid-cols-2 gap-3">
-      <SemiGauge label="Adherencia" pct={a.adherencePct} accent="var(--color-success)" />
-      <SemiGauge label="Consistencia" pct={a.consistencyPct} accent="var(--color-info)" />
+      <SemiGauge label={dict.adherence_label} pct={a.adherencePct} accent="var(--color-success)" />
+      <SemiGauge label={dict.consistency_label} pct={a.consistencyPct} accent="var(--color-info)" />
       <ul className="col-span-2 grid grid-cols-3 gap-2 text-2xs">
-        <Stat label="Planificadas" value={a.plannedSessions} />
-        <Stat label="Completadas" value={a.completedSessions} accent="success" />
-        <Stat label="Perdidas" value={a.missedSessions} accent="danger" />
+        <Stat label={dict.planned_label} value={a.plannedSessions} />
+        <Stat label={dict.completed_label} value={a.completedSessions} accent="success" />
+        <Stat label={dict.missed_label} value={a.missedSessions} accent="danger" />
       </ul>
     </div>
   );
@@ -1155,6 +1161,7 @@ function PRWidget({
     delta?: number;
   }[];
 }) {
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
   if (efforts.length === 0) {
     return (
       <div className="flex h-[180px] items-center justify-center text-xs text-[color:var(--color-text-muted)]">
@@ -1180,12 +1187,12 @@ function PRWidget({
               {e.source === 'activity' ? (
                 <ShieldCheck
                   className="h-3 w-3 text-[color:var(--color-success)]"
-                  aria-label="Verificado"
+                  aria-label={dict.verified_aria}
                 />
               ) : (
                 <Edit3
                   className="h-3 w-3 text-[color:var(--color-text-faint)]"
-                  aria-label="Manual"
+                  aria-label={dict.manual_aria}
                 />
               )}
             </div>
@@ -1317,6 +1324,7 @@ function ProfileDropdown({
   open: boolean;
   setOpen: (v: boolean) => void;
 }) {
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
   const active = INTENSITY_PROFILES.find((p) => p.id === profileId) ?? INTENSITY_PROFILES[0]!;
   return (
     <div className="relative">
@@ -1341,7 +1349,7 @@ function ProfileDropdown({
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden />
           <ul
             role="listbox"
-            aria-label="Perfiles de intensidad"
+            aria-label={dict.intensity_profiles_aria}
             className="absolute left-0 top-[calc(100%+4px)] z-50 flex w-[320px] flex-col gap-0.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
           >
             <li
@@ -1381,7 +1389,9 @@ function ProfileDropdown({
                       >
                         {p.name}
                       </span>
-                      {p.isDefault && <Badge variant="secondary">Defecto</Badge>}
+                      {p.isDefault && (
+                        <Badge variant="secondary">{dict.profile_default_badge}</Badge>
+                      )}
                     </div>
                     {p.description && (
                       <span className="ml-5 text-2xs text-[color:var(--color-text-muted)]">
@@ -1416,6 +1426,7 @@ function ZonesTab({
   sport,
   onSportChange,
 }: { sport: SportSlug; onSportChange: (s: SportSlug) => void }) {
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
   const profile = SPORT_PROFILE_BY_SPORT[sport] ?? [];
   const zoneMatrix = ZONE_MATRIX_BY_SPORT[sport];
   const [profileId, setProfileId] = useState<string>(
@@ -1450,7 +1461,7 @@ function ZonesTab({
         <Card
           title={
             <span className="flex items-center gap-2">
-              <span>Zonas de intensidad</span>
+              <span>{dict.intensity_zones_title}</span>
               <span className="text-[color:var(--color-text-faint)]">—</span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/60 px-2 py-0.5 text-xs font-medium text-[color:var(--color-text)]">
                 {(() => {
@@ -1465,8 +1476,8 @@ function ZonesTab({
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                aria-label="Resetear plantilla"
-                title="Resetear plantilla"
+                aria-label={dict.reset_template_aria}
+                title={dict.reset_template_aria}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -1579,6 +1590,7 @@ function ZoneMatrixTable({
   // cambia (la prop `matrix` cambia de identidad cada render porque viene de
   // un objeto literal aguas arriba, así que dependemos de `sport` que sí es
   // un primitivo estable).
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
   const [editable, setEditable] = useState(() =>
     matrix.rows.map((r) => ({ ...r, values: { ...r.values } })),
   );
@@ -1608,7 +1620,7 @@ function ZoneMatrixTable({
         style={{ gridTemplateColumns: gridTemplate }}
       >
         <span aria-hidden />
-        <span>Zona</span>
+        <span>{dict.zone_column}</span>
         {matrix.metrics.map((m) => (
           <span
             key={m.key}
@@ -1962,6 +1974,7 @@ function ChallengeCard({
 // ─── Tab 4: Achievements ────────────────────────────────────────────────────
 
 function AchievementsTab() {
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
   const unlocked = MOCK_ACHIEVEMENTS.filter((a) => a.unlocked);
   return (
     <div className="flex flex-col gap-4">
@@ -1985,7 +1998,9 @@ function AchievementsTab() {
             <span className="font-[family-name:var(--font-display)] text-4xl font-bold leading-none text-[color:var(--color-text-strong)]">
               12
             </span>
-            <span className="text-xs text-[color:var(--color-text-muted)]">· Atleta veterano</span>
+            <span className="text-xs text-[color:var(--color-text-muted)]">
+              {dict.level_veteran_athlete}
+            </span>
           </div>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
             <div className="h-full w-3/4 bg-[color:var(--color-primary)]" />
@@ -2019,6 +2034,7 @@ function AchievementsTab() {
 }
 
 function StreakCard() {
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
   return (
     <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
       <div className="flex items-center gap-2">
@@ -2038,7 +2054,9 @@ function StreakCard() {
         <span className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none text-[color:var(--color-warning)]">
           {STREAK_DAYS}
         </span>
-        <span className="text-xs text-[color:var(--color-text-muted)]">días</span>
+        <span className="text-xs text-[color:var(--color-text-muted)]">
+          {dict.streak_days_unit}
+        </span>
       </div>
       <span className="text-2xs text-[color:var(--color-text-muted)]">
         Mejor racha histórica ·{' '}

@@ -15,19 +15,27 @@ import { execSync } from 'node:child_process';
 
 const base = process.env.VIEW_SCOPE_BASE || 'origin/beta';
 const head = process.env.VIEW_SCOPE_HEAD || 'HEAD';
+// --staged: comprueba los ficheros STAGED (hook pre-commit local = el "lock" del rol
+// de diseño), en vez del diff base...head.
+const STAGED = process.argv.includes('--staged');
 
 // Ficheros que el rol de diseño SÍ puede tocar.
 const ALLOW = [/-view\.tsx$/, /-view-props\.ts$/, /-view\.test\.tsx$/, /\.md$/];
 
 let changed;
 try {
-  const out = execSync(`git diff --name-only ${base}...${head}`, { encoding: 'utf8' });
+  const out = execSync(
+    STAGED ? 'git diff --cached --name-only' : `git diff --name-only ${base}...${head}`,
+    { encoding: 'utf8' },
+  );
   changed = out
     .split('\n')
     .map((s) => s.trim())
     .filter(Boolean);
 } catch (e) {
-  console.error(`view-scope: no se pudo calcular el diff ${base}...${head} — ${e.message}`);
+  console.error(
+    `view-scope: no se pudo calcular el diff (${STAGED ? 'staged' : `${base}...${head}`}) — ${e.message}`,
+  );
   process.exit(2);
 }
 

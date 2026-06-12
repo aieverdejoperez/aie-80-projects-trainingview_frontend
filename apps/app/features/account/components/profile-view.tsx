@@ -13,27 +13,15 @@
 // bloquean button/input raw, no select/textarea). Inputs vía Input primitive.
 
 import { SettingsCard, SettingsSectionHeader } from '@/components/settings/settings-shell';
+import { ACCOUNT_DICTIONARIES } from '@/lib/i18n/dictionaries/account';
+import { useDict } from '@/lib/i18n/provider';
 import { Alert, Input, Label, Text } from '@/shared/ui';
 import { Button } from '@/shared/ui';
 import { AvatarUpload } from './avatar-upload';
 import type { ProfileViewProps } from './profile-view-props';
 
-const UNSUPPORTED_FIELD_NOTE = 'Pendiente de integración con backend';
-
 const SELECT_CLASS =
   'h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-base outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]';
-
-const COUNTRIES: ReadonlyArray<{ code: string; name: string }> = [
-  { code: '', name: 'Sin especificar' },
-  { code: 'ES', name: 'España' },
-  { code: 'PT', name: 'Portugal' },
-  { code: 'FR', name: 'Francia' },
-  { code: 'IT', name: 'Italia' },
-  { code: 'DE', name: 'Alemania' },
-  { code: 'GB', name: 'Reino Unido' },
-  { code: 'US', name: 'Estados Unidos' },
-  { code: 'CH', name: 'Suiza' },
-];
 
 const TIMEZONES = [
   'Europe/Madrid',
@@ -44,13 +32,6 @@ const TIMEZONES = [
   'Europe/Zurich',
   'America/New_York',
   'America/Los_Angeles',
-];
-
-const LOCALES = [
-  { code: 'es', name: 'Español' },
-  { code: 'en', name: 'English' },
-  { code: 'pt', name: 'Português' },
-  { code: 'fr', name: 'Français' },
 ];
 
 // Row genérica label + control (para selects/textarea/inputs read-only) con hint/error.
@@ -101,17 +82,38 @@ export function ProfileView({
   onSubmit,
   onDiscard,
 }: ProfileViewProps) {
+  const t = useDict(ACCOUNT_DICTIONARIES).profile;
+
+  const COUNTRIES: ReadonlyArray<{ code: string; name: string }> = [
+    { code: '', name: t.country_none },
+    { code: 'ES', name: t.country_es },
+    { code: 'PT', name: t.country_pt },
+    { code: 'FR', name: t.country_fr },
+    { code: 'IT', name: t.country_it },
+    { code: 'DE', name: t.country_de },
+    { code: 'GB', name: t.country_gb },
+    { code: 'US', name: t.country_us },
+    { code: 'CH', name: t.country_ch },
+  ];
+
+  const LOCALES = [
+    { code: 'es', name: t.locale_es },
+    { code: 'en', name: t.locale_en },
+    { code: 'pt', name: t.locale_pt },
+    { code: 'fr', name: t.locale_fr },
+  ];
+
   if (loading) {
     return (
       <Text size="sm" tone="muted">
-        Cargando perfil...
+        {t.loading}
       </Text>
     );
   }
   if (error) {
     return (
-      <Alert tone="danger" title="No hemos podido cargar tu perfil">
-        Recarga la página para volver a intentarlo.
+      <Alert tone="danger" title={t.load_error_title}>
+        {t.load_error_body}
       </Alert>
     );
   }
@@ -119,8 +121,8 @@ export function ProfileView({
   return (
     <div data-page-id="PAGE-R047-profile" data-figma-frame="R24.C01">
       <SettingsSectionHeader
-        title="Perfil"
-        description="Cómo te ven los demás en TrainingView. Datos básicos de tu cuenta."
+        title={t.section_title}
+        description={t.section_description}
         frameId="R24.C01"
         actions={
           <>
@@ -129,7 +131,7 @@ export function ProfileView({
                 role="status"
                 className="rounded-full bg-[color-mix(in_oklch,var(--color-success)_15%,transparent)] px-3 py-1 text-xs font-semibold text-[color:var(--color-success)]"
               >
-                ✓ Guardado
+                {t.saved}
               </span>
             )}
             <Button
@@ -139,7 +141,7 @@ export function ProfileView({
               disabled={!dirty || saving}
               onClick={onDiscard}
             >
-              Descartar
+              {t.discard}
             </Button>
             <Button
               type="submit"
@@ -148,14 +150,14 @@ export function ProfileView({
               loading={saving}
               disabled={!dirty || saving}
             >
-              Guardar cambios
+              {t.save}
             </Button>
           </>
         }
       />
 
       {saveError && (
-        <Alert tone="danger" title="Error" className="mb-5">
+        <Alert tone="danger" title={t.save_error_title} className="mb-5">
           {saveError}
         </Alert>
       )}
@@ -169,14 +171,14 @@ export function ProfileView({
         className="flex flex-col"
         noValidate
       >
-        <SettingsCard title="Foto e identidad">
+        <SettingsCard title={t.card_identity_title}>
           <AvatarUpload
             value={values.avatar_url}
             fallbackInitials={avatarInitials}
             onChange={(url) => onChange('avatar_url', url)}
           />
           <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <Field label="Nombre" htmlFor="first_name" error={errors.first_name}>
+            <Field label={t.field_first_name} htmlFor="first_name" error={errors.first_name}>
               <Input
                 id="first_name"
                 name="first_name"
@@ -186,7 +188,7 @@ export function ProfileView({
                 onChange={(e) => onChange('first_name', e.target.value)}
               />
             </Field>
-            <Field label="Apellidos" htmlFor="last_name" error={errors.last_name}>
+            <Field label={t.field_last_name} htmlFor="last_name" error={errors.last_name}>
               <Input
                 id="last_name"
                 name="last_name"
@@ -196,7 +198,7 @@ export function ProfileView({
                 onChange={(e) => onChange('last_name', e.target.value)}
               />
             </Field>
-            <Field label="Fecha de nacimiento" htmlFor="birthdate" error={errors.birthdate}>
+            <Field label={t.field_birthdate} htmlFor="birthdate" error={errors.birthdate}>
               <Input
                 id="birthdate"
                 name="birthdate"
@@ -207,7 +209,7 @@ export function ProfileView({
                 onChange={(e) => onChange('birthdate', e.target.value)}
               />
             </Field>
-            <Field label="Teléfono" htmlFor="phone" error={errors.phone}>
+            <Field label={t.field_phone} htmlFor="phone" error={errors.phone}>
               <Input
                 id="phone"
                 name="phone"
@@ -221,12 +223,9 @@ export function ProfileView({
           </div>
         </SettingsCard>
 
-        <SettingsCard
-          title="Perfil público"
-          description="Estos campos forman parte del prototipo y todavía no se persisten en backend."
-        >
+        <SettingsCard title={t.card_public_title} description={t.card_public_description}>
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Handle público" htmlFor="handle" hint={UNSUPPORTED_FIELD_NOTE}>
+            <Field label={t.field_handle} htmlFor="handle" hint={t.unsupported_field_note}>
               <Input
                 id="handle"
                 name="handle"
@@ -237,7 +236,7 @@ export function ProfileView({
               />
             </Field>
 
-            <Field label="Idioma" htmlFor="locale" hint={UNSUPPORTED_FIELD_NOTE}>
+            <Field label={t.field_locale} htmlFor="locale" hint={t.unsupported_field_note}>
               <select
                 id="locale"
                 className={`${SELECT_CLASS} opacity-90`}
@@ -254,7 +253,7 @@ export function ProfileView({
             </Field>
           </div>
 
-          <Field label="Bio" htmlFor="bio" hint={UNSUPPORTED_FIELD_NOTE}>
+          <Field label={t.field_bio} htmlFor="bio" hint={t.unsupported_field_note}>
             <textarea
               id="bio"
               rows={4}
@@ -267,7 +266,7 @@ export function ProfileView({
           </Field>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Ciudad" htmlFor="city" hint={UNSUPPORTED_FIELD_NOTE}>
+            <Field label={t.field_city} htmlFor="city" hint={t.unsupported_field_note}>
               <Input
                 id="city"
                 name="city"
@@ -277,7 +276,7 @@ export function ProfileView({
                 onChange={(e) => onChange('city', e.target.value)}
               />
             </Field>
-            <Field label="País" htmlFor="country" hint={UNSUPPORTED_FIELD_NOTE}>
+            <Field label={t.field_country} htmlFor="country" hint={t.unsupported_field_note}>
               <select
                 id="country"
                 className={`${SELECT_CLASS} opacity-90`}
@@ -295,8 +294,8 @@ export function ProfileView({
           </div>
         </SettingsCard>
 
-        <SettingsCard title="Cuenta">
-          <Field label="Email de acceso" htmlFor="email" hint="No se puede modificar desde aquí.">
+        <SettingsCard title={t.card_account_title}>
+          <Field label={t.field_email} htmlFor="email" hint={t.field_email_hint}>
             <Input
               id="email"
               name="email"
@@ -308,11 +307,7 @@ export function ProfileView({
             />
           </Field>
           <div className="mt-4">
-            <Field
-              label="Nombre de usuario"
-              htmlFor="username"
-              hint="Identificador de acceso. No editable."
-            >
+            <Field label={t.field_username} htmlFor="username" hint={t.field_username_hint}>
               <Input
                 id="username"
                 name="username"
@@ -327,10 +322,10 @@ export function ProfileView({
         </SettingsCard>
 
         <SettingsCard
-          title="Localización"
-          description="Ajuste de hora local para el entrenamiento y la app."
+          title={t.card_localization_title}
+          description={t.card_localization_description}
         >
-          <Field label="Zona horaria" htmlFor="timezone" error={errors.timezone}>
+          <Field label={t.field_timezone} htmlFor="timezone" error={errors.timezone}>
             <select
               id="timezone"
               className={SELECT_CLASS}

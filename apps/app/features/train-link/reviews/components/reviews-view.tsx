@@ -4,6 +4,8 @@
 // reviews-view.tsx — visual PURO de train-link/reviews (reseñas a coaches). Recibe
 // ReviewsViewProps; NO importa api/ (B8). v0 estructura-antes-de-mockup.
 
+import { TRAIN_LINK_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/train-link';
+import { useDict } from '@/lib/i18n/provider';
 import { Button, Card, CardBody, Icon, Text } from '@/shared/ui';
 import type { Review } from '../api/contracts/reviews.contract';
 import type { ReviewsViewProps } from './reviews-view-props';
@@ -17,23 +19,24 @@ function formatDate(isoUtc: string): string {
 }
 
 export function ReviewsView({ reviews, loading, error, creating, onCreate }: ReviewsViewProps) {
+  const t = useDict(TRAIN_LINK_DICTIONARIES);
   return (
     <div data-page-id="PAGE-R040-reviews" data-figma-frame="R040" className="flex flex-col gap-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2.5">
             <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-              Train-Link
+              {t.brand}
             </span>
             <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
               R040
             </span>
           </div>
           <Text as="h2" size="2xl" weight="semibold" tone="strong">
-            Reseñas
+            {t.reviews.title}
           </Text>
           <Text size="sm" tone="muted">
-            Valoraciones que los atletas dejan a sus coaches.
+            {t.reviews.subtitle}
           </Text>
         </div>
         <Button
@@ -43,16 +46,16 @@ export function ReviewsView({ reviews, loading, error, creating, onCreate }: Rev
           iconLeft={<Icon name="plus" size={16} />}
           onClick={onCreate}
         >
-          Escribir reseña
+          {t.reviews.create}
         </Button>
       </header>
 
       {loading ? (
         <ReviewsSkeleton />
       ) : error ? (
-        <EmptyBox>No se pudieron cargar las reseñas. Reintenta en unos segundos.</EmptyBox>
+        <EmptyBox>{t.reviews.error}</EmptyBox>
       ) : reviews.length === 0 ? (
-        <EmptyBox>Aún no hay reseñas.</EmptyBox>
+        <EmptyBox>{t.reviews.empty}</EmptyBox>
       ) : (
         <ul className="flex flex-col gap-3">
           {reviews.map((review) => (
@@ -90,8 +93,12 @@ function ReviewItem({ review }: { review: Review }) {
 }
 
 function Stars({ rating }: { rating: number }) {
+  const t = useDict(TRAIN_LINK_DICTIONARIES);
   return (
-    <div className="flex items-center gap-0.5" aria-label={`${rating} de 5 estrellas`}>
+    <div
+      className="flex items-center gap-0.5"
+      aria-label={tInterpolate(t.reviews.stars_aria, { rating })}
+    >
       {[1, 2, 3, 4, 5].map((star) => (
         <Icon
           key={star}

@@ -1,8 +1,12 @@
+'use client';
+
 // figma-frame: /business/dashboard
 // dashboard-view.tsx — visual PURO de business/dashboard. Recibe DashboardViewProps;
 // NO importa api/ (B8, solo type-only del contrato). v0 estructura-antes-de-mockup:
 // el rol de diseño (Laurent) refina contra el contrato estable.
 
+import { BUSINESS_DICTIONARIES } from '@/lib/i18n/dictionaries/business';
+import { useDict } from '@/lib/i18n/provider';
 import { Card, CardBody, CardHeader, CardTitle } from '@/shared/ui';
 import { Text } from '@/shared/ui';
 import type { DashboardViewProps } from './dashboard-view-props';
@@ -20,6 +24,7 @@ function monthLabel(month: string): string {
 }
 
 export function DashboardView({ data, loading, error }: DashboardViewProps) {
+  const t = useDict(BUSINESS_DICTIONARIES).dashboard;
   return (
     <div
       data-page-id="PAGE-R029-business-dashboard"
@@ -56,18 +61,18 @@ export function DashboardView({ data, loading, error }: DashboardViewProps) {
       ) : (
         <>
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Clientes activos" value={String(data.activeClients)} />
+            <StatCard label={t.stat_active_clients} value={String(data.activeClients)} />
             <StatCard
-              label="Ingresos del mes"
+              label={t.stat_monthly_revenue}
               value={formatMoney(data.monthlyRevenueCents, data.currency)}
             />
-            <StatCard label="Facturas pendientes" value={String(data.pendingInvoices)} />
-            <StatCard label="Sesiones esta semana" value={String(data.sessionsThisWeek)} />
+            <StatCard label={t.stat_pending_invoices} value={String(data.pendingInvoices)} />
+            <StatCard label={t.stat_sessions_week} value={String(data.sessionsThisWeek)} />
           </dl>
 
           <Card>
             <CardHeader>
-              <CardTitle>Tendencia de ingresos</CardTitle>
+              <CardTitle>{t.revenue_trend_title}</CardTitle>
             </CardHeader>
             <CardBody>
               {data.revenueTrend.length === 0 ? (

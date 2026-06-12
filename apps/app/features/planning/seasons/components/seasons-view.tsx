@@ -1,4 +1,5 @@
 'use client';
+// figma-frame: /planning/seasons
 
 // seasons-view.tsx — visual PURO de la pantalla seasons (temporadas / planning board).
 //
@@ -9,8 +10,7 @@
 // Nota: los sub-componentes (SeasonRoadmap, PlanningEditor, PlanningChartFrame) y el
 // stack reordenable leen el store/localStorage internamente — su conversión a props es la
 // siguiente capa del split (este view ya está limpio; sus hijos aún no). El archivo del
-// view cumple B8. El legacy NO llevaba `data-figma-frame`, así que NO hay marcador
-// `// figma-frame:` aquí (se conserva el `data-page-id`).
+// view cumple B8. Se conserva el `data-page-id` legacy junto al marcador `// figma-frame:`.
 
 import { PlanningChartFrame } from '@/components/planning/planning-chart-frame';
 import { PlanningEditor } from '@/components/planning/planning-editor';
@@ -28,6 +28,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { PlanningMode, Sport } from '@/features/planning';
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -51,22 +53,28 @@ import type {
 type PanelId = 'roadmap' | 'chart' | 'editor';
 const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'chart', 'editor'];
 
-// 8 deportes canónicos TV
-const SPORTS: Array<{ value: Sport; label: string }> = [
-  { value: 'triathlon', label: 'Triatlón' },
-  { value: 'running', label: 'Running' },
-  { value: 'cycling', label: 'Ciclismo' },
-  { value: 'swimming', label: 'Natación' },
-  { value: 'strength', label: 'Fuerza' },
-  { value: 'trail', label: 'Trail' },
-  { value: 'yoga', label: 'Yoga' },
-  { value: 'climbing', label: 'Escalada' },
-];
+type SeasonsDict = (typeof PLANNING_DICTIONARIES)['es']['seasons'];
 
-const MODES: Array<{ value: PlanningMode; label: string }> = [
-  { value: 'competitions', label: 'Competiciones y eventos' },
-  { value: 'training_only', label: 'Solo entrenamientos' },
-];
+// 8 deportes canónicos TV — `value` estable, `label` desde el diccionario i18n.
+function buildSports(t: SeasonsDict): Array<{ value: Sport; label: string }> {
+  return [
+    { value: 'triathlon', label: t.sport_triathlon },
+    { value: 'running', label: t.sport_running },
+    { value: 'cycling', label: t.sport_cycling },
+    { value: 'swimming', label: t.sport_swimming },
+    { value: 'strength', label: t.sport_strength },
+    { value: 'trail', label: t.sport_trail },
+    { value: 'yoga', label: t.sport_yoga },
+    { value: 'climbing', label: t.sport_climbing },
+  ];
+}
+
+function buildModes(t: SeasonsDict): Array<{ value: PlanningMode; label: string }> {
+  return [
+    { value: 'competitions', label: t.mode_competitions },
+    { value: 'training_only', label: t.mode_training_only },
+  ];
+}
 
 export function SeasonsView(props: SeasonsViewProps) {
   const {
@@ -84,6 +92,10 @@ export function SeasonsView(props: SeasonsViewProps) {
     onModeChange,
     onRangeChange,
   } = props;
+
+  const t = useDict(PLANNING_DICTIONARIES).seasons;
+  const sports = buildSports(t);
+  const modes = buildModes(t);
 
   const [datePopoverOpen, setDatePopoverOpen] = useState(false);
   const [pickingStart, setPickingStart] = useState(true);
@@ -103,8 +115,8 @@ export function SeasonsView(props: SeasonsViewProps) {
               size="md"
               onClick={onAddMacrocycle}
               className="h-11 w-11 shrink-0 px-0 shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
-              aria-label="Crear nuevo macrociclo"
-              title="Crear nuevo macrociclo"
+              aria-label={t.add_macrocycle}
+              title={t.add_macrocycle}
             >
               <Plus className="h-[18px] w-[18px]" />
             </Button>
@@ -121,11 +133,11 @@ export function SeasonsView(props: SeasonsViewProps) {
 
               {/* Mode selector */}
               <Select value={mode} onValueChange={(v: string) => onModeChange(v as PlanningMode)}>
-                <SelectTrigger aria-label="Tipo de planning">
+                <SelectTrigger aria-label={t.mode_label}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {MODES.map((m) => (
+                  {modes.map((m) => (
                     <SelectItem key={m.value} value={m.value}>
                       {m.label}
                     </SelectItem>
@@ -135,11 +147,11 @@ export function SeasonsView(props: SeasonsViewProps) {
 
               {/* Sport selector */}
               <Select value={sport} onValueChange={(v: string) => onSportChange(v as Sport)}>
-                <SelectTrigger aria-label="Deporte">
-                  <SelectValue placeholder="Tipo de actividad" />
+                <SelectTrigger aria-label={t.sport_label}>
+                  <SelectValue placeholder={t.sport_placeholder} />
                 </SelectTrigger>
                 <SelectContent>
-                  {SPORTS.map((s) => (
+                  {sports.map((s) => (
                     <SelectItem key={s.value} value={s.value}>
                       {s.label}
                     </SelectItem>
@@ -162,7 +174,7 @@ export function SeasonsView(props: SeasonsViewProps) {
                   <button
                     type="button"
                     className="group inline-flex h-11 w-full items-center justify-start gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-left text-sm text-[color:var(--color-text)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
-                    aria-label="Rango de fechas de la temporada"
+                    aria-label={t.date_range_label}
                   >
                     <CalendarIcon className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-colors group-data-[state=open]:text-[color:var(--color-text-strong)]" />
                     <span className="truncate tabular-nums">
@@ -176,11 +188,11 @@ export function SeasonsView(props: SeasonsViewProps) {
                   <div className="space-y-3 p-3">
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-semibold text-[color:var(--color-text-strong)]">
-                        {pickingStart ? 'Fecha de inicio' : 'Fecha final'}
+                        {pickingStart ? t.date_start_title : t.date_end_title}
                       </h4>
                       {!pickingStart && draftStart && (
                         <span className="text-2xs text-[color:var(--color-text-muted)]">
-                          Inicio: {format(draftStart, 'dd/MM/yyyy', { locale: es })}
+                          {t.date_start_prefix} {format(draftStart, 'dd/MM/yyyy', { locale: es })}
                         </span>
                       )}
                     </div>
@@ -197,7 +209,10 @@ export function SeasonsView(props: SeasonsViewProps) {
                           setDatePopoverOpen(false);
                         }
                       }}
-                      disabled={(d) => (!pickingStart && draftStart ? d < draftStart : false)}
+                      disabled={(d) => {
+                        if (pickingStart || !draftStart) return false;
+                        return d.getTime() < draftStart.getTime();
+                      }}
                     />
                     <div className="flex gap-2">
                       <Button
@@ -209,7 +224,7 @@ export function SeasonsView(props: SeasonsViewProps) {
                           setDraftStart(null);
                         }}
                       >
-                        Limpiar
+                        {t.clear}
                       </Button>
                       <Button
                         size="sm"
@@ -217,7 +232,7 @@ export function SeasonsView(props: SeasonsViewProps) {
                         full
                         onClick={() => setDatePopoverOpen(false)}
                       >
-                        Cerrar
+                        {t.close}
                       </Button>
                     </div>
                   </div>
@@ -234,30 +249,28 @@ export function SeasonsView(props: SeasonsViewProps) {
 
           {/* Action Buttons — fuera del stack reordenable */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--color-border)] pt-4">
-            <span className="text-2xs text-[color:var(--color-text-muted)]">
-              Los cambios se guardan automáticamente en este dispositivo.
-            </span>
+            <span className="text-2xs text-[color:var(--color-text-muted)]">{t.autosave_hint}</span>
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="secondary"
                 size="sm"
                 className="transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
               >
-                <Settings className="h-4 w-4" /> Configurar
+                <Settings className="h-4 w-4" /> {t.configure}
               </Button>
               <Button
                 variant="secondary"
                 size="sm"
                 className="transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
               >
-                <Share2 className="h-4 w-4" /> Compartir
+                <Share2 className="h-4 w-4" /> {t.share}
               </Button>
               <Button
                 variant="secondary"
                 size="sm"
                 className="transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
               >
-                <FileText className="h-4 w-4" /> Exportar
+                <FileText className="h-4 w-4" /> {t.export}
               </Button>
             </div>
           </div>
@@ -270,20 +283,18 @@ export function SeasonsView(props: SeasonsViewProps) {
 }
 
 function SeasonsApiSyncHint({ apiSync }: { apiSync: SeasonsApiSync }) {
+  const t = useDict(PLANNING_DICTIONARIES).seasons;
   const label =
     apiSync === 'loading'
-      ? 'Sincronizando con el contrato…'
+      ? t.hint_loading
       : apiSync === 'error'
-        ? 'Contrato planning no disponible'
+        ? t.hint_error
         : apiSync === 'ready'
-          ? 'Contrato planning OK'
-          : 'Sin planning activo';
+          ? t.hint_ok
+          : t.hint_none;
   return (
     <div className="flex justify-center pb-2">
-      <span
-        className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"
-        title="Estado del endpoint GET planning/:id (MSW en dev)"
-      >
+      <span className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
         {label}
       </span>
     </div>
@@ -291,13 +302,14 @@ function SeasonsApiSyncHint({ apiSync }: { apiSync: SeasonsApiSync }) {
 }
 
 function ReorderablePanelsStack() {
+  const t = useDict(PLANNING_DICTIONARIES).seasons;
   const api = usePanelOrder<PanelId>(DEFAULT_PANEL_ORDER, 'tv-planning-panel-order');
 
   const renderPanel = (id: PanelId) => {
     switch (id) {
       case 'roadmap':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Línea temporal de la temporada">
+          <ReorderablePanel key={id} id={id} api={api} label={t.panel_roadmap}>
             <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-5">
               <SeasonRoadmap />
             </div>
@@ -305,13 +317,13 @@ function ReorderablePanelsStack() {
         );
       case 'chart':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Gráfica Volumen / Tiempo">
+          <ReorderablePanel key={id} id={id} api={api} label={t.panel_chart}>
             <PlanningChartFrame />
           </ReorderablePanel>
         );
       case 'editor':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Editor de periodización">
+          <ReorderablePanel key={id} id={id} api={api} label={t.panel_editor}>
             <PlanningEditor />
           </ReorderablePanel>
         );
@@ -338,6 +350,7 @@ function PlanningSelector({
   activeName: string;
   onRename: (planningId: string, next: string) => void;
 }) {
+  const t = useDict(PLANNING_DICTIONARIES).seasons;
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -382,7 +395,7 @@ function PlanningSelector({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label="Seleccionar planning"
+          aria-label={t.select_planning}
           className="group/trigger flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-base text-[color:var(--color-text)] outline-none transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
         >
           <span className="truncate">{activeName}</span>
@@ -397,7 +410,7 @@ function PlanningSelector({
         sideOffset={6}
         className="w-[var(--radix-popover-trigger-width)] min-w-[280px] p-1.5"
       >
-        <ul role="listbox" aria-label="Plannings disponibles" className="flex flex-col gap-0.5">
+        <ul role="listbox" aria-label={t.plannings_available} className="flex flex-col gap-0.5">
           {items.map((p) => {
             const isActive = p.id === activeId;
             const isEditing = editingId === p.id;
@@ -433,7 +446,7 @@ function PlanningSelector({
                           cancel();
                         }
                       }}
-                      aria-label="Renombrar planning"
+                      aria-label={t.rename_planning}
                       className="min-w-0 flex-1 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
                     />
                   ) : (
@@ -453,8 +466,8 @@ function PlanningSelector({
                           e.stopPropagation();
                           startEdit(p.id, p.name);
                         }}
-                        aria-label={`Renombrar ${p.name}`}
-                        title="Renombrar"
+                        aria-label={`${t.rename} ${p.name}`}
+                        title={t.rename}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -464,8 +477,8 @@ function PlanningSelector({
                         onClick={(e) => {
                           e.stopPropagation();
                         }}
-                        aria-label={`Configurar ${p.name}`}
-                        title="Configuración"
+                        aria-label={`${t.configure} ${p.name}`}
+                        title={t.settings}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
                       >
                         <Settings className="h-3.5 w-3.5" />

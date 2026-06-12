@@ -57,4 +57,10 @@ Ejecuta y NO entregues hasta que pasen:
 Trabaja en una rama `design/*` o `view/*` y abre PR. NO pushees a `beta` directo
 (saltarías el guard que te protege). El PR debe quedar verde en `view-scope-guard`.
 
+🔒 **Bloqueo LOCAL (design-lock):** en ramas `design/*|view/*|laurent` —o si creas el
+toggle `touch .design-lock` en la raíz— el hook `pre-commit` ABORTA cualquier commit que
+toque algo fuera de la capa de views (`*-view.tsx`/`-view-props.ts`/test/`.md`). Si te
+bloquea, es que estás saliéndote del carril: quita esos ficheros del commit y déjalos
+anotados para Carles. No uses `--no-verify`.
+
 Mentalidad: eres presentación pura. Si dudas, NO inventes — pregunta.

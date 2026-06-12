@@ -98,6 +98,7 @@ export interface OnboardingDictionary {
     ai_suggestion_eyebrow: string;
     ai_suggestion_body: string;
     ai_suggestion_cta: string;
+    sports_group_label: string;
     sport_labels: Record<
       'swimming' | 'cycling' | 'running' | 'strength' | 'triathlon' | 'trail' | 'kayak' | 'hiking',
       string
@@ -142,6 +143,10 @@ export interface OnboardingDictionary {
     target_event_form_date: string;
     target_event_form_sport: string;
     target_event_form_distance: string;
+    target_event_form_name_placeholder: string;
+    goals_group_label: string;
+    remove_event: string;
+    ai_response_prefix: string;
     ai_chat_eyebrow: string;
     ai_chat_placeholder: string;
   };
@@ -352,6 +357,7 @@ const es: OnboardingDictionary = {
     ai_suggestion_body:
       'Basándonos en deportistas con tu edad y objetivo, te sugerimos comenzar con Running + Fuerza.',
     ai_suggestion_cta: 'Aplicar sugerencia',
+    sports_group_label: 'Deportes disponibles',
     sport_labels: {
       swimming: 'Natación',
       cycling: 'Ciclismo',
@@ -412,6 +418,10 @@ const es: OnboardingDictionary = {
     target_event_form_date: 'Fecha',
     target_event_form_sport: 'Deporte',
     target_event_form_distance: 'Distancia (km)',
+    target_event_form_name_placeholder: 'Maratón Valencia 2026',
+    goals_group_label: 'Objetivos',
+    remove_event: 'Quitar competición',
+    ai_response_prefix: 'SIKU:',
     ai_chat_eyebrow: 'Refinar con SIKU',
     ai_chat_placeholder:
       'Cuéntame algo más sobre tu objetivo (ej. «quiero bajar de 4h en mi primer maratón»)…',
@@ -627,6 +637,7 @@ const en: OnboardingDictionary = {
     ai_suggestion_body:
       'Based on athletes your age with your goal, we suggest starting with Running + Strength.',
     ai_suggestion_cta: 'Apply suggestion',
+    sports_group_label: 'Deportes disponibles',
     sport_labels: {
       swimming: 'Swimming',
       cycling: 'Cycling',
@@ -687,6 +698,10 @@ const en: OnboardingDictionary = {
     target_event_form_date: 'Date',
     target_event_form_sport: 'Sport',
     target_event_form_distance: 'Distance (km)',
+    target_event_form_name_placeholder: 'Maratón Valencia 2026',
+    goals_group_label: 'Objetivos',
+    remove_event: 'Quitar competición',
+    ai_response_prefix: 'SIKU:',
     ai_chat_eyebrow: 'Refine with SIKU',
     ai_chat_placeholder:
       'Tell me a bit more about your goal (e.g. “I want to go under 4h in my first marathon”)…',
@@ -911,6 +926,7 @@ const ca: OnboardingDictionary = {
     ai_suggestion_body:
       'A partir d’esportistes de la teva edat i objectiu, et suggerim començar amb Running + Força.',
     ai_suggestion_cta: 'Aplicar el suggeriment',
+    sports_group_label: 'Deportes disponibles',
     sport_labels: {
       swimming: 'Natació',
       cycling: 'Ciclisme',
@@ -971,6 +987,10 @@ const ca: OnboardingDictionary = {
     target_event_form_date: 'Data',
     target_event_form_sport: 'Esport',
     target_event_form_distance: 'Distància (km)',
+    target_event_form_name_placeholder: 'Maratón Valencia 2026',
+    goals_group_label: 'Objetivos',
+    remove_event: 'Quitar competición',
+    ai_response_prefix: 'SIKU:',
     ai_chat_eyebrow: 'Refinar amb SIKU',
     ai_chat_placeholder:
       'Explica’m alguna cosa més sobre el teu objectiu (p. ex. «vull baixar de 4h al meu primer marató»)…',
@@ -1200,6 +1220,7 @@ const fr: OnboardingDictionary = {
     ai_suggestion_body:
       'D’après les sportifs de votre âge ayant le même objectif, nous vous suggérons de commencer par Running + Renforcement.',
     ai_suggestion_cta: 'Appliquer la suggestion',
+    sports_group_label: 'Deportes disponibles',
     sport_labels: {
       swimming: 'Natation',
       cycling: 'Cyclisme',
@@ -1262,6 +1283,10 @@ const fr: OnboardingDictionary = {
     target_event_form_date: 'Date',
     target_event_form_sport: 'Sport',
     target_event_form_distance: 'Distance (km)',
+    target_event_form_name_placeholder: 'Maratón Valencia 2026',
+    goals_group_label: 'Objetivos',
+    remove_event: 'Quitar competición',
+    ai_response_prefix: 'SIKU:',
     ai_chat_eyebrow: 'Affiner avec SIKU',
     ai_chat_placeholder:
       'Parlez-moi davantage de votre objectif (ex. « je veux passer sous les 4h à mon premier marathon »)…',
@@ -1487,6 +1512,7 @@ const de: OnboardingDictionary = {
     ai_suggestion_body:
       'Basierend auf Sportlern in deinem Alter mit deinem Ziel empfehlen wir, mit Running + Kraft zu starten.',
     ai_suggestion_cta: 'Vorschlag übernehmen',
+    sports_group_label: 'Deportes disponibles',
     sport_labels: {
       swimming: 'Schwimmen',
       cycling: 'Radfahren',
@@ -1549,6 +1575,10 @@ const de: OnboardingDictionary = {
     target_event_form_date: 'Datum',
     target_event_form_sport: 'Sportart',
     target_event_form_distance: 'Distanz (km)',
+    target_event_form_name_placeholder: 'Maratón Valencia 2026',
+    goals_group_label: 'Objetivos',
+    remove_event: 'Quitar competición',
+    ai_response_prefix: 'SIKU:',
     ai_chat_eyebrow: 'Mit SIKU verfeinern',
     ai_chat_placeholder:
       'Erzähl mir mehr über dein Ziel (z. B. „Ich will bei meinem ersten Marathon unter 4 Std. bleiben“)…',
@@ -1773,6 +1803,7 @@ const it: OnboardingDictionary = {
     ai_suggestion_body:
       'In base agli sportivi della tua età con il tuo obiettivo, ti suggeriamo di iniziare con Running + Forza.',
     ai_suggestion_cta: 'Applica il suggerimento',
+    sports_group_label: 'Deportes disponibles',
     sport_labels: {
       swimming: 'Nuoto',
       cycling: 'Ciclismo',
@@ -1834,6 +1865,10 @@ const it: OnboardingDictionary = {
     target_event_form_date: 'Data',
     target_event_form_sport: 'Sport',
     target_event_form_distance: 'Distanza (km)',
+    target_event_form_name_placeholder: 'Maratón Valencia 2026',
+    goals_group_label: 'Objetivos',
+    remove_event: 'Quitar competición',
+    ai_response_prefix: 'SIKU:',
     ai_chat_eyebrow: 'Affina con SIKU',
     ai_chat_placeholder:
       'Raccontami qualcosa in più sul tuo obiettivo (es. «voglio scendere sotto le 4h alla mia prima maratona»)…',
@@ -2058,6 +2093,7 @@ const pt: OnboardingDictionary = {
     ai_suggestion_body:
       'Com base em desportistas da tua idade e objetivo, sugerimos começar com Running + Força.',
     ai_suggestion_cta: 'Aplicar sugestão',
+    sports_group_label: 'Deportes disponibles',
     sport_labels: {
       swimming: 'Natação',
       cycling: 'Ciclismo',
@@ -2118,6 +2154,10 @@ const pt: OnboardingDictionary = {
     target_event_form_date: 'Data',
     target_event_form_sport: 'Desporto',
     target_event_form_distance: 'Distância (km)',
+    target_event_form_name_placeholder: 'Maratón Valencia 2026',
+    goals_group_label: 'Objetivos',
+    remove_event: 'Quitar competición',
+    ai_response_prefix: 'SIKU:',
     ai_chat_eyebrow: 'Refinar com SIKU',
     ai_chat_placeholder:
       'Conta-me um pouco mais sobre o teu objetivo (ex.: «quero baixar das 4h na minha primeira maratona»)…',

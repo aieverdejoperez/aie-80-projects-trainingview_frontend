@@ -41,6 +41,25 @@ function internalOrigin(): string | null {
   return origin.replace(/\/$/, '');
 }
 
+// M-1 (audit seguridad): anti path-traversal. El origin es fijo (red privada), pero
+// el catch-all `[...path]` no se validaba. Rechazamos cualquier segmento que permita
+// salir del prefijo esperado: vacío, `.`/`..`, backslash, o traversal codificado.
+const SAFE_PROXY_SEGMENT = /^[A-Za-z0-9._~%@:!$&'()*+,;=-]+$/;
+function isSafeProxyPath(path: readonly string[]): boolean {
+  return (
+    path.length > 0 &&
+    path.every(
+      (seg) =>
+        seg.length > 0 &&
+        seg !== '.' &&
+        seg !== '..' &&
+        !seg.includes('\\') &&
+        !/%2e%2e|%2f|%5c/i.test(seg) &&
+        SAFE_PROXY_SEGMENT.test(seg),
+    )
+  );
+}
+
 async function proxy(request: NextRequest, path: string[]): Promise<Response> {
   const origin = internalOrigin();
   if (!origin) {
@@ -48,6 +67,10 @@ async function proxy(request: NextRequest, path: string[]): Promise<Response> {
       { error: 'bff_misconfigured', message: 'API_INTERNAL_ORIGIN no configurada' },
       { status: 500 },
     );
+  }
+
+  if (!isSafeProxyPath(path)) {
+    return NextResponse.json({ error: 'bff_bad_path', message: 'Ruta no válida' }, { status: 400 });
   }
 
   const search = request.nextUrl.search;

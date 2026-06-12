@@ -3,7 +3,8 @@
 # Si una de esas ramas cambia contratos, mocks, lib/data, i18n, design-system,
 # rutas o containers, este check FALLA y bloquea el merge.
 #
-# Alcance: solo ramas `design/*`, `view/*`, `laurent`, o PRs con label `view-only`.
+# Alcance: ramas `design/*`, `view/*`, `laurent`, PRs con label `view-only`,
+# o cualquier PR ABIERTO POR Laurent-VP (su rol es solo views, sea cual sea la rama).
 # El trabajo normal de Carles (task/*, push a beta) NO se ve afectado.
 name: view-scope-guard
 
@@ -18,6 +19,7 @@ jobs:
       startsWith(github.head_ref, 'design/') ||
       startsWith(github.head_ref, 'view/') ||
       github.head_ref == 'laurent' ||
+      github.event.pull_request.user.login == 'Laurent-VP' ||
       contains(github.event.pull_request.labels.*.name, 'view-only')
     runs-on: ubuntu-latest
     steps:

@@ -87,6 +87,7 @@ export function SsoCallbackContainer() {
   const [result, setResult] = useState<CallbackResult>({ kind: 'verifying' });
   const [linking, setLinking] = useState(false);
   const callbackFiredRef = useRef(false);
+  const verifyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (callbackFiredRef.current) return;
@@ -107,7 +108,7 @@ export function SsoCallbackContainer() {
     ssoCallbackRequest({ provider, code, state, intent: 'login' })
       .then((response) => {
         const remaining = Math.max(0, MIN_VERIFY_DELAY_MS - (Date.now() - startTime));
-        setTimeout(() => {
+        verifyTimeoutRef.current = setTimeout(() => {
           if (response.status === 'logged_in') {
             if (response.requires_2fa) {
               // H4 (TV-673): NUNCA pasar el access token por la URL. Con 2FA pendiente
@@ -173,6 +174,10 @@ export function SsoCallbackContainer() {
           reasonText: errorReasonText(t, 'oauth_failed', name),
         });
       });
+
+    return () => {
+      if (verifyTimeoutRef.current) clearTimeout(verifyTimeoutRef.current);
+    };
   }, [provider, code, state, login, router, t]);
 
   // Vincular el provider a la cuenta existente (Figma 9397:119 → 9397:249).

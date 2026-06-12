@@ -5,6 +5,8 @@
 // Display-only. Recibe PaymentsViewProps; NO importa api/ (B8). v0
 // estructura-antes-de-mockup.
 
+import { TRAIN_LINK_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/train-link';
+import { useDict } from '@/lib/i18n/provider';
 import { Card, CardBody, Icon, Pill, Text } from '@/shared/ui';
 import type { Payment, PaymentStatus } from '../api/contracts/payments.contract';
 import type { PaymentsViewProps } from './payments-view-props';
@@ -12,13 +14,6 @@ import type { PaymentsViewProps } from './payments-view-props';
 function formatMoney(cents: number, currency: string): string {
   return (cents / 100).toLocaleString('es-ES', { style: 'currency', currency });
 }
-
-const STATUS_LABEL: Record<PaymentStatus, string> = {
-  pending: 'Pendiente',
-  paid: 'Cobrado',
-  failed: 'Fallido',
-  refunded: 'Reembolsado',
-};
 
 const STATUS_TONE: Record<PaymentStatus, 'primary' | 'neutral' | 'success' | 'danger'> = {
   pending: 'neutral',
@@ -34,22 +29,23 @@ export function PaymentsView({
   loading,
   error,
 }: PaymentsViewProps) {
+  const t = useDict(TRAIN_LINK_DICTIONARIES);
   return (
     <div data-page-id="PAGE-R039-payments" data-figma-frame="R039" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-            Train-Link
+            {t.brand}
           </span>
           <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
             R039
           </span>
         </div>
         <Text as="h2" size="2xl" weight="semibold" tone="strong">
-          Pagos
+          {t.payments.title}
         </Text>
         <Text size="sm" tone="muted">
-          Historial de cobros derivados de tus contratos y saldo disponible.
+          {t.payments.subtitle}
         </Text>
       </header>
 
@@ -61,7 +57,7 @@ export function PaymentsView({
                 <Icon name="pay" size={20} />
               </span>
               <Text size="sm" tone="muted">
-                Saldo disponible
+                {t.payments.balance_label}
               </Text>
             </div>
             <Text as="span" size="xl" weight="semibold" tone="strong">
@@ -74,9 +70,9 @@ export function PaymentsView({
       {loading ? (
         <PaymentsSkeleton />
       ) : error ? (
-        <EmptyBox>No se pudieron cargar los pagos. Reintenta en unos segundos.</EmptyBox>
+        <EmptyBox>{t.payments.error}</EmptyBox>
       ) : payments.length === 0 ? (
-        <EmptyBox>Aún no tienes pagos registrados.</EmptyBox>
+        <EmptyBox>{t.payments.empty}</EmptyBox>
       ) : (
         <ul className="flex flex-col gap-3">
           {payments.map((payment) => (
@@ -91,6 +87,13 @@ export function PaymentsView({
 }
 
 function PaymentItem({ payment }: { payment: Payment }) {
+  const t = useDict(TRAIN_LINK_DICTIONARIES);
+  const statusLabel: Record<PaymentStatus, string> = {
+    pending: t.payments.status_pending,
+    paid: t.payments.status_paid,
+    failed: t.payments.status_failed,
+    refunded: t.payments.status_refunded,
+  };
   return (
     <Card>
       <CardBody className="flex items-center justify-between gap-4">
@@ -100,11 +103,13 @@ function PaymentItem({ payment }: { payment: Payment }) {
               {formatMoney(payment.amountCents, payment.currency)}
             </Text>
             <Pill tone={STATUS_TONE[payment.status]} variant="outline">
-              {STATUS_LABEL[payment.status]}
+              {statusLabel[payment.status]}
             </Pill>
           </div>
           <Text size="sm" tone="muted" className="mt-0.5">
-            Comisión {formatMoney(payment.feeCents, payment.currency)}
+            {tInterpolate(t.payments.fee, {
+              amount: formatMoney(payment.feeCents, payment.currency),
+            })}
           </Text>
         </div>
       </CardBody>

@@ -8,6 +8,8 @@
 // alimenta de los datos del CONTRATO enriquecido que el container deriva — ya NO del store
 // local (lib/data/calendar-store). MetricsPanel queda QUITADO (decisión TV-707).
 
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { useDict } from '@/lib/i18n/provider';
 import { Button, Card, Heading, Pill, Text } from '@/shared/ui';
 import type {
   CalendarBlockGroup,
@@ -44,6 +46,8 @@ export function CalendarView(props: CalendarViewProps) {
     onCreateCalendar,
   } = props;
 
+  const t = useDict(PLANNING_DICTIONARIES).calendar;
+
   return (
     <div
       data-page-id="PAGE-R011.C001-Calendar"
@@ -52,10 +56,10 @@ export function CalendarView(props: CalendarViewProps) {
     >
       <header className="flex flex-col gap-1">
         <Heading level={1} className="text-xl">
-          Calendario
+          {t.title}
         </Heading>
         <Text tone="muted" className="text-sm">
-          Tus calendarios, agrupados por área: deportiva, profesional y alimentación.
+          {t.subtitle}
         </Text>
       </header>
 
@@ -70,13 +74,13 @@ export function CalendarView(props: CalendarViewProps) {
 
       {apiSync === 'loading' && (
         <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-text-muted)]">
-          Sincronizando con el contrato del calendario…
+          {t.sync_loading}
         </div>
       )}
 
       {apiSync === 'error' && (
         <div className="rounded-xl border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
-          No se pudo cargar el calendario. Inténtalo de nuevo.
+          {t.sync_error}
         </div>
       )}
 
@@ -86,7 +90,7 @@ export function CalendarView(props: CalendarViewProps) {
             {blockGroups.length === 0 ? (
               <Card padding="lg" radius="lg">
                 <Text tone="muted" className="text-sm">
-                  Este calendario no tiene eventos en el rango actual.
+                  {t.empty_range}
                 </Text>
               </Card>
             ) : (
@@ -121,12 +125,17 @@ function CalendarSelector({
   | 'onCreate'
   | 'onCreateCalendar'
 >) {
+  const t = useDict(PLANNING_DICTIONARIES).calendar;
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Text tone="muted" className="mr-1 text-2xs uppercase tracking-widest">
-        Calendario
+        {t.selector_label}
       </Text>
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Calendarios">
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="tablist"
+        aria-label={t.selector_group_label}
+      >
         {calendars.map((cal) => (
           <CalendarTab
             key={cal.calendarId}
@@ -136,14 +145,14 @@ function CalendarSelector({
           />
         ))}
         <Button
-          eventId="planning.calendar.create-calendar"
+          eventId="planning.calendar.create_calendar"
           variant="ghost"
           size="sm"
           loading={creatingCalendar}
           disabled={creatingCalendar}
           onClick={() => onCreateCalendar()}
         >
-          + Nuevo calendario
+          {t.new_calendar}
         </Button>
       </div>
       <div className="ml-auto">
@@ -153,7 +162,7 @@ function CalendarSelector({
           size="sm"
           onClick={() => onCreate()}
         >
-          Nueva sesión
+          {t.new_session}
         </Button>
       </div>
     </div>
@@ -169,6 +178,7 @@ function CalendarTab({
   active: boolean;
   onSelect: (calendarId: string) => void;
 }) {
+  const t = useDict(PLANNING_DICTIONARIES).calendar;
   return (
     <Button
       eventId="planning.calendar.select"
@@ -186,13 +196,14 @@ function CalendarTab({
       />
       {calendar.name}
       {calendar.isDefault && (
-        <span className="text-2xs text-[color:var(--color-text-faint)]">· def.</span>
+        <span className="text-2xs text-[color:var(--color-text-faint)]">{t.default_suffix}</span>
       )}
     </Button>
   );
 }
 
 function BlockSection({ group }: { group: CalendarBlockGroup }) {
+  const t = useDict(PLANNING_DICTIONARIES).calendar;
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
@@ -200,7 +211,7 @@ function BlockSection({ group }: { group: CalendarBlockGroup }) {
           {group.label}
         </Pill>
         <Text tone="faint" className="text-2xs">
-          {group.events.length} {group.events.length === 1 ? 'evento' : 'eventos'}
+          {group.events.length} {group.events.length === 1 ? t.events_one : t.events_other}
         </Text>
       </div>
       <div className="flex flex-col gap-2">
@@ -221,7 +232,11 @@ function BlockSection({ group }: { group: CalendarBlockGroup }) {
             )}
             <div className="mt-1 flex flex-wrap items-center gap-3 text-2xs text-[color:var(--color-text-faint)]">
               <span>{formatMin(ev.durationMin)}</span>
-              {ev.load > 0 && <span>Carga {ev.load}</span>}
+              {ev.load > 0 && (
+                <span>
+                  {t.load_prefix} {ev.load}
+                </span>
+              )}
             </div>
           </Card>
         ))}
@@ -231,11 +246,12 @@ function BlockSection({ group }: { group: CalendarBlockGroup }) {
 }
 
 function SummaryPanel({ summary }: { summary: CalendarSummaryVM | null }) {
+  const t = useDict(PLANNING_DICTIONARIES).calendar;
   if (!summary) {
     return (
       <Card padding="lg" radius="lg">
         <Text tone="muted" className="text-sm">
-          Cargando resumen…
+          {t.summary_loading}
         </Text>
       </Card>
     );
@@ -244,24 +260,24 @@ function SummaryPanel({ summary }: { summary: CalendarSummaryVM | null }) {
   return (
     <Card padding="lg" radius="lg" className="gap-4">
       <Heading level={2} className="text-sm uppercase tracking-widest">
-        Resumen
+        {t.summary_title}
       </Heading>
 
       <div className="grid grid-cols-3 gap-3">
-        <SummaryStat label="Volumen" value={String(summary.volume)} />
-        <SummaryStat label="Tiempo" value={formatMin(summary.totalTimeMin)} />
-        <SummaryStat label="Carga" value={String(summary.totalLoad)} />
+        <SummaryStat label={t.stat_volume} value={String(summary.volume)} />
+        <SummaryStat label={t.stat_time} value={formatMin(summary.totalTimeMin)} />
+        <SummaryStat label={t.stat_load} value={String(summary.totalLoad)} />
       </div>
 
       <div className="flex flex-col gap-2 border-t border-[color:var(--color-border-soft)] pt-3">
         <Text tone="muted" className="text-2xs uppercase tracking-widest">
-          Por bloque
+          {t.by_block}
         </Text>
         {summary.byBlock.map((b) => (
           <div key={b.block} className="flex items-center justify-between gap-2">
             <Text className="text-xs text-[color:var(--color-text-strong)]">{b.label}</Text>
             <Text tone="faint" className="text-2xs">
-              {b.volume} · {formatMin(b.totalTimeMin)} · carga {b.totalLoad}
+              {b.volume} · {formatMin(b.totalTimeMin)} · {t.load_prefix.toLowerCase()} {b.totalLoad}
             </Text>
           </div>
         ))}
@@ -288,12 +304,13 @@ function ApiSyncHint({
   apiSync: CalendarViewProps['apiSync'];
   apiEventCount: number;
 }) {
+  const t = useDict(PLANNING_DICTIONARIES).calendar;
   const label =
     apiSync === 'loading'
-      ? 'Sincronizando con el contrato…'
+      ? t.hint_loading
       : apiSync === 'error'
-        ? 'Contrato calendar no disponible'
-        : `Contrato calendar OK · ${apiEventCount} eventos`;
+        ? t.hint_error
+        : `${t.hint_ok} · ${apiEventCount} ${t.events_other}`;
   return (
     <span
       className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"

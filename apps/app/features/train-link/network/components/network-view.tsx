@@ -5,6 +5,8 @@
 // NetworkViewProps; NO importa api/ (B8). v0 estructura-antes-de-mockup: el diseño
 // (Laurent) refina contra el contrato.
 
+import { TRAIN_LINK_DICTIONARIES } from '@/lib/i18n/dictionaries/train-link';
+import { useDict } from '@/lib/i18n/provider';
 import { Button, Card, CardBody, Icon, Pill, Text } from '@/shared/ui';
 import type { CoachCard } from '../api/contracts/network.contract';
 import type { NetworkViewProps } from './network-view-props';
@@ -14,31 +16,32 @@ function formatMoney(cents: number, currency: string): string {
 }
 
 export function NetworkView({ coaches, loading, error, pendingId, onContact }: NetworkViewProps) {
+  const t = useDict(TRAIN_LINK_DICTIONARIES);
   return (
     <div data-page-id="PAGE-R036-network" data-figma-frame="R036" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2.5">
           <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-            Train-Link
+            {t.brand}
           </span>
           <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
             R036
           </span>
         </div>
         <Text as="h2" size="2xl" weight="semibold" tone="strong">
-          Red de coaches
+          {t.network.title}
         </Text>
         <Text size="sm" tone="muted">
-          Descubre coaches certificados. Filtra por deporte, valoración y tarifa.
+          {t.network.subtitle}
         </Text>
       </header>
 
       {loading ? (
         <NetworkSkeleton />
       ) : error ? (
-        <EmptyBox>No se pudieron cargar los coaches. Reintenta en unos segundos.</EmptyBox>
+        <EmptyBox>{t.network.error}</EmptyBox>
       ) : coaches.length === 0 ? (
-        <EmptyBox>Aún no hay coaches disponibles en tu red.</EmptyBox>
+        <EmptyBox>{t.network.empty}</EmptyBox>
       ) : (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {coaches.map((coach) => (
@@ -65,6 +68,7 @@ function CoachCardItem({
   pending: boolean;
   onContact: () => void;
 }) {
+  const t = useDict(TRAIN_LINK_DICTIONARIES);
   return (
     <Card>
       <CardBody className="flex flex-col gap-3">
@@ -79,7 +83,7 @@ function CoachCardItem({
               </Text>
               {coach.verified ? (
                 <Pill tone="success" variant="outline">
-                  Verificado
+                  {t.network.verified}
                 </Pill>
               ) : null}
             </div>
@@ -87,13 +91,15 @@ function CoachCardItem({
               <Icon name="star" size={13} className="text-[color:var(--color-text-strong)]" />
               <span>
                 {coach.rating.toFixed(1)} · {coach.reviewCount}{' '}
-                {coach.reviewCount === 1 ? 'reseña' : 'reseñas'}
+                {coach.reviewCount === 1 ? t.network.review_singular : t.network.review_plural}
               </span>
             </div>
           </div>
           <Text as="span" weight="semibold" tone="strong" className="shrink-0 text-base">
             {formatMoney(coach.hourlyRateCents, coach.currency)}
-            <span className="font-normal text-[color:var(--color-text-muted)]">/h</span>
+            <span className="font-normal text-[color:var(--color-text-muted)]">
+              {t.network.per_hour}
+            </span>
           </Text>
         </div>
 
@@ -121,7 +127,7 @@ function CoachCardItem({
             loading={pending}
             onClick={onContact}
           >
-            Contactar
+            {t.network.contact}
           </Button>
         </div>
       </CardBody>

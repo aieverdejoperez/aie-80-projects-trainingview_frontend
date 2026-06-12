@@ -75,7 +75,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
       <div
         className="mb-6 flex flex-wrap gap-2"
         role="group"
-        aria-label="Objetivos"
+        aria-label={t.objetivos.goals_group_label}
         data-component-id="CMP-R004.C040-OBR-GoalChips"
       >
         {GOAL_ORDER.map((g) => {
@@ -174,7 +174,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
                 type="button"
                 onClick={() => onCommitEvent(null)}
                 className="rounded-[var(--radius-sm)] p-1 text-[color:var(--color-text-muted)] hover:text-[color:var(--color-danger)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-                aria-label="Quitar competición"
+                aria-label={t.objetivos.remove_event}
               >
                 <X size={13} aria-hidden="true" />
               </button>
@@ -187,6 +187,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
             sportLabels={t.deportes.sport_labels}
             labels={{
               name: t.objetivos.target_event_form_name,
+              namePlaceholder: t.objetivos.target_event_form_name_placeholder,
               date: t.objetivos.target_event_form_date,
               sport: t.objetivos.target_event_form_sport,
               distance: t.objetivos.target_event_form_distance,
@@ -237,7 +238,9 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
         </div>
         {aiResponse && (
           <p className="mt-3 rounded-[var(--radius-md)] border border-[color:var(--color-accent)]/30 bg-[color:var(--color-surface)] px-3 py-2 text-xs leading-normal text-[color:var(--color-text)]">
-            <span className="font-semibold text-[color:var(--color-accent)]">SIKU: </span>
+            <span className="font-semibold text-[color:var(--color-accent)]">
+              {t.objetivos.ai_response_prefix}{' '}
+            </span>
             {aiResponse}
           </p>
         )}
@@ -250,7 +253,7 @@ interface EventFormProps {
   initial: TargetEvent | null;
   sports: ReadonlyArray<SportSlug>;
   sportLabels: Record<SportSlug, string>;
-  labels: { name: string; date: string; sport: string; distance: string };
+  labels: { name: string; namePlaceholder: string; date: string; sport: string; distance: string };
   onCancel: () => void;
   onSave: (event: TargetEvent) => void;
 }
@@ -271,7 +274,7 @@ function EventForm({ initial, sports, sportLabels, labels, onCancel, onSave }: E
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Maratón Valencia 2026"
+          placeholder={labels.namePlaceholder}
           className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-sm focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
         />
       </label>

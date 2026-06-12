@@ -5,6 +5,8 @@
 // MyCoachesViewProps; NO importa api/ runtime (B8): sólo el tipo Coach del
 // contrato. v0 estructura-antes-de-mockup: Laurent refina contra el contrato.
 
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { useDict } from '@/lib/i18n/provider';
 import { Button } from '@/shared/ui';
 import { Card, CardBody } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
@@ -12,16 +14,16 @@ import { Text } from '@/shared/ui';
 import type { Coach } from '../api/contracts/my-coaches.contract';
 import type { MyCoachesViewProps } from './my-coaches-view-props';
 
-const RELATIONSHIP: Record<
-  Coach['relationship'],
-  { label: string; tone: 'success' | 'primary' | 'neutral' }
-> = {
-  active: { label: 'Activo', tone: 'success' },
-  invited: { label: 'Invitado', tone: 'primary' },
-  past: { label: 'Pasado', tone: 'neutral' },
-};
-
 export function MyCoachesView({ coaches, loading, error, onInvite }: MyCoachesViewProps) {
+  const t = useDict(PLANNING_DICTIONARIES).my_coaches;
+  const relationship: Record<
+    Coach['relationship'],
+    { label: string; tone: 'success' | 'primary' | 'neutral' }
+  > = {
+    active: { label: t.rel_active, tone: 'success' },
+    invited: { label: t.rel_invited, tone: 'primary' },
+    past: { label: t.rel_past, tone: 'neutral' },
+  };
   return (
     <div data-page-id="PAGE-R014-MyCoaches" data-figma-frame="R014" className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -35,39 +37,39 @@ export function MyCoachesView({ coaches, loading, error, onInvite }: MyCoachesVi
               tone="faint"
               className="uppercase tracking-widest"
             >
-              Planning
+              {t.eyebrow}
             </Text>
             <Pill tone="primary" variant="solid">
               R014
             </Pill>
           </div>
           <Text as="h2" family="display" size="3xl" weight="semibold" tone="strong">
-            Mis Coaches
+            {t.title}
           </Text>
           <Text as="p" size="sm" tone="muted">
-            Coaches activos, invitaciones pendientes y relaciones pasadas.
+            {t.subtitle}
           </Text>
         </div>
         <Button eventId="planning.coaches.invite" size="sm" onClick={onInvite}>
-          Invitar
+          {t.invite}
         </Button>
       </header>
 
       {loading ? (
         <CoachesSkeleton />
       ) : error ? (
-        <EmptyHint>No se pudieron cargar tus coaches. Reintenta en unos segundos.</EmptyHint>
+        <EmptyHint>{t.error}</EmptyHint>
       ) : coaches.length === 0 ? (
-        <EmptyHint>Aún no tienes coaches. Invita al primero.</EmptyHint>
+        <EmptyHint>{t.empty}</EmptyHint>
       ) : (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {coaches.map((coach) => {
-            const rel = RELATIONSHIP[coach.relationship];
+            const rel = relationship[coach.relationship];
             return (
               <li key={coach.id}>
                 <Card className="h-full">
                   <CardBody className="flex-row items-center gap-4">
-                    <Avatar name={coach.name} avatarUrl={coach.avatarUrl} />
+                    <Avatar name={coach.name} avatarUrl={coach.avatarUrl ?? undefined} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
@@ -78,7 +80,7 @@ export function MyCoachesView({ coaches, loading, error, onInvite }: MyCoachesVi
                         </Pill>
                       </div>
                       <Text as="p" size="xs" tone="muted" truncate className="mt-0.5">
-                        {coach.sports.length > 0 ? coach.sports.join(' · ') : 'Sin disciplinas'}
+                        {coach.sports.length > 0 ? coach.sports.join(' · ') : t.no_disciplines}
                       </Text>
                     </div>
                   </CardBody>

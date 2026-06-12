@@ -6,6 +6,8 @@
 // v0 estructura-antes-de-mockup: Laurent refina contra el contrato. Layout: lista
 // de hilos (izq) + mensajes del hilo + composer (der).
 
+import { MESSAGING_DICTIONARIES } from '@/lib/i18n/dictionaries/messaging';
+import { useDict } from '@/lib/i18n/provider';
 import { Button } from '@/shared/ui';
 import { Card } from '@/shared/ui';
 import { Icon } from '@/shared/ui';
@@ -218,6 +220,7 @@ interface MessagePanelProps {
 }
 
 function MessagePanel({ hasSelection, messages, loading, error }: MessagePanelProps) {
+  const t = useDict(MESSAGING_DICTIONARIES);
   if (!hasSelection) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-12 text-center">
@@ -234,7 +237,7 @@ function MessagePanel({ hasSelection, messages, loading, error }: MessagePanelPr
   if (loading) {
     return (
       <div className="flex flex-1 items-center justify-center px-6 py-12 text-[color:var(--color-text-faint)]">
-        <Spinner size="md" aria-label="Cargando mensajes" />
+        <Spinner size="md" aria-label={t.loading_aria} />
       </div>
     );
   }
@@ -286,6 +289,7 @@ interface ComposerProps {
 }
 
 function Composer({ disabled, draft, sending, onDraftChange, onSend }: ComposerProps) {
+  const t = useDict(MESSAGING_DICTIONARIES);
   const canSend = !disabled && !sending && draft.trim().length > 0;
   return (
     <div className="flex items-center gap-2 border-t border-[color:var(--color-border)] px-4 py-3">
@@ -293,7 +297,7 @@ function Composer({ disabled, draft, sending, onDraftChange, onSend }: ComposerP
         value={draft}
         disabled={disabled || sending}
         placeholder={disabled ? 'Selecciona un hilo para escribir' : 'Escribe un mensaje…'}
-        aria-label="Mensaje"
+        aria-label={t.message_aria}
         onChange={(e) => onDraftChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && !e.shiftKey && canSend) {

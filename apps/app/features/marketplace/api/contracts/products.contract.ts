@@ -44,7 +44,7 @@ export const ProductSchema = z
     priceCents: z.number().int().min(0),
     currency: z.string().length(3),
     category: ProductCategorySchema,
-    imageUrl: z.string().url().optional(),
+    imageUrl: z.string().url().nullable().optional(),
     rating: z.number().min(0).max(5).optional(),
     inStock: z.boolean(),
   })
