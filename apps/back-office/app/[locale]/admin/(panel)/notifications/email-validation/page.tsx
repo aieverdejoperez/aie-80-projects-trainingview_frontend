@@ -9,6 +9,10 @@ import {
   isNotificationTemplateNotFoundError,
   saveNotificationTemplate,
 } from '@/features/admin/api/contracts/notification-templates.contract';
+import {
+  type SupportedLocale,
+  fetchSupportedLocales,
+} from '@/features/admin/api/contracts/sports-catalog.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@shared/utils/cn';
@@ -17,7 +21,6 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 // PAGE-R025.C12-notifications — Editor dedicado a la plantilla emailValidation.
 
 const NOTIFICATION_TYPE: NotificationTemplateNotificationType = 'emailValidation';
-const COMMON_LOCALES = ['es-ES', 'en-US', 'fr-FR', 'it-IT', 'pt-PT'] as const;
 const SUBJECT_MAX_LENGTH = 200;
 const BODY_MAX_LENGTH = 4000;
 
@@ -46,6 +49,7 @@ export default function AdminNotificationsPage() {
   const [selectedNotificationType, setSelectedNotificationType] =
     useState<NotificationTemplateNotificationType>(NOTIFICATION_TYPE);
   const [template, setTemplate] = useState<NotificationTemplate | null>(null);
+  const [supportedLocales, setSupportedLocales] = useState<SupportedLocale[]>([]);
   const [draft, setDraft] = useState<TemplateDraft | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -97,6 +101,17 @@ export default function AdminNotificationsPage() {
       const types = await fetchNotificationTemplateTypes();
       setTemplateTypes(types);
       try {
+        const locales = await fetchSupportedLocales();
+        setSupportedLocales(locales);
+      } catch (error) {
+        setSupportedLocales([]);
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : 'No se pudo cargar el catálogo de locales soportados.',
+        );
+      }
+      try {
         const response = await fetchNotificationTemplate(notificationType);
         applyTemplateResponse(notificationType, response);
       } catch (error) {
@@ -131,15 +146,17 @@ export default function AdminNotificationsPage() {
   const availablePlaceholders =
     template?.availablePlaceholders ?? supportedTemplateType?.availablePlaceholders ?? [];
   const validationErrors = useMemo(
-    () => validateDraft(draft, availablePlaceholders),
-    [availablePlaceholders, draft],
+    () => validateDraft(draft, availablePlaceholders, supportedLocales),
+    [availablePlaceholders, draft, supportedLocales],
   );
   const localeSuggestions = useMemo(() => {
     const presentLocales = new Set(
       (draft?.translations ?? []).map((translation) => translation.locale),
     );
-    return COMMON_LOCALES.filter((locale) => !presentLocales.has(locale));
-  }, [draft?.translations]);
+    return supportedLocales
+      .map((locale) => locale.code)
+      .filter((locale) => !presentLocales.has(locale));
+  }, [draft?.translations, supportedLocales]);
   const activeFieldLabel = useMemo(() => describeActiveField(activeField), [activeField]);
   const hasValidationErrors = validationErrors.length > 0;
 
@@ -238,7 +255,7 @@ export default function AdminNotificationsPage() {
     if (!draft) return;
 
     const serializedDraft = serializeDraft(draft);
-    const errors = validateDraft(serializedDraft, availablePlaceholders);
+    const errors = validateDraft(serializedDraft, availablePlaceholders, supportedLocales);
     if (errors.length > 0) {
       setErrorMessage(errors[0] ?? 'No se pudo guardar la plantilla.');
       return;
@@ -600,8 +617,8 @@ export default function AdminNotificationsPage() {
               Locale guide
             </h2>
             <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
-              El backend acepta cualquier locale valido. Si quieres arrancar rapido, usa uno de
-              estos:
+              El backend solo acepta locales que existan en el catálogo soportado. Si quieres
+              arrancar rapido, usa uno de estos:
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {localeSuggestions.map((locale) => (
@@ -709,11 +726,21 @@ function serializeDraft(draft: TemplateDraft): TemplateDraft {
   };
 }
 
-function validateDraft(draft: TemplateDraft | null, allowedPlaceholders: string[]): string[] {
+function validateDraft(
+  draft: TemplateDraft | null,
+  allowedPlaceholders: string[],
+  supportedLocales: SupportedLocale[],
+): string[] {
   if (!draft) return [];
 
   const errors: string[] = [];
   const seenLocales = new Set<string>();
+  const supportedLocaleSet = new Set(
+    supportedLocales
+      .map((locale) => normalizeLocale(locale.code))
+      .filter((locale): locale is string => Boolean(locale))
+      .map((locale) => locale.toLowerCase()),
+  );
 
   validateTextField('Subject', draft.subject, SUBJECT_MAX_LENGTH, allowedPlaceholders, errors);
   validateTextField('Body', draft.body, BODY_MAX_LENGTH, allowedPlaceholders, errors);
@@ -726,6 +753,10 @@ function validateDraft(draft: TemplateDraft | null, allowedPlaceholders: string[
     }
 
     const localeKey = normalizedLocale.toLowerCase();
+    if (supportedLocaleSet.size > 0 && !supportedLocaleSet.has(localeKey)) {
+      errors.push(`El locale ${normalizedLocale} no está soportado por el backend.`);
+    }
+
     if (seenLocales.has(localeKey)) {
       errors.push(`El locale ${normalizedLocale} esta duplicado.`);
     } else {
@@ -747,6 +778,10 @@ function validateDraft(draft: TemplateDraft | null, allowedPlaceholders: string[
       errors,
     );
   });
+
+  if (supportedLocales.length === 0) {
+    errors.push('No hay locales soportados cargados desde backend.');
+  }
 
   if (allowedPlaceholders.length === 0) {
     errors.push('No hay placeholders permitidos cargados desde backend.');
