@@ -140,7 +140,13 @@ export const adminRoutesConfig = {
         siku: { path: 'siku', section: 'content' },
         themes: { path: 'themes', section: 'platform' },
         i18n: { path: 'i18n', section: 'content' },
-        notifications: { path: 'notifications', section: 'platform' },
+        notifications: {
+          path: 'notifications',
+          section: 'platform',
+          children: {
+            emailValidation: { path: 'email-validation', section: 'platform' },
+          },
+        },
         billing: { path: 'billing', section: 'finance' },
         coupons: { path: 'coupons', section: 'finance' },
         kyc: { path: 'kyc', section: 'finance' },
