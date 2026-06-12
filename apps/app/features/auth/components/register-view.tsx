@@ -94,7 +94,15 @@ function passwordStrength(password: string): number {
   if (password.length >= 8) score++;
   if (/[0-9]/.test(password) || /[^A-Za-z0-9]/.test(password)) score++;
   if (password.length >= 12 && /[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
-  return score;
+  // Cualquier input no vacío parte de 1 (rojo); sube a 2 (ámbar) y 3 (verde).
+  return Math.max(1, score);
+}
+
+/** Color de las barras del meter por nivel: 1 rojo · 2 ámbar · 3 verde. */
+function strengthFillClassName(strength: number): string {
+  if (strength >= 3) return 'bg-[var(--color-success)]';
+  if (strength === 2) return 'bg-[var(--color-warn)]';
+  return 'bg-[var(--color-danger)]';
 }
 
 export function RegisterView(props: RegisterViewProps) {
@@ -122,6 +130,7 @@ export function RegisterView(props: RegisterViewProps) {
   const t = dict.step1;
 
   const passwordId = useId();
+  const confirmId = useId();
   const [showPassword, setShowPassword] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -451,7 +460,7 @@ export function RegisterView(props: RegisterViewProps) {
                       className={cn(
                         'h-[5px] flex-1 rounded-[var(--radius-pill)]',
                         i < strength
-                          ? 'bg-[var(--color-primary)]'
+                          ? strengthFillClassName(strength)
                           : 'bg-[var(--color-border-soft)]',
                       )}
                     />
@@ -461,6 +470,29 @@ export function RegisterView(props: RegisterViewProps) {
               <span id="reg-password-hint" className={inlineHintClassName}>
                 {t.password_hint}
               </span>
+            </div>
+
+            {/* CONFIRMAR CONTRASEÑA — repetir password (validación cliente: coincidencia). */}
+            <div className="flex flex-col gap-[var(--space-input-stack)]">
+              <Label htmlFor={confirmId} className={labelUppercaseClassName}>
+                {t.password_confirm_label}
+              </Label>
+              <Input
+                id={confirmId}
+                type="password"
+                autoComplete="new-password"
+                placeholder={t.password_confirm_placeholder}
+                invalid={Boolean(errors.confirm_password)}
+                className={cn(inputClassName, errors.confirm_password && inputErrorClassName)}
+                aria-describedby={errors.confirm_password ? 'reg-confirm-error' : undefined}
+                data-component-id="CMP-R002.C006-AUTH-ConfirmPasswordField"
+                {...register('confirm_password')}
+              />
+              {errors.confirm_password && (
+                <span id="reg-confirm-error" role="alert" className={inlineErrorClassName}>
+                  {t.password_confirm_mismatch}
+                </span>
+              )}
             </div>
 
             <Button

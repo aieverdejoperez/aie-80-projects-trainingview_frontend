@@ -79,6 +79,7 @@ export function RegisterContainer() {
       full_name: '',
       email: '',
       password: '',
+      confirm_password: '',
     },
     onSubmit: async (values) => {
       setErrorKind(null);
