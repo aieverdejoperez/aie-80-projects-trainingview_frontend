@@ -222,6 +222,22 @@ docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 | Tests for contracts and utilities | E2E covers golden paths; unit covers parsing, transforms, and edge cases. |
 | **Doc funcional al día** — al cambiar una página/feature, actualizar su doc en [`docs/functional/<página>.md`](./docs/functional/) en el mismo cambio | La documentación funcional (TV-549) es la spec viva de qué hace cada apartado; si el código cambia y el doc no, deja de ser fuente de verdad. Cada doc cita sus archivos fuente en la cabecera: si tocas esos archivos, revisa el doc. Índice + regla en [`docs/functional/README.md`](./docs/functional/README.md). |
 
+### 6.0 Checklist obligatoria al generar un apartado/pantalla nuevo
+
+> Nacida de las correcciones reales del flujo auth/SSO (2026-06). Cada punto existe porque
+> su ausencia produjo un defecto que hubo que rehacer. NO se da por terminado ningún apartado
+> nuevo sin cumplir TODOS los puntos. (Formalizada en beta tras el review de la rama `laurent`.)
+
+1. **Figma PRIMERO, con SPEC EXACTO, no a ojo.** Localizar el frame real vía MCP de Figma (fileKey `YYxnM1ZL3VM9VXW3c0NPYj`, mapa en [`docs/FIGMA_MAP.md`](./docs/FIGMA_MAP.md)) y pedir `get_design_context` del componente/frame concreto para leer **medidas, posición y color en px reales** — nunca dimensionar "a ojo" desde un screenshot. Construir 1:1: layout, copy, iconos exactos, tamaños, alineación.
+2. **Componentes canónicos, nunca réplicas.** Consultar [`docs/CANONICAL_COMPONENTS.md`](./docs/CANONICAL_COMPONENTS.md) y reutilizar (`Pill`, `AccentLine`, `BrandLockup`, `Button`, `SocialButton`…). Si la primitiva no cubre el caso, se amplía, no se forkea con `<span>`+`style`.
+3. **Solo tokens `var(--*)` QUE EXISTEN.** Verificar con grep en `app/brand-tokens.css` / `lib/theme/themes.ts` antes de usar un token. Cero `style` inline para color/espaciado; micro-interacciones vía `--motion-*`.
+4. **Endpoint nuevo = 4 piezas en el mismo cambio:** contrato Zod + handler MSW (con triggers de error) + fixture que refleja la respuesta REAL del contrato + caso en el test golden-parse (`features/<x>/api/contracts/*-mocks.contract.test.ts`).
+5. **Cero fallos silenciosos.** Toda acción async desde UI lleva `catch` con feedback visible y traducido. Un botón que no hace nada al fallar es un bug.
+6. **i18n completo o nada.** Una clave nueva se añade al interface + los **7 locales** (es/en/ca/fr/de/it/pt) en el mismo commit.
+7. **Logo de marca SIEMPRE presente en auth.** El wordmark `BrandLockup` arriba-izquierda en toda pantalla de auth, aunque el componente Figma del hero lo omita.
+8. **Renderizar en la RUTA real y revisar wrappers de página.** Los `*-view.tsx` de auth son split-screen full-bleed (gestionan su propio `min-h-screen`); el `*-page.tsx` renderiza el container directo (`return <XContainer />`), nunca en un wrapper centrado. Verificar en la URL real.
+9. **Responsive 100% + verificación antes de afirmar "hecho".** Cero overflow horizontal, `w-full max-w-[N]`, breakpoints sm/md/lg. `typecheck` + tests + `tokens:audit` + `boundaries:audit` + biome en verde, **y** captura en navegador real (mock) comparada lado a lado con el frame de Figma. Lo no verificado se reporta como no verificado.
+
 ### 6.1 Convención de commits (obligatoria)
 
 Los commits se escriben **en español** y **explican lo hecho por puntos**, como un SDD engineer — no mensajes flojos de una línea. El subject sigue el formato del handbook (`tipo(scope): resumen`); el **body es obligatorio** y desglosa el cambio:
