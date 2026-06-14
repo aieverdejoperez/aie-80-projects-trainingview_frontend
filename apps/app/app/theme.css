@@ -32,6 +32,8 @@
   --color-primary-accent: #ccff00;
   --color-accent: #ccff00;
   --color-accent-soft: #f4ffcc;
+  /* Lima legible para TEXTO sobre fondo claro (kickers/labels). Figma `color/marca/olive-text`. */
+  --color-olive: #556500;
 
   /* Domain accents (invariantes — no cambian con tema) */
   --color-training: oklch(60% 0.118 185); /* teal-600 (~#0d9488) */

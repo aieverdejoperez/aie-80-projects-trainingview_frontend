@@ -332,35 +332,37 @@ export const JOB_AREAS = [
   { id: 'hybrid-valencia', label: 'On-site Valencia' },
 ] as const;
 
+export type PressAssetIcon = 'logo' | 'screenshots' | 'factsheet' | 'bios' | 'brand';
+
 export interface PressAsset {
-  emoji: string;
+  icon: PressAssetIcon;
   title: string;
   desc: string;
 }
 
 export const PRESS_ASSETS: PressAsset[] = [
   {
-    emoji: '📦',
+    icon: 'logo',
     title: 'Logo pack (SVG + PNG)',
     desc: 'Logos full-color, monocromo, sobre fondo claro y oscuro. ZIP 4MB.',
   },
   {
-    emoji: '📸',
+    icon: 'screenshots',
     title: 'Screenshots producto (8 capturas HD)',
     desc: 'Calendario, dashboard, SIKU AI, Train-Link, móvil. ZIP 28MB.',
   },
   {
-    emoji: '📄',
+    icon: 'factsheet',
     title: 'Fact sheet (PDF)',
     desc: 'Datos de producto, modelo de negocio, hitos. PDF 3MB.',
   },
   {
-    emoji: '👥',
+    icon: 'bios',
     title: 'Biografías equipo y founder',
     desc: 'CVs cortos del equipo fundador con foto profesional. ZIP 6MB.',
   },
   {
-    emoji: '🎨',
+    icon: 'brand',
     title: 'Guía de marca',
     desc: 'Colores, tipografías, tono de voz, dos and donts. PDF 12MB.',
   },

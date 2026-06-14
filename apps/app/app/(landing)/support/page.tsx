@@ -1,6 +1,25 @@
-import { HELP_CATEGORIES, POPULAR_ARTICLES } from '@/lib/data/helphub';
+import { type HelpCategoryIcon, HELP_CATEGORIES, POPULAR_ARTICLES } from '@/lib/data/helphub';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
+import {
+  BarChart3,
+  Bot,
+  CalendarDays,
+  CreditCard,
+  type LucideIcon,
+  Plug,
+  Rocket,
+  Search,
+} from 'lucide-react';
+
+const HELP_ICON: Record<HelpCategoryIcon, LucideIcon> = {
+  start: Rocket,
+  siku: Bot,
+  calendar: CalendarDays,
+  performance: BarChart3,
+  integrations: Plug,
+  billing: CreditCard,
+};
 
 // PAGE-R001.C018-soporte-helphub — réplica fiel del Figma 8455:2.
 
@@ -31,9 +50,12 @@ export default function SoportePage() {
           method="get"
           className="flex h-[56px] w-[640px] items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-5 pr-2"
         >
-          <span aria-hidden="true" className="text-lg text-[var(--color-text-muted)]">
-            🔍
-          </span>
+          <Search
+            size={20}
+            strokeWidth={1.9}
+            aria-hidden="true"
+            className="shrink-0 text-[var(--color-text-muted)]"
+          />
           <input
             type="search"
             name="q"
@@ -65,9 +87,17 @@ export default function SoportePage() {
               className="flex h-[208px] w-[410px] flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
               data-component-id="CMP-LND-HelpCategoryCard"
             >
-              <span className="text-5xl" aria-hidden="true">
-                {c.emoji}
-              </span>
+              {(() => {
+                const Icon = HELP_ICON[c.icon];
+                return (
+                  <span
+                    className="flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
+                    aria-hidden="true"
+                  >
+                    <Icon size={28} strokeWidth={1.9} />
+                  </span>
+                );
+              })()}
               <h3 className="text-lg font-bold text-[color:var(--color-text-strong)]">{c.title}</h3>
               <p className="flex-1 text-sm text-[var(--color-text)]">{c.desc}</p>
               <span className="text-xs font-semibold text-[var(--color-training)]">

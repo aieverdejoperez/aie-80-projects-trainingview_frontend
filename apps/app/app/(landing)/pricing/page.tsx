@@ -2,10 +2,10 @@
 
 import { PricingAddons } from '@/components/pricing/pricing-addons';
 import { PricingCard } from '@/components/pricing/pricing-card';
-import { PricingComparatorTease } from '@/components/pricing/pricing-comparator-tease';
+import { PricingComparator } from '@/components/pricing/pricing-comparator';
 import { PricingFAQ } from '@/components/pricing/pricing-faq';
+import { PricingStats } from '@/components/pricing/pricing-stats';
 import { PricingTabsBar } from '@/components/pricing/pricing-tabs';
-import { PricingMonthlyAnnualToggle } from '@/components/pricing/pricing-toggle';
 import {
   type BillingInterval,
   type PricingSegment,
@@ -13,6 +13,7 @@ import {
   SEGMENT_HERO,
   getPlansForSegment,
 } from '@/lib/data/pricing';
+import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -34,7 +35,8 @@ export default function PricingPage() {
   })();
 
   const [segment, setSegment] = useState<PricingSegment>(initialSegment);
-  const [interval, setInterval] = useState<BillingInterval>('monthly');
+  // El rediseño 13394 no lleva toggle mensual/anual en el hero → siempre mensual.
+  const [interval] = useState<BillingInterval>('monthly');
 
   useEffect(() => {
     const s = searchParams?.get('segment') ?? '';
@@ -51,24 +53,17 @@ export default function PricingPage() {
 
   return (
     <div data-page-id="PAGE-R001.C002-pricing-default" data-figma-frame="R001.C002">
-      <PricingHero
-        segment={segment}
-        interval={interval}
-        onSegmentChange={setSegment}
-        onIntervalChange={setInterval}
-        hero={hero}
-        showTabs={!isAthleteDefault}
-      />
+      <PricingHero segment={segment} onSegmentChange={setSegment} hero={hero} />
 
       <section
-        className={'flex flex-col items-center gap-4 bg-[var(--color-bg)] px-20 py-20'}
+        className={
+          'flex flex-col items-center gap-4 bg-[var(--color-bg)] px-6 py-16 md:px-12 lg:px-20 lg:py-20'
+        }
         data-component-id={
           isHealthSingle ? 'CMP-R001.C013-PCardsSingle' : 'CMP-R001.C002-PricingCardsGrid'
         }
       >
-        <div
-          className={`flex w-[1280px] items-stretch ${isHealthSingle ? 'justify-center' : 'justify-between'} gap-6`}
-        >
+        <div className={`flex w-full max-w-[1280px] flex-wrap items-stretch justify-center gap-6`}>
           {plans.map((p) => (
             <PricingCard
               key={p.slug}
@@ -82,13 +77,16 @@ export default function PricingPage() {
 
       {isAthleteDefault && (
         <>
-          <section className="flex flex-col items-center bg-[var(--color-bg)] px-20 py-20">
+          <section className="flex flex-col items-center bg-[var(--color-bg)] px-6 py-16 md:px-12 lg:px-20 lg:py-20">
             <PricingAddons />
           </section>
-          <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-20">
-            <PricingComparatorTease />
+          <section className="flex flex-col items-center bg-[var(--color-surface)] px-6 py-16 md:px-12 lg:px-20 lg:py-20">
+            <PricingComparator />
           </section>
-          <section className="flex flex-col items-center bg-[var(--color-bg)] px-20 py-20">
+          <section className="flex flex-col items-center bg-[var(--color-bg)] px-6 py-16 md:px-12 lg:px-20 lg:py-20">
+            <PricingStats />
+          </section>
+          <section className="flex flex-col items-center bg-[var(--color-surface)] px-6 py-16 md:px-12 lg:px-20 lg:py-20">
             <PricingFAQ />
           </section>
         </>
@@ -97,7 +95,7 @@ export default function PricingPage() {
       {!isAthleteDefault && (
         <>
           {footnote && (
-            <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-10">
+            <section className="flex flex-col items-center bg-[var(--color-surface)] px-6 py-10 md:px-12 lg:px-20">
               <p className="max-w-[80ch] text-center text-xs italic leading-normal text-[var(--color-text-muted)]">
                 {footnote}
               </p>
@@ -112,39 +110,31 @@ export default function PricingPage() {
 
 interface PricingHeroProps {
   segment: PricingSegment;
-  interval: BillingInterval;
   onSegmentChange: (s: PricingSegment) => void;
-  onIntervalChange: (i: BillingInterval) => void;
   hero: (typeof SEGMENT_HERO)['athlete'];
-  showTabs: boolean;
 }
 
-function PricingHero({
-  segment,
-  interval,
-  onSegmentChange,
-  onIntervalChange,
-  hero,
-  showTabs,
-}: PricingHeroProps) {
+function PricingHero({ segment, onSegmentChange, hero }: PricingHeroProps) {
   return (
     <section
-      className="flex h-[360px] flex-col items-center gap-5 bg-[var(--color-bg)] px-20 py-16"
+      className="flex justify-center bg-[var(--color-bg)] px-6 py-16 md:px-12 lg:px-20 lg:py-24"
       data-component-id="CMP-R001.C002-PHero"
-      data-figma-node="8458:288"
+      data-figma-node="13394:7082"
     >
-      <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
-        {hero.kicker}
-      </span>
-      <h1 className="max-w-[20ch] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
-        {hero.h1}
-      </h1>
-      <p className="max-w-[80ch] text-center text-md leading-normal text-[var(--color-text)]">
-        {hero.sub}
-      </p>
-      <div className="mt-2 flex items-center gap-6">
-        {showTabs && <PricingTabsBar active={segment} onChange={onSegmentChange} />}
-        <PricingMonthlyAnnualToggle interval={interval} onChange={onIntervalChange} />
+      <div className="flex w-full max-w-[1280px] flex-col items-start gap-5">
+        <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-olive)]">
+          {hero.kicker}
+        </span>
+        <h1 className="max-w-[18ch] font-[family-name:var(--font-display)] text-4xl font-bold leading-tight tracking-tight text-[color:var(--color-text-strong)] sm:text-5xl lg:text-6xl">
+          {hero.h1}
+        </h1>
+        <p className="max-w-[620px] text-lg leading-relaxed text-[var(--color-text-muted)]">
+          {hero.sub}
+        </p>
+        <div className="mt-2">
+          <PricingTabsBar active={segment} onChange={onSegmentChange} />
+        </div>
+        {hero.note && <p className="text-sm text-[var(--color-text-muted)]">{hero.note}</p>}
       </div>
     </section>
   );
@@ -156,7 +146,7 @@ function PricingFinalDemoCta({
 }: { hero: (typeof SEGMENT_HERO)['athlete']; segment: PricingSegment }) {
   return (
     <section
-      className="flex flex-col items-center gap-5 bg-[var(--color-surface)] px-20 py-20"
+      className="flex flex-col items-center gap-5 bg-[var(--color-surface)] px-6 py-16 md:px-12 lg:px-20 lg:py-20"
       data-component-id="CMP-R001.C012-DemoCTA"
     >
       <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
@@ -165,13 +155,13 @@ function PricingFinalDemoCta({
       <p className="max-w-[60ch] text-center text-md leading-normal text-[var(--color-text)]">
         {hero.finalCtaSub}
       </p>
-      <a
+      <Link
         href={`${ROUTES.landing.contact()}?reason=demo&source=${hero.finalCtaSource}`}
-        className="flex h-[52px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+        className="flex h-[52px] w-full max-w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         data-segment={segment}
       >
         Solicita una demo
-      </a>
+      </Link>
     </section>
   );
 }
