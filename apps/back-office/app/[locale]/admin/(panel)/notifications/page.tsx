@@ -1,469 +1,1144 @@
 'use client';
 
 import {
-  type NotificationChannel,
-  type NotificationsAdmin,
-  fetchNotificationsAdmin,
-  patchNotificationTemplate,
-  postBroadcastSend,
-} from '@/features/admin/api/contracts/comm-billing.contract';
+  type NotificationTemplate,
+  type NotificationTemplateNotificationType,
+  type NotificationTemplateType,
+  fetchNotificationTemplate,
+  fetchNotificationTemplateTypes,
+  isNotificationTemplateNotFoundError,
+  saveNotificationTemplate,
+} from '@/features/admin/api/contracts/notification-templates.contract';
+import {
+  type SupportedLocale,
+  fetchSupportedLocales,
+} from '@/features/admin/api/contracts/sports-catalog.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
-import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { cn } from '@shared/utils/cn';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-// PAGE-R025.C12-notifications — Catálogo events + templates editables + broadcast con doble aprobación.
+// PAGE-R025.C12-notifications — Editor dedicado a plantillas de notificación.
 
-const CHANNEL_LABEL: Record<NotificationChannel, string> = {
-  push: 'Push',
-  email: 'Email',
-  in_app: 'In-app',
-  sms: 'SMS',
+const NOTIFICATION_PAGE_CONFIGS = {
+  emailValidation: {
+    notificationType: 'emailValidation',
+    slug: 'email-validation',
+    title: 'Plantilla de verificacion de email',
+    summary:
+      'Gestiona el contenido del correo de verificación que reciben los usuarios al validar su cuenta.',
+    labelFallback: 'Email validation',
+    placeholderExample: '{{verificationCode}}',
+  },
+  passwordRecovery: {
+    notificationType: 'passwordRecovery',
+    slug: 'password-recovery',
+    title: 'Plantilla de recuperacion de password',
+    summary:
+      'Gestiona el contenido del correo de recuperación de password que reciben los usuarios al restablecer su acceso.',
+    labelFallback: 'Password recovery',
+    placeholderExample: '{{temporaryPassword}}',
+  },
+} as const;
+
+const SUBJECT_MAX_LENGTH = 200;
+const BODY_MAX_LENGTH = 4000;
+
+type TemplateDraftTranslation = {
+  locale: string;
+  subject: string;
+  body: string;
 };
 
-const CHANNEL_ICON: Record<NotificationChannel, string> = {
-  push: '📱',
-  email: '✉️',
-  in_app: '🔔',
-  sms: '💬',
+type TemplateDraft = {
+  subject: string;
+  body: string;
+  translations: TemplateDraftTranslation[];
 };
+
+type ActiveFieldKey =
+  | 'subject'
+  | 'body'
+  | `translation-subject-${number}`
+  | `translation-body-${number}`;
 
 export default function AdminNotificationsPage() {
-  useRequirePermission('notifications.read');
-  const [data, setData] = useState<NotificationsAdmin | null>(null);
+  useRequirePermission('notifications.write');
+  const [templateTypes, setTemplateTypes] = useState<NotificationTemplateType[]>([]);
+  const [selectedNotificationType, setSelectedNotificationType] =
+    useState<NotificationTemplateNotificationType>('emailValidation');
+  const [template, setTemplate] = useState<NotificationTemplate | null>(null);
+  const [supportedLocales, setSupportedLocales] = useState<SupportedLocale[]>([]);
+  const [draft, setDraft] = useState<TemplateDraft | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'events' | 'broadcasts'>('events');
-  const [selectedEventCode, setSelectedEventCode] = useState<string | null>(null);
-  const [selectedTemplateIdx, setSelectedTemplateIdx] = useState(0);
-  const [editing, setEditing] = useState<{
-    subject: string;
-    body: string;
-  } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [activeField, setActiveField] = useState<ActiveFieldKey>('body');
+  const fieldRefs = useRef<Record<string, HTMLInputElement | HTMLTextAreaElement | null>>({});
+  const selectedNotificationTypeRef = useRef(selectedNotificationType);
+  const pageConfig = useMemo(
+    () => NOTIFICATION_PAGE_CONFIGS[selectedNotificationType],
+    [selectedNotificationType],
+  );
+
+  useEffect(() => {
+    selectedNotificationTypeRef.current = selectedNotificationType;
+  }, [selectedNotificationType]);
+
+  function registerFieldRef(fieldKey: string) {
+    return (element: HTMLInputElement | HTMLTextAreaElement | null) => {
+      fieldRefs.current[fieldKey] = element;
+    };
+  }
+
+  const applyTemplateResponse = useCallback(
+    (
+      notificationType: NotificationTemplateNotificationType,
+      response: NotificationTemplate,
+      message = 'Contenido actualizado y disponible para edición.',
+    ) => {
+      setSelectedNotificationType(notificationType);
+      setTemplate(response);
+      setDraft(buildDraft(response));
+      setStatusMessage(message);
+    },
+    [],
+  );
+
+  const applyEmptyTemplateResponse = useCallback(
+    (notificationType: NotificationTemplateNotificationType, message: string) => {
+      setSelectedNotificationType(notificationType);
+      setTemplate(null);
+      setDraft(createEmptyDraft());
+      setStatusMessage(message);
+    },
+    [],
+  );
 
   const reload = useCallback(async () => {
+    setErrorMessage(null);
     setLoading(true);
     try {
-      const res = await fetchNotificationsAdmin();
-      setData(res);
-      if (!selectedEventCode && res.eventTypes.length > 0) {
-        setSelectedEventCode(res.eventTypes[0]?.eventCode ?? null);
+      const notificationType = selectedNotificationTypeRef.current;
+      const types = await fetchNotificationTemplateTypes();
+      setTemplateTypes(types);
+      try {
+        const locales = await fetchSupportedLocales();
+        setSupportedLocales(locales);
+      } catch (error) {
+        setSupportedLocales([]);
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : 'No se pudo cargar el catálogo de locales soportados.',
+        );
       }
+      try {
+        const response = await fetchNotificationTemplate(notificationType);
+        applyTemplateResponse(notificationType, response);
+      } catch (error) {
+        if (isNotificationTemplateNotFoundError(error)) {
+          applyEmptyTemplateResponse(
+            notificationType,
+            'No existe una plantilla guardada. Se muestran campos vacíos para crearla.',
+          );
+        } else {
+          throw error;
+        }
+      }
+    } catch (error) {
+      setTemplateTypes([]);
+      setTemplate(null);
+      setDraft(null);
+      setErrorMessage(error instanceof Error ? error.message : 'No se pudo cargar la plantilla.');
     } finally {
       setLoading(false);
     }
-  }, [selectedEventCode]);
+  }, [applyEmptyTemplateResponse, applyTemplateResponse]);
 
   useEffect(() => {
     void reload();
   }, [reload]);
 
-  const selectedEvent = useMemo(
-    () => data?.eventTypes.find((e) => e.eventCode === selectedEventCode) ?? null,
-    [data, selectedEventCode],
+  const supportedTemplateType = useMemo(
+    () => templateTypes.find((item) => item.notificationType === selectedNotificationType) ?? null,
+    [templateTypes, selectedNotificationType],
   );
-  const selectedTemplate = selectedEvent?.templates[selectedTemplateIdx] ?? null;
+
+  const availablePlaceholders =
+    template?.availablePlaceholders ?? supportedTemplateType?.availablePlaceholders ?? [];
+  const validationErrors = useMemo(
+    () => validateDraft(draft, availablePlaceholders, supportedLocales, selectedNotificationType),
+    [availablePlaceholders, draft, selectedNotificationType, supportedLocales],
+  );
+  const localeSuggestions = useMemo(() => {
+    const presentLocales = new Set(
+      (draft?.translations ?? []).map((translation) => translation.locale),
+    );
+    return supportedLocales
+      .map((locale) => locale.code)
+      .filter((locale) => !presentLocales.has(locale));
+  }, [draft?.translations, supportedLocales]);
+  const activeFieldLabel = useMemo(() => describeActiveField(activeField), [activeField]);
+  const hasValidationErrors = validationErrors.length > 0;
+  const translationIdPrefix = pageConfig.slug;
+
+  function updateDraft(updater: (current: TemplateDraft) => TemplateDraft) {
+    setDraft((current) => (current ? updater(current) : current));
+    setStatusMessage(null);
+  }
+
+  function setDraftFieldValue(fieldKey: ActiveFieldKey, value: string) {
+    updateDraft((current) => setFieldValue(current, fieldKey, value));
+  }
+
+  function insertPlaceholderIntoActiveField(placeholder: string) {
+    if (!draft) return;
+    const fieldKey = activeField;
+    const ref = fieldRefs.current[fieldKey];
+    const currentValue = getFieldValue(draft, fieldKey);
+    const insertion = `{{${placeholder}}}`;
+    const selectionStart =
+      typeof ref?.selectionStart === 'number' ? ref.selectionStart : currentValue.length;
+    const selectionEnd =
+      typeof ref?.selectionEnd === 'number' ? ref.selectionEnd : currentValue.length;
+    const nextValue =
+      currentValue.slice(0, selectionStart) + insertion + currentValue.slice(selectionEnd);
+
+    setDraftFieldValue(fieldKey, nextValue);
+    setStatusMessage(`Se insertó ${insertion} en ${activeFieldLabel}.`);
+
+    window.requestAnimationFrame(() => {
+      ref?.focus();
+      ref?.setSelectionRange?.(
+        selectionStart + insertion.length,
+        selectionStart + insertion.length,
+      );
+    });
+  }
+
+  async function loadTemplateForType(notificationType: NotificationTemplateNotificationType) {
+    setErrorMessage(null);
+    setLoading(true);
+    try {
+      const response = await fetchNotificationTemplate(notificationType);
+      applyTemplateResponse(notificationType, response);
+    } catch (error) {
+      if (isNotificationTemplateNotFoundError(error)) {
+        applyEmptyTemplateResponse(
+          notificationType,
+          'No existe una plantilla guardada. Se muestran campos vacíos para crearla.',
+        );
+      } else {
+        setErrorMessage(error instanceof Error ? error.message : 'No se pudo cargar la plantilla.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function addTranslationRow(locale = '') {
+    updateDraft((current) => ({
+      ...current,
+      translations: [
+        ...current.translations,
+        {
+          locale,
+          subject: '',
+          body: '',
+        },
+      ],
+    }));
+  }
+
+  function handleNotificationTypeChange(notificationType: NotificationTemplateNotificationType) {
+    if (notificationType === selectedNotificationType) return;
+    setSelectedNotificationType(notificationType);
+    void loadTemplateForType(notificationType);
+  }
+
+  function updateTranslationRow(index: number, patch: Partial<TemplateDraftTranslation>) {
+    updateDraft((current) => ({
+      ...current,
+      translations: current.translations.map((translation, translationIndex) =>
+        translationIndex === index ? { ...translation, ...patch } : translation,
+      ),
+    }));
+  }
+
+  function removeTranslationRow(index: number) {
+    updateDraft((current) => ({
+      ...current,
+      translations: current.translations.filter(
+        (_, translationIndex) => translationIndex !== index,
+      ),
+    }));
+  }
 
   async function handleSaveTemplate() {
-    if (!selectedEvent || !selectedTemplate || !editing) return;
-    await patchNotificationTemplate(selectedEvent.eventCode, {
-      channel: selectedTemplate.channel,
-      locale: selectedTemplate.locale,
-      subject: editing.subject || null,
-      templateBody: editing.body,
-    });
-    await emitAudit({
-      action: 'admin.notifications.template_update',
-      entity: { type: 'notification_event', id: selectedEvent.eventCode },
-      severity: 'INFO',
-      reason: `Template ${selectedTemplate.channel}/${selectedTemplate.locale} actualizado`,
-    });
-    setEditing(null);
-    void reload();
+    if (!draft) return;
+
+    const serializedDraft = serializeDraft(draft);
+    const errors = validateDraft(
+      serializedDraft,
+      availablePlaceholders,
+      supportedLocales,
+      selectedNotificationType,
+    );
+    if (errors.length > 0) {
+      setErrorMessage(errors[0] ?? 'No se pudo guardar la plantilla.');
+      return;
+    }
+
+    setSaving(true);
+    setErrorMessage(null);
+    try {
+      const response = await saveNotificationTemplate(selectedNotificationType, {
+        subject: serializedDraft.subject,
+        body: serializedDraft.body,
+        translations: serializedDraft.translations.map((translation) => ({
+          locale: translation.locale,
+          subject: translation.subject,
+          body: translation.body,
+        })),
+      });
+
+      setTemplate(response);
+      setDraft(buildDraft(response));
+      setStatusMessage(`La plantilla ${selectedNotificationType} se ha guardado correctamente.`);
+      await emitAudit({
+        action: 'admin.notifications.template_update',
+        entity: {
+          type: 'notification_template',
+          id: response.notificationType,
+        },
+        severity: 'INFO',
+        reason: `Plantilla ${response.notificationType} actualizada con ${response.translations.length} traducciones`,
+      });
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'No se pudo guardar la plantilla.');
+    } finally {
+      setSaving(false);
+    }
   }
 
-  async function handleSendBroadcast(id: string) {
-    await postBroadcastSend(id, 'Broadcast aprobado y disparado desde admin panel');
-    await emitAudit({
-      action: 'admin.notifications.broadcast_send',
-      entity: { type: 'broadcast', id },
-      severity: 'WARN',
-      reason: `Broadcast ${id} enviado a destinatarios target`,
-    });
-    void reload();
-  }
-
-  if (loading || !data) {
+  if (loading) {
     return (
-      <>
-        <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-          Cargando…
+      <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+        Cargando plantilla...
+      </div>
+    );
+  }
+
+  if (!draft) {
+    return (
+      <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
+        <div className="flex flex-col gap-3">
+          <div>
+            <h1 className="font-[family-name:var(--font-display)] text-[18px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+              {pageConfig.title}
+            </h1>
+            <p className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
+              No se pudo cargar la plantilla desde el backend.
+            </p>
+          </div>
+          {errorMessage && (
+            <div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] px-3 py-2 text-[12px] text-[color:var(--color-text-strong)]">
+              {errorMessage}
+            </div>
+          )}
+          <div>
+            <button
+              type="button"
+              onClick={() => void reload()}
+              className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)]"
+            >
+              Reintentar
+            </button>
+          </div>
         </div>
-      </>
+      </div>
     );
   }
 
   return (
-    <>
-      <div className="flex flex-col gap-4">
-        <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
-                Acceso al editor real
-              </h2>
-              <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
-                Esta vista mantiene el mock histórico. El editor real de emailValidation vive aparte
-                y usa el backend de plantillas.
-              </p>
+    <div className="flex flex-col gap-4">
+      <section
+        className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
+        data-component-id="CMP-R025.C12-TemplateHeader"
+      >
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-[family-name:var(--font-display)] text-[19px] font-semibold tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+                {pageConfig.title}
+              </h1>
+              <span className="rounded-sm bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+                {template?.notificationType ?? selectedNotificationType}
+              </span>
             </div>
-            <a
-              href={ADMIN_ROUTES.notificationsEmailValidation()}
-              className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-primary-deep)]"
-              style={{ color: 'rgb(255 255 255)' }}
+            <p className="max-w-3xl text-[12.5px] leading-relaxed text-[color:var(--color-text-muted)]">
+              {pageConfig.summary}
+            </p>
+            {statusMessage && (
+              <div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-3 py-2 text-[12px] text-[color:var(--color-text-strong)]">
+                {statusMessage}
+              </div>
+            )}
+            {errorMessage && (
+              <div className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]">
+                {errorMessage}
+              </div>
+            )}
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-3 lg:min-w-[340px]">
+            <SummaryStat
+              label="Tipo soportado"
+              value={supportedTemplateType?.label ?? pageConfig.labelFallback}
+            />
+            <SummaryStat
+              label="Placeholders"
+              value={availablePlaceholders.map((item) => `{{${item}}}`).join(' ')}
+              mono
+            />
+            <SummaryStat label="Traducciones" value={draft.translations.length.toString()} />
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
+        data-component-id="CMP-R025.C12-TypeSelector"
+      >
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+              Tipo de notificacion
+            </h2>
+            <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+              Selecciona la plantilla que quieres consultar o editar.
+            </p>
+          </div>
+
+          <div className="min-w-[280px]">
+            <label
+              htmlFor="notification-type"
+              className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
             >
-              Abrir email validation
-            </a>
+              Selector disponible
+            </label>
+            <select
+              id="notification-type"
+              value={selectedNotificationType}
+              onChange={(event) =>
+                handleNotificationTypeChange(
+                  event.target.value as NotificationTemplateNotificationType,
+                )
+              }
+              className="mt-1 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12.5px] outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
+              disabled={templateTypes.length === 0}
+              data-component-id="CMP-R025.C12-TypeSelect"
+            >
+              {templateTypes.map((templateType) => (
+                <option key={templateType.notificationType} value={templateType.notificationType}>
+                  {templateType.label}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-[11.5px] text-[color:var(--color-text-faint)]">
+              Cada cambio vuelve a consultar el detalle de la plantilla seleccionada.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.8fr)]">
+        <div className="flex flex-col gap-4">
+          <div
+            className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
+            data-component-id="CMP-R025.C12-TemplateEditor"
+          >
+            <div className="flex flex-col gap-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                    Plantilla principal
+                  </h2>
+                  <p className="text-[12px] text-[color:var(--color-text-muted)]">
+                    Escribe el asunto y el contenido del email usando solo los placeholders
+                    permitidos.
+                  </p>
+                </div>
+                <code className="rounded bg-[color:var(--color-surface-muted)] px-2 py-1 font-mono text-[10px] text-[color:var(--color-text-muted)]">
+                  id: {template?.id ?? 'nueva'}
+                </code>
+              </div>
+
+              <div className="grid gap-3">
+                <FieldLabel
+                  id={`${translationIdPrefix}-subject`}
+                  label="Subject"
+                  helper={`${draft.subject.trim().length}/${SUBJECT_MAX_LENGTH}`}
+                >
+                  <input
+                    id={`${translationIdPrefix}-subject`}
+                    type="text"
+                    value={draft.subject}
+                    ref={registerFieldRef('subject')}
+                    onFocus={() => setActiveField('subject')}
+                    onChange={(event) =>
+                      updateDraft((current) => ({
+                        ...current,
+                        subject: event.target.value,
+                      }))
+                    }
+                    className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12.5px] outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
+                    data-component-id="CMP-R025.C12-SubjectInput"
+                  />
+                </FieldLabel>
+
+                <FieldLabel
+                  id={`${translationIdPrefix}-body`}
+                  label="Body HTML"
+                  helper={`${draft.body.trim().length}/${BODY_MAX_LENGTH}`}
+                >
+                  <textarea
+                    id={`${translationIdPrefix}-body`}
+                    value={draft.body}
+                    ref={registerFieldRef('body')}
+                    onFocus={() => setActiveField('body')}
+                    onChange={(event) =>
+                      updateDraft((current) => ({
+                        ...current,
+                        body: event.target.value,
+                      }))
+                    }
+                    className="min-h-[180px] w-full resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 font-mono text-[11.5px] leading-relaxed outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
+                    data-component-id="CMP-R025.C12-BodyTextarea"
+                  />
+                </FieldLabel>
+              </div>
+            </div>
+          </div>
+
+          <div
+            className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
+            data-component-id="CMP-R025.C12-TranslationsEditor"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                  Traducciones
+                </h2>
+                <p className="text-[12px] text-[color:var(--color-text-muted)]">
+                  Las traducciones son opcionales. Si agregas una, utiliza una existente.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => addTranslationRow()}
+                className="rounded-md border border-[color:var(--color-border)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-surface-muted)]"
+                data-component-id="CMP-R025.C12-AddTranslationBtn"
+              >
+                Añadir traduccion
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-col gap-3">
+              {draft.translations.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-[color:var(--color-border)] px-4 py-5 text-[12px] text-[color:var(--color-text-muted)]">
+                  No hay traducciones. Puedes guardar la plantilla así o crear una traducción con el
+                  botón de arriba.
+                </div>
+              ) : (
+                draft.translations.map((translation, index) => (
+                  <TranslationCard
+                    key={`${translation.locale}-${index}`}
+                    index={index}
+                    translation={translation}
+                    onChange={updateTranslationRow}
+                    onRemove={removeTranslationRow}
+                    registerFieldRef={registerFieldRef}
+                    onFocusField={setActiveField}
+                    idPrefix={translationIdPrefix}
+                  />
+                ))
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Métricas 24h */}
-        <div className="grid grid-cols-4 gap-3" data-component-id="CMP-R025.C12-Metrics">
-          <Metric label="Enviadas 24h" value={data.metrics24h.sent.toLocaleString('es-ES')} />
-          <Metric label="Delivered" value={data.metrics24h.delivered.toLocaleString('es-ES')} />
-          <Metric
-            label="Open rate"
-            value={`${((data.metrics24h.opened / data.metrics24h.delivered) * 100).toFixed(1)}%`}
-          />
-          <Metric
-            label="Failed"
-            value={data.metrics24h.failed.toLocaleString('es-ES')}
-            tone={data.metrics24h.failed > 5000 ? 'danger' : 'neutral'}
-          />
-        </div>
+        <aside className="flex flex-col gap-4">
+          <div
+            className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
+            data-component-id="CMP-R025.C12-PreviewPanel"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                  Vista previa
+                </h2>
+                <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+                  Vista previa del contenido.
+                </p>
+              </div>
+              <span className="rounded-sm bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+                {selectedNotificationType}
+              </span>
+            </div>
 
-        {/* Tabs */}
-        <div
-          className="flex items-center gap-1 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-1"
-          data-component-id="CMP-R025.C12-Tabs"
-          role="tablist"
-        >
-          {(['events', 'broadcasts'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              aria-selected={tab === t}
-              onClick={() => setTab(t)}
-              className={cn(
-                'rounded px-3 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] transition-colors',
-                tab === t
-                  ? 'bg-[color:var(--color-primary)]'
-                  : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
-              )}
-              style={tab === t ? { color: 'rgb(255 255 255)' } : undefined}
-              data-component-id={`CMP-R025.C12-Tab-${t}`}
-            >
-              {t === 'events'
-                ? `Catálogo events (${data.eventTypes.length})`
-                : `Broadcasts (${data.broadcasts.length})`}
-            </button>
-          ))}
-        </div>
-
-        {tab === 'events' && (
-          <div className="grid grid-cols-[300px_1fr] gap-4">
-            {/* Lista eventos */}
-            <ul
-              className="flex flex-col gap-1 overflow-hidden rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-sm)]"
-              data-component-id="CMP-R025.C12-EventList"
-            >
-              {data.eventTypes.map((e) => (
-                <li key={e.eventCode}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedEventCode(e.eventCode);
-                      setSelectedTemplateIdx(0);
-                      setEditing(null);
-                    }}
-                    className={cn(
-                      'flex w-full flex-col gap-1 rounded-md px-2.5 py-2 text-left transition-colors',
-                      selectedEventCode === e.eventCode
-                        ? 'bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]'
-                        : 'hover:bg-[color:var(--color-surface-muted)]',
-                    )}
-                    data-component-id={`CMP-R025.C12-EventItem-${e.eventCode}`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <code className="font-mono text-[11.5px] font-semibold text-[color:var(--color-text-strong)]">
-                        {e.eventCode}
-                      </code>
-                      {e.abTestActive && (
-                        <span
-                          className="rounded-sm bg-[color:var(--color-primary)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.06em]"
-                          style={{ color: 'rgb(255 255 255)' }}
-                        >
-                          A/B
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-[color:var(--color-text-muted)]">
-                      {e.description}
-                    </p>
-                    <div className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
-                      <span>{e.channels.map((c) => CHANNEL_ICON[c]).join(' ')}</span>
-                      <span>·</span>
-                      <span>{e.sentCount24h.toLocaleString('es-ES')} sent</span>
-                      <span>·</span>
-                      <span>{(e.openRate * 100).toFixed(0)}% open</span>
-                    </div>
-                  </button>
-                </li>
+            <div className="mt-4 flex flex-col gap-3">
+              <PreviewCard
+                title="Plantilla principal"
+                subtitle="Contenido base"
+                locale="default"
+                subject={draft.subject}
+                body={draft.body}
+              />
+              {draft.translations.map((translation, index) => (
+                <PreviewCard
+                  key={`${translation.locale}-${index}`}
+                  title="Traduccion"
+                  subtitle={normalizeLocale(translation.locale) || 'locale invalido'}
+                  locale={normalizeLocale(translation.locale) || `#${index + 1}`}
+                  subject={translation.subject}
+                  body={translation.body}
+                />
               ))}
+            </div>
+          </div>
+
+          <div
+            className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
+            data-component-id="CMP-R025.C12-PlaceholderGuide"
+          >
+            <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+              Placeholders permitidos
+            </h2>
+            <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+              Pulsa el placeholder para insertarlo en el cuerpo del mensaje.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {availablePlaceholders.map((placeholder) => (
+                <button
+                  key={placeholder}
+                  type="button"
+                  onClick={() => insertPlaceholderIntoActiveField(placeholder)}
+                  className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-1 font-mono text-[11px] text-[color:var(--color-text-strong)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary-deep)]"
+                >
+                  {`{{${placeholder}}}`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
+            data-component-id="CMP-R025.C12-LocaleGuide"
+          >
+            <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+              Idiomas soportados
+            </h2>
+            <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+              Puedes usar idiomas que estén disponibles en el sistema. Si quieres añadir una
+              traducción, elige uno de estos:
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {localeSuggestions.map((locale) => (
+                <button
+                  key={locale}
+                  type="button"
+                  onClick={() => addTranslationRow(locale)}
+                  className="rounded-md border border-[color:var(--color-border)] px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary-deep)]"
+                >
+                  {locale}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className={cn(
+              'rounded-xl border p-4 shadow-[var(--shadow-sm)]',
+              hasValidationErrors
+                ? 'border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]'
+                : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]',
+            )}
+            data-component-id="CMP-R025.C12-ValidationPanel"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                  Validacion
+                </h2>
+                <p className="text-[12px] text-[color:var(--color-text-muted)]">
+                  Antes de guardar, revisa estos puntos:
+                </p>
+              </div>
+              <span className="rounded-sm bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+                {hasValidationErrors ? 'bloqueado' : 'listo'}
+              </span>
+            </div>
+
+            <ul className="mt-3 space-y-1 text-[12px] text-[color:var(--color-text-muted)]">
+              <li>El asunto y el cuerpo no pueden estar vacíos.</li>
+              <li>Los idiomas configurados deben ser válidos y no repetirse.</li>
+              <li>Solo se acepta {pageConfig.placeholderExample} como placeholder.</li>
             </ul>
 
-            {/* Detalle event + templates */}
-            <div
-              className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
-              data-component-id="CMP-R025.C12-EventDetail"
-            >
-              {selectedEvent && (
-                <>
-                  <div>
-                    <h3 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
-                      {selectedEvent.eventCode}
-                    </h3>
-                    <p className="text-[12px] text-[color:var(--color-text-muted)]">
-                      {selectedEvent.description}
-                    </p>
-                  </div>
+            {hasValidationErrors && (
+              <div className="mt-3 rounded-md border border-[color:var(--color-primary-deep)] bg-[color:var(--color-surface)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]">
+                {validationErrors[0]}
+              </div>
+            )}
 
-                  <div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-2.5">
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-                      Variables disponibles
-                    </span>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {selectedEvent.vars.map((v) => (
-                        <code
-                          key={v}
-                          className="rounded bg-[color:var(--color-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[color:var(--color-text)]"
-                        >
-                          {`{{${v}}}`}
-                        </code>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Selector template (channel × locale) */}
-                  <div
-                    className="flex flex-wrap gap-1.5"
-                    data-component-id="CMP-R025.C12-TemplateTabs"
-                  >
-                    {selectedEvent.templates.map((t, i) => (
-                      <button
-                        key={`${t.channel}-${t.locale}-${i}`}
-                        type="button"
-                        onClick={() => {
-                          setSelectedTemplateIdx(i);
-                          setEditing(null);
-                        }}
-                        className={cn(
-                          'rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] transition-colors',
-                          selectedTemplateIdx === i
-                            ? 'border-[color:var(--color-primary)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] text-[color:var(--color-primary-deep)]'
-                            : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-muted)]',
-                        )}
-                        data-component-id={`CMP-R025.C12-TemplateTab-${t.channel}-${t.locale}`}
-                      >
-                        {CHANNEL_LABEL[t.channel]} · {t.locale}
-                        {t.abVariantId && (
-                          <span className="ml-1 text-[color:var(--color-text-faint)]">
-                            ({t.abVariantId})
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Editor template */}
-                  {selectedTemplate && (
-                    <div
-                      className="flex flex-col gap-2"
-                      data-component-id="CMP-R025.C12-TemplateEditor"
-                    >
-                      {selectedTemplate.subject !== null && (
-                        <div className="flex flex-col gap-1">
-                          <label
-                            htmlFor="notifications-template-subject"
-                            className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
-                          >
-                            Subject
-                          </label>
-                          <input
-                            id="notifications-template-subject"
-                            type="text"
-                            value={editing?.subject ?? selectedTemplate.subject ?? ''}
-                            onChange={(e) =>
-                              setEditing({
-                                subject: e.target.value,
-                                body: editing?.body ?? selectedTemplate.body,
-                              })
-                            }
-                            className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] outline-none focus-visible:border-[color:var(--color-primary)]"
-                            data-component-id="CMP-R025.C12-SubjectInput"
-                          />
-                        </div>
-                      )}
-                      <div className="flex flex-col gap-1">
-                        <label
-                          htmlFor="notifications-template-body"
-                          className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
-                        >
-                          Body
-                        </label>
-                        <textarea
-                          id="notifications-template-body"
-                          value={editing?.body ?? selectedTemplate.body}
-                          onChange={(e) =>
-                            setEditing({
-                              subject: editing?.subject ?? selectedTemplate.subject ?? '',
-                              body: e.target.value,
-                            })
-                          }
-                          className="min-h-[140px] resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 font-mono text-[11.5px] leading-relaxed outline-none focus-visible:border-[color:var(--color-primary)]"
-                          data-component-id="CMP-R025.C12-BodyTextarea"
-                        />
-                      </div>
-                      {editing && (
-                        <div className="flex justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setEditing(null)}
-                            className="rounded-md border border-[color:var(--color-border)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-surface-muted)]"
-                            data-component-id="CMP-R025.C12-CancelEditBtn"
-                          >
-                            Cancelar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleSaveTemplate()}
-                            className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-primary-deep)]"
-                            style={{ color: 'rgb(255 255 255)' }}
-                            data-component-id="CMP-R025.C12-SaveTemplateBtn"
-                          >
-                            Guardar template
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
+            <div className="mt-4 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => void reload()}
+                className="rounded-md border border-[color:var(--color-border)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-surface-muted)]"
+              >
+                Recargar
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSaveTemplate()}
+                disabled={saving || hasValidationErrors}
+                className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                data-component-id="CMP-R025.C12-SaveTemplateBtn"
+              >
+                {saving ? 'Guardando...' : 'Guardar plantilla'}
+              </button>
             </div>
           </div>
-        )}
-
-        {tab === 'broadcasts' && (
-          <ul className="flex flex-col gap-2" data-component-id="CMP-R025.C12-BroadcastList">
-            {data.broadcasts.map((b) => {
-              const requiresMakerChecker = b.estimatedRecipients > 100_000;
-              const approvedCount = b.approvals.filter((a) => a.decision === 'approve').length;
-              const canSend =
-                b.status === 'pending_approval' && (!requiresMakerChecker || approvedCount >= 1);
-              return (
-                <li
-                  key={b.id}
-                  className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
-                  data-component-id={`CMP-R025.C12-Broadcast-${b.id}`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-[-0.01em] text-[color:var(--color-text-strong)]">
-                          {b.title}
-                        </h4>
-                        <span
-                          className={cn(
-                            'rounded-sm px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.06em]',
-                            b.status === 'sent'
-                              ? 'bg-[color:var(--color-accent)]'
-                              : b.status === 'pending_approval'
-                                ? 'bg-[color:var(--color-primary)]'
-                                : 'bg-[color:var(--color-text-muted)]',
-                          )}
-                          style={{ color: 'rgb(255 255 255)' }}
-                        >
-                          {b.status}
-                        </span>
-                        {requiresMakerChecker && (
-                          <span
-                            className="rounded-sm bg-[color:var(--color-primary-deep)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.06em]"
-                            style={{ color: 'rgb(255 255 255)' }}
-                          >
-                            4-EYES
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-[12px] text-[color:var(--color-text)]">{b.body}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
-                        <span>
-                          {CHANNEL_ICON[b.channel]} {CHANNEL_LABEL[b.channel]}
-                        </span>
-                        <span>📤 {b.estimatedRecipients.toLocaleString('es-ES')} target</span>
-                        <span>👤 {b.createdBy.split('@')[0]}</span>
-                        <span>
-                          ✓ {approvedCount}/{requiresMakerChecker ? 2 : 1} approvals
-                        </span>
-                      </div>
-                      <code className="mt-1 inline-block font-mono text-[9.5px] uppercase tracking-[0.06em] text-[color:var(--color-text-faint)]">
-                        segment: {b.segment}
-                      </code>
-                    </div>
-                    {b.status === 'pending_approval' && (
-                      <button
-                        type="button"
-                        disabled={!canSend}
-                        onClick={() => void handleSendBroadcast(b.id)}
-                        className="shrink-0 rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-40"
-                        style={{ color: 'rgb(255 255 255)' }}
-                        data-component-id={`CMP-R025.C12-SendBtn-${b.id}`}
-                      >
-                        {requiresMakerChecker && approvedCount < 1 ? 'Falta approval' : 'Enviar'}
-                      </button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-    </>
+        </aside>
+      </section>
+    </div>
   );
 }
 
-function Metric({
+function buildDraft(template: NotificationTemplate): TemplateDraft {
+  return {
+    subject: template.subject,
+    body: template.body,
+    translations: template.translations.map((translation) => ({
+      locale: translation.locale,
+      subject: translation.subject,
+      body: translation.body,
+    })),
+  };
+}
+
+function createEmptyDraft(): TemplateDraft {
+  return {
+    subject: '',
+    body: '',
+    translations: [],
+  };
+}
+
+function serializeDraft(draft: TemplateDraft): TemplateDraft {
+  return {
+    subject: draft.subject.trim(),
+    body: draft.body.trim(),
+    translations: draft.translations.map((translation) => ({
+      locale: normalizeLocale(translation.locale),
+      subject: translation.subject.trim(),
+      body: translation.body.trim(),
+    })),
+  };
+}
+
+function validateDraft(
+  draft: TemplateDraft | null,
+  allowedPlaceholders: string[],
+  supportedLocales: SupportedLocale[],
+  notificationType: NotificationTemplateNotificationType,
+): string[] {
+  if (!draft) return [];
+
+  const errors: string[] = [];
+  const seenLocales = new Set<string>();
+  const supportedLocaleSet = new Set(
+    supportedLocales
+      .map((locale) => normalizeLocale(locale.code))
+      .filter((locale): locale is string => Boolean(locale))
+      .map((locale) => locale.toLowerCase()),
+  );
+
+  validateTextField(
+    'Subject',
+    draft.subject,
+    SUBJECT_MAX_LENGTH,
+    allowedPlaceholders,
+    errors,
+    notificationType,
+  );
+  validateTextField(
+    'Body',
+    draft.body,
+    BODY_MAX_LENGTH,
+    allowedPlaceholders,
+    errors,
+    notificationType,
+  );
+
+  draft.translations.forEach((translation, index) => {
+    const normalizedLocale = normalizeLocale(translation.locale);
+    if (!normalizedLocale) {
+      errors.push(`La traduccion ${index + 1} necesita un locale valido.`);
+      return;
+    }
+
+    const localeKey = normalizedLocale.toLowerCase();
+    if (supportedLocaleSet.size > 0 && !supportedLocaleSet.has(localeKey)) {
+      errors.push(`El locale ${normalizedLocale} no está soportado por el backend.`);
+    }
+
+    if (seenLocales.has(localeKey)) {
+      errors.push(`El locale ${normalizedLocale} esta duplicado.`);
+    } else {
+      seenLocales.add(localeKey);
+    }
+
+    validateTextField(
+      `Translation ${index + 1} subject`,
+      translation.subject,
+      SUBJECT_MAX_LENGTH,
+      allowedPlaceholders,
+      errors,
+      notificationType,
+    );
+    validateTextField(
+      `Translation ${index + 1} body`,
+      translation.body,
+      BODY_MAX_LENGTH,
+      allowedPlaceholders,
+      errors,
+      notificationType,
+    );
+  });
+
+  if (allowedPlaceholders.length === 0) {
+    errors.push('No hay placeholders permitidos cargados desde backend.');
+  }
+
+  return Array.from(new Set(errors));
+}
+
+function validateTextField(
+  label: string,
+  value: string,
+  maxLength: number,
+  allowedPlaceholders: string[],
+  errors: string[],
+  notificationType: NotificationTemplateNotificationType,
+) {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    errors.push(`${label} no puede ir vacio.`);
+    return;
+  }
+  if (trimmed.length > maxLength) {
+    errors.push(`${label} supera el maximo de ${maxLength} caracteres.`);
+  }
+
+  for (const placeholder of extractPlaceholders(trimmed)) {
+    if (!allowedPlaceholders.includes(placeholder)) {
+      errors.push(`El placeholder ${placeholder} no esta permitido para ${notificationType}.`);
+    }
+  }
+}
+
+function extractPlaceholders(content: string): string[] {
+  const matches = content.matchAll(/\{\{\s*(?<name>[^{}]+?)\s*\}\}/g);
+  return Array.from(
+    new Set(
+      Array.from(matches)
+        .map((match) => match.groups?.name?.trim())
+        .filter((name): name is string => Boolean(name)),
+    ),
+  );
+}
+
+function normalizeLocale(locale: string): string {
+  const trimmed = locale.trim();
+  if (!trimmed) return '';
+
+  try {
+    return Intl.getCanonicalLocales(trimmed)[0] ?? trimmed;
+  } catch {
+    return trimmed;
+  }
+}
+
+function SummaryStat({
   label,
   value,
-  tone = 'neutral',
+  mono = false,
 }: {
   label: string;
   value: string;
-  tone?: 'neutral' | 'danger';
+  mono?: boolean;
 }) {
-  const color = tone === 'danger' ? 'var(--color-primary-deep)' : 'var(--color-text-strong)';
   return (
-    <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 shadow-[var(--shadow-sm)]">
-      <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
+    <div className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2">
+      <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
         {label}
       </div>
       <div
-        className="mt-1 font-[family-name:var(--font-display)] text-[18px] font-semibold leading-none tracking-[-0.015em] tabular-nums"
-        style={{ color }}
+        className={cn(
+          'mt-1 text-[12.5px] font-semibold leading-tight text-[color:var(--color-text-strong)]',
+          mono && 'font-mono text-[11px] font-normal',
+        )}
       >
         {value}
       </div>
     </div>
   );
+}
+
+function FieldLabel({
+  id,
+  label,
+  helper,
+  children,
+}: {
+  id: string;
+  label: string;
+  helper: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-3">
+        <label
+          htmlFor={id}
+          className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+        >
+          {label}
+        </label>
+        <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+          {helper}
+        </span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function PreviewCard({
+  title,
+  subtitle,
+  locale,
+  subject,
+  body,
+}: {
+  title: string;
+  subtitle: string;
+  locale: string;
+  subject: string;
+  body: string;
+}) {
+  return (
+    <div className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-faint)]">
+            {title}
+          </div>
+          <div className="mt-1 text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
+            {subtitle}
+          </div>
+        </div>
+        <span className="rounded-sm bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+          {locale}
+        </span>
+      </div>
+
+      <div className="mt-3 space-y-2">
+        <div className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2">
+          <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+            Subject
+          </div>
+          <div className="mt-1 text-[12.5px] text-[color:var(--color-text-strong)]">
+            {subject || 'Sin subject'}
+          </div>
+        </div>
+
+        <div className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2">
+          <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+            Body HTML
+          </div>
+          <div className="mt-2 rounded-md border border-dashed border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] leading-relaxed text-[color:var(--color-text-strong)]">
+            {body ? (
+              <iframe
+                title={`${title} preview`}
+                sandbox=""
+                srcDoc={body}
+                className="h-[180px] w-full rounded-md border-0 bg-[color:var(--color-surface)]"
+              />
+            ) : (
+              <p className="text-[color:var(--color-text-faint)]">
+                Sin contenido para previsualizar.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TranslationCard({
+  index,
+  translation,
+  onChange,
+  onRemove,
+  registerFieldRef,
+  onFocusField,
+  idPrefix,
+}: {
+  index: number;
+  translation: TemplateDraftTranslation;
+  onChange: (index: number, patch: Partial<TemplateDraftTranslation>) => void;
+  onRemove: (index: number) => void;
+  registerFieldRef: (
+    fieldKey: string,
+  ) => (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
+  onFocusField: (fieldKey: ActiveFieldKey) => void;
+  idPrefix: string;
+}) {
+  return (
+    <div
+      className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3"
+      data-component-id={`CMP-R025.C12-Translation-${index}`}
+    >
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="rounded-sm bg-[color:var(--color-primary)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+              #{index + 1}
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+              Translation locale
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onRemove(index)}
+            className="rounded-md border border-[color:var(--color-border)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface)]"
+          >
+            Quitar
+          </button>
+        </div>
+
+        <div className="grid gap-3 lg:grid-cols-[160px_minmax(0,1fr)]">
+          <FieldLabel id={`${idPrefix}-locale-${index}`} label="Locale" helper="BCP-47 / Culture">
+            <input
+              id={`${idPrefix}-locale-${index}`}
+              type="text"
+              value={translation.locale}
+              ref={registerFieldRef(`translation-locale-${index}`)}
+              onChange={(event) => onChange(index, { locale: event.target.value })}
+              className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12.5px] outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
+              placeholder="es-ES"
+            />
+          </FieldLabel>
+          <FieldLabel
+            id={`${idPrefix}-translation-subject-${index}`}
+            label="Subject"
+            helper={`${translation.subject.trim().length}/${SUBJECT_MAX_LENGTH}`}
+          >
+            <input
+              id={`${idPrefix}-translation-subject-${index}`}
+              type="text"
+              value={translation.subject}
+              ref={registerFieldRef(`translation-subject-${index}`)}
+              onFocus={() => onFocusField(`translation-subject-${index}`)}
+              onChange={(event) => onChange(index, { subject: event.target.value })}
+              className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12.5px] outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
+            />
+          </FieldLabel>
+        </div>
+
+        <FieldLabel
+          id={`${idPrefix}-translation-body-${index}`}
+          label="Body HTML"
+          helper={`${translation.body.trim().length}/${BODY_MAX_LENGTH}`}
+        >
+          <textarea
+            id={`${idPrefix}-translation-body-${index}`}
+            value={translation.body}
+            ref={registerFieldRef(`translation-body-${index}`)}
+            onFocus={() => onFocusField(`translation-body-${index}`)}
+            onChange={(event) => onChange(index, { body: event.target.value })}
+            className="min-h-[140px] w-full resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 font-mono text-[11.5px] leading-relaxed outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
+          />
+        </FieldLabel>
+      </div>
+    </div>
+  );
+}
+
+function getFieldValue(draft: TemplateDraft, fieldKey: ActiveFieldKey): string {
+  if (fieldKey === 'subject') return draft.subject;
+  if (fieldKey === 'body') return draft.body;
+  if (fieldKey.startsWith('translation-subject-')) {
+    const index = Number(fieldKey.split('-').at(-1));
+    return draft.translations[index]?.subject ?? '';
+  }
+  if (fieldKey.startsWith('translation-body-')) {
+    const index = Number(fieldKey.split('-').at(-1));
+    return draft.translations[index]?.body ?? '';
+  }
+  return '';
+}
+
+function setFieldValue(
+  draft: TemplateDraft,
+  fieldKey: ActiveFieldKey,
+  value: string,
+): TemplateDraft {
+  if (fieldKey === 'subject') {
+    return { ...draft, subject: value };
+  }
+  if (fieldKey === 'body') {
+    return { ...draft, body: value };
+  }
+  if (fieldKey.startsWith('translation-subject-')) {
+    const index = Number(fieldKey.split('-').at(-1));
+    return {
+      ...draft,
+      translations: draft.translations.map((translation, translationIndex) =>
+        translationIndex === index ? { ...translation, subject: value } : translation,
+      ),
+    };
+  }
+  if (fieldKey.startsWith('translation-body-')) {
+    const index = Number(fieldKey.split('-').at(-1));
+    return {
+      ...draft,
+      translations: draft.translations.map((translation, translationIndex) =>
+        translationIndex === index ? { ...translation, body: value } : translation,
+      ),
+    };
+  }
+  return draft;
+}
+
+function describeActiveField(fieldKey: ActiveFieldKey): string {
+  if (fieldKey === 'subject') return 'Subject principal';
+  if (fieldKey === 'body') return 'Body principal';
+  if (fieldKey.startsWith('translation-subject-')) {
+    const index = Number(fieldKey.split('-').at(-1)) + 1;
+    return `Subject de traduccion #${index}`;
+  }
+  if (fieldKey.startsWith('translation-body-')) {
+    const index = Number(fieldKey.split('-').at(-1)) + 1;
+    return `Body de traduccion #${index}`;
+  }
+  return 'ninguno';
 }

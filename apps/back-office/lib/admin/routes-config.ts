@@ -143,9 +143,6 @@ export const adminRoutesConfig = {
         notifications: {
           path: 'notifications',
           section: 'platform',
-          children: {
-            emailValidation: { path: 'email-validation', section: 'platform' },
-          },
         },
         billing: { path: 'billing', section: 'finance' },
         coupons: { path: 'coupons', section: 'finance' },

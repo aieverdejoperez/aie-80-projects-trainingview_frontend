@@ -141,15 +141,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
         route: ADMIN_ROUTES.notifications(),
         icon: 'bell',
         requires: 'notifications.read',
-        children: [
-          {
-            id: 'notifications-email-validation',
-            label: 'Email validation',
-            route: ADMIN_ROUTES.notificationsEmailValidation(),
-            icon: 'message',
-            requires: 'notifications.write',
-          },
-        ],
       },
       {
         id: 'billing',

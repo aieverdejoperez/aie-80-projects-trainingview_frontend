@@ -129,13 +129,9 @@ type AdminRoutesShape = UnionToIntersection<
   { [M in keyof AdminModules]: ModuleRoutes<M> }[keyof AdminModules]
 >;
 
-const derivedAdminRoutes = deriveRoutes() as AdminRoutesShape & {
-  notificationsEmailValidation: RouteBuilder;
-};
+const derivedAdminRoutes = deriveRoutes() as AdminRoutesShape;
 
-export const ADMIN_ROUTES = Object.assign(derivedAdminRoutes, {
-  notificationsEmailValidation: r(joinPath('admin', 'notifications', 'email-validation')),
-});
+export const ADMIN_ROUTES = derivedAdminRoutes;
 
 // ----------------------------------------------------------------------------
 // Derivados (public paths, home) — calculados desde el config, no a mano
