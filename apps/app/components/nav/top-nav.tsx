@@ -1,6 +1,5 @@
 'use client';
 
-import { ThemePicker } from '@/components/nav/theme-picker';
 import { Icon } from '@/components/ui/icon';
 import type { UserProfile } from '@/features/account/api/contracts';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
@@ -76,7 +75,7 @@ export function TopNav({
       data-component-id="CMP-R007-NAV-TopNav"
     >
       {/* FILA 1 — logo · secciones primarias · acciones */}
-      <div className="flex h-16 items-center gap-3 border-b border-[color:var(--color-border-soft)] px-4 lg:px-6">
+      <div className="flex h-[72px] items-center gap-3 border-b border-[color:var(--color-border-soft)] px-4 lg:px-6">
         <Link
           href="/"
           aria-label="TrainingView, ir a inicio"
@@ -104,11 +103,10 @@ export function TopNav({
           </ul>
         </nav>
 
-        {/* Acciones a la derecha */}
-        <div className="flex shrink-0 items-center gap-1.5">
-          <ActionButton icon="search" label="Buscar (Cmd+K)" onClick={onOpenSearch} />
+        {/* Acciones a la derecha — sparkle (SIKU/buscar) · notificaciones · rol · avatar */}
+        <div className="flex shrink-0 items-center gap-2">
+          <ActionButton icon="sparkles" label="SIKU AI · Buscar (Cmd+K)" onClick={onOpenSearch} />
           <ActionButton icon="bell" label="Notificaciones" onClick={onOpenNotif} dot />
-          <ThemePicker />
           <RoleSwitcher role={role} onChange={setRole} />
           <button
             ref={avRef}
@@ -178,22 +176,35 @@ function PrimaryItem({
   active: boolean;
   onClick: () => void;
 }) {
+  // Figma R007: icono arriba en una caja (lima si activo) + etiqueta debajo.
   return (
     <button
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className={cn(
-        'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-[var(--radius-pill)] px-3 text-sm transition',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
-        active
-          ? 'bg-[color:var(--color-surface-muted)] font-semibold text-[color:var(--color-text-strong)]'
-          : 'font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
-      )}
+      className="group flex flex-col items-center gap-1 rounded-[var(--radius-md)] px-1.5 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
       data-component-id={`CMP-R007-NAV-Item-${section.id}`}
     >
-      <Icon name={section.icon} size={16} strokeWidth={2} />
-      <span>{section.label}</span>
+      <span
+        className={cn(
+          'flex h-9 w-11 items-center justify-center rounded-[var(--radius-md)] transition',
+          active
+            ? 'bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)]'
+            : 'text-[color:var(--color-text-strong)] group-hover:bg-[color:var(--color-surface-muted)]',
+        )}
+      >
+        <Icon name={section.icon} size={20} strokeWidth={1.75} />
+      </span>
+      <span
+        className={cn(
+          'whitespace-nowrap text-2xs leading-none transition',
+          active
+            ? 'font-bold text-[color:var(--color-text-strong)]'
+            : 'font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',
+        )}
+      >
+        {section.label}
+      </span>
     </button>
   );
 }
@@ -257,7 +268,7 @@ function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole
         className="flex h-9 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 text-sm font-medium text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         data-component-id="CMP-R007-NAV-RoleSwitcher"
       >
-        <Icon name="switch" size={14} className="text-[color:var(--color-text-muted)]" />
+        <Icon name="users" size={15} className="text-[color:var(--color-text-muted)]" />
         <span className="hidden sm:inline">{NAV_ROLE_LABEL[role]}</span>
         <Icon
           name="chevron"

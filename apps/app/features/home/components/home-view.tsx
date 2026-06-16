@@ -7,6 +7,8 @@
 // (esta semana · mensajes · objetivos · reto · logros). Charts inline (SVG/CSS), tokens.
 
 import { Icon } from '@/components/ui/icon';
+import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import type {
   HomeAchievement,
@@ -20,7 +22,12 @@ import type {
   HomeWeek,
 } from './home-view-props';
 
-const DASHBOARD_TABS = ['Resumen', 'Hoy', 'Extra semana', 'Logros'] as const;
+const DASHBOARD_TABS = [
+  { id: 'resumen', label: 'Resumen', icon: 'dashboard' },
+  { id: 'hoy', label: 'Hoy', icon: 'calendar-check' },
+  { id: 'semana', label: 'Esta semana', icon: 'calendar' },
+  { id: 'logros', label: 'Logros', icon: 'trophy' },
+] as const;
 
 export function HomeView({ dashboard, loading }: HomeViewProps) {
   if (loading || !dashboard) {
@@ -39,32 +46,36 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
       data-page-id="PAGE-R005.C001-home-dashboard"
       data-figma-frame="R005.C001"
     >
-      {/* TAB STRIP del dashboard */}
-      <div className="flex items-center justify-between gap-3">
+      {/* TAB STRIP del dashboard — centrado (Figma 11591:2063) */}
+      <div className="relative flex items-center justify-center">
         <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {DASHBOARD_TABS.map((tab, i) => (
-            <button
-              key={tab}
-              type="button"
-              aria-current={i === 0 ? 'page' : undefined}
-              className={cn(
-                'inline-flex h-8 items-center whitespace-nowrap rounded-[var(--radius-pill)] px-3.5 text-sm transition',
-                i === 0
-                  ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                  : 'font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
-              )}
-            >
-              {tab}
-            </button>
-          ))}
+          {DASHBOARD_TABS.map((tab, i) => {
+            const isActive = i === 0;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] px-3.5 text-sm transition',
+                  isActive
+                    ? 'border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] font-semibold text-[color:var(--color-text-strong)]'
+                    : 'font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+                )}
+              >
+                <Icon name={tab.icon} size={15} strokeWidth={1.75} />
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
-        <button
-          type="button"
-          className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3.5 text-xs font-bold uppercase tracking-wide text-[var(--color-on-primary)] transition hover:bg-[color:var(--color-primary-deep)]"
+        <Link
+          href={ROUTES.app.settings.preferences()}
+          className="absolute right-0 inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3.5 text-xs font-bold uppercase tracking-wide text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-deep)]"
         >
           <Icon name="sliders" size={13} />
           Personalizar
-        </button>
+        </Link>
       </div>
 
       {/* CABECERA — saludo + racha */}
@@ -311,19 +322,19 @@ function TodaySessionCard({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-5 text-sm font-bold text-[var(--color-on-primary)] transition hover:bg-[color:var(--color-primary-deep)]"
+        <Link
+          href={ROUTES.app.planning.sessions()}
+          className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-5 text-sm font-bold text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-deep)]"
         >
           <Icon name="zap" size={15} />
           Iniciar sesión
-        </button>
-        <button
-          type="button"
+        </Link>
+        <Link
+          href={ROUTES.app.planning.calendar()}
           className="inline-flex h-10 items-center rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 text-sm font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)]"
         >
           Ver detalles
-        </button>
+        </Link>
       </div>
     </Panel>
   );
