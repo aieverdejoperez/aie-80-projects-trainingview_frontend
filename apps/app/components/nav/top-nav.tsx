@@ -151,7 +151,7 @@ export function TopNav({
                       'inline-flex h-8 items-center whitespace-nowrap rounded-[var(--radius-pill)] px-3.5 text-sm font-medium transition',
                       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                       isActive
-                        ? 'border border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                        ? 'border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] font-semibold text-[color:var(--color-text-strong)]'
                         : 'border border-transparent text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
                     )}
                   >
@@ -176,28 +176,31 @@ function PrimaryItem({
   active: boolean;
   onClick: () => void;
 }) {
-  // Figma R007: icono arriba en una caja (lima si activo) + etiqueta debajo.
+  // Figma R007 (11591:2034): el ítem COMPLETO (icono arriba + etiqueta debajo)
+  // va envuelto en una caja con BORDE lima + fondo blanco cuando está activo.
   return (
     <button
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className="group flex flex-col items-center gap-1 rounded-[var(--radius-md)] px-1.5 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+      className={cn(
+        'group flex flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+        active
+          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-surface)]'
+          : 'border-transparent hover:bg-[color:var(--color-surface-muted)]',
+      )}
       data-component-id={`CMP-R007-NAV-Item-${section.id}`}
     >
+      <Icon
+        name={section.icon}
+        size={20}
+        strokeWidth={1.75}
+        className="text-[color:var(--color-text-strong)]"
+      />
       <span
         className={cn(
-          'flex h-9 w-11 items-center justify-center rounded-[var(--radius-md)] transition',
-          active
-            ? 'bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)]'
-            : 'text-[color:var(--color-text-strong)] group-hover:bg-[color:var(--color-surface-muted)]',
-        )}
-      >
-        <Icon name={section.icon} size={20} strokeWidth={1.75} />
-      </span>
-      <span
-        className={cn(
-          'whitespace-nowrap text-2xs leading-none transition',
+          'whitespace-nowrap text-2xs leading-none',
           active
             ? 'font-bold text-[color:var(--color-text-strong)]'
             : 'font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',
