@@ -297,7 +297,7 @@ function Toggle({
       aria-label={ariaLabel}
       onClick={() => onChange?.(!isOn)}
       disabled={isLocked}
-      className={`relative inline-flex h-[24px] w-[44px] shrink-0 items-center rounded-[var(--radius-lg)] p-0.5 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${isOn ? 'bg-[var(--color-training)]' : 'bg-[var(--color-border)]'} ${isLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+      className={`relative inline-flex h-[24px] w-[44px] shrink-0 items-center rounded-[var(--radius-lg)] p-0.5 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${isOn ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-border)]'} ${isLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
     >
       <span
         className="block h-[20px] w-[20px] rounded-md bg-[var(--color-surface)] transition-transform duration-150 ease-out"

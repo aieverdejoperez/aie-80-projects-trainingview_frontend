@@ -73,7 +73,8 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
                 className={cn(
                   'gap-1.5 normal-case tracking-normal',
                   isActive
-                    ? 'border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] font-semibold text-[color:var(--color-text-strong)]'
+                    ? // Figma 11591:2347: pastilla activa = fondo lima claro (#f8ffd6 → token) + borde lima 1.5px.
+                      'border-[1.5px] border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] font-semibold text-[color:var(--color-text-strong)]'
                     : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
                 )}
               >

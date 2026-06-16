@@ -136,13 +136,19 @@ export const HomeTodaySessionSchema = z
     sport: z.string().min(1),
     /** Color del deporte (hex inmune al tema). */
     sportColor: z.string().min(1),
+    /** Icono del deporte para el tag (Figma CMP-ICON-Sports). */
+    sportIcon: z.string().optional(),
     title: z.string().min(1),
     planLabel: z.string(),
+    /** Iniciales del coach (avatar de la fila de coach, Figma 11710:2962). */
+    coachInitials: z.string().nullable().optional(),
     timeLabel: z.string(),
     metrics: z.array(z.object({ label: z.string(), value: z.string() }).strict()),
     /** Alturas relativas 0–100 de las barras de la estructura. */
     structure: z.array(z.number().min(0).max(100)),
     structureLabel: z.string(),
+    /** 2ª línea de la estructura ("Intensidad progresiva y descenso"). */
+    structureSublabel: z.string().optional(),
   })
   .strict();
 export type HomeTodaySession = z.infer<typeof HomeTodaySessionSchema>;
@@ -201,6 +207,8 @@ export const HomeWeekSchema = z
     time: z.string(),
     load: z.string(),
     planPct: z.number().int().min(0).max(100),
+    /** Tendencia a la derecha de la fila de cumplimiento ("▲ TSS +12% vs sem. ant."). */
+    trend: z.string().nullable().optional(),
   })
   .strict();
 export type HomeWeek = z.infer<typeof HomeWeekSchema>;

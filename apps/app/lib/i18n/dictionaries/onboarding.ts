@@ -9,6 +9,8 @@ export interface OnboardingDictionary {
     skip_now: string;
     later_settings: string;
     duration_hint: string;
+    autosave_hint: string;
+    selected_counter: string;
     next: string;
     back: string;
     finish: string;
@@ -49,6 +51,161 @@ export interface OnboardingDictionary {
     showcase_title: string;
     roadmap: ReadonlyArray<string>;
     kyc_note: string;
+  };
+  // R005 coach onboarding (C002-C009). Copy de los 8 pasos del wizard coach/pro.
+  pro: {
+    shell: {
+      next: string;
+      back: string;
+      saving: string;
+      finish: string;
+    };
+    details: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      avatar_title: string;
+      avatar_hint: string;
+      avatar_upload: string;
+      field_name_label: string;
+      field_name_placeholder: string;
+      field_alias_label: string;
+      field_alias_placeholder: string;
+      field_bio_label: string;
+      field_bio_placeholder: string;
+      field_languages_label: string;
+      field_languages_add: string;
+      field_experience_label: string;
+      field_experience_placeholder: string;
+      field_location_label: string;
+      field_location_placeholder: string;
+      field_modality_label: string;
+      modality_options: Record<'remote' | 'hybrid' | 'in_person', string>;
+      preview_eyebrow: string;
+      preview_pending_badge: string;
+      preview_cta: string;
+      preview_stat_experience: string;
+      preview_stat_location: string;
+      preview_stat_languages: string;
+      preview_search_hint: string;
+      error_required: string;
+    };
+    expertise: {
+      title: string;
+      subtitle: string;
+      primary_badge: string;
+      multi_sport: string;
+      select_at_least_one: string;
+      certs_title: string;
+      certs_optional: string;
+      certs_kyc_note: string;
+      certs_add: string;
+      certs_placeholder: string;
+      footer_summary: string;
+    };
+    verify_identity: {
+      title: string;
+      subtitle: string;
+      privacy_title: string;
+      privacy_body: string;
+      doc_identity_label: string;
+      doc_activity_label: string;
+      drop_hint: string;
+      select_file: string;
+      replace: string;
+      uploaded: string;
+      requirements: ReadonlyArray<string>;
+      legal_note: string;
+      trust: ReadonlyArray<{ title: string; body: string }>;
+      submit: string;
+      error_required: string;
+    };
+    verify_processing: {
+      title: string;
+      subtitle: string;
+      timeline: ReadonlyArray<{ title: string; body: string }>;
+      meanwhile_title: string;
+      meanwhile: ReadonlyArray<string>;
+      eta: string;
+      hint: string;
+      cta: string;
+    };
+    verified: {
+      title: string;
+      subtitle: string;
+      seal_badge: string;
+      certificate_valid: string;
+      certificate_id: string;
+      benefits_title: string;
+      benefits: ReadonlyArray<string>;
+      cta: string;
+    };
+    services: {
+      title: string;
+      subtitle: string;
+      stripe_connected_title: string;
+      stripe_connected_body: string;
+      stripe_manage: string;
+      services_eyebrow: string;
+      service_active: string;
+      add_service: string;
+      payout_eyebrow: string;
+      payout_client_pays: string;
+      payout_stripe_fee: string;
+      payout_tv_fee: string;
+      payout_net_title: string;
+      payout_net_pct: string;
+    };
+    session_tour: {
+      title: string;
+      subtitle: string;
+      session_name: string;
+      saved_badge: string;
+      assign_btn: string;
+      warmup_label: string;
+      warmup_value: string;
+      warmup_desc: string;
+      main_label: string;
+      main_value: string;
+      main_desc: string;
+      cool_label: string;
+      cool_value: string;
+      cool_desc: string;
+      metrics: Record<'duration' | 'tss' | 'atl' | 'zone' | 'sport' | 'assignments', string>;
+      action_duplicate: string;
+      action_assign: string;
+      action_siku: string;
+      preview_note: string;
+      features: ReadonlyArray<{ title: string; body: string }>;
+    };
+    invite: {
+      title: string;
+      subtitle: string;
+      link_title: string;
+      link_subtitle: string;
+      link_validity: string;
+      share_whatsapp: string;
+      share_email: string;
+      share_copy: string;
+      copied: string;
+      manage_link: string;
+      qr_title: string;
+      qr_subtitle: string;
+      qr_download: string;
+      email_label: string;
+      email_placeholder: string;
+      email_send: string;
+      email_sending: string;
+      email_sent: string;
+      email_invalid: string;
+      how_title: string;
+      how_steps: ReadonlyArray<{ title: string; body: string }>;
+      later_title: string;
+      later_body: string;
+      later_remind: string;
+      skip_invite: string;
+      finish: string;
+    };
   };
   org_tipo: {
     step_label: string;
@@ -172,6 +329,8 @@ export interface OnboardingDictionary {
     health_eyebrow: string;
     health_consent_label: string;
     health_consent_body: string;
+    health_title: string;
+    health_assurances: ReadonlyArray<{ title: string; body: string }>;
     siku_eyebrow: string;
     siku_tone_label: string;
     siku_tone_options: Record<'friendly' | 'pro' | 'strict', string>;
@@ -203,6 +362,8 @@ const es: OnboardingDictionary = {
     skip_now: 'Saltar por ahora',
     later_settings: 'Configurar más tarde desde Ajustes',
     duration_hint: '~3 minutos · 6 pasos · Puedes volver atrás',
+    autosave_hint: 'Guardado automático · Cifrado',
+    selected_counter: '{n} de {total} seleccionados',
     next: 'Siguiente',
     back: 'Anterior',
     finish: 'Finalizar configuración',
@@ -268,6 +429,202 @@ const es: OnboardingDictionary = {
       'Invitar primer deportista',
     ],
     kyc_note: 'Unos 10 min · el KYC puede tardar 24-48h',
+  },
+  pro: {
+    shell: {
+      next: 'Siguiente',
+      back: 'Anterior',
+      saving: 'Guardando…',
+      finish: 'Finalizar onboarding',
+    },
+    details: {
+      eyebrow: 'Paso 2 · Perfil profesional',
+      title: 'Cuéntanos quién eres',
+      subtitle: 'Así aparecerás ante los deportistas. Ve el resultado en vivo a la derecha.',
+      avatar_title: 'Foto profesional',
+      avatar_hint: 'JPG o PNG · máx 5MB · 400×400 recomendado',
+      avatar_upload: 'Subir foto',
+      field_name_label: 'Nombre profesional',
+      field_name_placeholder: 'Tu nombre y apellidos',
+      field_alias_label: 'Alias público',
+      field_alias_placeholder: '@tu_alias',
+      field_bio_label: 'Biografía',
+      field_bio_placeholder: 'Cuéntales tu experiencia, especialidad y filosofía de entrenamiento…',
+      field_languages_label: 'Idiomas que hablas',
+      field_languages_add: '+ Añadir',
+      field_experience_label: 'Años de experiencia',
+      field_experience_placeholder: 'p. ej. 12',
+      field_location_label: 'Ubicación base',
+      field_location_placeholder: 'Ciudad, país',
+      field_modality_label: 'Modalidad de trabajo',
+      modality_options: { remote: 'Remoto', hybrid: 'Híbrido', in_person: 'Presencial' },
+      preview_eyebrow: 'Vista previa · tu perfil público',
+      preview_pending_badge: 'Verificación pendiente',
+      preview_cta: 'Reservar sesión',
+      preview_stat_experience: 'Experiencia',
+      preview_stat_location: 'Ubicación',
+      preview_stat_languages: 'Idiomas',
+      preview_search_hint: 'Aparecerás en búsquedas de {sport} · {location}',
+      error_required: 'Necesitamos al menos tu nombre profesional y alias público.',
+    },
+    expertise: {
+      title: 'Tus deportes y especialización',
+      subtitle: 'Elige hasta 3 deportes y marca tu especialización principal',
+      primary_badge: 'PRINCIPAL',
+      multi_sport: 'Multi-deporte',
+      select_at_least_one: 'Selecciona al menos un deporte para continuar.',
+      certs_title: 'Certificaciones',
+      certs_optional: '(opcional)',
+      certs_kyc_note: 'Tras validación KYC aparecerán como verificadas',
+      certs_add: 'Añadir certificación',
+      certs_placeholder: 'Nombre de la certificación',
+      footer_summary: '{count} de 3 deportes · {primary} principal',
+    },
+    verify_identity: {
+      title: 'Verificación de identidad',
+      subtitle:
+        'Sube los documentos requeridos para obtener tu certificación KYC (proceso Stripe Identity · 24-48h)',
+      privacy_title: 'Tus documentos están cifrados y solo se usan para verificación',
+      privacy_body:
+        'RGPD + Stripe · no aparecen en tu perfil público · se eliminan 30 días tras verificar',
+      doc_identity_label: 'DNI / Pasaporte',
+      doc_activity_label: 'Justificante de actividad',
+      drop_hint: 'Arrastra aquí o selecciona un archivo',
+      select_file: 'Seleccionar',
+      replace: 'Reemplazar',
+      uploaded: 'subido',
+      requirements: [
+        'Formatos JPG, PNG o PDF',
+        'Máx. 10 MB por archivo',
+        'Documento válido (no caducado)',
+        'Legible y sin recortes',
+      ],
+      legal_note:
+        'Stripe actúa como procesador KYC bajo nuestro contrato DPA · Cumplimiento GDPR Art.9, PSD2 SCA · Dudas: kyc@trainingview.com',
+      trust: [
+        { title: 'Pagos seguros', body: 'Cobra vía Stripe sin riesgos' },
+        { title: 'Cumplimiento legal', body: 'GDPR Art.9 y PSD2 SCA' },
+        { title: 'Sello verificado', body: 'Tu perfil muestra Coach verificado' },
+      ],
+      submit: 'Enviar a verificación',
+      error_required: 'Sube al menos un documento para continuar.',
+    },
+    verify_processing: {
+      title: 'Tu KYC está en proceso',
+      subtitle: 'Stripe Identity está revisando tus documentos.',
+      timeline: [
+        { title: 'Documentos recibidos', body: 'Hace 2 minutos' },
+        { title: 'Análisis de documentos', body: 'Escaneo OCR + verificación facial' },
+        { title: 'Verificación manual (si requerida)', body: 'En revisión por equipo Stripe' },
+        { title: 'Resultado final', body: 'Recibirás un email' },
+      ],
+      meanwhile_title: 'Mientras esperas, puedes:',
+      meanwhile: [
+        'Configura tus servicios y precios',
+        'Explora tu dashboard de coach',
+        'Invita a tus primeros atletas',
+      ],
+      eta: 'Tiempo estimado: 24-48 horas',
+      hint: 'Puedes continuar configurando tu cuenta mientras esperamos la verificación.',
+      cta: 'Continuar configurando',
+    },
+    verified: {
+      title: '¡Estás verificado!',
+      subtitle: 'Ahora apareces como Coach certificado en TrainingView',
+      seal_badge: 'COACH VERIFICADO',
+      certificate_valid: 'Verificado el {verified} · Válido hasta {valid}',
+      certificate_id: 'Certificate ID · {id}',
+      benefits_title: 'Ahora puedes:',
+      benefits: [
+        'Cobrar con Stripe Connect',
+        'Aparecer en búsquedas destacadas',
+        'Usar el sello oficial en tu perfil',
+      ],
+      cta: 'Continuar',
+    },
+    services: {
+      title: 'Tus servicios y precios',
+      subtitle: 'Define qué ofreces y a qué precio · Stripe Connect + comisión 5%',
+      stripe_connected_title: 'Stripe Connect activado',
+      stripe_connected_body: 'acct_1Nxxx · payouts automáticos semanales · comisión TV 5%',
+      stripe_manage: 'Gestionar',
+      services_eyebrow: 'TUS SERVICIOS',
+      service_active: 'Activo',
+      add_service: 'Añadir servicio',
+      payout_eyebrow: 'Ejemplo · plan mensual',
+      payout_client_pays: 'Paga el cliente',
+      payout_stripe_fee: 'Stripe (1,5% + 0,25€)',
+      payout_tv_fee: 'Comisión TV (5%)',
+      payout_net_title: 'Tú recibes (neto)',
+      payout_net_pct: '93,3% del precio',
+    },
+    session_tour: {
+      title: 'Así diseñas una sesión',
+      subtitle: 'Preview interactivo del editor SIKU AI',
+      session_name: 'Sesión · Intervalos Pyramid 6×400m',
+      saved_badge: 'Guardado',
+      assign_btn: 'Asignar',
+      warmup_label: 'WARM-UP',
+      warmup_value: '10 min Z1',
+      warmup_desc: 'Rodaje suave',
+      main_label: 'BLOQUE PRINCIPAL · PYRAMID 6×400M',
+      main_value: '6 × 400m',
+      main_desc: '24-25 con recuperación 200m Z1',
+      cool_label: 'COOL-DOWN',
+      cool_value: '10 min Z1',
+      cool_desc: 'Vuelta a la calma',
+      metrics: {
+        duration: 'Duración total',
+        tss: 'TSS estimado',
+        atl: 'ATL impacto',
+        zone: 'Zona principal',
+        sport: 'Deporte',
+        assignments: 'Asignaciones',
+      },
+      action_duplicate: 'Duplicar a plantilla',
+      action_assign: 'Asignar a atleta',
+      action_siku: 'SIKU · Optimizar con AI',
+      preview_note:
+        'Esto es solo una preview. Tu primera sesión real se guardará cuando asignes a un atleta.',
+      features: [
+        { title: 'Ajuste por ACWR', body: 'Carga según tu ratio agudo:crónico' },
+        { title: 'Bloques con IA', body: 'SIKU propone series y recuperaciones' },
+        { title: 'Plantillas reutilizables', body: 'Guarda y duplica sesiones en un clic' },
+      ],
+    },
+    invite: {
+      title: 'Invita a tu primer deportista',
+      subtitle: 'Genera un enlace o código QR para empezar',
+      link_title: 'Enlace de invitación',
+      link_subtitle: 'Comparte con cualquier deportista',
+      link_validity: 'Enlace válido 30 días · sin límite de usos · {count} aceptaciones',
+      share_whatsapp: 'WhatsApp',
+      share_email: 'Email',
+      share_copy: 'Copiar',
+      copied: '¡Copiado!',
+      manage_link: 'Gestionar enlace',
+      qr_title: 'Código QR',
+      qr_subtitle: 'Escanea desde la app del deportista',
+      qr_download: 'Descargar QR',
+      email_label: 'O invita por email directamente',
+      email_placeholder: 'email@deportista.com',
+      email_send: 'Enviar',
+      email_sending: 'Enviando…',
+      email_sent: 'Invitación enviada',
+      email_invalid: 'Introduce un email válido.',
+      how_title: 'Cómo funciona',
+      how_steps: [
+        { title: 'Comparte el enlace o QR', body: 'Por WhatsApp, email o QR' },
+        { title: 'El deportista crea su cuenta', body: 'Con tu enlace queda vinculado' },
+        { title: 'Aparece en tu dashboard', body: 'Listo para asignarle sesiones' },
+      ],
+      later_title: 'Invitar luego',
+      later_body:
+        'Puedes añadir deportistas desde tu dashboard en cualquier momento. Este paso es opcional.',
+      later_remind: 'Recordar en 24h por email',
+      skip_invite: 'Saltar invitación',
+      finish: 'Finalizar onboarding',
+    },
   },
   org_tipo: {
     step_label: 'Paso 1 de 6',
@@ -454,6 +811,12 @@ const es: OnboardingDictionary = {
     health_consent_label: 'Quiero recibir recomendaciones adaptadas a mi salud',
     health_consent_body:
       'Si activas el consentimiento, podrás añadir lesiones y condiciones desde Ajustes. SIKU las tendrá en cuenta. Cumple RGPD.',
+    health_title: 'Tu salud, totalmente en tus manos',
+    health_assurances: [
+      { title: 'Cifrado end-to-end', body: 'Solo tú y proveedores autorizados por ti' },
+      { title: 'Control total', body: 'Ver, editar o borrar en cualquier momento' },
+      { title: 'Nunca compartido', body: 'Sin uso publicitario · sin venta a terceros' },
+    ],
     siku_eyebrow: 'SIKU — tu IA',
     siku_tone_label: '¿Cómo prefieres que te hable SIKU?',
     siku_tone_options: {
@@ -491,6 +854,8 @@ const en: OnboardingDictionary = {
     skip_now: 'Skip for now',
     later_settings: 'Set up later from Settings',
     duration_hint: '~3 minutes · 6 steps · You can go back',
+    autosave_hint: 'Autosaved · Encrypted',
+    selected_counter: '{n} of {total} selected',
     next: 'Next',
     back: 'Back',
     finish: 'Finish setup',
@@ -556,6 +921,196 @@ const en: OnboardingDictionary = {
       'Invite first athlete',
     ],
     kyc_note: 'About 10 min · KYC may take 24-48h',
+  },
+  pro: {
+    shell: { next: 'Next', back: 'Back', saving: 'Saving…', finish: 'Finish onboarding' },
+    details: {
+      eyebrow: 'Step 2 · Professional profile',
+      title: 'Tell us who you are',
+      subtitle: 'This is how athletes will see you. Watch the live result on the right.',
+      avatar_title: 'Professional photo',
+      avatar_hint: 'JPG or PNG · max 5MB · 400×400 recommended',
+      avatar_upload: 'Upload photo',
+      field_name_label: 'Professional name',
+      field_name_placeholder: 'Your first and last name',
+      field_alias_label: 'Public alias',
+      field_alias_placeholder: '@your_alias',
+      field_bio_label: 'Biography',
+      field_bio_placeholder: 'Tell them about your experience, specialty and training philosophy…',
+      field_languages_label: 'Languages you speak',
+      field_languages_add: '+ Add',
+      field_experience_label: 'Years of experience',
+      field_experience_placeholder: 'e.g. 12',
+      field_location_label: 'Home base',
+      field_location_placeholder: 'City, country',
+      field_modality_label: 'Work modality',
+      modality_options: { remote: 'Remote', hybrid: 'Hybrid', in_person: 'In person' },
+      preview_eyebrow: 'Preview · your public profile',
+      preview_pending_badge: 'Verification pending',
+      preview_cta: 'Book a session',
+      preview_stat_experience: 'Experience',
+      preview_stat_location: 'Location',
+      preview_stat_languages: 'Languages',
+      preview_search_hint: 'You will appear in searches for {sport} · {location}',
+      error_required: 'We need at least your professional name and public alias.',
+    },
+    expertise: {
+      title: 'Your sports and specialization',
+      subtitle: 'Choose up to 3 sports and mark your main specialization',
+      primary_badge: 'PRIMARY',
+      multi_sport: 'Multi-sport',
+      select_at_least_one: 'Select at least one sport to continue.',
+      certs_title: 'Certifications',
+      certs_optional: '(optional)',
+      certs_kyc_note: 'After KYC validation they will appear as verified',
+      certs_add: 'Add certification',
+      certs_placeholder: 'Certification name',
+      footer_summary: '{count} of 3 sports · {primary} primary',
+    },
+    verify_identity: {
+      title: 'Identity verification',
+      subtitle:
+        'Upload the required documents to obtain your KYC certification (Stripe Identity process · 24-48h)',
+      privacy_title: 'Your documents are encrypted and only used for verification',
+      privacy_body:
+        'GDPR + Stripe · they do not appear on your public profile · deleted 30 days after verification',
+      doc_identity_label: 'ID / Passport',
+      doc_activity_label: 'Proof of activity',
+      drop_hint: 'Drag here or select a file',
+      select_file: 'Select',
+      replace: 'Replace',
+      uploaded: 'uploaded',
+      requirements: [
+        'JPG, PNG or PDF formats',
+        'Max. 10 MB per file',
+        'Valid document (not expired)',
+        'Legible and not cropped',
+      ],
+      legal_note:
+        'Stripe acts as KYC processor under our DPA agreement · GDPR Art.9, PSD2 SCA compliance · Questions: kyc@trainingview.com',
+      trust: [
+        { title: 'Secure payments', body: 'Get paid via Stripe with no risk' },
+        { title: 'Legal compliance', body: 'GDPR Art.9 and PSD2 SCA' },
+        { title: 'Verified seal', body: 'Your profile shows Verified coach' },
+      ],
+      submit: 'Submit for verification',
+      error_required: 'Upload at least one document to continue.',
+    },
+    verify_processing: {
+      title: 'Your KYC is in progress',
+      subtitle: 'Stripe Identity is reviewing your documents.',
+      timeline: [
+        { title: 'Documents received', body: '2 minutes ago' },
+        { title: 'Document analysis', body: 'OCR scan + facial verification' },
+        { title: 'Manual verification (if required)', body: 'Under review by the Stripe team' },
+        { title: 'Final result', body: 'You will receive an email' },
+      ],
+      meanwhile_title: 'While you wait, you can:',
+      meanwhile: [
+        'Set up your services and prices',
+        'Explore your coach dashboard',
+        'Invite your first athletes',
+      ],
+      eta: 'Estimated time: 24-48 hours',
+      hint: 'You can keep setting up your account while we wait for verification.',
+      cta: 'Continue setting up',
+    },
+    verified: {
+      title: 'You are verified!',
+      subtitle: 'You now appear as a Certified coach on TrainingView',
+      seal_badge: 'VERIFIED COACH',
+      certificate_valid: 'Verified on {verified} · Valid until {valid}',
+      certificate_id: 'Certificate ID · {id}',
+      benefits_title: 'You can now:',
+      benefits: [
+        'Get paid with Stripe Connect',
+        'Appear in featured searches',
+        'Use the official seal on your profile',
+      ],
+      cta: 'Continue',
+    },
+    services: {
+      title: 'Your services and prices',
+      subtitle: 'Define what you offer and at what price · Stripe Connect + 5% commission',
+      stripe_connected_title: 'Stripe Connect enabled',
+      stripe_connected_body: 'acct_1Nxxx · automatic weekly payouts · TV commission 5%',
+      stripe_manage: 'Manage',
+      services_eyebrow: 'YOUR SERVICES',
+      service_active: 'Active',
+      add_service: 'Add service',
+      payout_eyebrow: 'Example · monthly plan',
+      payout_client_pays: 'Client pays',
+      payout_stripe_fee: 'Stripe (1.5% + €0.25)',
+      payout_tv_fee: 'TV commission (5%)',
+      payout_net_title: 'You receive (net)',
+      payout_net_pct: '93.3% of the price',
+    },
+    session_tour: {
+      title: 'This is how you design a session',
+      subtitle: 'Interactive preview of the SIKU AI editor',
+      session_name: 'Session · Pyramid 6×400m intervals',
+      saved_badge: 'Saved',
+      assign_btn: 'Assign',
+      warmup_label: 'WARM-UP',
+      warmup_value: '10 min Z1',
+      warmup_desc: 'Easy jog',
+      main_label: 'MAIN BLOCK · PYRAMID 6×400M',
+      main_value: '6 × 400m',
+      main_desc: '24-25 with 200m Z1 recovery',
+      cool_label: 'COOL-DOWN',
+      cool_value: '10 min Z1',
+      cool_desc: 'Cool down',
+      metrics: {
+        duration: 'Total duration',
+        tss: 'Estimated TSS',
+        atl: 'ATL impact',
+        zone: 'Main zone',
+        sport: 'Sport',
+        assignments: 'Assignments',
+      },
+      action_duplicate: 'Duplicate to template',
+      action_assign: 'Assign to athlete',
+      action_siku: 'SIKU · Optimize with AI',
+      preview_note:
+        'This is just a preview. Your first real session will be saved when you assign it to an athlete.',
+      features: [
+        { title: 'ACWR adjustment', body: 'Load based on your acute:chronic ratio' },
+        { title: 'AI-powered blocks', body: 'SIKU suggests sets and recoveries' },
+        { title: 'Reusable templates', body: 'Save and duplicate sessions in one click' },
+      ],
+    },
+    invite: {
+      title: 'Invite your first athlete',
+      subtitle: 'Generate a link or QR code to get started',
+      link_title: 'Invitation link',
+      link_subtitle: 'Share with any athlete',
+      link_validity: 'Link valid for 30 days · unlimited uses · {count} acceptances',
+      share_whatsapp: 'WhatsApp',
+      share_email: 'Email',
+      share_copy: 'Copy',
+      copied: 'Copied!',
+      manage_link: 'Manage link',
+      qr_title: 'QR code',
+      qr_subtitle: 'Scan from the athlete app',
+      qr_download: 'Download QR',
+      email_label: 'Or invite by email directly',
+      email_placeholder: 'email@athlete.com',
+      email_send: 'Send',
+      email_sending: 'Sending…',
+      email_sent: 'Invitation sent',
+      email_invalid: 'Enter a valid email.',
+      how_title: 'How it works',
+      how_steps: [
+        { title: 'Share the link or QR', body: 'Via WhatsApp, email or QR' },
+        { title: 'The athlete creates their account', body: 'With your link they are linked' },
+        { title: 'They appear in your dashboard', body: 'Ready to assign them sessions' },
+      ],
+      later_title: 'Invite later',
+      later_body: 'You can add athletes from your dashboard at any time. This step is optional.',
+      later_remind: 'Remind in 24h by email',
+      skip_invite: 'Skip invitation',
+      finish: 'Finish onboarding',
+    },
   },
   org_tipo: {
     step_label: 'Step 1 of 6',
@@ -729,6 +1284,12 @@ const en: OnboardingDictionary = {
     health_consent_label: 'I want recommendations tailored to my health',
     health_consent_body:
       'If you give consent, you can add injuries and conditions from Settings. SIKU will take them into account. GDPR compliant.',
+    health_title: 'Your health, fully in your hands',
+    health_assurances: [
+      { title: 'End-to-end encrypted', body: 'Only you and providers you authorize' },
+      { title: 'Full control', body: 'View, edit or delete anytime' },
+      { title: 'Never shared', body: 'No ads · never sold to third parties' },
+    ],
     siku_eyebrow: 'SIKU — your AI',
     siku_tone_label: 'How would you like SIKU to talk to you?',
     siku_tone_options: {
@@ -766,6 +1327,8 @@ const ca: OnboardingDictionary = {
     skip_now: 'Ometre per ara',
     later_settings: 'Configura-ho més tard des d’Ajustos',
     duration_hint: '~3 minuts · 6 passos · Pots tornar enrere',
+    autosave_hint: 'Desat automàtic · Xifrat',
+    selected_counter: '{n} de {total} seleccionats',
     next: 'Següent',
     back: 'Anterior',
     finish: 'Finalitzar la configuració',
@@ -831,6 +1394,203 @@ const ca: OnboardingDictionary = {
       'Convidar el primer esportista',
     ],
     kyc_note: 'Uns 10 min · el KYC pot trigar 24-48h',
+  },
+  pro: {
+    shell: {
+      next: 'Següent',
+      back: 'Anterior',
+      saving: 'Desant…',
+      finish: 'Finalitzar onboarding',
+    },
+    details: {
+      eyebrow: 'Pas 2 · Perfil professional',
+      title: "Explica'ns qui ets",
+      subtitle: 'Així apareixeràs davant dels esportistes. Mira el resultat en directe a la dreta.',
+      avatar_title: 'Foto professional',
+      avatar_hint: 'JPG o PNG · màx 5MB · 400×400 recomanat',
+      avatar_upload: 'Pujar foto',
+      field_name_label: 'Nom professional',
+      field_name_placeholder: 'El teu nom i cognoms',
+      field_alias_label: 'Àlies públic',
+      field_alias_placeholder: '@el_teu_alias',
+      field_bio_label: 'Biografia',
+      field_bio_placeholder:
+        "Explica'ls la teva experiència, especialitat i filosofia d'entrenament…",
+      field_languages_label: 'Idiomes que parles',
+      field_languages_add: '+ Afegir',
+      field_experience_label: "Anys d'experiència",
+      field_experience_placeholder: 'p. ex. 12',
+      field_location_label: 'Ubicació base',
+      field_location_placeholder: 'Ciutat, país',
+      field_modality_label: 'Modalitat de treball',
+      modality_options: { remote: 'Remot', hybrid: 'Híbrid', in_person: 'Presencial' },
+      preview_eyebrow: 'Vista prèvia · el teu perfil públic',
+      preview_pending_badge: 'Verificació pendent',
+      preview_cta: 'Reservar sessió',
+      preview_stat_experience: 'Experiència',
+      preview_stat_location: 'Ubicació',
+      preview_stat_languages: 'Idiomes',
+      preview_search_hint: 'Apareixeràs en cerques de {sport} · {location}',
+      error_required: 'Necessitem com a mínim el teu nom professional i àlies públic.',
+    },
+    expertise: {
+      title: 'Els teus esports i especialització',
+      subtitle: 'Tria fins a 3 esports i marca la teva especialització principal',
+      primary_badge: 'PRINCIPAL',
+      multi_sport: 'Multiesport',
+      select_at_least_one: 'Selecciona com a mínim un esport per continuar.',
+      certs_title: 'Certificacions',
+      certs_optional: '(opcional)',
+      certs_kyc_note: 'Després de la validació KYC apareixeran com a verificades',
+      certs_add: 'Afegir certificació',
+      certs_placeholder: 'Nom de la certificació',
+      footer_summary: '{count} de 3 esports · {primary} principal',
+    },
+    verify_identity: {
+      title: "Verificació d'identitat",
+      subtitle:
+        'Puja els documents requerits per obtenir la teva certificació KYC (procés Stripe Identity · 24-48h)',
+      privacy_title: "Els teus documents estan xifrats i només s'utilitzen per a la verificació",
+      privacy_body:
+        "RGPD + Stripe · no apareixen al teu perfil públic · s'eliminen 30 dies després de verificar",
+      doc_identity_label: 'DNI / Passaport',
+      doc_activity_label: "Justificant d'activitat",
+      drop_hint: 'Arrossega aquí o selecciona un fitxer',
+      select_file: 'Seleccionar',
+      replace: 'Reemplaçar',
+      uploaded: 'pujat',
+      requirements: [
+        'Formats JPG, PNG o PDF',
+        'Màx. 10 MB per fitxer',
+        'Document vàlid (no caducat)',
+        'Llegible i sense retalls',
+      ],
+      legal_note:
+        'Stripe actua com a processador KYC sota el nostre contracte DPA · Compliment GDPR Art.9, PSD2 SCA · Dubtes: kyc@trainingview.com',
+      trust: [
+        { title: 'Pagaments segurs', body: 'Cobra via Stripe sense riscos' },
+        { title: 'Compliment legal', body: 'GDPR Art.9 i PSD2 SCA' },
+        { title: 'Segell verificat', body: 'El teu perfil mostra Coach verificat' },
+      ],
+      submit: 'Enviar a verificació',
+      error_required: 'Puja com a mínim un document per continuar.',
+    },
+    verify_processing: {
+      title: 'El teu KYC està en procés',
+      subtitle: 'Stripe Identity està revisant els teus documents.',
+      timeline: [
+        { title: 'Documents rebuts', body: 'Fa 2 minuts' },
+        { title: 'Anàlisi de documents', body: 'Escaneig OCR + verificació facial' },
+        { title: 'Verificació manual (si cal)', body: "En revisió per l'equip de Stripe" },
+        { title: 'Resultat final', body: 'Rebràs un email' },
+      ],
+      meanwhile_title: 'Mentre esperes, pots:',
+      meanwhile: [
+        'Configurar els teus serveis i preus',
+        'Explorar el teu tauler de coach',
+        'Convidar els teus primers atletes',
+      ],
+      eta: 'Temps estimat: 24-48 hores',
+      hint: 'Pots continuar configurant el teu compte mentre esperem la verificació.',
+      cta: 'Continuar configurant',
+    },
+    verified: {
+      title: 'Estàs verificat!',
+      subtitle: 'Ara apareixes com a Coach certificat a TrainingView',
+      seal_badge: 'COACH VERIFICAT',
+      certificate_valid: 'Verificat el {verified} · Vàlid fins a {valid}',
+      certificate_id: 'Certificate ID · {id}',
+      benefits_title: 'Ara pots:',
+      benefits: [
+        'Cobrar amb Stripe Connect',
+        'Aparèixer en cerques destacades',
+        'Utilitzar el segell oficial al teu perfil',
+      ],
+      cta: 'Continuar',
+    },
+    services: {
+      title: 'Els teus serveis i preus',
+      subtitle: 'Defineix què ofereixes i a quin preu · Stripe Connect + comissió 5%',
+      stripe_connected_title: 'Stripe Connect activat',
+      stripe_connected_body: 'acct_1Nxxx · payouts automàtics setmanals · comissió TV 5%',
+      stripe_manage: 'Gestionar',
+      services_eyebrow: 'ELS TEUS SERVEIS',
+      service_active: 'Actiu',
+      add_service: 'Afegir servei',
+      payout_eyebrow: 'Exemple · pla mensual',
+      payout_client_pays: 'Paga el client',
+      payout_stripe_fee: 'Stripe (1,5% + 0,25€)',
+      payout_tv_fee: 'Comissió TV (5%)',
+      payout_net_title: 'Tu reps (net)',
+      payout_net_pct: '93,3% del preu',
+    },
+    session_tour: {
+      title: 'Així dissenyes una sessió',
+      subtitle: "Vista prèvia interactiva de l'editor SIKU AI",
+      session_name: 'Sessió · Intervals Pyramid 6×400m',
+      saved_badge: 'Desat',
+      assign_btn: 'Assignar',
+      warmup_label: 'WARM-UP',
+      warmup_value: '10 min Z1',
+      warmup_desc: 'Rodatge suau',
+      main_label: 'BLOC PRINCIPAL · PYRAMID 6×400M',
+      main_value: '6 × 400m',
+      main_desc: '24-25 amb recuperació 200m Z1',
+      cool_label: 'COOL-DOWN',
+      cool_value: '10 min Z1',
+      cool_desc: 'Tornada a la calma',
+      metrics: {
+        duration: 'Durada total',
+        tss: 'TSS estimat',
+        atl: 'ATL impacte',
+        zone: 'Zona principal',
+        sport: 'Esport',
+        assignments: 'Assignacions',
+      },
+      action_duplicate: 'Duplicar a plantilla',
+      action_assign: 'Assignar a atleta',
+      action_siku: 'SIKU · Optimitzar amb AI',
+      preview_note:
+        "Això és només una vista prèvia. La teva primera sessió real es desarà quan l'assignis a un atleta.",
+      features: [
+        { title: 'Ajust per ACWR', body: 'Càrrega segons el teu ràtio agut:crònic' },
+        { title: 'Blocs amb IA', body: 'SIKU proposa sèries i recuperacions' },
+        { title: 'Plantilles reutilitzables', body: 'Desa i duplica sessions amb un clic' },
+      ],
+    },
+    invite: {
+      title: 'Convida el teu primer esportista',
+      subtitle: 'Genera un enllaç o codi QR per començar',
+      link_title: "Enllaç d'invitació",
+      link_subtitle: 'Comparteix amb qualsevol esportista',
+      link_validity: "Enllaç vàlid 30 dies · sense límit d'usos · {count} acceptacions",
+      share_whatsapp: 'WhatsApp',
+      share_email: 'Email',
+      share_copy: 'Copiar',
+      copied: 'Copiat!',
+      manage_link: 'Gestionar enllaç',
+      qr_title: 'Codi QR',
+      qr_subtitle: "Escaneja des de l'app de l'esportista",
+      qr_download: 'Descarregar QR',
+      email_label: 'O convida per email directament',
+      email_placeholder: 'email@esportista.com',
+      email_send: 'Enviar',
+      email_sending: 'Enviant…',
+      email_sent: 'Invitació enviada',
+      email_invalid: 'Introdueix un email vàlid.',
+      how_title: 'Com funciona',
+      how_steps: [
+        { title: "Comparteix l'enllaç o QR", body: 'Per WhatsApp, email o QR' },
+        { title: "L'esportista crea el seu compte", body: 'Amb el teu enllaç queda vinculat' },
+        { title: 'Apareix al teu tauler', body: 'Llest per assignar-li sessions' },
+      ],
+      later_title: 'Convidar més tard',
+      later_body:
+        'Pots afegir esportistes des del teu tauler en qualsevol moment. Aquest pas és opcional.',
+      later_remind: 'Recordar en 24h per email',
+      skip_invite: 'Ometre invitació',
+      finish: 'Finalitzar onboarding',
+    },
   },
   org_tipo: {
     step_label: 'Pas 1 de 6',
@@ -1013,6 +1773,12 @@ const ca: OnboardingDictionary = {
     health_consent_label: 'Vull rebre recomanacions adaptades a la meva salut',
     health_consent_body:
       'Si actives el consentiment, podràs afegir lesions i condicions des d’Ajustos. SIKU les tindrà en compte. Compleix el RGPD.',
+    health_title: 'La teva salut, totalment a les teves mans',
+    health_assurances: [
+      { title: 'Xifrat d’extrem a extrem', body: 'Només tu i proveïdors autoritzats per tu' },
+      { title: 'Control total', body: 'Veure, editar o esborrar en qualsevol moment' },
+      { title: 'Mai compartit', body: 'Sense ús publicitari · sense venda a tercers' },
+    ],
     siku_eyebrow: 'SIKU — la teva IA',
     siku_tone_label: 'Com prefereixes que et parli SIKU?',
     siku_tone_options: {
@@ -1050,6 +1816,8 @@ const fr: OnboardingDictionary = {
     skip_now: 'Passer pour l’instant',
     later_settings: 'Configurer plus tard depuis les Réglages',
     duration_hint: '~3 minutes · 6 étapes · Vous pouvez revenir en arrière',
+    autosave_hint: 'Sauvegarde auto · Chiffré',
+    selected_counter: '{n} sur {total} sélectionnés',
     next: 'Suivant',
     back: 'Précédent',
     finish: 'Terminer la configuration',
@@ -1115,6 +1883,211 @@ const fr: OnboardingDictionary = {
       'Inviter le premier athlète',
     ],
     kyc_note: 'Environ 10 min · le KYC peut prendre 24-48h',
+  },
+  pro: {
+    shell: {
+      next: 'Suivant',
+      back: 'Précédent',
+      saving: 'Enregistrement…',
+      finish: "Terminer l'onboarding",
+    },
+    details: {
+      eyebrow: 'Étape 2 · Profil professionnel',
+      title: 'Dites-nous qui vous êtes',
+      subtitle:
+        "C'est ainsi que vous apparaîtrez aux athlètes. Voyez le résultat en direct à droite.",
+      avatar_title: 'Photo professionnelle',
+      avatar_hint: 'JPG ou PNG · max 5 Mo · 400×400 recommandé',
+      avatar_upload: 'Importer une photo',
+      field_name_label: 'Nom professionnel',
+      field_name_placeholder: 'Vos nom et prénom',
+      field_alias_label: 'Alias public',
+      field_alias_placeholder: '@votre_alias',
+      field_bio_label: 'Biographie',
+      field_bio_placeholder:
+        "Parlez-leur de votre expérience, votre spécialité et votre philosophie d'entraînement…",
+      field_languages_label: 'Langues que vous parlez',
+      field_languages_add: '+ Ajouter',
+      field_experience_label: "Années d'expérience",
+      field_experience_placeholder: 'p. ex. 12',
+      field_location_label: 'Localisation principale',
+      field_location_placeholder: 'Ville, pays',
+      field_modality_label: 'Mode de travail',
+      modality_options: { remote: 'À distance', hybrid: 'Hybride', in_person: 'En présentiel' },
+      preview_eyebrow: 'Aperçu · votre profil public',
+      preview_pending_badge: 'Vérification en attente',
+      preview_cta: 'Réserver une séance',
+      preview_stat_experience: 'Expérience',
+      preview_stat_location: 'Localisation',
+      preview_stat_languages: 'Langues',
+      preview_search_hint: 'Vous apparaîtrez dans les recherches de {sport} · {location}',
+      error_required: 'Il nous faut au moins votre nom professionnel et votre alias public.',
+    },
+    expertise: {
+      title: 'Vos sports et votre spécialisation',
+      subtitle: "Choisissez jusqu'à 3 sports et indiquez votre spécialisation principale",
+      primary_badge: 'PRINCIPAL',
+      multi_sport: 'Multisport',
+      select_at_least_one: 'Sélectionnez au moins un sport pour continuer.',
+      certs_title: 'Certifications',
+      certs_optional: '(facultatif)',
+      certs_kyc_note: 'Après validation KYC, elles apparaîtront comme vérifiées',
+      certs_add: 'Ajouter une certification',
+      certs_placeholder: 'Nom de la certification',
+      footer_summary: '{count} sur 3 sports · {primary} principal',
+    },
+    verify_identity: {
+      title: "Vérification d'identité",
+      subtitle:
+        'Importez les documents requis pour obtenir votre certification KYC (processus Stripe Identity · 24-48h)',
+      privacy_title: 'Vos documents sont chiffrés et utilisés uniquement pour la vérification',
+      privacy_body:
+        "RGPD + Stripe · ils n'apparaissent pas sur votre profil public · supprimés 30 jours après vérification",
+      doc_identity_label: "Pièce d'identité / Passeport",
+      doc_activity_label: "Justificatif d'activité",
+      drop_hint: 'Glissez ici ou sélectionnez un fichier',
+      select_file: 'Sélectionner',
+      replace: 'Remplacer',
+      uploaded: 'importé',
+      requirements: [
+        'Formats JPG, PNG ou PDF',
+        'Max. 10 Mo par fichier',
+        'Document valide (non expiré)',
+        'Lisible et non recadré',
+      ],
+      legal_note:
+        'Stripe agit comme processeur KYC dans le cadre de notre contrat DPA · Conformité RGPD Art.9, PSD2 SCA · Questions : kyc@trainingview.com',
+      trust: [
+        { title: 'Paiements sécurisés', body: 'Encaissez via Stripe sans risque' },
+        { title: 'Conformité légale', body: 'RGPD Art.9 et PSD2 SCA' },
+        { title: 'Label vérifié', body: 'Votre profil affiche Coach vérifié' },
+      ],
+      submit: 'Envoyer pour vérification',
+      error_required: 'Importez au moins un document pour continuer.',
+    },
+    verify_processing: {
+      title: 'Votre KYC est en cours',
+      subtitle: 'Stripe Identity examine vos documents.',
+      timeline: [
+        { title: 'Documents reçus', body: 'Il y a 2 minutes' },
+        { title: 'Analyse des documents', body: 'Scan OCR + vérification faciale' },
+        {
+          title: 'Vérification manuelle (si nécessaire)',
+          body: "En cours d'examen par l'équipe Stripe",
+        },
+        { title: 'Résultat final', body: 'Vous recevrez un email' },
+      ],
+      meanwhile_title: 'En attendant, vous pouvez :',
+      meanwhile: [
+        'Configurer vos services et tarifs',
+        'Explorer votre tableau de bord coach',
+        'Inviter vos premiers athlètes',
+      ],
+      eta: 'Temps estimé : 24-48 heures',
+      hint: 'Vous pouvez continuer à configurer votre compte pendant que nous attendons la vérification.',
+      cta: 'Continuer la configuration',
+    },
+    verified: {
+      title: 'Vous êtes vérifié !',
+      subtitle: 'Vous apparaissez désormais comme Coach certifié sur TrainingView',
+      seal_badge: 'COACH VÉRIFIÉ',
+      certificate_valid: "Vérifié le {verified} · Valide jusqu'au {valid}",
+      certificate_id: 'Certificate ID · {id}',
+      benefits_title: 'Vous pouvez maintenant :',
+      benefits: [
+        'Encaisser avec Stripe Connect',
+        'Apparaître dans les recherches mises en avant',
+        'Utiliser le label officiel sur votre profil',
+      ],
+      cta: 'Continuer',
+    },
+    services: {
+      title: 'Vos services et tarifs',
+      subtitle: 'Définissez ce que vous proposez et à quel prix · Stripe Connect + commission 5%',
+      stripe_connected_title: 'Stripe Connect activé',
+      stripe_connected_body:
+        'acct_1Nxxx · versements automatiques hebdomadaires · commission TV 5%',
+      stripe_manage: 'Gérer',
+      services_eyebrow: 'VOS SERVICES',
+      service_active: 'Actif',
+      add_service: 'Ajouter un service',
+      payout_eyebrow: 'Exemple · forfait mensuel',
+      payout_client_pays: 'Le client paie',
+      payout_stripe_fee: 'Stripe (1,5% + 0,25€)',
+      payout_tv_fee: 'Commission TV (5%)',
+      payout_net_title: 'Vous recevez (net)',
+      payout_net_pct: '93,3% du prix',
+    },
+    session_tour: {
+      title: 'Voici comment concevoir une séance',
+      subtitle: "Aperçu interactif de l'éditeur SIKU AI",
+      session_name: 'Séance · Intervalles Pyramid 6×400m',
+      saved_badge: 'Enregistré',
+      assign_btn: 'Assigner',
+      warmup_label: 'WARM-UP',
+      warmup_value: '10 min Z1',
+      warmup_desc: 'Footing léger',
+      main_label: 'BLOC PRINCIPAL · PYRAMID 6×400M',
+      main_value: '6 × 400m',
+      main_desc: '24-25 avec récupération 200m Z1',
+      cool_label: 'COOL-DOWN',
+      cool_value: '10 min Z1',
+      cool_desc: 'Retour au calme',
+      metrics: {
+        duration: 'Durée totale',
+        tss: 'TSS estimé',
+        atl: 'ATL impact',
+        zone: 'Zone principale',
+        sport: 'Sport',
+        assignments: 'Assignations',
+      },
+      action_duplicate: 'Dupliquer en modèle',
+      action_assign: 'Assigner à un athlète',
+      action_siku: "SIKU · Optimiser avec l'IA",
+      preview_note:
+        "Ceci n'est qu'un aperçu. Votre première vraie séance sera enregistrée lorsque vous l'assignerez à un athlète.",
+      features: [
+        { title: 'Ajustement par ACWR', body: 'Charge selon votre ratio aigu:chronique' },
+        { title: 'Blocs avec IA', body: 'SIKU propose des séries et des récupérations' },
+        { title: 'Modèles réutilisables', body: 'Enregistrez et dupliquez des séances en un clic' },
+      ],
+    },
+    invite: {
+      title: 'Invitez votre premier athlète',
+      subtitle: 'Générez un lien ou un code QR pour commencer',
+      link_title: "Lien d'invitation",
+      link_subtitle: "Partagez avec n'importe quel athlète",
+      link_validity: "Lien valide 30 jours · sans limite d'utilisations · {count} acceptations",
+      share_whatsapp: 'WhatsApp',
+      share_email: 'Email',
+      share_copy: 'Copier',
+      copied: 'Copié !',
+      manage_link: 'Gérer le lien',
+      qr_title: 'Code QR',
+      qr_subtitle: "Scannez depuis l'app de l'athlète",
+      qr_download: 'Télécharger le QR',
+      email_label: 'Ou invitez directement par email',
+      email_placeholder: 'email@athlete.com',
+      email_send: 'Envoyer',
+      email_sending: 'Envoi…',
+      email_sent: 'Invitation envoyée',
+      email_invalid: 'Saisissez un email valide.',
+      how_title: 'Comment ça marche',
+      how_steps: [
+        { title: 'Partagez le lien ou le QR', body: 'Par WhatsApp, email ou QR' },
+        { title: "L'athlète crée son compte", body: 'Avec votre lien, il est rattaché' },
+        {
+          title: 'Il apparaît dans votre tableau de bord',
+          body: 'Prêt à lui assigner des séances',
+        },
+      ],
+      later_title: 'Inviter plus tard',
+      later_body:
+        'Vous pouvez ajouter des athlètes depuis votre tableau de bord à tout moment. Cette étape est facultative.',
+      later_remind: 'Me rappeler dans 24h par email',
+      skip_invite: "Passer l'invitation",
+      finish: "Terminer l'onboarding",
+    },
   },
   org_tipo: {
     step_label: 'Étape 1 sur 6',
@@ -1305,6 +2278,15 @@ const fr: OnboardingDictionary = {
     health_consent_label: 'Je souhaite recevoir des recommandations adaptées à ma santé',
     health_consent_body:
       'Si vous donnez votre consentement, vous pourrez ajouter blessures et conditions depuis les Réglages. SIKU en tiendra compte. Conforme au RGPD.',
+    health_title: 'Votre santé, entièrement entre vos mains',
+    health_assurances: [
+      {
+        title: 'Chiffré de bout en bout',
+        body: 'Vous seul et les prestataires que vous autorisez',
+      },
+      { title: 'Contrôle total', body: 'Voir, modifier ou supprimer à tout moment' },
+      { title: 'Jamais partagé', body: 'Pas de publicité · jamais vendu à des tiers' },
+    ],
     siku_eyebrow: 'SIKU — votre IA',
     siku_tone_label: 'Comment préférez-vous que SIKU vous parle ?',
     siku_tone_options: {
@@ -1342,6 +2324,8 @@ const de: OnboardingDictionary = {
     skip_now: 'Vorerst überspringen',
     later_settings: 'Später in den Einstellungen einrichten',
     duration_hint: '~3 Minuten · 6 Schritte · Du kannst zurückgehen',
+    autosave_hint: 'Automatisch gespeichert · Verschlüsselt',
+    selected_counter: '{n} von {total} ausgewählt',
     next: 'Weiter',
     back: 'Zurück',
     finish: 'Einrichtung abschließen',
@@ -1407,6 +2391,215 @@ const de: OnboardingDictionary = {
       'Ersten Athleten einladen',
     ],
     kyc_note: 'Etwa 10 Min · das KYC kann 24-48h dauern',
+  },
+  pro: {
+    shell: {
+      next: 'Weiter',
+      back: 'Zurück',
+      saving: 'Speichern…',
+      finish: 'Onboarding abschließen',
+    },
+    details: {
+      eyebrow: 'Schritt 2 · Professionelles Profil',
+      title: 'Erzähl uns, wer du bist',
+      subtitle: 'So erscheinst du den Athleten. Sieh dir das Ergebnis live rechts an.',
+      avatar_title: 'Professionelles Foto',
+      avatar_hint: 'JPG oder PNG · max. 5 MB · 400×400 empfohlen',
+      avatar_upload: 'Foto hochladen',
+      field_name_label: 'Professioneller Name',
+      field_name_placeholder: 'Dein Vor- und Nachname',
+      field_alias_label: 'Öffentlicher Alias',
+      field_alias_placeholder: '@dein_alias',
+      field_bio_label: 'Biografie',
+      field_bio_placeholder:
+        'Erzähl von deiner Erfahrung, deiner Spezialität und deiner Trainingsphilosophie…',
+      field_languages_label: 'Sprachen, die du sprichst',
+      field_languages_add: '+ Hinzufügen',
+      field_experience_label: 'Jahre Erfahrung',
+      field_experience_placeholder: 'z. B. 12',
+      field_location_label: 'Standort',
+      field_location_placeholder: 'Stadt, Land',
+      field_modality_label: 'Arbeitsweise',
+      modality_options: { remote: 'Remote', hybrid: 'Hybrid', in_person: 'Vor Ort' },
+      preview_eyebrow: 'Vorschau · dein öffentliches Profil',
+      preview_pending_badge: 'Verifizierung ausstehend',
+      preview_cta: 'Session buchen',
+      preview_stat_experience: 'Erfahrung',
+      preview_stat_location: 'Standort',
+      preview_stat_languages: 'Sprachen',
+      preview_search_hint: 'Du erscheinst in Suchen nach {sport} · {location}',
+      error_required:
+        'Wir benötigen mindestens deinen professionellen Namen und öffentlichen Alias.',
+    },
+    expertise: {
+      title: 'Deine Sportarten und Spezialisierung',
+      subtitle: 'Wähle bis zu 3 Sportarten und markiere deine Hauptspezialisierung',
+      primary_badge: 'HAUPT',
+      multi_sport: 'Mehrere Sportarten',
+      select_at_least_one: 'Wähle mindestens eine Sportart, um fortzufahren.',
+      certs_title: 'Zertifizierungen',
+      certs_optional: '(optional)',
+      certs_kyc_note: 'Nach der KYC-Validierung erscheinen sie als verifiziert',
+      certs_add: 'Zertifizierung hinzufügen',
+      certs_placeholder: 'Name der Zertifizierung',
+      footer_summary: '{count} von 3 Sportarten · {primary} Haupt',
+    },
+    verify_identity: {
+      title: 'Identitätsprüfung',
+      subtitle:
+        'Lade die erforderlichen Dokumente hoch, um deine KYC-Zertifizierung zu erhalten (Stripe-Identity-Prozess · 24-48h)',
+      privacy_title:
+        'Deine Dokumente sind verschlüsselt und werden nur zur Verifizierung verwendet',
+      privacy_body:
+        'DSGVO + Stripe · sie erscheinen nicht in deinem öffentlichen Profil · werden 30 Tage nach der Verifizierung gelöscht',
+      doc_identity_label: 'Ausweis / Reisepass',
+      doc_activity_label: 'Tätigkeitsnachweis',
+      drop_hint: 'Hierher ziehen oder eine Datei auswählen',
+      select_file: 'Auswählen',
+      replace: 'Ersetzen',
+      uploaded: 'hochgeladen',
+      requirements: [
+        'Formate JPG, PNG oder PDF',
+        'Max. 10 MB pro Datei',
+        'Gültiges Dokument (nicht abgelaufen)',
+        'Lesbar und nicht beschnitten',
+      ],
+      legal_note:
+        'Stripe fungiert als KYC-Verarbeiter im Rahmen unseres DPA-Vertrags · Konformität DSGVO Art.9, PSD2 SCA · Fragen: kyc@trainingview.com',
+      trust: [
+        { title: 'Sichere Zahlungen', body: 'Kassiere über Stripe ohne Risiken' },
+        { title: 'Rechtskonformität', body: 'DSGVO Art.9 und PSD2 SCA' },
+        { title: 'Verifiziertes Siegel', body: 'Dein Profil zeigt Verifizierter Coach' },
+      ],
+      submit: 'Zur Verifizierung senden',
+      error_required: 'Lade mindestens ein Dokument hoch, um fortzufahren.',
+    },
+    verify_processing: {
+      title: 'Dein KYC wird bearbeitet',
+      subtitle: 'Stripe Identity prüft deine Dokumente.',
+      timeline: [
+        { title: 'Dokumente erhalten', body: 'Vor 2 Minuten' },
+        { title: 'Dokumentenanalyse', body: 'OCR-Scan + Gesichtsverifizierung' },
+        {
+          title: 'Manuelle Prüfung (falls erforderlich)',
+          body: 'In Prüfung durch das Stripe-Team',
+        },
+        { title: 'Endergebnis', body: 'Du erhältst eine E-Mail' },
+      ],
+      meanwhile_title: 'Während du wartest, kannst du:',
+      meanwhile: [
+        'Deine Services und Preise einrichten',
+        'Dein Coach-Dashboard erkunden',
+        'Deine ersten Athleten einladen',
+      ],
+      eta: 'Geschätzte Zeit: 24-48 Stunden',
+      hint: 'Du kannst dein Konto weiter einrichten, während wir auf die Verifizierung warten.',
+      cta: 'Weiter einrichten',
+    },
+    verified: {
+      title: 'Du bist verifiziert!',
+      subtitle: 'Du erscheinst jetzt als zertifizierter Coach auf TrainingView',
+      seal_badge: 'VERIFIZIERTER COACH',
+      certificate_valid: 'Verifiziert am {verified} · Gültig bis {valid}',
+      certificate_id: 'Certificate ID · {id}',
+      benefits_title: 'Du kannst jetzt:',
+      benefits: [
+        'Mit Stripe Connect kassieren',
+        'In hervorgehobenen Suchen erscheinen',
+        'Das offizielle Siegel in deinem Profil verwenden',
+      ],
+      cta: 'Weiter',
+    },
+    services: {
+      title: 'Deine Services und Preise',
+      subtitle: 'Lege fest, was du anbietest und zu welchem Preis · Stripe Connect + 5% Provision',
+      stripe_connected_title: 'Stripe Connect aktiviert',
+      stripe_connected_body:
+        'acct_1Nxxx · automatische wöchentliche Auszahlungen · TV-Provision 5%',
+      stripe_manage: 'Verwalten',
+      services_eyebrow: 'DEINE SERVICES',
+      service_active: 'Aktiv',
+      add_service: 'Service hinzufügen',
+      payout_eyebrow: 'Beispiel · Monatsplan',
+      payout_client_pays: 'Kunde zahlt',
+      payout_stripe_fee: 'Stripe (1,5% + 0,25€)',
+      payout_tv_fee: 'TV-Provision (5%)',
+      payout_net_title: 'Du erhältst (netto)',
+      payout_net_pct: '93,3% des Preises',
+    },
+    session_tour: {
+      title: 'So gestaltest du eine Session',
+      subtitle: 'Interaktive Vorschau des SIKU-AI-Editors',
+      session_name: 'Session · Intervalle Pyramid 6×400m',
+      saved_badge: 'Gespeichert',
+      assign_btn: 'Zuweisen',
+      warmup_label: 'WARM-UP',
+      warmup_value: '10 min Z1',
+      warmup_desc: 'Lockeres Einlaufen',
+      main_label: 'HAUPTBLOCK · PYRAMID 6×400M',
+      main_value: '6 × 400m',
+      main_desc: '24-25 mit Erholung 200m Z1',
+      cool_label: 'COOL-DOWN',
+      cool_value: '10 min Z1',
+      cool_desc: 'Auslaufen',
+      metrics: {
+        duration: 'Gesamtdauer',
+        tss: 'Geschätzter TSS',
+        atl: 'ATL Impact',
+        zone: 'Hauptzone',
+        sport: 'Sportart',
+        assignments: 'Zuweisungen',
+      },
+      action_duplicate: 'Als Vorlage duplizieren',
+      action_assign: 'Athleten zuweisen',
+      action_siku: 'SIKU · Mit AI optimieren',
+      preview_note:
+        'Dies ist nur eine Vorschau. Deine erste echte Session wird gespeichert, wenn du sie einem Athleten zuweist.',
+      features: [
+        {
+          title: 'Anpassung nach ACWR',
+          body: 'Belastung je nach deinem Akut:Chronisch-Verhältnis',
+        },
+        { title: 'Blöcke mit KI', body: 'SIKU schlägt Serien und Erholungen vor' },
+        {
+          title: 'Wiederverwendbare Vorlagen',
+          body: 'Speichere und dupliziere Sessions mit einem Klick',
+        },
+      ],
+    },
+    invite: {
+      title: 'Lade deinen ersten Athleten ein',
+      subtitle: 'Erstelle einen Link oder QR-Code, um loszulegen',
+      link_title: 'Einladungslink',
+      link_subtitle: 'Teile ihn mit jedem Athleten',
+      link_validity: 'Link 30 Tage gültig · unbegrenzte Nutzungen · {count} Annahmen',
+      share_whatsapp: 'WhatsApp',
+      share_email: 'E-Mail',
+      share_copy: 'Kopieren',
+      copied: 'Kopiert!',
+      manage_link: 'Link verwalten',
+      qr_title: 'QR-Code',
+      qr_subtitle: 'Scanne aus der Athleten-App',
+      qr_download: 'QR herunterladen',
+      email_label: 'Oder lade direkt per E-Mail ein',
+      email_placeholder: 'email@athlet.com',
+      email_send: 'Senden',
+      email_sending: 'Senden…',
+      email_sent: 'Einladung gesendet',
+      email_invalid: 'Gib eine gültige E-Mail ein.',
+      how_title: 'So funktioniert es',
+      how_steps: [
+        { title: 'Teile den Link oder QR', body: 'Per WhatsApp, E-Mail oder QR' },
+        { title: 'Der Athlet erstellt sein Konto', body: 'Mit deinem Link ist er verknüpft' },
+        { title: 'Er erscheint in deinem Dashboard', body: 'Bereit, ihm Sessions zuzuweisen' },
+      ],
+      later_title: 'Später einladen',
+      later_body:
+        'Du kannst Athleten jederzeit über dein Dashboard hinzufügen. Dieser Schritt ist optional.',
+      later_remind: 'In 24h per E-Mail erinnern',
+      skip_invite: 'Einladung überspringen',
+      finish: 'Onboarding abschließen',
+    },
   },
   org_tipo: {
     step_label: 'Schritt 1 von 6',
@@ -1591,6 +2784,12 @@ const de: OnboardingDictionary = {
     health_consent_label: 'Ich möchte auf meine Gesundheit abgestimmte Empfehlungen erhalten',
     health_consent_body:
       'Wenn du die Einwilligung aktivierst, kannst du Verletzungen und Beschwerden in den Einstellungen hinzufügen. SIKU berücksichtigt sie. DSGVO-konform.',
+    health_title: 'Deine Gesundheit, ganz in deiner Hand',
+    health_assurances: [
+      { title: 'Ende-zu-Ende-verschlüsselt', body: 'Nur du und von dir autorisierte Anbieter' },
+      { title: 'Volle Kontrolle', body: 'Jederzeit ansehen, bearbeiten oder löschen' },
+      { title: 'Niemals geteilt', body: 'Keine Werbung · kein Verkauf an Dritte' },
+    ],
     siku_eyebrow: 'SIKU — deine KI',
     siku_tone_label: 'Wie soll SIKU mit dir sprechen?',
     siku_tone_options: {
@@ -1628,6 +2827,8 @@ const it: OnboardingDictionary = {
     skip_now: 'Salta per ora',
     later_settings: 'Configura più tardi dalle Impostazioni',
     duration_hint: '~3 minuti · 6 passi · Puoi tornare indietro',
+    autosave_hint: 'Salvataggio automatico · Crittografato',
+    selected_counter: '{n} di {total} selezionati',
     next: 'Avanti',
     back: 'Indietro',
     finish: 'Completa la configurazione',
@@ -1693,6 +2894,203 @@ const it: OnboardingDictionary = {
       'Invita il primo atleta',
     ],
     kyc_note: 'Circa 10 min · il KYC può richiedere 24-48h',
+  },
+  pro: {
+    shell: {
+      next: 'Avanti',
+      back: 'Indietro',
+      saving: 'Salvataggio…',
+      finish: 'Completa onboarding',
+    },
+    details: {
+      eyebrow: 'Passo 2 · Profilo professionale',
+      title: 'Raccontaci chi sei',
+      subtitle: 'Così apparirai agli atleti. Guarda il risultato in tempo reale a destra.',
+      avatar_title: 'Foto professionale',
+      avatar_hint: 'JPG o PNG · max 5MB · 400×400 consigliato',
+      avatar_upload: 'Carica foto',
+      field_name_label: 'Nome professionale',
+      field_name_placeholder: 'Il tuo nome e cognome',
+      field_alias_label: 'Alias pubblico',
+      field_alias_placeholder: '@il_tuo_alias',
+      field_bio_label: 'Biografia',
+      field_bio_placeholder:
+        'Raccontagli la tua esperienza, la tua specialità e la tua filosofia di allenamento…',
+      field_languages_label: 'Lingue che parli',
+      field_languages_add: '+ Aggiungi',
+      field_experience_label: 'Anni di esperienza',
+      field_experience_placeholder: 'es. 12',
+      field_location_label: 'Sede base',
+      field_location_placeholder: 'Città, paese',
+      field_modality_label: 'Modalità di lavoro',
+      modality_options: { remote: 'Da remoto', hybrid: 'Ibrido', in_person: 'In presenza' },
+      preview_eyebrow: 'Anteprima · il tuo profilo pubblico',
+      preview_pending_badge: 'Verifica in sospeso',
+      preview_cta: 'Prenota sessione',
+      preview_stat_experience: 'Esperienza',
+      preview_stat_location: 'Sede',
+      preview_stat_languages: 'Lingue',
+      preview_search_hint: 'Apparirai nelle ricerche di {sport} · {location}',
+      error_required: "Ci servono almeno il tuo nome professionale e l'alias pubblico.",
+    },
+    expertise: {
+      title: 'I tuoi sport e la tua specializzazione',
+      subtitle: 'Scegli fino a 3 sport e indica la tua specializzazione principale',
+      primary_badge: 'PRINCIPALE',
+      multi_sport: 'Multisport',
+      select_at_least_one: 'Seleziona almeno uno sport per continuare.',
+      certs_title: 'Certificazioni',
+      certs_optional: '(facoltativo)',
+      certs_kyc_note: 'Dopo la validazione KYC appariranno come verificate',
+      certs_add: 'Aggiungi certificazione',
+      certs_placeholder: 'Nome della certificazione',
+      footer_summary: '{count} di 3 sport · {primary} principale',
+    },
+    verify_identity: {
+      title: "Verifica dell'identità",
+      subtitle:
+        'Carica i documenti richiesti per ottenere la tua certificazione KYC (processo Stripe Identity · 24-48h)',
+      privacy_title: 'I tuoi documenti sono cifrati e usati solo per la verifica',
+      privacy_body:
+        'GDPR + Stripe · non appaiono nel tuo profilo pubblico · eliminati 30 giorni dopo la verifica',
+      doc_identity_label: "Documento d'identità / Passaporto",
+      doc_activity_label: 'Giustificativo di attività',
+      drop_hint: 'Trascina qui o seleziona un file',
+      select_file: 'Seleziona',
+      replace: 'Sostituisci',
+      uploaded: 'caricato',
+      requirements: [
+        'Formati JPG, PNG o PDF',
+        'Max. 10 MB per file',
+        'Documento valido (non scaduto)',
+        'Leggibile e non ritagliato',
+      ],
+      legal_note:
+        "Stripe agisce come processore KYC nell'ambito del nostro contratto DPA · Conformità GDPR Art.9, PSD2 SCA · Domande: kyc@trainingview.com",
+      trust: [
+        { title: 'Pagamenti sicuri', body: 'Incassa tramite Stripe senza rischi' },
+        { title: 'Conformità legale', body: 'GDPR Art.9 e PSD2 SCA' },
+        { title: 'Sigillo verificato', body: 'Il tuo profilo mostra Coach verificato' },
+      ],
+      submit: 'Invia per la verifica',
+      error_required: 'Carica almeno un documento per continuare.',
+    },
+    verify_processing: {
+      title: 'Il tuo KYC è in corso',
+      subtitle: 'Stripe Identity sta esaminando i tuoi documenti.',
+      timeline: [
+        { title: 'Documenti ricevuti', body: '2 minuti fa' },
+        { title: 'Analisi dei documenti', body: 'Scansione OCR + verifica facciale' },
+        { title: 'Verifica manuale (se necessaria)', body: 'In revisione dal team Stripe' },
+        { title: 'Risultato finale', body: "Riceverai un'email" },
+      ],
+      meanwhile_title: "Nell'attesa, puoi:",
+      meanwhile: [
+        'Configurare i tuoi servizi e prezzi',
+        'Esplorare la tua dashboard coach',
+        'Invitare i tuoi primi atleti',
+      ],
+      eta: 'Tempo stimato: 24-48 ore',
+      hint: 'Puoi continuare a configurare il tuo account mentre attendiamo la verifica.',
+      cta: 'Continua a configurare',
+    },
+    verified: {
+      title: 'Sei verificato!',
+      subtitle: 'Ora appari come Coach certificato su TrainingView',
+      seal_badge: 'COACH VERIFICATO',
+      certificate_valid: 'Verificato il {verified} · Valido fino al {valid}',
+      certificate_id: 'Certificate ID · {id}',
+      benefits_title: 'Ora puoi:',
+      benefits: [
+        'Incassare con Stripe Connect',
+        'Apparire nelle ricerche in evidenza',
+        'Usare il sigillo ufficiale sul tuo profilo',
+      ],
+      cta: 'Continua',
+    },
+    services: {
+      title: 'I tuoi servizi e prezzi',
+      subtitle: 'Definisci cosa offri e a quale prezzo · Stripe Connect + commissione 5%',
+      stripe_connected_title: 'Stripe Connect attivato',
+      stripe_connected_body: 'acct_1Nxxx · payout automatici settimanali · commissione TV 5%',
+      stripe_manage: 'Gestisci',
+      services_eyebrow: 'I TUOI SERVIZI',
+      service_active: 'Attivo',
+      add_service: 'Aggiungi servizio',
+      payout_eyebrow: 'Esempio · piano mensile',
+      payout_client_pays: 'Paga il cliente',
+      payout_stripe_fee: 'Stripe (1,5% + 0,25€)',
+      payout_tv_fee: 'Commissione TV (5%)',
+      payout_net_title: 'Tu ricevi (netto)',
+      payout_net_pct: '93,3% del prezzo',
+    },
+    session_tour: {
+      title: 'Ecco come progetti una sessione',
+      subtitle: "Anteprima interattiva dell'editor SIKU AI",
+      session_name: 'Sessione · Intervalli Pyramid 6×400m',
+      saved_badge: 'Salvato',
+      assign_btn: 'Assegna',
+      warmup_label: 'WARM-UP',
+      warmup_value: '10 min Z1',
+      warmup_desc: 'Corsa leggera',
+      main_label: 'BLOCCO PRINCIPALE · PYRAMID 6×400M',
+      main_value: '6 × 400m',
+      main_desc: '24-25 con recupero 200m Z1',
+      cool_label: 'COOL-DOWN',
+      cool_value: '10 min Z1',
+      cool_desc: 'Defaticamento',
+      metrics: {
+        duration: 'Durata totale',
+        tss: 'TSS stimato',
+        atl: 'ATL impatto',
+        zone: 'Zona principale',
+        sport: 'Sport',
+        assignments: 'Assegnazioni',
+      },
+      action_duplicate: 'Duplica in modello',
+      action_assign: 'Assegna ad atleta',
+      action_siku: "SIKU · Ottimizza con l'AI",
+      preview_note:
+        "Questa è solo un'anteprima. La tua prima sessione reale verrà salvata quando la assegni a un atleta.",
+      features: [
+        { title: 'Regolazione per ACWR', body: 'Carico in base al tuo rapporto acuto:cronico' },
+        { title: 'Blocchi con IA', body: 'SIKU propone serie e recuperi' },
+        { title: 'Modelli riutilizzabili', body: 'Salva e duplica sessioni con un clic' },
+      ],
+    },
+    invite: {
+      title: 'Invita il tuo primo atleta',
+      subtitle: 'Genera un link o un codice QR per iniziare',
+      link_title: 'Link di invito',
+      link_subtitle: 'Condividi con qualsiasi atleta',
+      link_validity: 'Link valido 30 giorni · usi illimitati · {count} accettazioni',
+      share_whatsapp: 'WhatsApp',
+      share_email: 'Email',
+      share_copy: 'Copia',
+      copied: 'Copiato!',
+      manage_link: 'Gestisci link',
+      qr_title: 'Codice QR',
+      qr_subtitle: "Scansiona dall'app dell'atleta",
+      qr_download: 'Scarica QR',
+      email_label: 'O invita direttamente via email',
+      email_placeholder: 'email@atleta.com',
+      email_send: 'Invia',
+      email_sending: 'Invio…',
+      email_sent: 'Invito inviato',
+      email_invalid: "Inserisci un'email valida.",
+      how_title: 'Come funziona',
+      how_steps: [
+        { title: 'Condividi il link o il QR', body: 'Via WhatsApp, email o QR' },
+        { title: "L'atleta crea il suo account", body: 'Con il tuo link viene collegato' },
+        { title: 'Appare nella tua dashboard', body: 'Pronto per assegnargli sessioni' },
+      ],
+      later_title: 'Invita più tardi',
+      later_body:
+        'Puoi aggiungere atleti dalla tua dashboard in qualsiasi momento. Questo passaggio è facoltativo.',
+      later_remind: 'Ricorda tra 24h via email',
+      skip_invite: 'Salta invito',
+      finish: 'Completa onboarding',
+    },
   },
   org_tipo: {
     step_label: 'Passaggio 1 di 6',
@@ -1876,6 +3274,12 @@ const it: OnboardingDictionary = {
     health_consent_label: 'Voglio ricevere consigli adattati alla mia salute',
     health_consent_body:
       'Se attivi il consenso, potrai aggiungere infortuni e condizioni dalle Impostazioni. SIKU ne terrà conto. Conforme al GDPR.',
+    health_title: 'La tua salute, totalmente nelle tue mani',
+    health_assurances: [
+      { title: 'Crittografia end-to-end', body: 'Solo tu e i fornitori da te autorizzati' },
+      { title: 'Controllo totale', body: 'Visualizza, modifica o elimina quando vuoi' },
+      { title: 'Mai condiviso', body: 'Niente pubblicità · mai venduto a terzi' },
+    ],
     siku_eyebrow: 'SIKU — la tua IA',
     siku_tone_label: 'Come preferisci che SIKU ti parli?',
     siku_tone_options: {
@@ -1913,6 +3317,8 @@ const pt: OnboardingDictionary = {
     skip_now: 'Ignorar por agora',
     later_settings: 'Configurar mais tarde nas Definições',
     duration_hint: '~3 minutos · 6 passos · Podes voltar atrás',
+    autosave_hint: 'Guardado automático · Encriptado',
+    selected_counter: '{n} de {total} selecionados',
     next: 'Seguinte',
     back: 'Anterior',
     finish: 'Concluir a configuração',
@@ -1978,6 +3384,202 @@ const pt: OnboardingDictionary = {
       'Convidar primeiro atleta',
     ],
     kyc_note: 'Cerca de 10 min · o KYC pode demorar 24-48h',
+  },
+  pro: {
+    shell: {
+      next: 'Seguinte',
+      back: 'Anterior',
+      saving: 'A guardar…',
+      finish: 'Finalizar onboarding',
+    },
+    details: {
+      eyebrow: 'Passo 2 · Perfil profissional',
+      title: 'Conta-nos quem és',
+      subtitle: 'É assim que aparecerás aos atletas. Vê o resultado ao vivo à direita.',
+      avatar_title: 'Foto profissional',
+      avatar_hint: 'JPG ou PNG · máx 5MB · 400×400 recomendado',
+      avatar_upload: 'Carregar foto',
+      field_name_label: 'Nome profissional',
+      field_name_placeholder: 'O teu nome e apelidos',
+      field_alias_label: 'Alias público',
+      field_alias_placeholder: '@o_teu_alias',
+      field_bio_label: 'Biografia',
+      field_bio_placeholder: 'Conta-lhes a tua experiência, especialidade e filosofia de treino…',
+      field_languages_label: 'Idiomas que falas',
+      field_languages_add: '+ Adicionar',
+      field_experience_label: 'Anos de experiência',
+      field_experience_placeholder: 'p. ex. 12',
+      field_location_label: 'Localização base',
+      field_location_placeholder: 'Cidade, país',
+      field_modality_label: 'Modalidade de trabalho',
+      modality_options: { remote: 'Remoto', hybrid: 'Híbrido', in_person: 'Presencial' },
+      preview_eyebrow: 'Pré-visualização · o teu perfil público',
+      preview_pending_badge: 'Verificação pendente',
+      preview_cta: 'Reservar sessão',
+      preview_stat_experience: 'Experiência',
+      preview_stat_location: 'Localização',
+      preview_stat_languages: 'Idiomas',
+      preview_search_hint: 'Aparecerás em pesquisas de {sport} · {location}',
+      error_required: 'Precisamos pelo menos do teu nome profissional e alias público.',
+    },
+    expertise: {
+      title: 'Os teus desportos e especialização',
+      subtitle: 'Escolhe até 3 desportos e marca a tua especialização principal',
+      primary_badge: 'PRINCIPAL',
+      multi_sport: 'Multidesporto',
+      select_at_least_one: 'Seleciona pelo menos um desporto para continuar.',
+      certs_title: 'Certificações',
+      certs_optional: '(opcional)',
+      certs_kyc_note: 'Após a validação KYC aparecerão como verificadas',
+      certs_add: 'Adicionar certificação',
+      certs_placeholder: 'Nome da certificação',
+      footer_summary: '{count} de 3 desportos · {primary} principal',
+    },
+    verify_identity: {
+      title: 'Verificação de identidade',
+      subtitle:
+        'Carrega os documentos necessários para obter a tua certificação KYC (processo Stripe Identity · 24-48h)',
+      privacy_title: 'Os teus documentos estão cifrados e só são usados para verificação',
+      privacy_body:
+        'RGPD + Stripe · não aparecem no teu perfil público · são eliminados 30 dias após a verificação',
+      doc_identity_label: 'BI / Passaporte',
+      doc_activity_label: 'Comprovativo de atividade',
+      drop_hint: 'Arrasta aqui ou seleciona um ficheiro',
+      select_file: 'Selecionar',
+      replace: 'Substituir',
+      uploaded: 'carregado',
+      requirements: [
+        'Formatos JPG, PNG ou PDF',
+        'Máx. 10 MB por ficheiro',
+        'Documento válido (não expirado)',
+        'Legível e sem cortes',
+      ],
+      legal_note:
+        'A Stripe atua como processador KYC ao abrigo do nosso contrato DPA · Conformidade RGPD Art.9, PSD2 SCA · Dúvidas: kyc@trainingview.com',
+      trust: [
+        { title: 'Pagamentos seguros', body: 'Recebe via Stripe sem riscos' },
+        { title: 'Conformidade legal', body: 'RGPD Art.9 e PSD2 SCA' },
+        { title: 'Selo verificado', body: 'O teu perfil mostra Coach verificado' },
+      ],
+      submit: 'Enviar para verificação',
+      error_required: 'Carrega pelo menos um documento para continuar.',
+    },
+    verify_processing: {
+      title: 'O teu KYC está em processo',
+      subtitle: 'A Stripe Identity está a rever os teus documentos.',
+      timeline: [
+        { title: 'Documentos recebidos', body: 'Há 2 minutos' },
+        { title: 'Análise de documentos', body: 'Leitura OCR + verificação facial' },
+        { title: 'Verificação manual (se necessária)', body: 'Em revisão pela equipa Stripe' },
+        { title: 'Resultado final', body: 'Receberás um email' },
+      ],
+      meanwhile_title: 'Enquanto esperas, podes:',
+      meanwhile: [
+        'Configurar os teus serviços e preços',
+        'Explorar o teu painel de coach',
+        'Convidar os teus primeiros atletas',
+      ],
+      eta: 'Tempo estimado: 24-48 horas',
+      hint: 'Podes continuar a configurar a tua conta enquanto aguardamos a verificação.',
+      cta: 'Continuar a configurar',
+    },
+    verified: {
+      title: 'Estás verificado!',
+      subtitle: 'Agora apareces como Coach certificado na TrainingView',
+      seal_badge: 'COACH VERIFICADO',
+      certificate_valid: 'Verificado a {verified} · Válido até {valid}',
+      certificate_id: 'Certificate ID · {id}',
+      benefits_title: 'Agora podes:',
+      benefits: [
+        'Receber com Stripe Connect',
+        'Aparecer em pesquisas destacadas',
+        'Usar o selo oficial no teu perfil',
+      ],
+      cta: 'Continuar',
+    },
+    services: {
+      title: 'Os teus serviços e preços',
+      subtitle: 'Define o que ofereces e a que preço · Stripe Connect + comissão 5%',
+      stripe_connected_title: 'Stripe Connect ativado',
+      stripe_connected_body: 'acct_1Nxxx · payouts automáticos semanais · comissão TV 5%',
+      stripe_manage: 'Gerir',
+      services_eyebrow: 'OS TEUS SERVIÇOS',
+      service_active: 'Ativo',
+      add_service: 'Adicionar serviço',
+      payout_eyebrow: 'Exemplo · plano mensal',
+      payout_client_pays: 'Paga o cliente',
+      payout_stripe_fee: 'Stripe (1,5% + 0,25€)',
+      payout_tv_fee: 'Comissão TV (5%)',
+      payout_net_title: 'Tu recebes (líquido)',
+      payout_net_pct: '93,3% do preço',
+    },
+    session_tour: {
+      title: 'É assim que desenhas uma sessão',
+      subtitle: 'Pré-visualização interativa do editor SIKU AI',
+      session_name: 'Sessão · Intervalos Pyramid 6×400m',
+      saved_badge: 'Guardado',
+      assign_btn: 'Atribuir',
+      warmup_label: 'WARM-UP',
+      warmup_value: '10 min Z1',
+      warmup_desc: 'Corrida suave',
+      main_label: 'BLOCO PRINCIPAL · PYRAMID 6×400M',
+      main_value: '6 × 400m',
+      main_desc: '24-25 com recuperação 200m Z1',
+      cool_label: 'COOL-DOWN',
+      cool_value: '10 min Z1',
+      cool_desc: 'Retorno à calma',
+      metrics: {
+        duration: 'Duração total',
+        tss: 'TSS estimado',
+        atl: 'ATL impacto',
+        zone: 'Zona principal',
+        sport: 'Desporto',
+        assignments: 'Atribuições',
+      },
+      action_duplicate: 'Duplicar para modelo',
+      action_assign: 'Atribuir a atleta',
+      action_siku: 'SIKU · Otimizar com AI',
+      preview_note:
+        'Isto é apenas uma pré-visualização. A tua primeira sessão real será guardada quando a atribuíres a um atleta.',
+      features: [
+        { title: 'Ajuste por ACWR', body: 'Carga segundo o teu rácio agudo:crónico' },
+        { title: 'Blocos com IA', body: 'O SIKU propõe séries e recuperações' },
+        { title: 'Modelos reutilizáveis', body: 'Guarda e duplica sessões num clique' },
+      ],
+    },
+    invite: {
+      title: 'Convida o teu primeiro atleta',
+      subtitle: 'Gera um link ou código QR para começar',
+      link_title: 'Link de convite',
+      link_subtitle: 'Partilha com qualquer atleta',
+      link_validity: 'Link válido 30 dias · sem limite de usos · {count} aceitações',
+      share_whatsapp: 'WhatsApp',
+      share_email: 'Email',
+      share_copy: 'Copiar',
+      copied: 'Copiado!',
+      manage_link: 'Gerir link',
+      qr_title: 'Código QR',
+      qr_subtitle: 'Digitaliza a partir da app do atleta',
+      qr_download: 'Descarregar QR',
+      email_label: 'Ou convida por email diretamente',
+      email_placeholder: 'email@atleta.com',
+      email_send: 'Enviar',
+      email_sending: 'A enviar…',
+      email_sent: 'Convite enviado',
+      email_invalid: 'Introduz um email válido.',
+      how_title: 'Como funciona',
+      how_steps: [
+        { title: 'Partilha o link ou QR', body: 'Por WhatsApp, email ou QR' },
+        { title: 'O atleta cria a sua conta', body: 'Com o teu link fica vinculado' },
+        { title: 'Aparece no teu painel', body: 'Pronto para lhe atribuir sessões' },
+      ],
+      later_title: 'Convidar depois',
+      later_body:
+        'Podes adicionar atletas a partir do teu painel a qualquer momento. Este passo é opcional.',
+      later_remind: 'Lembrar em 24h por email',
+      skip_invite: 'Saltar convite',
+      finish: 'Finalizar onboarding',
+    },
   },
   org_tipo: {
     step_label: 'Passo 1 de 6',
@@ -2161,6 +3763,12 @@ const pt: OnboardingDictionary = {
     health_consent_label: 'Quero receber recomendações adaptadas à minha saúde',
     health_consent_body:
       'Se ativares o consentimento, poderás adicionar lesões e condições nas Definições. O SIKU tê-las-á em conta. Cumpre o RGPD.',
+    health_title: 'A tua saúde, totalmente nas tuas mãos',
+    health_assurances: [
+      { title: 'Cifrado ponta a ponta', body: 'Só tu e os fornecedores que autorizes' },
+      { title: 'Controlo total', body: 'Vê, edita ou apaga a qualquer momento' },
+      { title: 'Nunca partilhado', body: 'Sem publicidade · nunca vendido a terceiros' },
+    ],
     siku_eyebrow: 'SIKU — a tua IA',
     siku_tone_label: 'Como preferes que o SIKU fale contigo?',
     siku_tone_options: {

@@ -1,4 +1,4 @@
-import { type HelpCategoryIcon, HELP_CATEGORIES, POPULAR_ARTICLES } from '@/lib/data/helphub';
+import { HELP_CATEGORIES, type HelpCategoryIcon, POPULAR_ARTICLES } from '@/lib/data/helphub';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import {
@@ -100,7 +100,7 @@ export default function SoportePage() {
               })()}
               <h3 className="text-lg font-bold text-[color:var(--color-text-strong)]">{c.title}</h3>
               <p className="flex-1 text-sm text-[var(--color-text)]">{c.desc}</p>
-              <span className="text-xs font-semibold text-[var(--color-training)]">
+              <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
                 {c.count} artículos →
               </span>
             </Link>
@@ -130,7 +130,7 @@ export default function SoportePage() {
                     {a.category} · {a.readMin} min lectura
                   </span>
                 </div>
-                <span className="text-xs font-semibold text-[var(--color-training)]">
+                <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
                   {a.views} vistas →
                 </span>
               </Link>

@@ -59,8 +59,10 @@
   "todaySession": {
     "sport": "Natación",
     "sportColor": "#0EA5E9",
+    "sportIcon": "session",
     "title": "Técnica de brazada — Pirámide 4×200",
     "planLabel": "Plan de Coach Laura · Zona 2, recuperación activa",
+    "coachInitials": "CL",
     "timeLabel": "HOY · 07:00",
     "metrics": [
       { "label": "Duración", "value": "45 min" },
@@ -68,8 +70,9 @@
       { "label": "TSS", "value": "85" },
       { "label": "Zonas", "value": "Z1–Z3" }
     ],
-    "structure": [30, 45, 60, 80, 95, 80, 60, 45, 30],
-    "structureLabel": "8 × 200 m · pirámide · Intensidad progresiva y descenso"
+    "structure": [26, 40, 54, 68, 68, 54, 40, 26],
+    "structureLabel": "8 × 200 m · pirámide",
+    "structureSublabel": "Intensidad progresiva y descenso"
   },
   "trainingLoad": {
     "rangeLabel": "6 semanas",
@@ -130,7 +133,8 @@
     "sessions": "4/6",
     "time": "5h 20m",
     "load": "420",
-    "planPct": 67
+    "planPct": 67,
+    "trend": "▲ TSS +12% vs sem. ant."
   },
   "messages": [
     {

@@ -10,6 +10,7 @@ export * from './api/queries';
 // Capa UI (split view/container): containers que cablean los contratos.
 export { ProfileContainer } from './components/profile-container';
 export { SecurityContainer } from './components/security-container';
+export { TwoFactorPanel } from './components/two-factor-panel';
 export { NotificationsContainer } from './components/notifications-container';
 export { IntegrationsContainer } from './components/integrations-container';
 export { PreferencesContainer } from './components/preferences-container';

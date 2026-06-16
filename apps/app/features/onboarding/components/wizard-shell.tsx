@@ -15,7 +15,7 @@ import { ROUTES } from '@/lib/routes/gen';
 import { LocaleSwitcher } from '@/shared/i18n';
 import { BrandLockup } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
@@ -24,9 +24,11 @@ import { SkipModal } from './skip-modal';
 import { SkipStepWarningModal } from './skip-step-warning-modal';
 
 // CMP-R004-OBR-WizardShell — shell canónico onboarding atleta. Focus Page (sin sidebar
-// ni TopHeader app principal). Header propio 72px con logo + stepper compacto en el centro
-// + locale switcher + link "Saltar por ahora" derecha. Footer fijo con botones Anterior/
-// Siguiente + variante destructiva si el paso es mandatorio. Inspirado en Figma R004.C001.
+// ni TopHeader app principal). Header 64px con logo + barra de progreso segmentada
+// "PASO X DE 5" en el centro + locale switcher + link "Saltar por ahora" a la derecha.
+// Contenido centrado directo sobre fondo gris (cada paso aporta su propia tarjeta).
+// Footer fijo con botones pill Atrás / Continuar + microcopy de tranquilidad central.
+// Rediseño Figma R004.C010-C050.
 //
 // Presentacional shell — migrado de components/onboarding/wizard-shell.tsx (TV-526).
 // Lo consumen los *-view de cada paso (envuelve su contenido). No es un *-view, así
@@ -42,6 +44,10 @@ const STEP_ROUTE: Record<OnboardingStep, string> = {
   objetivos: ROUTES.onboarding.goals(),
   preferencias: ROUTES.onboarding.preferences(),
 };
+
+// Pasos de datos contados en el progreso (bienvenida es intro split-screen, no usa este
+// shell). Figma muestra "PASO X DE 5" sobre estos 5.
+const DATA_STEPS = ONBOARDING_STEPS.filter((s) => s !== 'bienvenida');
 
 interface WizardShellProps {
   /** PAGE-R004.Cnnn-… */
@@ -82,7 +88,6 @@ export function WizardShell({
   const t = useDict(ONBOARDING_DICTIONARIES);
   const goTo = useOnboardingStore((s) => s.goTo);
   const skipStep = useOnboardingStore((s) => s.skipStep);
-  const skipped = useOnboardingStore((s) => s.skipped_steps);
 
   const [skipWizardOpen, setSkipWizardOpen] = useState(false);
   const [skipStepOpen, setSkipStepOpen] = useState(false);
@@ -91,23 +96,21 @@ export function WizardShell({
     goTo(step);
   }, [step, goTo]);
 
-  const idx = STEP_INDEX[step];
   const isMandatory = MANDATORY_STEPS.includes(step);
   const prev = prevStepOf(step);
   const next = nextStepOf(step);
-  const totalSteps = ONBOARDING_STEPS.length;
 
-  const stepLabel = useMemo(
-    () =>
-      ONBOARDING_STEPS.map((s, i) => ({
-        slug: s,
-        label: t.steps[s],
-        order: i,
-        completed: i < idx,
-        active: i === idx,
-        skipped: skipped.includes(s),
-      })),
-    [idx, skipped, t.steps],
+  // Posición dentro de los 5 pasos de datos (perfil = 0 … preferencias = 4).
+  // STEP_INDEX cuenta bienvenida=0, así que restamos 1 para el offset de datos.
+  const dataIdx = Math.max(0, STEP_INDEX[step] - 1);
+  const dataTotal = DATA_STEPS.length;
+  const stepCounter = t.branch_shell.step_label
+    .replace('{current}', String(dataIdx + 1))
+    .replace('{total}', String(dataTotal));
+
+  const segments = useMemo(
+    () => DATA_STEPS.map((s, i) => ({ slug: s, filled: i <= dataIdx })),
+    [dataIdx],
   );
 
   async function handleNext() {
@@ -129,15 +132,11 @@ export function WizardShell({
   return (
     <div
       data-page-id={pageId}
-      className="flex min-h-screen flex-col"
-      style={{
-        background:
-          'linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-muted) 100%)',
-      }}
+      className="flex min-h-screen flex-col bg-[color:var(--color-surface-muted)]"
     >
-      {/* HEADER 72px: logo · stepper centrado · locale switcher + skip-now */}
+      {/* HEADER 64px: logo · progreso segmentado + "PASO X DE 5" · locale + skip-now */}
       <header
-        className="flex h-[72px] items-center justify-between border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]/85 px-6 backdrop-blur-sm lg:px-12"
+        className="flex h-16 items-center justify-between border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 lg:px-8"
         data-component-id="CMP-R004-OBR-TopBar"
       >
         <Link
@@ -148,58 +147,31 @@ export function WizardShell({
           <BrandLockup />
         </Link>
 
-        {/* Stepper desktop — oculto < md (los pasos se ven en stepper compact arriba del card) */}
+        {/* Progreso desktop — segmentos + contador, oculto < md */}
         <nav
-          className="hidden flex-1 items-center justify-center px-12 md:flex"
-          aria-label={`Paso ${idx + 1} de ${totalSteps}`}
+          className="hidden flex-1 items-center justify-center gap-3 px-8 md:flex"
+          aria-label={stepCounter}
           data-component-id="CMP-R004-OBR-Stepper"
           role="navigation"
         >
-          <ol className="flex w-full max-w-[640px] items-center gap-0">
-            {stepLabel.map((s, i) => (
-              <li key={s.slug} className="flex flex-1 items-center">
-                <div className="flex flex-1 flex-col items-center gap-1">
-                  <span
-                    className={cn(
-                      'flex h-3.5 w-3.5 items-center justify-center rounded-full transition',
-                      s.active &&
-                        'bg-[color:var(--color-primary)] ring-4 ring-[color:var(--color-primary)]/15',
-                      s.completed && 'bg-[color:var(--color-accent)]',
-                      !s.active &&
-                        !s.completed &&
-                        'bg-[color:var(--color-surface)] ring-1 ring-inset ring-[color:var(--color-border)]',
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span
-                    aria-current={s.active ? 'step' : undefined}
-                    className={cn(
-                      'hidden text-2xs font-medium tracking-normal transition lg:inline',
-                      s.active && 'font-semibold text-[color:var(--color-text-strong)]',
-                      s.completed && 'text-[color:var(--color-text-muted)]',
-                      !s.active && !s.completed && 'text-[color:var(--color-text-faint)]',
-                    )}
-                  >
-                    {s.label}
-                  </span>
-                </div>
-                {i < stepLabel.length - 1 && (
-                  <span
-                    className={cn(
-                      'h-[2px] w-8 shrink-0 rounded-full transition lg:w-12',
-                      s.completed
-                        ? 'bg-[color:var(--color-accent)]'
-                        : 'bg-[color:var(--color-border)]',
-                    )}
-                    aria-hidden="true"
-                  />
+          <ol className="flex items-center gap-1.5">
+            {segments.map((s) => (
+              <li
+                key={s.slug}
+                className={cn(
+                  'h-1.5 w-7 rounded-full transition lg:w-9',
+                  s.filled ? 'bg-[color:var(--color-primary)]' : 'bg-[color:var(--color-border)]',
                 )}
-              </li>
+                aria-hidden="true"
+              />
             ))}
           </ol>
+          <span className="whitespace-nowrap font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
+            {stepCounter}
+          </span>
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <LocaleSwitcher />
           <button
             type="button"
@@ -213,24 +185,22 @@ export function WizardShell({
       </header>
 
       {/* MOBILE STEPPER COMPACT — visible < md, debajo del header */}
-      <div className="border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]/70 px-4 py-3 md:hidden">
+      <div className="border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 py-3 md:hidden">
         <div className="flex items-center justify-between">
-          <span className="text-2xs font-mono uppercase tracking-widest text-[color:var(--color-text-muted)]">
-            Paso {idx + 1}/{totalSteps}
+          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
+            {stepCounter}
           </span>
           <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
             {t.steps[step]}
           </span>
         </div>
         <div className="mt-2 flex h-1 w-full gap-1">
-          {ONBOARDING_STEPS.map((s, i) => (
+          {segments.map((s) => (
             <span
-              key={s}
+              key={s.slug}
               className={cn(
                 'h-1 flex-1 rounded-full',
-                i < idx && 'bg-[color:var(--color-accent)]',
-                i === idx && 'bg-[color:var(--color-primary)]',
-                i > idx && 'bg-[color:var(--color-border)]',
+                s.filled ? 'bg-[color:var(--color-primary)]' : 'bg-[color:var(--color-border)]',
               )}
               aria-hidden="true"
             />
@@ -238,66 +208,50 @@ export function WizardShell({
         </div>
       </div>
 
-      {/* CONTENT — card centrada */}
-      <main className="flex flex-1 items-start justify-center px-4 py-10 lg:py-14">
+      {/* CONTENT — centrado directo sobre el gris; cada paso aporta su tarjeta */}
+      <main className="flex flex-1 justify-center px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
         <div
-          className="tv-fade-up relative w-full max-w-[720px] rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-7 shadow-[var(--shadow-lg)] sm:p-10"
-          data-component-id={`CMP-R004-OBR-Card-${step}`}
+          className="tv-fade-up w-full max-w-[960px]"
+          data-component-id={`CMP-R004-OBR-Content-${step}`}
           data-figma-frame={figmaFrame}
         >
-          {/* Pill obligatorio/opcional + step number — el pill solo aplica a steps de datos
-              (perfil/deportes/nivel/objetivos/preferencias). En bienvenida es ruido visual. */}
-          <div className="mb-5 flex items-center justify-between">
-            <span className="font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-muted)]">
-              {`0${idx + 1} · ${t.steps[step]}`}
-            </span>
-            {step !== 'bienvenida' && (
-              <span
-                className={cn(
-                  'rounded-full px-2.5 py-0.5 text-2xs font-semibold uppercase tracking-widest',
-                  isMandatory
-                    ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-                    : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
-                )}
-              >
-                {isMandatory ? t.shell.mandatory_badge : t.shell.optional_badge}
-              </span>
-            )}
-          </div>
-
           {children}
         </div>
       </main>
 
-      {/* FOOTER — Anterior / Saltar paso / Siguiente */}
+      {/* FOOTER — Atrás · microcopy · Saltar paso / Continuar */}
       {!hideFooter && (
         <footer
-          className="sticky bottom-0 z-10 border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]/90 px-4 py-4 backdrop-blur-sm lg:px-12"
+          className="sticky bottom-0 z-10 border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 py-3.5 lg:px-8"
           data-component-id="CMP-R004-OBR-NavBar"
         >
-          <div className="mx-auto flex w-full max-w-[720px] items-center justify-between gap-3">
+          <div className="mx-auto flex w-full max-w-[960px] items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleBack}
               disabled={!prev || saving}
               className={cn(
-                'inline-flex h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-base font-semibold text-[color:var(--color-text)] transition',
+                'inline-flex h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 text-xs font-bold uppercase tracking-wide text-[color:var(--color-text)] transition',
                 'hover:bg-[color:var(--color-surface-muted)]',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                 'disabled:cursor-not-allowed disabled:opacity-40',
               )}
             >
-              <ChevronLeft size={16} aria-hidden="true" />
+              <ArrowLeft size={15} aria-hidden="true" />
               {t.shell.back}
             </button>
 
-            <div className="flex items-center gap-3">
+            <span className="hidden text-2xs text-[color:var(--color-text-faint)] sm:block">
+              {t.shell.autosave_hint}
+            </span>
+
+            <div className="flex items-center gap-2">
               {showSkipStep && !isMandatory && (
                 <button
                   type="button"
                   onClick={() => setSkipStepOpen(true)}
                   disabled={saving}
-                  className="rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+                  className="rounded-[var(--radius-sm)] px-3 py-2 text-xs font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
                 >
                   {t.shell.skip_step}
                 </button>
@@ -308,14 +262,14 @@ export function WizardShell({
                 onClick={handleNext}
                 disabled={!canProceed || saving}
                 className={cn(
-                  'inline-flex h-11 items-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-5 text-base font-semibold text-[var(--color-on-primary)] shadow-[var(--shadow-cta)] transition',
-                  'hover:bg-[color:var(--color-primary-deep)] hover:-translate-y-px active:translate-y-0',
+                  'inline-flex h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-6 text-xs font-bold uppercase tracking-wide text-[var(--color-on-primary)] shadow-[var(--shadow-cta)] transition',
+                  'hover:bg-[color:var(--color-primary-deep)]',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
-                  'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0',
+                  'disabled:cursor-not-allowed disabled:opacity-60',
                 )}
               >
+                <ArrowRight size={15} aria-hidden="true" />
                 {saving ? t.shell.saving : (nextLabel ?? (next ? t.shell.next : t.shell.finish))}
-                {!saving && <ChevronRight size={16} aria-hidden="true" />}
               </button>
             </div>
           </div>

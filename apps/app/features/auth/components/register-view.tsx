@@ -19,9 +19,9 @@ import { ROUTES } from '@/lib/routes/gen';
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
-import { Camera, Eye, EyeOff, Zap } from 'lucide-react';
+import { Eye, EyeOff, Zap } from 'lucide-react';
 import Image from 'next/image';
-import { useId, useMemo, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
 import {
@@ -132,26 +132,9 @@ export function RegisterView(props: RegisterViewProps) {
   const passwordId = useId();
   const confirmId = useId();
   const [showPassword, setShowPassword] = useState(false);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const passwordValue = watch('password') ?? '';
-  const nameValue = watch('full_name') ?? '';
   const strength = passwordStrength(passwordValue);
-
-  const avatarInitial = useMemo(() => {
-    const trimmed = nameValue.trim();
-    return trimmed ? trimmed.charAt(0).toUpperCase() : 'TV';
-  }, [nameValue]);
-
-  function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () =>
-      setAvatarPreview(typeof reader.result === 'string' ? reader.result : null);
-    reader.readAsDataURL(file);
-  }
 
   return (
     <div
@@ -249,45 +232,6 @@ export function RegisterView(props: RegisterViewProps) {
               {t.subtitle}
             </p>
           </header>
-
-          {/* AVATAR UPLOADER — círculo + badge cámara lima. */}
-          <div className="flex">
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => avatarInputRef.current?.click()}
-                className="flex size-24 items-center justify-center overflow-hidden rounded-[var(--radius-pill)] border border-[var(--color-text-strong)] bg-[var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] lg:size-16"
-                aria-label={t.avatar_aria}
-                data-component-id="CMP-R002.C006-AUTH-AvatarUploader"
-              >
-                {avatarPreview ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={avatarPreview} alt="" className="size-full object-cover" />
-                ) : (
-                  <span className="font-[family-name:var(--font-display)] text-[length:var(--text-body-size)] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
-                    {avatarInitial}
-                  </span>
-                )}
-              </button>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-1 -right-1 flex size-9 items-center justify-center rounded-[var(--radius-pill)] border-4 border-[var(--color-surface)] bg-[var(--color-primary)]"
-              >
-                <Camera
-                  className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)] text-[var(--color-text-strong)]"
-                  aria-hidden="true"
-                />
-              </span>
-              <input
-                ref={avatarInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleAvatarChange}
-                tabIndex={-1}
-              />
-            </div>
-          </div>
 
           {errorKind === 'email_exists' && (
             <Alert tone="warn" title={t.email_exists_alert}>

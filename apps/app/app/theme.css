@@ -36,8 +36,10 @@
   --color-olive: #556500;
 
   /* Domain accents (invariantes — no cambian con tema) */
-  --color-training: oklch(60% 0.118 185); /* teal-600 (~#0d9488) */
-  --color-training-soft: oklch(94% 0.04 185); /* teal-100 (~#ccfbf1) */
+  /* `training` neutralizado al GRIS de marca: el teal/turquesa NO pertenece a la
+     identidad (decisión Laurent 2026-06). Apunta a los grises de marca existentes. */
+  --color-training: var(--color-text-muted);
+  --color-training-soft: var(--color-surface-muted);
   --color-bussines: oklch(60% 0.25 293); /* violet-500 (~#8c5cf5) */
   --color-bussines-soft: oklch(94% 0.03 280); /* violet-100 (~#ede9fe) */
 

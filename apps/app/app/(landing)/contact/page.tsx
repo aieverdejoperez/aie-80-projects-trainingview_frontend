@@ -33,7 +33,7 @@ export default function ContactPage() {
                 data-component-id="CMP-R001.C005-LND-ContactChannelCard"
               >
                 <span
-                  className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-accent)] text-[color:var(--color-text-strong)]"
+                  className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
                   aria-hidden="true"
                 >
                   <ContactChannelGlyph name={c.icon} />

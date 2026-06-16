@@ -60,17 +60,24 @@ export const TOP_NAV: TopNavSection[] = [
     id: 'atletas',
     label: 'Atletas',
     icon: 'team',
-    route: ROUTES.app.planning.myTeam(),
+    route: ROUTES.app.athletes(),
     roles: ['entrenador', 'empresa'],
+    // Sub-nav fiel a Figma R007: Todos · Grupos · Solicitudes · Rendimiento.
     sub: [
-      { id: 'mi-equipo', label: 'Mi equipo', route: ROUTES.app.planning.myTeam(), icon: 'team' },
+      { id: 'atl-todos', label: 'Todos', route: ROUTES.app.athletes(), icon: 'team' },
+      { id: 'atl-grupos', label: 'Grupos', route: ROUTES.app.athletes.groups(), icon: 'group' },
       {
-        id: 'mis-coaches',
-        label: 'Mis coaches',
-        route: ROUTES.app.planning.myCoaches(),
-        icon: 'coach',
+        id: 'atl-solicitudes',
+        label: 'Solicitudes',
+        route: ROUTES.app.athletes.requests(),
+        icon: 'bell',
       },
-      { id: 'network', label: 'Network', route: ROUTES.app.trainLink.network(), icon: 'network' },
+      {
+        id: 'atl-rendimiento',
+        label: 'Rendimiento',
+        route: ROUTES.app.athletes.performance(),
+        icon: 'perf',
+      },
     ],
   },
   {
@@ -148,6 +155,29 @@ export const TOP_NAV: TopNavSection[] = [
     icon: 'message',
     route: ROUTES.app.messages(),
     roles: ALL_ROLES,
+    // Sub-nav fiel a Figma R007: las pestañas son FILTROS de la misma bandeja,
+    // no páginas distintas. Se navegan con `?filter=` sobre `/messages`.
+    sub: [
+      { id: 'msg-todos', label: 'Todos', route: ROUTES.app.messages(), icon: 'message' },
+      {
+        id: 'msg-equipos',
+        label: 'Equipos',
+        route: `${ROUTES.app.messages()}?filter=teams`,
+        icon: 'team',
+      },
+      {
+        id: 'msg-atletas',
+        label: 'Atletas',
+        route: `${ROUTES.app.messages()}?filter=athletes`,
+        icon: 'profile',
+      },
+      {
+        id: 'msg-archivados',
+        label: 'Archivados',
+        route: `${ROUTES.app.messages()}?filter=archived`,
+        icon: 'library',
+      },
+    ],
   },
   {
     id: 'negocio',
@@ -155,10 +185,12 @@ export const TOP_NAV: TopNavSection[] = [
     icon: 'briefcase',
     route: ROUTES.app.business.dashboard(),
     roles: ['entrenador', 'empresa'],
+    // Sub-nav fiel a Figma R007: Resumen · Clientes · Facturación · Servicios ·
+    // Informes (mismas rutas existentes; solo cambian etiquetas y orden).
     sub: [
       {
-        id: 'neg-dashboard',
-        label: 'Dashboard',
+        id: 'neg-resumen',
+        label: 'Resumen',
         route: ROUTES.app.business.dashboard(),
         icon: 'dashboard',
       },
@@ -169,20 +201,20 @@ export const TOP_NAV: TopNavSection[] = [
         icon: 'client',
       },
       {
-        id: 'neg-servicios',
-        label: 'Servicios',
-        route: ROUTES.app.business.services(),
-        icon: 'service',
-      },
-      {
         id: 'neg-facturacion',
         label: 'Facturación',
         route: ROUTES.app.business.billing(),
         icon: 'bill',
       },
       {
-        id: 'neg-reportes',
-        label: 'Reportes',
+        id: 'neg-servicios',
+        label: 'Servicios',
+        route: ROUTES.app.business.services(),
+        icon: 'service',
+      },
+      {
+        id: 'neg-informes',
+        label: 'Informes',
         route: ROUTES.app.business.reports(),
         icon: 'report',
       },
@@ -194,6 +226,35 @@ export const TOP_NAV: TopNavSection[] = [
     icon: 'bag',
     route: ROUTES.app.marketplace(),
     roles: ALL_ROLES,
+    // Sub-nav fiel a Figma R007: Descubrir · Centros · Actividades · Eventos ·
+    // Mis compras. Base `/marketplace` = "Descubrir".
+    sub: [
+      { id: 'mkt-descubrir', label: 'Descubrir', route: ROUTES.app.marketplace(), icon: 'search' },
+      {
+        id: 'mkt-centros',
+        label: 'Centros',
+        route: ROUTES.app.marketplace.centers(),
+        icon: 'store',
+      },
+      {
+        id: 'mkt-actividades',
+        label: 'Actividades',
+        route: ROUTES.app.marketplace.activities(),
+        icon: 'monitor',
+      },
+      {
+        id: 'mkt-eventos',
+        label: 'Eventos',
+        route: ROUTES.app.marketplace.events(),
+        icon: 'event',
+      },
+      {
+        id: 'mkt-compras',
+        label: 'Mis compras',
+        route: ROUTES.app.marketplace.purchases(),
+        icon: 'bag',
+      },
+    ],
   },
 ];
 

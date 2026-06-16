@@ -144,6 +144,34 @@ export const Events = {
     category: 'analytics',
     description: 'Pro/coach onboarding: user clicked "Empezar configuración" (R005.C001).',
   },
+  'onboarding.pro.next': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: advanced to the next wizard step (R005.C002-C009).',
+  },
+  'onboarding.pro.back': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: went back to the previous wizard step.',
+  },
+  'onboarding.pro.skip': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: skipped the wizard / a step (R005).',
+  },
+  'onboarding.pro.kyc.submit': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: submitted KYC documents to verification (R005.C004).',
+  },
+  'onboarding.pro.invite.send': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: sent an athlete invite by email (R005.C009).',
+  },
+  'onboarding.pro.invite.copy': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: copied the athlete invite link (R005.C009).',
+  },
+  'onboarding.pro.finish': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: finished the wizard (R005.C009 → home).',
+  },
   'onboarding.business.continue': {
     category: 'analytics',
     description: 'Business onboarding: org type confirmed in R006.C001.',

@@ -2,8 +2,8 @@
 
 // ProWelcomeContainer — wiring de /onboarding/pro (R005.C001, rama coach/pro
 // elegida en el Paso 2 del registro). Lee el nombre del register store para el
-// saludo. R005.C002+ (datos profesionales, KYC, Stripe...) aún no existen:
-// "Empezar configuración" aterriza en home como placeholder hasta construirlos.
+// saludo. "Empezar configuración" entra al wizard coach (R005.C002 datos
+// profesionales); "Saltar y explorar primero" va a home.
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useState } from 'react';
@@ -22,9 +22,7 @@ export function ProWelcomeContainer() {
 
   function handleStart() {
     setSubmitting(true);
-    // TODO(R005.C002): cuando exista el paso "Datos profesionales", navegar ahí.
-    router.push(ROUTES.app.home());
-    router.refresh();
+    router.push(ROUTES.onboarding.pro.details());
   }
 
   function handleSkip() {
