@@ -28,8 +28,12 @@ export const REAL_APP_MODULES: readonly string[] = RAW.split(',')
 // paths relativos de los contracts.
 //
 // Fuente de verdad de qué es real: backend/src/Apps/AppApi/Endpoints + CLAUDE.md §4.
+// Fragmentos verificados 1:1 contra los endpoints del backend (AppApi/Endpoints).
+// SOLO endpoints con implementación real; los del mismo módulo SIN backend real
+// (p.ej. onboarding/skip-step, onboarding/integrations/*, SSO/magic-link/2FA de
+// auth) NO se listan y siguen mockeados.
 const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
-  // IdentityAccess — implementado y real en backend.
+  // IdentityAccess — backend/src/Apps/AppApi/Endpoints/IdentityAccess/AuthEndpoints.cs
   auth: [
     'auth/login',
     'auth/register',
@@ -43,17 +47,39 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'auth/resend-verification',
     'auth/sessions',
   ],
-  // Próximos módulos ya implementados en backend (activar añadiéndolos a
-  // NEXT_PUBLIC_REAL_APP_MODULES; confirmar el path exacto contra su contract
-  // antes de fiarse):
-  // 'user-profile':   ['users/me'],
-  // 'onboarding':     ['onboarding/'],
-  // 'user-contracts': ['user-contracts/'],
+  // UserProfile/Onboarding — OnboardingEndpoints.cs (grupo /onboarding).
+  // skip-step e integrations/oauth-start NO existen real → quedan mock.
+  onboarding: [
+    'onboarding/progress',
+    'onboarding/step/',
+    'onboarding/skip',
+    'onboarding/complete',
+    'onboarding/sport-questionnaire',
+  ],
+  // UserProfile — UserProfileEndpoints.cs (grupo /users/me y subrutas).
+  'user-profile': ['users/me'],
+  // UserContracts — UserContractsEndpoints.cs + VisibilityEndpoints.cs.
+  'user-contracts': ['user-contracts', 'visibility'],
 };
 
 /** ¿El módulo `key` (p.ej. 'auth') está configurado como real? */
 export function isRealAppModule(key: string): boolean {
   return REAL_APP_MODULES.includes(key);
+}
+
+/**
+ * ¿`fragment` aparece en `path` respetando límite de segmento? Evita que un
+ * fragmento corto capture rutas hermanas (p.ej. `onboarding/skip` NO debe casar
+ * `onboarding/skip-step`). Un fragmento que termina en `/` ya es un límite y se
+ * compara con `includes`. Si no, exige que tras el fragmento venga fin de
+ * cadena, `/` o `?` (un separador real de path/segmento).
+ */
+function pathHasFragment(path: string, fragment: string): boolean {
+  if (fragment.endsWith('/')) return path.includes(fragment);
+  const idx = path.indexOf(fragment);
+  if (idx === -1) return false;
+  const after = path.charAt(idx + fragment.length); // '' si es fin de cadena
+  return after === '' || after === '/' || after === '?';
 }
 
 /**
@@ -64,7 +90,7 @@ export function isRealAppModule(key: string): boolean {
 export function isRealAppApiPath(path: string): boolean {
   for (const mod of REAL_APP_MODULES) {
     const frags = MODULE_REAL_PATHS[mod];
-    if (frags?.some((f) => path.includes(f))) return true;
+    if (frags?.some((f) => pathHasFragment(path, f))) return true;
   }
   return false;
 }
