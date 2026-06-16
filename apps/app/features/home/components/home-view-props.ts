@@ -5,6 +5,19 @@
 
 import type { HomeDashboardResponse } from '../api/contracts';
 
+// Re-export de los tipos de widget para que `home-view.tsx` (capa visual) NO
+// importe de api/ (guard B8). El view consume estos tipos vía este contrato.
+export type {
+  HomeAchievement,
+  HomeDevice,
+  HomeFeedPost,
+  HomeMessage,
+  HomeObjective,
+  HomeStat,
+  HomeTrainingLoad,
+  HomeWeek,
+} from '../api/contracts';
+
 export interface HomeViewProps {
   /** Datos del dashboard (userName + stats + widgets). undefined mientras carga. */
   dashboard?: HomeDashboardResponse;
