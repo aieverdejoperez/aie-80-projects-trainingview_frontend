@@ -53,14 +53,36 @@ Ejecuta y NO entregues hasta que pasen:
    npm run tokens:audit           # cero hex/clases estáticas
    npm run boundaries:audit       # primitivas + sin imports a api/
 
-## 6. FLUJO GIT
-Trabaja en una rama `design/*` o `view/*` y abre PR. NO pushees a `beta` directo
-(saltarías el guard que te protege). El PR debe quedar verde en `view-scope-guard`.
+## 6. FLUJO GIT — trabajas en `beta` (no en rama propia)
+Todo tu trabajo va a **`beta`** directamente, como el resto del equipo. **Ya NO se usa
+la rama `laurent` ni ramas `design/*`/`view/*`.**
 
-🔒 **Bloqueo LOCAL (design-lock):** en ramas `design/*|view/*|laurent` —o si creas el
-toggle `touch .design-lock` en la raíz— el hook `pre-commit` ABORTA cualquier commit que
-toque algo fuera de la capa de views (`*-view.tsx`/`-view-props.ts`/test/`.md`). Si te
-bloquea, es que estás saliéndote del carril: quita esos ficheros del commit y déjalos
-anotados para Carles. No uses `--no-verify`.
+🔒 **OBLIGATORIO — arma el DESIGN LOCK lo PRIMERO de cada sesión, antes de tocar nada:**
+```bash
+touch .design-lock        # en la raíz de frontend/ (es un toggle LOCAL, no se versiona)
+```
+Con el toggle activo, **dos capas** te restringen a la capa de views (edición Y commit):
+
+1. **Hook de Claude (PreToolUse)** — bloquea *editar* cualquier fichero que no sea
+   `*-view.tsx` / `*-view-props.ts` / `*-view.test.tsx` / `*.md`, antes de que ocurra.
+   Instálalo UNA vez en tus settings de Claude (`~/.claude/settings.json` o el
+   `settings.local.json` del proyecto):
+   ```json
+   "hooks": { "PreToolUse": [ { "matcher": "Write|Edit|MultiEdit",
+     "hooks": [ { "type": "command",
+       "command": "node \"$CLAUDE_PROJECT_DIR/apps/app/scripts/laurent-view-only-hook.mjs\"" } ] } ] }
+   ```
+2. **pre-commit (`.design-lock`)** — ABORTA el commit si hay staged algo fuera de la
+   capa de views. Es el backstop por si el hook de Claude no estuviera puesto.
+
+🚫 **NUNCA** uses `--no-verify` ni borres `.design-lock` para "colar" un cambio. Si
+necesitas algo fuera de la view (copy, contrato, mock, ruta, token, props), **no lo
+hagas**: déjalo `// TODO(carles): ...` en la view y avísale (regla de oro §4).
+
+> ⚠️ En `beta` el push es libre: **no hay PR ni `view-scope-guard` de CI que te frene**
+> como antes en la rama `laurent`. El `.design-lock` (sus dos capas) ES tu única
+> protección — trabajar sin armarlo es salirte del contrato.
+
+Antes de pushear a `beta`, todo en verde (§5).
 
 Mentalidad: eres presentación pura. Si dudas, NO inventes — pregunta.
