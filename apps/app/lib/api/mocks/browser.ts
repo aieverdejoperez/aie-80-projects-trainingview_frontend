@@ -18,9 +18,10 @@ import { sikuHandlers } from '@/features/siku/api/mocks';
 import { socialTrainingHandlers } from '@/features/social-training/mocks';
 import { trainLinkHandlers } from '@/features/train-link/mocks';
 import { userProfileHandlers } from '@/features/user-profile/api/mocks';
+import { isRealAppApiPath } from '@/shared/auth/real-app-modules';
 import { type SetupWorker, setupWorker } from 'msw/browser';
 
-const APP_HANDLERS = [
+const ALL_APP_HANDLERS = [
   ...authHandlers,
   ...onboardingHandlers,
   ...accountHandlers,
@@ -37,6 +38,15 @@ const APP_HANDLERS = [
   ...marketplaceHandlers,
   ...homeHandlers,
 ];
+
+// Mock SELECTIVO: descarta los handlers de endpoints marcados como REALES en
+// `NEXT_PUBLIC_REAL_APP_MODULES`. Sin handler, MSW deja pasar la petición al
+// backend real (worker arranca con `onUnhandledRequest: 'bypass'`). Lo NO
+// implementado sigue mockeado. Lista vacía = todo mock (default, dev offline).
+const APP_HANDLERS = ALL_APP_HANDLERS.filter((handler) => {
+  const path = handler.info?.path;
+  return !(typeof path === 'string' && isRealAppApiPath(path));
+});
 
 let workerInstance: SetupWorker | null = null;
 
