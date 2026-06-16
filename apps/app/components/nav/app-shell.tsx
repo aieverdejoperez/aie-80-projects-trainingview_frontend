@@ -81,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         onOpenAvMenu={setAvAnchor}
       />
 
-      <main id="main" className="min-w-0 flex-1 overflow-y-auto">
+      <main id="main" className="min-w-0 flex-1 overflow-y-auto bg-[color:var(--color-surface)]">
         <div className="px-4 py-5 lg:px-6">{children}</div>
       </main>
 
