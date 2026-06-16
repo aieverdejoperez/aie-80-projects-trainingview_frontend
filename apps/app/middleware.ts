@@ -33,7 +33,10 @@ const isProtectedPath = (p: string) =>
   PROTECTED_PATHS.some((r) => p === r || p.startsWith(`${r}/`));
 const isAuthPath = (p: string) => AUTH_PATHS.some((r) => p === r || p.startsWith(`${r}/`));
 
-const AUTH_COOKIE = 'tv_mock_auth';
+// Marca de sesión que gobierna el routing (no la autorización — esa va en cada
+// llamada API con el Bearer token). Antes `tv_mock_auth` (gate de la época
+// mock); renombrada al conectar el login real.
+const AUTH_COOKIE = 'tv_session';
 // 301 alias: PRD §21 usa `/help` mientras el producto usa `/support` (slug EN,
 // routing-002). Resolución: `/support` canónica, `/help/*` redirect 301.
 // NOTA: no se mantiene un mapa de aliases ES→EN legacy porque las URLs en
@@ -60,7 +63,14 @@ function applyAlias(path: string): string {
 const COOKIE_BASE = {
   path: '/',
   sameSite: 'lax' as const,
-  httpOnly: true,
+  // httpOnly:false A PROPÓSITO. `tv_session` es solo una PISTA DE ROUTING que el
+  // login del cliente debe poder activar (`setSessionFlag` vía document.cookie);
+  // con httpOnly:true el navegador ignora esa escritura y el login real no podía
+  // entrar (rebote /home → /auth/login). La autorización real NO depende de esta
+  // cookie: va en el Bearer token (en memoria) + validación del backend en cada
+  // llamada API. Un XSS que la flipee no obtiene token ni datos. Revierte el
+  // hardening de TV-543 para este gate por incompatibilidad con el login cliente.
+  httpOnly: false,
   secure: process.env.NODE_ENV === 'production',
 };
 

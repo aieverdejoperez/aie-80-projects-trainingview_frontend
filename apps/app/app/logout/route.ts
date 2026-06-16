@@ -19,11 +19,15 @@ export function GET(request: Request) {
   const url = new URL('/', origin);
   url.searchParams.set('logout', '1');
   const response = NextResponse.redirect(url);
-  // SECURITY (TV-543/C3): httpOnly + secure. Audit 2026-05-21.
-  response.cookies.set('tv_mock_auth', 'false', {
+  // `tv_session` es una PISTA DE ROUTING, no un boundary de seguridad: se setea
+  // httpOnly:false para que el login del cliente (`setSessionFlag`) pueda
+  // activarla y desactivarla. La autorización real va en el Bearer token + el
+  // backend. (Revierte el httpOnly de TV-543/C3 para este gate por
+  // incompatibilidad con el login cliente; ver comentario en middleware.ts.)
+  response.cookies.set('tv_session', 'false', {
     path: '/',
     sameSite: 'lax',
-    httpOnly: true,
+    httpOnly: false,
     secure: process.env.NODE_ENV === 'production',
     maxAge: 60 * 60 * 24 * 30,
   });

@@ -17,7 +17,7 @@ import { useEffect, useRef } from 'react';
 import { useTrack } from '@/shared/analytics';
 
 import { AUTH_ME_QUERY_KEY, useMagicVerifyMutation } from '../api/queries';
-import { setAccessToken } from '../store';
+import { setAccessToken, setSessionFlag } from '../store';
 
 import { MagicLinkVerifyView } from './magic-link-verify-view';
 import type { MagicLinkVerifyPhase } from './magic-link-verify-view-props';
@@ -36,6 +36,10 @@ export function MagicLinkVerifyContainer({ token }: MagicLinkVerifyContainerProp
       if (response.access_token) {
         setAccessToken(response.access_token);
       }
+      // Marca de sesión que lee el middleware (`tv_session`). Sin esto el
+      // magic-link verifica pero el guard rebota /home → /auth/login (mismo
+      // agujero que tenía el login del split TV-531).
+      setSessionFlag(true);
       track('auth.magic_link.verify', {});
       await queryClient.invalidateQueries({ queryKey: AUTH_ME_QUERY_KEY });
       router.push(ROUTES.app.home());
