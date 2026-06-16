@@ -5,18 +5,20 @@
     "title": "Buenos días, Martí",
     "dateLabel": "Sábado 18 de abril · Semana 16",
     "streakDays": 23,
-    "streakLabel": "días · 4/6 sesiones esta semana"
+    "streakLabel": "RACHA ACTUAL",
+    "caloriesToday": { "value": "1.240", "unit": "kcal", "label": "Gastadas hoy" }
   },
   "siku": {
     "message": "Hoy mejor un rodaje suave en Z2 — tu fatiga está alta (TSB +18 bajando).",
     "basis": "Sueño 6h 20m · Carga 7d +12% · FC reposo 52",
-    "ctaApply": "Aplicar al plan",
-    "ctaWhy": "Ver por qué"
+    "ctaApply": "Aplicar",
+    "ctaWhy": "Revisar plan"
   },
   "stats": [
     {
       "key": "sessions_week",
       "label": "Sesiones esta semana",
+      "icon": "calendar-check",
       "value": "4/6",
       "delta": "+1",
       "deltaTone": "up",
@@ -26,6 +28,7 @@
     {
       "key": "load_tss",
       "label": "Carga (TSS)",
+      "icon": "zap",
       "value": "420",
       "delta": "+8%",
       "deltaTone": "up",
@@ -35,6 +38,7 @@
     {
       "key": "total_time",
       "label": "Tiempo total",
+      "icon": "perf",
       "value": "8h 32m",
       "delta": "+45min",
       "deltaTone": "up",
@@ -44,6 +48,7 @@
     {
       "key": "streak",
       "label": "Racha actual",
+      "icon": "trophy",
       "value": "23 días",
       "delta": "+1",
       "deltaTone": "up",
@@ -111,17 +116,17 @@
   ],
   "week": {
     "days": [
-      { "label": "L", "num": 13, "today": false, "done": true },
-      { "label": "M", "num": 14, "today": false, "done": true },
+      { "label": "L", "num": 13, "today": false, "done": true, "sportIcon": "session" },
+      { "label": "M", "num": 14, "today": false, "done": true, "sportIcon": "route" },
       { "label": "X", "num": 15, "today": false, "done": true },
-      { "label": "J", "num": 16, "today": false, "done": true },
-      { "label": "V", "num": 17, "today": true, "done": false },
-      { "label": "S", "num": 18, "today": false, "done": false },
+      { "label": "J", "num": 16, "today": false, "done": true, "sportIcon": "perf" },
+      { "label": "V", "num": 17, "today": true, "done": false, "sportIcon": "session" },
+      { "label": "S", "num": 18, "today": false, "done": false, "sportIcon": "route" },
       { "label": "D", "num": 19, "today": false, "done": false }
     ],
     "nextLabel": "PRÓXIMA · HOY 07:00",
     "nextTitle": "Técnica de brazada · 45 min",
-    "volume": [70, 85, 20, 0, 60, 95, 40],
+    "volume": [60, 80, 10, 100, 60, 80, 10],
     "sessions": "4/6",
     "time": "5h 20m",
     "load": "420",
@@ -135,7 +140,8 @@
       "tag": "Coach",
       "preview": "¿Listo para la sesión de hoy? He ajustado tu plan.",
       "time": "2 min",
-      "unread": true
+      "unread": true,
+      "attachment": "Plan semana 4"
     },
     {
       "id": "msg-002",
@@ -144,7 +150,8 @@
       "tag": "Club",
       "preview": "Entreno grupal sábado 9:00.",
       "time": "1 h",
-      "unread": false
+      "unread": false,
+      "attachment": null
     },
     {
       "id": "msg-003",
@@ -153,13 +160,16 @@
       "tag": "Sistema",
       "preview": "Resultados del análisis listos.",
       "time": "Ayer",
-      "unread": false
+      "unread": false,
+      "attachment": "Resultado test"
     }
   ],
+  "objectivesNote": "Quedan 12 días",
+  "objectivesGlobalPct": 78,
   "objectives": [
-    { "id": "obj-vol", "label": "Volumen", "pct": 78, "caption": "78% del plan" },
-    { "id": "obj-const", "label": "Constancia", "pct": 92, "caption": "92% del plan" },
-    { "id": "obj-tss", "label": "TSS acumulado", "pct": 65, "caption": "65% del plan" }
+    { "id": "obj-vol", "label": "Volumen", "pct": 78, "caption": "312 / 400 km" },
+    { "id": "obj-const", "label": "Constancia", "pct": 92, "caption": "23 / 25 sesiones" },
+    { "id": "obj-tss", "label": "TSS acumulado", "pct": 65, "caption": "5.200 / 8.000" }
   ],
   "challenge": {
     "id": "chl-april",
@@ -167,7 +177,7 @@
     "progressLabel": "72 / 100 km",
     "progressPct": 72,
     "statusTag": "EN CURSO",
-    "participants": "+124 participantes"
+    "participants": "+124 participando"
   },
   "achievements": [
     {
@@ -179,7 +189,7 @@
     },
     {
       "id": "ach-002",
-      "icon": "calendar",
+      "icon": "calendar-check",
       "title": "7 días consecutivos",
       "detail": "Racha semanal completada sin saltar sesión",
       "timeAgo": "Hace 4 días"
@@ -196,14 +206,14 @@
     {
       "id": "dev-garmin",
       "icon": "device",
-      "name": "Garmin Forerunner 965",
+      "name": "Garmin 965",
       "detail": "Batería 82% · sync hace 5 min",
       "connected": true
     },
     {
       "id": "dev-h10",
       "icon": "heart",
-      "name": "Banda de pulso H10",
+      "name": "Banda H10",
       "detail": "En uso",
       "connected": true
     },
@@ -212,6 +222,13 @@
       "icon": "link",
       "name": "Strava",
       "detail": "Cuenta vinculada",
+      "connected": true
+    },
+    {
+      "id": "dev-bascula",
+      "icon": "monitor",
+      "name": "Báscula Mi",
+      "detail": "Sync diaria",
       "connected": true
     }
   ],

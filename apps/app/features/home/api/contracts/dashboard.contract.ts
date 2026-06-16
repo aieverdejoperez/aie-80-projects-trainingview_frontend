@@ -15,6 +15,8 @@ export const HomeStatSchema = z
   .object({
     key: z.string().min(1),
     label: z.string().min(1),
+    /** Icono de la card (Figma R005: icono arriba-izq de cada StatCard). */
+    icon: z.string().optional(),
     /** Valor ya formateado para mostrar (p.ej. "42.8 km", "5h 32'", "92%"). */
     value: z.string().min(1),
     /** Texto de variación opcional (p.ej. "↑ +12% vs. la anterior"). */
@@ -106,6 +108,12 @@ export const HomeGreetingSchema = z
     /** Racha actual en días (para la cápsula de la cabecera). */
     streakDays: z.number().int().min(0),
     streakLabel: z.string().min(1),
+    /** Calorías gastadas hoy (widget central de la cabecera, Figma 11710:2844). */
+    caloriesToday: z
+      .object({ value: z.string(), unit: z.string(), label: z.string() })
+      .strict()
+      .nullable()
+      .optional(),
   })
   .strict();
 export type HomeGreeting = z.infer<typeof HomeGreetingSchema>;
@@ -180,6 +188,8 @@ export const HomeWeekSchema = z
           num: z.number().int(),
           today: z.boolean(),
           done: z.boolean(),
+          /** Icono de deporte del día (Figma muestra el deporte sobre el número). */
+          sportIcon: z.string().optional(),
         })
         .strict(),
     ),
@@ -205,17 +215,21 @@ export const HomeMessageSchema = z
     preview: z.string(),
     time: z.string(),
     unread: z.boolean(),
+    /** Adjunto opcional ("Plan semana 4", "Resultado test"). */
+    attachment: z.string().nullable().optional(),
   })
   .strict();
 export type HomeMessage = z.infer<typeof HomeMessageSchema>;
 
-/** Objetivo del mes (anillo de progreso). */
+/** Objetivo del mes (barra de progreso). */
 export const HomeObjectiveSchema = z
   .object({
     id: z.string().min(1),
     label: z.string().min(1),
     pct: z.number().int().min(0).max(100),
     caption: z.string(),
+    /** Detalle de avance ("312 / 400 km"). */
+    detail: z.string().optional(),
   })
   .strict();
 export type HomeObjective = z.infer<typeof HomeObjectiveSchema>;
@@ -258,6 +272,9 @@ export const HomeDashboardResponseSchema = z
     week: HomeWeekSchema.nullable(),
     messages: z.array(HomeMessageSchema),
     objectives: z.array(HomeObjectiveSchema),
+    /** Subcabecera de objetivos ("Quedan 12 días" · "78% global"). */
+    objectivesNote: z.string().optional(),
+    objectivesGlobalPct: z.number().int().min(0).max(100).optional(),
     challenge: HomeChallengeSchema.nullable(),
     achievements: z.array(HomeAchievementSchema),
     devices: z.array(HomeDeviceSchema),

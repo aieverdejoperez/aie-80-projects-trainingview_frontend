@@ -123,6 +123,27 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
             </Text>
           </div>
         </div>
+        {/* Calorías gastadas hoy (Figma 11710:2844) */}
+        {greeting.caloriesToday && (
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
+              <Icon name="zap" size={16} />
+            </span>
+            <div className="flex flex-col leading-tight">
+              <span className="flex items-baseline gap-1">
+                <Text as="span" size="xl" weight="bold" tone="strong" family="display">
+                  {greeting.caloriesToday.value}
+                </Text>
+                <Text as="span" size="xs" tone="muted">
+                  {greeting.caloriesToday.unit}
+                </Text>
+              </span>
+              <Text as="span" size="xs" tone="faint">
+                {greeting.caloriesToday.label}
+              </Text>
+            </div>
+          </div>
+        )}
         <div className="flex items-center gap-3 rounded-[var(--radius-lg)] bg-[color:var(--color-surface-muted)] px-4 py-2.5">
           <div className="flex items-end gap-0.5" aria-hidden="true">
             {[40, 65, 50, 80, 60, 90, 70].map((h, i) => (
@@ -209,7 +230,13 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
         <div className="flex flex-col gap-5">
           {dashboard.week && <WeekCard week={dashboard.week} />}
           {dashboard.messages.length > 0 && <MessagesCard messages={dashboard.messages} />}
-          {dashboard.objectives.length > 0 && <ObjectivesCard objectives={dashboard.objectives} />}
+          {dashboard.objectives.length > 0 && (
+            <ObjectivesCard
+              objectives={dashboard.objectives}
+              note={dashboard.objectivesNote}
+              globalPct={dashboard.objectivesGlobalPct}
+            />
+          )}
           {dashboard.challenge && <ChallengeCard challenge={dashboard.challenge} />}
           {dashboard.achievements.length > 0 && (
             <AchievementsCard achievements={dashboard.achievements} />
@@ -280,17 +307,11 @@ function KpiCard({ stat }: { stat: HomeStat }) {
   const down = stat.deltaTone === 'down';
   return (
     <Card padding="md" radius="xl" className="gap-2">
+      {/* Fila superior: icono (caja) + pill de variación (Figma 11710:2894) */}
       <div className="flex items-start justify-between gap-2">
-        <Text
-          as="span"
-          size="xs"
-          weight="semibold"
-          tone="faint"
-          family="mono"
-          className="uppercase tracking-widest"
-        >
-          {stat.label}
-        </Text>
+        <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
+          <Icon name={stat.icon ?? 'zap'} size={18} />
+        </span>
         {stat.delta && (
           <Pill
             variant="solid"
@@ -307,6 +328,16 @@ function KpiCard({ stat }: { stat: HomeStat }) {
           </Pill>
         )}
       </div>
+      <Text
+        as="span"
+        size="xs"
+        weight="semibold"
+        tone="faint"
+        family="mono"
+        className="uppercase tracking-widest"
+      >
+        {stat.label}
+      </Text>
       <Text
         as="span"
         size="3xl"
@@ -577,37 +608,36 @@ function DevicesCard({ devices }: { devices: HomeDevice[] }) {
       actionHref={ROUTES.app.settings.integrations()}
       widget="devices"
     >
-      <ul className="flex flex-col gap-2">
+      {/* Figma: chips horizontales (icono + nombre + punto de estado) + Añadir. */}
+      <div className="flex flex-wrap items-center gap-2">
         {devices.map((d) => (
-          <li
+          <span
             key={d.id}
-            className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] p-3"
+            title={d.detail}
+            className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1.5 pl-2.5 pr-3"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-              <Icon name={d.icon} size={16} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <Text as="div" size="sm" weight="semibold" tone="strong">
-                {d.name}
-              </Text>
-              <Text as="div" size="xs" tone="faint" family="mono">
-                {d.detail}
-              </Text>
-            </div>
-            {d.connected && (
-              <Text
-                as="span"
-                size="xs"
-                weight="semibold"
-                tone="muted"
-                className="inline-flex items-center gap-1.5"
-              >
-                <span className="h-2 w-2 rounded-full bg-[color:var(--color-primary)]" /> Conectado
-              </Text>
-            )}
-          </li>
+            <Icon name={d.icon} size={15} className="text-[color:var(--color-text-strong)]" />
+            <Text as="span" size="xs" weight="semibold" tone="strong">
+              {d.name}
+            </Text>
+            <span
+              className={cn(
+                'h-1.5 w-1.5 rounded-full',
+                d.connected
+                  ? 'bg-[color:var(--color-primary)]'
+                  : 'bg-[color:var(--color-text-faint)]',
+              )}
+              aria-hidden="true"
+            />
+          </span>
         ))}
-      </ul>
+        <Link
+          href={ROUTES.app.settings.integrations()}
+          className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-dashed border-[color:var(--color-border)] py-1.5 pl-2.5 pr-3 text-xs font-semibold text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-text-strong)]"
+        >
+          <Icon name="plus" size={13} /> Añadir
+        </Link>
+      </div>
     </Panel>
   );
 }
@@ -625,6 +655,15 @@ function WeekCard({ week }: { week: HomeWeek }) {
       <div className="flex justify-between gap-1">
         {week.days.map((d) => (
           <div key={d.num} className="flex flex-1 flex-col items-center gap-1">
+            <span className="flex h-4 items-center justify-center" aria-hidden="true">
+              {d.sportIcon && (
+                <Icon
+                  name={d.sportIcon}
+                  size={14}
+                  className="text-[color:var(--color-text-muted)]"
+                />
+              )}
+            </span>
             <Text
               as="span"
               size="xs"
@@ -707,12 +746,32 @@ function WeekCard({ week }: { week: HomeWeek }) {
 function MessagesCard({ messages }: { messages: HomeMessage[] }) {
   return (
     <Panel title="Mensajes" action="Ver todos" actionHref={ROUTES.app.messages()} widget="messages">
+      <div className="mb-3 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {['Todos', 'Coach', 'Clubs', 'Sistema'].map((f, i) => (
+          <Button
+            key={f}
+            variant="ghost"
+            size="sm"
+            eventId="home.tab.select"
+            eventProps={{ tab: f.toLowerCase() }}
+            aria-current={i === 0 ? 'page' : undefined}
+            className={cn(
+              'h-7 normal-case tracking-normal',
+              i === 0
+                ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
+            )}
+          >
+            {f}
+          </Button>
+        ))}
+      </div>
       <ul className="flex flex-col gap-2">
         {messages.map((m) => (
           <li
             key={m.id}
             className={cn(
-              'flex items-center gap-3 rounded-[var(--radius-lg)] p-2.5 transition',
+              'flex items-start gap-3 rounded-[var(--radius-lg)] p-2.5 transition',
               m.unread
                 ? 'bg-[color:var(--color-accent-soft)]'
                 : 'hover:bg-[color:var(--color-surface-muted)]',
@@ -733,6 +792,12 @@ function MessagesCard({ messages }: { messages: HomeMessage[] }) {
               <Text size="xs" tone="muted" truncate>
                 {m.preview}
               </Text>
+              {m.attachment && (
+                <span className="mt-1 inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-3xs font-medium text-[color:var(--color-text-muted)]">
+                  <Icon name="report" size={10} />
+                  {m.attachment}
+                </span>
+              )}
             </div>
             <Text as="span" size="xs" tone="faint" family="mono" className="shrink-0 text-3xs">
               {m.time}
@@ -760,22 +825,61 @@ function MessagesCard({ messages }: { messages: HomeMessage[] }) {
 
 // ─── Objetivos ──────────────────────────────────────────────────────────────
 
-function ObjectivesCard({ objectives }: { objectives: HomeObjective[] }) {
+function ObjectivesCard({
+  objectives,
+  note,
+  globalPct,
+}: {
+  objectives: HomeObjective[];
+  note?: string;
+  globalPct?: number;
+}) {
   return (
     <Panel title="Objetivos de abril" action="Editar" widget="objectives">
-      <div className="grid grid-cols-3 gap-2">
-        {objectives.map((o) => (
-          <div key={o.id} className="flex flex-col items-center gap-2 text-center">
-            <Ring pct={o.pct} />
-            <Text as="span" size="xs" weight="semibold" tone="strong">
-              {o.label}
+      {(note || typeof globalPct === 'number') && (
+        <div className="mb-4 flex items-center justify-between">
+          {note && (
+            <Text as="span" size="xs" tone="muted">
+              {note}
             </Text>
-            <Text as="span" size="xs" tone="muted" className="text-3xs">
+          )}
+          {typeof globalPct === 'number' && (
+            <Text
+              as="span"
+              size="xs"
+              weight="semibold"
+              tone="strong"
+              className="inline-flex items-center gap-1.5"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary)]" />
+              {globalPct}% global
+            </Text>
+          )}
+        </div>
+      )}
+      <ul className="flex flex-col gap-4">
+        {objectives.map((o) => (
+          <li key={o.id} className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <Text as="span" size="sm" weight="semibold" tone="strong">
+                {o.label}
+              </Text>
+              <Text as="span" size="sm" weight="bold" tone="strong">
+                {o.pct}%
+              </Text>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
+              <div
+                className="h-full rounded-full bg-[color:var(--color-primary)]"
+                style={{ width: `${o.pct}%` }}
+              />
+            </div>
+            <Text as="span" size="xs" tone="muted">
               {o.caption}
             </Text>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </Panel>
   );
 }
@@ -835,26 +939,21 @@ function AchievementsCard({ achievements }: { achievements: HomeAchievement[] })
       actionHref={ROUTES.app.socialTraining.gamification()}
       widget="achievements"
     >
-      <ul className="flex flex-col gap-3">
+      {/* Figma: fila compacta de badges (icono) + contador "+N". */}
+      <div className="flex items-center gap-2.5">
         {achievements.map((a) => (
-          <li key={a.id} className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
-              <Icon name={a.icon} size={15} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <Text as="div" size="sm" weight="semibold" tone="strong">
-                {a.title}
-              </Text>
-              <Text as="div" size="xs" tone="muted" className="text-2xs">
-                {a.detail}
-              </Text>
-            </div>
-            <Text as="span" size="xs" tone="faint" family="mono" className="shrink-0 text-3xs">
-              {a.timeAgo}
-            </Text>
-          </li>
+          <span
+            key={a.id}
+            title={`${a.title} · ${a.detail}`}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]"
+          >
+            <Icon name={a.icon} size={18} />
+          </span>
         ))}
-      </ul>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-xs font-bold text-[color:var(--color-text-muted)]">
+          +5
+        </span>
+      </div>
     </Panel>
   );
 }
@@ -950,40 +1049,6 @@ function DualLineChart({ ctl, atl }: { ctl: number[]; atl: number[] }) {
         strokeLinecap="round"
       />
     </svg>
-  );
-}
-
-function Ring({ pct }: { pct: number }) {
-  const r = 22;
-  const c = 2 * Math.PI * r;
-  const off = c - (pct / 100) * c;
-  return (
-    <div className="relative h-16 w-16">
-      <svg className="h-full w-full -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
-        <circle
-          cx="28"
-          cy="28"
-          r={r}
-          fill="none"
-          stroke="var(--color-surface-muted)"
-          strokeWidth="6"
-        />
-        <circle
-          cx="28"
-          cy="28"
-          r={r}
-          fill="none"
-          stroke="var(--color-primary)"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={off}
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-[color:var(--color-text-strong)]">
-        {pct}%
-      </span>
-    </div>
   );
 }
 

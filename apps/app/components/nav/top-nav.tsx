@@ -133,28 +133,36 @@ export function TopNav({
         </div>
       </div>
 
-      {/* FILA 2 — sub-navegación contextual */}
+      {/* FILA 2 — sub-navegación contextual (Figma 16884:10673): centrada, icono +
+          etiqueta por item, divisores entre grupos, activo = pill lima-soft + borde lima. */}
       {active?.sub && active.sub.length > 0 && (
         <div
-          className="flex h-12 items-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
+          className="flex h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
           data-component-id="CMP-R007-NAV-SubNav"
         >
           <ul className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {active.sub.map((item) => {
               const isActive = isRouteActive(pathname, item.route);
               return (
-                <li key={item.id}>
+                <li key={item.id} className="flex items-center">
+                  {item.dividerBefore && (
+                    <span
+                      className="mx-2 h-5 w-px shrink-0 bg-[color:var(--color-border)]"
+                      aria-hidden="true"
+                    />
+                  )}
                   <Link
                     href={item.route}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'inline-flex h-8 items-center whitespace-nowrap rounded-[var(--radius-pill)] px-3.5 text-sm font-medium transition',
+                      'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-3.5 text-sm transition',
                       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                       isActive
-                        ? 'border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] font-semibold text-[color:var(--color-text-strong)]'
-                        : 'border border-transparent text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+                        ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                        : 'border-transparent font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
                     )}
                   >
+                    <Icon name={item.icon} size={15} strokeWidth={1.75} />
                     {item.label}
                   </Link>
                 </li>
@@ -187,7 +195,7 @@ function PrimaryItem({
         'group flex flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
         active
-          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-surface)]'
+          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
           : 'border-transparent hover:bg-[color:var(--color-surface-muted)]',
       )}
       data-component-id={`CMP-R007-NAV-Item-${section.id}`}

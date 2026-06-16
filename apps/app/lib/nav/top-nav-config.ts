@@ -25,6 +25,10 @@ export interface TopSubItem {
   id: string;
   label: string;
   route: string;
+  /** Icono del sub-item (Figma muestra icono + etiqueta en cada uno). */
+  icon: IconName;
+  /** Inserta un divisor vertical ANTES de este item (separa grupos). */
+  dividerBefore?: boolean;
 }
 
 export interface TopNavSection {
@@ -59,9 +63,14 @@ export const TOP_NAV: TopNavSection[] = [
     route: ROUTES.app.planning.myTeam(),
     roles: ['entrenador', 'empresa'],
     sub: [
-      { id: 'mi-equipo', label: 'Mi equipo', route: ROUTES.app.planning.myTeam() },
-      { id: 'mis-coaches', label: 'Mis coaches', route: ROUTES.app.planning.myCoaches() },
-      { id: 'network', label: 'Network', route: ROUTES.app.trainLink.network() },
+      { id: 'mi-equipo', label: 'Mi equipo', route: ROUTES.app.planning.myTeam(), icon: 'team' },
+      {
+        id: 'mis-coaches',
+        label: 'Mis coaches',
+        route: ROUTES.app.planning.myCoaches(),
+        icon: 'coach',
+      },
+      { id: 'network', label: 'Network', route: ROUTES.app.trainLink.network(), icon: 'network' },
     ],
   },
   {
@@ -71,11 +80,16 @@ export const TOP_NAV: TopNavSection[] = [
     route: ROUTES.app.feed(),
     roles: ['deportista'],
     sub: [
-      { id: 'feed', label: 'Feed', route: ROUTES.app.feed() },
-      { id: 'grupos', label: 'Grupos', route: ROUTES.app.socialTraining.groups() },
-      { id: 'retos', label: 'Retos', route: ROUTES.app.socialTraining.challenges() },
-      { id: 'rutas', label: 'Rutas', route: ROUTES.app.socialTraining.routes() },
-      { id: 'eventos', label: 'Eventos', route: ROUTES.app.socialTraining.events() },
+      { id: 'feed', label: 'Feed', route: ROUTES.app.feed(), icon: 'users' },
+      { id: 'grupos', label: 'Grupos', route: ROUTES.app.socialTraining.groups(), icon: 'group' },
+      {
+        id: 'retos',
+        label: 'Retos',
+        route: ROUTES.app.socialTraining.challenges(),
+        icon: 'trophy',
+      },
+      { id: 'rutas', label: 'Rutas', route: ROUTES.app.socialTraining.routes(), icon: 'route' },
+      { id: 'eventos', label: 'Eventos', route: ROUTES.app.socialTraining.events(), icon: 'event' },
     ],
   },
   {
@@ -84,16 +98,48 @@ export const TOP_NAV: TopNavSection[] = [
     icon: 'calendar',
     route: ROUTES.app.planning.calendar(),
     roles: ALL_ROLES,
-    // Sub-nav fiel a Figma: Calendario · Temporada · Sesión · Teams · Personal ·
-    // Performance · Biblioteca (1:1 con los 7 hijos de Planning del registro).
+    // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, 3 grupos separados por
+    // divisor — Calendario·Temporada·Sesión │ Teams·Personal │ Performance·Biblioteca.
     sub: [
-      { id: 'calendario', label: 'Calendario', route: ROUTES.app.planning.calendar() },
-      { id: 'temporada', label: 'Temporada', route: ROUTES.app.planning.seasons() },
-      { id: 'sesion', label: 'Sesión', route: ROUTES.app.planning.sessions() },
-      { id: 'teams', label: 'Teams', route: ROUTES.app.planning.myTeam() },
-      { id: 'personal', label: 'Personal', route: ROUTES.app.planning.myCoaches() },
-      { id: 'performance', label: 'Performance', route: ROUTES.app.planning.performance() },
-      { id: 'biblioteca', label: 'Biblioteca', route: ROUTES.app.planning.library() },
+      {
+        id: 'calendario',
+        label: 'Calendario',
+        route: ROUTES.app.planning.calendar(),
+        icon: 'calendar',
+      },
+      {
+        id: 'temporada',
+        label: 'Temporada',
+        route: ROUTES.app.planning.seasons(),
+        icon: 'seasons',
+      },
+      { id: 'sesion', label: 'Sesión', route: ROUTES.app.planning.sessions(), icon: 'session' },
+      {
+        id: 'teams',
+        label: 'Teams',
+        route: ROUTES.app.planning.myTeam(),
+        icon: 'team',
+        dividerBefore: true,
+      },
+      {
+        id: 'personal',
+        label: 'Personal',
+        route: ROUTES.app.planning.myCoaches(),
+        icon: 'profile',
+      },
+      {
+        id: 'performance',
+        label: 'Performance',
+        route: ROUTES.app.planning.performance(),
+        icon: 'perf',
+        dividerBefore: true,
+      },
+      {
+        id: 'biblioteca',
+        label: 'Biblioteca',
+        route: ROUTES.app.planning.library(),
+        icon: 'library',
+      },
     ],
   },
   {
@@ -110,11 +156,36 @@ export const TOP_NAV: TopNavSection[] = [
     route: ROUTES.app.business.dashboard(),
     roles: ['entrenador', 'empresa'],
     sub: [
-      { id: 'neg-dashboard', label: 'Dashboard', route: ROUTES.app.business.dashboard() },
-      { id: 'neg-clientes', label: 'Clientes', route: ROUTES.app.business.clients() },
-      { id: 'neg-servicios', label: 'Servicios', route: ROUTES.app.business.services() },
-      { id: 'neg-facturacion', label: 'Facturación', route: ROUTES.app.business.billing() },
-      { id: 'neg-reportes', label: 'Reportes', route: ROUTES.app.business.reports() },
+      {
+        id: 'neg-dashboard',
+        label: 'Dashboard',
+        route: ROUTES.app.business.dashboard(),
+        icon: 'dashboard',
+      },
+      {
+        id: 'neg-clientes',
+        label: 'Clientes',
+        route: ROUTES.app.business.clients(),
+        icon: 'client',
+      },
+      {
+        id: 'neg-servicios',
+        label: 'Servicios',
+        route: ROUTES.app.business.services(),
+        icon: 'service',
+      },
+      {
+        id: 'neg-facturacion',
+        label: 'Facturación',
+        route: ROUTES.app.business.billing(),
+        icon: 'bill',
+      },
+      {
+        id: 'neg-reportes',
+        label: 'Reportes',
+        route: ROUTES.app.business.reports(),
+        icon: 'report',
+      },
     ],
   },
   {
