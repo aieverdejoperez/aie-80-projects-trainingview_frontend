@@ -1,15 +1,17 @@
 'use client';
 
 // figma-frame: R005.C001
-// home-view.tsx — visual PURO del dashboard de inicio del deportista (Figma 11591:2023).
-// Recibe HomeViewProps; NO importa api/ (guard B8). Los datos llegan resueltos del container.
-// Layout 2 columnas: principal (sesión de hoy · carga · feed · dispositivos) + lateral
-// (esta semana · mensajes · objetivos · reto · logros). Charts inline (SVG/CSS), tokens.
+// home-view.tsx — visual PURO del dashboard del deportista (Figma 11591:2023/2094).
+// Construido con los componentes canónicos del design system (Card · Button · Pill ·
+// Text · Alert · Icon) — nada de markup ad-hoc. NO importa api/ (guard B8). Colores
+// SIEMPRE por token var(--*); el re-export de Figma no cambia colores (DESIGN.md §13-14).
 
 import { Icon } from '@/components/ui/icon';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
+import { Button, Card, Pill, Text } from '@/shared/ui';
+import type { ReactNode } from 'react';
 import type {
   HomeAchievement,
   HomeDevice,
@@ -29,6 +31,14 @@ const DASHBOARD_TABS = [
   { id: 'logros', label: 'Logros', icon: 'trophy' },
 ] as const;
 
+// CTAs de navegación = <Link> estilado (patrón canónico del repo, p.ej. auth-styles).
+// `Button asChild` no sirve aquí: Button siempre emite varios hijos y Radix Slot
+// exige uno solo. Button se reserva para acciones on-click reales (tabs, SIKU…).
+const CTA_BASE =
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-pill)] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]';
+const CTA_PRIMARY = `${CTA_BASE} bg-[color:var(--color-primary)] text-[var(--color-on-primary)] hover:opacity-95`;
+const CTA_SECONDARY = `${CTA_BASE} border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]`;
+
 export function HomeView({ dashboard, loading }: HomeViewProps) {
   if (loading || !dashboard) {
     return (
@@ -46,32 +56,35 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
       data-page-id="PAGE-R005.C001-home-dashboard"
       data-figma-frame="R005.C001"
     >
-      {/* TAB STRIP del dashboard — centrado (Figma 11591:2063) */}
+      {/* TAB STRIP — centrado, pills con icono (Figma 11591:2063) */}
       <div className="relative flex items-center justify-center">
         <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {DASHBOARD_TABS.map((tab, i) => {
             const isActive = i === 0;
             return (
-              <button
+              <Button
                 key={tab.id}
-                type="button"
+                variant="ghost"
+                size="sm"
+                eventId="home.tab.select"
+                eventProps={{ tab: tab.id }}
                 aria-current={isActive ? 'page' : undefined}
+                iconLeft={<Icon name={tab.icon} size={15} strokeWidth={1.75} />}
                 className={cn(
-                  'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] px-3.5 text-sm transition',
+                  'gap-1.5 normal-case tracking-normal',
                   isActive
                     ? 'border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] font-semibold text-[color:var(--color-text-strong)]'
-                    : 'font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+                    : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
                 )}
               >
-                <Icon name={tab.icon} size={15} strokeWidth={1.75} />
                 {tab.label}
-              </button>
+              </Button>
             );
           })}
         </div>
         <Link
           href={ROUTES.app.settings.preferences()}
-          className="absolute right-0 inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3.5 text-xs font-bold uppercase tracking-wide text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-deep)]"
+          className={cn(CTA_PRIMARY, 'absolute right-0 h-8 px-3.5 text-xs')}
         >
           <Icon name="sliders" size={13} />
           Personalizar
@@ -79,7 +92,11 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
       </div>
 
       {/* CABECERA — saludo + racha */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)]">
+      <Card
+        padding="lg"
+        radius="xl"
+        className="flex-row flex-wrap items-center justify-between gap-4"
+      >
         <div className="flex items-center gap-4">
           <span
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[var(--color-on-primary)]"
@@ -91,10 +108,19 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
             {dashboard.initials}
           </span>
           <div className="flex flex-col">
-            <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold leading-tight tracking-tight text-[color:var(--color-text-strong)]">
+            <Text
+              as="h1"
+              size="2xl"
+              weight="bold"
+              tone="strong"
+              family="display"
+              className="leading-tight"
+            >
               {greeting.title}
-            </h1>
-            <p className="text-sm text-[color:var(--color-text-muted)]">{greeting.dateLabel}</p>
+            </Text>
+            <Text size="sm" tone="muted">
+              {greeting.dateLabel}
+            </Text>
           </div>
         </div>
         <div className="flex items-center gap-3 rounded-[var(--radius-lg)] bg-[color:var(--color-surface-muted)] px-4 py-2.5">
@@ -108,15 +134,21 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
             ))}
           </div>
           <div className="flex flex-col leading-tight">
-            <span className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
+            <Text as="span" size="xl" weight="bold" tone="strong" family="display">
               {greeting.streakDays} días
-            </span>
-            <span className="font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
+            </Text>
+            <Text
+              as="span"
+              size="xs"
+              tone="faint"
+              family="mono"
+              className="uppercase tracking-widest"
+            >
               {greeting.streakLabel}
-            </span>
+            </Text>
           </div>
         </div>
-      </header>
+      </Card>
 
       {/* SIKU banner */}
       {siku && (
@@ -125,29 +157,35 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
             <Icon name="bot" size={18} />
           </span>
           <div className="min-w-0 flex-1">
-            <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">
+            <Pill variant="ghost" tone="success" className="px-0 text-[color:var(--color-accent)]">
               SIKU AI
-            </span>
-            <p className="text-sm leading-snug text-[color:var(--color-text)]">{siku.message}</p>
+            </Pill>
+            <Text size="sm" tone="strong" className="leading-snug">
+              {siku.message}
+            </Text>
             {siku.basis && (
-              <p className="mt-0.5 font-mono text-2xs text-[color:var(--color-text-faint)]">
+              <Text size="xs" tone="faint" family="mono" className="mt-0.5">
                 Basado en: {siku.basis}
-              </p>
+              </Text>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="h-9 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-xs font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)]"
+            <Button
+              variant="secondary"
+              size="sm"
+              eventId="home.siku.why"
+              className="bg-[color:var(--color-surface)] normal-case tracking-normal"
             >
               {siku.ctaWhy}
-            </button>
-            <button
-              type="button"
-              className="h-9 rounded-[var(--radius-pill)] bg-[color:var(--color-text-strong)] px-3.5 text-xs font-bold text-[color:var(--color-surface)] transition hover:opacity-90"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              eventId="home.siku.apply"
+              className="bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] normal-case tracking-normal hover:opacity-90"
             >
               {siku.ctaApply}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -161,7 +199,6 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
 
       {/* 2 columnas */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        {/* Principal */}
         <div className="flex flex-col gap-5 lg:col-span-2">
           {dashboard.todaySession && <TodaySessionCard session={dashboard.todaySession} />}
           {dashboard.trainingLoad && <TrainingLoadCard load={dashboard.trainingLoad} />}
@@ -169,7 +206,6 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
           {dashboard.devices.length > 0 && <DevicesCard devices={dashboard.devices} />}
         </div>
 
-        {/* Lateral */}
         <div className="flex flex-col gap-5">
           {dashboard.week && <WeekCard week={dashboard.week} />}
           {dashboard.messages.length > 0 && <MessagesCard messages={dashboard.messages} />}
@@ -184,44 +220,57 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
   );
 }
 
-// ─── Card base ──────────────────────────────────────────────────────────────
+// ─── Card base (Card canónica + cabecera título/acción) ───────────────────
 
 function Panel({
   title,
   action,
+  actionHref,
+  widget,
   children,
   className,
 }: {
   title?: string;
   action?: string;
-  children: React.ReactNode;
+  actionHref?: string;
+  widget?: string;
+  children: ReactNode;
   className?: string;
 }) {
   return (
-    <section
-      className={cn(
-        'rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)]',
-        className,
-      )}
-    >
+    <Card padding="lg" radius="xl" className={className}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && (
-            <h2 className="text-base font-bold text-[color:var(--color-text-strong)]">{title}</h2>
+            <Text as="h2" size="base" weight="bold" tone="strong" family="display">
+              {title}
+            </Text>
           )}
-          {action && (
-            <button
-              type="button"
-              className="inline-flex items-center gap-0.5 text-xs font-semibold text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-text-strong)]"
-            >
-              {action}
-              <Icon name="chevron" size={12} />
-            </button>
-          )}
+          {action &&
+            (actionHref ? (
+              <Link
+                href={actionHref}
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-text-strong)]"
+              >
+                {action}
+                <Icon name="chevron" size={12} />
+              </Link>
+            ) : (
+              <Button
+                variant="link"
+                size="sm"
+                eventId="home.widget.action"
+                eventProps={{ widget: widget ?? title }}
+                className="gap-0.5 text-[color:var(--color-text-muted)] no-underline hover:text-[color:var(--color-text-strong)]"
+                iconRight={<Icon name="chevron" size={12} />}
+              >
+                {action}
+              </Button>
+            ))}
         </div>
       )}
       {children}
-    </section>
+    </Card>
   );
 }
 
@@ -230,28 +279,44 @@ function Panel({
 function KpiCard({ stat }: { stat: HomeStat }) {
   const down = stat.deltaTone === 'down';
   return (
-    <div className="flex flex-col gap-2 rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
+    <Card padding="md" radius="xl" className="gap-2">
       <div className="flex items-start justify-between gap-2">
-        <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+        <Text
+          as="span"
+          size="xs"
+          weight="semibold"
+          tone="faint"
+          family="mono"
+          className="uppercase tracking-widest"
+        >
           {stat.label}
-        </span>
+        </Text>
         {stat.delta && (
-          <span
+          <Pill
+            variant="solid"
+            tone={down ? 'danger' : 'success'}
             className={cn(
-              'inline-flex items-center gap-0.5 rounded-[var(--radius-pill)] px-1.5 py-0.5 text-2xs font-bold',
+              'gap-0.5 px-1.5 py-0.5',
               down
-                ? 'bg-[color:var(--color-danger)]/12 text-[color:var(--color-danger)]'
+                ? ''
                 : 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]',
             )}
           >
             <Icon name="trending" size={10} className={down ? 'rotate-180' : undefined} />
             {stat.delta}
-          </span>
+          </Pill>
         )}
       </div>
-      <span className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none text-[color:var(--color-text-strong)]">
+      <Text
+        as="span"
+        size="3xl"
+        weight="bold"
+        tone="strong"
+        family="display"
+        className="leading-none"
+      >
         {stat.value}
-      </span>
+      </Text>
       {typeof stat.progressPct === 'number' && (
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
           <div
@@ -261,9 +326,11 @@ function KpiCard({ stat }: { stat: HomeStat }) {
         </div>
       )}
       {stat.caption && (
-        <span className="text-2xs text-[color:var(--color-text-muted)]">{stat.caption}</span>
+        <Text as="span" size="xs" tone="muted">
+          {stat.caption}
+        </Text>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -276,10 +343,16 @@ function TodaySessionCard({
 }) {
   if (!session) return null;
   return (
-    <Panel title="Sesión de hoy" action="Ver plan">
+    <Panel
+      title="Sesión de hoy"
+      action="Ver plan"
+      actionHref={ROUTES.app.planning.calendar()}
+      widget="today-session"
+    >
       <div className="mb-3 flex items-center justify-between gap-3">
-        <span
-          className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] px-2.5 py-1 text-2xs font-bold uppercase tracking-wide"
+        <Pill
+          variant="solid"
+          className="gap-1.5"
           style={{
             background: `color-mix(in oklch, ${session.sportColor} 14%, transparent)`,
             color: session.sportColor,
@@ -291,47 +364,56 @@ function TodaySessionCard({
             aria-hidden="true"
           />
           {session.sport}
-        </span>
-        <span className="font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
+        </Pill>
+        <Text as="span" size="xs" tone="faint" family="mono" className="uppercase tracking-widest">
           {session.timeLabel}
-        </span>
+        </Text>
       </div>
 
-      <h3 className="text-lg font-bold text-[color:var(--color-text-strong)]">{session.title}</h3>
-      <p className="mt-0.5 text-xs text-[color:var(--color-text-muted)]">{session.planLabel}</p>
+      <Text as="h3" size="lg" weight="bold" tone="strong">
+        {session.title}
+      </Text>
+      <Text size="xs" tone="muted" className="mt-0.5">
+        {session.planLabel}
+      </Text>
 
       <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
         {session.metrics.map((m) => (
           <div key={m.label} className="flex flex-col">
-            <span className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
+            <Text as="span" size="xl" weight="bold" tone="strong" family="display">
               {m.value}
-            </span>
-            <span className="font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
+            </Text>
+            <Text
+              as="span"
+              size="xs"
+              tone="faint"
+              family="mono"
+              className="uppercase tracking-widest"
+            >
               {m.label}
-            </span>
+            </Text>
           </div>
         ))}
       </div>
 
-      {/* Estructura */}
       <div className="mt-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3.5">
         <BarChart values={session.structure} className="h-16" />
-        <p className="mt-2 text-2xs text-[color:var(--color-text-muted)]">
+        <Text size="xs" tone="muted" className="mt-2">
           {session.structureLabel}
-        </p>
+        </Text>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
         <Link
           href={ROUTES.app.planning.sessions()}
-          className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-5 text-sm font-bold text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-deep)]"
+          className={cn(CTA_PRIMARY, 'h-10 px-5 text-sm')}
         >
           <Icon name="zap" size={15} />
           Iniciar sesión
         </Link>
         <Link
           href={ROUTES.app.planning.calendar()}
-          className="inline-flex h-10 items-center rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 text-sm font-semibold text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface-muted)]"
+          className={cn(CTA_SECONDARY, 'h-10 px-5 text-sm')}
         >
           Ver detalles
         </Link>
@@ -344,15 +426,27 @@ function TodaySessionCard({
 
 function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
   return (
-    <Panel title="Carga de entrenamiento" action={load.rangeLabel}>
+    <Panel title="Carga de entrenamiento" action={load.rangeLabel} widget="training-load">
       <DualLineChart ctl={load.ctl} atl={load.atl} />
-      <div className="mt-4 flex items-center gap-3 font-mono text-2xs text-[color:var(--color-text-muted)]">
-        <span className="inline-flex items-center gap-1.5">
+      <div className="mt-4 flex items-center gap-3">
+        <Text
+          as="span"
+          size="xs"
+          tone="muted"
+          family="mono"
+          className="inline-flex items-center gap-1.5"
+        >
           <span className="h-2 w-2 rounded-full bg-[color:var(--color-primary)]" /> Forma (CTL)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
+        </Text>
+        <Text
+          as="span"
+          size="xs"
+          tone="muted"
+          family="mono"
+          className="inline-flex items-center gap-1.5"
+        >
           <span className="h-2 w-2 rounded-full bg-[color:var(--color-text-faint)]" /> Fatiga (ATL)
-        </span>
+        </Text>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-3 border-t border-[color:var(--color-border-soft)] pt-4">
         <LoadStat value={load.forma} label="Forma (CTL)" />
@@ -367,18 +461,22 @@ function LoadStat({ value, label, tag }: { value: string; label: string; tag?: s
   return (
     <div className="flex flex-col">
       <span className="flex items-center gap-1.5">
-        <span className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
+        <Text as="span" size="xl" weight="bold" tone="strong" family="display">
           {value}
-        </span>
+        </Text>
         {tag && (
-          <span className="rounded-[var(--radius-pill)] bg-[color:var(--color-primary-soft)] px-1.5 py-0.5 text-3xs font-bold uppercase text-[color:var(--color-text-strong)]">
+          <Pill
+            variant="solid"
+            tone="success"
+            className="bg-[color:var(--color-primary-soft)] px-1.5 py-0.5 text-[color:var(--color-text-strong)]"
+          >
             {tag}
-          </span>
+          </Pill>
         )}
       </span>
-      <span className="font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
+      <Text as="span" size="xs" tone="faint" family="mono" className="uppercase tracking-widest">
         {label}
-      </span>
+      </Text>
     </div>
   );
 }
@@ -387,22 +485,30 @@ function LoadStat({ value, label, tag }: { value: string; label: string; tag?: s
 
 function FeedCard({ posts }: { posts: HomeFeedPost[] }) {
   return (
-    <Panel title="Feed de entrenamiento" action="Ver feed completo">
+    <Panel
+      title="Feed de entrenamiento"
+      action="Ver feed completo"
+      actionHref={ROUTES.app.feed()}
+      widget="feed"
+    >
       <div className="mb-3 flex items-center gap-1">
         {['Siguiendo', 'Club', 'Popular'].map((t, i) => (
-          <button
+          <Button
             key={t}
-            type="button"
+            variant="ghost"
+            size="sm"
+            eventId="home.tab.select"
+            eventProps={{ tab: t.toLowerCase() }}
             aria-current={i === 0 ? 'page' : undefined}
             className={cn(
-              'inline-flex h-7 items-center rounded-[var(--radius-pill)] px-3 text-xs transition',
+              'h-7 normal-case tracking-normal',
               i === 0
                 ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                : 'font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
+                : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
             )}
           >
             {t}
-          </button>
+          </Button>
         ))}
       </div>
       <ul className="flex flex-col gap-4">
@@ -416,37 +522,43 @@ function FeedCard({ posts }: { posts: HomeFeedPost[] }) {
                 {post.initials}
               </span>
               <div className="flex flex-col leading-tight">
-                <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+                <Text as="span" size="sm" weight="semibold" tone="strong">
                   {post.author}
-                </span>
-                <span className="font-mono text-2xs text-[color:var(--color-text-faint)]">
+                </Text>
+                <Text as="span" size="xs" tone="faint" family="mono">
                   {post.meta}
-                </span>
+                </Text>
               </div>
             </div>
-            <p className="mt-2.5 text-sm font-semibold text-[color:var(--color-text)]">
+            <Text size="sm" weight="semibold" tone="strong" className="mt-2.5">
               {post.title}
-            </p>
+            </Text>
             <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
               {post.metrics.map((m) => (
                 <div key={m.label} className="flex flex-col">
-                  <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
+                  <Text as="span" size="sm" weight="bold" tone="strong">
                     {m.value}
-                  </span>
-                  <span className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                  </Text>
+                  <Text
+                    as="span"
+                    size="xs"
+                    tone="faint"
+                    family="mono"
+                    className="text-3xs uppercase tracking-widest"
+                  >
                     {m.label}
-                  </span>
+                  </Text>
                 </div>
               ))}
             </div>
             <Sparkline values={post.series} className="mt-3 h-10" />
-            <div className="mt-2.5 flex items-center gap-4 text-xs text-[color:var(--color-text-muted)]">
-              <span className="inline-flex items-center gap-1.5">
+            <div className="mt-2.5 flex items-center gap-4">
+              <Text as="span" size="xs" tone="muted" className="inline-flex items-center gap-1.5">
                 <Icon name="heart" size={13} /> {post.likes}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
+              </Text>
+              <Text as="span" size="xs" tone="muted" className="inline-flex items-center gap-1.5">
                 <Icon name="message" size={13} /> {post.comments}
-              </span>
+              </Text>
             </div>
           </li>
         ))}
@@ -459,7 +571,12 @@ function FeedCard({ posts }: { posts: HomeFeedPost[] }) {
 
 function DevicesCard({ devices }: { devices: HomeDevice[] }) {
   return (
-    <Panel title="Dispositivos" action="Gestionar">
+    <Panel
+      title="Dispositivos"
+      action="Gestionar"
+      actionHref={ROUTES.app.settings.integrations()}
+      widget="devices"
+    >
       <ul className="flex flex-col gap-2">
         {devices.map((d) => (
           <li
@@ -470,27 +587,27 @@ function DevicesCard({ devices }: { devices: HomeDevice[] }) {
               <Icon name={d.icon} size={16} />
             </span>
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+              <Text as="div" size="sm" weight="semibold" tone="strong">
                 {d.name}
-              </div>
-              <div className="font-mono text-2xs text-[color:var(--color-text-faint)]">
+              </Text>
+              <Text as="div" size="xs" tone="faint" family="mono">
                 {d.detail}
-              </div>
+              </Text>
             </div>
             {d.connected && (
-              <span className="inline-flex items-center gap-1.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+              <Text
+                as="span"
+                size="xs"
+                weight="semibold"
+                tone="muted"
+                className="inline-flex items-center gap-1.5"
+              >
                 <span className="h-2 w-2 rounded-full bg-[color:var(--color-primary)]" /> Conectado
-              </span>
+              </Text>
             )}
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-text-strong)]"
-      >
-        <Icon name="plus" size={13} /> Añadir dispositivo
-      </button>
     </Panel>
   );
 }
@@ -499,13 +616,24 @@ function DevicesCard({ devices }: { devices: HomeDevice[] }) {
 
 function WeekCard({ week }: { week: HomeWeek }) {
   return (
-    <Panel title="Esta semana" action="Ver mes">
+    <Panel
+      title="Esta semana"
+      action="Ver mes"
+      actionHref={ROUTES.app.planning.calendar()}
+      widget="week"
+    >
       <div className="flex justify-between gap-1">
         {week.days.map((d) => (
           <div key={d.num} className="flex flex-1 flex-col items-center gap-1">
-            <span className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
+            <Text
+              as="span"
+              size="xs"
+              tone="faint"
+              family="mono"
+              className="text-3xs uppercase tracking-widest"
+            >
               {d.label}
-            </span>
+            </Text>
             <span
               className={cn(
                 'flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition',
@@ -527,19 +655,31 @@ function WeekCard({ week }: { week: HomeWeek }) {
           <Icon name="session" size={16} />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
+          <Text
+            as="div"
+            size="xs"
+            tone="faint"
+            family="mono"
+            className="text-3xs uppercase tracking-widest"
+          >
             {week.nextLabel}
-          </div>
-          <div className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
+          </Text>
+          <Text as="div" size="sm" weight="semibold" tone="strong" truncate>
             {week.nextTitle}
-          </div>
+          </Text>
         </div>
         <Icon name="chevron" size={14} className="text-[color:var(--color-text-faint)]" />
       </div>
 
-      <p className="mb-2 mt-4 font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
+      <Text
+        as="p"
+        size="xs"
+        tone="faint"
+        family="mono"
+        className="mb-2 mt-4 uppercase tracking-widest"
+      >
         Volumen por día
-      </p>
+      </Text>
       <BarChart values={week.volume} className="h-12" />
 
       <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[color:var(--color-border-soft)] pt-3">
@@ -554,9 +694,9 @@ function WeekCard({ week }: { week: HomeWeek }) {
             style={{ width: `${week.planPct}%` }}
           />
         </div>
-        <span className="text-2xs font-semibold text-[color:var(--color-text-muted)]">
+        <Text as="span" size="xs" weight="semibold" tone="muted">
           {week.planPct}% del plan
-        </span>
+        </Text>
       </div>
     </Panel>
   );
@@ -566,7 +706,7 @@ function WeekCard({ week }: { week: HomeWeek }) {
 
 function MessagesCard({ messages }: { messages: HomeMessage[] }) {
   return (
-    <Panel title="Mensajes" action="Ver todos">
+    <Panel title="Mensajes" action="Ver todos" actionHref={ROUTES.app.messages()} widget="messages">
       <ul className="flex flex-col gap-2">
         {messages.map((m) => (
           <li
@@ -583,28 +723,36 @@ function MessagesCard({ messages }: { messages: HomeMessage[] }) {
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
+                <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
                   {m.from}
-                </span>
-                <span className="rounded-[var(--radius-pill)] bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-3xs font-semibold text-[color:var(--color-text-muted)]">
+                </Text>
+                <Pill variant="solid" tone="neutral" className="px-1.5 py-0.5 text-3xs normal-case">
                   {m.tag}
-                </span>
+                </Pill>
               </div>
-              <p className="truncate text-xs text-[color:var(--color-text-muted)]">{m.preview}</p>
+              <Text size="xs" tone="muted" truncate>
+                {m.preview}
+              </Text>
             </div>
-            <span className="shrink-0 font-mono text-3xs text-[color:var(--color-text-faint)]">
+            <Text as="span" size="xs" tone="faint" family="mono" className="shrink-0 text-3xs">
               {m.time}
-            </span>
+            </Text>
           </li>
         ))}
       </ul>
       <div className="mt-3 flex items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] py-1 pl-3.5 pr-1">
-        <span className="flex-1 text-xs text-[color:var(--color-text-faint)]">
+        <Text as="span" size="xs" tone="faint" className="flex-1">
           Escribe un mensaje…
-        </span>
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]">
+        </Text>
+        <Button
+          variant="primary"
+          size="sm"
+          eventId="home.message.send"
+          aria-label="Enviar mensaje"
+          className="h-7 w-7 rounded-full bg-[color:var(--color-text-strong)] px-0 text-[color:var(--color-surface)]"
+        >
           <Icon name="chevron" size={13} />
-        </span>
+        </Button>
       </div>
     </Panel>
   );
@@ -614,15 +762,17 @@ function MessagesCard({ messages }: { messages: HomeMessage[] }) {
 
 function ObjectivesCard({ objectives }: { objectives: HomeObjective[] }) {
   return (
-    <Panel title="Objetivos de abril" action="Editar">
+    <Panel title="Objetivos de abril" action="Editar" widget="objectives">
       <div className="grid grid-cols-3 gap-2">
         {objectives.map((o) => (
           <div key={o.id} className="flex flex-col items-center gap-2 text-center">
             <Ring pct={o.pct} />
-            <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
+            <Text as="span" size="xs" weight="semibold" tone="strong">
               {o.label}
-            </span>
-            <span className="text-3xs text-[color:var(--color-text-muted)]">{o.caption}</span>
+            </Text>
+            <Text as="span" size="xs" tone="muted" className="text-3xs">
+              {o.caption}
+            </Text>
           </div>
         ))}
       </div>
@@ -639,15 +789,20 @@ function ChallengeCard({
 }) {
   if (!challenge) return null;
   return (
-    <Panel title="Reto activo" action="Ver todos">
+    <Panel
+      title="Reto activo"
+      action="Ver todos"
+      actionHref={ROUTES.app.socialTraining.challenges()}
+      widget="challenge"
+    >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+        <Text as="span" size="sm" weight="semibold" tone="strong">
           {challenge.title}
-        </span>
+        </Text>
         {challenge.statusTag && (
-          <span className="rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-2 py-0.5 text-3xs font-bold uppercase text-[var(--color-on-primary)]">
+          <Pill variant="solid" tone="primary">
             {challenge.statusTag}
-          </span>
+          </Pill>
         )}
       </div>
       <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
@@ -656,12 +811,14 @@ function ChallengeCard({
           style={{ width: `${challenge.progressPct}%` }}
         />
       </div>
-      <div className="mt-2 flex items-center justify-between text-2xs">
-        <span className="font-bold text-[color:var(--color-text-strong)]">
+      <div className="mt-2 flex items-center justify-between">
+        <Text as="span" size="xs" weight="bold" tone="strong">
           {challenge.progressLabel}
-        </span>
+        </Text>
         {challenge.participants && (
-          <span className="text-[color:var(--color-text-muted)]">{challenge.participants}</span>
+          <Text as="span" size="xs" tone="muted">
+            {challenge.participants}
+          </Text>
         )}
       </div>
     </Panel>
@@ -672,7 +829,12 @@ function ChallengeCard({
 
 function AchievementsCard({ achievements }: { achievements: HomeAchievement[] }) {
   return (
-    <Panel title="Logros recientes" action="Ver todos">
+    <Panel
+      title="Logros recientes"
+      action="Ver todos"
+      actionHref={ROUTES.app.socialTraining.gamification()}
+      widget="achievements"
+    >
       <ul className="flex flex-col gap-3">
         {achievements.map((a) => (
           <li key={a.id} className="flex items-center gap-3">
@@ -680,14 +842,16 @@ function AchievementsCard({ achievements }: { achievements: HomeAchievement[] })
               <Icon name={a.icon} size={15} />
             </span>
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+              <Text as="div" size="sm" weight="semibold" tone="strong">
                 {a.title}
-              </div>
-              <div className="text-2xs text-[color:var(--color-text-muted)]">{a.detail}</div>
+              </Text>
+              <Text as="div" size="xs" tone="muted" className="text-2xs">
+                {a.detail}
+              </Text>
             </div>
-            <span className="shrink-0 font-mono text-3xs text-[color:var(--color-text-faint)]">
+            <Text as="span" size="xs" tone="faint" family="mono" className="shrink-0 text-3xs">
               {a.timeAgo}
-            </span>
+            </Text>
           </li>
         ))}
       </ul>

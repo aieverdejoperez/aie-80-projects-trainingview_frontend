@@ -217,6 +217,42 @@ export const Events = {
     category: 'analytics',
     description: 'User discarded the password change form.',
   },
+  'settings.security.2fa.configure': {
+    category: 'necessary',
+    description: 'User started 2FA configuration (chose a method).',
+  },
+  'settings.security.2fa.setup.cancel': {
+    category: 'analytics',
+    description: 'User cancelled the 2FA setup step.',
+  },
+  'settings.security.2fa.setup.verify': {
+    category: 'necessary',
+    description: 'User submitted the 6-digit code to enable 2FA.',
+  },
+  'settings.security.2fa.codes.copy': {
+    category: 'analytics',
+    description: 'User copied the 2FA recovery codes.',
+  },
+  'settings.security.2fa.codes.download': {
+    category: 'analytics',
+    description: 'User downloaded the 2FA recovery codes.',
+  },
+  'settings.security.2fa.codes.print': {
+    category: 'analytics',
+    description: 'User printed the 2FA recovery codes.',
+  },
+  'settings.security.2fa.codes.complete': {
+    category: 'necessary',
+    description: 'User confirmed storing recovery codes and completed 2FA setup.',
+  },
+  'settings.security.2fa.regenerate': {
+    category: 'necessary',
+    description: 'User regenerated the 2FA recovery codes.',
+  },
+  'settings.security.2fa.disable': {
+    category: 'necessary',
+    description: 'User disabled 2FA.',
+  },
 
   // ── Planning ────────────────────────────────────────────────────────
   'planning.session.create': {
@@ -387,6 +423,43 @@ export const Events = {
   'settings.subscription.manage': {
     category: 'necessary',
     description: 'User opened subscription management.',
+  },
+
+  // ── Home / dashboard (R005) ─────────────────────────────────────────
+  'home.session.start': {
+    category: 'analytics',
+    description: "Athlete started today's session from the dashboard.",
+  },
+  'home.session.details': {
+    category: 'analytics',
+    description: "Athlete opened today's session details from the dashboard.",
+  },
+  'home.dashboard.customize': {
+    category: 'analytics',
+    description: 'Athlete opened dashboard customization.',
+  },
+  'home.siku.apply': {
+    category: 'analytics',
+    description: 'Athlete applied a SIKU recommendation to the plan.',
+  },
+  'home.siku.why': {
+    category: 'analytics',
+    description: 'Athlete opened the SIKU recommendation rationale.',
+  },
+  'home.tab.select': {
+    category: 'analytics',
+    description: 'Athlete switched the dashboard tab.',
+    props: { tab: ['resumen', 'hoy', 'semana', 'logros'] },
+  },
+  'home.widget.action': {
+    category: 'analytics',
+    description:
+      'Athlete clicked a dashboard widget action (ver todos / ver mes / editar / gestionar).',
+    props: { widget: 'string' },
+  },
+  'home.message.send': {
+    category: 'necessary',
+    description: 'Athlete sent a message from the dashboard messages widget.',
   },
 
   // ── Public profile (R021 /u/[handle]) ───────────────────────────────
