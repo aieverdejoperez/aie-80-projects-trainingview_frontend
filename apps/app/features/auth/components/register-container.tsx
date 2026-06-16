@@ -68,7 +68,8 @@ export function RegisterContainer() {
         initial_intent: initialIntent,
         verification_code: response.verification_code,
       });
-      router.push(ROUTES.auth.signUp.verify());
+      // Flujo: registro (1) → bienvenida/intent (2) → verificación email (3) → dashboard.
+      router.push(ROUTES.auth.signUp.welcome());
     },
   });
 

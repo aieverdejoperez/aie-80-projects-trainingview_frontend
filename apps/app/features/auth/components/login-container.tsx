@@ -15,14 +15,14 @@ import { AUTH_DICTIONARIES, type AuthDict, tInterpolate } from '@/lib/i18n/dicti
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 
 import { useTrack } from '@/shared/analytics';
 
 import { AuthLoginRequestSchema, ssoStartRequest } from '../api/contracts';
 import { AUTH_ME_QUERY_KEY, useLoginMutation } from '../api/queries';
-import { setAccessToken } from '../store';
+import { setAccessToken, setMockAuth } from '../store';
 
 import { LoginView } from './login-view';
 import type { SsoProvider } from './login-view-props';
@@ -53,6 +53,9 @@ interface FieldErrors {
 
 export function LoginContainer() {
   const router = useLocalizedRouter();
+  // Router crudo para el destino `from` del middleware, que YA viene con prefijo
+  // de locale (/es/home); el localizado volvería a prefijar (→ /es/es/home).
+  const rawRouter = useRouter();
   const params = useSearchParams();
   const queryClient = useQueryClient();
   const track = useTrack();
@@ -74,6 +77,12 @@ export function LoginContainer() {
       if (response.access_token) {
         setAccessToken(response.access_token);
       }
+      // Marca la sesión mock (cookie tv_mock_auth=true) — sin esto el middleware
+      // rebota a /login al navegar a una ruta protegida. (Bug: antes solo se
+      // guardaba el access token y nunca se activaba la sesión.)
+      if (!response.requires_2fa) {
+        setMockAuth(true);
+      }
       if (response.requires_2fa) {
         track('auth.login.success', { next: '2fa' });
         router.push(`${ROUTES.auth.login.twoFa()}?challenge=${response.challenge_token ?? ''}`);
@@ -81,7 +90,12 @@ export function LoginContainer() {
       }
       track('auth.login.success', { next: 'home' });
       await queryClient.invalidateQueries({ queryKey: AUTH_ME_QUERY_KEY });
-      router.push(params.get('next') ?? ROUTES.app.home());
+      // El middleware redirige a login con `?from=/<locale>/<ruta>` (ya localizado):
+      // ese destino se navega con el router crudo. Si no hay `from`, al dashboard
+      // con el router localizado (ROUTES.* viene sin locale).
+      const from = params.get('from');
+      if (from) rawRouter.push(from);
+      else router.push(ROUTES.app.home());
     },
     onError: (err) => {
       const code = mapErrorCode(err);

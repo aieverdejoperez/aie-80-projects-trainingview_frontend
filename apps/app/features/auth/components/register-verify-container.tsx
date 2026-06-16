@@ -41,7 +41,9 @@ export function RegisterVerifyContainer() {
     onSuccess: (response) => {
       if (!email) return;
       login(email, response.access_token, response.session_id);
-      router.push(ROUTES.auth.signUp.welcome());
+      // Último paso del registro → entra directo al dashboard.
+      router.push(ROUTES.app.home());
+      router.refresh();
     },
     onError: async (err) => {
       const apiError = await normalizeApiError(err);

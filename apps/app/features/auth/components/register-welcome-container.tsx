@@ -31,20 +31,11 @@ export function RegisterWelcomeContainer() {
   function persistAndContinue(intent: AuthInitialIntent | null) {
     setSubmitting(true);
     if (intent) setInitialIntent(intent);
-    // En backend real: PATCH /users/me { initial_intent }. En mock no hace falta.
-    // Ramificación por enfoque elegido: athlete → R004 (wizard atleta),
-    // pro → R005 (coach), business → R006 (empresa). Saltar (null) → R004,
-    // porque todos nacen athlete (RN-A-000).
-    // CRITICO: navegar PRIMERO y luego limpiar el store (si reseteamos antes, el
-    // useEffect detecta `!email` y dispara router.replace, que termina en /inicio).
-    const destination =
-      intent === 'pro'
-        ? ROUTES.onboarding.pro()
-        : intent === 'business'
-          ? ROUTES.onboarding.business()
-          : ROUTES.onboarding.welcome();
-    router.push(destination);
-    router.refresh();
+    // Flujo: este es el Paso 2 (elegir enfoque). El intent se persiste en el
+    // store y el siguiente paso es la verificación de email (Paso 3). Tras
+    // verificar, el usuario entra al dashboard. En backend real: PATCH
+    // /users/me { initial_intent }; en mock no hace falta.
+    router.push(ROUTES.auth.signUp.verify());
   }
 
   if (!email) return null;
@@ -56,7 +47,7 @@ export function RegisterWelcomeContainer() {
       onSelect={setSelected}
       onContinue={() => persistAndContinue(selected)}
       onSkip={() => persistAndContinue(null)}
-      onBack={() => router.push(ROUTES.auth.signUp.verify())}
+      onBack={() => router.push(ROUTES.auth.signUp())}
     />
   );
 }
