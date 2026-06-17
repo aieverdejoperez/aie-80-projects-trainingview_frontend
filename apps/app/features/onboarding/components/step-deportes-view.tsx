@@ -11,6 +11,7 @@
 // verticales. El panel de sugerencia SIKU (estado C021) queda como banner bajo el grid.
 
 import { Alert } from '@/components/ui/alert';
+import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
@@ -39,6 +40,7 @@ export function StepDeportesView(props: StepDeportesViewProps) {
   } = props;
 
   const t = useDict(ONBOARDING_DICTIONARIES);
+  const tp = useDict(LAURENT_PENDING_DICTIONARIES);
 
   return (
     <WizardShell
@@ -74,7 +76,7 @@ export function StepDeportesView(props: StepDeportesViewProps) {
       <div
         className="grid grid-cols-2 gap-3 lg:grid-cols-4"
         role="group"
-        aria-label="Deportes disponibles"
+        aria-label={tp.sports_available}
       >
         {SPORTS_CATALOG.map((sport) => (
           <SportChip

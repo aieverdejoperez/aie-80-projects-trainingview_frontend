@@ -11,6 +11,7 @@
 // (SelectionCard). Los paneles de competición objetivo (C042) y chat SIKU (C041) van debajo.
 
 import type { SportSlug, TrainingGoal } from '@/features/onboarding/api/contracts';
+import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import {
@@ -75,6 +76,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
   } = props;
 
   const t = useDict(ONBOARDING_DICTIONARIES);
+  const tp = useDict(LAURENT_PENDING_DICTIONARIES);
 
   return (
     <WizardShell
@@ -104,7 +106,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
       <div
         className="grid grid-cols-2 gap-3 lg:grid-cols-4"
         role="group"
-        aria-label="Objetivos"
+        aria-label={tp.goals_title}
         data-component-id="CMP-R004.C040-OBR-GoalGrid"
       >
         {GOAL_ORDER.map((g) => {
@@ -186,7 +188,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
                 type="button"
                 onClick={() => onCommitEvent(null)}
                 className="rounded-[var(--radius-sm)] p-1 text-[color:var(--color-text-muted)] hover:text-[color:var(--color-danger)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-                aria-label="Quitar competición"
+                aria-label={tp.goals_remove}
               >
                 <X size={13} aria-hidden="true" />
               </button>
@@ -249,7 +251,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
         </div>
         {aiResponse && (
           <p className="mt-3 rounded-[var(--radius-md)] border border-[color:var(--color-accent)]/30 bg-[color:var(--color-surface)] px-3 py-2 text-xs leading-normal text-[color:var(--color-text)]">
-            <span className="font-semibold text-[color:var(--color-accent)]">SIKU: </span>
+            <span className="font-semibold text-[color:var(--color-accent)]">{tp.goals_siku}{' '}</span>
             {aiResponse}
           </p>
         )}
@@ -268,6 +270,7 @@ interface EventFormProps {
 }
 
 function EventForm({ initial, sports, sportLabels, labels, onCancel, onSave }: EventFormProps) {
+  const tp = useDict(LAURENT_PENDING_DICTIONARIES);
   const [name, setName] = useState(initial?.name ?? '');
   const [date, setDate] = useState(initial?.date ?? '');
   const [sport, setSport] = useState<SportSlug>(initial?.sport ?? sports[0] ?? 'running');
@@ -283,7 +286,7 @@ function EventForm({ initial, sports, sportLabels, labels, onCancel, onSave }: E
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Maratón Valencia 2026"
+          placeholder={tp.goals_event_placeholder}
           className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-sm focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
         />
       </label>

@@ -7,6 +7,7 @@
 // "Saltar invitación" / "Finalizar onboarding". Visual puro: tokens + primitivas,
 // copy del diccionario i18n (pro.invite). NO api/ (B8).
 
+import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { Alert, Button, Input, Spinner } from '@/shared/ui';
@@ -36,6 +37,7 @@ export function ProInviteView(props: ProInviteViewProps) {
   } = props;
 
   const t = useDict(ONBOARDING_DICTIONARIES).pro.invite;
+  const tp = useDict(LAURENT_PENDING_DICTIONARIES);
 
   return (
     <ProWizardShell
@@ -159,7 +161,7 @@ export function ProInviteView(props: ProInviteViewProps) {
           <div className="flex w-full flex-1 items-center justify-center">
             <div className="flex size-[150px] items-center justify-center rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-faint)]">
               {loadingLink ? (
-                <Spinner size="md" aria-label="Generando" />
+                <Spinner size="md" aria-label={tp.pro_generating} />
               ) : (
                 <QrCode size={120} aria-hidden="true" />
               )}

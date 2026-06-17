@@ -16,6 +16,7 @@ import { ROUTES } from '@/lib/routes/gen';
 // Layout responsive (un solo CSS): mobile stack vertical, lg split-hero 50/50.
 // Hero izquierdo = foto performance "Únete al equipo" (sin cambios).
 
+import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
@@ -132,6 +133,7 @@ export function RegisterView(props: RegisterViewProps) {
   const passwordId = useId();
   const confirmId = useId();
   const [showPassword, setShowPassword] = useState(false);
+  const tp = useDict(LAURENT_PENDING_DICTIONARIES);
 
   const passwordValue = watch('password') ?? '';
   const strength = passwordStrength(passwordValue);
@@ -168,7 +170,7 @@ export function RegisterView(props: RegisterViewProps) {
 
         <Link
           href="/"
-          aria-label="TrainingView, ir a inicio"
+          aria-label={tp.nav_aria_home}
           className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />
@@ -179,9 +181,9 @@ export function RegisterView(props: RegisterViewProps) {
             Performance
           </Pill>
           <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">Únete</span>
+            <span className="block">{tp.register_hero_a}</span>
             <span className="block">al</span>
-            <span className="block text-[color:var(--color-text-strong)]">equipo.</span>
+            <span className="block text-[color:var(--color-text-strong)]">{tp.register_hero_b}</span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
         </div>

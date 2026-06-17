@@ -6,6 +6,7 @@
 // "Continuar configurando" (sin BottomBar). Visual puro: tokens + primitivas,
 // copy del diccionario i18n (pro.verify_processing). NO api/ (B8).
 
+import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
 import { Button, Spinner } from '@/shared/ui';
@@ -30,6 +31,7 @@ const MEANWHILE_ICONS = [CreditCard, LayoutDashboard, UserPlus] as const;
 export function ProVerifyProcessingView(props: ProVerifyProcessingViewProps) {
   const { activeTimelineStep, estimatedHours, onSkip, onContinue } = props;
   const t = useDict(ONBOARDING_DICTIONARIES).pro.verify_processing;
+  const tp = useDict(LAURENT_PENDING_DICTIONARIES);
 
   return (
     <ProWizardShell
@@ -78,7 +80,7 @@ export function ProVerifyProcessingView(props: ProVerifyProcessingViewProps) {
                     {done ? (
                       <Check size={13} strokeWidth={3} />
                     ) : active ? (
-                      <Spinner size="sm" aria-label="En proceso" />
+                      <Spinner size="sm" aria-label={tp.pro_processing} />
                     ) : (
                       i + 1
                     )}

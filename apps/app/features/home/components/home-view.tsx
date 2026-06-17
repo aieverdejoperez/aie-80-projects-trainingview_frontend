@@ -7,7 +7,9 @@
 // SIEMPRE por token var(--*); el re-export de Figma no cambia colores (DESIGN.md §13-14).
 
 import { Icon } from '@/components/ui/icon';
+import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Button, Card, Pill, Text } from '@/shared/ui';
@@ -457,6 +459,7 @@ function TodaySessionCard({
 // ─── Carga de entrenamiento ───────────────────────────────────────────────
 
 function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
+  const t = useDict(HOME_DICTIONARIES);
   return (
     <Panel title="Carga de entrenamiento" action={load.rangeLabel} widget="training-load">
       <DualLineChart ctl={load.ctl} atl={load.atl} />
@@ -481,9 +484,9 @@ function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
         </Text>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-3 border-t border-[color:var(--color-border-soft)] pt-4">
-        <LoadStat value={load.forma} label="Forma (CTL)" />
-        <LoadStat value={load.fatiga} label="Fatiga (ATL)" />
-        <LoadStat value={load.estado} label="Estado (TSB)" tag={load.estadoTag} />
+        <LoadStat value={load.forma} label={t.load_forma} />
+        <LoadStat value={load.fatiga} label={t.load_fatiga} />
+        <LoadStat value={load.estado} label={t.load_estado} tag={load.estadoTag} />
       </div>
     </Panel>
   );
@@ -646,6 +649,7 @@ function DevicesCard({ devices }: { devices: HomeDevice[] }) {
 // ─── Esta semana ──────────────────────────────────────────────────────────
 
 function WeekCard({ week }: { week: HomeWeek }) {
+  const t = useDict(HOME_DICTIONARIES);
   return (
     <Panel
       title="Esta semana"
@@ -723,9 +727,9 @@ function WeekCard({ week }: { week: HomeWeek }) {
       <BarChart values={week.volume} className="h-12" />
 
       <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[color:var(--color-border-soft)] pt-3">
-        <LoadStat value={week.sessions} label="Sesiones" />
-        <LoadStat value={week.time} label="Tiempo" />
-        <LoadStat value={week.load} label="Carga TSS" />
+        <LoadStat value={week.sessions} label={t.week_sessions} />
+        <LoadStat value={week.time} label={t.week_time} />
+        <LoadStat value={week.load} label={t.week_load} />
       </div>
       <div className="mt-3 flex items-center gap-2">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
@@ -745,6 +749,7 @@ function WeekCard({ week }: { week: HomeWeek }) {
 // ─── Mensajes ─────────────────────────────────────────────────────────────
 
 function MessagesCard({ messages }: { messages: HomeMessage[] }) {
+  const t = useDict(HOME_DICTIONARIES);
   return (
     <Panel title="Mensajes" action="Ver todos" actionHref={ROUTES.app.messages()} widget="messages">
       <div className="mb-3 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -814,7 +819,7 @@ function MessagesCard({ messages }: { messages: HomeMessage[] }) {
           variant="primary"
           size="sm"
           eventId="home.message.send"
-          aria-label="Enviar mensaje"
+          aria-label={t.msg_send_aria}
           className="h-7 w-7 rounded-full bg-[color:var(--color-text-strong)] px-0 text-[color:var(--color-surface)]"
         >
           <Icon name="chevron" size={13} />
