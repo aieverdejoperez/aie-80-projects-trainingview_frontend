@@ -56,8 +56,14 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'onboarding/complete',
     'onboarding/sport-questionnaire',
   ],
-  // UserProfile — UserProfileEndpoints.cs (grupo /users/me y subrutas).
-  'user-profile': ['users/me'],
+  // UserProfile — UserProfileEndpoints.cs (grupo /api/v1/users/me). SOLO las
+  // subrutas REALES; NUNCA 'users/me' a secas: se tragaría las subrutas FE-first
+  // de account (privacy/notifications/integrations/subscription/preferences/
+  // profile-extras) que el backend NO implementa → al marcarlas "real" MSW no las
+  // mockea, dan 404 y el panel gira con spinner infinito en beta. Reales hoy:
+  // profile, progress, sports (+ sports/{id}/zones). 'users/me/profile' NO casa
+  // 'users/me/profile-extras' (el límite de segmento lo impide).
+  'user-profile': ['users/me/profile', 'users/me/progress', 'users/me/sports'],
   // UserContracts — UserContractsEndpoints.cs + VisibilityEndpoints.cs.
   'user-contracts': ['user-contracts', 'visibility'],
 };
