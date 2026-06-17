@@ -117,3 +117,5 @@ function parseEnv(): z.infer<typeof envSchema> {
 }
 
 export const env = parseEnv();
+
+// deploy-bust 2026-06-17: forzar rebuild para hornear NEXT_PUBLIC_APP_ENV=staging (mock-first beta)
