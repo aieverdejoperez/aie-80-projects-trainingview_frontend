@@ -28,7 +28,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
 function SettingsTabs({ pathname }: { pathname: string }) {
   return (
     <nav
-      className="sticky top-0 z-10 flex items-center gap-1.5 overflow-x-auto border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 py-2.5 lg:px-6"
+      className="sticky top-0 z-10 flex items-center gap-1.5 overflow-x-auto border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 py-2.5 lg:justify-center lg:px-6"
       data-component-id="CMP-R24-SHELL-Tabs"
       aria-label="Configuración"
     >
