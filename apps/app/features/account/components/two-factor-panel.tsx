@@ -20,15 +20,17 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  useTwoFaDisable,
   useTwoFaEnrollStart,
   useTwoFaEnrollVerify,
   useTwoFaRegenerateRecoveryCodes,
+  useTwoFaStatus,
 } from '../api/queries/use-two-fa';
 
 type Method = 'app' | 'sms';
-type Stage = 'method' | 'setup' | 'codes' | 'enabled';
+type Stage = 'method' | 'setup' | 'codes' | 'enabled' | 'disable';
 
 const METHODS: { id: Method; icon: typeof QrCode; title: string; desc: string }[] = [
   {
@@ -56,9 +58,24 @@ export function TwoFactorPanel() {
   const [confirmed, setConfirmed] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const [disablePassword, setDisablePassword] = useState('');
+  const [disableCode, setDisableCode] = useState('');
+
   const enrollStart = useTwoFaEnrollStart();
   const enrollVerify = useTwoFaEnrollVerify();
   const regenerate = useTwoFaRegenerateRecoveryCodes();
+  const disable = useTwoFaDisable();
+  const status = useTwoFaStatus();
+
+  // Estado inicial honesto: si el backend dice que el 2FA ya está activo, abrir
+  // directamente en "activo" en vez de la selección de método. Solo una vez,
+  // cuando resuelve el estado (no pisar la navegación del usuario por el flujo).
+  const initialisedRef = useRef(false);
+  useEffect(() => {
+    if (initialisedRef.current || !status.isSuccess) return;
+    initialisedRef.current = true;
+    if (status.enabled) setStage('enabled');
+  }, [status.isSuccess, status.enabled]);
 
   async function handleConfigure() {
     if (method !== 'app') return; // SMS aún no tiene backend; solo App Authenticator
@@ -81,6 +98,13 @@ export function TwoFactorPanel() {
     setCodes(r.recovery_codes);
     setConfirmed(false);
     setStage('codes');
+  }
+
+  async function handleDisable() {
+    await disable.mutateAsync({ current_password: disablePassword, totp_code: disableCode });
+    setDisablePassword('');
+    setDisableCode('');
+    setStage('method');
   }
 
   function copyCodes() {
@@ -402,12 +426,101 @@ export function TwoFactorPanel() {
               type="button"
               variant="ghost"
               eventId="settings.security.2fa.disable"
-              onClick={() => setStage('method')}
+              onClick={() => setStage('disable')}
             >
               Desactivar 2FA
             </Button>
           </div>
         </div>
+      )}
+
+      {/* ── DESACTIVAR · requiere contraseña actual + código TOTP ── */}
+      {stage === 'disable' && (
+        <form
+          className="flex flex-col gap-5"
+          data-component-id="CMP-R24.C02-2FA-Disable"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleDisable();
+          }}
+        >
+          <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-danger)] bg-[color-mix(in_oklch,var(--color-danger)_10%,transparent)] px-4 py-3">
+            <ShieldCheck
+              size={18}
+              className="mt-0.5 text-[color:var(--color-danger)]"
+              aria-hidden="true"
+            />
+            <div className="flex flex-col gap-0.5">
+              <Text as="p" size="sm" weight="semibold" tone="danger">
+                Vas a desactivar la verificación en dos pasos
+              </Text>
+              <Text as="p" size="xs" tone="muted" className="leading-normal">
+                Tu cuenta quedará protegida solo por la contraseña. Confírmalo con tu contraseña y
+                un código actual de tu app de autenticación.
+              </Text>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Text as="label" size="sm" weight="medium" tone="strong">
+              Contraseña actual
+            </Text>
+            <Input
+              type="password"
+              autoComplete="current-password"
+              placeholder="••••••••"
+              value={disablePassword}
+              onChange={(e) => setDisablePassword(e.target.value)}
+              className="max-w-[320px]"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Text as="label" size="sm" weight="medium" tone="strong">
+              Código de 6 dígitos
+            </Text>
+            <Input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="000000"
+              value={disableCode}
+              onChange={(e) => setDisableCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="max-w-[200px] tracking-[0.4em]"
+            />
+            {disable.isError && (
+              <Text as="span" role="alert" size="xs" weight="medium" tone="danger">
+                No se pudo desactivar. Revisa la contraseña y el código.
+              </Text>
+            )}
+          </div>
+
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              eventId="settings.security.2fa.disable.cancel"
+              disabled={disable.isPending}
+              onClick={() => {
+                setDisablePassword('');
+                setDisableCode('');
+                setStage('enabled');
+              }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              variant="secondary"
+              eventId="settings.security.2fa.disable.confirm"
+              loading={disable.isPending}
+              disabled={!disablePassword || disableCode.length !== 6 || disable.isPending}
+              className="border-[color:var(--color-danger)] text-[color:var(--color-danger)] hover:bg-[color-mix(in_oklch,var(--color-danger)_8%,transparent)]"
+            >
+              Desactivar 2FA
+            </Button>
+          </div>
+        </form>
       )}
     </SettingsCard>
   );

@@ -279,7 +279,15 @@ export const Events = {
   },
   'settings.security.2fa.disable': {
     category: 'necessary',
-    description: 'User disabled 2FA.',
+    description: 'User opened the 2FA disable confirmation form.',
+  },
+  'settings.security.2fa.disable.cancel': {
+    category: 'analytics',
+    description: 'User cancelled disabling 2FA.',
+  },
+  'settings.security.2fa.disable.confirm': {
+    category: 'necessary',
+    description: 'User confirmed disabling 2FA (password + TOTP).',
   },
 
   // ── Planning ────────────────────────────────────────────────────────
