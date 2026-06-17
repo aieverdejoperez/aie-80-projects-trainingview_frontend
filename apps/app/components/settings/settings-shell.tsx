@@ -13,7 +13,7 @@ import { usePathname } from 'next/navigation';
 export function SettingsShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   return (
-    <div className="-mx-6 -my-8 flex min-h-[calc(100vh-64px)] flex-col gap-0 lg:mx-0 lg:my-0 lg:flex-row">
+    <div className="-mx-4 -my-5 flex min-h-[calc(100vh-64px)] flex-col gap-0 lg:-mx-6 lg:flex-row">
       <SettingsSidebar pathname={pathname} />
       <main
         className="min-w-0 flex-1 px-6 py-8 lg:px-10 lg:py-10"

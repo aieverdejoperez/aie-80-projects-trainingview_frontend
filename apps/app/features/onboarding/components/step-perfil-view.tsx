@@ -88,7 +88,7 @@ export function StepPerfilView(props: StepPerfilViewProps) {
       </header>
 
       <div
-        className="mx-auto w-full max-w-[640px] rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-sm)] sm:p-8"
+        className="w-full rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-sm)] sm:p-8"
         data-component-id="CMP-R004.C010-OBR-FormCard"
       >
         <div className="flex flex-col gap-5">

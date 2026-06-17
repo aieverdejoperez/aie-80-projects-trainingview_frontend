@@ -44,7 +44,7 @@ const CTA_SECONDARY = `${CTA_BASE} border border-[color:var(--color-border)] bg-
 export function HomeView({ dashboard, loading }: HomeViewProps) {
   if (loading || !dashboard) {
     return (
-      <div className="mx-auto w-full max-w-[1280px]">
+      <div className="w-full">
         <HomeSkeleton />
       </div>
     );
@@ -54,7 +54,7 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
 
   return (
     <div
-      className="mx-auto flex w-full max-w-[1280px] flex-col gap-5"
+      className="flex w-full flex-col gap-5"
       data-page-id="PAGE-R005.C001-home-dashboard"
       data-figma-frame="R005.C001"
     >
