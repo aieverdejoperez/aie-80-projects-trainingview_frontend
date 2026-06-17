@@ -18,7 +18,7 @@ export function PricingMonthlyAnnualToggle({
     <div
       role="radiogroup"
       aria-label="Intervalo de facturación"
-      className="flex h-[52px] w-[360px] items-center gap-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-1.5"
+      className="flex h-[52px] w-full max-w-[360px] items-center gap-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-1.5"
       data-component-id="CMP-R001.C002-PricingMonthlyAnnualToggle"
     >
       <button
@@ -26,7 +26,7 @@ export function PricingMonthlyAnnualToggle({
         role="radio"
         aria-checked={interval === 'monthly'}
         onClick={() => onChange('monthly')}
-        className={`flex h-[40px] w-[160px] items-center justify-center rounded-xl text-base font-semibold transition-colors duration-150 ease-out ${
+        className={`flex h-[40px] flex-1 items-center justify-center rounded-xl text-base font-semibold transition-colors duration-150 ease-out ${
           interval === 'monthly'
             ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]'
             : 'text-[var(--color-text)] hover:text-[color:var(--color-text-strong)]'
@@ -39,7 +39,7 @@ export function PricingMonthlyAnnualToggle({
         role="radio"
         aria-checked={interval === 'annual'}
         onClick={() => onChange('annual')}
-        className={`flex h-[40px] w-[180px] items-center justify-center gap-2 rounded-xl text-base font-semibold transition-colors duration-150 ease-out ${
+        className={`flex h-[40px] flex-1 items-center justify-center gap-2 rounded-xl text-base font-semibold transition-colors duration-150 ease-out ${
           interval === 'annual'
             ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]'
             : 'text-[var(--color-text)] hover:text-[color:var(--color-text-strong)]'
@@ -49,7 +49,7 @@ export function PricingMonthlyAnnualToggle({
         <span
           className={`flex h-[18px] items-center rounded-md px-2 text-2xs font-bold ${
             interval === 'annual'
-              ? 'bg-[var(--color-training)] text-white'
+              ? 'bg-[var(--color-training)] text-[color:var(--color-surface)]'
               : 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]'
           }`}
         >

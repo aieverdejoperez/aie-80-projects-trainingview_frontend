@@ -1,6 +1,9 @@
-// Mock session helpers — client-side.
-// Writes cookie consumed by middleware.ts. When real backend lands,
-// replace setMockAuth with a real login mutation + token handler.
+// Session helpers — client-side.
+// Writes the session-marker cookie (`tv_session`) consumido por middleware.ts.
+// El marker SOLO gobierna el routing (deja pasar a rutas protegidas); la
+// autorización real ocurre en cada llamada API con el Bearer token. Antes se
+// llamaba `tv_mock_auth`/`*MockAuth` (era el gate de la época mock); renombrado
+// al conectar el login real para que el nombre no mienta.
 //
 // SECURITY (TV-542/C2): el access token vive SOLO en memoria del módulo (este
 // archivo), NO en sessionStorage ni localStorage. Sobrevive HMR del lado del
@@ -8,7 +11,7 @@
 // callsite debe llamar a `/auth/refresh` (cookie HttpOnly) para obtener uno nuevo.
 // Audit doc 2026-05-21 finding C2.
 
-const AUTH_COOKIE = 'tv_mock_auth';
+const AUTH_COOKIE = 'tv_session';
 const AUTH_SESSION_UPDATED_EVENT = 'tv-auth-session-updated';
 
 // In-memory storage (NO sessionStorage / localStorage para evitar XSS exfiltration).
@@ -59,18 +62,18 @@ function getJwtExpiresAt(token: string): string | null {
   return expiresAt.toISOString();
 }
 
-export function setMockAuth(value: boolean): void {
+export function setSessionFlag(value: boolean): void {
   if (typeof document === 'undefined') return;
   document.cookie = `${AUTH_COOKIE}=${String(value)}; path=/; SameSite=Lax; max-age=${60 * 60 * 24 * 30}`;
 }
 
-export function getMockAuth(): boolean {
+export function getSessionFlag(): boolean {
   if (typeof document === 'undefined') return false;
   const match = document.cookie.match(new RegExp(`(^| )${AUTH_COOKIE}=([^;]+)`));
   return match?.[2] === 'true';
 }
 
-export function clearMockAuth(): void {
+export function clearSessionFlag(): void {
   if (typeof document === 'undefined') return;
   document.cookie = `${AUTH_COOKIE}=false; path=/; SameSite=Lax; max-age=0`;
 }

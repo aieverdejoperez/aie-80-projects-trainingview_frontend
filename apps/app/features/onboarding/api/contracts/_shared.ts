@@ -51,6 +51,20 @@ export const OnboardingStepSchema = z.enum([
 ]);
 export type OnboardingStep = z.infer<typeof OnboardingStepSchema>;
 
+// NOTE(Carles): coach onboarding step contract/mock — R005 (rama pro/coach).
+// Los pasos del wizard coach que persisten payload propio vía el MISMO
+// PUT /onboarding/step/{step} que el atleta. El backend resuelve el {step} y
+// devuelve OnboardingProgressView; el `data` se guarda como `responses` JSONB.
+// Steps no-data del flujo (verify-identity/processing/verified, session-tour,
+// invite) NO persisten aquí — KYC e invitaciones son dominios aparte (kyc.contract
+// / coach-invite.contract). El enum solo lista los pasos con payload de datos.
+export const ProOnboardingStepSchema = z.enum([
+  'datos-profesionales',
+  'especializacion',
+  'servicios',
+]);
+export type ProOnboardingStep = z.infer<typeof ProOnboardingStepSchema>;
+
 // ─── HELPER ─────────────────────────────────────────────────────────
 const ONBOARDING_STEP_ORDER: OnboardingStep[] = [
   'bienvenida',
@@ -166,6 +180,58 @@ export const PreferenciasStepSchema = z
   .strict();
 export type PreferenciasStep = z.infer<typeof PreferenciasStepSchema>;
 
+// ─── COACH STEP PAYLOADS (R005) ────────────────────────────────────────────
+// NOTE(Carles): coach onboarding step contract/mock. Mismos `.strict()` que los
+// pasos atleta; el `data` viaja en PUT /onboarding/step/{step}.
+
+// C002 — Datos profesionales (mandatory). Perfil público del coach.
+export const WorkModalitySchema = z.enum(['remote', 'hybrid', 'in_person']);
+export type WorkModality = z.infer<typeof WorkModalitySchema>;
+
+export const DatosProfesionalesStepSchema = z
+  .object({
+    professional_name: z.string().trim().min(2, 'min_2').max(80, 'max_80'),
+    public_alias: z.string().trim().min(2, 'min_2').max(40, 'max_40'),
+    bio: z.string().trim().max(500).optional().nullable(),
+    languages: z.array(z.string().trim().min(2).max(40)).max(12),
+    years_experience: z.number().int().min(0).max(60).optional().nullable(),
+    base_location: z.string().trim().max(80).optional().nullable(),
+    work_modality: WorkModalitySchema,
+    avatar_url: z.string().url().optional().nullable(),
+  })
+  .strict();
+export type DatosProfesionalesStep = z.infer<typeof DatosProfesionalesStepSchema>;
+
+// C003 — Deportes y especialización (mandatory). Hasta 3 deportes + principal +
+// certificaciones (texto libre; se verifican tras KYC).
+export const EspecializacionStepSchema = z
+  .object({
+    sports: z.array(SportSlugSchema).min(1).max(3),
+    primary_sport: SportSlugSchema,
+    certifications: z.array(z.string().trim().min(2).max(80)).max(20),
+  })
+  .strict();
+export type EspecializacionStep = z.infer<typeof EspecializacionStepSchema>;
+
+// C007 — Servicios y precios (optional). Cada servicio cobra vía Stripe Connect.
+export const CoachServiceSchema = z
+  .object({
+    name: z.string().trim().min(2).max(80),
+    description: z.string().trim().max(160).optional().nullable(),
+    // Precio en céntimos de euro (entero) — evita errores de coma flotante.
+    price_cents: z.number().int().min(0).max(10_000_00),
+    active: z.boolean().default(true),
+  })
+  .strict();
+export const ServiciosStepSchema = z
+  .object({
+    stripe_connected: z.boolean().default(false),
+    services: z.array(CoachServiceSchema).max(20),
+  })
+  .strict();
+export type CoachService = z.infer<typeof CoachServiceSchema>;
+export type ServiciosStep = z.infer<typeof ServiciosStepSchema>;
+
 // ─── RESPONSE: OnboardingProgressView (la VERDAD del backend) ──────────────
 // GET /onboarding/progress · PUT /onboarding/step/{n} · POST /onboarding/skip ·
 // POST /onboarding/complete devuelven TODOS el mismo DTO `OnboardingProgressView`:
@@ -188,11 +254,16 @@ export const OnboardingProgressViewSchema = z
 export type OnboardingProgressView = z.infer<typeof OnboardingProgressViewSchema>;
 
 // Union tagged por step para PUT /onboarding/step/{n}.
+// Incluye los pasos atleta (R004) + los pasos coach con payload (R005), todos
+// servidos por el mismo endpoint. NOTE(Carles): coach onboarding step contract/mock.
 export const OnboardingStepPayloadSchema = z.discriminatedUnion('step', [
   z.object({ step: z.literal('perfil'), data: PerfilStepSchema }),
   z.object({ step: z.literal('deportes'), data: DeportesStepSchema }),
   z.object({ step: z.literal('nivel'), data: NivelStepSchema }),
   z.object({ step: z.literal('objetivos'), data: ObjetivosStepSchema }),
   z.object({ step: z.literal('preferencias'), data: PreferenciasStepSchema }),
+  z.object({ step: z.literal('datos-profesionales'), data: DatosProfesionalesStepSchema }),
+  z.object({ step: z.literal('especializacion'), data: EspecializacionStepSchema }),
+  z.object({ step: z.literal('servicios'), data: ServiciosStepSchema }),
 ]);
 export type OnboardingStepPayload = z.infer<typeof OnboardingStepPayloadSchema>;

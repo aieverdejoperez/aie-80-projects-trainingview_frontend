@@ -1,5 +1,4 @@
 'use client';
-// figma-frame: /auth/sign-up/sso
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
@@ -13,20 +12,76 @@ import { ROUTES } from '@/lib/routes/gen';
 
 import { Link } from '@/lib/i18n/link';
 import { CheckCircle2, Loader2, ShieldAlert, User } from 'lucide-react';
+import type { UseFormReturn } from 'react-hook-form';
 
 import { AccentLine, Alert, BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
 
-import type { AuthSsoProvider } from '../api/contracts';
-import type { RegisterSsoViewProps } from './register-sso-view-props';
+import type { AuthSsoCallbackResponse, AuthSsoProvider } from '../api/contracts';
+import { ProviderGlyph } from './provider-glyph';
 import { SsoAppleRelayView } from './sso-apple-relay-view';
 
-export type {
-  RegisterSsoViewProps,
-  RegisterSsoTexts,
-  RegisterSsoPhase,
-  RegisterSsoFormValues,
-  RegisterSsoFormApi,
-} from './register-sso-view-props';
+type CallbackNeedsCompletion = Extract<AuthSsoCallbackResponse, { status: 'needs_completion' }>;
+
+export type RegisterSsoFormValues = {
+  full_name: string;
+  username: string;
+};
+
+export type RegisterSsoFormApi = UseFormReturn<RegisterSsoFormValues>;
+
+export type RegisterSsoPhase =
+  | { kind: 'verifying' }
+  // Apple private relay (Figma 9402:124) — paso previo al form, solo para Apple.
+  | { kind: 'apple_relay'; relayEmail: string }
+  | { kind: 'completing'; data: CallbackNeedsCompletion }
+  | { kind: 'logged_in_redirect' }
+  | { kind: 'error'; reasonText: string };
+
+export interface RegisterSsoTexts {
+  heroNavAria: string;
+  heroPill: string;
+  heroHeadlineA: string;
+  heroHeadlineB: string;
+  heroSubhead: string;
+  verifyingTitle: string;
+  verifyingSubtitle: string;
+  completingTitle: string;
+  completingSubtitle: string;
+  // Progreso "Paso 1 de 2" (ya interpolado por el container).
+  stepLabel: string;
+  providerChipLabel: string;
+  nameLabel: string;
+  namePlaceholder: string;
+  nameInvalid: string;
+  namePrefilledHint: string;
+  usernameLabel: string;
+  usernamePlaceholder: string;
+  usernameInvalid: string;
+  errorGenericTitle: string;
+  errorTitle: string;
+  backToRegister: string;
+  next: string;
+  // Nota T&C implícita bajo el botón.
+  tcLead: string;
+  tcTermsLink: string;
+  tcAnd: string;
+  tcPrivacyLink: string;
+}
+
+export interface RegisterSsoViewProps {
+  phase: RegisterSsoPhase;
+  provider: AuthSsoProvider | null;
+  formApi: RegisterSsoFormApi;
+  submitting: boolean;
+  submitError: string | null;
+  texts: RegisterSsoTexts;
+  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  // Apple private relay (fase apple_relay) — toggle + continuar.
+  relayHideEmail: boolean;
+  relaySubmitting: boolean;
+  onRelayToggle: (next: boolean) => void;
+  onRelayContinue: () => void;
+}
 
 const inputClassName = [
   'h-[var(--size-input-height)]',
@@ -190,21 +245,24 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
       className="flex min-h-screen flex-col lg:grid lg:h-screen lg:grid-cols-2"
     >
       <aside
-        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
+        className="relative flex flex-col gap-[var(--space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--space-mobile-x)] py-[var(--space-mobile-y)] lg:justify-center lg:gap-0 lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        {/* Logo arriba, SOLO y como hijo directo del panel — markup idéntico a login. */}
+        {/* Logo arriba-izquierda. En desktop se ancla absoluto al borde superior (tokens
+            hero-x/hero-y) para que el BLOQUE del titular pueda centrarse en el panel
+            COMPLETO y quede a la misma altura que el titular de login/sign-up. */}
         <Link
           href="/"
           aria-label={texts.heroNavAria}
-          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2 lg:absolute lg:left-[var(--space-hero-x)] lg:top-[var(--space-hero-y)]"
         >
           <BrandLockup />
         </Link>
 
-        {/* Pill + titular + accent + subhead — SOLO desktop. En móvil se deja únicamente el
-            logo (el hero recarga demasiado en pantallas pequeñas), igual que login. */}
-        <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
+        {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + subhead.
+            Centrado en el panel completo (aside lg:justify-center + logo absoluto) → el
+            titular queda a la misma altura vertical que login/sign-up. */}
+        <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <Pill variant="solid" tone="primary" className="w-fit">
             {texts.heroPill}
           </Pill>
@@ -224,13 +282,13 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
         <div
-          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:my-auto lg:max-w-[var(--space-form-column-width)]"
+          className="flex w-full flex-col gap-[var(--space-form-stack)] lg:max-w-[var(--space-form-column-width)]"
           data-component-id="CMP-R002.C009-AUTH-SsoCompleteCard"
         >
           {/* PROGRESS HEADER — 2 barras + "PASO 1 DE 2" (espejo de register-view). */}
           <div className="flex flex-col gap-[var(--space-progress-hint)]">
             <div className="flex items-center gap-[var(--space-checkbox-row)]" aria-hidden="true">
-              <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-primary-deep)]" />
+              <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-primary)]" />
               <span className="h-1 w-12 rounded-[var(--radius-pill)] bg-[var(--color-border-soft)]" />
             </div>
             <Text
@@ -257,7 +315,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface)]"
               aria-hidden="true"
             >
-              <ProviderIcon provider={profile.provider} />
+              <ProviderGlyph provider={profile.provider} />
             </span>
             <div className="flex min-w-0 flex-col">
               <span className="flex items-center gap-1 font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]">
@@ -393,49 +451,5 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
         </div>
       </section>
     </div>
-  );
-}
-
-// ─── Provider icon (consistente con SocialButton + login-sso) ────────
-function ProviderIcon({ provider }: { provider: AuthSsoProvider }) {
-  if (provider === 'google') {
-    return (
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z"
-          fill="#4285F4"
-        />
-        <path
-          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.24 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A10.99 10.99 0 0012 23z"
-          fill="#34A853"
-        />
-        <path
-          d="M5.84 14.11A6.6 6.6 0 015.5 12c0-.73.13-1.44.34-2.11V7.05H2.18A10.99 10.99 0 001 12c0 1.77.42 3.45 1.18 4.95l3.66-2.84z"
-          fill="#FBBC05"
-        />
-        <path
-          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
-          fill="#EA4335"
-        />
-      </svg>
-    );
-  }
-  if (provider === 'apple') {
-    return (
-      <svg width="16" height="18" viewBox="0 0 16 20" aria-hidden="true">
-        <path
-          d="M11.62 10.55c.03 3.14 2.75 4.19 2.78 4.2-.02.07-.43 1.48-1.42 2.93-.85 1.26-1.74 2.51-3.13 2.53-1.37.03-1.8-.81-3.37-.81-1.56 0-2.04.78-3.34.84-1.34.05-2.36-1.36-3.22-2.61C.1 14.79-1.2 9.82 1.16 6.5c1.17-1.67 3.26-2.72 5.5-2.76 1.32-.03 2.56.9 3.37.9.81 0 2.32-1.11 3.91-.95.67.03 2.55.27 3.76 2.05-.1.06-2.24 1.31-2.22 3.9zM9.1 2.35c.73-.88 1.21-2.1 1.08-3.32-1.05.04-2.32.7-3.07 1.58-.67.78-1.26 2.03-1.1 3.22 1.17.09 2.37-.59 3.1-1.48z"
-          fill="currentColor"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="1" y="1" width="10" height="10" fill="#F25022" />
-      <rect x="13" y="1" width="10" height="10" fill="#7FBA00" />
-      <rect x="1" y="13" width="10" height="10" fill="#00A4EF" />
-      <rect x="13" y="13" width="10" height="10" fill="#FFB900" />
-    </svg>
   );
 }

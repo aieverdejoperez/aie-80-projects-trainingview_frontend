@@ -1,3 +1,4 @@
+import { PricingAddonGlyph } from '@/components/pricing/pricing-addon-glyph';
 import { ADDONS } from '@/lib/data/pricing';
 
 // CMP-R001.C002-PricingAddons — réplica fiel del módulo Addons Figma 8458:409.
@@ -6,7 +7,7 @@ import { ADDONS } from '@/lib/data/pricing';
 export function PricingAddons() {
   return (
     <section
-      className="flex w-[1280px] flex-col items-center gap-10"
+      className="flex w-full max-w-[1280px] flex-col items-center gap-10"
       data-component-id="CMP-R001.C002-PricingAddons"
       data-figma-node="8458:409"
     >
@@ -22,14 +23,17 @@ export function PricingAddons() {
         </p>
       </header>
 
-      <ul className="flex w-full items-stretch justify-center gap-5">
+      <ul className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
         {ADDONS.map((a) => (
           <li
             key={a.slug}
-            className="flex h-[316px] w-[244px] flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_28px_0_rgba(26,38,77,0.08)]"
+            className="flex min-h-[316px] w-full flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]"
           >
-            <span className="text-4xl leading-none" aria-hidden="true">
-              {a.emoji}
+            <span
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
+              aria-hidden="true"
+            >
+              <PricingAddonGlyph name={a.icon} />
             </span>
             <h3 className="text-md font-semibold text-[color:var(--color-text-strong)]">
               {a.name}

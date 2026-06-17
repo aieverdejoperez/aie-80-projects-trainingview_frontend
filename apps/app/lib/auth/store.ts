@@ -4,11 +4,11 @@
 import { create } from 'zustand';
 import {
   clearAuthSession,
-  clearMockAuth,
+  clearSessionFlag,
   getAccessToken,
-  getMockAuth,
+  getSessionFlag,
   setAccessToken,
-  setMockAuth,
+  setSessionFlag,
 } from './session';
 
 type AuthState = {
@@ -23,16 +23,16 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   email: null,
   login: (email, accessToken = null, _sessionId = null) => {
-    setMockAuth(true);
+    setSessionFlag(true);
     setAccessToken(accessToken);
     set({ isAuthenticated: true, email });
   },
   logout: () => {
-    clearMockAuth();
+    clearSessionFlag();
     clearAuthSession();
     set({ isAuthenticated: false, email: null });
   },
   hydrate: () => {
-    set({ isAuthenticated: getMockAuth() || Boolean(getAccessToken()) });
+    set({ isAuthenticated: getSessionFlag() || Boolean(getAccessToken()) });
   },
 }));

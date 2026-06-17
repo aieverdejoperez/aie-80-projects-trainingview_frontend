@@ -24,7 +24,7 @@ import { useTrack } from '@/shared/analytics';
 
 import { AuthLoginRequestSchema, ssoStartRequest } from '../api/contracts';
 import { AUTH_ME_QUERY_KEY, useLoginMutation } from '../api/queries';
-import { setAccessToken } from '../store';
+import { setAccessToken, setSessionFlag } from '../store';
 
 import { LoginView } from './login-view';
 import type { SsoProvider } from './login-view-props';
@@ -81,6 +81,11 @@ export function LoginContainer() {
         router.push(`${ROUTES.auth.login.twoFa()}?challenge=${response.challenge_token ?? ''}`);
         return;
       }
+      // Marca de sesión que lee el middleware (`tv_session`). Sin esto, el
+      // login real autentica en memoria pero el guard de rutas rebota /home a
+      // /auth/login (regresión del split TV-531: el flujo legacy lo hacía vía
+      // useAuthStore.login → setSessionFlag(true), y el container nuevo lo perdió).
+      setSessionFlag(true);
       track('auth.login.success', { next: 'home' });
       await queryClient.invalidateQueries({ queryKey: AUTH_ME_QUERY_KEY });
       // H-1: `next` viene de la URL → validar que es ruta interna (anti open-redirect).

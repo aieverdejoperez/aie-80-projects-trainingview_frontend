@@ -2033,7 +2033,7 @@
       "from": "R01.C01",
       "to": "R07",
       "trigger": "submit LoginForm valid, requires_2fa=false",
-      "side_effects": ["setMockAuth(true)", "useAuthStore.login(email)"]
+      "side_effects": ["setSessionFlag(true)", "useAuthStore.login(email)"]
     },
     "FLW-R01.C01-login-to-error": {
       "from": "R01.C01",
@@ -2075,7 +2075,7 @@
       "from": "R01.C04",
       "to": "R07",
       "trigger": "submit OTP (6 digits)",
-      "side_effects": ["setMockAuth(true)", "useAuthStore.login(email)"]
+      "side_effects": ["setSessionFlag(true)", "useAuthStore.login(email)"]
     },
     "FLW-R01.C06-to-register-form": {
       "from": "R01.C06",
@@ -2118,7 +2118,7 @@
       "to": "R001.C001",
       "trigger": "click Cerrar sesión (AvatarMenu) OR GET/POST /logout",
       "side_effects": [
-        "Next.js /logout route: server-side set cookie tv_mock_auth=false",
+        "Next.js /logout route: server-side set cookie tv_session=false",
         "redirect 307 → /?logout=1",
         "middleware detecta ?logout=1 → no reseed cookie, renderiza Landing"
       ],
@@ -2152,7 +2152,7 @@
       "from": "external email link",
       "to": "R07",
       "trigger": "click magic link in email → /auth/magic-link/callback?token=…",
-      "side_effects": ["set tv_mock_auth + JWT", "router.push('/inicio')"],
+      "side_effects": ["set tv_session + JWT", "router.push('/inicio')"],
       "notes": "Deferred Fase 2 backend — stub frontend pending"
     },
     "FLW-anon-login-sso-callback": {
@@ -2169,7 +2169,11 @@
       "from": "R01.Cxxx-2fa-recovery (gap UI)",
       "to": "R07",
       "trigger": "submit recovery_code (≥8 chars) en /login/2fa/recovery",
-      "side_effects": ["setMockAuth(true)", "consumir code single-use", "router.push('/inicio')"],
+      "side_effects": [
+        "setSessionFlag(true)",
+        "consumir code single-use",
+        "router.push('/inicio')"
+      ],
       "notes": "Page UI MISSING — schema + handler MSW operativos. Gap P0."
     },
     "FLW-onboarding-r004-welcome": {

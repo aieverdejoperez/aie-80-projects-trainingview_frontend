@@ -70,6 +70,7 @@ export type RegisterDict = {
     sso_microsoft: string;
     sso_facebook: string;
     divider: string;
+    avatar_aria: string;
     name_label: string;
     name_placeholder: string;
     name_invalid: string;
@@ -77,9 +78,16 @@ export type RegisterDict = {
     email_placeholder: string;
     email_invalid: string;
     email_exists: string;
+    email_exists_alert: string;
+    email_exists_inline: string;
+    email_available: string;
+    email_pending: string;
+    email_pending_cta: string;
+    email_checking: string;
     password_label: string;
     password_placeholder: string;
     password_min: string;
+    password_hint: string;
     password_strength_weak: string;
     password_strength_fair: string;
     password_strength_good: string;
@@ -163,23 +171,6 @@ export type RegisterDict = {
     autosave: string; // "Guardado automático · Cifrado"
     continue: string; // "Continuar"
   };
-  /** Copy de la view del paso 1 (account) que el container no interpola. */
-  account_view: {
-    nav_aria_home: string; // aria-label logo "TrainingView, ir a inicio"
-    hero_a: string; // "Únete"
-    hero_b: string; // "al"
-    hero_c: string; // "equipo."
-    avatar_upload_aria: string; // "Subir foto de perfil"
-    name_placeholder: string; // "Nombre completo"
-    email_placeholder: string; // "tu@email.com"
-    divider_aria: string; // aria-label divider "O regístrate con"
-  };
-  /** Copy de la view del paso 2 (verify) que el container no interpola. */
-  verify_view: {
-    nav_aria_home: string; // aria-label logo "TrainingView, ir a inicio"
-    hero_a: string; // "Revisa"
-    hero_b: string; // "tu email."
-  };
 };
 
 const es: RegisterDict = {
@@ -246,7 +237,7 @@ const es: RegisterDict = {
   },
   step1: {
     title: 'Crea tu cuenta',
-    subtitle: 'En menos de 1 minuto. Sin tarjeta.',
+    subtitle: 'Únete y empieza a entrenar como un profesional.',
     intent_athlete: 'Deportista',
     intent_pro: 'Profesional',
     intent_business: 'Empresa',
@@ -254,7 +245,8 @@ const es: RegisterDict = {
     sso_apple: 'Regístrate con Apple',
     sso_microsoft: 'Regístrate con Microsoft',
     sso_facebook: 'Regístrate con Facebook',
-    divider: 'o regístrate con email',
+    divider: 'O regístrate con',
+    avatar_aria: 'Subir foto de perfil',
     name_label: 'Nombre completo',
     name_placeholder: 'Cómo te llamas',
     name_invalid: 'Introduce tu nombre (mínimo 2 caracteres).',
@@ -262,9 +254,16 @@ const es: RegisterDict = {
     email_placeholder: 'tu@email.com',
     email_invalid: 'Introduce un email válido.',
     email_exists: 'Ya existe una cuenta con este email. ¿Quieres iniciar sesión?',
+    email_exists_alert: 'Ya existe una cuenta con este email.',
+    email_exists_inline: 'Este email ya tiene cuenta.',
+    email_available: 'Email disponible · puedes continuar.',
+    email_pending: 'Ya empezaste el registro pero falta validar el email.',
+    email_pending_cta: 'Completar validación →',
+    email_checking: 'Comprobando…',
     password_label: 'Contraseña',
-    password_placeholder: 'Mínimo 8 caracteres',
+    password_placeholder: '••••••••',
     password_min: 'Mínimo 8 caracteres.',
+    password_hint: 'Usa 8+ caracteres con números y símbolos.',
     password_strength_weak: 'Débil',
     password_strength_fair: 'Aceptable',
     password_strength_good: 'Buena',
@@ -292,7 +291,7 @@ const es: RegisterDict = {
     accept_privacy_link: 'Política de Privacidad',
     accept_marketing: 'Quiero recibir novedades por email (opcional)',
     accept_required_alert: 'Debes aceptar los Términos y la Política de Privacidad.',
-    submit: 'Crear cuenta',
+    submit: 'Siguiente',
     submit_loading: 'Creando cuenta…',
     have_account_q: '¿Ya tienes cuenta?',
     login_link: 'Inicia sesión',
@@ -352,21 +351,6 @@ const es: RegisterDict = {
     back: 'Atrás',
     autosave: 'Guardado automático · Cifrado',
     continue: 'Continuar',
-  },
-  account_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Únete',
-    hero_b: 'al',
-    hero_c: 'equipo.',
-    avatar_upload_aria: 'Subir foto de perfil',
-    name_placeholder: 'Nombre completo',
-    email_placeholder: 'tu@email.com',
-    divider_aria: 'O regístrate con',
-  },
-  verify_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Revisa',
-    hero_b: 'tu email.',
   },
 };
 
@@ -431,7 +415,7 @@ const en: RegisterDict = {
   },
   step1: {
     title: 'Create your account',
-    subtitle: 'In under 1 minute. No credit card.',
+    subtitle: 'Join and start training like a professional.',
     intent_athlete: 'Athlete',
     intent_pro: 'Professional',
     intent_business: 'Business',
@@ -439,7 +423,8 @@ const en: RegisterDict = {
     sso_apple: 'Sign up with Apple',
     sso_microsoft: 'Sign up with Microsoft',
     sso_facebook: 'Sign up with Facebook',
-    divider: 'or sign up with email',
+    divider: 'Or sign up with',
+    avatar_aria: 'Upload profile photo',
     name_label: 'Full name',
     name_placeholder: 'How shall we call you',
     name_invalid: 'Enter your name (min 2 characters).',
@@ -447,9 +432,16 @@ const en: RegisterDict = {
     email_placeholder: 'you@email.com',
     email_invalid: 'Enter a valid email.',
     email_exists: 'An account already exists with this email. Sign in instead?',
+    email_exists_alert: 'An account already exists with this email.',
+    email_exists_inline: 'This email already has an account.',
+    email_available: 'Email available · you can continue.',
+    email_pending: 'You already started signing up but the email is still unverified.',
+    email_pending_cta: 'Complete verification →',
+    email_checking: 'Checking…',
     password_label: 'Password',
-    password_placeholder: 'At least 8 characters',
+    password_placeholder: '••••••••',
     password_min: 'At least 8 characters.',
+    password_hint: 'Use 8+ characters with numbers and symbols.',
     password_strength_weak: 'Weak',
     password_strength_fair: 'Fair',
     password_strength_good: 'Good',
@@ -477,7 +469,7 @@ const en: RegisterDict = {
     accept_privacy_link: 'Privacy Policy',
     accept_marketing: 'Send me updates by email (optional)',
     accept_required_alert: 'You must accept the Terms and the Privacy Policy.',
-    submit: 'Create account',
+    submit: 'Next',
     submit_loading: 'Creating account…',
     have_account_q: 'Already have an account?',
     login_link: 'Sign in',
@@ -536,21 +528,6 @@ const en: RegisterDict = {
     back: 'Back',
     autosave: 'Auto-saved · Encrypted',
     continue: 'Continue',
-  },
-  account_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Únete',
-    hero_b: 'al',
-    hero_c: 'equipo.',
-    avatar_upload_aria: 'Subir foto de perfil',
-    name_placeholder: 'Nombre completo',
-    email_placeholder: 'tu@email.com',
-    divider_aria: 'O regístrate con',
-  },
-  verify_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Revisa',
-    hero_b: 'tu email.',
   },
 };
 
@@ -616,7 +593,7 @@ const ca: RegisterDict = {
   },
   step1: {
     title: 'Crea el teu compte',
-    subtitle: 'En menys d’1 minut. Sense targeta.',
+    subtitle: 'Uneix-te i comença a entrenar com un professional.',
     intent_athlete: 'Esportista',
     intent_pro: 'Professional',
     intent_business: 'Empresa',
@@ -624,7 +601,8 @@ const ca: RegisterDict = {
     sso_apple: 'Registra’t amb Apple',
     sso_microsoft: 'Registra’t amb Microsoft',
     sso_facebook: 'Registra’t amb Facebook',
-    divider: 'o registra’t amb email',
+    divider: 'O registra’t amb',
+    avatar_aria: 'Pujar foto de perfil',
     name_label: 'Nom complet',
     name_placeholder: 'Com et dius',
     name_invalid: 'Introdueix el teu nom (mínim 2 caràcters).',
@@ -632,9 +610,16 @@ const ca: RegisterDict = {
     email_placeholder: 'tu@email.com',
     email_invalid: 'Introdueix un email vàlid.',
     email_exists: 'Ja existeix un compte amb aquest email. Inicies sessió?',
+    email_exists_alert: 'Ja existeix un compte amb aquest email.',
+    email_exists_inline: 'Aquest email ja té compte.',
+    email_available: 'Email disponible · pots continuar.',
+    email_pending: 'Ja vas començar el registre però falta validar l’email.',
+    email_pending_cta: 'Completar validació →',
+    email_checking: 'Comprovant…',
     password_label: 'Contrasenya',
-    password_placeholder: 'Mínim 8 caràcters',
+    password_placeholder: '••••••••',
     password_min: 'Mínim 8 caràcters.',
+    password_hint: 'Usa 8+ caràcters amb números i símbols.',
     password_strength_weak: 'Feble',
     password_strength_fair: 'Acceptable',
     password_strength_good: 'Bona',
@@ -662,7 +647,7 @@ const ca: RegisterDict = {
     accept_privacy_link: 'Política de Privacitat',
     accept_marketing: 'Vull rebre novetats per email (opcional)',
     accept_required_alert: 'Has d’acceptar els Termes i la Política de Privacitat.',
-    submit: 'Crear compte',
+    submit: 'Següent',
     submit_loading: 'Creant compte…',
     have_account_q: 'Ja tens compte?',
     login_link: 'Inicia sessió',
@@ -722,21 +707,6 @@ const ca: RegisterDict = {
     back: 'Enrere',
     autosave: 'Desat automàtic · Xifrat',
     continue: 'Continuar',
-  },
-  account_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Únete',
-    hero_b: 'al',
-    hero_c: 'equipo.',
-    avatar_upload_aria: 'Subir foto de perfil',
-    name_placeholder: 'Nombre completo',
-    email_placeholder: 'tu@email.com',
-    divider_aria: 'O regístrate con',
-  },
-  verify_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Revisa',
-    hero_b: 'tu email.',
   },
 };
 
@@ -802,7 +772,7 @@ const fr: RegisterDict = {
   },
   step1: {
     title: 'Créez votre compte',
-    subtitle: 'En moins d’1 minute. Sans carte bancaire.',
+    subtitle: 'Rejoignez-nous et entraînez-vous comme un professionnel.',
     intent_athlete: 'Sportif·ve',
     intent_pro: 'Professionnel',
     intent_business: 'Entreprise',
@@ -810,7 +780,8 @@ const fr: RegisterDict = {
     sso_apple: 'S’inscrire avec Apple',
     sso_microsoft: 'S’inscrire avec Microsoft',
     sso_facebook: 'S’inscrire avec Facebook',
-    divider: 'ou s’inscrire avec email',
+    divider: 'Ou inscrivez-vous avec',
+    avatar_aria: 'Téléverser une photo de profil',
     name_label: 'Nom complet',
     name_placeholder: 'Comment vous appeler',
     name_invalid: 'Saisissez votre nom (2 caractères min).',
@@ -818,9 +789,16 @@ const fr: RegisterDict = {
     email_placeholder: 'vous@email.com',
     email_invalid: 'Saisissez un email valide.',
     email_exists: 'Un compte existe déjà avec cet email. Vous connecter ?',
+    email_exists_alert: 'Un compte existe déjà avec cet email.',
+    email_exists_inline: 'Cet email a déjà un compte.',
+    email_available: 'Email disponible · vous pouvez continuer.',
+    email_pending: 'Vous avez déjà commencé l’inscription mais l’email n’est pas validé.',
+    email_pending_cta: 'Terminer la validation →',
+    email_checking: 'Vérification…',
     password_label: 'Mot de passe',
-    password_placeholder: '8 caractères minimum',
+    password_placeholder: '••••••••',
     password_min: '8 caractères minimum.',
+    password_hint: 'Utilisez 8+ caractères avec chiffres et symboles.',
     password_strength_weak: 'Faible',
     password_strength_fair: 'Correct',
     password_strength_good: 'Bon',
@@ -848,7 +826,7 @@ const fr: RegisterDict = {
     accept_privacy_link: 'Politique de Confidentialité',
     accept_marketing: 'Recevoir les actualités par email (optionnel)',
     accept_required_alert: 'Vous devez accepter les Conditions et la Politique de Confidentialité.',
-    submit: 'Créer le compte',
+    submit: 'Suivant',
     submit_loading: 'Création du compte…',
     have_account_q: 'Vous avez déjà un compte ?',
     login_link: 'Se connecter',
@@ -908,21 +886,6 @@ const fr: RegisterDict = {
     back: 'Retour',
     autosave: 'Enregistrement automatique · Chiffré',
     continue: 'Continuer',
-  },
-  account_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Únete',
-    hero_b: 'al',
-    hero_c: 'equipo.',
-    avatar_upload_aria: 'Subir foto de perfil',
-    name_placeholder: 'Nombre completo',
-    email_placeholder: 'tu@email.com',
-    divider_aria: 'O regístrate con',
-  },
-  verify_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Revisa',
-    hero_b: 'tu email.',
   },
 };
 
@@ -988,7 +951,7 @@ const de: RegisterDict = {
   },
   step1: {
     title: 'Konto erstellen',
-    subtitle: 'Unter 1 Minute. Keine Kreditkarte.',
+    subtitle: 'Komm dazu und trainiere wie ein Profi.',
     intent_athlete: 'Athlet',
     intent_pro: 'Profi',
     intent_business: 'Unternehmen',
@@ -996,7 +959,8 @@ const de: RegisterDict = {
     sso_apple: 'Mit Apple registrieren',
     sso_microsoft: 'Mit Microsoft registrieren',
     sso_facebook: 'Mit Facebook registrieren',
-    divider: 'oder mit E-Mail registrieren',
+    divider: 'Oder registriere dich mit',
+    avatar_aria: 'Profilfoto hochladen',
     name_label: 'Vollständiger Name',
     name_placeholder: 'Wie sollen wir dich nennen',
     name_invalid: 'Gib deinen Namen ein (mindestens 2 Zeichen).',
@@ -1004,9 +968,16 @@ const de: RegisterDict = {
     email_placeholder: 'du@email.com',
     email_invalid: 'Gib eine gültige E-Mail ein.',
     email_exists: 'Es existiert bereits ein Konto mit dieser E-Mail. Anmelden?',
+    email_exists_alert: 'Es existiert bereits ein Konto mit dieser E-Mail.',
+    email_exists_inline: 'Diese E-Mail hat bereits ein Konto.',
+    email_available: 'E-Mail verfügbar · du kannst fortfahren.',
+    email_pending: 'Du hast die Registrierung begonnen, aber die E-Mail ist noch nicht bestätigt.',
+    email_pending_cta: 'Bestätigung abschließen →',
+    email_checking: 'Wird geprüft…',
     password_label: 'Passwort',
-    password_placeholder: 'Mindestens 8 Zeichen',
+    password_placeholder: '••••••••',
     password_min: 'Mindestens 8 Zeichen.',
+    password_hint: 'Verwende 8+ Zeichen mit Zahlen und Symbolen.',
     password_strength_weak: 'Schwach',
     password_strength_fair: 'Akzeptabel',
     password_strength_good: 'Gut',
@@ -1035,7 +1006,7 @@ const de: RegisterDict = {
     accept_marketing: 'Updates per E-Mail erhalten (optional)',
     accept_required_alert:
       'Du musst die Nutzungsbedingungen und die Datenschutzerklärung akzeptieren.',
-    submit: 'Konto erstellen',
+    submit: 'Weiter',
     submit_loading: 'Konto wird erstellt…',
     have_account_q: 'Hast du bereits ein Konto?',
     login_link: 'Anmelden',
@@ -1095,21 +1066,6 @@ const de: RegisterDict = {
     back: 'Zurück',
     autosave: 'Automatisch gespeichert · Verschlüsselt',
     continue: 'Weiter',
-  },
-  account_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Únete',
-    hero_b: 'al',
-    hero_c: 'equipo.',
-    avatar_upload_aria: 'Subir foto de perfil',
-    name_placeholder: 'Nombre completo',
-    email_placeholder: 'tu@email.com',
-    divider_aria: 'O regístrate con',
-  },
-  verify_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Revisa',
-    hero_b: 'tu email.',
   },
 };
 
@@ -1175,7 +1131,7 @@ const it: RegisterDict = {
   },
   step1: {
     title: 'Crea il tuo account',
-    subtitle: 'In meno di 1 minuto. Senza carta.',
+    subtitle: 'Unisciti e inizia ad allenarti come un professionista.',
     intent_athlete: 'Atleta',
     intent_pro: 'Professionista',
     intent_business: 'Azienda',
@@ -1183,7 +1139,8 @@ const it: RegisterDict = {
     sso_apple: 'Registrati con Apple',
     sso_microsoft: 'Registrati con Microsoft',
     sso_facebook: 'Registrati con Facebook',
-    divider: 'oppure registrati con email',
+    divider: 'Oppure registrati con',
+    avatar_aria: 'Carica foto profilo',
     name_label: 'Nome completo',
     name_placeholder: 'Come ti chiami',
     name_invalid: 'Inserisci il tuo nome (minimo 2 caratteri).',
@@ -1191,9 +1148,16 @@ const it: RegisterDict = {
     email_placeholder: 'tu@email.com',
     email_invalid: 'Inserisci un email valida.',
     email_exists: 'Esiste già un account con questa email. Vuoi accedere?',
+    email_exists_alert: 'Esiste già un account con questa email.',
+    email_exists_inline: 'Questa email ha già un account.',
+    email_available: 'Email disponibile · puoi continuare.',
+    email_pending: 'Hai già iniziato la registrazione ma manca la verifica dell’email.',
+    email_pending_cta: 'Completa la verifica →',
+    email_checking: 'Controllo…',
     password_label: 'Password',
-    password_placeholder: 'Minimo 8 caratteri',
+    password_placeholder: '••••••••',
     password_min: 'Minimo 8 caratteri.',
+    password_hint: 'Usa 8+ caratteri con numeri e simboli.',
     password_strength_weak: 'Debole',
     password_strength_fair: 'Accettabile',
     password_strength_good: 'Buona',
@@ -1221,7 +1185,7 @@ const it: RegisterDict = {
     accept_privacy_link: 'Privacy Policy',
     accept_marketing: 'Voglio ricevere novità via email (opzionale)',
     accept_required_alert: 'Devi accettare i Termini e la Privacy Policy.',
-    submit: 'Crea account',
+    submit: 'Avanti',
     submit_loading: 'Creando account…',
     have_account_q: 'Hai già un account?',
     login_link: 'Accedi',
@@ -1281,21 +1245,6 @@ const it: RegisterDict = {
     back: 'Indietro',
     autosave: 'Salvataggio automatico · Crittografato',
     continue: 'Continua',
-  },
-  account_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Únete',
-    hero_b: 'al',
-    hero_c: 'equipo.',
-    avatar_upload_aria: 'Subir foto de perfil',
-    name_placeholder: 'Nombre completo',
-    email_placeholder: 'tu@email.com',
-    divider_aria: 'O regístrate con',
-  },
-  verify_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Revisa',
-    hero_b: 'tu email.',
   },
 };
 
@@ -1360,7 +1309,7 @@ const pt: RegisterDict = {
   },
   step1: {
     title: 'Cria a tua conta',
-    subtitle: 'Em menos de 1 minuto. Sem cartão.',
+    subtitle: 'Junta-te e começa a treinar como um profissional.',
     intent_athlete: 'Atleta',
     intent_pro: 'Profissional',
     intent_business: 'Empresa',
@@ -1368,7 +1317,8 @@ const pt: RegisterDict = {
     sso_apple: 'Regista-te com Apple',
     sso_microsoft: 'Regista-te com Microsoft',
     sso_facebook: 'Regista-te com Facebook',
-    divider: 'ou regista-te com email',
+    divider: 'Ou regista-te com',
+    avatar_aria: 'Carregar foto de perfil',
     name_label: 'Nome completo',
     name_placeholder: 'Como te chamas',
     name_invalid: 'Introduz o teu nome (mínimo 2 caracteres).',
@@ -1376,9 +1326,16 @@ const pt: RegisterDict = {
     email_placeholder: 'tu@email.com',
     email_invalid: 'Introduz um email válido.',
     email_exists: 'Já existe uma conta com este email. Queres iniciar sessão?',
+    email_exists_alert: 'Já existe uma conta com este email.',
+    email_exists_inline: 'Este email já tem conta.',
+    email_available: 'Email disponível · podes continuar.',
+    email_pending: 'Já começaste o registo mas falta validar o email.',
+    email_pending_cta: 'Completar validação →',
+    email_checking: 'A verificar…',
     password_label: 'Palavra-passe',
-    password_placeholder: 'Mínimo 8 caracteres',
+    password_placeholder: '••••••••',
     password_min: 'Mínimo 8 caracteres.',
+    password_hint: 'Usa 8+ caracteres com números e símbolos.',
     password_strength_weak: 'Fraca',
     password_strength_fair: 'Aceitável',
     password_strength_good: 'Boa',
@@ -1406,7 +1363,7 @@ const pt: RegisterDict = {
     accept_privacy_link: 'Política de Privacidade',
     accept_marketing: 'Quero receber novidades por email (opcional)',
     accept_required_alert: 'Deves aceitar os Termos e a Política de Privacidade.',
-    submit: 'Criar conta',
+    submit: 'Seguinte',
     submit_loading: 'A criar conta…',
     have_account_q: 'Já tens conta?',
     login_link: 'Iniciar sessão',
@@ -1465,21 +1422,6 @@ const pt: RegisterDict = {
     back: 'Voltar',
     autosave: 'Guardado automaticamente · Encriptado',
     continue: 'Continuar',
-  },
-  account_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Únete',
-    hero_b: 'al',
-    hero_c: 'equipo.',
-    avatar_upload_aria: 'Subir foto de perfil',
-    name_placeholder: 'Nombre completo',
-    email_placeholder: 'tu@email.com',
-    divider_aria: 'O regístrate con',
-  },
-  verify_view: {
-    nav_aria_home: 'TrainingView, ir a inicio',
-    hero_a: 'Revisa',
-    hero_b: 'tu email.',
   },
 };
 

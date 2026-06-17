@@ -49,13 +49,13 @@ export const Events = {
     category: 'analytics',
     description: 'User requested a new email verification code.',
   },
-  'auth.register.intent_back': {
-    category: 'analytics',
-    description: 'Register welcome (intent select): back.',
-  },
   'auth.register.intent_continue': {
     category: 'analytics',
-    description: 'Register welcome (intent select): continue with the chosen intent.',
+    description: 'User confirmed their profile/intent in the registration wizard (Step 2).',
+  },
+  'auth.register.intent_back': {
+    category: 'analytics',
+    description: 'User went back from the profile/intent step of the registration wizard.',
   },
   'auth.magic_link.send': {
     category: 'analytics',
@@ -83,8 +83,11 @@ export const Events = {
     props: { provider: ['google', 'apple', 'microsoft', 'facebook'] },
   },
   'auth.2fa.verify': { category: 'necessary', description: '2FA TOTP code verified.' },
+  'auth.2fa.paste_code': {
+    category: 'necessary',
+    description: '2FA code pasted from clipboard.',
+  },
   'auth.2fa.recovery': { category: 'necessary', description: '2FA recovery code used.' },
-  'auth.2fa.paste_code': { category: 'analytics', description: '2FA: user pasted the code.' },
   'auth.password.change': { category: 'necessary', description: 'User changed their password.' },
   'auth.password.recovery': {
     category: 'necessary',
@@ -139,15 +142,43 @@ export const Events = {
   'onboarding.complete': { category: 'analytics', description: 'Onboarding completed.' },
   'onboarding.pro.start': {
     category: 'analytics',
-    description: 'Pro onboarding (R005) started from the welcome screen.',
+    description: 'Pro/coach onboarding: user clicked "Empezar configuración" (R005.C001).',
   },
-  'onboarding.business.back': {
+  'onboarding.pro.next': {
     category: 'analytics',
-    description: 'Business onboarding (R006) org-type: back.',
+    description: 'Pro/coach onboarding: advanced to the next wizard step (R005.C002-C009).',
+  },
+  'onboarding.pro.back': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: went back to the previous wizard step.',
+  },
+  'onboarding.pro.skip': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: skipped the wizard / a step (R005).',
+  },
+  'onboarding.pro.kyc.submit': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: submitted KYC documents to verification (R005.C004).',
+  },
+  'onboarding.pro.invite.send': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: sent an athlete invite by email (R005.C009).',
+  },
+  'onboarding.pro.invite.copy': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: copied the athlete invite link (R005.C009).',
+  },
+  'onboarding.pro.finish': {
+    category: 'analytics',
+    description: 'Pro/coach onboarding: finished the wizard (R005.C009 → home).',
   },
   'onboarding.business.continue': {
     category: 'analytics',
-    description: 'Business onboarding (R006) org-type: continue with the selected type.',
+    description: 'Business onboarding: org type confirmed in R006.C001.',
+  },
+  'onboarding.business.back': {
+    category: 'analytics',
+    description: 'Business onboarding: user went back from R006.C001.',
   },
 
   // ── Account / settings ──────────────────────────────────────────────
@@ -213,6 +244,42 @@ export const Events = {
   'settings.security.password.discard': {
     category: 'analytics',
     description: 'User discarded the password change form.',
+  },
+  'settings.security.2fa.configure': {
+    category: 'necessary',
+    description: 'User started 2FA configuration (chose a method).',
+  },
+  'settings.security.2fa.setup.cancel': {
+    category: 'analytics',
+    description: 'User cancelled the 2FA setup step.',
+  },
+  'settings.security.2fa.setup.verify': {
+    category: 'necessary',
+    description: 'User submitted the 6-digit code to enable 2FA.',
+  },
+  'settings.security.2fa.codes.copy': {
+    category: 'analytics',
+    description: 'User copied the 2FA recovery codes.',
+  },
+  'settings.security.2fa.codes.download': {
+    category: 'analytics',
+    description: 'User downloaded the 2FA recovery codes.',
+  },
+  'settings.security.2fa.codes.print': {
+    category: 'analytics',
+    description: 'User printed the 2FA recovery codes.',
+  },
+  'settings.security.2fa.codes.complete': {
+    category: 'necessary',
+    description: 'User confirmed storing recovery codes and completed 2FA setup.',
+  },
+  'settings.security.2fa.regenerate': {
+    category: 'necessary',
+    description: 'User regenerated the 2FA recovery codes.',
+  },
+  'settings.security.2fa.disable': {
+    category: 'necessary',
+    description: 'User disabled 2FA.',
   },
 
   // ── Planning ────────────────────────────────────────────────────────
@@ -396,6 +463,43 @@ export const Events = {
   'settings.subscription.manage': {
     category: 'necessary',
     description: 'User opened subscription management.',
+  },
+
+  // ── Home / dashboard (R005) ─────────────────────────────────────────
+  'home.session.start': {
+    category: 'analytics',
+    description: "Athlete started today's session from the dashboard.",
+  },
+  'home.session.details': {
+    category: 'analytics',
+    description: "Athlete opened today's session details from the dashboard.",
+  },
+  'home.dashboard.customize': {
+    category: 'analytics',
+    description: 'Athlete opened dashboard customization.',
+  },
+  'home.siku.apply': {
+    category: 'analytics',
+    description: 'Athlete applied a SIKU recommendation to the plan.',
+  },
+  'home.siku.why': {
+    category: 'analytics',
+    description: 'Athlete opened the SIKU recommendation rationale.',
+  },
+  'home.tab.select': {
+    category: 'analytics',
+    description: 'Athlete switched the dashboard tab.',
+    props: { tab: ['resumen', 'hoy', 'semana', 'logros'] },
+  },
+  'home.widget.action': {
+    category: 'analytics',
+    description:
+      'Athlete clicked a dashboard widget action (ver todos / ver mes / editar / gestionar).',
+    props: { widget: 'string' },
+  },
+  'home.message.send': {
+    category: 'necessary',
+    description: 'Athlete sent a message from the dashboard messages widget.',
   },
 
   // ── Public profile (R021 /u/[handle]) ───────────────────────────────

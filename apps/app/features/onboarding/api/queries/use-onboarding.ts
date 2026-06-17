@@ -24,8 +24,13 @@
 import { type QueryClient, useMutation, useQuery } from '@tanstack/react-query';
 
 import {
+  type CoachInviteEmailRequest,
+  type CoachInviteEmailResponse,
+  type CoachInviteLinkView,
   type IntegrationOAuthStartRequest,
   type IntegrationOAuthStartResponse,
+  type KycStatusView,
+  type KycSubmitRequest,
   type OnboardingCompleteResponse,
   type OnboardingSaveStepResponse,
   type OnboardingSkipResponse,
@@ -33,11 +38,15 @@ import {
   type OnboardingSkipStepResponse,
   type OnboardingStepPayload,
   completeOnboarding,
+  createCoachInviteLink,
+  getKycStatus,
   getOnboardingProgress,
   saveOnboardingStep,
+  sendCoachInviteEmail,
   skipOnboarding,
   skipOnboardingStep,
   startIntegrationOAuth,
+  submitKyc,
 } from '../contracts';
 
 export const ONBOARDING_PROGRESS_QUERY_KEY = ['onboarding', 'progress'] as const;
@@ -141,6 +150,74 @@ export function useStartIntegrationOAuthMutation(
 ) {
   return useMutation<IntegrationOAuthStartResponse, unknown, IntegrationOAuthStartRequest>({
     mutationFn: (input) => startIntegrationOAuth(input),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
+}
+
+// ─── R005 COACH — KYC (Stripe Identity) ──────────────────────────────────────
+// NOTE(Carles): coach onboarding step contract/mock. KYC es un dominio aparte del
+// onboarding `responses` (TODO(Pedro) transport real). Hooks puros sobre kyc.contract.
+
+export const KYC_STATUS_QUERY_KEY = ['onboarding', 'kyc', 'status'] as const;
+
+/**
+ * GET /onboarding/kyc/status — estado del proceso KYC del coach actual.
+ * El wizard lo consulta en C005 (processing) y C006 (verified) para conocer el
+ * resultado de la verificación Stripe Identity.
+ */
+export function useKycStatusQuery() {
+  return useQuery({
+    queryKey: KYC_STATUS_QUERY_KEY,
+    queryFn: getKycStatus,
+    staleTime: 15 * 1000,
+  });
+}
+
+export interface UseSubmitKycMutationOptions {
+  onSuccess?: (data: KycStatusView, vars: KycSubmitRequest) => void;
+  onError?: (error: unknown) => void;
+}
+
+/** POST /onboarding/kyc/submit — envía los documentos a verificación KYC (C004). */
+export function useSubmitKycMutation(options: UseSubmitKycMutationOptions = {}) {
+  return useMutation<KycStatusView, unknown, KycSubmitRequest>({
+    mutationFn: (input) => submitKyc(input),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
+}
+
+// ─── R005 COACH — invitación del primer deportista ───────────────────────────
+// NOTE(Carles): coach onboarding step contract/mock. Dominio aparte (TODO(Pedro)).
+
+export interface UseCreateCoachInviteLinkMutationOptions {
+  onSuccess?: (data: CoachInviteLinkView) => void;
+  onError?: (error: unknown) => void;
+}
+
+/** POST /onboarding/coach/invite-link — genera (o recupera) el enlace + QR (C009). */
+export function useCreateCoachInviteLinkMutation(
+  options: UseCreateCoachInviteLinkMutationOptions = {},
+) {
+  return useMutation<CoachInviteLinkView, unknown, void>({
+    mutationFn: () => createCoachInviteLink(),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
+}
+
+export interface UseSendCoachInviteEmailMutationOptions {
+  onSuccess?: (data: CoachInviteEmailResponse, vars: CoachInviteEmailRequest) => void;
+  onError?: (error: unknown) => void;
+}
+
+/** POST /onboarding/coach/invite-email — envía la invitación a un email (C009). */
+export function useSendCoachInviteEmailMutation(
+  options: UseSendCoachInviteEmailMutationOptions = {},
+) {
+  return useMutation<CoachInviteEmailResponse, unknown, CoachInviteEmailRequest>({
+    mutationFn: (input) => sendCoachInviteEmail(input),
     onSuccess: options.onSuccess,
     onError: options.onError,
   });

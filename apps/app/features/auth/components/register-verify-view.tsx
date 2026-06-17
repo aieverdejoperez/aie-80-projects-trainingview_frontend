@@ -1,5 +1,4 @@
 'use client';
-// figma-frame: /auth/sign-up/verify
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
@@ -13,16 +12,42 @@ import { ROUTES } from '@/lib/routes/gen';
 //
 // Parte de TV-178 (split inicial) + branding v2 (2026-06-02).
 
-import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
+import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { Mail } from 'lucide-react';
 
 import { AccentLine, Alert, BrandLockup, Button, OtpInput, Pill, Text } from '@/shared/ui';
 
-import type { RegisterVerifyViewProps } from './register-verify-view-props';
+export interface RegisterVerifyViewProps {
+  email: string;
+  code: string;
+  errorMessage?: string;
+  successMessage?: string;
+  resendError?: string;
+  hintCode?: string;
+  cooldownSeconds: number;
+  submitting: boolean;
+  resending: boolean;
+  texts: RegisterVerifyTexts;
+  onCodeChange: (value: string) => void;
+  onSubmit: () => void;
+  onResend: () => void;
+  onChangeEmail: () => void;
+}
 
-export type { RegisterVerifyViewProps, RegisterVerifyTexts } from './register-verify-view-props';
+export interface RegisterVerifyTexts {
+  title: string;
+  subtitleA: string;
+  subtitleB: string;
+  submit: string;
+  submitLoading: string;
+  resend: string;
+  resendCooldown: (seconds: number) => string;
+  changeEmail: string;
+  errorInvalid: string;
+  errorExpired: string;
+}
 
 const buttonPrimaryClassName = [
   'h-auto',
@@ -56,6 +81,7 @@ const buttonGhostClassName = [
 ].join(' ');
 
 export function RegisterVerifyView(props: RegisterVerifyViewProps) {
+  const tp = useDict(LAURENT_PENDING_DICTIONARIES);
   const {
     email,
     code,
@@ -73,8 +99,6 @@ export function RegisterVerifyView(props: RegisterVerifyViewProps) {
     onChangeEmail,
   } = props;
 
-  const t = useDict(REGISTER_DICTIONARIES).verify_view;
-
   return (
     <div
       data-page-id="PAGE-R002.C007-register-verify"
@@ -87,21 +111,20 @@ export function RegisterVerifyView(props: RegisterVerifyViewProps) {
         {/* Logo arriba, SOLO y como hijo directo del panel — markup idéntico a login. */}
         <Link
           href="/"
-          aria-label={t.nav_aria_home}
+          aria-label={tp.nav_aria_home}
           className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />
         </Link>
 
-        {/* Pill + titular + accent + lead — SOLO desktop. En móvil se deja únicamente el
-            logo (el hero recarga demasiado en pantallas pequeñas), igual que login. */}
-        <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
+        {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + lead. */}
+        <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <Pill variant="solid" tone="primary" className="w-fit">
             Verificación
           </Pill>
           <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block">{t.hero_a}</span>
-            <span className="block">{t.hero_b}</span>
+            <span className="block">{tp.verify_a}</span>
+            <span className="block">{tp.verify_b}</span>
           </p>
           <AccentLine orientation="horizontal" size="md" />
           <p className="max-w-[420px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] font-[number:var(--text-body-weight)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">

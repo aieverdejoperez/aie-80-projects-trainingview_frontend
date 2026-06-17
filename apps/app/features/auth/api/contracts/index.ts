@@ -12,6 +12,7 @@ export * from './magic-link.contract';
 export * from './magic-verify.contract';
 export * from './sso.contract';
 export * from './register.contract';
+export * from './email-status.contract';
 export * from './validate-promo.contract';
 export * from './verify-email.contract';
 export * from './recovery.contract';

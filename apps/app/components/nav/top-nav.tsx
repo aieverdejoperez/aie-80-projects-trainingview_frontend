@@ -1,0 +1,332 @@
+'use client';
+
+import { Icon } from '@/components/ui/icon';
+import type { UserProfile } from '@/features/account/api/contracts';
+import type { AuthCurrentUser } from '@/features/auth/api/contracts';
+import { Link } from '@/lib/i18n/link';
+import { useActiveRoleStore } from '@/lib/nav/active-role';
+import {
+  NAV_ROLE_LABEL,
+  type NavRole,
+  type TopNavSection,
+  isRouteActive,
+  navRoleFromUserRole,
+  resolveActiveSection,
+  topNavForRole,
+} from '@/lib/nav/top-nav-config';
+import { cn } from '@/lib/utils/cn';
+import { BrandLockup } from '@/shared/ui';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+
+// CMP-R007-NAV-TopNav — barra de navegación superior + sub-nav contextual.
+// Rediseño Figma R007 (node 11407:811). Sustituye al Sidebar izquierdo:
+//   · Fila 1: logo · secciones primarias (role-aware) · acciones (búsqueda,
+//     notificaciones, tema, selector de rol, avatar).
+//   · Fila 2: sub-navegación horizontal de la sección activa (si la tiene).
+
+interface TopNavProps {
+  authUser: AuthCurrentUser | null;
+  profile: UserProfile | null;
+  onOpenSearch: () => void;
+  onOpenNotif: () => void;
+  onOpenAvMenu: (anchor: HTMLElement) => void;
+}
+
+const ROLE_ORDER: NavRole[] = ['deportista', 'entrenador', 'empresa'];
+
+export function TopNav({
+  authUser,
+  profile,
+  onOpenSearch,
+  onOpenNotif,
+  onOpenAvMenu,
+}: TopNavProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const storedRole = useActiveRoleStore((s) => s.role);
+  const setRole = useActiveRoleStore((s) => s.setRole);
+
+  const role: NavRole = storedRole ?? navRoleFromUserRole(authUser?.role);
+  const sections = topNavForRole(role);
+  const active = resolveActiveSection(pathname, sections);
+
+  const displayName =
+    authUser?.username?.trim() ||
+    authUser?.email?.trim() ||
+    authUser?.display_name?.trim() ||
+    'Usuario';
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() ||
+    displayName.slice(0, 2).toUpperCase() ||
+    'TV';
+
+  const avRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <header
+      className="sticky top-0 z-30 flex flex-col bg-[color:var(--color-surface)]"
+      data-component-id="CMP-R007-NAV-TopNav"
+    >
+      {/* FILA 1 — logo · secciones primarias · acciones */}
+      <div className="flex h-[72px] items-center gap-3 border-b border-[color:var(--color-border-soft)] px-4 lg:px-6">
+        <Link
+          href="/"
+          aria-label="TrainingView, ir a inicio"
+          className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+        >
+          <BrandLockup />
+        </Link>
+
+        {/* Secciones primarias — centradas, scroll horizontal si no caben */}
+        <nav
+          className="flex flex-1 items-center justify-center"
+          aria-label="Navegación principal"
+          data-component-id="CMP-R007-NAV-Primary"
+        >
+          <ul className="flex items-center gap-1 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {sections.map((section) => (
+              <li key={section.id}>
+                <PrimaryItem
+                  section={section}
+                  active={active?.id === section.id}
+                  onClick={() => router.push(section.route)}
+                />
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Acciones a la derecha — sparkle (SIKU/buscar) · notificaciones · rol · avatar */}
+        <div className="flex shrink-0 items-center gap-2">
+          <ActionButton icon="sparkles" label="SIKU AI · Buscar (Cmd+K)" onClick={onOpenSearch} />
+          <ActionButton icon="bell" label="Notificaciones" onClick={onOpenNotif} dot />
+          <RoleSwitcher role={role} onChange={setRole} />
+          <button
+            ref={avRef}
+            type="button"
+            onClick={() => avRef.current && onOpenAvMenu(avRef.current)}
+            aria-label="Menú de usuario"
+            className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[var(--color-on-primary)] shadow-[0_0_0_1px_var(--color-border)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+            style={{
+              background:
+                'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+            }}
+            data-component-id="CMP-R007-NAV-UserTrigger"
+          >
+            {profile?.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt={displayName}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              initials
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* FILA 2 — sub-navegación contextual (Figma 16884:10673): centrada, icono +
+          etiqueta por item, divisores entre grupos, activo = pill lima-soft + borde lima. */}
+      {active?.sub && active.sub.length > 0 && (
+        <div
+          className="flex h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
+          data-component-id="CMP-R007-NAV-SubNav"
+        >
+          <ul className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {active.sub.map((item) => {
+              const isActive = isRouteActive(pathname, item.route);
+              return (
+                <li key={item.id} className="flex items-center">
+                  {item.dividerBefore && (
+                    <span
+                      className="mx-2 h-5 w-px shrink-0 bg-[color:var(--color-border)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Link
+                    href={item.route}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-3.5 text-sm transition',
+                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+                      isActive
+                        ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                        : 'border-transparent font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+                    )}
+                  >
+                    <Icon name={item.icon} size={15} strokeWidth={1.75} />
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function PrimaryItem({
+  section,
+  active,
+  onClick,
+}: {
+  section: TopNavSection;
+  active: boolean;
+  onClick: () => void;
+}) {
+  // Figma R007 (11591:2034): el ítem COMPLETO (icono arriba + etiqueta debajo)
+  // va envuelto en una caja con BORDE lima + fondo blanco cuando está activo.
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'group flex flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+        active
+          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
+          : 'border-transparent hover:bg-[color:var(--color-surface-muted)]',
+      )}
+      data-component-id={`CMP-R007-NAV-Item-${section.id}`}
+    >
+      <Icon
+        name={section.icon}
+        size={20}
+        strokeWidth={1.75}
+        className="text-[color:var(--color-text-strong)]"
+      />
+      <span
+        className={cn(
+          'whitespace-nowrap text-2xs leading-none',
+          active
+            ? 'font-bold text-[color:var(--color-text-strong)]'
+            : 'font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',
+        )}
+      >
+        {section.label}
+      </span>
+    </button>
+  );
+}
+
+function ActionButton({
+  icon,
+  label,
+  onClick,
+  dot,
+}: {
+  icon: string;
+  label: string;
+  onClick: () => void;
+  dot?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)] transition hover:bg-[color:var(--color-border-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+    >
+      <Icon name={icon} size={16} />
+      {dot && (
+        <span
+          className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[color:var(--color-surface)] bg-[color:var(--color-danger)]"
+          aria-hidden="true"
+        />
+      )}
+    </button>
+  );
+}
+
+function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onDoc(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    function onEsc(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onEsc);
+    };
+  }, [open]);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex h-9 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 text-sm font-medium text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+        data-component-id="CMP-R007-NAV-RoleSwitcher"
+      >
+        <Icon name="users" size={15} className="text-[color:var(--color-text-muted)]" />
+        <span className="hidden sm:inline">{NAV_ROLE_LABEL[role]}</span>
+        <Icon
+          name="chevron"
+          size={12}
+          className={cn('rotate-90 transition-transform', open && '-rotate-90')}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-[calc(100%+8px)] z-50 w-44 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
+        >
+          <p className="px-3 pb-1 pt-2.5 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+            Cambiar de modo
+          </p>
+          <ul className="p-1.5 pt-0.5">
+            {ROLE_ORDER.map((r) => {
+              const isActive = r === role;
+              return (
+                <li key={r}>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={isActive}
+                    onClick={() => {
+                      onChange(r);
+                      setOpen(false);
+                    }}
+                    className={cn(
+                      'flex w-full items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm transition',
+                      isActive
+                        ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                        : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+                    )}
+                  >
+                    {NAV_ROLE_LABEL[r]}
+                    {isActive && (
+                      <Icon name="check" size={14} className="text-[color:var(--color-primary)]" />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

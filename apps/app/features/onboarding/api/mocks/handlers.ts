@@ -37,18 +37,29 @@ export const onboardingHandlers = [
 
   // ─── API-PUT-onboarding-step/:step ───────────────────────────────────
   // Devuelve OnboardingProgressView (camelCase), igual que el backend real.
+  // Cubre los pasos atleta (R004) y los pasos coach con payload (R005).
+  // NOTE(Carles): coach onboarding step contract/mock — datos-profesionales /
+  // especializacion / servicios persisten contra el mismo endpoint.
   http.put(`${API}/onboarding/step/:step`, ({ params }) => {
     const step = String(params.step);
     const stepNumber: Record<string, number> = {
+      // Atleta (R004)
       bienvenida: 1,
       perfil: 2,
       deportes: 3,
       nivel: 4,
       objetivos: 5,
       preferencias: 6,
+      // Coach (R005) — pasos con payload de datos
+      'datos-profesionales': 2,
+      especializacion: 3,
+      servicios: 6,
     };
+    const isCoach = ['datos-profesionales', 'especializacion', 'servicios'].includes(step);
     return HttpResponse.json({
       ...onboardingSaveStep,
+      onboardingType: isCoach ? 'pro' : onboardingSaveStep.onboardingType,
+      totalSteps: isCoach ? 8 : onboardingSaveStep.totalSteps,
       currentStep: stepNumber[step] ?? onboardingSaveStep.currentStep,
     });
   }),
@@ -80,5 +91,53 @@ export const onboardingHandlers = [
       redirect_url: `${ROUTES.onboarding.preferences()}?oauth_callback=1&provider=${body?.provider ?? 'garmin'}&code=mock-success&state=mock`,
       state: `mock-${body?.provider ?? 'garmin'}-${Date.now().toString(36)}`,
     });
+  }),
+
+  // ─── R005 coach KYC (Stripe Identity) ────────────────────────────────
+  // TODO(Pedro): backend transport-only stub (branch TV-NNN_MOCK_FRONTEND) per CLAUDE.md §4.
+  // Submit → status 'processing'. El status read devuelve 'verified' para que el
+  // flujo del wizard (C005 processing → C006 verified) sea recorrible end-to-end en mock.
+  http.post(`${API}/onboarding/kyc/submit`, async ({ request }) => {
+    const body = (await request.json()) as { documents?: Array<unknown> };
+    if (!body?.documents || body.documents.length === 0) {
+      return HttpResponse.json({ error: 'documents_required' }, { status: 400 });
+    }
+    return HttpResponse.json({
+      status: 'processing',
+      session_id: `vs_mock_${Date.now().toString(36)}`,
+      certificate_id: null,
+      verified_at: null,
+      valid_until: null,
+      estimated_hours: 48,
+    });
+  }),
+  http.get(`${API}/onboarding/kyc/status`, () =>
+    HttpResponse.json({
+      status: 'verified',
+      session_id: 'vs_mock_verified',
+      certificate_id: 'TV-CERT-2026-04-24-MV-0891',
+      verified_at: '2026-04-24',
+      valid_until: '2028-04-24',
+      estimated_hours: 0,
+    }),
+  ),
+
+  // ─── R005 coach invite (primer deportista) ───────────────────────────
+  // TODO(Pedro): backend transport-only stub (branch TV-NNN_MOCK_FRONTEND) per CLAUDE.md §4.
+  http.post(`${API}/onboarding/coach/invite-link`, () =>
+    HttpResponse.json({
+      invite_url: 'https://trainingview.com/inv/abc123',
+      code: 'abc123',
+      qr_data_url: 'mock-qr',
+      expires_at: '2026-05-24',
+      accepted_count: 6,
+    }),
+  ),
+  http.post(`${API}/onboarding/coach/invite-email`, async ({ request }) => {
+    const body = (await request.json()) as { email?: string };
+    if (!body?.email || !body.email.includes('@')) {
+      return HttpResponse.json({ error: 'invalid_email' }, { status: 400 });
+    }
+    return HttpResponse.json({ sent: true });
   }),
 ];

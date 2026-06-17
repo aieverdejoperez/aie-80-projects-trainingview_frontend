@@ -1,8 +1,16 @@
 // Soporte HelpHub data — C018 (8455:2).
 
+export type HelpCategoryIcon =
+  | 'start'
+  | 'siku'
+  | 'calendar'
+  | 'performance'
+  | 'integrations'
+  | 'billing';
+
 export interface HelpCategory {
   slug: string;
-  emoji: string;
+  icon: HelpCategoryIcon;
   title: string;
   desc: string;
   count: number;
@@ -11,42 +19,42 @@ export interface HelpCategory {
 export const HELP_CATEGORIES: HelpCategory[] = [
   {
     slug: 'empezar',
-    emoji: '🚀',
+    icon: 'start',
     title: 'Empezar',
     desc: 'Crea tu cuenta y configura tu primer entrenamiento.',
     count: 24,
   },
   {
     slug: 'siku-ai',
-    emoji: '🤖',
+    icon: 'siku',
     title: 'SIKU AI',
     desc: 'Cómo generar sesiones con lenguaje natural.',
     count: 18,
   },
   {
     slug: 'calendario',
-    emoji: '📅',
+    icon: 'calendar',
     title: 'Calendario',
     desc: 'Planifica, edita y comparte sesiones.',
     count: 22,
   },
   {
     slug: 'performance',
-    emoji: '📊',
+    icon: 'performance',
     title: 'Performance',
     desc: 'CTL/ATL/TSB, PRs, análisis de carga.',
     count: 15,
   },
   {
     slug: 'integraciones',
-    emoji: '🔌',
+    icon: 'integrations',
     title: 'Integraciones',
     desc: 'Garmin, Strava, Apple Health, Zwift, FIT.',
     count: 12,
   },
   {
     slug: 'cuenta-facturacion',
-    emoji: '💳',
+    icon: 'billing',
     title: 'Cuenta y facturación',
     desc: 'Planes, pagos, cancelación, facturas.',
     count: 19,

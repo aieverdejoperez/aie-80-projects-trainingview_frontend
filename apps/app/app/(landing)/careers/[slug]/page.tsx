@@ -1,6 +1,7 @@
 import { JOBS } from '@/lib/data/company';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
+import { Briefcase, CalendarClock, MapPin, Wallet } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
 // PAGE-R001.C017-carreras-detail — réplica fiel del Figma 8454:70.
@@ -41,11 +42,23 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
           <h1 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
             {job.title}
           </h1>
-          <div className="flex items-center gap-4 text-sm text-[var(--color-text)]">
-            <span>📍 {job.locationLabel}</span>
-            <span>💼 {job.type}</span>
-            <span>💰 {job.salary}</span>
-            <span>📅 Inicio inmediato</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--color-text)]">
+            <span className="flex items-center gap-1.5">
+              <MapPin size={15} strokeWidth={1.9} aria-hidden="true" className="text-[var(--color-text-muted)]" />
+              {job.locationLabel}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Briefcase size={15} strokeWidth={1.9} aria-hidden="true" className="text-[var(--color-text-muted)]" />
+              {job.type}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Wallet size={15} strokeWidth={1.9} aria-hidden="true" className="text-[var(--color-text-muted)]" />
+              {job.salary}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <CalendarClock size={15} strokeWidth={1.9} aria-hidden="true" className="text-[var(--color-text-muted)]" />
+              Inicio inmediato
+            </span>
           </div>
         </div>
       </section>

@@ -88,19 +88,17 @@ export function RecoveryVerifyView(props: RecoveryVerifyViewProps) {
         data-component-id="CMP-AUTH-v2-Hero"
         data-figma-node="14642:6585"
       >
-        {/* Logo TrainingView arriba — presente SIEMPRE en toda pantalla de auth
-            (también en móvil, igual que login). */}
+        {/* Logo TrainingView arriba — presente SIEMPRE en toda pantalla de auth. */}
         <Link
           href="/"
           aria-label={t.hero.brand_aria}
-          className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+          className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />
         </Link>
 
-        {/* Contenido central: caja escudo + titular "NUEVA / CONTRASEÑA." — SOLO desktop.
-            En móvil se deja únicamente el logo (el hero recarga demasiado), igual que login. */}
-        <div className="relative z-10 hidden flex-1 flex-col items-center justify-center gap-[var(--space-hero-stack)] lg:flex">
+        {/* Contenido central: caja escudo + titular "NUEVA / CONTRASEÑA." */}
+        <div className="flex flex-1 flex-col items-center justify-center gap-[var(--space-hero-stack)]">
           <span
             className="flex size-32 items-center justify-center rounded-[24px] bg-[var(--color-surface-muted)]"
             aria-hidden="true"
@@ -117,8 +115,8 @@ export function RecoveryVerifyView(props: RecoveryVerifyViewProps) {
           </p>
         </div>
 
-        {/* Texto secundario inferior "ACCESO SEGURO" en token secundario — SOLO desktop. */}
-        <div className="relative z-10 hidden items-center gap-2 lg:flex">
+        {/* Texto secundario inferior "ACCESO SEGURO" en token secundario. */}
+        <div className="flex items-center gap-2">
           <Icon
             name="zap"
             size={16}

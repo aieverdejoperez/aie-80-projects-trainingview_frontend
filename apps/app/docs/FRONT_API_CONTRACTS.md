@@ -48,8 +48,8 @@ Archivo único: [`lib/api/contracts/auth.contract.ts`](../lib/api/contracts/auth
 Next.js App Router route (`app/logout/route.ts`) que **NO es un contrato API del backend** — es un handler Next.js para cerrar sesión server-side:
 
 - **Input:** GET o POST a `/logout` (sin body).
-- **Output:** `307 Temporary Redirect` + `Set-Cookie: tv_mock_auth=false` + `Location: /?logout=1`.
-- **Por qué server-side:** las cookies `tv_mock_auth` viven en `localhost:3100` (Next.js); un cliente externo (ej. bundle antiguo en `localhost:3000`) no puede borrarlas cross-origin vía `document.cookie`. La ruta server-side las limpia con `Set-Cookie` del mismo origen.
+- **Output:** `307 Temporary Redirect` + `Set-Cookie: tv_session=false` + `Location: /?logout=1`.
+- **Por qué server-side:** las cookies `tv_session` viven en `localhost:3100` (Next.js); un cliente externo (ej. bundle antiguo en `localhost:3000`) no puede borrarlas cross-origin vía `document.cookie`. La ruta server-side las limpia con `Set-Cookie` del mismo origen.
 - **Usado por:** `AvatarMenu` (Next.js) · bundle antiguo `overlays.jsx` patchado (Cerrar sesión + Cambiar cuenta).
 - **Middleware coordina:** detecta `?logout=1` y **NO reseedeal** cookie aunque `NEXT_PUBLIC_MOCK_AUTH_DEFAULT=true`. Fuerza Landing.
 
@@ -75,7 +75,7 @@ Los endpoints `magic-link`, `forgot-password` y `register` **deben devolver la m
 - `AuthToken.access`: JWT corto (15 min sugerido).
 - `AuthToken.refresh`: rotating refresh token (30 días).
 - `AuthToken.expires_at`: ISO 8601.
-- Cookies httpOnly + SameSite=Lax en producción. En dev el frontend usa `tv_mock_auth` cookie mock.
+- Cookies httpOnly + SameSite=Lax en producción. El gate de routing usa la cookie-marca `tv_session` (la autorización real va en el Bearer token de cada llamada).
 
 ### Códigos de error estandarizados
 

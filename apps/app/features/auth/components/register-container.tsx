@@ -3,13 +3,8 @@
 import { ROUTES } from '@/lib/routes/gen';
 // RegisterContainer — wiring de /register (paso 1 wizard registro).
 //
-// useTypedForm + mutation register + handlers SSO.
+// useTypedForm + mutation register + handlers SSO + email status onBlur.
 // View incluye su propio shell v2 (rebrandeo 2026-06-01) — sin AuthSplitShell wrap.
-//
-// La verificación inline de disponibilidad de email (check-email) se eliminó por
-// seguridad (anti-enumeración, RN-01-004): el formulario NO debe revelar si un
-// email existe. El email duplicado se maneja server-side en el registro
-// (201 idéntico + aviso al dueño), no en el formulario.
 //
 // TV-176 (split inicial) + branding v2 (2026-06-01).
 
@@ -23,10 +18,20 @@ import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';
 import { useDict, useLocale } from '@/lib/i18n/provider';
 import { useTypedForm } from '@/shared/forms';
 
-import { type AuthInitialIntent, type AuthSsoProvider, ssoStartRequest } from '../api/contracts';
+import {
+  type AuthEmailStatus,
+  type AuthInitialIntent,
+  type AuthSsoProvider,
+  authEmailStatusRequest,
+  ssoStartRequest,
+} from '../api/contracts';
 import { useRegisterMutation } from '../api/queries';
 import { RegisterFormSchema, type RegisterFormValues } from './register-schema';
-import { type RegisterErrorKind, RegisterView } from './register-view';
+import {
+  type RegisterEmailStatusState,
+  type RegisterErrorKind,
+  RegisterView,
+} from './register-view';
 import { SsoRedirectView } from './sso-redirect-view';
 
 export function RegisterContainer() {
@@ -43,6 +48,8 @@ export function RegisterContainer() {
   const [ssoLoading, setSsoLoading] = useState<AuthSsoProvider | null>(null);
   const [errorKind, setErrorKind] = useState<RegisterErrorKind>(null);
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
+  const [emailStatus, setEmailStatus] = useState<RegisterEmailStatusState>(null);
+  const emailCheckSeq = useRef(0);
   const ssoIntent = useRef<AuthInitialIntent>('athlete');
 
   useEffect(() => {
@@ -61,17 +68,22 @@ export function RegisterContainer() {
         initial_intent: initialIntent,
         verification_code: response.verification_code,
       });
-      router.push(ROUTES.auth.signUp.verify());
+      // Flujo: registro (1) → bienvenida/intent (2) → verificación email (3) → dashboard.
+      router.push(ROUTES.auth.signUp.welcome());
     },
   });
 
   const formApi = useTypedForm({
     schema: RegisterFormSchema,
     eventId: 'auth.register.submit',
+    // Valida tras el primer blur (y revalida en cada cambio): el error de
+    // contraseñas que no coinciden aparece sin tener que enviar el formulario.
+    mode: 'onTouched',
     defaultValues: {
       full_name: '',
       email: '',
       password: '',
+      confirm_password: '',
     },
     onSubmit: async (values) => {
       setErrorKind(null);
@@ -107,6 +119,10 @@ export function RegisterContainer() {
           apiError.status === 409 ||
           apiError.code === 'email_already_registered'
         ) {
+          if (emailStatus?.status === 'pending_verification') {
+            router.push(`${ROUTES.auth.signUp.verify()}?email=${encodeURIComponent(values.email)}`);
+            return;
+          }
           setErrorKind('email_exists');
           return;
         }
@@ -115,6 +131,32 @@ export function RegisterContainer() {
       }
     },
   });
+
+  async function handleEmailBlur(value: string) {
+    const trimmed = value.trim().toLowerCase();
+    if (!trimmed || !/^\S+@\S+\.\S+$/.test(trimmed)) {
+      setEmailStatus(null);
+      return;
+    }
+    const seq = ++emailCheckSeq.current;
+    setEmailStatus({ status: null, checking: true });
+    try {
+      const res: AuthEmailStatus = await authEmailStatusRequest(trimmed);
+      if (seq !== emailCheckSeq.current) return;
+      setEmailStatus({ status: res.status, checking: false });
+    } catch {
+      if (seq !== emailCheckSeq.current) return;
+      setEmailStatus(null);
+    }
+  }
+
+  function handleEmailChangeReset() {
+    if (emailStatus) setEmailStatus(null);
+  }
+
+  function handleEmailPendingContinue(email: string) {
+    router.push(`${ROUTES.auth.signUp.verify()}?email=${encodeURIComponent(email)}`);
+  }
 
   const ssoCancelledRef = useRef(false);
 
@@ -152,10 +194,14 @@ export function RegisterContainer() {
   return (
     <RegisterView
       formApi={formApi}
+      emailStatus={emailStatus}
       ssoLoading={ssoLoading}
       submitting={registerMutation.isPending || formApi.formState.isSubmitting}
       errorKind={errorKind}
       errorMessage={errorMessage}
+      onEmailBlur={handleEmailBlur}
+      onEmailChangeReset={handleEmailChangeReset}
+      onEmailPendingContinue={handleEmailPendingContinue}
       onSsoClick={handleSso}
       onSubmit={formApi.submit}
     />

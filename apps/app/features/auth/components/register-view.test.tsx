@@ -29,9 +29,13 @@ function makeProps(overrides: Partial<RegisterViewProps> = {}): RegisterViewProp
   const { result } = renderHook(() => useTestForm());
   return {
     formApi: result.current,
+    emailStatus: null,
     ssoLoading: null,
     submitting: false,
     errorKind: null,
+    onEmailBlur: vi.fn(),
+    onEmailChangeReset: vi.fn(),
+    onEmailPendingContinue: vi.fn(),
     onSsoClick: vi.fn(),
     onSubmit: vi.fn(),
     ...overrides,

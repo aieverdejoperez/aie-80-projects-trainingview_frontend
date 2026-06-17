@@ -1,7 +1,26 @@
 'use client';
 
-import { PRESS_ASSETS, PRESS_BOILERPLATE, QUICK_FACTS } from '@/lib/data/company';
+import { type PressAssetIcon, PRESS_ASSETS, PRESS_BOILERPLATE, QUICK_FACTS } from '@/lib/data/company';
+import {
+  Check,
+  Copy,
+  Download,
+  FileText,
+  Image as ImageIcon,
+  type LucideIcon,
+  Package,
+  Palette,
+  Users,
+} from 'lucide-react';
 import { useState } from 'react';
+
+const PRESS_ICON: Record<PressAssetIcon, LucideIcon> = {
+  logo: Package,
+  screenshots: ImageIcon,
+  factsheet: FileText,
+  bios: Users,
+  brand: Palette,
+};
 
 // PAGE-R001.C022-press-kit — réplica fiel del Figma 8455:18.
 
@@ -64,9 +83,17 @@ export default function PressPage() {
               data-component-id="CMP-LND-PressAssetRow"
             >
               <div className="flex items-start gap-4">
-                <span className="text-3xl" aria-hidden="true">
-                  {a.emoji}
-                </span>
+                {(() => {
+                  const Icon = PRESS_ICON[a.icon];
+                  return (
+                    <span
+                      className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
+                      aria-hidden="true"
+                    >
+                      <Icon size={24} strokeWidth={1.9} />
+                    </span>
+                  );
+                })()}
                 <div className="flex flex-col gap-0.5">
                   <span className="text-md font-bold text-[color:var(--color-text-strong)]">
                     {a.title}
@@ -76,12 +103,13 @@ export default function PressPage() {
               </div>
               <button
                 type="button"
-                className="flex h-[36px] w-[140px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+                className="flex h-[36px] w-[140px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                 onClick={() =>
                   alert('Descarga signed URL pendiente — POST /api/v1/press/assets/[id]')
                 }
               >
-                ↓ Descargar
+                <Download size={14} strokeWidth={1.9} aria-hidden="true" />
+                Descargar
               </button>
             </li>
           ))}
@@ -102,9 +130,19 @@ export default function PressPage() {
           <button
             type="button"
             onClick={copyBoilerplate}
-            className="flex h-[40px] w-[180px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+            className="flex h-[40px] w-[200px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
-            {copied ? '✓ Copiado al portapapeles' : '📋 Copiar texto'}
+            {copied ? (
+              <>
+                <Check size={14} strokeWidth={2} aria-hidden="true" />
+                Copiado al portapapeles
+              </>
+            ) : (
+              <>
+                <Copy size={14} strokeWidth={1.9} aria-hidden="true" />
+                Copiar texto
+              </>
+            )}
           </button>
         </div>
       </section>

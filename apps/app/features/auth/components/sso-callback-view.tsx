@@ -1,5 +1,4 @@
 'use client';
-// figma-frame: /auth/login/sso
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Rehecho como split-hero fiel a Figma
@@ -19,7 +18,7 @@ import { ROUTES } from '@/lib/routes/gen';
 // hardcodeada en español como en login-view (exemplar branding v2); los textos
 // dinámicos/traducibles (título, subtítulo, motivo de error) llegan por `texts`.
 
-import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
+import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { AlertTriangle, ArrowRight, Check, Link2, Loader2, Zap } from 'lucide-react';
@@ -30,16 +29,43 @@ import { cn } from '@/shared/utils/cn';
 
 import { buttonPrimaryClassName, buttonSecondaryClassName } from './auth-styles';
 import { ProviderGlyph } from './provider-glyph';
-import type { SsoCallbackViewProps, SsoErrorVariant } from './sso-callback-view-props';
 
-export type {
-  SsoProvider,
-  SsoCallbackProviderProfile,
-  SsoErrorVariant,
-  SsoCallbackPhase,
-  SsoCallbackTexts,
-  SsoCallbackViewProps,
-} from './sso-callback-view-props';
+export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
+
+export interface SsoCallbackProviderProfile {
+  provider: SsoProvider;
+  email: string;
+}
+
+export type SsoErrorVariant = 'cancelled' | 'denied' | 'generic';
+
+export type SsoCallbackPhase =
+  | { kind: 'verifying' }
+  | { kind: 'logged_in_redirect' }
+  | { kind: 'no_account'; profile: SsoCallbackProviderProfile; registerHref: string }
+  | {
+      kind: 'email_conflict';
+      profile: SsoCallbackProviderProfile;
+      linking: boolean;
+      onLink: () => void;
+    }
+  | { kind: 'linked_success' }
+  | { kind: 'error'; variant: SsoErrorVariant; reasonText: string; onRetry?: () => void };
+
+export interface SsoCallbackTexts {
+  verifyingTitle: string;
+  verifyingSubtitle: string;
+  verifyingStatus: string;
+  noAccountTitle: string;
+  noAccountBody: string;
+  noAccountEmailLabel: string;
+  noAccountCreateCta: string;
+  noAccountBack: string;
+  errorTitle: string;
+  backToLogin: string;
+  footerSecurity: string;
+  footerLinks: string;
+}
 
 const displayHeroClassName =
   'font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]';
@@ -271,6 +297,12 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
   );
 }
 
+export interface SsoCallbackViewProps {
+  phase: SsoCallbackPhase;
+  providerName: string;
+  texts: SsoCallbackTexts;
+}
+
 const ERROR_COPY: Record<
   SsoErrorVariant,
   {
@@ -337,8 +369,8 @@ function SsoStateScreen({
   footerLinks,
   children,
 }: SsoStateScreenProps) {
+  const tp = useDict(LAURENT_PENDING_DICTIONARIES);
   const isDanger = tone === 'danger';
-  const t = useDict(AUTH_DICTIONARIES).sso_view;
   return (
     <div
       data-page-id={pageId}
@@ -351,7 +383,7 @@ function SsoStateScreen({
       >
         <Link
           href="/"
-          aria-label={t.nav_aria_home}
+          aria-label={tp.nav_aria_home}
           className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />

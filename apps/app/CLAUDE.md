@@ -286,9 +286,13 @@ Desde 2026-06-03, el flujo de integración del workspace (frontend, backend, bac
 
 Motivo: el flujo split-on-export separa la capa visual (regenerable por diseño) de la capa estable (datos/mock/i18n, propiedad de Carles). Mezclarlas en un re-export destruye trabajo y desincroniza el proyecto.
 
-**Enforcement (CI):** las ramas de diseño/re-export (`design/*`, `view/*`, `laurent`, o PR con label `view-only`) pasan por el check **`view-scope-guard`** ([`.github/workflows/view-scope-guard.yml`](../../.github/workflows/view-scope-guard.yml) → `npm run view-scope:audit`), que **falla el PR** si toca ficheros fuera de `*-view.tsx`. Además [`.github/CODEOWNERS`](../../.github/CODEOWNERS) hace que la capa estable (api/, lib/, shared/, i18n, rutas, .github) requiera la revisión de Carles (activar "Require review from Code Owners" en la branch protection de `beta`/`main`).
+**Enforcement — `beta` directo + DESIGN LOCK local (actualizado 2026-06-17).** El rol de diseño (Laurent) trabaja **EN `beta`** como el resto del equipo, **NO en la rama `laurent`/`design/*`**. Como `beta` es push libre, la restricción view-only es **LOCAL** y se arma con el toggle `touch .design-lock` (obligatorio al iniciar sesión de diseño), que activa **dos capas**:
+1. **Hook PreToolUse de Claude** ([`apps/app/scripts/laurent-view-only-hook.mjs`](./scripts/laurent-view-only-hook.mjs)) — bloquea *editar* cualquier fichero fuera de la capa de views antes de que ocurra.
+2. **`pre-commit`** ([`.husky/pre-commit`](../../.husky/pre-commit) → `audit-view-scope.mjs`) — aborta el *commit* si hay staged algo fuera de views.
 
-> ⛔ **GATE DE MERGE (obligatorio): antes de mergear `laurent` → `beta`/`main`, correr el skill [`laurent-merge-review`](./docs/skills/laurent-merge-review/SKILL.md)** (registrado en [`skills-lock.json`](../../skills-lock.json)). Es el análisis exhaustivo que evita romper diseño/responsive, mocks o integración con la BD, y que detecta lo que Laurent suele colar fuera de scope. **NUNCA mergear `laurent` a ojo.** Blockers recurrentes: `<button>` crudo en views (B4), supresión `biome-ignore` muerta en `branch-topbar.tsx`, y ediciones de doctrina en `CLAUDE.md` por el rol de diseño (excluir ese fichero del merge).
+Contrato operativo del rol: [`CLAUDE.laurent.md`](./CLAUDE.laurent.md). [`.github/CODEOWNERS`](../../.github/CODEOWNERS) sigue marcando la capa estable (api/, lib/, shared/, i18n, rutas, .github) como propiedad de Carles para cualquier cambio que llegue por PR.
+
+> ⚠️ **Tradeoff del cambio a `beta` directo:** se PIERDE el gate de CI por PR (`view-scope-guard`) y el skill `laurent-merge-review` deja de aplicar (ya no hay merge `laurent`→`beta`). La única línea de defensa pasa a ser el `.design-lock` (sus dos capas locales). Si se quiere una red post-push, añadir un check que corra en push a `beta` y AVISE (no bloquea) cuando un commit tocó fuera de views.
 
 ## 7. Security baseline
 

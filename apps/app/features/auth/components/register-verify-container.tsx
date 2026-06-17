@@ -24,7 +24,7 @@ import { RegisterVerifyView } from './register-verify-view';
 export function RegisterVerifyContainer() {
   const router = useLocalizedRouter();
   const t = useDict(REGISTER_DICTIONARIES);
-  const { email, verification_code, reset } = useRegisterStore();
+  const { email, verification_code, reset, initial_intent } = useRegisterStore();
   const login = useAuthStore((s) => s.login);
 
   const [code, setCode] = useState('');
@@ -63,7 +63,17 @@ export function RegisterVerifyContainer() {
     onSuccess: (response) => {
       if (!email) return;
       login(email, response.access_token, response.session_id);
-      router.push(ROUTES.auth.signUp.welcome());
+      // Tras verificar el email → al wizard de onboarding para configurar la
+      // cuenta (no directo al dashboard). Ramifica por el intent elegido en
+      // el paso "bienvenida": pro → R005, business → R006, atleta → R004.
+      const dest =
+        initial_intent === 'pro'
+          ? ROUTES.onboarding.pro()
+          : initial_intent === 'business'
+            ? ROUTES.onboarding.business()
+            : ROUTES.onboarding.welcome();
+      router.push(dest);
+      router.refresh();
     },
     onError: async (err) => {
       const apiError = await normalizeApiError(err);

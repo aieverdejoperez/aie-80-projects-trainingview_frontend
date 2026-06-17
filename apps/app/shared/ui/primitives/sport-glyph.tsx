@@ -6,7 +6,8 @@
 //
 // Monocromos de línea: el trazo onyx del Figma (#1A1C1D = `--color-text-strong`) se
 // tokeniza a `currentColor`, de modo que el COLOR lo pone el contenedor vía token
-// (`text-[color:var(--color-...)]`). NUNCA hex en el componente (lo bloquea tokens:audit).
+// (con una utilidad arbitraria text-[color:var(--color-NAME)], NAME = el token concreto).
+// NUNCA hex en el componente (lo bloquea tokens:audit).
 // Geometría fiel al Figma: viewBox 28×28, stroke-width 2.21667, caps/joins redondos.
 //
 // Nombres EN canónicos (el Figma los rotula en español): ciclismo→cycling, natacion→

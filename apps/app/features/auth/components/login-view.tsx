@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: /auth/login
+// figma-frame: R002.C001
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-05-31. Responsive 2026-06-01.
@@ -136,8 +136,7 @@ export function LoginView(props: LoginViewProps) {
             <span className="block">{t.hero_b}</span>
             {/* El punto en verde lima (--color-primary), como el botón/logo. */}
             <span className="block">
-              {t.hero_c}
-              <span className="text-[color:var(--color-primary)]">.</span>
+              límites<span className="text-[color:var(--color-primary)]">.</span>
             </span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
@@ -323,7 +322,7 @@ export function LoginView(props: LoginViewProps) {
           </form>
 
           {/* DIVIDER + SSO ROW */}
-          <SsoBlock onSsoClick={onSsoClick} dividerAria={t.divider_aria} />
+          <SsoBlock onSsoClick={onSsoClick} />
 
           {/* LINK REGISTRO */}
           <p className="text-center font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]">
@@ -363,20 +362,15 @@ export function LoginView(props: LoginViewProps) {
   );
 }
 
-function SsoBlock({
-  onSsoClick,
-  dividerAria,
-}: {
-  onSsoClick: (provider: SsoProvider) => void;
-  dividerAria: string;
-}) {
+function SsoBlock({ onSsoClick }: { onSsoClick: (provider: SsoProvider) => void }) {
+  const t = useDict(AUTH_DICTIONARIES).login_view;
   return (
     <div className="flex flex-col gap-[var(--space-title-gap)] lg:gap-[var(--space-form-stack)]">
       {/* Divider con caption centrada */}
       <div
         className="flex items-center gap-[var(--space-divider-gap)]"
         role="separator"
-        aria-label={dividerAria}
+        aria-label={t.divider_aria}
       >
         <span aria-hidden="true" className="h-px flex-1 bg-[var(--color-border-soft)]" />
         <Text
