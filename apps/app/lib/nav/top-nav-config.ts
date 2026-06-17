@@ -1,5 +1,6 @@
 import type { IconName } from '@/components/ui/icon';
 import type { UserRole } from '@/features/auth/api/contracts';
+import { SUPPORTED_LOCALES } from '@/lib/i18n/locales';
 import { ROUTES } from '@/lib/routes/gen';
 
 // Modelo de navegación SUPERIOR (top-nav + sub-nav contextual) — rediseño Figma
@@ -285,15 +286,27 @@ export function topNavForRole(role: NavRole): TopNavSection[] {
  * la sección o de cualquiera de sus sub-items; gana el match más específico
  * (ruta más larga). Devuelve null si ninguna sección coincide.
  */
+/** Quita el prefijo de locale del pathname (/es/home → /home) para comparar con
+ * las rutas del registro, que se generan SIN locale (withLocale(path) sin arg). */
+function stripLocale(pathname: string): string {
+  const seg = pathname.split('/')[1] ?? '';
+  if (seg && (SUPPORTED_LOCALES as readonly string[]).includes(seg)) {
+    const rest = pathname.slice(seg.length + 1);
+    return rest === '' ? '/' : rest;
+  }
+  return pathname;
+}
+
 export function resolveActiveSection(
   pathname: string,
   sections: TopNavSection[],
 ): TopNavSection | null {
+  const p = stripLocale(pathname);
   let best: { section: TopNavSection; len: number } | null = null;
   for (const section of sections) {
     const routes = [section.route, ...(section.sub?.map((s) => s.route) ?? [])];
     for (const r of routes) {
-      if ((pathname === r || pathname.startsWith(`${r}/`)) && (!best || r.length > best.len)) {
+      if ((p === r || p.startsWith(`${r}/`)) && (!best || r.length > best.len)) {
         best = { section, len: r.length };
       }
     }
@@ -303,5 +316,6 @@ export function resolveActiveSection(
 
 /** True si la ruta de un item está activa para el pathname dado. */
 export function isRouteActive(pathname: string, route: string): boolean {
-  return pathname === route || pathname.startsWith(`${route}/`);
+  const p = stripLocale(pathname);
+  return p === route || p.startsWith(`${route}/`);
 }
