@@ -1,7 +1,10 @@
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
-export const NotificationTemplateNotificationTypeSchema = z.enum(['emailValidation']);
+export const NotificationTemplateNotificationTypeSchema = z.enum([
+  'emailValidation',
+  'passwordRecovery',
+]);
 export type NotificationTemplateNotificationType = z.infer<
   typeof NotificationTemplateNotificationTypeSchema
 >;
@@ -65,6 +68,7 @@ export type NotificationTemplateApiError = Error & {
 function extractNotificationTemplateErrorMessage(
   payload: unknown,
   fallbackMessage: string,
+  notificationType?: NotificationTemplateNotificationType,
 ): string {
   const parsed = NotificationTemplateApiErrorSchema.safeParse(payload);
   if (!parsed.success) {
@@ -73,7 +77,9 @@ function extractNotificationTemplateErrorMessage(
 
   const body = parsed.data;
   if (body.errorCode === 'notification_template_not_found') {
-    return 'No existe una plantilla guardada para email validation en este backend.';
+    return `No existe una plantilla guardada para ${formatNotificationTemplateType(
+      notificationType,
+    )} en este backend.`;
   }
 
   if (body.errorCode === 'notification_type_not_supported') {
@@ -94,6 +100,7 @@ function createNotificationTemplateApiError(
   payload: unknown,
   status: number,
   fallbackMessage: string,
+  notificationType?: NotificationTemplateNotificationType,
 ): NotificationTemplateApiError {
   const parsed = NotificationTemplateApiErrorSchema.safeParse(payload);
   const body = parsed.success ? parsed.data : undefined;
@@ -103,8 +110,10 @@ function createNotificationTemplateApiError(
 
   const message =
     code === 'notification_template_not_found'
-      ? 'No existe una plantilla guardada para email validation en este backend.'
-      : extractNotificationTemplateErrorMessage(payload, fallbackMessage);
+      ? `No existe una plantilla guardada para ${formatNotificationTemplateType(
+          notificationType,
+        )} en este backend.`
+      : extractNotificationTemplateErrorMessage(payload, fallbackMessage, notificationType);
 
   const error = new Error(message) as NotificationTemplateApiError;
   error.code = code;
@@ -133,7 +142,7 @@ export async function fetchNotificationTemplateTypes(): Promise<NotificationTemp
     throw createNotificationTemplateApiError(
       payload,
       response.status,
-      'No se pudo cargar el catálogo de plantillas de email validation.',
+      'No se pudo cargar el catálogo de plantillas de notificación.',
     );
   }
 
@@ -156,6 +165,7 @@ export async function fetchNotificationTemplate(
       payload,
       response.status,
       'No se pudo cargar la plantilla desde el backend.',
+      notificationType,
     );
   }
 
@@ -180,8 +190,22 @@ export async function saveNotificationTemplate(
       payload,
       response.status,
       'No se pudo guardar la plantilla.',
+      notificationType,
     );
   }
 
   return NotificationTemplateSchema.parse(payload);
+}
+
+function formatNotificationTemplateType(
+  notificationType?: NotificationTemplateNotificationType,
+): string {
+  switch (notificationType) {
+    case 'emailValidation':
+      return 'email validation';
+    case 'passwordRecovery':
+      return 'password recovery';
+    default:
+      return 'la plantilla de notificación';
+  }
 }
