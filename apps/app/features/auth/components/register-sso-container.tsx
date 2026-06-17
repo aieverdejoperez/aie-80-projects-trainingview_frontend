@@ -62,6 +62,20 @@ function toUsername(value: string): string {
     .slice(0, 40);
 }
 
+// Nombre de display legible desde el prefijo del email (SSO sin nombre del
+// provider). marti_verdejo / marti-verdejo / marti.verdejo → "Marti Verdejo".
+// Es solo un prefill editable: cuando el usuario escribe su nombre, ese manda.
+function toDisplayName(value: string): string {
+  return value
+    .trim()
+    .replace(/[._\-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(' ');
+}
+
 export function RegisterSsoContainer() {
   const router = useLocalizedRouter();
   const searchParams = useSearchParams();
@@ -129,7 +143,11 @@ export function RegisterSsoContainer() {
             if (profile.full_name) {
               setValue('username', toUsername(profile.full_name));
             } else {
-              setValue('username', toUsername(profile.email.split('@')[0] ?? ''));
+              const emailPrefix = profile.email.split('@')[0] ?? '';
+              // Sin nombre del provider: derivamos un nombre legible del email
+              // (separadores → espacio) como prefill editable para el saludo.
+              setValue('full_name', toDisplayName(emailPrefix));
+              setValue('username', toUsername(emailPrefix));
             }
             // Apple: paso previo de private relay (Figma 9402:124) antes del form.
             // Para el resto de proveedores se va directo al Paso 1 social.
