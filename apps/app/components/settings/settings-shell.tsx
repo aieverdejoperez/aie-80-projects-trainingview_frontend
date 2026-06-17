@@ -15,12 +15,14 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="-mx-4 -my-5 flex min-h-[calc(100vh-64px)] flex-col lg:-mx-6">
       <SettingsTabs pathname={pathname} />
-      <main
+      {/* `<div>` (no `<main>`): el layout (app) ya provee el <main id="main">;
+          anidar otro <main> es HTML inválido y rompe selectores/a11y. */}
+      <div
         className="min-w-0 flex-1 px-4 py-6 lg:px-6 lg:py-8"
         data-component-id="CMP-R24-SHELL-Content"
       >
         <div className="mx-auto w-full max-w-[820px]">{children}</div>
-      </main>
+      </div>
     </div>
   );
 }

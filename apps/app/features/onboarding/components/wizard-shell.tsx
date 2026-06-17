@@ -70,6 +70,12 @@ interface WizardShellProps {
   showSkipStep?: boolean;
   /** Bienvenida no muestra footer estándar — usa CTA propio dentro del card. */
   hideFooter?: boolean;
+  /** Paso INTRO (bienvenida): oculta el stepper de progreso (no cuenta como dato),
+   *  manteniendo el mismo header/footer que el resto para consistencia visual. */
+  intro?: boolean;
+  /** Reemplaza el microcopy central del footer (autosave) por contenido propio
+   *  (ej. enlace "Configurar más tarde desde Ajustes" en la bienvenida). */
+  footerNote?: ReactNode;
 }
 
 export function WizardShell({
@@ -83,6 +89,8 @@ export function WizardShell({
   nextLabel,
   showSkipStep,
   hideFooter,
+  intro,
+  footerNote,
 }: WizardShellProps) {
   const router = useRouter();
   const t = useDict(ONBOARDING_DICTIONARIES);
@@ -147,29 +155,31 @@ export function WizardShell({
           <BrandLockup />
         </Link>
 
-        {/* Progreso desktop — segmentos + contador, oculto < md */}
-        <nav
-          className="hidden flex-1 items-center justify-center gap-3 px-8 md:flex"
-          aria-label={stepCounter}
-          data-component-id="CMP-R004-OBR-Stepper"
-          role="navigation"
-        >
-          <ol className="flex items-center gap-1.5">
-            {segments.map((s) => (
-              <li
-                key={s.slug}
-                className={cn(
-                  'h-1.5 w-7 rounded-full transition lg:w-9',
-                  s.filled ? 'bg-[color:var(--color-primary)]' : 'bg-[color:var(--color-border)]',
-                )}
-                aria-hidden="true"
-              />
-            ))}
-          </ol>
-          <span className="whitespace-nowrap font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
-            {stepCounter}
-          </span>
-        </nav>
+        {/* Progreso desktop — segmentos + contador, oculto < md (y en intro) */}
+        {!intro && (
+          <nav
+            className="hidden flex-1 items-center justify-center gap-3 px-8 md:flex"
+            aria-label={stepCounter}
+            data-component-id="CMP-R004-OBR-Stepper"
+            role="navigation"
+          >
+            <ol className="flex items-center gap-1.5">
+              {segments.map((s) => (
+                <li
+                  key={s.slug}
+                  className={cn(
+                    'h-1.5 w-7 rounded-full transition lg:w-9',
+                    s.filled ? 'bg-[color:var(--color-primary)]' : 'bg-[color:var(--color-border)]',
+                  )}
+                  aria-hidden="true"
+                />
+              ))}
+            </ol>
+            <span className="whitespace-nowrap font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
+              {stepCounter}
+            </span>
+          </nav>
+        )}
 
         <div className="flex items-center gap-2 sm:gap-3">
           <LocaleSwitcher />
@@ -184,29 +194,31 @@ export function WizardShell({
         </div>
       </header>
 
-      {/* MOBILE STEPPER COMPACT — visible < md, debajo del header */}
-      <div className="border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 py-3 md:hidden">
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
-            {stepCounter}
-          </span>
-          <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
-            {t.steps[step]}
-          </span>
+      {/* MOBILE STEPPER COMPACT — visible < md, debajo del header (oculto en intro) */}
+      {!intro && (
+        <div className="border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 py-3 md:hidden">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
+              {stepCounter}
+            </span>
+            <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+              {t.steps[step]}
+            </span>
+          </div>
+          <div className="mt-2 flex h-1 w-full gap-1">
+            {segments.map((s) => (
+              <span
+                key={s.slug}
+                className={cn(
+                  'h-1 flex-1 rounded-full',
+                  s.filled ? 'bg-[color:var(--color-primary)]' : 'bg-[color:var(--color-border)]',
+                )}
+                aria-hidden="true"
+              />
+            ))}
+          </div>
         </div>
-        <div className="mt-2 flex h-1 w-full gap-1">
-          {segments.map((s) => (
-            <span
-              key={s.slug}
-              className={cn(
-                'h-1 flex-1 rounded-full',
-                s.filled ? 'bg-[color:var(--color-primary)]' : 'bg-[color:var(--color-border)]',
-              )}
-              aria-hidden="true"
-            />
-          ))}
-        </div>
-      </div>
+      )}
 
       {/* CONTENT — centrado directo sobre el gris; cada paso aporta su tarjeta */}
       <main className="flex flex-1 justify-center px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
@@ -241,9 +253,11 @@ export function WizardShell({
               {t.shell.back}
             </button>
 
-            <span className="hidden text-2xs text-[color:var(--color-text-faint)] sm:block">
-              {t.shell.autosave_hint}
-            </span>
+            {footerNote ?? (
+              <span className="hidden text-2xs text-[color:var(--color-text-faint)] sm:block">
+                {t.shell.autosave_hint}
+              </span>
+            )}
 
             <div className="flex items-center gap-2">
               {showSkipStep && !isMandatory && (
