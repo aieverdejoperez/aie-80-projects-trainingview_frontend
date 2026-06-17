@@ -98,30 +98,24 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
       <Card
         padding="lg"
         radius="xl"
-        className="flex-row flex-wrap items-center justify-between gap-4 shadow-[var(--shadow-card)]"
+        className="flex-row flex-wrap items-center justify-between gap-4 border-[color:var(--color-card-border)] shadow-[var(--shadow-card)]"
       >
-        <div className="flex items-center gap-4">
-          <span
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[var(--color-on-primary)]"
-            style={{
-              background:
-                'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
-            }}
-          >
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] font-display text-base font-extrabold text-[color:var(--color-surface)]">
             {dashboard.initials}
           </span>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-0.5">
             <Text
               as="h1"
-              size="2xl"
+              size="3xl"
               weight="bold"
               tone="strong"
               family="display"
-              className="leading-tight"
+              className="leading-tight tracking-[-0.52px]"
             >
               {greeting.title}
             </Text>
-            <Text size="sm" tone="muted">
+            <Text size="base" className="text-[color:var(--color-label)]">
               {greeting.dateLabel}
             </Text>
           </div>
@@ -137,11 +131,16 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
                 <Text as="span" size="xl" weight="bold" tone="strong" family="display">
                   {greeting.caloriesToday.value}
                 </Text>
-                <Text as="span" size="xs" tone="muted">
+                <Text
+                  as="span"
+                  size="sm"
+                  weight="semibold"
+                  className="text-[color:var(--color-label)]"
+                >
                   {greeting.caloriesToday.unit}
                 </Text>
               </span>
-              <Text as="span" size="xs" tone="faint">
+              <Text as="span" size="xs" className="text-[color:var(--color-label)]">
                 {greeting.caloriesToday.label}
               </Text>
             </div>
@@ -164,9 +163,9 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
             <Text
               as="span"
               size="xs"
-              tone="faint"
-              family="mono"
-              className="uppercase tracking-widest"
+              weight="medium"
+              family="body"
+              className="uppercase tracking-[1px] text-[color:var(--color-label)]"
             >
               {greeting.streakLabel}
             </Text>
@@ -174,21 +173,25 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
         </div>
       </Card>
 
-      {/* SIKU banner */}
+      {/* SIKU bar — barra neutra horizontal (Figma 11710:2880) */}
       {siku && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-xl)] border border-[color:var(--color-accent)]/25 bg-[color:var(--color-accent-soft)] p-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[var(--color-on-primary)]">
-            <Icon name="bot" size={18} />
+        <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] py-3 pl-3.5 pr-4">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)]">
+            <Icon name="bot" size={16} />
           </span>
-          <div className="min-w-0 flex-1">
-            <Pill variant="ghost" tone="success" className="px-0 text-[color:var(--color-accent)]">
-              SIKU AI
-            </Pill>
-            <Text size="sm" tone="strong" className="leading-snug">
+          <Text as="span" size="sm" weight="semibold" tone="strong">
+            SIKU
+          </Text>
+          <span
+            className="h-[3px] w-[3px] shrink-0 rounded-full bg-[color:var(--color-label)]"
+            aria-hidden="true"
+          />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <Text size="base" className="text-[color:var(--color-text-muted)]">
               {siku.message}
             </Text>
             {siku.basis && (
-              <Text size="xs" tone="faint" family="mono" className="mt-0.5">
+              <Text size="xs" className="text-[color:var(--color-label)]">
                 Basado en: {siku.basis}
               </Text>
             )}
@@ -198,7 +201,7 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
               variant="secondary"
               size="sm"
               eventId="home.siku.why"
-              className="bg-[color:var(--color-surface)] normal-case tracking-normal"
+              className="rounded-[var(--radius-pill)] border-[color:var(--color-border)] bg-[color:var(--color-surface)] normal-case tracking-normal"
             >
               {siku.ctaWhy}
             </Button>
@@ -206,7 +209,7 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
               variant="secondary"
               size="sm"
               eventId="home.siku.apply"
-              className="bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] normal-case tracking-normal hover:opacity-90"
+              className="rounded-[var(--radius-pill)] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] normal-case tracking-normal hover:opacity-90"
             >
               {siku.ctaApply}
             </Button>
@@ -268,11 +271,18 @@ function Panel({
   className?: string;
 }) {
   return (
-    <Card padding="lg" radius="xl" className={cn('shadow-[var(--shadow-card)]', className)}>
+    <Card
+      padding="lg"
+      radius="xl"
+      className={cn(
+        'border-[color:var(--color-card-border)] shadow-[var(--shadow-card)]',
+        className,
+      )}
+    >
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && (
-            <Text as="h2" size="base" weight="bold" tone="strong" family="display">
+            <Text as="h2" size="lg" weight="semibold" tone="strong" family="display">
               {title}
             </Text>
           )}
@@ -280,7 +290,7 @@ function Panel({
             (actionHref ? (
               <Link
                 href={actionHref}
-                className="inline-flex items-center gap-0.5 text-xs font-semibold text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-text-strong)]"
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-[color:var(--color-label)] transition hover:text-[color:var(--color-text-strong)]"
               >
                 {action}
                 <Icon name="chevron" size={12} />
@@ -291,7 +301,7 @@ function Panel({
                 size="sm"
                 eventId="home.widget.action"
                 eventProps={{ widget: widget ?? title }}
-                className="gap-0.5 text-[color:var(--color-text-muted)] no-underline hover:text-[color:var(--color-text-strong)]"
+                className="gap-0.5 text-[color:var(--color-label)] no-underline hover:text-[color:var(--color-text-strong)]"
                 iconRight={<Icon name="chevron" size={12} />}
               >
                 {action}
@@ -309,10 +319,14 @@ function Panel({
 function KpiCard({ stat }: { stat: HomeStat }) {
   const down = stat.deltaTone === 'down';
   return (
-    <Card padding="md" radius="xl" className="gap-2 shadow-[var(--shadow-card)]">
+    <Card
+      padding="md"
+      radius="xl"
+      className="gap-[7px] border-[color:var(--color-card-border)] px-5 py-[15px] shadow-[var(--shadow-card)]"
+    >
       {/* Fila superior: icono (caja) + pill de variación (Figma 11710:2894) */}
-      <div className="flex items-start justify-between gap-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-icon)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
           <Icon name={stat.icon ?? 'zap'} size={18} />
         </span>
         {stat.delta && (
@@ -336,10 +350,9 @@ function KpiCard({ stat }: { stat: HomeStat }) {
       <Text
         as="span"
         size="xs"
-        weight="semibold"
-        tone="faint"
-        family="mono"
-        className="uppercase tracking-widest"
+        weight="medium"
+        family="body"
+        className="uppercase tracking-[0.8px] text-[color:var(--color-label)]"
       >
         {stat.label}
       </Text>
@@ -349,7 +362,7 @@ function KpiCard({ stat }: { stat: HomeStat }) {
         weight="bold"
         tone="strong"
         family="display"
-        className="leading-none"
+        className="leading-none tracking-[-0.6px]"
       >
         {stat.value}
       </Text>
@@ -362,7 +375,7 @@ function KpiCard({ stat }: { stat: HomeStat }) {
         </div>
       )}
       {stat.caption && (
-        <Text as="span" size="xs" tone="muted">
+        <Text as="span" size="xs" className="text-[color:var(--color-label)]">
           {stat.caption}
         </Text>
       )}
@@ -401,30 +414,43 @@ function TodaySessionCard({
           />
           {session.sport}
         </Pill>
-        <Text as="span" size="xs" tone="faint" family="mono" className="uppercase tracking-widest">
+        <Text
+          as="span"
+          size="xs"
+          weight="medium"
+          family="body"
+          className="uppercase tracking-[0.5px] text-[color:var(--color-label)]"
+        >
           {session.timeLabel}
         </Text>
       </div>
 
-      <Text as="h3" size="lg" weight="bold" tone="strong">
+      <Text
+        as="h3"
+        size="xl"
+        weight="semibold"
+        tone="strong"
+        family="display"
+        className="tracking-[-0.21px]"
+      >
         {session.title}
       </Text>
-      <Text size="xs" tone="muted" className="mt-0.5">
+      <Text size="sm" className="mt-0.5 text-[color:var(--color-text-muted)]">
         {session.planLabel}
       </Text>
 
       <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
         {session.metrics.map((m) => (
-          <div key={m.label} className="flex flex-col">
-            <Text as="span" size="xl" weight="bold" tone="strong" family="display">
+          <div key={m.label} className="flex flex-col gap-0.5">
+            <Text as="span" size="lg" weight="bold" tone="strong" family="display">
               {m.value}
             </Text>
             <Text
               as="span"
               size="xs"
-              tone="faint"
-              family="mono"
-              className="uppercase tracking-widest"
+              weight="medium"
+              family="body"
+              className="text-[color:var(--color-label)]"
             >
               {m.label}
             </Text>
@@ -432,9 +458,9 @@ function TodaySessionCard({
         ))}
       </div>
 
-      <div className="mt-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3.5">
+      <div className="mt-4 rounded-[var(--radius-xl)] bg-[color:var(--color-surface-muted)] p-4">
         <BarChart values={session.structure} className="h-16" />
-        <Text size="xs" tone="muted" className="mt-2">
+        <Text size="xs" className="mt-2 text-[color:var(--color-label)]">
           {session.structureLabel}
         </Text>
       </div>
@@ -464,28 +490,31 @@ function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
   const t = useDict(HOME_DICTIONARIES);
   return (
     <Panel title="Carga de entrenamiento" action={load.rangeLabel} widget="training-load">
-      <DualLineChart ctl={load.ctl} atl={load.atl} />
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mb-4 flex items-center gap-[18px]">
         <Text
           as="span"
           size="xs"
-          tone="muted"
-          family="mono"
-          className="inline-flex items-center gap-1.5"
+          weight="medium"
+          family="body"
+          className="inline-flex items-center gap-1.5 text-[color:var(--color-text-muted)]"
         >
-          <span className="h-2 w-2 rounded-full bg-[color:var(--color-primary)]" /> Forma (CTL)
+          <span className="h-2 w-2 rounded-full bg-[color:var(--color-primary)]" /> {t.load_forma}
         </Text>
         <Text
           as="span"
           size="xs"
-          tone="muted"
-          family="mono"
-          className="inline-flex items-center gap-1.5"
+          weight="medium"
+          family="body"
+          className="inline-flex items-center gap-1.5 text-[color:var(--color-text-muted)]"
         >
-          <span className="h-2 w-2 rounded-full bg-[color:var(--color-text-faint)]" /> Fatiga (ATL)
+          <span className="h-2 w-2 rounded-full bg-[color:var(--color-text-faint)]" />{' '}
+          {t.load_fatiga}
         </Text>
       </div>
-      <div className="mt-4 grid grid-cols-3 gap-3 border-t border-[color:var(--color-border-soft)] pt-4">
+      <div className="rounded-[var(--radius-xl)] bg-[color:var(--color-surface-muted)] p-4">
+        <DualLineChart ctl={load.ctl} atl={load.atl} />
+      </div>
+      <div className="mt-4 grid grid-cols-3 gap-3 border-t border-[color:var(--color-card-border)] pt-4">
         <LoadStat value={load.forma} label={t.load_forma} />
         <LoadStat value={load.fatiga} label={t.load_fatiga} />
         <LoadStat value={load.estado} label={t.load_estado} tag={load.estadoTag} />
@@ -496,7 +525,7 @@ function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
 
 function LoadStat({ value, label, tag }: { value: string; label: string; tag?: string }) {
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-0.5">
       <span className="flex items-center gap-1.5">
         <Text as="span" size="xl" weight="bold" tone="strong" family="display">
           {value}
@@ -505,13 +534,19 @@ function LoadStat({ value, label, tag }: { value: string; label: string; tag?: s
           <Pill
             variant="solid"
             tone="success"
-            className="bg-[color:var(--color-primary-soft)] px-1.5 py-0.5 text-[color:var(--color-text-strong)]"
+            className="bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-[color:var(--color-olive)]"
           >
             {tag}
           </Pill>
         )}
       </span>
-      <Text as="span" size="xs" tone="faint" family="mono" className="uppercase tracking-widest">
+      <Text
+        as="span"
+        size="xs"
+        weight="medium"
+        family="body"
+        className="text-[color:var(--color-label)]"
+      >
         {label}
       </Text>
     </div>
@@ -552,7 +587,7 @@ function FeedCard({ posts }: { posts: HomeFeedPost[] }) {
         {posts.map((post) => (
           <li
             key={post.id}
-            className="rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] p-4"
+            className="rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] p-4"
           >
             <div className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-2xs font-bold text-[color:var(--color-text-strong)]">
@@ -562,7 +597,7 @@ function FeedCard({ posts }: { posts: HomeFeedPost[] }) {
                 <Text as="span" size="sm" weight="semibold" tone="strong">
                   {post.author}
                 </Text>
-                <Text as="span" size="xs" tone="faint" family="mono">
+                <Text as="span" size="xs" className="text-[color:var(--color-label)]">
                   {post.meta}
                 </Text>
               </div>
@@ -573,15 +608,15 @@ function FeedCard({ posts }: { posts: HomeFeedPost[] }) {
             <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
               {post.metrics.map((m) => (
                 <div key={m.label} className="flex flex-col">
-                  <Text as="span" size="sm" weight="bold" tone="strong">
+                  <Text as="span" size="sm" weight="bold" tone="strong" family="display">
                     {m.value}
                   </Text>
                   <Text
                     as="span"
                     size="xs"
-                    tone="faint"
-                    family="mono"
-                    className="text-3xs uppercase tracking-widest"
+                    weight="medium"
+                    family="body"
+                    className="text-[color:var(--color-label)]"
                   >
                     {m.label}
                   </Text>
@@ -620,7 +655,7 @@ function DevicesCard({ devices }: { devices: HomeDevice[] }) {
           <span
             key={d.id}
             title={d.detail}
-            className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1.5 pl-2.5 pr-3"
+            className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] py-1.5 pl-2.5 pr-3"
           >
             <Icon name={d.icon} size={15} className="text-[color:var(--color-text-strong)]" />
             <Text as="span" size="xs" weight="semibold" tone="strong">
@@ -674,20 +709,20 @@ function WeekCard({ week }: { week: HomeWeek }) {
             <Text
               as="span"
               size="xs"
-              tone="faint"
-              family="mono"
-              className="text-3xs uppercase tracking-widest"
+              weight="medium"
+              family="body"
+              className="uppercase text-[color:var(--color-label)]"
             >
               {d.label}
             </Text>
             <span
               className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition',
+                'flex h-8 w-8 items-center justify-center rounded-full font-display text-sm font-semibold transition',
                 d.today
-                  ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
+                  ? 'bg-[color:var(--color-primary)] font-extrabold text-[var(--color-on-primary)]'
                   : d.done
                     ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-                    : 'text-[color:var(--color-text-muted)]',
+                    : 'text-[color:var(--color-label)]',
               )}
             >
               {d.num}
@@ -696,51 +731,51 @@ function WeekCard({ week }: { week: HomeWeek }) {
         ))}
       </div>
 
-      <div className="mt-4 flex items-center gap-3 rounded-[var(--radius-lg)] bg-[color:var(--color-surface-muted)] p-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)]">
-          <Icon name="session" size={16} />
+      <div className="mt-4 flex items-center gap-3 rounded-[var(--radius-xl)] bg-[color:var(--color-surface-muted)] p-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]">
+          <Icon name="session" size={18} />
         </span>
         <div className="min-w-0 flex-1">
           <Text
             as="div"
             size="xs"
-            tone="faint"
-            family="mono"
-            className="text-3xs uppercase tracking-widest"
+            weight="medium"
+            family="body"
+            className="uppercase tracking-[1px] text-[color:var(--color-label)]"
           >
             {week.nextLabel}
           </Text>
-          <Text as="div" size="sm" weight="semibold" tone="strong" truncate>
+          <Text as="div" size="sm" weight="semibold" tone="strong" family="display" truncate>
             {week.nextTitle}
           </Text>
         </div>
-        <Icon name="chevron" size={14} className="text-[color:var(--color-text-faint)]" />
+        <Icon name="chevron" size={16} className="text-[color:var(--color-label)]" />
       </div>
 
       <Text
         as="p"
         size="xs"
-        tone="faint"
-        family="mono"
-        className="mb-2 mt-4 uppercase tracking-widest"
+        weight="medium"
+        family="body"
+        className="mb-2 mt-4 uppercase tracking-[1px] text-[color:var(--color-label)]"
       >
         Volumen por día
       </Text>
       <BarChart values={week.volume} className="h-12" />
 
-      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[color:var(--color-border-soft)] pt-3">
+      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[color:var(--color-card-border)] pt-3">
         <LoadStat value={week.sessions} label={t.week_sessions} />
         <LoadStat value={week.time} label={t.week_time} />
         <LoadStat value={week.load} label={t.week_load} />
       </div>
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 flex items-center gap-2 border-t border-[color:var(--color-card-border)] pt-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
           <div
             className="h-full rounded-full bg-[color:var(--color-primary)]"
             style={{ width: `${week.planPct}%` }}
           />
         </div>
-        <Text as="span" size="xs" weight="semibold" tone="muted">
+        <Text as="span" size="xs" weight="semibold" className="text-[color:var(--color-label)]">
           {week.planPct}% del plan
         </Text>
       </div>
@@ -807,7 +842,7 @@ function MessagesCard({ messages }: { messages: HomeMessage[] }) {
                 </span>
               )}
             </div>
-            <Text as="span" size="xs" tone="faint" family="mono" className="shrink-0 text-3xs">
+            <Text as="span" size="xs" className="shrink-0 text-3xs text-[color:var(--color-label)]">
               {m.time}
             </Text>
           </li>
@@ -847,7 +882,7 @@ function ObjectivesCard({
       {(note || typeof globalPct === 'number') && (
         <div className="mb-4 flex items-center justify-between">
           {note && (
-            <Text as="span" size="xs" tone="muted">
+            <Text as="span" size="xs" weight="medium" className="text-[color:var(--color-label)]">
               {note}
             </Text>
           )}
@@ -857,7 +892,7 @@ function ObjectivesCard({
               size="xs"
               weight="semibold"
               tone="strong"
-              className="inline-flex items-center gap-1.5"
+              className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[color:var(--color-surface-muted)] py-1 pl-2 pr-2.5"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary)]" />
               {globalPct}% global
@@ -867,12 +902,12 @@ function ObjectivesCard({
       )}
       <ul className="flex flex-col gap-4">
         {objectives.map((o) => (
-          <li key={o.id} className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
-              <Text as="span" size="sm" weight="semibold" tone="strong">
+          <li key={o.id} className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between">
+              <Text as="span" size="base" weight="semibold" tone="strong">
                 {o.label}
               </Text>
-              <Text as="span" size="sm" weight="bold" tone="strong">
+              <Text as="span" size="base" weight="bold" tone="strong" family="display">
                 {o.pct}%
               </Text>
             </div>
@@ -882,7 +917,7 @@ function ObjectivesCard({
                 style={{ width: `${o.pct}%` }}
               />
             </div>
-            <Text as="span" size="xs" tone="muted">
+            <Text as="span" size="xs" weight="medium" className="text-[color:var(--color-label)]">
               {o.caption}
             </Text>
           </li>

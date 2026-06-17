@@ -15,6 +15,11 @@
   /* Borders */
   --color-border: #e0e0e5;
   --color-border-soft: #f5f3f3;
+  /* Borde de las cards del dashboard atleta (Figma 11591:2094 → todos los frames
+     11710:* usan `border #ececea`). Es ~1 paso más oscuro que --color-border-soft
+     (casi invisible) y más claro que --color-border; el diseño pide este valor
+     exacto para el contorno de tarjetas elevadas. */
+  --color-card-border: #ececea;
 
   /* Text */
   --color-text-strong: #1a1c1d;
@@ -34,6 +39,11 @@
   --color-accent-soft: #f4ffcc;
   /* Lima legible para TEXTO sobre fondo claro (kickers/labels). Figma `color/marca/olive-text`. */
   --color-olive: #556500;
+  /* Gris neutro de eyebrows/labels/captions del dashboard atleta (Figma 11710:*:
+     "SESIONES ESTA SEMANA" #8a8e94, "Duración" #8a8e94, etc.). Es un gris frío
+     puro, distinto de --color-text-faint (oliva-tintado #6b6f57); el diseño usa
+     este tono concreto para todas las etiquetas secundarias de las tarjetas. */
+  --color-label: #8a8e94;
 
   /* Domain accents (invariantes — no cambian con tema) */
   /* `training` neutralizado al GRIS de marca: el teal/turquesa NO pertenece a la
@@ -95,6 +105,9 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
+  /* Caja de icono de la stat card del dashboard (Figma 11710:2896 → rounded 10px).
+     Valor intermedio entre md(8) y lg(12) que no existe en la escala genérica. */
+  --radius-icon: 10px;
 
   /* Shadows */
   --shadow-sm: 0 1px 2px oklch(20% 0.05 265 / 0.04);
