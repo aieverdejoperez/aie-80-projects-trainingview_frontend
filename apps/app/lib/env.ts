@@ -18,6 +18,10 @@ const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+    // Entorno lógico del despliegue, INDEPENDIENTE de NODE_ENV (que Next fija a
+    // 'production' en cualquier build desplegado). 'staging' = beta mock-first:
+    // permite MSW (NEXT_PUBLIC_MOCK_API=true) aunque sea build de producción.
+    NEXT_PUBLIC_APP_ENV: z.enum(['production', 'staging', 'development']).default('production'),
     NEXT_PUBLIC_MOCK_API: booleanString.default('true'),
     NEXT_PUBLIC_MOCK_AUTH_DEFAULT: booleanString.default('false'),
     NEXT_PUBLIC_API_BASE_URL: z.string().url().or(z.literal('')).default(''),
@@ -41,10 +45,14 @@ const envSchema = z
 
     if (data.NODE_ENV !== 'production') return;
     // Reglas DURAS en producción — fallan rápido en boot prod, nunca llegan a usuarios.
-    if (data.NEXT_PUBLIC_MOCK_API) {
+    // EXCEPCIÓN staging: beta corre mock-first (MSW on) para cargar en mock lo que el
+    // backend aún no implementa, y en real lo que sí (vía NEXT_PUBLIC_REAL_APP_MODULES).
+    // En PROD real (APP_ENV=production) MSW sigue PROHIBIDO.
+    if (data.NEXT_PUBLIC_MOCK_API && data.NEXT_PUBLIC_APP_ENV !== 'staging') {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'NEXT_PUBLIC_MOCK_API debe ser false en producción (MSW no debe interceptar)',
+        message:
+          'NEXT_PUBLIC_MOCK_API debe ser false en producción (MSW no debe interceptar). Permitido solo con NEXT_PUBLIC_APP_ENV=staging.',
         path: ['NEXT_PUBLIC_MOCK_API'],
       });
     }
@@ -85,6 +93,7 @@ const envSchema = z
 function parseEnv(): z.infer<typeof envSchema> {
   const parsed = envSchema.safeParse({
     NODE_ENV: process.env.NODE_ENV,
+    NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
     NEXT_PUBLIC_MOCK_API: process.env.NEXT_PUBLIC_MOCK_API,
     NEXT_PUBLIC_MOCK_AUTH_DEFAULT: process.env.NEXT_PUBLIC_MOCK_AUTH_DEFAULT,
     NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,

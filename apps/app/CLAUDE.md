@@ -139,6 +139,22 @@ All backend routes are prefixed `/api/v1/...`. The frontend client adds that pre
 
 For local integration, start the backend Docker-first (PostgreSQL must be up before any API): `docker compose up -d` from the backend repo root, then `cd backend/src/Apps/AppApi && dotnet run`. Without Docker the database does not boot and neither API starts. Set `NEXT_PUBLIC_MOCK_API=false` plus `NEXT_PUBLIC_API_BASE_URL=http://localhost:5174/api/v1` in `.env.local` to point the frontend at the live host.
 
+### Estrategia beta/staging: mock-first con real selectivo (⭐ directiva Carles 2026-06-17)
+
+**Regla de producto para beta**: que cada apartado **cargue en REAL lo que el backend ya tiene implementado, y en MOCK lo que aún no**. Es decir: si el endpoint existe en `backend/src/Apps/AppApi/Endpoints` → pasa por BD/backend real; si no → MSW lo sirve mockeado para que la pantalla cargue igual. Según se van implementando endpoints, se pasan de mock a real **añadiendo su módulo a `NEXT_PUBLIC_REAL_APP_MODULES`** (ver `shared/auth/real-app-modules.ts`, que es la fuente de verdad de qué paths son reales por módulo).
+
+Esto exige que **beta corra mock-first** aunque sea build de producción. Por eso:
+
+| Entorno | `NEXT_PUBLIC_APP_ENV` | `NEXT_PUBLIC_MOCK_API` | `NEXT_PUBLIC_REAL_APP_MODULES` | Resultado |
+|---|---|---|---|---|
+| **beta / staging** | `staging` | `true` | `auth,onboarding,user-profile,user-contracts` (lo implementado hoy) | MSW sirve lo no implementado; lo listado pega al backend real. |
+| **prod real (main)** | `production` (default) | `false` | (n/a) | Todo real. MSW PROHIBIDO (lo bloquea `lib/env.ts`). |
+| **dev local** | `development` | `true` | vacío (todo mock) o lo que quieras probar real | Offline-friendly. |
+
+- `lib/env.ts` permite `MOCK_API=true` en build de producción **solo** si `NEXT_PUBLIC_APP_ENV=staging`. En prod real sigue prohibido (hard-fail en boot).
+- Al implementar un endpoint nuevo en backend: añade su fragmento de path al módulo correcto en `real-app-modules.ts` y/o el módulo a `NEXT_PUBLIC_REAL_APP_MODULES` del servicio beta → deja de mockearse y pasa por BD.
+- **Nunca** quitar un módulo ya real para volver a mock (directiva `no-downgrade-to-mock`).
+
 ### Contract layer (mandatory pattern)
 
 Every backend call goes through a contract file. Each file declares:
