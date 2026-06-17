@@ -98,7 +98,7 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
       <Card
         padding="lg"
         radius="xl"
-        className="flex-row flex-wrap items-center justify-between gap-4"
+        className="flex-row flex-wrap items-center justify-between gap-4 shadow-[var(--shadow-card)]"
       >
         <div className="flex items-center gap-4">
           <span
@@ -268,7 +268,7 @@ function Panel({
   className?: string;
 }) {
   return (
-    <Card padding="lg" radius="xl" className={className}>
+    <Card padding="lg" radius="xl" className={cn('shadow-[var(--shadow-card)]', className)}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && (
@@ -309,7 +309,7 @@ function Panel({
 function KpiCard({ stat }: { stat: HomeStat }) {
   const down = stat.deltaTone === 'down';
   return (
-    <Card padding="md" radius="xl" className="gap-2">
+    <Card padding="md" radius="xl" className="gap-2 shadow-[var(--shadow-card)]">
       {/* Fila superior: icono (caja) + pill de variación (Figma 11710:2894) */}
       <div className="flex items-start justify-between gap-2">
         <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
@@ -318,12 +318,14 @@ function KpiCard({ stat }: { stat: HomeStat }) {
         {stat.delta && (
           <Pill
             variant="solid"
-            tone={down ? 'danger' : 'success'}
+            tone={down ? 'danger' : 'neutral'}
             className={cn(
               'gap-0.5 px-1.5 py-0.5',
+              // Figma 11710:2898: pill gris (surface-muted) + texto onyx, también
+              // para las variaciones positivas (no lima).
               down
                 ? ''
-                : 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]',
+                : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]',
             )}
           >
             <Icon name="trending" size={10} className={down ? 'rotate-180' : undefined} />

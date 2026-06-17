@@ -101,6 +101,10 @@
   --shadow-md: 0 1px 2px oklch(20% 0.05 265 / 0.04), 0 4px 12px oklch(20% 0.05 265 / 0.06);
   --shadow-lg: 0 1px 2px oklch(20% 0.05 265 / 0.04), 0 12px 28px oklch(20% 0.05 265 / 0.08);
   --shadow-cta: 0 4px 12px oklch(31% 0.12 265 / 0.25);
+  /* Elevación suave de las cards del dashboard (Figma 11591:2094:
+     drop-shadow 0 4px 8px rgba(0,0,0,0.08)). El resto de la app es plano (v2);
+     este token es opt-in por className solo donde el diseño pide elevación. */
+  --shadow-card: 0 4px 8px oklch(0% 0 0 / 0.08);
 
   /* Motion — mirrored in shared/design/tokens/motion.ts.
    * Documented in shared/design/DESIGN.md §6. */
