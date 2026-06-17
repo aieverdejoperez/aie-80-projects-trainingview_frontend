@@ -3,6 +3,7 @@
 // IMPORTANTE: estos datos divergen del Q&A old D-15-058 (12 SKUs canonical).
 // Cuando negocio actualice Figma o Q&A, alinear ambos. Por ahora frontend = Figma fiel.
 
+import type { PricingAddonGlyphName } from '@/components/pricing/pricing-addon-glyph';
 import { ROUTES } from '@/lib/routes/gen';
 
 export type PricingSegment = 'athlete' | 'coach' | 'org' | 'health';
@@ -22,6 +23,8 @@ export interface PricingPlan {
   priceSuffix: string;
   /** Features literal del Figma (uno por línea). */
   features: string[];
+  /** Lista incluidos (✓) + excluidos (✕) — fiel al rediseño 13419. Si existe, prevalece sobre `features`. */
+  featureMatrix?: { label: string; included: boolean }[];
   /** Badge "MÁS POPULAR" / "RECOMENDADO" / "PLAN ÚNICO MVP" / null. */
   badge: string | null;
   /** CTA literal Figma. */
@@ -51,60 +54,78 @@ export const ATHLETE_PLANS: PricingPlan[] = [
   {
     slug: 'free',
     name: 'Free',
-    tagline: 'Para empezar a entrenar y conectar.',
+    tagline: 'Para empezar a entrenar con cabeza.',
     priceMonthly: 0,
     priceAnnual: 0,
-    priceSuffix: 'siempre',
+    priceSuffix: '/mes',
     badge: null,
-    ctaLabel: 'Crea tu cuenta →',
+    ctaLabel: 'Elegir Free',
     ctaHref: `${ROUTES.auth.signUp()}?plan=free`,
-    features: [
-      '1 deporte activo',
-      'Calendario y registro de actividades',
-      'Conexión con Garmin/Strava',
-      'Red social básica',
-      'Hasta 100 actividades/año',
-      'Soporte por email',
+    features: ['1 deporte activo', 'Historial de 30 días', 'Comunidad y feed', 'App iOS y Android'],
+    featureMatrix: [
+      { label: '1 deporte activo', included: true },
+      { label: 'Historial de 30 días', included: true },
+      { label: 'Comunidad y feed', included: true },
+      { label: 'App iOS y Android', included: true },
+      { label: 'Deportes ilimitados', included: false },
+      { label: 'Analítica avanzada', included: false },
+      { label: 'Planes y calendario', included: false },
+      { label: 'Copiloto SIKU AI', included: false },
+      { label: 'Soporte prioritario', included: false },
     ],
   },
   {
     slug: 'athlete-pro',
     name: 'Pro',
-    tagline: 'Para deportistas que entrenan en serio.',
-    priceMonthly: 9.95,
-    priceAnnual: 99,
-    priceSuffix: '/mes (anual)',
+    tagline: 'Todo lo que un atleta serio necesita.',
+    priceMonthly: 9,
+    priceAnnual: 90,
+    priceSuffix: '/mes',
     badge: 'MÁS POPULAR',
-    ctaLabel: 'Empieza Pro →',
+    ctaLabel: 'Elegir Pro',
     ctaHref: `${ROUTES.auth.signUp()}?plan=athlete-pro&intent=athlete`,
     features: [
-      'Todos los deportes',
-      'SIKU AI · 100 generaciones/mes',
-      'Performance Analytics completo',
-      'Sin límite de actividades',
-      'Train-Link Marketplace',
-      'Exportación FIT/CSV',
+      'Deportes ilimitados',
+      'Analítica avanzada',
+      'Planes y calendario',
+      'Copiloto SIKU AI',
       'Soporte prioritario',
+    ],
+    featureMatrix: [
+      { label: 'Deportes ilimitados', included: true },
+      { label: 'Analítica avanzada', included: true },
+      { label: 'Planes y calendario', included: true },
+      { label: 'Copiloto SIKU AI', included: true },
+      { label: 'Soporte prioritario', included: true },
+      { label: 'Coach 1:1 mensual', included: false },
+      { label: 'Integración dispositivos', included: false },
+      { label: 'Informes a medida', included: false },
+      { label: 'Acceso anticipado', included: false },
     ],
   },
   {
     slug: 'athlete-elite',
     name: 'Elite',
-    tagline: 'Para profesionales y atletas avanzados.',
-    priceMonthly: 19.95,
-    priceAnnual: 199,
-    priceSuffix: '/mes (anual)',
+    tagline: 'Para quien busca el máximo rendimiento.',
+    priceMonthly: 19,
+    priceAnnual: 190,
+    priceSuffix: '/mes',
     badge: null,
-    ctaLabel: 'Empieza Elite →',
+    ctaLabel: 'Elegir Elite',
     ctaHref: `${ROUTES.auth.signUp()}?plan=athlete-elite&intent=athlete`,
     features: [
-      'Todo lo de Pro +',
-      'SIKU AI ilimitado',
-      'Análisis predictivo de carga',
-      'Integración Zwift + Apple Health',
-      'Multi-perfil sin límite',
-      'API personal + Webhooks',
-      'Onboarding personalizado',
+      'Todo lo de Pro',
+      'Coach 1:1 mensual',
+      'Integración dispositivos',
+      'Informes a medida',
+      'Acceso anticipado',
+    ],
+    featureMatrix: [
+      { label: 'Todo lo de Pro', included: true },
+      { label: 'Coach 1:1 mensual', included: true },
+      { label: 'Integración dispositivos', included: true },
+      { label: 'Informes a medida', included: true },
+      { label: 'Acceso anticipado', included: true },
     ],
   },
 ];
@@ -273,7 +294,7 @@ export const ORG_PLANS: PricingPlan[] = [
 
 export interface PricingAddon {
   slug: string;
-  emoji: string;
+  icon: PricingAddonGlyphName;
   name: string;
   desc: string;
   pricePerMonth: number;
@@ -282,35 +303,35 @@ export interface PricingAddon {
 export const ADDONS: PricingAddon[] = [
   {
     slug: 'coach-pack',
-    emoji: '🎯',
+    icon: 'coach',
     name: 'Coach Pack',
     desc: 'Gestión de cartera de atletas + Train-Link Pro + facturación.',
     pricePerMonth: 19,
   },
   {
     slug: 'club-pack',
-    emoji: '🏛️',
+    icon: 'club',
     name: 'Club Pack',
     desc: 'Gestión de equipos + cuotas + reporting agregado multi-equipo.',
     pricePerMonth: 29,
   },
   {
     slug: 'health-pack',
-    emoji: '🩺',
+    icon: 'health',
     name: 'Health Pack',
     desc: 'KYC verificado + RGPD Art. 9 + AES-256 + facturación profesional.',
     pricePerMonth: 15,
   },
   {
     slug: 'siku-extra',
-    emoji: '🤖',
+    icon: 'siku',
     name: 'SIKU Extra',
     desc: '+500 generaciones IA/mes adicionales sobre tu cuota base.',
     pricePerMonth: 9,
   },
   {
     slug: 'train-link-pro',
-    emoji: '🛒',
+    icon: 'trainlink',
     name: 'Train-Link Pro',
     desc: 'Comisión reducida 3% + perfil destacado + analytics ventas.',
     pricePerMonth: 12,
@@ -330,31 +351,70 @@ export interface PricingFaqItem {
 export const PRICING_FAQ: PricingFaqItem[] = [
   {
     id: 'FAQ-PR-001',
-    question: '¿Necesito tarjeta para empezar?',
-    answer: 'No. El plan Free no requiere tarjeta. Para Pro/Elite hay 14 días de prueba sin cargo.',
+    question: '¿Puedo cambiar de plan cuando quiera?',
+    answer:
+      'Sí. Puedes subir o bajar de plan en cualquier momento desde tu cuenta. Los cambios se aplican de inmediato y el cobro se prorratea de forma automática.',
   },
   {
     id: 'FAQ-PR-002',
-    question: '¿Cómo funciona el descuento anual?',
+    question: '¿Necesito tarjeta para el plan Free?',
     answer:
-      'Pagas 12 meses por anticipado y obtienes 17% de descuento (≈ 2 meses gratis). IVA incluido.',
+      'No. El plan Free no requiere tarjeta. Solo te la pedimos si decides pasar a Pro o Elite.',
   },
   {
     id: 'FAQ-PR-003',
-    question: '¿Puedo cambiar de plan?',
-    answer: 'Sí. Upgrade inmediato con prorrateo. Downgrade al final del periodo facturado.',
+    question: '¿Qué incluye la prueba de Premium?',
+    answer:
+      '14 días con todas las funciones Pro sin coste. No pedimos tarjeta para empezar y puedes cancelar antes de que termine sin cargo.',
   },
   {
     id: 'FAQ-PR-004',
-    question: '¿Qué pasa si cancelo?',
+    question: '¿Hay descuentos para clubes o equipos?',
     answer:
-      'Tus datos se conservan 90 días. Puedes reactivar sin perder histórico. Después se anonimizan según RGPD.',
+      'Sí. Para clubes, federaciones o equipos de más de 50 cuentas tenemos precios a medida. Escríbenos y lo vemos.',
   },
-  {
-    id: 'FAQ-PR-005',
-    question: '¿Hay descuentos para clubs/educación?',
-    answer: 'Sí. Contacta para volúmenes >50 cuentas o instituciones educativas/federativas.',
-  },
+];
+
+// ──────────────────────────────────────────────────────────────────────
+// COMPARATIVA "Todo lo que incluye cada plan" (C002 — Figma 13394:7080)
+// boolean = check/—; string = valor literal.
+// ──────────────────────────────────────────────────────────────────────
+
+export interface PricingComparisonRow {
+  label: string;
+  free: string | boolean;
+  pro: string | boolean;
+  elite: string | boolean;
+}
+
+export const PRICING_COMPARISON: PricingComparisonRow[] = [
+  { label: 'Deportes', free: '1', pro: '∞', elite: '∞' },
+  { label: 'Historial de datos', free: '30 días', pro: 'Ilimitado', elite: 'Ilimitado' },
+  { label: 'Copiloto SIKU AI', free: false, pro: true, elite: true },
+  { label: 'Analítica avanzada', free: false, pro: true, elite: true },
+  { label: 'Planes y calendario', free: false, pro: true, elite: true },
+  { label: 'Sincronización wearables', free: false, pro: true, elite: true },
+  { label: 'Coach 1:1 mensual', free: false, pro: false, elite: true },
+  { label: 'Informes a medida', free: false, pro: false, elite: true },
+  { label: 'Soporte', free: 'Comunidad', pro: 'Prioritario', elite: 'Dedicado' },
+];
+
+// ──────────────────────────────────────────────────────────────────────
+// STATS "Miles ya entrenan con TrainingView" (C002 — Figma 13394:7080)
+// ──────────────────────────────────────────────────────────────────────
+
+export interface PricingStat {
+  value: string;
+  label: string;
+  /** Muestra una estrella lima tras el valor (valoración). */
+  star?: boolean;
+}
+
+export const PRICING_STATS: PricingStat[] = [
+  { value: '+12.000', label: 'Atletas activos' },
+  { value: '2,4M', label: 'Sesiones registradas' },
+  { value: '99,9%', label: 'Uptime del servicio' },
+  { value: '4,9', label: 'Valoración media', star: true },
 ];
 
 // ──────────────────────────────────────────────────────────────────────
@@ -397,15 +457,18 @@ export const SEGMENT_HERO: Record<
     kicker: string;
     h1: string;
     sub: string;
+    /** Pie bajo el control de segmento (Figma: "Precios para… · IVA incluido"). */
+    note?: string;
     finalCtaH2: string;
     finalCtaSub: string;
     finalCtaSource: string;
   }
 > = {
   athlete: {
-    kicker: 'Precios simples · sin sorpresas',
-    h1: '3 planes universales. Paga solo lo que necesitas.',
-    sub: 'Empieza gratis. Escala con add-ons modulares cuando los necesites. IVA incluido. Cancela cuando quieras.',
+    kicker: 'Precios',
+    h1: 'Planes que crecen contigo.',
+    sub: 'Empieza gratis y mejora cuando lo necesites. Sin permanencia, sin sorpresas — un plan para cada etapa de tu entrenamiento.',
+    note: 'Precios para deportistas individuales · IVA incluido',
     finalCtaH2: '¿Quieres ver una demo personalizada?',
     finalCtaSub: 'Te explicamos cómo TrainingView se adapta a tu modelo de negocio.',
     finalCtaSource: 'pricing_athlete',

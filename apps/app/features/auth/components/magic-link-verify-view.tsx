@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: /auth/login/magic-link/verify
+// figma-frame: PAGE-R002.C004-login-magic-link-verify
 // MagicLinkVerifyView — visual puro del callback del magic-link de LOGIN
 // (TV-131/TV-512). Dos fases: verifying (spinner "Te estamos identificando…")
 // y error (token inválido/caducado + CTA para pedir otro). En éxito el container
@@ -53,9 +53,8 @@ export function MagicLinkVerifyView(props: MagicLinkVerifyViewProps) {
           <BrandLockup />
         </Link>
 
-        {/* Pill + titular + accent + lead — SOLO desktop. En móvil se deja únicamente el
-            logo (el hero recarga demasiado en pantallas pequeñas), igual que login. */}
-        <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
+        {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + lead. */}
+        <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <Pill variant="solid" tone="primary" className="w-fit">
             Verificación
           </Pill>

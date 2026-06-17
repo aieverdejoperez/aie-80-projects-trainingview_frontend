@@ -277,6 +277,9 @@ export const routesConfig = {
           kind: 'app-screen',
           slice: { feature: 'messaging', screen: 'messaging' },
           analytics: 'app.messages.view',
+          // Las pestañas de la bandeja (Todos·Equipos·Atletas·Archivados) son
+          // FILTROS de la misma página, no rutas hijas. Se navegan con `?filter=`.
+          query: { filter: 'string?' },
         },
         planning: {
           path: 'planning',
@@ -406,6 +409,24 @@ export const routesConfig = {
           kind: 'app-screen',
           slice: { feature: 'marketplace', screen: 'marketplace' },
           analytics: 'app.marketplace.view',
+          // Base `/marketplace` = "Descubrir". Las demás pestañas del sub-nav
+          // (Centros·Actividades·Eventos·Mis compras) son rutas hijas reales.
+          children: {
+            centers: { path: 'centers', analytics: 'app.marketplace.centers.view' },
+            activities: { path: 'activities', analytics: 'app.marketplace.activities.view' },
+            events: { path: 'events', analytics: 'app.marketplace.events.view' },
+            purchases: { path: 'purchases', analytics: 'app.marketplace.purchases.view' },
+          },
+        },
+        // Atletas (modos entrenador/empresa). Base `/athletes` = "Todos".
+        athletes: {
+          path: 'athletes',
+          analytics: 'app.athletes.view',
+          children: {
+            groups: { path: 'groups', analytics: 'app.athletes.groups.view' },
+            requests: { path: 'requests', analytics: 'app.athletes.requests.view' },
+            performance: { path: 'performance', analytics: 'app.athletes.performance.view' },
+          },
         },
         // Perfil público de un usuario por handle. Namespace `/u/[handle]`
         // (FASE 2G). Auth-gated como el resto de `app` (heredaba de `(app)/perfil`).
@@ -761,12 +782,57 @@ export const routesConfig = {
           slice: { feature: 'onboarding', screen: 'step-preferencias' },
           analytics: 'onboarding.preferences.view',
         },
+        // Ramas por intent elegido en el Paso 2 del registro (¿Cuál es tu enfoque?):
+        // athlete → welcome (R004) · pro → pro (R005) · business → business (R006).
         pro: {
           path: 'pro',
           kind: 'app-screen',
           slice: { feature: 'onboarding', screen: 'pro-welcome' },
           analytics: 'onboarding.pro.view',
           meta: { figmaFrame: 'PAGE-R005.C001-onboarding-pro-welcome' },
+          // Wizard coach/pro R005 — 8 pasos lineales bajo /onboarding/pro/*.
+          children: {
+            details: {
+              path: 'details',
+              analytics: 'onboarding.pro.details.view',
+              meta: { figmaFrame: 'PAGE-R005.C002-onboarding-pro-details' },
+            },
+            expertise: {
+              path: 'expertise',
+              analytics: 'onboarding.pro.expertise.view',
+              meta: { figmaFrame: 'PAGE-R005.C003-onboarding-pro-expertise' },
+            },
+            verifyIdentity: {
+              path: 'verify-identity',
+              analytics: 'onboarding.pro.verify-identity.view',
+              meta: { figmaFrame: 'PAGE-R005.C004-onboarding-pro-verify-identity' },
+            },
+            verifyProcessing: {
+              path: 'verify-processing',
+              analytics: 'onboarding.pro.verify-processing.view',
+              meta: { figmaFrame: 'PAGE-R005.C005-onboarding-pro-verify-processing' },
+            },
+            verified: {
+              path: 'verified',
+              analytics: 'onboarding.pro.verified.view',
+              meta: { figmaFrame: 'PAGE-R005.C006-onboarding-pro-verified' },
+            },
+            services: {
+              path: 'services',
+              analytics: 'onboarding.pro.services.view',
+              meta: { figmaFrame: 'PAGE-R005.C007-onboarding-pro-services' },
+            },
+            sessionTour: {
+              path: 'session-tour',
+              analytics: 'onboarding.pro.session-tour.view',
+              meta: { figmaFrame: 'PAGE-R005.C008-onboarding-pro-session-tour' },
+            },
+            inviteAthlete: {
+              path: 'invite-athlete',
+              analytics: 'onboarding.pro.invite-athlete.view',
+              meta: { figmaFrame: 'PAGE-R005.C009-onboarding-pro-invite-athlete' },
+            },
+          },
         },
         business: {
           path: 'business',
@@ -789,5 +855,3 @@ export const routesConfig = {
     aieVerdejo: 'https://www.aieverdejoperez.com',
   },
 } as const satisfies RoutesConfig;
-
-export type RoutesConfigType = typeof routesConfig;

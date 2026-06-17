@@ -2,22 +2,20 @@
 
 import { AvatarMenu } from '@/components/nav/avatar-menu';
 import { CmdK } from '@/components/nav/cmdk';
-import { Header } from '@/components/nav/header';
 import { NotifPanel } from '@/components/nav/notif-panel';
-import { Sidebar } from '@/components/nav/sidebar';
+import { TopNav } from '@/components/nav/top-nav';
 import { useMeProfileQuery } from '@/features/account/api/queries';
 import { useAuthMeQuery } from '@/features/auth/api/queries';
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessTokenExpiresAt } from '@/lib/auth/session';
-import { buildCrumb } from '@/lib/nav/config';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 
-// CMP-R06-NAV-AppShell — orchestrates Sidebar + Header + overlays. Only in protected routes.
+// CMP-R007-NAV-AppShell — orquesta TopNav (barra superior + sub-nav) + overlays.
+// Solo en rutas protegidas. Rediseño Figma R007: fuera el Sidebar izquierdo.
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { crumb, title } = buildCrumb(pathname);
   const { data: authUser } = useAuthMeQuery();
   const { data: profile } = useMeProfileQuery();
   const [accessTokenExpiresAt, setAccessTokenExpiresAt] = useState<string | null>(() =>
@@ -71,20 +69,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [accessTokenExpiresAt]);
 
   return (
-    <div className="flex h-screen overflow-hidden" data-component-id="CMP-R06-NAV-AppShell">
-      <Sidebar authUser={authUser ?? null} profile={profile ?? null} onOpenAvMenu={setAvAnchor} />
+    <div
+      className="flex h-screen flex-col overflow-hidden"
+      data-component-id="CMP-R007-NAV-AppShell"
+    >
+      <TopNav
+        authUser={authUser ?? null}
+        profile={profile ?? null}
+        onOpenSearch={() => setCmdkOpen(true)}
+        onOpenNotif={() => setNotifOpen(true)}
+        onOpenAvMenu={setAvAnchor}
+      />
 
-      <main id="main" className="flex min-w-0 flex-1 flex-col">
-        <Header
-          authUser={authUser ?? null}
-          profile={profile ?? null}
-          crumb={crumb}
-          title={title}
-          onOpenSearch={() => setCmdkOpen(true)}
-          onOpenNotif={() => setNotifOpen(true)}
-          onOpenAvMenu={setAvAnchor}
-        />
-        <div className="flex-1 overflow-y-auto px-6 py-4">{children}</div>
+      <main id="main" className="min-w-0 flex-1 overflow-y-auto bg-[color:var(--color-surface)]">
+        <div className="px-4 py-5 lg:px-6">{children}</div>
       </main>
 
       <CmdK open={cmdkOpen} onClose={() => setCmdkOpen(false)} />

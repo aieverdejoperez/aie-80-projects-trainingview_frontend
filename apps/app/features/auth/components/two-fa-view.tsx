@@ -1,5 +1,4 @@
 'use client';
-// figma-frame: /auth/login/2fa
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 + hero canónico AuthIconHero — fiel a Figma 14239:7820
@@ -18,9 +17,21 @@ import { Alert, Button, OtpInput, Text } from '@/shared/ui';
 
 import { AuthIconHero } from './auth-icon-hero';
 import { buttonPrimaryClassName } from './auth-styles';
-import type { TwoFaViewProps } from './two-fa-view-props';
 
-export type { TwoFaViewProps } from './two-fa-view-props';
+export interface TwoFaViewProps {
+  code: string;
+  errorTitle?: string;
+  errorBody?: string;
+  attemptsLeft: number | null;
+  loading: boolean;
+  /** Segundos restantes de validez del código (countdown "Código válido MM:SS"). */
+  secondsLeft: number;
+  onCodeChange: (value: string) => void;
+  onSubmit: () => void;
+  onComplete?: (value: string) => void;
+  /** Pegar el código desde el portapapeles. */
+  onPaste: () => void;
+}
 
 const ghostButtonClassName =
   'inline-flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-border)] bg-transparent px-[var(--space-input-px)] py-[var(--space-input-py)] font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] font-[number:var(--text-button-label-weight)] text-[var(--color-text-strong)] transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease)] hover:bg-[var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]';

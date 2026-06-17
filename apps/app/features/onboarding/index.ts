@@ -23,3 +23,13 @@ export { ProWelcomeContainer } from './components/pro-welcome-container';
 export { OrgTipoContainer } from './components/org-tipo-container';
 export type { ProWelcomeViewProps } from './components/pro-welcome-view-props';
 export type { OrgTipo, OrgTipoViewProps } from './components/org-tipo-view-props';
+
+// Wizard coach/pro R005.C002-C009 — 8 pasos lineales.
+export { ProDetailsContainer } from './components/pro-details-container';
+export { ProExpertiseContainer } from './components/pro-expertise-container';
+export { ProVerifyIdentityContainer } from './components/pro-verify-identity-container';
+export { ProVerifyProcessingContainer } from './components/pro-verify-processing-container';
+export { ProVerifiedContainer } from './components/pro-verified-container';
+export { ProServicesContainer } from './components/pro-services-container';
+export { ProSessionTourContainer } from './components/pro-session-tour-container';
+export { ProInviteContainer } from './components/pro-invite-container';

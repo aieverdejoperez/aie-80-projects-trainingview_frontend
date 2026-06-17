@@ -15,11 +15,17 @@ export const HomeStatSchema = z
   .object({
     key: z.string().min(1),
     label: z.string().min(1),
+    /** Icono de la card (Figma R005: icono arriba-izq de cada StatCard). */
+    icon: z.string().optional(),
     /** Valor ya formateado para mostrar (p.ej. "42.8 km", "5h 32'", "92%"). */
     value: z.string().min(1),
     /** Texto de variación opcional (p.ej. "↑ +12% vs. la anterior"). */
     delta: z.string().nullable(),
     deltaTone: DeltaToneSchema,
+    /** Barra de progreso 0–100 (Figma R005 muestra barra bajo cada KPI). */
+    progressPct: z.number().int().min(0).max(100).optional(),
+    /** Pie de la card: objetivo/meta ("Objetivo semanal · 67%"). */
+    caption: z.string().optional(),
   })
   .strict();
 export type HomeStat = z.infer<typeof HomeStatSchema>;
@@ -82,15 +88,205 @@ export const HomeChallengeSchema = z
     progressLabel: z.string().min(1),
     /** Porcentaje 0–100 para la barra de progreso. */
     progressPct: z.number().int().min(0).max(100),
+    /** Estado ("EN CURSO") — usado por el reto destacado del dashboard. */
+    statusTag: z.string().optional(),
+    /** Participantes ("+124 participantes"). */
+    participants: z.string().optional(),
   })
   .strict();
 export type HomeChallenge = z.infer<typeof HomeChallengeSchema>;
+
+// ─── Widgets del dashboard atleta R005 (Figma 11591:2023) ───────────────────
+
+/** Saludo contextual de la cabecera. */
+export const HomeGreetingSchema = z
+  .object({
+    /** "Buenos días" / "Buenas tardes". */
+    title: z.string().min(1),
+    /** "Sábado 18 de abril · Semana 16". */
+    dateLabel: z.string().min(1),
+    /** Racha actual en días (para la cápsula de la cabecera). */
+    streakDays: z.number().int().min(0),
+    streakLabel: z.string().min(1),
+    /** Calorías gastadas hoy (widget central de la cabecera, Figma 11710:2844). */
+    caloriesToday: z
+      .object({ value: z.string(), unit: z.string(), label: z.string() })
+      .strict()
+      .nullable()
+      .optional(),
+  })
+  .strict();
+export type HomeGreeting = z.infer<typeof HomeGreetingSchema>;
+
+/** Banner de recomendación de SIKU AI. */
+export const HomeSikuSchema = z
+  .object({
+    message: z.string().min(1),
+    /** Bases de la recomendación ("Sueño 6h 20m · Carga 7d +12% · FC reposo 52"). */
+    basis: z.string().nullable(),
+    ctaApply: z.string().min(1),
+    ctaWhy: z.string().min(1),
+  })
+  .strict();
+export type HomeSiku = z.infer<typeof HomeSikuSchema>;
+
+/** Sesión de hoy (tarjeta principal con estructura). */
+export const HomeTodaySessionSchema = z
+  .object({
+    sport: z.string().min(1),
+    /** Color del deporte (hex inmune al tema). */
+    sportColor: z.string().min(1),
+    /** Icono del deporte para el tag (Figma CMP-ICON-Sports). */
+    sportIcon: z.string().optional(),
+    title: z.string().min(1),
+    planLabel: z.string(),
+    /** Iniciales del coach (avatar de la fila de coach, Figma 11710:2962). */
+    coachInitials: z.string().nullable().optional(),
+    timeLabel: z.string(),
+    metrics: z.array(z.object({ label: z.string(), value: z.string() }).strict()),
+    /** Alturas relativas 0–100 de las barras de la estructura. */
+    structure: z.array(z.number().min(0).max(100)),
+    structureLabel: z.string(),
+    /** 2ª línea de la estructura ("Intensidad progresiva y descenso"). */
+    structureSublabel: z.string().optional(),
+  })
+  .strict();
+export type HomeTodaySession = z.infer<typeof HomeTodaySessionSchema>;
+
+/** Carga de entrenamiento — series CTL (forma) / ATL (fatiga). */
+export const HomeTrainingLoadSchema = z
+  .object({
+    rangeLabel: z.string(),
+    ctl: z.array(z.number()),
+    atl: z.array(z.number()),
+    forma: z.string(),
+    fatiga: z.string(),
+    estado: z.string(),
+    estadoTag: z.string(),
+  })
+  .strict();
+export type HomeTrainingLoad = z.infer<typeof HomeTrainingLoadSchema>;
+
+/** Post del feed de entrenamiento. */
+export const HomeFeedPostSchema = z
+  .object({
+    id: z.string().min(1),
+    author: z.string().min(1),
+    initials: z.string().min(1).max(3),
+    meta: z.string(),
+    title: z.string().min(1),
+    metrics: z.array(z.object({ label: z.string(), value: z.string() }).strict()),
+    /** Sparkline 0–100. */
+    series: z.array(z.number().min(0).max(100)),
+    likes: z.number().int().min(0),
+    comments: z.number().int().min(0),
+  })
+  .strict();
+export type HomeFeedPost = z.infer<typeof HomeFeedPostSchema>;
+
+/** "Esta semana" — mini-calendario + volumen + resumen. */
+export const HomeWeekSchema = z
+  .object({
+    days: z.array(
+      z
+        .object({
+          label: z.string().min(1),
+          num: z.number().int(),
+          today: z.boolean(),
+          done: z.boolean(),
+          /** Icono de deporte del día (Figma muestra el deporte sobre el número). */
+          sportIcon: z.string().optional(),
+        })
+        .strict(),
+    ),
+    nextLabel: z.string(),
+    nextTitle: z.string(),
+    /** Barras de volumen por día, 0–100. */
+    volume: z.array(z.number().min(0).max(100)),
+    sessions: z.string(),
+    time: z.string(),
+    load: z.string(),
+    planPct: z.number().int().min(0).max(100),
+    /** Tendencia a la derecha de la fila de cumplimiento ("▲ TSS +12% vs sem. ant."). */
+    trend: z.string().nullable().optional(),
+  })
+  .strict();
+export type HomeWeek = z.infer<typeof HomeWeekSchema>;
+
+/** Mensaje en la bandeja del dashboard. */
+export const HomeMessageSchema = z
+  .object({
+    id: z.string().min(1),
+    from: z.string().min(1),
+    initials: z.string().min(1).max(3),
+    tag: z.string(),
+    preview: z.string(),
+    time: z.string(),
+    unread: z.boolean(),
+    /** Adjunto opcional ("Plan semana 4", "Resultado test"). */
+    attachment: z.string().nullable().optional(),
+  })
+  .strict();
+export type HomeMessage = z.infer<typeof HomeMessageSchema>;
+
+/** Objetivo del mes (barra de progreso). */
+export const HomeObjectiveSchema = z
+  .object({
+    id: z.string().min(1),
+    label: z.string().min(1),
+    pct: z.number().int().min(0).max(100),
+    caption: z.string(),
+    /** Detalle de avance ("312 / 400 km"). */
+    detail: z.string().optional(),
+  })
+  .strict();
+export type HomeObjective = z.infer<typeof HomeObjectiveSchema>;
+
+/** Logro reciente. */
+export const HomeAchievementSchema = z
+  .object({
+    id: z.string().min(1),
+    icon: z.string().min(1),
+    title: z.string().min(1),
+    detail: z.string(),
+    timeAgo: z.string(),
+  })
+  .strict();
+export type HomeAchievement = z.infer<typeof HomeAchievementSchema>;
+
+/** Dispositivo conectado. */
+export const HomeDeviceSchema = z
+  .object({
+    id: z.string().min(1),
+    icon: z.string().min(1),
+    name: z.string().min(1),
+    detail: z.string(),
+    connected: z.boolean(),
+  })
+  .strict();
+export type HomeDevice = z.infer<typeof HomeDeviceSchema>;
 
 export const HomeDashboardResponseSchema = z
   .object({
     /** Nombre del usuario para el saludo (el endpoint devuelve el contexto del usuario). */
     userName: z.string().min(1),
+    initials: z.string().min(1).max(3),
+    greeting: HomeGreetingSchema,
+    siku: HomeSikuSchema.nullable(),
     stats: z.array(HomeStatSchema),
+    todaySession: HomeTodaySessionSchema.nullable(),
+    trainingLoad: HomeTrainingLoadSchema.nullable(),
+    feed: z.array(HomeFeedPostSchema),
+    week: HomeWeekSchema.nullable(),
+    messages: z.array(HomeMessageSchema),
+    objectives: z.array(HomeObjectiveSchema),
+    /** Subcabecera de objetivos ("Quedan 12 días" · "78% global"). */
+    objectivesNote: z.string().optional(),
+    objectivesGlobalPct: z.number().int().min(0).max(100).optional(),
+    challenge: HomeChallengeSchema.nullable(),
+    achievements: z.array(HomeAchievementSchema),
+    devices: z.array(HomeDeviceSchema),
+    // ── Campos legacy (se mantienen para no romper consumidores existentes) ──
     nextSession: HomeNextSessionSchema.nullable(),
     coach: HomeCoachSchema.nullable(),
     recentActivity: z.array(HomeRecentActivitySchema),

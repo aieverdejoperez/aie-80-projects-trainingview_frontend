@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: /onboarding/sports
+// figma-frame: R004.C020
 
 // StepDeportesView — presentación pura del Step 3 (Deportes) del wizard atleta.
 //
@@ -7,7 +7,8 @@
 // (regla B8); los tipos de slug se importan type-only (permitido). Los textos
 // estáticos salen del diccionario i18n (no es capa de datos/red). Tokens var(--*).
 //
-// Migrado 1:1 de components/onboarding/step-deportes.tsx (TV-526, split view/container).
+// Rediseño Figma R004.C020: cabecera centrada + contador + grid 4-col de tarjetas
+// verticales. El panel de sugerencia SIKU (estado C021) queda como banner bajo el grid.
 
 import { Alert } from '@/components/ui/alert';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
@@ -55,18 +56,56 @@ export function StepDeportesView(props: StepDeportesViewProps) {
         </Alert>
       )}
 
-      <header className="mb-6 flex flex-col gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
+      <header className="mb-7 flex flex-col items-center gap-2 text-center">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[color:var(--color-text-strong)]">
           {t.deportes.title}
         </h1>
-        <p className="text-base leading-normal text-[color:var(--color-text-muted)]">
+        <p className="max-w-[560px] text-base leading-normal text-[color:var(--color-text-muted)]">
           {t.deportes.subtitle}
         </p>
+        <span className="mt-1 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+          {t.shell.selected_counter
+            .replace('{n}', String(selected.length))
+            .replace('{total}', String(SPORTS_CATALOG.length))}
+        </span>
       </header>
 
-      {/* AI panel R004.C021 — sugerencia SIKU lateral */}
+      {/* Grid 4x2 (desktop) / 2x4 (mobile) */}
       <div
-        className="mb-5 flex items-start gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/25 bg-[color:var(--color-accent-soft)] p-3"
+        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+        role="group"
+        aria-label="Deportes disponibles"
+      >
+        {SPORTS_CATALOG.map((sport) => (
+          <SportChip
+            key={sport.slug}
+            sport={sport}
+            label={sportLabels[sport.slug]}
+            selected={selected.includes(sport.slug)}
+            isPrimary={primary === sport.slug}
+            onToggle={() => onToggle(sport.slug)}
+            onMakePrimary={() => onMakePrimary(sport.slug)}
+          />
+        ))}
+      </div>
+
+      {errorEmpty && (
+        <p
+          role="alert"
+          className="mt-4 rounded-[var(--radius-md)] border border-[color:var(--color-danger)]/30 px-3 py-2 text-center text-xs font-medium text-[color:var(--color-danger)]"
+          data-component-id="CMP-R004.C022-OBR-NoSelectionError"
+          data-figma-frame="R004.C022"
+          style={{
+            background: 'color-mix(in oklch, var(--color-danger) 8%, var(--color-surface))',
+          }}
+        >
+          {t.deportes.select_at_least_one}
+        </p>
+      )}
+
+      {/* AI panel R004.C021 — sugerencia SIKU bajo el grid */}
+      <div
+        className="mt-6 flex items-start gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/25 bg-[color:var(--color-accent-soft)] p-3.5"
         data-component-id="CMP-R004.C021-OBR-AISuggestionPanel"
         data-figma-frame="R004.C021"
       >
@@ -87,46 +126,14 @@ export function StepDeportesView(props: StepDeportesViewProps) {
         <button
           type="button"
           onClick={onApplyAiSuggestion}
-          className="rounded-[var(--radius-sm)] border border-[color:var(--color-accent)]/40 bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-accent)] transition hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]"
+          className={cn(
+            'shrink-0 rounded-[var(--radius-pill)] border border-[color:var(--color-accent)]/40 bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-accent)] transition',
+            'hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]',
+          )}
         >
           {t.deportes.ai_suggestion_cta}
         </button>
       </div>
-
-      {/* Grid 2x4 (desktop) / 1x8 (mobile) */}
-      <div
-        className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
-        role="group"
-        aria-label={t.deportes.sports_group_label}
-      >
-        {SPORTS_CATALOG.map((sport) => (
-          <SportChip
-            key={sport.slug}
-            sport={sport}
-            label={sportLabels[sport.slug]}
-            selected={selected.includes(sport.slug)}
-            isPrimary={primary === sport.slug}
-            onToggle={() => onToggle(sport.slug)}
-            onMakePrimary={() => onMakePrimary(sport.slug)}
-          />
-        ))}
-      </div>
-
-      {errorEmpty && (
-        <p
-          role="alert"
-          className={cn(
-            'mt-4 rounded-[var(--radius-md)] border border-[color:var(--color-danger)]/30 bg-[color:var(--color-danger)]/8 px-3 py-2 text-xs font-medium text-[color:var(--color-danger)]',
-          )}
-          data-component-id="CMP-R004.C022-OBR-NoSelectionError"
-          data-figma-frame="R004.C022"
-          style={{
-            background: 'color-mix(in oklch, var(--color-danger) 8%, var(--color-surface))',
-          }}
-        >
-          {t.deportes.select_at_least_one}
-        </p>
-      )}
     </WizardShell>
   );
 }

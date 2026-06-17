@@ -1,5 +1,4 @@
 'use client';
-// figma-frame: /auth/login/2fa/recovery
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
@@ -19,9 +18,14 @@ import { useDict } from '@/lib/i18n/provider';
 
 import { AccentLine, Alert, BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
 
-import type { TwoFaRecoveryViewProps } from './two-fa-recovery-view-props';
-
-export type { TwoFaRecoveryViewProps } from './two-fa-recovery-view-props';
+export interface TwoFaRecoveryViewProps {
+  code: string;
+  codeError?: string;
+  serverError?: { title: string; body: string };
+  loading: boolean;
+  onCodeChange: (value: string) => void;
+  onSubmit: () => void;
+}
 
 const inputClassName = [
   'h-[var(--size-input-height)]',
@@ -88,9 +92,8 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
           <BrandLockup />
         </Link>
 
-        {/* Pill + titular + accent + subhead — SOLO desktop. En móvil se deja únicamente el
-            logo (el hero recarga demasiado en pantallas pequeñas), igual que login. */}
-        <div className="relative z-10 hidden flex-col gap-[var(--space-hero-stack)] lg:flex">
+        {/* Pill (encima del titular, como el "PERFORMANCE" de login) + titular + accent + subhead. */}
+        <div className="flex flex-col gap-[var(--space-hero-stack)]">
           <Pill variant="solid" tone="primary" className="w-fit">
             {t.pill}
           </Pill>

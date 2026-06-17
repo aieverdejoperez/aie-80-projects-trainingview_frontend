@@ -1,5 +1,5 @@
 import { SettingsSectionHeader } from '@/components/settings/settings-shell';
-import { SecurityContainer } from '@/features/account';
+import { SecurityContainer, TwoFactorPanel } from '@/features/account';
 import type { Metadata } from 'next';
 
 // PAGE-R24.C02-settings-seguridad — cambio contraseña + 2FA + sesiones + security events.
@@ -28,9 +28,12 @@ export default function SettingsSeguridadPage() {
 
       <SecurityContainer />
 
+      <div className="mt-6">
+        <TwoFactorPanel />
+      </div>
+
       {/*
         TODO post-Daily 2026-05-06:
-        - <TwoFactorPanel/>          → twoFaEnrollStart / Verify / Disable / RegenerateRecoveryCodes
         - <ActiveSessionsPanel/>     → listSessions / revokeSession / revokeOtherSessions
         - <SecurityEventsPanel/>     → listSecurityEvents (filtros + export CSV RGPD Art.15)
         Contratos Zod + MSW handlers ya listos en account.contract.ts + account-handlers.ts.

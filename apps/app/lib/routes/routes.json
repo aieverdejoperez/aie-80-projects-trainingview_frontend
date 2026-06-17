@@ -46,6 +46,14 @@
     "app.settings.privacy": "/settings/privacy",
     "app.settings.subscription": "/settings/subscription",
     "app.marketplace": "/marketplace",
+    "app.marketplace.centers": "/marketplace/centers",
+    "app.marketplace.activities": "/marketplace/activities",
+    "app.marketplace.events": "/marketplace/events",
+    "app.marketplace.purchases": "/marketplace/purchases",
+    "app.athletes": "/athletes",
+    "app.athletes.groups": "/athletes/groups",
+    "app.athletes.requests": "/athletes/requests",
+    "app.athletes.performance": "/athletes/performance",
     "app.publicProfile": "/u",
     "app.monitoring": "/monitoring",
     "app.monitoring.devices": "/monitoring/devices",
@@ -97,6 +105,14 @@
     "onboarding.profile": "/onboarding/profile",
     "onboarding.preferences": "/onboarding/preferences",
     "onboarding.pro": "/onboarding/pro",
+    "onboarding.pro.details": "/onboarding/pro/details",
+    "onboarding.pro.expertise": "/onboarding/pro/expertise",
+    "onboarding.pro.verifyIdentity": "/onboarding/pro/verify-identity",
+    "onboarding.pro.verifyProcessing": "/onboarding/pro/verify-processing",
+    "onboarding.pro.verified": "/onboarding/pro/verified",
+    "onboarding.pro.services": "/onboarding/pro/services",
+    "onboarding.pro.sessionTour": "/onboarding/pro/session-tour",
+    "onboarding.pro.inviteAthlete": "/onboarding/pro/invite-athlete",
     "onboarding.business": "/onboarding/business"
   },
   "pages": [
@@ -399,6 +415,38 @@
         "feature": "marketplace",
         "screen": "marketplace"
       }
+    },
+    {
+      "key": "app.marketplace.centers",
+      "path": "/marketplace/centers"
+    },
+    {
+      "key": "app.marketplace.activities",
+      "path": "/marketplace/activities"
+    },
+    {
+      "key": "app.marketplace.events",
+      "path": "/marketplace/events"
+    },
+    {
+      "key": "app.marketplace.purchases",
+      "path": "/marketplace/purchases"
+    },
+    {
+      "key": "app.athletes",
+      "path": "/athletes"
+    },
+    {
+      "key": "app.athletes.groups",
+      "path": "/athletes/groups"
+    },
+    {
+      "key": "app.athletes.requests",
+      "path": "/athletes/requests"
+    },
+    {
+      "key": "app.athletes.performance",
+      "path": "/athletes/performance"
     },
     {
       "key": "app.publicProfile",
@@ -779,6 +827,46 @@
         "screen": "pro-welcome"
       },
       "figmaFrame": "PAGE-R005.C001-onboarding-pro-welcome"
+    },
+    {
+      "key": "onboarding.pro.details",
+      "path": "/onboarding/pro/details",
+      "figmaFrame": "PAGE-R005.C002-onboarding-pro-details"
+    },
+    {
+      "key": "onboarding.pro.expertise",
+      "path": "/onboarding/pro/expertise",
+      "figmaFrame": "PAGE-R005.C003-onboarding-pro-expertise"
+    },
+    {
+      "key": "onboarding.pro.verifyIdentity",
+      "path": "/onboarding/pro/verify-identity",
+      "figmaFrame": "PAGE-R005.C004-onboarding-pro-verify-identity"
+    },
+    {
+      "key": "onboarding.pro.verifyProcessing",
+      "path": "/onboarding/pro/verify-processing",
+      "figmaFrame": "PAGE-R005.C005-onboarding-pro-verify-processing"
+    },
+    {
+      "key": "onboarding.pro.verified",
+      "path": "/onboarding/pro/verified",
+      "figmaFrame": "PAGE-R005.C006-onboarding-pro-verified"
+    },
+    {
+      "key": "onboarding.pro.services",
+      "path": "/onboarding/pro/services",
+      "figmaFrame": "PAGE-R005.C007-onboarding-pro-services"
+    },
+    {
+      "key": "onboarding.pro.sessionTour",
+      "path": "/onboarding/pro/session-tour",
+      "figmaFrame": "PAGE-R005.C008-onboarding-pro-session-tour"
+    },
+    {
+      "key": "onboarding.pro.inviteAthlete",
+      "path": "/onboarding/pro/invite-athlete",
+      "figmaFrame": "PAGE-R005.C009-onboarding-pro-invite-athlete"
     },
     {
       "key": "onboarding.business",

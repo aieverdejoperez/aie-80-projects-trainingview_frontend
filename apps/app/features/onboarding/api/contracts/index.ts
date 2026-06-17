@@ -11,3 +11,6 @@ export * from './complete.contract';
 export * from './complete-extras.contract';
 export * from './integration-oauth-start.contract';
 export * from './sync-profile.contract';
+// R005 coach/pro — KYC + invitación (dominios aparte, TODO(Pedro) transport real).
+export * from './kyc.contract';
+export * from './coach-invite.contract';

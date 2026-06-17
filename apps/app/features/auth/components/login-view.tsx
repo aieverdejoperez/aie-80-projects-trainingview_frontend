@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: /auth/login
+// figma-frame: R002.C001
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-05-31. Responsive 2026-06-01.
@@ -28,9 +28,7 @@ import { ROUTES } from '@/lib/routes/gen';
 //
 // Parte del piloto TV-531 del refactor TV-526 (split view/container).
 
-import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
 import { Link } from '@/lib/i18n/link';
-import { useDict } from '@/lib/i18n/provider';
 import { Eye, EyeOff, Lock, Zap } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
@@ -82,7 +80,6 @@ export function LoginView(props: LoginViewProps) {
   } = props;
 
   const [showPassword, setShowPassword] = useState(false);
-  const t = useDict(AUTH_DICTIONARIES).login_view;
 
   return (
     <div
@@ -119,7 +116,7 @@ export function LoginView(props: LoginViewProps) {
         {/* Lockup canónico: isotipo + wordmark (BrandLockup) → enlaza a inicio */}
         <Link
           href="/"
-          aria-label={t.nav_aria_home}
+          aria-label="TrainingView, ir a inicio"
           className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         >
           <BrandLockup />
@@ -132,12 +129,11 @@ export function LoginView(props: LoginViewProps) {
             Performance
           </Pill>
           <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
-            <span className="block text-[color:var(--color-text-strong)]">{t.hero_a}</span>
-            <span className="block">{t.hero_b}</span>
+            <span className="block text-[color:var(--color-text-strong)]">Supera</span>
+            <span className="block">tus</span>
             {/* El punto en verde lima (--color-primary), como el botón/logo. */}
             <span className="block">
-              {t.hero_c}
-              <span className="text-[color:var(--color-primary)]">.</span>
+              límites<span className="text-[color:var(--color-primary)]">.</span>
             </span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
@@ -194,7 +190,7 @@ export function LoginView(props: LoginViewProps) {
                 type="email"
                 autoComplete="email"
                 required
-                placeholder={t.email_placeholder}
+                placeholder="usuario@trainingview.com"
                 value={email}
                 onChange={(event) => onEmailChange(event.target.value)}
                 invalid={Boolean(emailError)}
@@ -323,7 +319,7 @@ export function LoginView(props: LoginViewProps) {
           </form>
 
           {/* DIVIDER + SSO ROW */}
-          <SsoBlock onSsoClick={onSsoClick} dividerAria={t.divider_aria} />
+          <SsoBlock onSsoClick={onSsoClick} />
 
           {/* LINK REGISTRO */}
           <p className="text-center font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]">
@@ -363,20 +359,14 @@ export function LoginView(props: LoginViewProps) {
   );
 }
 
-function SsoBlock({
-  onSsoClick,
-  dividerAria,
-}: {
-  onSsoClick: (provider: SsoProvider) => void;
-  dividerAria: string;
-}) {
+function SsoBlock({ onSsoClick }: { onSsoClick: (provider: SsoProvider) => void }) {
   return (
     <div className="flex flex-col gap-[var(--space-title-gap)] lg:gap-[var(--space-form-stack)]">
       {/* Divider con caption centrada */}
       <div
         className="flex items-center gap-[var(--space-divider-gap)]"
         role="separator"
-        aria-label={dividerAria}
+        aria-label="o continúa con"
       >
         <span aria-hidden="true" className="h-px flex-1 bg-[var(--color-border-soft)]" />
         <Text

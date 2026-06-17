@@ -1,5 +1,4 @@
 'use client';
-// figma-frame: /auth/sign-up/welcome
 
 // WIZARD POR FASES — Paso 2 "¿Cuál es tu enfoque?" (R002.C008). Fiel a Figma
 // 16249:16825. 2026-06-10.
@@ -22,9 +21,15 @@ import { cn } from '@/shared/utils/cn';
 
 import type { AuthInitialIntent } from '../api/contracts';
 import { buttonPrimaryClassName, buttonSecondaryClassName } from './auth-styles';
-import type { RegisterWelcomeViewProps } from './register-welcome-view-props';
 
-export type { RegisterWelcomeViewProps } from './register-welcome-view-props';
+export interface RegisterWelcomeViewProps {
+  selected: AuthInitialIntent;
+  submitting: boolean;
+  onSelect: (intent: AuthInitialIntent) => void;
+  onContinue: () => void;
+  onSkip: () => void;
+  onBack: () => void;
+}
 
 const CARDS: ReadonlyArray<{
   intent: AuthInitialIntent;

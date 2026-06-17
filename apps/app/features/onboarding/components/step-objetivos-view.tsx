@@ -1,21 +1,36 @@
 'use client';
-// figma-frame: /onboarding/goals
+// figma-frame: R004.C040
 
 // StepObjetivosView — presentación pura del Step 5 (Objetivos) del wizard atleta.
 //
-// Variantes: C040 chips multi-select · C041 IA chat refinement · C042 target event.
+// Variantes: C040 grid multi-select · C041 IA chat refinement · C042 target event.
 // Recibe goals + event + ai state + handlers desde el container. NO importa de api/
 // (regla B8); tipos type-only permitidos. Textos del diccionario i18n.
 //
-// Migrado 1:1 de components/onboarding/step-objetivos.tsx (TV-526, split view/container).
+// Rediseño Figma R004.C040: cabecera centrada + contador + grid de tarjetas verticales
+// (SelectionCard). Los paneles de competición objetivo (C042) y chat SIKU (C041) van debajo.
 
 import type { SportSlug, TrainingGoal } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
-import { cn } from '@/shared/utils/cn';
-import { CalendarDays, MessageSquare, Plus, Sparkles, X } from 'lucide-react';
+import {
+  CalendarDays,
+  Dumbbell,
+  Flame,
+  Heart,
+  HeartPulse,
+  type LucideIcon,
+  MessageSquare,
+  Plus,
+  Smile,
+  Sparkles,
+  TrendingUp,
+  Trophy,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 
+import { SelectionCard } from './selection-card';
 import type { StepObjetivosViewProps, TargetEvent } from './step-objetivos-view-props';
 import { WizardShell } from './wizard-shell';
 
@@ -31,11 +46,20 @@ const GOAL_ORDER: ReadonlyArray<TrainingGoal> = [
   'fun',
 ];
 
+const GOAL_ICONS: Record<TrainingGoal, LucideIcon> = {
+  performance: TrendingUp,
+  competition_prep: Trophy,
+  weight_loss: Flame,
+  strength_gain: Dumbbell,
+  maintenance: Heart,
+  injury_recovery: HeartPulse,
+  fun: Smile,
+};
+
 export function StepObjetivosView(props: StepObjetivosViewProps) {
   const {
     sports,
     goals,
-    recommendedGoals,
     event,
     showEventForm,
     aiMessage,
@@ -62,56 +86,44 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
       onNext={onNext}
       showSkipStep
     >
-      <header className="mb-6 flex flex-col gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
+      <header className="mb-7 flex flex-col items-center gap-2 text-center">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[color:var(--color-text-strong)]">
           {t.objetivos.title}
         </h1>
-        <p className="text-base leading-normal text-[color:var(--color-text-muted)]">
+        <p className="max-w-[560px] text-base leading-normal text-[color:var(--color-text-muted)]">
           {t.objetivos.subtitle}
         </p>
+        <span className="mt-1 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+          {t.shell.selected_counter
+            .replace('{n}', String(goals.length))
+            .replace('{total}', String(GOAL_ORDER.length))}
+        </span>
       </header>
 
-      {/* Goal chips */}
+      {/* Grid de objetivos */}
       <div
-        className="mb-6 flex flex-wrap gap-2"
+        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
         role="group"
-        aria-label={t.objetivos.goals_group_label}
-        data-component-id="CMP-R004.C040-OBR-GoalChips"
+        aria-label="Objetivos"
+        data-component-id="CMP-R004.C040-OBR-GoalGrid"
       >
         {GOAL_ORDER.map((g) => {
-          const active = goals.includes(g);
-          const recommended = recommendedGoals.includes(g);
+          const Icon = GOAL_ICONS[g];
           return (
-            <button
+            <SelectionCard
               key={g}
-              type="button"
-              onClick={() => onToggleGoal(g)}
-              aria-pressed={active}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
-                active
-                  ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-sm)]'
-                  : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)]/55 hover:bg-[color:var(--color-primary-soft)]/45',
-              )}
-            >
-              {t.objetivos.goal_options[g]}
-              {recommended && !active && (
-                <span
-                  className="rounded-full px-1.5 py-0.5 text-3xs font-bold uppercase tracking-widest"
-                  style={{ background: 'var(--color-accent-soft)', color: 'var(--color-accent)' }}
-                >
-                  ★ Sugerido
-                </span>
-              )}
-            </button>
+              icon={<Icon size={26} />}
+              label={t.objetivos.goal_options[g]}
+              selected={goals.includes(g)}
+              onToggle={() => onToggleGoal(g)}
+            />
           );
         })}
       </div>
 
       {/* Target event panel — R004.C042 */}
       <div
-        className="mb-5 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/65 p-4"
+        className="mt-6 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4"
         data-component-id="CMP-R004.C042-OBR-TargetEvent"
         data-figma-frame="R004.C042"
       >
@@ -121,7 +133,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
           </span>
         </div>
         {!event && !showEventForm ? (
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex flex-col gap-1">
               <h3 className="text-base font-semibold text-[color:var(--color-text-strong)]">
                 {t.objetivos.target_event_title}
@@ -133,7 +145,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
             <button
               type="button"
               onClick={() => onShowEventForm(true)}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-3 text-xs font-semibold text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-4 text-xs font-semibold text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
             >
               <Plus size={13} aria-hidden="true" />
               {t.objetivos.target_event_cta_add}
@@ -174,7 +186,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
                 type="button"
                 onClick={() => onCommitEvent(null)}
                 className="rounded-[var(--radius-sm)] p-1 text-[color:var(--color-text-muted)] hover:text-[color:var(--color-danger)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-                aria-label={t.objetivos.remove_event}
+                aria-label="Quitar competición"
               >
                 <X size={13} aria-hidden="true" />
               </button>
@@ -187,7 +199,6 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
             sportLabels={t.deportes.sport_labels}
             labels={{
               name: t.objetivos.target_event_form_name,
-              namePlaceholder: t.objetivos.target_event_form_name_placeholder,
               date: t.objetivos.target_event_form_date,
               sport: t.objetivos.target_event_form_sport,
               distance: t.objetivos.target_event_form_distance,
@@ -203,7 +214,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
 
       {/* AI chat refinement — R004.C041 */}
       <div
-        className="rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/25 bg-[color:var(--color-accent-soft)]/55 p-4"
+        className="mt-5 rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/25 bg-[color:var(--color-accent-soft)]/55 p-4"
         data-component-id="CMP-R004.C041-OBR-AIChat"
         data-figma-frame="R004.C041"
       >
@@ -230,7 +241,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
             type="button"
             onClick={onRefineWithAi}
             disabled={!aiMessage.trim()}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-accent)] px-3 text-xs font-semibold text-[var(--color-on-primary)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[color:var(--color-accent)] px-4 text-xs font-semibold text-[var(--color-on-primary)] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] disabled:opacity-50"
           >
             <MessageSquare size={13} aria-hidden="true" />
             Pedir
@@ -238,9 +249,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
         </div>
         {aiResponse && (
           <p className="mt-3 rounded-[var(--radius-md)] border border-[color:var(--color-accent)]/30 bg-[color:var(--color-surface)] px-3 py-2 text-xs leading-normal text-[color:var(--color-text)]">
-            <span className="font-semibold text-[color:var(--color-accent)]">
-              {t.objetivos.ai_response_prefix}{' '}
-            </span>
+            <span className="font-semibold text-[color:var(--color-accent)]">SIKU: </span>
             {aiResponse}
           </p>
         )}
@@ -253,7 +262,7 @@ interface EventFormProps {
   initial: TargetEvent | null;
   sports: ReadonlyArray<SportSlug>;
   sportLabels: Record<SportSlug, string>;
-  labels: { name: string; namePlaceholder: string; date: string; sport: string; distance: string };
+  labels: { name: string; date: string; sport: string; distance: string };
   onCancel: () => void;
   onSave: (event: TargetEvent) => void;
 }
@@ -274,7 +283,7 @@ function EventForm({ initial, sports, sportLabels, labels, onCancel, onSave }: E
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder={labels.namePlaceholder}
+          placeholder="Maratón Valencia 2026"
           className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-sm focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
         />
       </label>
@@ -335,7 +344,7 @@ function EventForm({ initial, sports, sportLabels, labels, onCancel, onSave }: E
               distance_km: distance === '' ? undefined : Number(distance),
             })
           }
-          className="rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--color-on-primary)] transition hover:bg-[color:var(--color-primary-deep)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+          className="rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-4 py-1.5 text-xs font-semibold text-[var(--color-on-primary)] transition hover:bg-[color:var(--color-primary-deep)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         >
           Guardar competición
         </button>

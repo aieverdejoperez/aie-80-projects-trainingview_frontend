@@ -1,6 +1,8 @@
 // Company data — Empresa About + Carreras (jobs) + Press kit + Cases.
 // Literal Figma C015 (8454:62) + C016/C017 (8454:66/70) + C022 (8455:18) + C021 (8455:14).
 
+import type { CompanyPillarGlyphName } from '@/components/marketing/company-pillar-glyph';
+
 export interface TeamMember {
   initials: string;
   name: string;
@@ -60,29 +62,29 @@ export const TEAM: TeamMember[] = [
 ];
 
 export interface Pillar {
-  emoji: string;
+  icon: CompanyPillarGlyphName;
   title: string;
   body: string;
 }
 
 export const PILLARS: Pillar[] = [
   {
-    emoji: '🤖',
+    icon: 'intelligence',
     title: 'Inteligencia aplicada',
     body: 'SIKU AI no es un chatbot. Es un agente entrenado en periodización, zonas de intensidad, notación técnica y especificidades de cada deporte. Convierte lenguaje natural en sesiones estructuradas.',
   },
   {
-    emoji: '🌐',
+    icon: 'ecosystem',
     title: 'Ecosistema conectado',
     body: 'Train-Link, red social, chat contextual, gamificación, gestión de equipos. No es una herramienta más: es donde convergen todos los actores del ecosistema deportivo.',
   },
   {
-    emoji: '🏗️',
+    icon: 'multisport',
     title: 'Multi-deporte real',
     body: 'Modelo de datos unificado desde el origen. Soporta 8 deportes al lanzamiento con métricas específicas. Integraciones nativas con Garmin, Strava, Apple Health, Zwift.',
   },
   {
-    emoji: '🔒',
+    icon: 'privacy',
     title: 'Privacidad por diseño',
     body: 'RGPD desde el primer commit. Datos cifrados, control granular de visibilidad y propiedad real del deportista sobre su información. La confianza es parte del producto.',
   },
@@ -330,35 +332,37 @@ export const JOB_AREAS = [
   { id: 'hybrid-valencia', label: 'On-site Valencia' },
 ] as const;
 
+export type PressAssetIcon = 'logo' | 'screenshots' | 'factsheet' | 'bios' | 'brand';
+
 export interface PressAsset {
-  emoji: string;
+  icon: PressAssetIcon;
   title: string;
   desc: string;
 }
 
 export const PRESS_ASSETS: PressAsset[] = [
   {
-    emoji: '📦',
+    icon: 'logo',
     title: 'Logo pack (SVG + PNG)',
     desc: 'Logos full-color, monocromo, sobre fondo claro y oscuro. ZIP 4MB.',
   },
   {
-    emoji: '📸',
+    icon: 'screenshots',
     title: 'Screenshots producto (8 capturas HD)',
     desc: 'Calendario, dashboard, SIKU AI, Train-Link, móvil. ZIP 28MB.',
   },
   {
-    emoji: '📄',
+    icon: 'factsheet',
     title: 'Fact sheet (PDF)',
     desc: 'Datos de producto, modelo de negocio, hitos. PDF 3MB.',
   },
   {
-    emoji: '👥',
+    icon: 'bios',
     title: 'Biografías equipo y founder',
     desc: 'CVs cortos del equipo fundador con foto profesional. ZIP 6MB.',
   },
   {
-    emoji: '🎨',
+    icon: 'brand',
     title: 'Guía de marca',
     desc: 'Colores, tipografías, tono de voz, dos and donts. PDF 12MB.',
   },

@@ -60,7 +60,11 @@ function applyAlias(path: string): string {
 const COOKIE_BASE = {
   path: '/',
   sameSite: 'lax' as const,
-  httpOnly: true,
+  // NO httpOnly: `tv_mock_auth` es una bandera de sesión MOCK (no un secreto;
+  // el access token real vive en memoria). El cliente la activa/desactiva con
+  // document.cookie (setMockAuth). Si fuese httpOnly, el navegador ignoraría
+  // ese set y el login nunca "pegaría" → rebote infinito a /login.
+  httpOnly: false,
   secure: process.env.NODE_ENV === 'production',
 };
 
