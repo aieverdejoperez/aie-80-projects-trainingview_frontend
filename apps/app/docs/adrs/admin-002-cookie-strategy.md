@@ -17,7 +17,7 @@ Esta decisión choca con dev path-based local (`localhost:3100/admin/*`) donde n
 - Logout cualquier subdomain → POST `/api/v1/auth/logout` revoca refresh token global → cookies `tv_session` + `tv_2fa_admin` clear.
 
 **Dev local:**
-- Cookie auth `tv_mock_auth` (existente · path `/`) reutilizada.
+- Cookie auth `tv_session` (existente · path `/`) reutilizada.
 - Cookie nueva `tv_admin_mock` (path `/admin`) con valor JSON `{role, twoFactorVerified, expiresAt}` para mockear sesión admin completa SIN backend.
 - NO `domain=` setting en dev (sirve solo a localhost).
 

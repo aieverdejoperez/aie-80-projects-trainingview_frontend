@@ -189,7 +189,7 @@ add_sheet(
 
 # 05_FLOWS
 flows_rows = [
-    ["FLW-R01.C01-login-to-home", "R01.C01", "R07", "submit LoginForm valid, requires_2fa=false", "setMockAuth(true) + useAuthStore.login", "active"],
+    ["FLW-R01.C01-login-to-home", "R01.C01", "R07", "submit LoginForm valid, requires_2fa=false", "setSessionFlag(true) + useAuthStore.login", "active"],
     ["FLW-R01.C01-login-to-error", "R01.C01", "R01.C01", "loginRequest throws", "set errorKind", "active"],
     ["FLW-R01.C01-login-to-2fa", "R01.C01", "R01.C04", "requires_2fa=true", "router.push('/login/2fa?challenge=...')", "active"],
     ["FLW-R01.C01-to-magic-link", "R01.C01", "R01.C03", "click link", "-", "active"],

@@ -109,7 +109,7 @@ Workbook operativo de la fase frontend. **Auto-regenerado** desde `frontend/docs
 | B | `FROM_FRAME` | string | Frame origen `RNNN.CNNN` o `external` | `R01.C01` |
 | C | `TO_FRAME` | string | Frame destino `RNNN.CNNN` o `external` | `R07` |
 | D | `TRIGGER` | string | Acción usuario o evento que dispara (≤80 chars) | `submit LoginForm valid, requires_2fa=false` |
-| E | `SIDE_EFFECTS` | string | Cookie, store, navegación, fetch | `setMockAuth(true) + useAuthStore.login` |
+| E | `SIDE_EFFECTS` | string | Cookie, store, navegación, fetch | `setSessionFlag(true) + useAuthStore.login` |
 | F | `STATUS` | enum | `active` · `deprecated` · `pending` | `active` |
 
 **Origen JSON:** `frames.{frame}.flows[]` + interpretación de handlers en código.

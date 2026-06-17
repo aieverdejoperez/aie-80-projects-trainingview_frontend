@@ -8,8 +8,8 @@ export {
   getAccessTokenExpiresAt,
   clearAccessToken,
   clearAuthSession,
-  setMockAuth,
-  getMockAuth,
-  clearMockAuth,
+  setSessionFlag,
+  getSessionFlag,
+  clearSessionFlag,
 } from '@/lib/auth/session';
 export { refreshSession } from '@/lib/auth/refresh-session';
