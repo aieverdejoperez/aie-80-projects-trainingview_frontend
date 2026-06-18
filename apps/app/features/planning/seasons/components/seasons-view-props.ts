@@ -1,54 +1,77 @@
-// seasons-view-props.ts — contrato visual de la pantalla seasons (temporadas / planning board).
+// seasons-view-props.ts — contrato visual del LISTADO de temporadas (board de coach).
 //
 // Vive en su propio archivo (no inline en el view) para que un re-export de Figma
 // regenere `seasons-view.tsx` sin pisar este contrato. Lo enforce el guard B10 de
 // boundaries:audit cuando el view lleva el marcador `// figma-frame:`.
 //
-// El legacy (CMP-R013-PlanningSchedulePage) NO llevaba `data-figma-frame`, solo
-// `data-page-id="PAGE-R013-Seasons"`. Por eso el view NO lleva marcador `// figma-frame:`
-// (no hay frame canónico que regenerar) — se conserva el `data-page-id`.
-//
-// Los tipos ricos (Sport, PlanningMode) viven en @/features/planning (capa de dominio
-// del planning, no api/). El view es puro: recibe estos campos y emite eventos; nunca
-// toca store ni api/.
+// El view es puro (regla B8): recibe filas ya tipadas + estado + handlers, y emite
+// eventos. Los tipos de dominio (Sport, PlanningStatus, PeriodizationModel) viven en
+// el contrato del feature (api/contracts/_shared) — el view importa SÓLO tipos (no
+// runtime), permitido por B8.
 
-import type { PlanningMode, Sport } from '@/features/planning';
+import type { PeriodizationModel, PlanningStatus, Sport } from '../api/contracts/_shared';
 
-/** Estado del fetch del contrato GET planning/:id (capa API-ready). */
-export type SeasonsApiSync = 'idle' | 'loading' | 'ready' | 'error';
-
-/** Resumen mínimo de un planning para el selector superior. */
-export interface SeasonsPlanningSummary {
+/** Una fila del listado, ya derivada/normalizada por el container para el view. */
+export interface SeasonRow {
   id: string;
+  /** Nombre de la temporada (columna TEMPORADA, línea 1). */
   name: string;
+  /** Subtítulo de la temporada: evento + fecha objetivo (columna TEMPORADA, línea 2). */
+  subtitle?: string;
+  /** Deporte primario (para el glyph/avatar). */
+  sport: Sport;
+  /** Nombre del atleta o grupo asignado (columna ATLETA); undefined = sin asignar. */
+  athleteName?: string;
+  /** Rango de fechas ya formateado para mostrar (columna FECHAS). */
+  dateRange: string;
+  /** Duración en semanas (columna DURACIÓN); undefined = no disponible. */
+  durationWeeks?: number;
+  /** Modelo de periodización (columna MODELO); undefined = no disponible. */
+  model?: PeriodizationModel;
+  /** Estado de la temporada (columna ESTADO, badge). */
+  status?: PlanningStatus;
+}
+
+/** Opción del filtro de atletas. */
+export interface SeasonAthleteOption {
+  /** Id del atleta/grupo; cadena vacía = "Todos los atletas". */
+  id: string;
+  label: string;
 }
 
 export interface SeasonsViewProps {
-  /** Id del planning activo (el que se edita en pantalla). */
-  activeId: string;
-  /** Nombre del planning activo (mostrado en el selector). */
-  activeName: string;
-  /** Deporte del planning activo. */
-  sport: Sport;
-  /** Modo del planning activo (competiciones / solo entrenamientos). */
-  mode: PlanningMode;
-  /** Fecha de inicio de la temporada (ISO yyyy-MM-dd). */
-  startDate: string;
-  /** Fecha final de la temporada (ISO yyyy-MM-dd). */
-  endDate: string;
-  /** Plannings disponibles en el selector superior. */
-  availablePlannings: ReadonlyArray<SeasonsPlanningSummary>;
-  /** Estado del contrato GET planning/:id (MSW en dev, backend real con flag). */
-  apiSync: SeasonsApiSync;
+  /** Filas a mostrar (ya filtradas por búsqueda/atleta en el container). */
+  rows: ReadonlyArray<SeasonRow>;
+  /** Total de temporadas (sin filtrar) — para el conteo de cabecera. */
+  totalCount: number;
+  /** Nº de temporadas activas (sin filtrar) — para el conteo de cabecera. */
+  activeCount: number;
+  /** Cargando el listado (muestra skeleton). */
+  loading: boolean;
+  /** El listado falló al cargar. */
+  error: boolean;
+  /** Hay alguna acción de fila en curso (delete/duplicate/status) — bloquea menús. */
+  actionPending: boolean;
+  /** La última acción de fila falló (el view muestra el mensaje traducido). */
+  hasActionError: boolean;
 
-  /** Crea un nuevo macrociclo en el planning activo. */
-  onAddMacrocycle: () => void;
-  /** Renombra cualquier planning del listado (no solo el activo). */
-  onRenamePlanning: (planningId: string, name: string) => void;
-  /** Cambia el deporte del planning activo. */
-  onSportChange: (sport: Sport) => void;
-  /** Cambia el modo del planning activo. */
-  onModeChange: (mode: PlanningMode) => void;
-  /** Cambia el rango de fechas de la temporada (recalcula el árbol). */
-  onRangeChange: (startISO: string, endISO: string) => void;
+  /** Texto de búsqueda actual (controlado por el container). */
+  query: string;
+  /** Atleta seleccionado en el filtro (cadena vacía = todos). */
+  athleteFilter: string;
+  /** Opciones del filtro de atletas (incluye "Todos los atletas"). */
+  athleteOptions: ReadonlyArray<SeasonAthleteOption>;
+
+  onQueryChange: (value: string) => void;
+  onAthleteFilterChange: (athleteId: string) => void;
+  /** Crear una nueva temporada. */
+  onNew: () => void;
+  /** Abrir el detalle de una temporada (click en la fila). */
+  onOpen: (id: string) => void;
+  /** Acciones del menú contextual de fila. */
+  onEdit: (id: string) => void;
+  onDuplicate: (id: string) => void;
+  onArchive: (id: string) => void;
+  onExportPdf: (id: string) => void;
+  onDelete: (id: string) => void;
 }

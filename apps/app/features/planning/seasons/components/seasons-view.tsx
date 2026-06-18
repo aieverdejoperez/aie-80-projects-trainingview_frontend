@@ -1,491 +1,593 @@
 'use client';
 // figma-frame: /planning/seasons
 
-// seasons-view.tsx — visual PURO de la pantalla seasons (temporadas / planning board).
+// seasons-view.tsx — visual PURO del LISTADO de temporadas (board de coach).
 //
-// Recibe SeasonsViewProps y emite eventos; NO importa store ni api/ (guard B8).
-// Réplica del legacy CMP-R013-PlanningSchedulePage: top controls (selects + date range)
-// → PlanningEditor / SeasonRoadmap / Chart en paneles reordenables → action buttons.
+// Fiel a Figma 16111:8313 (tabla), 16148:8901 (estado vacío) y 16121:8766 (menú de
+// fila). Recibe SeasonsViewProps y emite eventos; NO importa store ni api/ runtime
+// (guard B8) — sólo tipos del contrato vía seasons-view-props. Copy 100% useDict,
+// color 100% tokens var(--*), interactivos vía Button/Input canónicos.
 //
-// Nota: los sub-componentes (SeasonRoadmap, PlanningEditor, PlanningChartFrame) y el
-// stack reordenable leen el store/localStorage internamente — su conversión a props es la
-// siguiente capa del split (este view ya está limpio; sus hijos aún no). El archivo del
-// view cumple B8. Se conserva el `data-page-id` legacy junto al marcador `// figma-frame:`.
+// El chrome de app (TopBar / SubMenu de navegación que aparece en el frame de Figma)
+// lo aporta el layout de la ruta — aquí sólo se construye el área de contenido
+// (cabecera + buscador/filtro + "Nueva temporada" + tabla / vacío).
 
-import { PlanningChartFrame } from '@/components/planning/planning-chart-frame';
-import { PlanningEditor } from '@/components/planning/planning-editor';
-import { ReorderablePanel, usePanelOrder } from '@/components/planning/reorderable-panel';
-import { SeasonRoadmap } from '@/components/planning/season-roadmap';
-import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
-import { Card, CardContent } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import type { PlanningMode, Sport } from '@/features/planning';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { cn } from '@/lib/utils/cn';
-import { format, parseISO } from 'date-fns';
-import { es } from 'date-fns/locale';
-import {
-  Calendar as CalendarIcon,
-  Check,
-  ChevronDown,
-  FileText,
-  Pencil,
-  Plus,
-  Settings,
-  Share2,
-} from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import type {
-  SeasonsApiSync,
-  SeasonsPlanningSummary,
-  SeasonsViewProps,
-} from './seasons-view-props';
-
-type PanelId = 'roadmap' | 'chart' | 'editor';
-const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'chart', 'editor'];
+import { Button, Icon, Input, Skeleton, Text } from '@/shared/ui';
+import { cn } from '@/shared/utils/cn';
+import { useState } from 'react';
+import type { PeriodizationModel, PlanningStatus } from '../api/contracts/_shared';
+import type { SeasonRow, SeasonsViewProps } from './seasons-view-props';
 
 type SeasonsDict = (typeof PLANNING_DICTIONARIES)['es']['seasons'];
 
-// 8 deportes canónicos TV — `value` estable, `label` desde el diccionario i18n.
-function buildSports(t: SeasonsDict): Array<{ value: Sport; label: string }> {
-  return [
-    { value: 'triathlon', label: t.sport_triathlon },
-    { value: 'running', label: t.sport_running },
-    { value: 'cycling', label: t.sport_cycling },
-    { value: 'swimming', label: t.sport_swimming },
-    { value: 'strength', label: t.sport_strength },
-    { value: 'trail', label: t.sport_trail },
-    { value: 'yoga', label: t.sport_yoga },
-    { value: 'climbing', label: t.sport_climbing },
-  ];
+function interpolate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_match, key) =>
+    key in values ? String(values[key]) : `{${key}}`,
+  );
 }
 
-function buildModes(t: SeasonsDict): Array<{ value: PlanningMode; label: string }> {
-  return [
-    { value: 'competitions', label: t.mode_competitions },
-    { value: 'training_only', label: t.mode_training_only },
-  ];
+function statusLabel(t: SeasonsDict, status: PlanningStatus): string {
+  switch (status) {
+    case 'activa':
+      return t.status_activa;
+    case 'borrador':
+      return t.status_borrador;
+    case 'completada':
+      return t.status_completada;
+    case 'archivada':
+      return t.status_archivada;
+  }
+}
+
+function modelLabel(t: SeasonsDict, model: PeriodizationModel): string {
+  switch (model) {
+    case '3:1':
+      return t.model_3_1;
+    case '4:1':
+      return t.model_4_1;
+    case 'atr':
+      return t.model_atr;
+    case 'lineal':
+      return t.model_lineal;
+    case 'ondulante':
+      return t.model_ondulante;
+  }
 }
 
 export function SeasonsView(props: SeasonsViewProps) {
   const {
-    activeId,
-    activeName,
-    sport,
-    mode,
-    startDate: startISO,
-    endDate: endISO,
-    availablePlannings,
-    apiSync,
-    onAddMacrocycle,
-    onRenamePlanning,
-    onSportChange,
-    onModeChange,
-    onRangeChange,
+    rows,
+    totalCount,
+    activeCount,
+    loading,
+    error,
+    actionPending,
+    hasActionError,
+    query,
+    athleteFilter,
+    athleteOptions,
+    onQueryChange,
+    onAthleteFilterChange,
+    onNew,
+    onOpen,
+    onEdit,
+    onDuplicate,
+    onArchive,
+    onExportPdf,
+    onDelete,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).seasons;
-  const sports = buildSports(t);
-  const modes = buildModes(t);
 
-  const [datePopoverOpen, setDatePopoverOpen] = useState(false);
-  const [pickingStart, setPickingStart] = useState(true);
-  const [draftStart, setDraftStart] = useState<Date | null>(parseISO(startISO));
+  const countSummary =
+    activeCount > 0
+      ? interpolate(t.count_summary, { count: totalCount, active: activeCount })
+      : interpolate(t.count_summary_no_active, { count: totalCount });
 
-  const startDate = parseISO(startISO);
-  const endDate = parseISO(endISO);
+  const isFiltering = query.trim().length > 0 || athleteFilter.length > 0;
 
   return (
-    <div className="tv-fade-up space-y-6" data-page-id="PAGE-R013-Seasons">
-      <Card className="overflow-hidden" data-component-id="CMP-R013-PlanningSchedulePage">
-        <CardContent className="space-y-6 p-6">
-          {/* Top Controls Row */}
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              variant="primary"
-              size="md"
-              onClick={onAddMacrocycle}
-              className="h-11 w-11 shrink-0 px-0 shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
-              aria-label={t.add_macrocycle}
-              title={t.add_macrocycle}
-            >
-              <Plus className="h-[18px] w-[18px]" />
-            </Button>
+    <div className="tv-fade-up flex flex-col gap-5" data-page-id="PAGE-R013-Seasons">
+      {/* Toolbar: título + conteo · buscador · filtro de atletas · Nueva temporada */}
+      <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-1">
+          <Text as="h1" family="display" size="2xl" weight="bold" tone="strong">
+            {t.title}
+          </Text>
+          <Text as="p" size="xs" tone="muted">
+            {countSummary}
+          </Text>
+        </div>
 
-            <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {/* Planning selector — popover custom con acciones por item
-                  (renombrar inline · configuración) y filas espaciadas. */}
-              <PlanningSelector
-                items={availablePlannings}
-                activeId={activeId}
-                activeName={activeName}
-                onRename={onRenamePlanning}
-              />
-
-              {/* Mode selector */}
-              <Select value={mode} onValueChange={(v: string) => onModeChange(v as PlanningMode)}>
-                <SelectTrigger aria-label={t.mode_label}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {modes.map((m) => (
-                    <SelectItem key={m.value} value={m.value}>
-                      {m.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {/* Sport selector */}
-              <Select value={sport} onValueChange={(v: string) => onSportChange(v as Sport)}>
-                <SelectTrigger aria-label={t.sport_label}>
-                  <SelectValue placeholder={t.sport_placeholder} />
-                </SelectTrigger>
-                <SelectContent>
-                  {sports.map((s) => (
-                    <SelectItem key={s.value} value={s.value}>
-                      {s.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {/* Date range picker */}
-              <Popover
-                open={datePopoverOpen}
-                onOpenChange={(open: boolean) => {
-                  setDatePopoverOpen(open);
-                  if (open) {
-                    setPickingStart(true);
-                    setDraftStart(startDate);
-                  }
-                }}
-              >
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className="group inline-flex h-11 w-full items-center justify-start gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-left text-sm text-[color:var(--color-text)] transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
-                    aria-label={t.date_range_label}
-                  >
-                    <CalendarIcon className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-colors group-data-[state=open]:text-[color:var(--color-text-strong)]" />
-                    <span className="truncate tabular-nums">
-                      {format(startDate, 'dd/MM/yyyy', { locale: es })}
-                      <span className="mx-1 text-[color:var(--color-text-faint)]">→</span>
-                      {format(endDate, 'dd/MM/yyyy', { locale: es })}
-                    </span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent align="start" className="p-0">
-                  <div className="space-y-3 p-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-semibold text-[color:var(--color-text-strong)]">
-                        {pickingStart ? t.date_start_title : t.date_end_title}
-                      </h4>
-                      {!pickingStart && draftStart && (
-                        <span className="text-2xs text-[color:var(--color-text-muted)]">
-                          {t.date_start_prefix} {format(draftStart, 'dd/MM/yyyy', { locale: es })}
-                        </span>
-                      )}
-                    </div>
-                    <Calendar
-                      selected={pickingStart ? (draftStart ?? undefined) : endDate}
-                      onSelect={(d) => {
-                        if (pickingStart) {
-                          setDraftStart(d);
-                          setPickingStart(false);
-                        } else if (draftStart) {
-                          const startSel = format(draftStart, 'yyyy-MM-dd');
-                          const endSel = format(d, 'yyyy-MM-dd');
-                          onRangeChange(startSel, endSel);
-                          setDatePopoverOpen(false);
-                        }
-                      }}
-                      disabled={(d) => {
-                        if (pickingStart || !draftStart) return false;
-                        return d.getTime() < draftStart.getTime();
-                      }}
-                    />
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        full
-                        onClick={() => {
-                          setPickingStart(true);
-                          setDraftStart(null);
-                        }}
-                      >
-                        {t.clear}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        full
-                        onClick={() => setDatePopoverOpen(false)}
-                      >
-                        {t.close}
-                      </Button>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="w-full sm:w-64">
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+              placeholder={t.search_placeholder}
+              aria-label={t.search_label}
+              iconLeft={<Icon name="search" size={16} />}
+            />
           </div>
 
-          {/* Paneles reordenables — el usuario arrastra desde el grip handle
-              (top-center de cada panel) para definir el orden de visualización.
-              El orden se persiste en localStorage. Preparado para añadir más
-              paneles en el futuro sin tocar la lógica. */}
-          <ReorderablePanelsStack />
+          <AthleteFilter
+            options={athleteOptions}
+            value={athleteFilter}
+            label={t.filter_athlete_label}
+            allLabel={t.filter_all_athletes}
+            onChange={onAthleteFilterChange}
+          />
 
-          {/* Action Buttons — fuera del stack reordenable */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--color-border)] pt-4">
-            <span className="text-2xs text-[color:var(--color-text-muted)]">{t.autosave_hint}</span>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                className="transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <Settings className="h-4 w-4" /> {t.configure}
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <Share2 className="h-4 w-4" /> {t.share}
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <FileText className="h-4 w-4" /> {t.export}
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          <Button
+            eventId="planning.season.create"
+            variant="primary"
+            size="md"
+            iconLeft={<Icon name="plus" size={16} />}
+            onClick={onNew}
+          >
+            {t.new_season}
+          </Button>
+        </div>
+      </header>
 
-      <SeasonsApiSyncHint apiSync={apiSync} />
+      {hasActionError ? (
+        <div
+          role="alert"
+          className="rounded-[var(--radius-md)] border border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)] px-4 py-3"
+        >
+          <Text as="p" size="sm" tone="danger">
+            {t.action_error}
+          </Text>
+        </div>
+      ) : null}
+
+      {loading ? (
+        <SeasonsTableSkeleton />
+      ) : error ? (
+        <ErrorPanel message={t.load_error} />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          title={isFiltering ? t.empty_search_title : t.empty_title}
+          body={isFiltering ? t.empty_search_body : t.empty_body}
+          showCta={!isFiltering}
+          ctaLabel={t.new_season}
+          onNew={onNew}
+        />
+      ) : (
+        <SeasonsTable
+          t={t}
+          rows={rows}
+          totalCount={totalCount}
+          actionPending={actionPending}
+          onOpen={onOpen}
+          onEdit={onEdit}
+          onDuplicate={onDuplicate}
+          onArchive={onArchive}
+          onExportPdf={onExportPdf}
+          onDelete={onDelete}
+        />
+      )}
     </div>
   );
 }
 
-function SeasonsApiSyncHint({ apiSync }: { apiSync: SeasonsApiSync }) {
-  const t = useDict(PLANNING_DICTIONARIES).seasons;
-  const label =
-    apiSync === 'loading'
-      ? t.hint_loading
-      : apiSync === 'error'
-        ? t.hint_error
-        : apiSync === 'ready'
-          ? t.hint_ok
-          : t.hint_none;
+// ─────────────────────────────────────────────────────────────────────────────
+// Tabla de temporadas (Figma 16114:8422)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function SeasonsTable({
+  t,
+  rows,
+  totalCount,
+  actionPending,
+  onOpen,
+  onEdit,
+  onDuplicate,
+  onArchive,
+  onExportPdf,
+  onDelete,
+}: {
+  t: SeasonsDict;
+  rows: ReadonlyArray<SeasonRow>;
+  totalCount: number;
+  actionPending: boolean;
+  onOpen: (id: string) => void;
+  onEdit: (id: string) => void;
+  onDuplicate: (id: string) => void;
+  onArchive: (id: string) => void;
+  onExportPdf: (id: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  const headClass =
+    'font-semibold uppercase text-2xs tracking-[0.5px] text-[color:var(--color-text-muted)]';
+
   return (
-    <div className="flex justify-center pb-2">
-      <span className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
+    <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">
+      {/* Scroll horizontal en pantallas estrechas: la tabla mantiene su grid. */}
+      <div className="overflow-x-auto">
+        <div className="min-w-[840px]">
+          {/* Cabecera de columnas */}
+          <div className="flex h-10 items-center gap-4 px-5">
+            <div className={cn('flex-1 min-w-0', headClass)}>{t.col_season}</div>
+            <div className={cn('w-[200px] shrink-0', headClass)}>{t.col_athlete}</div>
+            <div className={cn('w-[180px] shrink-0', headClass)}>{t.col_dates}</div>
+            <div className={cn('w-[80px] shrink-0', headClass)}>{t.col_duration}</div>
+            <div className={cn('w-[120px] shrink-0', headClass)}>{t.col_model}</div>
+            <div className={cn('w-[120px] shrink-0', headClass)}>{t.col_status}</div>
+            <div className="w-[44px] shrink-0" />
+          </div>
+
+          <Divider />
+
+          {rows.map((row, index) => (
+            <div key={row.id}>
+              <SeasonsRow
+                t={t}
+                row={row}
+                actionPending={actionPending}
+                onOpen={onOpen}
+                onEdit={onEdit}
+                onDuplicate={onDuplicate}
+                onArchive={onArchive}
+                onExportPdf={onExportPdf}
+                onDelete={onDelete}
+              />
+              {index < rows.length - 1 ? <Divider /> : null}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <Divider />
+
+      {/* Footer: paginación. El listado es de una página por ahora (sin server-paging). */}
+      <div className="flex h-10 items-center justify-between px-5">
+        <Text as="span" size="xs" tone="muted">
+          {interpolate(t.pagination_showing, { shown: rows.length, total: totalCount })}
+        </Text>
+        <div className="flex items-center gap-1">
+          <Button
+            eventId="planning.season.row_menu.open"
+            variant="ghost"
+            size="sm"
+            aria-label={t.page_prev}
+            disabled
+            className="h-7 w-7 px-0"
+          >
+            <Icon name="chevron-right" size={16} className="rotate-180" />
+          </Button>
+          <Text as="span" size="xs" tone="strong" className="tabular-nums">
+            1
+          </Text>
+          <Button
+            eventId="planning.season.row_menu.open"
+            variant="ghost"
+            size="sm"
+            aria-label={t.page_next}
+            disabled
+            className="h-7 w-7 px-0"
+          >
+            <Icon name="chevron-right" size={16} />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SeasonsRow({
+  t,
+  row,
+  actionPending,
+  onOpen,
+  onEdit,
+  onDuplicate,
+  onArchive,
+  onExportPdf,
+  onDelete,
+}: {
+  t: SeasonsDict;
+  row: SeasonRow;
+  actionPending: boolean;
+  onOpen: (id: string) => void;
+  onEdit: (id: string) => void;
+  onDuplicate: (id: string) => void;
+  onArchive: (id: string) => void;
+  onExportPdf: (id: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  const cellText = 'text-sm text-[color:var(--color-text)]';
+  const cellMuted = 'text-sm text-[color:var(--color-text-muted)]';
+
+  return (
+    <div className="group/row flex h-[68px] items-center gap-4 px-5 transition-colors hover:bg-[color:var(--color-surface-muted)]">
+      {/* TEMPORADA — clicable: abre el detalle */}
+      <button
+        type="button"
+        onClick={() => onOpen(row.id)}
+        className="flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded-[var(--radius-sm)] py-1 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+      >
+        <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)] group-hover/row:underline">
+          {row.name}
+        </span>
+        {row.subtitle ? (
+          <span className="truncate text-xs text-[color:var(--color-text-muted)]">
+            {row.subtitle}
+          </span>
+        ) : null}
+      </button>
+
+      {/* ATLETA */}
+      <div className="flex w-[200px] shrink-0 items-center gap-2">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
+          <Icon name={row.athleteName ? 'profile' : 'users'} size={13} />
+        </span>
+        <span className={cn('truncate', row.athleteName ? cellText : cellMuted)}>
+          {row.athleteName ?? t.no_athlete}
+        </span>
+      </div>
+
+      {/* FECHAS */}
+      <div className="w-[180px] shrink-0">
+        <span className={cn('truncate', cellMuted)}>{row.dateRange}</span>
+      </div>
+
+      {/* DURACIÓN */}
+      <div className="w-[80px] shrink-0">
+        <span className={cellText}>
+          {typeof row.durationWeeks === 'number'
+            ? `${row.durationWeeks} ${t.duration_weeks_suffix}`
+            : '—'}
+        </span>
+      </div>
+
+      {/* MODELO */}
+      <div className="w-[120px] shrink-0">
+        <span className={cn('truncate', cellMuted)}>
+          {row.model ? modelLabel(t, row.model) : '—'}
+        </span>
+      </div>
+
+      {/* ESTADO */}
+      <div className="w-[120px] shrink-0">
+        {row.status ? <StatusBadge status={row.status} label={statusLabel(t, row.status)} /> : null}
+      </div>
+
+      {/* MENÚ DE FILA */}
+      <div className="flex w-[44px] shrink-0 items-center justify-end">
+        <RowMenu
+          t={t}
+          id={row.id}
+          disabled={actionPending}
+          onEdit={onEdit}
+          onDuplicate={onDuplicate}
+          onArchive={onArchive}
+          onExportPdf={onExportPdf}
+          onDelete={onDelete}
+        />
+      </div>
+    </div>
+  );
+}
+
+// Badge de estado por color de token (no Pill: el diseño es sentence-case, no uppercase).
+function StatusBadge({ status, label }: { status: PlanningStatus; label: string }) {
+  const base =
+    'inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border px-2.5 py-1 text-2xs font-semibold leading-none whitespace-nowrap';
+
+  if (status === 'activa') {
+    return (
+      <span
+        role="status"
+        className={cn(
+          base,
+          'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]',
+        )}
+      >
+        <span className="size-1.5 rounded-full bg-[color:var(--color-primary)]" aria-hidden />
         {label}
       </span>
-    </div>
+    );
+  }
+  if (status === 'completada') {
+    return (
+      <span
+        role="status"
+        className={cn(base, 'border-transparent bg-[color:var(--color-text-strong)] text-white')}
+      >
+        {label}
+      </span>
+    );
+  }
+  if (status === 'archivada') {
+    return (
+      <span
+        role="status"
+        className={cn(
+          base,
+          'border-[color:var(--color-border)] bg-transparent text-[color:var(--color-text-muted)]',
+        )}
+      >
+        {label}
+      </span>
+    );
+  }
+  // borrador
+  return (
+    <span
+      role="status"
+      className={cn(
+        base,
+        'border-transparent bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
+      )}
+    >
+      {label}
+    </span>
   );
 }
 
-function ReorderablePanelsStack() {
-  const t = useDict(PLANNING_DICTIONARIES).seasons;
-  const api = usePanelOrder<PanelId>(DEFAULT_PANEL_ORDER, 'tv-planning-panel-order');
-
-  const renderPanel = (id: PanelId) => {
-    switch (id) {
-      case 'roadmap':
-        return (
-          <ReorderablePanel key={id} id={id} api={api} label={t.panel_roadmap}>
-            <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-5">
-              <SeasonRoadmap />
-            </div>
-          </ReorderablePanel>
-        );
-      case 'chart':
-        return (
-          <ReorderablePanel key={id} id={id} api={api} label={t.panel_chart}>
-            <PlanningChartFrame />
-          </ReorderablePanel>
-        );
-      case 'editor':
-        return (
-          <ReorderablePanel key={id} id={id} api={api} label={t.panel_editor}>
-            <PlanningEditor />
-          </ReorderablePanel>
-        );
-    }
-  };
-
-  return <div className="space-y-6">{api.order.map(renderPanel)}</div>;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// PlanningSelector — popover con lista de plannings + acciones por item.
-// Sustituye al Select genérico para tener filas espaciadas y dos botones-icono
-// (renombrar inline, configuración) accesibles directamente desde el dropdown.
-// ─────────────────────────────────────────────────────────────────────────────
-
-function PlanningSelector({
-  items,
-  activeId,
-  activeName,
-  onRename,
+// Menú contextual de fila (Figma 16121:8766): Editar · Duplicar · Archivar ·
+// Exportar PDF · (sep) · Eliminar.
+function RowMenu({
+  t,
+  id,
+  disabled,
+  onEdit,
+  onDuplicate,
+  onArchive,
+  onExportPdf,
+  onDelete,
 }: {
-  items: ReadonlyArray<SeasonsPlanningSummary>;
-  activeId: string;
-  activeName: string;
-  onRename: (planningId: string, next: string) => void;
+  t: SeasonsDict;
+  id: string;
+  disabled: boolean;
+  onEdit: (id: string) => void;
+  onDuplicate: (id: string) => void;
+  onArchive: (id: string) => void;
+  onExportPdf: (id: string) => void;
+  onDelete: (id: string) => void;
 }) {
-  const t = useDict(PLANNING_DICTIONARIES).seasons;
   const [open, setOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [draft, setDraft] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (editingId) {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    }
-  }, [editingId]);
-
-  const startEdit = (id: string, currentName: string) => {
-    setDraft(currentName);
-    setEditingId(id);
-  };
-
-  const commit = () => {
-    const next = draft.trim();
-    const id = editingId;
-    setEditingId(null);
-    if (!id || next.length === 0) return;
-    const original = items.find((p) => p.id === id)?.name ?? '';
-    if (next !== original) onRename(id, next);
-  };
-
-  const cancel = () => {
-    setEditingId(null);
-    setDraft('');
+  const run = (fn: (id: string) => void) => {
+    setOpen(false);
+    fn(id);
   };
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        // Si se cierra el popover, resetea cualquier edición en curso
-        // (el onBlur del input ya habrá disparado commit antes).
-        if (!next) setEditingId(null);
-        setOpen(next);
-      }}
-    >
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={t.select_planning}
-          className="group/trigger flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-base text-[color:var(--color-text)] outline-none transition-[border-color,background-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
+        <Button
+          eventId="planning.season.row_menu.open"
+          variant="ghost"
+          size="sm"
+          aria-label={t.row_actions_label}
+          aria-haspopup="menu"
+          disabled={disabled}
+          className="h-8 w-8 px-0 text-[color:var(--color-text-muted)]"
         >
-          <span className="truncate">{activeName}</span>
-          <ChevronDown
-            className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-transform duration-150 group-data-[state=open]/trigger:rotate-180"
-            aria-hidden
-          />
-        </button>
+          <Icon name="more" size={16} />
+        </Button>
       </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        sideOffset={6}
-        className="w-[var(--radix-popover-trigger-width)] min-w-[280px] p-1.5"
-      >
-        <ul role="listbox" aria-label={t.plannings_available} className="flex flex-col gap-0.5">
-          {items.map((p) => {
-            const isActive = p.id === activeId;
-            const isEditing = editingId === p.id;
+      <PopoverContent align="end" sideOffset={4} className="w-[200px] p-1.5">
+        <div role="menu" className="flex flex-col">
+          <MenuItem icon="profile" onClick={() => run(onEdit)}>
+            {t.action_edit}
+          </MenuItem>
+          <MenuItem icon="library" onClick={() => run(onDuplicate)}>
+            {t.action_duplicate}
+          </MenuItem>
+          <MenuItem icon="download" onClick={() => run(onArchive)}>
+            {t.action_archive}
+          </MenuItem>
+          <MenuItem icon="report" onClick={() => run(onExportPdf)}>
+            {t.action_export_pdf}
+          </MenuItem>
+          <div className="my-1 h-px bg-[color:var(--color-border-soft)]" />
+          <MenuItem icon="x" danger onClick={() => run(onDelete)}>
+            {t.action_delete}
+          </MenuItem>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function MenuItem({
+  icon,
+  danger,
+  onClick,
+  children,
+}: {
+  icon: string;
+  danger?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={onClick}
+      className={cn(
+        'flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-left text-sm outline-none transition-colors',
+        'hover:bg-[color:var(--color-surface-muted)] focus-visible:bg-[color:var(--color-surface-muted)]',
+        danger ? 'text-[color:var(--color-danger-strong)]' : 'text-[color:var(--color-text)]',
+      )}
+    >
+      <Icon name={icon} size={15} className="shrink-0" />
+      <span className="truncate">{children}</span>
+    </button>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Filtro de atletas (popover) — Figma "Todos los atletas" ▾
+// ─────────────────────────────────────────────────────────────────────────────
+
+function AthleteFilter({
+  options,
+  value,
+  label,
+  allLabel,
+  onChange,
+}: {
+  options: ReadonlyArray<{ id: string; label: string }>;
+  value: string;
+  label: string;
+  allLabel: string;
+  onChange: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const current = options.find((o) => o.id === value)?.label ?? allLabel;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          eventId="planning.season.filter_athlete"
+          variant="secondary"
+          size="md"
+          iconLeft={<Icon name="users" size={15} />}
+          iconRight={<Icon name="chevron-right" size={13} className="rotate-90" />}
+          aria-label={label}
+          aria-haspopup="listbox"
+          className="normal-case tracking-normal"
+        >
+          <span className="truncate">{current}</span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" sideOffset={4} className="w-[220px] p-1.5">
+        <ul role="listbox" aria-label={label} className="flex flex-col">
+          {[{ id: '', label: allLabel }, ...options].map((option) => {
+            const selected = option.id === value;
             return (
-              <li key={p.id} role="option" aria-selected={isActive}>
-                <div
+              <li key={option.id || '__all'} role="option" aria-selected={selected}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange(option.id);
+                    setOpen(false);
+                  }}
                   className={cn(
-                    'group/row flex items-center gap-2 rounded-md px-2.5 py-2.5 transition-colors',
-                    isActive
-                      ? 'bg-[color:var(--color-primary-soft)]'
-                      : 'hover:bg-[color:var(--color-surface-muted)]',
+                    'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2.5 py-2 text-left text-sm outline-none transition-colors',
+                    'hover:bg-[color:var(--color-surface-muted)] focus-visible:bg-[color:var(--color-surface-muted)]',
+                    selected
+                      ? 'font-semibold text-[color:var(--color-text-strong)]'
+                      : 'text-[color:var(--color-text)]',
                   )}
                 >
-                  <Check
-                    className={cn(
-                      'h-3.5 w-3.5 shrink-0',
-                      isActive ? 'text-[color:var(--color-text-strong)]' : 'text-transparent',
-                    )}
-                    aria-hidden
+                  <Icon
+                    name="check"
+                    size={14}
+                    className={cn('shrink-0', selected ? 'opacity-100' : 'opacity-0')}
                   />
-                  {isEditing ? (
-                    <input
-                      ref={inputRef}
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      onBlur={commit}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          commit();
-                        } else if (e.key === 'Escape') {
-                          e.preventDefault();
-                          cancel();
-                        }
-                      }}
-                      aria-label={t.rename_planning}
-                      className="min-w-0 flex-1 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setOpen(false)}
-                      className="min-w-0 flex-1 truncate text-left text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:underline"
-                    >
-                      {p.name}
-                    </button>
-                  )}
-                  {!isEditing && (
-                    <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 focus-within:opacity-100">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          startEdit(p.id, p.name);
-                        }}
-                        aria-label={`${t.rename} ${p.name}`}
-                        title={t.rename}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                        }}
-                        aria-label={`${t.configure} ${p.name}`}
-                        title={t.settings}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
-                      >
-                        <Settings className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  )}
-                </div>
+                  <span className="truncate">{option.label}</span>
+                </button>
               </li>
             );
           })}
@@ -493,4 +595,91 @@ function PlanningSelector({
       </PopoverContent>
     </Popover>
   );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Estados auxiliares: vacío, error, skeleton
+// ─────────────────────────────────────────────────────────────────────────────
+
+function EmptyState({
+  title,
+  body,
+  showCta,
+  ctaLabel,
+  onNew,
+}: {
+  title: string;
+  body: string;
+  showCta: boolean;
+  ctaLabel: string;
+  onNew: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-6 pb-20 pt-[72px] text-center">
+      <span className="flex size-24 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
+        <Icon name="seasons" size={38} />
+      </span>
+      <Text as="h2" family="display" size="lg" weight="bold" tone="strong">
+        {title}
+      </Text>
+      <Text as="p" size="sm" tone="muted" className="max-w-md">
+        {body}
+      </Text>
+      {showCta ? (
+        <Button
+          eventId="planning.season.create"
+          variant="primary"
+          size="md"
+          iconLeft={<Icon name="plus" size={16} />}
+          onClick={onNew}
+          className="mt-1"
+        >
+          {ctaLabel}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function ErrorPanel({ message }: { message: string }) {
+  return (
+    <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-6 py-12 text-center">
+      <Text as="p" size="sm" tone="danger">
+        {message}
+      </Text>
+    </div>
+  );
+}
+
+function SeasonsTableSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]"
+    >
+      <div className="h-10 border-b border-[color:var(--color-border-soft)]" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div
+          key={i}
+          className="flex h-[68px] items-center gap-4 border-b border-[color:var(--color-border-soft)] px-5 last:border-b-0"
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Skeleton className="h-3.5 w-40" />
+            <Skeleton className="h-3 w-28" />
+          </div>
+          <Skeleton className="h-4 w-[180px]" />
+          <Skeleton className="h-4 w-[160px]" />
+          <Skeleton className="h-4 w-12" />
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-6 w-20 rounded-[var(--radius-pill)]" />
+          <Skeleton className="size-6 rounded-full" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Divider() {
+  return <div className="h-px w-full bg-[color:var(--color-border-soft)]" aria-hidden />;
 }

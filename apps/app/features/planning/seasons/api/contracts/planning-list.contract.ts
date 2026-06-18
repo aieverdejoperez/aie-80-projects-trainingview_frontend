@@ -2,7 +2,15 @@
 // Devuelve la lista resumida de plannings del usuario (cards en /seasons).
 //
 // Migrado de `lib/api/contracts/r013.contract.ts` en TV-527.
+//
+// F1b (board de coach): además del schema, este contrato expone ya la función
+// tipada `getPlanningList` que consume el listado (cards/tabla de /seasons).
+// Hasta F1a sólo era schema-only; el listado nuevo necesita la llamada cableada
+// vía TanStack Query (ver api/queries/use-planning.ts). Ruta alineada con
+// detail/create/actions (prefijo `planning/`). FRONTEND-FIRST: AppApi no expone
+// hoy planning/list — el MSW (planning-list.handlers) + este contrato son la spec.
 
+import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
 import { PlanningSchema } from './_shared';
@@ -37,3 +45,14 @@ export const PlanningListResponseSchema = z
   })
   .strict();
 export type PlanningListResponse = z.infer<typeof PlanningListResponseSchema>;
+
+/** Una fila/card del listado de temporadas (subset del Planning). */
+export type PlanningListItem = PlanningListResponse['plannings'][number];
+
+// ─── GET planning/list ────────────────────────────────────────────────
+// Devuelve la lista resumida de temporadas del coach. El listado (tabla +
+// estado vacío) la consume vía usePlanningListQuery.
+export async function getPlanningList(): Promise<PlanningListResponse> {
+  const response = await apiClient.get('planning/list').json();
+  return PlanningListResponseSchema.parse(response);
+}

@@ -1,3 +1,14 @@
 // planning/seasons — TanStack Query hooks (barrel).
-export { usePlanningDetailQuery, useUpdatePlanningMutation } from './use-planning';
-export type { UseUpdatePlanningMutationOptions } from './use-planning';
+export {
+  PLANNING_LIST_KEY,
+  usePlanningListQuery,
+  usePlanningDetailQuery,
+  useUpdatePlanningMutation,
+  useDeletePlanningMutation,
+  useDuplicatePlanningMutation,
+  useSetPlanningStatusMutation,
+} from './use-planning';
+export type {
+  UseUpdatePlanningMutationOptions,
+  UseSeasonActionOptions,
+} from './use-planning';

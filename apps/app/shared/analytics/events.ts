@@ -307,6 +307,38 @@ export const Events = {
     category: 'analytics',
     description: 'A new season plan was created.',
   },
+  'planning.season.open': {
+    category: 'analytics',
+    description: 'Coach opened a season from the list (board de coach).',
+  },
+  'planning.season.edit': {
+    category: 'analytics',
+    description: 'Coach chose Edit on a season from the row menu.',
+  },
+  'planning.season.duplicate': {
+    category: 'analytics',
+    description: 'Coach duplicated a season from the row menu.',
+  },
+  'planning.season.archive': {
+    category: 'analytics',
+    description: 'Coach archived a season from the row menu.',
+  },
+  'planning.season.export_pdf': {
+    category: 'analytics',
+    description: 'Coach exported a season to PDF from the row menu.',
+  },
+  'planning.season.delete': {
+    category: 'analytics',
+    description: 'Coach deleted a season from the row menu.',
+  },
+  'planning.season.row_menu.open': {
+    category: 'analytics',
+    description: 'Coach opened the contextual menu of a season row.',
+  },
+  'planning.season.filter_athlete': {
+    category: 'analytics',
+    description: 'Coach changed the athlete filter on the season list.',
+  },
   'planning.calendar.drag': {
     category: 'analytics',
     description: 'A session was dragged on the calendar.',

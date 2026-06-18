@@ -8,8 +8,8 @@ export * from './api/queries';
 // Capa UI (split view/container): el view es puro (B8); el container cablea store +
 // contrato. El page renderiza el container.
 export type {
-  SeasonsApiSync,
-  SeasonsPlanningSummary,
+  SeasonRow,
+  SeasonAthleteOption,
   SeasonsViewProps,
 } from './components/seasons-view-props';
 export { SeasonsContainer } from './components/seasons-container';

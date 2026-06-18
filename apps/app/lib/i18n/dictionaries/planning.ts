@@ -94,12 +94,59 @@ export type PlanningDict = {
     status_invited: string;
   };
   seasons: {
-    add_macrocycle: string;
-    mode_label: string;
-    mode_competitions: string;
-    mode_training_only: string;
-    sport_label: string;
-    sport_placeholder: string;
+    // Cabecera del listado (board de coach, Figma 16111:8313).
+    title: string;
+    /** "{count} temporadas · {active} activas" — recibe los conteos vía interpolación. */
+    count_summary: string;
+    count_summary_no_active: string;
+    search_placeholder: string;
+    search_label: string;
+    filter_all_athletes: string;
+    filter_athlete_label: string;
+    new_season: string;
+    // Cabeceras de columna de la tabla.
+    col_season: string;
+    col_athlete: string;
+    col_dates: string;
+    col_duration: string;
+    col_model: string;
+    col_status: string;
+    // Celdas.
+    duration_weeks_suffix: string;
+    no_athlete: string;
+    row_actions_label: string;
+    // Badge de estado por valor del enum PlanningStatus.
+    status_activa: string;
+    status_borrador: string;
+    status_completada: string;
+    status_archivada: string;
+    // Modelo de periodización por valor del enum PeriodizationModel.
+    model_3_1: string;
+    model_4_1: string;
+    model_atr: string;
+    model_lineal: string;
+    model_ondulante: string;
+    // Menú contextual de fila (Figma 16121:8766).
+    action_edit: string;
+    action_duplicate: string;
+    action_archive: string;
+    action_export_pdf: string;
+    action_delete: string;
+    // Paginación + footer de la tabla.
+    /** "Mostrando {shown} de {total} temporadas". */
+    pagination_showing: string;
+    page_prev: string;
+    page_next: string;
+    // Estado vacío (Figma 16148:8901).
+    empty_title: string;
+    empty_body: string;
+    // Estado de búsqueda sin resultados.
+    empty_search_title: string;
+    empty_search_body: string;
+    // Errores / feedback de acciones.
+    load_error: string;
+    action_error: string;
+    // Nombres de deporte (mapeo del enum Sport).
     sport_triathlon: string;
     sport_running: string;
     sport_cycling: string;
@@ -108,28 +155,6 @@ export type PlanningDict = {
     sport_trail: string;
     sport_yoga: string;
     sport_climbing: string;
-    date_range_label: string;
-    date_start_title: string;
-    date_end_title: string;
-    date_start_prefix: string;
-    clear: string;
-    close: string;
-    autosave_hint: string;
-    configure: string;
-    share: string;
-    export: string;
-    panel_roadmap: string;
-    panel_chart: string;
-    panel_editor: string;
-    select_planning: string;
-    plannings_available: string;
-    rename_planning: string;
-    rename: string;
-    settings: string;
-    hint_loading: string;
-    hint_error: string;
-    hint_ok: string;
-    hint_none: string;
   };
 };
 
@@ -219,12 +244,47 @@ const es: PlanningDict = {
     status_invited: 'Invitado',
   },
   seasons: {
-    add_macrocycle: 'Crear nuevo macrociclo',
-    mode_label: 'Tipo de planning',
-    mode_competitions: 'Competiciones y eventos',
-    mode_training_only: 'Solo entrenamientos',
-    sport_label: 'Deporte',
-    sport_placeholder: 'Tipo de actividad',
+    title: 'Temporadas',
+    count_summary: '{count} temporadas · {active} activas',
+    count_summary_no_active: '{count} temporadas',
+    search_placeholder: 'Buscar temporada…',
+    search_label: 'Buscar temporada',
+    filter_all_athletes: 'Todos los atletas',
+    filter_athlete_label: 'Filtrar por atleta',
+    new_season: 'Nueva temporada',
+    col_season: 'Temporada',
+    col_athlete: 'Atleta',
+    col_dates: 'Fechas',
+    col_duration: 'Duración',
+    col_model: 'Modelo',
+    col_status: 'Estado',
+    duration_weeks_suffix: 'sem',
+    no_athlete: 'Sin asignar',
+    row_actions_label: 'Acciones de la temporada',
+    status_activa: 'Activa',
+    status_borrador: 'Borrador',
+    status_completada: 'Completada',
+    status_archivada: 'Archivada',
+    model_3_1: '3:1',
+    model_4_1: '4:1',
+    model_atr: 'Bloques ATR',
+    model_lineal: 'Lineal',
+    model_ondulante: 'Ondulante',
+    action_edit: 'Editar temporada',
+    action_duplicate: 'Duplicar',
+    action_archive: 'Archivar',
+    action_export_pdf: 'Exportar PDF',
+    action_delete: 'Eliminar',
+    pagination_showing: 'Mostrando {shown} de {total} temporadas',
+    page_prev: 'Página anterior',
+    page_next: 'Página siguiente',
+    empty_title: 'Aún no hay temporadas',
+    empty_body:
+      'Crea la primera temporada para planificar el año de tus atletas: macrociclos, mesociclos y microciclos con su carga semanal.',
+    empty_search_title: 'Sin resultados',
+    empty_search_body: 'No encontramos temporadas que coincidan con tu búsqueda o filtro.',
+    load_error: 'No se pudo cargar el listado de temporadas. Reintenta en unos segundos.',
+    action_error: 'No se pudo completar la acción. Inténtalo de nuevo.',
     sport_triathlon: 'Triatlón',
     sport_running: 'Running',
     sport_cycling: 'Ciclismo',
@@ -233,28 +293,6 @@ const es: PlanningDict = {
     sport_trail: 'Trail',
     sport_yoga: 'Yoga',
     sport_climbing: 'Escalada',
-    date_range_label: 'Rango de fechas de la temporada',
-    date_start_title: 'Fecha de inicio',
-    date_end_title: 'Fecha final',
-    date_start_prefix: 'Inicio:',
-    clear: 'Limpiar',
-    close: 'Cerrar',
-    autosave_hint: 'Los cambios se guardan automáticamente en este dispositivo.',
-    configure: 'Configurar',
-    share: 'Compartir',
-    export: 'Exportar',
-    panel_roadmap: 'Línea temporal de la temporada',
-    panel_chart: 'Gráfica Volumen / Tiempo',
-    panel_editor: 'Editor de periodización',
-    select_planning: 'Seleccionar planning',
-    plannings_available: 'Plannings disponibles',
-    rename_planning: 'Renombrar planning',
-    rename: 'Renombrar',
-    settings: 'Configuración',
-    hint_loading: 'Sincronizando con el contrato…',
-    hint_error: 'Contrato planning no disponible',
-    hint_ok: 'Contrato planning OK',
-    hint_none: 'Sin planning activo',
   },
 };
 

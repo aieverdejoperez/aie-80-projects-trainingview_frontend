@@ -1,65 +1,186 @@
 'use client';
 
-// seasons-container.tsx — wiring estable de la pantalla seasons (temporadas / planning board).
+// seasons-container.tsx — wiring estable del LISTADO de temporadas (board de coach, F1b).
 //
-// Concentra la lógica: store zustand (planning activo + setters de macro/sport/mode/rango +
-// rename) y el contrato GET planning/:id vía usePlanningDetailQuery (capa API-ready).
-// Renderiza <SeasonsView/> (visual puro).
+// Cablea usePlanningListQuery (GET planning/list, MSW en dev) + las mutaciones de
+// acción de fila (delete/duplicate/setStatus) con invalidación del listado y feedback
+// de error visible. Deriva las PlanningListItem del contrato en SeasonRow (formato de
+// fechas, etiquetas), gestiona búsqueda/filtro local y navega al detalle.
 //
-// Nota de migración (honestidad): el render rico (timeline Gantt, editor de columnas,
-// gráfica, drag&drop, paneles reordenables) sigue alimentándose del store local
-// (lib/data/planning-store → localStorage `tv:planning:v1`). El contrato actual
-// (PlanningSchema en planning-detail.contract) es FRONTEND-FIRST: AppApi NO expone hoy
-// endpoints de planning-detalle (solo `activities/*`), así que el hook se cablea como
-// capa API-ready (expone apiSync) PERO el store sigue siendo la fuente de verdad de la
-// edición del árbol. El swap store→contrato requiere que el backend (Pedro) implemente
-// GET/PATCH planning/:id contra el shape del contrato — queda como finding, no se falsea
-// aquí (no se pierde el árbol editable sustituyéndolo por la respuesta del mock).
-//
-// Además planning-list/create son schema-only (sin fn de llamada tipada) → no hay hook
-// que cablear para el listado; el selector se alimenta del store (availablePlannings).
+// Nota de fase: el editor/detalle es otra fase. La navegación al detalle usa
+// ROUTES.app.planning.seasons() + `?id=` (no hay builder con :id todavía); cuando la
+// ruta de detalle exista se sustituye por su builder. "Nueva temporada" y "Editar"
+// llevan también a la misma ruta con intención (?new / ?id) — el editor las consumirá.
 
-import type { PlanningMode, Sport } from '@/features/planning';
-import { usePlanningStore } from '@/lib/data/planning-store';
-import { usePlanningDetailQuery } from '../api/queries';
+import { ROUTES } from '@/lib/routes/gen';
+import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
+
+import type { PlanningStatus } from '../api/contracts/_shared';
+import type { PlanningListItem } from '../api/contracts/planning-list.contract';
+import {
+  useDeletePlanningMutation,
+  useDuplicatePlanningMutation,
+  usePlanningListQuery,
+  useSetPlanningStatusMutation,
+} from '../api/queries';
 import { SeasonsView } from './seasons-view';
-import type { SeasonsApiSync } from './seasons-view-props';
+import type { SeasonAthleteOption, SeasonRow } from './seasons-view-props';
+
+const MONTHS_ES = [
+  'Ene',
+  'Feb',
+  'Mar',
+  'Abr',
+  'May',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dic',
+];
+
+/** Formatea "yyyy-MM-dd – yyyy-MM-dd" → "1 Ene – 31 Dic 2026" (estilo del diseño). */
+function formatDateRange(startISO: string, endISO: string): string {
+  const start = parseISO(startISO);
+  const end = parseISO(endISO);
+  if (!start || !end) return `${startISO} – ${endISO}`;
+  const startStr =
+    start.year === end.year
+      ? `${start.day} ${MONTHS_ES[start.month]}`
+      : `${start.day} ${MONTHS_ES[start.month]} ${start.year}`;
+  const endStr = `${end.day} ${MONTHS_ES[end.month]} ${end.year}`;
+  return `${startStr} – ${endStr}`;
+}
+
+function parseISO(iso: string): { year: number; month: number; day: number } | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return null;
+  const month = Number(match[2]) - 1;
+  if (month < 0 || month > 11) return null;
+  return { year: Number(match[1]), month, day: Number(match[3]) };
+}
+
+/** Subtítulo de la temporada: evento objetivo + fecha objetivo, si existen. */
+function buildSubtitle(item: PlanningListItem): string | undefined {
+  const parts: string[] = [];
+  if (item.target_event) parts.push(item.target_event);
+  if (item.target_date) {
+    const d = parseISO(item.target_date);
+    if (d) parts.push(`${d.day} ${MONTHS_ES[d.month]}`);
+  }
+  return parts.length > 0 ? parts.join(' · ') : undefined;
+}
+
+function toRow(item: PlanningListItem): SeasonRow {
+  return {
+    id: item.id,
+    name: item.name,
+    subtitle: buildSubtitle(item),
+    sport: item.sport,
+    athleteName: item.athlete_name ?? item.group_name,
+    dateRange: formatDateRange(item.start_date, item.end_date),
+    durationWeeks: item.summary?.duration_weeks,
+    model: item.periodization_model,
+    status: item.status,
+  };
+}
 
 export function SeasonsContainer() {
-  const planning = usePlanningStore((s) => s.active);
-  const availablePlannings = usePlanningStore((s) => s.availablePlannings);
-  const renamePlanning = usePlanningStore((s) => s.renamePlanning);
-  const setSport = usePlanningStore((s) => s.setSport);
-  const setMode = usePlanningStore((s) => s.setMode);
-  const setRange = usePlanningStore((s) => s.setRange);
-  const addMacrocycle = usePlanningStore((s) => s.addMacrocycle);
+  const router = useRouter();
+  const { data, isPending, isError } = usePlanningListQuery();
 
-  // Capa API-ready: sincroniza el contrato GET planning/:id (MSW en dev). La respuesta
-  // NO sustituye al store (ver nota de honestidad arriba); solo expone el estado del fetch.
-  const planningApi = usePlanningDetailQuery(planning.id);
-  const apiSync: SeasonsApiSync = !planning.id
-    ? 'idle'
-    : planningApi.isPending
-      ? 'loading'
-      : planningApi.isError
-        ? 'error'
-        : 'ready';
+  const [query, setQuery] = useState('');
+  const [athleteFilter, setAthleteFilter] = useState('');
+  const [actionError, setActionError] = useState(false);
+
+  const onActionError = () => setActionError(true);
+  const onActionSuccess = () => setActionError(false);
+
+  const deleteMutation = useDeletePlanningMutation({
+    onSuccess: onActionSuccess,
+    onError: onActionError,
+  });
+  const duplicateMutation = useDuplicatePlanningMutation({
+    onSuccess: onActionSuccess,
+    onError: onActionError,
+  });
+  const statusMutation = useSetPlanningStatusMutation({
+    onSuccess: onActionSuccess,
+    onError: onActionError,
+  });
+
+  const items = useMemo(() => data?.plannings ?? [], [data]);
+
+  const totalCount = items.length;
+  const activeCount = items.filter((p) => p.status === 'activa').length;
+
+  // Opciones del filtro: atletas/grupos únicos del listado (el "Todos los atletas"
+  // lo añade el view con su copy i18n).
+  const athleteOptions = useMemo<SeasonAthleteOption[]>(() => {
+    const seen = new Map<string, string>();
+    for (const item of items) {
+      const id = item.athlete_id ?? item.group_id;
+      const label = item.athlete_name ?? item.group_name;
+      if (id && label && !seen.has(id)) seen.set(id, label);
+    }
+    return [...seen.entries()].map(([id, label]) => ({ id, label }));
+  }, [items]);
+
+  const rows = useMemo<SeasonRow[]>(() => {
+    const q = query.trim().toLowerCase();
+    return items
+      .filter((item) => {
+        if (athleteFilter && (item.athlete_id ?? item.group_id) !== athleteFilter) return false;
+        if (!q) return true;
+        const haystack = [item.name, item.athlete_name, item.group_name, item.target_event]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      })
+      .map(toRow);
+  }, [items, query, athleteFilter]);
+
+  // Navegación: el detalle/editor es otra fase. Se navega a la ruta de seasons con
+  // intención por query hasta que exista el builder de detalle (?id / ?new).
+  const goToDetail = (id: string) =>
+    router.push(`${ROUTES.app.planning.seasons()}?id=${encodeURIComponent(id)}`);
+  const goToNew = () => router.push(`${ROUTES.app.planning.seasons()}?new=1`);
+
+  const archive = (id: string) => {
+    const next: PlanningStatus = 'archivada';
+    statusMutation.mutate({ id, status: next });
+  };
+
+  const actionPending =
+    deleteMutation.isPending || duplicateMutation.isPending || statusMutation.isPending;
 
   return (
     <SeasonsView
-      activeId={planning.id}
-      activeName={planning.name}
-      sport={planning.sport}
-      mode={planning.mode}
-      startDate={planning.start_date}
-      endDate={planning.end_date}
-      availablePlannings={availablePlannings}
-      apiSync={apiSync}
-      onAddMacrocycle={addMacrocycle}
-      onRenamePlanning={renamePlanning}
-      onSportChange={(s: Sport) => setSport(s)}
-      onModeChange={(m: PlanningMode) => setMode(m)}
-      onRangeChange={setRange}
+      rows={rows}
+      totalCount={totalCount}
+      activeCount={activeCount}
+      loading={isPending}
+      error={isError}
+      actionPending={actionPending}
+      hasActionError={actionError}
+      query={query}
+      athleteFilter={athleteFilter}
+      athleteOptions={athleteOptions}
+      onQueryChange={setQuery}
+      onAthleteFilterChange={setAthleteFilter}
+      onNew={goToNew}
+      onOpen={goToDetail}
+      onEdit={goToDetail}
+      onDuplicate={(id) => duplicateMutation.mutate(id)}
+      onArchive={archive}
+      onExportPdf={() => {
+        // Export PDF es otra fase (no hay endpoint ni generador). Anotado.
+      }}
+      onDelete={(id) => deleteMutation.mutate(id)}
     />
   );
 }
