@@ -6,6 +6,23 @@
   "start_date": "2026-01-01",
   "end_date": "2026-12-31",
   "updated_at": "2026-06-05T09:00:00.000Z",
+  "status": "activa",
+  "athlete_id": "ath_001",
+  "athlete_name": "Laura Martín",
+  "periodization_model": "atr",
+  "target_event": "Ironman 70.3 Barcelona",
+  "target_date": "2026-09-27",
+  "sport_distribution": [
+    { "sport": "swimming", "pct": 25 },
+    { "sport": "cycling", "pct": 45 },
+    { "sport": "running", "pct": 30 }
+  ],
+  "summary": {
+    "duration_weeks": 52,
+    "volume_h": 620,
+    "distance_km": 9800,
+    "peak_load": 880
+  },
   "macrocycles": [
     {
       "id": "macro_base_2026",
@@ -14,6 +31,7 @@
       "end_date": "2026-03-22",
       "objectives": "Construir base aeróbica y técnica de natación.",
       "type": "annual",
+      "color": "#3B82F6",
       "mesocycles": [
         {
           "id": "meso_prep_gen_1",
@@ -22,6 +40,7 @@
           "start_date": "2026-01-01",
           "end_date": "2026-01-28",
           "objectives": ["Volumen aeróbico", "Técnica de nado"],
+          "focus_label": "Acumulación",
           "microcycles": [
             {
               "id": "micro_carga_1",
@@ -30,6 +49,9 @@
               "notes": "Semana de entrada progresiva.",
               "start_date": "2026-01-01",
               "end_date": "2026-01-07",
+              "target_tss": 520,
+              "sessions_count": 6,
+              "total_minutes": 470,
               "days": [
                 {
                   "id": "day_2026_01_01",
@@ -50,7 +72,15 @@
                       "type": "swimming",
                       "duration_min": 45,
                       "intensity": "low",
-                      "description": "Drills de brazada y patada con tabla."
+                      "description": "Drills de brazada y patada con tabla.",
+                      "category": "sport",
+                      "sport": "swimming",
+                      "distance_km": 2.2,
+                      "time_of_day": "07:30",
+                      "zones": [
+                        { "zone": "Z1", "minutes": 15, "distance_km": 0.7 },
+                        { "zone": "Z2", "minutes": 30, "distance_km": 1.5 }
+                      ]
                     },
                     {
                       "id": "sess_run_z2_1",
@@ -58,7 +88,12 @@
                       "type": "running",
                       "duration_min": 50,
                       "intensity": "moderate",
-                      "description": "Carrera continua zona 2."
+                      "description": "Carrera continua zona 2.",
+                      "category": "sport",
+                      "sport": "running",
+                      "distance_km": 9.5,
+                      "time_of_day": "18:00",
+                      "zones": [{ "zone": "Z2", "minutes": 50, "distance_km": 9.5 }]
                     }
                   ]
                 },
@@ -142,6 +177,9 @@
               "notes": "Incremento de volumen.",
               "start_date": "2026-01-08",
               "end_date": "2026-01-14",
+              "target_tss": 610,
+              "sessions_count": 7,
+              "total_minutes": 540,
               "days": [
                 {
                   "id": "day_2026_01_08",
@@ -177,6 +215,7 @@
           "start_date": "2026-01-29",
           "end_date": "2026-02-25",
           "objectives": ["Umbral", "Resistencia específica"],
+          "focus_label": "Intensificación",
           "microcycles": [
             {
               "id": "micro_recup_1",
@@ -222,6 +261,9 @@
       "end_date": "2026-09-30",
       "objectives": "Pico de forma para el triatlón de media distancia objetivo.",
       "type": "annual",
+      "color": "#EF4444",
+      "target_event": "Ironman 70.3 Barcelona",
+      "target_date": "2026-09-27",
       "mesocycles": [
         {
           "id": "meso_precomp_1",
@@ -230,6 +272,7 @@
           "start_date": "2026-03-23",
           "end_date": "2026-04-19",
           "objectives": ["Velocidad", "Brick específicos"],
+          "focus_label": "Realización",
           "microcycles": [
             {
               "id": "micro_taper_1",
@@ -238,6 +281,9 @@
               "notes": "Reducción progresiva manteniendo intensidad.",
               "start_date": "2026-03-23",
               "end_date": "2026-03-29",
+              "target_tss": 290,
+              "sessions_count": 4,
+              "total_minutes": 240,
               "days": [
                 {
                   "id": "day_2026_03_28",
@@ -251,7 +297,25 @@
                       "type": "triathlon",
                       "duration_min": 90,
                       "intensity": "high",
-                      "description": "60' bici + 30' carrera a ritmo de competición."
+                      "description": "60' bici + 30' carrera a ritmo de competición.",
+                      "category": "sport",
+                      "sport": "triathlon",
+                      "distance_km": 36.0,
+                      "time_of_day": "09:00",
+                      "zones": [
+                        { "zone": "Z3", "minutes": 40, "distance_km": 22.0 },
+                        { "zone": "Z4", "minutes": 50, "distance_km": 14.0 }
+                      ]
+                    },
+                    {
+                      "id": "sess_nutrition_1",
+                      "name": "Pauta nutricional pre-test",
+                      "type": "nutrition",
+                      "duration_min": 0,
+                      "intensity": "low",
+                      "description": "Carga de carbohidratos 24h antes del test.",
+                      "category": "nutrition",
+                      "time_of_day": "20:00"
                     }
                   ]
                 }
