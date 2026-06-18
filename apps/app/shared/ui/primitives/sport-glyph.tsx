@@ -251,6 +251,10 @@ export interface SportGlyphProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
  * p.ej. `className="text-[color:var(--color-text-strong)]"`.
  */
 export function SportGlyph({ name, size = 28, ...props }: SportGlyphProps) {
+  // Defensa del primitivo: si llega un `name` fuera del set (p.ej. una disciplina
+  // del contrato que aún no tiene pictograma, como triathlon/climbing), NO crashear
+  // el render con `undefined.map`. Sin glyph → no se pinta ningún trazo.
+  const paths = SPORT_GLYPH_PATHS[name] ?? [];
   return (
     <svg
       width={size}
@@ -264,7 +268,7 @@ export function SportGlyph({ name, size = 28, ...props }: SportGlyphProps) {
       aria-hidden="true"
       {...props}
     >
-      {SPORT_GLYPH_PATHS[name].map((d) => (
+      {paths.map((d) => (
         <path key={d} d={d} />
       ))}
     </svg>

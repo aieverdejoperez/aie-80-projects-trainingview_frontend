@@ -33,15 +33,17 @@ import type {
 } from './calendar-view-props';
 
 const MAX_CHIPS_PER_DAY = 2;
-const SPORT_SET = new Set<CalendarSport>([
+// Solo las disciplinas con pictograma en el set oficial (shared/ui SportGlyph). El
+// contrato CalendarSport incluye disciplinas SIN glyph todavía (triathlon, climbing):
+// esas se mapean a `null` (chip/sesión sin icono) en vez de pasar un nombre que el
+// primitivo no sabe pintar (causaba el crash de render en /planning/calendar).
+const SPORT_GLYPH_SET = new Set<CalendarSportGlyph>([
   'running',
   'cycling',
   'swimming',
   'strength',
   'trail',
-  'triathlon',
   'yoga',
-  'climbing',
 ]);
 
 // Formatos es-ES (UTC: la fecha del día es unidad de calendario, no instante con zona).
@@ -79,7 +81,9 @@ function formatDurationLong(totalMin: number): string {
 }
 
 function asSportGlyph(sport: CalendarSport | undefined): CalendarSportGlyph | null {
-  return sport && SPORT_SET.has(sport) ? (sport as CalendarSportGlyph) : null;
+  return sport && SPORT_GLYPH_SET.has(sport as CalendarSportGlyph)
+    ? (sport as CalendarSportGlyph)
+    : null;
 }
 
 /** Construye el chip de la grid a partir del evento enriquecido. */

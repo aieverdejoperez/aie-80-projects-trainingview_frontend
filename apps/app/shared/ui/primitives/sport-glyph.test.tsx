@@ -53,4 +53,16 @@ describe('SportGlyph', () => {
     const { container } = renderWithProviders(<SportGlyph name="trail" />);
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
+
+  // Defensa del primitivo: un deporte del contrato SIN pictograma (p.ej. triathlon,
+  // climbing) NO debe crashear el render con `undefined.map` — renderiza un SVG vacío.
+  it('no crashea con un name fuera del set (renderiza SVG sin paths)', () => {
+    let container!: HTMLElement;
+    expect(() => {
+      ({ container } = renderWithProviders(<SportGlyph name={'triathlon' as never} />));
+    }).not.toThrow();
+    const svg = container.querySelector('svg');
+    expect(svg).not.toBeNull();
+    expect(svg?.querySelectorAll('path').length).toBe(0);
+  });
 });
