@@ -13,7 +13,7 @@
 // llevan también a la misma ruta con intención (?new / ?id) — el editor las consumirá.
 
 import { ROUTES } from '@/lib/routes/gen';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import type { PlanningStatus } from '../api/contracts/_shared';
@@ -24,6 +24,7 @@ import {
   usePlanningListQuery,
   useSetPlanningStatusMutation,
 } from '../api/queries';
+import { SeasonDetailContainer } from './season-detail-container';
 import { SeasonsView } from './seasons-view';
 import type { SeasonAthleteOption, SeasonRow } from './seasons-view-props';
 
@@ -88,7 +89,19 @@ function toRow(item: PlanningListItem): SeasonRow {
   };
 }
 
+/**
+ * Container raíz de la ruta de temporadas: ramifica list ↔ detalle según el searchParam
+ * `id`. Con `?id=` muestra el DETALLE en lectura (F1c); sin él, el LISTADO (F1b). El
+ * puente `?id=` se sustituirá por el builder de ruta de detalle cuando exista.
+ */
 export function SeasonsContainer() {
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
+  if (id) return <SeasonDetailContainer id={id} />;
+  return <SeasonsListContainer />;
+}
+
+function SeasonsListContainer() {
   const router = useRouter();
   const { data, isPending, isError } = usePlanningListQuery();
 

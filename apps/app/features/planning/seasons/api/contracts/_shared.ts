@@ -84,6 +84,30 @@ export const PlanningSummarySchema = z
   .strict();
 export type PlanningSummary = z.infer<typeof PlanningSummarySchema>;
 
+// Punto semanal de la serie de CARGA (diseño Figma 16024:8108 / chart 16089:8303).
+// ── Campo ADITIVO opcional FRONTEND-FIRST (F1c · vista de carga en lectura) ──
+// El gráfico de carga del detalle (barras de carga semanal + curvas CTL/ATL/TSB)
+// necesita una serie temporal que el contrato jerárquico NO modela hoy. Se añade
+// aquí ADITIVAMENTE (mismo patrón FE-first del resto del feature) como
+// `load_series?` opcional del Planning; el fixture lo refleja. Cuando el backend
+// (Pedro) implemente Planning real, derivará esta serie del árbol o la calculará
+// servidor. TODO Pedro/Carles: reconciliar origen (¿derivado o persistido?).
+export const PlanningLoadPointSchema = z
+  .object({
+    // Nº de semana de la temporada (1-based) — eje X del gráfico.
+    week: z.number().int().min(1),
+    // Etiqueta corta opcional para el eje (p.ej. "Jun") — agrupación por mes.
+    label: z.string().max(12).optional(),
+    // Carga semanal (TSS/au) — altura de la barra.
+    load: z.number().min(0),
+    // CTL (forma / fitness), ATL (fatiga), TSB (frescura) — curvas superpuestas.
+    ctl: z.number().min(0).optional(),
+    atl: z.number().min(0).optional(),
+    tsb: z.number().optional(),
+  })
+  .strict();
+export type PlanningLoadPoint = z.infer<typeof PlanningLoadPointSchema>;
+
 // ─── MODELO jerárquico ────────────────────────────────────────────
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD');
 
@@ -227,6 +251,8 @@ export const PlanningSchema = z
     sport_distribution: z.array(SportDistributionEntrySchema).optional(),
     // KPIs de resumen para la cabecera del board.
     summary: PlanningSummarySchema.optional(),
+    // Serie semanal de carga para el gráfico de carga del detalle (F1c, aditivo).
+    load_series: z.array(PlanningLoadPointSchema).optional(),
   })
   .strict();
 export type Planning = z.infer<typeof PlanningSchema>;

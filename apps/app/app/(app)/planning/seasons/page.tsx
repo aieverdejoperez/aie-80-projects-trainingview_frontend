@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+import { Suspense } from 'react';
 
 import { Spinner } from '@/shared/ui';
 
@@ -25,5 +26,21 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <SeasonsContainer />;
+  // Suspense boundary: el container raíz lee `useSearchParams` (`?id=`) para ramificar
+  // listado ↔ detalle; Next 15 lo exige envuelto en Suspense para el prerender.
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="flex min-h-[60vh] items-center justify-center"
+          role="status"
+          aria-label="Cargando temporadas"
+        >
+          <Spinner size="lg" />
+        </div>
+      }
+    >
+      <SeasonsContainer />
+    </Suspense>
+  );
 }

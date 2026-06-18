@@ -220,11 +220,15 @@ function scan(file) {
     // Onboarding org-tipo/pro-welcome: cards/acciones seleccionables nativas con estilo
     // propio (card grande con borde+fondo de estado, skip-link sutil) que no encajan en
     // las variantes de Button. Exentas B4 — mismo criterio que promo-toggle/register-view.
+    // SeasonDetailView: filas master-detail seleccionables (macro/meso) del árbol de
+    // periodización en lectura — cards con borde de acento de estado, no encajan en las
+    // variantes de Button. Exenta B4 — mismo criterio que org-tipo/pro-welcome.
     const isExemptComponent =
       rel === 'features/auth/components/promo-toggle.tsx' ||
       rel === 'features/auth/components/register-view.tsx' ||
       rel === 'features/onboarding/components/org-tipo-view.tsx' ||
       rel === 'features/onboarding/components/pro-welcome-view.tsx' ||
+      rel === 'features/planning/seasons/components/season-detail-view.tsx' ||
       rel === 'shared/i18n/locale-switcher.tsx';
 
     // B4 raw <button>

@@ -12,4 +12,6 @@ export type {
   SeasonAthleteOption,
   SeasonsViewProps,
 } from './components/seasons-view-props';
+export type { SeasonDetailViewProps } from './components/season-detail-view-props';
 export { SeasonsContainer } from './components/seasons-container';
+export { SeasonDetailContainer } from './components/season-detail-container';

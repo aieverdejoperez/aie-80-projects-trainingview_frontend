@@ -155,6 +155,51 @@ export type PlanningDict = {
     sport_trail: string;
     sport_yoga: string;
     sport_climbing: string;
+    // ── DETALLE de temporada en lectura (F1c, Figma 15995:7970) ──────────────
+    detail: {
+      // Navegación.
+      back_to_list: string;
+      // Banda de contexto (badges junto al título).
+      target_event_label: string;
+      model_prefix: string;
+      // SummaryBand.
+      summary_title: string;
+      /** "{weeks} semanas · {event} · {date}" — subtítulo del resumen. */
+      summary_subtitle: string;
+      kpi_duration: string;
+      kpi_volume: string;
+      kpi_distance: string;
+      kpi_peak_load: string;
+      duration_unit: string;
+      volume_unit: string;
+      distance_unit: string;
+      sport_distribution_title: string;
+      // Árbol macro → meso → micro (lectura).
+      structure_title: string;
+      col_macrocycles: string;
+      col_mesocycles: string;
+      col_microcycles: string;
+      /** "Sem {start}–{end}" — rango de semanas de un bloque. */
+      week_range: string;
+      micro_tss: string;
+      /** "{count} sesiones" — sesiones de un microciclo. */
+      micro_sessions: string;
+      /** "{minutes} min" — minutos totales de un microciclo. */
+      micro_minutes: string;
+      select_macro_hint: string;
+      select_meso_hint: string;
+      no_mesocycles: string;
+      no_microcycles: string;
+      // Gráfico de carga.
+      load_title: string;
+      load_legend_ctl: string;
+      load_legend_atl: string;
+      load_legend_tsb: string;
+      load_empty: string;
+      // Estados.
+      load_error: string;
+      not_found: string;
+    };
   };
 };
 
@@ -293,6 +338,40 @@ const es: PlanningDict = {
     sport_trail: 'Trail',
     sport_yoga: 'Yoga',
     sport_climbing: 'Escalada',
+    detail: {
+      back_to_list: 'Volver a temporadas',
+      target_event_label: 'Objetivo',
+      model_prefix: 'Modelo',
+      summary_title: 'Resumen de temporada',
+      summary_subtitle: '{weeks} semanas · {event} · {date}',
+      kpi_duration: 'Duración',
+      kpi_volume: 'Volumen',
+      kpi_distance: 'Distancia',
+      kpi_peak_load: 'Carga pico',
+      duration_unit: 'sem',
+      volume_unit: 'h',
+      distance_unit: 'km',
+      sport_distribution_title: 'Distribución por deporte',
+      structure_title: 'Estructura de la temporada',
+      col_macrocycles: 'Macrociclos',
+      col_mesocycles: 'Mesociclos',
+      col_microcycles: 'Microciclos',
+      week_range: 'Sem {start}–{end}',
+      micro_tss: '{tss} TSS',
+      micro_sessions: '{count} sesiones',
+      micro_minutes: '{minutes} min',
+      select_macro_hint: 'Selecciona un macrociclo para ver sus mesociclos.',
+      select_meso_hint: 'Selecciona un mesociclo para ver sus microciclos.',
+      no_mesocycles: 'Este macrociclo no tiene mesociclos.',
+      no_microcycles: 'Este mesociclo no tiene microciclos.',
+      load_title: 'Carga · bloque hasta meta',
+      load_legend_ctl: 'CTL (forma)',
+      load_legend_atl: 'ATL (fatiga)',
+      load_legend_tsb: 'TSB (frescura)',
+      load_empty: 'No hay serie de carga para esta temporada.',
+      load_error: 'No se pudo cargar la temporada. Reintenta en unos segundos.',
+      not_found: 'No encontramos esta temporada.',
+    },
   },
 };
 
