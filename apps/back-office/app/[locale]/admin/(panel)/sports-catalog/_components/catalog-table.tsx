@@ -38,6 +38,7 @@ export function CatalogTable({
   searchValue,
   onSearchChange,
   searchPlaceholder,
+  toolbarActions,
 }: {
   t: SportsCatalogDict;
   count: number;
@@ -51,6 +52,7 @@ export function CatalogTable({
   searchValue?: string;
   onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
+  toolbarActions?: ReactNode;
 }) {
   const colSpan = 99;
   return (
@@ -76,6 +78,9 @@ export function CatalogTable({
         <span className="ml-auto font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
           {loading ? t.states.loading : t.states.entries(count)}
         </span>
+        {toolbarActions ? (
+          <div className="flex flex-wrap items-center gap-2">{toolbarActions}</div>
+        ) : null}
         <button
           type="button"
           onClick={onCreate}
@@ -172,5 +177,27 @@ export function EditCell({ onEdit, label }: { onEdit: () => void; label: string 
         {label}
       </button>
     </td>
+  );
+}
+
+export function ActionsCell({ children }: { children: ReactNode }) {
+  return <td className="px-3 py-2 text-right">{children}</td>;
+}
+
+export function RowActionButton({
+  onClick,
+  label,
+}: {
+  onClick: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+    >
+      {label}
+    </button>
   );
 }

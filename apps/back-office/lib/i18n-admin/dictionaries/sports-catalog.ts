@@ -12,12 +12,14 @@ export interface SportsCatalogDict {
     disciplines: string;
     exercises: string;
     factors: string;
+    categories: string;
   };
   create: {
     sport: string;
     discipline: string;
     exercise: string;
     factor: string;
+    category: string;
   };
   columns: {
     name: string;
@@ -30,6 +32,7 @@ export interface SportsCatalogDict {
   };
   actions: {
     edit: string;
+    translations: string;
   };
   states: {
     loading: string;
@@ -93,12 +96,14 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
       disciplines: 'Disciplines',
       exercises: 'Exercises',
       factors: 'Factors',
+      categories: 'Factor categories',
     },
     create: {
       sport: 'Nuevo deporte',
       discipline: 'Nueva disciplina',
       exercise: 'Nuevo ejercicio',
       factor: 'Nuevo factor',
+      category: 'Nueva categoría',
     },
     columns: {
       name: 'Nombre',
@@ -111,6 +116,7 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
     },
     actions: {
       edit: 'Editar',
+      translations: 'Traducciones',
     },
     states: {
       loading: 'Cargando…',

@@ -1,5 +1,6 @@
-'use client';
+﻿'use client';
 
+import { SportsCatalogCsvActions } from '@/components/admin/sports-catalog-csv-actions';
 import {
   CreateExerciseRequestSchema,
   type Exercise,
@@ -14,19 +15,20 @@ import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useCatalog } from './catalog-context';
+import { RowActionButton } from './catalog-table';
 
-// Editor master-detail de ejercicios (injertado de la implementación de Ramón,
+// Editor master-detail de ejercicios (injertado de la implementaciÃ³n de RamÃ³n,
 // adaptado a MI contrato/contexto/estructura). Reusa el CatalogProvider (NO refetcha
-// ni gestiona auth: eso lo hace el contexto/middleware), MI contrato único
+// ni gestiona auth: eso lo hace el contexto/middleware), MI contrato Ãºnico
 // (createExercise/updateExercise + isFactorApplicableToSport) y MI diccionario.
 //
 // UX injertada:
-//   · Lista (izq) con búsqueda por nombre/deporte + selección de fila.
-//   · Detalle (der) con deporte, nº de factores y factores requeridos como chips
+//   Â· Lista (izq) con bÃºsqueda por nombre/deporte + selecciÃ³n de fila.
+//   Â· Detalle (der) con deporte, nÂº de factores y factores requeridos como chips
 //     CON NOMBRE (no GUIDs).
-//   · Form rico: selección de factores filtrada por compatibilidad con el deporte
+//   Â· Form rico: selecciÃ³n de factores filtrada por compatibilidad con el deporte
 //     (los incompatibles se bloquean y se purgan al cambiar de deporte), buscador
-//     de factores, chips removibles y validación currada (Zod del contrato).
+//     de factores, chips removibles y validaciÃ³n currada (Zod del contrato).
 
 interface ExerciseFormState {
   sportId: string;
@@ -37,7 +39,8 @@ interface ExerciseFormState {
 type FormMode = 'create' | 'edit';
 
 export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
-  const { exercises, sports, factors, sportNameById } = useCatalog();
+  const { exercises, sports, factors, sportNameById, categoryNameById, openTranslations } =
+    useCatalog();
   const e = t.exerciseEditor;
 
   const [search, setSearch] = useState('');
@@ -53,7 +56,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
   const exerciseRows = exercises.rows;
   const factorById = useMemo(() => new Map(factors.rows.map((f) => [f.id, f])), [factors.rows]);
 
-  // Mantiene seleccionada una fila válida cuando cambia la lista (tras crear/editar).
+  // Mantiene seleccionada una fila vÃ¡lida cuando cambia la lista (tras crear/editar).
   useEffect(() => {
     const first = exerciseRows[0];
     if (!first) {
@@ -167,6 +170,23 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
                 data-component-id="CMP-SportsCatalog-ExerciseSearch"
               />
             </div>
+            <div className="flex flex-col gap-2">
+              <SportsCatalogCsvActions
+                entity="exercise"
+                mode="catalog"
+                onCompleted={() => {
+                  exercises.reload();
+                  factors.reload();
+                }}
+              />
+              <SportsCatalogCsvActions
+                entity="exercise"
+                mode="translations"
+                onCompleted={() => {
+                  exercises.reload();
+                }}
+              />
+            </div>
             <span className="ml-auto font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
               {exercises.loading ? t.states.loading : e.results(filtered.length)}
             </span>
@@ -194,7 +214,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
               <ul className="flex flex-col">
                 {filtered.map((x) => {
                   const active = x.id === selectedId;
-                  const sportName = sportNameById.get(x.sportId) ?? '—';
+                  const sportName = sportNameById.get(x.sportId) ?? 'â€”';
                   return (
                     <li key={x.id}>
                       <button
@@ -273,21 +293,27 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
                   </div>
                 </div>
                 <div className="mt-3">
-                  <button
-                    type="button"
-                    onClick={() => handleEdit(selected)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--color-border)] px-2.5 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
-                    data-component-id="CMP-SportsCatalog-Edit"
-                  >
-                    <Icon name="cog" size={11} strokeWidth={2.3} />
-                    {t.actions.edit}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(selected)}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--color-border)] px-2.5 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                      data-component-id="CMP-SportsCatalog-Edit"
+                    >
+                      <Icon name="cog" size={11} strokeWidth={2.3} />
+                      {t.actions.edit}
+                    </button>
+                    <RowActionButton
+                      onClick={() => openTranslations('exercise', selected)}
+                      label={t.actions.translations}
+                    />
+                  </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 px-5 py-4">
                 <DetailField label={e.fields.sport}>
-                  {sportNameById.get(selected.sportId) ?? '—'}
+                  {sportNameById.get(selected.sportId) ?? 'â€”'}
                 </DetailField>
                 <DetailField label={e.fields.requiredFactors}>
                   {selected.requiredFactorIds.length}
@@ -329,6 +355,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
           seed={formSeed}
           sports={sports.rows}
           factors={factors.rows}
+          categoryNameById={categoryNameById}
           onClose={() => setFormOpen(false)}
           onSubmit={handleSubmit}
         />
@@ -337,7 +364,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
   );
 }
 
-// ── Form dialog rico (deporte + nombre + factores filtrados por compatibilidad) ──
+// â”€â”€ Form dialog rico (deporte + nombre + factores filtrados por compatibilidad) â”€â”€
 
 function ExerciseFormDialog({
   t,
@@ -345,6 +372,7 @@ function ExerciseFormDialog({
   seed,
   sports,
   factors,
+  categoryNameById,
   onClose,
   onSubmit,
 }: {
@@ -353,6 +381,7 @@ function ExerciseFormDialog({
   seed: ExerciseFormState;
   sports: { id: string; name: string }[];
   factors: Factor[];
+  categoryNameById: Map<string, string>;
   onClose: () => void;
   onSubmit: (form: ExerciseFormState) => Promise<string | null>;
 }) {
@@ -370,10 +399,17 @@ function ExerciseFormDialog({
 
   const availableFactors = useMemo(() => {
     const needle = factorSearch.trim().toLowerCase();
+    const sportId = form.sportId;
     return factors
-      .filter((f) => (!needle ? true : f.name.toLowerCase().includes(needle)))
+      .filter((f) => {
+        if (!sportId) return false;
+        if (!isFactorApplicableToSport(f, sportId)) return false;
+        if (!needle) return true;
+        const categoryName = categoryNameById.get(f.categoryId) ?? '';
+        return f.name.toLowerCase().includes(needle) || categoryName.toLowerCase().includes(needle);
+      })
       .sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  }, [factorSearch, factors]);
+  }, [categoryNameById, factorSearch, factors, form.sportId]);
 
   const selectedFactors = useMemo(
     () =>
@@ -399,7 +435,7 @@ function ExerciseFormDialog({
     setForm((prev) => {
       const isSelected = prev.requiredFactorIds.includes(factor.id);
       if (!isSelected && !isFactorApplicableToSport(factor, prev.sportId)) {
-        return prev; // incompatible → no se puede añadir
+        return prev; // incompatible â†’ no se puede aÃ±adir
       }
       return {
         ...prev,
@@ -537,24 +573,21 @@ function ExerciseFormDialog({
                 <div className="flex flex-col gap-2">
                   {availableFactors.map((factor) => {
                     const selected = form.requiredFactorIds.includes(factor.id);
-                    const applicable = isFactorApplicableToSport(factor, form.sportId);
-                    const blocked = !applicable && !selected;
                     const scopeLabel = factor.appliesToAllSports
                       ? t.scope.allSports
                       : t.scope.someSports(factor.applicableSportIds.length);
+                    const categoryName = categoryNameById.get(factor.categoryId) ?? '—';
                     return (
                       <button
                         key={factor.id}
                         type="button"
                         onClick={() => toggleFactor(factor)}
-                        disabled={blocked}
                         aria-pressed={selected}
                         className={cn(
                           'flex items-start gap-3 rounded-lg border px-3 py-3 text-left transition-colors',
                           selected
                             ? 'border-[color:var(--color-primary)]'
                             : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] hover:bg-[color:var(--color-surface-muted)]',
-                          blocked && 'cursor-not-allowed opacity-50',
                         )}
                         style={
                           selected
@@ -582,14 +615,11 @@ function ExerciseFormDialog({
                             <span className="truncate text-[12.5px] font-semibold text-[color:var(--color-text-strong)]">
                               {factor.name}
                             </span>
-                            {blocked && (
-                              <span className="shrink-0 rounded-full bg-[color:var(--color-surface-muted)] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
-                                {e.form.notApplicable}
-                              </span>
-                            )}
                           </div>
                           <div className="mt-1 text-[11px] text-[color:var(--color-text-muted)]">
-                            {scopeLabel}
+                            <span>{categoryName}</span>
+                            <span className="mx-1.5">·</span>
+                            <span>{scopeLabel}</span>
                           </div>
                         </div>
                       </button>
@@ -626,7 +656,7 @@ function ExerciseFormDialog({
   );
 }
 
-// ── Sub-componentes locales (tokens · sin primitivas nuevas) ─────────────────
+// â”€â”€ Sub-componentes locales (tokens Â· sin primitivas nuevas) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

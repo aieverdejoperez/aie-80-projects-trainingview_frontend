@@ -187,7 +187,9 @@ Leyenda estado: ✅ REAL · ⛔ MOCK (pendiente backend). Función = export del 
 | 82 | POST `sports-catalog/factors` | `createFactor` | `{ categoryId, name, applicableSportIds? }` | `FactorView` (201) | ✅ |
 | 83 | PUT `sports-catalog/factors/{id}` | `updateFactor` | `{ id, categoryId, name, applicableSportIds? }` | `FactorView` | ✅ |
 | 84 | GET `sports-catalog/training-factor-categories` | `fetchFactorCategories` | — | array `TrainingFactorCategoryView{id,name}` | ✅ |
-| 85 | GET `sports-catalog/locales` | `fetchSupportedLocales` | — | `{ items: SupportedLocaleView[] }` | ✅ |
+| 85 | POST `sports-catalog/training-factor-categories` | `createFactorCategory` | `{ name }` | `TrainingFactorCategoryView` (201) | ✅ |
+| 86 | PUT `sports-catalog/training-factor-categories/{id}` | `updateFactorCategory` | `{ id, name }` | `TrainingFactorCategoryView` | ✅ |
+| 87 | GET `sports-catalog/locales` | `fetchSupportedLocales` | — | `{ items: SupportedLocaleView[] }` | ✅ |
 
 ---
 

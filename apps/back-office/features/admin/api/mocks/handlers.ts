@@ -181,6 +181,342 @@ function consumeRecoveryCode(email: string): number {
   return next;
 }
 
+type CatalogTranslationEntity =
+  | 'sport'
+  | 'discipline'
+  | 'exercise'
+  | 'factor'
+  | 'training-factor-category';
+
+interface CatalogTranslationRecord {
+  locale: string;
+  name: string;
+  updatedAt: string;
+}
+
+const SOURCE_LOCALE = MOCK_SUPPORTED_LOCALES.find((locale) => locale.isSource)?.code ?? 'en';
+
+const translationSortOrder = new Map(
+  MOCK_SUPPORTED_LOCALES.map((locale, index) => [locale.code.toLowerCase(), index]),
+);
+
+const catalogTranslationStore: Record<
+  CatalogTranslationEntity,
+  Map<string, CatalogTranslationRecord>
+> = {
+  sport: new Map(),
+  discipline: new Map(),
+  exercise: new Map(),
+  factor: new Map(),
+  'training-factor-category': new Map(),
+};
+
+const sourceTranslationUpdatedAtStore: Record<CatalogTranslationEntity, Map<string, string>> = {
+  sport: new Map(),
+  discipline: new Map(),
+  exercise: new Map(),
+  factor: new Map(),
+  'training-factor-category': new Map(),
+};
+
+function nowIso(): string {
+  return new Date().toISOString();
+}
+
+function getCatalogCollection(entity: CatalogTranslationEntity) {
+  switch (entity) {
+    case 'sport':
+      return MOCK_SPORTS;
+    case 'discipline':
+      return MOCK_DISCIPLINES;
+    case 'exercise':
+      return MOCK_EXERCISES;
+    case 'factor':
+      return MOCK_FACTORS;
+    case 'training-factor-category':
+      return MOCK_FACTOR_CATEGORIES;
+  }
+}
+
+function getCatalogBaseEntity(entity: CatalogTranslationEntity, id: string) {
+  return getCatalogCollection(entity).find((item) => item.id === id) ?? null;
+}
+
+function getCatalogTranslationView(entity: CatalogTranslationEntity, id: string) {
+  const base = getCatalogBaseEntity(entity, id);
+  if (!base) return null;
+
+  const store = catalogTranslationStore[entity];
+  const rows = [...store.values()].filter((item) => item.locale.toLowerCase() !== SOURCE_LOCALE);
+  rows.sort((a, b) => {
+    const orderA = translationSortOrder.get(a.locale.toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+    const orderB = translationSortOrder.get(b.locale.toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+    return orderA - orderB || a.locale.localeCompare(b.locale);
+  });
+
+  const sourceUpdatedAt =
+    sourceTranslationUpdatedAtStore[entity].get(id) ??
+    [...store.values()].find((item) => item.locale.toLowerCase() === SOURCE_LOCALE)?.updatedAt ??
+    nowIso();
+
+  return {
+    entityType: entity,
+    entityId: id,
+    items: [
+      {
+        entityType: entity,
+        entityId: id,
+        locale: SOURCE_LOCALE,
+        isSource: true,
+        name: base.name,
+        updatedAt: sourceUpdatedAt,
+      },
+      ...rows.map((row) => ({
+        entityType: entity,
+        entityId: id,
+        locale: row.locale,
+        isSource: false,
+        name: row.name,
+        updatedAt: row.updatedAt,
+      })),
+    ],
+  };
+}
+
+function upsertCatalogTranslation(
+  entity: CatalogTranslationEntity,
+  id: string,
+  locale: string,
+  body: { name?: string; sourceLocale?: string },
+) {
+  const base = getCatalogBaseEntity(entity, id);
+  if (!base) return null;
+
+  const normalizedLocale = locale.trim().toLowerCase();
+  const store = catalogTranslationStore[entity];
+  const updatedAt = nowIso();
+
+  if (normalizedLocale === SOURCE_LOCALE) {
+    if (typeof body.name === 'string' && body.name.trim()) {
+      base.name = body.name.trim();
+    }
+    store.delete(SOURCE_LOCALE);
+    sourceTranslationUpdatedAtStore[entity].set(id, updatedAt);
+    return {
+      entityType: entity,
+      entityId: id,
+      locale: SOURCE_LOCALE,
+      isSource: true,
+      name: base.name,
+      updatedAt,
+    };
+  }
+
+  const next = {
+    locale: normalizedLocale,
+    name: body.name?.trim() ?? base.name,
+    updatedAt,
+  };
+  store.set(normalizedLocale, next);
+  return {
+    entityType: entity,
+    entityId: id,
+    locale: next.locale,
+    isSource: false,
+    name: next.name,
+    updatedAt: next.updatedAt,
+  };
+}
+
+function normalizeSupportedLocaleCode(locale: string): string {
+  const trimmed = locale.trim().replace(/_/g, '-');
+  if (!trimmed) return '';
+  try {
+    return Intl.getCanonicalLocales(trimmed)[0] ?? trimmed;
+  } catch {
+    return trimmed;
+  }
+}
+
+function csvEscape(value: unknown): string {
+  const text = String(value ?? '');
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function parseCsv(content: string): string[][] {
+  const rows: string[][] = [];
+  let delimiter = ';';
+  const firstLine = content.split(/\r?\n/, 1)[0] ?? '';
+  if (firstLine.includes(',') && !firstLine.includes(';')) {
+    delimiter = ',';
+  }
+
+  let current = '';
+  let row: string[] = [];
+  let inQuotes = false;
+
+  for (let i = 0; i < content.length; i += 1) {
+    const char = content[i];
+    const next = content[i + 1];
+    if (char === '"') {
+      if (inQuotes && next === '"') {
+        current += '"';
+        i += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+      continue;
+    }
+    if (!inQuotes && char === delimiter) {
+      row.push(current);
+      current = '';
+      continue;
+    }
+    if (!inQuotes && (char === '\n' || char === '\r')) {
+      if (char === '\r' && next === '\n') {
+        i += 1;
+      }
+      row.push(current);
+      if (row.some((cell) => cell.length > 0)) {
+        rows.push(row);
+      }
+      row = [];
+      current = '';
+      continue;
+    }
+    current += char;
+  }
+  row.push(current);
+  if (row.some((cell) => cell.length > 0)) {
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+function buildCsv(headers: string[], rows: string[][]): string {
+  return [headers, ...rows].map((row) => row.map((cell) => csvEscape(cell)).join(';')).join('\r\n');
+}
+
+function csvResponse(fileName: string, headers: string[], rows: string[][]) {
+  return HttpResponse.text(buildCsv(headers, rows), {
+    headers: {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${fileName}"`,
+    },
+  });
+}
+
+function getSelectedLocales(request: Request): string[] {
+  const url = new URL(request.url);
+  const locales = url.searchParams.getAll('locales');
+  return locales.length ? locales : MOCK_SUPPORTED_LOCALES.map((locale) => locale.code);
+}
+
+function buildCatalogTranslationExportRows(
+  entity: CatalogTranslationEntity,
+  selectedLocales: string[],
+): string[][] {
+  return getCatalogCollection(entity).map((item) => {
+    const view = getCatalogTranslationView(entity, item.id);
+    const baseValue = view?.items[0]?.name ?? item.name;
+    return [
+      item.id,
+      baseValue,
+      ...selectedLocales.map(
+        (locale) => view?.items.find((translation) => translation.locale === locale)?.name ?? '',
+      ),
+    ];
+  });
+}
+
+function getCatalogHeaders(catalogType: string): string[] | null {
+  switch (catalogType) {
+    case 'sports':
+      return ['ID', 'name'];
+    case 'disciplines':
+      return ['ID', 'sport_id', 'sport_name', 'name', 'exercise_ids', 'exercise_names'];
+    case 'exercises':
+      return [
+        'ID',
+        'sport_id',
+        'sport_name',
+        'name',
+        'required_factor_ids',
+        'required_factor_names',
+      ];
+    case 'factors':
+      return [
+        'ID',
+        'category_id',
+        'category_name',
+        'name',
+        'applicable_sport_ids',
+        'applicable_sport_names',
+      ];
+    case 'training-factor-categories':
+      return ['ID', 'name'];
+    default:
+      return null;
+  }
+}
+
+function exportCatalogRows(catalogType: string): string[][] {
+  switch (catalogType) {
+    case 'sports':
+      return MOCK_SPORTS.map((s) => [s.id, s.name]);
+    case 'disciplines':
+      return MOCK_DISCIPLINES.map((d) => {
+        const sport = MOCK_SPORTS.find((s) => s.id === d.sportId);
+        const exercises = d.exerciseIds
+          .map((id) => MOCK_EXERCISES.find((e) => e.id === id)?.name ?? '')
+          .filter(Boolean);
+        return [
+          d.id,
+          d.sportId,
+          sport?.name ?? '',
+          d.name,
+          d.exerciseIds.join(';'),
+          exercises.join(';'),
+        ];
+      });
+    case 'exercises':
+      return MOCK_EXERCISES.map((e) => {
+        const sport = MOCK_SPORTS.find((s) => s.id === e.sportId);
+        const factors = e.requiredFactorIds
+          .map((id) => MOCK_FACTORS.find((f) => f.id === id)?.name ?? '')
+          .filter(Boolean);
+        return [
+          e.id,
+          e.sportId,
+          sport?.name ?? '',
+          e.name,
+          e.requiredFactorIds.join(';'),
+          factors.join(';'),
+        ];
+      });
+    case 'factors':
+      return MOCK_FACTORS.map((f) => {
+        const category = MOCK_FACTOR_CATEGORIES.find((c) => c.id === f.categoryId);
+        const sports = f.applicableSportIds
+          .map((id) => MOCK_SPORTS.find((s) => s.id === id)?.name ?? '')
+          .filter(Boolean);
+        return [
+          f.id,
+          f.categoryId,
+          category?.name ?? '',
+          f.name,
+          f.applicableSportIds.join(';'),
+          sports.join(';'),
+        ];
+      });
+    case 'training-factor-categories':
+      return MOCK_FACTOR_CATEGORIES.map((c) => [c.id, c.name]);
+    default:
+      return [];
+  }
+}
+
 // ─── HANDLERS ───────────────────────────────────────────────────────
 
 export const adminAuthHandlers = [
@@ -1009,6 +1345,637 @@ export const adminAuthHandlers = [
   http.get(`${API}/backoffice/sports-catalog/locales`, () =>
     HttpResponse.json({ items: MOCK_SUPPORTED_LOCALES }),
   ),
+  http.post(`${API}/backoffice/sports-catalog/locales`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      code?: string;
+      label?: string;
+      fallbackLocale?: string | null;
+      isActive?: boolean;
+      isSource?: boolean;
+      sortOrder?: number;
+    } | null;
+
+    const code = normalizeSupportedLocaleCode(body?.code ?? '');
+    const label = body?.label?.trim();
+    if (!code || !label || typeof body?.sortOrder !== 'number') {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+
+    if (MOCK_SUPPORTED_LOCALES.some((locale) => locale.code.toLowerCase() === code.toLowerCase())) {
+      return HttpResponse.json({ error: 'already_exists' }, { status: 409 });
+    }
+
+    const fallbackLocale = normalizeSupportedLocaleCode(body.fallbackLocale ?? '');
+    if (
+      fallbackLocale &&
+      !MOCK_SUPPORTED_LOCALES.some(
+        (locale) => locale.code.toLowerCase() === fallbackLocale.toLowerCase(),
+      )
+    ) {
+      return HttpResponse.json({ error: 'fallback_not_found' }, { status: 400 });
+    }
+
+    if (body.isSource && MOCK_SUPPORTED_LOCALES.some((locale) => locale.isSource)) {
+      return HttpResponse.json({ error: 'source_already_exists' }, { status: 400 });
+    }
+
+    const locale = {
+      code,
+      label,
+      fallbackLocale: body.isSource ? null : fallbackLocale || null,
+      isActive: body.isSource ? true : Boolean(body.isActive),
+      isSource: Boolean(body.isSource),
+      sortOrder: body.sortOrder,
+    };
+    MOCK_SUPPORTED_LOCALES.push(locale);
+    return HttpResponse.json(locale, { status: 201 });
+  }),
+  http.put(`${API}/backoffice/sports-catalog/locales/:code`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      label?: string;
+      fallbackLocale?: string | null;
+      isActive?: boolean;
+      isSource?: boolean;
+      sortOrder?: number;
+    } | null;
+
+    const normalizedCode = normalizeSupportedLocaleCode(String(params.code));
+    const idx = MOCK_SUPPORTED_LOCALES.findIndex(
+      (locale) => locale.code.toLowerCase() === normalizedCode.toLowerCase(),
+    );
+    const current = MOCK_SUPPORTED_LOCALES[idx];
+    if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    if (!body?.label?.trim() || typeof body.sortOrder !== 'number') {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+
+    const fallbackLocale = normalizeSupportedLocaleCode(body.fallbackLocale ?? '');
+    if (fallbackLocale && fallbackLocale.toLowerCase() === current.code.toLowerCase()) {
+      return HttpResponse.json({ error: 'fallback_invalid' }, { status: 400 });
+    }
+    if (
+      fallbackLocale &&
+      !MOCK_SUPPORTED_LOCALES.some(
+        (locale) => locale.code.toLowerCase() === fallbackLocale.toLowerCase(),
+      )
+    ) {
+      return HttpResponse.json({ error: 'fallback_not_found' }, { status: 400 });
+    }
+
+    if (body.isSource) {
+      const existingSource = MOCK_SUPPORTED_LOCALES.find(
+        (locale) => locale.isSource && locale.code.toLowerCase() !== current.code.toLowerCase(),
+      );
+      if (existingSource) {
+        return HttpResponse.json({ error: 'source_already_exists' }, { status: 400 });
+      }
+    }
+
+    const updated = {
+      ...current,
+      label: body.label.trim(),
+      fallbackLocale: body.isSource ? null : fallbackLocale || null,
+      isActive: body.isSource ? true : Boolean(body.isActive),
+      isSource: Boolean(body.isSource),
+      sortOrder: body.sortOrder,
+    };
+    MOCK_SUPPORTED_LOCALES[idx] = updated;
+    return HttpResponse.json(updated);
+  }),
+  http.put(`${API}/backoffice/sports-catalog/locales/:code/disable`, ({ params }) => {
+    const normalizedCode = normalizeSupportedLocaleCode(String(params.code));
+    const idx = MOCK_SUPPORTED_LOCALES.findIndex(
+      (locale) => locale.code.toLowerCase() === normalizedCode.toLowerCase(),
+    );
+    const current = MOCK_SUPPORTED_LOCALES[idx];
+    if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    if (current.isSource) {
+      return HttpResponse.json({ error: 'source_cannot_be_disabled' }, { status: 400 });
+    }
+    const updated = { ...current, isActive: false, isSource: false };
+    MOCK_SUPPORTED_LOCALES[idx] = updated;
+    return HttpResponse.json(updated);
+  }),
+  http.get(`${API}/backoffice/sports-catalog/catalog-templates/:catalogType`, ({ params }) => {
+    const headers = getCatalogHeaders(String(params.catalogType));
+    if (!headers) return HttpResponse.json({ error: 'unsupported_catalog_type' }, { status: 400 });
+    return csvResponse(`${String(params.catalogType)}.csv`, headers, []);
+  }),
+  http.get(`${API}/backoffice/sports-catalog/catalog-exports/:catalogType`, ({ params }) => {
+    const headers = getCatalogHeaders(String(params.catalogType));
+    if (!headers) return HttpResponse.json({ error: 'unsupported_catalog_type' }, { status: 400 });
+    return csvResponse(
+      `${String(params.catalogType)}.csv`,
+      headers,
+      exportCatalogRows(String(params.catalogType)),
+    );
+  }),
+  http.post(
+    `${API}/backoffice/sports-catalog/catalog-imports/:catalogType`,
+    async ({ params, request }) => {
+      const catalogType = String(params.catalogType);
+      const headers = getCatalogHeaders(catalogType);
+      if (!headers)
+        return HttpResponse.json({ error: 'unsupported_catalog_type' }, { status: 400 });
+
+      const formData = await request.formData();
+      const file = formData.get('file');
+      if (!(file instanceof File) || file.size === 0) {
+        return HttpResponse.json(
+          { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+          { status: 400 },
+        );
+      }
+
+      const parsed = parseCsv(await file.text());
+      const [fileHeaders, ...dataRows] = parsed;
+      if (!fileHeaders || fileHeaders.length === 0) {
+        return HttpResponse.json(
+          {
+            errorCode: 'empty_csv',
+            errorMessage: 'The CSV file does not contain any data rows.',
+          },
+          { status: 400 },
+        );
+      }
+
+      const headerIndex = new Map(
+        fileHeaders.map((header, index) => [header.trim().toLowerCase(), index]),
+      );
+      const get = (row: string[], name: string) => {
+        const index = headerIndex.get(name.toLowerCase());
+        return index === undefined ? '' : (row[index] ?? '').trim();
+      };
+
+      let createdRows = 0;
+      let updatedRows = 0;
+
+      for (const row of dataRows) {
+        const id = get(row, 'ID');
+        if (!id && catalogType !== 'sports' && catalogType !== 'training-factor-categories') {
+          continue;
+        }
+
+        switch (catalogType) {
+          case 'sports': {
+            const name = get(row, 'name');
+            if (!name) continue;
+            const existing = MOCK_SPORTS.find((item) => item.id === id);
+            if (existing) {
+              existing.name = name;
+              updatedRows += 1;
+            } else {
+              MOCK_SPORTS.push({ id: id || nextCatalogId(), name });
+              createdRows += 1;
+            }
+            break;
+          }
+          case 'training-factor-categories': {
+            const name = get(row, 'name');
+            if (!name) continue;
+            const existing = MOCK_FACTOR_CATEGORIES.find((item) => item.id === id);
+            if (existing) {
+              existing.name = name;
+              updatedRows += 1;
+            } else {
+              MOCK_FACTOR_CATEGORIES.push({ id: id || nextCatalogId(), name });
+              createdRows += 1;
+            }
+            break;
+          }
+          case 'disciplines': {
+            const name = get(row, 'name');
+            if (!name) continue;
+            const sportId = get(row, 'sport_id');
+            const exerciseIds = get(row, 'exercise_ids')
+              .split(';')
+              .map((value) => value.trim())
+              .filter(Boolean);
+            const existing = MOCK_DISCIPLINES.find((item) => item.id === id);
+            if (existing) {
+              existing.name = name;
+              if (sportId) existing.sportId = sportId;
+              if (exerciseIds.length) existing.exerciseIds = exerciseIds;
+              updatedRows += 1;
+            } else {
+              MOCK_DISCIPLINES.push({
+                id: id || nextCatalogId(),
+                name,
+                sportId: sportId || MOCK_SPORTS[0]?.id || '',
+                exerciseIds,
+              });
+              createdRows += 1;
+            }
+            break;
+          }
+          case 'exercises': {
+            const name = get(row, 'name');
+            if (!name) continue;
+            const sportId = get(row, 'sport_id');
+            const factorIds = get(row, 'required_factor_ids')
+              .split(';')
+              .map((value) => value.trim())
+              .filter(Boolean);
+            const existing = MOCK_EXERCISES.find((item) => item.id === id);
+            if (existing) {
+              existing.name = name;
+              if (sportId) existing.sportId = sportId;
+              if (factorIds.length) existing.requiredFactorIds = factorIds;
+              updatedRows += 1;
+            } else {
+              MOCK_EXERCISES.push({
+                id: id || nextCatalogId(),
+                name,
+                sportId: sportId || MOCK_SPORTS[0]?.id || '',
+                requiredFactorIds: factorIds,
+              });
+              createdRows += 1;
+            }
+            break;
+          }
+          case 'factors': {
+            const name = get(row, 'name');
+            if (!name) continue;
+            const categoryId = get(row, 'category_id');
+            const sportIds = get(row, 'applicable_sport_ids')
+              .split(';')
+              .map((value) => value.trim())
+              .filter(Boolean);
+            const existing = MOCK_FACTORS.find((item) => item.id === id);
+            if (existing) {
+              existing.name = name;
+              if (categoryId) existing.categoryId = categoryId;
+              existing.applicableSportIds = sportIds;
+              existing.appliesToAllSports = sportIds.length === 0;
+              updatedRows += 1;
+            } else {
+              MOCK_FACTORS.push({
+                id: id || nextCatalogId(),
+                name,
+                categoryId: categoryId || MOCK_FACTOR_CATEGORIES[0]?.id || '',
+                applicableSportIds: sportIds,
+                appliesToAllSports: sportIds.length === 0,
+              });
+              createdRows += 1;
+            }
+            break;
+          }
+        }
+      }
+
+      return HttpResponse.json({
+        sheets: [
+          {
+            sheetName: catalogType,
+            totalRows: dataRows.length,
+            createdRows,
+            updatedRows,
+            failedRows: 0,
+            errors: [],
+          },
+        ],
+      });
+    },
+  ),
+  http.get(`${API}/backoffice/sports-catalog/sports/translations/export`, ({ request }) => {
+    const selectedLocales = getSelectedLocales(request);
+    return csvResponse(
+      'sports_translations.csv',
+      ['ID', 'Base', ...selectedLocales],
+      buildCatalogTranslationExportRows('sport', selectedLocales),
+    );
+  }),
+  http.get(`${API}/backoffice/sports-catalog/disciplines/translations/export`, ({ request }) => {
+    const selectedLocales = getSelectedLocales(request);
+    return csvResponse(
+      'disciplines_translations.csv',
+      ['ID', 'Base', ...selectedLocales],
+      buildCatalogTranslationExportRows('discipline', selectedLocales),
+    );
+  }),
+  http.get(`${API}/backoffice/sports-catalog/exercises/translations/export`, ({ request }) => {
+    const selectedLocales = getSelectedLocales(request);
+    return csvResponse(
+      'exercises_translations.csv',
+      ['ID', 'Base', ...selectedLocales],
+      buildCatalogTranslationExportRows('exercise', selectedLocales),
+    );
+  }),
+  http.get(`${API}/backoffice/sports-catalog/factors/translations/export`, ({ request }) => {
+    const selectedLocales = getSelectedLocales(request);
+    return csvResponse(
+      'factors_translations.csv',
+      ['ID', 'Base', ...selectedLocales],
+      buildCatalogTranslationExportRows('factor', selectedLocales),
+    );
+  }),
+  http.get(
+    `${API}/backoffice/sports-catalog/training-factor-categories/translations/export`,
+    ({ request }) => {
+      const selectedLocales = getSelectedLocales(request);
+      return csvResponse(
+        'training_factor_categories_translations.csv',
+        ['ID', 'Base', ...selectedLocales],
+        buildCatalogTranslationExportRows('training-factor-category', selectedLocales),
+      );
+    },
+  ),
+  http.post(`${API}/backoffice/sports-catalog/sports/translations/import`, async ({ request }) => {
+    const formData = await request.formData();
+    const file = formData.get('file');
+    if (!(file instanceof File) || file.size === 0) {
+      return HttpResponse.json(
+        { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+        { status: 400 },
+      );
+    }
+    const rows = parseCsv(await file.text());
+    const headers = rows[0] ?? [];
+    const dataRows = rows.slice(1);
+    if (headers.length === 0) {
+      return HttpResponse.json(
+        {
+          errorCode: 'empty_csv',
+          errorMessage: 'The CSV file does not contain any data rows.',
+        },
+        { status: 400 },
+      );
+    }
+    const localeHeaders = headers.slice(2);
+    let updatedRows = 0;
+    for (const row of dataRows) {
+      const sportId = row[0]?.trim();
+      if (!sportId) continue;
+      const entity = MOCK_SPORTS.find((item) => item.id === sportId);
+      if (!entity) continue;
+      if (row[1]) entity.name = row[1];
+      for (const locale of localeHeaders) {
+        const value = row[headers.indexOf(locale)]?.trim() ?? '';
+        if (!value) continue;
+        if (upsertCatalogTranslation('sport', sportId, locale, { name: value })) {
+          updatedRows += 1;
+        }
+      }
+    }
+    return HttpResponse.json({
+      sheets: [
+        {
+          sheetName: 'sports_translations',
+          totalRows: dataRows.length,
+          createdRows: 0,
+          updatedRows,
+          failedRows: 0,
+          errors: [],
+        },
+      ],
+    });
+  }),
+  http.post(
+    `${API}/backoffice/sports-catalog/disciplines/translations/import`,
+    async ({ request }) => {
+      const formData = await request.formData();
+      const file = formData.get('file');
+      if (!(file instanceof File) || file.size === 0) {
+        return HttpResponse.json(
+          { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+          { status: 400 },
+        );
+      }
+      const rows = parseCsv(await file.text());
+      const headers = rows[0] ?? [];
+      const dataRows = rows.slice(1);
+      if (headers.length === 0) {
+        return HttpResponse.json(
+          {
+            errorCode: 'empty_csv',
+            errorMessage: 'The CSV file does not contain any data rows.',
+          },
+          { status: 400 },
+        );
+      }
+      const localeHeaders = headers.slice(2);
+      let updatedRows = 0;
+      for (const row of dataRows) {
+        const id = row[0]?.trim();
+        if (!id) continue;
+        const entity = MOCK_DISCIPLINES.find((item) => item.id === id);
+        if (!entity) continue;
+        if (row[1]) entity.name = row[1];
+        for (const locale of localeHeaders) {
+          const value = row[headers.indexOf(locale)]?.trim() ?? '';
+          if (!value) continue;
+          if (upsertCatalogTranslation('discipline', id, locale, { name: value })) {
+            updatedRows += 1;
+          }
+        }
+      }
+      return HttpResponse.json({
+        sheets: [
+          {
+            sheetName: 'disciplines_translations',
+            totalRows: dataRows.length,
+            createdRows: 0,
+            updatedRows,
+            failedRows: 0,
+            errors: [],
+          },
+        ],
+      });
+    },
+  ),
+  http.post(
+    `${API}/backoffice/sports-catalog/exercises/translations/import`,
+    async ({ request }) => {
+      const formData = await request.formData();
+      const file = formData.get('file');
+      if (!(file instanceof File) || file.size === 0) {
+        return HttpResponse.json(
+          { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+          { status: 400 },
+        );
+      }
+      const rows = parseCsv(await file.text());
+      const headers = rows[0] ?? [];
+      const dataRows = rows.slice(1);
+      if (headers.length === 0) {
+        return HttpResponse.json(
+          {
+            errorCode: 'empty_csv',
+            errorMessage: 'The CSV file does not contain any data rows.',
+          },
+          { status: 400 },
+        );
+      }
+      const localeHeaders = headers.slice(2);
+      let updatedRows = 0;
+      for (const row of dataRows) {
+        const id = row[0]?.trim();
+        if (!id) continue;
+        const entity = MOCK_EXERCISES.find((item) => item.id === id);
+        if (!entity) continue;
+        if (row[1]) entity.name = row[1];
+        for (const locale of localeHeaders) {
+          const value = row[headers.indexOf(locale)]?.trim() ?? '';
+          if (!value) continue;
+          if (upsertCatalogTranslation('exercise', id, locale, { name: value })) {
+            updatedRows += 1;
+          }
+        }
+      }
+      return HttpResponse.json({
+        sheets: [
+          {
+            sheetName: 'exercises_translations',
+            totalRows: dataRows.length,
+            createdRows: 0,
+            updatedRows,
+            failedRows: 0,
+            errors: [],
+          },
+        ],
+      });
+    },
+  ),
+  http.post(`${API}/backoffice/sports-catalog/factors/translations/import`, async ({ request }) => {
+    const formData = await request.formData();
+    const file = formData.get('file');
+    if (!(file instanceof File) || file.size === 0) {
+      return HttpResponse.json(
+        { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+        { status: 400 },
+      );
+    }
+    const rows = parseCsv(await file.text());
+    const headers = rows[0] ?? [];
+    const dataRows = rows.slice(1);
+    if (headers.length === 0) {
+      return HttpResponse.json(
+        {
+          errorCode: 'empty_csv',
+          errorMessage: 'The CSV file does not contain any data rows.',
+        },
+        { status: 400 },
+      );
+    }
+    const localeHeaders = headers.slice(2);
+    let updatedRows = 0;
+    for (const row of dataRows) {
+      const id = row[0]?.trim();
+      if (!id) continue;
+      const entity = MOCK_FACTORS.find((item) => item.id === id);
+      if (!entity) continue;
+      if (row[1]) entity.name = row[1];
+      for (const locale of localeHeaders) {
+        const value = row[headers.indexOf(locale)]?.trim() ?? '';
+        if (!value) continue;
+        if (upsertCatalogTranslation('factor', id, locale, { name: value })) {
+          updatedRows += 1;
+        }
+      }
+    }
+    return HttpResponse.json({
+      sheets: [
+        {
+          sheetName: 'factors_translations',
+          totalRows: dataRows.length,
+          createdRows: 0,
+          updatedRows,
+          failedRows: 0,
+          errors: [],
+        },
+      ],
+    });
+  }),
+  http.post(
+    `${API}/backoffice/sports-catalog/training-factor-categories/translations/import`,
+    async ({ request }) => {
+      const formData = await request.formData();
+      const file = formData.get('file');
+      if (!(file instanceof File) || file.size === 0) {
+        return HttpResponse.json(
+          { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+          { status: 400 },
+        );
+      }
+      const rows = parseCsv(await file.text());
+      const headers = rows[0] ?? [];
+      const dataRows = rows.slice(1);
+      if (headers.length === 0) {
+        return HttpResponse.json(
+          {
+            errorCode: 'empty_csv',
+            errorMessage: 'The CSV file does not contain any data rows.',
+          },
+          { status: 400 },
+        );
+      }
+      const localeHeaders = headers.slice(2);
+      let updatedRows = 0;
+      for (const row of dataRows) {
+        const id = row[0]?.trim();
+        if (!id) continue;
+        const entity = MOCK_FACTOR_CATEGORIES.find((item) => item.id === id);
+        if (!entity) continue;
+        if (row[1]) entity.name = row[1];
+        for (const locale of localeHeaders) {
+          const value = row[headers.indexOf(locale)]?.trim() ?? '';
+          if (!value) continue;
+          if (
+            upsertCatalogTranslation('training-factor-category', id, locale, {
+              name: value,
+            })
+          ) {
+            updatedRows += 1;
+          }
+        }
+      }
+      return HttpResponse.json({
+        sheets: [
+          {
+            sheetName: 'training_factor_categories_translations',
+            totalRows: dataRows.length,
+            createdRows: 0,
+            updatedRows,
+            failedRows: 0,
+            errors: [],
+          },
+        ],
+      });
+    },
+  ),
+  http.get(`${API}/backoffice/sports-catalog/sports/:id/translations`, ({ params }) => {
+    const view = getCatalogTranslationView('sport', String(params.id));
+    return view
+      ? HttpResponse.json(view)
+      : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+  }),
+  http.get(`${API}/backoffice/sports-catalog/disciplines/:id/translations`, ({ params }) => {
+    const view = getCatalogTranslationView('discipline', String(params.id));
+    return view
+      ? HttpResponse.json(view)
+      : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+  }),
+  http.get(`${API}/backoffice/sports-catalog/exercises/:id/translations`, ({ params }) => {
+    const view = getCatalogTranslationView('exercise', String(params.id));
+    return view
+      ? HttpResponse.json(view)
+      : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+  }),
+  http.get(`${API}/backoffice/sports-catalog/factors/:id/translations`, ({ params }) => {
+    const view = getCatalogTranslationView('factor', String(params.id));
+    return view
+      ? HttpResponse.json(view)
+      : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+  }),
+  http.get(
+    `${API}/backoffice/sports-catalog/training-factor-categories/:id/translations`,
+    ({ params }) => {
+      const view = getCatalogTranslationView('training-factor-category', String(params.id));
+      return view
+        ? HttpResponse.json(view)
+        : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    },
+  ),
 
   // ─── Sports Catalog · CRUD (POST/PUT · BE-REAL) ───────────────
   // Mutan los fixtures in-memory para que la lista refleje el cambio con
@@ -1035,6 +2002,25 @@ export const adminAuthHandlers = [
     MOCK_SPORTS[idx] = updated;
     return HttpResponse.json(updated);
   }),
+  http.put(
+    `${API}/backoffice/sports-catalog/sports/:id/translations/:locale`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as {
+        locale?: string;
+        name?: string;
+        sourceLocale?: string;
+      } | null;
+      const view = upsertCatalogTranslation(
+        'sport',
+        String(params.id),
+        String(params.locale),
+        body ?? {},
+      );
+      return view
+        ? HttpResponse.json(view)
+        : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    },
+  ),
 
   http.post(`${API}/backoffice/sports-catalog/disciplines`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as {
@@ -1075,6 +2061,25 @@ export const adminAuthHandlers = [
     MOCK_DISCIPLINES[idx] = updated;
     return HttpResponse.json(updated);
   }),
+  http.put(
+    `${API}/backoffice/sports-catalog/disciplines/:id/translations/:locale`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as {
+        locale?: string;
+        name?: string;
+        sourceLocale?: string;
+      } | null;
+      const view = upsertCatalogTranslation(
+        'discipline',
+        String(params.id),
+        String(params.locale),
+        body ?? {},
+      );
+      return view
+        ? HttpResponse.json(view)
+        : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    },
+  ),
 
   http.post(`${API}/backoffice/sports-catalog/exercises`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as {
@@ -1115,6 +2120,25 @@ export const adminAuthHandlers = [
     MOCK_EXERCISES[idx] = updated;
     return HttpResponse.json(updated);
   }),
+  http.put(
+    `${API}/backoffice/sports-catalog/exercises/:id/translations/:locale`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as {
+        locale?: string;
+        name?: string;
+        sourceLocale?: string;
+      } | null;
+      const view = upsertCatalogTranslation(
+        'exercise',
+        String(params.id),
+        String(params.locale),
+        body ?? {},
+      );
+      return view
+        ? HttpResponse.json(view)
+        : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    },
+  ),
 
   http.post(`${API}/backoffice/sports-catalog/factors`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as {
@@ -1160,6 +2184,69 @@ export const adminAuthHandlers = [
     MOCK_FACTORS[idx] = updated;
     return HttpResponse.json(updated);
   }),
+  http.put(
+    `${API}/backoffice/sports-catalog/factors/:id/translations/:locale`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as {
+        locale?: string;
+        name?: string;
+        sourceLocale?: string;
+      } | null;
+      const view = upsertCatalogTranslation(
+        'factor',
+        String(params.id),
+        String(params.locale),
+        body ?? {},
+      );
+      return view
+        ? HttpResponse.json(view)
+        : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    },
+  ),
+
+  http.post(`${API}/backoffice/sports-catalog/training-factor-categories`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as { name?: string } | null;
+    if (!body?.name?.trim()) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+    const category = { id: nextCatalogId(), name: body.name.trim() };
+    MOCK_FACTOR_CATEGORIES.push(category);
+    return HttpResponse.json(category, { status: 201 });
+  }),
+  http.put(
+    `${API}/backoffice/sports-catalog/training-factor-categories/:id`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as { name?: string } | null;
+      const idx = MOCK_FACTOR_CATEGORIES.findIndex((c) => c.id === params.id);
+      const current = MOCK_FACTOR_CATEGORIES[idx];
+      if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+      if (!body?.name?.trim()) {
+        return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+      }
+      const updated = { ...current, name: body.name.trim() };
+      MOCK_FACTOR_CATEGORIES[idx] = updated;
+      return HttpResponse.json(updated);
+    },
+  ),
+  http.put(
+    `${API}/backoffice/sports-catalog/training-factor-categories/:id/translations/:locale`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as {
+        locale?: string;
+        name?: string;
+        sourceLocale?: string;
+      } | null;
+      const view = upsertCatalogTranslation(
+        'training-factor-category',
+        String(params.id),
+        String(params.locale),
+        body ?? {},
+      );
+      return view
+        ? HttpResponse.json(view)
+        : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    },
+  ),
 ];
 
 // ─── ID generator catálogo · contador incremental determinista (no crypto) ──

@@ -1,15 +1,23 @@
 'use client';
 
+import { SportsCatalogCsvActions } from '@/components/admin/sports-catalog-csv-actions';
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { useState } from 'react';
 import { useCatalog } from '../_components/catalog-context';
-import { CatalogTable, EditCell, NameCell, RelationCell, Th } from '../_components/catalog-table';
+import {
+  ActionsCell,
+  CatalogTable,
+  NameCell,
+  RelationCell,
+  RowActionButton,
+  Th,
+} from '../_components/catalog-table';
 
 // Sub-ruta `/es/admin/sports-catalog/factors` — solo la tabla de factores.
 // Relación Categoría resuelta a NOMBRE vía categoryNameById (lookup del context).
 export default function FactorsTabPage() {
   const t = useDict(sportsCatalogDict);
-  const { factors, categoryNameById, openCreate, openEdit } = useCatalog();
+  const { factors, categoryNameById, openCreate, openEdit, openTranslations } = useCatalog();
   const { rows, loading, error } = factors;
 
   // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
@@ -27,6 +35,16 @@ export default function FactorsTabPage() {
       loading={loading}
       error={error}
       createLabel={t.create.factor}
+      toolbarActions={
+        <div className="flex flex-col gap-2">
+          <SportsCatalogCsvActions entity="factor" mode="catalog" onCompleted={factors.reload} />
+          <SportsCatalogCsvActions
+            entity="factor"
+            mode="translations"
+            onCompleted={factors.reload}
+          />
+        </div>
+      }
       onCreate={() => openCreate('factor')}
       head={
         <>
@@ -56,7 +74,15 @@ export default function FactorsTabPage() {
                 : t.scope.someSports(f.applicableSportIds.length)}
             </span>
           </td>
-          <EditCell label={t.actions.edit} onEdit={() => openEdit('factor', f)} />
+          <ActionsCell>
+            <div className="flex justify-end gap-2">
+              <RowActionButton onClick={() => openEdit('factor', f)} label={t.actions.edit} />
+              <RowActionButton
+                onClick={() => openTranslations('factor', f)}
+                label={t.actions.translations}
+              />
+            </div>
+          </ActionsCell>
         </tr>
       ))}
     </CatalogTable>
