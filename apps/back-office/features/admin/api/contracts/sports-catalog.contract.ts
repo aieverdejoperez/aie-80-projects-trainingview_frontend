@@ -255,3 +255,60 @@ export async function fetchSupportedLocales(): Promise<SupportedLocale[]> {
   const response = await apiClient.get(`${GROUP}/locales`, { throwHttpErrors: false }).json();
   return SupportedLocalesViewSchema.parse(response).items;
 }
+
+export const CreateSupportedLocaleRequestSchema = z
+  .object({
+    code: z.string().trim().min(2, 'El código del locale es obligatorio'),
+    label: z.string().trim().min(1, 'La etiqueta es obligatoria'),
+    fallbackLocale: z.string().trim().min(2).nullable().optional(),
+    isActive: z.boolean(),
+    isSource: z.boolean(),
+    sortOrder: z.number().int().nonnegative(),
+  })
+  .strict();
+export type CreateSupportedLocaleRequest = z.infer<typeof CreateSupportedLocaleRequestSchema>;
+
+export const UpdateSupportedLocaleRequestSchema = z
+  .object({
+    label: z.string().trim().min(1, 'La etiqueta es obligatoria'),
+    fallbackLocale: z.string().trim().min(2).nullable().optional(),
+    isActive: z.boolean(),
+    isSource: z.boolean(),
+    sortOrder: z.number().int().nonnegative(),
+  })
+  .strict();
+export type UpdateSupportedLocaleRequest = z.infer<typeof UpdateSupportedLocaleRequestSchema>;
+
+export async function createSupportedLocale(
+  input: CreateSupportedLocaleRequest,
+): Promise<SupportedLocale> {
+  const body = CreateSupportedLocaleRequestSchema.parse(input);
+  const response = await apiClient
+    .post(`${GROUP}/locales`, {
+      json: body,
+      throwHttpErrors: false,
+    })
+    .json();
+  return SupportedLocaleSchema.parse(response);
+}
+
+export async function updateSupportedLocale(
+  code: string,
+  input: UpdateSupportedLocaleRequest,
+): Promise<SupportedLocale> {
+  const body = UpdateSupportedLocaleRequestSchema.parse(input);
+  const response = await apiClient
+    .put(`${GROUP}/locales/${encodeURIComponent(code)}`, {
+      json: body,
+      throwHttpErrors: false,
+    })
+    .json();
+  return SupportedLocaleSchema.parse(response);
+}
+
+export async function disableSupportedLocale(code: string): Promise<SupportedLocale> {
+  const response = await apiClient
+    .put(`${GROUP}/locales/${encodeURIComponent(code)}/disable`, { throwHttpErrors: false })
+    .json();
+  return SupportedLocaleSchema.parse(response);
+}

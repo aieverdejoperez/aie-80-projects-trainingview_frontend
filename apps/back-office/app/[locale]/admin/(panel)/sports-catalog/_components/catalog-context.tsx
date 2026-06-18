@@ -6,11 +6,13 @@ import {
   type Factor,
   type FactorCategory,
   type Sport,
+  type SupportedLocale,
   fetchDisciplines,
   fetchExercises,
   fetchFactorCategories,
   fetchFactors,
   fetchSports,
+  fetchSupportedLocales,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
 import {
   type ReactNode,
@@ -28,8 +30,8 @@ import {
 // factors) lo consume para renderizar SOLO su tabla sin re-fetchear. El modal
 // (controlado por este context) lo monta el layout, no las páginas.
 
-export type CatalogEntity = 'sport' | 'discipline' | 'exercise' | 'factor';
-export type CatalogRow = Sport | Discipline | Exercise | Factor;
+export type CatalogEntity = 'sport' | 'discipline' | 'exercise' | 'factor' | 'category';
+export type CatalogRow = Sport | Discipline | Exercise | Factor | FactorCategory;
 
 export interface CatalogList<T> {
   rows: T[];
@@ -72,6 +74,7 @@ interface CatalogContextValue {
   // Editor: abrir creación / edición desde cualquier tabla.
   openCreate: (entity: CatalogEntity) => void;
   openEdit: (entity: CatalogEntity, row: CatalogRow) => void;
+  openTranslations: (entity: CatalogEntity, row: CatalogRow) => void;
 }
 
 const CatalogContext = createContext<CatalogContextValue | null>(null);
@@ -79,6 +82,11 @@ const CatalogContext = createContext<CatalogContextValue | null>(null);
 interface CatalogModalState {
   entity: CatalogEntity | null;
   editing: CatalogRow | null;
+}
+
+interface CatalogTranslationModalState {
+  entity: CatalogEntity | null;
+  row: CatalogRow | null;
 }
 
 /**
@@ -101,6 +109,12 @@ export function CatalogProvider({
     exercises: Exercise[];
     factors: Factor[];
     categories: FactorCategory[];
+    supportedLocales: SupportedLocale[];
+    translationEntity: CatalogEntity | null;
+    translationRow: CatalogRow | null;
+    translationOpen: boolean;
+    closeTranslation: () => void;
+    onTranslationSaved: () => void;
   }) => ReactNode;
 }) {
   const sports = useCatalogList<Sport>(fetchSports);
@@ -108,6 +122,7 @@ export function CatalogProvider({
   const exercises = useCatalogList<Exercise>(fetchExercises);
   const factors = useCatalogList<Factor>(fetchFactors);
   const categories = useCatalogList<FactorCategory>(fetchFactorCategories);
+  const supportedLocales = useCatalogList<SupportedLocale>(fetchSupportedLocales);
 
   const sportNameById = useMemo(
     () => new Map(sports.rows.map((s) => [s.id, s.name])),
@@ -119,15 +134,28 @@ export function CatalogProvider({
   );
 
   const [modal, setModal] = useState<CatalogModalState>({ entity: null, editing: null });
+  const [translationModal, setTranslationModal] = useState<CatalogTranslationModalState>({
+    entity: null,
+    row: null,
+  });
 
   const openCreate = useCallback((entity: CatalogEntity) => {
+    setTranslationModal({ entity: null, row: null });
     setModal({ entity, editing: null });
   }, []);
   const openEdit = useCallback((entity: CatalogEntity, row: CatalogRow) => {
+    setTranslationModal({ entity: null, row: null });
     setModal({ entity, editing: row });
+  }, []);
+  const openTranslations = useCallback((entity: CatalogEntity, row: CatalogRow) => {
+    setModal({ entity: null, editing: null });
+    setTranslationModal({ entity, row });
   }, []);
   const close = useCallback(() => {
     setModal((prev) => ({ entity: null, editing: prev.editing }));
+  }, []);
+  const closeTranslation = useCallback(() => {
+    setTranslationModal({ entity: null, row: null });
   }, []);
 
   // Tras crear/editar refrescamos la lista mutada + las que pueblan selects.
@@ -150,6 +178,7 @@ export function CatalogProvider({
       categoryNameById,
       openCreate,
       openEdit,
+      openTranslations,
     }),
     [
       sports,
@@ -161,6 +190,7 @@ export function CatalogProvider({
       categoryNameById,
       openCreate,
       openEdit,
+      openTranslations,
     ],
   );
 
@@ -177,6 +207,12 @@ export function CatalogProvider({
         exercises: exercises.rows,
         factors: factors.rows,
         categories: categories.rows,
+        supportedLocales: supportedLocales.rows,
+        translationEntity: translationModal.entity,
+        translationRow: translationModal.row,
+        translationOpen: translationModal.entity !== null,
+        closeTranslation,
+        onTranslationSaved: handleSaved,
       })}
     </CatalogContext.Provider>
   );

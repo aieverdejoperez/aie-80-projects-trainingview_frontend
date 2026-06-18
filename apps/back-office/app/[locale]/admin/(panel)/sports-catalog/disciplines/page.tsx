@@ -1,14 +1,16 @@
 'use client';
 
+import { SportsCatalogCsvActions } from '@/components/admin/sports-catalog-csv-actions';
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { useState } from 'react';
 import { useCatalog } from '../_components/catalog-context';
 import {
+  ActionsCell,
   CatalogTable,
   CountBadge,
-  EditCell,
   NameCell,
   RelationCell,
+  RowActionButton,
   Th,
 } from '../_components/catalog-table';
 
@@ -16,7 +18,7 @@ import {
 // Relación Deporte resuelta a NOMBRE vía sportNameById (lookup del context).
 export default function DisciplinesTabPage() {
   const t = useDict(sportsCatalogDict);
-  const { disciplines, sportNameById, openCreate, openEdit } = useCatalog();
+  const { disciplines, sportNameById, openCreate, openEdit, openTranslations } = useCatalog();
   const { rows, loading, error } = disciplines;
 
   // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
@@ -34,6 +36,20 @@ export default function DisciplinesTabPage() {
       loading={loading}
       error={error}
       createLabel={t.create.discipline}
+      toolbarActions={
+        <div className="flex flex-col gap-2">
+          <SportsCatalogCsvActions
+            entity="discipline"
+            mode="catalog"
+            onCompleted={disciplines.reload}
+          />
+          <SportsCatalogCsvActions
+            entity="discipline"
+            mode="translations"
+            onCompleted={disciplines.reload}
+          />
+        </div>
+      }
       onCreate={() => openCreate('discipline')}
       head={
         <>
@@ -51,7 +67,15 @@ export default function DisciplinesTabPage() {
           <td className="px-3 py-2 text-right">
             <CountBadge value={d.exerciseIds.length} />
           </td>
-          <EditCell label={t.actions.edit} onEdit={() => openEdit('discipline', d)} />
+          <ActionsCell>
+            <div className="flex justify-end gap-2">
+              <RowActionButton onClick={() => openEdit('discipline', d)} label={t.actions.edit} />
+              <RowActionButton
+                onClick={() => openTranslations('discipline', d)}
+                label={t.actions.translations}
+              />
+            </div>
+          </ActionsCell>
         </tr>
       ))}
     </CatalogTable>
