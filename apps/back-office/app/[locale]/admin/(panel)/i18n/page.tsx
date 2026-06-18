@@ -1,13 +1,18 @@
 'use client';
 
+import { SupportedLocalesManager } from '@/components/admin/supported-locales-manager';
 import { TranslationWorkbench } from '@/components/admin/translation-workbench';
 import {
   type I18nResponse,
   fetchI18n,
   patchI18nEntry,
 } from '@/features/admin/api/contracts/product-config.contract';
+import {
+  type SupportedLocale,
+  fetchSupportedLocales,
+} from '@/features/admin/api/contracts/sports-catalog.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { useHasPermission, useRequirePermission } from '@/lib/admin/use-require-permission';
 import { SUPPORTED_LOCALES } from '@/lib/i18n/locales';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -28,7 +33,9 @@ export default function AdminI18nPage() {
   const allLocalesConfirmed = localeMode !== 'all' || searchParams.get('confirm') === '1';
 
   const [data, setData] = useState<I18nResponse | null>(null);
+  const [supportedLocaleItems, setSupportedLocaleItems] = useState<SupportedLocale[]>([]);
   const [loading, setLoading] = useState(true);
+  const canManageLocales = useHasPermission('i18n.write');
 
   const supportedLocales = data?.supportedLocales ?? [...FALLBACK_SUPPORTED_LOCALES];
   const defaultLocale = data?.defaultLocale ?? 'es';
@@ -42,6 +49,25 @@ export default function AdminI18nPage() {
     }
     return `Contexto activo: modelo ${modelLabel} · conserva su propio contexto de datos y locales asociados.`;
   }, [modelKey, modelLabel]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function reload() {
+      try {
+        const locales = await fetchSupportedLocales();
+        if (!cancelled) setSupportedLocaleItems(locales);
+      } catch {
+        if (!cancelled) setSupportedLocaleItems([]);
+      }
+    }
+
+    void reload();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -110,8 +136,21 @@ export default function AdminI18nPage() {
     setData(res);
   }
 
+  async function reloadSupportedLocales() {
+    const locales = await fetchSupportedLocales();
+    setSupportedLocaleItems(locales);
+  }
+
   return (
     <>
+      <div className="mb-4">
+        <SupportedLocalesManager
+          supportedLocales={supportedLocaleItems}
+          canManage={canManageLocales}
+          loading={supportedLocaleItems.length === 0 && loading}
+          onChanged={reloadSupportedLocales}
+        />
+      </div>
       <TranslationWorkbench
         componentPrefix="CMP-R025.C11"
         modelLabel={modelLabel}

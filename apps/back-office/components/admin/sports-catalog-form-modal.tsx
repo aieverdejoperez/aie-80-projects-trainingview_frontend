@@ -19,18 +19,23 @@ import {
   updateFactor,
   updateSport,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
+import {
+  CreateFactorCategoryRequestSchema,
+  createFactorCategory,
+  updateFactorCategory,
+} from '@/features/admin/api/contracts/training-factor-categories.contract';
 import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 
-// CMP-SportsCatalogFormModal — modal único create/edit para las 4 entidades del
+// CMP-SportsCatalogFormModal — modal único create/edit para las 5 entidades del
 // Catálogo de deportes (Sport · Discipline · Exercise · Factor). Patrón back-office:
 // Radix Dialog + inputs controlados + tokens. Validación Zod (request schemas del
 // contrato). Tras éxito → cierra + dispara onSaved() para refetch.
 
-type Entity = 'sport' | 'discipline' | 'exercise' | 'factor';
+type Entity = 'sport' | 'discipline' | 'exercise' | 'factor' | 'category';
 
 interface Option {
   value: string;
@@ -42,7 +47,7 @@ interface SportsCatalogFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Entidad a editar; null → modo creación. */
-  editing: Sport | Discipline | Exercise | Factor | null;
+  editing: Sport | Discipline | Exercise | Factor | FactorCategory | null;
   /** Refetch de la lista tras crear/editar. */
   onSaved: () => void;
   /** Opciones para selects (deportes/ejercicios/factores/categorías). */
@@ -57,6 +62,7 @@ const ENTITY_LABEL: Record<Entity, string> = {
   discipline: 'disciplina',
   exercise: 'ejercicio',
   factor: 'factor',
+  category: 'categoría',
 };
 
 export function SportsCatalogFormModal({
@@ -147,7 +153,7 @@ export function SportsCatalogFormModal({
         });
         if (editing) await updateExercise({ ...input, id: editing.id });
         else await createExercise(input);
-      } else {
+      } else if (entity === 'factor') {
         const input = CreateFactorRequestSchema.parse({
           categoryId,
           name,
@@ -155,6 +161,10 @@ export function SportsCatalogFormModal({
         });
         if (editing) await updateFactor({ ...input, id: editing.id });
         else await createFactor(input);
+      } else {
+        const input = CreateFactorCategoryRequestSchema.parse({ name });
+        if (editing) await updateFactorCategory({ ...input, id: editing.id });
+        else await createFactorCategory(input);
       }
     } catch (err) {
       // ZodError → mensaje de campo; resto → error genérico de red.
@@ -253,7 +263,7 @@ export function SportsCatalogFormModal({
             </Field>
 
             {/* Multi-select (discipline · exercise · factor) */}
-            {entity !== 'sport' && (
+            {(entity === 'discipline' || entity === 'exercise' || entity === 'factor') && (
               <MultiSelectField
                 label={multiLabel}
                 options={multiOptions}

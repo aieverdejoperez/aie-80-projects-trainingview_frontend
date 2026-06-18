@@ -1,6 +1,7 @@
 'use client';
 
 import { SportsCatalogFormModal } from '@/components/admin/sports-catalog-form-modal';
+import { SportsCatalogTranslationsModal } from '@/components/admin/sports-catalog-translations-modal';
 import type { ReactNode } from 'react';
 import { CatalogProvider } from './_components/catalog-context';
 import { CatalogTabs } from './_components/catalog-tabs';
@@ -14,23 +15,36 @@ import { CatalogTabs } from './_components/catalog-tabs';
 export default function SportsCatalogLayout({ children }: { children: ReactNode }) {
   return (
     <CatalogProvider
-      renderModal={(modal) =>
-        modal.entity && (
-          <SportsCatalogFormModal
-            entity={modal.entity}
-            open={modal.open}
-            onOpenChange={(o) => {
-              if (!o) modal.close();
-            }}
-            editing={modal.editing}
-            onSaved={modal.onSaved}
-            sports={modal.sports}
-            exercises={modal.exercises}
-            factors={modal.factors}
-            categories={modal.categories}
-          />
-        )
-      }
+      renderModal={(modal) => (
+        <>
+          {modal.entity && (
+            <SportsCatalogFormModal
+              entity={modal.entity}
+              open={modal.open}
+              onOpenChange={(o) => {
+                if (!o) modal.close();
+              }}
+              editing={modal.editing}
+              onSaved={modal.onSaved}
+              sports={modal.sports}
+              exercises={modal.exercises}
+              factors={modal.factors}
+              categories={modal.categories}
+            />
+          )}
+          {modal.translationEntity && modal.translationRow && (
+            <SportsCatalogTranslationsModal
+              entity={modal.translationEntity}
+              row={modal.translationRow}
+              open={modal.translationOpen}
+              onOpenChange={(o) => {
+                if (!o) modal.closeTranslation();
+              }}
+              onSaved={modal.onTranslationSaved}
+            />
+          )}
+        </>
+      )}
     >
       <div className="flex flex-col gap-4">
         <CatalogTabs />
