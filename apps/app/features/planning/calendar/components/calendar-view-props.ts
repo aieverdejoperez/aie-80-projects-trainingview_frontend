@@ -1,18 +1,26 @@
-// calendar-view-props.ts — contrato visual de la pantalla calendar (visión CEO Martí).
+// calendar-view-props.ts — contrato visual de la pantalla calendar (Figma 16893-16509).
 //
 // Vive en su propio archivo (no inline en el view) para que un re-export de Figma
 // regenere `calendar-view.tsx` sin pisar este contrato. Lo enforce el guard B10 de
 // boundaries:audit cuando el view lleva el marcador `// figma-frame:`.
 //
-// El view es PURO: recibe estos campos (ya derivados del contrato enriquecido
-// GET activities/calendar + GET /calendars + GET /calendars/{id}/summary por el
-// container) y emite eventos; nunca toca store ni api/. El render rico ya NO depende del
-// store local (lib/data/calendar-store): se alimenta del contrato (objetivo TV-707).
+// El view es PURO: recibe estos campos (ya derivados de los contratos GET activities/
+// calendar + GET /calendars + GET /calendars/{id}/days/{date} por el container) y emite
+// eventos; nunca toca store ni api/. El diseño es: grid de MES (cabeceras L M X J V S D +
+// celdas de día con chips de sesión) a la izquierda + sidebar de DETALLE del día a la
+// derecha (sesiones, KPIs, zonas, estado de forma, resumen de semana).
 
-import type { CalendarBlock } from '../api/contracts/calendar-view.contract';
+import type { SportGlyphName } from '@/shared/ui';
+import type { CalendarBlock, CalendarSport } from '../api/contracts/calendar-view.contract';
 
 /** Estado del fetch de los contratos del calendario (capa API-ready). */
 export type CalendarApiSync = 'loading' | 'ready' | 'error';
+
+/** Tabs de vista de la cabecera (Programación | Semana | Mes). */
+export type CalendarViewTab = 'schedule' | 'week' | 'month';
+
+/** Mapea el deporte del contrato al nombre de glyph del set oficial (shared/ui). */
+export type CalendarSportGlyph = Extract<SportGlyphName, CalendarSport>;
 
 /** Opción del selector de calendario (multi-calendario, sin máximo). */
 export interface CalendarOption {
@@ -24,14 +32,175 @@ export interface CalendarOption {
   eventCount: number;
 }
 
-/** Un evento ya formateado para el render (derivado del DTO enriquecido). */
+/** Chip de sesión dentro de una celda de día (grid de mes). */
+export interface CalendarDayChip {
+  eventId: string;
+  /** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
+  sport: CalendarSportGlyph | null;
+  /** Línea primaria del chip, p.ej. "1h30 · 42 km". */
+  primaryLabel: string;
+  /** Línea secundaria del chip, p.ej. "210 Uds". */
+  secondaryLabel: string;
+}
+
+/** Una celda de día de la grid de mes. */
+export interface CalendarDayCell {
+  /** Fecha local ISO `YYYY-MM-DD` (clave estable + selección). */
+  dateISO: string;
+  /** Número de día del mes (1–31). */
+  dayNumber: number;
+  /** True si el día pertenece al mes en curso (los de fuera se atenúan). */
+  inCurrentMonth: boolean;
+  /** True si es el día de hoy. */
+  isToday: boolean;
+  /** True si es el día seleccionado (alimenta el sidebar). */
+  isSelected: boolean;
+  /** Chips visibles de la celda (ya recortados a `maxChips`). */
+  chips: CalendarDayChip[];
+  /** Nº de sesiones que NO caben (overflow "+N sesión/es"); 0 si no hay. */
+  overflowCount: number;
+}
+
+/** Grid de mes lista para render (cabeceras + 6 semanas de 7 celdas). */
+export interface CalendarMonthGrid {
+  /** Etiquetas de cabecera de día (L M X J V S D), localizadas. */
+  weekdayLabels: string[];
+  /** Filas de la grid; cada fila = 7 celdas. */
+  weeks: CalendarDayCell[][];
+}
+
+// ── Sidebar de detalle del día ─────────────────────────────────────────────────
+
+/** Nivel de carga del día → badge "Carga alta | media | baja". */
+export type CalendarLoadLevel = 'alta' | 'media' | 'baja';
+
+/** Cabecera del sidebar (avatar de día + fecha + badge de carga). */
+export interface CalendarDayHeaderVM {
+  /** Número de día grande del avatar (p.ej. 18). */
+  dayNumber: number;
+  /** Día de la semana en mayúsculas (p.ej. "SÁBADO"). */
+  weekdayLabel: string;
+  /** Fecha larga (p.ej. "18 de abril"). */
+  longDateLabel: string;
+  /** Nivel de carga del día → badge. */
+  loadLevel: CalendarLoadLevel;
+}
+
+/** Una fila de la lista SESIONES del sidebar. */
+export interface CalendarDaySessionVM {
+  sessionId: string;
+  sport: CalendarSportGlyph;
+  title: string;
+  /** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */
+  metaLabel: string;
+  /** Hora de inicio "HH:mm". */
+  timeLabel: string;
+}
+
+/** Un KPI del día (celda de la cuadrícula de KPIs). */
+export interface CalendarDayKpiVM {
+  /** Valor formateado (p.ej. "2h 45m", "185", "Alta", "14.9 km"). */
+  value: string;
+  /** Etiqueta en mayúsculas (p.ej. "VOLUMEN", "TSS", "CARGA"). */
+  label: string;
+}
+
+/** Un segmento de la barra TIEMPO EN ZONAS (Z1–Z5). */
+export interface CalendarDayZoneVM {
+  /** Etiqueta de la zona (Z1…Z5). */
+  label: string;
+  /** Token de color de la zona (`--color-zone-{n}`). */
+  colorVar: string;
+  /** Minutos de la zona (peso del segmento). */
+  minutes: number;
+  /** Porcentaje del total [0–100] (ancho del segmento). */
+  percent: number;
+}
+
+/** Estado de forma del día (3 stats: FORMA · FATIGA · FRESCURA). */
+export interface CalendarDayFormVM {
+  fitness: number;
+  fatigue: number;
+  freshness: number;
+  statusLabel: string;
+}
+
+/** Una card del bloque RESUMEN · SEMANA N (4 cards). */
+export interface CalendarWeekStatVM {
+  /** Icono (nombre del Icon canónico o glyph). */
+  icon: string;
+  label: string;
+  value: string;
+}
+
+/** Sidebar completo de detalle del día (null mientras carga / sin selección). */
+export interface CalendarDayDetailVM {
+  header: CalendarDayHeaderVM;
+  sessions: CalendarDaySessionVM[];
+  kpis: CalendarDayKpiVM[];
+  zones: CalendarDayZoneVM[];
+  zonesTotalLabel: string;
+  form: CalendarDayFormVM;
+  weekTitle: string;
+  weekStats: CalendarWeekStatVM[];
+}
+
+export interface CalendarViewProps {
+  /** Calendarios del usuario (selector "‹ NOMBRE ›" de la cabecera). */
+  calendars: CalendarOption[];
+  /** Calendario seleccionado (scope de la vista). */
+  selectedCalendarId: string | null;
+  /** Etiqueta de rango de fechas visible (p.ej. "20 May – 16 Jun 2024"). */
+  dateRangeLabel: string;
+  /** Tab de vista activa (Programación | Semana | Mes). */
+  activeTab: CalendarViewTab;
+  /** Etiqueta del filtro de deporte activo (p.ej. "Deporte" / nombre del deporte). */
+  sportFilterLabel: string;
+
+  /** Grid de mes lista para render. */
+  monthGrid: CalendarMonthGrid;
+  /** Detalle del día seleccionado (null mientras carga / sin selección). */
+  dayDetail: CalendarDayDetailVM | null;
+
+  /** Estado del fetch de los contratos (MSW en dev, backend real con flag). */
+  apiSync: CalendarApiSync;
+  /** True mientras el detalle del día está en vuelo. */
+  dayLoading: boolean;
+  /** Nº total de eventos enriquecidos devueltos por el contrato. */
+  apiEventCount: number;
+  /** True mientras el alta de un calendario nuevo está en vuelo. */
+  creatingCalendar: boolean;
+
+  /** Navega al calendario anterior/siguiente en el selector "‹ NOMBRE ›". */
+  onPrevCalendar: () => void;
+  onNextCalendar: () => void;
+  /** Cambia el tab de vista (Programación | Semana | Mes). */
+  onChangeTab: (tab: CalendarViewTab) => void;
+  /** Abre/togglea el filtro de deporte (estado local hasta que haya backend). */
+  onToggleSportFilter: () => void;
+  /** Selecciona un día de la grid (alimenta el sidebar). */
+  onSelectDay: (dateISO: string) => void;
+  /** Abre el detalle de una sesión del sidebar. */
+  onOpenSession: (sessionId: string) => void;
+  /** Despliega el overflow de sesiones de una celda ("+N sesión"). */
+  onExpandDay: (dateISO: string) => void;
+  /** Abre el modal de alta de sesión (opcionalmente con fecha). */
+  onCreate: (dateISO?: string) => void;
+  /** Crea un calendario nuevo (CRUD multi-calendario, TV-708). */
+  onCreateCalendar: () => void;
+}
+
+// ── Compat: tipos del view-model legacy (agrupación por bloque) ──────────────────
+// El barrel del feature (index.ts) y posibles consumidores externos importaban estos
+// tipos. Se conservan ADITIVAMENTE para no romper imports; ya no los usa el view del
+// diseño de mes, pero el contrato de datos por bloque (summary) sigue vivo.
+
+/** Un evento ya formateado (derivado del DTO enriquecido) — modelo por bloque. */
 export interface CalendarBlockEvent {
   eventId: string;
   title: string;
   subtitle: string | null;
-  /** Etiqueta de día legible (es-ES) derivada de startAtUtc. */
   dayLabel: string;
-  /** Etiqueta de hora legible (es-ES) derivada de startAtUtc. */
   timeLabel: string;
   durationMin: number;
   load: number;
@@ -41,7 +210,6 @@ export interface CalendarBlockEvent {
 /** Eventos agrupados por bloque (deportiva | profesional | alimentacion). */
 export interface CalendarBlockGroup {
   block: CalendarBlock;
-  /** Etiqueta legible del bloque en español. */
   label: string;
   events: CalendarBlockEvent[];
 }
@@ -61,29 +229,4 @@ export interface CalendarSummaryVM {
   totalTimeMin: number;
   totalLoad: number;
   byBlock: CalendarSummaryBlockVM[];
-}
-
-export interface CalendarViewProps {
-  /** Calendarios del usuario (selector multi-calendario). */
-  calendars: CalendarOption[];
-  /** Calendario seleccionado (scope de la vista). */
-  selectedCalendarId: string | null;
-  /** Eventos del calendario seleccionado, agrupados por los 3 bloques. */
-  blockGroups: CalendarBlockGroup[];
-  /** Resumen del calendario en el rango (null mientras carga / sin datos). */
-  summary: CalendarSummaryVM | null;
-  /** Estado del fetch de los contratos (MSW en dev, backend real con flag). */
-  apiSync: CalendarApiSync;
-  /** Nº total de eventos enriquecidos devueltos por el contrato. */
-  apiEventCount: number;
-
-  /** True mientras el alta de un calendario nuevo está en vuelo (POST /calendars). */
-  creatingCalendar: boolean;
-
-  /** Cambia el calendario activo (selector). */
-  onSelectCalendar: (calendarId: string) => void;
-  /** Abre el modal de alta de sesión (opcionalmente con fecha). */
-  onCreate: (dateISO?: string) => void;
-  /** Crea un calendario nuevo (CRUD multi-calendario, TV-708). */
-  onCreateCalendar: () => void;
 }

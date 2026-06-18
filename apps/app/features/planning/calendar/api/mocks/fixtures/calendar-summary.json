@@ -1,13 +1,13 @@
 {
-  "volume": 14,
-  "totalTimeMin": 1120,
-  "totalLoad": 640,
+  "volume": 22,
+  "totalTimeMin": 1615,
+  "totalLoad": 1225,
   "byBlock": [
     {
       "block": "deportiva",
-      "volume": 7,
-      "totalTimeMin": 645,
-      "totalLoad": 640
+      "volume": 15,
+      "totalTimeMin": 1140,
+      "totalLoad": 1225
     },
     {
       "block": "profesional",

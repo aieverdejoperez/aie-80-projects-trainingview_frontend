@@ -11,6 +11,8 @@
 // por defecto usa los fixtures sueltos (calendar-view.json / calendar-summary.json).
 
 import { http, HttpResponse } from 'msw';
+import calendarDayByDateFx from './fixtures/calendar-day-by-date.json';
+import calendarDayFx from './fixtures/calendar-day.json';
 import calendarSummaryByIdFx from './fixtures/calendar-summary-by-id.json';
 import calendarSummaryFx from './fixtures/calendar-summary.json';
 import calendarViewByIdFx from './fixtures/calendar-view-by-id.json';
@@ -22,6 +24,21 @@ const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 const DEFAULT_CALENDAR_ID = 'c0000000-0000-4000-8000-000000000001';
 const viewById = calendarViewByIdFx as Record<string, unknown[]>;
 const summaryById = calendarSummaryByIdFx as Record<string, unknown>;
+const dayByDate = calendarDayByDateFx as Record<string, unknown>;
+
+// Día "vacío" coherente (sin sesiones) para fechas sin fixture: la UI muestra el detalle
+// del día seleccionado igualmente (estado sin sesiones), nunca rompe la pantalla.
+function emptyDay(date: string) {
+  return {
+    date,
+    loadLevel: 'baja',
+    sessions: [],
+    kpis: { volumeMin: 0, tss: 0, loadLevel: 'baja', distanceKm: 0, calories: 0, elevationM: 0 },
+    zones: { z1Min: 0, z2Min: 0, z3Min: 0, z4Min: 0, z5Min: 0 },
+    form: { fitness: 0, fatigue: 0, freshness: 0, statusLabel: 'Sin datos de forma' },
+    weekSummary: { weekNumber: 1, durationMin: 0, distanceKm: 0, sessions: 0, loadTss: 0 },
+  };
+}
 
 // Tipo del fixture de calendarios (shape exacta del CalendarSchema del contrato).
 type CalendarFx = {
@@ -95,6 +112,16 @@ export const calendarHandlers = [
       return HttpResponse.json(calendarViewFx);
     }
     return HttpResponse.json(viewById[calendarId] ?? []);
+  }),
+
+  // GET /calendars/:calendarId/days/:date → CalendarDayResponse (detalle del día, sidebar).
+  // El día por defecto del diseño (2026-06-18, "18 SÁBADO") trae el fixture principal; otras
+  // fechas con fixture por fecha; el resto, un día vacío coherente. NO scopea por calendarId
+  // en el mock (suficiente como spec; el backend real sí lo hará).
+  http.get(`${API}/calendars/:calendarId/days/:date`, ({ params }) => {
+    const date = params.date as string;
+    if (date === '2026-06-18') return HttpResponse.json(calendarDayFx);
+    return HttpResponse.json(dayByDate[date] ?? emptyDay(date));
   }),
 
   // GET /calendars/:calendarId/summary?fromUtc&toUtc → CalendarSummaryResponse.

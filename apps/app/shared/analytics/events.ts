@@ -355,6 +355,34 @@ export const Events = {
     category: 'analytics',
     description: 'User created a new calendar (multi-calendar CRUD).',
   },
+  'planning.calendar.prev_calendar': {
+    category: 'analytics',
+    description: 'User stepped to the previous calendar via the season selector.',
+  },
+  'planning.calendar.next_calendar': {
+    category: 'analytics',
+    description: 'User stepped to the next calendar via the season selector.',
+  },
+  'planning.calendar.change_tab': {
+    category: 'analytics',
+    description: 'User switched the calendar view tab (schedule | week | month).',
+  },
+  'planning.calendar.toggle_sport_filter': {
+    category: 'analytics',
+    description: 'User toggled the sport filter on the calendar.',
+  },
+  'planning.calendar.select_day': {
+    category: 'analytics',
+    description: 'User selected a day cell in the month grid.',
+  },
+  'planning.calendar.open_session': {
+    category: 'analytics',
+    description: 'User opened a session from the day-detail sidebar.',
+  },
+  'planning.calendar.expand_day': {
+    category: 'analytics',
+    description: 'User expanded the overflow sessions of a day cell.',
+  },
 
   // ── Social training ─────────────────────────────────────────────────
   'social.follow': { category: 'analytics', description: 'User followed another user.' },

@@ -35,6 +35,24 @@ import { z } from 'zod';
 export const CalendarBlockSchema = z.enum(['deportiva', 'profesional', 'alimentacion']);
 export type CalendarBlock = z.infer<typeof CalendarBlockSchema>;
 
+/**
+ * Disciplina del evento — alimenta el ICONO + COLOR del chip de sesión en la grid de mes
+ * (Figma 16893-16509). Coincide 1:1 con `SportGlyphName` del set oficial de pictogramas
+ * (shared/ui SportGlyph) y con los tokens `--color-sport-*`. FRONTEND-FIRST y aditivo:
+ * `.optional()` para no romper consumidores ni el DTO lean actual del backend.
+ */
+export const CalendarSportSchema = z.enum([
+  'running',
+  'cycling',
+  'swimming',
+  'strength',
+  'trail',
+  'triathlon',
+  'yoga',
+  'climbing',
+]);
+export type CalendarSport = z.infer<typeof CalendarSportSchema>;
+
 export const CalendarEventHeaderSchema = z
   .object({
     eventId: z.string().uuid(),
@@ -58,6 +76,15 @@ export const CalendarEventHeaderSchema = z
     durationMin: z.number().int().nonnegative(),
     /** Orden del evento dentro del día/lane (render determinista). */
     position: z.number().int().nonnegative(),
+    // ── Campos ENRIQUECIDOS del chip de la grid de mes (Figma 16893-16509) ───────
+    // ADITIVOS y `.optional()`: el DTO lean del backend aún no los expone; el chip
+    // degrada con elegancia si faltan (sin icono de deporte / sin distancia / sin uds).
+    /** Disciplina → icono + color del chip (token `--color-sport-{sport}`). */
+    sport: CalendarSportSchema.optional(),
+    /** Distancia del evento en km (chip: "42 km"). Omitible (fuerza, trabajo…). */
+    distanceKm: z.number().nonnegative().optional(),
+    /** Volumen en "unidades de carga" del evento (chip: "210 Uds"). Omitible. */
+    volumeUnits: z.number().int().nonnegative().optional(),
   })
   .strict();
 export type CalendarEventHeader = z.infer<typeof CalendarEventHeaderSchema>;

@@ -59,6 +59,16 @@
   --color-success: oklch(63% 0.194 149); /* green-600 (~#16a34a) */
   --color-info: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
 
+  /* Zonas de intensidad Z1–Z5 (invariantes) — barra "TIEMPO EN ZONAS" del detalle del
+     día del calendario (Figma 16893-16509, sidebar). En el diseño es una rampa monocroma
+     que va de gris claro (Z1, baja intensidad) a casi-onyx (Z5, máxima). Se tokeniza como
+     escala dedicada para que el render de la barra sea consistente y reskinnable. */
+  --color-zone-1: #d8dade; /* Z1 — gris claro (recuperación) */
+  --color-zone-2: #a9adb4; /* Z2 — gris medio (aeróbico) */
+  --color-zone-3: #6f747c; /* Z3 — gris oscuro (tempo) */
+  --color-zone-4: #3f444b; /* Z4 — casi onyx (umbral) */
+  --color-zone-5: #1a1c1d; /* Z5 — onyx (VO2/anaeróbico) = --color-text-strong */
+
   /* Sport (invariantes) */
   --color-sport-swimming: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
   --color-sport-running: oklch(64% 0.237 25); /* red-500 (~#ef4444) */

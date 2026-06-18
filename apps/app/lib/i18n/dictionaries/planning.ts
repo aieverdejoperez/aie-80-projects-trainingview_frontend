@@ -33,6 +33,28 @@ export type PlanningDict = {
     hint_loading: string;
     hint_error: string;
     hint_ok: string;
+    // ── Diseño de MES + detalle del día (Figma 16893-16509) ──────────────────
+    no_calendar: string;
+    calendar_prev: string;
+    calendar_next: string;
+    view_tabs_label: string;
+    tab_schedule: string;
+    tab_week: string;
+    tab_month: string;
+    session_one: string;
+    session_other: string;
+    load_alta: string;
+    load_media: string;
+    load_baja: string;
+    day_loading: string;
+    day_empty: string;
+    day_sessions: string;
+    day_no_sessions: string;
+    day_zones: string;
+    day_form: string;
+    form_fitness: string;
+    form_fatigue: string;
+    form_freshness: string;
   };
   activities: {
     back_to_calendar: string;
@@ -227,6 +249,27 @@ const es: PlanningDict = {
     hint_loading: 'Sincronizando con el contrato…',
     hint_error: 'Contrato calendar no disponible',
     hint_ok: 'Contrato calendar OK',
+    no_calendar: 'Sin calendario',
+    calendar_prev: 'Calendario anterior',
+    calendar_next: 'Calendario siguiente',
+    view_tabs_label: 'Vista del calendario',
+    tab_schedule: 'Programación',
+    tab_week: 'Semana',
+    tab_month: 'Mes',
+    session_one: 'sesión',
+    session_other: 'sesiones',
+    load_alta: 'alta',
+    load_media: 'media',
+    load_baja: 'baja',
+    day_loading: 'Cargando el detalle del día…',
+    day_empty: 'Selecciona un día para ver su detalle.',
+    day_sessions: 'Sesiones',
+    day_no_sessions: 'Sin sesiones este día.',
+    day_zones: 'Tiempo en zonas',
+    day_form: 'Estado de forma',
+    form_fitness: 'Forma',
+    form_fatigue: 'Fatiga',
+    form_freshness: 'Frescura',
   },
   activities: {
     back_to_calendar: 'Volver al calendario',

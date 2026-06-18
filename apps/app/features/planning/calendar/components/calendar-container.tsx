@@ -1,23 +1,20 @@
 'use client';
 
-// calendar-container.tsx — wiring estable de la pantalla calendar (visión CEO Martí, TV-707).
+// calendar-container.tsx — wiring estable de la pantalla calendar (Figma 16893-16509).
 //
-// Concentra TODA la lógica de datos del calendario enriquecido SIN store local para el
-// render rico (objetivo TV-707: el swap a backend real es solo cambiar el flag MOCK):
-//   - GET /calendars              → selector multi-calendario (useCalendarsQuery)
-//   - GET /activities/calendar    → eventos enriquecidos del calendario (useCalendarViewQuery)
-//   - GET /calendars/{id}/summary → panel de resumen (useCalendarSummaryQuery)
-// Deriva los view-models (agrupación por bloque + formato es-ES) y renderiza <CalendarView/>.
-//
-// El modal de alta de sesión (deep-link desde el catálogo) sigue gestionándose aquí; abre
-// el NewSessionModal legacy vía navegación (no se monta store para el render). Ver NOTA DE
-// MIGRACIÓN al final del archivo para lo que queda pendiente del store legacy.
+// Concentra TODA la lógica de datos del calendario enriquecido SIN store local:
+//   - GET /calendars                       → selector multi-calendario (useCalendarsQuery)
+//   - GET /activities/calendar             → eventos enriquecidos del calendario (useCalendarViewQuery)
+//   - GET /calendars/{id}/days/{date}      → detalle del día seleccionado (useCalendarDayQuery)
+// Deriva los view-models del diseño de MES (grid 6×7 con chips por día + sidebar de detalle
+// del día) y renderiza <CalendarView/>. El tab de vista, el filtro de deporte y el día
+// seleccionado son estado LOCAL (aún sin backend); el swap a real es solo el flag MOCK.
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { CalendarBlock, CalendarEventHeader } from '../api/contracts/calendar-view.contract';
+import type { CalendarEventHeader, CalendarSport } from '../api/contracts/calendar-view.contract';
 import {
-  useCalendarSummaryQuery,
+  useCalendarDayQuery,
   useCalendarViewQuery,
   useCalendarsQuery,
   useCreateCalendarMutation,
@@ -25,60 +22,135 @@ import {
 import { CalendarView } from './calendar-view';
 import type {
   CalendarApiSync,
-  CalendarBlockEvent,
-  CalendarBlockGroup,
+  CalendarDayCell,
+  CalendarDayChip,
+  CalendarDayDetailVM,
+  CalendarLoadLevel,
+  CalendarMonthGrid,
   CalendarOption,
-  CalendarSummaryVM,
+  CalendarSportGlyph,
+  CalendarViewTab,
 } from './calendar-view-props';
 
-const BLOCK_ORDER: CalendarBlock[] = ['deportiva', 'profesional', 'alimentacion'];
-const BLOCK_LABEL: Record<CalendarBlock, string> = {
-  deportiva: 'Deportiva',
-  profesional: 'Profesional',
-  alimentacion: 'Alimentación',
-};
+const MAX_CHIPS_PER_DAY = 2;
+const SPORT_SET = new Set<CalendarSport>([
+  'running',
+  'cycling',
+  'swimming',
+  'strength',
+  'trail',
+  'triathlon',
+  'yoga',
+  'climbing',
+]);
 
-const dayFmt = new Intl.DateTimeFormat('es-ES', {
-  weekday: 'short',
+// Formatos es-ES (UTC: la fecha del día es unidad de calendario, no instante con zona).
+const weekdayShortFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'short', timeZone: 'UTC' });
+const weekdayLongFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' });
+const longDateFmt = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+const rangeFmt = new Intl.DateTimeFormat('es-ES', {
   day: '2-digit',
   month: 'short',
   timeZone: 'UTC',
 });
-const timeFmt = new Intl.DateTimeFormat('es-ES', {
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'UTC',
-});
 
-function toBlockGroups(events: CalendarEventHeader[]): CalendarBlockGroup[] {
-  const byBlock = new Map<CalendarBlock, CalendarBlockEvent[]>();
-  for (const ev of events) {
-    const start = new Date(ev.startAtUtc);
-    const vm: CalendarBlockEvent = {
-      eventId: ev.eventId,
-      title: ev.title,
-      subtitle: ev.subtitle,
-      dayLabel: dayFmt.format(start),
-      timeLabel: timeFmt.format(start),
-      durationMin: ev.durationMin,
-      load: ev.load,
-      position: ev.position,
-    };
-    const list = byBlock.get(ev.block) ?? [];
-    list.push(vm);
-    byBlock.set(ev.block, list);
-  }
-  return BLOCK_ORDER.filter((block) => byBlock.has(block)).map((block) => ({
-    block,
-    label: BLOCK_LABEL[block],
-    events: (byBlock.get(block) ?? []).sort(
-      (a, b) =>
-        a.dayLabel.localeCompare(b.dayLabel) ||
-        a.position - b.position ||
-        a.timeLabel.localeCompare(b.timeLabel),
-    ),
-  }));
+function isoDate(d: Date): string {
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
+
+function formatDuration(totalMin: number): string {
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (h === 0) return `${m} min`;
+  if (m === 0) return `${h}h`;
+  return `${h}h${String(m).padStart(2, '0')}`;
+}
+
+function formatDurationLong(totalMin: number): string {
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (h === 0) return `${m}m`;
+  if (m === 0) return `${h}h`;
+  return `${h}h ${String(m).padStart(2, '0')}m`;
+}
+
+function asSportGlyph(sport: CalendarSport | undefined): CalendarSportGlyph | null {
+  return sport && SPORT_SET.has(sport) ? (sport as CalendarSportGlyph) : null;
+}
+
+/** Construye el chip de la grid a partir del evento enriquecido. */
+function toChip(ev: CalendarEventHeader): CalendarDayChip {
+  const parts: string[] = [formatDuration(ev.durationMin)];
+  if (ev.distanceKm && ev.distanceKm > 0) parts.push(`${ev.distanceKm} km`);
+  const secondary = ev.volumeUnits && ev.volumeUnits > 0 ? `${ev.volumeUnits} Uds` : '';
+  return {
+    eventId: ev.eventId,
+    sport: asSportGlyph(ev.sport),
+    primaryLabel: parts.join(' · '),
+    secondaryLabel: secondary,
+  };
+}
+
+/** Construye la grid de mes (6 semanas L→D) centrada en `anchor`, con eventos por día. */
+function buildMonthGrid(
+  anchor: Date,
+  todayISO: string,
+  selectedISO: string,
+  eventsByDay: Map<string, CalendarEventHeader[]>,
+  sportFilter: CalendarSport | null,
+): CalendarMonthGrid {
+  const year = anchor.getUTCFullYear();
+  const month = anchor.getUTCMonth();
+
+  // Primer día del mes y arranque de la grid en lunes (L=1 … D=0→7).
+  const first = new Date(Date.UTC(year, month, 1));
+  const firstDow = (first.getUTCDay() + 6) % 7; // 0 = lunes
+  const gridStart = new Date(first);
+  gridStart.setUTCDate(first.getUTCDate() - firstDow);
+
+  const weekdayLabels = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(gridStart);
+    d.setUTCDate(gridStart.getUTCDate() + i);
+    return weekdayShortFmt.format(d).charAt(0).toUpperCase();
+  });
+
+  const weeks: CalendarDayCell[][] = [];
+  const cursor = new Date(gridStart);
+  for (let w = 0; w < 6; w++) {
+    const week: CalendarDayCell[] = [];
+    for (let d = 0; d < 7; d++) {
+      const dateISO = isoDate(cursor);
+      const dayEvents = (eventsByDay.get(dateISO) ?? [])
+        .filter((ev) => !sportFilter || ev.sport === sportFilter)
+        .slice()
+        .sort((a, b) => a.position - b.position || a.startAtUtc.localeCompare(b.startAtUtc));
+      const chips = dayEvents.slice(0, MAX_CHIPS_PER_DAY).map(toChip);
+      week.push({
+        dateISO,
+        dayNumber: cursor.getUTCDate(),
+        inCurrentMonth: cursor.getUTCMonth() === month,
+        isToday: dateISO === todayISO,
+        isSelected: dateISO === selectedISO,
+        chips,
+        overflowCount: Math.max(0, dayEvents.length - MAX_CHIPS_PER_DAY),
+      });
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+    weeks.push(week);
+  }
+
+  return { weekdayLabels, weeks };
+}
+
+const LEVEL_LABEL: Record<CalendarLoadLevel, CalendarLoadLevel> = {
+  alta: 'alta',
+  media: 'media',
+  baja: 'baja',
+};
 
 export function CalendarContainer() {
   const router = useRouter();
@@ -86,21 +158,32 @@ export function CalendarContainer() {
   const searchParams = useSearchParams();
 
   const [selectedCalendarId, setSelectedCalendarId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<CalendarViewTab>('month');
+  const [sportFilter, setSportFilter] = useState<CalendarSport | null>(null);
 
-  // Rango UTC fijo de la vista (semana actual − 7 días … + 28 días). El backend real
-  // filtrará por rango; el mock devuelve el fixture completo.
+  // Día seleccionado del diseño: por defecto el del Figma (2026-06-18) si cae en el rango,
+  // o hoy. Estado local hasta que haya navegación de mes con backend.
+  const todayISO = useMemo(() => isoDate(new Date()), []);
+  const [selectedDate, setSelectedDate] = useState<string>('2026-06-18');
+
+  // Mes ancla de la grid = el mes del día seleccionado.
+  const anchor = useMemo(() => {
+    const [y, m] = selectedDate.split('-').map(Number);
+    return new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1));
+  }, [selectedDate]);
+
+  // Rango UTC de la grid visible (mes ± semanas de relleno) para el contrato de eventos.
   const range = useMemo(() => {
-    const now = new Date();
-    const from = new Date(now);
+    const from = new Date(anchor);
     from.setUTCDate(from.getUTCDate() - 7);
-    const to = new Date(now);
-    to.setUTCDate(to.getUTCDate() + 28);
+    const to = new Date(anchor);
+    to.setUTCMonth(to.getUTCMonth() + 1);
+    to.setUTCDate(to.getUTCDate() + 7);
     return { fromUtc: from.toISOString(), toUtc: to.toISOString() };
-  }, []);
+  }, [anchor]);
 
   const calendarsQuery = useCalendarsQuery();
 
-  // Selecciona el calendario por defecto al cargar la lista (multi-calendario).
   useEffect(() => {
     if (selectedCalendarId || !calendarsQuery.data?.length) return;
     const def = calendarsQuery.data.find((c) => c.isDefault) ?? calendarsQuery.data[0];
@@ -109,7 +192,7 @@ export function CalendarContainer() {
 
   const calendarId = selectedCalendarId ?? '';
   const viewQuery = useCalendarViewQuery({ calendarId, ...range }, calendarId.length > 0);
-  const summaryQuery = useCalendarSummaryQuery({ calendarId, ...range }, calendarId.length > 0);
+  const dayQuery = useCalendarDayQuery({ calendarId, date: selectedDate }, calendarId.length > 0);
 
   const apiSync: CalendarApiSync =
     calendarsQuery.isPending || viewQuery.isPending
@@ -130,51 +213,142 @@ export function CalendarContainer() {
     [calendarsQuery.data],
   );
 
-  const blockGroups = useMemo(() => toBlockGroups(viewQuery.data ?? []), [viewQuery.data]);
+  // Eventos indexados por día (UTC) para la grid.
+  const eventsByDay = useMemo(() => {
+    const map = new Map<string, CalendarEventHeader[]>();
+    for (const ev of viewQuery.data ?? []) {
+      const key = isoDate(new Date(ev.startAtUtc));
+      const list = map.get(key) ?? [];
+      list.push(ev);
+      map.set(key, list);
+    }
+    return map;
+  }, [viewQuery.data]);
 
-  const summary: CalendarSummaryVM | null = useMemo(() => {
-    const data = summaryQuery.data;
-    if (!data) return null;
+  const monthGrid = useMemo(
+    () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay, sportFilter),
+    [anchor, todayISO, selectedDate, eventsByDay, sportFilter],
+  );
+
+  // Etiqueta de rango de fechas de la cabecera (primer y último día visibles de la grid).
+  const dateRangeLabel = useMemo(() => {
+    const firstCell = monthGrid.weeks[0]?.[0];
+    const lastWeek = monthGrid.weeks[monthGrid.weeks.length - 1];
+    const lastCell = lastWeek?.[lastWeek.length - 1];
+    if (!firstCell || !lastCell) return '';
+    const fromD = new Date(`${firstCell.dateISO}T00:00:00Z`);
+    const toD = new Date(`${lastCell.dateISO}T00:00:00Z`);
+    return `${rangeFmt.format(fromD)} – ${rangeFmt.format(toD)} ${toD.getUTCFullYear()}`;
+  }, [monthGrid]);
+
+  // Detalle del día (sidebar) derivado del contrato calendar-day.
+  const dayDetail: CalendarDayDetailVM | null = useMemo(() => {
+    const d = dayQuery.data;
+    if (!d) return null;
+    const dayDate = new Date(`${d.date}T00:00:00Z`);
+    const zoneMins = [d.zones.z1Min, d.zones.z2Min, d.zones.z3Min, d.zones.z4Min, d.zones.z5Min];
+    const zonesTotal = zoneMins.reduce((a, b) => a + b, 0);
+
     return {
-      volume: data.volume,
-      totalTimeMin: data.totalTimeMin,
-      totalLoad: data.totalLoad,
-      byBlock: data.byBlock.map((b) => ({
-        block: b.block,
-        label: BLOCK_LABEL[b.block],
-        volume: b.volume,
-        totalTimeMin: b.totalTimeMin,
-        totalLoad: b.totalLoad,
+      header: {
+        dayNumber: dayDate.getUTCDate(),
+        weekdayLabel: weekdayLongFmt.format(dayDate).toUpperCase(),
+        longDateLabel: longDateFmt.format(dayDate),
+        loadLevel: LEVEL_LABEL[d.loadLevel],
+      },
+      sessions: d.sessions.map((s) => {
+        const meta = [s.category, `${s.durationMin} min`];
+        if (s.exercises !== undefined) meta.push(`${s.exercises} ej`);
+        meta.push(`${s.tss} TSS`);
+        return {
+          sessionId: s.sessionId,
+          sport: s.sport as CalendarSportGlyph,
+          title: s.title,
+          metaLabel: meta.join(' · '),
+          timeLabel: s.timeLabel,
+        };
+      }),
+      kpis: [
+        { value: formatDurationLong(d.kpis.volumeMin), label: 'VOLUMEN' },
+        { value: String(d.kpis.tss), label: 'TSS' },
+        { value: capitalize(d.kpis.loadLevel), label: 'CARGA' },
+        { value: `${d.kpis.distanceKm} km`, label: 'DISTANCIA' },
+        { value: d.kpis.calories.toLocaleString('es-ES'), label: 'CALORÍAS' },
+        { value: `${d.kpis.elevationM} m`, label: 'DESNIVEL' },
+      ],
+      zones: zoneMins.map((minutes, i) => ({
+        label: `Z${i + 1}`,
+        colorVar: `--color-zone-${i + 1}`,
+        minutes,
+        percent: zonesTotal > 0 ? (minutes / zonesTotal) * 100 : 0,
       })),
+      zonesTotalLabel: formatDurationLong(zonesTotal),
+      form: {
+        fitness: d.form.fitness,
+        fatigue: d.form.fatigue,
+        freshness: d.form.freshness,
+        statusLabel: d.form.statusLabel,
+      },
+      weekTitle: `RESUMEN · SEMANA ${d.weekSummary.weekNumber}`,
+      weekStats: [
+        {
+          icon: 'calendar',
+          label: 'DURACIÓN',
+          value: formatDurationLong(d.weekSummary.durationMin),
+        },
+        { icon: 'route', label: 'DISTANCIA', value: `${d.weekSummary.distanceKm} km` },
+        { icon: 'line', label: 'SESIONES', value: String(d.weekSummary.sessions) },
+        { icon: 'zap', label: 'CARGA', value: `${d.weekSummary.loadTss} TSS` },
+      ],
     };
-  }, [summaryQuery.data]);
+  }, [dayQuery.data]);
 
   const apiEventCount = viewQuery.data?.length ?? 0;
 
-  // Catálogo → calendario: el deep-link de alta limpia su query (el modal legacy de alta
-  // se gestiona fuera de este render enriquecido). Mantiene el flujo sin romperlo.
+  // Filtro de deporte legible (estado local, sin backend aún).
+  const sportFilterLabel = sportFilter ? capitalize(sportFilter) : 'Deporte';
+
   useEffect(() => {
     const newSession = searchParams.get('newSession');
     const prefill = searchParams.get('prefill');
-    if (newSession && prefill) {
-      router.replace(pathname, { scroll: false });
-    }
+    if (newSession && prefill) router.replace(pathname, { scroll: false });
   }, [searchParams, router, pathname]);
 
-  const onSelectCalendar = useCallback((id: string) => setSelectedCalendarId(id), []);
-
-  // Alta de calendario (CRUD multi-calendario, TV-708). El nombre se deriva del nº de
-  // calendarios existentes (determinista, sin prompt todavía: el modal de nombre/color es
-  // trabajo posterior). Al crear, refresca la lista y selecciona el nuevo calendario.
   const createCalendarMutation = useCreateCalendarMutation({
     onSuccess: (created) => setSelectedCalendarId(created.calendarId),
   });
+
+  // ── Handlers ──────────────────────────────────────────────────────────────────
+  const cycleCalendar = useCallback(
+    (dir: 1 | -1) => {
+      if (!calendars.length) return;
+      const idx = calendars.findIndex((c) => c.calendarId === selectedCalendarId);
+      const next = (idx + dir + calendars.length) % calendars.length;
+      const cal = calendars[next];
+      if (cal) setSelectedCalendarId(cal.calendarId);
+    },
+    [calendars, selectedCalendarId],
+  );
+
+  const onSelectDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
+  const onOpenSession = useCallback((_sessionId: string) => {
+    // TODO Pedro/Carles: abrir el drawer de detalle de sesión cuando exista su contrato.
+  }, []);
+  const onExpandDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
+  const onToggleSportFilter = useCallback(() => {
+    // Estado local provisional: cicla null → running → cycling → swimming → strength → null.
+    setSportFilter((prev) => {
+      const order: (CalendarSport | null)[] = [null, 'running', 'cycling', 'swimming', 'strength'];
+      const i = order.indexOf(prev);
+      return order[(i + 1) % order.length] ?? null;
+    });
+  }, []);
+
   const onCreateCalendar = useCallback(() => {
     const count = calendarsQuery.data?.length ?? 0;
     createCalendarMutation.mutate({ name: `Calendario ${count + 1}` });
   }, [calendarsQuery.data, createCalendarMutation]);
 
-  // Alta de sesión: navega al flujo de creación de actividad (sin montar store local).
   const onCreate = useCallback(
     (dateISO?: string) => {
       const params = new URLSearchParams();
@@ -189,31 +363,41 @@ export function CalendarContainer() {
     <CalendarView
       calendars={calendars}
       selectedCalendarId={selectedCalendarId}
-      blockGroups={blockGroups}
-      summary={summary}
+      dateRangeLabel={dateRangeLabel}
+      activeTab={activeTab}
+      sportFilterLabel={sportFilterLabel}
+      monthGrid={monthGrid}
+      dayDetail={dayDetail}
       apiSync={apiSync}
+      dayLoading={dayQuery.isPending && calendarId.length > 0}
       apiEventCount={apiEventCount}
       creatingCalendar={createCalendarMutation.isPending}
-      onSelectCalendar={onSelectCalendar}
+      onPrevCalendar={() => cycleCalendar(-1)}
+      onNextCalendar={() => cycleCalendar(1)}
+      onChangeTab={setActiveTab}
+      onToggleSportFilter={onToggleSportFilter}
+      onSelectDay={onSelectDay}
+      onOpenSession={onOpenSession}
+      onExpandDay={onExpandDay}
       onCreate={onCreate}
       onCreateCalendar={onCreateCalendar}
     />
   );
 }
 
-// ── NOTA DE MIGRACIÓN (store local → contrato enriquecido) ───────────────────────────
-// Migrado a contrato (ya NO usa lib/data/calendar-store): selector multi-calendario,
-// agrupación por bloques, panel de resumen, listado de eventos enriquecidos. Todo se
-// alimenta de los 3 endpoints (calendars / activities/calendar / summary), por lo que el
-// swap a backend real es solo `NEXT_PUBLIC_MOCK_API=false`.
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+// ── NOTA DE MIGRACIÓN (Figma 16893-16509: grid de mes + detalle del día) ──────────
+// Migrado a contrato (sin store local): grid de mes con chips de sesión por día, sidebar
+// de detalle del día (sesiones / KPIs / zonas / estado de forma / resumen de semana) vía
+// los contratos calendar-view + calendar-day. El swap a backend real es `MOCK_API=false`.
 //
-// NO migrado (vivía en componentes legacy de components/planning/calendar/, fuera del área
-// de esta tarea — features/planning/calendar/ solamente):
-//   · Drag & drop de sesiones (MultiWeekView) — requiere mutations PUT /events/{id}/move,
-//     contrato aún no especificado por Martí.
-//   · Vistas day/month/year/list y atajos de teclado (CalendarHeader/views) — son UI
-//     legacy basada en el store; su reescritura sobre el contrato es trabajo aparte.
-//   · Drawer de detalle de sesión (SessionDetailPanel) y modal de alta rico
-//     (NewSessionModal) — dependen del store; aquí el alta se delega vía navegación.
-// Estos puntos quedan documentados para su migración en una iteración siguiente; no se
-// tocan componentes fuera de features/planning/calendar/ en esta tarea.
+// PENDIENTE (estado local provisional hasta contrato backend):
+//   · Tabs de vista (Programación / Semana) — solo "Mes" tiene render; el tab es estado
+//     local. TODO Pedro/Carles: contratos de las vistas schedule/week.
+//   · Filtro de deporte — cicla en estado local (sin endpoint de filtrado todavía).
+//   · onOpenSession — sin drawer de sesión (su contrato no existe aún).
+//   · Navegación de mes (prev/next mes) — la grid se ancla al mes del día seleccionado;
+//     no hay paginación de mes hasta que el backend filtre por rango real.
