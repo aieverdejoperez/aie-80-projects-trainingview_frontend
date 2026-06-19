@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: /planning/library
+// figma-frame: /season/library
 // library-view.tsx — visual PURO de planning/library (biblioteca de elementos
 // reutilizables). Recibe LibraryViewProps; NO importa api/ runtime (B8): sólo el
 // tipo LibraryItem del contrato. v0 estructura-antes-de-mockup: Laurent refina

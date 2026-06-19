@@ -37,7 +37,7 @@ const MAX_CHIPS_PER_DAY = 2;
 // Solo las disciplinas con pictograma en el set oficial (shared/ui SportGlyph). El
 // contrato CalendarSport incluye disciplinas SIN glyph todavía (triathlon, climbing):
 // esas se mapean a `null` (chip/sesión sin icono) en vez de pasar un nombre que el
-// primitivo no sabe pintar (causaba el crash de render en /planning/calendar).
+// primitivo no sabe pintar (causaba el crash de render en /season/calendar).
 const SPORT_GLYPH_SET = new Set<CalendarSportGlyph>([
   'running',
   'cycling',
@@ -158,7 +158,7 @@ const LEVEL_LABEL: Record<CalendarLoadLevel, CalendarLoadLevel> = {
 };
 
 /**
- * Gate de la ruta /planning/calendar:
+ * Gate de la ruta /season/calendar:
  *   - Mientras carga / si falla la lista de calendarios → deja que el board del calendario
  *     gestione su propio estado (skeleton/error in-place, como hasta ahora).
  *   - Si la lista resuelve con 0 calendarios (aún sin Temporada creada) → renderiza la

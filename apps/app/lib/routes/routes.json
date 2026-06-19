@@ -27,16 +27,16 @@
     "app.home": "/home",
     "app.feed": "/feed",
     "app.messages": "/messages",
-    "app.planning": "/planning",
-    "app.planning.calendar": "/planning/calendar",
-    "app.planning.activities": "/planning/activities",
-    "app.planning.sessions": "/planning/sessions",
-    "app.planning.sessions.editor": "/planning/sessions/editor",
-    "app.planning.library": "/planning/library",
-    "app.planning.seasons": "/planning/seasons",
-    "app.planning.performance": "/planning/performance",
-    "app.planning.myTeam": "/planning/my-team",
-    "app.planning.myCoaches": "/planning/my-coaches",
+    "app.season": "/season",
+    "app.season.calendar": "/season/calendar",
+    "app.season.activities": "/season/activities",
+    "app.season.sessions": "/season/sessions",
+    "app.season.sessions.editor": "/season/sessions/editor",
+    "app.season.library": "/season/library",
+    "app.season.seasons": "/season/seasons",
+    "app.season.performance": "/season/performance",
+    "app.season.myTeam": "/season/my-team",
+    "app.season.myCoaches": "/season/my-coaches",
     "app.settings": "/settings",
     "app.settings.profile": "/settings/profile",
     "app.settings.security": "/settings/security",
@@ -255,13 +255,13 @@
       }
     },
     {
-      "key": "app.planning",
-      "path": "/planning",
+      "key": "app.season",
+      "path": "/season",
       "kind": "app-screen"
     },
     {
-      "key": "app.planning.calendar",
-      "path": "/planning/calendar",
+      "key": "app.season.calendar",
+      "path": "/season/calendar",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/calendar",
@@ -270,8 +270,8 @@
       "figmaFrame": "PAGE-R011.C001-calendar"
     },
     {
-      "key": "app.planning.activities",
-      "path": "/planning/activities",
+      "key": "app.season.activities",
+      "path": "/season/activities",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/activities",
@@ -280,13 +280,13 @@
       "figmaFrame": "PAGE-R011.C002-activities"
     },
     {
-      "key": "app.planning.sessions",
-      "path": "/planning/sessions",
+      "key": "app.season.sessions",
+      "path": "/season/sessions",
       "kind": "app-screen"
     },
     {
-      "key": "app.planning.sessions.editor",
-      "path": "/planning/sessions/editor",
+      "key": "app.season.sessions.editor",
+      "path": "/season/sessions/editor",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/sessions",
@@ -294,8 +294,8 @@
       }
     },
     {
-      "key": "app.planning.library",
-      "path": "/planning/library",
+      "key": "app.season.library",
+      "path": "/season/library",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/library",
@@ -303,8 +303,8 @@
       }
     },
     {
-      "key": "app.planning.seasons",
-      "path": "/planning/seasons",
+      "key": "app.season.seasons",
+      "path": "/season/seasons",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/seasons",
@@ -313,8 +313,8 @@
       "figmaFrame": "PAGE-R013.C001-seasons"
     },
     {
-      "key": "app.planning.performance",
-      "path": "/planning/performance",
+      "key": "app.season.performance",
+      "path": "/season/performance",
       "kind": "app-screen",
       "slice": {
         "feature": "performance",
@@ -322,8 +322,8 @@
       }
     },
     {
-      "key": "app.planning.myTeam",
-      "path": "/planning/my-team",
+      "key": "app.season.myTeam",
+      "path": "/season/my-team",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/my-team",
@@ -331,8 +331,8 @@
       }
     },
     {
-      "key": "app.planning.myCoaches",
-      "path": "/planning/my-coaches",
+      "key": "app.season.myCoaches",
+      "path": "/season/my-coaches",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/my-coaches",

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 describe('localizedHref', () => {
   it('añade prefijo de locale a una ruta', () => {
-    expect(localizedHref('/planning', 'es')).toBe('/es/planning');
+    expect(localizedHref('/season', 'es')).toBe('/es/season');
     expect(localizedHref('/auth/login', 'en')).toBe('/en/auth/login');
   });
 
@@ -13,6 +13,6 @@ describe('localizedHref', () => {
   });
 
   it('normaliza rutas sin barra inicial', () => {
-    expect(localizedHref('planning/calendar', 'es')).toBe('/es/planning/calendar');
+    expect(localizedHref('season/calendar', 'es')).toBe('/es/season/calendar');
   });
 });

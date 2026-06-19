@@ -1,6 +1,6 @@
 // Tests del view puro — sin MSW, sin red, sin providers de TanStack.
 // Regresión del crash en producción `React.Children.only expected to receive a
-// single React element child.` al renderizar la pantalla /es/planning/calendar.
+// single React element child.` al renderizar la pantalla /es/season/calendar.
 
 import { describe, expect, it, vi } from 'vitest';
 

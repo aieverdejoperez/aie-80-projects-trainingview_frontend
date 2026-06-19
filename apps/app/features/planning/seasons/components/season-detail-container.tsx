@@ -19,7 +19,7 @@ export function SeasonDetailContainer({ id }: { id: string }) {
   const router = useRouter();
   const { data, isPending, isError } = usePlanningDetailQuery(id);
 
-  const onBack = () => router.push(ROUTES.app.planning.seasons());
+  const onBack = () => router.push(ROUTES.app.season.seasons());
 
   return <SeasonDetailView planning={data} loading={isPending} error={isError} onBack={onBack} />;
 }

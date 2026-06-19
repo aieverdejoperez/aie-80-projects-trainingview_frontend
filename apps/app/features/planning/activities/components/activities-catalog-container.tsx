@@ -36,8 +36,8 @@ export function ActivitiesCatalogContainer() {
   const returnDate = searchParams.get('date') ?? undefined;
   const cameFromCalendar = searchParams.get('from') === 'calendar';
   const calendarHref = returnDate
-    ? `${ROUTES.app.planning.calendar()}?date=${encodeURIComponent(returnDate)}`
-    : ROUTES.app.planning.calendar();
+    ? `${ROUTES.app.season.calendar()}?date=${encodeURIComponent(returnDate)}`
+    : ROUTES.app.season.calendar();
 
   // Contrato GET activities/catalog (capa API-ready). MSW en dev; backend real con
   // NEXT_PUBLIC_MOCK_API=false. El render sigue usando el dataset local hasta que el

@@ -10,7 +10,7 @@ import { useLocaleValue } from './provider';
 // funciona — pero pagaría un redirect extra en cada navegación. Usar este
 // helper en links internos evita ese salto.
 //
-//   localizedHref('/planning', 'es')  →  '/es/planning'
+//   localizedHref('/season', 'es')  →  '/es/season'
 //   localizedHref('/', 'en')          →  '/en'
 export function localizedHref(path: string, locale: Locale): string {
   const clean = path.startsWith('/') ? path : `/${path}`;

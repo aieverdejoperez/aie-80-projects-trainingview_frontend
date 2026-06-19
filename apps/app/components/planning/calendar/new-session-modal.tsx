@@ -574,7 +574,7 @@ interface BrowseStepProps {
   dateForCatalog: string;
 }
 
-// MRU caps por sección — el resto se ve en el catálogo completo (/planning/actividades).
+// MRU caps por sección — el resto se ve en el catálogo completo (/season/activities).
 // Grid 3 columnas · ≥3 filas · 9 items por sección como mínimo.
 const MRU_SPORTS_LIMIT = 9;
 const MRU_HEALTH_LIMIT = 9;
@@ -620,14 +620,14 @@ function BrowseStep({
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 pb-4">
-        {/* DEPORTES (lane 0) — MRU. Resto en catálogo /planning/actividades. */}
+        {/* DEPORTES (lane 0) — MRU. Resto en catálogo /season/activities. */}
         {sportsMRU.length > 0 && (
           <section>
             <div className="mb-2 flex items-baseline justify-between gap-2">
               <SectionLabel count={sports.length}>Deportes</SectionLabel>
               <Link
                 href={{
-                  pathname: ROUTES.app.planning.activities(),
+                  pathname: ROUTES.app.season.activities(),
                   query: { date: dateForCatalog, from: 'calendar' },
                 }}
                 className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] transition outline-none hover:bg-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"

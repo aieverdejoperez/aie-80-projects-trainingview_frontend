@@ -35,9 +35,9 @@ describe('Link localizado', () => {
   });
 
   it('localiza el pathname de un href objeto, preservando query', () => {
-    renderInLocale(<Link href={{ pathname: '/planning', query: { tab: 'hoy' } }}>Plan</Link>);
+    renderInLocale(<Link href={{ pathname: '/season', query: { tab: 'hoy' } }}>Plan</Link>);
     const href = screen.getByText('Plan').closest('a')?.getAttribute('href');
-    expect(href).toContain('/es/planning');
+    expect(href).toContain('/es/season');
     expect(href).toContain('tab=hoy');
   });
 });

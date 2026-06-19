@@ -1,4 +1,4 @@
-// Test del container — reproduce el render real de /es/planning/calendar.
+// Test del container — reproduce el render real de /es/season/calendar.
 // Mockea las queries (datos) + next/navigation (useSearchParams/useRouter) para
 // ejercer EXACTAMENTE el árbol que crashea en producción con
 // `React.Children.only expected to receive a single React element child.`
@@ -15,7 +15,7 @@ import calendarsFx from '../api/mocks/fixtures/calendars.json';
 const searchParams = new URLSearchParams();
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => '/es/planning/calendar',
+  usePathname: () => '/es/season/calendar',
   useSearchParams: () => searchParams,
 }));
 

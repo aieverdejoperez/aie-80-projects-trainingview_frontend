@@ -25,16 +25,16 @@ export const PATHS = {
   "app.home": "/home",
   "app.feed": "/feed",
   "app.messages": "/messages",
-  "app.planning": "/planning",
-  "app.planning.calendar": "/planning/calendar",
-  "app.planning.activities": "/planning/activities",
-  "app.planning.sessions": "/planning/sessions",
-  "app.planning.sessions.editor": "/planning/sessions/editor",
-  "app.planning.library": "/planning/library",
-  "app.planning.seasons": "/planning/seasons",
-  "app.planning.performance": "/planning/performance",
-  "app.planning.myTeam": "/planning/my-team",
-  "app.planning.myCoaches": "/planning/my-coaches",
+  "app.season": "/season",
+  "app.season.calendar": "/season/calendar",
+  "app.season.activities": "/season/activities",
+  "app.season.sessions": "/season/sessions",
+  "app.season.sessions.editor": "/season/sessions/editor",
+  "app.season.library": "/season/library",
+  "app.season.seasons": "/season/seasons",
+  "app.season.performance": "/season/performance",
+  "app.season.myTeam": "/season/my-team",
+  "app.season.myCoaches": "/season/my-coaches",
   "app.settings": "/settings",
   "app.settings.profile": "/settings/profile",
   "app.settings.security": "/settings/security",
@@ -148,17 +148,17 @@ export const ROUTES = {
     home: (locale?: Locale) => withLocale("/home", locale),
     feed: (locale?: Locale) => withLocale("/feed", locale),
     messages: (locale?: Locale) => withLocale("/messages", locale),
-    planning: Object.assign((locale?: Locale) => withLocale("/planning", locale), {
-        calendar: (locale?: Locale) => withLocale("/planning/calendar", locale),
-        activities: (locale?: Locale) => withLocale("/planning/activities", locale),
-        sessions: Object.assign((locale?: Locale) => withLocale("/planning/sessions", locale), {
-            editor: (locale?: Locale) => withLocale("/planning/sessions/editor", locale),
+    season: Object.assign((locale?: Locale) => withLocale("/season", locale), {
+        calendar: (locale?: Locale) => withLocale("/season/calendar", locale),
+        activities: (locale?: Locale) => withLocale("/season/activities", locale),
+        sessions: Object.assign((locale?: Locale) => withLocale("/season/sessions", locale), {
+            editor: (locale?: Locale) => withLocale("/season/sessions/editor", locale),
           }),
-        library: (locale?: Locale) => withLocale("/planning/library", locale),
-        seasons: (locale?: Locale) => withLocale("/planning/seasons", locale),
-        performance: (locale?: Locale) => withLocale("/planning/performance", locale),
-        myTeam: (locale?: Locale) => withLocale("/planning/my-team", locale),
-        myCoaches: (locale?: Locale) => withLocale("/planning/my-coaches", locale),
+        library: (locale?: Locale) => withLocale("/season/library", locale),
+        seasons: (locale?: Locale) => withLocale("/season/seasons", locale),
+        performance: (locale?: Locale) => withLocale("/season/performance", locale),
+        myTeam: (locale?: Locale) => withLocale("/season/my-team", locale),
+        myCoaches: (locale?: Locale) => withLocale("/season/my-coaches", locale),
       }),
     settings: Object.assign((locale?: Locale) => withLocale("/settings", locale), {
         profile: (locale?: Locale) => withLocale("/settings/profile", locale),
@@ -278,7 +278,7 @@ export const ROUTING_META = {
 } as const;
 
 /** Paths que requieren cookie auth válida (consumido por middleware). */
-export const PROTECTED_PATHS = ["/home","/feed","/messages","/planning","/planning/calendar","/planning/activities","/planning/sessions","/planning/sessions/editor","/planning/library","/planning/seasons","/planning/performance","/planning/my-team","/planning/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/marketplace","/marketplace/centers","/marketplace/activities","/marketplace/events","/marketplace/purchases","/athletes","/athletes/groups","/athletes/requests","/athletes/performance","/u","/monitoring","/monitoring/devices","/monitoring/indoor","/monitoring/outdoor","/monitoring/streaming","/monitoring/test","/business","/business/dashboard","/business/clients","/business/billing","/business/marketing","/business/reports","/business/services","/social-training","/social-training/events","/social-training/gamification","/social-training/groups","/social-training/challenges","/social-training/routes","/train-link","/train-link/config","/train-link/contracts","/train-link/network","/train-link/payments","/train-link/proposals","/train-link/reviews","/onboarding/welcome","/onboarding/sports","/onboarding/level","/onboarding/goals","/onboarding/profile","/onboarding/preferences","/onboarding/pro","/onboarding/pro/details","/onboarding/pro/expertise","/onboarding/pro/verify-identity","/onboarding/pro/verify-processing","/onboarding/pro/verified","/onboarding/pro/services","/onboarding/pro/session-tour","/onboarding/pro/invite-athlete","/onboarding/business"] as const;
+export const PROTECTED_PATHS = ["/home","/feed","/messages","/season","/season/calendar","/season/activities","/season/sessions","/season/sessions/editor","/season/library","/season/seasons","/season/performance","/season/my-team","/season/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/marketplace","/marketplace/centers","/marketplace/activities","/marketplace/events","/marketplace/purchases","/athletes","/athletes/groups","/athletes/requests","/athletes/performance","/u","/monitoring","/monitoring/devices","/monitoring/indoor","/monitoring/outdoor","/monitoring/streaming","/monitoring/test","/business","/business/dashboard","/business/clients","/business/billing","/business/marketing","/business/reports","/business/services","/social-training","/social-training/events","/social-training/gamification","/social-training/groups","/social-training/challenges","/social-training/routes","/train-link","/train-link/config","/train-link/contracts","/train-link/network","/train-link/payments","/train-link/proposals","/train-link/reviews","/onboarding/welcome","/onboarding/sports","/onboarding/level","/onboarding/goals","/onboarding/profile","/onboarding/preferences","/onboarding/pro","/onboarding/pro/details","/onboarding/pro/expertise","/onboarding/pro/verify-identity","/onboarding/pro/verify-processing","/onboarding/pro/verified","/onboarding/pro/services","/onboarding/pro/session-tour","/onboarding/pro/invite-athlete","/onboarding/business"] as const;
 
 /** Paths que requieren rol admin (consumido por middleware). */
 export const ADMIN_PATHS = [] as const;

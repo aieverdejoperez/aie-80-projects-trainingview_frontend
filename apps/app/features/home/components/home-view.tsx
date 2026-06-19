@@ -395,7 +395,7 @@ function TodaySessionCard({
     <Panel
       title="Sesión de hoy"
       action="Ver plan"
-      actionHref={ROUTES.app.planning.calendar()}
+      actionHref={ROUTES.app.season.calendar()}
       widget="today-session"
     >
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -466,15 +466,12 @@ function TodaySessionCard({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
-        <Link
-          href={ROUTES.app.planning.sessions()}
-          className={cn(CTA_PRIMARY, 'h-10 px-5 text-sm')}
-        >
+        <Link href={ROUTES.app.season.sessions()} className={cn(CTA_PRIMARY, 'h-10 px-5 text-sm')}>
           <Icon name="zap" size={15} />
           Iniciar sesión
         </Link>
         <Link
-          href={ROUTES.app.planning.calendar()}
+          href={ROUTES.app.season.calendar()}
           className={cn(CTA_SECONDARY, 'h-10 px-5 text-sm')}
         >
           Ver detalles
@@ -691,7 +688,7 @@ function WeekCard({ week }: { week: HomeWeek }) {
     <Panel
       title="Esta semana"
       action="Ver mes"
-      actionHref={ROUTES.app.planning.calendar()}
+      actionHref={ROUTES.app.season.calendar()}
       widget="week"
     >
       <div className="flex justify-between gap-1">

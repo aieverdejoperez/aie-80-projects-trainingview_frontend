@@ -31,7 +31,7 @@ import { DEFAULT_LOCALE, type Locale, SUPPORTED_LOCALES } from '@/lib/i18n/local
  * Clasificación de una ruta de cara al guard de "slice completeness"
  * (`scripts/audit-route-slice.mjs`). Determina QUÉ artefactos exige el guard:
  *
- *  - `app-screen`   — pantalla del producto autenticado (/home, /planning/*, …).
+ *  - `app-screen`   — pantalla del producto autenticado (/home, /season/*, …).
  *  - `auth-screen`  — pantalla del cluster de auth (/auth/*).
  *  - `admin`        — pantalla del área admin (cuando exista en este repo).
  *  - `backoffice`   — pantalla de backoffice (admin interno; hoy vive en apps/back-office).
@@ -77,7 +77,7 @@ interface PageNode {
   /**
    * Vertical slice (feature + screen) que materializa esta ruta (ADITIVO).
    * Presente sólo en rutas que tienen una pantalla física (view) propia.
-   * Nodos puramente de agrupación (p.ej. el padre `/planning`) lo omiten.
+   * Nodos puramente de agrupación (p.ej. el padre `/season`) lo omiten.
    */
   slice?: RouteSlice;
   /** Marca como página dinámica con segmento `[param]`. Si presente, el builder pedirá ese param tipado. */
@@ -281,9 +281,12 @@ export const routesConfig = {
           // FILTROS de la misma página, no rutas hijas. Se navegan con `?filter=`.
           query: { filter: 'string?' },
         },
-        planning: {
-          path: 'planning',
-          // Nodo de agrupación: /planning redirige a /planning/calendar. Sin view propia.
+        season: {
+          path: 'season',
+          // Nodo de agrupación: /season redirige a /season/calendar. Sin view propia.
+          // NOTA: el área de RUTAS se renombró planning→season (singular). La carpeta de
+          // feature `features/planning/` y los eventIds analytics `app.planning.*` se
+          // mantienen a propósito (slice.feature/analytics apuntan a la feature, no a la URL).
           kind: 'app-screen',
           analytics: 'app.planning.view',
           children: {
@@ -303,10 +306,10 @@ export const routesConfig = {
             },
             sessions: {
               path: 'sessions',
-              // Entry al editor de sesiones: `/planning/sessions` y
-              // `/planning/sessions/editor` renderizan el MISMO `SessionEditorContainer`
+              // Entry al editor de sesiones: `/season/sessions` y
+              // `/season/sessions/editor` renderizan el MISMO `SessionEditorContainer`
               // (el editor SIKU es la vista por defecto; el listado/biblioteca vive en
-              // `/planning/library`). La pantalla física es el slice `session-editor`,
+              // `/season/library`). La pantalla física es el slice `session-editor`,
               // declarado en el hijo `editor`. Por eso este nodo NO lleva slice propio:
               // sería un slice falso (dos rutas reclamando el mismo `session-editor-view`).
               // Honesto: nodo de entrada sin pantalla propia; el view real vive en el hijo.

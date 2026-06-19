@@ -8,7 +8,7 @@
 // fechas, etiquetas), gestiona búsqueda/filtro local y navega al detalle.
 //
 // Nota de fase: el editor/detalle es otra fase. La navegación al detalle usa
-// ROUTES.app.planning.seasons() + `?id=` (no hay builder con :id todavía); cuando la
+// ROUTES.app.season.seasons() + `?id=` (no hay builder con :id todavía); cuando la
 // ruta de detalle exista se sustituye por su builder. "Nueva temporada" y "Editar"
 // llevan también a la misma ruta con intención (?new / ?id) — el editor las consumirá.
 
@@ -160,8 +160,8 @@ function SeasonsListContainer() {
   // Navegación: el detalle/editor es otra fase. Se navega a la ruta de seasons con
   // intención por query hasta que exista el builder de detalle (?id / ?new).
   const goToDetail = (id: string) =>
-    router.push(`${ROUTES.app.planning.seasons()}?id=${encodeURIComponent(id)}`);
-  const goToNew = () => router.push(`${ROUTES.app.planning.seasons()}?new=1`);
+    router.push(`${ROUTES.app.season.seasons()}?id=${encodeURIComponent(id)}`);
+  const goToNew = () => router.push(`${ROUTES.app.season.seasons()}?new=1`);
 
   const archive = (id: string) => {
     const next: PlanningStatus = 'archivada';

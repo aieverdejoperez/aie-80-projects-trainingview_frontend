@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: /planning/seasons?id
+// figma-frame: /season/seasons?id
 
 // season-detail-view.tsx — visual PURO del DETALLE de temporada en LECTURA (F1c).
 //

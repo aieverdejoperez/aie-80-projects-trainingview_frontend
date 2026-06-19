@@ -103,11 +103,11 @@ export const TOP_NAV: TopNavSection[] = [
   {
     id: 'calendario',
     // Etiqueta del top-nav: "Temporada" (cambio pedido por Carles — arriba se llama
-    // "Temporada"). Se mantiene icono y route; el slug /planning sigue igual (el rename
-    // /planning→/season es trabajo aparte futuro, aquí solo cambia el label visible).
+    // "Temporada"). El área de rutas se renombró /planning→/season (singular); la
+    // carpeta de feature `features/planning/` se mantiene a propósito.
     label: 'Temporada',
     icon: 'calendar',
-    route: ROUTES.app.planning.calendar(),
+    route: ROUTES.app.season.calendar(),
     roles: ALL_ROLES,
     // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, 3 grupos separados por
     // divisor — Calendario·Temporada·Sesión │ Teams·Personal │ Performance·Biblioteca.
@@ -115,40 +115,40 @@ export const TOP_NAV: TopNavSection[] = [
       {
         id: 'calendario',
         label: 'Calendario',
-        route: ROUTES.app.planning.calendar(),
+        route: ROUTES.app.season.calendar(),
         icon: 'calendar',
       },
       {
         id: 'temporada',
         label: 'Temporada',
-        route: ROUTES.app.planning.seasons(),
+        route: ROUTES.app.season.seasons(),
         icon: 'seasons',
       },
-      { id: 'sesion', label: 'Sesión', route: ROUTES.app.planning.sessions(), icon: 'session' },
+      { id: 'sesion', label: 'Sesión', route: ROUTES.app.season.sessions(), icon: 'session' },
       {
         id: 'teams',
         label: 'Teams',
-        route: ROUTES.app.planning.myTeam(),
+        route: ROUTES.app.season.myTeam(),
         icon: 'team',
         dividerBefore: true,
       },
       {
         id: 'personal',
         label: 'Personal',
-        route: ROUTES.app.planning.myCoaches(),
+        route: ROUTES.app.season.myCoaches(),
         icon: 'profile',
       },
       {
         id: 'performance',
         label: 'Performance',
-        route: ROUTES.app.planning.performance(),
+        route: ROUTES.app.season.performance(),
         icon: 'perf',
         dividerBefore: true,
       },
       {
         id: 'biblioteca',
         label: 'Biblioteca',
-        route: ROUTES.app.planning.library(),
+        route: ROUTES.app.season.library(),
         icon: 'library',
       },
     ],

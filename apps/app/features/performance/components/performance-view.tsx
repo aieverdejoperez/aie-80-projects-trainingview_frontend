@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: /planning/performance
+// figma-frame: /season/performance
 // performance-view.tsx — visual PURO de la pantalla performance (R016).
 //
 // 4 tabs: Rendimiento · Zonas y perfil · Objetivos · Logros.
