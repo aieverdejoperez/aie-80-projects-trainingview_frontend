@@ -102,7 +102,10 @@ export const TOP_NAV: TopNavSection[] = [
   },
   {
     id: 'calendario',
-    label: 'Calendario',
+    // Etiqueta del top-nav: "Temporada" (cambio pedido por Carles — arriba se llama
+    // "Temporada"). Se mantiene icono y route; el slug /planning sigue igual (el rename
+    // /planning→/season es trabajo aparte futuro, aquí solo cambia el label visible).
+    label: 'Temporada',
     icon: 'calendar',
     route: ROUTES.app.planning.calendar(),
     roles: ALL_ROLES,

@@ -12,6 +12,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import type { CalendarEventHeader, CalendarSport } from '../api/contracts/calendar-view.contract';
 import {
   useCalendarDayQuery,
@@ -156,7 +157,33 @@ const LEVEL_LABEL: Record<CalendarLoadLevel, CalendarLoadLevel> = {
   baja: 'baja',
 };
 
+/**
+ * Gate de la ruta /planning/calendar:
+ *   - Mientras carga / si falla la lista de calendarios → deja que el board del calendario
+ *     gestione su propio estado (skeleton/error in-place, como hasta ahora).
+ *   - Si la lista resuelve con 0 calendarios (aún sin Temporada creada) → renderiza la
+ *     pantalla de Temporadas en estado vacío (Figma 17152-26188). Se REUTILIZA tal cual el
+ *     `SeasonsContainer` (cabecera "Temporadas" + buscador/filtro + "Nueva temporada" +
+ *     card de empty), que ya es 1:1 con ese diseño — DRY: cero componentes nuevos.
+ *   - Con ≥1 calendario → el board de mes de siempre.
+ *
+ * El gate llama a `useCalendarsQuery` igual que el board; TanStack Query deduplica por
+ * queryKey, así que no hay doble fetch. Vive en su propio componente para no romper el
+ * orden de hooks del board cuando se ramifica.
+ */
 export function CalendarContainer() {
+  const calendarsQuery = useCalendarsQuery();
+
+  // Solo decidimos el vacío cuando la lista ha resuelto OK; loading/error los maneja el
+  // board (mantiene su skeleton/mensaje de error en sitio).
+  if (calendarsQuery.isSuccess && (calendarsQuery.data?.length ?? 0) === 0) {
+    return <SeasonsContainer />;
+  }
+
+  return <CalendarBoard />;
+}
+
+function CalendarBoard() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
