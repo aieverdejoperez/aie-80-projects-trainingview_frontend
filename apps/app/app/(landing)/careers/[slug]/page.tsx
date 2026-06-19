@@ -44,19 +44,39 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
           </h1>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--color-text)]">
             <span className="flex items-center gap-1.5">
-              <MapPin size={15} strokeWidth={1.9} aria-hidden="true" className="text-[var(--color-text-muted)]" />
+              <MapPin
+                size={15}
+                strokeWidth={1.9}
+                aria-hidden="true"
+                className="text-[var(--color-text-muted)]"
+              />
               {job.locationLabel}
             </span>
             <span className="flex items-center gap-1.5">
-              <Briefcase size={15} strokeWidth={1.9} aria-hidden="true" className="text-[var(--color-text-muted)]" />
+              <Briefcase
+                size={15}
+                strokeWidth={1.9}
+                aria-hidden="true"
+                className="text-[var(--color-text-muted)]"
+              />
               {job.type}
             </span>
             <span className="flex items-center gap-1.5">
-              <Wallet size={15} strokeWidth={1.9} aria-hidden="true" className="text-[var(--color-text-muted)]" />
+              <Wallet
+                size={15}
+                strokeWidth={1.9}
+                aria-hidden="true"
+                className="text-[var(--color-text-muted)]"
+              />
               {job.salary}
             </span>
             <span className="flex items-center gap-1.5">
-              <CalendarClock size={15} strokeWidth={1.9} aria-hidden="true" className="text-[var(--color-text-muted)]" />
+              <CalendarClock
+                size={15}
+                strokeWidth={1.9}
+                aria-hidden="true"
+                className="text-[var(--color-text-muted)]"
+              />
               Inicio inmediato
             </span>
           </div>

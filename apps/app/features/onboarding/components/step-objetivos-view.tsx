@@ -251,7 +251,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
         </div>
         {aiResponse && (
           <p className="mt-3 rounded-[var(--radius-md)] border border-[color:var(--color-accent)]/30 bg-[color:var(--color-surface)] px-3 py-2 text-xs leading-normal text-[color:var(--color-text)]">
-            <span className="font-semibold text-[color:var(--color-accent)]">{tp.goals_siku}{' '}</span>
+            <span className="font-semibold text-[color:var(--color-accent)]">{tp.goals_siku} </span>
             {aiResponse}
           </p>
         )}

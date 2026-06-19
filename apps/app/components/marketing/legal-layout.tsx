@@ -148,29 +148,29 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
             {doc.sections.map((s) => {
               const { num, text } = splitTitle(s.title);
               return (
-              <section key={s.id} id={s.id} className="flex scroll-mt-[88px] flex-col gap-3">
-                <h2 className="flex items-baseline gap-2 font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-text-strong)]">
-                  {num && <span className="text-[var(--color-primary-deep)]">{num}.</span>}
-                  {text}
-                </h2>
-                <p className="text-base leading-relaxed text-[var(--color-text)]">{s.body}</p>
-                {s.bullets && (
-                  <ul className="flex flex-col gap-2">
-                    {s.bullets.map((b) => (
-                      <li
-                        key={b}
-                        className="flex items-start gap-2.5 text-base leading-normal text-[var(--color-text)]"
-                      >
-                        <span
-                          className="mt-1.5 h-[7px] w-[7px] shrink-0 rounded-sm bg-[var(--color-primary)]"
-                          aria-hidden="true"
-                        />
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
+                <section key={s.id} id={s.id} className="flex scroll-mt-[88px] flex-col gap-3">
+                  <h2 className="flex items-baseline gap-2 font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-text-strong)]">
+                    {num && <span className="text-[var(--color-primary-deep)]">{num}.</span>}
+                    {text}
+                  </h2>
+                  <p className="text-base leading-relaxed text-[var(--color-text)]">{s.body}</p>
+                  {s.bullets && (
+                    <ul className="flex flex-col gap-2">
+                      {s.bullets.map((b) => (
+                        <li
+                          key={b}
+                          className="flex items-start gap-2.5 text-base leading-normal text-[var(--color-text)]"
+                        >
+                          <span
+                            className="mt-1.5 h-[7px] w-[7px] shrink-0 rounded-sm bg-[var(--color-primary)]"
+                            aria-hidden="true"
+                          />
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
               );
             })}
           </article>

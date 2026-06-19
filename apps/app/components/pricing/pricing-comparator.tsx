@@ -49,8 +49,12 @@ export function PricingComparator() {
               <th className="px-6 py-4 text-left font-semibold text-[var(--color-surface)]">
                 Características
               </th>
-              <th className="px-6 py-4 text-center font-semibold text-[var(--color-surface)]">Free</th>
-              <th className="px-6 py-4 text-center font-semibold text-[var(--color-primary)]">Pro</th>
+              <th className="px-6 py-4 text-center font-semibold text-[var(--color-surface)]">
+                Free
+              </th>
+              <th className="px-6 py-4 text-center font-semibold text-[var(--color-primary)]">
+                Pro
+              </th>
               <th className="px-6 py-4 text-center font-semibold text-[var(--color-surface)]">
                 Elite
               </th>

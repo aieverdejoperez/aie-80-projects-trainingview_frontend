@@ -183,7 +183,9 @@ export function RegisterView(props: RegisterViewProps) {
           <h1 className="font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
             <span className="block">{tp.register_hero_a}</span>
             <span className="block">al</span>
-            <span className="block text-[color:var(--color-text-strong)]">{tp.register_hero_b}</span>
+            <span className="block text-[color:var(--color-text-strong)]">
+              {tp.register_hero_b}
+            </span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
         </div>

@@ -1,6 +1,11 @@
 'use client';
 
-import { type PressAssetIcon, PRESS_ASSETS, PRESS_BOILERPLATE, QUICK_FACTS } from '@/lib/data/company';
+import {
+  PRESS_ASSETS,
+  PRESS_BOILERPLATE,
+  type PressAssetIcon,
+  QUICK_FACTS,
+} from '@/lib/data/company';
 import {
   Check,
   Copy,
