@@ -1,4 +1,4 @@
-// API contract — GET/PATCH /api/planning/:id
+// API contract — GET/PATCH /api/season/:id
 //
 // Detalle COMPLETO de un planning/temporada: la jerarquía entera de
 // periodización (Planning → Macrocycle → Mesocycle → Microcycle → Day →
@@ -17,26 +17,29 @@
 // en el módulo de Planning). Casing camelCase del host .NET; aquí el modelo
 // jerárquico reutiliza `PlanningSchema` de `_shared.ts` (NO se duplica).
 //
-// Rutas (alineadas con planning-list / planning-create, prefijo `planning/`):
-//   GET   planning/:id  → PlanningSchema (temporada + mesos + micros + días)
-//   PATCH planning/:id  → PlanningSchema (guarda la edición del árbol)
+// Rutas (alineadas con planning-list / planning-create, prefijo `season/`):
+//   GET   season/:id  → PlanningSchema (temporada + mesos + micros + días)
+//   PATCH season/:id  → PlanningSchema (guarda la edición del árbol)
+//
+// REAL (Pedro): exponer en backend como /season/* (no /planning); transport-mock
+// de referencia TV-712 a actualizar.
 
 import { apiClient } from '@/lib/api/client';
 import type { z } from 'zod';
 
 import { PlanningSchema } from './_shared';
 
-// ─── GET planning/:id ─────────────────────────────────────────────────
+// ─── GET season/:id ───────────────────────────────────────────────────
 // La respuesta es el planning COMPLETO con toda su jerarquía anidada.
 export const PlanningDetailResponseSchema = PlanningSchema;
 export type PlanningDetailResponse = z.infer<typeof PlanningDetailResponseSchema>;
 
 export async function getPlanningDetail(id: string): Promise<PlanningDetailResponse> {
-  const response = await apiClient.get(`planning/${id}`).json();
+  const response = await apiClient.get(`season/${id}`).json();
   return PlanningDetailResponseSchema.parse(response);
 }
 
-// ─── PATCH planning/:id ───────────────────────────────────────────────
+// ─── PATCH season/:id ─────────────────────────────────────────────────
 // La UI guarda el árbol editado (el editor muta `active` y persiste). El
 // body es el planning completo SIN los campos derivados/servidor (`id`
 // viaja en la URL; `updated_at` lo fija el backend). El resto del árbol
@@ -51,6 +54,6 @@ export async function updatePlanning(
   id: string,
   body: PlanningUpdateRequest,
 ): Promise<PlanningDetailResponse> {
-  const response = await apiClient.patch(`planning/${id}`, { json: body }).json();
+  const response = await apiClient.patch(`season/${id}`, { json: body }).json();
   return PlanningDetailResponseSchema.parse(response);
 }

@@ -2,7 +2,7 @@
 
 // seasons-container.tsx — wiring estable del LISTADO de temporadas (board de coach, F1b).
 //
-// Cablea usePlanningListQuery (GET planning/list, MSW en dev) + las mutaciones de
+// Cablea usePlanningListQuery (GET season/list, MSW en dev) + las mutaciones de
 // acción de fila (delete/duplicate/setStatus) con invalidación del listado y feedback
 // de error visible. Deriva las PlanningListItem del contrato en SeasonRow (formato de
 // fechas, etiquetas), gestiona búsqueda/filtro local y navega al detalle.
@@ -17,13 +17,16 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import type { PlanningStatus } from '../api/contracts/_shared';
+import type { PlanningCreateRequest } from '../api/contracts/planning-create.contract';
 import type { PlanningListItem } from '../api/contracts/planning-list.contract';
 import {
+  useCreateSeasonMutation,
   useDeletePlanningMutation,
   useDuplicatePlanningMutation,
   usePlanningListQuery,
   useSetPlanningStatusMutation,
 } from '../api/queries';
+import { NewSeasonModal } from './new-season-modal';
 import { SeasonDetailContainer } from './season-detail-container';
 import { SeasonsView } from './seasons-view';
 import type { SeasonAthleteOption, SeasonRow } from './seasons-view-props';
@@ -108,9 +111,19 @@ function SeasonsListContainer() {
   const [query, setQuery] = useState('');
   const [athleteFilter, setAthleteFilter] = useState('');
   const [actionError, setActionError] = useState(false);
+  const [newModalOpen, setNewModalOpen] = useState(false);
 
   const onActionError = () => setActionError(true);
   const onActionSuccess = () => setActionError(false);
+
+  // Alta mínima de temporada (modal): on success cierra el modal, invalida el listado
+  // (lo hace el propio hook) y navega a la temporada recién creada con el id devuelto.
+  const createMutation = useCreateSeasonMutation({
+    onSuccess: (created) => {
+      setNewModalOpen(false);
+      router.push(`${ROUTES.app.season.seasons()}?id=${encodeURIComponent(created.id)}`);
+    },
+  });
 
   const deleteMutation = useDeletePlanningMutation({
     onSuccess: onActionSuccess,
@@ -158,10 +171,15 @@ function SeasonsListContainer() {
   }, [items, query, athleteFilter]);
 
   // Navegación: el detalle/editor es otra fase. Se navega a la ruta de seasons con
-  // intención por query hasta que exista el builder de detalle (?id / ?new).
+  // intención por query hasta que exista el builder de detalle (?id).
   const goToDetail = (id: string) =>
     router.push(`${ROUTES.app.season.seasons()}?id=${encodeURIComponent(id)}`);
-  const goToNew = () => router.push(`${ROUTES.app.season.seasons()}?new=1`);
+  // "Nueva temporada" abre el modal de alta mínima (antes era un stub `?new=1`).
+  const openNewModal = () => {
+    createMutation.reset();
+    setNewModalOpen(true);
+  };
+  const submitNewSeason = (body: PlanningCreateRequest) => createMutation.mutate(body);
 
   const archive = (id: string) => {
     const next: PlanningStatus = 'archivada';
@@ -172,28 +190,37 @@ function SeasonsListContainer() {
     deleteMutation.isPending || duplicateMutation.isPending || statusMutation.isPending;
 
   return (
-    <SeasonsView
-      rows={rows}
-      totalCount={totalCount}
-      activeCount={activeCount}
-      loading={isPending}
-      error={isError}
-      actionPending={actionPending}
-      hasActionError={actionError}
-      query={query}
-      athleteFilter={athleteFilter}
-      athleteOptions={athleteOptions}
-      onQueryChange={setQuery}
-      onAthleteFilterChange={setAthleteFilter}
-      onNew={goToNew}
-      onOpen={goToDetail}
-      onEdit={goToDetail}
-      onDuplicate={(id) => duplicateMutation.mutate(id)}
-      onArchive={archive}
-      onExportPdf={() => {
-        // Export PDF es otra fase (no hay endpoint ni generador). Anotado.
-      }}
-      onDelete={(id) => deleteMutation.mutate(id)}
-    />
+    <>
+      <SeasonsView
+        rows={rows}
+        totalCount={totalCount}
+        activeCount={activeCount}
+        loading={isPending}
+        error={isError}
+        actionPending={actionPending}
+        hasActionError={actionError}
+        query={query}
+        athleteFilter={athleteFilter}
+        athleteOptions={athleteOptions}
+        onQueryChange={setQuery}
+        onAthleteFilterChange={setAthleteFilter}
+        onNew={openNewModal}
+        onOpen={goToDetail}
+        onEdit={goToDetail}
+        onDuplicate={(id) => duplicateMutation.mutate(id)}
+        onArchive={archive}
+        onExportPdf={() => {
+          // Export PDF es otra fase (no hay endpoint ni generador). Anotado.
+        }}
+        onDelete={(id) => deleteMutation.mutate(id)}
+      />
+      <NewSeasonModal
+        open={newModalOpen}
+        onOpenChange={setNewModalOpen}
+        submitting={createMutation.isPending}
+        submitError={createMutation.isError}
+        onSubmit={submitNewSeason}
+      />
+    </>
   );
 }

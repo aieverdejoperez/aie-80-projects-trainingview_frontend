@@ -1,4 +1,4 @@
-// Tests de contrato — planning-detail (GET/PATCH planning/:id).
+// Tests de contrato — planning-detail (GET/PATCH season/:id).
 // Sin red, sin MSW, sin providers: importamos el schema y el fixture y validamos
 // la frontera de datos directamente. El fixture planning-detail.json ES la spec
 // ejecutable (FRONTEND-FIRST, TV-699): debe parsear contra PlanningSchema strict.

@@ -3,13 +3,11 @@
 // Hooks expuestos (uno por función tipada del contrato):
 //   - getPlanningList     → usePlanningListQuery       (listado / board de coach)
 //   - getPlanningDetail   → usePlanningDetailQuery     (detalle, otra fase)
+//   - createSeason        → useCreateSeasonMutation    (alta mínima de temporada)
 //   - updatePlanning      → useUpdatePlanningMutation  (guarda el árbol, otra fase)
 //   - deletePlanning      → useDeletePlanningMutation  (acción de fila)
 //   - duplicatePlanning   → useDuplicatePlanningMutation (acción de fila)
 //   - setPlanningStatus   → useSetPlanningStatusMutation (archivar/activar fila)
-//
-// NOTA: planning-create.contract.ts sigue siendo schema-only (sin fn de llamada);
-// el alta de cabecera se cableará cuando el editor exponga createPlanning.
 
 'use client';
 
@@ -24,6 +22,11 @@ import {
   duplicatePlanning,
   setPlanningStatus,
 } from '../contracts/planning-actions.contract';
+import {
+  type PlanningCreateRequest,
+  type PlanningCreateResponse,
+  createSeason,
+} from '../contracts/planning-create.contract';
 import {
   type PlanningDetailResponse,
   type PlanningUpdateRequest,
@@ -61,6 +64,28 @@ export function useUpdatePlanningMutation(options: UseUpdatePlanningMutationOpti
   return useMutation<PlanningDetailResponse, unknown, { id: string; body: PlanningUpdateRequest }>({
     mutationFn: ({ id, body }) => updatePlanning(id, body),
     onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
+}
+
+// ─── Alta de temporada (modal "Nueva temporada", F2-mínimo) ─────────────────
+// Crea la cabecera de la temporada (POST season/create) e invalida el listado al
+// terminar para que la nueva temporada aparezca. El container usa el id devuelto
+// para navegar a la temporada recién creada.
+
+export interface UseCreateSeasonMutationOptions {
+  onSuccess?: (data: PlanningCreateResponse) => void;
+  onError?: (error: unknown) => void;
+}
+
+export function useCreateSeasonMutation(options: UseCreateSeasonMutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<PlanningCreateResponse, unknown, PlanningCreateRequest>({
+    mutationFn: (body) => createSeason(body),
+    onSuccess: (data) => {
+      void queryClient.invalidateQueries({ queryKey: PLANNING_LIST_KEY });
+      options.onSuccess?.(data);
+    },
     onError: options.onError,
   });
 }

@@ -1,4 +1,4 @@
-// Tests de contrato — planning-list (GET planning/list → { plannings: [...] }).
+// Tests de contrato — planning-list (GET season/list → { plannings: [...] }).
 // El response es { plannings: PlanningSummary[] } (subset .pick del PlanningSchema).
 // El fixture planning-list.json (5 temporadas, 2 activas, como el diseño Figma
 // 16059-8602) ES la spec ejecutable y debe parsear contra el schema ampliado.

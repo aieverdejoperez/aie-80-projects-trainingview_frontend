@@ -3,6 +3,7 @@
 import { Icon } from '@/components/ui/icon';
 import type { UserProfile } from '@/features/account/api/contracts';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
+import { usePlanningListQuery } from '@/features/planning/seasons/api/queries';
 import { Link } from '@/lib/i18n/link';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
 import {
@@ -50,6 +51,16 @@ export function TopNav({
   const role: NavRole = storedRole ?? navRoleFromUserRole(authUser?.role);
   const sections = topNavForRole(role);
   const active = resolveActiveSection(pathname, sections);
+
+  // Estado vacío de la sección "Temporada" (id 'calendario'): el Figma del vacío NO
+  // lleva submenú. Cuando NO hay temporadas (lista = 0) se oculta el sub-nav de ESA
+  // sección. Se consulta la misma query del listado (TanStack deduplica por queryKey,
+  // así que no añade fetch extra). El resto del top-nav queda intacto.
+  const isSeasonSection = active?.id === 'calendario';
+  const seasonsList = usePlanningListQuery();
+  const hideSeasonSubNav =
+    isSeasonSection && seasonsList.isSuccess && seasonsList.data.plannings.length === 0;
+  const showSubNav = Boolean(active?.sub && active.sub.length > 0) && !hideSeasonSubNav;
 
   const displayName =
     authUser?.username?.trim() ||
@@ -135,7 +146,7 @@ export function TopNav({
 
       {/* FILA 2 — sub-navegación contextual (Figma 16884:10673): centrada, icono +
           etiqueta por item, divisores entre grupos, activo = pill lima-soft + borde lima. */}
-      {active?.sub && active.sub.length > 0 && (
+      {showSubNav && active?.sub && (
         <div
           className="flex h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
           data-component-id="CMP-R007-NAV-SubNav"

@@ -14,8 +14,8 @@ export const planningHandlers = [
   ...activitiesHandlers,
   ...sessionsHandlers,
   // Acciones del listado (delete/duplicate/status) ANTES del detalle: las rutas
-  // más específicas (planning/:id/duplicate, planning/:id/status) deben evaluarse
-  // antes que el genérico planning/:id.
+  // más específicas (season/:id/duplicate, season/:id/status) deben evaluarse
+  // antes que el genérico season/:id.
   ...planningActionsHandlers,
   ...planningDetailHandlers,
   ...planningListHandlers,

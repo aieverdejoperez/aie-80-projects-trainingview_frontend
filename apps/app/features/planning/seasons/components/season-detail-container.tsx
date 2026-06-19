@@ -2,7 +2,7 @@
 
 // season-detail-container.tsx — wiring estable del DETALLE de temporada (lectura, F1c).
 //
-// Cablea usePlanningDetailQuery (GET planning/:id, MSW en dev) y pasa el planning
+// Cablea usePlanningDetailQuery (GET season/:id, MSW en dev) y pasa el planning
 // detallado tipado al SeasonDetailView. El `onBack` limpia el `?id=` para volver al
 // listado (el container raíz ramifica list/detalle según el searchParam `id`).
 //

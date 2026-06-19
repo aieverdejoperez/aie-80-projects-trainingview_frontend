@@ -168,6 +168,23 @@ export type PlanningDict = {
     // Errores / feedback de acciones.
     load_error: string;
     action_error: string;
+    // ── Modal "Nueva temporada" (alta mínima F2) ─────────────────────────────
+    new_modal: {
+      title: string;
+      subtitle: string;
+      name_label: string;
+      name_placeholder: string;
+      start_label: string;
+      end_label: string;
+      model_label: string;
+      cancel: string;
+      submit: string;
+      submitting: string;
+      // Validación.
+      error_name_required: string;
+      error_dates_order: string;
+      error_submit: string;
+    };
     // Nombres de deporte (mapeo del enum Sport).
     sport_triathlon: string;
     sport_running: string;
@@ -373,6 +390,21 @@ const es: PlanningDict = {
     empty_search_body: 'No encontramos temporadas que coincidan con tu búsqueda o filtro.',
     load_error: 'No se pudo cargar el listado de temporadas. Reintenta en unos segundos.',
     action_error: 'No se pudo completar la acción. Inténtalo de nuevo.',
+    new_modal: {
+      title: 'Nueva temporada',
+      subtitle: 'Crea la cabecera de la temporada. Los ciclos se añaden después.',
+      name_label: 'Nombre de la temporada',
+      name_placeholder: 'Ej. Temporada 2026 · Maratón de Valencia',
+      start_label: 'Fecha de inicio',
+      end_label: 'Fecha de fin',
+      model_label: 'Modelo de periodización',
+      cancel: 'Cancelar',
+      submit: 'Crear temporada',
+      submitting: 'Creando…',
+      error_name_required: 'Indica un nombre para la temporada.',
+      error_dates_order: 'La fecha de fin debe ser posterior a la de inicio.',
+      error_submit: 'No se pudo crear la temporada. Inténtalo de nuevo.',
+    },
     sport_triathlon: 'Triatlón',
     sport_running: 'Running',
     sport_cycling: 'Ciclismo',

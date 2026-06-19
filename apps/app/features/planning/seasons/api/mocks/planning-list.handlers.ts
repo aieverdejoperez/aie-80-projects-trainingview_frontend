@@ -1,14 +1,17 @@
-// MSW handlers — planning LISTA + CREATE (cards de /seasons + alta de cabecera).
+// MSW handlers — temporada LISTA + CREATE (cards de /season/seasons + alta de cabecera).
 // Doctrina API-ready: cada componente llama función tipada del contrato; MSW resuelve aquí.
 // Cubre:
-//   GET  planning/list   → { plannings: PlanningSummary[] } (ver planning-list.contract.ts)
-//   POST planning/create → Planning creado (ver planning-create.contract.ts; respuesta = PlanningSchema)
+//   GET  season/list   → { plannings: PlanningSummary[] } (ver planning-list.contract.ts)
+//   POST season/create → Temporada creada (ver planning-create.contract.ts; respuesta = PlanningSchema)
 //
-// FRONTEND-FIRST: AppApi NO expone hoy planning/list ni planning/create (solo activities/*).
+// FRONTEND-FIRST: AppApi NO expone hoy season/list ni season/create (solo activities/*).
 // Este mock + los contratos Zod son la spec ejecutable que implementará el backend.
 //
+// REAL (Pedro): exponer en backend como /season/* (no /planning); transport-mock
+// de referencia TV-712 a actualizar.
+//
 // COHERENCIA: la lista incluye `sample-1`, la MISMA temporada que devuelve
-// planning-detail.handlers (GET planning/:id) → la card de /seasons y el detalle
+// planning-detail.handlers (GET season/:id) → la card de /season/seasons y el detalle
 // se refieren al mismo planning. El create echo del body + id determinista.
 
 import { http, HttpResponse } from 'msw';
@@ -23,14 +26,14 @@ const CREATED_AT = '2026-06-10T00:00:00.000Z';
 const CREATED_ID = 'planning_created_mock';
 
 export const planningListHandlers = [
-  // GET planning/list → lista resumida de plannings (cards de /seasons).
+  // GET season/list → lista resumida de temporadas (cards de /season/seasons).
   // Mock transport: devuelve el fixture de cards tal cual.
-  http.get(`${API}/planning/list`, () => HttpResponse.json(planningListFx)),
+  http.get(`${API}/season/list`, () => HttpResponse.json(planningListFx)),
 
-  // POST planning/create → crea un planning (cabecera) y devuelve el Planning resultante.
+  // POST season/create → crea una temporada (cabecera) y devuelve el Planning resultante.
   // Mock transport: echo del body recibido + id generado determinista + macrocycles vacíos
   // + updated_at fijo. La respuesta encaja con PlanningSchema (= PlanningDetailResponseSchema).
-  http.post(`${API}/planning/create`, async ({ request }) => {
+  http.post(`${API}/season/create`, async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json(
       {

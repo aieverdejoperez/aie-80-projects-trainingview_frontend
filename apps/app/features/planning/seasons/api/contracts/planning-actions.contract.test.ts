@@ -14,7 +14,7 @@ import {
 } from './planning-actions.contract';
 
 describe('contrato planning-actions', () => {
-  // ─── DELETE planning/:id ───────────────────────────────────────────────────
+  // ─── DELETE season/:id ─────────────────────────────────────────────────────
   it('DeletePlanningResponseSchema acepta { ok: true }', () => {
     expect(() => DeletePlanningResponseSchema.parse({ ok: true })).not.toThrow();
   });
@@ -24,13 +24,13 @@ describe('contrato planning-actions', () => {
     expect(() => DeletePlanningResponseSchema.parse({ ok: true, extra: 1 })).toThrow();
   });
 
-  // ─── POST planning/:id/duplicate ───────────────────────────────────────────
+  // ─── POST season/:id/duplicate ─────────────────────────────────────────────
   it('DuplicatePlanningResponseSchema parsea un Planning completo (fixture de detalle)', () => {
     const duplicated = { ...planningDetailFx, id: 'planning_duplicated_mock' };
     expect(() => DuplicatePlanningResponseSchema.parse(duplicated)).not.toThrow();
   });
 
-  // ─── PATCH planning/:id/status ─────────────────────────────────────────────
+  // ─── PATCH season/:id/status ───────────────────────────────────────────────
   it('SetPlanningStatusRequestSchema acepta un status válido y rechaza uno inválido', () => {
     expect(() => SetPlanningStatusRequestSchema.parse({ status: 'archivada' })).not.toThrow();
     expect(() => SetPlanningStatusRequestSchema.parse({ status: 'pausada' })).toThrow();

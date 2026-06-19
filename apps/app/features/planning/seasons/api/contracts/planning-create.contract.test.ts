@@ -1,12 +1,15 @@
-// Tests de contrato — planning-create (POST planning/create).
-// Solo hay request schema (la respuesta reutiliza el de detalle). El body es la
-// cabecera del planning (PlanningSchema sin id/updated_at/macrocycles).
-// Derivamos un body válido del fixture de detalle.
+// Tests de contrato — planning-create (POST season/create).
+// El body es la cabecera del planning (PlanningSchema sin id/updated_at/macrocycles);
+// la respuesta es el Planning completo creado (PlanningSchema).
+// Derivamos un body/respuesta válidos del fixture de detalle.
 
 import { describe, expect, it } from 'vitest';
 
 import planningDetailFx from '../mocks/fixtures/planning-detail.json';
-import { PlanningCreateRequestSchema } from './planning-create.contract';
+import {
+  PlanningCreateRequestSchema,
+  PlanningCreateResponseSchema,
+} from './planning-create.contract';
 
 // Cabecera de creación: planning sin id/updated_at/macrocycles.
 function makeCreateBody() {
@@ -40,5 +43,10 @@ describe('contrato planning-create', () => {
     expect(() =>
       PlanningCreateRequestSchema.parse({ ...makeCreateBody(), start_date: '01/01/2026' }),
     ).toThrow();
+  });
+
+  // ─── Test 5 · response: el Planning creado parsea (respuesta del mock) ──────
+  it('PlanningCreateResponseSchema acepta el Planning creado (fixture de detalle)', () => {
+    expect(() => PlanningCreateResponseSchema.parse(planningDetailFx)).not.toThrow();
   });
 });

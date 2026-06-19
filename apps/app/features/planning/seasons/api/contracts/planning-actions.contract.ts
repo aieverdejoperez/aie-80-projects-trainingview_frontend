@@ -9,14 +9,17 @@
 // real después en el módulo de Planning). Casing snake_case del feature,
 // `.strict()` en request/response.
 //
-// Rutas (prefijo `planning/`, alineadas con list/detail/create):
-//   DELETE planning/:id            → { ok: true }
-//   POST   planning/:id/duplicate  → Planning duplicado (PlanningSchema)
-//   PATCH  planning/:id/status     → Planning con el status actualizado
+// Rutas (prefijo `season/`, alineadas con list/detail/create):
+//   DELETE season/:id            → { ok: true }
+//   POST   season/:id/duplicate  → Planning duplicado (PlanningSchema)
+//   PATCH  season/:id/status     → Planning con el status actualizado
+//
+// REAL (Pedro): exponer en backend como /season/* (no /planning); transport-mock
+// de referencia TV-712 a actualizar.
 //
 // NOTA cambio de estado: el `updatePlanning` de planning-detail.contract.ts ya
 // admite `status` (es un campo opcional del PlanningSchema), por lo que archivar
-// puede hacerse con un PATCH planning/:id completo. Para acciones rápidas desde la
+// puede hacerse con un PATCH season/:id completo. Para acciones rápidas desde la
 // card (sin reenviar todo el árbol) se añade aquí `setPlanningStatus`, un PATCH
 // parcial dedicado.
 //
@@ -28,27 +31,27 @@ import { z } from 'zod';
 
 import { PlanningSchema, PlanningStatusSchema } from './_shared';
 
-// ─── DELETE planning/:id ──────────────────────────────────────────────
+// ─── DELETE season/:id ────────────────────────────────────────────────
 export const DeletePlanningResponseSchema = z.object({ ok: z.literal(true) }).strict();
 export type DeletePlanningResponse = z.infer<typeof DeletePlanningResponseSchema>;
 
 export async function deletePlanning(id: string): Promise<DeletePlanningResponse> {
-  const response = await apiClient.delete(`planning/${id}`).json();
+  const response = await apiClient.delete(`season/${id}`).json();
   return DeletePlanningResponseSchema.parse(response);
 }
 
-// ─── POST planning/:id/duplicate ──────────────────────────────────────
+// ─── POST season/:id/duplicate ────────────────────────────────────────
 // Devuelve el Planning duplicado completo (nuevo id, árbol clonado). El backend
 // genera el id y el nombre ("… (copia)"); el frontend reparsea contra el schema.
 export const DuplicatePlanningResponseSchema = PlanningSchema;
 export type DuplicatePlanningResponse = z.infer<typeof DuplicatePlanningResponseSchema>;
 
 export async function duplicatePlanning(id: string): Promise<DuplicatePlanningResponse> {
-  const response = await apiClient.post(`planning/${id}/duplicate`).json();
+  const response = await apiClient.post(`season/${id}/duplicate`).json();
   return DuplicatePlanningResponseSchema.parse(response);
 }
 
-// ─── PATCH planning/:id/status ────────────────────────────────────────
+// ─── PATCH season/:id/status ──────────────────────────────────────────
 // Cambio rápido de estado desde la card (archivar, activar, marcar completada…)
 // sin reenviar el árbol entero. Body mínimo: solo el nuevo status.
 export const SetPlanningStatusRequestSchema = z.object({ status: PlanningStatusSchema }).strict();
@@ -62,6 +65,6 @@ export async function setPlanningStatus(
   status: SetPlanningStatusRequest['status'],
 ): Promise<SetPlanningStatusResponse> {
   const parsed = SetPlanningStatusRequestSchema.parse({ status });
-  const response = await apiClient.patch(`planning/${id}/status`, { json: parsed }).json();
+  const response = await apiClient.patch(`season/${id}/status`, { json: parsed }).json();
   return SetPlanningStatusResponseSchema.parse(response);
 }

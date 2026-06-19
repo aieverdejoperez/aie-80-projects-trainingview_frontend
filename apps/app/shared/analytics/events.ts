@@ -307,6 +307,14 @@ export const Events = {
     category: 'analytics',
     description: 'A new season plan was created.',
   },
+  'planning.season.create.submit': {
+    category: 'analytics',
+    description: 'Coach confirmed the "New season" minimal create modal.',
+  },
+  'planning.season.create.cancel': {
+    category: 'analytics',
+    description: 'Coach cancelled/closed the "New season" create modal.',
+  },
   'planning.season.open': {
     category: 'analytics',
     description: 'Coach opened a season from the list (board de coach).',
