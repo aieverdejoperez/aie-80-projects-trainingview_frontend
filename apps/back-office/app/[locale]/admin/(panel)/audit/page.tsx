@@ -4,6 +4,7 @@ import {
   type AuditLogView,
   fetchAuditLog,
 } from '@/features/admin/api/contracts/audit-log.contract';
+import { fetchAdminUserList } from '@/features/admin/api/contracts/users.contract';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { logError } from '@/lib/log-error';
 import { Button, Icon } from '@shared/ui';
@@ -26,6 +27,11 @@ export default function AdminAuditPage() {
   const [categoryFilter, setCategoryFilter] = useState('');
   const [eventTypeFilter, setEventTypeFilter] = useState('');
   const [page, setPage] = useState(0);
+  // Mapa actorUserId → identidad legible. El DTO de auditoría solo trae el UUID
+  // del actor; resolvemos el nombre cruzando con la lista de usuarios real
+  // (mismos IDs de IdentityAccess). Best-effort: si falla (p.ej. sin permiso
+  // users.read), se cae al UUID corto sin romper.
+  const [actorMap, setActorMap] = useState<Record<string, { name: string; email: string }>>({});
 
   const loadEntries = useCallback(async () => {
     setLoading(true);
@@ -45,6 +51,22 @@ export default function AdminAuditPage() {
     void loadEntries();
   }, [loadEntries]);
 
+  // Carga la lista de usuarios para resolver el nombre del actor (best-effort).
+  useEffect(() => {
+    let cancelled = false;
+    fetchAdminUserList({ limit: 100, sort: 'created_desc' })
+      .then((res) => {
+        if (cancelled) return;
+        const map: Record<string, { name: string; email: string }> = {};
+        for (const u of res.items) map[u.id] = { name: u.name, email: u.email };
+        setActorMap(map);
+      })
+      .catch((err) => logError('audit-actor-resolve', err));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Opciones de los desplegables, derivadas de los datos cargados (distintos).
   const categories = useMemo(
     () => Array.from(new Set(entries.map((e) => e.category))).sort(),
@@ -61,12 +83,15 @@ export default function AdminAuditPage() {
       if (categoryFilter && e.category !== categoryFilter) return false;
       if (eventTypeFilter && e.eventType !== eventTypeFilter) return false;
       if (!q) return true;
+      const resolved = e.actorUserId ? actorMap[e.actorUserId] : undefined;
       return [
         e.eventType,
         e.category,
         e.message,
         e.actorName ?? '',
         e.actorEmail ?? '',
+        resolved?.name ?? '',
+        resolved?.email ?? '',
         e.actorUserId ?? '',
         e.ipAddress ?? '',
       ]
@@ -74,7 +99,7 @@ export default function AdminAuditPage() {
         .toLowerCase()
         .includes(q);
     });
-  }, [entries, query, categoryFilter, eventTypeFilter]);
+  }, [entries, query, categoryFilter, eventTypeFilter, actorMap]);
 
   // Cualquier cambio de búsqueda/filtro (o recarga) vuelve a la primera página.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset al cambiar filtros/dataset.
@@ -285,7 +310,7 @@ export default function AdminAuditPage() {
                     </code>
                   </Td>
                   <Td>
-                    <ActorCell entry={e} />
+                    <ActorCell entry={e} actorMap={actorMap} />
                   </Td>
                   <Td>
                     <span className="text-[11.5px] text-[color:var(--color-text)]">
@@ -346,14 +371,22 @@ export default function AdminAuditPage() {
   );
 }
 
-/** Actor: nombre/email legible si el DTO lo trae; si no, UUID corto con tooltip;
- *  si no hay actor, "sistema". */
-function ActorCell({ entry }: { entry: AuditLogView }) {
-  const name = entry.actorName ?? entry.actorEmail;
+/** Actor legible. Orden: nombre/email del DTO (si el backend lo manda) →
+ *  resolución por la lista de usuarios (actorMap, mismos IDs) → UUID corto con
+ *  tooltip → "sistema" si no hay actor. */
+function ActorCell({
+  entry,
+  actorMap,
+}: {
+  entry: AuditLogView;
+  actorMap: Record<string, { name: string; email: string }>;
+}) {
+  const resolved = entry.actorUserId ? actorMap[entry.actorUserId] : undefined;
+  const name = entry.actorName ?? resolved?.name ?? entry.actorEmail ?? resolved?.email;
   if (name) {
     return (
       <span
-        title={entry.actorEmail ?? entry.actorUserId ?? undefined}
+        title={entry.actorEmail ?? resolved?.email ?? entry.actorUserId ?? undefined}
         className="text-[11px] text-[color:var(--color-text)]"
       >
         {name}
