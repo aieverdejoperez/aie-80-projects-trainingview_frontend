@@ -856,6 +856,7 @@ export const adminAuthHandlers = [
       emailVerified: true,
       createdAt: u.createdAt,
       updatedAt: u.createdAt,
+      lastLoginAt: u.lastLoginAt ?? null,
       assignments: u.roles.map((code, i) => ({
         id: `${u.id}-role-${i}`,
         roleCode: code,

@@ -19,11 +19,14 @@ import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { logError } from '@/lib/log-error';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C02-users-list — Gestión usuarios contra el endpoint REAL del backend
-// (GET backoffice/users, lean). Detalle: R025_BACKOFFICE_SPEC.md §4.2 + PRD §22.3.2.
-// Columnas KYC y Acciones retiradas (2026-06-22). El drawer se alimenta de la fila real.
+// (GET backoffice/users, lean). El endpoint real no soporta filtros ricos, así que
+// el filtrado (búsqueda + rol + estado) se hace EN CLIENTE sobre la página cargada,
+// para que los filtros correspondan exactamente a los datos mostrados. Las opciones
+// de Rol se derivan de los datos. Columnas/filtros KYC, 2FA, plan, país retirados
+// (el backend lean no los provee — ver enriquecido backend pendiente).
 
 export default function AdminUsersPage() {
   useRequirePermission('users.read');
@@ -35,37 +38,46 @@ export default function AdminUsersPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [drawerUser, setDrawerUser] = useState<AdminUserListItem | null>(null);
 
-  const loadUsers = useCallback(
-    async (cursor: string | null = null) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const data = await fetchAdminUserList({
-          cursor,
-          limit: 50,
-          q: filters.q || undefined,
-          role: (filters.role as never) ?? undefined,
-          status: (filters.status as never) ?? undefined,
-          country: filters.country ?? undefined,
-          kyc: (filters.kyc as never) ?? undefined,
-          twoFA: filters.twoFA ?? undefined,
-          sort: 'created_desc',
-        });
-        setResponse(data);
-      } catch (err) {
-        logError('admin-users', err);
-        setError('No se pudieron cargar los usuarios.');
-      } finally {
-        setLoading(false);
-      }
-    },
-    [filters],
-  );
+  // Carga la página del backend (paginación server por skip/take). El filtrado es
+  // client-side, así que NO depende de `filters` (no refetch al filtrar).
+  const loadUsers = useCallback(async (cursor: string | null = null) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await fetchAdminUserList({ cursor, limit: 50, sort: 'created_desc' });
+      setResponse(data);
+    } catch (err) {
+      logError('admin-users', err);
+      setError('No se pudieron cargar los usuarios.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     void loadUsers(null);
     setSelectedIds(new Set());
   }, [loadUsers]);
+
+  const allItems = useMemo(() => response?.items ?? [], [response]);
+
+  // Roles presentes en los datos cargados → opciones reales del desplegable de Rol.
+  const roleOptions = useMemo(
+    () => Array.from(new Set(allItems.flatMap((u) => u.roles))).sort(),
+    [allItems],
+  );
+
+  // Filtrado en cliente: búsqueda (email/nombre/id/rol) + rol + estado.
+  const filtered = useMemo(() => {
+    const q = filters.q.trim().toLowerCase();
+    return allItems.filter((u) => {
+      if (filters.role && !u.roles.includes(filters.role)) return false;
+      if (filters.status === 'active' && !u.isActive) return false;
+      if (filters.status === 'suspended' && u.isActive) return false;
+      if (!q) return true;
+      return [u.email, u.name, u.id, u.roles.join(' ')].join(' ').toLowerCase().includes(q);
+    });
+  }, [allItems, filters]);
 
   function toggleSelect(id: string) {
     setSelectedIds((prev) => {
@@ -77,20 +89,16 @@ export default function AdminUsersPage() {
   }
 
   function toggleSelectAll() {
-    if (!response) return;
     setSelectedIds((prev) => {
-      const allVisible = response.items.every((i) => prev.has(i.id));
+      const allVisible = filtered.length > 0 && filtered.every((i) => prev.has(i.id));
       if (allVisible) return new Set();
-      return new Set(response.items.map((i) => i.id));
+      return new Set(filtered.map((i) => i.id));
     });
   }
 
   async function handleBulkSuspend() {
     if (selectedIds.size === 0) return;
-    await adminUserBulk({
-      user_ids: Array.from(selectedIds),
-      action: 'suspend',
-    });
+    await adminUserBulk({ user_ids: Array.from(selectedIds), action: 'suspend' });
     await emitAudit({
       action: 'admin.users.bulk_suspend',
       entity: { type: 'user_bulk', id: `${selectedIds.size}_users` },
@@ -117,10 +125,10 @@ export default function AdminUsersPage() {
   }
 
   function handleBulkExport() {
-    if (selectedIds.size === 0 || !response) return;
+    if (selectedIds.size === 0) return;
     const rows = [
       ['id', 'email', 'name', 'roles', 'is_active'],
-      ...response.items
+      ...allItems
         .filter((i) => selectedIds.has(i.id))
         .map((i) => [i.id, i.email, i.name, i.roles.join('|'), String(i.isActive)]),
     ];
@@ -145,7 +153,8 @@ export default function AdminUsersPage() {
         <AdminUserFilterBar
           filters={filters}
           onChange={setFilters}
-          totalCount={response?.totalCount ?? 0}
+          totalCount={filtered.length}
+          roleOptions={roleOptions}
         />
 
         {error && (
@@ -165,7 +174,7 @@ export default function AdminUsersPage() {
         )}
 
         <AdminUsersTable
-          items={response?.items ?? []}
+          items={filtered}
           selectedIds={selectedIds}
           onToggleSelect={toggleSelect}
           onToggleSelectAll={toggleSelectAll}
@@ -173,9 +182,11 @@ export default function AdminUsersPage() {
           loading={loading}
         />
 
-        {response && (
+        {response && (response.nextCursor !== null || allItems.length > 0) && (
           <Pagination
-            response={response}
+            shown={filtered.length}
+            loadedAll={allItems.length}
+            hasNext={response.nextCursor !== null}
             loading={loading}
             onPrev={() => void loadUsers(null)}
             onNext={() => void loadUsers(response.nextCursor)}
@@ -201,22 +212,23 @@ export default function AdminUsersPage() {
 }
 
 interface PaginationProps {
-  response: AdminUserListResponse;
+  shown: number;
+  loadedAll: number;
+  hasNext: boolean;
   loading: boolean;
   onPrev: () => void;
   onNext: () => void;
 }
 
-function Pagination({ response, loading, onPrev, onNext }: PaginationProps) {
-  const showingFrom = response.items.length === 0 ? 0 : 1;
-  const showingTo = response.items.length;
+function Pagination({ shown, loadedAll, hasNext, loading, onPrev, onNext }: PaginationProps) {
   return (
     <div
       className="flex items-center justify-between rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2"
       data-component-id="CMP-R025.C02-Pagination"
     >
       <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
-        Mostrando {showingFrom}–{showingTo} de {response.totalCount.toLocaleString('es-ES')}
+        Mostrando {shown.toLocaleString('es-ES')}
+        {shown !== loadedAll ? ` de ${loadedAll.toLocaleString('es-ES')} cargados` : ''}
       </span>
       <div className="flex gap-1">
         <PaginationButton
@@ -228,7 +240,7 @@ function Pagination({ response, loading, onPrev, onNext }: PaginationProps) {
         />
         <PaginationButton
           onClick={onNext}
-          disabled={loading || response.nextCursor === null}
+          disabled={loading || !hasNext}
           icon="chevron"
           label="Siguiente"
           dataId="CMP-R025.C02-Pagination-Next"

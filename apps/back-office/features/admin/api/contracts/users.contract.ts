@@ -129,6 +129,10 @@ export const BackofficeUserCatalogItemSchema = z
     emailVerified: z.boolean(),
     createdAt: z.string(),
     updatedAt: z.string(),
+    /** Última sesión del usuario (FE-first; backend pendiente de resolverla desde
+     *  sessions/auth o audit `login`). `.nullish()` → el real, que aún no la envía,
+     *  parsea OK; el mock la rellena. */
+    lastLoginAt: z.string().nullish(),
     assignments: z.array(BackofficeUserAssignmentSchema),
   })
   .strict();
@@ -145,6 +149,15 @@ const FE_TO_BACKEND_STATUS: Partial<Record<string, string>> = {
   pending_verification: 'PendingEmailVerification',
 };
 
+/** Rol implícito del producto cuando la cuenta no tiene asignaciones reales. */
+const DEFAULT_ROLE = 'athlete';
+
+/** Roles a mostrar: quita el rol técnico 'default' y, si no queda ninguno, athlete. */
+function defaultRoles(roleCodes: string[]): string[] {
+  const real = roleCodes.filter((r) => r && r !== 'default');
+  return real.length > 0 ? real : [DEFAULT_ROLE];
+}
+
 /** Proyecta la shape lean del backend al view-model rico de la tabla, degradando
  *  los campos que el backend aún no provee (plan/país/KYC/2FA/lastLogin/avatar). */
 function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
@@ -153,7 +166,9 @@ function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
     email: u.email,
     name: u.username,
     avatarUrl: null,
-    roles: u.assignments.map((a) => a.roleCode),
+    // Roles reales del usuario, descartando el rol técnico 'default'. Si no queda
+    // ninguno (cuenta sin asignaciones) → 'athlete' es el rol implícito del producto.
+    roles: defaultRoles(u.assignments.map((a) => a.roleCode)),
     plan: '', // backend no lo provee aún
     country: '', // backend no lo provee aún
     // El backend serializa AccountStatus en minúsculas (Status.ToString().ToLowerInvariant()):
@@ -161,7 +176,7 @@ function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
     isActive: u.accountStatus.toLowerCase() === 'active',
     is2faEnabled: false, // backend no lo provee aún
     kycStatus: 'na', // backend no lo provee aún
-    lastLoginAt: null, // backend no lo provee aún
+    lastLoginAt: u.lastLoginAt ?? null, // FE-first; null hasta que backend la envíe
     createdAt: u.createdAt,
   };
 }

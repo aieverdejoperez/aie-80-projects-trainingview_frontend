@@ -4,33 +4,32 @@ import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useEffect, useState } from 'react';
 
-// CMP-R025.C02-FilterBar — search fuzzy + chips de filtros aplicados.
+// CMP-R025.C02-FilterBar — búsqueda + filtros que CORRESPONDEN a los datos reales.
+// Solo se filtra por lo que el backend provee hoy: rol y estado. KYC/2FA/país se
+// retiraron (el endpoint lean no los devuelve; ver enriquecido backend pendiente).
+// Las opciones de Rol se derivan de los usuarios cargados (no una lista fija).
 
 export interface UserFilters {
   q: string;
   role: string | null;
   status: string | null;
-  country: string | null;
-  kyc: string | null;
-  twoFA: boolean | null;
 }
 
 export const EMPTY_FILTERS: UserFilters = {
   q: '',
   role: null,
   status: null,
-  country: null,
-  kyc: null,
-  twoFA: null,
 };
 
 interface FilterBarProps {
   filters: UserFilters;
   onChange: (filters: UserFilters) => void;
   totalCount: number;
+  /** Roles presentes en los datos cargados (para el desplegable de Rol). */
+  roleOptions: string[];
 }
 
-export function AdminUserFilterBar({ filters, onChange, totalCount }: FilterBarProps) {
+export function AdminUserFilterBar({ filters, onChange, totalCount, roleOptions }: FilterBarProps) {
   const [searchValue, setSearchValue] = useState(filters.q);
 
   // Debounce search 300ms
@@ -43,13 +42,10 @@ export function AdminUserFilterBar({ filters, onChange, totalCount }: FilterBarP
 
   const activeChips: Array<{ key: keyof UserFilters; label: string }> = [];
   if (filters.role) activeChips.push({ key: 'role', label: `Rol: ${filters.role}` });
-  if (filters.status) activeChips.push({ key: 'status', label: `Estado: ${filters.status}` });
-  if (filters.country) activeChips.push({ key: 'country', label: `País: ${filters.country}` });
-  if (filters.kyc) activeChips.push({ key: 'kyc', label: `KYC: ${filters.kyc}` });
-  if (filters.twoFA !== null)
+  if (filters.status)
     activeChips.push({
-      key: 'twoFA',
-      label: filters.twoFA ? '2FA: ON' : '2FA: OFF',
+      key: 'status',
+      label: `Estado: ${filters.status === 'active' ? 'Activo' : 'Suspendido'}`,
     });
 
   return (
@@ -76,15 +72,7 @@ export function AdminUserFilterBar({ filters, onChange, totalCount }: FilterBarP
           label="Rol"
           value={filters.role}
           onChange={(v) => onChange({ ...filters, role: v })}
-          options={[
-            { value: 'athlete', label: 'Atleta' },
-            { value: 'coach', label: 'Coach' },
-            { value: 'health_professional', label: 'Health pro' },
-            { value: 'org_admin', label: 'Org admin' },
-            { value: 'business_owner', label: 'Business owner' },
-            { value: 'distributor', label: 'Distribuidor' },
-            { value: 'advertiser', label: 'Anunciante' },
-          ]}
+          options={roleOptions.map((r) => ({ value: r, label: r }))}
         />
         <FilterSelect
           label="Estado"
@@ -93,26 +81,6 @@ export function AdminUserFilterBar({ filters, onChange, totalCount }: FilterBarP
           options={[
             { value: 'active', label: 'Activo' },
             { value: 'suspended', label: 'Suspendido' },
-          ]}
-        />
-        <FilterSelect
-          label="KYC"
-          value={filters.kyc}
-          onChange={(v) => onChange({ ...filters, kyc: v })}
-          options={[
-            { value: 'verified', label: 'Verificado' },
-            { value: 'pending', label: 'Pendiente' },
-            { value: 'rejected', label: 'Rechazado' },
-            { value: 'na', label: 'N/A' },
-          ]}
-        />
-        <FilterSelect
-          label="2FA"
-          value={filters.twoFA === null ? null : String(filters.twoFA)}
-          onChange={(v) => onChange({ ...filters, twoFA: v === null ? null : v === 'true' })}
-          options={[
-            { value: 'true', label: 'ON' },
-            { value: 'false', label: 'OFF' },
           ]}
         />
 
@@ -127,12 +95,7 @@ export function AdminUserFilterBar({ filters, onChange, totalCount }: FilterBarP
             <button
               key={chip.key}
               type="button"
-              onClick={() =>
-                onChange({
-                  ...filters,
-                  [chip.key]: chip.key === 'twoFA' ? null : null,
-                } as UserFilters)
-              }
+              onClick={() => onChange({ ...filters, [chip.key]: null } as UserFilters)}
               className="flex items-center gap-1 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)]"
               data-component-id={`CMP-R025.C02-FilterChip-${chip.key}`}
             >
