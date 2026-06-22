@@ -123,12 +123,16 @@ export function LoginContainer() {
     ssoCancelledRef.current = false;
     const startedAt = Date.now();
     try {
-      const { redirect_url } = await ssoStartRequest({ provider, intent: 'login' });
+      const { redirectUrl } = await ssoStartRequest({
+        provider,
+        intent: 'login',
+        returnTo: buildSsoCallbackUrl(ROUTES.auth.login.sso()),
+      });
       if (ssoCancelledRef.current) return; // el usuario pulsó Cancelar mientras tanto
       // Interstitial "Conectando con {provider}" visible un mínimo antes de salir.
       const remaining = Math.max(0, MIN_REDIRECT_SPLASH_MS - (Date.now() - startedAt));
       ssoRedirectTimer.current = setTimeout(() => {
-        if (!ssoCancelledRef.current) router.push(redirect_url);
+        if (!ssoCancelledRef.current) window.location.href = redirectUrl;
       }, remaining);
     } catch {
       // El botón NUNCA falla en silencio: si el start no responde (backend caído,
@@ -167,6 +171,14 @@ export function LoginContainer() {
       onSsoClick={handleSsoClick}
     />
   );
+}
+
+function buildSsoCallbackUrl(callbackPath: string): string {
+  if (typeof window === 'undefined') {
+    return callbackPath;
+  }
+
+  return new URL(callbackPath, window.location.origin).toString();
 }
 
 function mapErrorCode(err: unknown): LoginErrorCode {

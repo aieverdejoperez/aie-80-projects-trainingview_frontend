@@ -94,6 +94,23 @@ export function middleware(request: NextRequest) {
   //    Accept-Language > default) solo decide el punto de entrada. Cuando la
   //    URL ya trae prefijo, predomina la URL (rama 2, no se negocia).
   if (!locale) {
+    if (pathname === ROUTES.auth.login.sso() || pathname === ROUTES.auth.signUp.sso()) {
+      const negotiated = negotiateLocale(
+        request.headers.get('accept-language'),
+        request.cookies.get(LOCALE_COOKIE)?.value,
+      );
+      const url = new URL(pathname, request.url);
+      const requestHeaders = new Headers(request.headers);
+      requestHeaders.set('x-tv-locale', negotiated);
+      const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+      res.cookies.set(LOCALE_COOKIE, negotiated, {
+        path: '/',
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 * 365,
+      });
+      return res;
+    }
+
     const negotiated = negotiateLocale(
       request.headers.get('accept-language'),
       request.cookies.get(LOCALE_COOKIE)?.value,

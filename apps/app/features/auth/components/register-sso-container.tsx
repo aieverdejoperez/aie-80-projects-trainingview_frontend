@@ -25,7 +25,6 @@ import { useDict, useLocale } from '@/lib/i18n/provider';
 import { useTypedForm } from '@/shared/forms';
 
 import {
-  type AuthInitialIntent,
   type AuthSsoCallbackResponse,
   type AuthSsoProvider,
   ssoCallbackRequest,
@@ -36,12 +35,10 @@ import {
   type RegisterSsoPhase,
   RegisterSsoView,
 } from './register-sso-view';
+import { getProviderFromSsoState } from './sso-state-utils';
 
 type CallbackError = Extract<AuthSsoCallbackResponse, { status: 'error' }>;
 type CallbackNeedsCompletion = Extract<AuthSsoCallbackResponse, { status: 'needs_completion' }>;
-
-// Todos los registros nacen athlete; el enfoque real lo fija el Paso 2.
-const DEFAULT_INTENT: AuthInitialIntent = 'athlete';
 
 const FormSchema = z.object({
   full_name: z.string().trim().min(2).max(80),
@@ -82,12 +79,13 @@ export function RegisterSsoContainer() {
   const t = useDict(REGISTER_DICTIONARIES);
   const { locale } = useLocale();
   const login = useAuthStore((s) => s.login);
-  const { setAfterRegister, setInitialIntent } = useRegisterStore();
+  const { setAfterRegister } = useRegisterStore();
 
-  const provider = (searchParams.get('provider') as AuthSsoProvider | null) ?? null;
-  const code = searchParams.get('code');
   const state = searchParams.get('state');
-  const initialIntentParam = searchParams.get('initial_intent') as AuthInitialIntent | null;
+  const provider =
+    (searchParams.get('provider') as AuthSsoProvider | null) ?? getProviderFromSsoState(state);
+  const code = searchParams.get('code');
+  const signupToken = searchParams.get('signup_token');
 
   const [phase, setPhase] = useState<RegisterSsoPhase>({ kind: 'verifying' });
   const [submitting, setSubmitting] = useState(false);
@@ -114,6 +112,44 @@ export function RegisterSsoContainer() {
     if (callbackFiredRef.current) return;
     callbackFiredRef.current = true;
 
+    if (signupToken) {
+      if (!provider || !searchParams.get('email')) {
+        setPhase({
+          kind: 'error',
+          reasonText: tInterpolate(t.sso.error_oauth_failed, {
+            provider: providerLabel(provider),
+          }),
+        });
+        return;
+      }
+
+      const email = searchParams.get('email') ?? '';
+      const fullName = searchParams.get('full_name');
+      const avatarUrl = searchParams.get('avatar_url');
+      const emailPrefix = email.split('@')[0] ?? '';
+      const prefillName = fullName || toDisplayName(emailPrefix);
+      const prefillUsername = fullName || emailPrefix;
+      const profile = {
+        provider,
+        email,
+        email_verified: true,
+        full_name: fullName || null,
+        avatar_url: avatarUrl || null,
+      } as const;
+
+      setValue('full_name', prefillName);
+      setValue('username', toUsername(prefillUsername));
+      setPhase({
+        kind: 'completing',
+        data: {
+          status: 'needs_completion',
+          signup_token: signupToken,
+          provider_profile: profile,
+        },
+      });
+      return;
+    }
+
     if (!provider || !code || !state) {
       setPhase({
         kind: 'error',
@@ -130,7 +166,6 @@ export function RegisterSsoContainer() {
       code,
       state,
       intent: 'register',
-      initial_intent: initialIntentParam ?? undefined,
     })
       .then((response) => {
         const elapsed = Date.now() - startTime;
@@ -199,7 +234,7 @@ export function RegisterSsoContainer() {
           }),
         });
       });
-  }, [provider, code, state, initialIntentParam, setValue, login, router, t]);
+  }, [provider, code, state, signupToken, setValue, login, router, t]);
 
   // ─── Apple relay: continuar al Paso 1 social ─────────────────────────
   function handleRelayContinue() {
@@ -217,20 +252,18 @@ export function RegisterSsoContainer() {
     setSubmitError(null);
     try {
       const response = await ssoCompleteRequest({
-        signup_token: phase.data.signup_token,
+        signupToken: phase.data.signup_token,
         username: values.username,
-        full_name: values.full_name,
+        fullName: values.full_name,
         // Enfoque por defecto; el real lo fija el Paso 2 (register-welcome).
-        initial_intent: DEFAULT_INTENT,
-        accepted_terms: true,
-        accepted_privacy: true,
-        marketing_opt_in: false,
+        acceptedTerms: true,
+        acceptedPrivacy: true,
+        marketingOptIn: false,
         locale,
       });
       const accessToken = response.access_token ?? response.accessToken ?? response.token.access;
       const sessionId = response.session_id ?? response.sessionId ?? null;
       login(response.user.email, accessToken, sessionId);
-      setInitialIntent(DEFAULT_INTENT);
       setAfterRegister({
         email: response.user.email,
         user_id: response.user.id,
@@ -239,7 +272,6 @@ export function RegisterSsoContainer() {
           response.accessTokenExpiresAt ??
           response.token.expires_at,
         username: values.username,
-        initial_intent: DEFAULT_INTENT,
       });
       // Paso 2: "¿Cuál es tu enfoque?" → ramifica a onboarding R004/R005/R006.
       router.push(ROUTES.auth.signUp.welcome());

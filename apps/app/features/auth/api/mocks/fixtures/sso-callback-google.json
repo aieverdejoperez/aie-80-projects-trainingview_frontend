@@ -5,6 +5,7 @@
   "signup_token": "sso_signup_mock_google_xY9zKpQrLm2sN8v4",
   "provider_profile": {
     "provider": "google",
+    "external_id": "google-sub-marti-verdejo-001",
     "email": "marti.verdejo@gmail.com",
     "email_verified": true,
     "full_name": "Marti Verdejo",

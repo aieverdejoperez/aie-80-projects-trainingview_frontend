@@ -5,6 +5,7 @@
   "signup_token": "sso_signup_mock_facebook_Qw7nZx3LpV5tR1m8",
   "provider_profile": {
     "provider": "facebook",
+    "external_id": "facebook-sub-marti-verdejo-001",
     "email": "marti.verdejo@facebook.com",
     "email_verified": true,
     "full_name": "Marti Verdejo",

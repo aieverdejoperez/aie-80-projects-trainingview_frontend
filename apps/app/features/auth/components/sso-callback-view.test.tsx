@@ -1,19 +1,16 @@
-// Tests del view puro sso-callback — sin MSW, sin red, sin providers. TV-174.
+// Tests of the pure SsoCallbackView - no MSW, no network, no providers.
 
 import { describe, expect, it, vi } from 'vitest';
 
 import { fireEvent, renderWithProviders, screen } from '@/tests/shared/render';
 
-import {
-  type SsoCallbackTexts,
-  SsoCallbackView,
-  type SsoCallbackViewProps,
-} from './sso-callback-view';
+import { SsoCallbackView } from './sso-callback-view';
+import type { SsoCallbackTexts, SsoCallbackViewProps } from './sso-callback-view-props';
 
 const baseTexts: SsoCallbackTexts = {
-  verifyingTitle: 'Validando tu acceso…',
+  verifyingTitle: 'Validando tu acceso...',
   verifyingSubtitle: 'Volviste de {provider}. Estamos comprobando tu identidad.',
-  verifyingStatus: 'Comprobando con {provider}…',
+  verifyingStatus: 'Comprobando con {provider}...',
   noAccountTitle: 'No tienes cuenta',
   noAccountBody: 'Quieres crearla con {provider}?',
   noAccountEmailLabel: 'Email de {provider}',
@@ -35,24 +32,24 @@ function makeProps(overrides: Partial<SsoCallbackViewProps> = {}): SsoCallbackVi
 }
 
 describe('SsoCallbackView', () => {
-  it('fase verifying muestra titular fijo + estado/subtítulo interpolados + progreso', () => {
+  it('verifying shows title, interpolated status and progress', () => {
     renderWithProviders(<SsoCallbackView {...makeProps()} />);
     expect(screen.getByRole('heading', { name: /Validando tu acceso/i })).toBeInTheDocument();
     expect(
       screen.getByText('Volviste de Google. Estamos comprobando tu identidad.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Comprobando con Google…')).toBeInTheDocument();
+    expect(screen.getByText('Comprobando con Google...')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
 
-  it('fase logged_in_redirect reusa el split-hero de validación', () => {
+  it('logged_in_redirect reuses the verifying split-hero', () => {
     renderWithProviders(
       <SsoCallbackView {...makeProps({ phase: { kind: 'logged_in_redirect' } })} />,
     );
     expect(screen.getByRole('heading', { name: /Validando tu acceso/i })).toBeInTheDocument();
   });
 
-  it('fase no_account muestra perfil + CTA crear + back', () => {
+  it('no_account shows profile, create CTA and back link', () => {
     renderWithProviders(
       <SsoCallbackView
         {...makeProps({
@@ -71,7 +68,7 @@ describe('SsoCallbackView', () => {
     expect(screen.getByRole('link', { name: /Volver al inicio/i })).toBeInTheDocument();
   });
 
-  it('fase error cancelled muestra titular rojo + reasonText + reintentar + back', () => {
+  it('error cancelled shows retry and back link', () => {
     const onRetry = vi.fn();
     renderWithProviders(
       <SsoCallbackView
@@ -96,7 +93,7 @@ describe('SsoCallbackView', () => {
     );
   });
 
-  it('fase error denied usa el titular de permisos', () => {
+  it('error denied uses permission copy', () => {
     renderWithProviders(
       <SsoCallbackView
         {...makeProps({
@@ -108,44 +105,7 @@ describe('SsoCallbackView', () => {
     expect(screen.getByRole('heading', { name: /No diste los permisos/i })).toBeInTheDocument();
   });
 
-  it('fase email_conflict ofrece vincular + entrar con email', () => {
-    const onLink = vi.fn();
-    renderWithProviders(
-      <SsoCallbackView
-        {...makeProps({
-          providerName: 'Google',
-          phase: {
-            kind: 'email_conflict',
-            profile: { provider: 'google', email: 'alex@gmail.com' },
-            linking: false,
-            onLink,
-          },
-        })}
-      />,
-    );
-    expect(screen.getByRole('heading', { name: /Ese email ya tiene cuenta/i })).toBeInTheDocument();
-    expect(screen.getByText(/alex@gmail.com/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Vincular con mi cuenta/i }));
-    expect(onLink).toHaveBeenCalledOnce();
-    expect(
-      screen.getByRole('link', { name: /Mejor entro con email y contraseña/i }),
-    ).toHaveAttribute('href', '/es/auth/login');
-  });
-
-  it('fase linked_success muestra éxito + entrar al panel', () => {
-    renderWithProviders(
-      <SsoCallbackView
-        {...makeProps({ phase: { kind: 'linked_success' }, providerName: 'Google' })}
-      />,
-    );
-    expect(screen.getByRole('heading', { name: /Conexión correcta/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Entrar a mi panel/i })).toHaveAttribute(
-      'href',
-      '/es/home',
-    );
-  });
-
-  it('interpola {provider} en multiples campos no_account', () => {
+  it('interpolates provider in no_account copy', () => {
     renderWithProviders(
       <SsoCallbackView
         {...makeProps({

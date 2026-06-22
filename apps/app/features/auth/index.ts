@@ -71,7 +71,7 @@ export type {
   SsoCallbackPhase,
   SsoCallbackTexts,
   SsoCallbackProviderProfile,
-} from './components/sso-callback-view';
+} from './components/sso-callback-view-props';
 
 export { RegisterContainer } from './components/register-container';
 export { RegisterView } from './components/register-view';

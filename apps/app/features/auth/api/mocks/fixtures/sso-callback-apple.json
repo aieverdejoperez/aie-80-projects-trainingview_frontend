@@ -5,6 +5,7 @@
   "signup_token": "sso_signup_mock_apple_aB3cDfHjKlM6nP1q",
   "provider_profile": {
     "provider": "apple",
+    "external_id": "apple-sub-marti-verdejo-001",
     "email": "marti.private-relay@privaterelay.appleid.com",
     "email_verified": true,
     "full_name": "Marti Verdejo",
