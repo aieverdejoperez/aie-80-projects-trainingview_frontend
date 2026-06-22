@@ -81,4 +81,20 @@ describe('Button', () => {
     renderWithProviders(<Button eventId="auth.login.submit">Acceder</Button>);
     expect(screen.getByRole('button')).toHaveAttribute('data-event-id', 'auth.login.submit');
   });
+
+  // Regresión: `asChild` con Radix Slot exige un único hijo. Antes el Button
+  // emitía wrappers de icono/spinner como hijos extra y reventaba con
+  // "React.Children.only" (rompía p.ej. /admin/dictionaries). Debe renderizar el
+  // hijo polimórfico (un <a>) sin lanzar.
+  it('renders a polymorphic child via asChild without throwing', () => {
+    renderWithProviders(
+      <Button asChild eventId="auth.login.submit" variant="secondary">
+        <a href="/destino">Ir</a>
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'Ir' });
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute('href', '/destino');
+    expect(link).toHaveAttribute('data-event-id', 'auth.login.submit');
+  });
 });

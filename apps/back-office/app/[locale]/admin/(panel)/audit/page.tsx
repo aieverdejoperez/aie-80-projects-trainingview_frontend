@@ -23,6 +23,8 @@ export default function AdminAuditPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [eventTypeFilter, setEventTypeFilter] = useState('');
   const [page, setPage] = useState(0);
 
   const loadEntries = useCallback(async () => {
@@ -43,22 +45,42 @@ export default function AdminAuditPage() {
     void loadEntries();
   }, [loadEntries]);
 
+  // Opciones de los desplegables, derivadas de los datos cargados (distintos).
+  const categories = useMemo(
+    () => Array.from(new Set(entries.map((e) => e.category))).sort(),
+    [entries],
+  );
+  const eventTypes = useMemo(
+    () => Array.from(new Set(entries.map((e) => e.eventType))).sort(),
+    [entries],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return entries;
-    return entries.filter((e) =>
-      [e.eventType, e.category, e.message, e.actorUserId ?? '', e.ipAddress ?? '']
+    return entries.filter((e) => {
+      if (categoryFilter && e.category !== categoryFilter) return false;
+      if (eventTypeFilter && e.eventType !== eventTypeFilter) return false;
+      if (!q) return true;
+      return [
+        e.eventType,
+        e.category,
+        e.message,
+        e.actorName ?? '',
+        e.actorEmail ?? '',
+        e.actorUserId ?? '',
+        e.ipAddress ?? '',
+      ]
         .join(' ')
         .toLowerCase()
-        .includes(q),
-    );
-  }, [entries, query]);
+        .includes(q);
+    });
+  }, [entries, query, categoryFilter, eventTypeFilter]);
 
-  // La búsqueda (o una recarga que encoja la lista) vuelve a la primera página.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset al cambiar búsqueda/dataset.
+  // Cualquier cambio de búsqueda/filtro (o recarga) vuelve a la primera página.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset al cambiar filtros/dataset.
   useEffect(() => {
     setPage(0);
-  }, [query, entries]);
+  }, [query, categoryFilter, eventTypeFilter, entries]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount - 1);
@@ -151,6 +173,36 @@ export default function AdminAuditPage() {
         </button>
       </div>
 
+      <div
+        className="flex flex-wrap items-center gap-2"
+        data-component-id="CMP-R025.C05-AuditFilters"
+      >
+        <FilterSelect
+          label="Categoría"
+          value={categoryFilter}
+          onChange={setCategoryFilter}
+          options={categories}
+        />
+        <FilterSelect
+          label="Evento"
+          value={eventTypeFilter}
+          onChange={setEventTypeFilter}
+          options={eventTypes}
+        />
+        {(categoryFilter || eventTypeFilter) && (
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryFilter('');
+              setEventTypeFilter('');
+            }}
+            className="flex h-8 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+          >
+            Limpiar filtros
+          </button>
+        )}
+      </div>
+
       {error && (
         <div
           role="alert"
@@ -177,7 +229,8 @@ export default function AdminAuditPage() {
         <table className="w-full min-w-[760px] text-[12px]">
           <thead className="bg-[color:var(--color-surface-muted)]">
             <tr>
-              <Th className="w-44">Fecha</Th>
+              <Th className="w-24">Fecha</Th>
+              <Th className="w-20">Hora</Th>
               <Th className="w-28">Categoría</Th>
               <Th className="w-40">Evento</Th>
               <Th className="w-44">Actor</Th>
@@ -189,7 +242,7 @@ export default function AdminAuditPage() {
             {loading && (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
                 >
                   Cargando…
@@ -205,10 +258,16 @@ export default function AdminAuditPage() {
                 >
                   <Td>
                     <span className="font-mono text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
-                      {new Date(e.createdAt).toLocaleString('es-ES', {
+                      {new Date(e.createdAt).toLocaleDateString('es-ES', {
                         year: '2-digit',
                         month: '2-digit',
                         day: '2-digit',
+                      })}
+                    </span>
+                  </Td>
+                  <Td>
+                    <span className="font-mono text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
+                      {new Date(e.createdAt).toLocaleTimeString('es-ES', {
                         hour: '2-digit',
                         minute: '2-digit',
                         second: '2-digit',
@@ -226,16 +285,7 @@ export default function AdminAuditPage() {
                     </code>
                   </Td>
                   <Td>
-                    {e.actorUserId ? (
-                      <span
-                        title={e.actorUserId}
-                        className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]"
-                      >
-                        {shortenId(e.actorUserId)}
-                      </span>
-                    ) : (
-                      <span className="text-[color:var(--color-text-faint)]">sistema</span>
-                    )}
+                    <ActorCell entry={e} />
                   </Td>
                   <Td>
                     <span className="text-[11.5px] text-[color:var(--color-text)]">
@@ -252,7 +302,7 @@ export default function AdminAuditPage() {
             {!loading && filtered.length === 0 && (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
                 >
                   {entries.length === 0
@@ -293,6 +343,65 @@ export default function AdminAuditPage() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Actor: nombre/email legible si el DTO lo trae; si no, UUID corto con tooltip;
+ *  si no hay actor, "sistema". */
+function ActorCell({ entry }: { entry: AuditLogView }) {
+  const name = entry.actorName ?? entry.actorEmail;
+  if (name) {
+    return (
+      <span
+        title={entry.actorEmail ?? entry.actorUserId ?? undefined}
+        className="text-[11px] text-[color:var(--color-text)]"
+      >
+        {name}
+      </span>
+    );
+  }
+  if (entry.actorUserId) {
+    return (
+      <span
+        title={entry.actorUserId}
+        className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]"
+      >
+        {shortenId(entry.actorUserId)}
+      </span>
+    );
+  }
+  return <span className="text-[color:var(--color-text-faint)]">sistema</span>;
+}
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+}) {
+  return (
+    <label className="flex items-center gap-1.5">
+      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+        {label}
+      </span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-8 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[12px] text-[color:var(--color-text)]"
+      >
+        <option value="">Todos</option>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

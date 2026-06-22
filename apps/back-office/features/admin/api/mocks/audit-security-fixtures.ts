@@ -47,12 +47,27 @@ function seedRand(seed: number) {
   };
 }
 
-const ADMIN_ACTOR_IDS = [
-  '00000001-0000-4000-8000-000000000001',
-  '00000001-0000-4000-8000-000000000002',
-  '00000001-0000-4000-8000-000000000003',
-  '00000001-0000-4000-8000-000000000004',
-];
+// Identidad legible de cada actor admin (mock). Espeja lo que el backend deberá
+// enviar en el DTO (actorName/actorEmail) resolviendo el actorUserId.
+const ADMIN_ACTORS: Record<string, { name: string; email: string }> = {
+  '00000001-0000-4000-8000-000000000001': {
+    name: 'super.admin',
+    email: 'super.admin@trainingview.test',
+  },
+  '00000001-0000-4000-8000-000000000002': {
+    name: 'platform.admin',
+    email: 'platform.admin@trainingview.test',
+  },
+  '00000001-0000-4000-8000-000000000003': {
+    name: 'compliance',
+    email: 'compliance@trainingview.test',
+  },
+  '00000001-0000-4000-8000-000000000004': {
+    name: 'pedro.admin',
+    email: 'pedro.admin@trainingview.test',
+  },
+};
+const ADMIN_ACTOR_IDS = Object.keys(ADMIN_ACTORS);
 
 const USER_AGENTS = [
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3) AppleWebKit/537.36 Chrome/121',
@@ -66,11 +81,15 @@ export const MOCK_AUDIT_LOG: AuditLogView[] = (() => {
     const evt = EVENT_CATALOG[Math.floor(rand() * EVENT_CATALOG.length)] ?? EVENT_CATALOG[0]!;
     // Eventos sin actor identificado (login fallido / sistema) → actorUserId null.
     const hasActor = evt.eventType !== 'login_failed' || rand() > 0.5;
+    const actorId = hasActor
+      ? (ADMIN_ACTOR_IDS[Math.floor(rand() * ADMIN_ACTOR_IDS.length)] ?? null)
+      : null;
+    const actor = actorId ? ADMIN_ACTORS[actorId] : null;
     return {
       auditId: uuid('00000006', i + 1),
-      actorUserId: hasActor
-        ? (ADMIN_ACTOR_IDS[Math.floor(rand() * ADMIN_ACTOR_IDS.length)] ?? null)
-        : null,
+      actorUserId: actorId,
+      actorName: actor?.name ?? null,
+      actorEmail: actor?.email ?? null,
       eventType: evt.eventType,
       category: evt.category,
       message: evt.message,

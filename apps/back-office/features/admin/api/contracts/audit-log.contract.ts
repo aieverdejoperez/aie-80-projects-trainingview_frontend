@@ -14,6 +14,13 @@
 //   FLIP A REAL: añadir `audits` al CSV `NEXT_PUBLIC_REAL_BACKOFFICE_MODULES`.
 //     `isRealApiPath` casa por el segmento `backoffice/audits` → el path del
 //     contrato es exactamente ese (sin sufijos que rompan el match).
+//
+//   ── actorName / actorEmail (FE-first, 2026-06-22) ──────────────────────────
+//   El DTO real solo trae `actorUserId` (UUID) → el visor mostraba el UUID crudo.
+//   Para mostrar una IDENTIDAD legible añadimos `actorName`/`actorEmail` como
+//   `.nullish()` (opcionales): el backend real, que aún NO los envía, parsea OK
+//   (quedan undefined) y el mock los rellena. PENDIENTE backend: incluir el
+//   nombre/email del actor en el DTO de auditoría (resolución del user_id).
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
@@ -22,6 +29,9 @@ export const AuditLogViewSchema = z
   .object({
     auditId: z.string().uuid(),
     actorUserId: z.string().uuid().nullable(),
+    /** Identidad legible del actor (FE-first; backend pendiente). */
+    actorName: z.string().nullish(),
+    actorEmail: z.string().nullish(),
     eventType: z.string(),
     category: z.string(),
     message: z.string(),

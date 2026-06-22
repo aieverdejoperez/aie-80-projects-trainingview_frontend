@@ -166,13 +166,23 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       onClick={handleClick}
       {...rest}
     >
-      {loading ? (
-        <Spinner size={spinnerSize} aria-label="Cargando" />
+      {asChild ? (
+        // Con `asChild` el contenido lo provee el elemento hijo (p.ej. <Link/>):
+        // Radix `Slot` exige UN ÚNICO hijo (React.Children.count === 1), así que NO
+        // se pueden emitir los wrappers de icono/spinner aquí — petaría con
+        // "React.Children.only". El hijo gestiona su propio icono+label.
+        children
       ) : (
-        iconLeft && <span className="inline-flex shrink-0">{iconLeft}</span>
+        <>
+          {loading ? (
+            <Spinner size={spinnerSize} aria-label="Cargando" />
+          ) : (
+            iconLeft && <span className="inline-flex shrink-0">{iconLeft}</span>
+          )}
+          {children}
+          {!loading && iconRight && <span className="inline-flex shrink-0">{iconRight}</span>}
+        </>
       )}
-      {children}
-      {!loading && iconRight && <span className="inline-flex shrink-0">{iconRight}</span>}
     </Comp>
   );
 });
