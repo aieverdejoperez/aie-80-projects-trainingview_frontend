@@ -110,6 +110,9 @@ export function RegisterVerifyContainer() {
 
   function resend() {
     if (!email || cooldownSeconds > 0) return;
+    // Al reenviar el código se limpia el error del intento anterior (TV-754): el
+    // mensaje de error quedaba colgado mientras se espera el nuevo código.
+    setErrorMessage(undefined);
     setSuccessMessage(undefined);
     setResendError(undefined);
     resendMutation.mutate({ email });
