@@ -4,12 +4,22 @@
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
 // apps/app/features/account/api/contracts/profile.contract.ts).
 //
-// ── Verdad FE↔BE ────────────────────────────────────────────────────────────
-//   FE-FIRST · El BackofficeApi real NO expone `GET backoffice/users` (gestión de
-//     usuarios fin). Lo más cercano es `POST/PUT backoffice/administrators`
-//     (CreateAdministrator/UpdateAdministrator), shape distinto y solo para admins.
-//     Este contrato (lista + drawer + mutations RGPD) es del diseño R025.C02 y va
-//     contra el mock (MOCK_USERS_DATASET). → strict-match al mock.
+// ── Verdad FE↔BE (actualizado 2026-06-22) ────────────────────────────────────
+//   LISTA (`GET backoffice/users`) · YA es REAL en BackofficeApi
+//     (IdentityAccessCatalogEndpoints.cs → acción `ListUsers`). Pero su shape es
+//     LEAN respecto a este contrato de diseño (R025.C02): devuelve un ARRAY de
+//     `UserCatalogView` { userId, email, username, accountStatus, emailVerified,
+//     createdAt, updatedAt, assignments[] } paginado por `skip`/`take` y filtrable
+//     por `status` (AccountStatus) y `roleCode`. NO trae plan, país, KYC, 2FA,
+//     último login ni avatar, ni paginación con totalCount, ni los filtros
+//     q/plan/country/kyc/twoFA/sort. Por eso `fetchAdminUserList` parsea la shape
+//     REAL (BackofficeUserCatalog*) y la MAPEA al view-model rico de la tabla,
+//     degradando los campos que el backend aún no provee (ver tickets de enriquecido).
+//   DETALLE + MUTATIONS · siguen FE-FIRST/mock: el backend NO expone aún
+//     `GET backoffice/users/{id}` ni suspend/reactivate/anonymize/bulk/export-rgpd/
+//     force-*. El matcher de módulos reales (shared/auth/real-backoffice-modules)
+//     marca `users` como real SOLO en la raíz de colección (la lista); el resto se
+//     mantiene mockeado por MSW hasta que backend las implemente.
 //   GAP-PREFIX: ya `backoffice/*` (canónico §8). No usa `/admin/*`.
 //   CASING: respuestas de mutation con snake_case (job_id, estimated_minutes,
 //     user_ids) son transport estable consumido por app/admin/users/page.tsx; se
@@ -95,25 +105,96 @@ export const AdminUserListResponseSchema = z
   .strict();
 export type AdminUserListResponse = z.infer<typeof AdminUserListResponseSchema>;
 
+// ─── Shape REAL del backend (UserCatalogView[]) ──────────────────
+// Espejo 1:1 de IdentityAccess/Application/Users/ListUsers/UserCatalogView.cs.
+// Lo que devuelve hoy `GET backoffice/users`. Se valida en el borde y se mapea al
+// view-model rico de la tabla.
+
+export const BackofficeUserAssignmentSchema = z
+  .object({
+    id: z.string(),
+    roleCode: z.string(),
+    isVerified: z.boolean(),
+    isActive: z.boolean(),
+  })
+  .strict();
+
+export const BackofficeUserCatalogItemSchema = z
+  .object({
+    userId: z.string().uuid(),
+    email: z.string().email(),
+    username: z.string(),
+    /** Nombre del enum AccountStatus del backend: Active | PendingEmailVerification | PendingDeletion. */
+    accountStatus: z.string(),
+    emailVerified: z.boolean(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    assignments: z.array(BackofficeUserAssignmentSchema),
+  })
+  .strict();
+export type BackofficeUserCatalogItem = z.infer<typeof BackofficeUserCatalogItemSchema>;
+
+/** La respuesta real es un array directo (sin metadatos de paginación). */
+export const BackofficeUserCatalogResponseSchema = z.array(BackofficeUserCatalogItemSchema);
+
+// Mapeo estado FE → AccountStatus del backend (IdentityAccessModel.cs). El backend
+// no tiene 'suspended'/'banned' → esos filtros no se pueden representar server-side
+// y se omiten (no constriñen la query) hasta que backend amplíe los estados.
+const FE_TO_BACKEND_STATUS: Partial<Record<string, string>> = {
+  active: 'Active',
+  pending_verification: 'PendingEmailVerification',
+};
+
+/** Proyecta la shape lean del backend al view-model rico de la tabla, degradando
+ *  los campos que el backend aún no provee (plan/país/KYC/2FA/lastLogin/avatar). */
+function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
+  return {
+    id: u.userId,
+    email: u.email,
+    name: u.username,
+    avatarUrl: null,
+    roles: u.assignments.map((a) => a.roleCode),
+    plan: '', // backend no lo provee aún
+    country: '', // backend no lo provee aún
+    isActive: u.accountStatus === 'Active',
+    is2faEnabled: false, // backend no lo provee aún
+    kycStatus: 'na', // backend no lo provee aún
+    lastLoginAt: null, // backend no lo provee aún
+    createdAt: u.createdAt,
+  };
+}
+
 export async function fetchAdminUserList(
   params: AdminUserListRequest,
 ): Promise<AdminUserListResponse> {
   const parsed = AdminUserListRequestSchema.parse(params);
+
+  // El backend pagina por skip/take (no cursor). Codificamos el cursor como el
+  // `skip` siguiente (string numérico) para mantener el contrato del componente.
+  const skip = parsed.cursor ? Math.max(0, Number.parseInt(parsed.cursor, 10) || 0) : 0;
+  const take = parsed.limit;
+
   const search = new URLSearchParams();
-  if (parsed.cursor) search.set('cursor', parsed.cursor);
-  search.set('limit', String(parsed.limit));
-  if (parsed.q) search.set('q', parsed.q);
-  if (parsed.role) search.set('role', parsed.role);
-  if (parsed.status) search.set('status', parsed.status);
-  if (parsed.plan) search.set('plan', parsed.plan);
-  if (parsed.country) search.set('country', parsed.country);
-  if (parsed.kyc) search.set('kyc', parsed.kyc);
-  if (parsed.twoFA !== undefined) search.set('twoFA', String(parsed.twoFA));
-  search.set('sort', parsed.sort);
+  search.set('skip', String(skip));
+  search.set('take', String(take));
+  const backendStatus = parsed.status ? FE_TO_BACKEND_STATUS[parsed.status] : undefined;
+  if (backendStatus) search.set('status', backendStatus);
+  if (parsed.role) search.set('roleCode', parsed.role);
+  // NOTA: q/plan/country/kyc/twoFA/sort no los soporta el endpoint real todavía;
+  // se ignoran server-side (degradación documentada; ver ticket de enriquecido BE).
+
   const response = await apiClient
     .get(`backoffice/users?${search.toString()}`, { throwHttpErrors: false })
     .json();
-  return AdminUserListResponseSchema.parse(response);
+  const rows = BackofficeUserCatalogResponseSchema.parse(response);
+
+  return {
+    items: rows.map(mapCatalogToListItem),
+    // Hay más página si la actual vino llena; el backend no devuelve total.
+    nextCursor: rows.length === take ? String(skip + take) : null,
+    // El backend no devuelve total → aproximamos al límite inferior conocido.
+    totalCount: skip + rows.length,
+  };
 }
 
 // ─── Detalle (drawer) ────────────────────────────────────────────

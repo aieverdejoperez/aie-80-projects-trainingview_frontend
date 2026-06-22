@@ -823,59 +823,44 @@ export const adminAuthHandlers = [
     return HttpResponse.json(buildDashboardFixture(range));
   }),
 
-  // ─── API-GET-admin-users (R025.C02 EJ-06 · cursor pagination + filtros) ──
+  // ─── API-GET-admin-users · ESPEJO del endpoint REAL lean (UserCatalogView[]) ──
+  // El BackofficeApi real (ListUsers) devuelve un ARRAY de UserCatalogView paginado
+  // por skip/take y filtrado por status (AccountStatus) y roleCode. Este handler
+  // refleja esa MISMA shape para que `fetchAdminUserList` tenga un único camino de
+  // parseo en mock y en real. El dataset rico (MOCK_USERS_DATASET) se proyecta a la
+  // shape lean; los campos extra (plan/país/KYC/2FA/lastLogin) no viajan, igual que
+  // en el backend real (pendientes del ticket de enriquecido BE).
   http.get(`${API}/backoffice/users`, ({ request }) => {
     const url = new URL(request.url);
-    const cursor = url.searchParams.get('cursor');
-    const limit = Math.min(100, Number(url.searchParams.get('limit') ?? 50));
-    const q = url.searchParams.get('q')?.toLowerCase() ?? '';
-    const role = url.searchParams.get('role');
-    const status = url.searchParams.get('status');
-    const country = url.searchParams.get('country');
-    const kyc = url.searchParams.get('kyc');
-    const twoFA = url.searchParams.get('twoFA');
-    const sort = url.searchParams.get('sort') ?? 'created_desc';
+    const skip = Math.max(0, Number(url.searchParams.get('skip') ?? 0));
+    const take = Math.min(100, Number(url.searchParams.get('take') ?? 50));
+    const status = url.searchParams.get('status'); // AccountStatus del backend
+    const roleCode = url.searchParams.get('roleCode');
 
     const filtered = MOCK_USERS_DATASET.filter((u) => {
-      if (
-        q &&
-        !u.email.toLowerCase().includes(q) &&
-        !u.name.toLowerCase().includes(q) &&
-        !u.id.includes(q)
-      )
-        return false;
-      if (role && !u.roles.includes(role)) return false;
-      if (status === 'active' && !u.isActive) return false;
-      if (status === 'suspended' && u.isActive) return false;
-      if (country && u.country !== country) return false;
-      if (kyc && u.kycStatus !== kyc) return false;
-      if (twoFA === 'true' && !u.is2faEnabled) return false;
-      if (twoFA === 'false' && u.is2faEnabled) return false;
+      if (status === 'Active' && !u.isActive) return false;
+      if (status === 'PendingEmailVerification' && u.isActive) return false;
+      if (roleCode && !u.roles.includes(roleCode)) return false;
       return true;
     });
 
-    filtered.sort((a, b) => {
-      switch (sort) {
-        case 'created_asc':
-          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-        case 'last_login_desc':
-          return new Date(b.lastLoginAt ?? 0).getTime() - new Date(a.lastLoginAt ?? 0).getTime();
-        case 'email_asc':
-          return a.email.localeCompare(b.email);
-        default:
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      }
-    });
+    const rows = filtered.slice(skip, skip + take).map((u) => ({
+      userId: u.id,
+      email: u.email,
+      username: u.name,
+      accountStatus: u.isActive ? 'Active' : 'PendingDeletion',
+      emailVerified: true,
+      createdAt: u.createdAt,
+      updatedAt: u.createdAt,
+      assignments: u.roles.map((code, i) => ({
+        id: `${u.id}-role-${i}`,
+        roleCode: code,
+        isVerified: true,
+        isActive: true,
+      })),
+    }));
 
-    const startIdx = cursor ? Number.parseInt(cursor, 10) : 0;
-    const items = filtered.slice(startIdx, startIdx + limit);
-    const nextCursor = startIdx + limit < filtered.length ? String(startIdx + limit) : null;
-
-    return HttpResponse.json({
-      items,
-      nextCursor,
-      totalCount: filtered.length,
-    });
+    return HttpResponse.json(rows);
   }),
 
   // ─── API-GET-admin-users-:id (drawer detail) ──────────────────
