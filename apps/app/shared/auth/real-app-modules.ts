@@ -46,6 +46,9 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'auth/verify-email',
     'auth/resend-verification',
     'auth/sessions',
+    'auth/sso/start',
+    'auth/sso/callback',
+    'auth/sso/complete',
   ],
   // UserProfile/Onboarding — OnboardingEndpoints.cs (grupo /onboarding).
   // skip-step e integrations/oauth-start NO existen real → quedan mock.

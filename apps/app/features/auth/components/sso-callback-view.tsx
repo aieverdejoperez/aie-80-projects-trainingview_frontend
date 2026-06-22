@@ -1,71 +1,18 @@
 'use client';
 
-import { ROUTES } from '@/lib/routes/gen';
-// MIGRADO A BRANDING V2 — 2026-06-02. Rehecho como split-hero fiel a Figma
-// (sección OAuth 9388:2) — 2026-06-10.
-//
-// SsoCallbackView — visual puro del callback SSO en /login/sso.
-//
-// Estados (todos split-hero, sin AuthSplitShell):
-//   - verifying / logged_in_redirect → Figma 9397:82 (lima, barra de progreso).
-//   - no_account                     → ofrecer registro (lima).
-//   - email_conflict                 → Figma 9397:119 (vincular, lima).
-//   - linked_success                 → Figma 9397:249 (éxito, lima, check).
-//   - error (cancelled/denied/...)   → Figma 9397:164 / 9397:209 (rojo, alert).
-//
-// NO importa `api/` (regla B8). Todo el estado y los handlers llegan por props
-// desde el container. La copy de marca (pill, titular, callouts, botones) va
-// hardcodeada en español como en login-view (exemplar branding v2); los textos
-// dinámicos/traducibles (título, subtítulo, motivo de error) llegan por `texts`.
-
 import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
-import { AlertTriangle, ArrowRight, Check, Link2, Loader2, Zap } from 'lucide-react';
+import { ROUTES } from '@/lib/routes/gen';
+import { AlertTriangle, ArrowRight, Check, Loader2, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { AccentLine, BrandLockup, Pill, Text } from '@/shared/ui';
+import { AccentLine, BrandLockup, Button, Pill, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 import { buttonPrimaryClassName, buttonSecondaryClassName } from './auth-styles';
 import { ProviderGlyph } from './provider-glyph';
-
-export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
-
-export interface SsoCallbackProviderProfile {
-  provider: SsoProvider;
-  email: string;
-}
-
-export type SsoErrorVariant = 'cancelled' | 'denied' | 'generic';
-
-export type SsoCallbackPhase =
-  | { kind: 'verifying' }
-  | { kind: 'logged_in_redirect' }
-  | { kind: 'no_account'; profile: SsoCallbackProviderProfile; registerHref: string }
-  | {
-      kind: 'email_conflict';
-      profile: SsoCallbackProviderProfile;
-      linking: boolean;
-      onLink: () => void;
-    }
-  | { kind: 'linked_success' }
-  | { kind: 'error'; variant: SsoErrorVariant; reasonText: string; onRetry?: () => void };
-
-export interface SsoCallbackTexts {
-  verifyingTitle: string;
-  verifyingSubtitle: string;
-  verifyingStatus: string;
-  noAccountTitle: string;
-  noAccountBody: string;
-  noAccountEmailLabel: string;
-  noAccountCreateCta: string;
-  noAccountBack: string;
-  errorTitle: string;
-  backToLogin: string;
-  footerSecurity: string;
-  footerLinks: string;
-}
+import type { SsoCallbackViewProps, SsoErrorVariant } from './sso-callback-view-props';
 
 const displayHeroClassName =
   'font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[var(--text-display-hero-line-height-mobile)] tracking-[var(--text-display-hero-letter-spacing-mobile)] text-[var(--color-text-strong)] lg:text-[length:var(--text-display-hero-size)] lg:leading-[var(--text-display-hero-line-height)] lg:tracking-[var(--text-display-hero-letter-spacing)]';
@@ -99,7 +46,6 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
         title={texts.verifyingTitle}
         subtitle={interpolateProvider(texts.verifyingSubtitle, providerName)}
       >
-        {/* Estado con spinner + barra de progreso + callout tranquilizador */}
         <div className="flex items-center gap-[var(--space-checkbox-row)]">
           <Loader2
             className="h-[var(--size-icon-md)] w-[var(--size-icon-md)] animate-spin text-[var(--color-text-muted)]"
@@ -167,90 +113,6 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
     );
   }
 
-  if (phase.kind === 'email_conflict') {
-    const { profile, linking, onLink } = phase;
-    return (
-      <SsoStateScreen
-        pageId="PAGE-R002.C010-sso-conflict"
-        footerSecurity={texts.footerSecurity}
-        footerLinks={texts.footerLinks}
-        cardComponentId="CMP-R002.C010-AUTH-SsoConflictCard"
-        tone="lime"
-        eyebrow="Email en uso"
-        headlineLines={['Ya', 'tienes', 'cuenta.']}
-        title="Ese email ya tiene cuenta"
-        subtitle={`${profile.email} ya está registrado con email y contraseña. Vincula ${providerName} a esa cuenta o entra como siempre.`}
-      >
-        <Callout tone="lime" icon={<Link2 />}>
-          <CalloutText
-            title={`Vincularemos ${providerName} a tu cuenta`}
-            body="Mantienes tu historial y tus datos"
-          />
-        </Callout>
-        <button
-          type="button"
-          onClick={onLink}
-          disabled={linking}
-          className={cn(primaryLinkClassName, 'disabled:cursor-not-allowed disabled:opacity-70')}
-          data-component-id="CMP-R002.C010-AUTH-LinkAccountCTA"
-        >
-          {linking ? (
-            <Loader2
-              className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)] animate-spin"
-              aria-hidden="true"
-            />
-          ) : null}
-          Vincular con mi cuenta
-          {!linking && (
-            <ArrowRight
-              className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"
-              aria-hidden="true"
-            />
-          )}
-        </button>
-        <Link href={ROUTES.auth.login()} className={secondaryLinkClassName}>
-          Mejor entro con email y contraseña
-        </Link>
-      </SsoStateScreen>
-    );
-  }
-
-  if (phase.kind === 'linked_success') {
-    return (
-      <SsoStateScreen
-        pageId="PAGE-R002.C010-sso-linked"
-        footerSecurity={texts.footerSecurity}
-        footerLinks={texts.footerLinks}
-        cardComponentId="CMP-R002.C010-AUTH-SsoLinkedCard"
-        tone="lime"
-        eyebrow="Conectado"
-        headlineLines={['Ya', 'estás', 'dentro.']}
-        badge="check"
-        title="¡Conexión correcta!"
-        subtitle={`Tu cuenta de ${providerName} quedó vinculada. La próxima vez entrarás con un solo toque.`}
-      >
-        <Callout tone="lime" icon={<Check strokeWidth={3} />}>
-          <CalloutText
-            title="Cuenta vinculada y verificada"
-            body="Puedes revocar el acceso desde Ajustes"
-          />
-        </Callout>
-        <Link
-          href={ROUTES.app.home()}
-          className={primaryLinkClassName}
-          data-component-id="CMP-R002.C010-AUTH-EnterPanelCTA"
-        >
-          Entrar a mi panel
-          <ArrowRight
-            className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"
-            aria-hidden="true"
-          />
-        </Link>
-      </SsoStateScreen>
-    );
-  }
-
-  // phase.kind === 'error' — variantes rojas (cancelado / denegado / genérico).
   const { variant, reasonText, onRetry } = phase;
   const errorCopy = ERROR_COPY[variant];
   return (
@@ -273,18 +135,22 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
         />
       </Callout>
       {onRetry ? (
-        <button
+        <Button
+          eventId="auth.sso.start"
           type="button"
           onClick={onRetry}
-          className={primaryLinkClassName}
+          variant="primary"
+          fullWidth
+          iconRight={
+            <ArrowRight
+              className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"
+              aria-hidden="true"
+            />
+          }
           data-component-id="CMP-R002.C010-AUTH-SsoRetryButton"
         >
           {interpolateProvider(errorCopy.retryCta, providerName)}
-          <ArrowRight
-            className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"
-            aria-hidden="true"
-          />
-        </button>
+        </Button>
       ) : null}
       <Link
         href={ROUTES.auth.login()}
@@ -295,12 +161,6 @@ export function SsoCallbackView({ phase, providerName, texts }: SsoCallbackViewP
       </Link>
     </SsoStateScreen>
   );
-}
-
-export interface SsoCallbackViewProps {
-  phase: SsoCallbackPhase;
-  providerName: string;
-  texts: SsoCallbackTexts;
 }
 
 const ERROR_COPY: Record<
@@ -340,8 +200,6 @@ const ERROR_COPY: Record<
   },
 };
 
-// ─── Layout split-hero compartido ────────────────────────────────────────
-
 interface SsoStateScreenProps {
   pageId: string;
   cardComponentId: string;
@@ -376,7 +234,6 @@ function SsoStateScreen({
       data-page-id={pageId}
       className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
-      {/* HERO — panel izq de marca (fondo inset, sin foto, como los frames OAuth) */}
       <aside
         className="relative z-10 flex flex-col gap-[var(--space-hero-stack)] overflow-hidden bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--color-surface-inset)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
@@ -427,7 +284,6 @@ function SsoStateScreen({
         </div>
       </aside>
 
-      {/* CONTENIDO — panel der */}
       <section
         className="relative z-10 flex flex-1 flex-col bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:bg-[var(--color-surface)] lg:h-screen lg:overflow-y-auto lg:px-[var(--space-hero-right)] lg:py-[var(--space-hero-y)]"
         data-component-id={cardComponentId}

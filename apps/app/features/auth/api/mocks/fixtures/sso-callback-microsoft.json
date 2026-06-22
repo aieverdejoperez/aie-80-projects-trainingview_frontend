@@ -5,6 +5,7 @@
   "signup_token": "sso_signup_mock_microsoft_eF5gHjKlMn7pQrTw",
   "provider_profile": {
     "provider": "microsoft",
+    "external_id": "microsoft-sub-marti-verdejo-001",
     "email": "marti.verdejo@outlook.com",
     "email_verified": true,
     "full_name": "Marti Verdejo",

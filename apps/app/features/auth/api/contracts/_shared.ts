@@ -10,17 +10,24 @@ import type { NormalizedApiError } from '@/lib/api/api-error';
 // User roles canónicos TV
 // ═══════════════════════════════════════════════════════════════════════════
 export const UserRoleSchema = z.enum([
+  // Backend actual en auth devuelve `athlete`; mantenemos compatibilidad con
+  // la nomenclatura legacy en castellano para mocks y respuestas antiguas.
+  'athlete',
   'atleta',
   'coach',
   'health_professional',
   'org_admin',
   'business_owner',
+  'platform_admin',
+  // Alias legacy/compatibilidad de antiguos payloads y mocks.
+  'health',
+  'org',
+  'business',
   'event_manager',
   'marketing_manager',
   'hr_recruiter',
   'distributor',
   'advertiser',
-  'platform_admin',
 ]);
 export type UserRole = z.infer<typeof UserRoleSchema>;
 
@@ -35,8 +42,10 @@ const AuthCurrentUserResponseRawSchema = z
     email: z.string().email(),
     role: UserRoleSchema.optional(),
     avatar_url: z.string().url().nullable().optional(),
+    avatarUrl: z.string().url().nullable().optional(),
     // Legacy compatibility while the backend/mocks converge on username.
     display_name: z.string().optional(),
+    displayName: z.string().optional(),
   })
   .passthrough();
 
@@ -52,8 +61,8 @@ export const AuthCurrentUserResponseSchema = AuthCurrentUserResponseRawSchema.tr
       username: response.username,
       email: response.email,
       role: response.role,
-      avatar_url: response.avatar_url ?? null,
-      display_name: response.display_name,
+      avatar_url: response.avatar_url ?? response.avatarUrl ?? null,
+      display_name: response.display_name ?? response.displayName,
     };
   },
 );
@@ -62,11 +71,20 @@ export type AuthCurrentUser = z.infer<typeof AuthCurrentUserResponseSchema>;
 // ═══════════════════════════════════════════════════════════════════════════
 // Token + session envelope — usado por login + sso + verify-email + 2FA.
 // ═══════════════════════════════════════════════════════════════════════════
-export const AuthTokenSchema = z.object({
-  access: z.string(),
-  refresh: z.string(),
-  expires_at: z.string().datetime(),
-});
+const AuthTokenResponseSchema = z
+  .object({
+    access: z.string(),
+    refresh: z.string(),
+    expires_at: z.string().datetime({ offset: true }).optional(),
+    expiresAt: z.string().datetime({ offset: true }).optional(),
+  })
+  .passthrough();
+
+export const AuthTokenSchema = AuthTokenResponseSchema.transform((token) => ({
+  access: token.access,
+  refresh: token.refresh,
+  expires_at: token.expires_at ?? token.expiresAt ?? '',
+}));
 export type AuthToken = z.infer<typeof AuthTokenSchema>;
 
 // ─── Sesión: el contrato canónico del backend (AuthSessionResponse) ─────────

@@ -99,6 +99,5 @@ Mira `features/auth/components/login-{view,container}.tsx` como template canóni
 | `POST /auth/2fa/recovery` | `two-fa.contract.ts` | ⏳ transport-mock |
 | `POST /auth/validate-promo` | `validate-promo.contract.ts` | ⏳ transport-mock |
 | `POST /auth/sso/start` | `sso.contract.ts` | ⏳ transport-mock |
-| `POST /auth/sso/callback` | `sso.contract.ts` — status: `logged_in` / `needs_completion` / `no_account` / `email_conflict` · reasons: `oauth_failed`, `state_mismatch`, `token_expired`, `provider_unavailable`, `access_cancelled`, `permissions_denied` | ⏳ transport-mock |
+| `POST /auth/sso/callback` | `sso.contract.ts` — status: `logged_in` / `needs_completion` / `no_account` / `error` · reasons: `oauth_failed`, `state_mismatch`, `token_expired`, `provider_unavailable`, `access_cancelled`, `permissions_denied` | ⏳ transport-mock |
 | `POST /auth/sso/complete` | `sso.contract.ts` | ⏳ transport-mock |
-| `POST /auth/sso/link` | `sso.contract.ts` — **NUEVO 2026-06-10** (vincular provider a cuenta existente con `link_token`; devuelve sesión) | 🆕 sin stub backend — pendiente rama `TV-NNN_MOCK_FRONTEND` |

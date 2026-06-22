@@ -9,8 +9,7 @@ import { ROUTES } from '@/lib/routes/gen';
 // TV-176 (split inicial) + branding v2 (2026-06-01).
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
@@ -36,7 +35,6 @@ import { SsoRedirectView } from './sso-redirect-view';
 
 export function RegisterContainer() {
   const router = useLocalizedRouter();
-  const searchParams = useSearchParams();
   const t = useDict(REGISTER_DICTIONARIES);
   const { locale } = useLocale();
   const { setAfterRegister } = useRegisterStore();
@@ -50,14 +48,6 @@ export function RegisterContainer() {
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
   const [emailStatus, setEmailStatus] = useState<RegisterEmailStatusState>(null);
   const emailCheckSeq = useRef(0);
-  const ssoIntent = useRef<AuthInitialIntent>('athlete');
-
-  useEffect(() => {
-    const queryIntent = searchParams.get('intent');
-    if (queryIntent === 'athlete' || queryIntent === 'pro' || queryIntent === 'business') {
-      ssoIntent.current = queryIntent;
-    }
-  }, [searchParams]);
 
   const registerMutation = useRegisterMutation({
     onSuccess: (response, vars) => {
@@ -164,13 +154,13 @@ export function RegisterContainer() {
     setSsoLoading(provider);
     ssoCancelledRef.current = false;
     try {
-      const { redirect_url } = await ssoStartRequest({
+      const { redirectUrl } = await ssoStartRequest({
         provider,
         intent: 'register',
-        initial_intent: ssoIntent.current,
+        returnTo: buildSsoCallbackUrl(ROUTES.auth.signUp.sso()),
       });
       if (ssoCancelledRef.current) return; // el usuario pulsó Cancelar mientras tanto
-      window.location.href = redirect_url;
+      window.location.href = redirectUrl;
     } catch (error) {
       const apiError = await normalizeApiError(error);
       setErrorKind('generic');
@@ -206,4 +196,12 @@ export function RegisterContainer() {
       onSubmit={formApi.submit}
     />
   );
+}
+
+function buildSsoCallbackUrl(callbackPath: string): string {
+  if (typeof window === 'undefined') {
+    return callbackPath;
+  }
+
+  return new URL(callbackPath, window.location.origin).toString();
 }
