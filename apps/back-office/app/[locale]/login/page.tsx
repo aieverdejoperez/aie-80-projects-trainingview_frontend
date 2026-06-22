@@ -124,7 +124,7 @@ export default function AdminLoginPage() {
               Identifícate
             </h1>
             <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-              Rechazamos no-admins con error genérico (anti-enumeración).
+              Introduce tus credenciales para acceder al backoffice.
             </p>
           </header>
 
