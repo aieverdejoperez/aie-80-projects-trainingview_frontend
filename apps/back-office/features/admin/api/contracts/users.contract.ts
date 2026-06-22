@@ -156,7 +156,9 @@ function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
     roles: u.assignments.map((a) => a.roleCode),
     plan: '', // backend no lo provee aún
     country: '', // backend no lo provee aún
-    isActive: u.accountStatus === 'Active',
+    // El backend serializa AccountStatus en minúsculas (Status.ToString().ToLowerInvariant()):
+    // 'active' | 'pendingemailverification' | 'pendingdeletion'. Solo 'active' = activo.
+    isActive: u.accountStatus.toLowerCase() === 'active',
     is2faEnabled: false, // backend no lo provee aún
     kycStatus: 'na', // backend no lo provee aún
     lastLoginAt: null, // backend no lo provee aún

@@ -1,49 +1,32 @@
 'use client';
 
-import {
-  type AdminUserDetail,
-  fetchAdminUserDetail,
-} from '@/features/admin/api/contracts/users.contract';
-import { logError } from '@/lib/log-error';
+import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useEffect, useState } from 'react';
 
-// CMP-R025.C02-UserDrawer — drawer lateral 600px con tabs (Perfil · Suscripciones · Audit · Notas).
+// CMP-R025.C02-UserDrawer — drawer lateral con tabs (Perfil · Suscripciones · Audit · Notas).
+//
+// Se alimenta de la FILA real ya cargada (AdminUserListItem), que viene del endpoint
+// real `GET backoffice/users`. NO hace un fetch de detalle aparte: el backend todavía
+// NO expone `GET backoffice/users/{id}` (eso es lo que antes daba "No se pudo cargar el
+// detalle" al pulsar un usuario real). Muestra los campos reales que tenemos y marca
+// como "no disponible" los que requieren el endpoint de detalle/enriquecido del backend.
 
 interface AdminUserDrawerProps {
-  userId: string | null;
+  user: AdminUserListItem | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 type Tab = 'profile' | 'subscriptions' | 'audit' | 'notes';
 
-export function AdminUserDrawer({ userId, open, onOpenChange }: AdminUserDrawerProps) {
+export function AdminUserDrawer({ user, open, onOpenChange }: AdminUserDrawerProps) {
   const [tab, setTab] = useState<Tab>('profile');
-  const [detail, setDetail] = useState<AdminUserDetail | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open || !userId) return;
-    setLoading(true);
-    setError(null);
-    fetchAdminUserDetail(userId)
-      .then((d) => setDetail(d))
-      .catch((err) => {
-        logError('user-drawer', err);
-        setError('No se pudo cargar el detalle.');
-      })
-      .finally(() => setLoading(false));
-  }, [userId, open]);
-
-  useEffect(() => {
-    if (!open) {
-      setDetail(null);
-      setTab('profile');
-    }
+    if (!open) setTab('profile');
   }, [open]);
 
   return (
@@ -58,11 +41,11 @@ export function AdminUserDrawer({ userId, open, onOpenChange }: AdminUserDrawerP
           <header className="flex items-start justify-between gap-3 border-b border-[color:var(--color-border-soft)] px-5 py-3.5">
             <div className="flex flex-col gap-1">
               <Dialog.Title className="font-[family-name:var(--font-display)] text-[16px] font-semibold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
-                {detail?.name ?? 'Cargando…'}
+                {user?.name ?? '—'}
               </Dialog.Title>
-              {detail && (
+              {user && (
                 <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
-                  {detail.email}
+                  {user.email}
                 </span>
               )}
             </div>
@@ -104,27 +87,13 @@ export function AdminUserDrawer({ userId, open, onOpenChange }: AdminUserDrawerP
           </nav>
 
           <div className="flex-1 overflow-y-auto px-5 py-4">
-            {loading && (
+            {!user && (
               <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-                Cargando detalle…
+                Sin usuario seleccionado
               </div>
             )}
-            {error && !loading && (
-              <div
-                role="alert"
-                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px]"
-              >
-                {error}
-              </div>
-            )}
-            {detail && !loading && (
-              <>
-                {tab === 'profile' && <ProfileTab detail={detail} />}
-                {tab === 'subscriptions' && <SubscriptionsTab detail={detail} />}
-                {tab === 'audit' && <AuditTab detail={detail} />}
-                {tab === 'notes' && <NotesTab detail={detail} />}
-              </>
-            )}
+            {user && tab === 'profile' && <ProfileTab user={user} />}
+            {user && tab !== 'profile' && <PendingBackendTab userId={user.id} tab={tab} />}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -139,97 +108,67 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'notes', label: 'Notas' },
 ];
 
-function ProfileTab({ detail }: { detail: AdminUserDetail }) {
+function ProfileTab({ user }: { user: AdminUserListItem }) {
   return (
-    <dl className="grid grid-cols-[120px_1fr] gap-y-2.5 text-[12.5px]">
-      <Field label="ID">
-        <code className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
-          {detail.id}
-        </code>
-      </Field>
-      <Field label="Email">
-        <span className="font-mono">{detail.email}</span>
-      </Field>
-      <Field label="Nombre">{detail.name}</Field>
-      <Field label="Roles">
-        <div className="flex flex-wrap gap-1">
-          {detail.roles.map((r) => (
-            <span
-              key={r}
-              className="rounded-sm bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]"
-            >
-              {r}
-            </span>
-          ))}
-        </div>
-      </Field>
-      <Field label="Plan">
-        <span className="font-mono text-[11px] uppercase">{detail.plan}</span>
-      </Field>
-      <Field label="País">{detail.country}</Field>
-      <Field label="Locale">{detail.locale}</Field>
-      <Field label="Timezone">{detail.timezone}</Field>
-      <Field label="Estado">
-        {detail.isActive ? (
-          <span className="font-semibold text-[color:var(--color-accent)]">Activo</span>
-        ) : (
-          <span className="font-semibold text-[color:var(--color-primary-deep)]">Suspendido</span>
-        )}
-      </Field>
-      <Field label="2FA">{detail.is2faEnabled ? 'Activado' : 'Desactivado'}</Field>
-      <Field label="KYC">{detail.kycStatus}</Field>
-      <Field label="Menor de edad">{detail.isMinor ? 'Sí' : 'No'}</Field>
-      <Field label="Last login">
-        {detail.lastLoginAt ? (
-          new Date(detail.lastLoginAt).toLocaleString('es-ES')
-        ) : (
-          <span className="text-[color:var(--color-text-faint)]">nunca</span>
-        )}
-      </Field>
-      <Field label="Creado">{new Date(detail.createdAt).toLocaleDateString('es-ES')}</Field>
-      <Field label="Reseñas">{detail.reviewsReceived}</Field>
-      <Field label="Reportes">{detail.reportsReceived}</Field>
-    </dl>
+    <div className="flex flex-col gap-4">
+      <dl className="grid grid-cols-[120px_1fr] gap-y-2.5 text-[12.5px]">
+        <Field label="ID">
+          <code className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+            {user.id}
+          </code>
+        </Field>
+        <Field label="Email">
+          <span className="font-mono">{user.email}</span>
+        </Field>
+        <Field label="Nombre">{user.name}</Field>
+        <Field label="Roles">
+          {user.roles.length > 0 ? (
+            <div className="flex flex-wrap gap-1">
+              {user.roles.map((r) => (
+                <span
+                  key={r}
+                  className="rounded-sm bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]"
+                >
+                  {r}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <Unavailable />
+          )}
+        </Field>
+        <Field label="Estado">
+          {user.isActive ? (
+            <span className="font-semibold text-[color:var(--color-accent)]">Activo</span>
+          ) : (
+            <span className="font-semibold text-[color:var(--color-primary-deep)]">Suspendido</span>
+          )}
+        </Field>
+        <Field label="Creado">{new Date(user.createdAt).toLocaleDateString('es-ES')}</Field>
+      </dl>
+
+      <p className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 font-mono text-[10.5px] leading-relaxed text-[color:var(--color-text-faint)]">
+        Plan, país, 2FA, KYC y último acceso no están disponibles aún: requieren el endpoint de
+        detalle / DTO enriquecido en el backend (pendiente).
+      </p>
+    </div>
   );
 }
 
-function SubscriptionsTab({ detail }: { detail: AdminUserDetail }) {
+function PendingBackendTab({ userId, tab }: { userId: string; tab: Tab }) {
+  const label = tab === 'subscriptions' ? 'Suscripciones' : tab === 'audit' ? 'Audit log' : 'Notas';
   return (
     <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-4 text-center">
       <p className="text-[12.5px] text-[color:var(--color-text-muted)]">
-        {detail.subscriptionsCount > 0
-          ? `${detail.subscriptionsCount} suscripciones activas. Detalle disponible en EJ-13 Billing.`
-          : 'Sin suscripciones activas.'}
+        {label}: sin endpoint de backend todavía (user_id{' '}
+        <code className="font-mono">{userId}</code>). Se mostrará cuando el backend lo exponga.
       </p>
     </div>
   );
 }
 
-function AuditTab({ detail }: { detail: AdminUserDetail }) {
-  return (
-    <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-4 text-center">
-      <p className="text-[12.5px] text-[color:var(--color-text-muted)]">
-        Audit log filtrado por user_id = {detail.id}. Vista completa disponible en EJ-09{' '}
-        <code className="font-mono text-[11px]">/es/audit</code>.
-      </p>
-    </div>
-  );
-}
-
-function NotesTab({ detail }: { detail: AdminUserDetail }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <textarea
-        rows={6}
-        defaultValue={detail.internalNotes}
-        placeholder="Notas internas (visibles solo a platform_admin)…"
-        className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] outline-none ring-2 ring-transparent transition-all focus:border-[color:var(--color-primary)] focus:ring-[color:var(--color-primary-soft)]"
-      />
-      <p className="font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
-        Persistencia editor notas: EJ-09 audit panel + endpoint dedicated.
-      </p>
-    </div>
-  );
+function Unavailable() {
+  return <span className="text-[color:var(--color-text-faint)]">—</span>;
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

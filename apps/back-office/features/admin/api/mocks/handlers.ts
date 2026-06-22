@@ -838,8 +838,11 @@ export const adminAuthHandlers = [
     const roleCode = url.searchParams.get('roleCode');
 
     const filtered = MOCK_USERS_DATASET.filter((u) => {
-      if (status === 'Active' && !u.isActive) return false;
-      if (status === 'PendingEmailVerification' && u.isActive) return false;
+      // El backend acepta status case-insensitive; el contrato envía 'Active'/
+      // 'PendingEmailVerification'. Casamos también lowercase por robustez.
+      const s = status?.toLowerCase();
+      if (s === 'active' && !u.isActive) return false;
+      if (s === 'pendingemailverification' && u.isActive) return false;
       if (roleCode && !u.roles.includes(roleCode)) return false;
       return true;
     });
@@ -848,7 +851,8 @@ export const adminAuthHandlers = [
       userId: u.id,
       email: u.email,
       username: u.name,
-      accountStatus: u.isActive ? 'Active' : 'PendingDeletion',
+      // Espejo del backend: AccountStatus serializado en minúsculas.
+      accountStatus: u.isActive ? 'active' : 'pendingdeletion',
       emailVerified: true,
       createdAt: u.createdAt,
       updatedAt: u.createdAt,

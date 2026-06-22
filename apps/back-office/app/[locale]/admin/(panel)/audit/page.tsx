@@ -11,8 +11,10 @@ import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 // PAGE-R025.C05-audit-log — visor audit_log read-only sobre backoffice/audits.
-// Backend real: array directo de AuditLogView (sin filtros server). Búsqueda en
-// cliente (eventType/category/message/actor) + export CSV/JSON del shape real.
+// Backend real: array directo de AuditLogView (sin filtros ni paginación server).
+// Búsqueda + paginación EN CLIENTE sobre el array completo (50 eventos/página).
+
+const PAGE_SIZE = 50;
 
 export default function AdminAuditPage() {
   useRequirePermission('audit.read');
@@ -21,6 +23,7 @@ export default function AdminAuditPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
 
   const loadEntries = useCallback(async () => {
     setLoading(true);
@@ -44,9 +47,27 @@ export default function AdminAuditPage() {
     const q = query.trim().toLowerCase();
     if (!q) return entries;
     return entries.filter((e) =>
-      [e.eventType, e.category, e.message, e.actorUserId ?? ''].join(' ').toLowerCase().includes(q),
+      [e.eventType, e.category, e.message, e.actorUserId ?? '', e.ipAddress ?? '']
+        .join(' ')
+        .toLowerCase()
+        .includes(q),
     );
   }, [entries, query]);
+
+  // La búsqueda (o una recarga que encoja la lista) vuelve a la primera página.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset al cambiar búsqueda/dataset.
+  useEffect(() => {
+    setPage(0);
+  }, [query, entries]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount - 1);
+  const paged = useMemo(
+    () => filtered.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE),
+    [filtered, safePage],
+  );
+  const from = filtered.length === 0 ? 0 : safePage * PAGE_SIZE + 1;
+  const to = safePage * PAGE_SIZE + paged.length;
 
   const exportDisabled = loading || filtered.length === 0;
 
@@ -59,7 +80,7 @@ export default function AdminAuditPage() {
         e.eventType,
         e.actorUserId ?? '',
         e.message,
-        e.ipAddress ?? '',
+        formatIp(e.ipAddress),
       ]),
     ];
     const csv = rows
@@ -96,7 +117,7 @@ export default function AdminAuditPage() {
           </span>
           <input
             type="search"
-            placeholder="Buscar por evento, categoría, mensaje o actor…"
+            placeholder="Buscar por evento, categoría, mensaje, actor o IP…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="h-8 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-7 pr-2 text-[12px] text-[color:var(--color-text)]"
@@ -159,9 +180,9 @@ export default function AdminAuditPage() {
               <Th className="w-44">Fecha</Th>
               <Th className="w-28">Categoría</Th>
               <Th className="w-40">Evento</Th>
-              <Th className="w-56">Actor</Th>
+              <Th className="w-44">Actor</Th>
               <Th>Mensaje</Th>
-              <Th className="w-40">IP</Th>
+              <Th className="w-36">IP</Th>
             </tr>
           </thead>
           <tbody>
@@ -176,7 +197,7 @@ export default function AdminAuditPage() {
               </tr>
             )}
             {!loading &&
-              filtered.map((e) => (
+              paged.map((e) => (
                 <tr
                   key={e.auditId}
                   className="border-t border-[color:var(--color-border-soft)] hover:bg-[color:var(--color-surface-muted)]"
@@ -205,9 +226,16 @@ export default function AdminAuditPage() {
                     </code>
                   </Td>
                   <Td>
-                    <span className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
-                      {e.actorUserId ?? '—'}
-                    </span>
+                    {e.actorUserId ? (
+                      <span
+                        title={e.actorUserId}
+                        className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]"
+                      >
+                        {shortenId(e.actorUserId)}
+                      </span>
+                    ) : (
+                      <span className="text-[color:var(--color-text-faint)]">sistema</span>
+                    )}
                   </Td>
                   <Td>
                     <span className="text-[11.5px] text-[color:var(--color-text)]">
@@ -216,7 +244,7 @@ export default function AdminAuditPage() {
                   </Td>
                   <Td>
                     <span className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
-                      {e.ipAddress ?? '—'}
+                      {formatIp(e.ipAddress)}
                     </span>
                   </Td>
                 </tr>
@@ -236,7 +264,71 @@ export default function AdminAuditPage() {
           </tbody>
         </table>
       </div>
+
+      {!loading && filtered.length > 0 && (
+        <div
+          className="flex items-center justify-between rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2"
+          data-component-id="CMP-R025.C05-AuditPagination"
+        >
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+            Mostrando {from.toLocaleString('es-ES')}–{to.toLocaleString('es-ES')} de{' '}
+            {filtered.length.toLocaleString('es-ES')}
+          </span>
+          <div className="flex items-center gap-1">
+            <PageButton
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              disabled={safePage === 0}
+              label="Anterior"
+              rotate
+            />
+            <span className="px-1 font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
+              {safePage + 1}/{pageCount}
+            </span>
+            <PageButton
+              onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+              disabled={safePage >= pageCount - 1}
+              label="Siguiente"
+            />
+          </div>
+        </div>
+      )}
     </div>
+  );
+}
+
+/** IPv4-mapped IPv6 → IPv4 plano (::ffff:100.64.62.113 → 100.64.62.113). */
+function formatIp(ip: string | null): string {
+  if (!ip) return '—';
+  return ip.replace(/^::ffff:/i, '');
+}
+
+/** UUID largo → forma corta legible con tooltip del id completo. */
+function shortenId(id: string): string {
+  return id.length > 14 ? `${id.slice(0, 8)}…${id.slice(-4)}` : id;
+}
+
+function PageButton({
+  onClick,
+  disabled,
+  label,
+  rotate,
+}: {
+  onClick: () => void;
+  disabled: boolean;
+  label: string;
+  rotate?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className="flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11px] font-semibold transition-colors hover:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      <Icon name="chevron" size={11} strokeWidth={2.25} className={cn(rotate && 'rotate-180')} />
+      {label}
+    </button>
   );
 }
 

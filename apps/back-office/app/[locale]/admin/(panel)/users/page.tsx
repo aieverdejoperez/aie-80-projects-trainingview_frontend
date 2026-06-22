@@ -1,7 +1,5 @@
 'use client';
 
-import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
-import { AdminImpersonateConfirmModal } from '@/components/admin/admin-impersonate-confirm-modal';
 import { AdminUserBulkToolbar } from '@/components/admin/admin-user-bulk-toolbar';
 import { AdminUserDrawer } from '@/components/admin/admin-user-drawer';
 import {
@@ -13,10 +11,7 @@ import { AdminUsersTable } from '@/components/admin/admin-users-table';
 import {
   type AdminUserListItem,
   type AdminUserListResponse,
-  adminUserAnonymize,
   adminUserBulk,
-  adminUserExportRgpd,
-  adminUserSuspend,
   fetchAdminUserList,
 } from '@/features/admin/api/contracts/users.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
@@ -26,8 +21,9 @@ import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useState } from 'react';
 
-// PAGE-R025.C02-users-list — Gestión usuarios real (reemplaza stub EJ-04).
-// Detalle: R025_BACKOFFICE_SPEC.md §4.2 + PRD §22.3.2.
+// PAGE-R025.C02-users-list — Gestión usuarios contra el endpoint REAL del backend
+// (GET backoffice/users, lean). Detalle: R025_BACKOFFICE_SPEC.md §4.2 + PRD §22.3.2.
+// Columnas KYC y Acciones retiradas (2026-06-22). El drawer se alimenta de la fila real.
 
 export default function AdminUsersPage() {
   useRequirePermission('users.read');
@@ -37,10 +33,7 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [drawerUserId, setDrawerUserId] = useState<string | null>(null);
-  const [impersonateTarget, setImpersonateTarget] = useState<AdminUserListItem | null>(null);
-  const [suspendTarget, setSuspendTarget] = useState<AdminUserListItem | null>(null);
-  const [anonymizeTarget, setAnonymizeTarget] = useState<AdminUserListItem | null>(null);
+  const [drawerUser, setDrawerUser] = useState<AdminUserListItem | null>(null);
 
   const loadUsers = useCallback(
     async (cursor: string | null = null) => {
@@ -92,34 +85,6 @@ export default function AdminUsersPage() {
     });
   }
 
-  async function handleSuspendConfirm() {
-    if (!suspendTarget) return;
-    await adminUserSuspend(suspendTarget.id, 'Suspendido desde panel admin · motivo mock');
-    await emitAudit({
-      action: 'admin.users.suspend',
-      entity: { type: 'user', id: suspendTarget.id },
-      severity: 'WARN',
-      reason: 'Suspendido desde panel admin',
-      before: { isActive: true },
-      after: { isActive: false },
-    });
-    void loadUsers(null);
-  }
-
-  async function handleAnonymizeConfirm() {
-    if (!anonymizeTarget) return;
-    await adminUserAnonymize(anonymizeTarget.id, 'Anonimizado por solicitud RGPD Art.17');
-    await emitAudit({
-      action: 'admin.users.anonymize',
-      entity: { type: 'user', id: anonymizeTarget.id },
-      severity: 'CRITICAL',
-      reason: 'RGPD Art.17 deletion',
-      before: { email: anonymizeTarget.email, name: anonymizeTarget.name },
-      after: { email: '[anonymized]', name: '[anonymized]' },
-    });
-    void loadUsers(null);
-  }
-
   async function handleBulkSuspend() {
     if (selectedIds.size === 0) return;
     await adminUserBulk({
@@ -151,22 +116,13 @@ export default function AdminUsersPage() {
     setSelectedIds(new Set());
   }
 
-  async function handleBulkExport() {
+  function handleBulkExport() {
     if (selectedIds.size === 0 || !response) return;
     const rows = [
-      ['id', 'email', 'name', 'plan', 'country', 'is_active', 'is_2fa', 'kyc'],
+      ['id', 'email', 'name', 'roles', 'is_active'],
       ...response.items
         .filter((i) => selectedIds.has(i.id))
-        .map((i) => [
-          i.id,
-          i.email,
-          i.name,
-          i.plan,
-          i.country,
-          String(i.isActive),
-          String(i.is2faEnabled),
-          i.kycStatus,
-        ]),
+        .map((i) => [i.id, i.email, i.name, i.roles.join('|'), String(i.isActive)]),
     ];
     const csv = rows.map((r) => r.join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -176,24 +132,11 @@ export default function AdminUsersPage() {
     a.download = `tv-admin-users-export-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    await emitAudit({
+    void emitAudit({
       action: 'admin.users.bulk_export',
       entity: { type: 'user_bulk', id: `${selectedIds.size}_users` },
       severity: 'INFO',
     });
-  }
-
-  async function _handleRowExportRgpd(item: AdminUserListItem) {
-    const result = await adminUserExportRgpd(item.id);
-    await emitAudit({
-      action: 'admin.users.export_rgpd',
-      entity: { type: 'user', id: item.id },
-      severity: 'INFO',
-      reason: `Job ${result.job_id} ETA ${result.estimated_minutes}min`,
-    });
-    alert(
-      `Export RGPD iniciado · job_id ${result.job_id} · ETA ${result.estimated_minutes}min · email cuando listo.`,
-    );
   }
 
   return (
@@ -226,10 +169,7 @@ export default function AdminUsersPage() {
           selectedIds={selectedIds}
           onToggleSelect={toggleSelect}
           onToggleSelectAll={toggleSelectAll}
-          onRowClick={(id) => setDrawerUserId(id)}
-          onImpersonate={(item) => setImpersonateTarget(item)}
-          onSuspend={(item) => setSuspendTarget(item)}
-          onAnonymize={(item) => setAnonymizeTarget(item)}
+          onRowClick={(user) => setDrawerUser(user)}
           loading={loading}
         />
 
@@ -248,53 +188,14 @@ export default function AdminUsersPage() {
         onClear={() => setSelectedIds(new Set())}
         onSuspend={() => void handleBulkSuspend()}
         onBroadcast={() => void handleBulkBroadcast()}
-        onExport={() => void handleBulkExport()}
+        onExport={() => handleBulkExport()}
       />
 
       <AdminUserDrawer
-        userId={drawerUserId}
-        open={drawerUserId !== null}
-        onOpenChange={(open) => !open && setDrawerUserId(null)}
+        user={drawerUser}
+        open={drawerUser !== null}
+        onOpenChange={(open) => !open && setDrawerUser(null)}
       />
-
-      {impersonateTarget && (
-        <AdminImpersonateConfirmModal
-          open={impersonateTarget !== null}
-          onOpenChange={(open) => !open && setImpersonateTarget(null)}
-          target={{
-            id: impersonateTarget.id,
-            email: impersonateTarget.email,
-            name: impersonateTarget.name,
-            role: impersonateTarget.roles[0] ?? 'athlete',
-          }}
-        />
-      )}
-
-      {suspendTarget && (
-        <AdminConfirmDestructiveModal
-          open={suspendTarget !== null}
-          onOpenChange={(open) => !open && setSuspendTarget(null)}
-          title={`Suspender a ${suspendTarget.name}`}
-          description={`La cuenta ${suspendTarget.email} dejará de poder iniciar sesión. La acción es reversible (botón "Reactivar"). Queda registrada en audit_log.`}
-          confirmWord="SUSPENDER"
-          confirmLabel="Suspender cuenta"
-          tone="warning"
-          onConfirm={handleSuspendConfirm}
-        />
-      )}
-
-      {anonymizeTarget && (
-        <AdminConfirmDestructiveModal
-          open={anonymizeTarget !== null}
-          onOpenChange={(open) => !open && setAnonymizeTarget(null)}
-          title={`Anonimizar a ${anonymizeTarget.name}`}
-          description={`Esta acción es IRREVERSIBLE. PII de ${anonymizeTarget.email} se elimina (Art.17 RGPD), reseñas se anonimizan, audit log conserva trazabilidad técnica.`}
-          confirmWord="ANONIMIZAR"
-          confirmLabel="Anonimizar usuario"
-          tone="danger"
-          onConfirm={handleAnonymizeConfirm}
-        />
-      )}
     </>
   );
 }
