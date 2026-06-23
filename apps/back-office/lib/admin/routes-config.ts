@@ -1,7 +1,7 @@
-// apps/back-office/lib/admin/routes-config.ts
+﻿// apps/back-office/lib/admin/routes-config.ts
 // ============================================================================
 // SOLE SOURCE OF TRUTH (declarativo) de todas las URLs del backoffice.
-// Espejo del shape de `apps/app/lib/routes/config.ts`, adaptado al admin.
+// Espejo del shape de `apps/web/lib/routes/config.ts`, adaptado al admin.
 // ----------------------------------------------------------------------------
 // Este archivo es **declarativo y serializable**. No contiene lógica de runtime:
 // solo el árbol de módulos/páginas del backoffice con su metadata. Los builders

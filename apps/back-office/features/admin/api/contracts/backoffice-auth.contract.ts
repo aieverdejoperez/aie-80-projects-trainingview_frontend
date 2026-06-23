@@ -1,7 +1,7 @@
-// API contract: Backoffice auth REAL (BackofficeApi · AuthEndpoints.cs).
+﻿// API contract: Backoffice auth REAL (BackofficeApi · AuthEndpoints.cs).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad del backend (read-only review) ───────────────────────────────────
 //   REAL-BE · POST /api/v1/backoffice/auth/login → AuthSessionResponse (200) =
@@ -21,6 +21,10 @@ import {
 } from '@/features/admin/api/contracts/auth-admin.contract';
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+
+// TV-758: el login y logout pasan por /api/admin/session (server-side)
+// para que tv_admin_sid se emita como cookie HttpOnly infalsificable.
+const SESSION_ROUTE = '/api/admin/session';
 
 export const BackofficeAuthSessionResponseSchema = z
   .object({
@@ -73,10 +77,16 @@ export async function backofficeLoginRequest(
   body: AdminLoginRequest,
 ): Promise<BackofficeAuthLoginResponse> {
   const parsed = AdminLoginRequestSchema.parse(body);
-  const response = await apiClient
-    .post('backoffice/auth/login', { json: parsed, throwHttpErrors: false })
-    .json();
-  return BackofficeAuthLoginResponseSchema.parse(response);
+  // TV-758: va por /api/admin/session (same-origin) para que el handler
+  // server-side emita tv_admin_sid HttpOnly. Misma forma de respuesta que antes.
+  const response = await fetch(SESSION_ROUTE, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(parsed),
+  });
+  const data = await response.json().catch(() => null);
+  return BackofficeAuthLoginResponseSchema.parse(data);
 }
 
 export async function backofficeMeRequest(): Promise<BackofficeMeResponse> {
@@ -85,5 +95,10 @@ export async function backofficeMeRequest(): Promise<BackofficeMeResponse> {
 }
 
 export async function backofficeLogoutRequest(): Promise<void> {
-  await apiClient.post('backoffice/auth/logout', { throwHttpErrors: false });
+  // TV-758: DELETE /api/admin/session expira tv_admin_sid HttpOnly + proxea logout al BE.
+  // clearAccessToken() lo llama el callsite (session-store.ts o login-form.tsx).
+  await fetch(SESSION_ROUTE, {
+    method: 'DELETE',
+    credentials: 'include',
+  }).catch(() => undefined);
 }

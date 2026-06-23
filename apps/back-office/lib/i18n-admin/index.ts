@@ -1,5 +1,5 @@
-// i18n del back-office — superficie pública. Sistema PROPIO, independiente del
-// app principal (apps/app/lib/i18n). No importar el provider ni los diccionarios
+﻿// i18n del back-office — superficie pública. Sistema PROPIO, independiente del
+// app principal (apps/web/lib/i18n). No importar el provider ni los diccionarios
 // del app: el del back-office vive aquí.
 
 export {

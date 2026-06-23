@@ -1,8 +1,8 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 // audit-cross-app.mjs — guard de frontera del back-office (monorepo TrainingView).
 //
 // Regla: el back-office consume la app de usuario SOLO por la superficie `@shared/*`
-// (apps/app/shared). NUNCA debe importar internos de la app (`@/lib/*`, `@/components/*`,
+// (apps/web/shared). NUNCA debe importar internos de la app (`@/lib/*`, `@/components/*`,
 // `@/features/*`, `@/shared/*` viejo) que resuelvan a `../app/*` vía el alias dual.
 //
 // Cómo distingue local vs cross-app: el alias del back-office es `@/* → ['./*','../app/*']`.
@@ -25,7 +25,7 @@ const SKIP = new Set(['node_modules', '.next', 'out', 'build', '.git', 'scripts'
 
 // Allowlist: imports cross-app conocidos y deliberados.
 // - translation-workbench: componente de dominio admin que aún vive en
-//   apps/app/components/admin/ (su único test está en apps/app). Relocación pendiente.
+//   apps/web/components/admin/ (su único test está en apps/web). Relocación pendiente.
 // - lib/i18n/locales + lib/i18n/dictionaries/*: el i18n admin (/admin/i18n) lee a
 //   PROPÓSITO los locales (SSoT) y los diccionarios REALES de la app de producto para
 //   mostrar/gestionar sus traducciones (decisión Carles: "ligado al i18n de la app").

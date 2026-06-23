@@ -1,8 +1,8 @@
-// API contract: Admin dashboard metrics (R025.C01)
+﻿// API contract: Admin dashboard metrics (R025.C01)
 // Detalle: R025_BACKOFFICE_SPEC.md §4.1 + PRD §22.3.1.
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No existe `GET backoffice/metrics/dashboard` en BackofficeApi real

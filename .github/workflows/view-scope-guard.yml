@@ -32,4 +32,4 @@ jobs:
           VIEW_SCOPE_BASE: origin/${{ github.base_ref }}
         run: |
           git fetch origin "${{ github.base_ref }}"
-          node apps/app/scripts/audit-view-scope.mjs
+          node apps/web/scripts/audit-view-scope.mjs

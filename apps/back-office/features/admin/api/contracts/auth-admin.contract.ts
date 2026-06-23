@@ -1,4 +1,4 @@
-// API contract: Admin Auth (R025 backoffice acceso)
+﻿// API contract: Admin Auth (R025 backoffice acceso)
 // Doctrine: NUNCA mocks dentro de componentes; estos request fns son la única vía.
 // MSW intercepta en network y resuelve contra fixtures JSON (cuando NEXT_PUBLIC_MOCK_API=true).
 // Detalle ADRs: admin-001 (routing) · admin-002 (cookie + step-up).
@@ -11,7 +11,7 @@
 // Backend usa Redis para state · MSW dev simula con Map en memoria.
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   GAP-SHAPE (importante): el BackofficeApi real (AuthEndpoints.cs) NO tiene flujo

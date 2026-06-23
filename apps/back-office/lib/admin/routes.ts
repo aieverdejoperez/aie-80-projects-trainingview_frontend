@@ -1,4 +1,4 @@
-// apps/back-office/lib/admin/routes.ts
+﻿// apps/back-office/lib/admin/routes.ts
 // ============================================================================
 // API pública de las rutas del backoffice (routing-002, aplicado al admin).
 // ----------------------------------------------------------------------------
@@ -11,7 +11,7 @@
 //
 // Por qué config-driven (en vez de hand-authored, como estaba antes):
 //   - El árbol de rutas vive en un único sitio declarativo y serializable
-//     (`routes-config.ts`), espejo del shape de `apps/app/lib/routes/config.ts`.
+//     (`routes-config.ts`), espejo del shape de `apps/web/lib/routes/config.ts`.
 //     No se mantiene la lista de paths duplicada en dos sitios.
 //   - Los builders se derivan tipados del config: añadir/quitar una ruta en el
 //     config se propaga aquí sin tocar este archivo.

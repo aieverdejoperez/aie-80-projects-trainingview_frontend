@@ -1,8 +1,8 @@
-// API contract: Dictionaries admin (R025.C08 EJ-10).
+﻿// API contract: Dictionaries admin (R025.C08 EJ-10).
 // 8 diccionarios canónicos PRD §16 + moderación user_custom_exercises.
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · El catálogo real de deportes/ejercicios vive en BackofficeApi

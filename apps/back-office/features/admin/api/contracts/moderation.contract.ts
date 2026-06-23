@@ -1,8 +1,8 @@
-// API contract: Admin moderation queue (R025.C03 EJ-07)
+﻿// API contract: Admin moderation queue (R025.C03 EJ-07)
 // Detalle: R025_BACKOFFICE_SPEC.md §4.3 + PRD §22.3.2 (moderación contenido reportado).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No existe endpoint de moderación en BackofficeApi real. →

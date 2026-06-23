@@ -5,7 +5,7 @@
 # en esa app, asi que un commit que solo toca una app no se penaliza.
 
 set -e
-( cd apps/app && npx lint-staged )
+( cd apps/web && npx lint-staged )
 ( cd apps/back-office && npx lint-staged )
 
 # 🔒 DESIGN LOCK (rol de diseño / Laurent) — bloqueo LOCAL del scope de views.
@@ -19,10 +19,10 @@ LOCK=0
 case "$BRANCH" in design/*|view/*|laurent) LOCK=1 ;; esac
 [ -f .design-lock ] && LOCK=1
 if [ "$LOCK" = "1" ]; then
-  node apps/app/scripts/audit-view-scope.mjs --staged || {
+  node apps/web/scripts/audit-view-scope.mjs --staged || {
     echo ""
     echo "🔒 DESIGN LOCK activo — solo puedes commitear la capa de views (*-view.tsx)."
-    echo "   Doctrina: apps/app/CLAUDE.laurent.md. Si tu rol NO es diseño:"
+    echo "   Doctrina: apps/web/CLAUDE.laurent.md. Si tu rol NO es diseño:"
     echo "   borra el toggle (rm .design-lock) o trabaja fuera de una rama design/*|view/*|laurent."
     exit 1
   }

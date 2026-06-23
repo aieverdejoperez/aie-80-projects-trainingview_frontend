@@ -1,6 +1,6 @@
-# R005 Coach/Pro Onboarding — Implementation Plan
+﻿# R005 Coach/Pro Onboarding — Implementation Plan
 
-Branch `laurent`. Work dir `apps/app`. Mirror athlete-step trio + pro-welcome.
+Branch `laurent`. Work dir `apps/web`. Mirror athlete-step trio + pro-welcome.
 
 ## Wizard order (8 steps, linear)
 welcome(C001 done) → details(C002) → expertise(C003) → verify-identity(C004) →

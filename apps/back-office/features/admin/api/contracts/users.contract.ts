@@ -1,8 +1,8 @@
-// API contract: Admin users management (R025.C02 EJ-06)
+﻿// API contract: Admin users management (R025.C02 EJ-06)
 // Detalle: R025_BACKOFFICE_SPEC.md §4.2 + PRD §22.3.2.
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE (actualizado 2026-06-22) ────────────────────────────────────
 //   LISTA (`GET backoffice/users`) · YA es REAL en BackofficeApi

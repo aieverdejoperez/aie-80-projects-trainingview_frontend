@@ -1,8 +1,8 @@
-// Aplanador de los diccionarios i18n REALES del producto → entries del editor admin.
+﻿// Aplanador de los diccionarios i18n REALES del producto → entries del editor admin.
 //
 // Fuente de verdad (solo lectura, NUNCA se mutan):
-//   - Locales: apps/app/lib/i18n/locales.ts (`SUPPORTED_LOCALES`, 7 idiomas con `ca`).
-//   - Módulos: apps/app/lib/i18n/dictionaries/{auth,register,recovery,magic-link,two-fa,onboarding}.ts
+//   - Locales: apps/web/lib/i18n/locales.ts (`SUPPORTED_LOCALES`, 7 idiomas con `ca`).
+//   - Módulos: apps/web/lib/i18n/dictionaries/{auth,register,recovery,magic-link,two-fa,onboarding}.ts
 //     Cada módulo exporta `<MODULO>_DICTIONARIES: Record<Locale, NestedDict>`.
 //
 // Se importan vía el alias `@/lib/*` (tsconfig back-office mapea `@/*` → `./*` + `../app/*`).
