@@ -1,0 +1,26 @@
+[
+  {
+    "calendarId": "c0000000-0000-4000-8000-000000000001",
+    "name": "Temporada Triatlón 2026",
+    "isDefault": true,
+    "description": "Bloque deportivo + nutrición + trabajo de la temporada de triatlón de larga distancia.",
+    "color": "accent",
+    "eventCount": 14
+  },
+  {
+    "calendarId": "c0000000-0000-4000-8000-000000000002",
+    "name": "Pretemporada Fuerza",
+    "isDefault": false,
+    "description": "Mesociclo de fuerza máxima y movilidad antes de la base aeróbica.",
+    "color": "info",
+    "eventCount": 6
+  },
+  {
+    "calendarId": "c0000000-0000-4000-8000-000000000003",
+    "name": "Profesional & Recuperación",
+    "isDefault": false,
+    "description": null,
+    "color": "warning",
+    "eventCount": 5
+  }
+]

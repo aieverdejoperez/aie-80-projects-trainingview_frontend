@@ -1,0 +1,62 @@
+{
+  "date": "2026-06-18",
+  "loadLevel": "alta",
+  "sessions": [
+    {
+      "sessionId": "a1b2c3d4-0012-4e6f-9a0b-1c2d3e4f5a12",
+      "sport": "strength",
+      "title": "Fuerza · core",
+      "category": "Fuerza",
+      "durationMin": 45,
+      "exercises": 12,
+      "tss": 68,
+      "timeLabel": "07:00"
+    },
+    {
+      "sessionId": "a1b2c3d4-0013-4e6f-9a0b-1c2d3e4f5a13",
+      "sport": "running",
+      "title": "Rodaje suave",
+      "category": "Carrera",
+      "durationMin": 65,
+      "tss": 55,
+      "timeLabel": "18:00"
+    },
+    {
+      "sessionId": "a1b2c3d4-0014-4e6f-9a0b-1c2d3e4f5a14",
+      "sport": "swimming",
+      "title": "Natación · técnica",
+      "category": "Natación",
+      "durationMin": 60,
+      "tss": 62,
+      "timeLabel": "20:00"
+    }
+  ],
+  "kpis": {
+    "volumeMin": 165,
+    "tss": 185,
+    "loadLevel": "alta",
+    "distanceKm": 14.9,
+    "calories": 2140,
+    "elevationM": 320
+  },
+  "zones": {
+    "z1Min": 35,
+    "z2Min": 70,
+    "z3Min": 35,
+    "z4Min": 17,
+    "z5Min": 8
+  },
+  "form": {
+    "fitness": 72,
+    "fatigue": 88,
+    "freshness": -16,
+    "statusLabel": "Cargado · listo para asimilar"
+  },
+  "weekSummary": {
+    "weekNumber": 16,
+    "durationMin": 560,
+    "distanceKm": 148,
+    "sessions": 11,
+    "loadTss": 842
+  }
+}

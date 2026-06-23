@@ -1,0 +1,623 @@
+// i18n diccionario PLANNING — keys consumidas por las pantallas del feature planning
+// (calendar / activities / library / seasons / my-coaches / my-team). Una sección por
+// pantalla. Mantener orden y estructura idénticos entre locales para que el typecheck
+// detecte gaps.
+//
+// NOTA (Carles): los locales en/ca/fr/de/it/pt son por ahora COPIA del español (es) —
+// fallback hasta que llegue la traducción real (TV-559 build-sync multi-locale). No se
+// inventan traducciones; se replica `es` para no romper el contrato Record<Locale, …>.
+
+import type { Locale } from '../locales';
+
+export type PlanningDict = {
+  calendar: {
+    title: string;
+    subtitle: string;
+    selector_label: string;
+    selector_group_label: string;
+    new_calendar: string;
+    new_session: string;
+    default_suffix: string;
+    sync_loading: string;
+    sync_error: string;
+    empty_range: string;
+    summary_title: string;
+    summary_loading: string;
+    stat_volume: string;
+    stat_time: string;
+    stat_load: string;
+    by_block: string;
+    load_prefix: string;
+    events_one: string;
+    events_other: string;
+    hint_loading: string;
+    hint_error: string;
+    hint_ok: string;
+    // ── Diseño de MES + detalle del día (Figma 16893-16509) ──────────────────
+    no_calendar: string;
+    calendar_prev: string;
+    calendar_next: string;
+    view_tabs_label: string;
+    tab_schedule: string;
+    tab_week: string;
+    tab_month: string;
+    session_one: string;
+    session_other: string;
+    load_alta: string;
+    load_media: string;
+    load_baja: string;
+    day_loading: string;
+    day_empty: string;
+    day_sessions: string;
+    day_no_sessions: string;
+    day_zones: string;
+    day_form: string;
+    form_fitness: string;
+    form_fatigue: string;
+    form_freshness: string;
+  };
+  activities: {
+    back_to_calendar: string;
+    title: string;
+    subtitle_schedule: string;
+    subtitle_overview: string;
+    search_placeholder: string;
+    clear_search: string;
+    filter_by_category: string;
+    tab_all: string;
+    empty_title: string;
+    empty_body: string;
+    reset_filters: string;
+    activity_one: string;
+    activity_other: string;
+    hint_loading: string;
+    hint_error: string;
+    hint_ok: string;
+  };
+  library: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    search_placeholder: string;
+    search_label: string;
+    error: string;
+    empty_search: string;
+    empty: string;
+    open: string;
+    min_suffix: string;
+    kind_activity: string;
+    kind_session: string;
+    kind_workout: string;
+    kind_plan: string;
+  };
+  my_coaches: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    invite: string;
+    error: string;
+    empty: string;
+    no_disciplines: string;
+    rel_active: string;
+    rel_invited: string;
+    rel_past: string;
+  };
+  my_team: {
+    eyebrow: string;
+    title_default: string;
+    subtitle: string;
+    invite: string;
+    error: string;
+    empty: string;
+    role_athlete: string;
+    role_assistant_coach: string;
+    role_staff: string;
+    status_active: string;
+    status_invited: string;
+  };
+  seasons: {
+    // Cabecera del listado (board de coach, Figma 16111:8313).
+    title: string;
+    /** "{count} temporadas · {active} activas" — recibe los conteos vía interpolación. */
+    count_summary: string;
+    count_summary_no_active: string;
+    search_placeholder: string;
+    search_label: string;
+    filter_all_athletes: string;
+    filter_athlete_label: string;
+    new_season: string;
+    // Cabeceras de columna de la tabla.
+    col_season: string;
+    col_athlete: string;
+    col_dates: string;
+    col_duration: string;
+    col_model: string;
+    col_status: string;
+    // Celdas.
+    duration_weeks_suffix: string;
+    no_athlete: string;
+    row_actions_label: string;
+    // Badge de estado por valor del enum PlanningStatus.
+    status_activa: string;
+    status_borrador: string;
+    status_completada: string;
+    status_archivada: string;
+    // Modelo de periodización por valor del enum PeriodizationModel.
+    model_3_1: string;
+    model_4_1: string;
+    model_atr: string;
+    model_lineal: string;
+    model_ondulante: string;
+    // Menú contextual de fila (Figma 16121:8766).
+    action_edit: string;
+    action_duplicate: string;
+    action_archive: string;
+    action_export_pdf: string;
+    action_delete: string;
+    // Paginación + footer de la tabla.
+    /** "Mostrando {shown} de {total} temporadas". */
+    pagination_showing: string;
+    page_prev: string;
+    page_next: string;
+    // Estado vacío (Figma 16148:8901).
+    empty_title: string;
+    empty_body: string;
+    // Estado de búsqueda sin resultados.
+    empty_search_title: string;
+    empty_search_body: string;
+    // Errores / feedback de acciones.
+    load_error: string;
+    action_error: string;
+    // ── Modal "Nueva temporada" (alta mínima F2) ─────────────────────────────
+    new_modal: {
+      title: string;
+      subtitle: string;
+      name_label: string;
+      name_placeholder: string;
+      start_label: string;
+      end_label: string;
+      model_label: string;
+      cancel: string;
+      submit: string;
+      submitting: string;
+      // Validación.
+      error_name_required: string;
+      error_dates_order: string;
+      error_submit: string;
+    };
+    // Nombres de deporte (mapeo del enum Sport).
+    sport_triathlon: string;
+    sport_running: string;
+    sport_cycling: string;
+    sport_swimming: string;
+    sport_strength: string;
+    sport_trail: string;
+    sport_yoga: string;
+    sport_climbing: string;
+    // ── DETALLE de temporada en lectura (F1c, Figma 15995:7970) ──────────────
+    detail: {
+      // Navegación.
+      back_to_list: string;
+      // Banda de contexto (badges junto al título).
+      target_event_label: string;
+      model_prefix: string;
+      // SummaryBand.
+      summary_title: string;
+      /** "{weeks} semanas · {event} · {date}" — subtítulo del resumen. */
+      summary_subtitle: string;
+      kpi_duration: string;
+      kpi_volume: string;
+      kpi_distance: string;
+      kpi_peak_load: string;
+      duration_unit: string;
+      volume_unit: string;
+      distance_unit: string;
+      sport_distribution_title: string;
+      // Árbol macro → meso → micro (lectura).
+      structure_title: string;
+      col_macrocycles: string;
+      col_mesocycles: string;
+      col_microcycles: string;
+      /** "Sem {start}–{end}" — rango de semanas de un bloque. */
+      week_range: string;
+      micro_tss: string;
+      /** "{count} sesiones" — sesiones de un microciclo. */
+      micro_sessions: string;
+      /** "{minutes} min" — minutos totales de un microciclo. */
+      micro_minutes: string;
+      select_macro_hint: string;
+      select_meso_hint: string;
+      no_mesocycles: string;
+      no_microcycles: string;
+      // Gráfico de carga.
+      load_title: string;
+      load_legend_ctl: string;
+      load_legend_atl: string;
+      load_legend_tsb: string;
+      load_empty: string;
+      // Gantt de ciclos (F2b).
+      gantt_title: string;
+      gantt_row_macro: string;
+      gantt_row_meso: string;
+      gantt_row_micro: string;
+      gantt_week: string;
+      gantt_empty: string;
+      // Estados.
+      load_error: string;
+      not_found: string;
+      // ── F2: editor jerárquico ──────────────────────────────────────────────
+      edit: string;
+      cancel_edit: string;
+      saving: string;
+      add_macrocycle: string;
+      add_mesocycle: string;
+      add_microcycle: string;
+      delete: string;
+      delete_confirm: string;
+      delete_confirm_yes: string;
+      delete_confirm_no: string;
+      // ── F3: labels de tipos (selects de los modales de edición) ───────────
+      meso_type_prep_general: string;
+      meso_type_prep_specific: string;
+      meso_type_pre_competition: string;
+      meso_type_competition: string;
+      meso_type_transition: string;
+      meso_type_recovery: string;
+      micro_focus_volume: string;
+      micro_focus_intensity: string;
+      micro_focus_recovery: string;
+      micro_focus_capacity: string;
+      micro_focus_base: string;
+      micro_focus_taper: string;
+      // ── F3: modal editar macrociclo (Figma 16276:9948 / 16368:10554) ──────
+      edit_macro: {
+        title: string;
+        name_label: string;
+        start_label: string;
+        end_label: string;
+        color_label: string;
+        objectives_label: string;
+        target_event_label: string;
+        target_date_label: string;
+        cancel: string;
+        submit: string;
+        submitting: string;
+        error_name_required: string;
+        error_dates_order: string;
+        error_submit: string;
+      };
+      // ── F3: modal editar mesociclo (Figma 16101:8277) ─────────────────────
+      edit_meso: {
+        title: string;
+        name_label: string;
+        type_label: string;
+        start_label: string;
+        end_label: string;
+        focus_field_label: string;
+        objectives_label: string;
+        cancel: string;
+        submit: string;
+        submitting: string;
+        error_name_required: string;
+        error_dates_order: string;
+        error_submit: string;
+      };
+      // ── F3: modal editar microciclo (Figma 16872:12020) ───────────────────
+      edit_micro: {
+        title: string;
+        name_label: string;
+        focus_label: string;
+        start_label: string;
+        end_label: string;
+        target_tss_label: string;
+        notes_label: string;
+        cancel: string;
+        submit: string;
+        submitting: string;
+        error_name_required: string;
+        error_dates_order: string;
+        error_submit: string;
+      };
+    };
+  };
+};
+
+const es: PlanningDict = {
+  calendar: {
+    title: 'Calendario',
+    subtitle: 'Tus calendarios, agrupados por área: deportiva, profesional y alimentación.',
+    selector_label: 'Calendario',
+    selector_group_label: 'Calendarios',
+    new_calendar: '+ Nuevo calendario',
+    new_session: 'Nueva sesión',
+    default_suffix: '· def.',
+    sync_loading: 'Sincronizando con el contrato del calendario…',
+    sync_error: 'No se pudo cargar el calendario. Inténtalo de nuevo.',
+    empty_range: 'Este calendario no tiene eventos en el rango actual.',
+    summary_title: 'Resumen',
+    summary_loading: 'Cargando resumen…',
+    stat_volume: 'Volumen',
+    stat_time: 'Tiempo',
+    stat_load: 'Carga',
+    by_block: 'Por bloque',
+    load_prefix: 'Carga',
+    events_one: 'evento',
+    events_other: 'eventos',
+    hint_loading: 'Sincronizando con el contrato…',
+    hint_error: 'Contrato calendar no disponible',
+    hint_ok: 'Contrato calendar OK',
+    no_calendar: 'Sin calendario',
+    calendar_prev: 'Calendario anterior',
+    calendar_next: 'Calendario siguiente',
+    view_tabs_label: 'Vista del calendario',
+    tab_schedule: 'Programación',
+    tab_week: 'Semana',
+    tab_month: 'Mes',
+    session_one: 'sesión',
+    session_other: 'sesiones',
+    load_alta: 'alta',
+    load_media: 'media',
+    load_baja: 'baja',
+    day_loading: 'Cargando el detalle del día…',
+    day_empty: 'Selecciona un día para ver su detalle.',
+    day_sessions: 'Sesiones',
+    day_no_sessions: 'Sin sesiones este día.',
+    day_zones: 'Tiempo en zonas',
+    day_form: 'Estado de forma',
+    form_fitness: 'Forma',
+    form_fatigue: 'Fatiga',
+    form_freshness: 'Frescura',
+  },
+  activities: {
+    back_to_calendar: 'Volver al calendario',
+    title: 'Catálogo de actividades',
+    subtitle_schedule: 'Selecciona una actividad para programar.',
+    subtitle_overview:
+      'Programa cualquier disciplina, sesión profesional, recuperación o pauta nutricional.',
+    search_placeholder: 'Buscar actividad, deporte…',
+    clear_search: 'Limpiar búsqueda',
+    filter_by_category: 'Filtrar por categoría',
+    tab_all: 'Todas',
+    empty_title: 'Sin resultados',
+    empty_body: 'No encontramos actividades que coincidan con tu búsqueda.',
+    reset_filters: 'Restablecer filtros',
+    activity_one: 'actividad',
+    activity_other: 'actividades',
+    hint_loading: 'Sincronizando con el contrato…',
+    hint_error: 'Contrato catalog no disponible',
+    hint_ok: 'Contrato catalog OK',
+  },
+  library: {
+    eyebrow: 'Planning',
+    title: 'Biblioteca',
+    subtitle: 'Actividades, sesiones, workouts y planes reutilizables. Búscalos y ábrelos.',
+    search_placeholder: 'Buscar por nombre o etiqueta…',
+    search_label: 'Buscar en la biblioteca',
+    error: 'No se pudo cargar la biblioteca. Reintenta en unos segundos.',
+    empty_search: 'No hay elementos que coincidan con tu búsqueda.',
+    empty: 'Tu biblioteca está vacía por ahora.',
+    open: 'Abrir',
+    min_suffix: 'min',
+    kind_activity: 'Actividad',
+    kind_session: 'Sesión',
+    kind_workout: 'Workout',
+    kind_plan: 'Plan',
+  },
+  my_coaches: {
+    eyebrow: 'Planning',
+    title: 'Mis Coaches',
+    subtitle: 'Coaches activos, invitaciones pendientes y relaciones pasadas.',
+    invite: 'Invitar',
+    error: 'No se pudieron cargar tus coaches. Reintenta en unos segundos.',
+    empty: 'Aún no tienes coaches. Invita al primero.',
+    no_disciplines: 'Sin disciplinas',
+    rel_active: 'Activo',
+    rel_invited: 'Invitado',
+    rel_past: 'Pasado',
+  },
+  my_team: {
+    eyebrow: 'Planning',
+    title_default: 'Mi Equipo',
+    subtitle: 'Roster del equipo: atletas, coaches asistentes y staff.',
+    invite: 'Invitar',
+    error: 'No se pudo cargar el equipo. Reintenta en unos segundos.',
+    empty: 'El equipo aún no tiene miembros. Invita al primero.',
+    role_athlete: 'Atleta',
+    role_assistant_coach: 'Coach asistente',
+    role_staff: 'Staff',
+    status_active: 'Activo',
+    status_invited: 'Invitado',
+  },
+  seasons: {
+    title: 'Temporadas',
+    count_summary: '{count} temporadas · {active} activas',
+    count_summary_no_active: '{count} temporadas',
+    search_placeholder: 'Buscar temporada…',
+    search_label: 'Buscar temporada',
+    filter_all_athletes: 'Todos los atletas',
+    filter_athlete_label: 'Filtrar por atleta',
+    new_season: 'Nueva temporada',
+    col_season: 'Temporada',
+    col_athlete: 'Atleta',
+    col_dates: 'Fechas',
+    col_duration: 'Duración',
+    col_model: 'Modelo',
+    col_status: 'Estado',
+    duration_weeks_suffix: 'sem',
+    no_athlete: 'Sin asignar',
+    row_actions_label: 'Acciones de la temporada',
+    status_activa: 'Activa',
+    status_borrador: 'Borrador',
+    status_completada: 'Completada',
+    status_archivada: 'Archivada',
+    model_3_1: '3:1',
+    model_4_1: '4:1',
+    model_atr: 'Bloques ATR',
+    model_lineal: 'Lineal',
+    model_ondulante: 'Ondulante',
+    action_edit: 'Editar temporada',
+    action_duplicate: 'Duplicar',
+    action_archive: 'Archivar',
+    action_export_pdf: 'Exportar PDF',
+    action_delete: 'Eliminar',
+    pagination_showing: 'Mostrando {shown} de {total} temporadas',
+    page_prev: 'Página anterior',
+    page_next: 'Página siguiente',
+    empty_title: 'Aún no hay temporadas',
+    empty_body:
+      'Crea la primera temporada para planificar el año de tus atletas: macrociclos, mesociclos y microciclos con su carga semanal.',
+    empty_search_title: 'Sin resultados',
+    empty_search_body: 'No encontramos temporadas que coincidan con tu búsqueda o filtro.',
+    load_error: 'No se pudo cargar el listado de temporadas. Reintenta en unos segundos.',
+    action_error: 'No se pudo completar la acción. Inténtalo de nuevo.',
+    new_modal: {
+      title: 'Nueva temporada',
+      subtitle: 'Crea la cabecera de la temporada. Los ciclos se añaden después.',
+      name_label: 'Nombre de la temporada',
+      name_placeholder: 'Ej. Temporada 2026 · Maratón de Valencia',
+      start_label: 'Fecha de inicio',
+      end_label: 'Fecha de fin',
+      model_label: 'Modelo de periodización',
+      cancel: 'Cancelar',
+      submit: 'Crear temporada',
+      submitting: 'Creando…',
+      error_name_required: 'Indica un nombre para la temporada.',
+      error_dates_order: 'La fecha de fin debe ser posterior a la de inicio.',
+      error_submit: 'No se pudo crear la temporada. Inténtalo de nuevo.',
+    },
+    sport_triathlon: 'Triatlón',
+    sport_running: 'Running',
+    sport_cycling: 'Ciclismo',
+    sport_swimming: 'Natación',
+    sport_strength: 'Fuerza',
+    sport_trail: 'Trail',
+    sport_yoga: 'Yoga',
+    sport_climbing: 'Escalada',
+    detail: {
+      back_to_list: 'Volver a temporadas',
+      target_event_label: 'Objetivo',
+      model_prefix: 'Modelo',
+      summary_title: 'Resumen de temporada',
+      summary_subtitle: '{weeks} semanas · {event} · {date}',
+      kpi_duration: 'Duración',
+      kpi_volume: 'Volumen',
+      kpi_distance: 'Distancia',
+      kpi_peak_load: 'Carga pico',
+      duration_unit: 'sem',
+      volume_unit: 'h',
+      distance_unit: 'km',
+      sport_distribution_title: 'Distribución por deporte',
+      structure_title: 'Estructura de la temporada',
+      col_macrocycles: 'Macrociclos',
+      col_mesocycles: 'Mesociclos',
+      col_microcycles: 'Microciclos',
+      week_range: 'Sem {start}–{end}',
+      micro_tss: '{tss} TSS',
+      micro_sessions: '{count} sesiones',
+      micro_minutes: '{minutes} min',
+      select_macro_hint: 'Selecciona un macrociclo para ver sus mesociclos.',
+      select_meso_hint: 'Selecciona un mesociclo para ver sus microciclos.',
+      no_mesocycles: 'Este macrociclo no tiene mesociclos.',
+      no_microcycles: 'Este mesociclo no tiene microciclos.',
+      load_title: 'Carga · bloque hasta meta',
+      load_legend_ctl: 'CTL (forma)',
+      load_legend_atl: 'ATL (fatiga)',
+      load_legend_tsb: 'TSB (frescura)',
+      load_empty: 'No hay serie de carga para esta temporada.',
+      gantt_title: 'Vista de bloques',
+      gantt_row_macro: 'Macro',
+      gantt_row_meso: 'Meso',
+      gantt_row_micro: 'Micro',
+      gantt_week: 'S{n}',
+      gantt_empty: 'Sin ciclos que mostrar en esta temporada.',
+      load_error: 'No se pudo cargar la temporada. Reintenta en unos segundos.',
+      not_found: 'No encontramos esta temporada.',
+      // F2: editor jerárquico
+      edit: 'Editar',
+      cancel_edit: 'Cancelar',
+      saving: 'Guardando…',
+      add_macrocycle: '+ Macrociclo',
+      add_mesocycle: '+ Mesociclo',
+      add_microcycle: '+ Microciclo',
+      delete: 'Eliminar',
+      delete_confirm: '¿Eliminar este ciclo?',
+      delete_confirm_yes: 'Sí, eliminar',
+      delete_confirm_no: 'Cancelar',
+      // F3: labels de tipos
+      meso_type_prep_general: 'Preparación General',
+      meso_type_prep_specific: 'Preparación Específica',
+      meso_type_pre_competition: 'Pre-competición',
+      meso_type_competition: 'Competición',
+      meso_type_transition: 'Transición',
+      meso_type_recovery: 'Recuperación',
+      micro_focus_volume: 'Volumen',
+      micro_focus_intensity: 'Intensidad',
+      micro_focus_recovery: 'Recuperación',
+      micro_focus_capacity: 'Capacidad',
+      micro_focus_base: 'Base',
+      micro_focus_taper: 'Taper',
+      // F3: modal editar macrociclo
+      edit_macro: {
+        title: 'Editar macrociclo',
+        name_label: 'Nombre',
+        start_label: 'Inicio',
+        end_label: 'Fin',
+        color_label: 'Color',
+        objectives_label: 'Objetivos',
+        target_event_label: 'Evento objetivo',
+        target_date_label: 'Fecha del evento',
+        cancel: 'Cancelar',
+        submit: 'Guardar',
+        submitting: 'Guardando…',
+        error_name_required: 'Indica un nombre para el macrociclo.',
+        error_dates_order: 'La fecha de fin debe ser posterior a la de inicio.',
+        error_submit: 'No se pudo guardar el macrociclo. Inténtalo de nuevo.',
+      },
+      // F3: modal editar mesociclo
+      edit_meso: {
+        title: 'Editar mesociclo',
+        name_label: 'Nombre',
+        type_label: 'Tipo',
+        start_label: 'Inicio',
+        end_label: 'Fin',
+        focus_field_label: 'Etiqueta de foco',
+        objectives_label: 'Objetivos',
+        cancel: 'Cancelar',
+        submit: 'Guardar',
+        submitting: 'Guardando…',
+        error_name_required: 'Indica un nombre para el mesociclo.',
+        error_dates_order: 'La fecha de fin debe ser posterior a la de inicio.',
+        error_submit: 'No se pudo guardar el mesociclo. Inténtalo de nuevo.',
+      },
+      // F3: modal editar microciclo
+      edit_micro: {
+        title: 'Editar microciclo',
+        name_label: 'Nombre',
+        focus_label: 'Foco',
+        start_label: 'Inicio',
+        end_label: 'Fin',
+        target_tss_label: 'TSS objetivo',
+        notes_label: 'Notas',
+        cancel: 'Cancelar',
+        submit: 'Guardar',
+        submitting: 'Guardando…',
+        error_name_required: 'Indica un nombre para el microciclo.',
+        error_dates_order: 'La fecha de fin debe ser posterior a la de inicio.',
+        error_submit: 'No se pudo guardar el microciclo. Inténtalo de nuevo.',
+      },
+    },
+  },
+};
+
+// Fallback: en/ca/fr/de/it/pt replican `es` (alias) hasta la traducción real (TV-559).
+// El alias en el objeto export es el patrón canónico que `npm run i18n:audit` reconoce
+// como DEUDA de traducción (no como locale "real"). No se inventan traducciones.
+export const PLANNING_DICTIONARIES: Record<Locale, PlanningDict> = {
+  es,
+  en: es,
+  ca: es,
+  fr: es,
+  de: es,
+  it: es,
+  pt: es,
+};

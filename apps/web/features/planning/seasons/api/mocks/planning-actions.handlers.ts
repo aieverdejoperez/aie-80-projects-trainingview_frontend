@@ -14,7 +14,7 @@
 //   · DELETE season/{id}            → borrado real de la temporada (cascada del árbol).
 //   · POST   season/{id}/duplicate  → clona la temporada (nuevo id + nombre "… (copia)").
 //   · PATCH  season/{id}/status     → cambio de estado (activa/borrador/completada/archivada).
-// Sustituir el mock MSW por la implementación contra PostgreSQL SIN cambiar
+// Sustituir el mock transport-only por la implementación contra PostgreSQL SIN cambiar
 // el contrato. Casing snake_case (acordado en el feature planning/seasons).
 
 import { http, HttpResponse } from 'msw';

@@ -1,0 +1,10 @@
+// Sub-feature planning/sessions — sesiones de entrenamiento / editor.
+export * from './api/contracts/sessions.contract';
+export * from './api/queries';
+// Capa UI (split view/container): el view es puro (B8); el container cablea store +
+// contrato. El page renderiza el container.
+export type {
+  SessionApiSync,
+  SessionEditorViewProps,
+} from './components/session-editor-view-props';
+export { SessionEditorContainer } from './components/session-editor-container';

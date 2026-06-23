@@ -1,0 +1,88 @@
+{
+  "2026-06-10": {
+    "date": "2026-06-10",
+    "loadLevel": "media",
+    "sessions": [
+      {
+        "sessionId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "sport": "running",
+        "title": "Series 6x800",
+        "category": "Carrera",
+        "durationMin": 75,
+        "tss": 95,
+        "timeLabel": "17:30"
+      }
+    ],
+    "kpis": {
+      "volumeMin": 75,
+      "tss": 95,
+      "loadLevel": "media",
+      "distanceKm": 14,
+      "calories": 980,
+      "elevationM": 140
+    },
+    "zones": {
+      "z1Min": 12,
+      "z2Min": 20,
+      "z3Min": 18,
+      "z4Min": 18,
+      "z5Min": 7
+    },
+    "form": {
+      "fitness": 70,
+      "fatigue": 75,
+      "freshness": -5,
+      "statusLabel": "En forma · sesión de calidad"
+    },
+    "weekSummary": {
+      "weekNumber": 24,
+      "durationMin": 560,
+      "distanceKm": 148,
+      "sessions": 11,
+      "loadTss": 842
+    }
+  },
+  "2026-06-13": {
+    "date": "2026-06-13",
+    "loadLevel": "alta",
+    "sessions": [
+      {
+        "sessionId": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+        "sport": "running",
+        "title": "Tirada larga",
+        "category": "Carrera",
+        "durationMin": 120,
+        "tss": 130,
+        "timeLabel": "08:00"
+      }
+    ],
+    "kpis": {
+      "volumeMin": 120,
+      "tss": 130,
+      "loadLevel": "alta",
+      "distanceKm": 21,
+      "calories": 1560,
+      "elevationM": 260
+    },
+    "zones": {
+      "z1Min": 20,
+      "z2Min": 60,
+      "z3Min": 30,
+      "z4Min": 8,
+      "z5Min": 2
+    },
+    "form": {
+      "fitness": 71,
+      "fatigue": 90,
+      "freshness": -19,
+      "statusLabel": "Carga acumulada · cuida la recuperación"
+    },
+    "weekSummary": {
+      "weekNumber": 24,
+      "durationMin": 560,
+      "distanceKm": 148,
+      "sessions": 11,
+      "loadTss": 842
+    }
+  }
+}

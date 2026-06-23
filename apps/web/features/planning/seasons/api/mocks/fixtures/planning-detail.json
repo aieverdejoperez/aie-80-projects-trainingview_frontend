@@ -1,0 +1,349 @@
+{
+  "id": "sample-1",
+  "name": "Planning anual triatlón 2026",
+  "sport": "triathlon",
+  "mode": "competitions",
+  "start_date": "2026-01-01",
+  "end_date": "2026-12-31",
+  "updated_at": "2026-06-05T09:00:00.000Z",
+  "status": "activa",
+  "athlete_id": "ath_001",
+  "athlete_name": "Laura Martín",
+  "periodization_model": "atr",
+  "target_event": "Ironman 70.3 Barcelona",
+  "target_date": "2026-09-27",
+  "sport_distribution": [
+    { "sport": "swimming", "pct": 25 },
+    { "sport": "cycling", "pct": 45 },
+    { "sport": "running", "pct": 30 }
+  ],
+  "summary": {
+    "duration_weeks": 52,
+    "volume_h": 620,
+    "distance_km": 9800,
+    "peak_load": 880
+  },
+  "load_series": [
+    { "week": 27, "label": "Jul", "load": 540, "ctl": 60, "atl": 64, "tsb": -4 },
+    { "week": 28, "load": 600, "ctl": 64, "atl": 72, "tsb": -8 },
+    { "week": 29, "load": 640, "ctl": 68, "atl": 80, "tsb": -12 },
+    { "week": 30, "load": 420, "ctl": 70, "atl": 66, "tsb": 4 },
+    { "week": 31, "label": "Ago", "load": 660, "ctl": 73, "atl": 82, "tsb": -9 },
+    { "week": 32, "load": 700, "ctl": 77, "atl": 90, "tsb": -13 },
+    { "week": 33, "load": 740, "ctl": 81, "atl": 96, "tsb": -15 },
+    { "week": 34, "load": 460, "ctl": 83, "atl": 72, "tsb": 11 },
+    { "week": 35, "label": "Sep", "load": 760, "ctl": 86, "atl": 98, "tsb": -12 },
+    { "week": 36, "load": 800, "ctl": 90, "atl": 105, "tsb": -15 },
+    { "week": 37, "load": 840, "ctl": 94, "atl": 112, "tsb": -18 },
+    { "week": 38, "load": 880, "ctl": 98, "atl": 118, "tsb": -20 },
+    { "week": 39, "load": 520, "ctl": 99, "atl": 84, "tsb": 15 },
+    { "week": 40, "label": "Oct", "load": 480, "ctl": 98, "atl": 76, "tsb": 22 },
+    { "week": 41, "load": 360, "ctl": 95, "atl": 62, "tsb": 33 },
+    { "week": 42, "load": 280, "ctl": 90, "atl": 52, "tsb": 38 },
+    { "week": 43, "load": 220, "ctl": 85, "atl": 44, "tsb": 41 },
+    { "week": 44, "label": "Nov", "load": 180, "ctl": 80, "atl": 38, "tsb": 42 }
+  ],
+  "macrocycles": [
+    {
+      "id": "macro_base_2026",
+      "name": "Base invernal",
+      "start_date": "2026-01-01",
+      "end_date": "2026-03-22",
+      "objectives": "Construir base aeróbica y técnica de natación.",
+      "type": "annual",
+      "color": "#3B82F6",
+      "mesocycles": [
+        {
+          "id": "meso_prep_gen_1",
+          "name": "Acumulación general",
+          "type": "preparation_general",
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-28",
+          "objectives": ["Volumen aeróbico", "Técnica de nado"],
+          "focus_label": "Acumulación",
+          "microcycles": [
+            {
+              "id": "micro_carga_1",
+              "name": "Carga 1",
+              "focus": "volume",
+              "notes": "Semana de entrada progresiva.",
+              "start_date": "2026-01-01",
+              "end_date": "2026-01-07",
+              "target_tss": 520,
+              "sessions_count": 6,
+              "total_minutes": 470,
+              "days": [
+                {
+                  "id": "day_2026_01_01",
+                  "date": "2026-01-01",
+                  "name": "Lunes",
+                  "notes": "Descanso activo.",
+                  "sessions": []
+                },
+                {
+                  "id": "day_2026_01_02",
+                  "date": "2026-01-02",
+                  "name": "Martes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "sess_swim_tech_1",
+                      "name": "Natación técnica",
+                      "type": "swimming",
+                      "duration_min": 45,
+                      "intensity": "low",
+                      "description": "Drills de brazada y patada con tabla.",
+                      "category": "sport",
+                      "sport": "swimming",
+                      "distance_km": 2.2,
+                      "time_of_day": "07:30",
+                      "zones": [
+                        { "zone": "Z1", "minutes": 15, "distance_km": 0.7 },
+                        { "zone": "Z2", "minutes": 30, "distance_km": 1.5 }
+                      ]
+                    },
+                    {
+                      "id": "sess_run_z2_1",
+                      "name": "Rodaje Z2",
+                      "type": "running",
+                      "duration_min": 50,
+                      "intensity": "moderate",
+                      "description": "Carrera continua zona 2.",
+                      "category": "sport",
+                      "sport": "running",
+                      "distance_km": 9.5,
+                      "time_of_day": "18:00",
+                      "zones": [{ "zone": "Z2", "minutes": 50, "distance_km": 9.5 }]
+                    }
+                  ]
+                },
+                {
+                  "id": "day_2026_01_03",
+                  "date": "2026-01-03",
+                  "name": "Miércoles",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "sess_bike_z2_1",
+                      "name": "Rodillo Z2",
+                      "type": "cycling",
+                      "duration_min": 90,
+                      "intensity": "moderate",
+                      "description": "Cadencia alta, base aeróbica."
+                    }
+                  ]
+                },
+                {
+                  "id": "day_2026_01_04",
+                  "date": "2026-01-04",
+                  "name": "Jueves",
+                  "notes": "",
+                  "sessions": []
+                },
+                {
+                  "id": "day_2026_01_05",
+                  "date": "2026-01-05",
+                  "name": "Viernes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "sess_strength_1",
+                      "name": "Fuerza general",
+                      "type": "strength",
+                      "duration_min": 60,
+                      "intensity": "moderate",
+                      "description": "Circuito de fuerza-resistencia full body."
+                    }
+                  ]
+                },
+                {
+                  "id": "day_2026_01_06",
+                  "date": "2026-01-06",
+                  "name": "Sábado",
+                  "notes": "Sesión larga del fin de semana.",
+                  "sessions": [
+                    {
+                      "id": "sess_bike_long_1",
+                      "name": "Salida larga bici",
+                      "type": "cycling",
+                      "duration_min": 150,
+                      "intensity": "moderate",
+                      "description": "Ruta llana, ritmo controlado Z2."
+                    }
+                  ]
+                },
+                {
+                  "id": "day_2026_01_07",
+                  "date": "2026-01-07",
+                  "name": "Domingo",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "sess_run_long_1",
+                      "name": "Tirada larga",
+                      "type": "running",
+                      "duration_min": 75,
+                      "intensity": "moderate",
+                      "description": "Carrera continua progresiva."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "micro_carga_2",
+              "name": "Carga 2",
+              "focus": "capacity",
+              "notes": "Incremento de volumen.",
+              "start_date": "2026-01-08",
+              "end_date": "2026-01-14",
+              "target_tss": 610,
+              "sessions_count": 7,
+              "total_minutes": 540,
+              "days": [
+                {
+                  "id": "day_2026_01_08",
+                  "date": "2026-01-08",
+                  "name": "Lunes",
+                  "notes": "",
+                  "sessions": []
+                },
+                {
+                  "id": "day_2026_01_09",
+                  "date": "2026-01-09",
+                  "name": "Martes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "sess_swim_endurance_1",
+                      "name": "Natación fondo",
+                      "type": "swimming",
+                      "duration_min": 60,
+                      "intensity": "moderate",
+                      "description": "Series largas a ritmo umbral."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meso_prep_spec_1",
+          "name": "Transformación específica",
+          "type": "preparation_specific",
+          "start_date": "2026-01-29",
+          "end_date": "2026-02-25",
+          "objectives": ["Umbral", "Resistencia específica"],
+          "focus_label": "Intensificación",
+          "microcycles": [
+            {
+              "id": "micro_recup_1",
+              "name": "Recuperación",
+              "focus": "recovery",
+              "notes": "Semana de descarga tras bloque de carga.",
+              "start_date": "2026-01-29",
+              "end_date": "2026-02-04",
+              "days": [
+                {
+                  "id": "day_2026_01_29",
+                  "date": "2026-01-29",
+                  "name": "Lunes",
+                  "notes": "Volumen reducido al 60%.",
+                  "sessions": []
+                },
+                {
+                  "id": "day_2026_01_30",
+                  "date": "2026-01-30",
+                  "name": "Martes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "sess_run_easy_1",
+                      "name": "Rodaje suave",
+                      "type": "running",
+                      "duration_min": 40,
+                      "intensity": "low",
+                      "description": "Descarga, zona 1-2."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macro_competicion_2026",
+      "name": "Competición",
+      "start_date": "2026-03-23",
+      "end_date": "2026-09-30",
+      "objectives": "Pico de forma para el triatlón de media distancia objetivo.",
+      "type": "annual",
+      "color": "#EF4444",
+      "target_event": "Ironman 70.3 Barcelona",
+      "target_date": "2026-09-27",
+      "mesocycles": [
+        {
+          "id": "meso_precomp_1",
+          "name": "Pre-competición",
+          "type": "pre_competition",
+          "start_date": "2026-03-23",
+          "end_date": "2026-04-19",
+          "objectives": ["Velocidad", "Brick específicos"],
+          "focus_label": "Realización",
+          "microcycles": [
+            {
+              "id": "micro_taper_1",
+              "name": "Afinamiento",
+              "focus": "taper",
+              "notes": "Reducción progresiva manteniendo intensidad.",
+              "start_date": "2026-03-23",
+              "end_date": "2026-03-29",
+              "target_tss": 290,
+              "sessions_count": 4,
+              "total_minutes": 240,
+              "days": [
+                {
+                  "id": "day_2026_03_28",
+                  "date": "2026-03-28",
+                  "name": "Sábado",
+                  "notes": "Activación pre-test.",
+                  "sessions": [
+                    {
+                      "id": "sess_brick_1",
+                      "name": "Brick bici-carrera",
+                      "type": "triathlon",
+                      "duration_min": 90,
+                      "intensity": "high",
+                      "description": "60' bici + 30' carrera a ritmo de competición.",
+                      "category": "sport",
+                      "sport": "triathlon",
+                      "distance_km": 36.0,
+                      "time_of_day": "09:00",
+                      "zones": [
+                        { "zone": "Z3", "minutes": 40, "distance_km": 22.0 },
+                        { "zone": "Z4", "minutes": 50, "distance_km": 14.0 }
+                      ]
+                    },
+                    {
+                      "id": "sess_nutrition_1",
+                      "name": "Pauta nutricional pre-test",
+                      "type": "nutrition",
+                      "duration_min": 0,
+                      "intensity": "low",
+                      "description": "Carga de carbohidratos 24h antes del test.",
+                      "category": "nutrition",
+                      "time_of_day": "20:00"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

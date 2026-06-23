@@ -5,7 +5,7 @@
 // ── FRONTEND-FIRST (gap backend) ──────────────────────────────────────
 // AppApi NO expone hoy endpoints de planning (solo activities/* + visibility).
 // Este contrato + su mock MSW son la SPEC EJECUTABLE: el backend (Pedro)
-// implementará contra el shape definido aquí (mock MSW primero en frontend,
+// implementará contra el shape definido aquí (mock transport-only primero,
 // real después en el módulo de Planning). Casing snake_case del feature,
 // `.strict()` en request/response.
 //

@@ -1,0 +1,35 @@
+{
+  "teamName": "Equipo Endurance Pro",
+  "members": [
+    {
+      "id": "tm-athlete-nuria",
+      "name": "Núria Camps",
+      "avatarUrl": "https://cdn.trainingview.test/avatars/tm-nuria.png",
+      "role": "athlete",
+      "status": "active",
+      "joinedAtUtc": "2025-10-05T00:00:00+00:00"
+    },
+    {
+      "id": "tm-athlete-pau",
+      "name": "Pau Vidal",
+      "role": "athlete",
+      "status": "invited"
+    },
+    {
+      "id": "tm-assistant-elena",
+      "name": "Elena Sanz",
+      "avatarUrl": "https://cdn.trainingview.test/avatars/tm-elena.png",
+      "role": "assistant_coach",
+      "status": "active",
+      "joinedAtUtc": "2025-11-20T00:00:00+00:00"
+    },
+    {
+      "id": "tm-staff-physio",
+      "name": "David Mora",
+      "avatarUrl": "https://cdn.trainingview.test/avatars/tm-david.png",
+      "role": "staff",
+      "status": "active",
+      "joinedAtUtc": "2026-02-01T00:00:00+00:00"
+    }
+  ]
+}
