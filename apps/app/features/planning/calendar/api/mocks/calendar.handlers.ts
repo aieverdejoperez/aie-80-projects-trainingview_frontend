@@ -11,6 +11,7 @@
 // por defecto usa los fixtures sueltos (calendar-view.json / calendar-summary.json).
 
 import { http, HttpResponse } from 'msw';
+import { listSeasons } from '../../../seasons/api/mocks/_seasons-store';
 import calendarDayByDateFx from './fixtures/calendar-day-by-date.json';
 import calendarDayFx from './fixtures/calendar-day.json';
 import calendarSummaryByIdFx from './fixtures/calendar-summary-by-id.json';
@@ -61,7 +62,13 @@ function mockCalendarId(seq: number): string {
 
 export const calendarHandlers = [
   // GET /calendars → Calendar[] (lista de calendarios del usuario).
-  http.get(`${API}/calendars`, () => HttpResponse.json(calendarsFx)),
+  // "Vacío + stateful" (Carles 2026-06-19): SIN temporada creada devuelve [] → el gate de
+  // calendar-container muestra el estado vacío de Temporadas (Figma 17152:26256). En cuanto
+  // existe ≥1 temporada en el store, se "desbloquean" los calendarios sembrados → el
+  // calendario se ve poblado. Mantiene coherente toda la sección Temporada.
+  http.get(`${API}/calendars`, () =>
+    HttpResponse.json(listSeasons().length > 0 ? calendarsFx : []),
+  ),
 
   // POST /calendars → crea un calendario (CRUD multi-calendario, TV-708).
   // Echo del body editable + id determinista nuevo + isDefault:false. El alta nace sin

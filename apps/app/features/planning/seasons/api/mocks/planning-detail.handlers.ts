@@ -9,16 +9,19 @@
 // de referencia TV-712 a actualizar.
 
 import { http, HttpResponse } from 'msw';
+import { findSeason } from './_seasons-store';
 import planningDetailFx from './fixtures/planning-detail.json';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
 export const planningDetailHandlers = [
   // GET season/:id → Planning completo (temporada + macros + mesos + micros + días + sesiones)
-  // Mock transport: devuelve el fixture inyectando el id solicitado (la shape no varía).
-  http.get(`${API}/season/:id`, ({ params }) =>
-    HttpResponse.json({ ...planningDetailFx, id: params.id }),
-  ),
+  // Si la temporada se creó en esta sesión (store stateful), se devuelve tal cual;
+  // si no (p.ej. demo por URL directa), se cae al fixture inyectando el id solicitado.
+  http.get(`${API}/season/:id`, ({ params }) => {
+    const created = findSeason(String(params.id));
+    return HttpResponse.json(created ?? { ...planningDetailFx, id: params.id });
+  }),
 
   // PATCH season/:id → guarda el árbol editado y devuelve el planning resultante.
   // Mock transport: refleja el body recibido (echo) con el id de la URL y un updated_at fresco.

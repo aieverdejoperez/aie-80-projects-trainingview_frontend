@@ -10,39 +10,27 @@
 // REAL (Pedro): exponer en backend como /season/* (no /planning); transport-mock
 // de referencia TV-712 a actualizar.
 //
-// COHERENCIA: la lista incluye `sample-1`, la MISMA temporada que devuelve
-// planning-detail.handlers (GET season/:id) → la card de /season/seasons y el detalle
-// se refieren al mismo planning. El create echo del body + id determinista.
+// ESTADO "vacío + stateful" (Carles 2026-06-19): la lista arranca VACÍA (coach sin
+// temporadas → estado vacío del Figma 17152:26256) y se va llenando con lo que crea
+// POST season/create. El store en memoria vive en `_seasons-store.ts` (compartido con
+// el handler de detalle para que la temporada creada también se pueda abrir).
 
 import { http, HttpResponse } from 'msw';
 
-import planningListFx from './fixtures/planning-list.json';
+import { addSeason, listSeasons } from './_seasons-store';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
-// Timestamp fijo (determinista, sin Date.now) para el planning recién creado.
-const CREATED_AT = '2026-06-10T00:00:00.000Z';
-// Id determinista del planning creado por el mock (sin Math.random).
-const CREATED_ID = 'planning_created_mock';
-
 export const planningListHandlers = [
   // GET season/list → lista resumida de temporadas (cards de /season/seasons).
-  // Mock transport: devuelve el fixture de cards tal cual.
-  http.get(`${API}/season/list`, () => HttpResponse.json(planningListFx)),
+  // Arranca vacía → el board muestra el estado vacío. Tras crear, devuelve las creadas.
+  http.get(`${API}/season/list`, () => HttpResponse.json({ plannings: listSeasons() })),
 
   // POST season/create → crea una temporada (cabecera) y devuelve el Planning resultante.
-  // Mock transport: echo del body recibido + id generado determinista + macrocycles vacíos
-  // + updated_at fijo. La respuesta encaja con PlanningSchema (= PlanningDetailResponseSchema).
+  // Echo del body + id determinista + macrocycles vacíos + updated_at; persiste en el
+  // store en memoria para que aparezca en el board (invalidación de la lista) y el detalle.
   http.post(`${API}/season/create`, async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
-    return HttpResponse.json(
-      {
-        ...body,
-        id: CREATED_ID,
-        macrocycles: [],
-        updated_at: CREATED_AT,
-      },
-      { status: 201 },
-    );
+    return HttpResponse.json(addSeason(body), { status: 201 });
   }),
 ];
