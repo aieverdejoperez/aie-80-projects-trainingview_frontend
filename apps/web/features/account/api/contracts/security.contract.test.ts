@@ -22,19 +22,29 @@ describe('contrato account/security', () => {
   describe('ChangePasswordResponseSchema (sin fixture → objeto mínimo)', () => {
     it('acepta { ok: true, sessionsInvalidated }', () => {
       expect(() =>
-        ChangePasswordResponseSchema.parse({ ok: true, sessionsInvalidated: 2 }),
+        ChangePasswordResponseSchema.parse({
+          ok: true,
+          sessionsInvalidated: 2,
+        }),
       ).not.toThrow();
     });
 
     it('strict: una clave extra lanza', () => {
       expect(() =>
-        ChangePasswordResponseSchema.parse({ ok: true, sessionsInvalidated: 0, __extra: 1 }),
+        ChangePasswordResponseSchema.parse({
+          ok: true,
+          sessionsInvalidated: 0,
+          __extra: 1,
+        }),
       ).toThrow();
     });
 
     it('rechaza sessionsInvalidated negativo', () => {
       expect(() =>
-        ChangePasswordResponseSchema.parse({ ok: true, sessionsInvalidated: -1 }),
+        ChangePasswordResponseSchema.parse({
+          ok: true,
+          sessionsInvalidated: -1,
+        }),
       ).toThrow();
     });
   });
@@ -52,7 +62,10 @@ describe('contrato account/security', () => {
 
     it('rechaza si new_password y su confirmación no coinciden', () => {
       expect(() =>
-        ChangePasswordRequestSchema.parse({ ...valid, new_password_confirm: 'otraCosa1' }),
+        ChangePasswordRequestSchema.parse({
+          ...valid,
+          new_password_confirm: 'otraCosa1',
+        }),
       ).toThrow();
     });
 
@@ -106,27 +119,39 @@ describe('contrato account/security', () => {
 
     it('TwoFaEnrollVerifyRequestSchema acepta un code de 6 dígitos', () => {
       expect(() =>
-        TwoFaEnrollVerifyRequestSchema.parse({ enrollment_id: 'enroll_abc', code: '123456' }),
+        TwoFaEnrollVerifyRequestSchema.parse({
+          enrollment_id: 'enroll_abc',
+          code: '123456',
+        }),
       ).not.toThrow();
     });
 
     it('TwoFaEnrollVerifyRequestSchema rechaza un code que no es 6 dígitos', () => {
       expect(() =>
-        TwoFaEnrollVerifyRequestSchema.parse({ enrollment_id: 'enroll_abc', code: '12ab' }),
+        TwoFaEnrollVerifyRequestSchema.parse({
+          enrollment_id: 'enroll_abc',
+          code: '12ab',
+        }),
       ).toThrow();
     });
 
     it('TwoFaEnrollVerifyResponseSchema acepta 10 recovery codes de 10 chars', () => {
       const recovery_codes = Array.from({ length: 10 }, () => 'ABCDEFGHIJ');
       expect(() =>
-        TwoFaEnrollVerifyResponseSchema.parse({ enrolled: true, recovery_codes }),
+        TwoFaEnrollVerifyResponseSchema.parse({
+          enrolled: true,
+          recovery_codes,
+        }),
       ).not.toThrow();
     });
 
     it('TwoFaEnrollVerifyResponseSchema rechaza si hay menos de 10 recovery codes', () => {
       const recovery_codes = Array.from({ length: 9 }, () => 'ABCDEFGHIJ');
       expect(() =>
-        TwoFaEnrollVerifyResponseSchema.parse({ enrolled: true, recovery_codes }),
+        TwoFaEnrollVerifyResponseSchema.parse({
+          enrolled: true,
+          recovery_codes,
+        }),
       ).toThrow();
     });
   });
@@ -134,13 +159,19 @@ describe('contrato account/security', () => {
   describe('2FA disable (FE-first, objeto mínimo)', () => {
     it('TwoFaDisableRequestSchema acepta password + totp de 6 dígitos', () => {
       expect(() =>
-        TwoFaDisableRequestSchema.parse({ current_password: 'pass', totp_code: '123456' }),
+        TwoFaDisableRequestSchema.parse({
+          current_password: 'pass',
+          totp_code: '123456',
+        }),
       ).not.toThrow();
     });
 
     it('TwoFaDisableRequestSchema rechaza un totp_code inválido', () => {
       expect(() =>
-        TwoFaDisableRequestSchema.parse({ current_password: 'pass', totp_code: 'abcdef' }),
+        TwoFaDisableRequestSchema.parse({
+          current_password: 'pass',
+          totp_code: 'abcdef',
+        }),
       ).toThrow();
     });
 

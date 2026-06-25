@@ -14,7 +14,10 @@ import type { SubscriptionViewProps } from './subscription-view-props';
 
 function formatMoney(cents: number, currency: string): string {
   try {
-    return new Intl.NumberFormat('es-ES', { style: 'currency', currency }).format(cents / 100);
+    return new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency,
+    }).format(cents / 100);
   } catch {
     return `${(cents / 100).toFixed(2)} ${currency}`;
   }
@@ -24,7 +27,11 @@ function formatDate(iso: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('es-ES', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 }
 
 export function SubscriptionView({

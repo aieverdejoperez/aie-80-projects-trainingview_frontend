@@ -94,7 +94,10 @@ export function ProExpertiseContainer() {
     }
     setErrorMessage(null);
     try {
-      await saveMutation.mutateAsync({ step: 'especializacion', data: parsed.data });
+      await saveMutation.mutateAsync({
+        step: 'especializacion',
+        data: parsed.data,
+      });
       saveStep('expertise', parsed.data);
       router.push(ROUTES.onboarding.pro.verifyIdentity());
     } catch (error) {

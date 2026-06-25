@@ -20,7 +20,10 @@ import type { KycDocFile } from './pro-verify-identity-view-props';
 
 // Mock de selección de archivo (sin file picker real: el storage es un dominio
 // aparte). Genera una referencia plausible para que el contrato KYC tenga forma.
-function mockPick(kind: 'identity' | 'activity_proof'): { doc: KycDocFile; sizeBytes: number } {
+function mockPick(kind: 'identity' | 'activity_proof'): {
+  doc: KycDocFile;
+  sizeBytes: number;
+} {
   const fileName = kind === 'identity' ? 'documento_identidad.pdf' : 'justificante_actividad.pdf';
   const sizeBytes = kind === 'identity' ? 2_411_520 : 1_887_232;
   const sizeLabel = `${(sizeBytes / 1_048_576).toFixed(1)} MB`;
@@ -53,7 +56,11 @@ export function ProVerifyIdentityContainer() {
   async function handleSubmit() {
     if (submitMutation.isPending || !identityDoc) return;
     const documents: KycDocument[] = [
-      { kind: 'identity', file_name: identityDoc.fileName, size_bytes: identityBytes },
+      {
+        kind: 'identity',
+        file_name: identityDoc.fileName,
+        size_bytes: identityBytes,
+      },
     ];
     if (activityDoc) {
       documents.push({

@@ -183,8 +183,18 @@ function MockCalendario() {
     { d: 'D', n: '18', dots: 0 },
   ];
   const sessions = [
-    { icon: 'monitor', title: 'Natación', detail: '1.500 m · técnica', time: '07:00' },
-    { icon: 'route', title: 'Tirada larga', detail: '18 km · Z2', time: '09:00' },
+    {
+      icon: 'monitor',
+      title: 'Natación',
+      detail: '1.500 m · técnica',
+      time: '07:00',
+    },
+    {
+      icon: 'route',
+      title: 'Tirada larga',
+      detail: '18 km · Z2',
+      time: '09:00',
+    },
   ] as const;
 
   return (

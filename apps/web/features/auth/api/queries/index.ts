@@ -12,7 +12,10 @@ export { useMagicVerifyMutation } from './use-magic-verify-mutation';
 export type { UseMagicVerifyMutationOptions } from './use-magic-verify-mutation';
 export { useRecoveryRequestMutation } from './use-recovery-request-mutation';
 export type { UseRecoveryRequestMutationOptions } from './use-recovery-request-mutation';
-export { useVerifyResetTokenQuery, resetTokenQueryKey } from './use-verify-reset-token-query';
+export {
+  useVerifyResetTokenQuery,
+  resetTokenQueryKey,
+} from './use-verify-reset-token-query';
 export type { UseVerifyResetTokenQueryOptions } from './use-verify-reset-token-query';
 export { useResetPasswordWithTokenMutation } from './use-reset-password-with-token-mutation';
 export type { UseResetPasswordWithTokenMutationOptions } from './use-reset-password-with-token-mutation';

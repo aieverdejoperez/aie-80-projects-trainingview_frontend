@@ -184,7 +184,9 @@ export function useCreateMacrocycleMutation(
     mutationFn: ({ body }: { body: CreateMacrocycleRequest }) =>
       createMacrocycle(options.planningId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: planningDetailKey(options.planningId) });
+      void queryClient.invalidateQueries({
+        queryKey: planningDetailKey(options.planningId),
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -201,7 +203,9 @@ export function useUpdateMacrocycleMutation(
     mutationFn: ({ macroId, body }: { macroId: string; body: UpdateMacrocycleRequest }) =>
       updateMacrocycle(options.planningId, macroId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: planningDetailKey(options.planningId) });
+      void queryClient.invalidateQueries({
+        queryKey: planningDetailKey(options.planningId),
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -213,7 +217,9 @@ export function useDeleteMacrocycleMutation(options: UseCycleActionOptions<{ ok:
   return useMutation({
     mutationFn: ({ macroId }: { macroId: string }) => deleteMacrocycle(options.planningId, macroId),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: planningDetailKey(options.planningId) });
+      void queryClient.invalidateQueries({
+        queryKey: planningDetailKey(options.planningId),
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -232,7 +238,9 @@ export function useCreateMesocycleMutation(
     mutationFn: ({ macroId, body }: { macroId: string; body: CreateMesocycleRequest }) =>
       createMesocycle(options.planningId, macroId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: planningDetailKey(options.planningId) });
+      void queryClient.invalidateQueries({
+        queryKey: planningDetailKey(options.planningId),
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -253,7 +261,9 @@ export function useUpdateMesocycleMutation(
     }: { macroId: string; mesoId: string; body: UpdateMesocycleRequest }) =>
       updateMesocycle(options.planningId, macroId, mesoId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: planningDetailKey(options.planningId) });
+      void queryClient.invalidateQueries({
+        queryKey: planningDetailKey(options.planningId),
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -266,7 +276,9 @@ export function useDeleteMesocycleMutation(options: UseCycleActionOptions<{ ok: 
     mutationFn: ({ macroId, mesoId }: { macroId: string; mesoId: string }) =>
       deleteMesocycle(options.planningId, macroId, mesoId),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: planningDetailKey(options.planningId) });
+      void queryClient.invalidateQueries({
+        queryKey: planningDetailKey(options.planningId),
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -289,7 +301,9 @@ export function useCreateMicrocycleMutation(
     }: { macroId: string; mesoId: string; body: CreateMicrocycleRequest }) =>
       createMicrocycle(options.planningId, macroId, mesoId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: planningDetailKey(options.planningId) });
+      void queryClient.invalidateQueries({
+        queryKey: planningDetailKey(options.planningId),
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -308,10 +322,16 @@ export function useUpdateMicrocycleMutation(
       mesoId,
       microId,
       body,
-    }: { macroId: string; mesoId: string; microId: string; body: UpdateMicrocycleRequest }) =>
-      updateMicrocycle(options.planningId, macroId, mesoId, microId, body),
+    }: {
+      macroId: string;
+      mesoId: string;
+      microId: string;
+      body: UpdateMicrocycleRequest;
+    }) => updateMicrocycle(options.planningId, macroId, mesoId, microId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: planningDetailKey(options.planningId) });
+      void queryClient.invalidateQueries({
+        queryKey: planningDetailKey(options.planningId),
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -328,7 +348,9 @@ export function useDeleteMicrocycleMutation(options: UseCycleActionOptions<{ ok:
     }: { macroId: string; mesoId: string; microId: string }) =>
       deleteMicrocycle(options.planningId, macroId, mesoId, microId),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: planningDetailKey(options.planningId) });
+      void queryClient.invalidateQueries({
+        queryKey: planningDetailKey(options.planningId),
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,

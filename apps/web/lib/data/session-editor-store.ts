@@ -178,7 +178,11 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       };
       return {
         ...s,
-        draft: { ...s.draft, chat: [...s.draft.chat, msg, thinking], dirty: true },
+        draft: {
+          ...s.draft,
+          chat: [...s.draft.chat, msg, thinking],
+          dirty: true,
+        },
       };
     }),
 
@@ -197,7 +201,11 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       };
     }),
 
-  save: () => set((s) => ({ ...s, draft: { ...s.draft, dirty: false, status: 'planned' } })),
+  save: () =>
+    set((s) => ({
+      ...s,
+      draft: { ...s.draft, dirty: false, status: 'planned' },
+    })),
 
   reset: () => set({ draft: emptyDraft(), activeTab: 'training' }),
 }));

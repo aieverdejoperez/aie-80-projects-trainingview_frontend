@@ -71,14 +71,19 @@ const SKIP = '·';
 
 let GIT_ROOT;
 try {
-  GIT_ROOT = execSync('git rev-parse --show-toplevel', { encoding: 'utf8' }).trim();
+  GIT_ROOT = execSync('git rev-parse --show-toplevel', {
+    encoding: 'utf8',
+  }).trim();
 } catch {
   GIT_ROOT = process.cwd();
 }
 
 function lsFiles(pattern) {
   try {
-    const out = execSync(`git ls-files "${pattern}"`, { encoding: 'utf8', cwd: GIT_ROOT });
+    const out = execSync(`git ls-files "${pattern}"`, {
+      encoding: 'utf8',
+      cwd: GIT_ROOT,
+    });
     return out
       .split('\n')
       .map((s) => s.trim())

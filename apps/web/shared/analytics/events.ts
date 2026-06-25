@@ -28,7 +28,10 @@ export const Events = {
     category: 'necessary',
     description: 'User toggled password visibility on the login form.',
   },
-  'auth.login.success': { category: 'necessary', description: 'Login succeeded.' },
+  'auth.login.success': {
+    category: 'necessary',
+    description: 'Login succeeded.',
+  },
   'auth.login.error': {
     category: 'necessary',
     description: 'Login failed.',
@@ -40,7 +43,10 @@ export const Events = {
     category: 'analytics',
     description: 'User submitted the registration form.',
   },
-  'auth.register.success': { category: 'analytics', description: 'Registration succeeded.' },
+  'auth.register.success': {
+    category: 'analytics',
+    description: 'Registration succeeded.',
+  },
   'auth.register.verify_email': {
     category: 'necessary',
     description: 'User submitted the email verification OTP after registration.',
@@ -82,13 +88,22 @@ export const Events = {
     description: 'User initiated an SSO login.',
     props: { provider: ['google', 'apple', 'microsoft', 'facebook'] },
   },
-  'auth.2fa.verify': { category: 'necessary', description: '2FA TOTP code verified.' },
+  'auth.2fa.verify': {
+    category: 'necessary',
+    description: '2FA TOTP code verified.',
+  },
   'auth.2fa.paste_code': {
     category: 'necessary',
     description: '2FA code pasted from clipboard.',
   },
-  'auth.2fa.recovery': { category: 'necessary', description: '2FA recovery code used.' },
-  'auth.password.change': { category: 'necessary', description: 'User changed their password.' },
+  'auth.2fa.recovery': {
+    category: 'necessary',
+    description: '2FA recovery code used.',
+  },
+  'auth.password.change': {
+    category: 'necessary',
+    description: 'User changed their password.',
+  },
   'auth.password.recovery': {
     category: 'necessary',
     description: 'User requested password recovery.',
@@ -128,7 +143,10 @@ export const Events = {
       ],
     },
   },
-  'landing.faq.expand': { category: 'analytics', description: 'A FAQ entry was expanded.' },
+  'landing.faq.expand': {
+    category: 'analytics',
+    description: 'A FAQ entry was expanded.',
+  },
 
   // ── Onboarding ──────────────────────────────────────────────────────
   'onboarding.step.next': {
@@ -139,7 +157,10 @@ export const Events = {
     category: 'analytics',
     description: 'User skipped an onboarding step.',
   },
-  'onboarding.complete': { category: 'analytics', description: 'Onboarding completed.' },
+  'onboarding.complete': {
+    category: 'analytics',
+    description: 'Onboarding completed.',
+  },
   'onboarding.pro.start': {
     category: 'analytics',
     description: 'Pro/coach onboarding: user clicked "Empezar configuración" (R005.C001).',
@@ -182,7 +203,10 @@ export const Events = {
   },
 
   // ── Account / settings ──────────────────────────────────────────────
-  'settings.profile.save': { category: 'analytics', description: 'Profile changes saved.' },
+  'settings.profile.save': {
+    category: 'analytics',
+    description: 'Profile changes saved.',
+  },
   'settings.privacy.toggle': {
     category: 'analytics',
     description: 'A privacy toggle was switched.',
@@ -196,12 +220,20 @@ export const Events = {
     category: 'analytics',
     description: 'User preferences updated.',
   },
-  'settings.subscription.pause': { category: 'analytics', description: 'Subscription paused.' },
-  'settings.subscription.cancel': { category: 'analytics', description: 'Subscription canceled.' },
+  'settings.subscription.pause': {
+    category: 'analytics',
+    description: 'Subscription paused.',
+  },
+  'settings.subscription.cancel': {
+    category: 'analytics',
+    description: 'Subscription canceled.',
+  },
   'settings.integration.connect': {
     category: 'analytics',
     description: 'External integration connected.',
-    props: { provider: ['garmin', 'strava', 'apple_health', 'google_fit', 'polar', 'wahoo'] },
+    props: {
+      provider: ['garmin', 'strava', 'apple_health', 'google_fit', 'polar', 'wahoo'],
+    },
   },
   'settings.integration.disconnect': {
     category: 'analytics',
@@ -402,20 +434,38 @@ export const Events = {
   },
 
   // ── Social training ─────────────────────────────────────────────────
-  'social.follow': { category: 'analytics', description: 'User followed another user.' },
-  'social.unfollow': { category: 'analytics', description: 'User unfollowed another user.' },
-  'social.event.join': { category: 'analytics', description: 'User joined a social event.' },
-  'social.challenge.join': { category: 'analytics', description: 'User joined a challenge.' },
+  'social.follow': {
+    category: 'analytics',
+    description: 'User followed another user.',
+  },
+  'social.unfollow': {
+    category: 'analytics',
+    description: 'User unfollowed another user.',
+  },
+  'social.event.join': {
+    category: 'analytics',
+    description: 'User joined a social event.',
+  },
+  'social.challenge.join': {
+    category: 'analytics',
+    description: 'User joined a challenge.',
+  },
 
   // ── Marketplace / commerce ──────────────────────────────────────────
-  'marketplace.product.view': { category: 'marketing', description: 'Marketplace product viewed.' },
+  'marketplace.product.view': {
+    category: 'marketing',
+    description: 'Marketplace product viewed.',
+  },
   'marketplace.product.purchase': {
     category: 'marketing',
     description: 'Marketplace product purchased.',
   },
 
   // ── Backoffice ──────────────────────────────────────────────────────
-  'backoffice.user.suspend': { category: 'necessary', description: 'Operator suspended a user.' },
+  'backoffice.user.suspend': {
+    category: 'necessary',
+    description: 'Operator suspended a user.',
+  },
   'backoffice.user.reactivate': {
     category: 'necessary',
     description: 'Operator reactivated a user.',
@@ -455,7 +505,10 @@ export const Events = {
     description: 'Sidebar nav item clicked.',
     props: { target: 'string' },
   },
-  'nav.cmd.open': { category: 'analytics', description: 'Command palette opened.' },
+  'nav.cmd.open': {
+    category: 'analytics',
+    description: 'Command palette opened.',
+  },
 
   // ── Monitoring (R018-R022) ──────────────────────────────────────────
   'monitoring.devices.connect': {
@@ -468,71 +521,158 @@ export const Events = {
     description: 'User disconnected a monitoring device.',
     props: { type: 'string' },
   },
-  'monitoring.test.start': { category: 'analytics', description: 'User started a test protocol.' },
+  'monitoring.test.start': {
+    category: 'analytics',
+    description: 'User started a test protocol.',
+  },
   'monitoring.streaming.connect': {
     category: 'analytics',
     description: 'User connected the streaming source.',
   },
 
   // ── Business (coach, R029-R035) ─────────────────────────────────────
-  'business.clients.open': { category: 'analytics', description: 'Coach opened a client.' },
-  'business.services.create': { category: 'analytics', description: 'Coach created a service.' },
-  'business.services.edit': { category: 'analytics', description: 'Coach edited a service.' },
-  'business.services.delete': { category: 'analytics', description: 'Coach deleted a service.' },
-  'business.invoices.create': { category: 'necessary', description: 'Coach created an invoice.' },
+  'business.clients.open': {
+    category: 'analytics',
+    description: 'Coach opened a client.',
+  },
+  'business.services.create': {
+    category: 'analytics',
+    description: 'Coach created a service.',
+  },
+  'business.services.edit': {
+    category: 'analytics',
+    description: 'Coach edited a service.',
+  },
+  'business.services.delete': {
+    category: 'analytics',
+    description: 'Coach deleted a service.',
+  },
+  'business.invoices.create': {
+    category: 'necessary',
+    description: 'Coach created an invoice.',
+  },
   'business.marketing.campaign.create': {
     category: 'analytics',
     description: 'Coach created a marketing campaign.',
   },
 
   // ── Train-link (marketplace coaching, R036-R041) ────────────────────
-  'trainlink.network.contact': { category: 'analytics', description: 'Athlete contacted a coach.' },
-  'trainlink.proposals.create': { category: 'necessary', description: 'A proposal was created.' },
-  'trainlink.proposals.accept': { category: 'necessary', description: 'A proposal was accepted.' },
-  'trainlink.proposals.reject': { category: 'necessary', description: 'A proposal was rejected.' },
-  'trainlink.reviews.create': { category: 'analytics', description: 'A review was submitted.' },
+  'trainlink.network.contact': {
+    category: 'analytics',
+    description: 'Athlete contacted a coach.',
+  },
+  'trainlink.proposals.create': {
+    category: 'necessary',
+    description: 'A proposal was created.',
+  },
+  'trainlink.proposals.accept': {
+    category: 'necessary',
+    description: 'A proposal was accepted.',
+  },
+  'trainlink.proposals.reject': {
+    category: 'necessary',
+    description: 'A proposal was rejected.',
+  },
+  'trainlink.reviews.create': {
+    category: 'analytics',
+    description: 'A review was submitted.',
+  },
   'trainlink.config.save': {
     category: 'analytics',
     description: 'Coach saved train-link config.',
   },
 
   // ── Social training (R023-R027) ─────────────────────────────────────
-  'social.groups.join': { category: 'analytics', description: 'User joined a group.' },
-  'social.groups.leave': { category: 'analytics', description: 'User left a group.' },
-  'social.challenges.join': { category: 'analytics', description: 'User joined a challenge.' },
-  'social.routes.save': { category: 'analytics', description: 'User saved a route.' },
-  'social.events.rsvp': { category: 'analytics', description: 'User RSVPed to an event.' },
+  'social.groups.join': {
+    category: 'analytics',
+    description: 'User joined a group.',
+  },
+  'social.groups.leave': {
+    category: 'analytics',
+    description: 'User left a group.',
+  },
+  'social.challenges.join': {
+    category: 'analytics',
+    description: 'User joined a challenge.',
+  },
+  'social.routes.save': {
+    category: 'analytics',
+    description: 'User saved a route.',
+  },
+  'social.events.rsvp': {
+    category: 'analytics',
+    description: 'User RSVPed to an event.',
+  },
 
   // ── Messaging (R010) ────────────────────────────────────────────────
-  'messaging.thread.open': { category: 'analytics', description: 'User opened a message thread.' },
-  'messaging.thread.send': { category: 'necessary', description: 'User sent a message.' },
+  'messaging.thread.open': {
+    category: 'analytics',
+    description: 'User opened a message thread.',
+  },
+  'messaging.thread.send': {
+    category: 'necessary',
+    description: 'User sent a message.',
+  },
 
   // ── Feed (R009) ─────────────────────────────────────────────────────
-  'feed.item.like': { category: 'analytics', description: 'User liked a feed item.' },
-  'feed.item.comment': { category: 'analytics', description: 'User commented on a feed item.' },
+  'feed.item.like': {
+    category: 'analytics',
+    description: 'User liked a feed item.',
+  },
+  'feed.item.comment': {
+    category: 'analytics',
+    description: 'User commented on a feed item.',
+  },
 
   // ── Marketplace (R042) ──────────────────────────────────────────────
-  'marketplace.product.open': { category: 'analytics', description: 'User opened a product.' },
-  'marketplace.cart.add': { category: 'analytics', description: 'User added a product to cart.' },
+  'marketplace.product.open': {
+    category: 'analytics',
+    description: 'User opened a product.',
+  },
+  'marketplace.cart.add': {
+    category: 'analytics',
+    description: 'User added a product to cart.',
+  },
   'marketplace.cart.remove': {
     category: 'analytics',
     description: 'User removed a product from cart.',
   },
-  'marketplace.checkout.submit': { category: 'necessary', description: 'User submitted checkout.' },
+  'marketplace.checkout.submit': {
+    category: 'necessary',
+    description: 'User submitted checkout.',
+  },
 
   // ── Planning sub-stubs (R014/R015/R017) ─────────────────────────────
-  'planning.library.open': { category: 'analytics', description: 'User opened a library item.' },
-  'planning.coaches.invite': { category: 'analytics', description: 'User invited a coach.' },
-  'planning.team.invite': { category: 'analytics', description: 'User invited a team member.' },
+  'planning.library.open': {
+    category: 'analytics',
+    description: 'User opened a library item.',
+  },
+  'planning.coaches.invite': {
+    category: 'analytics',
+    description: 'User invited a coach.',
+  },
+  'planning.team.invite': {
+    category: 'analytics',
+    description: 'User invited a team member.',
+  },
 
   // ── Settings (R048-R052) ────────────────────────────────────────────
   'settings.notifications.save': {
     category: 'necessary',
     description: 'User saved notification preferences.',
   },
-  'settings.preferences.save': { category: 'necessary', description: 'User saved preferences.' },
-  'settings.privacy.save': { category: 'necessary', description: 'User saved privacy settings.' },
-  'settings.privacy.export': { category: 'necessary', description: 'User requested data export.' },
+  'settings.preferences.save': {
+    category: 'necessary',
+    description: 'User saved preferences.',
+  },
+  'settings.privacy.save': {
+    category: 'necessary',
+    description: 'User saved privacy settings.',
+  },
+  'settings.privacy.export': {
+    category: 'necessary',
+    description: 'User requested data export.',
+  },
   'settings.privacy.delete_account': {
     category: 'necessary',
     description: 'User requested account deletion.',

@@ -129,7 +129,10 @@ export const LEGAL_DOCS: Record<LegalDoc['slug'], LegalDoc> = {
       { id: 'train-link', label: '4. Train-Link Marketplace' },
       { id: 'uso-aceptable', label: '5. Uso aceptable' },
       { id: 'propiedad-intelectual', label: '6. Propiedad intelectual' },
-      { id: 'limitacion-responsabilidad', label: '7. Limitación de responsabilidad' },
+      {
+        id: 'limitacion-responsabilidad',
+        label: '7. Limitación de responsabilidad',
+      },
       { id: 'ley-aplicable', label: '8. Ley aplicable y jurisdicción' },
     ],
     sections: [

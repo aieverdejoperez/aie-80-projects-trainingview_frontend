@@ -76,7 +76,9 @@ export function PublicProfileView({
             {!profile.is_self && (
               <Button
                 eventId="profile.public.follow"
-                eventProps={{ action: profile.is_following ? 'unfollow' : 'follow' }}
+                eventProps={{
+                  action: profile.is_following ? 'unfollow' : 'follow',
+                }}
                 variant={profile.is_following ? 'ghost' : 'primary'}
                 size="sm"
                 loading={pendingFollow}

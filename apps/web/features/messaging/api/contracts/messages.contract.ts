@@ -72,7 +72,9 @@ export async function getThreadMessages(threadId: string): Promise<ThreadMessage
 /** POST messaging/threads/{threadId}/messages → el mensaje creado. */
 export async function postMessage(threadId: string, body: SendMessageRequest): Promise<Message> {
   const response = await apiClient
-    .post(`messaging/threads/${threadId}/messages`, { json: SendMessageRequestSchema.parse(body) })
+    .post(`messaging/threads/${threadId}/messages`, {
+      json: SendMessageRequestSchema.parse(body),
+    })
     .json();
   return MessageSchema.parse(response);
 }

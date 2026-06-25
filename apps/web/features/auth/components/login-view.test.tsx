@@ -97,7 +97,13 @@ describe('LoginView', () => {
 
   it('pre-rellena los inputs cuando se reciben valores no vacíos', () => {
     renderWithProviders(
-      <LoginView {...makeProps({ email: 'foo@bar.com', password: 'secret', remember: true })} />,
+      <LoginView
+        {...makeProps({
+          email: 'foo@bar.com',
+          password: 'secret',
+          remember: true,
+        })}
+      />,
     );
     expect(screen.getByLabelText(/^Usuario/i)).toHaveValue('foo@bar.com');
     expect(screen.getByLabelText(/^Contraseña/i)).toHaveValue('secret');

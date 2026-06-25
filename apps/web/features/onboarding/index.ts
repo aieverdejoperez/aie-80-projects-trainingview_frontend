@@ -22,7 +22,10 @@ export { StepPreferenciasContainer } from './components/step-preferencias-contai
 export { ProWelcomeContainer } from './components/pro-welcome-container';
 export { OrgTipoContainer } from './components/org-tipo-container';
 export type { ProWelcomeViewProps } from './components/pro-welcome-view-props';
-export type { OrgTipo, OrgTipoViewProps } from './components/org-tipo-view-props';
+export type {
+  OrgTipo,
+  OrgTipoViewProps,
+} from './components/org-tipo-view-props';
 
 // Wizard coach/pro R005.C002-C009 — 8 pasos lineales.
 export { ProDetailsContainer } from './components/pro-details-container';

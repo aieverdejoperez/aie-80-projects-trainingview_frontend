@@ -39,7 +39,10 @@ describe('monitoring · streaming-config.contract', () => {
 
     it('rechaza un streamUrl que no es una URL válida', () => {
       expect(() =>
-        StreamingConfigResponseSchema.parse({ available: true, streamUrl: 'not-a-url' }),
+        StreamingConfigResponseSchema.parse({
+          available: true,
+          streamUrl: 'not-a-url',
+        }),
       ).toThrow();
     });
   });

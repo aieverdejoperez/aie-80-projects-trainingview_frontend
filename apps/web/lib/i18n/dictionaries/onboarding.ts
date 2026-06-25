@@ -410,9 +410,18 @@ const es: OnboardingDictionary = {
     greeting_with_name: 'Hola, {greeting}',
     subtitle: 'Configura tu negocio de coaching en 8 pasos. Unos 10 minutos.',
     value_cards: [
-      { title: 'Gestiona tus deportistas', body: '1-to-1 y grupos · planes y seguimiento' },
-      { title: 'SIKU AI diseña tus planes', body: 'Templates + sugerencias por atleta' },
-      { title: 'Cobra con Stripe Connect', body: 'Payouts automáticos · comisión 5%' },
+      {
+        title: 'Gestiona tus deportistas',
+        body: '1-to-1 y grupos · planes y seguimiento',
+      },
+      {
+        title: 'SIKU AI diseña tus planes',
+        body: 'Templates + sugerencias por atleta',
+      },
+      {
+        title: 'Cobra con Stripe Connect',
+        body: 'Payouts automáticos · comisión 5%',
+      },
       { title: 'Analítica Train-Link', body: 'CTL/TSB de todos tus clientes' },
     ],
     cta_start: 'Empezar configuración',
@@ -457,7 +466,11 @@ const es: OnboardingDictionary = {
       field_location_label: 'Ubicación base',
       field_location_placeholder: 'Ciudad, país',
       field_modality_label: 'Modalidad de trabajo',
-      modality_options: { remote: 'Remoto', hybrid: 'Híbrido', in_person: 'Presencial' },
+      modality_options: {
+        remote: 'Remoto',
+        hybrid: 'Híbrido',
+        in_person: 'Presencial',
+      },
       preview_eyebrow: 'Vista previa · tu perfil público',
       preview_pending_badge: 'Verificación pendiente',
       preview_cta: 'Reservar sesión',
@@ -504,7 +517,10 @@ const es: OnboardingDictionary = {
       trust: [
         { title: 'Pagos seguros', body: 'Cobra vía Stripe sin riesgos' },
         { title: 'Cumplimiento legal', body: 'GDPR Art.9 y PSD2 SCA' },
-        { title: 'Sello verificado', body: 'Tu perfil muestra Coach verificado' },
+        {
+          title: 'Sello verificado',
+          body: 'Tu perfil muestra Coach verificado',
+        },
       ],
       submit: 'Enviar a verificación',
       error_required: 'Sube al menos un documento para continuar.',
@@ -514,8 +530,14 @@ const es: OnboardingDictionary = {
       subtitle: 'Stripe Identity está revisando tus documentos.',
       timeline: [
         { title: 'Documentos recibidos', body: 'Hace 2 minutos' },
-        { title: 'Análisis de documentos', body: 'Escaneo OCR + verificación facial' },
-        { title: 'Verificación manual (si requerida)', body: 'En revisión por equipo Stripe' },
+        {
+          title: 'Análisis de documentos',
+          body: 'Escaneo OCR + verificación facial',
+        },
+        {
+          title: 'Verificación manual (si requerida)',
+          body: 'En revisión por equipo Stripe',
+        },
         { title: 'Resultado final', body: 'Recibirás un email' },
       ],
       meanwhile_title: 'Mientras esperas, puedes:',
@@ -587,9 +609,18 @@ const es: OnboardingDictionary = {
       preview_note:
         'Esto es solo una preview. Tu primera sesión real se guardará cuando asignes a un atleta.',
       features: [
-        { title: 'Ajuste por ACWR', body: 'Carga según tu ratio agudo:crónico' },
-        { title: 'Bloques con IA', body: 'SIKU propone series y recuperaciones' },
-        { title: 'Plantillas reutilizables', body: 'Guarda y duplica sesiones en un clic' },
+        {
+          title: 'Ajuste por ACWR',
+          body: 'Carga según tu ratio agudo:crónico',
+        },
+        {
+          title: 'Bloques con IA',
+          body: 'SIKU propone series y recuperaciones',
+        },
+        {
+          title: 'Plantillas reutilizables',
+          body: 'Guarda y duplica sesiones en un clic',
+        },
       ],
     },
     invite: {
@@ -615,8 +646,14 @@ const es: OnboardingDictionary = {
       how_title: 'Cómo funciona',
       how_steps: [
         { title: 'Comparte el enlace o QR', body: 'Por WhatsApp, email o QR' },
-        { title: 'El deportista crea su cuenta', body: 'Con tu enlace queda vinculado' },
-        { title: 'Aparece en tu dashboard', body: 'Listo para asignarle sesiones' },
+        {
+          title: 'El deportista crea su cuenta',
+          body: 'Con tu enlace queda vinculado',
+        },
+        {
+          title: 'Aparece en tu dashboard',
+          body: 'Listo para asignarle sesiones',
+        },
       ],
       later_title: 'Invitar luego',
       later_body:
@@ -813,9 +850,18 @@ const es: OnboardingDictionary = {
       'Si activas el consentimiento, podrás añadir lesiones y condiciones desde Ajustes. SIKU las tendrá en cuenta. Cumple RGPD.',
     health_title: 'Tu salud, totalmente en tus manos',
     health_assurances: [
-      { title: 'Cifrado end-to-end', body: 'Solo tú y proveedores autorizados por ti' },
-      { title: 'Control total', body: 'Ver, editar o borrar en cualquier momento' },
-      { title: 'Nunca compartido', body: 'Sin uso publicitario · sin venta a terceros' },
+      {
+        title: 'Cifrado end-to-end',
+        body: 'Solo tú y proveedores autorizados por ti',
+      },
+      {
+        title: 'Control total',
+        body: 'Ver, editar o borrar en cualquier momento',
+      },
+      {
+        title: 'Nunca compartido',
+        body: 'Sin uso publicitario · sin venta a terceros',
+      },
     ],
     siku_eyebrow: 'SIKU — tu IA',
     siku_tone_label: '¿Cómo prefieres que te hable SIKU?',
@@ -902,10 +948,22 @@ const en: OnboardingDictionary = {
     greeting_with_name: 'Hi, {greeting}',
     subtitle: 'Set up your coaching business in 8 steps. About 10 minutes.',
     value_cards: [
-      { title: 'Manage your athletes', body: '1-to-1 and groups · plans and tracking' },
-      { title: 'SIKU AI designs your plans', body: 'Templates + per-athlete suggestions' },
-      { title: 'Get paid with Stripe Connect', body: 'Automatic payouts · 5% fee' },
-      { title: 'Train-Link analytics', body: 'CTL/TSB across all your clients' },
+      {
+        title: 'Manage your athletes',
+        body: '1-to-1 and groups · plans and tracking',
+      },
+      {
+        title: 'SIKU AI designs your plans',
+        body: 'Templates + per-athlete suggestions',
+      },
+      {
+        title: 'Get paid with Stripe Connect',
+        body: 'Automatic payouts · 5% fee',
+      },
+      {
+        title: 'Train-Link analytics',
+        body: 'CTL/TSB across all your clients',
+      },
     ],
     cta_start: 'Start setup',
     skip_explore: 'Skip and explore first',
@@ -923,7 +981,12 @@ const en: OnboardingDictionary = {
     kyc_note: 'About 10 min · KYC may take 24-48h',
   },
   pro: {
-    shell: { next: 'Next', back: 'Back', saving: 'Saving…', finish: 'Finish onboarding' },
+    shell: {
+      next: 'Next',
+      back: 'Back',
+      saving: 'Saving…',
+      finish: 'Finish onboarding',
+    },
     details: {
       eyebrow: 'Step 2 · Professional profile',
       title: 'Tell us who you are',
@@ -944,7 +1007,11 @@ const en: OnboardingDictionary = {
       field_location_label: 'Home base',
       field_location_placeholder: 'City, country',
       field_modality_label: 'Work modality',
-      modality_options: { remote: 'Remote', hybrid: 'Hybrid', in_person: 'In person' },
+      modality_options: {
+        remote: 'Remote',
+        hybrid: 'Hybrid',
+        in_person: 'In person',
+      },
       preview_eyebrow: 'Preview · your public profile',
       preview_pending_badge: 'Verification pending',
       preview_cta: 'Book a session',
@@ -1002,7 +1069,10 @@ const en: OnboardingDictionary = {
       timeline: [
         { title: 'Documents received', body: '2 minutes ago' },
         { title: 'Document analysis', body: 'OCR scan + facial verification' },
-        { title: 'Manual verification (if required)', body: 'Under review by the Stripe team' },
+        {
+          title: 'Manual verification (if required)',
+          body: 'Under review by the Stripe team',
+        },
         { title: 'Final result', body: 'You will receive an email' },
       ],
       meanwhile_title: 'While you wait, you can:',
@@ -1074,9 +1144,18 @@ const en: OnboardingDictionary = {
       preview_note:
         'This is just a preview. Your first real session will be saved when you assign it to an athlete.',
       features: [
-        { title: 'ACWR adjustment', body: 'Load based on your acute:chronic ratio' },
-        { title: 'AI-powered blocks', body: 'SIKU suggests sets and recoveries' },
-        { title: 'Reusable templates', body: 'Save and duplicate sessions in one click' },
+        {
+          title: 'ACWR adjustment',
+          body: 'Load based on your acute:chronic ratio',
+        },
+        {
+          title: 'AI-powered blocks',
+          body: 'SIKU suggests sets and recoveries',
+        },
+        {
+          title: 'Reusable templates',
+          body: 'Save and duplicate sessions in one click',
+        },
       ],
     },
     invite: {
@@ -1102,8 +1181,14 @@ const en: OnboardingDictionary = {
       how_title: 'How it works',
       how_steps: [
         { title: 'Share the link or QR', body: 'Via WhatsApp, email or QR' },
-        { title: 'The athlete creates their account', body: 'With your link they are linked' },
-        { title: 'They appear in your dashboard', body: 'Ready to assign them sessions' },
+        {
+          title: 'The athlete creates their account',
+          body: 'With your link they are linked',
+        },
+        {
+          title: 'They appear in your dashboard',
+          body: 'Ready to assign them sessions',
+        },
       ],
       later_title: 'Invite later',
       later_body: 'You can add athletes from your dashboard at any time. This step is optional.',
@@ -1286,7 +1371,10 @@ const en: OnboardingDictionary = {
       'If you give consent, you can add injuries and conditions from Settings. SIKU will take them into account. GDPR compliant.',
     health_title: 'Your health, fully in your hands',
     health_assurances: [
-      { title: 'End-to-end encrypted', body: 'Only you and providers you authorize' },
+      {
+        title: 'End-to-end encrypted',
+        body: 'Only you and providers you authorize',
+      },
       { title: 'Full control', body: 'View, edit or delete anytime' },
       { title: 'Never shared', body: 'No ads · never sold to third parties' },
     ],
@@ -1375,10 +1463,22 @@ const ca: OnboardingDictionary = {
     greeting_with_name: 'Hola, {greeting}',
     subtitle: 'Configura el teu negoci de coaching en 8 passos. Uns 10 minuts.',
     value_cards: [
-      { title: 'Gestiona els teus esportistes', body: '1-to-1 i grups · plans i seguiment' },
-      { title: 'SIKU AI dissenya els teus plans', body: 'Plantilles + suggeriments per atleta' },
-      { title: 'Cobra amb Stripe Connect', body: 'Pagaments automàtics · comissió 5%' },
-      { title: 'Analítica Train-Link', body: 'CTL/TSB de tots els teus clients' },
+      {
+        title: 'Gestiona els teus esportistes',
+        body: '1-to-1 i grups · plans i seguiment',
+      },
+      {
+        title: 'SIKU AI dissenya els teus plans',
+        body: 'Plantilles + suggeriments per atleta',
+      },
+      {
+        title: 'Cobra amb Stripe Connect',
+        body: 'Pagaments automàtics · comissió 5%',
+      },
+      {
+        title: 'Analítica Train-Link',
+        body: 'CTL/TSB de tots els teus clients',
+      },
     ],
     cta_start: 'Començar la configuració',
     skip_explore: 'Ometre i explorar primer',
@@ -1423,7 +1523,11 @@ const ca: OnboardingDictionary = {
       field_location_label: 'Ubicació base',
       field_location_placeholder: 'Ciutat, país',
       field_modality_label: 'Modalitat de treball',
-      modality_options: { remote: 'Remot', hybrid: 'Híbrid', in_person: 'Presencial' },
+      modality_options: {
+        remote: 'Remot',
+        hybrid: 'Híbrid',
+        in_person: 'Presencial',
+      },
       preview_eyebrow: 'Vista prèvia · el teu perfil públic',
       preview_pending_badge: 'Verificació pendent',
       preview_cta: 'Reservar sessió',
@@ -1470,7 +1574,10 @@ const ca: OnboardingDictionary = {
       trust: [
         { title: 'Pagaments segurs', body: 'Cobra via Stripe sense riscos' },
         { title: 'Compliment legal', body: 'GDPR Art.9 i PSD2 SCA' },
-        { title: 'Segell verificat', body: 'El teu perfil mostra Coach verificat' },
+        {
+          title: 'Segell verificat',
+          body: 'El teu perfil mostra Coach verificat',
+        },
       ],
       submit: 'Enviar a verificació',
       error_required: 'Puja com a mínim un document per continuar.',
@@ -1480,8 +1587,14 @@ const ca: OnboardingDictionary = {
       subtitle: 'Stripe Identity està revisant els teus documents.',
       timeline: [
         { title: 'Documents rebuts', body: 'Fa 2 minuts' },
-        { title: 'Anàlisi de documents', body: 'Escaneig OCR + verificació facial' },
-        { title: 'Verificació manual (si cal)', body: "En revisió per l'equip de Stripe" },
+        {
+          title: 'Anàlisi de documents',
+          body: 'Escaneig OCR + verificació facial',
+        },
+        {
+          title: 'Verificació manual (si cal)',
+          body: "En revisió per l'equip de Stripe",
+        },
         { title: 'Resultat final', body: 'Rebràs un email' },
       ],
       meanwhile_title: 'Mentre esperes, pots:',
@@ -1553,9 +1666,15 @@ const ca: OnboardingDictionary = {
       preview_note:
         "Això és només una vista prèvia. La teva primera sessió real es desarà quan l'assignis a un atleta.",
       features: [
-        { title: 'Ajust per ACWR', body: 'Càrrega segons el teu ràtio agut:crònic' },
+        {
+          title: 'Ajust per ACWR',
+          body: 'Càrrega segons el teu ràtio agut:crònic',
+        },
         { title: 'Blocs amb IA', body: 'SIKU proposa sèries i recuperacions' },
-        { title: 'Plantilles reutilitzables', body: 'Desa i duplica sessions amb un clic' },
+        {
+          title: 'Plantilles reutilitzables',
+          body: 'Desa i duplica sessions amb un clic',
+        },
       ],
     },
     invite: {
@@ -1581,8 +1700,14 @@ const ca: OnboardingDictionary = {
       how_title: 'Com funciona',
       how_steps: [
         { title: "Comparteix l'enllaç o QR", body: 'Per WhatsApp, email o QR' },
-        { title: "L'esportista crea el seu compte", body: 'Amb el teu enllaç queda vinculat' },
-        { title: 'Apareix al teu tauler', body: 'Llest per assignar-li sessions' },
+        {
+          title: "L'esportista crea el seu compte",
+          body: 'Amb el teu enllaç queda vinculat',
+        },
+        {
+          title: 'Apareix al teu tauler',
+          body: 'Llest per assignar-li sessions',
+        },
       ],
       later_title: 'Convidar més tard',
       later_body:
@@ -1775,9 +1900,18 @@ const ca: OnboardingDictionary = {
       'Si actives el consentiment, podràs afegir lesions i condicions des d’Ajustos. SIKU les tindrà en compte. Compleix el RGPD.',
     health_title: 'La teva salut, totalment a les teves mans',
     health_assurances: [
-      { title: 'Xifrat d’extrem a extrem', body: 'Només tu i proveïdors autoritzats per tu' },
-      { title: 'Control total', body: 'Veure, editar o esborrar en qualsevol moment' },
-      { title: 'Mai compartit', body: 'Sense ús publicitari · sense venda a tercers' },
+      {
+        title: 'Xifrat d’extrem a extrem',
+        body: 'Només tu i proveïdors autoritzats per tu',
+      },
+      {
+        title: 'Control total',
+        body: 'Veure, editar o esborrar en qualsevol moment',
+      },
+      {
+        title: 'Mai compartit',
+        body: 'Sense ús publicitari · sense venda a tercers',
+      },
     ],
     siku_eyebrow: 'SIKU — la teva IA',
     siku_tone_label: 'Com prefereixes que et parli SIKU?',
@@ -1864,9 +1998,18 @@ const fr: OnboardingDictionary = {
     greeting_with_name: 'Bonjour, {greeting}',
     subtitle: 'Configurez votre activité de coaching en 8 étapes. Environ 10 minutes.',
     value_cards: [
-      { title: 'Gérez vos athlètes', body: 'Individuel et groupes · plans et suivi' },
-      { title: 'SIKU AI conçoit vos plans', body: 'Templates + suggestions par athlète' },
-      { title: 'Encaissez avec Stripe Connect', body: 'Virements automatiques · commission 5%' },
+      {
+        title: 'Gérez vos athlètes',
+        body: 'Individuel et groupes · plans et suivi',
+      },
+      {
+        title: 'SIKU AI conçoit vos plans',
+        body: 'Templates + suggestions par athlète',
+      },
+      {
+        title: 'Encaissez avec Stripe Connect',
+        body: 'Virements automatiques · commission 5%',
+      },
       { title: 'Analytique Train-Link', body: 'CTL/TSB de tous vos clients' },
     ],
     cta_start: 'Commencer la configuration',
@@ -1913,7 +2056,11 @@ const fr: OnboardingDictionary = {
       field_location_label: 'Localisation principale',
       field_location_placeholder: 'Ville, pays',
       field_modality_label: 'Mode de travail',
-      modality_options: { remote: 'À distance', hybrid: 'Hybride', in_person: 'En présentiel' },
+      modality_options: {
+        remote: 'À distance',
+        hybrid: 'Hybride',
+        in_person: 'En présentiel',
+      },
       preview_eyebrow: 'Aperçu · votre profil public',
       preview_pending_badge: 'Vérification en attente',
       preview_cta: 'Réserver une séance',
@@ -1958,7 +2105,10 @@ const fr: OnboardingDictionary = {
       legal_note:
         'Stripe agit comme processeur KYC dans le cadre de notre contrat DPA · Conformité RGPD Art.9, PSD2 SCA · Questions : kyc@trainingview.com',
       trust: [
-        { title: 'Paiements sécurisés', body: 'Encaissez via Stripe sans risque' },
+        {
+          title: 'Paiements sécurisés',
+          body: 'Encaissez via Stripe sans risque',
+        },
         { title: 'Conformité légale', body: 'RGPD Art.9 et PSD2 SCA' },
         { title: 'Label vérifié', body: 'Votre profil affiche Coach vérifié' },
       ],
@@ -1970,7 +2120,10 @@ const fr: OnboardingDictionary = {
       subtitle: 'Stripe Identity examine vos documents.',
       timeline: [
         { title: 'Documents reçus', body: 'Il y a 2 minutes' },
-        { title: 'Analyse des documents', body: 'Scan OCR + vérification faciale' },
+        {
+          title: 'Analyse des documents',
+          body: 'Scan OCR + vérification faciale',
+        },
         {
           title: 'Vérification manuelle (si nécessaire)',
           body: "En cours d'examen par l'équipe Stripe",
@@ -2047,9 +2200,18 @@ const fr: OnboardingDictionary = {
       preview_note:
         "Ceci n'est qu'un aperçu. Votre première vraie séance sera enregistrée lorsque vous l'assignerez à un athlète.",
       features: [
-        { title: 'Ajustement par ACWR', body: 'Charge selon votre ratio aigu:chronique' },
-        { title: 'Blocs avec IA', body: 'SIKU propose des séries et des récupérations' },
-        { title: 'Modèles réutilisables', body: 'Enregistrez et dupliquez des séances en un clic' },
+        {
+          title: 'Ajustement par ACWR',
+          body: 'Charge selon votre ratio aigu:chronique',
+        },
+        {
+          title: 'Blocs avec IA',
+          body: 'SIKU propose des séries et des récupérations',
+        },
+        {
+          title: 'Modèles réutilisables',
+          body: 'Enregistrez et dupliquez des séances en un clic',
+        },
       ],
     },
     invite: {
@@ -2074,8 +2236,14 @@ const fr: OnboardingDictionary = {
       email_invalid: 'Saisissez un email valide.',
       how_title: 'Comment ça marche',
       how_steps: [
-        { title: 'Partagez le lien ou le QR', body: 'Par WhatsApp, email ou QR' },
-        { title: "L'athlète crée son compte", body: 'Avec votre lien, il est rattaché' },
+        {
+          title: 'Partagez le lien ou le QR',
+          body: 'Par WhatsApp, email ou QR',
+        },
+        {
+          title: "L'athlète crée son compte",
+          body: 'Avec votre lien, il est rattaché',
+        },
         {
           title: 'Il apparaît dans votre tableau de bord',
           body: 'Prêt à lui assigner des séances',
@@ -2284,8 +2452,14 @@ const fr: OnboardingDictionary = {
         title: 'Chiffré de bout en bout',
         body: 'Vous seul et les prestataires que vous autorisez',
       },
-      { title: 'Contrôle total', body: 'Voir, modifier ou supprimer à tout moment' },
-      { title: 'Jamais partagé', body: 'Pas de publicité · jamais vendu à des tiers' },
+      {
+        title: 'Contrôle total',
+        body: 'Voir, modifier ou supprimer à tout moment',
+      },
+      {
+        title: 'Jamais partagé',
+        body: 'Pas de publicité · jamais vendu à des tiers',
+      },
     ],
     siku_eyebrow: 'SIKU — votre IA',
     siku_tone_label: 'Comment préférez-vous que SIKU vous parle ?',
@@ -2356,7 +2530,10 @@ const de: OnboardingDictionary = {
       { title: 'Sportarten', hint: 'Was du machst' },
       { title: 'Niveau', hint: 'Deine Erfahrung pro Sportart' },
       { title: 'Ziele', hint: 'Was du erreichen willst' },
-      { title: 'Präferenzen', hint: 'Häufigkeit, Gesundheit und Integrationen' },
+      {
+        title: 'Präferenzen',
+        hint: 'Häufigkeit, Gesundheit und Integrationen',
+      },
     ],
     cta_start: 'Einrichtung starten',
     later_settings: 'Später in den Einstellungen einrichten',
@@ -2372,9 +2549,18 @@ const de: OnboardingDictionary = {
     greeting_with_name: 'Hallo, {greeting}',
     subtitle: 'Richte dein Coaching-Geschäft in 8 Schritten ein. Etwa 10 Minuten.',
     value_cards: [
-      { title: 'Verwalte deine Athleten', body: '1-zu-1 und Gruppen · Pläne und Tracking' },
-      { title: 'SIKU AI entwirft deine Pläne', body: 'Templates + Vorschläge pro Athlet' },
-      { title: 'Kassiere mit Stripe Connect', body: 'Automatische Auszahlungen · 5% Gebühr' },
+      {
+        title: 'Verwalte deine Athleten',
+        body: '1-zu-1 und Gruppen · Pläne und Tracking',
+      },
+      {
+        title: 'SIKU AI entwirft deine Pläne',
+        body: 'Templates + Vorschläge pro Athlet',
+      },
+      {
+        title: 'Kassiere mit Stripe Connect',
+        body: 'Automatische Auszahlungen · 5% Gebühr',
+      },
       { title: 'Train-Link-Analytik', body: 'CTL/TSB all deiner Kunden' },
     ],
     cta_start: 'Einrichtung starten',
@@ -2420,7 +2606,11 @@ const de: OnboardingDictionary = {
       field_location_label: 'Standort',
       field_location_placeholder: 'Stadt, Land',
       field_modality_label: 'Arbeitsweise',
-      modality_options: { remote: 'Remote', hybrid: 'Hybrid', in_person: 'Vor Ort' },
+      modality_options: {
+        remote: 'Remote',
+        hybrid: 'Hybrid',
+        in_person: 'Vor Ort',
+      },
       preview_eyebrow: 'Vorschau · dein öffentliches Profil',
       preview_pending_badge: 'Verifizierung ausstehend',
       preview_cta: 'Session buchen',
@@ -2467,9 +2657,15 @@ const de: OnboardingDictionary = {
       legal_note:
         'Stripe fungiert als KYC-Verarbeiter im Rahmen unseres DPA-Vertrags · Konformität DSGVO Art.9, PSD2 SCA · Fragen: kyc@trainingview.com',
       trust: [
-        { title: 'Sichere Zahlungen', body: 'Kassiere über Stripe ohne Risiken' },
+        {
+          title: 'Sichere Zahlungen',
+          body: 'Kassiere über Stripe ohne Risiken',
+        },
         { title: 'Rechtskonformität', body: 'DSGVO Art.9 und PSD2 SCA' },
-        { title: 'Verifiziertes Siegel', body: 'Dein Profil zeigt Verifizierter Coach' },
+        {
+          title: 'Verifiziertes Siegel',
+          body: 'Dein Profil zeigt Verifizierter Coach',
+        },
       ],
       submit: 'Zur Verifizierung senden',
       error_required: 'Lade mindestens ein Dokument hoch, um fortzufahren.',
@@ -2479,7 +2675,10 @@ const de: OnboardingDictionary = {
       subtitle: 'Stripe Identity prüft deine Dokumente.',
       timeline: [
         { title: 'Dokumente erhalten', body: 'Vor 2 Minuten' },
-        { title: 'Dokumentenanalyse', body: 'OCR-Scan + Gesichtsverifizierung' },
+        {
+          title: 'Dokumentenanalyse',
+          body: 'OCR-Scan + Gesichtsverifizierung',
+        },
         {
           title: 'Manuelle Prüfung (falls erforderlich)',
           body: 'In Prüfung durch das Stripe-Team',
@@ -2560,7 +2759,10 @@ const de: OnboardingDictionary = {
           title: 'Anpassung nach ACWR',
           body: 'Belastung je nach deinem Akut:Chronisch-Verhältnis',
         },
-        { title: 'Blöcke mit KI', body: 'SIKU schlägt Serien und Erholungen vor' },
+        {
+          title: 'Blöcke mit KI',
+          body: 'SIKU schlägt Serien und Erholungen vor',
+        },
         {
           title: 'Wiederverwendbare Vorlagen',
           body: 'Speichere und dupliziere Sessions mit einem Klick',
@@ -2589,9 +2791,18 @@ const de: OnboardingDictionary = {
       email_invalid: 'Gib eine gültige E-Mail ein.',
       how_title: 'So funktioniert es',
       how_steps: [
-        { title: 'Teile den Link oder QR', body: 'Per WhatsApp, E-Mail oder QR' },
-        { title: 'Der Athlet erstellt sein Konto', body: 'Mit deinem Link ist er verknüpft' },
-        { title: 'Er erscheint in deinem Dashboard', body: 'Bereit, ihm Sessions zuzuweisen' },
+        {
+          title: 'Teile den Link oder QR',
+          body: 'Per WhatsApp, E-Mail oder QR',
+        },
+        {
+          title: 'Der Athlet erstellt sein Konto',
+          body: 'Mit deinem Link ist er verknüpft',
+        },
+        {
+          title: 'Er erscheint in deinem Dashboard',
+          body: 'Bereit, ihm Sessions zuzuweisen',
+        },
       ],
       later_title: 'Später einladen',
       later_body:
@@ -2786,9 +2997,18 @@ const de: OnboardingDictionary = {
       'Wenn du die Einwilligung aktivierst, kannst du Verletzungen und Beschwerden in den Einstellungen hinzufügen. SIKU berücksichtigt sie. DSGVO-konform.',
     health_title: 'Deine Gesundheit, ganz in deiner Hand',
     health_assurances: [
-      { title: 'Ende-zu-Ende-verschlüsselt', body: 'Nur du und von dir autorisierte Anbieter' },
-      { title: 'Volle Kontrolle', body: 'Jederzeit ansehen, bearbeiten oder löschen' },
-      { title: 'Niemals geteilt', body: 'Keine Werbung · kein Verkauf an Dritte' },
+      {
+        title: 'Ende-zu-Ende-verschlüsselt',
+        body: 'Nur du und von dir autorisierte Anbieter',
+      },
+      {
+        title: 'Volle Kontrolle',
+        body: 'Jederzeit ansehen, bearbeiten oder löschen',
+      },
+      {
+        title: 'Niemals geteilt',
+        body: 'Keine Werbung · kein Verkauf an Dritte',
+      },
     ],
     siku_eyebrow: 'SIKU — deine KI',
     siku_tone_label: 'Wie soll SIKU mit dir sprechen?',
@@ -2875,9 +3095,18 @@ const it: OnboardingDictionary = {
     greeting_with_name: 'Ciao, {greeting}',
     subtitle: 'Configura la tua attività di coaching in 8 passaggi. Circa 10 minuti.',
     value_cards: [
-      { title: 'Gestisci i tuoi atleti', body: '1-to-1 e gruppi · piani e monitoraggio' },
-      { title: 'SIKU AI progetta i tuoi piani', body: 'Template + suggerimenti per atleta' },
-      { title: 'Incassa con Stripe Connect', body: 'Pagamenti automatici · commissione 5%' },
+      {
+        title: 'Gestisci i tuoi atleti',
+        body: '1-to-1 e gruppi · piani e monitoraggio',
+      },
+      {
+        title: 'SIKU AI progetta i tuoi piani',
+        body: 'Template + suggerimenti per atleta',
+      },
+      {
+        title: 'Incassa con Stripe Connect',
+        body: 'Pagamenti automatici · commissione 5%',
+      },
       { title: 'Analisi Train-Link', body: 'CTL/TSB di tutti i tuoi clienti' },
     ],
     cta_start: 'Inizia la configurazione',
@@ -2923,7 +3152,11 @@ const it: OnboardingDictionary = {
       field_location_label: 'Sede base',
       field_location_placeholder: 'Città, paese',
       field_modality_label: 'Modalità di lavoro',
-      modality_options: { remote: 'Da remoto', hybrid: 'Ibrido', in_person: 'In presenza' },
+      modality_options: {
+        remote: 'Da remoto',
+        hybrid: 'Ibrido',
+        in_person: 'In presenza',
+      },
       preview_eyebrow: 'Anteprima · il tuo profilo pubblico',
       preview_pending_badge: 'Verifica in sospeso',
       preview_cta: 'Prenota sessione',
@@ -2968,9 +3201,15 @@ const it: OnboardingDictionary = {
       legal_note:
         "Stripe agisce come processore KYC nell'ambito del nostro contratto DPA · Conformità GDPR Art.9, PSD2 SCA · Domande: kyc@trainingview.com",
       trust: [
-        { title: 'Pagamenti sicuri', body: 'Incassa tramite Stripe senza rischi' },
+        {
+          title: 'Pagamenti sicuri',
+          body: 'Incassa tramite Stripe senza rischi',
+        },
         { title: 'Conformità legale', body: 'GDPR Art.9 e PSD2 SCA' },
-        { title: 'Sigillo verificato', body: 'Il tuo profilo mostra Coach verificato' },
+        {
+          title: 'Sigillo verificato',
+          body: 'Il tuo profilo mostra Coach verificato',
+        },
       ],
       submit: 'Invia per la verifica',
       error_required: 'Carica almeno un documento per continuare.',
@@ -2980,8 +3219,14 @@ const it: OnboardingDictionary = {
       subtitle: 'Stripe Identity sta esaminando i tuoi documenti.',
       timeline: [
         { title: 'Documenti ricevuti', body: '2 minuti fa' },
-        { title: 'Analisi dei documenti', body: 'Scansione OCR + verifica facciale' },
-        { title: 'Verifica manuale (se necessaria)', body: 'In revisione dal team Stripe' },
+        {
+          title: 'Analisi dei documenti',
+          body: 'Scansione OCR + verifica facciale',
+        },
+        {
+          title: 'Verifica manuale (se necessaria)',
+          body: 'In revisione dal team Stripe',
+        },
         { title: 'Risultato finale', body: "Riceverai un'email" },
       ],
       meanwhile_title: "Nell'attesa, puoi:",
@@ -3053,9 +3298,15 @@ const it: OnboardingDictionary = {
       preview_note:
         "Questa è solo un'anteprima. La tua prima sessione reale verrà salvata quando la assegni a un atleta.",
       features: [
-        { title: 'Regolazione per ACWR', body: 'Carico in base al tuo rapporto acuto:cronico' },
+        {
+          title: 'Regolazione per ACWR',
+          body: 'Carico in base al tuo rapporto acuto:cronico',
+        },
         { title: 'Blocchi con IA', body: 'SIKU propone serie e recuperi' },
-        { title: 'Modelli riutilizzabili', body: 'Salva e duplica sessioni con un clic' },
+        {
+          title: 'Modelli riutilizzabili',
+          body: 'Salva e duplica sessioni con un clic',
+        },
       ],
     },
     invite: {
@@ -3080,9 +3331,18 @@ const it: OnboardingDictionary = {
       email_invalid: "Inserisci un'email valida.",
       how_title: 'Come funziona',
       how_steps: [
-        { title: 'Condividi il link o il QR', body: 'Via WhatsApp, email o QR' },
-        { title: "L'atleta crea il suo account", body: 'Con il tuo link viene collegato' },
-        { title: 'Appare nella tua dashboard', body: 'Pronto per assegnargli sessioni' },
+        {
+          title: 'Condividi il link o il QR',
+          body: 'Via WhatsApp, email o QR',
+        },
+        {
+          title: "L'atleta crea il suo account",
+          body: 'Con il tuo link viene collegato',
+        },
+        {
+          title: 'Appare nella tua dashboard',
+          body: 'Pronto per assegnargli sessioni',
+        },
       ],
       later_title: 'Invita più tardi',
       later_body:
@@ -3276,9 +3536,18 @@ const it: OnboardingDictionary = {
       'Se attivi il consenso, potrai aggiungere infortuni e condizioni dalle Impostazioni. SIKU ne terrà conto. Conforme al GDPR.',
     health_title: 'La tua salute, totalmente nelle tue mani',
     health_assurances: [
-      { title: 'Crittografia end-to-end', body: 'Solo tu e i fornitori da te autorizzati' },
-      { title: 'Controllo totale', body: 'Visualizza, modifica o elimina quando vuoi' },
-      { title: 'Mai condiviso', body: 'Niente pubblicità · mai venduto a terzi' },
+      {
+        title: 'Crittografia end-to-end',
+        body: 'Solo tu e i fornitori da te autorizzati',
+      },
+      {
+        title: 'Controllo totale',
+        body: 'Visualizza, modifica o elimina quando vuoi',
+      },
+      {
+        title: 'Mai condiviso',
+        body: 'Niente pubblicità · mai venduto a terzi',
+      },
     ],
     siku_eyebrow: 'SIKU — la tua IA',
     siku_tone_label: 'Come preferisci che SIKU ti parli?',
@@ -3365,10 +3634,22 @@ const pt: OnboardingDictionary = {
     greeting_with_name: 'Olá, {greeting}',
     subtitle: 'Configura o teu negócio de coaching em 8 passos. Cerca de 10 minutos.',
     value_cards: [
-      { title: 'Gere os teus atletas', body: '1-to-1 e grupos · planos e acompanhamento' },
-      { title: 'SIKU AI desenha os teus planos', body: 'Templates + sugestões por atleta' },
-      { title: 'Cobra com Stripe Connect', body: 'Pagamentos automáticos · comissão 5%' },
-      { title: 'Analítica Train-Link', body: 'CTL/TSB de todos os teus clientes' },
+      {
+        title: 'Gere os teus atletas',
+        body: '1-to-1 e grupos · planos e acompanhamento',
+      },
+      {
+        title: 'SIKU AI desenha os teus planos',
+        body: 'Templates + sugestões por atleta',
+      },
+      {
+        title: 'Cobra com Stripe Connect',
+        body: 'Pagamentos automáticos · comissão 5%',
+      },
+      {
+        title: 'Analítica Train-Link',
+        body: 'CTL/TSB de todos os teus clientes',
+      },
     ],
     cta_start: 'Começar a configuração',
     skip_explore: 'Ignorar e explorar primeiro',
@@ -3412,7 +3693,11 @@ const pt: OnboardingDictionary = {
       field_location_label: 'Localização base',
       field_location_placeholder: 'Cidade, país',
       field_modality_label: 'Modalidade de trabalho',
-      modality_options: { remote: 'Remoto', hybrid: 'Híbrido', in_person: 'Presencial' },
+      modality_options: {
+        remote: 'Remoto',
+        hybrid: 'Híbrido',
+        in_person: 'Presencial',
+      },
       preview_eyebrow: 'Pré-visualização · o teu perfil público',
       preview_pending_badge: 'Verificação pendente',
       preview_cta: 'Reservar sessão',
@@ -3459,7 +3744,10 @@ const pt: OnboardingDictionary = {
       trust: [
         { title: 'Pagamentos seguros', body: 'Recebe via Stripe sem riscos' },
         { title: 'Conformidade legal', body: 'RGPD Art.9 e PSD2 SCA' },
-        { title: 'Selo verificado', body: 'O teu perfil mostra Coach verificado' },
+        {
+          title: 'Selo verificado',
+          body: 'O teu perfil mostra Coach verificado',
+        },
       ],
       submit: 'Enviar para verificação',
       error_required: 'Carrega pelo menos um documento para continuar.',
@@ -3469,8 +3757,14 @@ const pt: OnboardingDictionary = {
       subtitle: 'A Stripe Identity está a rever os teus documentos.',
       timeline: [
         { title: 'Documentos recebidos', body: 'Há 2 minutos' },
-        { title: 'Análise de documentos', body: 'Leitura OCR + verificação facial' },
-        { title: 'Verificação manual (se necessária)', body: 'Em revisão pela equipa Stripe' },
+        {
+          title: 'Análise de documentos',
+          body: 'Leitura OCR + verificação facial',
+        },
+        {
+          title: 'Verificação manual (se necessária)',
+          body: 'Em revisão pela equipa Stripe',
+        },
         { title: 'Resultado final', body: 'Receberás um email' },
       ],
       meanwhile_title: 'Enquanto esperas, podes:',
@@ -3542,9 +3836,15 @@ const pt: OnboardingDictionary = {
       preview_note:
         'Isto é apenas uma pré-visualização. A tua primeira sessão real será guardada quando a atribuíres a um atleta.',
       features: [
-        { title: 'Ajuste por ACWR', body: 'Carga segundo o teu rácio agudo:crónico' },
+        {
+          title: 'Ajuste por ACWR',
+          body: 'Carga segundo o teu rácio agudo:crónico',
+        },
         { title: 'Blocos com IA', body: 'O SIKU propõe séries e recuperações' },
-        { title: 'Modelos reutilizáveis', body: 'Guarda e duplica sessões num clique' },
+        {
+          title: 'Modelos reutilizáveis',
+          body: 'Guarda e duplica sessões num clique',
+        },
       ],
     },
     invite: {
@@ -3570,8 +3870,14 @@ const pt: OnboardingDictionary = {
       how_title: 'Como funciona',
       how_steps: [
         { title: 'Partilha o link ou QR', body: 'Por WhatsApp, email ou QR' },
-        { title: 'O atleta cria a sua conta', body: 'Com o teu link fica vinculado' },
-        { title: 'Aparece no teu painel', body: 'Pronto para lhe atribuir sessões' },
+        {
+          title: 'O atleta cria a sua conta',
+          body: 'Com o teu link fica vinculado',
+        },
+        {
+          title: 'Aparece no teu painel',
+          body: 'Pronto para lhe atribuir sessões',
+        },
       ],
       later_title: 'Convidar depois',
       later_body:
@@ -3765,9 +4071,18 @@ const pt: OnboardingDictionary = {
       'Se ativares o consentimento, poderás adicionar lesões e condições nas Definições. O SIKU tê-las-á em conta. Cumpre o RGPD.',
     health_title: 'A tua saúde, totalmente nas tuas mãos',
     health_assurances: [
-      { title: 'Cifrado ponta a ponta', body: 'Só tu e os fornecedores que autorizes' },
-      { title: 'Controlo total', body: 'Vê, edita ou apaga a qualquer momento' },
-      { title: 'Nunca partilhado', body: 'Sem publicidade · nunca vendido a terceiros' },
+      {
+        title: 'Cifrado ponta a ponta',
+        body: 'Só tu e os fornecedores que autorizes',
+      },
+      {
+        title: 'Controlo total',
+        body: 'Vê, edita ou apaga a qualquer momento',
+      },
+      {
+        title: 'Nunca partilhado',
+        body: 'Sem publicidade · nunca vendido a terceiros',
+      },
     ],
     siku_eyebrow: 'SIKU — a tua IA',
     siku_tone_label: 'Como preferes que o SIKU fale contigo?',

@@ -101,7 +101,10 @@ export function ProDetailsContainer() {
     }
     setErrorMessage(null);
     try {
-      await saveMutation.mutateAsync({ step: 'datos-profesionales', data: parsed.data });
+      await saveMutation.mutateAsync({
+        step: 'datos-profesionales',
+        data: parsed.data,
+      });
       saveStep('details', parsed.data);
       router.push(ROUTES.onboarding.pro.expertise());
     } catch (error) {

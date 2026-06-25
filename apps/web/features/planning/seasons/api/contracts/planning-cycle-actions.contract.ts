@@ -115,7 +115,9 @@ export async function createMesocycle(
 ): Promise<z.infer<typeof MesocycleSchema>> {
   const parsed = CreateMesocycleRequestSchema.parse(body);
   const response = await apiClient
-    .post(`season/${planningId}/macrocycle/${macroId}/mesocycle`, { json: parsed })
+    .post(`season/${planningId}/macrocycle/${macroId}/mesocycle`, {
+      json: parsed,
+    })
     .json();
   return MesocycleSchema.parse(response);
 }
@@ -128,7 +130,9 @@ export async function updateMesocycle(
 ): Promise<z.infer<typeof MesocycleSchema>> {
   const parsed = UpdateMesocycleRequestSchema.parse(body);
   const response = await apiClient
-    .patch(`season/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}`, { json: parsed })
+    .patch(`season/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}`, {
+      json: parsed,
+    })
     .json();
   return MesocycleSchema.parse(response);
 }

@@ -20,7 +20,12 @@ const UUID2 = '11111111-1111-1111-1111-111111111111';
 
 // ActivityView mínima válida (respuesta 201 de ConfigureActivity).
 function makeActivityView() {
-  return { activityId: UUID, userId: UUID2, title: 'Sesión de fuerza', blockCount: 2 };
+  return {
+    activityId: UUID,
+    userId: UUID2,
+    title: 'Sesión de fuerza',
+    blockCount: 2,
+  };
 }
 
 // CalendarEventHeader mínima válida (respuesta 201 de ScheduleActivity).
@@ -64,7 +69,10 @@ describe('contrato activities · configure (POST activities)', () => {
   // ─── Test 3 · request ──────────────────────────────────────────────────────
   it('ConfigureActivityRequestSchema acepta un body válido (árbol vacío de blocks)', () => {
     expect(() =>
-      ConfigureActivityRequestSchema.parse({ title: 'Mi actividad', blocks: [] }),
+      ConfigureActivityRequestSchema.parse({
+        title: 'Mi actividad',
+        blocks: [],
+      }),
     ).not.toThrow();
   });
 
@@ -82,7 +90,10 @@ describe('contrato activities · schedule (POST activities/{id}/schedule)', () =
   // ─── Test 2 · strict ───────────────────────────────────────────────────────
   it('rechaza una clave inesperada en ScheduledActivityHeader (strict muerde)', () => {
     expect(() =>
-      ScheduledActivityHeaderSchema.parse({ ...makeScheduledHeader(), __extra: 1 }),
+      ScheduledActivityHeaderSchema.parse({
+        ...makeScheduledHeader(),
+        __extra: 1,
+      }),
     ).toThrow();
   });
 

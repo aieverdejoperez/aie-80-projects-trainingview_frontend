@@ -91,7 +91,9 @@ export async function updateBusinessService(
   body: UpdateServiceRequest,
 ): Promise<BusinessService> {
   const response = await apiClient
-    .patch(`business/services/${id}`, { json: UpdateServiceRequestSchema.parse(body) })
+    .patch(`business/services/${id}`, {
+      json: UpdateServiceRequestSchema.parse(body),
+    })
     .json();
   return BusinessServiceSchema.parse(response);
 }

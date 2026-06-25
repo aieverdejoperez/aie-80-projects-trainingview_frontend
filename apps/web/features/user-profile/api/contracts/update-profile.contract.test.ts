@@ -25,7 +25,11 @@ describe('user-profile · update-profile.contract', () => {
 
     it('acepta phone/avatar_url opcionales en null', () => {
       expect(() =>
-        UpdateProfileRequestSchema.parse({ ...validBody, phone: null, avatar_url: null }),
+        UpdateProfileRequestSchema.parse({
+          ...validBody,
+          phone: null,
+          avatar_url: null,
+        }),
       ).not.toThrow();
     });
 
@@ -37,13 +41,19 @@ describe('user-profile · update-profile.contract', () => {
     it('rechaza el alias legacy `timezone` (casing único snake_case, `.strict()`)', () => {
       const { time_zone: _omit, ...rest } = validBody;
       expect(() =>
-        UpdateProfileRequestSchema.parse({ ...rest, timezone: 'Europe/Madrid' }),
+        UpdateProfileRequestSchema.parse({
+          ...rest,
+          timezone: 'Europe/Madrid',
+        }),
       ).toThrow();
     });
 
     it('rechaza birthdate con formato inválido', () => {
       expect(() =>
-        UpdateProfileRequestSchema.parse({ ...validBody, birthdate: '14/05/1990' }),
+        UpdateProfileRequestSchema.parse({
+          ...validBody,
+          birthdate: '14/05/1990',
+        }),
       ).toThrow();
     });
 

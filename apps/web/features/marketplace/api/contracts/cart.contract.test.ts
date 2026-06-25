@@ -52,7 +52,11 @@ describe('marketplace · cart.contract', () => {
 
     it('rechaza un campo inesperado (`.strict()`)', () => {
       expect(() =>
-        AddCartItemRequestSchema.parse({ productId: 'prod-1', quantity: 1, __extra: 1 }),
+        AddCartItemRequestSchema.parse({
+          productId: 'prod-1',
+          quantity: 1,
+          __extra: 1,
+        }),
       ).toThrow();
     });
   });

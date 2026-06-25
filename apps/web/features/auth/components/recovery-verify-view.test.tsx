@@ -35,7 +35,9 @@ describe('RecoveryVerifyView', () => {
   it('fase invalid: muestra mensaje de link caducado + CTA pedir otro', () => {
     renderWithProviders(<RecoveryVerifyView {...makeProps({ phase: 'invalid' })} />);
     expect(screen.getByRole('alert')).toHaveTextContent(/Enlace no válido o caducado/i);
-    const cta = screen.getByRole('link', { name: /Solicitar un nuevo enlace/i });
+    const cta = screen.getByRole('link', {
+      name: /Solicitar un nuevo enlace/i,
+    });
     expect(cta).toBeInTheDocument();
     expect(cta).toHaveAttribute('href', expect.stringContaining('/auth/recovery'));
   });
@@ -80,7 +82,10 @@ describe('RecoveryVerifyView', () => {
     renderWithProviders(
       <RecoveryVerifyView
         {...makeProps({
-          serverError: { title: 'Error', body: 'No hemos podido cambiar la contraseña.' },
+          serverError: {
+            title: 'Error',
+            body: 'No hemos podido cambiar la contraseña.',
+          },
         })}
       />,
     );

@@ -123,7 +123,10 @@ describe('auth/sso - dynamic mock responses', () => {
 
   it('unknown error reason throws', () => {
     expect(() =>
-      AuthSsoCallbackResponseSchema.parse({ status: 'error', reason: 'totally_unknown' }),
+      AuthSsoCallbackResponseSchema.parse({
+        status: 'error',
+        reason: 'totally_unknown',
+      }),
     ).toThrow();
   });
 });
@@ -143,7 +146,11 @@ describe('auth/sso - request schemas', () => {
 
   it('callback: short code/state throws', () => {
     expect(() =>
-      AuthSsoCallbackRequestSchema.parse({ provider: 'google', code: 'ab', state: 'mock-state' }),
+      AuthSsoCallbackRequestSchema.parse({
+        provider: 'google',
+        code: 'ab',
+        state: 'mock-state',
+      }),
     ).toThrow();
   });
 

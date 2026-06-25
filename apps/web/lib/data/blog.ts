@@ -9,7 +9,10 @@ export type BlogCategory =
   | 'industria'
   | 'tutoriales';
 
-export const BLOG_CATEGORIES: ReadonlyArray<{ id: BlogCategory; label: string }> = [
+export const BLOG_CATEGORIES: ReadonlyArray<{
+  id: BlogCategory;
+  label: string;
+}> = [
   { id: 'all', label: 'Todos' },
   { id: 'siku-ai', label: 'SIKU AI' },
   { id: 'periodizacion', label: 'Periodización' },

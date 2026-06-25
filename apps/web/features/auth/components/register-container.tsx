@@ -98,7 +98,10 @@ export function RegisterContainer() {
             const message = messages[0];
             if (!message) continue;
             if (field === 'email' || field === 'password') {
-              formApi.setError(field as keyof RegisterFormValues, { type: 'server', message });
+              formApi.setError(field as keyof RegisterFormValues, {
+                type: 'server',
+                message,
+              });
             } else if (field === 'username' || field === 'full_name') {
               formApi.setError('full_name', { type: 'server', message });
             }

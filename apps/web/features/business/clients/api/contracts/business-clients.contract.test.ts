@@ -37,7 +37,10 @@ describe('contrato business/clients', () => {
 
   it('request: UpdateClientRequest válido (status + plan) pasa', () => {
     expect(() =>
-      UpdateClientRequestSchema.parse({ status: 'paused', plan: 'Coaching mensual' }),
+      UpdateClientRequestSchema.parse({
+        status: 'paused',
+        plan: 'Coaching mensual',
+      }),
     ).not.toThrow();
   });
 

@@ -59,12 +59,36 @@ const LEVEL_LABEL: Record<V6Level, string> = {
 
 // ─── Escala 5-step de zona Z0-Z5 (cool → warm) en OKLCH ────────────
 const ZONE_HUE: Record<string, { fg: string; bg: string; ring: string }> = {
-  Z0: { fg: 'oklch(54% 0.05 240)', bg: 'oklch(95% 0.02 240)', ring: 'oklch(80% 0.06 240)' },
-  Z1: { fg: 'oklch(48% 0.10 235)', bg: 'oklch(94% 0.04 235)', ring: 'oklch(72% 0.10 235)' },
-  Z2: { fg: 'oklch(48% 0.12 195)', bg: 'oklch(93% 0.05 195)', ring: 'oklch(72% 0.12 195)' },
-  Z3: { fg: 'oklch(50% 0.13 130)', bg: 'oklch(94% 0.06 130)', ring: 'oklch(72% 0.13 130)' },
-  Z4: { fg: 'oklch(52% 0.16 60)', bg: 'oklch(95% 0.06 60)', ring: 'oklch(74% 0.14 60)' },
-  Z5: { fg: 'oklch(50% 0.20 25)', bg: 'oklch(95% 0.05 25)', ring: 'oklch(72% 0.16 25)' },
+  Z0: {
+    fg: 'oklch(54% 0.05 240)',
+    bg: 'oklch(95% 0.02 240)',
+    ring: 'oklch(80% 0.06 240)',
+  },
+  Z1: {
+    fg: 'oklch(48% 0.10 235)',
+    bg: 'oklch(94% 0.04 235)',
+    ring: 'oklch(72% 0.10 235)',
+  },
+  Z2: {
+    fg: 'oklch(48% 0.12 195)',
+    bg: 'oklch(93% 0.05 195)',
+    ring: 'oklch(72% 0.12 195)',
+  },
+  Z3: {
+    fg: 'oklch(50% 0.13 130)',
+    bg: 'oklch(94% 0.06 130)',
+    ring: 'oklch(72% 0.13 130)',
+  },
+  Z4: {
+    fg: 'oklch(52% 0.16 60)',
+    bg: 'oklch(95% 0.06 60)',
+    ring: 'oklch(74% 0.14 60)',
+  },
+  Z5: {
+    fg: 'oklch(50% 0.20 25)',
+    bg: 'oklch(95% 0.05 25)',
+    ring: 'oklch(72% 0.16 25)',
+  },
 };
 
 function resolveZone(zone: string) {
@@ -85,7 +109,10 @@ const STYLE_HUE: Record<string, string> = {
   Sub: 'oklch(48% 0.12 270)',
 };
 
-function splitStyleAndMaterial(raw: string): { strokes: string[]; embeddedMaterial: string[] } {
+function splitStyleAndMaterial(raw: string): {
+  strokes: string[];
+  embeddedMaterial: string[];
+} {
   const tokens = raw.split('+').map((t) => t.trim());
   const strokes: string[] = [];
   const embeddedMaterial: string[] = [];
@@ -243,7 +270,11 @@ function ZoneEditor({
                 active &&
                   'ring-2 ring-[color:var(--color-primary)] ring-offset-1 ring-offset-[color:var(--color-surface)]',
               )}
-              style={{ backgroundColor: c.bg, color: c.fg, boxShadow: `inset 0 0 0 1px ${c.ring}` }}
+              style={{
+                backgroundColor: c.bg,
+                color: c.fg,
+                boxShadow: `inset 0 0 0 1px ${c.ring}`,
+              }}
             >
               <span className="font-mono text-xs font-bold tabular-nums">{z.id}</span>
               <span className="text-3xs font-medium opacity-80">{z.label}</span>

@@ -82,7 +82,9 @@ export function StepNivelView(props: StepNivelViewProps) {
       {sports.length === 0 ? (
         <p
           className="rounded-[var(--radius-md)] border border-[color:var(--color-warn)]/25 px-3 py-2 text-center text-xs text-[color:var(--color-text)]"
-          style={{ background: 'color-mix(in oklch, var(--color-warn) 8%, var(--color-surface))' }}
+          style={{
+            background: 'color-mix(in oklch, var(--color-warn) 8%, var(--color-surface))',
+          }}
         >
           Selecciona algún deporte en el paso anterior para definir nivel.
         </p>

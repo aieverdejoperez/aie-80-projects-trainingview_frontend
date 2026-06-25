@@ -94,6 +94,8 @@ test.describe('R025 · EJ-10 Dictionaries (R025.C08)', () => {
     const firstToggleBtn = page.locator('[data-component-id^="CMP-R025.C08-ToggleBtn-"]').first();
     const initialText = await firstToggleBtn.textContent();
     await firstToggleBtn.click();
-    await expect(firstToggleBtn).not.toHaveText(initialText ?? '', { timeout: 2000 });
+    await expect(firstToggleBtn).not.toHaveText(initialText ?? '', {
+      timeout: 2000,
+    });
   });
 });

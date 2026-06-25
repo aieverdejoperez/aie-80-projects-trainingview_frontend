@@ -41,7 +41,9 @@ export function MarketplaceContainer() {
 
   const handleRemoveFromCart = (item: CartItem) => {
     setRemovingProductId(item.productId);
-    removeFromCart.mutate(item.productId, { onSettled: () => setRemovingProductId(null) });
+    removeFromCart.mutate(item.productId, {
+      onSettled: () => setRemovingProductId(null),
+    });
   };
 
   const handleCheckout = () => {

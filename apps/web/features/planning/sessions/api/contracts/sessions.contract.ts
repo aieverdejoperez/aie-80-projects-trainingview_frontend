@@ -133,7 +133,15 @@ export const ChatMessageSchema = z
     time: z.string(),
     status: z.enum(['sent', 'thinking', 'error']).optional(),
     attachments: z
-      .array(z.object({ id: z.string(), name: z.string(), size: z.string().optional() }).strict())
+      .array(
+        z
+          .object({
+            id: z.string(),
+            name: z.string(),
+            size: z.string().optional(),
+          })
+          .strict(),
+      )
       .optional(),
   })
   .strict();
@@ -238,7 +246,9 @@ export async function updateSession(
   body: UpdateSessionRequest,
 ): Promise<TrainingSession> {
   const response = await apiClient
-    .patch(`training-sessions/${id}`, { json: UpdateSessionRequestSchema.parse(body) })
+    .patch(`training-sessions/${id}`, {
+      json: UpdateSessionRequestSchema.parse(body),
+    })
     .json();
   return TrainingSessionSchema.parse(response);
 }

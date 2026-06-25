@@ -115,7 +115,14 @@ export function Heading({
   level = 1,
   ...rest
 }: { level?: 1 | 2 | 3 | 4 | 5 | 6 } & Omit<TextProps, 'as'>) {
-  const sizeByLevel = { 1: '4xl', 2: '3xl', 3: '2xl', 4: 'xl', 5: 'lg', 6: 'base' } as const;
+  const sizeByLevel = {
+    1: '4xl',
+    2: '3xl',
+    3: '2xl',
+    4: 'xl',
+    5: 'lg',
+    6: 'base',
+  } as const;
   return (
     <Text
       as={`h${level}` as AllowedElement}

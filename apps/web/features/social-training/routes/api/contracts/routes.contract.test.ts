@@ -37,7 +37,9 @@ describe('contrato social-training/routes', () => {
   it('mutación: el response de save/unsave parsea con la ruta actualizada', () => {
     const route = SharedRoutesResponseSchema.parse(fixture).routes[0]!;
     expect(() =>
-      RouteSaveResponseSchema.parse({ route: { ...route, savedByMe: !route.savedByMe } }),
+      RouteSaveResponseSchema.parse({
+        route: { ...route, savedByMe: !route.savedByMe },
+      }),
     ).not.toThrow();
   });
 

@@ -48,8 +48,14 @@ const SPORT_GLYPH_SET = new Set<CalendarSportGlyph>([
 ]);
 
 // Formatos es-ES (UTC: la fecha del día es unidad de calendario, no instante con zona).
-const weekdayShortFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'short', timeZone: 'UTC' });
-const weekdayLongFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' });
+const weekdayShortFmt = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'short',
+  timeZone: 'UTC',
+});
+const weekdayLongFmt = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'long',
+  timeZone: 'UTC',
+});
 const longDateFmt = new Intl.DateTimeFormat('es-ES', {
   day: 'numeric',
   month: 'long',
@@ -327,8 +333,16 @@ function CalendarBoard() {
           label: 'DURACIÓN',
           value: formatDurationLong(d.weekSummary.durationMin),
         },
-        { icon: 'route', label: 'DISTANCIA', value: `${d.weekSummary.distanceKm} km` },
-        { icon: 'line', label: 'SESIONES', value: String(d.weekSummary.sessions) },
+        {
+          icon: 'route',
+          label: 'DISTANCIA',
+          value: `${d.weekSummary.distanceKm} km`,
+        },
+        {
+          icon: 'line',
+          label: 'SESIONES',
+          value: String(d.weekSummary.sessions),
+        },
         { icon: 'zap', label: 'CARGA', value: `${d.weekSummary.loadTss} TSS` },
       ],
     };

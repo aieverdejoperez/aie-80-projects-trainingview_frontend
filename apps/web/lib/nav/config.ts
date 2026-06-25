@@ -39,8 +39,20 @@ export const NAV: NavSection[] = [
     section: 'PRINCIPAL',
     color: 'primary',
     items: [
-      { id: 'inicio', label: 'Inicio', icon: 'home', route: ROUTES.app.home(), rId: 'R007' },
-      { id: 'feed', label: 'Feed Social', icon: 'users', route: ROUTES.app.feed(), rId: 'R009' },
+      {
+        id: 'inicio',
+        label: 'Inicio',
+        icon: 'home',
+        route: ROUTES.app.home(),
+        rId: 'R007',
+      },
+      {
+        id: 'feed',
+        label: 'Feed Social',
+        icon: 'users',
+        route: ROUTES.app.feed(),
+        rId: 'R009',
+      },
       {
         id: 'mensajes',
         label: 'Mensajes',
@@ -448,7 +460,10 @@ export const SEARCH_ROUTES: SearchRoute[] = (() => {
     for (const it of sec.items) {
       if (it.children) {
         for (const c of it.children)
-          out.push({ ...c, crumb: `${sec.section.toLowerCase()} / ${it.label}` });
+          out.push({
+            ...c,
+            crumb: `${sec.section.toLowerCase()} / ${it.label}`,
+          });
       } else {
         out.push({ ...it, crumb: sec.section.toLowerCase() });
       }

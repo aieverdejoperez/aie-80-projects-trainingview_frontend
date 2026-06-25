@@ -34,10 +34,28 @@ function emptyDay(date: string) {
     date,
     loadLevel: 'baja',
     sessions: [],
-    kpis: { volumeMin: 0, tss: 0, loadLevel: 'baja', distanceKm: 0, calories: 0, elevationM: 0 },
+    kpis: {
+      volumeMin: 0,
+      tss: 0,
+      loadLevel: 'baja',
+      distanceKm: 0,
+      calories: 0,
+      elevationM: 0,
+    },
     zones: { z1Min: 0, z2Min: 0, z3Min: 0, z4Min: 0, z5Min: 0 },
-    form: { fitness: 0, fatigue: 0, freshness: 0, statusLabel: 'Sin datos de forma' },
-    weekSummary: { weekNumber: 1, durationMin: 0, distanceKm: 0, sessions: 0, loadTss: 0 },
+    form: {
+      fitness: 0,
+      fatigue: 0,
+      freshness: 0,
+      statusLabel: 'Sin datos de forma',
+    },
+    weekSummary: {
+      weekNumber: 1,
+      durationMin: 0,
+      distanceKm: 0,
+      sessions: 0,
+      loadTss: 0,
+    },
   };
 }
 
@@ -140,7 +158,12 @@ export const calendarHandlers = [
       return HttpResponse.json(calendarSummaryFx);
     }
     return HttpResponse.json(
-      summaryById[calendarId] ?? { volume: 0, totalTimeMin: 0, totalLoad: 0, byBlock: [] },
+      summaryById[calendarId] ?? {
+        volume: 0,
+        totalTimeMin: 0,
+        totalLoad: 0,
+        byBlock: [],
+      },
     );
   }),
 ];

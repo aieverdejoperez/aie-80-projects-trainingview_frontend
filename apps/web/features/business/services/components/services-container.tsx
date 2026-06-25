@@ -18,7 +18,9 @@ export function ServicesContainer() {
 
   const deleteService = useDeleteServiceMutation({
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['business', 'services', 'list'] });
+      queryClient.invalidateQueries({
+        queryKey: ['business', 'services', 'list'],
+      });
     },
   });
 

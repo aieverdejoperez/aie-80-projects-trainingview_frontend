@@ -7,7 +7,10 @@ import { Spinner } from '@/shared/ui';
 // Dynamic import del container lo separa del bundle compartido del route group.
 // El container es 'use client', así que el chunk solo evalúa en cliente.
 const SeasonsContainer = dynamic(
-  () => import('@/features/planning/seasons').then((m) => ({ default: m.SeasonsContainer })),
+  () =>
+    import('@/features/planning/seasons').then((m) => ({
+      default: m.SeasonsContainer,
+    })),
   {
     loading: () => (
       <div

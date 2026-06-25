@@ -35,11 +35,15 @@ export function IntegrationsContainer() {
 
   const handleConnect = (integration: Integration) => {
     setPendingProvider(integration.provider);
-    connect.mutate(integration.provider, { onSettled: () => setPendingProvider(null) });
+    connect.mutate(integration.provider, {
+      onSettled: () => setPendingProvider(null),
+    });
   };
   const handleDisconnect = (integration: Integration) => {
     setPendingProvider(integration.provider);
-    disconnect.mutate(integration.provider, { onSettled: () => setPendingProvider(null) });
+    disconnect.mutate(integration.provider, {
+      onSettled: () => setPendingProvider(null),
+    });
   };
 
   return (

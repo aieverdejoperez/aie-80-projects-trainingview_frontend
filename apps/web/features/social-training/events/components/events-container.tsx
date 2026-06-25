@@ -16,7 +16,10 @@ export function EventsContainer() {
   const [pendingId, setPendingId] = useState<string | null>(null);
 
   const rsvp = useRsvpEventMutation({
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['social-training', 'events'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ['social-training', 'events'],
+      }),
   });
 
   const handleRsvp = (event: TrainingEvent) => {

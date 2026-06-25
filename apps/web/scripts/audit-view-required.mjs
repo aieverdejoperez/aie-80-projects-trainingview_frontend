@@ -14,7 +14,10 @@
 import { execSync } from 'node:child_process';
 
 function lsFiles(pattern) {
-  const out = execSync(`git ls-files "${pattern}"`, { encoding: 'utf8', cwd: process.cwd() });
+  const out = execSync(`git ls-files "${pattern}"`, {
+    encoding: 'utf8',
+    cwd: process.cwd(),
+  });
   return out
     .split('\n')
     .map((s) => s.trim())

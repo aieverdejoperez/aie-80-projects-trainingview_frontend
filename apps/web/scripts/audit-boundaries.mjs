@@ -107,7 +107,12 @@ function* walk(dir) {
 }
 
 function record(rule, file, line, message) {
-  violations.push({ rule, file: relative(ROOT, file).replace(/\\/g, '/'), line, message });
+  violations.push({
+    rule,
+    file: relative(ROOT, file).replace(/\\/g, '/'),
+    line,
+    message,
+  });
 }
 
 function scan(file) {

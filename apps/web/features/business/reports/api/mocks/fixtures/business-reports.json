@@ -16,8 +16,20 @@
     { "month": "2026-06", "totalClients": 18 }
   ],
   "topServices": [
-    { "serviceId": "svc_001", "name": "Plan Maratón 12 semanas", "revenueCents": 124500 },
-    { "serviceId": "svc_003", "name": "Plan Trail trimestral", "revenueCents": 79600 },
-    { "serviceId": "svc_002", "name": "Coaching mensual", "revenueCents": 63200 }
+    {
+      "serviceId": "svc_001",
+      "name": "Plan Maratón 12 semanas",
+      "revenueCents": 124500
+    },
+    {
+      "serviceId": "svc_003",
+      "name": "Plan Trail trimestral",
+      "revenueCents": 79600
+    },
+    {
+      "serviceId": "svc_002",
+      "name": "Coaching mensual",
+      "revenueCents": 63200
+    }
   ]
 }

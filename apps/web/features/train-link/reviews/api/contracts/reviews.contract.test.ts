@@ -53,7 +53,11 @@ describe('contrato train-link/reviews', () => {
 
   it('request: una clave extra en el body de creación lanza', () => {
     expect(() =>
-      CreateReviewRequestSchema.parse({ coachId: 'coach-marc-vidal', rating: 4, __extra: 1 }),
+      CreateReviewRequestSchema.parse({
+        coachId: 'coach-marc-vidal',
+        rating: 4,
+        __extra: 1,
+      }),
     ).toThrow();
   });
 

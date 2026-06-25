@@ -288,7 +288,10 @@ export function SessionBlockCard({ block, index, total }: Props) {
                           >
                             <div
                               className="h-full rounded-full transition-[width,filter] duration-300 group-hover/bar:brightness-110"
-                              style={{ width: `${bar.value}%`, background: color }}
+                              style={{
+                                width: `${bar.value}%`,
+                                background: color,
+                              }}
                             />
                           </div>
                           <span className="w-10 text-right font-mono text-2xs font-semibold text-[color:var(--color-text-muted)]">

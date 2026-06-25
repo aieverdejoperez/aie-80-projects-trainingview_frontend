@@ -19,7 +19,10 @@ describe('onboarding · get-progress.contract', () => {
   describe('strict', () => {
     it('rechaza un campo inesperado (`.strict()`)', () => {
       expect(() =>
-        OnboardingProgressResponseSchema.parse({ ...progressEmptyFixture, __extra: 1 }),
+        OnboardingProgressResponseSchema.parse({
+          ...progressEmptyFixture,
+          __extra: 1,
+        }),
       ).toThrow();
     });
   });

@@ -93,13 +93,19 @@ describe('contrato account/privacy', () => {
   describe('DeleteAccountRequestSchema (request)', () => {
     it('acepta password + confirmation literal ELIMINAR', () => {
       expect(() =>
-        DeleteAccountRequestSchema.parse({ current_password: 'pass', confirmation: 'ELIMINAR' }),
+        DeleteAccountRequestSchema.parse({
+          current_password: 'pass',
+          confirmation: 'ELIMINAR',
+        }),
       ).not.toThrow();
     });
 
     it('rechaza una confirmation distinta del literal', () => {
       expect(() =>
-        DeleteAccountRequestSchema.parse({ current_password: 'pass', confirmation: 'BORRAR' }),
+        DeleteAccountRequestSchema.parse({
+          current_password: 'pass',
+          confirmation: 'BORRAR',
+        }),
       ).toThrow();
     });
 
@@ -117,7 +123,10 @@ describe('contrato account/privacy', () => {
   describe('DeleteAccountResponseSchema (sin fixture → objeto mínimo)', () => {
     it('acepta { ok: true, effective_at }', () => {
       expect(() =>
-        DeleteAccountResponseSchema.parse({ ok: true, effective_at: new Date().toISOString() }),
+        DeleteAccountResponseSchema.parse({
+          ok: true,
+          effective_at: new Date().toISOString(),
+        }),
       ).not.toThrow();
     });
   });

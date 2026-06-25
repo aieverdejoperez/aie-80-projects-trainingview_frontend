@@ -1425,7 +1425,15 @@ const pt: RegisterDict = {
   },
 };
 
-export const REGISTER_DICTIONARIES: Record<Locale, RegisterDict> = { es, en, ca, fr, de, it, pt };
+export const REGISTER_DICTIONARIES: Record<Locale, RegisterDict> = {
+  es,
+  en,
+  ca,
+  fr,
+  de,
+  it,
+  pt,
+};
 
 /** Helper para sustituir placeholders {key} en strings traducidas. */
 export function tInterpolate(template: string, vars: Record<string, string | number>): string {

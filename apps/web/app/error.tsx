@@ -24,7 +24,10 @@ export default function RootError({ error, reset }: RootErrorProps) {
     }
     // Reuse a generic error event id; specific call sites can emit narrower
     // events before re-throwing if needed.
-    track('auth.login.error', { reason: 'invalid_credentials', digest: error.digest });
+    track('auth.login.error', {
+      reason: 'invalid_credentials',
+      digest: error.digest,
+    });
   }, [error]);
 
   return (

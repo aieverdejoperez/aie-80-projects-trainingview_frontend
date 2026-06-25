@@ -389,14 +389,24 @@ export interface PricingComparisonRow {
 
 export const PRICING_COMPARISON: PricingComparisonRow[] = [
   { label: 'Deportes', free: '1', pro: '∞', elite: '∞' },
-  { label: 'Historial de datos', free: '30 días', pro: 'Ilimitado', elite: 'Ilimitado' },
+  {
+    label: 'Historial de datos',
+    free: '30 días',
+    pro: 'Ilimitado',
+    elite: 'Ilimitado',
+  },
   { label: 'Copiloto SIKU AI', free: false, pro: true, elite: true },
   { label: 'Analítica avanzada', free: false, pro: true, elite: true },
   { label: 'Planes y calendario', free: false, pro: true, elite: true },
   { label: 'Sincronización wearables', free: false, pro: true, elite: true },
   { label: 'Coach 1:1 mensual', free: false, pro: false, elite: true },
   { label: 'Informes a medida', free: false, pro: false, elite: true },
-  { label: 'Soporte', free: 'Comunidad', pro: 'Prioritario', elite: 'Dedicado' },
+  {
+    label: 'Soporte',
+    free: 'Comunidad',
+    pro: 'Prioritario',
+    elite: 'Dedicado',
+  },
 ];
 
 // ──────────────────────────────────────────────────────────────────────

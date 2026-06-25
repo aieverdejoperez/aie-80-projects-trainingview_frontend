@@ -188,7 +188,9 @@ test.describe('R025 · EJ-16 Cross-page navigation', () => {
     for (const id of sample) {
       const item = page.locator(`[data-component-id="CMP-R025-NAV-Item-${id}"]`);
       await item.click();
-      await expect(item).toHaveAttribute('aria-current', 'page', { timeout: 3000 });
+      await expect(item).toHaveAttribute('aria-current', 'page', {
+        timeout: 3000,
+      });
     }
   });
 

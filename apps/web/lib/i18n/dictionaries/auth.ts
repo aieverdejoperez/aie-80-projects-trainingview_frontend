@@ -720,7 +720,15 @@ const pt: AuthDict = {
   },
 };
 
-export const AUTH_DICTIONARIES: Record<Locale, AuthDict> = { es, en, ca, fr, de, it, pt };
+export const AUTH_DICTIONARIES: Record<Locale, AuthDict> = {
+  es,
+  en,
+  ca,
+  fr,
+  de,
+  it,
+  pt,
+};
 
 /** Helper de interpolación — sustituye `{key}` por vars[key] en strings traducidos.
  *  Reexportado desde register.ts cuando ya está importado. Aquí es duplicado para

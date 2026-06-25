@@ -8,7 +8,11 @@
       "detail": "Activación progresiva con foco en técnica.",
       "steps": [
         { "id": "stp-wu-1", "label": "400 m crol suave", "meta": "Z1" },
-        { "id": "stp-wu-2", "label": "4x50 m técnica (pull/catch)", "meta": "15\" rec" }
+        {
+          "id": "stp-wu-2",
+          "label": "4x50 m técnica (pull/catch)",
+          "meta": "15\" rec"
+        }
       ],
       "duration_min": 12,
       "distance_m": 600,
@@ -24,14 +28,24 @@
           "id": "grp-ms-1",
           "label": "Bloque 1",
           "steps": [
-            { "id": "stp-ms-1", "label": "6x100 m crol", "meta": "Z3 · 20\" rec" },
+            {
+              "id": "stp-ms-1",
+              "label": "6x100 m crol",
+              "meta": "Z3 · 20\" rec"
+            },
             { "id": "stp-ms-2", "label": "200 m suave", "meta": "Z1" }
           ]
         },
         {
           "id": "grp-ms-2",
           "label": "Bloque 2",
-          "steps": [{ "id": "stp-ms-3", "label": "4x200 m crol", "meta": "Z2-Z3 · 30\" rec" }]
+          "steps": [
+            {
+              "id": "stp-ms-3",
+              "label": "4x200 m crol",
+              "meta": "Z2-Z3 · 30\" rec"
+            }
+          ]
         }
       ],
       "duration_min": 38,

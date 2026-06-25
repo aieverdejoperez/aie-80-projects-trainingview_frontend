@@ -37,7 +37,9 @@ export function FeedContainer() {
   };
 
   const handleComment = (item: FeedItem) => {
-    queryClient.invalidateQueries({ queryKey: [...FEED_QUERY_KEY, item.id, 'comments'] });
+    queryClient.invalidateQueries({
+      queryKey: [...FEED_QUERY_KEY, item.id, 'comments'],
+    });
   };
 
   return (

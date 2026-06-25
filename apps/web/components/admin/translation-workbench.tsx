@@ -33,7 +33,11 @@ export interface TranslationWorkbenchProps {
   loading: boolean;
   onLocaleModeChange: (localeMode: string | 'all') => void;
   onConfirmAllLocales: () => void;
-  onSaveTranslation: (input: { key: string; locale: string; value: string }) => Promise<void>;
+  onSaveTranslation: (input: {
+    key: string;
+    locale: string;
+    value: string;
+  }) => Promise<void>;
 }
 
 export function TranslationWorkbench({
@@ -95,7 +99,11 @@ export function TranslationWorkbench({
     if (!editing) return;
     const value = editing.value.trim();
     if (value.length === 0) return;
-    await onSaveTranslation({ key: editing.key, locale: editing.locale, value });
+    await onSaveTranslation({
+      key: editing.key,
+      locale: editing.locale,
+      value,
+    });
     setEditing(null);
   }
 
@@ -302,9 +310,17 @@ export function TranslationWorkbench({
                                     'border border-dashed border-[var(--color-primary-deep)] bg-[color-mix(in_oklch,var(--color-primary-deep)_8%,transparent)] text-[var(--color-primary-deep)]',
                                 )}
                                 onClick={() =>
-                                  setEditing({ key: entry.key, locale, value: value ?? '' })
+                                  setEditing({
+                                    key: entry.key,
+                                    locale,
+                                    value: value ?? '',
+                                  })
                                 }
-                                eventProps={{ key: entry.key, locale, model: modelLabel }}
+                                eventProps={{
+                                  key: entry.key,
+                                  locale,
+                                  model: modelLabel,
+                                }}
                               >
                                 <span className="block max-w-[260px] truncate">
                                   {value ?? 'Falta traducción'}

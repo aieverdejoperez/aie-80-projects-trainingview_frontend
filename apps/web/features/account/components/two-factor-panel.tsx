@@ -32,7 +32,12 @@ import {
 type Method = 'app' | 'sms';
 type Stage = 'method' | 'setup' | 'codes' | 'enabled' | 'disable';
 
-const METHODS: { id: Method; icon: typeof QrCode; title: string; desc: string }[] = [
+const METHODS: {
+  id: Method;
+  icon: typeof QrCode;
+  title: string;
+  desc: string;
+}[] = [
   {
     id: 'app',
     icon: QrCode,
@@ -87,7 +92,10 @@ export function TwoFactorPanel() {
   }
 
   async function handleVerify() {
-    const r = await enrollVerify.mutateAsync({ enrollment_id: enrollmentId, code });
+    const r = await enrollVerify.mutateAsync({
+      enrollment_id: enrollmentId,
+      code,
+    });
     setCodes(r.recovery_codes);
     setConfirmed(false);
     setStage('codes');
@@ -101,7 +109,10 @@ export function TwoFactorPanel() {
   }
 
   async function handleDisable() {
-    await disable.mutateAsync({ current_password: disablePassword, totp_code: disableCode });
+    await disable.mutateAsync({
+      current_password: disablePassword,
+      totp_code: disableCode,
+    });
     setDisablePassword('');
     setDisableCode('');
     setStage('method');

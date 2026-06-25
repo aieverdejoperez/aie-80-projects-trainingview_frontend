@@ -97,7 +97,11 @@ describe('SsoCallbackView', () => {
     renderWithProviders(
       <SsoCallbackView
         {...makeProps({
-          phase: { kind: 'error', variant: 'denied', reasonText: 'Permisos rechazados.' },
+          phase: {
+            kind: 'error',
+            variant: 'denied',
+            reasonText: 'Permisos rechazados.',
+          },
           providerName: 'Google',
         })}
       />,

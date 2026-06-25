@@ -37,7 +37,9 @@ export function MagicLinkContainer() {
     onSuccess: (response) => {
       setSent(true);
       setSentToEmail(email);
-      track('auth.magic_link.success', { cooldown_seconds: response.cooldown_seconds });
+      track('auth.magic_link.success', {
+        cooldown_seconds: response.cooldown_seconds,
+      });
       startCooldown(response.cooldown_seconds);
     },
     onError: (err) => {

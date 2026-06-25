@@ -38,7 +38,9 @@ const jsonPath = join(outDir, `lighthouse-${slug}-${stamp}.json`);
 
 console.log(`[perf] auditando ${url}...`);
 
-const chrome = await launch({ chromeFlags: ['--headless=new', '--disable-gpu', '--no-sandbox'] });
+const chrome = await launch({
+  chromeFlags: ['--headless=new', '--disable-gpu', '--no-sandbox'],
+});
 
 try {
   const runnerResult = await lighthouse(url, {

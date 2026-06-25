@@ -13,7 +13,11 @@ import { z } from 'zod';
 import { apiClient } from '@/lib/api/client';
 
 export const PublicProfileBadgeSchema = z
-  .object({ code: z.string().min(1), label: z.string().min(1), icon: z.string().min(1) })
+  .object({
+    code: z.string().min(1),
+    label: z.string().min(1),
+    icon: z.string().min(1),
+  })
   .strict();
 export type PublicProfileBadge = z.infer<typeof PublicProfileBadgeSchema>;
 

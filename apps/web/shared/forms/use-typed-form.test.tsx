@@ -161,7 +161,10 @@ describe('useTypedForm', () => {
       useTypedForm({
         schema: LoginSchema,
         eventId: 'auth.login.submit',
-        defaultValues: { email: 'async@trainingview.test', password: 'supersecret' },
+        defaultValues: {
+          email: 'async@trainingview.test',
+          password: 'supersecret',
+        },
         onSubmit,
       }),
     );

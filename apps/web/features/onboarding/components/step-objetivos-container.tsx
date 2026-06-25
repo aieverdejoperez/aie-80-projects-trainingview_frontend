@@ -64,7 +64,10 @@ export function StepObjetivosContainer() {
 
   async function handleNext(): Promise<boolean> {
     if (!canProceed) return false;
-    const payload = ObjetivosStepSchema.safeParse({ goals, target_event: event });
+    const payload = ObjetivosStepSchema.safeParse({
+      goals,
+      target_event: event,
+    });
     if (!payload.success) return false;
     try {
       await saveMutation.mutateAsync({ step: 'objetivos', data: payload.data });

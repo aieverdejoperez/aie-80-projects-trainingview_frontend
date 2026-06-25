@@ -16,7 +16,10 @@ export function ChallengesContainer() {
   const [pendingId, setPendingId] = useState<string | null>(null);
 
   const join = useJoinChallengeMutation({
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['social-training', 'challenges'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ['social-training', 'challenges'],
+      }),
   });
 
   const handleJoin = (challenge: TrainingChallenge) => {

@@ -70,7 +70,9 @@ export async function updateBusinessClient(
   body: UpdateClientRequest,
 ): Promise<BusinessClient> {
   const response = await apiClient
-    .patch(`business/clients/${id}`, { json: UpdateClientRequestSchema.parse(body) })
+    .patch(`business/clients/${id}`, {
+      json: UpdateClientRequestSchema.parse(body),
+    })
     .json();
   return BusinessClientSchema.parse(response);
 }

@@ -262,8 +262,14 @@ export const OnboardingStepPayloadSchema = z.discriminatedUnion('step', [
   z.object({ step: z.literal('nivel'), data: NivelStepSchema }),
   z.object({ step: z.literal('objetivos'), data: ObjetivosStepSchema }),
   z.object({ step: z.literal('preferencias'), data: PreferenciasStepSchema }),
-  z.object({ step: z.literal('datos-profesionales'), data: DatosProfesionalesStepSchema }),
-  z.object({ step: z.literal('especializacion'), data: EspecializacionStepSchema }),
+  z.object({
+    step: z.literal('datos-profesionales'),
+    data: DatosProfesionalesStepSchema,
+  }),
+  z.object({
+    step: z.literal('especializacion'),
+    data: EspecializacionStepSchema,
+  }),
   z.object({ step: z.literal('servicios'), data: ServiciosStepSchema }),
 ]);
 export type OnboardingStepPayload = z.infer<typeof OnboardingStepPayloadSchema>;

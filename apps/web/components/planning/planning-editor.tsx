@@ -424,7 +424,11 @@ export function PlanningEditor() {
                 <Field label="Nombre del macrociclo">
                   <Input
                     value={selectedMacro.name}
-                    onChange={(e) => updateMacrocycle(selectedMacro.id, { name: e.target.value })}
+                    onChange={(e) =>
+                      updateMacrocycle(selectedMacro.id, {
+                        name: e.target.value,
+                      })
+                    }
                   />
                 </Field>
                 <Field label="Objetivos del macrociclo">
@@ -446,7 +450,9 @@ export function PlanningEditor() {
                     type="date"
                     value={selectedMacro.start_date}
                     onChange={(e) =>
-                      updateMacrocycle(selectedMacro.id, { start_date: e.target.value })
+                      updateMacrocycle(selectedMacro.id, {
+                        start_date: e.target.value,
+                      })
                     }
                   />
                 </Field>
@@ -455,7 +461,9 @@ export function PlanningEditor() {
                     type="date"
                     value={selectedMacro.end_date}
                     onChange={(e) =>
-                      updateMacrocycle(selectedMacro.id, { end_date: e.target.value })
+                      updateMacrocycle(selectedMacro.id, {
+                        end_date: e.target.value,
+                      })
                     }
                   />
                 </Field>
@@ -645,7 +653,10 @@ function CycleRow({
       )}
       style={
         selected
-          ? ({ backgroundColor: ringColor, '--tw-ring-color': dotColor } as React.CSSProperties)
+          ? ({
+              backgroundColor: ringColor,
+              '--tw-ring-color': dotColor,
+            } as React.CSSProperties)
           : undefined
       }
     >

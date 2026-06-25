@@ -149,10 +149,30 @@ const WEEK_DAYS = [
 
 // Eventos del WeekCard: el Figma usa CMP-ICON-Sports (pictogramas de disciplina),
 // no iconos genéricos. Natación→swimming, Fuerza→strength, Tirada larga→running.
-const EVENTS: { glyph: SportGlyphName; title: string; detail: string; time: string }[] = [
-  { glyph: 'swimming', title: 'Natación', detail: '1.500 m · técnica', time: '07:00' },
-  { glyph: 'strength', title: 'Fuerza', detail: '5 series · 45 min', time: '18:00' },
-  { glyph: 'running', title: 'Tirada larga', detail: '18 km · Z2', time: '09:00' },
+const EVENTS: {
+  glyph: SportGlyphName;
+  title: string;
+  detail: string;
+  time: string;
+}[] = [
+  {
+    glyph: 'swimming',
+    title: 'Natación',
+    detail: '1.500 m · técnica',
+    time: '07:00',
+  },
+  {
+    glyph: 'strength',
+    title: 'Fuerza',
+    detail: '5 series · 45 min',
+    time: '18:00',
+  },
+  {
+    glyph: 'running',
+    title: 'Tirada larga',
+    detail: '18 km · Z2',
+    time: '09:00',
+  },
 ];
 
 function HeroMock() {

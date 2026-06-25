@@ -89,7 +89,10 @@ export function EventsView({ events, loading, error, pendingId, onRsvp }: Events
                   </div>
                   <Button
                     eventId="social.events.rsvp"
-                    eventProps={{ type: event.type, attending: !event.attending }}
+                    eventProps={{
+                      type: event.type,
+                      attending: !event.attending,
+                    }}
                     variant={event.attending ? 'ghost' : 'primary'}
                     size="sm"
                     loading={pendingId === event.id}

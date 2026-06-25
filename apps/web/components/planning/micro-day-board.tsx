@@ -21,7 +21,11 @@ import { es } from 'date-fns/locale';
 import { Activity, Plus, Trash2, X } from 'lucide-react';
 
 const SESSION_TYPES: Array<{ value: string; label: string; color: string }> = [
-  { value: 'endurance', label: 'Resistencia', color: 'var(--color-sport-running)' },
+  {
+    value: 'endurance',
+    label: 'Resistencia',
+    color: 'var(--color-sport-running)',
+  },
   { value: 'strength', label: 'Fuerza', color: 'var(--color-sport-strength)' },
   { value: 'speed', label: 'Velocidad', color: 'var(--color-sport-cycling)' },
   { value: 'technique', label: 'Técnica', color: 'var(--color-info)' },
@@ -209,7 +213,9 @@ function SessionCard({
           max={600}
           value={session.duration_min}
           onChange={(e) =>
-            onUpdate({ duration_min: Math.max(0, Number.parseInt(e.target.value, 10) || 0) })
+            onUpdate({
+              duration_min: Math.max(0, Number.parseInt(e.target.value, 10) || 0),
+            })
           }
           aria-label="Duración en minutos"
           className="h-6 w-14 border-0 bg-[color:var(--color-surface-muted)] px-1.5 text-center text-2xs tabular-nums focus:ring-0"

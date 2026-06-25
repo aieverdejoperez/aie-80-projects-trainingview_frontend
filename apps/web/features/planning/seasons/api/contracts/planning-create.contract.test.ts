@@ -41,7 +41,10 @@ describe('contrato planning-create', () => {
 
   it('rechaza un body con start_date en formato no YYYY-MM-DD', () => {
     expect(() =>
-      PlanningCreateRequestSchema.parse({ ...makeCreateBody(), start_date: '01/01/2026' }),
+      PlanningCreateRequestSchema.parse({
+        ...makeCreateBody(),
+        start_date: '01/01/2026',
+      }),
     ).toThrow();
   });
 

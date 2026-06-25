@@ -75,7 +75,11 @@ describe('MagicLinkView', () => {
   it('deshabilita reenviar mientras hay cooldown + muestra countdown', () => {
     renderWithProviders(
       <MagicLinkView
-        {...makeProps({ sent: true, sentToEmail: 'foo@bar.com', cooldownSeconds: 42 })}
+        {...makeProps({
+          sent: true,
+          sentToEmail: 'foo@bar.com',
+          cooldownSeconds: 42,
+        })}
       />,
     );
     const button = screen.getByRole('button', { name: /Reenviar en 42s/i });

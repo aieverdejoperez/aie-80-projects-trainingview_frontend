@@ -20,7 +20,9 @@ export function useDeleteCalendarMutation(options: UseDeleteCalendarMutationOpti
   return useMutation<DeleteCalendarResponse, unknown, string>({
     mutationFn: (id) => deleteCalendar(id),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: ['planning', 'calendars'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'calendars'],
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,

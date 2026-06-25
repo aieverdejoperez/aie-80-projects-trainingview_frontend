@@ -72,7 +72,10 @@ export function ProServicesContainer() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   function persist(next: ProServiceItem[]) {
-    patchStep('services', { stripe_connected: stripeConnected, services: next.map(toContract) });
+    patchStep('services', {
+      stripe_connected: stripeConnected,
+      services: next.map(toContract),
+    });
   }
 
   function addService() {

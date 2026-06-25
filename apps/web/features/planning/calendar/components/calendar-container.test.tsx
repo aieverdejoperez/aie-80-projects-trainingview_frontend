@@ -21,9 +21,21 @@ vi.mock('next/navigation', () => ({
 
 // ── queries ─────────────────────────────────────────────────────────────────--
 vi.mock('../api/queries', () => ({
-  useCalendarsQuery: () => ({ data: calendarsFx, isPending: false, isError: false }),
-  useCalendarViewQuery: () => ({ data: calendarViewFx, isPending: false, isError: false }),
-  useCalendarDayQuery: () => ({ data: calendarDayFx, isPending: false, isError: false }),
+  useCalendarsQuery: () => ({
+    data: calendarsFx,
+    isPending: false,
+    isError: false,
+  }),
+  useCalendarViewQuery: () => ({
+    data: calendarViewFx,
+    isPending: false,
+    isError: false,
+  }),
+  useCalendarDayQuery: () => ({
+    data: calendarDayFx,
+    isPending: false,
+    isError: false,
+  }),
   useCreateCalendarMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 

@@ -38,7 +38,11 @@ describe('contrato social-training/events', () => {
     const event = TrainingEventsResponseSchema.parse(fixture).events[0]!;
     expect(() =>
       EventRsvpResponseSchema.parse({
-        event: { ...event, attending: !event.attending, attendeeCount: event.attendeeCount + 1 },
+        event: {
+          ...event,
+          attending: !event.attending,
+          attendeeCount: event.attendeeCount + 1,
+        },
       }),
     ).not.toThrow();
   });

@@ -29,7 +29,9 @@ describe('SocialButton', () => {
 
   it('expone data-provider="microsoft" y muestra el icono de Microsoft', () => {
     renderWithProviders(<SocialButton provider="microsoft">Continuar con Microsoft</SocialButton>);
-    const button = screen.getByRole('button', { name: /continuar con microsoft/i });
+    const button = screen.getByRole('button', {
+      name: /continuar con microsoft/i,
+    });
     expect(button).toHaveAttribute('data-provider', 'microsoft');
     expect(button.querySelector('title')?.textContent).toBe('Microsoft');
   });

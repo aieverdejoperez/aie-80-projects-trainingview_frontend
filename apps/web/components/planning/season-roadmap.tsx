@@ -73,7 +73,10 @@ export function SeasonRoadmap() {
   const { seasonStart, seasonEnd } = useMemo(() => {
     const planningStart = parseISO(planning.start_date);
     if (planning.macrocycles.length === 0) {
-      return { seasonStart: planningStart, seasonEnd: addDays(planningStart, 365) };
+      return {
+        seasonStart: planningStart,
+        seasonEnd: addDays(planningStart, 365),
+      };
     }
     const allStarts = planning.macrocycles.map((m) => parseISO(m.start_date));
     const allEnds: Date[] = [];

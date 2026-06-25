@@ -58,7 +58,10 @@ export function CookieBanner() {
   if (!hydrated || consent !== null) return null;
 
   function commit(next: ConsentState) {
-    const finalState = { ...next, decidedAt: new Date().toISOString() } as ConsentState;
+    const finalState = {
+      ...next,
+      decidedAt: new Date().toISOString(),
+    } as ConsentState;
     writeConsent(finalState);
     setConsent(finalState);
     setModalOpen(false);
@@ -285,7 +288,11 @@ function Toggle({
   state,
   onChange,
   ariaLabel,
-}: { state: 'on' | 'off' | 'locked'; onChange?: (next: boolean) => void; ariaLabel: string }) {
+}: {
+  state: 'on' | 'off' | 'locked';
+  onChange?: (next: boolean) => void;
+  ariaLabel: string;
+}) {
   const isOn = state === 'on' || state === 'locked';
   const isLocked = state === 'locked';
   return (

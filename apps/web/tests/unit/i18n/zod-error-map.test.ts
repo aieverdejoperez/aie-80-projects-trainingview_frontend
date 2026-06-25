@@ -33,7 +33,10 @@ describe('zod-error-map español', () => {
   });
 
   it('replica el caso real del login (email + password)', () => {
-    const login = z.object({ email: z.string().email(), password: z.string().min(1) });
+    const login = z.object({
+      email: z.string().email(),
+      password: z.string().min(1),
+    });
     const r = login.safeParse({ email: 'malo', password: '' });
     expect(r.success).toBe(false);
     if (!r.success) {

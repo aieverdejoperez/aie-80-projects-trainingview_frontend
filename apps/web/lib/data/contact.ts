@@ -11,7 +11,10 @@ export type ContactReason =
   | 'privacy'
   | 'security';
 
-export const CONTACT_REASONS: ReadonlyArray<{ id: ContactReason; label: string }> = [
+export const CONTACT_REASONS: ReadonlyArray<{
+  id: ContactReason;
+  label: string;
+}> = [
   { id: 'sales', label: 'Comercial / Ventas' },
   { id: 'demo', label: 'Solicitar demo' },
   { id: 'partners', label: 'Partners' },

@@ -16,7 +16,10 @@ type SessionFixture = (typeof sessionsFx)[number];
 function toSummary(s: SessionFixture) {
   // Los bloques del fixture tienen forma heterogénea (algunos sin durationMin/distanceM);
   // tratamos cada bloque como bag de campos opcionales para sumar de forma segura.
-  const blocks = s.blocks as ReadonlyArray<{ durationMin?: number; distanceM?: number }>;
+  const blocks = s.blocks as ReadonlyArray<{
+    durationMin?: number;
+    distanceM?: number;
+  }>;
   const durationMin = blocks.reduce(
     (acc, b) => acc + (typeof b.durationMin === 'number' ? b.durationMin : 0),
     0,

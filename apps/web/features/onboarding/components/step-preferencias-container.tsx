@@ -162,7 +162,10 @@ export function StepPreferenciasContainer() {
         siku_tone: sikuTone,
       });
       if (!payload.success) return false;
-      await saveMutation.mutateAsync({ step: 'preferencias', data: payload.data });
+      await saveMutation.mutateAsync({
+        step: 'preferencias',
+        data: payload.data,
+      });
       saveStep('preferencias', payload.data);
       // Último paso del wizard → POST /onboarding/complete y redirect a Dashboard.
       // RN-01-041: tras completar onboarding, push a /home con flag de bienvenida tour.

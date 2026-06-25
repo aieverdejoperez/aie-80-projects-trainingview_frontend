@@ -60,7 +60,10 @@ describe('contrato sessions · update (PATCH training-sessions/:id)', () => {
   // ─── Test 3 · request parcial: válido pasa, inválido lanza ─────────────────
   it('UpdateSessionRequestSchema acepta un body parcial válido', () => {
     expect(() =>
-      UpdateSessionRequestSchema.parse({ title: 'Nuevo título', status: 'planned' }),
+      UpdateSessionRequestSchema.parse({
+        title: 'Nuevo título',
+        status: 'planned',
+      }),
     ).not.toThrow();
   });
 

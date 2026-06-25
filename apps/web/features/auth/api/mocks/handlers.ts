@@ -26,7 +26,10 @@ const MAX_ATTEMPTS_BEFORE_RATELIMIT = 5;
 
 export const authHandlers = [
   http.post(`${API}/auth/login`, async ({ request }) => {
-    const body = (await request.json()) as { email?: string; password?: string };
+    const body = (await request.json()) as {
+      email?: string;
+      password?: string;
+    };
     if (!body?.email || !body?.password) {
       return HttpResponse.json({ error: 'invalid_credentials' }, { status: 400 });
     }
@@ -52,7 +55,11 @@ export const authHandlers = [
       if (current >= MAX_ATTEMPTS_BEFORE_RATELIMIT) {
         loginAttempts.delete(emailLc);
         return HttpResponse.json(
-          { error: 'too_many_attempts', retry_after_seconds: 60, attempts: current },
+          {
+            error: 'too_many_attempts',
+            retry_after_seconds: 60,
+            attempts: current,
+          },
           { status: 429 },
         );
       }
@@ -231,7 +238,10 @@ export const authHandlers = [
   }),
 
   http.post(`${API}/auth/validate-promo`, async ({ request }) => {
-    const body = (await request.json()) as { code?: string; type?: 'coupon' | 'license' };
+    const body = (await request.json()) as {
+      code?: string;
+      type?: 'coupon' | 'license';
+    };
     if (!body?.code || !body?.type) {
       return HttpResponse.json({ valid: false, reason: 'not_found' });
     }

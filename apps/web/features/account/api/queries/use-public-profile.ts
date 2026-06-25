@@ -19,7 +19,10 @@ export function useFollowMutation(handle: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => followUser(handle),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: publicProfileQueryKey(handle) }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: publicProfileQueryKey(handle),
+      }),
   });
 }
 
@@ -27,6 +30,9 @@ export function useUnfollowMutation(handle: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => unfollowUser(handle),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: publicProfileQueryKey(handle) }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: publicProfileQueryKey(handle),
+      }),
   });
 }

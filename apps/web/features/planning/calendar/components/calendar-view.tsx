@@ -498,7 +498,10 @@ function DayDetail({
               <span
                 key={z.label}
                 className="h-full rounded-[var(--radius-sm)]"
-                style={{ width: `${z.percent}%`, backgroundColor: `var(${z.colorVar})` }}
+                style={{
+                  width: `${z.percent}%`,
+                  backgroundColor: `var(${z.colorVar})`,
+                }}
                 title={`${z.label} · ${z.minutes} min`}
               />
             ))}

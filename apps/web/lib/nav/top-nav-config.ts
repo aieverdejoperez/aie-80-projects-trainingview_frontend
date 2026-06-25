@@ -65,8 +65,18 @@ export const TOP_NAV: TopNavSection[] = [
     roles: ['entrenador', 'empresa'],
     // Sub-nav fiel a Figma R007: Todos · Grupos · Solicitudes · Rendimiento.
     sub: [
-      { id: 'atl-todos', label: 'Todos', route: ROUTES.app.athletes(), icon: 'team' },
-      { id: 'atl-grupos', label: 'Grupos', route: ROUTES.app.athletes.groups(), icon: 'group' },
+      {
+        id: 'atl-todos',
+        label: 'Todos',
+        route: ROUTES.app.athletes(),
+        icon: 'team',
+      },
+      {
+        id: 'atl-grupos',
+        label: 'Grupos',
+        route: ROUTES.app.athletes.groups(),
+        icon: 'group',
+      },
       {
         id: 'atl-solicitudes',
         label: 'Solicitudes',
@@ -89,15 +99,30 @@ export const TOP_NAV: TopNavSection[] = [
     roles: ['deportista'],
     sub: [
       { id: 'feed', label: 'Feed', route: ROUTES.app.feed(), icon: 'users' },
-      { id: 'grupos', label: 'Grupos', route: ROUTES.app.socialTraining.groups(), icon: 'group' },
+      {
+        id: 'grupos',
+        label: 'Grupos',
+        route: ROUTES.app.socialTraining.groups(),
+        icon: 'group',
+      },
       {
         id: 'retos',
         label: 'Retos',
         route: ROUTES.app.socialTraining.challenges(),
         icon: 'trophy',
       },
-      { id: 'rutas', label: 'Rutas', route: ROUTES.app.socialTraining.routes(), icon: 'route' },
-      { id: 'eventos', label: 'Eventos', route: ROUTES.app.socialTraining.events(), icon: 'event' },
+      {
+        id: 'rutas',
+        label: 'Rutas',
+        route: ROUTES.app.socialTraining.routes(),
+        icon: 'route',
+      },
+      {
+        id: 'eventos',
+        label: 'Eventos',
+        route: ROUTES.app.socialTraining.events(),
+        icon: 'event',
+      },
     ],
   },
   {
@@ -124,7 +149,12 @@ export const TOP_NAV: TopNavSection[] = [
         route: ROUTES.app.season.seasons(),
         icon: 'seasons',
       },
-      { id: 'sesion', label: 'Sesión', route: ROUTES.app.season.sessions(), icon: 'session' },
+      {
+        id: 'sesion',
+        label: 'Sesión',
+        route: ROUTES.app.season.sessions(),
+        icon: 'session',
+      },
       {
         id: 'teams',
         label: 'Teams',
@@ -162,7 +192,12 @@ export const TOP_NAV: TopNavSection[] = [
     // Sub-nav fiel a Figma R007: las pestañas son FILTROS de la misma bandeja,
     // no páginas distintas. Se navegan con `?filter=` sobre `/messages`.
     sub: [
-      { id: 'msg-todos', label: 'Todos', route: ROUTES.app.messages(), icon: 'message' },
+      {
+        id: 'msg-todos',
+        label: 'Todos',
+        route: ROUTES.app.messages(),
+        icon: 'message',
+      },
       {
         id: 'msg-equipos',
         label: 'Equipos',
@@ -233,7 +268,12 @@ export const TOP_NAV: TopNavSection[] = [
     // Sub-nav fiel a Figma R007: Descubrir · Centros · Actividades · Eventos ·
     // Mis compras. Base `/marketplace` = "Descubrir".
     sub: [
-      { id: 'mkt-descubrir', label: 'Descubrir', route: ROUTES.app.marketplace(), icon: 'search' },
+      {
+        id: 'mkt-descubrir',
+        label: 'Descubrir',
+        route: ROUTES.app.marketplace(),
+        icon: 'search',
+      },
       {
         id: 'mkt-centros',
         label: 'Centros',

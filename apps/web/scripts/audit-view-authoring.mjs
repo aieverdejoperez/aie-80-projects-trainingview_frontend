@@ -61,14 +61,25 @@ for (const file of listViewFiles()) {
     // 2. Copy hardcodeada en texto JSX: >Texto<
     for (const m of line.matchAll(/>\s*([^<>{}\n][^<>{}\n]*?)\s*</g)) {
       const text = m[1].trim();
-      if (isCopy(text)) violations.push({ file, n, kind: 'copy(jsx)', detail: text.slice(0, 40) });
+      if (isCopy(text))
+        violations.push({
+          file,
+          n,
+          kind: 'copy(jsx)',
+          detail: text.slice(0, 40),
+        });
     }
     // 2b. Copy hardcodeada en props de texto de usuario (placeholder/label).
     // (aria-label/alt/title se dejan fuera del gate: accesibilidad, menos crítico y más
     //  propenso a falsos positivos; el patrón i18n los cubre igual en docs/VIEW_AUTHORING.md.)
     for (const m of line.matchAll(/\b(placeholder|label)=['"]([^'"{}]+)['"]/g)) {
       if (isCopy(m[2]))
-        violations.push({ file, n, kind: `copy(${m[1]})`, detail: m[2].slice(0, 40) });
+        violations.push({
+          file,
+          n,
+          kind: `copy(${m[1]})`,
+          detail: m[2].slice(0, 40),
+        });
     }
   });
 }

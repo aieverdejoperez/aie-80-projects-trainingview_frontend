@@ -6,7 +6,11 @@
     "dateLabel": "Sábado 18 de abril · Semana 16",
     "streakDays": 23,
     "streakLabel": "RACHA ACTUAL",
-    "caloriesToday": { "value": "1.240", "unit": "kcal", "label": "Gastadas hoy" }
+    "caloriesToday": {
+      "value": "1.240",
+      "unit": "kcal",
+      "label": "Gastadas hoy"
+    }
   },
   "siku": {
     "message": "Hoy mejor un rodaje suave en Z2 — tu fatiga está alta (TSB +18 bajando).",
@@ -119,12 +123,42 @@
   ],
   "week": {
     "days": [
-      { "label": "L", "num": 13, "today": false, "done": true, "sportIcon": "session" },
-      { "label": "M", "num": 14, "today": false, "done": true, "sportIcon": "route" },
+      {
+        "label": "L",
+        "num": 13,
+        "today": false,
+        "done": true,
+        "sportIcon": "session"
+      },
+      {
+        "label": "M",
+        "num": 14,
+        "today": false,
+        "done": true,
+        "sportIcon": "route"
+      },
       { "label": "X", "num": 15, "today": false, "done": true },
-      { "label": "J", "num": 16, "today": false, "done": true, "sportIcon": "perf" },
-      { "label": "V", "num": 17, "today": true, "done": false, "sportIcon": "session" },
-      { "label": "S", "num": 18, "today": false, "done": false, "sportIcon": "route" },
+      {
+        "label": "J",
+        "num": 16,
+        "today": false,
+        "done": true,
+        "sportIcon": "perf"
+      },
+      {
+        "label": "V",
+        "num": 17,
+        "today": true,
+        "done": false,
+        "sportIcon": "session"
+      },
+      {
+        "label": "S",
+        "num": 18,
+        "today": false,
+        "done": false,
+        "sportIcon": "route"
+      },
       { "label": "D", "num": 19, "today": false, "done": false }
     ],
     "nextLabel": "PRÓXIMA · HOY 07:00",
@@ -171,9 +205,24 @@
   "objectivesNote": "Quedan 12 días",
   "objectivesGlobalPct": 78,
   "objectives": [
-    { "id": "obj-vol", "label": "Volumen", "pct": 78, "caption": "312 / 400 km" },
-    { "id": "obj-const", "label": "Constancia", "pct": 92, "caption": "23 / 25 sesiones" },
-    { "id": "obj-tss", "label": "TSS acumulado", "pct": 65, "caption": "5.200 / 8.000" }
+    {
+      "id": "obj-vol",
+      "label": "Volumen",
+      "pct": 78,
+      "caption": "312 / 400 km"
+    },
+    {
+      "id": "obj-const",
+      "label": "Constancia",
+      "pct": 92,
+      "caption": "23 / 25 sesiones"
+    },
+    {
+      "id": "obj-tss",
+      "label": "TSS acumulado",
+      "pct": 65,
+      "caption": "5.200 / 8.000"
+    }
   ],
   "challenge": {
     "id": "chl-april",
@@ -253,8 +302,16 @@
     "responseTime": "responde en <1h"
   },
   "recentActivity": [
-    { "id": "act-001", "label": "Ayer · Run Z2 fácil", "metric": "8.2 km · 45'" },
-    { "id": "act-002", "label": "Martes · Bike fondo", "metric": "62 km · 2h 18'" },
+    {
+      "id": "act-001",
+      "label": "Ayer · Run Z2 fácil",
+      "metric": "8.2 km · 45'"
+    },
+    {
+      "id": "act-002",
+      "label": "Martes · Bike fondo",
+      "metric": "62 km · 2h 18'"
+    },
     { "id": "act-003", "label": "Lunes · Fuerza tren inf.", "metric": "—" }
   ],
   "groupHighlight": {

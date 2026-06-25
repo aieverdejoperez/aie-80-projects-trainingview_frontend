@@ -77,7 +77,11 @@ export const onboardingHandlers = [
       objetivos: 'preferencias',
       preferencias: null,
     };
-    return HttpResponse.json({ ...onboardingSkipStep, step, next_step: next[step] ?? null });
+    return HttpResponse.json({
+      ...onboardingSkipStep,
+      step,
+      next_step: next[step] ?? null,
+    });
   }),
 
   // ─── API-POST-onboarding-complete ────────────────────────────────────

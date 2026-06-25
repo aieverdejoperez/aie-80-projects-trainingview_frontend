@@ -201,7 +201,12 @@ export function SeasonDetailContainer({ id }: { id: string }) {
         onSubmit={(microId, patch) => {
           if (!editingMicro) return;
           updateMicroMutation.mutate(
-            { macroId: editingMicro.macroId, mesoId: editingMicro.mesoId, microId, body: patch },
+            {
+              macroId: editingMicro.macroId,
+              mesoId: editingMicro.mesoId,
+              microId,
+              body: patch,
+            },
             { onSuccess: () => setEditingMicro(null) },
           );
         }}

@@ -26,7 +26,9 @@ export function MessagingContainer() {
 
   const markRead = useMarkThreadReadMutation({
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['messaging', 'threads', 'list'] });
+      queryClient.invalidateQueries({
+        queryKey: ['messaging', 'threads', 'list'],
+      });
     },
   });
 
@@ -38,7 +40,9 @@ export function MessagingContainer() {
           queryKey: ['messaging', 'threads', 'messages', selectedThreadId],
         });
       }
-      queryClient.invalidateQueries({ queryKey: ['messaging', 'threads', 'list'] });
+      queryClient.invalidateQueries({
+        queryKey: ['messaging', 'threads', 'list'],
+      });
     },
   });
 

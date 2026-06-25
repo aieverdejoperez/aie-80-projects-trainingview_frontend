@@ -80,7 +80,9 @@ test.describe('R025 · Admin login estricto', () => {
     // 4 primeros fallos → mensaje genérico
     for (let i = 0; i < 4; i++) {
       await submitBtn.click();
-      await expect(errorBox).toHaveText(/Credenciales no válidas\./, { timeout: 5000 });
+      await expect(errorBox).toHaveText(/Credenciales no válidas\./, {
+        timeout: 5000,
+      });
     }
 
     // 5º fallo → cuenta bloqueada

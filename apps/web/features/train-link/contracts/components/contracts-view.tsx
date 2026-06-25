@@ -95,9 +95,13 @@ function ContractItem({ contract }: { contract: CoachingContract }) {
             </Pill>
           </div>
           <Text size="sm" tone="muted" className="mt-0.5">
-            {tInterpolate(t.contracts.since, { date: formatDate(contract.startAtUtc) })}
+            {tInterpolate(t.contracts.since, {
+              date: formatDate(contract.startAtUtc),
+            })}
             {contract.endAtUtc
-              ? tInterpolate(t.contracts.until, { date: formatDate(contract.endAtUtc) })
+              ? tInterpolate(t.contracts.until, {
+                  date: formatDate(contract.endAtUtc),
+                })
               : ''}
           </Text>
         </div>

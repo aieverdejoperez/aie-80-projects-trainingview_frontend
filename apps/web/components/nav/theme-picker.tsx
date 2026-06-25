@@ -221,7 +221,10 @@ function ThemeTile({
           />
           <span
             className="h-1 flex-1 rounded-full"
-            style={{ background: theme.surfaceMuted, border: `1px solid ${theme.border}` }}
+            style={{
+              background: theme.surfaceMuted,
+              border: `1px solid ${theme.border}`,
+            }}
           />
         </div>
         {/* Active checkmark */}

@@ -16,8 +16,17 @@ export type SsoErrorVariant = 'cancelled' | 'denied' | 'generic';
 export type SsoCallbackPhase =
   | { kind: 'verifying' }
   | { kind: 'logged_in_redirect' }
-  | { kind: 'no_account'; profile: SsoCallbackProviderProfile; registerHref: string }
-  | { kind: 'error'; variant: SsoErrorVariant; reasonText: string; onRetry?: () => void };
+  | {
+      kind: 'no_account';
+      profile: SsoCallbackProviderProfile;
+      registerHref: string;
+    }
+  | {
+      kind: 'error';
+      variant: SsoErrorVariant;
+      reasonText: string;
+      onRetry?: () => void;
+    };
 
 export interface SsoCallbackTexts {
   verifyingTitle: string;

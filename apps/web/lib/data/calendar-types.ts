@@ -62,7 +62,10 @@ export interface CalendarWeekSummary {
     tss: number;
   };
   sikuFeedback?: string;
-  distribution: ReadonlyArray<{ day: 'L' | 'M' | 'X' | 'J' | 'V' | 'S' | 'D'; tss: number }>;
+  distribution: ReadonlyArray<{
+    day: 'L' | 'M' | 'X' | 'J' | 'V' | 'S' | 'D';
+    tss: number;
+  }>;
 }
 
 export type CalendarView = 'day' | 'week' | 'month' | 'year' | 'list';

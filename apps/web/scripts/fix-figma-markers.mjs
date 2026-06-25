@@ -18,7 +18,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const WRITE = process.argv.includes('--write');
-const ROOT = execSync('git rev-parse --show-toplevel', { encoding: 'utf8' }).trim();
+const ROOT = execSync('git rev-parse --show-toplevel', {
+  encoding: 'utf8',
+}).trim();
 const APP = join(ROOT, 'apps', 'app');
 const routes = JSON.parse(readFileSync(join(APP, 'lib', 'routes', 'routes.json'), 'utf8'));
 const pages = routes.pages || [];

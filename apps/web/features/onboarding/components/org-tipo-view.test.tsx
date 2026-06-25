@@ -24,7 +24,9 @@ describe('OrgTipoView (R006.C001)', () => {
   it('renderiza heading + 4 org cards + progreso paso 1 de 6', () => {
     renderWithProviders(<OrgTipoView {...makeProps()} />);
     expect(
-      screen.getByRole('heading', { name: /¿Qué tipo de organización estás creando\?/i }),
+      screen.getByRole('heading', {
+        name: /¿Qué tipo de organización estás creando\?/i,
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Paso 1 de 6/i)).toBeInTheDocument();
     expect(screen.getByText('Club deportivo')).toBeInTheDocument();

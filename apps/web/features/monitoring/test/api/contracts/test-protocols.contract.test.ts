@@ -35,7 +35,9 @@ describe('monitoring · test-protocols.contract', () => {
       const valid = TestProtocolsResponseSchema.parse(fixture);
       const [first, ...rest] = valid.protocols;
       expect(() =>
-        TestProtocolsResponseSchema.parse({ protocols: [{ ...first, __extra: 1 }, ...rest] }),
+        TestProtocolsResponseSchema.parse({
+          protocols: [{ ...first, __extra: 1 }, ...rest],
+        }),
       ).toThrow();
     });
   });

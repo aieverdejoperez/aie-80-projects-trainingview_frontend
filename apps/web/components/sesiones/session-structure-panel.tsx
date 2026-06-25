@@ -24,8 +24,16 @@ import {
 import { useMemo, useState } from 'react';
 import { SessionBlockCard } from './session-block-card';
 
-const KIND_PRESETS: ReadonlyArray<{ id: BlockKind; label: string; icon: React.ReactNode }> = [
-  { id: 'warmup', label: 'Calentamiento', icon: <Flame className="h-3.5 w-3.5" aria-hidden /> },
+const KIND_PRESETS: ReadonlyArray<{
+  id: BlockKind;
+  label: string;
+  icon: React.ReactNode;
+}> = [
+  {
+    id: 'warmup',
+    label: 'Calentamiento',
+    icon: <Flame className="h-3.5 w-3.5" aria-hidden />,
+  },
   {
     id: 'mainset',
     label: 'Bloque principal',
@@ -41,7 +49,11 @@ const KIND_PRESETS: ReadonlyArray<{ id: BlockKind; label: string; icon: React.Re
     label: 'Vuelta a la calma',
     icon: <CircleDashed className="h-3.5 w-3.5" aria-hidden />,
   },
-  { id: 'rest', label: 'Descanso', icon: <Coffee className="h-3.5 w-3.5" aria-hidden /> },
+  {
+    id: 'rest',
+    label: 'Descanso',
+    icon: <Coffee className="h-3.5 w-3.5" aria-hidden />,
+  },
   {
     id: 'notes',
     label: 'Notas / Resumen',

@@ -30,7 +30,10 @@ describe('onboarding · save-step.contract', () => {
 
     it('rechaza un campo inesperado en la respuesta (`.strict()`)', () => {
       expect(() =>
-        OnboardingSaveStepResponseSchema.parse({ ...saveStepFixture, __extra: 1 }),
+        OnboardingSaveStepResponseSchema.parse({
+          ...saveStepFixture,
+          __extra: 1,
+        }),
       ).toThrow();
     });
   });

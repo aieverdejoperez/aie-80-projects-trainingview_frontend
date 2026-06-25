@@ -69,7 +69,9 @@ test.describe('R025 · 2FA + Recovery (R-admin.C002+C003)', () => {
       // Llenar con 000000 (auto-submit al completar)
       await fillTotp(page, '000000');
       if (attempt < 4) {
-        await expect(errorBox).toHaveText(/Código no válido\./, { timeout: 5000 });
+        await expect(errorBox).toHaveText(/Código no válido\./, {
+          timeout: 5000,
+        });
       }
     }
 
@@ -83,7 +85,9 @@ test.describe('R025 · 2FA + Recovery (R-admin.C002+C003)', () => {
       await expect(page.getByRole('heading', { name: /Verificación 2FA bloqueada/ })).toBeVisible();
     } else {
       // Si todavía está en 2FA, el errorBox debe indicar bloqueo.
-      await expect(errorBox).toHaveText(/Verificación bloqueada/, { timeout: 5000 });
+      await expect(errorBox).toHaveText(/Verificación bloqueada/, {
+        timeout: 5000,
+      });
     }
   });
 });

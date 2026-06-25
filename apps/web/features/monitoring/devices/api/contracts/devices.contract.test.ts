@@ -47,7 +47,9 @@ describe('monitoring · devices.contract', () => {
       const valid = DevicesResponseSchema.parse(devicesFixture);
       const [first, ...rest] = valid.devices;
       expect(() =>
-        DevicesResponseSchema.parse({ devices: [{ ...first, __extra: 1 }, ...rest] }),
+        DevicesResponseSchema.parse({
+          devices: [{ ...first, __extra: 1 }, ...rest],
+        }),
       ).toThrow();
     });
 
@@ -55,7 +57,9 @@ describe('monitoring · devices.contract', () => {
       const valid = DevicesResponseSchema.parse(devicesFixture);
       const [first, ...rest] = valid.devices;
       expect(() =>
-        DevicesResponseSchema.parse({ devices: [{ ...first, type: 'smart_scale' }, ...rest] }),
+        DevicesResponseSchema.parse({
+          devices: [{ ...first, type: 'smart_scale' }, ...rest],
+        }),
       ).toThrow();
     });
   });

@@ -19,8 +19,18 @@ export const MOCK_ATHLETES: ReadonlyArray<AthleteOption> = [
     role: 'Atleta',
     avatarColor: 'oklch(62% 0.18 245)',
   },
-  { id: 'laia', name: 'Laia Roca', role: 'Atleta', avatarColor: 'oklch(64% 0.16 145)' },
-  { id: 'nico', name: 'Nico Vidal', role: 'Atleta', avatarColor: 'oklch(66% 0.16 55)' },
+  {
+    id: 'laia',
+    name: 'Laia Roca',
+    role: 'Atleta',
+    avatarColor: 'oklch(64% 0.16 145)',
+  },
+  {
+    id: 'nico',
+    name: 'Nico Vidal',
+    role: 'Atleta',
+    avatarColor: 'oklch(66% 0.16 55)',
+  },
 ];
 
 export const MOCK_SEASONS: ReadonlyArray<SeasonOption> = [
@@ -116,8 +126,16 @@ export const MATERIAL_PROFILES: ReadonlyArray<MaterialProfile> = [
     label: 'Material Natación',
     items: ['Pull', 'Tabla', 'Aletas', 'Manopla', 'Bañador'],
   },
-  { id: 'swim-tech', label: 'Material Técnica', items: ['Snorkel', 'Tabla', 'Pull'] },
-  { id: 'swim-race', label: 'Material Competición', items: ['Wetsuit', 'Gafas claras'] },
+  {
+    id: 'swim-tech',
+    label: 'Material Técnica',
+    items: ['Snorkel', 'Tabla', 'Pull'],
+  },
+  {
+    id: 'swim-race',
+    label: 'Material Competición',
+    items: ['Wetsuit', 'Gafas claras'],
+  },
 ];
 
 // ─── Bloques iniciales (réplica del Figma adjunto + mejoras) ────────
@@ -236,7 +254,13 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 rest: { mode: 'd', value: "30''" },
                 pace: "1'40/100",
               },
-              { id: 'm2-b1-2', level: 3, kind: 'exercise', volume: '50m', zone: 'Z0' },
+              {
+                id: 'm2-b1-2',
+                level: 3,
+                kind: 'exercise',
+                volume: '50m',
+                zone: 'Z0',
+              },
             ],
           },
           {
@@ -257,7 +281,13 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 rest: { mode: 'd', value: "35''" },
                 pace: "1'35/100",
               },
-              { id: 'm2-b2-2', level: 3, kind: 'exercise', volume: '50m', zone: 'Z0' },
+              {
+                id: 'm2-b2-2',
+                level: 3,
+                kind: 'exercise',
+                volume: '50m',
+                zone: 'Z0',
+              },
             ],
           },
           {
@@ -278,7 +308,13 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 rest: { mode: 'd', value: "40''" },
                 pace: "1'30/100",
               },
-              { id: 'm2-b3-2', level: 3, kind: 'exercise', volume: '50m', zone: 'Z0' },
+              {
+                id: 'm2-b3-2',
+                level: 3,
+                kind: 'exercise',
+                volume: '50m',
+                zone: 'Z0',
+              },
             ],
           },
         ],

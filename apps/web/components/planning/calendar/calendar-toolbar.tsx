@@ -25,7 +25,11 @@ const VIEWS: ReadonlyArray<{ id: CalendarView; label: string }> = [
   { id: 'list', label: 'Lista' },
 ];
 
-const DISPLAYS: ReadonlyArray<{ id: DisplayMode; label: string; Icon: typeof Rows3 }> = [
+const DISPLAYS: ReadonlyArray<{
+  id: DisplayMode;
+  label: string;
+  Icon: typeof Rows3;
+}> = [
   { id: 'stacked', label: 'Apilado', Icon: Rows3 },
   { id: 'lanes', label: 'Carriles', Icon: LayoutGrid },
 ];

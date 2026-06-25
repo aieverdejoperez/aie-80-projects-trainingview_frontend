@@ -39,7 +39,11 @@ type CallbackError = Extract<AuthSsoCallbackResponse, { status: 'error' }>;
 type CallbackResult =
   | { kind: 'verifying' }
   | { kind: 'logged_in_redirect' }
-  | { kind: 'no_account'; profile: SsoCallbackProviderProfile; registerHref: string }
+  | {
+      kind: 'no_account';
+      profile: SsoCallbackProviderProfile;
+      registerHref: string;
+    }
   | { kind: 'error'; variant: SsoErrorVariant; reasonText: string };
 
 const PROVIDER_NAMES: Record<AuthSsoProvider, string> = {

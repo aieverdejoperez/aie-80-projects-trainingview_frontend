@@ -410,7 +410,10 @@ function SummaryBand({
 
   const kpis: Array<{ label: string; value: string }> = [];
   if (typeof s?.duration_weeks === 'number')
-    kpis.push({ label: d.kpi_duration, value: `${s.duration_weeks} ${d.duration_unit}` });
+    kpis.push({
+      label: d.kpi_duration,
+      value: `${s.duration_weeks} ${d.duration_unit}`,
+    });
   if (typeof s?.volume_h === 'number')
     kpis.push({ label: d.kpi_volume, value: `${s.volume_h} ${d.volume_unit}` });
   if (typeof s?.distance_km === 'number')
@@ -484,7 +487,10 @@ function SportDistribution({
           <span
             key={e.sport}
             className="h-full first:rounded-l-[var(--radius-pill)] last:rounded-r-[var(--radius-pill)]"
-            style={{ width: `${e.pct}%`, backgroundColor: sportColorVar(e.sport) }}
+            style={{
+              width: `${e.pct}%`,
+              backgroundColor: sportColorVar(e.sport),
+            }}
           />
         ))}
       </div>

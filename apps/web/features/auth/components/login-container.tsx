@@ -100,7 +100,11 @@ export function LoginContainer() {
 
   const handleSubmit = () => {
     setServerError(null);
-    const parsed = AuthLoginRequestSchema.safeParse({ email, password, remember });
+    const parsed = AuthLoginRequestSchema.safeParse({
+      email,
+      password,
+      remember,
+    });
     if (!parsed.success) {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
@@ -140,7 +144,9 @@ export function LoginContainer() {
       setSsoProvider(null);
       track('auth.login.error', { reason: 'sso_start_failed', provider });
       setServerError(
-        tInterpolate(t.sso.error_provider_unavailable, { provider: PROVIDER_NAMES[provider] }),
+        tInterpolate(t.sso.error_provider_unavailable, {
+          provider: PROVIDER_NAMES[provider],
+        }),
       );
     }
   };

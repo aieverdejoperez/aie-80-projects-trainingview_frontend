@@ -63,13 +63,19 @@ export function PrivacyView({
   const t = useDict(ACCOUNT_DICTIONARIES).privacy;
   const exportStatus = dataExport?.status ?? 'idle';
 
-  const VISIBILITY_OPTIONS: { value: PrivacySettings['profile_visibility']; label: string }[] = [
+  const VISIBILITY_OPTIONS: {
+    value: PrivacySettings['profile_visibility'];
+    label: string;
+  }[] = [
     { value: 'public', label: t.visibility_public },
     { value: 'followers', label: t.visibility_followers },
     { value: 'private', label: t.visibility_private },
   ];
 
-  const DM_OPTIONS: { value: PrivacySettings['allow_dm_from']; label: string }[] = [
+  const DM_OPTIONS: {
+    value: PrivacySettings['allow_dm_from'];
+    label: string;
+  }[] = [
     { value: 'everyone', label: t.dm_everyone },
     { value: 'followers', label: t.dm_followers },
     { value: 'none', label: t.dm_none },

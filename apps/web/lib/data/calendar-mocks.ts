@@ -36,7 +36,13 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'running',
         'Rodaje Z2',
-        { distanceKm: 8.4, durationMin: 54, elevationM: 304, intensityZone: 'Z2', tss: 60 },
+        {
+          distanceKm: 8.4,
+          durationMin: 54,
+          elevationM: 304,
+          intensityZone: 'Z2',
+          tss: 60,
+        },
         'planned',
         'siku',
       ),
@@ -54,7 +60,13 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'swimming',
         'Técnica aeróbica',
-        { distanceKm: 3.0, durationMin: 74, intensityZone: 'Z2', tss: 70, laps: '12×250' },
+        {
+          distanceKm: 3.0,
+          durationMin: 74,
+          intensityZone: 'Z2',
+          tss: 70,
+          laps: '12×250',
+        },
         'planned',
         'coach',
       ),
@@ -64,7 +76,13 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'cycling',
         'Intervalos VO2',
-        { distanceKm: 29.4, durationMin: 79, elevationM: 410, intensityZone: 'Z5', tss: 110 },
+        {
+          distanceKm: 29.4,
+          durationMin: 79,
+          elevationM: 410,
+          intensityZone: 'Z5',
+          tss: 110,
+        },
         'planned',
         'coach',
       ),
@@ -124,7 +142,13 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'cycling-road',
         'Ruta · Largo Z2',
-        { distanceKm: 129.4, durationMin: 319, elevationM: 1820, intensityZone: 'Z2', tss: 240 },
+        {
+          distanceKm: 129.4,
+          durationMin: 319,
+          elevationM: 1820,
+          intensityZone: 'Z2',
+          tss: 240,
+        },
         'planned',
         'coach',
       ),
@@ -135,7 +159,13 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'trail',
         'Trail · Senda del bosque',
-        { distanceKm: 12.9, durationMin: 79, intensityZone: 'Z2', tss: 90, elevationM: 480 },
+        {
+          distanceKm: 12.9,
+          durationMin: 79,
+          intensityZone: 'Z2',
+          tss: 90,
+          elevationM: 480,
+        },
         'planned',
         'siku',
       ),
@@ -177,7 +207,13 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'cycling',
         'Intervalos SST',
-        { distanceKm: 32.5, durationMin: 85, elevationM: 250, intensityZone: 'Z4', tss: 115 },
+        {
+          distanceKm: 32.5,
+          durationMin: 85,
+          elevationM: 250,
+          intensityZone: 'Z4',
+          tss: 115,
+        },
         'planned',
         'coach',
       ),
@@ -222,7 +258,13 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'cycling-road',
         'Ruta · Largo + sprints',
-        { distanceKm: 140.0, durationMin: 340, elevationM: 1400, intensityZone: 'Z2', tss: 280 },
+        {
+          distanceKm: 140.0,
+          durationMin: 340,
+          elevationM: 1400,
+          intensityZone: 'Z2',
+          tss: 280,
+        },
         'planned',
         'coach',
       ),
@@ -365,8 +407,18 @@ export function getAthletes(): AthleteOption[] {
       role: 'Atleta',
       avatarColor: 'oklch(56% 0.12 185)',
     },
-    { id: 'ath-laia', name: 'Laia Ferré', role: 'Atleta', avatarColor: 'oklch(60% 0.18 24)' },
-    { id: 'ath-pol', name: 'Pol Mestre', role: 'Atleta', avatarColor: 'oklch(60% 0.16 144)' },
+    {
+      id: 'ath-laia',
+      name: 'Laia Ferré',
+      role: 'Atleta',
+      avatarColor: 'oklch(60% 0.18 24)',
+    },
+    {
+      id: 'ath-pol',
+      name: 'Pol Mestre',
+      role: 'Atleta',
+      avatarColor: 'oklch(60% 0.16 144)',
+    },
   ];
 }
 
@@ -459,7 +511,12 @@ export function getWeekSummary(weekStart: Date): CalendarWeekSummary {
     rangeLabel,
     start: isoDate(weekStart),
     end: isoDate(end),
-    totals: { durationMin, distanceKm: Math.round(distanceKm * 10) / 10, sessions, tss },
+    totals: {
+      durationMin,
+      distanceKm: Math.round(distanceKm * 10) / 10,
+      sessions,
+      tss,
+    },
     sikuFeedback: SIKU_FEEDBACKS[safeIdx % SIKU_FEEDBACKS.length],
     distribution,
   };
@@ -485,7 +542,10 @@ export function getSportLoadByDay(weekStart: Date): SportLoadByDay[] {
 
 export function getCaloriesByDay(weekStart: Date): CaloriesByDay[] {
   const sport = getSportLoadByDay(weekStart);
-  return sport.map((d) => ({ day: d.day, kcal: Math.round(d.tss * 9.5 + 220) }));
+  return sport.map((d) => ({
+    day: d.day,
+    kcal: Math.round(d.tss * 9.5 + 220),
+  }));
 }
 
 export function getZoneDistribution(): ZoneDistribution[] {

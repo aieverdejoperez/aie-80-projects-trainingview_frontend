@@ -38,7 +38,10 @@ describe('siku · siku-generate.contract', () => {
     it('rechaza una clave extra dentro de un bloque (`.strict()`)', () => {
       const valid = SikuGenerateResponseSchema.parse(fixture);
       const [firstBlock, ...rest] = valid.blocks;
-      const mutated = { ...valid, blocks: [{ ...firstBlock, __extra: 1 }, ...rest] };
+      const mutated = {
+        ...valid,
+        blocks: [{ ...firstBlock, __extra: 1 }, ...rest],
+      };
       expect(() => SikuGenerateResponseSchema.parse(mutated)).toThrow();
     });
   });
@@ -56,7 +59,10 @@ describe('siku · siku-generate.contract', () => {
 
     it('rechaza un sport_id fuera del enum', () => {
       expect(() =>
-        SikuGenerateRequestSchema.parse({ ...validRequest, sport_id: 'football' }),
+        SikuGenerateRequestSchema.parse({
+          ...validRequest,
+          sport_id: 'football',
+        }),
       ).toThrow();
     });
 

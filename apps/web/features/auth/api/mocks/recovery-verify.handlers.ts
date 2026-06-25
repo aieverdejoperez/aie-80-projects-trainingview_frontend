@@ -43,7 +43,10 @@ export const recoveryVerifyHandlers = [
 
   // ─── API-POST-auth-recovery-confirm-token ──────────────────────────────
   http.post(`${API}/auth/recovery-confirm`, async ({ request }) => {
-    const body = (await request.json()) as { token?: string; new_password?: string };
+    const body = (await request.json()) as {
+      token?: string;
+      new_password?: string;
+    };
     const verdict = classifyToken(body?.token);
 
     if (verdict === 'expired') {

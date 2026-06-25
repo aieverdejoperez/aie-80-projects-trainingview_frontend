@@ -23,11 +23,31 @@ import {
 } from 'lucide-react';
 
 const TABS: ReadonlyArray<EditorTabDef & { icon: React.ReactNode }> = [
-  { id: 'training', label: 'Training', icon: <Sparkles className="h-3.5 w-3.5" aria-hidden /> },
-  { id: 'activity', label: 'Activity', icon: <Activity className="h-3.5 w-3.5" aria-hidden /> },
-  { id: 'exercises', label: 'Exercises', icon: <Dumbbell className="h-3.5 w-3.5" aria-hidden /> },
-  { id: 'tracks', label: 'Tracks', icon: <MapIcon className="h-3.5 w-3.5" aria-hidden /> },
-  { id: 'report', label: 'Report', icon: <BarChart3 className="h-3.5 w-3.5" aria-hidden /> },
+  {
+    id: 'training',
+    label: 'Training',
+    icon: <Sparkles className="h-3.5 w-3.5" aria-hidden />,
+  },
+  {
+    id: 'activity',
+    label: 'Activity',
+    icon: <Activity className="h-3.5 w-3.5" aria-hidden />,
+  },
+  {
+    id: 'exercises',
+    label: 'Exercises',
+    icon: <Dumbbell className="h-3.5 w-3.5" aria-hidden />,
+  },
+  {
+    id: 'tracks',
+    label: 'Tracks',
+    icon: <MapIcon className="h-3.5 w-3.5" aria-hidden />,
+  },
+  {
+    id: 'report',
+    label: 'Report',
+    icon: <BarChart3 className="h-3.5 w-3.5" aria-hidden />,
+  },
 ];
 
 export function SessionEditorTabs() {

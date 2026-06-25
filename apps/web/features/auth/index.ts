@@ -80,7 +80,10 @@ export type {
   RegisterErrorKind,
   RegisterFormApi,
 } from './components/register-view';
-export { RegisterFormSchema, type RegisterFormValues } from './components/register-schema';
+export {
+  RegisterFormSchema,
+  type RegisterFormValues,
+} from './components/register-schema';
 
 export { RegisterWelcomeContainer } from './components/register-welcome-container';
 export { RegisterWelcomeView } from './components/register-welcome-view';
@@ -102,9 +105,16 @@ export {
   type PasswordStrength,
   type PasswordStrengthLabels,
 } from './components/password-strength';
-export { PromoToggle, type AppliedPromo, type PromoToggleTexts } from './components/promo-toggle';
+export {
+  PromoToggle,
+  type AppliedPromo,
+  type PromoToggleTexts,
+} from './components/promo-toggle';
 
-export { AuthSplitShell, type RegisterStep } from './components/auth-split-shell';
+export {
+  AuthSplitShell,
+  type RegisterStep,
+} from './components/auth-split-shell';
 
 // ── API ──────────────────────────────────────────────────────
 export * from './api/contracts';

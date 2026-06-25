@@ -79,7 +79,9 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
                 >
                   <div
                     className="h-full rounded-full bg-[color:var(--color-primary)]"
-                    style={{ width: `${levelPct(summary.xp, summary.xpToNext)}%` }}
+                    style={{
+                      width: `${levelPct(summary.xp, summary.xpToNext)}%`,
+                    }}
                   />
                 </div>
               </div>

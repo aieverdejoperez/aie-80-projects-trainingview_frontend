@@ -136,7 +136,8 @@ export function LoginView(props: LoginViewProps) {
             <span className="block">{t.hero_b}</span>
             {/* El punto en verde lima (--color-primary), como el botón/logo. */}
             <span className="block">
-              límites<span className="text-[color:var(--color-primary)]">.</span>
+              límites
+              <span className="text-[color:var(--color-primary)]">.</span>
             </span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />

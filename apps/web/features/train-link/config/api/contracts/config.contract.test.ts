@@ -35,7 +35,10 @@ describe('contrato train-link/config', () => {
 
   it('request: PATCH con clave extra lanza (.strict())', () => {
     expect(() =>
-      UpdateTrainLinkConfigRequestSchema.parse({ hourlyRateCents: 6000, __extra: 1 }),
+      UpdateTrainLinkConfigRequestSchema.parse({
+        hourlyRateCents: 6000,
+        __extra: 1,
+      }),
     ).toThrow();
   });
 });

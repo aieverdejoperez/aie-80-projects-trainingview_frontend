@@ -56,7 +56,10 @@ describe('Button', () => {
     // Adapters receive a batch on flush. Force the queue to drain.
     // (The queue auto-flushes within 5 s; tests cannot wait that long.)
     // Trigger a synthetic visibilitychange.
-    Object.defineProperty(document, 'visibilityState', { value: 'hidden', writable: true });
+    Object.defineProperty(document, 'visibilityState', {
+      value: 'hidden',
+      writable: true,
+    });
     document.dispatchEvent(new Event('visibilitychange'));
 
     expect(spy).toHaveBeenCalled();

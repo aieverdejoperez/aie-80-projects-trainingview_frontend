@@ -53,7 +53,10 @@ export type RegisterFormApi = UseFormReturn<RegisterFormValues>;
 
 export type RegisterEmailStatusState =
   | null
-  | { status: 'available' | 'pending_verification' | 'registered'; checking: false }
+  | {
+      status: 'available' | 'pending_verification' | 'registered';
+      checking: false;
+    }
   | { status: null; checking: true };
 
 export type RegisterErrorKind = 'email_exists' | 'generic' | null;

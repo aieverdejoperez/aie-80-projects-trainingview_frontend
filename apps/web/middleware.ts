@@ -116,7 +116,9 @@ export function middleware(request: NextRequest) {
       const url = new URL(pathname, request.url);
       const requestHeaders = new Headers(request.headers);
       requestHeaders.set('x-tv-locale', negotiated);
-      const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+      const res = NextResponse.rewrite(url, {
+        request: { headers: requestHeaders },
+      });
       res.cookies.set(LOCALE_COOKIE, negotiated, {
         path: '/',
         sameSite: 'lax',
@@ -172,7 +174,9 @@ export function middleware(request: NextRequest) {
     // SSR (sin esto, la ruta reescrita pierde el locale y el server no lo sabe).
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-tv-locale', locale);
-    const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    const res = NextResponse.rewrite(url, {
+      request: { headers: requestHeaders },
+    });
     res.cookies.set(LOCALE_COOKIE, locale, {
       path: '/',
       sameSite: 'lax',

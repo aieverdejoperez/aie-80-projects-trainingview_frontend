@@ -145,7 +145,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
         event.preventDefault();
         return;
       }
-      track(eventId, { variant: variant ?? 'primary', size: size ?? 'md', ...eventProps });
+      track(eventId, {
+        variant: variant ?? 'primary',
+        size: size ?? 'md',
+        ...eventProps,
+      });
       onClick?.(event);
     },
     [isLocked, track, eventId, variant, size, eventProps, onClick],

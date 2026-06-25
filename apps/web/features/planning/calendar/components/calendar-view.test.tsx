@@ -57,7 +57,11 @@ function makeGrid(): CalendarMonthGrid {
         makeCell({ dateISO: '2026-06-18', dayNumber: 18, isSelected: true }),
         makeCell({ dateISO: '2026-06-19', dayNumber: 19 }),
         makeCell({ dateISO: '2026-06-20', dayNumber: 20 }),
-        makeCell({ dateISO: '2026-06-21', dayNumber: 21, inCurrentMonth: false }),
+        makeCell({
+          dateISO: '2026-06-21',
+          dayNumber: 21,
+          inCurrentMonth: false,
+        }),
       ],
     ],
   };
@@ -104,7 +108,13 @@ function makeDayDetail(): CalendarDayDetailVM {
 function makeProps(overrides: Partial<CalendarViewProps> = {}): CalendarViewProps {
   return {
     calendars: [
-      { calendarId: 'cal-1', name: 'Principal', isDefault: true, color: 'primary', eventCount: 12 },
+      {
+        calendarId: 'cal-1',
+        name: 'Principal',
+        isDefault: true,
+        color: 'primary',
+        eventCount: 12,
+      },
     ],
     selectedCalendarId: 'cal-1',
     dateRangeLabel: '15 jun – 21 jun 2026',

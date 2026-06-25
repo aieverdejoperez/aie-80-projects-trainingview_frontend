@@ -37,7 +37,9 @@ describe('contrato social-training/groups', () => {
   it('mutación: el response de join/leave parsea con el grupo actualizado', () => {
     const group = TrainingGroupsResponseSchema.parse(fixture).groups[0]!;
     expect(() =>
-      GroupMembershipResponseSchema.parse({ group: { ...group, isMember: !group.isMember } }),
+      GroupMembershipResponseSchema.parse({
+        group: { ...group, isMember: !group.isMember },
+      }),
     ).not.toThrow();
   });
 

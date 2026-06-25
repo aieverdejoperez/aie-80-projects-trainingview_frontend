@@ -71,7 +71,9 @@ export function ProInviteContainer() {
   }
 
   async function handleSendEmail() {
-    const parsed = CoachInviteEmailRequestSchema.safeParse({ email: email.trim() });
+    const parsed = CoachInviteEmailRequestSchema.safeParse({
+      email: email.trim(),
+    });
     if (!parsed.success) {
       setErrorMessage('Introduce un email válido.');
       return;

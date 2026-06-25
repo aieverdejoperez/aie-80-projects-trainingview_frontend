@@ -179,7 +179,11 @@ export const routesConfig = {
               path: 'sso',
               kind: 'auth-screen',
               slice: { feature: 'auth', screen: 'sso-callback' },
-              query: { provider: 'string?', state: 'string?', error: 'string?' },
+              query: {
+                provider: 'string?',
+                state: 'string?',
+                error: 'string?',
+              },
               analytics: 'auth.login.sso.callback',
               meta: { figmaFrame: 'PAGE-R002.C010-login-sso' },
             },
@@ -197,7 +201,9 @@ export const routesConfig = {
                   slice: { feature: 'auth', screen: 'magic-link-verify' },
                   query: { token: 'string?' },
                   analytics: 'auth.login.magic-link.verify.view',
-                  meta: { figmaFrame: 'PAGE-R002.C004-login-magic-link-verify' },
+                  meta: {
+                    figmaFrame: 'PAGE-R002.C004-login-magic-link-verify',
+                  },
                 },
               },
             },
@@ -300,7 +306,10 @@ export const routesConfig = {
             activities: {
               path: 'activities',
               kind: 'app-screen',
-              slice: { feature: 'planning/activities', screen: 'activities-catalog' },
+              slice: {
+                feature: 'planning/activities',
+                screen: 'activities-catalog',
+              },
               analytics: 'app.planning.activities.view',
               meta: { figmaFrame: 'PAGE-R011.C002-activities' },
             },
@@ -319,7 +328,10 @@ export const routesConfig = {
                 editor: {
                   path: 'editor',
                   kind: 'app-screen',
-                  slice: { feature: 'planning/sessions', screen: 'session-editor' },
+                  slice: {
+                    feature: 'planning/sessions',
+                    screen: 'session-editor',
+                  },
                   params: ['id'],
                 },
               },
@@ -415,10 +427,22 @@ export const routesConfig = {
           // Base `/marketplace` = "Descubrir". Las demás pestañas del sub-nav
           // (Centros·Actividades·Eventos·Mis compras) son rutas hijas reales.
           children: {
-            centers: { path: 'centers', analytics: 'app.marketplace.centers.view' },
-            activities: { path: 'activities', analytics: 'app.marketplace.activities.view' },
-            events: { path: 'events', analytics: 'app.marketplace.events.view' },
-            purchases: { path: 'purchases', analytics: 'app.marketplace.purchases.view' },
+            centers: {
+              path: 'centers',
+              analytics: 'app.marketplace.centers.view',
+            },
+            activities: {
+              path: 'activities',
+              analytics: 'app.marketplace.activities.view',
+            },
+            events: {
+              path: 'events',
+              analytics: 'app.marketplace.events.view',
+            },
+            purchases: {
+              path: 'purchases',
+              analytics: 'app.marketplace.purchases.view',
+            },
           },
         },
         // Atletas (modos entrenador/empresa). Base `/athletes` = "Todos".
@@ -427,8 +451,14 @@ export const routesConfig = {
           analytics: 'app.athletes.view',
           children: {
             groups: { path: 'groups', analytics: 'app.athletes.groups.view' },
-            requests: { path: 'requests', analytics: 'app.athletes.requests.view' },
-            performance: { path: 'performance', analytics: 'app.athletes.performance.view' },
+            requests: {
+              path: 'requests',
+              analytics: 'app.athletes.requests.view',
+            },
+            performance: {
+              path: 'performance',
+              analytics: 'app.athletes.performance.view',
+            },
           },
         },
         // Perfil público de un usuario por handle. Namespace `/u/[handle]`
@@ -542,7 +572,10 @@ export const routesConfig = {
             gamification: {
               path: 'gamification',
               kind: 'app-screen',
-              slice: { feature: 'social-training/gamification', screen: 'gamification' },
+              slice: {
+                feature: 'social-training/gamification',
+                screen: 'gamification',
+              },
               analytics: 'app.social-training.gamification.view',
             },
             groups: {
@@ -554,7 +587,10 @@ export const routesConfig = {
             challenges: {
               path: 'challenges',
               kind: 'app-screen',
-              slice: { feature: 'social-training/challenges', screen: 'challenges' },
+              slice: {
+                feature: 'social-training/challenges',
+                screen: 'challenges',
+              },
               analytics: 'app.social-training.challenges.view',
             },
             routes: {
@@ -808,12 +844,16 @@ export const routesConfig = {
             verifyIdentity: {
               path: 'verify-identity',
               analytics: 'onboarding.pro.verify-identity.view',
-              meta: { figmaFrame: 'PAGE-R005.C004-onboarding-pro-verify-identity' },
+              meta: {
+                figmaFrame: 'PAGE-R005.C004-onboarding-pro-verify-identity',
+              },
             },
             verifyProcessing: {
               path: 'verify-processing',
               analytics: 'onboarding.pro.verify-processing.view',
-              meta: { figmaFrame: 'PAGE-R005.C005-onboarding-pro-verify-processing' },
+              meta: {
+                figmaFrame: 'PAGE-R005.C005-onboarding-pro-verify-processing',
+              },
             },
             verified: {
               path: 'verified',
@@ -828,12 +868,16 @@ export const routesConfig = {
             sessionTour: {
               path: 'session-tour',
               analytics: 'onboarding.pro.session-tour.view',
-              meta: { figmaFrame: 'PAGE-R005.C008-onboarding-pro-session-tour' },
+              meta: {
+                figmaFrame: 'PAGE-R005.C008-onboarding-pro-session-tour',
+              },
             },
             inviteAthlete: {
               path: 'invite-athlete',
               analytics: 'onboarding.pro.invite-athlete.view',
-              meta: { figmaFrame: 'PAGE-R005.C009-onboarding-pro-invite-athlete' },
+              meta: {
+                figmaFrame: 'PAGE-R005.C009-onboarding-pro-invite-athlete',
+              },
             },
           },
         },

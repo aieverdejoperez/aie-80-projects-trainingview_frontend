@@ -247,7 +247,10 @@ function SeasonsTable({
       {/* Footer: paginación. El listado es de una página por ahora (sin server-paging). */}
       <div className="flex h-10 items-center justify-between px-5">
         <Text as="span" size="xs" tone="muted">
-          {interpolate(t.pagination_showing, { shown: rows.length, total: totalCount })}
+          {interpolate(t.pagination_showing, {
+            shown: rows.length,
+            total: totalCount,
+          })}
         </Text>
         <div className="flex items-center gap-1">
           <Button

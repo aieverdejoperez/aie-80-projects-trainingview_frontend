@@ -153,7 +153,9 @@ export function RegisterSsoContainer() {
     if (!provider || !code || !state) {
       setPhase({
         kind: 'error',
-        reasonText: tInterpolate(t.sso.error_oauth_failed, { provider: providerLabel(provider) }),
+        reasonText: tInterpolate(t.sso.error_oauth_failed, {
+          provider: providerLabel(provider),
+        }),
       });
       return;
     }

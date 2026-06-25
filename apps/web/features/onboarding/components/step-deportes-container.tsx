@@ -65,7 +65,10 @@ export function StepDeportesContainer() {
   async function handleNext(): Promise<boolean> {
     setTouched(true);
     if (!canProceed) return false;
-    const parsed = DeportesStepSchema.safeParse({ sports: selected, primary_sport: primary });
+    const parsed = DeportesStepSchema.safeParse({
+      sports: selected,
+      primary_sport: primary,
+    });
     if (!parsed.success) return false;
     setErrorMessage(null);
     try {

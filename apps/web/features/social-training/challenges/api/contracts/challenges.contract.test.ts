@@ -37,7 +37,9 @@ describe('contrato social-training/challenges', () => {
   it('mutación: el response de join parsea con el reto actualizado', () => {
     const challenge = TrainingChallengesResponseSchema.parse(fixture).challenges[0];
     expect(() =>
-      ChallengeJoinResponseSchema.parse({ challenge: { ...challenge, joined: true, progress: 0 } }),
+      ChallengeJoinResponseSchema.parse({
+        challenge: { ...challenge, joined: true, progress: 0 },
+      }),
     ).not.toThrow();
   });
 

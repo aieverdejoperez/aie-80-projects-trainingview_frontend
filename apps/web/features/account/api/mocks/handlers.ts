@@ -123,7 +123,10 @@ export const accountHandlers = [
 
   // ─── API-POST-auth-change-password ─────────────────────────────────────
   http.post(`${API}/auth/change-password`, async ({ request }) => {
-    const body = (await request.json()) as { current_password?: string; new_password?: string };
+    const body = (await request.json()) as {
+      current_password?: string;
+      new_password?: string;
+    };
     if (!body?.current_password || !body?.new_password) {
       return HttpResponse.json({ error: 'invalid_credentials' }, { status: 400 });
     }
@@ -156,7 +159,10 @@ export const accountHandlers = [
   }),
 
   http.post(`${API}/auth/2fa/enroll/verify`, async ({ request }) => {
-    const body = (await request.json()) as { enrollment_id?: string; code?: string };
+    const body = (await request.json()) as {
+      enrollment_id?: string;
+      code?: string;
+    };
     if (!body?.enrollment_id || body.enrollment_id !== pendingEnrollmentId) {
       return HttpResponse.json({ error: 'invalid_token' }, { status: 400 });
     }
@@ -172,7 +178,10 @@ export const accountHandlers = [
   }),
 
   http.post(`${API}/auth/2fa/disable`, async ({ request }) => {
-    const body = (await request.json()) as { current_password?: string; totp_code?: string };
+    const body = (await request.json()) as {
+      current_password?: string;
+      totp_code?: string;
+    };
     if (!body?.current_password || body.current_password === 'wrong') {
       return HttpResponse.json({ error: 'invalid_credentials' }, { status: 401 });
     }
@@ -206,7 +215,10 @@ export const accountHandlers = [
       ...sessionsState,
       sessions: sessionsState.sessions.filter((s) => s.is_current),
     };
-    return HttpResponse.json({ ok: true, revoked: before - sessionsState.sessions.length });
+    return HttpResponse.json({
+      ok: true,
+      revoked: before - sessionsState.sessions.length,
+    });
   }),
 
   // ─── Security events ──────────────────────────────────────────────────
@@ -235,7 +247,10 @@ export const accountHandlers = [
 
   // ─── Delete account ───────────────────────────────────────────────────
   http.post(`${API}/users/me/delete`, async ({ request }) => {
-    const body = (await request.json()) as { current_password?: string; confirmation?: string };
+    const body = (await request.json()) as {
+      current_password?: string;
+      confirmation?: string;
+    };
     if (!body?.current_password || body.current_password === 'wrong') {
       return HttpResponse.json({ error: 'invalid_credentials' }, { status: 401 });
     }
@@ -264,7 +279,13 @@ export const accountHandlers = [
       ...integrationsState,
       integrations: integrationsState.integrations.map((i) =>
         i.provider === provider
-          ? { ...i, connected: false, connected_at: null, last_sync_at: null, scopes: [] }
+          ? {
+              ...i,
+              connected: false,
+              connected_at: null,
+              last_sync_at: null,
+              scopes: [],
+            }
           : i,
       ),
     };
@@ -291,7 +312,10 @@ export const accountHandlers = [
   http.post(`${API}/users/me/subscription/cancel`, () => {
     subscriptionState = {
       ...subscriptionState,
-      subscription: { ...subscriptionState.subscription, cancel_at_period_end: true },
+      subscription: {
+        ...subscriptionState.subscription,
+        cancel_at_period_end: true,
+      },
     };
     return HttpResponse.json(subscriptionState.subscription);
   }),

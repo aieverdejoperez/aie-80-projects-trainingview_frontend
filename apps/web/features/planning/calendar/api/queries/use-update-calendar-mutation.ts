@@ -24,7 +24,9 @@ export function useUpdateCalendarMutation(options: UseUpdateCalendarMutationOpti
   return useMutation<Calendar, unknown, { id: string; body: UpdateCalendarRequest }>({
     mutationFn: ({ id, body }) => updateCalendar(id, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: ['planning', 'calendars'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'calendars'],
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,

@@ -21,7 +21,10 @@ export function parseAcceptLanguage(header: string | null | undefined): string[]
     .map((part) => {
       const [code, qPart] = part.trim().split(';q=');
       const q = qPart ? Number.parseFloat(qPart) : 1;
-      return { code: (code ?? '').trim().toLowerCase(), q: Number.isNaN(q) ? 0 : q };
+      return {
+        code: (code ?? '').trim().toLowerCase(),
+        q: Number.isNaN(q) ? 0 : q,
+      };
     })
     .filter((x) => x.code.length > 0)
     .sort((a, b) => b.q - a.q)

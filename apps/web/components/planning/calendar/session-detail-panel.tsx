@@ -132,7 +132,9 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
                 value={
                   <span
                     className="font-mono text-base font-bold"
-                    style={{ color: zoneColor(session.metrics.intensityZone as IntensityZone) }}
+                    style={{
+                      color: zoneColor(session.metrics.intensityZone as IntensityZone),
+                    }}
                   >
                     {session.metrics.intensityZone}
                   </span>
