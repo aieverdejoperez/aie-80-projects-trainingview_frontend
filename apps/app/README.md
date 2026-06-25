@@ -116,7 +116,7 @@ El backend vive en el repo hermano `backend/` (`.NET 10`, dos hosts: `AppApi` y 
 
 ### Patrón de contratos (obligatorio)
 
-Cada llamada al backend pasa por `features/<x>/api/contracts/<endpoint>.contract.ts`. Los componentes **nunca** llaman `fetch` o `ky` directamente: consumen el `apiClient` (instancia ky en `lib/api/client.ts`) a través de la función tipada del contrato. Si un endpoint aún no existe en el backend real, se mockea con MSW hasta que el equipo backend lo implemente. Así, cambiar de mock a real (o de transporte público a privado) es un cambio de variable, no de código.
+Cada llamada al backend pasa por `features/<x>/api/contracts/<endpoint>.contract.ts`. Los componentes **nunca** llaman `fetch` o `ky` directamente: consumen el `apiClient` (instancia ky en `lib/api/client.ts`) a través de la función tipada del contrato. Si un endpoint aún no existe en el backend real, se mockea con MSW en frontend hasta que el equipo backend lo implemente. Así, cambiar de mock a real es un cambio de variable, no de código.
 
 ### Dos ejes de configuración independientes
 
@@ -206,7 +206,7 @@ Para ver los usuarios registrados u otros datos directamente en la base de datos
 - **Prefijo global** `/api/v1/` en todas las rutas. El frontend lo añade una sola vez vía `NEXT_PUBLIC_API_BASE_URL` (modo `direct`) o vía el path `/bff/api/v1` (modo `proxy`), de modo que los paths de los contratos nunca lo incluyen.
 - **CORS:** en modo `direct` el navegador hace peticiones cross-origin (`www.trainingview.es` → `api.trainingview.es`). El backend debe permitir el origen `https://www.trainingview.es` (y `http://localhost:3100` en dev) con `Access-Control-Allow-Credentials: true`. En modo `proxy` no hay CORS: todo es same-origin.
 - **Cookies de auth:** en modo `proxy`, las cookies `Set-Cookie` viajan vía el BFF y el navegador las asocia al origen `www.trainingview.es`. El backend debe emitirlas **sin `Domain` fijo** (host-only) o coordinar el dominio para que el navegador las acepte.
-- **Endpoints reales vs mock:** lo que el backend aún no implementa se expone como *transport-only mock* (ver `backend/docs/skills/transport-mock-endpoints/SKILL.md`). El contrato Zod del frontend es la fuente de la forma esperada; alinear el DTO de C# con él.
+- **Endpoints reales vs mock:** lo que el backend aún no implementa se expone como mock MSW en frontend. El contrato Zod del frontend es la fuente de la forma esperada; cuando el backend llegue, alinear el DTO de C# con él.
 - **Healthcheck:** se pide `GET /health` (sin `/api/v1`, sin auth) que devuelva 200 con estado de la conexión a BD, para que Railway/Vercel/AWS detecten despliegues caídos (TV-668).
 
 ---

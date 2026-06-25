@@ -174,9 +174,9 @@ See [`html-to-trainingview/README.md`](./html-to-trainingview/README.md). Drop r
 
 When you need a new endpoint:
 
-1. Check the backend's [`SKILL.md`](../backend/docs/skills/transport-mock-endpoints/SKILL.md) decision flow.
-2. If the endpoint exists, point your contract at it. Done.
-3. If a close endpoint exists, ask the backend to extend it OR add a transport-only mock.
-4. If nothing exists, ask the backend for a new mock. Do not block on real implementation — the mock unblocks UI work.
+1. Check whether the backend already exposes the real endpoint.
+2. If it exists, point your contract at it. Done.
+3. If it does not exist yet, keep the mock in frontend/MSW and open or continue the backend slice as real work.
+4. Do not ask backend for transport-only mock endpoints. They are no longer part of the workflow.
 
-Both sides converge over time; mocks are removed when real modules land.
+Both sides converge over time; the frontend mock stays until the real module lands.
