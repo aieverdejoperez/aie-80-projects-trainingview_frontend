@@ -43,6 +43,8 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'auth/change-password',
     'auth/forgot-password',
     'auth/reset-password',
+    'auth/recovery-confirm/verify',
+    'auth/recovery-confirm',
     'auth/verify-email',
     'auth/resend-verification',
     'auth/sessions',
