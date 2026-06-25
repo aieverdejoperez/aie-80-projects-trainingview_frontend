@@ -18,7 +18,15 @@ import {
 // Relación Deporte resuelta a NOMBRE vía sportNameById (lookup del context).
 export default function DisciplinesTabPage() {
   const t = useDict(sportsCatalogDict);
-  const { disciplines, sportNameById, openCreate, openEdit, openTranslations } = useCatalog();
+  const {
+    disciplines,
+    sportNameById,
+    openCreate,
+    openEdit,
+    openTranslations,
+    openIntensityMetrics,
+    openIntensityZones,
+  } = useCatalog();
   const { rows, loading, error } = disciplines;
 
   // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
@@ -74,6 +82,8 @@ export default function DisciplinesTabPage() {
                 onClick={() => openTranslations('discipline', d)}
                 label={t.actions.translations}
               />
+              <RowActionButton onClick={() => openIntensityMetrics(d)} label={t.actions.metrics} />
+              <RowActionButton onClick={() => openIntensityZones(d)} label={t.actions.zones} />
             </div>
           </ActionsCell>
         </tr>
