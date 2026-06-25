@@ -62,6 +62,8 @@ type ActiveFieldKey =
   | `translation-subject-${number}`
   | `translation-body-${number}`;
 
+type TemplateEditorMode = 'text' | 'rich';
+
 export default function AdminNotificationsPage() {
   useRequirePermission('notifications.write');
   const [templateTypes, setTemplateTypes] = useState<NotificationTemplateType[]>([]);
@@ -74,8 +76,12 @@ export default function AdminNotificationsPage() {
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [templateTypesError, setTemplateTypesError] = useState<string | null>(null);
   const [activeField, setActiveField] = useState<ActiveFieldKey>('body');
-  const fieldRefs = useRef<Record<string, HTMLInputElement | HTMLTextAreaElement | null>>({});
+  const [editorMode, setEditorMode] = useState<TemplateEditorMode>('text');
+  const fieldRefs = useRef<
+    Record<string, HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null>
+  >({});
   const selectedNotificationTypeRef = useRef(selectedNotificationType);
   const pageConfig = useMemo(
     () => NOTIFICATION_PAGE_CONFIGS[selectedNotificationType],
@@ -87,7 +93,7 @@ export default function AdminNotificationsPage() {
   }, [selectedNotificationType]);
 
   function registerFieldRef(fieldKey: string) {
-    return (element: HTMLInputElement | HTMLTextAreaElement | null) => {
+    return (element: HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null) => {
       fieldRefs.current[fieldKey] = element;
     };
   }
@@ -116,13 +122,34 @@ export default function AdminNotificationsPage() {
     [],
   );
 
+  function resolveNotificationTypeSelection(
+    currentType: NotificationTemplateNotificationType,
+    types: NotificationTemplateType[],
+  ): NotificationTemplateNotificationType {
+    return (
+      types.find((item) => item.notificationType === currentType)?.notificationType ??
+      types[0]?.notificationType ??
+      currentType
+    );
+  }
+
   const reload = useCallback(async () => {
     setErrorMessage(null);
+    setTemplateTypesError(null);
     setLoading(true);
     try {
-      const notificationType = selectedNotificationTypeRef.current;
-      const types = await fetchNotificationTemplateTypes();
-      setTemplateTypes(types);
+      let types: NotificationTemplateType[] = [];
+      try {
+        types = await fetchNotificationTemplateTypes();
+        setTemplateTypes(types);
+      } catch (error) {
+        setTemplateTypes([]);
+        setTemplateTypesError(
+          error instanceof Error
+            ? error.message
+            : 'No se pudo cargar el catálogo de tipos de notificación.',
+        );
+      }
       try {
         const locales = await fetchSupportedLocales();
         setSupportedLocales(locales);
@@ -134,6 +161,15 @@ export default function AdminNotificationsPage() {
             : 'No se pudo cargar el catálogo de locales soportados.',
         );
       }
+
+      const notificationType = resolveNotificationTypeSelection(
+        selectedNotificationTypeRef.current,
+        types,
+      );
+      if (notificationType !== selectedNotificationTypeRef.current) {
+        setSelectedNotificationType(notificationType);
+      }
+
       try {
         const response = await fetchNotificationTemplate(notificationType);
         applyTemplateResponse(notificationType, response);
@@ -148,7 +184,6 @@ export default function AdminNotificationsPage() {
         }
       }
     } catch (error) {
-      setTemplateTypes([]);
       setTemplate(null);
       setDraft(null);
       setErrorMessage(error instanceof Error ? error.message : 'No se pudo cargar la plantilla.');
@@ -193,16 +228,50 @@ export default function AdminNotificationsPage() {
     updateDraft((current) => setFieldValue(current, fieldKey, value));
   }
 
+  function readRichEditorValue(fieldKey: string, fallbackValue: string) {
+    const ref = fieldRefs.current[fieldKey];
+    if (ref instanceof HTMLDivElement && ref.isContentEditable) {
+      return ref.innerHTML;
+    }
+    return fallbackValue;
+  }
+
+  function commitDraftFromRichEditors(currentDraft: TemplateDraft) {
+    return {
+      ...currentDraft,
+      body: readRichEditorValue('body', currentDraft.body),
+      translations: currentDraft.translations.map((translation, index) => ({
+        ...translation,
+        body: readRichEditorValue(`translation-body-${index}`, translation.body),
+      })),
+    };
+  }
+
+  function switchEditorMode(nextMode: TemplateEditorMode) {
+    if (nextMode === editorMode) return;
+    updateDraft((current) => (current ? commitDraftFromRichEditors(current) : current));
+    setEditorMode(nextMode);
+  }
+
   function insertPlaceholderIntoActiveField(placeholder: string) {
     if (!draft) return;
     const fieldKey = activeField;
     const ref = fieldRefs.current[fieldKey];
     const currentValue = getFieldValue(draft, fieldKey);
     const insertion = `{{${placeholder}}}`;
+
+    if (ref instanceof HTMLDivElement && ref.isContentEditable) {
+      const nextValue = insertTextIntoContentEditable(ref, insertion);
+      setDraftFieldValue(fieldKey, nextValue);
+      setStatusMessage(`Se insertó ${insertion} en ${activeFieldLabel}.`);
+      return;
+    }
+
+    const textRef = ref as HTMLInputElement | HTMLTextAreaElement | null;
     const selectionStart =
-      typeof ref?.selectionStart === 'number' ? ref.selectionStart : currentValue.length;
+      typeof textRef?.selectionStart === 'number' ? textRef.selectionStart : currentValue.length;
     const selectionEnd =
-      typeof ref?.selectionEnd === 'number' ? ref.selectionEnd : currentValue.length;
+      typeof textRef?.selectionEnd === 'number' ? textRef.selectionEnd : currentValue.length;
     const nextValue =
       currentValue.slice(0, selectionStart) + insertion + currentValue.slice(selectionEnd);
 
@@ -210,8 +279,8 @@ export default function AdminNotificationsPage() {
     setStatusMessage(`Se insertó ${insertion} en ${activeFieldLabel}.`);
 
     window.requestAnimationFrame(() => {
-      ref?.focus();
-      ref?.setSelectionRange?.(
+      textRef?.focus();
+      textRef?.setSelectionRange?.(
         selectionStart + insertion.length,
         selectionStart + insertion.length,
       );
@@ -279,7 +348,10 @@ export default function AdminNotificationsPage() {
   async function handleSaveTemplate() {
     if (!draft) return;
 
-    const serializedDraft = serializeDraft(draft);
+    const committedDraft = commitDraftFromRichEditors(draft);
+    setDraft(committedDraft);
+
+    const serializedDraft = serializeDraft(committedDraft);
     const errors = validateDraft(
       serializedDraft,
       availablePlaceholders,
@@ -441,6 +513,11 @@ export default function AdminNotificationsPage() {
               disabled={templateTypes.length === 0}
               data-component-id="CMP-R025.C12-TypeSelect"
             >
+              {templateTypes.length === 0 && (
+                <option value={selectedNotificationType}>
+                  Sin tipos configurados desde backend
+                </option>
+              )}
               {templateTypes.map((templateType) => (
                 <option key={templateType.notificationType} value={templateType.notificationType}>
                   {templateType.label}
@@ -450,6 +527,18 @@ export default function AdminNotificationsPage() {
             <p className="mt-1 text-[11.5px] text-[color:var(--color-text-faint)]">
               Cada cambio vuelve a consultar el detalle de la plantilla seleccionada.
             </p>
+            {templateTypesError && (
+              <div className="mt-2 rounded-md border border-[color:var(--color-border-soft)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] px-3 py-2 text-[11.5px] text-[color:var(--color-text-strong)]">
+                <div>{templateTypesError}</div>
+                <button
+                  type="button"
+                  onClick={() => void reload()}
+                  className="mt-2 rounded-md bg-[color:var(--color-primary)] px-2.5 py-1 text-[10.5px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)]"
+                >
+                  Reintentar catálogo
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -474,6 +563,35 @@ export default function AdminNotificationsPage() {
                 <code className="rounded bg-[color:var(--color-surface-muted)] px-2 py-1 font-mono text-[10px] text-[color:var(--color-text-muted)]">
                   id: {template?.id ?? 'nueva'}
                 </code>
+              </div>
+
+              <div className="inline-flex rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1">
+                <button
+                  type="button"
+                  onClick={() => switchEditorMode('text')}
+                  aria-pressed={editorMode === 'text'}
+                  className={cn(
+                    'rounded-md px-3 py-1.5 text-[11px] font-semibold transition-colors',
+                    editorMode === 'text'
+                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                      : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
+                  )}
+                >
+                  Texto
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchEditorMode('rich')}
+                  aria-pressed={editorMode === 'rich'}
+                  className={cn(
+                    'rounded-md px-3 py-1.5 text-[11px] font-semibold transition-colors',
+                    editorMode === 'rich'
+                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                      : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
+                  )}
+                >
+                  Enriquecida
+                </button>
               </div>
 
               <div className="grid gap-3">
@@ -504,19 +622,21 @@ export default function AdminNotificationsPage() {
                   label="Body HTML"
                   helper={`${draft.body.trim().length}/${BODY_MAX_LENGTH}`}
                 >
-                  <textarea
+                  <BodyEditor
                     id={`${translationIdPrefix}-body`}
                     value={draft.body}
-                    ref={registerFieldRef('body')}
-                    onFocus={() => setActiveField('body')}
-                    onChange={(event) =>
+                    mode={editorMode}
+                    fieldKey="body"
+                    registerFieldRef={registerFieldRef}
+                    onFocusField={setActiveField}
+                    onChange={(value) =>
                       updateDraft((current) => ({
                         ...current,
-                        body: event.target.value,
+                        body: value,
                       }))
                     }
-                    className="min-h-[180px] w-full resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 font-mono text-[11.5px] leading-relaxed outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
-                    data-component-id="CMP-R025.C12-BodyTextarea"
+                    minHeightClass="min-h-[180px]"
+                    dataComponentId="CMP-R025.C12-BodyEditor"
                   />
                 </FieldLabel>
               </div>
@@ -563,6 +683,7 @@ export default function AdminNotificationsPage() {
                     registerFieldRef={registerFieldRef}
                     onFocusField={setActiveField}
                     idPrefix={translationIdPrefix}
+                    editorMode={editorMode}
                   />
                 ))
               )}
@@ -571,44 +692,46 @@ export default function AdminNotificationsPage() {
         </div>
 
         <aside className="flex flex-col gap-4">
-          <div
-            className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
-            data-component-id="CMP-R025.C12-PreviewPanel"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
-                  Vista previa
-                </h2>
-                <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
-                  Vista previa del contenido.
-                </p>
+          {editorMode === 'text' && (
+            <div
+              className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
+              data-component-id="CMP-R025.C12-PreviewPanel"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                    Vista previa
+                  </h2>
+                  <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+                    Vista previa del contenido.
+                  </p>
+                </div>
+                <span className="rounded-sm bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+                  {selectedNotificationType}
+                </span>
               </div>
-              <span className="rounded-sm bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
-                {selectedNotificationType}
-              </span>
-            </div>
 
-            <div className="mt-4 flex flex-col gap-3">
-              <PreviewCard
-                title="Plantilla principal"
-                subtitle="Contenido base"
-                locale="default"
-                subject={draft.subject}
-                body={draft.body}
-              />
-              {draft.translations.map((translation, index) => (
+              <div className="mt-4 flex flex-col gap-3">
                 <PreviewCard
-                  key={`${translation.locale}-${index}`}
-                  title="Traduccion"
-                  subtitle={normalizeLocale(translation.locale) || 'locale invalido'}
-                  locale={normalizeLocale(translation.locale) || `#${index + 1}`}
-                  subject={translation.subject}
-                  body={translation.body}
+                  title="Plantilla principal"
+                  subtitle="Contenido base"
+                  locale="default"
+                  subject={draft.subject}
+                  body={draft.body}
                 />
-              ))}
+                {draft.translations.map((translation, index) => (
+                  <PreviewCard
+                    key={`${translation.locale}-${index}`}
+                    title="Traduccion"
+                    subtitle={normalizeLocale(translation.locale) || 'locale invalido'}
+                    locale={normalizeLocale(translation.locale) || `#${index + 1}`}
+                    subject={translation.subject}
+                    body={translation.body}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <div
             className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
@@ -1000,6 +1123,7 @@ function TranslationCard({
   registerFieldRef,
   onFocusField,
   idPrefix,
+  editorMode,
 }: {
   index: number;
   translation: TemplateDraftTranslation;
@@ -1007,9 +1131,10 @@ function TranslationCard({
   onRemove: (index: number) => void;
   registerFieldRef: (
     fieldKey: string,
-  ) => (element: HTMLInputElement | HTMLTextAreaElement | null) => void;
+  ) => (element: HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null) => void;
   onFocusField: (fieldKey: ActiveFieldKey) => void;
   idPrefix: string;
+  editorMode: TemplateEditorMode;
 }) {
   return (
     <div
@@ -1069,13 +1194,16 @@ function TranslationCard({
           label="Body HTML"
           helper={`${translation.body.trim().length}/${BODY_MAX_LENGTH}`}
         >
-          <textarea
+          <BodyEditor
             id={`${idPrefix}-translation-body-${index}`}
             value={translation.body}
-            ref={registerFieldRef(`translation-body-${index}`)}
-            onFocus={() => onFocusField(`translation-body-${index}`)}
-            onChange={(event) => onChange(index, { body: event.target.value })}
-            className="min-h-[140px] w-full resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 font-mono text-[11.5px] leading-relaxed outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
+            mode={editorMode}
+            fieldKey={`translation-body-${index}`}
+            registerFieldRef={registerFieldRef}
+            onFocusField={onFocusField}
+            onChange={(value) => onChange(index, { body: value })}
+            minHeightClass="min-h-[140px]"
+            dataComponentId={`CMP-R025.C12-TranslationBodyEditor-${index}`}
           />
         </FieldLabel>
       </div>
@@ -1083,6 +1211,196 @@ function TranslationCard({
   );
 }
 
+function insertTextIntoContentEditable(element: HTMLDivElement, insertion: string): string {
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount === 0) {
+    element.focus();
+    element.innerHTML = `${element.innerHTML}${insertion}`;
+    return element.innerHTML;
+  }
+
+  const range = selection.getRangeAt(0);
+  if (!element.contains(range.commonAncestorContainer)) {
+    element.focus();
+    element.innerHTML = `${element.innerHTML}${insertion}`;
+    return element.innerHTML;
+  }
+
+  range.deleteContents();
+  const textNode = document.createTextNode(insertion);
+  range.insertNode(textNode);
+  range.setStartAfter(textNode);
+  range.collapse(true);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  return element.innerHTML;
+}
+
+function BodyEditor({
+  id,
+  value,
+  mode,
+  fieldKey,
+  registerFieldRef,
+  onFocusField,
+  onChange,
+  minHeightClass,
+  dataComponentId,
+}: {
+  id: string;
+  value: string;
+  mode: TemplateEditorMode;
+  fieldKey: ActiveFieldKey;
+  registerFieldRef: (
+    fieldKey: string,
+  ) => (element: HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null) => void;
+  onFocusField: (fieldKey: ActiveFieldKey) => void;
+  onChange: (value: string) => void;
+  minHeightClass: string;
+  dataComponentId: string;
+}) {
+  const editorRef = useRef<HTMLDivElement | null>(null);
+  const lastCommittedValueRef = useRef(value);
+  const pendingValueRef = useRef(value);
+  const sharedClassName =
+    'w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 outline-none transition-colors focus-visible:border-[color:var(--color-primary)]';
+
+  function registerEditorRef(
+    element: HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null,
+  ) {
+    registerFieldRef(fieldKey)(element);
+    if (element instanceof HTMLDivElement) {
+      editorRef.current = element;
+      if (element.innerHTML !== value) {
+        element.innerHTML = value;
+      }
+      pendingValueRef.current = value;
+      lastCommittedValueRef.current = value;
+    }
+  }
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+
+    const isFocused = document.activeElement === editor;
+    if (!isFocused && value !== lastCommittedValueRef.current && editor.innerHTML !== value) {
+      editor.innerHTML = value;
+      pendingValueRef.current = value;
+      lastCommittedValueRef.current = value;
+    }
+  }, [value]);
+
+  function commitEditorValue() {
+    const nextValue = editorRef.current?.innerHTML ?? '';
+    pendingValueRef.current = nextValue;
+    lastCommittedValueRef.current = nextValue;
+    onChange(nextValue);
+  }
+
+  function applyRichCommand(command: string, value?: string) {
+    editorRef.current?.focus();
+    document.execCommand(command, false, value);
+    commitEditorValue();
+  }
+
+  function applyBlockFormat(mode: 'normal' | 'paragraph' | 'quote') {
+    const target = mode === 'quote' ? 'blockquote' : 'p';
+    applyRichCommand('formatBlock', target);
+  }
+
+  if (mode === 'text') {
+    return (
+      <textarea
+        id={id}
+        value={value}
+        ref={registerFieldRef(fieldKey)}
+        onFocus={() => onFocusField(fieldKey)}
+        onChange={(event) => onChange(event.target.value)}
+        className={`${sharedClassName} ${minHeightClass} resize-y font-mono text-[11.5px] leading-relaxed`}
+        data-component-id={dataComponentId}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <div
+        className="overflow-hidden rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]"
+        data-component-id={`${dataComponentId}-Toolbar`}
+      >
+        <div className="flex flex-wrap items-center gap-1 px-2 py-1.5">
+          <select
+            aria-label="Formato de bloque"
+            defaultValue="normal"
+            onMouseDown={(event) => event.preventDefault()}
+            onChange={(event) => {
+              applyBlockFormat(event.target.value as 'normal' | 'paragraph' | 'quote');
+            }}
+            className="h-8 rounded-sm border border-transparent bg-transparent px-2 text-[11px] font-medium text-[color:var(--color-text-strong)] outline-none transition-colors hover:bg-[color:var(--color-surface)] focus:bg-[color:var(--color-surface)]"
+          >
+            <option value="normal">Normal</option>
+            <option value="paragraph">Párrafo</option>
+            <option value="quote">Cita</option>
+          </select>
+          <span className="mx-1 h-5 w-px bg-[color:var(--color-border)]" aria-hidden="true" />
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => applyRichCommand('bold')}
+            className="inline-flex h-8 min-w-8 items-center justify-center rounded-sm px-2 text-[11px] font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface)]"
+            title="Negrita"
+          >
+            B
+          </button>
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => applyRichCommand('italic')}
+            className="inline-flex h-8 min-w-8 items-center justify-center rounded-sm px-2 text-[11px] italic text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface)]"
+            title="Cursiva"
+          >
+            I
+          </button>
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => applyRichCommand('underline')}
+            className="inline-flex h-8 min-w-8 items-center justify-center rounded-sm px-2 text-[11px] underline decoration-1 underline-offset-2 text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface)]"
+            title="Subrayado"
+          >
+            U
+          </button>
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => applyRichCommand('removeFormat')}
+            className="inline-flex h-8 items-center justify-center rounded-sm px-2 text-[11px] font-medium text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface)]"
+            title="Limpiar formato"
+          >
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div
+        id={id}
+        role="textbox"
+        aria-multiline="true"
+        contentEditable
+        suppressContentEditableWarning
+        ref={registerEditorRef}
+        onFocus={() => onFocusField(fieldKey)}
+        onBlur={commitEditorValue}
+        onInput={() => {
+          pendingValueRef.current = editorRef.current?.innerHTML ?? '';
+        }}
+        className={`${sharedClassName} ${minHeightClass} overflow-auto whitespace-pre-wrap break-words text-[12.5px] leading-relaxed`}
+        data-component-id={dataComponentId}
+      />
+    </div>
+  );
+}
 function getFieldValue(draft: TemplateDraft, fieldKey: ActiveFieldKey): string {
   if (fieldKey === 'subject') return draft.subject;
   if (fieldKey === 'body') return draft.body;

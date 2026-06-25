@@ -15,7 +15,11 @@ import {
   MOCK_SECURITY_DASHBOARD,
   MOCK_SECURITY_EVENTS,
 } from './audit-security-fixtures';
-import { MOCK_BILLING_ADMIN, MOCK_NOTIFICATIONS_ADMIN } from './comm-billing-fixtures';
+import {
+  MOCK_BILLING_ADMIN,
+  MOCK_NOTIFICATIONS_ADMIN,
+  MOCK_NOTIFICATION_TEMPLATE_TYPES,
+} from './comm-billing-fixtures';
 import { buildDisputeDetail, filterDisputes } from './disputes-fixtures';
 import {
   MOCK_EVENTS_ADMIN,
@@ -1090,6 +1094,9 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C12 Notifications admin (EJ-12) ──────────────────────
+  http.get(`${API}/backoffice/notifications/templates/types`, () =>
+    HttpResponse.json(MOCK_NOTIFICATION_TEMPLATE_TYPES),
+  ),
   http.get(`${API}/backoffice/notifications`, () => HttpResponse.json(MOCK_NOTIFICATIONS_ADMIN)),
   http.patch(`${API}/backoffice/notifications/:eventCode/template`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {

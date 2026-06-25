@@ -4,8 +4,22 @@ import type {
   BillingAdmin,
   NotificationsAdmin,
 } from '@/features/admin/api/contracts/comm-billing.contract';
+import type { NotificationTemplateType } from '@/features/admin/api/contracts/notification-templates.contract';
 
 // ─── Notifications ──────────────────────────────────────────────
+
+export const MOCK_NOTIFICATION_TEMPLATE_TYPES: NotificationTemplateType[] = [
+  {
+    notificationType: 'emailValidation',
+    label: 'Email validation',
+    availablePlaceholders: ['verificationCode', 'verificationUrl'],
+  },
+  {
+    notificationType: 'passwordRecovery',
+    label: 'Password recovery',
+    availablePlaceholders: ['temporaryPassword', 'recoveryUrl'],
+  },
+];
 
 export const MOCK_NOTIFICATIONS_ADMIN: NotificationsAdmin = {
   metrics24h: {
