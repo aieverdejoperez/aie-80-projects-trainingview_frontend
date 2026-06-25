@@ -13,7 +13,7 @@
 // de AppApi para este dominio es solo `activities/*` (calendario, ver
 // calendar-view.contract.ts) + visibility/contracts de usuario. Por tanto
 // este contrato es la SPEC EJECUTABLE: el backend (Pedro) implementará
-// contra el shape definido aquí (mock transport-only primero, real después
+// contra el shape definido aquí (mock MSW primero, real después
 // en el módulo de Planning). Casing camelCase del host .NET; aquí el modelo
 // jerárquico reutiliza `PlanningSchema` de `_shared.ts` (NO se duplica).
 //

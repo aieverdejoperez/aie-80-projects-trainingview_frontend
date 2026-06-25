@@ -34,7 +34,7 @@ test.describe('R025 · EJ-04 Impersonate flow', () => {
     await page.goto('/admin/users');
     await page.locator('[data-component-id="CMP-R025.C02-UsersTable"]').waitFor({ timeout: 5000 });
 
-    // El backend mock NO tiene super_admin en MOCK_USERS_DATASET (todos son athlete/coach/etc),
+    // El dataset mock de frontend NO tiene super_admin en MOCK_USERS_DATASET (todos son athlete/coach/etc),
     // así que cualquier row primer sirve. Click impersonate primera row.
     await page.locator('[data-component-id="CMP-R025.C02-RowAction-Impersonate"]').first().click();
 

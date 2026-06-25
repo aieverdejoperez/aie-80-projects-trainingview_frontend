@@ -119,7 +119,7 @@ Dev port is fixed at **3100**. Do not change without updating the backend CORS a
 
 ## 4. Backend integration
 
-The backend is real for: auth (login, register, refresh, change-password, forgot/reset password, verify-email, sessions), user profile (read/update/sports/zones), onboarding (progress/step/skip/complete/sport-questionnaire), user contracts (visibility, rules), training-session activities, backoffice (operator login, user list, audits, sports catalog, coupons). Everything else is currently exposed as **transport-only mock endpoints** in the backend per `backend/docs/skills/transport-mock-endpoints/SKILL.md`. The mock surface mirrors the real one so the frontend works against a single base URL regardless of which endpoints are wired to a database.
+The backend is real for: auth (login, register, refresh, change-password, forgot/reset password, verify-email, sessions), user profile (read/update/sports/zones), onboarding (progress/step/skip/complete/sport-questionnaire), user contracts (visibility, rules), training-session activities, backoffice (operator login, user list, audits, sports catalog, coupons). Anything else stays mocked in the frontend/MSW until the real backend slice exists. The frontend contract mirrors the eventual real route so the UI can work offline without depending on backend placeholder endpoints.
 
 ### Base URLs (development)
 
@@ -134,7 +134,7 @@ All backend routes are prefixed `/api/v1/...`. The frontend client adds that pre
 
 | `NEXT_PUBLIC_MOCK_API` | Behaviour |
 |---|---|
-| `true` (default) | MSW intercepts every fetch and replies from `lib/api/mocks/`. Backend can be down. |
+| `true` (default) | MSW intercepts every fetch and replies from `lib/api/mocks/` or `features/<feature>/api/mocks/`. Backend can be down. |
 | `false` | Requests reach the real backend at `NEXT_PUBLIC_API_BASE_URL`. CORS, JWT, and cookies become live. |
 
 For local integration, start the backend Docker-first (PostgreSQL must be up before any API): `docker compose up -d` from the backend repo root, then `cd backend/src/Apps/AppApi && dotnet run`. Without Docker the database does not boot and neither API starts. Set `NEXT_PUBLIC_MOCK_API=false` plus `NEXT_PUBLIC_API_BASE_URL=http://localhost:5174/api/v1` in `.env.local` to point the frontend at the live host.
@@ -178,18 +178,8 @@ The backend host serializes camelCase by default. Frontend contracts may demand 
 
 1. Write the Zod schema in `lib/api/contracts/<feature>.contract.ts`.
 2. Add an MSW handler in `lib/api/mocks/<feature>-handlers.ts` so the UI can be developed offline.
-3. **Dejar el endpoint ESTRUCTURADO en el host backend correcto** (⭐ regla de Carles, muy importante). Todo endpoint que nace en el frontend debe quedar listo en el backend como **transport-only mock** en el host que corresponda:
-   - **¿Es del producto/app?** → `backend/src/Apps/AppApi/` (Endpoints/MockEndpoints.cs).
-   - **¿Es de backoffice/admin?** → `backend/src/Apps/BackofficeApi/` (Endpoints/MockEndpoints.cs).
-   - El mock se estructura siguiendo `backend/docs/skills/transport-mock-endpoints/SKILL.md`, con la **misma forma** (ruta + shape) que el contrato Zod del frontend. Así el backend **sirve datos mock sin tocar la BD** hasta que el módulo real + la conexión a PostgreSQL estén listos; cuando lo estén, se sustituye el mock por la implementación real sin cambiar el contrato.
-   - Tres casos: real ya existe → apuntar el contrato; cercano existe → mock transport-only que case la forma FE; nada → crear el mock transport-only ahora, implementación real después.
-   - **Workflow acordado (Carles + Pedro)** para dejar el stub en `backend/` sin pisar a Pedro:
-     1. Crear rama en **backend** nombrada por la Necesidad que pide el endpoint: **`TV-NNN_MOCK_FRONTEND`** (nunca a `main`/`beta`).
-     2. Añadir el stub transport-mock (solo forma/respuesta, **cero lógica de negocio**) en el host correcto (`AppApi`/`BackofficeApi`).
-     3. **Comentar en el Jira de la Necesidad**: endpoint listo en frontend + apuntado/mockeado en backend (rama `TV-NNN_MOCK_FRONTEND`).
-     4. **Asignar la Necesidad a Pedro** al terminar (implementación real + merge backend = Pedro).
-     - ⛔ **La rama `TV-NNN_MOCK_FRONTEND` NO se mergea NUNCA. Se deja ABIERTA.** Es solo el portador del stub mock para que Pedro lo tome como referencia en la implementación real; nadie del FE la mergea a `main`/`beta` del backend.
-4. Once the backend mock is up, flip `NEXT_PUBLIC_MOCK_API=false` and verify the contract parses the live response.
+3. **Mantener el mock en frontend cuando el backend todavía no existe.** El contrato Zod + el handler MSW son la spec ejecutable. No hay que dejar ningún stub backend provisional para desbloquear la UI.
+4. Once the backend real is up, flip `NEXT_PUBLIC_MOCK_API=false` and verify the contract parses the live response.
 
 Never duplicate business logic on the frontend that belongs in the backend. The Zod schema is a transport contract, not a domain model.
 
@@ -227,7 +217,7 @@ docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 | **Split-on-export: ninguna pantalla sin `<screen>-view-props.ts` + `<screen>-view.tsx` + `<screen>-container.tsx`** | El diseño se re-exporta a menudo; el re-import regenera solo el view contra el contrato estable (`<screen>-view-props.ts`) y nunca toca `api/`. El marcador `// figma-frame:` activa el guard B10. Ver [`docs/DESIGN_IMPORT_GUIDE.md`](./docs/DESIGN_IMPORT_GUIDE.md) + spec en `docs/superpowers/specs/2026-06-04-figma-reimport-safe-design.md`. |
 | **`*-view.tsx` MUST NOT import from `api/`** (own feature's or any other's) | The view is pure presentation; if it talks to the network its replaceability is lost. Enforced by `npm run boundaries:audit` (rule B8). |
 | No mocks in components | Components must be agnostic of dev/prod mode. Mocks live exclusively in `features/<x>/api/mocks/` (or legacy `lib/api/mocks/` during migration). |
-| **Cada endpoint SIEMPRE deja su mock MSW** (request + response + escenarios de error) | Regla de oro: el backend (Pedro) puede implementar contra el contrato sin que el frontend lo espere, y el frontend funciona **sin backend** (`NEXT_PUBLIC_MOCK_API=true`). El contrato Zod + el mock MSW **son la spec ejecutable**. Nunca dejar un endpoint sin mock: rompería la app y bloquearía el trabajo paralelo backend↔frontend. Al endurecer un contrato, actualizar su mock en el mismo cambio. |
+| **Cada endpoint SIEMPRE deja su mock MSW** (request + response + escenarios de error) | Regla de oro: el frontend funciona **sin backend** (`NEXT_PUBLIC_MOCK_API=true`) gracias al contrato Zod + el mock MSW. Nunca dejar un endpoint sin mock: rompería la app y bloquearía el trabajo paralelo. Cuando llegue el backend real, el mock se ajusta o se retira sin crear stubs backend provisionales. |
 | **URLs: slugs en INGLÉS, sin español. Toda URL se declara en `lib/routes/config.ts`** | Los slugs son identificadores estables, no contenido — no se traducen (el contenido se localiza con `useDict`). Todas las áreas en inglés: `/auth/login`, `/auth/sign-up`, `/home`, `/messages`, `/planning/calendar`, `/settings/profile`, `/company`, `/onboarding/intro`. **Prohibido** reintroducir slugs en español (`/inicio`, `/mensajes`, `/empresa`…). Auth bajo `/auth/`; locale prefix `always` (`/{locale}/...`). Ninguna URL como string suelto en el código: se declara en `config.ts` (SSoT) + `npm run routes:gen`. Decisión: [`docs/adrs/routing-002-url-conventions.md`](./docs/adrs/routing-002-url-conventions.md). |
 | No hex literals, no hardcoded shadows, no static `bg-white`/`text-black` | Tokens are the only way to keep 19 brand themes coherent. `npm run tokens:audit` enforces this in pre-commit. |
 | Use `var(--color-*)`, `var(--radius-*)`, `var(--shadow-*)` | Brand theme variables are set by `applyTheme()` and switched at runtime. |
@@ -340,7 +330,7 @@ These are the integration items that need closure before declaring the frontend 
 |---|---|
 | Some admin contracts call `/admin/*` while the canonical backend prefix for backoffice is `/api/v1/backoffice/*`. Backend now exposes both via mocks; align frontend on `backoffice/*` when wiring the real backoffice flow. | Frontend |
 | `PATCH /users/me/profile` is mocked while the real backend only exposes `PUT`. Decide whether profile updates remain full-replace (PUT) or partial (PATCH) and align both sides. | Frontend + Backend |
-| Several public auth flows (SSO, magic-link, validate-promo, 2FA verify/recovery) hit transport-only backend mocks. Real implementations land in the `IdentityAccess` module; contracts are stable. | Backend |
+| Several public auth flows (SSO, magic-link, validate-promo, 2FA verify/recovery) hit frontend MSW mocks until the real backend `IdentityAccess` slice lands. Real implementations land in the `IdentityAccess` module; contracts are stable. | Backend |
 
 ## 9. Governance scripts
 
@@ -482,7 +472,7 @@ Cada feature legacy (`auth`, `account`, `onboarding`, `admin`, `r012-siku`, `r01
 - [`../CLAUDE.md`](../CLAUDE.md) — workspace doctrine (separation of concerns, sync protocol, command table, Supabase pointer).
 - ⭐ [`handbook` single-source-of-truth.md](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/single-source-of-truth.md) — **regla SSoT (creada por Carles Siles): una sola fuente de verdad por cosa; referenciar, no duplicar.** Incluye el mapa de fuentes de verdad. La mecánica de tokens/import vive en `docs/DESIGN_IMPORT_GUIDE.md` §12; la doctrina figma en el handbook.
 - [`../backend/CLAUDE.md`](../backend/CLAUDE.md) — backend doctrine (modular monolith, vertical slices, Supabase rules).
-- [`../backend/docs/skills/transport-mock-endpoints/SKILL.md`](../backend/docs/skills/transport-mock-endpoints/SKILL.md) — how backend mock endpoints are produced.
+- [`../handbook/specs/03-constraints/politica-mocks-fe-be.md`](../handbook/specs/03-constraints/politica-mocks-fe-be.md) — política cross-stack de mocks FE/MSW y backend real.
 - [`../backend/supabase/README.md`](../backend/supabase/README.md) — Supabase opt-in scaffold.
 - ⭐ [`docs/DESIGN_IMPORT_GUIDE.md`](./docs/DESIGN_IMPORT_GUIDE.md) — **referencia obligatoria** antes de importar cualquier diseño nuevo (Figma, HTML, capturas). Explica qué tocar, qué NO tocar, mapping primitivas, antipatterns y checklist pre-PR.
 - ⭐ [`docs/CANONICAL_COMPONENTS.md`](./docs/CANONICAL_COMPONENTS.md) — **registro de componentes canónicos + regla "reuse-first"**: qué componente reusar por cada elemento de UI (logo → `BrandLogo`, shell auth → `AuthSplitShell`, etc.). Al importar de Figma se REUSA el canónico, nunca se forka una copia divergente. Consultar ANTES de crear cualquier componente.
