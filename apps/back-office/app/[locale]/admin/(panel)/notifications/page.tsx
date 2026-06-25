@@ -223,7 +223,6 @@ export default function AdminNotificationsPage() {
     setEditorMode(nextMode);
   }
 
-
   function insertPlaceholderIntoActiveField(placeholder: string) {
     if (!draft) return;
     const fieldKey = activeField;
@@ -519,36 +518,35 @@ export default function AdminNotificationsPage() {
                 </code>
               </div>
 
-            <div className="inline-flex rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1">
-              <button
-                type="button"
-                onClick={() => switchEditorMode('text')}
-                aria-pressed={editorMode === 'text'}
-                className={cn(
-                  'rounded-md px-3 py-1.5 text-[11px] font-semibold transition-colors',
-                  editorMode === 'text'
-                    ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
-                    : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
-                )}
-              >
-                Texto
-              </button>
-              <button
-                type="button"
-                onClick={() => switchEditorMode('rich')}
-                aria-pressed={editorMode === 'rich'}
-                className={cn(
-                  'rounded-md px-3 py-1.5 text-[11px] font-semibold transition-colors',
-                  editorMode === 'rich'
-                    ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
-                    : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
-                )}
-              >
-                Enriquecida
-              </button>
-            </div>
+              <div className="inline-flex rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1">
+                <button
+                  type="button"
+                  onClick={() => switchEditorMode('text')}
+                  aria-pressed={editorMode === 'text'}
+                  className={cn(
+                    'rounded-md px-3 py-1.5 text-[11px] font-semibold transition-colors',
+                    editorMode === 'text'
+                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                      : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
+                  )}
+                >
+                  Texto
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchEditorMode('rich')}
+                  aria-pressed={editorMode === 'rich'}
+                  className={cn(
+                    'rounded-md px-3 py-1.5 text-[11px] font-semibold transition-colors',
+                    editorMode === 'rich'
+                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                      : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
+                  )}
+                >
+                  Enriquecida
+                </button>
+              </div>
 
-            
               <div className="grid gap-3">
                 <FieldLabel
                   id={`${translationIdPrefix}-subject`}
@@ -1220,7 +1218,9 @@ function BodyEditor({
   const sharedClassName =
     'w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 outline-none transition-colors focus-visible:border-[color:var(--color-primary)]';
 
-  function registerEditorRef(element: HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null) {
+  function registerEditorRef(
+    element: HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null,
+  ) {
     registerFieldRef(fieldKey)(element);
     if (element instanceof HTMLDivElement) {
       editorRef.current = element;
@@ -1413,8 +1413,3 @@ function describeActiveField(fieldKey: ActiveFieldKey): string {
   }
   return 'ninguno';
 }
-
-
-
-
-
