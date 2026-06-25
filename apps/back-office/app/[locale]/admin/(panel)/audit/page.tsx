@@ -52,13 +52,15 @@ export default function AdminAuditPage() {
   }, [loadEntries]);
 
   // Carga la lista de usuarios para resolver el nombre del actor (best-effort).
+  // Usamos limit=500 para cubrir la mayoría de actores sin N+1 queries.
+  // Email > username: más reconocible hasta que el backend envíe actorName.
   useEffect(() => {
     let cancelled = false;
-    fetchAdminUserList({ limit: 100, sort: 'created_desc' })
+    fetchAdminUserList({ limit: 500, sort: 'created_desc' })
       .then((res) => {
         if (cancelled) return;
         const map: Record<string, { name: string; email: string }> = {};
-        for (const u of res.items) map[u.id] = { name: u.name, email: u.email };
+        for (const u of res.items) map[u.id] = { name: u.email, email: u.email };
         setActorMap(map);
       })
       .catch((err) => logError('audit-actor-resolve', err));
@@ -371,9 +373,11 @@ export default function AdminAuditPage() {
   );
 }
 
-/** Actor legible. Orden: nombre/email del DTO (si el backend lo manda) →
- *  resolución por la lista de usuarios (actorMap, mismos IDs) → UUID corto con
- *  tooltip → "sistema" si no hay actor. */
+/** Actor legible. Orden de prioridad:
+ *  1. actorName del DTO (cuando el backend lo envíe desde el JOIN con accounts).
+ *  2. Email resuelto de la lista de usuarios (actorMap).
+ *  3. actorEmail del DTO (si el backend lo envía).
+ *  4. UUID corto con tooltip → "sistema" si no hay actor. */
 function ActorCell({
   entry,
   actorMap,
@@ -382,14 +386,28 @@ function ActorCell({
   actorMap: Record<string, { name: string; email: string }>;
 }) {
   const resolved = entry.actorUserId ? actorMap[entry.actorUserId] : undefined;
-  const name = entry.actorName ?? resolved?.name ?? entry.actorEmail ?? resolved?.email;
-  if (name) {
+
+  // actorName viene del backend cuando incluye el JOIN con accounts (pendiente).
+  const displayName = entry.actorName;
+  const displayEmail = entry.actorEmail ?? resolved?.email;
+
+  if (displayName) {
     return (
       <span
-        title={entry.actorEmail ?? resolved?.email ?? entry.actorUserId ?? undefined}
+        title={displayEmail ?? entry.actorUserId ?? undefined}
         className="text-[11px] text-[color:var(--color-text)]"
       >
-        {name}
+        {displayName}
+      </span>
+    );
+  }
+  if (displayEmail) {
+    return (
+      <span
+        title={entry.actorUserId ?? undefined}
+        className="text-[11px] text-[color:var(--color-text)]"
+      >
+        {displayEmail}
       </span>
     );
   }
