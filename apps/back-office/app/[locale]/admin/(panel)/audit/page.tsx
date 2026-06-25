@@ -104,7 +104,6 @@ export default function AdminAuditPage() {
   }, [entries, query, categoryFilter, eventTypeFilter, actorMap]);
 
   // Cualquier cambio de búsqueda/filtro (o recarga) vuelve a la primera página.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset al cambiar filtros/dataset.
   useEffect(() => {
     setPage(0);
   }, [query, categoryFilter, eventTypeFilter, entries]);
