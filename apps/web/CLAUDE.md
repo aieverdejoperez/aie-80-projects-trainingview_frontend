@@ -119,7 +119,7 @@ Dev port is fixed at **3100**. Do not change without updating the backend CORS a
 
 ## 4. Backend integration
 
-The backend is real for: auth (login, register, refresh, change-password, forgot/reset password, verify-email, sessions), user profile (read/update/sports/zones), onboarding (progress/step/skip/complete/sport-questionnaire), user contracts (visibility, rules), training-session activities, backoffice (operator login, user list, audits, sports catalog, coupons). Anything else stays mocked in the frontend/MSW until the real backend slice exists. The frontend contract mirrors the eventual real route so the UI can work offline without depending on backend placeholder endpoints.
+The backend is real for: auth (login, register, refresh, change-password, forgot/reset password, verify-email, sessions), user profile (read/update/sports/zones), onboarding (progress/step/skip/complete/sport-questionnaire), user contracts (visibility, rules), training-session activities, backoffice (operator login, user list, audits, sports catalog, coupons). Everything else is mocked exclusively in frontend/MSW (`features/<x>/api/mocks/`). See [`handbook/specs/03-constraints/politica-mocks-fe-be.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/politica-mocks-fe-be.md) for the current FE↔BE mock policy.
 
 ### Base URLs (development)
 
@@ -474,7 +474,7 @@ Cada feature legacy (`auth`, `account`, `onboarding`, `admin`, `r012-siku`, `r01
 - [`../CLAUDE.md`](../CLAUDE.md) — workspace doctrine (separation of concerns, sync protocol, command table, Supabase pointer).
 - ⭐ [`handbook` single-source-of-truth.md](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/single-source-of-truth.md) — **regla SSoT (creada por Carles Siles): una sola fuente de verdad por cosa; referenciar, no duplicar.** Incluye el mapa de fuentes de verdad. La mecánica de tokens/import vive en `docs/DESIGN_IMPORT_GUIDE.md` §12; la doctrina figma en el handbook.
 - [`../backend/CLAUDE.md`](../backend/CLAUDE.md) — backend doctrine (modular monolith, vertical slices, Supabase rules).
-- [`../handbook/specs/03-constraints/politica-mocks-fe-be.md`](../handbook/specs/03-constraints/politica-mocks-fe-be.md) — política cross-stack de mocks FE/MSW y backend real.
+- ⭐ [`handbook/specs/03-constraints/politica-mocks-fe-be.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/politica-mocks-fe-be.md) — política FE↔BE de mocks: cuándo usar MSW, cuándo consumir endpoint real, cómo registrar gaps en Jira.
 - [`../backend/supabase/README.md`](../backend/supabase/README.md) — Supabase opt-in scaffold.
 - ⭐ [`docs/DESIGN_IMPORT_GUIDE.md`](./docs/DESIGN_IMPORT_GUIDE.md) — **referencia obligatoria** antes de importar cualquier diseño nuevo (Figma, HTML, capturas). Explica qué tocar, qué NO tocar, mapping primitivas, antipatterns y checklist pre-PR.
 - ⭐ [`docs/CANONICAL_COMPONENTS.md`](./docs/CANONICAL_COMPONENTS.md) — **registro de componentes canónicos + regla "reuse-first"**: qué componente reusar por cada elemento de UI (logo → `BrandLogo`, shell auth → `AuthSplitShell`, etc.). Al importar de Figma se REUSA el canónico, nunca se forka una copia divergente. Consultar ANTES de crear cualquier componente.
