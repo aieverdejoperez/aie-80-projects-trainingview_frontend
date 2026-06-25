@@ -1,9 +1,9 @@
 {
-  "extends": "../app/tsconfig.json",
+  "extends": "../web/tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*", "../app/*"],
-      "@shared/*": ["../app/shared/*"]
+      "@/*": ["./*", "../web/*"],
+      "@shared/*": ["../web/shared/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

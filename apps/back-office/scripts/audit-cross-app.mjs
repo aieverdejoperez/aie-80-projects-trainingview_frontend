@@ -3,9 +3,9 @@
 //
 // Regla: el back-office consume la app de usuario SOLO por la superficie `@shared/*`
 // (apps/web/shared). NUNCA debe importar internos de la app (`@/lib/*`, `@/components/*`,
-// `@/features/*`, `@/shared/*` viejo) que resuelvan a `../app/*` vía el alias dual.
+// `@/features/*`, `@/shared/*` viejo) que resuelvan a `../web/*` vía el alias dual.
 //
-// Cómo distingue local vs cross-app: el alias del back-office es `@/* → ['./*','../app/*']`.
+// Cómo distingue local vs cross-app: el alias del back-office es `@/* → ['./*','../web/*']`.
 // Un import `@/<seg>/...` es LOCAL si existe `apps/back-office/<seg>/...`; si no, resuelve a
 // la app (cross-app) y solo se permite si es `@shared/*` (o un allowlist temporal).
 //
