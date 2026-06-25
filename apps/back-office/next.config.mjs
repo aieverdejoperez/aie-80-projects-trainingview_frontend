@@ -2,6 +2,18 @@
 
 const isProduction = process.env.NODE_ENV === 'production';
 
+// Derivar el origen del API real para incluirlo en connect-src de la CSP.
+// En staging/beta: https://beta-backoffice-api.trainingview.es/api/v1 → https://beta-backoffice-api.trainingview.es
+// En local: vacío (localhost ya incluido abajo).
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+const apiOrigin = (() => {
+  try {
+    return apiBaseUrl ? new URL(apiBaseUrl).origin : '';
+  } catch {
+    return '';
+  }
+})();
+
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -27,7 +39,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' http://localhost:5174 http://localhost:5274 https://*.supabase.co https://api.stripe.com",
+      `connect-src 'self' http://localhost:5174 http://localhost:5274${apiOrigin ? ` ${apiOrigin}` : ''} https://*.supabase.co https://api.stripe.com`,
       "frame-src 'self' https://js.stripe.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
