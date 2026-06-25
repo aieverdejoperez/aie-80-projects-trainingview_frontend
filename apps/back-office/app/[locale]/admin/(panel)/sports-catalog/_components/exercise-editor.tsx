@@ -96,7 +96,11 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
 
   function handleCreate() {
     setFormMode('create');
-    setFormSeed({ sportId: sports.rows[0]?.id ?? '', name: '', requiredFactorIds: [] });
+    setFormSeed({
+      sportId: sports.rows[0]?.id ?? '',
+      name: '',
+      requiredFactorIds: [],
+    });
     setFormOpen(true);
   }
 
@@ -133,7 +137,10 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
 
     try {
       if (formMode === 'edit' && selected) {
-        const updated = await updateExercise({ ...parsed.data, id: selected.id });
+        const updated = await updateExercise({
+          ...parsed.data,
+          id: selected.id,
+        });
         setSelectedId(updated.id);
       } else {
         const created = await createExercise(parsed.data);

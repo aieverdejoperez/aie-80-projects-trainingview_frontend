@@ -22,21 +22,73 @@ function uuid(prefix: string, n: number): string {
 // determinista (seed fijo) con eventos coherentes login/logout/mutación que casa
 // el `.parse()` de AuditLogListResponseSchema (auditId uuid, createdAt ISO, etc.).
 
-const EVENT_CATALOG: { eventType: string; category: string; message: string }[] = [
-  { eventType: 'login', category: 'auth', message: 'Inicio de sesión correcto' },
-  { eventType: 'login_failed', category: 'auth', message: 'Intento de inicio de sesión fallido' },
+const EVENT_CATALOG: {
+  eventType: string;
+  category: string;
+  message: string;
+}[] = [
+  {
+    eventType: 'login',
+    category: 'auth',
+    message: 'Inicio de sesión correcto',
+  },
+  {
+    eventType: 'login_failed',
+    category: 'auth',
+    message: 'Intento de inicio de sesión fallido',
+  },
   { eventType: 'logout', category: 'auth', message: 'Cierre de sesión' },
-  { eventType: '2fa_verified', category: 'auth', message: 'Verificación 2FA superada' },
-  { eventType: 'user_suspended', category: 'users', message: 'Usuario suspendido por un admin' },
-  { eventType: 'user_anonymized', category: 'users', message: 'Usuario anonimizado (RGPD)' },
-  { eventType: 'role_granted', category: 'security', message: 'Rol asignado a una cuenta' },
-  { eventType: 'impersonate_start', category: 'security', message: 'Inicio de impersonación' },
-  { eventType: 'impersonate_end', category: 'security', message: 'Fin de impersonación' },
-  { eventType: 'feature_flag_toggled', category: 'config', message: 'Feature flag modificado' },
+  {
+    eventType: '2fa_verified',
+    category: 'auth',
+    message: 'Verificación 2FA superada',
+  },
+  {
+    eventType: 'user_suspended',
+    category: 'users',
+    message: 'Usuario suspendido por un admin',
+  },
+  {
+    eventType: 'user_anonymized',
+    category: 'users',
+    message: 'Usuario anonimizado (RGPD)',
+  },
+  {
+    eventType: 'role_granted',
+    category: 'security',
+    message: 'Rol asignado a una cuenta',
+  },
+  {
+    eventType: 'impersonate_start',
+    category: 'security',
+    message: 'Inicio de impersonación',
+  },
+  {
+    eventType: 'impersonate_end',
+    category: 'security',
+    message: 'Fin de impersonación',
+  },
+  {
+    eventType: 'feature_flag_toggled',
+    category: 'config',
+    message: 'Feature flag modificado',
+  },
   { eventType: 'coupon_created', category: 'billing', message: 'Cupón creado' },
-  { eventType: 'refund_approved', category: 'billing', message: 'Reembolso aprobado' },
-  { eventType: 'breach_created', category: 'security', message: 'Brecha de seguridad registrada' },
-  { eventType: 'dsr_completed', category: 'compliance', message: 'Solicitud DSR completada' },
+  {
+    eventType: 'refund_approved',
+    category: 'billing',
+    message: 'Reembolso aprobado',
+  },
+  {
+    eventType: 'breach_created',
+    category: 'security',
+    message: 'Brecha de seguridad registrada',
+  },
+  {
+    eventType: 'dsr_completed',
+    category: 'compliance',
+    message: 'Solicitud DSR completada',
+  },
 ];
 
 function seedRand(seed: number) {

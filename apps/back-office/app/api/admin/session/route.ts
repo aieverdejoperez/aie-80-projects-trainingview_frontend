@@ -74,7 +74,10 @@ export async function POST(request: NextRequest) {
   try {
     loginRes = await fetch(`${origin}/api/v1/backoffice/auth/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-TV-Client': 'bff-backoffice-session' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TV-Client': 'bff-backoffice-session',
+      },
       body: JSON.stringify(parsed.data),
     });
   } catch (err) {
@@ -135,13 +138,20 @@ export async function DELETE(request: NextRequest) {
     if (auth) {
       await fetch(`${origin}/api/v1/backoffice/auth/logout`, {
         method: 'POST',
-        headers: { Authorization: auth, 'X-TV-Client': 'bff-backoffice-session' },
+        headers: {
+          Authorization: auth,
+          'X-TV-Client': 'bff-backoffice-session',
+        },
       }).catch(() => undefined);
     }
   }
 
   const response = NextResponse.json({ ok: true });
   // Expirar tv_admin_sid — el middleware ya no deja pasar.
-  response.cookies.set(SID_COOKIE, '', { httpOnly: true, maxAge: 0, path: '/' });
+  response.cookies.set(SID_COOKIE, '', {
+    httpOnly: true,
+    maxAge: 0,
+    path: '/',
+  });
   return response;
 }

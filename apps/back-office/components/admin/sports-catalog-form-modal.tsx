@@ -245,7 +245,10 @@ export function SportsCatalogFormModal({
                 onChange={setCategoryId}
                 disabled={submitting}
                 placeholder="Selecciona una categoría…"
-                options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                options={categories.map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                }))}
               />
             )}
 

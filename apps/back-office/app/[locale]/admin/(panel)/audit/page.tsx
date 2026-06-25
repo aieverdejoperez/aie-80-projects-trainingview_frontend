@@ -140,7 +140,9 @@ export default function AdminAuditPage() {
 
   function exportJson() {
     downloadBlob(
-      new Blob([JSON.stringify(filtered, null, 2)], { type: 'application/json' }),
+      new Blob([JSON.stringify(filtered, null, 2)], {
+        type: 'application/json',
+      }),
       'json',
     );
   }

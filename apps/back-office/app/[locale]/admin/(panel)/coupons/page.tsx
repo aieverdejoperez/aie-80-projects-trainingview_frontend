@@ -70,7 +70,12 @@ export default function AdminCouponsPage() {
     const totalRedemptions = list.reduce((acc, c) => acc + c.redemptionCount, 0);
     const totalCapacity = list.reduce((acc, c) => acc + (c.maxRedemptions ?? 0), 0);
     const avgRedemptionRate = totalCapacity > 0 ? Math.min(1, totalRedemptions / totalCapacity) : 0;
-    return { activeCodes, totalRedemptions, totalCodes: list.length, avgRedemptionRate };
+    return {
+      activeCodes,
+      totalRedemptions,
+      totalCodes: list.length,
+      avgRedemptionRate,
+    };
   }, [coupons]);
 
   async function handleToggleStatus(coupon: Coupon) {
@@ -330,7 +335,12 @@ function CreateCouponModal({
           <Field label="Tipo de descuento">
             <select
               value={form.discountType}
-              onChange={(e) => setForm({ ...form, discountType: e.target.value as DiscountType })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  discountType: e.target.value as DiscountType,
+                })
+              }
               className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-[12px] outline-none focus-visible:border-[color:var(--color-primary)]"
               data-component-id="CMP-coupons-TypeSelect"
             >

@@ -13,4 +13,7 @@ export {
 export { LocaleProvider, useLocale, useLocaleValue, useDict } from './provider';
 export { navDict, type NavDict } from './dictionaries/nav';
 export { commonDict, type CommonDict } from './dictionaries/common';
-export { sportsCatalogDict, type SportsCatalogDict } from './dictionaries/sports-catalog';
+export {
+  sportsCatalogDict,
+  type SportsCatalogDict,
+} from './dictionaries/sports-catalog';

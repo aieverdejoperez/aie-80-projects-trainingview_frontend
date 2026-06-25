@@ -133,7 +133,10 @@ export function CatalogProvider({
     [categories.rows],
   );
 
-  const [modal, setModal] = useState<CatalogModalState>({ entity: null, editing: null });
+  const [modal, setModal] = useState<CatalogModalState>({
+    entity: null,
+    editing: null,
+  });
   const [translationModal, setTranslationModal] = useState<CatalogTranslationModalState>({
     entity: null,
     row: null,

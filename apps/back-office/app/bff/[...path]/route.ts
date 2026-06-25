@@ -58,7 +58,10 @@ async function proxy(request: NextRequest, path: string[]): Promise<Response> {
   const origin = internalOrigin();
   if (!origin) {
     return NextResponse.json(
-      { error: 'bff_misconfigured', message: 'ADMIN_API_INTERNAL_ORIGIN no configurada' },
+      {
+        error: 'bff_misconfigured',
+        message: 'ADMIN_API_INTERNAL_ORIGIN no configurada',
+      },
       { status: 500 },
     );
   }

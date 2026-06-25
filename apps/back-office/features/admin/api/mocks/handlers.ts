@@ -1198,7 +1198,9 @@ export const adminAuthHandlers = [
       ...current,
       ...(body?.code !== undefined ? { code: body.code.trim().toUpperCase() } : {}),
       ...(body?.discountType !== undefined
-        ? { discountType: body.discountType === 1 ? ('Percent' as const) : ('Amount' as const) }
+        ? {
+            discountType: body.discountType === 1 ? ('Percent' as const) : ('Amount' as const),
+          }
         : {}),
       ...(body?.discountValue !== undefined ? { discountValue: body.discountValue } : {}),
       ...(body?.startsOn !== undefined ? { startsOn: body.startsOn } : {}),
@@ -1472,7 +1474,10 @@ export const adminAuthHandlers = [
       const file = formData.get('file');
       if (!(file instanceof File) || file.size === 0) {
         return HttpResponse.json(
-          { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+          {
+            errorCode: 'empty_file',
+            errorMessage: 'The uploaded file is empty.',
+          },
           { status: 400 },
         );
       }
@@ -1675,7 +1680,10 @@ export const adminAuthHandlers = [
     const file = formData.get('file');
     if (!(file instanceof File) || file.size === 0) {
       return HttpResponse.json(
-        { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+        {
+          errorCode: 'empty_file',
+          errorMessage: 'The uploaded file is empty.',
+        },
         { status: 400 },
       );
     }
@@ -1727,7 +1735,10 @@ export const adminAuthHandlers = [
       const file = formData.get('file');
       if (!(file instanceof File) || file.size === 0) {
         return HttpResponse.json(
-          { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+          {
+            errorCode: 'empty_file',
+            errorMessage: 'The uploaded file is empty.',
+          },
           { status: 400 },
         );
       }
@@ -1780,7 +1791,10 @@ export const adminAuthHandlers = [
       const file = formData.get('file');
       if (!(file instanceof File) || file.size === 0) {
         return HttpResponse.json(
-          { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+          {
+            errorCode: 'empty_file',
+            errorMessage: 'The uploaded file is empty.',
+          },
           { status: 400 },
         );
       }
@@ -1831,7 +1845,10 @@ export const adminAuthHandlers = [
     const file = formData.get('file');
     if (!(file instanceof File) || file.size === 0) {
       return HttpResponse.json(
-        { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+        {
+          errorCode: 'empty_file',
+          errorMessage: 'The uploaded file is empty.',
+        },
         { status: 400 },
       );
     }
@@ -1883,7 +1900,10 @@ export const adminAuthHandlers = [
       const file = formData.get('file');
       if (!(file instanceof File) || file.size === 0) {
         return HttpResponse.json(
-          { errorCode: 'empty_file', errorMessage: 'The uploaded file is empty.' },
+          {
+            errorCode: 'empty_file',
+            errorMessage: 'The uploaded file is empty.',
+          },
           { status: 400 },
         );
       }
@@ -1972,7 +1992,9 @@ export const adminAuthHandlers = [
   // MOCK_API=true. IDs deterministas (contador incremental, sin crypto) para
   // evitar mismatch SSR/hidratación. Devuelven la entidad creada/actualizada.
   http.post(`${API}/backoffice/sports-catalog/sports`, async ({ request }) => {
-    const body = (await request.json().catch(() => null)) as { name?: string } | null;
+    const body = (await request.json().catch(() => null)) as {
+      name?: string;
+    } | null;
     if (!body?.name?.trim()) {
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
     }
@@ -1981,7 +2003,9 @@ export const adminAuthHandlers = [
     return HttpResponse.json(sport, { status: 201 });
   }),
   http.put(`${API}/backoffice/sports-catalog/sports/:id`, async ({ params, request }) => {
-    const body = (await request.json().catch(() => null)) as { name?: string } | null;
+    const body = (await request.json().catch(() => null)) as {
+      name?: string;
+    } | null;
     const idx = MOCK_SPORTS.findIndex((s) => s.id === params.id);
     const current = MOCK_SPORTS[idx];
     if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
@@ -2195,7 +2219,9 @@ export const adminAuthHandlers = [
   ),
 
   http.post(`${API}/backoffice/sports-catalog/training-factor-categories`, async ({ request }) => {
-    const body = (await request.json().catch(() => null)) as { name?: string } | null;
+    const body = (await request.json().catch(() => null)) as {
+      name?: string;
+    } | null;
     if (!body?.name?.trim()) {
       return HttpResponse.json({ error: 'invalid' }, { status: 400 });
     }
@@ -2206,7 +2232,9 @@ export const adminAuthHandlers = [
   http.put(
     `${API}/backoffice/sports-catalog/training-factor-categories/:id`,
     async ({ params, request }) => {
-      const body = (await request.json().catch(() => null)) as { name?: string } | null;
+      const body = (await request.json().catch(() => null)) as {
+        name?: string;
+      } | null;
       const idx = MOCK_FACTOR_CATEGORIES.findIndex((c) => c.id === params.id);
       const current = MOCK_FACTOR_CATEGORIES[idx];
       if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });

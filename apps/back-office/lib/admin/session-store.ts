@@ -103,7 +103,10 @@ export const useAdminSessionStore = create<AdminSessionState>((set, get) => ({
     clearCookie(ADMIN_SESSION_COOKIE);
     // TV-758: tv_admin_sid es HttpOnly → solo el servidor puede expirarlo.
     // La llamada es fire-and-forget: si falla la red, la cookie caducará sola (8h).
-    fetch('/api/admin/session', { method: 'DELETE', credentials: 'include' }).catch(() => undefined);
+    fetch('/api/admin/session', {
+      method: 'DELETE',
+      credentials: 'include',
+    }).catch(() => undefined);
     set({ user: null, twoFactorVerified: false });
   },
 }));
