@@ -11,6 +11,8 @@ export * from './disputes.contract';
 export * from './events-tokens.contract';
 export * from './feature-flags.contract';
 export * from './impersonate.contract';
+export * from './intensity-metrics.contract';
+export * from './intensity-zones.contract';
 export * from './kb-tickets.contract';
 export * from './moderation.contract';
 export * from './product-config.contract';

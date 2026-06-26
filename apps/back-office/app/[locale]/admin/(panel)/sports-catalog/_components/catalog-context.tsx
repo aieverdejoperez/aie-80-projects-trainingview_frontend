@@ -75,6 +75,8 @@ interface CatalogContextValue {
   openCreate: (entity: CatalogEntity) => void;
   openEdit: (entity: CatalogEntity, row: CatalogRow) => void;
   openTranslations: (entity: CatalogEntity, row: CatalogRow) => void;
+  openIntensityMetrics: (discipline: Discipline) => void;
+  openIntensityZones: (discipline: Discipline) => void;
 }
 
 const CatalogContext = createContext<CatalogContextValue | null>(null);
@@ -87,6 +89,14 @@ interface CatalogModalState {
 interface CatalogTranslationModalState {
   entity: CatalogEntity | null;
   row: CatalogRow | null;
+}
+
+interface CatalogIntensityMetricsModalState {
+  discipline: Discipline | null;
+}
+
+interface CatalogIntensityZonesModalState {
+  discipline: Discipline | null;
 }
 
 /**
@@ -115,6 +125,12 @@ export function CatalogProvider({
     translationOpen: boolean;
     closeTranslation: () => void;
     onTranslationSaved: () => void;
+    intensityMetricsDiscipline: Discipline | null;
+    intensityMetricsOpen: boolean;
+    closeIntensityMetrics: () => void;
+    intensityZonesDiscipline: Discipline | null;
+    intensityZonesOpen: boolean;
+    closeIntensityZones: () => void;
   }) => ReactNode;
 }) {
   const sports = useCatalogList<Sport>(fetchSports);
@@ -141,6 +157,13 @@ export function CatalogProvider({
     entity: null,
     row: null,
   });
+  const [intensityMetricsModal, setIntensityMetricsModal] =
+    useState<CatalogIntensityMetricsModalState>({
+      discipline: null,
+    });
+  const [intensityZonesModal, setIntensityZonesModal] = useState<CatalogIntensityZonesModalState>({
+    discipline: null,
+  });
 
   const openCreate = useCallback((entity: CatalogEntity) => {
     setTranslationModal({ entity: null, row: null });
@@ -154,11 +177,29 @@ export function CatalogProvider({
     setModal({ entity: null, editing: null });
     setTranslationModal({ entity, row });
   }, []);
+  const openIntensityMetrics = useCallback((discipline: Discipline) => {
+    setModal({ entity: null, editing: null });
+    setTranslationModal({ entity: null, row: null });
+    setIntensityZonesModal({ discipline: null });
+    setIntensityMetricsModal({ discipline });
+  }, []);
+  const openIntensityZones = useCallback((discipline: Discipline) => {
+    setModal({ entity: null, editing: null });
+    setTranslationModal({ entity: null, row: null });
+    setIntensityMetricsModal({ discipline: null });
+    setIntensityZonesModal({ discipline });
+  }, []);
   const close = useCallback(() => {
     setModal((prev) => ({ entity: null, editing: prev.editing }));
   }, []);
   const closeTranslation = useCallback(() => {
     setTranslationModal({ entity: null, row: null });
+  }, []);
+  const closeIntensityMetrics = useCallback(() => {
+    setIntensityMetricsModal({ discipline: null });
+  }, []);
+  const closeIntensityZones = useCallback(() => {
+    setIntensityZonesModal({ discipline: null });
   }, []);
 
   // Tras crear/editar refrescamos la lista mutada + las que pueblan selects.
@@ -182,6 +223,8 @@ export function CatalogProvider({
       openCreate,
       openEdit,
       openTranslations,
+      openIntensityMetrics,
+      openIntensityZones,
     }),
     [
       sports,
@@ -194,6 +237,8 @@ export function CatalogProvider({
       openCreate,
       openEdit,
       openTranslations,
+      openIntensityMetrics,
+      openIntensityZones,
     ],
   );
 
@@ -216,6 +261,12 @@ export function CatalogProvider({
         translationOpen: translationModal.entity !== null,
         closeTranslation,
         onTranslationSaved: handleSaved,
+        intensityMetricsDiscipline: intensityMetricsModal.discipline,
+        intensityMetricsOpen: intensityMetricsModal.discipline !== null,
+        closeIntensityMetrics,
+        intensityZonesDiscipline: intensityZonesModal.discipline,
+        intensityZonesOpen: intensityZonesModal.discipline !== null,
+        closeIntensityZones,
       })}
     </CatalogContext.Provider>
   );

@@ -32,12 +32,48 @@ import {
   MOCK_EXERCISES,
   MOCK_FACTORS,
   MOCK_FACTOR_CATEGORIES,
+  MOCK_INTENSITY_METRICS,
+  MOCK_INTENSITY_ZONES,
   MOCK_SPORTS,
   MOCK_SUPPORTED_LOCALES,
 } from './sports-catalog-fixtures';
 import { MOCK_USERS_DATASET, getMockUserDetail } from './users-fixtures';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+
+const intensityZoneStore = new Map(
+  MOCK_INTENSITY_ZONES.map((view) => [view.disciplineId, structuredClone(view)] as const),
+);
+
+function buildIntensityZonesView(disciplineId: string) {
+  const current = intensityZoneStore.get(disciplineId);
+  if (!current) return null;
+  const metrics = MOCK_INTENSITY_METRICS.filter((metric) => metric.disciplineId === disciplineId)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((metric) => ({ id: metric.id, name: metric.name, measureType: metric.measureType }));
+  return { ...structuredClone(current), metrics };
+}
+
+function saveIntensityZones(
+  disciplineId: string,
+  zones: (typeof MOCK_INTENSITY_ZONES)[number]['zones'],
+) {
+  const current = intensityZoneStore.get(disciplineId);
+  if (!current) return;
+  intensityZoneStore.set(disciplineId, {
+    ...current,
+    zones: structuredClone(zones),
+  });
+}
+
+function formatZoneLabel(zoneNumber: unknown, subzoneCode: unknown): string {
+  const number = String(zoneNumber ?? '').trim();
+  const subzone = String(subzoneCode ?? '')
+    .trim()
+    .slice(0, 1)
+    .toUpperCase();
+  return number ? `Z${number}${subzone}` : 'Z?';
+}
 
 // ─── Lockout state (Map en memoria · clave: ip:email_lower) ──────────
 // Reset al recargar (HMR) — coherente con backend Redis TTL real.
@@ -1328,6 +1364,137 @@ export const adminAuthHandlers = [
   http.get(`${API}/backoffice/sports-catalog/sports`, () => HttpResponse.json(MOCK_SPORTS)),
   http.get(`${API}/backoffice/sports-catalog/disciplines`, () =>
     HttpResponse.json(MOCK_DISCIPLINES),
+  ),
+  http.get(
+    `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-metrics`,
+    ({ params }) => {
+      const metrics = MOCK_INTENSITY_METRICS.filter(
+        (metric) => metric.disciplineId === String(params.disciplineId),
+      ).sort((a, b) => a.name.localeCompare(b.name));
+      return HttpResponse.json(metrics);
+    },
+  ),
+  http.get(
+    `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-metrics/:id`,
+    ({ params }) => {
+      const metric = MOCK_INTENSITY_METRICS.find(
+        (item) =>
+          item.disciplineId === String(params.disciplineId) && item.id === String(params.id),
+      );
+      if (!metric) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+      return HttpResponse.json(metric);
+    },
+  ),
+  http.post(
+    `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-metrics`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as {
+        name?: string;
+        measureType?: string;
+      } | null;
+      const disciplineId = String(params.disciplineId);
+      const disciplineExists = MOCK_DISCIPLINES.some(
+        (discipline) => discipline.id === disciplineId,
+      );
+      if (!disciplineExists) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+      const name = body?.name?.trim();
+      const measureType = body?.measureType?.trim();
+      if (!name || !measureType) {
+        return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+      }
+      if (
+        MOCK_INTENSITY_METRICS.some(
+          (metric) =>
+            metric.disciplineId === disciplineId &&
+            metric.name.toLowerCase() === name.toLowerCase(),
+        )
+      ) {
+        return HttpResponse.json({ error: 'duplicate' }, { status: 409 });
+      }
+      const metric = {
+        id: crypto.randomUUID(),
+        disciplineId,
+        name,
+        measureType,
+      };
+      MOCK_INTENSITY_METRICS.push(metric);
+      return HttpResponse.json(metric, { status: 201 });
+    },
+  ),
+  http.put(
+    `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-metrics/:id`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as {
+        name?: string;
+        measureType?: string;
+      } | null;
+      const disciplineId = String(params.disciplineId);
+      const metricId = String(params.id);
+      const idx = MOCK_INTENSITY_METRICS.findIndex(
+        (metric) => metric.disciplineId === disciplineId && metric.id === metricId,
+      );
+      const current = MOCK_INTENSITY_METRICS[idx];
+      if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+      const name = body?.name?.trim();
+      const measureType = body?.measureType?.trim();
+      if (!name || !measureType) {
+        return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+      }
+      if (
+        MOCK_INTENSITY_METRICS.some(
+          (metric) =>
+            metric.disciplineId === disciplineId &&
+            metric.id !== metricId &&
+            metric.name.toLowerCase() === name.toLowerCase(),
+        )
+      ) {
+        return HttpResponse.json({ error: 'duplicate' }, { status: 409 });
+      }
+      const updated = { ...current, name, measureType };
+      MOCK_INTENSITY_METRICS[idx] = updated;
+      return HttpResponse.json(updated);
+    },
+  ),
+  http.get(
+    `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-zones`,
+    ({ params }) => {
+      const view = buildIntensityZonesView(String(params.disciplineId));
+      if (!view) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+      return HttpResponse.json(view);
+    },
+  ),
+  http.put(
+    `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-zones`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as {
+        zones?: Array<{
+          zoneNumber?: number;
+          subzoneCode?: string | null;
+          metricValues?: Array<{ metricId?: string; lowerValue?: number; upperValue?: number }>;
+        }>;
+      } | null;
+      const disciplineId = String(params.disciplineId);
+      const view = buildIntensityZonesView(disciplineId);
+      if (!view) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+      if (!body?.zones) return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+
+      const zones = body.zones.map((zone, index) => ({
+        id: crypto.randomUUID(),
+        sequenceOrder: index,
+        zoneNumber: Number(zone.zoneNumber),
+        subzoneCode: zone.subzoneCode?.trim()
+          ? zone.subzoneCode.trim().slice(0, 1).toUpperCase()
+          : null,
+        label: formatZoneLabel(zone.zoneNumber, zone.subzoneCode),
+        metricValues: (zone.metricValues ?? []).map((metricValue) => ({
+          metricId: String(metricValue.metricId),
+          lowerValue: Number(metricValue.lowerValue),
+          upperValue: Number(metricValue.upperValue),
+        })),
+      }));
+      saveIntensityZones(disciplineId, zones);
+      return HttpResponse.json(buildIntensityZonesView(disciplineId));
+    },
   ),
   http.get(`${API}/backoffice/sports-catalog/exercises`, () => HttpResponse.json(MOCK_EXERCISES)),
   http.get(`${API}/backoffice/sports-catalog/factors`, () => HttpResponse.json(MOCK_FACTORS)),

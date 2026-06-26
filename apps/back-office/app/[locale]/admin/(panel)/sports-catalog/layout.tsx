@@ -1,6 +1,8 @@
 'use client';
 
 import { SportsCatalogFormModal } from '@/components/admin/sports-catalog-form-modal';
+import { SportsCatalogIntensityMetricsModal } from '@/components/admin/sports-catalog-intensity-metrics-modal';
+import { SportsCatalogIntensityZonesModal } from '@/components/admin/sports-catalog-intensity-zones-modal';
 import { SportsCatalogTranslationsModal } from '@/components/admin/sports-catalog-translations-modal';
 import type { ReactNode } from 'react';
 import { CatalogProvider } from './_components/catalog-context';
@@ -41,6 +43,24 @@ export default function SportsCatalogLayout({ children }: { children: ReactNode 
                 if (!o) modal.closeTranslation();
               }}
               onSaved={modal.onTranslationSaved}
+            />
+          )}
+          {modal.intensityMetricsDiscipline && (
+            <SportsCatalogIntensityMetricsModal
+              discipline={modal.intensityMetricsDiscipline}
+              open={modal.intensityMetricsOpen}
+              onOpenChange={(o) => {
+                if (!o) modal.closeIntensityMetrics();
+              }}
+            />
+          )}
+          {modal.intensityZonesDiscipline && (
+            <SportsCatalogIntensityZonesModal
+              discipline={modal.intensityZonesDiscipline}
+              open={modal.intensityZonesOpen}
+              onOpenChange={(o) => {
+                if (!o) modal.closeIntensityZones();
+              }}
             />
           )}
         </>
