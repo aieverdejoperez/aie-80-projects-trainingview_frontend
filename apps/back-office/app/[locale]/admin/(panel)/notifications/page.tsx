@@ -64,6 +64,7 @@ type ActiveFieldKey =
   | `translation-body-${number}`;
 
 type TemplateEditorMode = 'text' | 'rich';
+type NotificationPageType = keyof typeof NOTIFICATION_PAGE_CONFIGS;
 
 export default function AdminNotificationsPage() {
   useRequirePermission('notifications.write');
@@ -86,7 +87,7 @@ export default function AdminNotificationsPage() {
   >({});
   const selectedNotificationTypeRef = useRef(selectedNotificationType);
   const pageConfig = useMemo(
-    () => NOTIFICATION_PAGE_CONFIGS[selectedNotificationType],
+    () => NOTIFICATION_PAGE_CONFIGS[selectedNotificationType as NotificationPageType],
     [selectedNotificationType],
   );
 
