@@ -15,6 +15,7 @@ import {
 } from '@/features/admin/api/contracts/sports-catalog.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { getAccessToken, refreshSession } from '@shared/auth';
 import { cn } from '@shared/utils/cn';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -63,6 +64,7 @@ type ActiveFieldKey =
   | `translation-body-${number}`;
 
 type TemplateEditorMode = 'text' | 'rich';
+type NotificationPageType = keyof typeof NOTIFICATION_PAGE_CONFIGS;
 
 export default function AdminNotificationsPage() {
   useRequirePermission('notifications.write');
@@ -73,9 +75,11 @@ export default function AdminNotificationsPage() {
   const [supportedLocales, setSupportedLocales] = useState<SupportedLocale[]>([]);
   const [draft, setDraft] = useState<TemplateDraft | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authReady, setAuthReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [templateTypesError, setTemplateTypesError] = useState<string | null>(null);
   const [activeField, setActiveField] = useState<ActiveFieldKey>('body');
   const [editorMode, setEditorMode] = useState<TemplateEditorMode>('text');
   const fieldRefs = useRef<
@@ -83,13 +87,33 @@ export default function AdminNotificationsPage() {
   >({});
   const selectedNotificationTypeRef = useRef(selectedNotificationType);
   const pageConfig = useMemo(
-    () => NOTIFICATION_PAGE_CONFIGS[selectedNotificationType],
+    () => NOTIFICATION_PAGE_CONFIGS[selectedNotificationType as NotificationPageType],
     [selectedNotificationType],
   );
 
   useEffect(() => {
     selectedNotificationTypeRef.current = selectedNotificationType;
   }, [selectedNotificationType]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function ensureAuthReady() {
+      if (!getAccessToken()) {
+        await refreshSession();
+      }
+
+      if (!cancelled) {
+        setAuthReady(true);
+      }
+    }
+
+    void ensureAuthReady();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function registerFieldRef(fieldKey: string) {
     return (element: HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null) => {
@@ -121,13 +145,34 @@ export default function AdminNotificationsPage() {
     [],
   );
 
+  function resolveNotificationTypeSelection(
+    currentType: NotificationTemplateNotificationType,
+    types: NotificationTemplateType[],
+  ): NotificationTemplateNotificationType {
+    return (
+      types.find((item) => item.notificationType === currentType)?.notificationType ??
+      types[0]?.notificationType ??
+      currentType
+    );
+  }
+
   const reload = useCallback(async () => {
     setErrorMessage(null);
+    setTemplateTypesError(null);
     setLoading(true);
     try {
-      const notificationType = selectedNotificationTypeRef.current;
-      const types = await fetchNotificationTemplateTypes();
-      setTemplateTypes(types);
+      let types: NotificationTemplateType[] = [];
+      try {
+        types = await fetchNotificationTemplateTypes();
+        setTemplateTypes(types);
+      } catch (error) {
+        setTemplateTypes([]);
+        setTemplateTypesError(
+          error instanceof Error
+            ? error.message
+            : 'No se pudo cargar el catálogo de tipos de notificación.',
+        );
+      }
       try {
         const locales = await fetchSupportedLocales();
         setSupportedLocales(locales);
@@ -138,6 +183,13 @@ export default function AdminNotificationsPage() {
             ? error.message
             : 'No se pudo cargar el catálogo de locales soportados.',
         );
+      }
+      const notificationType = resolveNotificationTypeSelection(
+        selectedNotificationTypeRef.current,
+        types,
+      );
+      if (notificationType !== selectedNotificationTypeRef.current) {
+        setSelectedNotificationType(notificationType);
       }
       try {
         const response = await fetchNotificationTemplate(notificationType);
@@ -153,7 +205,6 @@ export default function AdminNotificationsPage() {
         }
       }
     } catch (error) {
-      setTemplateTypes([]);
       setTemplate(null);
       setDraft(null);
       setErrorMessage(error instanceof Error ? error.message : 'No se pudo cargar la plantilla.');
@@ -163,8 +214,9 @@ export default function AdminNotificationsPage() {
   }, [applyEmptyTemplateResponse, applyTemplateResponse]);
 
   useEffect(() => {
+    if (!authReady) return;
     void reload();
-  }, [reload]);
+  }, [authReady, reload]);
 
   const supportedTemplateType = useMemo(
     () => templateTypes.find((item) => item.notificationType === selectedNotificationType) ?? null,
@@ -365,7 +417,7 @@ export default function AdminNotificationsPage() {
     }
   }
 
-  if (loading) {
+  if (!authReady || loading) {
     return (
       <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
         Cargando plantilla...
@@ -433,6 +485,11 @@ export default function AdminNotificationsPage() {
                 {errorMessage}
               </div>
             )}
+            {templateTypesError && (
+              <div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] px-3 py-2 text-[12px] text-[color:var(--color-text-strong)]">
+                {templateTypesError}
+              </div>
+            )}
           </div>
 
           <div className="grid gap-2 sm:grid-cols-3 lg:min-w-[340px]">
@@ -483,6 +540,11 @@ export default function AdminNotificationsPage() {
               disabled={templateTypes.length === 0}
               data-component-id="CMP-R025.C12-TypeSelect"
             >
+              {templateTypes.length === 0 && (
+                <option value={selectedNotificationType}>
+                  Sin tipos configurados desde backend
+                </option>
+              )}
               {templateTypes.map((templateType) => (
                 <option key={templateType.notificationType} value={templateType.notificationType}>
                   {templateType.label}
