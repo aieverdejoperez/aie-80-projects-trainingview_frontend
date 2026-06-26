@@ -1,8 +1,8 @@
-# Docker
+﻿# Docker
 
 Estas dos apps se empaquetan como imágenes separadas:
 
-- `apps/app` en el puerto `3100`
+- `apps/web` en el puerto `3100`
 - `apps/back-office` en el puerto `3200`
 
 ## Compose
@@ -27,7 +27,7 @@ Desde `frontend/`:
 
 ```bash
 docker build \
-  -f apps/app/Dockerfile \
+  -f apps/web/Dockerfile \
   --build-arg NEXT_PUBLIC_MOCK_API=false \
   --build-arg NEXT_PUBLIC_MOCK_AUTH_DEFAULT=false \
   --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.trainingview.es/api/v1 \
@@ -54,7 +54,7 @@ docker run --rm -p 3200:3200 trainingview-backoffice
 
 ## Notas
 
-- `apps/app` valida el entorno en arranque y no acepta `NEXT_PUBLIC_MOCK_API=true` en `production`.
+- `apps/web` valida el entorno en arranque y no acepta `NEXT_PUBLIC_MOCK_API=true` en `production`.
 - Las variables `NEXT_PUBLIC_*` se inyectan en el bundle del cliente en el build, por eso deben pasar como `--build-arg`.
 - Si quieres conectar contra backend real sin Docker para las APIs, usa `docker build`/`docker run` con `--build-arg` o exporta variables `DOCKER_*` antes de `docker compose up`.
 - Si levantáis el backend en Docker, no cambies nada: el compose ya apunta a `http://localhost:8080` y `http://localhost:8081` para el navegador del host.

@@ -1,4 +1,4 @@
-// Mock fixtures · SIKU config + Themes admin + i18n entries.
+﻿// Mock fixtures · SIKU config + Themes admin + i18n entries.
 
 import type {
   I18nResponse,
@@ -297,7 +297,7 @@ export const MOCK_THEMES_ADMIN: ThemeAdminEntry[] = [
 // ─── i18n ───────────────────────────────────────────────────────
 //
 // Las entries se generan aplanando los diccionarios i18n REALES del producto
-// (apps/app/lib/i18n/dictionaries/*), 6 módulos × 7 locales (incluye `ca`).
+// (apps/web/lib/i18n/dictionaries/*), 6 módulos × 7 locales (incluye `ca`).
 // Cero keys mock sueltas: lo que aquí se muestra refleja el catálogo real.
 // El aplanador vive en `./i18n-from-dictionaries.ts` (solo lectura sobre los dicts).
 

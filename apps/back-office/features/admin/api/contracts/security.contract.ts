@@ -2,7 +2,7 @@
 // Sub-tabs: Dashboard · Audit · Events · Breaches · DSR · Retention · Rate Limits · DPA · Data Processing · Config.
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No existen estos sub-recursos de seguridad/RGPD en BackofficeApi real

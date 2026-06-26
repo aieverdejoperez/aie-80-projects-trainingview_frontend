@@ -1,7 +1,7 @@
-// API contract: Coupons + KYC/KYB admin (R025.C14 + R025.C15 EJ-13).
+﻿// API contract: Coupons + KYC/KYB admin (R025.C14 + R025.C15 EJ-13).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   BE-REAL (coupons): el módulo BillingSales del BackofficeApi YA implementa estos

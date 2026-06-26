@@ -1,8 +1,8 @@
-// API contract: Impersonate read-only 30min (ADR admin-003).
+﻿// API contract: Impersonate read-only 30min (ADR admin-003).
 // Token JWT con scope 'view_only' · backend bloquea cualquier mutation con este token.
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No existe endpoint de impersonate en BackofficeApi real. →

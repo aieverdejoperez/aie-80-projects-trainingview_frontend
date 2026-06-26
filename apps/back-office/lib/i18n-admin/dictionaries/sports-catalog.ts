@@ -33,6 +33,8 @@ export interface SportsCatalogDict {
   actions: {
     edit: string;
     translations: string;
+    metrics: string;
+    zones: string;
   };
   states: {
     loading: string;
@@ -87,6 +89,73 @@ export interface SportsCatalogDict {
       generic: string;
     };
   };
+  intensityMetrics: {
+    title: string;
+    listTitle: string;
+    listSubtitle: string;
+    newMetric: string;
+    retry: string;
+    emptyTitle: string;
+    emptyBody: string;
+    columns: {
+      name: string;
+      measureType: string;
+      actions: string;
+    };
+    form: {
+      createTitle: string;
+      editTitle: string;
+      createSubtitle: string;
+      editSubtitle: string;
+      name: string;
+      measureType: string;
+      namePlaceholder: string;
+      measureTypePlaceholder: string;
+      reset: string;
+      cancel: string;
+      submitCreate: string;
+      submitEdit: string;
+      saving: string;
+    };
+    errors: {
+      load: string;
+      save: string;
+      field: string;
+    };
+  };
+  intensityZones: {
+    title: string;
+    listTitle: string;
+    listSubtitle: string;
+    addZone: string;
+    addSubzone: string;
+    retry: string;
+    emptyTitle: string;
+    emptyBody: string;
+    noMetricsTitle: string;
+    noMetricsBody: string;
+    columns: {
+      label: string;
+      zoneNumber: string;
+      subzoneCode: string;
+      lowerValue: string;
+      upperValue: string;
+      actions: string;
+    };
+    form: {
+      cancel: string;
+      save: string;
+      saving: string;
+      removeRow: string;
+    };
+    errors: {
+      load: string;
+      save: string;
+      field: string;
+      range: string;
+      continuity: string;
+    };
+  };
 }
 
 export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
@@ -117,6 +186,8 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
     actions: {
       edit: 'Editar',
       translations: 'Traducciones',
+      metrics: 'Métricas',
+      zones: 'Zonas',
     },
     states: {
       loading: 'Cargando…',
@@ -170,6 +241,76 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
         incompatibleFactors:
           'Hay factores que no aplican al deporte seleccionado. Ajusta la selección.',
         generic: 'No se pudo guardar el ejercicio. Inténtalo de nuevo.',
+      },
+    },
+    intensityMetrics: {
+      title: 'Configuración de métricas de intensidad',
+      listTitle: 'Métricas configuradas',
+      listSubtitle: 'Cada métrica se define con un nombre y un tipo de medida libre.',
+      newMetric: 'Nueva métrica',
+      retry: 'Reintentar',
+      emptyTitle: 'No hay métricas configuradas',
+      emptyBody:
+        'Crea la primera métrica para esta disciplina. El tipo de medida admite texto libre, incluso unidades no estándar.',
+      columns: {
+        name: 'Nombre',
+        measureType: 'Tipo de medida',
+        actions: 'Acciones',
+      },
+      form: {
+        createTitle: 'Nueva métrica',
+        editTitle: 'Editar métrica',
+        createSubtitle: 'Define una métrica para usarla después en la tabla de zonas.',
+        editSubtitle: 'Modifica el nombre o el tipo de medida de la métrica seleccionada.',
+        name: 'Nombre',
+        measureType: 'Tipo de medida',
+        namePlaceholder: 'Ej. Potencia umbral',
+        measureTypePlaceholder: 'Ej. W, bpm, min/100m',
+        reset: 'Limpiar formulario',
+        cancel: 'Cerrar',
+        submitCreate: 'Crear métrica',
+        submitEdit: 'Guardar cambios',
+        saving: 'Guardando...',
+      },
+      errors: {
+        load: 'No se pudieron cargar las métricas de intensidad.',
+        save: 'No se pudo guardar la métrica. Inténtalo de nuevo.',
+        field: 'Revisa los campos de la métrica.',
+      },
+    },
+    intensityZones: {
+      title: 'Configuración de zonas de intensidad',
+      listTitle: 'Tabla de zonas',
+      listSubtitle: 'Edita la secuencia de zonas y los valores de cada métrica configurada.',
+      addZone: 'Añadir zona',
+      addSubzone: 'Añadir subzona',
+      retry: 'Reintentar',
+      emptyTitle: 'No hay tabla de zonas',
+      emptyBody:
+        'Aún no existe una configuración guardada para esta disciplina. Añade subzonas para construir la tabla completa.',
+      noMetricsTitle: 'No hay métricas configuradas',
+      noMetricsBody:
+        'Configura primero las métricas de intensidad de la disciplina para poder definir zonas.',
+      columns: {
+        label: 'Etiqueta',
+        zoneNumber: 'Zona',
+        subzoneCode: 'Subzona',
+        lowerValue: 'Desde',
+        upperValue: 'Hasta',
+        actions: 'Acciones',
+      },
+      form: {
+        cancel: 'Cerrar',
+        save: 'Guardar zonas',
+        saving: 'Guardando...',
+        removeRow: 'Eliminar fila',
+      },
+      errors: {
+        load: 'No se pudieron cargar las zonas de intensidad.',
+        save: 'No se pudieron guardar las zonas. Inténtalo de nuevo.',
+        field: 'Revisa los valores introducidos en la tabla.',
+        range: 'El rango de la métrica no es válido en',
+        continuity: 'La secuencia de la métrica no es continua entre',
       },
     },
   },

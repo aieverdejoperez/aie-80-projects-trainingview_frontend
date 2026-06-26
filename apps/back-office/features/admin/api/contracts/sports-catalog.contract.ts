@@ -308,7 +308,9 @@ export async function updateSupportedLocale(
 
 export async function disableSupportedLocale(code: string): Promise<SupportedLocale> {
   const response = await apiClient
-    .put(`${GROUP}/locales/${encodeURIComponent(code)}/disable`, { throwHttpErrors: false })
+    .put(`${GROUP}/locales/${encodeURIComponent(code)}/disable`, {
+      throwHttpErrors: false,
+    })
     .json();
   return SupportedLocaleSchema.parse(response);
 }

@@ -1,7 +1,7 @@
-// API contract: Feature flags admin (R025.C07 EJ-10).
+﻿// API contract: Feature flags admin (R025.C07 EJ-10).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No existe endpoint de feature flags en BackofficeApi real. →

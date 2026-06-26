@@ -1,9 +1,9 @@
-// API contract: Admin audit log EMITTER (R025 §5.2 + §6.2)
+﻿// API contract: Admin audit log EMITTER (R025 §5.2 + §6.2)
 // Doctrine: TODA mutation admin emite audit. Server-side replica obligatoriamente
 // (cliente solo trace UX). Detalle: ADR admin-003 + SECURITY_PROTOCOL.md.
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No hay endpoint POST de emisión en BackofficeApi real (la auditoría

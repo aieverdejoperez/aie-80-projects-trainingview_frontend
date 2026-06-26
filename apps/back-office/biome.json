@@ -42,7 +42,10 @@
         "noNonNullAssertion": "off"
       },
       "suspicious": {
-        "noConsole": { "level": "warn", "options": { "allow": ["warn", "error"] } },
+        "noConsole": {
+          "level": "warn",
+          "options": { "allow": ["warn", "error"] }
+        },
         "noExplicitAny": "error",
         "noArrayIndexKey": "warn"
       },

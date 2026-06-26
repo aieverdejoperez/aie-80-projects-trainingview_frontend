@@ -1,4 +1,4 @@
-import { ADMIN_MOCK_COOKIE, ADMIN_SESSION_COOKIE } from '@/lib/admin/cookie';
+import { ADMIN_MOCK_COOKIE, ADMIN_SESSION_COOKIE, ADMIN_SID_COOKIE } from '@/lib/admin/cookie';
 import {
   ADMIN_PANEL_PREFIX,
   ADMIN_PREFIX,
@@ -104,9 +104,19 @@ export function middleware(request: NextRequest) {
   const locale = seg1raw;
   const rest = pathname.slice(locale.length + 1) || '/';
   const isPublic = isPublicPath(rest);
+  // TV-758: gate real = tv_admin_sid (HttpOnly, solo puede emitirlo el servidor).
+  // tv_admin_session sigue existiendo para hidratación de display en cliente,
+  // pero YA NO controla el acceso — un atacante podía forjarlo desde JS.
+  // En mock (dev) se acepta tv_admin_mock; en prod SOLO tv_admin_sid vale.
   const cookie =
-    request.cookies.get(ADMIN_SESSION_COOKIE)?.value ??
-    request.cookies.get(ADMIN_MOCK_COOKIE)?.value;
+    request.cookies.get(ADMIN_SID_COOKIE)?.value ??
+    request.cookies.get(ADMIN_MOCK_COOKIE)?.value ??
+    // Fallback temporal: en dev sin ADMIN_API_INTERNAL_ORIGIN configurada, el
+    // route /api/admin/session puede no estar disponible aún → acepta el cookie
+    // legacy solo si NODE_ENV !== production.
+    (process.env.NODE_ENV !== 'production'
+      ? request.cookies.get(ADMIN_SESSION_COOKIE)?.value
+      : undefined);
 
   // 6. Raíz del locale (`/<locale>`) → dashboard si hay sesión, login si no.
   if (rest === '/') {

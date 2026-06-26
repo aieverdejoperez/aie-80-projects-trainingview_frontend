@@ -1,0 +1,35 @@
+{
+  "revenueByMonth": [
+    { "month": "2026-01", "amountCents": 198000 },
+    { "month": "2026-02", "amountCents": 214500 },
+    { "month": "2026-03", "amountCents": 233000 },
+    { "month": "2026-04", "amountCents": 251500 },
+    { "month": "2026-05", "amountCents": 269000 },
+    { "month": "2026-06", "amountCents": 284500 }
+  ],
+  "clientGrowth": [
+    { "month": "2026-01", "totalClients": 11 },
+    { "month": "2026-02", "totalClients": 13 },
+    { "month": "2026-03", "totalClients": 15 },
+    { "month": "2026-04", "totalClients": 16 },
+    { "month": "2026-05", "totalClients": 17 },
+    { "month": "2026-06", "totalClients": 18 }
+  ],
+  "topServices": [
+    {
+      "serviceId": "svc_001",
+      "name": "Plan Maratón 12 semanas",
+      "revenueCents": 124500
+    },
+    {
+      "serviceId": "svc_003",
+      "name": "Plan Trail trimestral",
+      "revenueCents": 79600
+    },
+    {
+      "serviceId": "svc_002",
+      "name": "Coaching mensual",
+      "revenueCents": 63200
+    }
+  ]
+}

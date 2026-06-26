@@ -44,7 +44,11 @@ export default function AdminUsersPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchAdminUserList({ cursor, limit: 50, sort: 'created_desc' });
+      const data = await fetchAdminUserList({
+        cursor,
+        limit: 50,
+        sort: 'created_desc',
+      });
       setResponse(data);
     } catch (err) {
       logError('admin-users', err);
@@ -98,7 +102,10 @@ export default function AdminUsersPage() {
 
   async function handleBulkSuspend() {
     if (selectedIds.size === 0) return;
-    await adminUserBulk({ user_ids: Array.from(selectedIds), action: 'suspend' });
+    await adminUserBulk({
+      user_ids: Array.from(selectedIds),
+      action: 'suspend',
+    });
     await emitAudit({
       action: 'admin.users.bulk_suspend',
       entity: { type: 'user_bulk', id: `${selectedIds.size}_users` },

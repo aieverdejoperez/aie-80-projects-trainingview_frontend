@@ -1,4 +1,4 @@
-{
+﻿{
   "version": 1,
   "_note": "Archivo IMPERATIVO. Las `directives` son reglas vinculantes para cualquier asistente IA o ingeniero que toque este frontend: se leen y se cumplen ANTES de implementar. No son sugerencias.",
   "directives": [
@@ -10,7 +10,7 @@
     },
     {
       "id": "connect-real-backend-when-available",
-      "rule": "Si en el backend EXISTE un endpoint o capacidad que el frontend puede consumir, CONÉCTALO al backend real (contrato Zod ↔ endpoint real), no lo dejes en mock. Verifica primero la superficie real en `backend/src/Apps/AppApi` y `backend/src/Apps/BackofficeApi` antes de asumir que hay que mockear.",
+      "rule": "Si en el backend EXISTE un endpoint o capacidad que el frontend puede consumir, CONÉCTALO al backend real (contrato Zod ↔ endpoint real), no lo dejes en mock. Verifica primero la superficie real en `backend/src/apps/webApi` y `backend/src/Apps/BackofficeApi` antes de asumir que hay que mockear.",
       "why": "El mock es solo para lo que el backend aún no expone. Dejar en mock algo que el backend ya sirve duplica trabajo, desincroniza contratos y oculta integraciones reales disponibles.",
       "enforce": "Para cada endpoint: ¿existe real en el backend? → conectar (contrato apunta al real). ¿No existe todavía? → crear o mantener mock MSW en frontend y abrir el slice backend real. No pedir stubs transport-only al backend."
     },
@@ -25,7 +25,7 @@
     "laurent-merge-review": {
       "source": "local",
       "sourceType": "local",
-      "skillPath": "apps/app/docs/skills/laurent-merge-review/SKILL.md",
+      "skillPath": "apps/web/docs/skills/laurent-merge-review/SKILL.md",
       "enforced": true,
       "trigger": "Antes de mergear origin/laurent (o design/*, view/*, PR de Laurent-VP) a beta/main. OBLIGATORIO."
     }

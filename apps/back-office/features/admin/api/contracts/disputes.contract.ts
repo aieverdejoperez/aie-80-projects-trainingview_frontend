@@ -1,8 +1,8 @@
-// API contract: Admin disputes (R025.C04 EJ-08).
+﻿// API contract: Admin disputes (R025.C04 EJ-08).
 // Detalle: R025_BACKOFFICE_SPEC.md §4.4 + PRD §12.9.6 (mediación service_agreement).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No existe endpoint de disputas en BackofficeApi real. → strict-match

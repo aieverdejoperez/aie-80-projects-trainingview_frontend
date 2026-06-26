@@ -1,6 +1,6 @@
-// i18n (back-office) — registro de locales. SSoT de idiomas soportados por el
+﻿// i18n (back-office) — registro de locales. SSoT de idiomas soportados por el
 // BACK-OFFICE de TrainingView. Sistema PROPIO, independiente del de la app
-// principal (apps/app/lib/i18n): cookie distinta (`tv_admin_locale`) y, por
+// principal (apps/web/lib/i18n): cookie distinta (`tv_admin_locale`) y, por
 // ahora, solo español. La estructura espeja la del app para que añadir idiomas
 // sea trivial (basta con extender `SUPPORTED_LOCALES` + rellenar `LOCALE_LABELS`
 // y la clave nueva en cada diccionario).

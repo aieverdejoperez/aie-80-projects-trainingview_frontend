@@ -2,6 +2,18 @@
 
 const isProduction = process.env.NODE_ENV === 'production';
 
+// Derivar el origen del API real para incluirlo en connect-src de la CSP.
+// En staging/beta: https://beta-backoffice-api.trainingview.es/api/v1 → https://beta-backoffice-api.trainingview.es
+// En local: vacío (localhost ya incluido abajo).
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+const apiOrigin = (() => {
+  try {
+    return apiBaseUrl ? new URL(apiBaseUrl).origin : '';
+  } catch {
+    return '';
+  }
+})();
+
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -27,7 +39,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' http://localhost:5174 http://localhost:5274 https://*.supabase.co https://api.stripe.com",
+      `connect-src 'self' http://localhost:5174 http://localhost:5274${apiOrigin ? ` ${apiOrigin}` : ''} https://*.supabase.co https://api.stripe.com`,
       "frame-src 'self' https://js.stripe.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
@@ -57,7 +69,12 @@ const nextConfig = {
       // Assets con hash de contenido → cachear para siempre (seguro: cambia el nombre al cambiar).
       {
         source: '/_next/static/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
       },
       // HTML del back-office (admin, por-usuario, sensible) → NUNCA cachear en CDN/navegador.
       // Señal explícita para que Cloudflare no sirva HTML viejo apuntando a chunks borrados.

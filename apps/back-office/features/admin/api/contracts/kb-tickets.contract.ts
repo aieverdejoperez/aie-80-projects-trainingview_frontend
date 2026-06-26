@@ -1,7 +1,7 @@
-// API contract: Knowledge Base + Tickets admin (R025.C16 + R025.C17 EJ-14).
+﻿// API contract: Knowledge Base + Tickets admin (R025.C16 + R025.C17 EJ-14).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No existen endpoints de KB/tickets en BackofficeApi real. →

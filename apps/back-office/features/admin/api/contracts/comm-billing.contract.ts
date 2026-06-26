@@ -1,7 +1,7 @@
-// API contract: Notifications + Billing admin (R025.C12 + R025.C13 EJ-12).
+﻿// API contract: Notifications + Billing admin (R025.C12 + R025.C13 EJ-12).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No existen endpoints notifications/billing agregados en BackofficeApi

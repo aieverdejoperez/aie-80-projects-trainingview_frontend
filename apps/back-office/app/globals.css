@@ -1,8 +1,9 @@
+@import "tailwindcss";
+@import "../../web/app/theme.css";
+@import "./branding-v2-tokens.css";
+
 /* cache-bust: 2026-06-09 */
 /* Back-office — design system canónico de la app principal (SSoT de tokens base).
- * Importa el mismo theme.css que apps/app (tokens lima, tipografía, radii, sombras).
+ * Importa el mismo theme.css que apps/web (tokens lima, tipografía, radii, sombras).
  * branding-v2-tokens.css = capa de tokens propia del back-office (--brand-v2-*, usada
  * por sus componentes admin); sus fuentes + colores apuntan a los canónicos. */
-@import "tailwindcss";
-@import "../../app/app/theme.css";
-@import "./branding-v2-tokens.css";

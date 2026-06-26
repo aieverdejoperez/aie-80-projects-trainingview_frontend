@@ -1,7 +1,7 @@
-// API contract: Events + Tokens + Marketplace admin (R025.C18 + R025.C19 EJ-15).
+﻿// API contract: Events + Tokens + Marketplace admin (R025.C18 + R025.C19 EJ-15).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No existen endpoints de events/tokens/marketplace en BackofficeApi

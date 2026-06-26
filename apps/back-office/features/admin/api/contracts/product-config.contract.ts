@@ -1,7 +1,7 @@
-// API contract: SIKU AI config + Themes admin + i18n editor (R025.C09 + C10 + C11 EJ-11).
+﻿// API contract: SIKU AI config + Themes admin + i18n editor (R025.C09 + C10 + C11 EJ-11).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
-// apps/app/features/account/api/contracts/profile.contract.ts).
+// apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
 //   FE-FIRST · No existen endpoints siku/config, themes, i18n en BackofficeApi real

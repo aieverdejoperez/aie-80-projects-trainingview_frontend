@@ -59,7 +59,6 @@ export default function Admin2FAPage() {
   // DEV/MOCK (temporal): el código TOTP es fijo (123456). Se auto-rellena y auto-verifica
   // para poder continuar sin teclear. TODO: quitar cuando el 2FA real esté cableado.
   const autoSubmitted = useRef(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: auto-submit una sola vez (ref guard)
   useEffect(() => {
     if (!isMockApi || !challenge || autoSubmitted.current || state.kind !== 'idle') return;
     autoSubmitted.current = true;

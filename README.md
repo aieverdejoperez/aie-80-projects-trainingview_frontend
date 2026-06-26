@@ -10,8 +10,8 @@ Monorepo con **toda la interfaz de usuario** del producto TrainingView. Stack: *
 
 | App | Carpeta | Qué es | Doc |
 |---|---|---|---|
-| **Producto** | [`apps/app/`](./apps/app) | Web del usuario: landing pública, auth, app de atletas/coaches, admin de clubs, onboarding. Dev en `:3100`. | [`apps/app/README.md`](./apps/app/README.md) |
-| **Back-office** | [`apps/back-office/`](./apps/back-office) | Panel admin interno de TrainingView (app Next.js independiente). Consume `apps/app` solo vía `@shared/*`. | [`apps/back-office/`](./apps/back-office) |
+| **Producto** | [`apps/web/`](./apps/web) | Web del usuario: landing pública, auth, app de atletas/coaches, admin de clubs, onboarding. Dev en `:3100`. | [`apps/web/README.md`](./apps/web/README.md) |
+| **Back-office** | [`apps/back-office/`](./apps/back-office) | Panel admin interno de TrainingView (app Next.js independiente). Consume `apps/web` solo vía `@shared/*`. | [`apps/back-office/`](./apps/back-office) |
 
 > Workspaces npm (`apps/*`). El back-office es una app separada con su propio dominio; la frontera entre ambas la vigila `npm run audit:cross-app`.
 
@@ -21,12 +21,12 @@ Monorepo con **toda la interfaz de usuario** del producto TrainingView. Stack: *
 
 ```bash
 npm install              # instala ambas apps (workspaces)
-npm run dev              # producto (apps/app) → http://localhost:3100
+npm run dev              # producto (apps/web) → http://localhost:3100
 npm run dev:back-office  # back-office (admin)
 npm run dev:all          # ambas a la vez
 ```
 
-Por defecto el frontend corre con **mocks** (`NEXT_PUBLIC_MOCK_API=true`, MSW intercepta la red) — funciona sin backend. Para apuntar al backend real: `NEXT_PUBLIC_MOCK_API=false` + `NEXT_PUBLIC_API_BASE_URL` en `apps/app/.env.local`. Detalles en [`apps/app/README.md`](./apps/app/README.md).
+Por defecto el frontend corre con **mocks** (`NEXT_PUBLIC_MOCK_API=true`, MSW intercepta la red) — funciona sin backend. Para apuntar al backend real: `NEXT_PUBLIC_MOCK_API=false` + `NEXT_PUBLIC_API_BASE_URL` en `apps/web/.env.local`. Detalles en [`apps/web/README.md`](./apps/web/README.md).
 
 ---
 
@@ -52,9 +52,9 @@ Por defecto el frontend corre con **mocks** (`NEXT_PUBLIC_MOCK_API=true`, MSW in
 - **boundaries** — cero imports cross-feature, vistas sin tocar `api/`, split-on-export (B10).
 - **route-slice** — cada ruta del registro (`lib/routes`) tiene su `view`+`container`+`view-props`; marcador `// figma-frame:` = ruta.
 - **view-authoring** — cero copy/rutas hardcodeadas en vistas (todo por `useDict` + `ROUTES.*`).
-- **rol de diseño** — el re-export de Figma edita **solo** `*-view.tsx` (check `view-scope-guard` + `apps/app/CLAUDE.laurent.md`).
+- **rol de diseño** — el re-export de Figma edita **solo** `*-view.tsx` (check `view-scope-guard` + `apps/web/CLAUDE.laurent.md`).
 
-Doctrina de ingeniería completa en [`apps/app/CLAUDE.md`](./apps/app/CLAUDE.md).
+Doctrina de ingeniería completa en [`apps/web/CLAUDE.md`](./apps/web/CLAUDE.md).
 
 ---
 

@@ -1,4 +1,4 @@
-// apps/back-office/lib/admin/routes.ts
+﻿// apps/back-office/lib/admin/routes.ts
 // ============================================================================
 // API pública de las rutas del backoffice (routing-002, aplicado al admin).
 // ----------------------------------------------------------------------------
@@ -11,7 +11,7 @@
 //
 // Por qué config-driven (en vez de hand-authored, como estaba antes):
 //   - El árbol de rutas vive en un único sitio declarativo y serializable
-//     (`routes-config.ts`), espejo del shape de `apps/app/lib/routes/config.ts`.
+//     (`routes-config.ts`), espejo del shape de `apps/web/lib/routes/config.ts`.
 //     No se mantiene la lista de paths duplicada en dos sitios.
 //   - Los builders se derivan tipados del config: añadir/quitar una ruta en el
 //     config se propaga aquí sin tocar este archivo.
@@ -59,7 +59,9 @@ type RouteBuilder = () => string;
  * `children` en el config) sus hijos colgando como builders, recursivamente.
  * Espejo del shape del config: una página sin `children` es un builder pelado.
  */
-type RouteNode<P> = P extends { children: infer C extends Readonly<Record<string, unknown>> }
+type RouteNode<P> = P extends {
+  children: infer C extends Readonly<Record<string, unknown>>;
+}
   ? RouteBuilder & { [K in keyof C]: RouteNode<C[K]> }
   : RouteBuilder;
 
@@ -78,7 +80,10 @@ const joinPath = (...segments: string[]): string =>
  * espejo de la forma del config.
  */
 function buildNode(
-  node: { path: string; children?: Readonly<Record<string, { path: string; children?: unknown }>> },
+  node: {
+    path: string;
+    children?: Readonly<Record<string, { path: string; children?: unknown }>>;
+  },
   parentSegments: readonly string[],
 ): RouteBuilder {
   const segments = [...parentSegments, node.path];
@@ -87,7 +92,10 @@ function buildNode(
   const children: Record<string, RouteBuilder> = {};
   for (const [key, child] of Object.entries(node.children)) {
     children[key] = buildNode(
-      child as { path: string; children?: Readonly<Record<string, { path: string }>> },
+      child as {
+        path: string;
+        children?: Readonly<Record<string, { path: string }>>;
+      },
       segments,
     );
   }
@@ -150,7 +158,11 @@ function derivePublicPaths(withLocale: boolean): string[] {
     ? (...segments: string[]) => joinPath(...segments)
     : (...segments: string[]) => `/${segments.filter(Boolean).join('/')}`;
   const visit = (
-    node: { path: string; public?: boolean; children?: Readonly<Record<string, unknown>> },
+    node: {
+      path: string;
+      public?: boolean;
+      children?: Readonly<Record<string, unknown>>;
+    },
     parentSegments: readonly string[],
   ) => {
     const segments = [...parentSegments, node.path];
@@ -158,7 +170,11 @@ function derivePublicPaths(withLocale: boolean): string[] {
     if (node.children) {
       for (const child of Object.values(node.children)) {
         visit(
-          child as { path: string; public?: boolean; children?: Readonly<Record<string, unknown>> },
+          child as {
+            path: string;
+            public?: boolean;
+            children?: Readonly<Record<string, unknown>>;
+          },
           segments,
         );
       }

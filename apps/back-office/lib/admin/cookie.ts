@@ -5,7 +5,10 @@
 import type { AdminUser } from './types';
 
 export const ADMIN_MOCK_COOKIE = 'tv_admin_mock';
+// TV-758: tv_admin_session ha sido degradado a display-only (legible por JS).
+// Ya NO es el gate del middleware. El gate real es tv_admin_sid (HttpOnly, server-set).
 export const ADMIN_SESSION_COOKIE = 'tv_admin_session';
+export const ADMIN_SID_COOKIE = 'tv_admin_sid';
 
 export interface AdminMockCookiePayload {
   user: AdminUser;
