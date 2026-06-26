@@ -1,10 +1,7 @@
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
-export const NotificationTemplateNotificationTypeSchema = z.enum([
-  'emailValidation',
-  'passwordRecovery',
-]);
+export const NotificationTemplateNotificationTypeSchema = z.string().min(1);
 export type NotificationTemplateNotificationType = z.infer<
   typeof NotificationTemplateNotificationTypeSchema
 >;
@@ -200,12 +197,5 @@ export async function saveNotificationTemplate(
 function formatNotificationTemplateType(
   notificationType?: NotificationTemplateNotificationType,
 ): string {
-  switch (notificationType) {
-    case 'emailValidation':
-      return 'email validation';
-    case 'passwordRecovery':
-      return 'password recovery';
-    default:
-      return 'la plantilla de notificación';
-  }
+  return notificationType?.trim() || 'la plantilla de notificación';
 }

@@ -1,5 +1,4 @@
 'use client';
-
 import {
   type NotificationTemplate,
   type NotificationTemplateNotificationType,
@@ -15,55 +14,32 @@ import {
 } from '@/features/admin/api/contracts/sports-catalog.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { getAccessToken, refreshSession } from '@shared/auth';
 import { cn } from '@shared/utils/cn';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
 // PAGE-R025.C12-notifications — Editor dedicado a plantillas de notificación.
-
-const NOTIFICATION_PAGE_CONFIGS = {
-  emailValidation: {
-    notificationType: 'emailValidation',
-    slug: 'email-validation',
-    title: 'Plantilla de verificacion de email',
-    summary:
-      'Gestiona el contenido del correo de verificación que reciben los usuarios al validar su cuenta.',
-    labelFallback: 'Email validation',
-    placeholderExample: '{{verificationCode}}',
-  },
-  passwordRecovery: {
-    notificationType: 'passwordRecovery',
-    slug: 'password-recovery',
-    title: 'Plantilla de recuperacion de password',
-    summary:
-      'Gestiona el contenido del correo de recuperación de password que reciben los usuarios al restablecer su acceso.',
-    labelFallback: 'Password recovery',
-    placeholderExample: '{{temporaryPassword}}',
-  },
-} as const;
-
+const DEFAULT_NOTIFICATION_PAGE_TITLE = 'Plantilla de notificación';
+const DEFAULT_NOTIFICATION_PAGE_SUMMARY =
+  'Gestiona el contenido de las plantillas de notificación configuradas en backend.';
+const DEFAULT_NOTIFICATION_PAGE_PLACEHOLDER = '{{placeholder}}';
 const SUBJECT_MAX_LENGTH = 200;
 const BODY_MAX_LENGTH = 4000;
-
 type TemplateDraftTranslation = {
   locale: string;
   subject: string;
   body: string;
 };
-
 type TemplateDraft = {
   subject: string;
   body: string;
   translations: TemplateDraftTranslation[];
 };
-
 type ActiveFieldKey =
   | 'subject'
   | 'body'
   | `translation-subject-${number}`
   | `translation-body-${number}`;
-
 type TemplateEditorMode = 'text' | 'rich';
-
 export default function AdminNotificationsPage() {
   useRequirePermission('notifications.write');
   const [templateTypes, setTemplateTypes] = useState<NotificationTemplateType[]>([]);
@@ -73,6 +49,7 @@ export default function AdminNotificationsPage() {
   const [supportedLocales, setSupportedLocales] = useState<SupportedLocale[]>([]);
   const [draft, setDraft] = useState<TemplateDraft | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authReady, setAuthReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -83,21 +60,33 @@ export default function AdminNotificationsPage() {
     Record<string, HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null>
   >({});
   const selectedNotificationTypeRef = useRef(selectedNotificationType);
-  const pageConfig = useMemo(
-    () => NOTIFICATION_PAGE_CONFIGS[selectedNotificationType],
-    [selectedNotificationType],
-  );
-
   useEffect(() => {
     selectedNotificationTypeRef.current = selectedNotificationType;
   }, [selectedNotificationType]);
+  useEffect(() => {
+    let cancelled = false;
 
+    async function ensureAuthReady() {
+      if (!getAccessToken()) {
+        await refreshSession();
+      }
+
+      if (!cancelled) {
+        setAuthReady(true);
+      }
+    }
+
+    void ensureAuthReady();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   function registerFieldRef(fieldKey: string) {
     return (element: HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null) => {
       fieldRefs.current[fieldKey] = element;
     };
   }
-
   const applyTemplateResponse = useCallback(
     (
       notificationType: NotificationTemplateNotificationType,
@@ -111,7 +100,6 @@ export default function AdminNotificationsPage() {
     },
     [],
   );
-
   const applyEmptyTemplateResponse = useCallback(
     (notificationType: NotificationTemplateNotificationType, message: string) => {
       setSelectedNotificationType(notificationType);
@@ -121,7 +109,6 @@ export default function AdminNotificationsPage() {
     },
     [],
   );
-
   function resolveNotificationTypeSelection(
     currentType: NotificationTemplateNotificationType,
     types: NotificationTemplateType[],
@@ -132,7 +119,6 @@ export default function AdminNotificationsPage() {
       currentType
     );
   }
-
   const reload = useCallback(async () => {
     setErrorMessage(null);
     setTemplateTypesError(null);
@@ -161,7 +147,6 @@ export default function AdminNotificationsPage() {
             : 'No se pudo cargar el catálogo de locales soportados.',
         );
       }
-
       const notificationType = resolveNotificationTypeSelection(
         selectedNotificationTypeRef.current,
         types,
@@ -169,7 +154,6 @@ export default function AdminNotificationsPage() {
       if (notificationType !== selectedNotificationTypeRef.current) {
         setSelectedNotificationType(notificationType);
       }
-
       try {
         const response = await fetchNotificationTemplate(notificationType);
         applyTemplateResponse(notificationType, response);
@@ -191,16 +175,28 @@ export default function AdminNotificationsPage() {
       setLoading(false);
     }
   }, [applyEmptyTemplateResponse, applyTemplateResponse]);
-
   useEffect(() => {
+    if (!authReady) return;
     void reload();
-  }, [reload]);
-
+  }, [authReady, reload]);
   const supportedTemplateType = useMemo(
     () => templateTypes.find((item) => item.notificationType === selectedNotificationType) ?? null,
     [templateTypes, selectedNotificationType],
   );
-
+  const pageConfig = useMemo(() => {
+    const label = supportedTemplateType?.label?.trim();
+    const placeholderExample = supportedTemplateType?.availablePlaceholders?.[0]
+      ? `{{${supportedTemplateType.availablePlaceholders[0]}}}`
+      : DEFAULT_NOTIFICATION_PAGE_PLACEHOLDER;
+    return {
+      title: label ? `Plantilla de ${label.toLowerCase()}` : DEFAULT_NOTIFICATION_PAGE_TITLE,
+      summary: label
+        ? `Gestiona el contenido de la plantilla configurada para ${label}.`
+        : DEFAULT_NOTIFICATION_PAGE_SUMMARY,
+      labelFallback: label ?? 'Notification template',
+      placeholderExample,
+    };
+  }, [supportedTemplateType]);
   const availablePlaceholders =
     template?.availablePlaceholders ?? supportedTemplateType?.availablePlaceholders ?? [];
   const validationErrors = useMemo(
@@ -217,17 +213,14 @@ export default function AdminNotificationsPage() {
   }, [draft?.translations, supportedLocales]);
   const activeFieldLabel = useMemo(() => describeActiveField(activeField), [activeField]);
   const hasValidationErrors = validationErrors.length > 0;
-  const translationIdPrefix = pageConfig.slug;
-
+  const translationIdPrefix = selectedNotificationType.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase();
   function updateDraft(updater: (current: TemplateDraft) => TemplateDraft) {
     setDraft((current) => (current ? updater(current) : current));
     setStatusMessage(null);
   }
-
   function setDraftFieldValue(fieldKey: ActiveFieldKey, value: string) {
     updateDraft((current) => setFieldValue(current, fieldKey, value));
   }
-
   function readRichEditorValue(fieldKey: string, fallbackValue: string) {
     const ref = fieldRefs.current[fieldKey];
     if (ref instanceof HTMLDivElement && ref.isContentEditable) {
@@ -235,7 +228,6 @@ export default function AdminNotificationsPage() {
     }
     return fallbackValue;
   }
-
   function commitDraftFromRichEditors(currentDraft: TemplateDraft) {
     return {
       ...currentDraft,
@@ -246,27 +238,23 @@ export default function AdminNotificationsPage() {
       })),
     };
   }
-
   function switchEditorMode(nextMode: TemplateEditorMode) {
     if (nextMode === editorMode) return;
     updateDraft((current) => (current ? commitDraftFromRichEditors(current) : current));
     setEditorMode(nextMode);
   }
-
   function insertPlaceholderIntoActiveField(placeholder: string) {
     if (!draft) return;
     const fieldKey = activeField;
     const ref = fieldRefs.current[fieldKey];
     const currentValue = getFieldValue(draft, fieldKey);
     const insertion = `{{${placeholder}}}`;
-
     if (ref instanceof HTMLDivElement && ref.isContentEditable) {
       const nextValue = insertTextIntoContentEditable(ref, insertion);
       setDraftFieldValue(fieldKey, nextValue);
       setStatusMessage(`Se insertó ${insertion} en ${activeFieldLabel}.`);
       return;
     }
-
     const textRef = ref as HTMLInputElement | HTMLTextAreaElement | null;
     const selectionStart =
       typeof textRef?.selectionStart === 'number' ? textRef.selectionStart : currentValue.length;
@@ -274,10 +262,8 @@ export default function AdminNotificationsPage() {
       typeof textRef?.selectionEnd === 'number' ? textRef.selectionEnd : currentValue.length;
     const nextValue =
       currentValue.slice(0, selectionStart) + insertion + currentValue.slice(selectionEnd);
-
     setDraftFieldValue(fieldKey, nextValue);
     setStatusMessage(`Se insertó ${insertion} en ${activeFieldLabel}.`);
-
     window.requestAnimationFrame(() => {
       textRef?.focus();
       textRef?.setSelectionRange?.(
@@ -286,7 +272,6 @@ export default function AdminNotificationsPage() {
       );
     });
   }
-
   async function loadTemplateForType(notificationType: NotificationTemplateNotificationType) {
     setErrorMessage(null);
     setLoading(true);
@@ -306,7 +291,6 @@ export default function AdminNotificationsPage() {
       setLoading(false);
     }
   }
-
   function addTranslationRow(locale = '') {
     updateDraft((current) => ({
       ...current,
@@ -320,13 +304,11 @@ export default function AdminNotificationsPage() {
       ],
     }));
   }
-
   function handleNotificationTypeChange(notificationType: NotificationTemplateNotificationType) {
     if (notificationType === selectedNotificationType) return;
     setSelectedNotificationType(notificationType);
     void loadTemplateForType(notificationType);
   }
-
   function updateTranslationRow(index: number, patch: Partial<TemplateDraftTranslation>) {
     updateDraft((current) => ({
       ...current,
@@ -335,7 +317,6 @@ export default function AdminNotificationsPage() {
       ),
     }));
   }
-
   function removeTranslationRow(index: number) {
     updateDraft((current) => ({
       ...current,
@@ -344,13 +325,10 @@ export default function AdminNotificationsPage() {
       ),
     }));
   }
-
   async function handleSaveTemplate() {
     if (!draft) return;
-
     const committedDraft = commitDraftFromRichEditors(draft);
     setDraft(committedDraft);
-
     const serializedDraft = serializeDraft(committedDraft);
     const errors = validateDraft(
       serializedDraft,
@@ -362,7 +340,6 @@ export default function AdminNotificationsPage() {
       setErrorMessage(errors[0] ?? 'No se pudo guardar la plantilla.');
       return;
     }
-
     setSaving(true);
     setErrorMessage(null);
     try {
@@ -375,7 +352,6 @@ export default function AdminNotificationsPage() {
           body: translation.body,
         })),
       });
-
       setTemplate(response);
       setDraft(buildDraft(response));
       setStatusMessage(`La plantilla ${selectedNotificationType} se ha guardado correctamente.`);
@@ -394,15 +370,13 @@ export default function AdminNotificationsPage() {
       setSaving(false);
     }
   }
-
-  if (loading) {
+  if (!authReady || loading) {
     return (
       <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
         Cargando plantilla...
       </div>
     );
   }
-
   if (!draft) {
     return (
       <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
@@ -433,7 +407,6 @@ export default function AdminNotificationsPage() {
       </div>
     );
   }
-
   return (
     <div className="flex flex-col gap-4">
       <section
@@ -464,7 +437,6 @@ export default function AdminNotificationsPage() {
               </div>
             )}
           </div>
-
           <div className="grid gap-2 sm:grid-cols-3 lg:min-w-[340px]">
             <SummaryStat
               label="Tipo soportado"
@@ -479,7 +451,6 @@ export default function AdminNotificationsPage() {
           </div>
         </div>
       </section>
-
       <section
         className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
         data-component-id="CMP-R025.C12-TypeSelector"
@@ -493,7 +464,6 @@ export default function AdminNotificationsPage() {
               Selecciona la plantilla que quieres consultar o editar.
             </p>
           </div>
-
           <div className="min-w-[280px]">
             <label
               htmlFor="notification-type"
@@ -542,7 +512,6 @@ export default function AdminNotificationsPage() {
           </div>
         </div>
       </section>
-
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.8fr)]">
         <div className="flex flex-col gap-4">
           <div
@@ -564,7 +533,6 @@ export default function AdminNotificationsPage() {
                   id: {template?.id ?? 'nueva'}
                 </code>
               </div>
-
               <div className="inline-flex rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1">
                 <button
                   type="button"
@@ -590,10 +558,9 @@ export default function AdminNotificationsPage() {
                       : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
                   )}
                 >
-                  Enriquecida
+                  Con Formato
                 </button>
               </div>
-
               <div className="grid gap-3">
                 <FieldLabel
                   id={`${translationIdPrefix}-subject`}
@@ -616,7 +583,6 @@ export default function AdminNotificationsPage() {
                     data-component-id="CMP-R025.C12-SubjectInput"
                   />
                 </FieldLabel>
-
                 <FieldLabel
                   id={`${translationIdPrefix}-body`}
                   label="Body HTML"
@@ -642,7 +608,6 @@ export default function AdminNotificationsPage() {
               </div>
             </div>
           </div>
-
           <div
             className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
             data-component-id="CMP-R025.C12-TranslationsEditor"
@@ -665,7 +630,6 @@ export default function AdminNotificationsPage() {
                 Añadir traduccion
               </button>
             </div>
-
             <div className="mt-4 flex flex-col gap-3">
               {draft.translations.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-[color:var(--color-border)] px-4 py-5 text-[12px] text-[color:var(--color-text-muted)]">
@@ -690,7 +654,6 @@ export default function AdminNotificationsPage() {
             </div>
           </div>
         </div>
-
         <aside className="flex flex-col gap-4">
           {editorMode === 'text' && (
             <div
@@ -710,7 +673,6 @@ export default function AdminNotificationsPage() {
                   {selectedNotificationType}
                 </span>
               </div>
-
               <div className="mt-4 flex flex-col gap-3">
                 <PreviewCard
                   title="Plantilla principal"
@@ -732,7 +694,6 @@ export default function AdminNotificationsPage() {
               </div>
             </div>
           )}
-
           <div
             className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
             data-component-id="CMP-R025.C12-PlaceholderGuide"
@@ -756,7 +717,6 @@ export default function AdminNotificationsPage() {
               ))}
             </div>
           </div>
-
           <div
             className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
             data-component-id="CMP-R025.C12-LocaleGuide"
@@ -781,7 +741,6 @@ export default function AdminNotificationsPage() {
               ))}
             </div>
           </div>
-
           <div
             className={cn(
               'rounded-xl border p-4 shadow-[var(--shadow-sm)]',
@@ -804,19 +763,16 @@ export default function AdminNotificationsPage() {
                 {hasValidationErrors ? 'bloqueado' : 'listo'}
               </span>
             </div>
-
             <ul className="mt-3 space-y-1 text-[12px] text-[color:var(--color-text-muted)]">
               <li>El asunto y el cuerpo no pueden estar vacíos.</li>
               <li>Los idiomas configurados deben ser válidos y no repetirse.</li>
               <li>Solo se acepta {pageConfig.placeholderExample} como placeholder.</li>
             </ul>
-
             {hasValidationErrors && (
               <div className="mt-3 rounded-md border border-[color:var(--color-primary-deep)] bg-[color:var(--color-surface)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]">
                 {validationErrors[0]}
               </div>
             )}
-
             <div className="mt-4 flex items-center justify-end gap-2">
               <button
                 type="button"
@@ -841,7 +797,6 @@ export default function AdminNotificationsPage() {
     </div>
   );
 }
-
 function buildDraft(template: NotificationTemplate): TemplateDraft {
   return {
     subject: template.subject,
@@ -853,7 +808,6 @@ function buildDraft(template: NotificationTemplate): TemplateDraft {
     })),
   };
 }
-
 function createEmptyDraft(): TemplateDraft {
   return {
     subject: '',
@@ -861,7 +815,6 @@ function createEmptyDraft(): TemplateDraft {
     translations: [],
   };
 }
-
 function serializeDraft(draft: TemplateDraft): TemplateDraft {
   return {
     subject: draft.subject.trim(),
@@ -873,7 +826,6 @@ function serializeDraft(draft: TemplateDraft): TemplateDraft {
     })),
   };
 }
-
 function validateDraft(
   draft: TemplateDraft | null,
   allowedPlaceholders: string[],
@@ -881,7 +833,6 @@ function validateDraft(
   notificationType: NotificationTemplateNotificationType,
 ): string[] {
   if (!draft) return [];
-
   const errors: string[] = [];
   const seenLocales = new Set<string>();
   const supportedLocaleSet = new Set(
@@ -890,7 +841,6 @@ function validateDraft(
       .filter((locale): locale is string => Boolean(locale))
       .map((locale) => locale.toLowerCase()),
   );
-
   validateTextField(
     'Subject',
     draft.subject,
@@ -907,25 +857,21 @@ function validateDraft(
     errors,
     notificationType,
   );
-
   draft.translations.forEach((translation, index) => {
     const normalizedLocale = normalizeLocale(translation.locale);
     if (!normalizedLocale) {
       errors.push(`La traduccion ${index + 1} necesita un locale valido.`);
       return;
     }
-
     const localeKey = normalizedLocale.toLowerCase();
     if (supportedLocaleSet.size > 0 && !supportedLocaleSet.has(localeKey)) {
       errors.push(`El locale ${normalizedLocale} no está soportado por el backend.`);
     }
-
     if (seenLocales.has(localeKey)) {
       errors.push(`El locale ${normalizedLocale} esta duplicado.`);
     } else {
       seenLocales.add(localeKey);
     }
-
     validateTextField(
       `Translation ${index + 1} subject`,
       translation.subject,
@@ -943,14 +889,11 @@ function validateDraft(
       notificationType,
     );
   });
-
   if (allowedPlaceholders.length === 0) {
     errors.push('No hay placeholders permitidos cargados desde backend.');
   }
-
   return Array.from(new Set(errors));
 }
-
 function validateTextField(
   label: string,
   value: string,
@@ -967,14 +910,12 @@ function validateTextField(
   if (trimmed.length > maxLength) {
     errors.push(`${label} supera el maximo de ${maxLength} caracteres.`);
   }
-
   for (const placeholder of extractPlaceholders(trimmed)) {
     if (!allowedPlaceholders.includes(placeholder)) {
       errors.push(`El placeholder ${placeholder} no esta permitido para ${notificationType}.`);
     }
   }
 }
-
 function extractPlaceholders(content: string): string[] {
   const matches = content.matchAll(/\{\{\s*(?<name>[^{}]+?)\s*\}\}/g);
   return Array.from(
@@ -985,18 +926,15 @@ function extractPlaceholders(content: string): string[] {
     ),
   );
 }
-
 function normalizeLocale(locale: string): string {
   const trimmed = locale.trim();
   if (!trimmed) return '';
-
   try {
     return Intl.getCanonicalLocales(trimmed)[0] ?? trimmed;
   } catch {
     return trimmed;
   }
 }
-
 function SummaryStat({
   label,
   value,
@@ -1022,7 +960,6 @@ function SummaryStat({
     </div>
   );
 }
-
 function FieldLabel({
   id,
   label,
@@ -1051,7 +988,6 @@ function FieldLabel({
     </div>
   );
 }
-
 function PreviewCard({
   title,
   subtitle,
@@ -1080,7 +1016,6 @@ function PreviewCard({
           {locale}
         </span>
       </div>
-
       <div className="mt-3 space-y-2">
         <div className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2">
           <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
@@ -1090,7 +1025,6 @@ function PreviewCard({
             {subject || 'Sin subject'}
           </div>
         </div>
-
         <div className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2">
           <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
             Body HTML
@@ -1114,7 +1048,6 @@ function PreviewCard({
     </div>
   );
 }
-
 function TranslationCard({
   index,
   translation,
@@ -1159,7 +1092,6 @@ function TranslationCard({
             Quitar
           </button>
         </div>
-
         <div className="grid gap-3 lg:grid-cols-[160px_minmax(0,1fr)]">
           <FieldLabel id={`${idPrefix}-locale-${index}`} label="Locale" helper="BCP-47 / Culture">
             <input
@@ -1188,7 +1120,6 @@ function TranslationCard({
             />
           </FieldLabel>
         </div>
-
         <FieldLabel
           id={`${idPrefix}-translation-body-${index}`}
           label="Body HTML"
@@ -1210,7 +1141,6 @@ function TranslationCard({
     </div>
   );
 }
-
 function insertTextIntoContentEditable(element: HTMLDivElement, insertion: string): string {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0) {
@@ -1218,14 +1148,12 @@ function insertTextIntoContentEditable(element: HTMLDivElement, insertion: strin
     element.innerHTML = `${element.innerHTML}${insertion}`;
     return element.innerHTML;
   }
-
   const range = selection.getRangeAt(0);
   if (!element.contains(range.commonAncestorContainer)) {
     element.focus();
     element.innerHTML = `${element.innerHTML}${insertion}`;
     return element.innerHTML;
   }
-
   range.deleteContents();
   const textNode = document.createTextNode(insertion);
   range.insertNode(textNode);
@@ -1235,7 +1163,6 @@ function insertTextIntoContentEditable(element: HTMLDivElement, insertion: strin
   selection.addRange(range);
   return element.innerHTML;
 }
-
 function BodyEditor({
   id,
   value,
@@ -1264,7 +1191,6 @@ function BodyEditor({
   const pendingValueRef = useRef(value);
   const sharedClassName =
     'w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 outline-none transition-colors focus-visible:border-[color:var(--color-primary)]';
-
   function registerEditorRef(
     element: HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null,
   ) {
@@ -1278,11 +1204,9 @@ function BodyEditor({
       lastCommittedValueRef.current = value;
     }
   }
-
   useEffect(() => {
     const editor = editorRef.current;
     if (!editor) return;
-
     const isFocused = document.activeElement === editor;
     if (!isFocused && value !== lastCommittedValueRef.current && editor.innerHTML !== value) {
       editor.innerHTML = value;
@@ -1290,23 +1214,16 @@ function BodyEditor({
       lastCommittedValueRef.current = value;
     }
   }, [value]);
-
   function commitEditorValue() {
     const nextValue = editorRef.current?.innerHTML ?? '';
     pendingValueRef.current = nextValue;
     lastCommittedValueRef.current = nextValue;
     onChange(nextValue);
   }
-
   function applyRichCommand(command: string, value?: string) {
     editorRef.current?.focus();
     document.execCommand(command, false, value);
     commitEditorValue();
-  }
-
-  function applyBlockFormat(mode: 'normal' | 'paragraph' | 'quote') {
-    const target = mode === 'quote' ? 'blockquote' : 'p';
-    applyRichCommand('formatBlock', target);
   }
 
   if (mode === 'text') {
@@ -1322,7 +1239,6 @@ function BodyEditor({
       />
     );
   }
-
   return (
     <div className="space-y-2">
       <div
@@ -1330,19 +1246,6 @@ function BodyEditor({
         data-component-id={`${dataComponentId}-Toolbar`}
       >
         <div className="flex flex-wrap items-center gap-1 px-2 py-1.5">
-          <select
-            aria-label="Formato de bloque"
-            defaultValue="normal"
-            onMouseDown={(event) => event.preventDefault()}
-            onChange={(event) => {
-              applyBlockFormat(event.target.value as 'normal' | 'paragraph' | 'quote');
-            }}
-            className="h-8 rounded-sm border border-transparent bg-transparent px-2 text-[11px] font-medium text-[color:var(--color-text-strong)] outline-none transition-colors hover:bg-[color:var(--color-surface)] focus:bg-[color:var(--color-surface)]"
-          >
-            <option value="normal">Normal</option>
-            <option value="paragraph">Párrafo</option>
-            <option value="quote">Cita</option>
-          </select>
           <span className="mx-1 h-5 w-px bg-[color:var(--color-border)]" aria-hidden="true" />
           <button
             type="button"
@@ -1382,7 +1285,6 @@ function BodyEditor({
           </button>
         </div>
       </div>
-
       <div
         id={id}
         role="textbox"
@@ -1414,7 +1316,6 @@ function getFieldValue(draft: TemplateDraft, fieldKey: ActiveFieldKey): string {
   }
   return '';
 }
-
 function setFieldValue(
   draft: TemplateDraft,
   fieldKey: ActiveFieldKey,
@@ -1446,7 +1347,6 @@ function setFieldValue(
   }
   return draft;
 }
-
 function describeActiveField(fieldKey: ActiveFieldKey): string {
   if (fieldKey === 'subject') return 'Subject principal';
   if (fieldKey === 'body') return 'Body principal';
