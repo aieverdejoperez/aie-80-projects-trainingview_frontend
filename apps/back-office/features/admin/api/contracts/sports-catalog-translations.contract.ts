@@ -88,6 +88,17 @@ export function upsertExerciseTranslation(
   return upsertTranslation(`${GROUP}/exercises/${exerciseId}/translations/${input.locale}`, input);
 }
 
+export function fetchMetricTranslations(metricId: string): Promise<CatalogTranslationsView> {
+  return fetchTranslations(`${GROUP}/metrics/${metricId}/translations`);
+}
+
+export function upsertMetricTranslation(
+  metricId: string,
+  input: UpsertCatalogTranslationRequest,
+): Promise<CatalogTranslationItem> {
+  return upsertTranslation(`${GROUP}/metrics/${metricId}/translations/${input.locale}`, input);
+}
+
 export function fetchFactorTranslations(factorId: string): Promise<CatalogTranslationsView> {
   return fetchTranslations(`${GROUP}/factors/${factorId}/translations`);
 }

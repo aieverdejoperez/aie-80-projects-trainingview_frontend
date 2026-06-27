@@ -10,11 +10,13 @@ import {
   fetchExerciseTranslations,
   fetchFactorCategoryTranslations,
   fetchFactorTranslations,
+  fetchMetricTranslations,
   fetchSportTranslations,
   upsertDisciplineTranslation,
   upsertExerciseTranslation,
   upsertFactorCategoryTranslation,
   upsertFactorTranslation,
+  upsertMetricTranslation,
   upsertSportTranslation,
 } from '@/features/admin/api/contracts/sports-catalog-translations.contract';
 import {
@@ -269,6 +271,8 @@ async function fetchTranslationsByEntity(entity: CatalogEntity, id: string) {
       return fetchDisciplineTranslations(id);
     case 'exercise':
       return fetchExerciseTranslations(id);
+    case 'metric':
+      return fetchMetricTranslations(id);
     case 'factor':
       return fetchFactorTranslations(id);
     case 'category':
@@ -288,6 +292,8 @@ async function upsertTranslationForEntity(
       return upsertDisciplineTranslation(id, input);
     case 'exercise':
       return upsertExerciseTranslation(id, input);
+    case 'metric':
+      return upsertMetricTranslation(id, input);
     case 'factor':
       return upsertFactorTranslation(id, input);
     case 'category':
@@ -303,6 +309,8 @@ function entityLabel(entity: CatalogEntity): string {
       return 'disciplina';
     case 'exercise':
       return 'ejercicio';
+    case 'metric':
+      return 'métrica';
     case 'factor':
       return 'factor';
     case 'category':

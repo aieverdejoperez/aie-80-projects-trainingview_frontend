@@ -1,16 +1,14 @@
 import type { Locale } from '../locales';
 
-// Diccionario de la página Catálogo de deportes del back-office
-// (app/admin/(panel)/sports-catalog/page.tsx). Cubre tabs, columnas de tabla,
-// botones de creación, y estados empty/error/loading visibles. Los nombres de
-// las pestañas (Sports/Disciplines/Exercises/Factors) son etiquetas de producto
-// y se mantienen tal cual en `es`. Añadir un idioma = rellenar su clave.
+// Diccionario de la pagina Catalogo de deportes del back-office.
+// Cubre tabs, columnas de tabla, botones de creacion y estados visibles.
 
 export interface SportsCatalogDict {
   tabs: {
     sports: string;
     disciplines: string;
     exercises: string;
+    metrics: string;
     factors: string;
     categories: string;
   };
@@ -18,12 +16,14 @@ export interface SportsCatalogDict {
     sport: string;
     discipline: string;
     exercise: string;
+    metric: string;
     factor: string;
     category: string;
   };
   columns: {
     name: string;
     sport: string;
+    measure: string;
     category: string;
     scope: string;
     exercises: string;
@@ -32,6 +32,7 @@ export interface SportsCatalogDict {
   };
   actions: {
     edit: string;
+    delete: string;
     translations: string;
     metrics: string;
     zones: string;
@@ -47,7 +48,6 @@ export interface SportsCatalogDict {
     someSports: (n: number) => string;
   };
   search: { placeholder: string };
-  /** Editor master-detail de ejercicios (lista + detalle + selección de factores). */
   exerciseEditor: {
     searchPlaceholder: string;
     results: (n: number) => string;
@@ -89,7 +89,7 @@ export interface SportsCatalogDict {
       generic: string;
     };
   };
-  intensityMetrics: {
+  metricsCatalog: {
     title: string;
     listTitle: string;
     listSubtitle: string;
@@ -99,7 +99,7 @@ export interface SportsCatalogDict {
     emptyBody: string;
     columns: {
       name: string;
-      measureType: string;
+      measure: string;
       actions: string;
     };
     form: {
@@ -108,13 +108,40 @@ export interface SportsCatalogDict {
       createSubtitle: string;
       editSubtitle: string;
       name: string;
-      measureType: string;
+      measure: string;
       namePlaceholder: string;
-      measureTypePlaceholder: string;
+      measurePlaceholder: string;
       reset: string;
       cancel: string;
       submitCreate: string;
       submitEdit: string;
+      saving: string;
+    };
+    errors: {
+      load: string;
+      save: string;
+      field: string;
+    };
+  };
+  intensityMetrics: {
+    title: string;
+    assignedTitle: string;
+    assignedSubtitle: string;
+    availableTitle: string;
+    availableSubtitle: string;
+    searchPlaceholder: string;
+    emptyAssignedTitle: string;
+    emptyAssignedBody: string;
+    emptyAvailableTitle: string;
+    emptyAvailableBody: string;
+    columns: {
+      name: string;
+      measure: string;
+      actions: string;
+    };
+    form: {
+      cancel: string;
+      save: string;
       saving: string;
     };
     errors: {
@@ -164,6 +191,7 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
       sports: 'Sports',
       disciplines: 'Disciplines',
       exercises: 'Exercises',
+      metrics: 'Metrics',
       factors: 'Factors',
       categories: 'Factor categories',
     },
@@ -171,12 +199,14 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
       sport: 'Nuevo deporte',
       discipline: 'Nueva disciplina',
       exercise: 'Nuevo ejercicio',
+      metric: 'Nueva métrica',
       factor: 'Nuevo factor',
       category: 'Nueva categoría',
     },
     columns: {
       name: 'Nombre',
       sport: 'Deporte',
+      measure: 'Medida',
       category: 'Categoría',
       scope: 'Alcance',
       exercises: 'Ejercicios',
@@ -185,6 +215,7 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
     },
     actions: {
       edit: 'Editar',
+      delete: 'Eliminar',
       translations: 'Traducciones',
       metrics: 'Métricas',
       zones: 'Zonas',
@@ -243,29 +274,30 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
         generic: 'No se pudo guardar el ejercicio. Inténtalo de nuevo.',
       },
     },
-    intensityMetrics: {
-      title: 'Configuración de métricas de intensidad',
+    metricsCatalog: {
+      title: 'Catálogo de métricas',
       listTitle: 'Métricas configuradas',
-      listSubtitle: 'Cada métrica se define con un nombre y un tipo de medida libre.',
+      listSubtitle:
+        'Cada métrica pertenece al catálogo global y puede reutilizarse en disciplinas.',
       newMetric: 'Nueva métrica',
       retry: 'Reintentar',
       emptyTitle: 'No hay métricas configuradas',
       emptyBody:
-        'Crea la primera métrica para esta disciplina. El tipo de medida admite texto libre, incluso unidades no estándar.',
+        'Crea la primera métrica del catálogo global para poder asignarla después a disciplinas.',
       columns: {
         name: 'Nombre',
-        measureType: 'Tipo de medida',
+        measure: 'Medida',
         actions: 'Acciones',
       },
       form: {
         createTitle: 'Nueva métrica',
         editTitle: 'Editar métrica',
-        createSubtitle: 'Define una métrica para usarla después en la tabla de zonas.',
-        editSubtitle: 'Modifica el nombre o el tipo de medida de la métrica seleccionada.',
+        createSubtitle: 'Define una métrica reutilizable en disciplinas y zonas.',
+        editSubtitle: 'Modifica el nombre o la medida de la métrica seleccionada.',
         name: 'Nombre',
-        measureType: 'Tipo de medida',
+        measure: 'Medida',
         namePlaceholder: 'Ej. Potencia umbral',
-        measureTypePlaceholder: 'Ej. W, bpm, min/100m',
+        measurePlaceholder: 'Ej. W, bpm, min/100m',
         reset: 'Limpiar formulario',
         cancel: 'Cerrar',
         submitCreate: 'Crear métrica',
@@ -273,9 +305,36 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
         saving: 'Guardando...',
       },
       errors: {
-        load: 'No se pudieron cargar las métricas de intensidad.',
+        load: 'No se pudieron cargar las métricas.',
         save: 'No se pudo guardar la métrica. Inténtalo de nuevo.',
         field: 'Revisa los campos de la métrica.',
+      },
+    },
+    intensityMetrics: {
+      title: 'Configuración de métricas de disciplina',
+      assignedTitle: 'Métricas asignadas',
+      assignedSubtitle: 'Añade o quita métricas del catálogo global para esta disciplina.',
+      availableTitle: 'Catálogo global de métricas',
+      availableSubtitle: 'Selecciona una o varias métricas configuradas para asignarlas.',
+      searchPlaceholder: 'Buscar métrica...',
+      emptyAssignedTitle: 'No hay métricas asignadas',
+      emptyAssignedBody: 'Selecciona métricas del catálogo global para esta disciplina.',
+      emptyAvailableTitle: 'No hay métricas disponibles',
+      emptyAvailableBody: 'No existen más métricas por asignar a esta disciplina.',
+      columns: {
+        name: 'Nombre',
+        measure: 'Medida',
+        actions: 'Acciones',
+      },
+      form: {
+        cancel: 'Cerrar',
+        save: 'Guardar cambios',
+        saving: 'Guardando...',
+      },
+      errors: {
+        load: 'No se pudieron cargar las métricas de la disciplina.',
+        save: 'No se pudieron guardar las métricas de la disciplina. Inténtalo de nuevo.',
+        field: 'Revisa la selección de métricas.',
       },
     },
     intensityZones: {

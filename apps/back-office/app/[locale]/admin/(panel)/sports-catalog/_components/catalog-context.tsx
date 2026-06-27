@@ -5,12 +5,14 @@ import {
   type Exercise,
   type Factor,
   type FactorCategory,
+  type Metric,
   type Sport,
   type SupportedLocale,
   fetchDisciplines,
   fetchExercises,
   fetchFactorCategories,
   fetchFactors,
+  fetchMetrics,
   fetchSports,
   fetchSupportedLocales,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
@@ -30,8 +32,8 @@ import {
 // factors) lo consume para renderizar SOLO su tabla sin re-fetchear. El modal
 // (controlado por este context) lo monta el layout, no las páginas.
 
-export type CatalogEntity = 'sport' | 'discipline' | 'exercise' | 'factor' | 'category';
-export type CatalogRow = Sport | Discipline | Exercise | Factor | FactorCategory;
+export type CatalogEntity = 'sport' | 'discipline' | 'exercise' | 'metric' | 'factor' | 'category';
+export type CatalogRow = Sport | Discipline | Exercise | Metric | Factor | FactorCategory;
 
 export interface CatalogList<T> {
   rows: T[];
@@ -66,6 +68,7 @@ interface CatalogContextValue {
   sports: CatalogList<Sport>;
   disciplines: CatalogList<Discipline>;
   exercises: CatalogList<Exercise>;
+  metrics: CatalogList<Metric>;
   factors: CatalogList<Factor>;
   categories: CatalogList<FactorCategory>;
   // Lookups id→nombre para resolver columnas de relación a nombre legible.
@@ -117,6 +120,7 @@ export function CatalogProvider({
     onSaved: () => void;
     sports: Sport[];
     exercises: Exercise[];
+    metrics: Metric[];
     factors: Factor[];
     categories: FactorCategory[];
     supportedLocales: SupportedLocale[];
@@ -128,6 +132,7 @@ export function CatalogProvider({
     intensityMetricsDiscipline: Discipline | null;
     intensityMetricsOpen: boolean;
     closeIntensityMetrics: () => void;
+    onIntensityMetricsSaved: () => void;
     intensityZonesDiscipline: Discipline | null;
     intensityZonesOpen: boolean;
     closeIntensityZones: () => void;
@@ -136,6 +141,7 @@ export function CatalogProvider({
   const sports = useCatalogList<Sport>(fetchSports);
   const disciplines = useCatalogList<Discipline>(fetchDisciplines);
   const exercises = useCatalogList<Exercise>(fetchExercises);
+  const metrics = useCatalogList<Metric>(fetchMetrics);
   const factors = useCatalogList<Factor>(fetchFactors);
   const categories = useCatalogList<FactorCategory>(fetchFactorCategories);
   const supportedLocales = useCatalogList<SupportedLocale>(fetchSupportedLocales);
@@ -207,15 +213,17 @@ export function CatalogProvider({
     sports.reload();
     disciplines.reload();
     exercises.reload();
+    metrics.reload();
     factors.reload();
     categories.reload();
-  }, [sports, disciplines, exercises, factors, categories]);
+  }, [sports, disciplines, exercises, metrics, factors, categories]);
 
   const value = useMemo<CatalogContextValue>(
     () => ({
       sports,
       disciplines,
       exercises,
+      metrics,
       factors,
       categories,
       sportNameById,
@@ -230,6 +238,7 @@ export function CatalogProvider({
       sports,
       disciplines,
       exercises,
+      metrics,
       factors,
       categories,
       sportNameById,
@@ -253,6 +262,7 @@ export function CatalogProvider({
         onSaved: handleSaved,
         sports: sports.rows,
         exercises: exercises.rows,
+        metrics: metrics.rows,
         factors: factors.rows,
         categories: categories.rows,
         supportedLocales: supportedLocales.rows,
@@ -264,6 +274,7 @@ export function CatalogProvider({
         intensityMetricsDiscipline: intensityMetricsModal.discipline,
         intensityMetricsOpen: intensityMetricsModal.discipline !== null,
         closeIntensityMetrics,
+        onIntensityMetricsSaved: handleSaved,
         intensityZonesDiscipline: intensityZonesModal.discipline,
         intensityZonesOpen: intensityZonesModal.discipline !== null,
         closeIntensityZones,

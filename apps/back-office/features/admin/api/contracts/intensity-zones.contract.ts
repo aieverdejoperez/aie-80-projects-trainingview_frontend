@@ -42,11 +42,62 @@ export const IntensityZonesViewSchema = z
   .strict();
 export type IntensityZonesView = z.infer<typeof IntensityZonesViewSchema>;
 
+const IntensityZonesApiErrorSchema = z
+  .object({
+    errorCode: z.string().optional(),
+    errorMessage: z.string().optional(),
+    message: z.string().optional(),
+    title: z.string().optional(),
+    detail: z.string().optional(),
+    status: z.number().optional(),
+  })
+  .passthrough();
+
+export type IntensityZonesApiError = Error & {
+  status?: number;
+  details?: unknown;
+  code?: string;
+};
+
+function createIntensityZonesApiError(
+  payload: unknown,
+  status: number,
+  fallbackMessage: string,
+): IntensityZonesApiError {
+  const parsed = IntensityZonesApiErrorSchema.safeParse(payload);
+  const body = parsed.success ? parsed.data : undefined;
+  const code =
+    body?.errorCode?.trim() ||
+    (typeof body?.status === 'number' ? `http_${body.status}` : `http_${status}`);
+  const message =
+    body?.errorMessage?.trim() ||
+    body?.detail?.trim() ||
+    body?.message?.trim() ||
+    body?.title?.trim() ||
+    fallbackMessage;
+
+  const error = new Error(message) as IntensityZonesApiError;
+  error.status = status;
+  error.details = parsed.success ? parsed.data : payload;
+  error.code = code;
+  return error;
+}
+
 export async function fetchIntensityZones(disciplineId: string): Promise<IntensityZonesView> {
-  const response = await apiClient
-    .get(`${GROUP}/disciplines/${disciplineId}/intensity-zones`, { throwHttpErrors: false })
-    .json();
-  return IntensityZonesViewSchema.parse(response);
+  const response = await apiClient.get(`${GROUP}/disciplines/${disciplineId}/intensity-zones`, {
+    throwHttpErrors: false,
+  });
+  const payload = await response.json().catch(() => undefined);
+
+  if (!response.ok) {
+    throw createIntensityZonesApiError(
+      payload,
+      response.status,
+      'No se pudieron cargar las zonas de intensidad.',
+    );
+  }
+
+  return IntensityZonesViewSchema.parse(payload);
 }
 
 export const ReplaceIntensityZoneMetricValueRequestSchema = IntensityZoneMetricValueSchema;
@@ -75,8 +126,18 @@ export async function replaceIntensityZones(
   input: ReplaceIntensityZonesRequest,
 ): Promise<IntensityZonesView> {
   const body = ReplaceIntensityZonesRequestSchema.parse(input);
-  const response = await apiClient
-    .put(`${GROUP}/disciplines/${disciplineId}/intensity-zones`, { json: body })
-    .json();
-  return IntensityZonesViewSchema.parse(response);
+  const response = await apiClient.put(`${GROUP}/disciplines/${disciplineId}/intensity-zones`, {
+    json: body,
+  });
+  const payload = await response.json().catch(() => undefined);
+
+  if (!response.ok) {
+    throw createIntensityZonesApiError(
+      payload,
+      response.status,
+      'No se pudieron guardar las zonas de intensidad.',
+    );
+  }
+
+  return IntensityZonesViewSchema.parse(payload);
 }

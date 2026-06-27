@@ -3,7 +3,6 @@
 // Datos coherentes entre sí: las disciplinas/ejercicios/factores referencian
 // los GUIDs de los deportes y categorías declarados aquí.
 
-import type { IntensityMetric } from '@/features/admin/api/contracts/intensity-metrics.contract';
 import type {
   IntensityZone,
   IntensityZonesMetric,
@@ -14,6 +13,7 @@ import type {
   Exercise,
   Factor,
   FactorCategory,
+  Metric,
   Sport,
   SupportedLocale,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
@@ -81,30 +81,35 @@ export const MOCK_DISCIPLINES: Discipline[] = [
     sportId: SPORT_RUNNING,
     name: 'Road Running',
     exerciseIds: [EX_EASY_RUN, EX_INTERVALS],
+    metricIds: [METRIC_HR_RUNNING, METRIC_PACE_RUNNING],
   },
   {
     id: DISC_TRAIL_RUNNING,
     sportId: SPORT_RUNNING,
     name: 'Trail Running',
     exerciseIds: [EX_EASY_RUN],
+    metricIds: [METRIC_HR_RUNNING],
   },
   {
     id: DISC_ROAD_CYCLING,
     sportId: SPORT_CYCLING,
     name: 'Road Cycling',
     exerciseIds: [EX_LONG_RIDE, EX_FTP_TEST],
+    metricIds: [METRIC_POWER_CYCLING, METRIC_HR_CYCLING],
   },
   {
     id: DISC_POOL_SWIMMING,
     sportId: SPORT_SWIMMING,
     name: 'Pool Swimming',
     exerciseIds: [EX_FREESTYLE],
+    metricIds: [METRIC_PACE_SWIMMING],
   },
   {
     id: DISC_POWERLIFTING,
     sportId: SPORT_STRENGTH,
     name: 'Powerlifting',
     exerciseIds: [EX_SQUAT, EX_DEADLIFT],
+    metricIds: [METRIC_TECHNIQUE_STRENGTH],
   },
 ];
 
@@ -191,42 +196,36 @@ export const MOCK_FACTORS: Factor[] = [
   },
 ];
 
-export const MOCK_INTENSITY_METRICS: IntensityMetric[] = [
+export const MOCK_INTENSITY_METRICS: Metric[] = [
   {
     id: METRIC_HR_RUNNING,
-    disciplineId: DISC_ROAD_RUNNING,
     name: 'Heart rate',
-    measureType: 'bpm',
+    measure: 'bpm',
   },
   {
     id: METRIC_PACE_RUNNING,
-    disciplineId: DISC_ROAD_RUNNING,
     name: 'Pace',
-    measureType: 'min/km',
+    measure: 'min/km',
   },
   {
     id: METRIC_POWER_CYCLING,
-    disciplineId: DISC_ROAD_CYCLING,
     name: 'Power',
-    measureType: 'W',
+    measure: 'W',
   },
   {
     id: METRIC_HR_CYCLING,
-    disciplineId: DISC_ROAD_CYCLING,
     name: 'Cadence',
-    measureType: 'rpm',
+    measure: 'rpm',
   },
   {
     id: METRIC_PACE_SWIMMING,
-    disciplineId: DISC_POOL_SWIMMING,
     name: 'Split pace',
-    measureType: 'min/100m',
+    measure: 'min/100m',
   },
   {
     id: METRIC_TECHNIQUE_STRENGTH,
-    disciplineId: DISC_POWERLIFTING,
     name: 'Load',
-    measureType: 'kg',
+    measure: 'kg',
   },
 ];
 
@@ -239,7 +238,7 @@ function buildMetricViews(metricIds: readonly string[]): IntensityZonesMetric[] 
   return metricIds
     .map((metricId) => {
       const metric = MOCK_INTENSITY_METRICS.find((item) => item.id === metricId);
-      return metric ? { id: metric.id, name: metric.name, measureType: metric.measureType } : null;
+      return metric ? { id: metric.id, name: metric.name, measureType: metric.measure } : null;
     })
     .filter((metric): metric is IntensityZonesMetric => metric !== null);
 }
@@ -249,8 +248,8 @@ const ROAD_RUNNING_ZONES: IntensityZone[] = [
     id: '77777777-7777-7777-7777-777777777701',
     sequenceOrder: 0,
     zoneNumber: 0,
-    subzoneCode: null,
-    label: 'Z0',
+    subzoneCode: 'A',
+    label: 'Z0A',
     metricValues: [
       { metricId: METRIC_HR_RUNNING, lowerValue: 0, upperValue: 120 },
       { metricId: METRIC_PACE_RUNNING, lowerValue: 0, upperValue: 6 },
@@ -259,9 +258,9 @@ const ROAD_RUNNING_ZONES: IntensityZone[] = [
   {
     id: '77777777-7777-7777-7777-777777777702',
     sequenceOrder: 1,
-    zoneNumber: 1,
-    subzoneCode: 'A',
-    label: 'Z1A',
+    zoneNumber: 0,
+    subzoneCode: 'B',
+    label: 'Z0B',
     metricValues: [
       { metricId: METRIC_HR_RUNNING, lowerValue: 120, upperValue: 140 },
       { metricId: METRIC_PACE_RUNNING, lowerValue: 6, upperValue: 5.5 },

@@ -5,7 +5,6 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS deps
 COPY package.json ./
 COPY apps/web/package.json apps/web/package.json
-COPY apps/back-office/package.json apps/back-office/package.json
 RUN npm install --ignore-scripts
 
 FROM base AS builder

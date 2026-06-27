@@ -52,9 +52,12 @@ const intensityZoneStore = new Map(
 function buildIntensityZonesView(disciplineId: string) {
   const current = intensityZoneStore.get(disciplineId);
   if (!current) return null;
-  const metrics = MOCK_INTENSITY_METRICS.filter((metric) => metric.disciplineId === disciplineId)
+  const discipline = MOCK_DISCIPLINES.find((item) => item.id === disciplineId);
+  const metrics = MOCK_INTENSITY_METRICS.filter((metric) =>
+    discipline?.metricIds.includes(metric.id),
+  )
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map((metric) => ({ id: metric.id, name: metric.name, measureType: metric.measureType }));
+    .map((metric) => ({ id: metric.id, name: metric.name, measureType: metric.measure }));
   return { ...structuredClone(current), metrics };
 }
 
@@ -225,6 +228,7 @@ type CatalogTranslationEntity =
   | 'sport'
   | 'discipline'
   | 'exercise'
+  | 'metric'
   | 'factor'
   | 'training-factor-category';
 
@@ -247,6 +251,7 @@ const catalogTranslationStore: Record<
   sport: new Map(),
   discipline: new Map(),
   exercise: new Map(),
+  metric: new Map(),
   factor: new Map(),
   'training-factor-category': new Map(),
 };
@@ -255,6 +260,7 @@ const sourceTranslationUpdatedAtStore: Record<CatalogTranslationEntity, Map<stri
   sport: new Map(),
   discipline: new Map(),
   exercise: new Map(),
+  metric: new Map(),
   factor: new Map(),
   'training-factor-category': new Map(),
 };
@@ -271,6 +277,8 @@ function getCatalogCollection(entity: CatalogTranslationEntity) {
       return MOCK_DISCIPLINES;
     case 'exercise':
       return MOCK_EXERCISES;
+    case 'metric':
+      return MOCK_INTENSITY_METRICS;
     case 'factor':
       return MOCK_FACTORS;
     case 'training-factor-category':
@@ -1372,95 +1380,8 @@ export const adminAuthHandlers = [
   http.get(`${API}/backoffice/sports-catalog/disciplines`, () =>
     HttpResponse.json(MOCK_DISCIPLINES),
   ),
-  http.get(
-    `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-metrics`,
-    ({ params }) => {
-      const metrics = MOCK_INTENSITY_METRICS.filter(
-        (metric) => metric.disciplineId === String(params.disciplineId),
-      ).sort((a, b) => a.name.localeCompare(b.name));
-      return HttpResponse.json(metrics);
-    },
-  ),
-  http.get(
-    `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-metrics/:id`,
-    ({ params }) => {
-      const metric = MOCK_INTENSITY_METRICS.find(
-        (item) =>
-          item.disciplineId === String(params.disciplineId) && item.id === String(params.id),
-      );
-      if (!metric) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
-      return HttpResponse.json(metric);
-    },
-  ),
-  http.post(
-    `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-metrics`,
-    async ({ params, request }) => {
-      const body = (await request.json().catch(() => null)) as {
-        name?: string;
-        measureType?: string;
-      } | null;
-      const disciplineId = String(params.disciplineId);
-      const disciplineExists = MOCK_DISCIPLINES.some(
-        (discipline) => discipline.id === disciplineId,
-      );
-      if (!disciplineExists) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
-      const name = body?.name?.trim();
-      const measureType = body?.measureType?.trim();
-      if (!name || !measureType) {
-        return HttpResponse.json({ error: 'invalid' }, { status: 400 });
-      }
-      if (
-        MOCK_INTENSITY_METRICS.some(
-          (metric) =>
-            metric.disciplineId === disciplineId &&
-            metric.name.toLowerCase() === name.toLowerCase(),
-        )
-      ) {
-        return HttpResponse.json({ error: 'duplicate' }, { status: 409 });
-      }
-      const metric = {
-        id: crypto.randomUUID(),
-        disciplineId,
-        name,
-        measureType,
-      };
-      MOCK_INTENSITY_METRICS.push(metric);
-      return HttpResponse.json(metric, { status: 201 });
-    },
-  ),
-  http.put(
-    `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-metrics/:id`,
-    async ({ params, request }) => {
-      const body = (await request.json().catch(() => null)) as {
-        name?: string;
-        measureType?: string;
-      } | null;
-      const disciplineId = String(params.disciplineId);
-      const metricId = String(params.id);
-      const idx = MOCK_INTENSITY_METRICS.findIndex(
-        (metric) => metric.disciplineId === disciplineId && metric.id === metricId,
-      );
-      const current = MOCK_INTENSITY_METRICS[idx];
-      if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
-      const name = body?.name?.trim();
-      const measureType = body?.measureType?.trim();
-      if (!name || !measureType) {
-        return HttpResponse.json({ error: 'invalid' }, { status: 400 });
-      }
-      if (
-        MOCK_INTENSITY_METRICS.some(
-          (metric) =>
-            metric.disciplineId === disciplineId &&
-            metric.id !== metricId &&
-            metric.name.toLowerCase() === name.toLowerCase(),
-        )
-      ) {
-        return HttpResponse.json({ error: 'duplicate' }, { status: 409 });
-      }
-      const updated = { ...current, name, measureType };
-      MOCK_INTENSITY_METRICS[idx] = updated;
-      return HttpResponse.json(updated);
-    },
+  http.get(`${API}/backoffice/sports-catalog/metrics`, () =>
+    HttpResponse.json(MOCK_INTENSITY_METRICS),
   ),
   http.get(
     `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-zones`,
@@ -1720,11 +1641,16 @@ export const adminAuthHandlers = [
               .split(';')
               .map((value) => value.trim())
               .filter(Boolean);
+            const metricIds = get(row, 'metric_ids')
+              .split(';')
+              .map((value: string) => value.trim())
+              .filter(Boolean);
             const existing = MOCK_DISCIPLINES.find((item) => item.id === id);
             if (existing) {
               existing.name = name;
               if (sportId) existing.sportId = sportId;
               if (exerciseIds.length) existing.exerciseIds = exerciseIds;
+              if (metricIds.length) existing.metricIds = metricIds;
               updatedRows += 1;
             } else {
               MOCK_DISCIPLINES.push({
@@ -1732,6 +1658,7 @@ export const adminAuthHandlers = [
                 name,
                 sportId: sportId || MOCK_SPORTS[0]?.id || '',
                 exerciseIds,
+                metricIds,
               });
               createdRows += 1;
             }
@@ -1828,6 +1755,14 @@ export const adminAuthHandlers = [
       'exercises_translations.csv',
       ['ID', 'Base', ...selectedLocales],
       buildCatalogTranslationExportRows('exercise', selectedLocales),
+    );
+  }),
+  http.get(`${API}/backoffice/sports-catalog/metrics/translations/export`, ({ request }) => {
+    const selectedLocales = getSelectedLocales(request);
+    return csvResponse(
+      'metrics_translations.csv',
+      ['ID', 'Base', ...selectedLocales],
+      buildCatalogTranslationExportRows('metric', selectedLocales),
     );
   }),
   http.get(`${API}/backoffice/sports-catalog/factors/translations/export`, ({ request }) => {
@@ -2014,6 +1949,59 @@ export const adminAuthHandlers = [
       });
     },
   ),
+  http.post(`${API}/backoffice/sports-catalog/metrics/translations/import`, async ({ request }) => {
+    const formData = await request.formData();
+    const file = formData.get('file');
+    if (!(file instanceof File) || file.size === 0) {
+      return HttpResponse.json(
+        {
+          errorCode: 'empty_file',
+          errorMessage: 'The uploaded file is empty.',
+        },
+        { status: 400 },
+      );
+    }
+    const rows = parseCsv(await file.text());
+    const headers = rows[0] ?? [];
+    const dataRows = rows.slice(1);
+    if (headers.length === 0) {
+      return HttpResponse.json(
+        {
+          errorCode: 'empty_csv',
+          errorMessage: 'The CSV file does not contain any data rows.',
+        },
+        { status: 400 },
+      );
+    }
+    const localeHeaders = headers.slice(2);
+    let updatedRows = 0;
+    for (const row of dataRows) {
+      const id = row[0]?.trim();
+      if (!id) continue;
+      const entity = MOCK_INTENSITY_METRICS.find((item) => item.id === id);
+      if (!entity) continue;
+      if (row[1]) entity.name = row[1];
+      for (const locale of localeHeaders) {
+        const value = row[headers.indexOf(locale)]?.trim() ?? '';
+        if (!value) continue;
+        if (upsertCatalogTranslation('metric', id, locale, { name: value })) {
+          updatedRows += 1;
+        }
+      }
+    }
+    return HttpResponse.json({
+      sheets: [
+        {
+          sheetName: 'metrics_translations',
+          totalRows: dataRows.length,
+          createdRows: 0,
+          updatedRows,
+          failedRows: 0,
+          errors: [],
+        },
+      ],
+    });
+  }),
   http.post(`${API}/backoffice/sports-catalog/factors/translations/import`, async ({ request }) => {
     const formData = await request.formData();
     const file = formData.get('file');
@@ -2210,11 +2198,87 @@ export const adminAuthHandlers = [
     },
   ),
 
+  http.post(`${API}/backoffice/sports-catalog/metrics`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      name?: string;
+      measure?: string;
+    } | null;
+    if (!body?.name?.trim() || !body?.measure?.trim()) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+    const metric = {
+      id: nextCatalogId(),
+      name: body.name.trim(),
+      measure: body.measure.trim(),
+    };
+    MOCK_INTENSITY_METRICS.push(metric);
+    return HttpResponse.json(metric, { status: 201 });
+  }),
+  http.put(`${API}/backoffice/sports-catalog/metrics/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      name?: string;
+      measure?: string;
+    } | null;
+    const idx = MOCK_INTENSITY_METRICS.findIndex((metric) => metric.id === params.id);
+    const current = MOCK_INTENSITY_METRICS[idx];
+    if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    if (!body?.name?.trim() || !body?.measure?.trim()) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+    const updated = {
+      ...current,
+      name: body.name.trim(),
+      measure: body.measure.trim(),
+    };
+    MOCK_INTENSITY_METRICS[idx] = updated;
+    return HttpResponse.json(updated);
+  }),
+  http.delete(`${API}/backoffice/sports-catalog/metrics/:id`, ({ params }) => {
+    const metricId = String(params.id);
+    const inUse = MOCK_DISCIPLINES.some((discipline) => discipline.metricIds.includes(metricId));
+    if (inUse) {
+      return HttpResponse.json(
+        { errorCode: 'metric_in_use', errorMessage: 'Metric is used by a discipline.' },
+        { status: 400 },
+      );
+    }
+    const idx = MOCK_INTENSITY_METRICS.findIndex((metric) => metric.id === metricId);
+    if (idx < 0) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    MOCK_INTENSITY_METRICS.splice(idx, 1);
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.get(`${API}/backoffice/sports-catalog/metrics/:id/translations`, ({ params }) => {
+    const view = getCatalogTranslationView('metric', String(params.id));
+    return view
+      ? HttpResponse.json(view)
+      : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+  }),
+  http.put(
+    `${API}/backoffice/sports-catalog/metrics/:id/translations/:locale`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as {
+        locale?: string;
+        name?: string;
+        sourceLocale?: string;
+      } | null;
+      const view = upsertCatalogTranslation(
+        'metric',
+        String(params.id),
+        String(params.locale),
+        body ?? {},
+      );
+      return view
+        ? HttpResponse.json(view)
+        : HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    },
+  ),
+
   http.post(`${API}/backoffice/sports-catalog/disciplines`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as {
       sportId?: string;
       name?: string;
       exerciseIds?: string[];
+      metricIds?: string[];
     } | null;
     if (!body?.sportId || !body?.name?.trim()) {
       return HttpResponse.json({ error: 'invalid' }, { status: 400 });
@@ -2224,6 +2288,7 @@ export const adminAuthHandlers = [
       sportId: body.sportId,
       name: body.name.trim(),
       exerciseIds: body.exerciseIds ?? [],
+      metricIds: body.metricIds ?? [],
     };
     MOCK_DISCIPLINES.push(discipline);
     return HttpResponse.json(discipline, { status: 201 });
@@ -2233,6 +2298,7 @@ export const adminAuthHandlers = [
       sportId?: string;
       name?: string;
       exerciseIds?: string[];
+      metricIds?: string[];
     } | null;
     const idx = MOCK_DISCIPLINES.findIndex((d) => d.id === params.id);
     const current = MOCK_DISCIPLINES[idx];
@@ -2245,6 +2311,7 @@ export const adminAuthHandlers = [
       sportId: body.sportId,
       name: body.name.trim(),
       exerciseIds: body.exerciseIds ?? current.exerciseIds,
+      metricIds: body.metricIds ?? current.metricIds,
     };
     MOCK_DISCIPLINES[idx] = updated;
     return HttpResponse.json(updated);
