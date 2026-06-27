@@ -3,12 +3,19 @@ import { z } from 'zod';
 
 const GROUP = 'backoffice/sports-catalog';
 
-export type SportsCatalogCsvEntity = 'sport' | 'discipline' | 'exercise' | 'factor' | 'category';
+export type SportsCatalogCsvEntity =
+  | 'sport'
+  | 'discipline'
+  | 'exercise'
+  | 'metric'
+  | 'factor'
+  | 'category';
 
 const CATALOG_TYPE_BY_ENTITY: Record<SportsCatalogCsvEntity, string> = {
   sport: 'sports',
   discipline: 'disciplines',
   exercise: 'exercises',
+  metric: 'metrics',
   factor: 'factors',
   category: 'training-factor-categories',
 };
@@ -17,6 +24,7 @@ const TRANSLATION_TYPE_BY_ENTITY: Record<SportsCatalogCsvEntity, string> = {
   sport: 'sports',
   discipline: 'disciplines',
   exercise: 'exercises',
+  metric: 'metrics',
   factor: 'factors',
   category: 'training-factor-categories',
 };

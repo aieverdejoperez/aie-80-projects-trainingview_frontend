@@ -30,6 +30,7 @@ export default function SportsCatalogLayout({ children }: { children: ReactNode 
               onSaved={modal.onSaved}
               sports={modal.sports}
               exercises={modal.exercises}
+              metrics={modal.metrics}
               factors={modal.factors}
               categories={modal.categories}
             />
@@ -52,6 +53,7 @@ export default function SportsCatalogLayout({ children }: { children: ReactNode 
               onOpenChange={(o) => {
                 if (!o) modal.closeIntensityMetrics();
               }}
+              onSaved={modal.onIntensityMetricsSaved}
             />
           )}
           {modal.intensityZonesDiscipline && (

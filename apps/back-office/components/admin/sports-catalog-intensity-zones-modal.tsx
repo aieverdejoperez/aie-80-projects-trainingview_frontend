@@ -1,10 +1,6 @@
-'use client';
+﻿'use client';
 
 import { useCatalog } from '@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context';
-import {
-  type IntensityMetric,
-  fetchIntensityMetrics,
-} from '@/features/admin/api/contracts/intensity-metrics.contract';
 import {
   type IntensityZone,
   type IntensityZonesView,
@@ -12,6 +8,7 @@ import {
   fetchIntensityZones,
   replaceIntensityZones,
 } from '@/features/admin/api/contracts/intensity-zones.contract';
+import { type Metric, fetchMetrics } from '@/features/admin/api/contracts/sports-catalog.contract';
 import type { Discipline } from '@/features/admin/api/contracts/sports-catalog.contract';
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { logError } from '@/lib/log-error';
@@ -55,7 +52,7 @@ export function SportsCatalogIntensityZonesModal({
   const titleId = useId();
   const { openIntensityMetrics } = useCatalog();
 
-  const [metrics, setMetrics] = useState<IntensityMetric[]>([]);
+  const [metrics, setMetrics] = useState<Metric[]>([]);
   const [rows, setRows] = useState<ZoneDraftRow[]>([]);
   const [expandedZones, setExpandedZones] = useState<Record<number, boolean>>({});
   const [activeCell, setActiveCell] = useState<ActiveCell | null>(null);
@@ -79,10 +76,11 @@ export function SportsCatalogIntensityZonesModal({
     try {
       const [zonesView, metricsView] = await Promise.all([
         fetchIntensityZones(discipline.id),
-        fetchIntensityMetrics(discipline.id),
+        fetchMetrics(),
       ]);
-      const nextRows = buildDraftRows(zonesView, metricsView);
-      setMetrics(metricsView);
+      const nextMetrics = metricsView.filter((metric) => discipline.metricIds.includes(metric.id));
+      const nextRows = buildDraftRows(zonesView, nextMetrics);
+      setMetrics(nextMetrics);
       setRows(nextRows);
       setExpandedZones(buildDefaultExpandedZones(nextRows));
       setActiveCell(null);
@@ -159,21 +157,8 @@ export function SportsCatalogIntensityZonesModal({
     setActiveDraft({ from: '', to: '' });
   }
 
-  function patchSubzoneCode(rowId: string, value: string) {
-    setRows((current) =>
-      current.map((row) =>
-        row.id === rowId
-          ? {
-              ...row,
-              subzoneCode: normalizeSubzoneCode(value),
-            }
-          : row,
-      ),
-    );
-  }
-
   function removeRow(rowId: string) {
-    setRows((current) => current.filter((row) => row.id !== rowId));
+    setRows((current) => normalizeRows(current.filter((row) => row.id !== rowId)));
     setActiveCell((current) => (current?.rowId === rowId ? null : current));
     setActiveDraft({ from: '', to: '' });
   }
@@ -190,7 +175,10 @@ export function SportsCatalogIntensityZonesModal({
         [nextZoneNumber]: true,
       }));
 
-      return [...current, buildBlankRow(metricIds, nextZoneNumber, nextOrder, previousRow, 'A')];
+      return normalizeRows([
+        ...current,
+        buildBlankRow(metricIds, nextZoneNumber, nextOrder, previousRow, null),
+      ]);
     });
   }
 
@@ -203,7 +191,10 @@ export function SportsCatalogIntensityZonesModal({
         lastIndexInZone >= 0 ? sorted[lastIndexInZone] : sorted[sorted.length - 1];
       const nextOrder = sorted.reduce((max, row) => Math.max(max, row.order), -1) + 1;
 
-      return [...current, buildBlankRow(metricIds, targetZoneNumber, nextOrder, previousRow)];
+      return normalizeRows([
+        ...current,
+        buildBlankRow(metricIds, targetZoneNumber, nextOrder, previousRow),
+      ]);
     });
   }
 
@@ -231,7 +222,7 @@ export function SportsCatalogIntensityZonesModal({
     setError(null);
 
     try {
-      const sourceRows = sortRows(mergeActiveDraft(rows));
+      const sourceRows = normalizeRows(sortRows(mergeActiveDraft(rows)));
       const validationError = validateRows(sourceRows, metrics, t);
       if (validationError) {
         setFieldError(validationError);
@@ -460,7 +451,7 @@ export function SportsCatalogIntensityZonesModal({
                                           <span>
                                             {metric.name} (
                                             <span className="font-normal normal-case tracking-normal text-[color:var(--color-text-faint)]">
-                                              {metric.measureType}
+                                              {metric.measure}
                                             </span>
                                             )
                                           </span>
@@ -473,7 +464,7 @@ export function SportsCatalogIntensityZonesModal({
                                   </tr>
                                 </thead>
                                 <tbody>
-                                  {group.rows.map((row, rowIndex) => (
+                                  {group.rows.map((row) => (
                                     <tr
                                       key={row.id}
                                       className="border-t border-[color:var(--color-border-soft)]"
@@ -483,17 +474,15 @@ export function SportsCatalogIntensityZonesModal({
                                           <span className="font-semibold text-[color:var(--color-text-strong)]">
                                             {formatRowLabel(row.zoneNumber, row.subzoneCode)}
                                           </span>
-                                          <input
-                                            type="text"
-                                            value={row.subzoneCode ?? ''}
-                                            onChange={(event) =>
-                                              patchSubzoneCode(row.id, event.target.value)
-                                            }
-                                            maxLength={1}
-                                            className="h-8 w-20 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)]"
-                                            placeholder={rowIndex === 0 ? 'A' : 'B'}
-                                            aria-label="Código de subzona"
-                                          />
+                                          <span className="inline-flex w-fit rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
+                                            {row.subzoneCode
+                                              ? `Subzona ${row.subzoneCode}`
+                                              : 'Sin identificador'}
+                                          </span>
+                                          <p className="text-[10.5px] leading-snug text-[color:var(--color-text-faint)]">
+                                            Se asigna automáticamente. Una sola fila se guarda sin
+                                            letra.
+                                          </p>
                                         </div>
                                       </td>
                                       {metrics.map((metric) => {
@@ -509,9 +498,7 @@ export function SportsCatalogIntensityZonesModal({
                                             <RangeCell
                                               active={isActive}
                                               value={isActive ? activeDraft : currentValue}
-                                              metricName={
-                                                metric.name + ' (' + metric.measureType + ')'
-                                              }
+                                              metricName={metric.name + ' (' + metric.measure + ')'}
                                               onOpen={() => startEditingCell(row.id, metric.id)}
                                               onChange={(next) => setActiveDraft(next)}
                                               onApply={() => commitEditingCell()}
@@ -687,9 +674,9 @@ function RangeCell({
   );
 }
 
-function buildDraftRows(view: IntensityZonesView, metrics: IntensityMetric[]): ZoneDraftRow[] {
+function buildDraftRows(view: IntensityZonesView, metrics: Metric[]): ZoneDraftRow[] {
   const metricIds = metrics.map((metric) => metric.id);
-  return sortRows(
+  return normalizeRows(
     view.zones.map((zone) => ({
       id: zone.id,
       order: zone.sequenceOrder,
@@ -705,15 +692,18 @@ function buildBlankRow(
   zoneNumber: number,
   order: number,
   previousRow?: ZoneDraftRow,
-  forcedSubzoneCode?: string,
+  forcedSubzoneCode?: string | null,
 ): ZoneDraftRow {
+  const subzoneCode =
+    forcedSubzoneCode === null
+      ? null
+      : normalizeSubzoneCode(forcedSubzoneCode ?? nextSubzoneCode(previousRow?.subzoneCode));
+
   return {
     id: crypto.randomUUID(),
     order,
     zoneNumber,
-    subzoneCode: normalizeSubzoneCode(
-      forcedSubzoneCode ?? nextSubzoneCode(previousRow?.subzoneCode),
-    ),
+    subzoneCode,
     metricValues: Object.fromEntries(
       metricIds.map((metricId) => [
         metricId,
@@ -769,6 +759,29 @@ function sortRows(rows: ZoneDraftRow[]): ZoneDraftRow[] {
   return [...rows].sort(
     (a, b) => a.zoneNumber - b.zoneNumber || a.order - b.order || a.id.localeCompare(b.id),
   );
+}
+
+function normalizeRows(rows: ZoneDraftRow[]): ZoneDraftRow[] {
+  const normalized: ZoneDraftRow[] = [];
+
+  for (const group of groupRows(sortRows(rows))) {
+    if (group.rows.length === 1) {
+      normalized.push({
+        ...group.rows[0]!,
+        subzoneCode: null,
+      });
+      continue;
+    }
+
+    group.rows.forEach((row, index) => {
+      normalized.push({
+        ...row,
+        subzoneCode: String.fromCharCode('A'.charCodeAt(0) + index),
+      });
+    });
+  }
+
+  return normalized;
 }
 
 function formatZoneHeader(zoneNumber: number): string {
@@ -831,10 +844,14 @@ function getRangeState(value: ZoneMetricDraft): { valid: boolean } {
 
 function validateRows(
   rows: ZoneDraftRow[],
-  metrics: IntensityMetric[],
+  metrics: Metric[],
   t: SportsCatalogStrings,
 ): string | null {
   if (rows.length === 0) return t.intensityZones.errors.field;
+
+  if (rows[0]?.zoneNumber !== 0) {
+    return 'La primera zona debe empezar en Z0.';
+  }
 
   for (const metric of metrics) {
     let previousUpper = 0;
@@ -887,11 +904,11 @@ function findLastIndex<T>(items: T[], predicate: (item: T) => boolean): number {
   return -1;
 }
 
-function buildPayload(rows: ZoneDraftRow[], metrics: IntensityMetric[]) {
+function buildPayload(rows: ZoneDraftRow[], metrics: Metric[]) {
   return {
     zones: rows.map((row) => ({
       zoneNumber: row.zoneNumber,
-      subzoneCode: normalizeSubzoneCode(row.subzoneCode ?? ''),
+      subzoneCode: row.subzoneCode,
       metricValues: metrics.map((metric) => ({
         metricId: metric.id,
         lowerValue: parseRequiredDecimal(row.metricValues[metric.id]?.from),

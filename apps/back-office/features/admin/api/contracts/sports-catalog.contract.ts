@@ -8,17 +8,19 @@
 //
 //   Endpoints GET lista mapeados (BackofficeApi · SportsCatalog/*Endpoints.cs):
 //     GET /sports                      → SportEndpoints.cs       · SportView(Id, Name)
-//     GET /disciplines                 → DisciplineEndpoints.cs  · DisciplineView(Id, SportId, Name, ExerciseIds[])
+//     GET /disciplines                 → DisciplineEndpoints.cs  · DisciplineView(Id, SportId, Name, ExerciseIds[], MetricIds[])
 //     GET /exercises                   → ExerciseEndpoints.cs    · ExerciseView(Id, SportId, Name, RequiredFactorIds[])
 //     GET /factors                     → FactorEndpoints.cs      · FactorView(Id, CategoryId, Name, ApplicableSportIds[], AppliesToAllSports)
+//     GET /metrics                     → MetricsEndpoints.cs     · MetricView(Id, Name, Measure)
 //     GET /training-factor-categories  → TrainingFactorCategoryEndpoints.cs · TrainingFactorCategoryView(Id, Name)
 //     GET /locales                     → SupportedLocaleEndpoints.cs · SupportedLocalesView { Items: SupportedLocaleView[] }
 //
 //   Mutaciones CRUD (BE-REAL · *Endpoints.cs MapPost/MapPut · commands CreateX/UpdateX):
 //     POST /sports          {name}                                   · PUT /sports/{id}          {id,name}
-//     POST /disciplines     {sportId,name,exerciseIds?}              · PUT /disciplines/{id}     {id,sportId,name,exerciseIds?}
+//     POST /disciplines     {sportId,name,exerciseIds?,metricIds?}    · PUT /disciplines/{id}     {id,sportId,name,exerciseIds?,metricIds?}
 //     POST /exercises       {sportId,name,requiredFactorIds?}        · PUT /exercises/{id}       {id,sportId,name,requiredFactorIds?}
 //     POST /factors         {categoryId,name,applicableSportIds?}    · PUT /factors/{id}         {id,categoryId,name,applicableSportIds?}
+//     POST /metrics         {name,measure}                            · PUT /metrics/{id}         {id,name,measure}
 //   El POST devuelve la entidad creada (con su id); el PUT devuelve la entidad
 //   actualizada. Ambos reusan los *View → reusamos los schemas read aquí.
 //
@@ -75,6 +77,7 @@ export const DisciplineSchema = z
     sportId: z.string().uuid(),
     name: z.string(),
     exerciseIds: z.array(z.string().uuid()),
+    metricIds: z.array(z.string().uuid()),
   })
   .strict();
 export type Discipline = z.infer<typeof DisciplineSchema>;
@@ -89,6 +92,7 @@ export const CreateDisciplineRequestSchema = z
     sportId: z.string().uuid('Selecciona un deporte'),
     name: z.string().trim().min(1, 'El nombre es obligatorio'),
     exerciseIds: z.array(z.string().uuid()).optional(),
+    metricIds: z.array(z.string().uuid()).optional(),
   })
   .strict();
 export type CreateDisciplineRequest = z.infer<typeof CreateDisciplineRequestSchema>;
@@ -161,6 +165,63 @@ export async function updateExercise(input: UpdateExerciseRequest): Promise<Exer
   const body = UpdateExerciseRequestSchema.parse(input);
   const response = await apiClient.put(`${GROUP}/exercises/${body.id}`, { json: body }).json();
   return ExerciseSchema.parse(response);
+}
+
+// ── Metrics ─────────────────────────────────────────────────────────────────
+export const MetricSchema = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string(),
+    measure: z.string(),
+  })
+  .strict();
+export type Metric = z.infer<typeof MetricSchema>;
+
+export async function fetchMetrics(): Promise<Metric[]> {
+  const response = await apiClient.get(`${GROUP}/metrics`, { throwHttpErrors: false }).json();
+  return z.array(MetricSchema).parse(response);
+}
+
+export const CreateMetricRequestSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, 'El nombre es obligatorio')
+      .max(200, 'El nombre no puede superar 200 caracteres'),
+    measure: z
+      .string()
+      .trim()
+      .min(1, 'La medida es obligatoria')
+      .max(50, 'La medida no puede superar 50 caracteres'),
+  })
+  .strict();
+export type CreateMetricRequest = z.infer<typeof CreateMetricRequestSchema>;
+
+export const UpdateMetricRequestSchema = CreateMetricRequestSchema.extend({
+  id: z.string().uuid(),
+}).strict();
+export type UpdateMetricRequest = z.infer<typeof UpdateMetricRequestSchema>;
+
+export async function createMetric(input: CreateMetricRequest): Promise<Metric> {
+  const body = CreateMetricRequestSchema.parse(input);
+  const response = await apiClient.post(`${GROUP}/metrics`, { json: body }).json();
+  return MetricSchema.parse(response);
+}
+
+export async function updateMetric(input: UpdateMetricRequest): Promise<Metric> {
+  const body = UpdateMetricRequestSchema.parse(input);
+  const response = await apiClient.put(`${GROUP}/metrics/${body.id}`, { json: body }).json();
+  return MetricSchema.parse(response);
+}
+
+export async function deleteMetric(id: string): Promise<void> {
+  const response = await apiClient.delete(`${GROUP}/metrics/${id}`, {
+    throwHttpErrors: false,
+  });
+  if (!response.ok) {
+    throw new Error(`Unable to delete metric (${response.status})`);
+  }
 }
 
 // ── Factors ─────────────────────────────────────────────────────────────────

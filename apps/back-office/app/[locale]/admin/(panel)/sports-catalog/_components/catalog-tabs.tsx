@@ -10,12 +10,13 @@ import { usePathname } from 'next/navigation';
 // son <Link> a sub-rutas reales deep-linkables. El tab activo se deriva de la URL
 // (usePathname): activo si la ruta de la sub-página es prefijo del pathname actual.
 
-type TabId = 'sports' | 'disciplines' | 'exercises' | 'factors' | 'categories';
+type TabId = 'sports' | 'disciplines' | 'exercises' | 'metrics' | 'factors' | 'categories';
 
 const TABS: { id: TabId; href: string }[] = [
   { id: 'sports', href: ADMIN_ROUTES.sportsCatalog.sports() },
   { id: 'disciplines', href: ADMIN_ROUTES.sportsCatalog.disciplines() },
   { id: 'exercises', href: ADMIN_ROUTES.sportsCatalog.exercises() },
+  { id: 'metrics', href: ADMIN_ROUTES.sportsCatalog.metrics() },
   { id: 'factors', href: ADMIN_ROUTES.sportsCatalog.factors() },
   { id: 'categories', href: ADMIN_ROUTES.sportsCatalog.categories() },
 ];
