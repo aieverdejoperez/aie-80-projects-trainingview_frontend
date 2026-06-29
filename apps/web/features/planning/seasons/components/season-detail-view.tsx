@@ -299,7 +299,7 @@ function ContextBar({
   const s = planning.summary;
 
   return (
-    <header className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-3 lg:flex-row lg:items-center lg:gap-6">
+    <header className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
       {/* Nombre + estado + icono de edición inline (Figma 17643:18654-18655) */}
       <div className="flex min-w-0 shrink-0 flex-col gap-0.5">
         <div className="flex items-center gap-2">
@@ -350,7 +350,7 @@ function ContextBar({
       ) : null}
 
       {/* Atleta / modelo + botón editar (Figma 17643:18671-18676) */}
-      <div className="flex flex-wrap items-center gap-4 lg:ml-auto">
+      <div className="flex flex-wrap items-center gap-4">
         {planning.athlete_name || planning.group_name ? (
           <div className="flex flex-col gap-1">
             <span className="text-[10px] font-semibold uppercase tracking-[0.4px] text-[color:var(--color-text-muted)]">

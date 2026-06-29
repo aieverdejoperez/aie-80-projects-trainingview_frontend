@@ -36,8 +36,58 @@
 - `13013:5558 / :5589 / :5619` "Html → Body" = tarjetas de contacto (vCard)
 - `13078:5466 / 13183:6394` "image 2/3" = imágenes/placeholders
 
+## E. Pantallas implementadas — view → nodeId Figma
+
+> Antes de implementar o corregir cualquier pantalla, hacer `get_design_context` del nodeId
+> correspondiente para leer medidas exactas. **Nunca dimensionar a ojo.**
+> fileKey en todos los casos: `YYxnM1ZL3VM9VXW3c0NPYj`.
+
+### Planning — Temporadas (coach)
+| nodeId | Qué es | Archivo implementación |
+|---|---|---|
+| `17643:16863` | Board de temporada — frame completo (Gantt + carga + editor) | `features/planning/seasons/components/season-detail-view.tsx` |
+| `17643:16931` | Context Bar — botones inline (edición nombre + chip atleta) | ↑ mismo archivo |
+| `17643:17340` | LoadCard — header (título + pills zona + leyenda) | ↑ mismo archivo |
+| `17643:18656` | KPI band — 5 columnas (gap, padding, rounding, fondo, tamaño) | ↑ mismo archivo |
+| `16276:9948` | Modal editar macrociclo | `features/planning/seasons/components/edit-macrocycle-modal.tsx` |
+| `16368:10554` | Modal editar macrociclo (con selector de color) | ↑ mismo archivo |
+| `16101:8277` | Modal editar mesociclo | `features/planning/seasons/components/edit-mesocycle-modal.tsx` |
+| `16872:12020` | Modal editar microciclo | `features/planning/seasons/components/edit-microcycle-modal.tsx` |
+
+### Planning — Calendario
+| nodeId | Qué es | Archivo implementación |
+|---|---|---|
+| `16893:16509` | Vista calendario | `features/planning/calendar/components/calendar-view.tsx` |
+
+### Auth
+| nodeId | Qué es | Archivo implementación |
+|---|---|---|
+| `8960:263` | Panel 2FA (paso 1) | `features/auth/components/two-factor-panel.tsx` |
+| `8946:2` | Panel 2FA (paso 2) | ↑ mismo archivo |
+
+### Landing
+| nodeId | Qué es | Archivo implementación |
+|---|---|---|
+| `13960:8731` | Sección Challenges | `components/landing/challenges.tsx` |
+
+### Screens sin nodeId directo (solo ruta interna)
+> Estas pantallas usan la nomenclatura `R00X.C00X`. Para encontrar el nodeId exacto,
+> buscar en Figma la página correspondiente por nombre de pantalla.
+
+| Código Figma | URL app | Archivo |
+|---|---|---|
+| `R002.C001` | `/auth/login` | `features/auth/components/login-view.tsx` |
+| `R005.C001` (node `8530:2`) | `/onboarding/welcome` | `features/onboarding/components/pro-welcome-view.tsx` |
+| `R006.C001` (node `8530:981`) | `/onboarding/org-type` | `features/onboarding/components/org-tipo-view.tsx` |
+| `R004.C020` | `/onboarding/sports` | `features/onboarding/components/step-deportes-view.tsx` |
+| `R004.C040` | `/onboarding/goals` | `features/onboarding/components/step-objetivos-view.tsx` |
+| `R012.C001` | `/season/sessions/editor` | `features/planning/sessions/components/session-editor-view.tsx` |
+
 ## Cómo usar este mapa
 Para tokenizar/alinear una superficie de la app: abrir la sección de marca relevante
 (A) como referencia, leer sus variables con `get_variable_defs`, y alinear el código
 reusando los componentes canónicos ([`CANONICAL_COMPONENTS.md`](./CANONICAL_COMPONENTS.md))
 + tokens. Mecánica: [`DESIGN_IMPORT_GUIDE.md`](./DESIGN_IMPORT_GUIDE.md).
+
+Para implementar una pantalla específica: usar el nodeId de la sección E con
+`get_design_context(fileKey="YYxnM1ZL3VM9VXW3c0NPYj", nodeId="XXXX:YYYY")`.
