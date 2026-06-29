@@ -27,6 +27,10 @@ import { PlanningSchema } from './_shared';
 export const PlanningListResponseSchema = z
   .object({
     plannings: z.array(
+      // .strip() porque el backend (Pedro) devuelve el Planning completo; nos
+      // quedamos solo con los campos del pick, ignorando el resto (mode, macrocycles,
+      // updated_at…). Sin .strip(), el schema heredaría .strict() del PlanningSchema
+      // padre y rechazaría campos extra — la lista mostraría error en lugar de datos.
       PlanningSchema.pick({
         id: true,
         name: true,
@@ -43,10 +47,10 @@ export const PlanningListResponseSchema = z
         target_date: true,
         sport_distribution: true,
         summary: true,
-      }),
+      }).strip(),
     ),
   })
-  .strict();
+  .passthrough();
 export type PlanningListResponse = z.infer<typeof PlanningListResponseSchema>;
 
 /** Una fila/card del listado de temporadas (subset del Planning). */
