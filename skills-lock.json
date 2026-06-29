@@ -28,6 +28,13 @@
       "skillPath": "apps/web/docs/skills/laurent-merge-review/SKILL.md",
       "enforced": true,
       "trigger": "Antes de mergear origin/laurent (o design/*, view/*, PR de Laurent-VP) a beta/main. OBLIGATORIO."
+    },
+    "figma-implementation": {
+      "source": "local",
+      "sourceType": "local",
+      "skillPath": "apps/web/docs/skills/figma-implementation/SKILL.md",
+      "enforced": true,
+      "trigger": "Antes de tocar layout, estilos o componentes visuales en cualquier *-view.tsx con marcador `// figma-frame:`. También al crear una vista nueva con diseño en Figma. fileKey: YYxnM1ZL3VM9VXW3c0NPYj. Nodos en docs/FIGMA_MAP.md §E."
     }
   }
 }
