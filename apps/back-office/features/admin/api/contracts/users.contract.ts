@@ -295,6 +295,7 @@ export async function adminUserAnonymize(id: string, reason: string): Promise<vo
 
 export const AdminUserBulkActionSchema = z.enum([
   'suspend',
+  'reactivate',
   'broadcast_inapp',
   'export_segment',
   'tag',
