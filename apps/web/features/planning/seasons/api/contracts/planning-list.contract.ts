@@ -59,7 +59,19 @@ export type PlanningListItem = PlanningListResponse['plannings'][number];
 // ─── GET season/list ──────────────────────────────────────────────────
 // Devuelve la lista resumida de temporadas del coach. El listado (tabla +
 // estado vacío) la consume vía usePlanningListQuery.
+//
+// Compatibilidad: el backend transport-stub devuelve un único planning plano
+// en lugar de { plannings: [...] }. Si el response no tiene la clave
+// `plannings`, lo envolvemos para que el contrato sea válido.
 export async function getPlanningList(): Promise<PlanningListResponse> {
-  const response = await apiClient.get('season/list').json();
+  const response = (await apiClient.get('season/list').json()) as Record<string, unknown>;
+  if (
+    response &&
+    typeof response === 'object' &&
+    !Array.isArray(response) &&
+    !('plannings' in response)
+  ) {
+    return { plannings: [response as PlanningListItem] };
+  }
   return PlanningListResponseSchema.parse(response);
 }
