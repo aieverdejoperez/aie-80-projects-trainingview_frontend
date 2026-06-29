@@ -259,6 +259,7 @@ function DetailBody({
           micros={micros}
           microId={microId}
           onMicroSelect={setMicroId}
+          seasonStart={planning.start_date}
         />
       ) : null}
 
@@ -1100,7 +1101,7 @@ function EditorCard({
           <StructureColumn
             title={d.col_macrocycles}
             count={macros.length}
-            addLabel={editor.editMode && editor.onCreateMacro ? d.add_macrocycle : undefined}
+            addLabel={editor.onCreateMacro ? d.add_macrocycle : undefined}
             addDisabled={editor.editLoading}
             onAdd={
               editor.onCreateMacro
@@ -1132,9 +1133,7 @@ function EditorCard({
           <StructureColumn
             title={`${d.col_mesocycles}${selectedMacro ? ` · ${selectedMacro.name}` : ''}`}
             count={mesos.length}
-            addLabel={
-              editor.editMode && editor.onCreateMeso && selectedMacro ? d.add_mesocycle : undefined
-            }
+            addLabel={editor.onCreateMeso && selectedMacro ? d.add_mesocycle : undefined}
             addDisabled={editor.editLoading}
             onAdd={
               editor.onCreateMeso && selectedMacro
@@ -1182,9 +1181,7 @@ function EditorCard({
             title={`${d.col_microcycles}${selectedMeso ? ` · ${selectedMeso.focus_label ?? selectedMeso.name}` : ''}`}
             count={micros.length}
             addLabel={
-              editor.editMode && editor.onCreateMicro && selectedMacro && selectedMeso
-                ? d.add_microcycle
-                : undefined
+              editor.onCreateMicro && selectedMacro && selectedMeso ? d.add_microcycle : undefined
             }
             addDisabled={editor.editLoading}
             onAdd={
@@ -1205,7 +1202,7 @@ function EditorCard({
                 />
               ) : null
             ) : (
-              micros.map((micro) => (
+              micros.map((micro, idx) => (
                 <MicroRow
                   key={micro.id}
                   d={d}
@@ -1215,6 +1212,7 @@ function EditorCard({
                   onSelect={() => onMicroSelect(micro.id)}
                   editMode={editor.editMode}
                   editLoading={editor.editLoading}
+                  idx={idx}
                   onDelete={
                     editor.onDeleteMicro && selectedMacro && selectedMeso
                       ? () => editor.onDeleteMicro!(selectedMacro.id, selectedMeso.id, micro.id)
@@ -1269,7 +1267,7 @@ function StructureColumn({
           <span className="font-display text-[12px] font-extrabold uppercase tracking-[0.5px] text-[color:var(--color-text-strong)] truncate">
             {title}
           </span>
-          <span className="rounded-[999px] bg-[color:var(--color-surface-muted)] px-[7px] py-[2px] text-[10px] font-semibold text-[color:var(--color-text-muted)]">
+          <span className="rounded-[999px] border border-[color:var(--color-border)] px-[7px] py-[2px] text-[10px] font-semibold text-[color:var(--color-text-muted)]">
             {count}
           </span>
         </div>
@@ -1419,7 +1417,9 @@ function MesoRow({
           </div>
         </div>
         <span className="text-[12px] font-normal text-[color:var(--color-text-muted)]">
-          {weeks} sem · {formatDateShort(meso.start_date)} – {formatDateShort(meso.end_date)}
+          {weeks} sem ·{' '}
+          {meso.objectives[0] ??
+            `${formatDateShort(meso.start_date)} – ${formatDateShort(meso.end_date)}`}
         </span>
       </div>
     </button>
@@ -1436,6 +1436,7 @@ function MicroRow({
   editLoading,
   onDelete,
   onEdit,
+  idx,
 }: {
   d: DetailDict;
   micro: Microcycle;
@@ -1446,6 +1447,7 @@ function MicroRow({
   editLoading: boolean;
   onDelete?: () => void;
   onEdit?: () => void;
+  idx: number;
 }) {
   const meta: string[] = [];
   const dur = diffDays(micro.start_date, micro.end_date) + 1;
@@ -1455,14 +1457,14 @@ function MicroRow({
   return (
     <button type="button" onClick={onSelect} aria-pressed={selected} className={rowClass(selected)}>
       <span
-        className="size-[6px] shrink-0 rounded-full"
+        className="h-[28px] w-[4px] shrink-0 rounded-[2px]"
         style={{ backgroundColor: accent ?? 'var(--color-border)' }}
         aria-hidden
       />
       <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-[14px] font-medium text-[color:var(--color-text-strong)]">
-            {micro.name}
+            Micro {idx + 1} · {micro.name}
           </span>
           {editMode ? (
             <div className="flex items-center gap-0.5">
@@ -1576,6 +1578,7 @@ function MicrocyclesCard({
   micros,
   microId,
   onMicroSelect,
+  seasonStart,
 }: {
   d: DetailDict;
   selectedMacro?: Macrocycle;
@@ -1583,6 +1586,7 @@ function MicrocyclesCard({
   micros: ReadonlyArray<Microcycle>;
   microId: string;
   onMicroSelect: (id: string) => void;
+  seasonStart: string;
 }) {
   const micro = micros.find((m) => m.id === microId) ?? micros[0];
   const microIdx = micros.findIndex((m) => m.id === (micro?.id ?? ''));
@@ -1662,7 +1666,7 @@ function MicrocyclesCard({
                     <Icon name="chevron-right" size={15} className="rotate-180" />
                   </button>
                   <Text as="span" size="sm" weight="semibold" tone="strong">
-                    {interpolate(d.week_label, { n: microIdx + 1 })}
+                    {interpolate(d.week_label, { n: microWeekNum(seasonStart, micro.start_date) })}
                   </Text>
                   <button
                     type="button"

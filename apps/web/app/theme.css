@@ -73,10 +73,10 @@
   --color-planning-pill: oklch(47% 0.277 264);
 
   /* Sport (invariantes) */
-  --color-sport-swimming: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
-  --color-sport-running: oklch(64% 0.237 25); /* red-500 (~#ef4444) */
-  --color-sport-cycling: oklch(77% 0.188 70); /* amber-500 (~#f59e0b) */
-  --color-sport-strength: oklch(60% 0.25 293); /* violet-500 (~#8b5cf6) */
+  --color-sport-swimming: oklch(60% 0.18 237); /* azul natación (~#0284c7) */
+  --color-sport-running: oklch(68% 0.22 45); /* naranja running (~#f97316) */
+  --color-sport-cycling: oklch(66% 0.19 145); /* verde ciclismo (~#22c55e) */
+  --color-sport-strength: oklch(45% 0.12 35); /* marrón fuerza (~#92400e) */
   --color-sport-trail: oklch(54% 0.281 293); /* violet-600 (~#7c3aed) */
   --color-sport-yoga: oklch(66% 0.241 354); /* pink-500 (~#ec4899) */
   --color-sport-triathlon: oklch(72% 0.143 215); /* cyan-500 (~#06b6d4) */
