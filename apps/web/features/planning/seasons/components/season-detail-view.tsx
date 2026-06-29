@@ -168,10 +168,7 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
   };
 
   return (
-    <div
-      className="tv-fade-up -mx-4 -my-5 flex flex-col gap-4 bg-[color:var(--color-surface-muted)] px-4 py-5 lg:-mx-6 lg:px-6"
-      data-page-id="PAGE-R013-SeasonDetail"
-    >
+    <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-SeasonDetail">
       {loading ? (
         <SeasonDetailSkeleton />
       ) : error ? (
@@ -330,7 +327,7 @@ function ContextBar({
 
       {/* KPIs — SummaryBand pill (Figma 17643:18657: h-58, w-422, px-22, py-14, r-14, border-card, gap-36 items-start) */}
       {s ? (
-        <div className="season-kpi-band flex h-[58px] w-[422px] shrink-0 items-center rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[22px] py-[14px]">
+        <div className="season-kpi-band flex h-[58px] w-full shrink-0 items-center rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[22px] py-[14px] lg:w-[422px]">
           <div className="flex gap-9 items-start">
             {typeof s.duration_weeks === 'number' ? (
               <KpiInline label={d.kpi_duration} value={`${s.duration_weeks} ${d.duration_unit}`} />
