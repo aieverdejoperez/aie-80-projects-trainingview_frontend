@@ -9,7 +9,7 @@ import { ROUTES } from '@/lib/routes/gen';
 // TV-176 (split inicial) + branding v2 (2026-06-01).
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useRegisterStore } from '@/lib/auth/register-store';
@@ -66,8 +66,6 @@ export function RegisterContainer() {
   const formApi = useTypedForm({
     schema: RegisterFormSchema,
     eventId: 'auth.register.submit',
-    // Valida tras el primer blur (y revalida en cada cambio): el error de
-    // contraseñas que no coinciden aparece sin tener que enviar el formulario.
     mode: 'onTouched',
     defaultValues: {
       full_name: '',
@@ -124,6 +122,16 @@ export function RegisterContainer() {
       }
     },
   });
+
+  // Re-valida confirm_password cuando password cambia y el campo ya fue tocado.
+  useEffect(() => {
+    const { unsubscribe } = formApi.watch((_, { name }) => {
+      if (name === 'password' && formApi.getFieldState('confirm_password').isTouched) {
+        void formApi.trigger('confirm_password');
+      }
+    });
+    return unsubscribe;
+  }, [formApi]);
 
   async function handleEmailBlur(value: string) {
     const trimmed = value.trim().toLowerCase();
