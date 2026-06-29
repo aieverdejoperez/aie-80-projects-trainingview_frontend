@@ -46,9 +46,10 @@
 | nodeId | Qué es | Archivo implementación |
 |---|---|---|
 | `17643:16863` | Board de temporada — frame completo (Gantt + carga + editor) | `features/planning/seasons/components/season-detail-view.tsx` |
-| `17643:16931` | Context Bar — botones inline (edición nombre + chip atleta) | ↑ mismo archivo |
+| `17643:18652` | ContextBar — fila completa (selector nombre + KPI band + chip atleta), 1384×72 | ↑ mismo archivo |
+| `17643:16931` | ContextBar — botones inline/edición (sub-nodo de 18652) | ↑ mismo archivo |
 | `17643:17340` | LoadCard — header (título + pills zona + leyenda) | ↑ mismo archivo |
-| `17643:18656` | KPI band — 5 columnas (gap, padding, rounding, fondo, tamaño) | ↑ mismo archivo |
+| `17643:18656` | KPI band — 4 columnas (h-58, w-422, px-22, py-14, r-14, gap-36, border `--color-border`) | ↑ mismo archivo |
 | `16276:9948` | Modal editar macrociclo | `features/planning/seasons/components/edit-macrocycle-modal.tsx` |
 | `16368:10554` | Modal editar macrociclo (con selector de color) | ↑ mismo archivo |
 | `16101:8277` | Modal editar mesociclo | `features/planning/seasons/components/edit-mesocycle-modal.tsx` |

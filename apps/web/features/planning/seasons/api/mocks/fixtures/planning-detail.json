@@ -276,6 +276,8 @@
                       "id": "sess_bike_z2_1",
                       "name": "Rodillo Z2",
                       "type": "cycling",
+                      "sport": "cycling",
+                      "category": "sport",
                       "duration_min": 90,
                       "intensity": "moderate",
                       "description": "Cadencia alta, base aeróbica."
@@ -299,6 +301,8 @@
                       "id": "sess_strength_1",
                       "name": "Fuerza general",
                       "type": "strength",
+                      "sport": "strength",
+                      "category": "sport",
                       "duration_min": 60,
                       "intensity": "moderate",
                       "description": "Circuito de fuerza-resistencia full body."
@@ -315,6 +319,8 @@
                       "id": "sess_bike_long_1",
                       "name": "Salida larga bici",
                       "type": "cycling",
+                      "sport": "cycling",
+                      "category": "sport",
                       "duration_min": 150,
                       "intensity": "moderate",
                       "description": "Ruta llana, ritmo controlado Z2."
@@ -331,6 +337,8 @@
                       "id": "sess_run_long_1",
                       "name": "Tirada larga",
                       "type": "running",
+                      "sport": "running",
+                      "category": "sport",
                       "duration_min": 75,
                       "intensity": "moderate",
                       "description": "Carrera continua progresiva."
@@ -367,6 +375,8 @@
                       "id": "sess_swim_endurance_1",
                       "name": "Natación fondo",
                       "type": "swimming",
+                      "sport": "swimming",
+                      "category": "sport",
                       "duration_min": 60,
                       "intensity": "moderate",
                       "description": "Series largas a ritmo umbral."
@@ -411,6 +421,8 @@
                       "id": "sess_run_easy_1",
                       "name": "Rodaje suave",
                       "type": "running",
+                      "sport": "running",
+                      "category": "sport",
                       "duration_min": 40,
                       "intensity": "low",
                       "description": "Descarga, zona 1-2."

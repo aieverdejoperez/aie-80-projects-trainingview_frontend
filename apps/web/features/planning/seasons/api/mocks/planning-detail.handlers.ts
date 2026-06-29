@@ -20,8 +20,12 @@ export const planningDetailHandlers = [
   // Si la temporada se creó en esta sesión (store stateful), se devuelve tal cual;
   // si no (p.ej. demo por URL directa), se cae al fixture inyectando el id solicitado.
   http.get(`${API}/season/:id`, ({ params }) => {
-    const created = findSeason(String(params.id));
-    return HttpResponse.json(created ?? { ...planningDetailFx, id: params.id });
+    const id = String(params.id);
+    const found = findSeason(id);
+    // List stubs pre-seeded in the store lack macrocycles; only use the store
+    // entry if it's a full detail object (created via addSeason or PATCH).
+    const isFullDetail = found && 'macrocycles' in found;
+    return HttpResponse.json(isFullDetail ? found : { ...planningDetailFx, id });
   }),
 
   // PATCH season/:id → guarda el árbol editado y devuelve el planning resultante.

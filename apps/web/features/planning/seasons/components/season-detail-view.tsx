@@ -299,13 +299,21 @@ function ContextBar({
   const s = planning.summary;
 
   return (
-    <header className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
-      {/* Nombre + estado + icono de edición inline (Figma 17643:18654-18655) */}
-      <div className="flex min-w-0 shrink-0 flex-col gap-0.5">
+    <header className="flex flex-col gap-3 bg-[color:var(--color-surface)] px-[16px] py-[14px] lg:flex-row lg:items-center lg:justify-between">
+      {/* Nombre — pill selector (Figma 17643:18653: rounded-18, border, px-14, py-9, text-16 bold) */}
+      <div className="flex min-w-0 shrink-0 flex-col gap-1.5">
         <div className="flex items-center gap-2">
-          <Text as="h1" family="display" size="lg" weight="bold" tone="strong" truncate>
-            {planning.name}
-          </Text>
+          <span className="inline-flex items-center gap-2 rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[14px] py-[9px]">
+            <span className="text-[16px] font-bold leading-none text-[color:var(--color-text-strong)] truncate">
+              {planning.name}
+            </span>
+            <Icon
+              name="chevron-right"
+              size={13}
+              className="rotate-90 shrink-0 text-[color:var(--color-text-muted)]"
+              aria-hidden
+            />
+          </span>
           {planning.status ? (
             <StatusBadge status={planning.status} label={statusLabel(t, planning.status)} />
           ) : null}
@@ -328,45 +336,47 @@ function ContextBar({
         ) : null}
       </div>
 
-      {/* KPIs — banda con borde (Figma 17643:18656-18657: gap 36px, px 22, py 14, r 14px) */}
+      {/* KPIs — SummaryBand pill (Figma 17643:18657: h-58, w-422, px-22, py-14, r-14, border-card, gap-36 items-start) */}
       {s ? (
-        <div className="flex shrink-0 items-center gap-9 rounded-[14px] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-[22px] py-[14px]">
-          {typeof s.duration_weeks === 'number' ? (
-            <KpiInline label={d.kpi_duration} value={`${s.duration_weeks} ${d.duration_unit}`} />
-          ) : null}
-          {typeof s.volume_h === 'number' ? (
-            <KpiInline label={d.kpi_volume} value={`${s.volume_h} ${d.volume_unit}`} />
-          ) : null}
-          {typeof s.distance_km === 'number' ? (
-            <KpiInline
-              label={d.kpi_distance}
-              value={`${s.distance_km.toLocaleString('es-ES')} ${d.distance_unit}`}
-            />
-          ) : null}
-          {typeof s.peak_load === 'number' ? (
-            <KpiInline label={d.kpi_peak_load} value={String(s.peak_load)} />
-          ) : null}
+        <div className="season-kpi-band flex h-[58px] w-[422px] shrink-0 items-center rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[22px] py-[14px]">
+          <div className="flex gap-9 items-start">
+            {typeof s.duration_weeks === 'number' ? (
+              <KpiInline label={d.kpi_duration} value={`${s.duration_weeks} ${d.duration_unit}`} />
+            ) : null}
+            {typeof s.volume_h === 'number' ? (
+              <KpiInline label={d.kpi_volume} value={`${s.volume_h} ${d.volume_unit}`} />
+            ) : null}
+            {typeof s.distance_km === 'number' ? (
+              <KpiInline
+                label={d.kpi_distance}
+                value={`${s.distance_km.toLocaleString('es-ES')} ${d.distance_unit}`}
+              />
+            ) : null}
+            {typeof s.peak_load === 'number' ? (
+              <KpiInline label={d.kpi_peak_load} value={String(s.peak_load)} />
+            ) : null}
+          </div>
         </div>
       ) : null}
 
-      {/* Atleta / modelo + botón editar (Figma 17643:18671-18676) */}
-      <div className="flex flex-wrap items-center gap-4">
+      {/* Atleta — inline: label + chip en fila (Figma 17643:18671-18676: gap-12, h-36, r-18, pl-5 pr-12 py-7, avatar-24, text-13) */}
+      <div className="flex shrink-0 flex-wrap items-center gap-3">
         {planning.athlete_name || planning.group_name ? (
-          <div className="flex flex-col gap-1">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.4px] text-[color:var(--color-text-muted)]">
+          <>
+            <span className="text-[9px] font-semibold uppercase tracking-[0.54px] text-[color:var(--color-text-muted)]">
               {d.assigned_label}
             </span>
-            <span className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5">
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)]">
+            <span className="inline-flex h-[36px] items-center gap-2 rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-[5px] pr-[12px] py-[7px]">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)]">
                 <Icon
                   name={planning.athlete_name ? 'profile' : 'users'}
                   size={12}
                   className="text-[color:var(--color-text-muted)]"
                 />
               </span>
-              <Text as="span" size="xs" weight="semibold" tone="strong" truncate>
+              <span className="text-[13px] font-semibold text-[color:var(--color-text-strong)] truncate">
                 {planning.athlete_name ?? planning.group_name}
-              </Text>
+              </span>
               <Icon
                 name="chevron-right"
                 size={14}
@@ -374,7 +384,7 @@ function ContextBar({
                 aria-hidden
               />
             </span>
-          </div>
+          </>
         ) : null}
         {planning.periodization_model ? (
           <span className="rounded-[var(--radius-pill)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5">
@@ -518,9 +528,9 @@ function TimelineCard({
   const originDay = isoToDays(planning.start_date);
 
   const COL_W = 24; // px por semana
-  const ROW_H = 22;
-  const MESO_H = 18;
-  const MICRO_H = 14;
+  const ROW_H = 44;
+  const MESO_H = 30;
+  const MICRO_H = 18;
 
   const weekLabels = Array.from({ length: totalWeeks }, (_, i) => i + 1);
 
@@ -546,7 +556,7 @@ function TimelineCard({
 
   if (!macros.length) {
     return (
-      <section className="rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4">
+      <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
         <CollapsibleHeader
           title={d.timeline_title}
           expanded={expanded}
@@ -559,7 +569,7 @@ function TimelineCard({
   }
 
   return (
-    <section className="rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4">
+    <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
       <CollapsibleHeader
         title={d.timeline_title}
         expanded={expanded}
@@ -569,35 +579,47 @@ function TimelineCard({
       />
 
       {expanded ? (
-        <div className="mt-3 overflow-x-auto">
+        <div className="overflow-x-auto">
           <div style={{ minWidth: totalWeeks * COL_W + 48 }}>
             {/* Fila MACROCICLOS */}
             <div className="flex items-center">
-              <span className="w-12 shrink-0 text-[10px] font-semibold text-[color:var(--color-text-muted)]">
+              <span className="w-12 shrink-0 text-[8.5px] font-semibold tracking-[0.68px] text-[color:var(--color-text-faint)]">
                 {d.timeline_row_macro}
               </span>
-              <div className="relative flex h-[22px] flex-1">
+              <div className="relative flex h-[44px] flex-1">
                 {macros.map((macro) => {
                   const startDay = isoToDays(macro.start_date) - originDay;
                   const dur = diffDays(macro.start_date, macro.end_date) + 1;
                   const leftPct = Math.max(0, (startDay / totalDays) * 100);
                   const widthPct = Math.min((dur / totalDays) * 100, 100 - leftPct);
                   const color = macro.color ?? 'var(--color-primary)';
+                  const wkStart = Math.floor(startDay / 7) + 1;
+                  const wkEnd = Math.min(totalWeeks, Math.floor((startDay + dur - 1) / 7) + 1);
                   return (
                     <div
                       key={macro.id}
                       title={macro.name}
-                      className="absolute top-0 flex h-full items-center overflow-hidden rounded-sm px-1.5"
+                      className="absolute top-0 flex h-full items-center justify-between overflow-hidden rounded-[12px] pl-[10px] pr-[8px]"
                       style={{
                         left: `${leftPct}%`,
                         width: `calc(${widthPct}% - 2px)`,
-                        backgroundColor: `${color}33`,
-                        borderLeft: `3px solid ${color}`,
+                        backgroundColor: color,
                       }}
                     >
-                      <span className="truncate text-[9px] font-semibold" style={{ color }}>
-                        {macro.name}
-                      </span>
+                      <div className="flex min-w-0 flex-col items-start gap-0.5 leading-none">
+                        <span className="truncate text-[12.5px] font-semibold text-white">
+                          {macro.name}
+                        </span>
+                        <span className="truncate text-[10px] text-[rgba(255,255,255,0.68)]">
+                          Sem {wkStart}–{wkEnd}
+                        </span>
+                      </div>
+                      <Icon
+                        name="chevron-right"
+                        size={16}
+                        className="shrink-0 text-white opacity-40"
+                        aria-hidden
+                      />
                     </div>
                   );
                 })}
@@ -606,10 +628,10 @@ function TimelineCard({
 
             {/* Fila MESOCICLOS */}
             <div className="mt-0.5 flex items-center">
-              <span className="w-12 shrink-0 text-[10px] font-semibold text-[color:var(--color-text-muted)]">
+              <span className="w-12 shrink-0 text-[8.5px] font-semibold tracking-[0.68px] text-[color:var(--color-text-faint)]">
                 {d.timeline_row_meso}
               </span>
-              <div className="relative flex h-[18px] flex-1">
+              <div className="relative flex h-[30px] flex-1">
                 {macros.flatMap((macro) =>
                   macro.mesocycles.map((meso) => {
                     const startDay = isoToDays(meso.start_date) - originDay;
@@ -622,15 +644,14 @@ function TimelineCard({
                       <div
                         key={meso.id}
                         title={meso.name}
-                        className="absolute top-0 flex h-full items-center overflow-hidden rounded-sm px-1"
+                        className="absolute top-0 flex h-full items-center justify-center overflow-hidden rounded-[8px]"
                         style={{
                           left: `${leftPct}%`,
                           width: `calc(${widthPct}% - 1px)`,
-                          backgroundColor: `${color}22`,
-                          borderLeft: `2px solid ${color}88`,
+                          backgroundColor: `${color}55`,
                         }}
                       >
-                        <span className="truncate text-[8px] font-medium" style={{ color }}>
+                        <span className="truncate text-[10.5px] font-semibold text-[rgba(26,28,29,0.8)]">
                           {shortLabel}
                         </span>
                       </div>
@@ -642,10 +663,10 @@ function TimelineCard({
 
             {/* Fila MICROCICLOS */}
             <div className="mt-0.5 flex items-center">
-              <span className="w-12 shrink-0 text-[10px] font-semibold text-[color:var(--color-text-muted)]">
+              <span className="w-12 shrink-0 text-[8.5px] font-semibold tracking-[0.68px] text-[color:var(--color-text-faint)]">
                 {d.timeline_row_micro}
               </span>
-              <div className="relative flex h-[14px] flex-1">
+              <div className="relative flex h-[18px] flex-1">
                 {macros.flatMap((macro) =>
                   macro.mesocycles.flatMap((meso) =>
                     meso.microcycles.map((micro) => {
@@ -659,15 +680,14 @@ function TimelineCard({
                         <div
                           key={micro.id}
                           title={micro.name}
-                          className="absolute top-0 flex h-full items-center justify-center overflow-hidden rounded-[2px]"
+                          className="absolute top-0 flex h-full items-center justify-center overflow-hidden rounded-[6px]"
                           style={{
                             left: `${leftPct}%`,
                             width: `calc(${widthPct}% - 1px)`,
-                            backgroundColor: `${color}15`,
-                            borderLeft: `1px solid ${color}66`,
+                            backgroundColor: `${color}33`,
                           }}
                         >
-                          <span className="text-[7px] font-bold" style={{ color }}>
+                          <span className="text-[9px] font-extrabold text-[rgba(26,28,29,0.55)]">
                             {letter}
                           </span>
                         </div>
@@ -678,7 +698,7 @@ function TimelineCard({
               </div>
             </div>
 
-            {/* Rejilla de semanas + marcador HOY */}
+            {/* Fila de números de semana + marcador HOY */}
             <div className="relative mt-1 flex">
               <div className="w-12 shrink-0" />
               <div className="relative flex flex-1">
@@ -690,30 +710,21 @@ function TimelineCard({
                       style={{ width: COL_W, flexShrink: 0 }}
                       className="relative flex flex-col items-center"
                     >
-                      {/* Línea vertical */}
-                      <div
-                        className={cn(
-                          'absolute top-[-52px] h-[52px] w-px',
-                          wk % 4 === 1
-                            ? 'bg-[color:var(--color-border)]'
-                            : 'bg-[color:var(--color-border-soft)]',
-                        )}
-                      />
                       {/* Número de semana */}
                       <span
                         className={cn(
-                          'text-[9px] tabular-nums',
+                          'text-[9.5px] tabular-nums font-semibold',
                           isToday
                             ? 'font-bold text-[color:var(--color-text-strong)]'
                             : 'text-[color:var(--color-text-faint)]',
                         )}
                       >
-                        {wk % 4 === 1 || wk === 1 ? wk : ''}
+                        {wk}
                       </span>
                       {/* Marcador HOY */}
                       {isToday ? (
-                        <div className="absolute -top-[60px] left-1/2 -translate-x-1/2">
-                          <span className="whitespace-nowrap rounded-[var(--radius-sm)] bg-[color:var(--color-text-strong)] px-1.5 py-0.5 text-[8px] font-bold text-white">
+                        <div className="absolute -top-[100px] left-1/2 -translate-x-1/2">
+                          <span className="whitespace-nowrap rounded-[4px] bg-[color:var(--color-text-strong)] px-[10px] py-[3px] text-[10px] font-semibold text-white">
                             {d.timeline_today} · {interpolate(d.timeline_week_label, { n: wk })}
                           </span>
                         </div>
@@ -731,10 +742,13 @@ function TimelineCard({
                 {monthLabels.map(({ weekIdx, label }) => (
                   <span
                     key={weekIdx}
-                    className="absolute text-[9px] font-semibold uppercase text-[color:var(--color-text-faint)]"
+                    className="absolute flex items-center gap-[5px]"
                     style={{ left: weekIdx * COL_W }}
                   >
-                    {label}
+                    <span className="h-[8px] w-px bg-[color:var(--color-border)]" />
+                    <span className="text-[11px] font-semibold tracking-[0.33px] text-[color:var(--color-text-faint)]">
+                      {label}
+                    </span>
                   </span>
                 ))}
               </div>
@@ -770,7 +784,7 @@ function LoadCard({
   const [metric, setMetric] = useState<LoadMetric>('volume');
 
   return (
-    <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4">
+    <section className="flex flex-col gap-[10px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 pt-[14px] pb-[16px]">
       {/* Header (Figma 17643:17340): título + pills en IZQUIERDA · leyenda en DERECHA */}
       <div className="flex items-center justify-between gap-10">
         <div className="flex items-center gap-2.5 overflow-hidden">
@@ -788,7 +802,7 @@ function LoadCard({
           </MetricPill>
         </div>
         <div className="flex shrink-0 items-center gap-3.5">
-          <LegendItem colorVar="var(--color-primary)" label={d.load_legend_ctl} />
+          <LegendItem colorVar="var(--color-primary-deep)" label={d.load_legend_ctl} />
           <LegendItem colorVar="var(--color-warn)" label={d.load_legend_atl} />
           <LegendItem colorVar="var(--color-info)" label={d.load_legend_tsb} dashed />
         </div>
@@ -820,7 +834,7 @@ function MetricPill({
         'rounded-[var(--radius-pill)] px-3 py-1.5 text-xs font-semibold transition-colors',
         active
           ? 'border-[1.5px] border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
-          : 'border border-[color:var(--color-border-soft)] bg-transparent text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
+          : 'border border-[color:var(--color-border)] bg-transparent text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
       )}
     >
       {children}
@@ -834,9 +848,9 @@ function LegendItem({
   dashed,
 }: { colorVar: string; label: string; dashed?: boolean }) {
   return (
-    <span className="flex items-center gap-1.5">
+    <span className="flex items-center gap-[5px]">
       <span
-        className="h-[3px] w-4 rounded-[var(--radius-pill)]"
+        className="h-[3px] w-3 rounded-[2px]"
         style={
           dashed
             ? {
@@ -846,7 +860,7 @@ function LegendItem({
         }
         aria-hidden
       />
-      <span className="text-xs text-[color:var(--color-text-muted)]">{label}</span>
+      <span className="text-[11px] text-[color:var(--color-text-muted)]">{label}</span>
     </span>
   );
 }
@@ -980,7 +994,7 @@ function LoadChart({
           <path
             d={lineFor('ctl')}
             fill="none"
-            stroke="var(--color-primary)"
+            stroke="var(--color-primary-deep)"
             strokeWidth={0.8}
             vectorEffect="non-scaling-stroke"
           />
@@ -1082,7 +1096,7 @@ function EditorCard({
   const nextMicroStart = lastMicro?.end_date ? dayAfter(lastMicro.end_date) : nextMesoStart;
 
   return (
-    <section className="flex flex-col gap-0 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4">
+    <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
       <CollapsibleHeader
         title={d.structure_title}
         expanded={expanded}
@@ -1092,7 +1106,7 @@ function EditorCard({
       />
 
       {expanded ? (
-        <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:h-[360px]">
           {/* MACROCICLOS */}
           <StructureColumn
             title={d.col_macrocycles}
@@ -1260,35 +1274,40 @@ function StructureColumn({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex items-baseline justify-between px-1">
-        <span className="text-2xs font-semibold uppercase tracking-[0.5px] text-[color:var(--color-text-muted)] truncate">
-          {title}
-        </span>
-        <div className="flex shrink-0 items-center gap-2 ml-2">
-          <span className="text-2xs tabular-nums text-[color:var(--color-text-faint)]">
+    <div className="flex min-w-0 flex-col gap-[10px] rounded-[16px] bg-[color:var(--color-surface-muted)] p-[16px]">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-[6px]">
+          <span className="font-display text-[12px] font-extrabold uppercase tracking-[0.5px] text-[color:var(--color-text-strong)] truncate">
+            {title}
+          </span>
+          <span className="rounded-[999px] bg-[color:var(--color-surface-muted)] px-[7px] py-[2px] text-[10px] font-semibold text-[color:var(--color-text-muted)]">
             {count}
           </span>
-          {addLabel && onAdd ? (
-            <button
-              type="button"
-              onClick={onAdd}
-              disabled={addDisabled}
-              className="text-2xs font-medium text-[color:var(--color-primary)] hover:underline disabled:opacity-50"
-            >
-              + {addLabel.replace(/^\+ /, '')}
-            </button>
-          ) : null}
         </div>
+        {addLabel && onAdd ? (
+          <button
+            type="button"
+            onClick={onAdd}
+            disabled={addDisabled}
+            className="flex shrink-0 items-center gap-[4px] rounded-[999px] border border-[rgba(26,28,29,0.1)] bg-[color:var(--color-surface)] pl-[8px] pr-[11px] py-[6px] disabled:opacity-50"
+          >
+            <span className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+              +
+            </span>
+            <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
+              {addLabel.replace(/^\+ /, '')}
+            </span>
+          </button>
+        ) : null}
       </div>
-      <div className="flex flex-col gap-1.5">{children}</div>
+      <div className="flex flex-col gap-[10px]">{children}</div>
     </div>
   );
 }
 
 function ColumnEmpty({ message }: { message: string }) {
   return (
-    <div className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border-soft)] px-3 py-4">
+    <div className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] px-3 py-4">
       <Text as="p" size="xs" tone="faint">
         {message}
       </Text>
@@ -1298,11 +1317,11 @@ function ColumnEmpty({ message }: { message: string }) {
 
 function rowClass(selected: boolean): string {
   return cn(
-    'group/row flex w-full flex-col gap-1 rounded-[var(--radius-md)] border px-3 py-2.5 text-left outline-none transition-colors',
+    'group/row flex h-[52px] w-full items-center gap-[10px] rounded-[12px] border pl-[12px] pr-[10px] text-left outline-none transition-colors',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
     selected
-      ? 'border-[color:var(--color-text-strong)] bg-[color:var(--color-surface-muted)]'
-      : 'border-[color:var(--color-border-soft)] hover:bg-[color:var(--color-surface-muted)]',
+      ? 'border-[1.5px] border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
+      : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] hover:bg-[color:var(--color-surface-muted)]',
   );
 }
 
@@ -1329,27 +1348,29 @@ function MacroRow({
   const weeks = Math.max(1, Math.round(dur / 7));
   return (
     <button type="button" onClick={onSelect} aria-pressed={selected} className={rowClass(selected)}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            className="h-3.5 w-1 shrink-0 rounded-[var(--radius-pill)]"
-            style={{ backgroundColor: macro.color ?? 'var(--color-border)' }}
-            aria-hidden
-          />
-          <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
+      <span
+        className="h-[28px] w-[4px] shrink-0 rounded-[2px]"
+        style={{ backgroundColor: macro.color ?? 'var(--color-border)' }}
+        aria-hidden
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-[14px] font-semibold text-[color:var(--color-text-strong)]">
             {macro.name}
           </span>
+          {editMode ? (
+            <div className="flex shrink-0 items-center gap-0.5">
+              {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
+              {onDelete ? (
+                <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} />
+              ) : null}
+            </div>
+          ) : null}
         </div>
-        {editMode ? (
-          <div className="flex shrink-0 items-center gap-0.5">
-            {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
-            {onDelete ? <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} /> : null}
-          </div>
-        ) : null}
+        <span className="text-[12px] font-normal text-[color:var(--color-text-muted)]">
+          {weeks} sem · {formatDateShort(macro.start_date)} – {formatDateShort(macro.end_date)}
+        </span>
       </div>
-      <span className="pl-3 text-2xs text-[color:var(--color-text-muted)]">
-        {weeks} sem · {formatDateShort(macro.start_date)} – {formatDateShort(macro.end_date)}
-      </span>
     </button>
   );
 }
@@ -1379,39 +1400,39 @@ function MesoRow({
   const weeks = Math.max(1, Math.round(dur / 7));
   return (
     <button type="button" onClick={onSelect} aria-pressed={selected} className={rowClass(selected)}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            className="h-3 w-0.5 shrink-0 rounded-full"
-            style={{ backgroundColor: accent ?? 'var(--color-border)' }}
-            aria-hidden
-          />
-          <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
+      <span
+        className="h-[28px] w-[4px] shrink-0 rounded-[2px]"
+        style={{ backgroundColor: accent ?? 'var(--color-border)' }}
+        aria-hidden
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-[14px] font-semibold text-[color:var(--color-text-strong)]">
             {meso.name}
           </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {meso.focus_label && !editMode ? (
+              <span
+                className="rounded-[var(--radius-pill)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-2xs font-medium"
+                style={accent ? { color: accent } : undefined}
+              >
+                {meso.focus_label}
+              </span>
+            ) : null}
+            {editMode ? (
+              <div className="flex items-center gap-0.5">
+                {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
+                {onDelete ? (
+                  <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} />
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {meso.focus_label && !editMode ? (
-            <span
-              className="rounded-[var(--radius-pill)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-2xs font-medium"
-              style={accent ? { color: accent } : undefined}
-            >
-              {meso.focus_label}
-            </span>
-          ) : null}
-          {editMode ? (
-            <div className="flex items-center gap-0.5">
-              {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
-              {onDelete ? (
-                <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} />
-              ) : null}
-            </div>
-          ) : null}
-        </div>
+        <span className="text-[12px] font-normal text-[color:var(--color-text-muted)]">
+          {weeks} sem · {formatDateShort(meso.start_date)} – {formatDateShort(meso.end_date)}
+        </span>
       </div>
-      <span className="text-2xs text-[color:var(--color-text-muted)]">
-        {weeks} sem · {formatDateShort(meso.start_date)} – {formatDateShort(meso.end_date)}
-      </span>
     </button>
   );
 }
@@ -1443,41 +1464,32 @@ function MicroRow({
   if (typeof micro.target_tss === 'number') meta.push(`${micro.target_tss} TSS`);
 
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={selected}
-      className={cn(
-        'group/row flex w-full flex-col gap-1 rounded-[var(--radius-md)] border px-3 py-2.5 text-left outline-none transition-colors',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
-        selected
-          ? 'border-[color:var(--color-text-strong)] bg-[color:var(--color-surface-muted)]'
-          : 'border-[color:var(--color-border-soft)] hover:bg-[color:var(--color-surface-muted)]',
-      )}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            className="size-1.5 shrink-0 rounded-full"
-            style={{ backgroundColor: accent ?? 'var(--color-border)' }}
-            aria-hidden
-          />
-          <span className="truncate text-sm font-medium text-[color:var(--color-text-strong)]">
+    <button type="button" onClick={onSelect} aria-pressed={selected} className={rowClass(selected)}>
+      <span
+        className="size-[6px] shrink-0 rounded-full"
+        style={{ backgroundColor: accent ?? 'var(--color-border)' }}
+        aria-hidden
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-[14px] font-medium text-[color:var(--color-text-strong)]">
             {micro.name}
           </span>
+          {editMode ? (
+            <div className="flex items-center gap-0.5">
+              {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
+              {onDelete ? (
+                <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} />
+              ) : null}
+            </div>
+          ) : null}
         </div>
-        {editMode ? (
-          <div className="flex items-center gap-0.5">
-            {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
-            {onDelete ? <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} /> : null}
-          </div>
+        {meta.length > 0 ? (
+          <span className="text-[12px] tabular-nums text-[color:var(--color-text-muted)]">
+            {meta.join(' · ')}
+          </span>
         ) : null}
       </div>
-      {meta.length > 0 ? (
-        <span className="pl-3.5 text-2xs tabular-nums text-[color:var(--color-text-muted)]">
-          {meta.join(' · ')}
-        </span>
-      ) : null}
     </button>
   );
 }
@@ -1608,7 +1620,7 @@ function MicrocyclesCard({
   }
 
   return (
-    <section className="flex flex-col gap-0 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4">
+    <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-baseline gap-2">
@@ -1687,44 +1699,53 @@ function MicrocyclesCard({
             </Text>
           </div>
 
-          {/* Grid LUN-DOM */}
-          <div className="grid grid-cols-7 gap-1.5 overflow-x-auto">
-            {DAY_KEYS.map((key, col) => {
-              const day = daysByCol[col];
-              const dayNum = day ? Number(day.date.split('-')[2]) : null;
-              return (
-                <div key={key} className="flex min-w-0 flex-col gap-1">
-                  {/* Cabecera de día */}
-                  <span className="text-center text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
-                    {d[key]}
-                  </span>
-                  {/* Número */}
-                  {dayNum !== null ? (
-                    <span className="text-center text-sm font-bold text-[color:var(--color-text-strong)]">
-                      {dayNum}
+          {/* Grid LUN-DOM — PlannerWeek */}
+          <div className="overflow-x-auto rounded-[12px] bg-[color:var(--color-surface-muted)] px-[12px] py-[14px]">
+            <div className="flex flex-col gap-[11px]" style={{ minWidth: 560 }}>
+              {/* Cabeceras de día */}
+              <div className="flex gap-[11px] items-start">
+                {DAY_KEYS.map((key) => (
+                  <div
+                    key={key}
+                    className="flex flex-[1_0_0] min-w-0 items-start pb-[8px] pt-[2px]"
+                  >
+                    <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
+                      {d[key]}
                     </span>
-                  ) : (
-                    <span className="text-center text-sm text-[color:var(--color-text-faint)]">
-                      —
-                    </span>
-                  )}
-                  {/* Sesiones */}
-                  <div className="flex min-h-[80px] flex-col gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-1.5">
-                    {day?.sessions.map((session) => (
-                      <SessionChip key={session.id} session={session} />
-                    ))}
-                    {/* + añadir */}
-                    <button
-                      type="button"
-                      className="mt-auto flex w-full items-center justify-center rounded p-0.5 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-primary)]"
-                      aria-label={d.session_add}
-                    >
-                      <Icon name="plus" size={13} />
-                    </button>
                   </div>
-                </div>
-              );
-            })}
+                ))}
+              </div>
+              {/* Celdas de día */}
+              <div className="flex gap-[11px] items-start">
+                {DAY_KEYS.map((key, col) => {
+                  const day = daysByCol[col];
+                  const dayNum = day ? Number(day.date.split('-')[2]) : null;
+                  return (
+                    <div
+                      key={key}
+                      className="flex min-w-0 flex-[1_0_0] flex-col gap-[7px] rounded-[14px] bg-[color:var(--color-surface)] pb-[12px] pt-[14px] px-[12px]"
+                    >
+                      {/* Número */}
+                      <span className="font-display text-[16px] font-extrabold text-[color:var(--color-text-strong)]">
+                        {dayNum ?? '—'}
+                      </span>
+                      {/* Sesiones */}
+                      {day?.sessions.map((session) => (
+                        <SessionChip key={session.id} session={session} />
+                      ))}
+                      {/* + añadir */}
+                      <button
+                        type="button"
+                        className="flex w-full items-center justify-center rounded-[8px] border border-dashed border-[color:var(--color-border)] py-[5px] text-[15px] font-medium text-[color:var(--color-text-faint)] hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                        aria-label={d.session_add}
+                      >
+                        +
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       ) : null}
@@ -1771,18 +1792,20 @@ function SessionChip({ session }: { session: Session }) {
 
   return (
     <div
-      className="flex items-start gap-1 rounded-[var(--radius-sm)] bg-[color:var(--color-surface)] px-1.5 py-1"
-      style={sport ? { borderLeft: `2px solid var(--color-sport-${sport})` } : undefined}
+      className="flex w-full items-center gap-[7px] rounded-[8px] pb-[6px] pt-[7px] px-[8px]"
+      style={{
+        backgroundColor: sport ? `var(--color-sport-${sport})` : 'var(--color-surface-muted)',
+      }}
     >
       {sport ? (
-        <Icon
-          name={sportIconName(sport)}
-          size={11}
-          className="mt-0.5 shrink-0"
-          style={{ color: `var(--color-sport-${sport})` }}
-        />
+        <Icon name={sportIconName(sport)} size={16} className="shrink-0 text-white" />
       ) : null}
-      <span className="min-w-0 text-[9px] leading-tight text-[color:var(--color-text)]">
+      <span
+        className={cn(
+          'min-w-0 text-[11px] font-medium leading-none',
+          sport ? 'text-white' : 'text-[color:var(--color-text-muted)]',
+        )}
+      >
         {durationLabel}
         {distLabel ? ` ${distLabel}` : ''}
       </span>
@@ -1851,15 +1874,15 @@ function ZoneDistributionCard({ d, meso }: { d: DetailDict; meso: Mesocycle }) {
 
   const cellClass = 'px-2 py-1.5 text-center text-xs tabular-nums text-[color:var(--color-text)]';
   const headClass =
-    'px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)] border-b border-[color:var(--color-border-soft)]';
+    'px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)] border-b border-[color:var(--color-border)]';
 
   return (
-    <section className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4">
+    <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
       <Text as="h2" family="display" size="sm" weight="bold" tone="strong">
         {d.zone_table_title}
       </Text>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-[20px] border border-[color:var(--color-border)] shadow-[var(--shadow-lg)] p-[22px]">
         <table className="min-w-full border-separate border-spacing-0">
           <thead>
             <tr>
@@ -1869,7 +1892,7 @@ function ZoneDistributionCard({ d, meso }: { d: DetailDict; meso: Mesocycle }) {
                   {micro.name}
                 </th>
               ))}
-              <th className={cn(headClass, 'border-l border-[color:var(--color-border-soft)]')}>
+              <th className={cn(headClass, 'border-l border-[color:var(--color-border)]')}>
                 {d.zone_sigma}
               </th>
               <th className={headClass}>{d.zone_pct}</th>
@@ -1880,7 +1903,7 @@ function ZoneDistributionCard({ d, meso }: { d: DetailDict; meso: Mesocycle }) {
               const rowTotal = zoneRowTotals[zi] ?? 0;
               const pct = grandTotal > 0 ? Math.round((rowTotal / grandTotal) * 100) : 0;
               return (
-                <tr key={zk} className="border-t border-[color:var(--color-border-soft)]">
+                <tr key={zk} className="border-t border-[color:var(--color-border)]">
                   <td className="px-2 py-1.5 text-left">
                     <span className="flex items-center gap-1.5">
                       <span
@@ -1904,7 +1927,7 @@ function ZoneDistributionCard({ d, meso }: { d: DetailDict; meso: Mesocycle }) {
                   <td
                     className={cn(
                       cellClass,
-                      'font-semibold border-l border-[color:var(--color-border-soft)]',
+                      'font-semibold border-l border-[color:var(--color-border)]',
                     )}
                   >
                     {formatMinutes(rowTotal)}
@@ -1934,7 +1957,7 @@ function ZoneDistributionCard({ d, meso }: { d: DetailDict; meso: Mesocycle }) {
               <td
                 className={cn(
                   cellClass,
-                  'font-bold text-[color:var(--color-text-strong)] border-l border-[color:var(--color-border-soft)]',
+                  'font-bold text-[color:var(--color-text-strong)] border-l border-[color:var(--color-border)]',
                 )}
               >
                 {formatMinutes(grandTotal)}
@@ -1975,13 +1998,9 @@ function CollapsibleHeader({
       <button
         type="button"
         onClick={onToggle}
-        className="flex items-center gap-1 text-xs text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]"
+        className="flex items-center gap-[6px] rounded-[999px] border border-[color:var(--color-border)] py-[7px] pl-[10px] pr-[12px] text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:text-[color:var(--color-text)]"
       >
-        <Icon
-          name="chevron-right"
-          size={13}
-          className={cn('transition-transform', expanded ? '-rotate-90' : 'rotate-90')}
-        />
+        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={14} />
         {expanded ? collapseLabel : expandLabel}
       </button>
     </div>
