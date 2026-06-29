@@ -197,6 +197,19 @@ export const MicrocycleSchema = z
     target_tss: z.number().int().min(0).optional(),
     sessions_count: z.number().int().min(0).optional(),
     total_minutes: z.number().int().min(0).optional(),
+    // Shortcut de desglose por zona para ZoneDistributionCard (Figma 17643:17757).
+    // Evita recorrer days→sessions→zones en el view. Cuando viene, el view lo usa
+    // directamente; si falta, cae a agregar desde sessions. Backend puede calcularlo
+    // server-side o que el FE lo derive del árbol. Mismas claves que TrainingZone (Z1-Z5).
+    zone_minutes: z
+      .object({
+        Z1: z.number().min(0),
+        Z2: z.number().min(0),
+        Z3: z.number().min(0),
+        Z4: z.number().min(0),
+        Z5: z.number().min(0),
+      })
+      .optional(),
   })
   .strict();
 export type Microcycle = z.infer<typeof MicrocycleSchema>;

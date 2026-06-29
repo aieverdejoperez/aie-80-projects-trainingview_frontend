@@ -204,7 +204,7 @@
       "mesocycles": [
         {
           "id": "meso_prep_gen_1",
-          "name": "Acumulación general",
+          "name": "Acumulación",
           "type": "preparation_general",
           "start_date": "2026-01-01",
           "end_date": "2026-01-28",
@@ -212,224 +212,119 @@
           "focus_label": "Acumulación",
           "microcycles": [
             {
-              "id": "micro_carga_1",
-              "name": "Carga 1",
-              "focus": "volume",
+              "id": "micro_base_1",
+              "name": "Base",
+              "focus": "base",
               "notes": "Semana de entrada progresiva.",
               "start_date": "2026-01-01",
               "end_date": "2026-01-07",
-              "target_tss": 520,
+              "target_tss": 480,
               "sessions_count": 6,
-              "total_minutes": 470,
-              "days": [
-                {
-                  "id": "day_2026_01_01",
-                  "date": "2026-01-01",
-                  "name": "Lunes",
-                  "notes": "Descanso activo.",
-                  "sessions": []
-                },
-                {
-                  "id": "day_2026_01_02",
-                  "date": "2026-01-02",
-                  "name": "Martes",
-                  "notes": "",
-                  "sessions": [
-                    {
-                      "id": "sess_swim_tech_1",
-                      "name": "Natación técnica",
-                      "type": "swimming",
-                      "duration_min": 45,
-                      "intensity": "low",
-                      "description": "Drills de brazada y patada con tabla.",
-                      "category": "sport",
-                      "sport": "swimming",
-                      "distance_km": 2.2,
-                      "time_of_day": "07:30",
-                      "zones": [
-                        { "zone": "Z1", "minutes": 15, "distance_km": 0.7 },
-                        { "zone": "Z2", "minutes": 30, "distance_km": 1.5 }
-                      ]
-                    },
-                    {
-                      "id": "sess_run_z2_1",
-                      "name": "Rodaje Z2",
-                      "type": "running",
-                      "duration_min": 50,
-                      "intensity": "moderate",
-                      "description": "Carrera continua zona 2.",
-                      "category": "sport",
-                      "sport": "running",
-                      "distance_km": 9.5,
-                      "time_of_day": "18:00",
-                      "zones": [{ "zone": "Z2", "minutes": 50, "distance_km": 9.5 }]
-                    }
-                  ]
-                },
-                {
-                  "id": "day_2026_01_03",
-                  "date": "2026-01-03",
-                  "name": "Miércoles",
-                  "notes": "",
-                  "sessions": [
-                    {
-                      "id": "sess_bike_z2_1",
-                      "name": "Rodillo Z2",
-                      "type": "cycling",
-                      "sport": "cycling",
-                      "category": "sport",
-                      "duration_min": 90,
-                      "intensity": "moderate",
-                      "description": "Cadencia alta, base aeróbica."
-                    }
-                  ]
-                },
-                {
-                  "id": "day_2026_01_04",
-                  "date": "2026-01-04",
-                  "name": "Jueves",
-                  "notes": "",
-                  "sessions": []
-                },
-                {
-                  "id": "day_2026_01_05",
-                  "date": "2026-01-05",
-                  "name": "Viernes",
-                  "notes": "",
-                  "sessions": [
-                    {
-                      "id": "sess_strength_1",
-                      "name": "Fuerza general",
-                      "type": "strength",
-                      "sport": "strength",
-                      "category": "sport",
-                      "duration_min": 60,
-                      "intensity": "moderate",
-                      "description": "Circuito de fuerza-resistencia full body."
-                    }
-                  ]
-                },
-                {
-                  "id": "day_2026_01_06",
-                  "date": "2026-01-06",
-                  "name": "Sábado",
-                  "notes": "Sesión larga del fin de semana.",
-                  "sessions": [
-                    {
-                      "id": "sess_bike_long_1",
-                      "name": "Salida larga bici",
-                      "type": "cycling",
-                      "sport": "cycling",
-                      "category": "sport",
-                      "duration_min": 150,
-                      "intensity": "moderate",
-                      "description": "Ruta llana, ritmo controlado Z2."
-                    }
-                  ]
-                },
-                {
-                  "id": "day_2026_01_07",
-                  "date": "2026-01-07",
-                  "name": "Domingo",
-                  "notes": "",
-                  "sessions": [
-                    {
-                      "id": "sess_run_long_1",
-                      "name": "Tirada larga",
-                      "type": "running",
-                      "sport": "running",
-                      "category": "sport",
-                      "duration_min": 75,
-                      "intensity": "moderate",
-                      "description": "Carrera continua progresiva."
-                    }
-                  ]
-                }
-              ]
+              "total_minutes": 425,
+              "zone_minutes": { "Z1": 120, "Z2": 200, "Z3": 80, "Z4": 20, "Z5": 5 },
+              "days": []
             },
             {
-              "id": "micro_carga_2",
-              "name": "Carga 2",
-              "focus": "capacity",
-              "notes": "Incremento de volumen.",
+              "id": "micro_carga_1",
+              "name": "Carga",
+              "focus": "volume",
+              "notes": "Incremento de volumen aeróbico.",
               "start_date": "2026-01-08",
               "end_date": "2026-01-14",
-              "target_tss": 610,
+              "target_tss": 560,
               "sessions_count": 7,
-              "total_minutes": 540,
-              "days": [
-                {
-                  "id": "day_2026_01_08",
-                  "date": "2026-01-08",
-                  "name": "Lunes",
-                  "notes": "",
-                  "sessions": []
-                },
-                {
-                  "id": "day_2026_01_09",
-                  "date": "2026-01-09",
-                  "name": "Martes",
-                  "notes": "",
-                  "sessions": [
-                    {
-                      "id": "sess_swim_endurance_1",
-                      "name": "Natación fondo",
-                      "type": "swimming",
-                      "sport": "swimming",
-                      "category": "sport",
-                      "duration_min": 60,
-                      "intensity": "moderate",
-                      "description": "Series largas a ritmo umbral."
-                    }
-                  ]
-                }
-              ]
+              "total_minutes": 510,
+              "zone_minutes": { "Z1": 110, "Z2": 240, "Z3": 110, "Z4": 40, "Z5": 10 },
+              "days": []
+            },
+            {
+              "id": "micro_impacto_1",
+              "name": "Impacto",
+              "focus": "intensity",
+              "notes": "Bloque de mayor intensidad del meso.",
+              "start_date": "2026-01-15",
+              "end_date": "2026-01-21",
+              "target_tss": 620,
+              "sessions_count": 7,
+              "total_minutes": 565,
+              "zone_minutes": { "Z1": 100, "Z2": 260, "Z3": 130, "Z4": 60, "Z5": 15 },
+              "days": []
+            },
+            {
+              "id": "micro_recup_1",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "Descarga activa al 60% del volumen.",
+              "start_date": "2026-01-22",
+              "end_date": "2026-01-28",
+              "target_tss": 280,
+              "sessions_count": 4,
+              "total_minutes": 360,
+              "zone_minutes": { "Z1": 160, "Z2": 140, "Z3": 50, "Z4": 10, "Z5": 0 },
+              "days": []
             }
           ]
         },
         {
           "id": "meso_prep_spec_1",
-          "name": "Transformación específica",
+          "name": "Intensificación",
           "type": "preparation_specific",
           "start_date": "2026-01-29",
           "end_date": "2026-02-25",
-          "objectives": ["Umbral", "Resistencia específica"],
+          "objectives": ["Umbral láctico", "Resistencia específica"],
           "focus_label": "Intensificación",
           "microcycles": [
             {
-              "id": "micro_recup_1",
-              "name": "Recuperación",
-              "focus": "recovery",
-              "notes": "Semana de descarga tras bloque de carga.",
+              "id": "micro_impacto_2",
+              "name": "Impacto",
+              "focus": "intensity",
+              "notes": "Entrada al bloque de umbral.",
               "start_date": "2026-01-29",
               "end_date": "2026-02-04",
-              "days": [
-                {
-                  "id": "day_2026_01_29",
-                  "date": "2026-01-29",
-                  "name": "Lunes",
-                  "notes": "Volumen reducido al 60%.",
-                  "sessions": []
-                },
-                {
-                  "id": "day_2026_01_30",
-                  "date": "2026-01-30",
-                  "name": "Martes",
-                  "notes": "",
-                  "sessions": [
-                    {
-                      "id": "sess_run_easy_1",
-                      "name": "Rodaje suave",
-                      "type": "running",
-                      "sport": "running",
-                      "category": "sport",
-                      "duration_min": 40,
-                      "intensity": "low",
-                      "description": "Descarga, zona 1-2."
-                    }
-                  ]
-                }
-              ]
+              "target_tss": 580,
+              "sessions_count": 7,
+              "total_minutes": 560,
+              "zone_minutes": { "Z1": 90, "Z2": 240, "Z3": 140, "Z4": 70, "Z5": 20 },
+              "days": []
+            },
+            {
+              "id": "micro_carga_2",
+              "name": "Carga",
+              "focus": "capacity",
+              "notes": "Semana de mayor carga del meso.",
+              "start_date": "2026-02-05",
+              "end_date": "2026-02-11",
+              "target_tss": 650,
+              "sessions_count": 8,
+              "total_minutes": 570,
+              "zone_minutes": { "Z1": 85, "Z2": 230, "Z3": 150, "Z4": 80, "Z5": 25 },
+              "days": []
+            },
+            {
+              "id": "micro_pico_1",
+              "name": "Pico",
+              "focus": "intensity",
+              "notes": "Pico de forma: mayor proporción Z3-Z4.",
+              "start_date": "2026-02-12",
+              "end_date": "2026-02-18",
+              "target_tss": 680,
+              "sessions_count": 8,
+              "total_minutes": 580,
+              "zone_minutes": { "Z1": 80, "Z2": 220, "Z3": 160, "Z4": 90, "Z5": 30 },
+              "days": []
+            },
+            {
+              "id": "micro_recup_2",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "Descarga previa al macrociclo de competición.",
+              "start_date": "2026-02-19",
+              "end_date": "2026-02-25",
+              "target_tss": 260,
+              "sessions_count": 4,
+              "total_minutes": 318,
+              "zone_minutes": { "Z1": 140, "Z2": 130, "Z3": 40, "Z4": 8, "Z5": 0 },
+              "days": []
             }
           ]
         }

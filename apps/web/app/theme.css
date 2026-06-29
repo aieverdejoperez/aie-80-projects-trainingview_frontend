@@ -68,6 +68,9 @@
   --color-zone-4: oklch(64% 0.237 25); /* Z4 — rojo (umbral láctico) */
   --color-zone-5: oklch(54% 0.281 293); /* Z5 — morado (VO2max / anaeróbico) */
   --color-zone-grand-total: oklch(96% 0.05 115); /* fila grand-total tabla zonas (#f2f6c7 Figma) */
+  /* Azul de las píldoras de mesociclo en ZoneDistributionCard.
+     Figma 17643:17762 bg #2563eb (blue-600 ≈ oklch 47%). */
+  --color-planning-pill: oklch(47% 0.277 264);
 
   /* Sport (invariantes) */
   --color-sport-swimming: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */

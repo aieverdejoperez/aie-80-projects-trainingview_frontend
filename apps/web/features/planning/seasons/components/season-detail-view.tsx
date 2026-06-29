@@ -1850,8 +1850,8 @@ function microShortLabel(micro: Microcycle): string {
 
 function zoneCellBg(zoneVar: string, value: number, maxInRow: number): string | undefined {
   if (value === 0) return undefined;
-  const pct = maxInRow > 0 ? Math.max(22, Math.round((value / maxInRow) * 70)) : 35;
-  return `color-mix(in srgb, ${zoneVar} ${pct}%, white)`;
+  const pct = maxInRow > 0 ? Math.max(22, Math.round((value / maxInRow) * 78)) : 35;
+  return `color-mix(in oklch, ${zoneVar} ${pct}%, white)`;
 }
 
 function ZoneDistributionCard({
@@ -1867,14 +1867,27 @@ function ZoneDistributionCard({
     return mesocycles.map((meso) => ({
       meso,
       micros: meso.microcycles.map((micro) => {
-        const totals: Record<string, number> = {};
-        for (const day of micro.days ?? []) {
-          for (const session of day.sessions ?? []) {
-            for (const z of session.zones ?? []) {
-              totals[z.zone] = (totals[z.zone] ?? 0) + (z.minutes ?? 0);
+        // Prioridad 1: shortcut zone_minutes (backend/fixture pre-calculado).
+        // Prioridad 2: agregar desde days→sessions→zones (fallback FE).
+        const totals: Record<string, number> = micro.zone_minutes
+          ? {
+              Z1: micro.zone_minutes.Z1,
+              Z2: micro.zone_minutes.Z2,
+              Z3: micro.zone_minutes.Z3,
+              Z4: micro.zone_minutes.Z4,
+              Z5: micro.zone_minutes.Z5,
             }
-          }
-        }
+          : (() => {
+              const t: Record<string, number> = {};
+              for (const day of micro.days ?? []) {
+                for (const session of day.sessions ?? []) {
+                  for (const z of session.zones ?? []) {
+                    t[z.zone] = (t[z.zone] ?? 0) + (z.minutes ?? 0);
+                  }
+                }
+              }
+              return t;
+            })();
         return { micro, totals };
       }),
     }));
@@ -1903,7 +1916,7 @@ function ZoneDistributionCard({
             {mesoColumns.map(({ meso, micros }) => (
               <div
                 key={meso.id}
-                className="flex h-[26px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-primary)]"
+                className="flex h-[26px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-planning-pill)]"
                 style={{ width: `${micros.length * 84 + Math.max(0, micros.length - 1) * 6}px` }}
               >
                 <span className="truncate px-2 text-[12px] font-semibold text-white">
