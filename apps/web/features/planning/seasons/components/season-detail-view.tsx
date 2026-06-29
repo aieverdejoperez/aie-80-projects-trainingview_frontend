@@ -168,18 +168,10 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
   };
 
   return (
-    <div className="tv-fade-up flex flex-col gap-0" data-page-id="PAGE-R013-SeasonDetail">
-      <Button
-        eventId="planning.season.back"
-        variant="ghost"
-        size="sm"
-        iconLeft={<Icon name="chevron-right" size={15} className="rotate-180" />}
-        onClick={onBack}
-        className="-ml-1 mb-3 w-fit normal-case tracking-normal text-[color:var(--color-text-muted)]"
-      >
-        {d.back_to_list}
-      </Button>
-
+    <div
+      className="tv-fade-up -mx-4 -my-5 flex flex-col gap-4 bg-[color:var(--color-surface-muted)] px-4 py-5 lg:-mx-6 lg:px-6"
+      data-page-id="PAGE-R013-SeasonDetail"
+    >
       {loading ? (
         <SeasonDetailSkeleton />
       ) : error ? (
@@ -273,9 +265,9 @@ function DetailBody({
         />
       ) : null}
 
-      {/* 6 · Distribución por zona del meso seleccionado */}
-      {selectedMeso && selectedMeso.microcycles.length > 0 ? (
-        <ZoneDistributionCard d={d} meso={selectedMeso} />
+      {/* 6 · Distribución por zona — todos los mesos del macro seleccionado */}
+      {mesos.some((m) => m.microcycles.length > 0) ? (
+        <ZoneDistributionCard d={d} mesocycles={mesos} seasonStart={planning.start_date} />
       ) : null}
     </div>
   );
@@ -1837,7 +1829,8 @@ function sportIconName(sport: Sport): string {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6 · Tabla de distribución por zona del meso seleccionado
+// 6 · Tabla de distribución por zona — todos los mesos del macro seleccionado
+// Figma 17643:17757 · R7 Hoja de cálculo
 // ─────────────────────────────────────────────────────────────────────────────
 
 function formatMinutes(totalMin: number): string {
@@ -1848,33 +1841,56 @@ function formatMinutes(totalMin: number): string {
 
 const ZONE_KEYS: Array<'Z1' | 'Z2' | 'Z3' | 'Z4' | 'Z5'> = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
 
-function ZoneDistributionCard({ d, meso }: { d: DetailDict; meso: Mesocycle }) {
-  const micros = meso.microcycles;
+function microWeekNum(seasonStart: string, microStart: string): number {
+  const s = new Date(seasonStart + 'T00:00:00').getTime();
+  const m = new Date(microStart + 'T00:00:00').getTime();
+  return Math.max(1, Math.floor((m - s) / (7 * 24 * 60 * 60 * 1000)) + 1);
+}
 
-  const data = useMemo(() => {
-    return micros.map((micro) => {
-      const totals: Record<string, number> = {};
-      for (const day of micro.days ?? []) {
-        for (const session of day.sessions ?? []) {
-          for (const z of session.zones ?? []) {
-            totals[z.zone] = (totals[z.zone] ?? 0) + (z.minutes ?? 0);
+function microShortLabel(micro: Microcycle): string {
+  return micro.name.split(' ')[0] ?? micro.name;
+}
+
+function zoneCellBg(zoneVar: string, value: number, maxInRow: number): string | undefined {
+  if (value === 0) return undefined;
+  const pct = maxInRow > 0 ? Math.max(22, Math.round((value / maxInRow) * 70)) : 35;
+  return `color-mix(in srgb, ${zoneVar} ${pct}%, white)`;
+}
+
+function ZoneDistributionCard({
+  d,
+  mesocycles,
+  seasonStart,
+}: {
+  d: DetailDict;
+  mesocycles: Mesocycle[];
+  seasonStart: string;
+}) {
+  const mesoColumns = useMemo(() => {
+    return mesocycles.map((meso) => ({
+      meso,
+      micros: meso.microcycles.map((micro) => {
+        const totals: Record<string, number> = {};
+        for (const day of micro.days ?? []) {
+          for (const session of day.sessions ?? []) {
+            for (const z of session.zones ?? []) {
+              totals[z.zone] = (totals[z.zone] ?? 0) + (z.minutes ?? 0);
+            }
           }
         }
-      }
-      return { micro, totals };
-    });
-  }, [micros]);
+        return { micro, totals };
+      }),
+    }));
+  }, [mesocycles]);
 
-  if (data.every((d) => ZONE_KEYS.every((z) => !d.totals[z]))) return null;
+  const allMicros = mesoColumns.flatMap((mc) => mc.micros);
 
   const zoneRowTotals = ZONE_KEYS.map((zk) =>
-    data.reduce((sum, d) => sum + (d.totals[zk] ?? 0), 0),
+    allMicros.reduce((sum, { totals }) => sum + (totals[zk] ?? 0), 0),
   );
   const grandTotal = zoneRowTotals.reduce((a, b) => a + b, 0);
 
-  const cellClass = 'px-2 py-1.5 text-center text-xs tabular-nums text-[color:var(--color-text)]';
-  const headClass =
-    'px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)] border-b border-[color:var(--color-border)]';
+  if (grandTotal === 0) return null;
 
   return (
     <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
@@ -1882,92 +1898,136 @@ function ZoneDistributionCard({ d, meso }: { d: DetailDict; meso: Mesocycle }) {
         {d.zone_table_title}
       </Text>
 
-      <div className="overflow-x-auto rounded-[20px] border border-[color:var(--color-border)] shadow-[var(--shadow-lg)] p-[22px]">
-        <table className="min-w-full border-separate border-spacing-0">
-          <thead>
-            <tr>
-              <th className={cn(headClass, 'text-left')}>{d.zone_col_type}</th>
-              {micros.map((micro) => (
-                <th key={micro.id} className={headClass}>
-                  {micro.name}
-                </th>
-              ))}
-              <th className={cn(headClass, 'border-l border-[color:var(--color-border)]')}>
+      <div className="overflow-x-auto rounded-[20px] border border-[color:var(--color-border)] shadow-[var(--shadow-lg)]">
+        <div className="flex flex-col gap-[10px] p-[22px]">
+          {/* Fila 1: Pills de mesociclo */}
+          <div className="flex items-center gap-[6px]">
+            <div className="h-[26px] w-[140px] shrink-0" />
+            {mesoColumns.map(({ meso, micros }) => (
+              <div
+                key={meso.id}
+                className="flex h-[26px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-primary)]"
+                style={{ width: `${micros.length * 84 + Math.max(0, micros.length - 1) * 6}px` }}
+              >
+                <span className="truncate px-2 text-[12px] font-semibold text-white">
+                  {meso.name}
+                </span>
+              </div>
+            ))}
+            <div className="h-[26px] w-[88px] shrink-0" />
+            <div className="h-[26px] w-[64px] shrink-0" />
+          </div>
+
+          {/* Fila 2: Headers de microciclo */}
+          <div className="flex items-center gap-[6px]">
+            <div className="flex h-[26px] w-[140px] shrink-0 items-center">
+              <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
+                {d.zone_col_type}
+              </span>
+            </div>
+            {allMicros.map(({ micro }) => (
+              <div
+                key={micro.id}
+                className="flex h-[26px] w-[84px] shrink-0 items-center justify-center"
+              >
+                <span className="truncate text-[11px] font-semibold text-[color:var(--color-text-muted)]">
+                  {microWeekNum(seasonStart, micro.start_date)}.{microShortLabel(micro)}
+                </span>
+              </div>
+            ))}
+            <div className="flex h-[26px] w-[88px] shrink-0 items-center justify-center">
+              <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
                 {d.zone_sigma}
-              </th>
-              <th className={headClass}>{d.zone_pct}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ZONE_KEYS.map((zk, zi) => {
-              const rowTotal = zoneRowTotals[zi] ?? 0;
-              const pct = grandTotal > 0 ? Math.round((rowTotal / grandTotal) * 100) : 0;
-              return (
-                <tr key={zk} className="border-t border-[color:var(--color-border)]">
-                  <td className="px-2 py-1.5 text-left">
-                    <span className="flex items-center gap-1.5">
-                      <span
-                        className="size-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: ZONE_VARS[zi] }}
-                      />
-                      <Text as="span" size="xs" tone="muted">
-                        {interpolate(d.zone_label, { n: zi + 1 })}
-                      </Text>
-                    </span>
-                  </td>
-                  {data.map(({ micro, totals }) => (
-                    <td
-                      key={micro.id}
-                      className={cellClass}
-                      style={{ backgroundColor: totals[zk] ? `${ZONE_VARS[zi]}22` : undefined }}
-                    >
-                      {totals[zk] ? formatMinutes(totals[zk]) : '—'}
-                    </td>
-                  ))}
-                  <td
-                    className={cn(
-                      cellClass,
-                      'font-semibold border-l border-[color:var(--color-border)]',
-                    )}
+              </span>
+            </div>
+            <div className="flex h-[26px] w-[64px] shrink-0 items-center justify-center">
+              <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
+                {d.zone_pct}
+              </span>
+            </div>
+          </div>
+
+          {/* Filas de zonas */}
+          {ZONE_KEYS.map((zk, zi) => {
+            const rowTotal = zoneRowTotals[zi] ?? 0;
+            const pct = grandTotal > 0 ? Math.round((rowTotal / grandTotal) * 100) : 0;
+            const maxInRow = Math.max(0, ...allMicros.map(({ totals }) => totals[zk] ?? 0));
+            return (
+              <div key={zk} className="flex items-center gap-[6px]">
+                <div className="flex h-[26px] w-[140px] shrink-0 items-center gap-[8px] pl-[4px]">
+                  <span
+                    className="size-[10px] shrink-0 rounded-full"
+                    style={{ backgroundColor: ZONE_VARS[zi] }}
+                  />
+                  <span className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+                    {interpolate(d.zone_label, { n: zi + 1 })}
+                  </span>
+                </div>
+                {allMicros.map(({ micro, totals }) => (
+                  <div
+                    key={micro.id}
+                    className="flex h-[26px] w-[84px] shrink-0 items-center justify-center rounded-[8px]"
+                    style={{
+                      backgroundColor: zoneCellBg(ZONE_VARS[zi]!, totals[zk] ?? 0, maxInRow),
+                    }}
                   >
+                    <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
+                      {totals[zk] ? formatMinutes(totals[zk]) : '—'}
+                    </span>
+                  </div>
+                ))}
+                <div className="flex h-[26px] w-[88px] shrink-0 items-center justify-center rounded-[8px] bg-[color:var(--color-surface-muted)]">
+                  <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
                     {formatMinutes(rowTotal)}
-                  </td>
-                  <td className={cn(cellClass, 'text-[color:var(--color-text-muted)]')}>{pct}%</td>
-                </tr>
+                  </span>
+                </div>
+                <div className="flex h-[26px] w-[64px] shrink-0 items-center justify-center">
+                  <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
+                    {pct}%
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Separador */}
+          <div className="h-px w-full bg-[color:var(--color-border)]" />
+
+          {/* Fila Total */}
+          <div className="flex items-center gap-[6px]">
+            <div className="flex h-[26px] w-[140px] shrink-0 items-center pl-[4px]">
+              <span className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+                {d.zone_total}
+              </span>
+            </div>
+            {allMicros.map(({ micro, totals }) => {
+              const colTotal = ZONE_KEYS.reduce((s, z) => s + (totals[z] ?? 0), 0);
+              return (
+                <div
+                  key={micro.id}
+                  className="flex h-[26px] w-[84px] shrink-0 items-center justify-center rounded-[8px] bg-[color:var(--color-surface-muted)]"
+                >
+                  <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
+                    {formatMinutes(colTotal)}
+                  </span>
+                </div>
               );
             })}
-            {/* Fila Total */}
-            <tr className="border-t-2 border-[color:var(--color-border)]">
-              <td className="px-2 py-2">
-                <Text as="span" size="xs" weight="semibold" tone="strong">
-                  {d.zone_total}
-                </Text>
-              </td>
-              {data.map(({ micro, totals }) => {
-                const colTotal = ZONE_KEYS.reduce((s, z) => s + (totals[z] ?? 0), 0);
-                return (
-                  <td
-                    key={micro.id}
-                    className={cn(cellClass, 'font-semibold text-[color:var(--color-text-strong)]')}
-                  >
-                    {formatMinutes(colTotal)}
-                  </td>
-                );
-              })}
-              <td
-                className={cn(
-                  cellClass,
-                  'font-bold text-[color:var(--color-text-strong)] border-l border-[color:var(--color-border)]',
-                )}
-              >
+            <div
+              className="flex h-[26px] w-[88px] shrink-0 items-center justify-center rounded-[8px]"
+              style={{ backgroundColor: 'var(--color-zone-grand-total)' }}
+            >
+              <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
                 {formatMinutes(grandTotal)}
-              </td>
-              <td className={cn(cellClass, 'font-semibold text-[color:var(--color-text-muted)]')}>
+              </span>
+            </div>
+            <div className="flex h-[26px] w-[64px] shrink-0 items-center justify-center">
+              <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
                 100%
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

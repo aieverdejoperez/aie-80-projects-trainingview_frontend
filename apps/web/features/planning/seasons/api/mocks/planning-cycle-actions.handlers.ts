@@ -5,142 +5,124 @@
 //   POST/PATCH/DELETE season/:id/macrocycle/:macroId/mesocycle[/:mesoId]
 //   POST/PATCH/DELETE season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle[/:microId]
 //
+// STATEFUL: cada mutación actualiza el detailStore de _seasons-store.ts para que el
+// GET /season/:id subsiguiente devuelva el estado actualizado (igual que un backend real).
 // FRONTEND-FIRST: Pedro implementa estos endpoints contra la spec de los contratos.
-// Cada mock devuelve el ciclo creado/editado con un id determinista, o { ok: true }
-// en el caso del borrado. El frontend invalida el query de detalle tras cada mutación.
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
+import {
+  addMacro,
+  addMeso,
+  addMicro,
+  deleteMacro,
+  deleteMeso,
+  deleteMicro,
+  updateMacro,
+  updateMeso,
+  updateMicro,
+} from './_seasons-store';
 
 const API = getApiBaseUrl();
 
-let macroCounter = 1;
-let mesoCounter = 1;
-let microCounter = 1;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// MACROCYCLE
-// ─────────────────────────────────────────────────────────────────────────────
-
 export const planningCycleActionsHandlers = [
-  // POST season/:id/macrocycle — crea un macrociclo
+  // ── MACROCYCLE ────────────────────────────────────────────────────────────
+
   http.post(`${API}/season/:id/macrocycle`, async ({ params, request }) => {
     const body = (await request.json()) as Record<string, unknown>;
+    const macro = addMacro(String(params.id), body);
+    return HttpResponse.json(macro, { status: 201 });
+  }),
+
+  http.patch(`${API}/season/:id/macrocycle/:macroId`, async ({ params, request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    const updated = updateMacro(String(params.id), String(params.macroId), body);
     return HttpResponse.json(
-      {
-        id: `macro_mock_${macroCounter++}`,
-        type: 'annual',
-        mesocycles: [],
-        objectives: '',
-        ...body,
-        planning_id: params.id,
-      },
-      { status: 201 },
+      updated ?? { id: params.macroId, type: 'annual', mesocycles: [], objectives: '', ...body },
     );
   }),
 
-  // PATCH season/:id/macrocycle/:macroId — edita un macrociclo
-  http.patch(`${API}/season/:id/macrocycle/:macroId`, async ({ params, request }) => {
+  http.delete(`${API}/season/:id/macrocycle/:macroId`, ({ params }) => {
+    deleteMacro(String(params.id), String(params.macroId));
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ── MESOCYCLE ─────────────────────────────────────────────────────────────
+
+  http.post(`${API}/season/:id/macrocycle/:macroId/mesocycle`, async ({ params, request }) => {
     const body = (await request.json()) as Record<string, unknown>;
-    return HttpResponse.json({
-      id: params.macroId,
-      type: 'annual',
-      mesocycles: [],
-      objectives: '',
-      name: 'Macrociclo',
-      start_date: '2026-01-01',
-      end_date: '2026-12-31',
-      ...body,
+    const meso = addMeso(String(params.id), String(params.macroId), body);
+    return HttpResponse.json(meso ?? { id: 'meso_fallback', microcycles: [], ...body }, {
+      status: 201,
     });
   }),
 
-  // DELETE season/:id/macrocycle/:macroId — borra un macrociclo
-  http.delete(`${API}/season/:id/macrocycle/:macroId`, () => HttpResponse.json({ ok: true })),
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // MESOCYCLE
-  // ─────────────────────────────────────────────────────────────────────────────
-
-  // POST season/:id/macrocycle/:macroId/mesocycle
-  http.post(`${API}/season/:id/macrocycle/:macroId/mesocycle`, async ({ params, request }) => {
-    const body = (await request.json()) as Record<string, unknown>;
-    return HttpResponse.json(
-      {
-        id: `meso_mock_${mesoCounter++}`,
-        microcycles: [],
-        objectives: [],
-        ...body,
-        macro_id: params.macroId,
-      },
-      { status: 201 },
-    );
-  }),
-
-  // PATCH season/:id/macrocycle/:macroId/mesocycle/:mesoId
   http.patch(
     `${API}/season/:id/macrocycle/:macroId/mesocycle/:mesoId`,
     async ({ params, request }) => {
       const body = (await request.json()) as Record<string, unknown>;
-      return HttpResponse.json({
-        id: params.mesoId,
-        microcycles: [],
-        objectives: [],
-        name: 'Mesociclo',
-        type: 'preparation_general',
-        start_date: '2026-01-01',
-        end_date: '2026-03-31',
-        ...body,
-      });
-    },
-  ),
-
-  // DELETE season/:id/macrocycle/:macroId/mesocycle/:mesoId
-  http.delete(`${API}/season/:id/macrocycle/:macroId/mesocycle/:mesoId`, () =>
-    HttpResponse.json({ ok: true }),
-  ),
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // MICROCYCLE
-  // ─────────────────────────────────────────────────────────────────────────────
-
-  // POST season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle
-  http.post(
-    `${API}/season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle`,
-    async ({ params, request }) => {
-      const body = (await request.json()) as Record<string, unknown>;
+      const updated = updateMeso(
+        String(params.id),
+        String(params.macroId),
+        String(params.mesoId),
+        body,
+      );
       return HttpResponse.json(
-        {
-          id: `micro_mock_${microCounter++}`,
-          days: [],
-          notes: '',
-          ...body,
-          meso_id: params.mesoId,
-        },
-        { status: 201 },
+        updated ?? { id: params.mesoId, microcycles: [], objectives: [], ...body },
       );
     },
   ),
 
-  // PATCH season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId
-  http.patch(
-    `${API}/season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId`,
+  http.delete(`${API}/season/:id/macrocycle/:macroId/mesocycle/:mesoId`, ({ params }) => {
+    deleteMeso(String(params.id), String(params.macroId), String(params.mesoId));
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // ── MICROCYCLE ────────────────────────────────────────────────────────────
+
+  http.post(
+    `${API}/season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle`,
     async ({ params, request }) => {
       const body = (await request.json()) as Record<string, unknown>;
-      return HttpResponse.json({
-        id: params.microId,
-        days: [],
-        notes: '',
-        name: 'Microciclo',
-        focus: 'volume',
-        start_date: '2026-01-01',
-        end_date: '2026-01-07',
-        ...body,
+      const micro = addMicro(
+        String(params.id),
+        String(params.macroId),
+        String(params.mesoId),
+        body,
+      );
+      return HttpResponse.json(micro ?? { id: 'micro_fallback', days: [], notes: '', ...body }, {
+        status: 201,
       });
     },
   ),
 
-  // DELETE season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId
-  http.delete(`${API}/season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId`, () =>
-    HttpResponse.json({ ok: true }),
+  http.patch(
+    `${API}/season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId`,
+    async ({ params, request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      const updated = updateMicro(
+        String(params.id),
+        String(params.macroId),
+        String(params.mesoId),
+        String(params.microId),
+        body,
+      );
+      return HttpResponse.json(
+        updated ?? { id: params.microId, days: [], notes: '', focus: 'volume', ...body },
+      );
+    },
+  ),
+
+  http.delete(
+    `${API}/season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId`,
+    ({ params }) => {
+      deleteMicro(
+        String(params.id),
+        String(params.macroId),
+        String(params.mesoId),
+        String(params.microId),
+      );
+      return HttpResponse.json({ ok: true });
+    },
   ),
 ];
