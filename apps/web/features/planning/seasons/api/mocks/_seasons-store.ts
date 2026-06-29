@@ -1,19 +1,19 @@
 // Store en memoria del mock de temporadas (board de coach).
 //
-// Doctrina "vacío + stateful" (decisión Carles 2026-06-19): el listado arranca
-// VACÍO para que un coach sin temporadas vea el ESTADO VACÍO (Figma 17152:26256
-// — "Aún no hay temporadas"). Al crear una temporada (POST season/create) se
-// añade aquí y pasa a verse en el board (GET season/list) y en el detalle
-// (GET season/:id). Flujo real: cuenta nueva → vacío → crea la primera → aparece.
+// En staging (beta) el store se precarga con el fixture planning-list.json para que
+// la lista sea navegable sin necesidad de crear temporadas manualmente. Las temporadas
+// creadas con POST season/create se añaden ENCIMA del fixture (addSeason sigue igual).
+// En producción real este store desaparece y la persistencia la da la BD (Pedro).
 //
-// In-memory por sesión de página: se resetea en cada recarga, de modo que cada
-// arranque vuelve a mostrar el vacío por defecto (que es justo el estado inicial
-// que pide el diseño). Cuando el backend (Pedro) implemente season/* real, este
-// store desaparece y la persistencia la da la BD.
+// Nota: la doctrina original era "vacío + stateful" (arrancar vacío para mostrar el
+// empty-state del Figma 17152:26256). Se mantiene el flujo de creación intacto; el
+// preload añade datos demo que el backend real sustituirá.
+
+import planningListFx from './fixtures/planning-list.json';
 
 type StoredSeason = Record<string, unknown> & { id: string };
 
-const createdSeasons: StoredSeason[] = [];
+const createdSeasons: StoredSeason[] = planningListFx.plannings as StoredSeason[];
 let seq = 0;
 
 /** Lista de temporadas creadas en esta sesión (vacía al arrancar). */
