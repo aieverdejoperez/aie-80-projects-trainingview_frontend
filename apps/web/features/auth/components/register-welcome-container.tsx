@@ -31,15 +31,10 @@ export function RegisterWelcomeContainer() {
   function persistAndContinue(intent: AuthInitialIntent | null) {
     setSubmitting(true);
     if (intent) setInitialIntent(intent);
-    // Athlete va directo al dashboard (onboarding opcional post-registro).
-    // Pro y business están deshabilitadas en la UI (Próximamente).
-    const destination =
-      intent === 'pro'
-        ? ROUTES.onboarding.pro()
-        : intent === 'business'
-          ? ROUTES.onboarding.business()
-          : ROUTES.app.home();
-    router.push(destination);
+    // El usuario no está autenticado aún (verificación pendiente).
+    // Todos los intents pasan por email verify; el destino final se decide
+    // en register-verify-container según el intent guardado en el store.
+    router.push(ROUTES.auth.signUp.verify());
   }
 
   if (!email) return null;
