@@ -194,17 +194,15 @@ export type PlanningDict = {
     sport_trail: string;
     sport_yoga: string;
     sport_climbing: string;
-    // ── DETALLE de temporada en lectura (F1c, Figma 15995:7970) ──────────────
+    // ── DETALLE de temporada en lectura (F1c → Figma 17643-16863 board de coach) ──
     detail: {
       // Navegación.
       back_to_list: string;
-      // Banda de contexto (badges junto al título).
+      // Banda de contexto (inline KPIs + athlete).
       target_event_label: string;
       model_prefix: string;
-      // SummaryBand.
-      summary_title: string;
-      /** "{weeks} semanas · {event} · {date}" — subtítulo del resumen. */
-      summary_subtitle: string;
+      assigned_label: string;
+      // KPIs inline de la cabecera.
       kpi_duration: string;
       kpi_volume: string;
       kpi_distance: string;
@@ -212,8 +210,31 @@ export type PlanningDict = {
       duration_unit: string;
       volume_unit: string;
       distance_unit: string;
+      // SummaryBand (legacy, mantenida para retrocompat).
+      summary_title: string;
+      /** "{weeks} semanas · {event} · {date}" — subtítulo del resumen. */
+      summary_subtitle: string;
       sport_distribution_title: string;
-      // Árbol macro → meso → micro (lectura).
+      // Línea temporal (Gantt coloreado, colapsable).
+      timeline_title: string;
+      timeline_expand: string;
+      timeline_collapse: string;
+      timeline_today: string;
+      /** "S{n}" — etiqueta de semana actual en el Gantt. */
+      timeline_week_label: string;
+      timeline_empty: string;
+      gantt_week: string;
+      /** Etiqueta de fila de macrociclos en el Gantt. */
+      timeline_row_macro: string;
+      /** Etiqueta de fila de mesociclos en el Gantt. */
+      timeline_row_meso: string;
+      /** Etiqueta de fila de microciclos en el Gantt. */
+      timeline_row_micro: string;
+      /** Aria-label para el botón "semana anterior" en el calendario de microciclo. */
+      micro_week_prev: string;
+      /** Aria-label para el botón "semana siguiente" en el calendario de microciclo. */
+      micro_week_next: string;
+      // Árbol macro → meso → micro (editor de periodización colapsable).
       structure_title: string;
       col_macrocycles: string;
       col_mesocycles: string;
@@ -229,19 +250,43 @@ export type PlanningDict = {
       select_meso_hint: string;
       no_mesocycles: string;
       no_microcycles: string;
-      // Gráfico de carga.
+      // Gráfico de carga (con selector de métrica).
       load_title: string;
+      load_metric_volume: string;
+      load_metric_zone: string;
+      load_metric_add: string;
       load_legend_ctl: string;
       load_legend_atl: string;
       load_legend_tsb: string;
       load_empty: string;
-      // Gantt de ciclos (F2b).
+      // Gantt (legado) — usado en GanttCard si existe.
       gantt_title: string;
       gantt_row_macro: string;
       gantt_row_meso: string;
       gantt_row_micro: string;
-      gantt_week: string;
       gantt_empty: string;
+      // Vista semanal de microciclo (calendario LUN-DOM).
+      microcycles_title: string;
+      /** "{n} semanas" — nº de semanas del meso seleccionado. */
+      microcycles_weeks: string;
+      day_lun: string;
+      day_mar: string;
+      day_mie: string;
+      day_jue: string;
+      day_vie: string;
+      day_sab: string;
+      day_dom: string;
+      /** "Semana {n}" */
+      week_label: string;
+      session_add: string;
+      // Tabla de distribución por zona.
+      zone_table_title: string;
+      zone_col_type: string;
+      zone_sigma: string;
+      zone_pct: string;
+      /** "Zona {n}" */
+      zone_label: string;
+      zone_total: string;
       // Estados.
       load_error: string;
       not_found: string;
@@ -497,8 +542,7 @@ const es: PlanningDict = {
       back_to_list: 'Volver a temporadas',
       target_event_label: 'Objetivo',
       model_prefix: 'Modelo',
-      summary_title: 'Resumen de temporada',
-      summary_subtitle: '{weeks} semanas · {event} · {date}',
+      assigned_label: 'Asignado',
       kpi_duration: 'Duración',
       kpi_volume: 'Volumen',
       kpi_distance: 'Distancia',
@@ -506,12 +550,26 @@ const es: PlanningDict = {
       duration_unit: 'sem',
       volume_unit: 'h',
       distance_unit: 'km',
+      summary_title: 'Resumen de temporada',
+      summary_subtitle: '{weeks} semanas · {event} · {date}',
       sport_distribution_title: 'Distribución por deporte',
-      structure_title: 'Estructura de la temporada',
+      timeline_title: 'Línea temporal',
+      timeline_expand: 'Expandir',
+      timeline_collapse: 'Colapsar',
+      timeline_today: 'HOY',
+      timeline_week_label: 'S{n}',
+      timeline_empty: 'Sin ciclos que mostrar en esta temporada.',
+      gantt_week: 'S{n}',
+      timeline_row_macro: 'MACRO',
+      timeline_row_meso: 'MESO',
+      timeline_row_micro: 'MICRO',
+      micro_week_prev: 'Semana anterior',
+      micro_week_next: 'Semana siguiente',
+      structure_title: 'Editor de periodización',
       col_macrocycles: 'Macrociclos',
       col_mesocycles: 'Mesociclos',
       col_microcycles: 'Microciclos',
-      week_range: 'Sem {start}–{end}',
+      week_range: '{start} sem · {startDate} – {endDate}',
       micro_tss: '{tss} TSS',
       micro_sessions: '{count} sesiones',
       micro_minutes: '{minutes} min',
@@ -519,17 +577,36 @@ const es: PlanningDict = {
       select_meso_hint: 'Selecciona un mesociclo para ver sus microciclos.',
       no_mesocycles: 'Este macrociclo no tiene mesociclos.',
       no_microcycles: 'Este mesociclo no tiene microciclos.',
-      load_title: 'Carga · bloque hasta meta',
+      load_title: 'CARGA · BLOQUE HASTA META',
+      load_metric_volume: 'Volumen × Tiempo',
+      load_metric_zone: 'Zona × Intensidad',
+      load_metric_add: '+ Métrica',
       load_legend_ctl: 'CTL (forma)',
       load_legend_atl: 'ATL (fatiga)',
-      load_legend_tsb: 'TSB (frescura)',
+      load_legend_tsb: 'TSB +18 en pico A',
       load_empty: 'No hay serie de carga para esta temporada.',
       gantt_title: 'Vista de bloques',
       gantt_row_macro: 'Macro',
       gantt_row_meso: 'Meso',
       gantt_row_micro: 'Micro',
-      gantt_week: 'S{n}',
       gantt_empty: 'Sin ciclos que mostrar en esta temporada.',
+      microcycles_title: 'Microciclos',
+      microcycles_weeks: '{n} semanas',
+      day_lun: 'LUN',
+      day_mar: 'MAR',
+      day_mie: 'MIÉ',
+      day_jue: 'JUE',
+      day_vie: 'VIE',
+      day_sab: 'SÁB',
+      day_dom: 'DOM',
+      week_label: 'Semana {n}',
+      session_add: '+',
+      zone_table_title: 'Distribución por zona',
+      zone_col_type: 'Tipo micro',
+      zone_sigma: 'Σ Zona',
+      zone_pct: '%',
+      zone_label: 'Zona {n}',
+      zone_total: 'Total',
       load_error: 'No se pudo cargar la temporada. Reintenta en unos segundos.',
       not_found: 'No encontramos esta temporada.',
       // F2: editor jerárquico

@@ -104,6 +104,19 @@ export const PlanningLoadPointSchema = z
     ctl: z.number().min(0).optional(),
     atl: z.number().min(0).optional(),
     tsb: z.number().optional(),
+    // Desglose de tiempo (minutos) por zona para el gráfico apilado (Figma 17643-16863).
+    // Opcional: si no viene, el chart cae en barras simples de `load`.
+    zone_minutes: z
+      .object({
+        z1: z.number().min(0),
+        z2: z.number().min(0),
+        z3: z.number().min(0),
+        z4: z.number().min(0),
+        z5: z.number().min(0),
+      })
+      .optional(),
+    // Nombre corto del microciclo de la semana (p.ej. "10.Base") — etiqueta bajo barra.
+    micro_label: z.string().max(20).optional(),
   })
   .strict();
 export type PlanningLoadPoint = z.infer<typeof PlanningLoadPointSchema>;

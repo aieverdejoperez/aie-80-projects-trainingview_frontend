@@ -380,6 +380,10 @@ export const Events = {
     description: 'Coach changed the athlete filter on the season list.',
   },
   // F2: editor jerárquico
+  'planning.season.back': {
+    category: 'analytics',
+    description: 'User navigated back from season detail to the seasons list.',
+  },
   'planning.season.editor.enter': {
     category: 'analytics',
     description: 'Coach activated the hierarchical editor for a season.',
