@@ -300,7 +300,7 @@ function ContextBar({
 
   return (
     <header className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-3 lg:flex-row lg:items-center lg:gap-6">
-      {/* Nombre + estado */}
+      {/* Nombre + estado + icono de edición inline (Figma 17643:18654-18655) */}
       <div className="flex min-w-0 shrink-0 flex-col gap-0.5">
         <div className="flex items-center gap-2">
           <Text as="h1" family="display" size="lg" weight="bold" tone="strong" truncate>
@@ -308,6 +308,16 @@ function ContextBar({
           </Text>
           {planning.status ? (
             <StatusBadge status={planning.status} label={statusLabel(t, planning.status)} />
+          ) : null}
+          {editor.onToggleEdit && !editor.editMode ? (
+            <button
+              type="button"
+              onClick={editor.onToggleEdit}
+              aria-label={d.edit}
+              className="shrink-0 rounded p-0.5 text-[color:var(--color-text-faint)] transition-colors hover:text-[color:var(--color-primary)]"
+            >
+              <Icon name="edit" size={13} aria-hidden />
+            </button>
           ) : null}
         </div>
         {planning.target_event ? (
@@ -318,9 +328,9 @@ function ContextBar({
         ) : null}
       </div>
 
-      {/* KPIs inline — separados por divisor vertical */}
+      {/* KPIs — banda con borde (Figma 17643:18656-18657: gap 36px, px 22, py 14, r 14px) */}
       {s ? (
-        <div className="flex shrink-0 items-center gap-6 rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)] px-4 py-2">
+        <div className="flex shrink-0 items-center gap-9 rounded-[14px] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-[22px] py-[14px]">
           {typeof s.duration_weeks === 'number' ? (
             <KpiInline label={d.kpi_duration} value={`${s.duration_weeks} ${d.duration_unit}`} />
           ) : null}
@@ -339,21 +349,32 @@ function ContextBar({
         </div>
       ) : null}
 
-      {/* Atleta / modelo + botón editar */}
-      <div className="flex flex-wrap items-center gap-2.5 lg:ml-auto">
+      {/* Atleta / modelo + botón editar (Figma 17643:18671-18676) */}
+      <div className="flex flex-wrap items-center gap-4 lg:ml-auto">
         {planning.athlete_name || planning.group_name ? (
-          <span className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)]">
+          <div className="flex flex-col gap-1">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.4px] text-[color:var(--color-text-muted)]">
+              {d.assigned_label}
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)]">
+                <Icon
+                  name={planning.athlete_name ? 'profile' : 'users'}
+                  size={12}
+                  className="text-[color:var(--color-text-muted)]"
+                />
+              </span>
+              <Text as="span" size="xs" weight="semibold" tone="strong" truncate>
+                {planning.athlete_name ?? planning.group_name}
+              </Text>
               <Icon
-                name={planning.athlete_name ? 'profile' : 'users'}
-                size={12}
-                className="text-[color:var(--color-text-muted)]"
+                name="chevron-right"
+                size={14}
+                className="text-[color:var(--color-text-faint)]"
+                aria-hidden
               />
             </span>
-            <Text as="span" size="xs" weight="semibold" tone="strong" truncate>
-              {planning.athlete_name ?? planning.group_name}
-            </Text>
-          </span>
+          </div>
         ) : null}
         {planning.periodization_model ? (
           <span className="rounded-[var(--radius-pill)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5">
@@ -362,28 +383,16 @@ function ContextBar({
             </Text>
           </span>
         ) : null}
-        {editor.onToggleEdit ? (
-          editor.editMode ? (
-            <Button
-              eventId="planning.season.editor.cancel"
-              variant="ghost"
-              size="sm"
-              onClick={editor.onToggleEdit}
-              disabled={editor.editLoading}
-            >
-              {d.cancel_edit}
-            </Button>
-          ) : (
-            <Button
-              eventId="planning.season.editor.enter"
-              variant="secondary"
-              size="sm"
-              iconLeft={<Icon name="edit" size={14} />}
-              onClick={editor.onToggleEdit}
-            >
-              {d.edit}
-            </Button>
-          )
+        {editor.onToggleEdit && editor.editMode ? (
+          <Button
+            eventId="planning.season.editor.cancel"
+            variant="ghost"
+            size="sm"
+            onClick={editor.onToggleEdit}
+            disabled={editor.editLoading}
+          >
+            {d.cancel_edit}
+          </Button>
         ) : null}
       </div>
     </header>
@@ -392,11 +401,11 @@ function ContextBar({
 
 function KpiInline({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-0">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.5px] text-[color:var(--color-text-muted)]">
+    <div className="flex flex-col gap-[3px]">
+      <span className="text-[10px] font-semibold uppercase tracking-[0.4px] text-[color:var(--color-text-muted)]">
         {label}
       </span>
-      <span className="text-base font-bold tabular-nums text-[color:var(--color-text-strong)]">
+      <span className="text-[19px] font-bold tabular-nums text-[color:var(--color-text-strong)]">
         {value}
       </span>
     </div>
@@ -762,12 +771,12 @@ function LoadCard({
 
   return (
     <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4">
-      {/* Header: título + selector de métrica */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Text as="h2" family="display" size="sm" weight="bold" tone="strong">
-          {d.load_title}
-        </Text>
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Header (Figma 17643:17340): título + pills en IZQUIERDA · leyenda en DERECHA */}
+      <div className="flex items-center justify-between gap-10">
+        <div className="flex items-center gap-2.5 overflow-hidden">
+          <span className="shrink-0 text-[13px] font-extrabold uppercase leading-none text-[color:var(--color-text-strong)]">
+            {d.load_title}
+          </span>
           <MetricPill active={metric === 'volume'} onClick={() => setMetric('volume')}>
             {d.load_metric_volume}
           </MetricPill>
@@ -777,11 +786,11 @@ function LoadCard({
           <MetricPill active={false} onClick={() => {}}>
             {d.load_metric_add}
           </MetricPill>
-          <div className="flex items-center gap-3.5">
-            <LegendItem colorVar="var(--color-warn)" label={d.load_legend_ctl} />
-            <LegendItem colorVar="var(--color-danger)" label={d.load_legend_atl} />
-            <LegendItem colorVar="var(--color-info)" label={d.load_legend_tsb} dashed />
-          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-3.5">
+          <LegendItem colorVar="var(--color-primary)" label={d.load_legend_ctl} />
+          <LegendItem colorVar="var(--color-warn)" label={d.load_legend_atl} />
+          <LegendItem colorVar="var(--color-info)" label={d.load_legend_tsb} dashed />
         </div>
       </div>
 
@@ -808,10 +817,10 @@ function MetricPill({
       type="button"
       onClick={onClick}
       className={cn(
-        'rounded-[var(--radius-pill)] px-3 py-1 text-xs font-semibold transition-colors',
+        'rounded-[var(--radius-pill)] px-3 py-1.5 text-xs font-semibold transition-colors',
         active
-          ? 'bg-[color:var(--color-primary)] text-white'
-          : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-raised)]',
+          ? 'border-[1.5px] border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
+          : 'border border-[color:var(--color-border-soft)] bg-transparent text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
       )}
     >
       {children}
@@ -971,14 +980,14 @@ function LoadChart({
           <path
             d={lineFor('ctl')}
             fill="none"
-            stroke="var(--color-warn)"
+            stroke="var(--color-primary)"
             strokeWidth={0.8}
             vectorEffect="non-scaling-stroke"
           />
           <path
             d={lineFor('atl')}
             fill="none"
-            stroke="var(--color-danger)"
+            stroke="var(--color-warn)"
             strokeWidth={0.8}
             vectorEffect="non-scaling-stroke"
           />
