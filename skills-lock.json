@@ -27,7 +27,7 @@
       "sourceType": "local",
       "skillPath": "apps/web/docs/skills/laurent-merge-review/SKILL.md",
       "enforced": true,
-      "trigger": "Antes de mergear origin/laurent (o design/*, view/*, PR de Laurent-VP) a beta/main. OBLIGATORIO."
+      "trigger": "Laurent trabaja en `beta` directo (desde 2026-06-17, rama `laurent` borrada). Este skill aplica si se introduce una rama de diseño separada (design/*, view/*) nuevamente, o al revisar commits de Laurent en `beta` que toquen fuera de `*-view.tsx` antes de hacer merge a `main`."
     },
     "figma-implementation": {
       "source": "local",

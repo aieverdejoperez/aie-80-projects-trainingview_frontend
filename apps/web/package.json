@@ -42,7 +42,8 @@
     "route-slice:audit:strict": "node scripts/audit-route-slice.mjs --strict",
     "sitemap:audit": "node scripts/sitemap-audit.mjs",
     "audit:all": "npm run routes:gen:check && npm run sitemap:audit && npm run tokens:audit && npm run boundaries:audit && npm run route-slice:audit:strict && npm run view-authoring:audit && npm run typecheck && npm run lint",
-    "audit:legacy": "npm run tokens:audit:full ; npm run boundaries:audit:full"
+    "audit:legacy": "npm run tokens:audit:full ; npm run boundaries:audit:full",
+    "fidelity:check": "uimatch compare outDir=uimatch-report"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
