@@ -160,11 +160,25 @@ Traducir las medidas leídas a Tailwind + tokens del proyecto:
 | `align-items: center` | `items-center` |
 | colores → siempre | `var(--color-*)` (ver `brand-tokens.css`) |
 
+**Regla de anchura responsive (CRÍTICA — bug documentado 2026-06-29):**
+
+> Figma es 1440px desktop. Un `width: 422px` en Figma NO se traduce a `w-[422px]` a secas.
+> Si el elemento puede aparecer en mobile y no tiene un padre con `overflow-x-auto`, SIEMPRE
+> usar `w-full lg:w-[422px]`. Error cometido: season-kpi-band con `w-[422px]` rompía mobile.
+
+| Contexto | Traducción correcta |
+|---|---|
+| Ancho fijo en sección page-level | `w-full lg:w-[XXpx]` |
+| Ancho fijo dentro de `overflow-x-auto` | `w-[XXpx]` (el padre ya contiene el overflow) |
+| Ancho de tabla/grid con columnas fijas | envolver en `overflow-x-auto` con `min-w-max` interior |
+| `negative margins` para bleed full-width | **PROHIBIDO** — rompería `overflow-y: auto` del AppShell |
+
 **Prohibido:**
 - Hex hardcoded (`bg-white`, `#1a1c1d`, etc.)
 - Valores estimados no leídos de `get_design_context`
 - `text-base` cuando Figma dice `19px` → usar `text-[19px]`
 - `rounded-md` cuando Figma dice `14px` → usar `rounded-[14px]`
+- `w-[XXpx]` sin `w-full` en mobile cuando el elemento está en el flujo normal de la página
 
 ---
 
