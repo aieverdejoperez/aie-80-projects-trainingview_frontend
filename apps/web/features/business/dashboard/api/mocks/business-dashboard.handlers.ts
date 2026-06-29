@@ -4,10 +4,11 @@
 // handler es la spec ejecutable que permite desarrollar el dashboard sin backend.
 // Contrato: features/business/dashboard/api/contracts/business-dashboard.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import businessDashboardFx from './fixtures/business-dashboard.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const businessDashboardHandlers = [
   // GET business/dashboard → BusinessDashboard (KPIs + revenueTrend[]).

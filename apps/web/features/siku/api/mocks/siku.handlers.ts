@@ -7,12 +7,13 @@
 //
 // Cubre los 3 endpoints declarados en features/siku/api/contracts/.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import saveSessionFx from './fixtures/save-session.json';
 import sikuGenerateFx from './fixtures/siku-generate.json';
 import sikuRefineFx from './fixtures/siku-refine.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const sikuHandlers = [
   // POST siku/generate → SikuGenerateResponse (reply + blocks[] + totales)

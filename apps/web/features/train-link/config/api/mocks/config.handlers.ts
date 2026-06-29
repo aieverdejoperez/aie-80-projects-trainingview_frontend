@@ -4,10 +4,11 @@
 // Estos handlers + el contrato Zod (.strict()) SON la spec ejecutable.
 // Contrato: features/train-link/config/api/contracts/config.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import configFx from './fixtures/config.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const configHandlers = [
   // GET train-link/config → TrainLinkConfig

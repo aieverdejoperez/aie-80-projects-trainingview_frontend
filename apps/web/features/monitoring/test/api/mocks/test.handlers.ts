@@ -4,10 +4,11 @@
 // FRONTEND-FIRST: el backend NO expone esta ruta. El contrato Zod (.strict()) + este
 // mock SON la spec ejecutable. Fixture con 3 protocolos (FTP / rampa / umbral).
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import testProtocolsFx from './fixtures/test-protocols.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const testHandlers = [
   // GET monitoring/test/protocols → { protocols: TestProtocol[] }

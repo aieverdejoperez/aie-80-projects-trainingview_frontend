@@ -6,10 +6,11 @@
 //   GET  social-training/events            → { events }
 //   POST social-training/events/{id}/rsvp  → { event } (alterna attending)
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import eventsFx from './fixtures/events.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 type EventFixture = (typeof eventsFx.events)[number];
 

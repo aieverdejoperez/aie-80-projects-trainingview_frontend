@@ -8,11 +8,12 @@
 // REAL (Pedro): exponer en backend como /season/* (no /planning); transport-mock
 // de referencia TV-712 a actualizar.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import { findSeason } from './_seasons-store';
 import planningDetailFx from './fixtures/planning-detail.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const planningDetailHandlers = [
   // GET season/:id → Planning completo (temporada + macros + mesos + micros + días + sesiones)

@@ -9,9 +9,10 @@
 // Cada mock devuelve el ciclo creado/editado con un id determinista, o { ok: true }
 // en el caso del borrado. El frontend invalida el query de detalle tras cada mutación.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 let macroCounter = 1;
 let mesoCounter = 1;

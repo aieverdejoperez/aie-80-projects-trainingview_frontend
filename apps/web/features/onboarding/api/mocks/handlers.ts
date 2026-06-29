@@ -4,6 +4,7 @@
 //
 // Migrado desde lib/api/mocks/handlers.ts en TV-529.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { ROUTES } from '@/lib/routes/gen';
 import { http, HttpResponse } from 'msw';
 import onboardingComplete from './fixtures/complete-success.json';
@@ -13,7 +14,7 @@ import onboardingSaveStep from './fixtures/save-step-success.json';
 import onboardingSkipStep from './fixtures/skip-step-success.json';
 import onboardingSkip from './fixtures/skip-success.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const onboardingHandlers = [
   // ─── API-PUT-users-me-profile (paso perfil del wizard) ───────────────

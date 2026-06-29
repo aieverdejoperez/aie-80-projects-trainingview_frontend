@@ -4,10 +4,11 @@
 // handler es la spec ejecutable que permite desarrollar la facturación sin backend.
 // Contrato: features/business/billing/api/contracts/business-invoices.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import businessInvoicesFx from './fixtures/business-invoices.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const businessInvoicesHandlers = [
   // GET business/invoices → { invoices: BusinessInvoice[] }.

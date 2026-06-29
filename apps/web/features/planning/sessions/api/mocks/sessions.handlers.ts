@@ -5,10 +5,11 @@
 // ejecutable que permite desarrollar el editor de sesiones sin backend.
 // Contrato: features/planning/api/contracts/sessions.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import sessionsFx from './fixtures/sessions.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 type SessionFixture = (typeof sessionsFx)[number];
 
