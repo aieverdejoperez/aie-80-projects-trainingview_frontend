@@ -31,20 +31,15 @@ export function RegisterWelcomeContainer() {
   function persistAndContinue(intent: AuthInitialIntent | null) {
     setSubmitting(true);
     if (intent) setInitialIntent(intent);
-    // En backend real: PATCH /users/me { initial_intent }. En mock no hace falta.
-    // Ramificación por enfoque elegido: athlete → R004 (wizard atleta),
-    // pro → R005 (coach), business → R006 (empresa). Saltar (null) → R004,
-    // porque todos nacen athlete (RN-A-000).
-    // CRITICO: navegar PRIMERO y luego limpiar el store (si reseteamos antes, el
-    // useEffect detecta `!email` y dispara router.replace, que termina en /inicio).
+    // Athlete va directo al dashboard (onboarding opcional post-registro).
+    // Pro y business están deshabilitadas en la UI (Próximamente).
     const destination =
       intent === 'pro'
         ? ROUTES.onboarding.pro()
         : intent === 'business'
           ? ROUTES.onboarding.business()
-          : ROUTES.onboarding.welcome();
+          : ROUTES.app.home();
     router.push(destination);
-    router.refresh();
   }
 
   if (!email) return null;
