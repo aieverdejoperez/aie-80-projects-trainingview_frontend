@@ -531,11 +531,6 @@ function TimelineCard({
   const totalWeeks = Math.max(1, Math.ceil(totalDays / 7));
   const originDay = isoToDays(planning.start_date);
 
-  const COL_W = 24; // px por semana
-  const ROW_H = 44;
-  const MESO_H = 30;
-  const MICRO_H = 18;
-
   const weekLabels = Array.from({ length: totalWeeks }, (_, i) => i + 1);
 
   // Etiquetas de mes: mostrar el mes cuando cambia a lo largo de las semanas
@@ -583,180 +578,164 @@ function TimelineCard({
       />
 
       {expanded ? (
-        <div className="overflow-x-auto">
-          <div style={{ minWidth: totalWeeks * COL_W + 48 }}>
-            {/* Fila MACROCICLOS */}
-            <div className="flex items-center">
-              <span className="w-12 shrink-0 text-[8.5px] font-semibold tracking-[0.68px] text-[color:var(--color-text-faint)]">
-                {d.timeline_row_macro}
-              </span>
-              <div className="relative flex h-[44px] flex-1">
-                {macros.map((macro) => {
-                  const startDay = isoToDays(macro.start_date) - originDay;
-                  const dur = diffDays(macro.start_date, macro.end_date) + 1;
+        <div className="flex w-full flex-col gap-y-[2px]">
+          {/* Fila MACROCICLOS */}
+          <span className="text-[8px] font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
+            {d.timeline_row_macro}
+          </span>
+          <div className="relative h-[44px] w-full">
+            {macros.map((macro) => {
+              const startDay = isoToDays(macro.start_date) - originDay;
+              const dur = diffDays(macro.start_date, macro.end_date) + 1;
+              const leftPct = Math.max(0, (startDay / totalDays) * 100);
+              const widthPct = Math.min((dur / totalDays) * 100, 100 - leftPct);
+              const color = macro.color ?? 'var(--color-primary)';
+              const wkStart = Math.floor(startDay / 7) + 1;
+              const wkEnd = Math.min(totalWeeks, Math.floor((startDay + dur - 1) / 7) + 1);
+              return (
+                <div
+                  key={macro.id}
+                  title={macro.name}
+                  className="absolute top-0 flex h-full items-center justify-between overflow-hidden rounded-[12px] pl-[10px] pr-[8px]"
+                  style={{
+                    left: `${leftPct}%`,
+                    width: `calc(${widthPct}% - 2px)`,
+                    backgroundColor: color,
+                  }}
+                >
+                  <div className="flex min-w-0 flex-col items-start gap-0.5 leading-none">
+                    <span className="truncate text-[12.5px] font-semibold text-white">
+                      {macro.name}
+                    </span>
+                    <span className="truncate text-[10px] text-[rgba(255,255,255,0.68)]">
+                      Sem {wkStart}–{wkEnd}
+                    </span>
+                  </div>
+                  <Icon
+                    name="chevron-right"
+                    size={16}
+                    className="shrink-0 text-white opacity-40"
+                    aria-hidden
+                  />
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Fila MESOCICLOS */}
+          <span className="mt-[3px] text-[8px] font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
+            {d.timeline_row_meso}
+          </span>
+          <div className="relative h-[28px] w-full">
+            {macros.flatMap((macro) =>
+              macro.mesocycles.map((meso) => {
+                const startDay = isoToDays(meso.start_date) - originDay;
+                const dur = diffDays(meso.start_date, meso.end_date) + 1;
+                const leftPct = Math.max(0, (startDay / totalDays) * 100);
+                const widthPct = Math.min((dur / totalDays) * 100, 100 - leftPct);
+                const color = macro.color ?? 'var(--color-primary)';
+                const shortLabel = meso.focus_label?.slice(0, 6) ?? meso.name.slice(0, 4);
+                return (
+                  <div
+                    key={meso.id}
+                    title={meso.name}
+                    className="absolute top-0 flex h-full items-center justify-center overflow-hidden rounded-[8px]"
+                    style={{
+                      left: `${leftPct}%`,
+                      width: `calc(${widthPct}% - 1px)`,
+                      backgroundColor: `${color}55`,
+                    }}
+                  >
+                    <span className="truncate px-1 text-[10px] font-semibold text-[rgba(26,28,29,0.85)]">
+                      {shortLabel}
+                    </span>
+                  </div>
+                );
+              }),
+            )}
+          </div>
+
+          {/* Fila MICROCICLOS */}
+          <span className="mt-[3px] text-[8px] font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
+            {d.timeline_row_micro}
+          </span>
+          <div className="relative h-[18px] w-full">
+            {macros.flatMap((macro) =>
+              macro.mesocycles.flatMap((meso) =>
+                meso.microcycles.map((micro) => {
+                  const startDay = isoToDays(micro.start_date) - originDay;
+                  const dur = diffDays(micro.start_date, micro.end_date) + 1;
                   const leftPct = Math.max(0, (startDay / totalDays) * 100);
                   const widthPct = Math.min((dur / totalDays) * 100, 100 - leftPct);
                   const color = macro.color ?? 'var(--color-primary)';
-                  const wkStart = Math.floor(startDay / 7) + 1;
-                  const wkEnd = Math.min(totalWeeks, Math.floor((startDay + dur - 1) / 7) + 1);
+                  const letter = MICRO_FOCUS_SHORT[micro.focus] ?? '?';
                   return (
                     <div
-                      key={macro.id}
-                      title={macro.name}
-                      className="absolute top-0 flex h-full items-center justify-between overflow-hidden rounded-[12px] pl-[10px] pr-[8px]"
+                      key={micro.id}
+                      title={micro.name}
+                      className="absolute top-0 flex h-full items-center justify-center overflow-hidden rounded-[5px]"
                       style={{
                         left: `${leftPct}%`,
-                        width: `calc(${widthPct}% - 2px)`,
-                        backgroundColor: color,
+                        width: `calc(${widthPct}% - 1px)`,
+                        backgroundColor: `${color}33`,
                       }}
                     >
-                      <div className="flex min-w-0 flex-col items-start gap-0.5 leading-none">
-                        <span className="truncate text-[12.5px] font-semibold text-white">
-                          {macro.name}
-                        </span>
-                        <span className="truncate text-[10px] text-[rgba(255,255,255,0.68)]">
-                          Sem {wkStart}–{wkEnd}
-                        </span>
-                      </div>
-                      <Icon
-                        name="chevron-right"
-                        size={16}
-                        className="shrink-0 text-white opacity-40"
-                        aria-hidden
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Fila MESOCICLOS */}
-            <div className="mt-0.5 flex items-center">
-              <span className="w-12 shrink-0 text-[8.5px] font-semibold tracking-[0.68px] text-[color:var(--color-text-faint)]">
-                {d.timeline_row_meso}
-              </span>
-              <div className="relative flex h-[30px] flex-1">
-                {macros.flatMap((macro) =>
-                  macro.mesocycles.map((meso) => {
-                    const startDay = isoToDays(meso.start_date) - originDay;
-                    const dur = diffDays(meso.start_date, meso.end_date) + 1;
-                    const leftPct = Math.max(0, (startDay / totalDays) * 100);
-                    const widthPct = Math.min((dur / totalDays) * 100, 100 - leftPct);
-                    const color = macro.color ?? 'var(--color-primary)';
-                    const shortLabel = meso.focus_label?.slice(0, 6) ?? meso.name.slice(0, 4);
-                    return (
-                      <div
-                        key={meso.id}
-                        title={meso.name}
-                        className="absolute top-0 flex h-full items-center justify-center overflow-hidden rounded-[8px]"
-                        style={{
-                          left: `${leftPct}%`,
-                          width: `calc(${widthPct}% - 1px)`,
-                          backgroundColor: `${color}55`,
-                        }}
-                      >
-                        <span className="truncate text-[10.5px] font-semibold text-[rgba(26,28,29,0.8)]">
-                          {shortLabel}
-                        </span>
-                      </div>
-                    );
-                  }),
-                )}
-              </div>
-            </div>
-
-            {/* Fila MICROCICLOS */}
-            <div className="mt-0.5 flex items-center">
-              <span className="w-12 shrink-0 text-[8.5px] font-semibold tracking-[0.68px] text-[color:var(--color-text-faint)]">
-                {d.timeline_row_micro}
-              </span>
-              <div className="relative flex h-[18px] flex-1">
-                {macros.flatMap((macro) =>
-                  macro.mesocycles.flatMap((meso) =>
-                    meso.microcycles.map((micro) => {
-                      const startDay = isoToDays(micro.start_date) - originDay;
-                      const dur = diffDays(micro.start_date, micro.end_date) + 1;
-                      const leftPct = Math.max(0, (startDay / totalDays) * 100);
-                      const widthPct = Math.min((dur / totalDays) * 100, 100 - leftPct);
-                      const color = macro.color ?? 'var(--color-primary)';
-                      const letter = MICRO_FOCUS_SHORT[micro.focus] ?? '?';
-                      return (
-                        <div
-                          key={micro.id}
-                          title={micro.name}
-                          className="absolute top-0 flex h-full items-center justify-center overflow-hidden rounded-[6px]"
-                          style={{
-                            left: `${leftPct}%`,
-                            width: `calc(${widthPct}% - 1px)`,
-                            backgroundColor: `${color}33`,
-                          }}
-                        >
-                          <span className="text-[9px] font-extrabold text-[rgba(26,28,29,0.55)]">
-                            {letter}
-                          </span>
-                        </div>
-                      );
-                    }),
-                  ),
-                )}
-              </div>
-            </div>
-
-            {/* Fila de números de semana + marcador HOY */}
-            <div className="relative mt-1 flex">
-              <div className="w-12 shrink-0" />
-              <div className="relative flex flex-1">
-                {weekLabels.map((wk) => {
-                  const isToday = currentWeek === wk;
-                  return (
-                    <div
-                      key={wk}
-                      style={{ width: COL_W, flexShrink: 0 }}
-                      className="relative flex flex-col items-center"
-                    >
-                      {/* Número de semana */}
-                      <span
-                        className={cn(
-                          'text-[9.5px] tabular-nums font-semibold',
-                          isToday
-                            ? 'font-bold text-[color:var(--color-text-strong)]'
-                            : 'text-[color:var(--color-text-faint)]',
-                        )}
-                      >
-                        {wk}
+                      <span className="text-[9px] font-extrabold text-[rgba(26,28,29,0.6)]">
+                        {letter}
                       </span>
-                      {/* Marcador HOY */}
-                      {isToday ? (
-                        <div className="absolute -top-[100px] left-1/2 -translate-x-1/2">
-                          <span className="whitespace-nowrap rounded-[4px] bg-[color:var(--color-text-strong)] px-[10px] py-[3px] text-[10px] font-semibold text-white">
-                            {d.timeline_today} · {interpolate(d.timeline_week_label, { n: wk })}
-                          </span>
-                        </div>
-                      ) : null}
                     </div>
                   );
-                })}
-              </div>
-            </div>
+                }),
+              ),
+            )}
+          </div>
 
-            {/* Eje de meses */}
-            <div className="relative mt-0.5 flex">
-              <div className="w-12 shrink-0" />
-              <div className="relative flex-1">
-                {monthLabels.map(({ weekIdx, label }) => (
+          {/* Números de semana — cada slot es 1/totalWeeks del ancho */}
+          <div className="relative mt-[6px] flex w-full">
+            {weekLabels.map((wk) => {
+              const isToday = currentWeek === wk;
+              return (
+                <div
+                  key={wk}
+                  className="relative flex flex-col items-center"
+                  style={{ width: `${100 / totalWeeks}%` }}
+                >
                   <span
-                    key={weekIdx}
-                    className="absolute flex items-center gap-[5px]"
-                    style={{ left: weekIdx * COL_W }}
+                    className={cn(
+                      'tabular-nums leading-none',
+                      isToday
+                        ? 'text-[9px] font-bold text-[color:var(--color-text-strong)]'
+                        : 'text-[8px] font-medium text-[color:var(--color-text-faint)]',
+                    )}
                   >
-                    <span className="h-[8px] w-px bg-[color:var(--color-border)]" />
-                    <span className="text-[11px] font-semibold tracking-[0.33px] text-[color:var(--color-text-faint)]">
-                      {label}
-                    </span>
+                    {wk}
                   </span>
-                ))}
-              </div>
-            </div>
+                  {isToday ? (
+                    <div className="absolute bottom-[22px] left-1/2 z-10 -translate-x-1/2">
+                      <span className="whitespace-nowrap rounded-[4px] bg-[color:var(--color-text-strong)] px-[8px] py-[2px] text-[9px] font-semibold text-white">
+                        {d.timeline_today} · {interpolate(d.timeline_week_label, { n: wk })}
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Eje de meses — posición porcentual */}
+          <div className="relative mt-[2px] h-[16px] w-full">
+            {monthLabels.map(({ weekIdx, label }) => (
+              <span
+                key={weekIdx}
+                className="absolute flex items-center gap-[4px]"
+                style={{ left: `${(weekIdx / totalWeeks) * 100}%` }}
+              >
+                <span className="h-[7px] w-px bg-[color:var(--color-border)]" />
+                <span className="text-[10px] font-semibold tracking-[0.2px] text-[color:var(--color-text-faint)]">
+                  {label}
+                </span>
+              </span>
+            ))}
           </div>
         </div>
       ) : null}
