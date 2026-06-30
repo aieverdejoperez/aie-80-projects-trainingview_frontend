@@ -12,7 +12,7 @@ import { SeasonsCreatorView } from './seasons-creator-view';
 export function SeasonsContainer() {
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
-  if (id) return <SeasonDetailContainer id={id} />;
+  if (id && id !== 'list') return <SeasonDetailContainer id={id} />;
   return <SeasonsCreatorContainer />;
 }
 
