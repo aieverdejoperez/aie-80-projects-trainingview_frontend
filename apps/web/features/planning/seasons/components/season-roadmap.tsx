@@ -342,7 +342,7 @@ function MesoBar({
       title={`${meso.name} · ${MESO_TYPE_LABEL[meso.type]}`}
       aria-pressed={isSelected}
     >
-      <span className="truncate">{MESO_TYPE_LABEL[meso.type]}</span>
+      <span className="truncate">{meso.name}</span>
     </button>
   );
 }
