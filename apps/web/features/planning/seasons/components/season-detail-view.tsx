@@ -168,7 +168,10 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
   };
 
   return (
-    <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-SeasonDetail">
+    <div
+      className="tv-fade-up -mx-4 -my-5 flex min-h-screen flex-col gap-4 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
+      data-page-id="PAGE-R013-SeasonDetail"
+    >
       {loading ? (
         <SeasonDetailSkeleton />
       ) : error ? (
@@ -238,9 +241,6 @@ function DetailBody({
 
       {/* 2 · Línea temporal (Gantt colapsable) */}
       <TimelineCard d={d} planning={planning} currentWeek={currentWeek} />
-
-      {/* 3 · Carga (barras zona + CTL/ATL/TSB) */}
-      <LoadCard d={d} series={planning.load_series} />
 
       {/* 4 · Editor de periodización (colapsable) */}
       <EditorCard
