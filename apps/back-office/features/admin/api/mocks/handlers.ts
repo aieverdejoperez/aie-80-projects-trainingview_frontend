@@ -57,7 +57,11 @@ function buildIntensityZonesView(disciplineId: string) {
     discipline?.metricIds.includes(metric.id),
   )
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map((metric) => ({ id: metric.id, name: metric.name, measureType: metric.measure }));
+    .map((metric) => ({
+      id: metric.id,
+      name: metric.name,
+      measureType: metric.measure,
+    }));
   return { ...structuredClone(current), metrics };
 }
 
@@ -956,7 +960,25 @@ export const adminAuthHandlers = [
     }
     return HttpResponse.json({ ok: true });
   }),
-  http.post(`${API}/backoffice/users/bulk`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/users/bulk`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      user_ids?: string[];
+      action?: string;
+    } | null;
+    if (!body || !Array.isArray(body.user_ids) || body.user_ids.length === 0) {
+      return HttpResponse.json({ ok: false, code: 'empty_user_ids' }, { status: 400 });
+    }
+    if (
+      body.action !== 'suspend' &&
+      body.action !== 'reactivate' &&
+      body.action !== 'broadcast_inapp' &&
+      body.action !== 'export_segment' &&
+      body.action !== 'tag'
+    ) {
+      return HttpResponse.json({ ok: false, code: 'unsupported_action' }, { status: 400 });
+    }
+    return HttpResponse.json({ ok: true });
+  }),
 
   // ─── API-GET-admin-moderation-queue (R025.C03 EJ-07) ──────────
   http.get(`${API}/backoffice/moderation/queue`, ({ request }) => {
@@ -1398,7 +1420,11 @@ export const adminAuthHandlers = [
         zones?: Array<{
           zoneNumber?: number;
           subzoneCode?: string | null;
-          metricValues?: Array<{ metricId?: string; lowerValue?: number; upperValue?: number }>;
+          metricValues?: Array<{
+            metricId?: string;
+            lowerValue?: number;
+            upperValue?: number;
+          }>;
         }>;
       } | null;
       const disciplineId = String(params.disciplineId);
@@ -2238,7 +2264,10 @@ export const adminAuthHandlers = [
     const inUse = MOCK_DISCIPLINES.some((discipline) => discipline.metricIds.includes(metricId));
     if (inUse) {
       return HttpResponse.json(
-        { errorCode: 'metric_in_use', errorMessage: 'Metric is used by a discipline.' },
+        {
+          errorCode: 'metric_in_use',
+          errorMessage: 'Metric is used by a discipline.',
+        },
         { status: 400 },
       );
     }

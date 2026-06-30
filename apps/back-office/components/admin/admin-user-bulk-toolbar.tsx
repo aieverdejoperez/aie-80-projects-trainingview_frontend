@@ -6,25 +6,30 @@ import { Icon } from '@shared/ui';
 
 interface AdminUserBulkToolbarProps {
   selectedCount: number;
+  suspendCount: number;
+  reactivateCount: number;
   onClear: () => void;
   onSuspend: () => void;
+  onReactivate: () => void;
   onBroadcast: () => void;
   onExport: () => void;
 }
 
 export function AdminUserBulkToolbar({
   selectedCount,
+  suspendCount,
+  reactivateCount,
   onClear,
   onSuspend,
+  onReactivate,
   onBroadcast,
   onExport,
 }: AdminUserBulkToolbarProps) {
   if (selectedCount === 0) return null;
 
   return (
-    <div
+    <section
       className="fixed bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 shadow-[var(--shadow-lg)]"
-      role="region"
       aria-label="Acciones bulk"
       data-component-id="CMP-R025.C02-BulkToolbar"
     >
@@ -32,7 +37,12 @@ export function AdminUserBulkToolbar({
         {selectedCount} {selectedCount === 1 ? 'usuario' : 'usuarios'}
       </span>
       <div className="h-4 w-px bg-[color:var(--color-border)]" aria-hidden="true" />
-      <BulkButton onClick={onSuspend} icon="logout" label="Suspender" tone="warning" />
+      {reactivateCount > 0 && (
+        <BulkButton onClick={onReactivate} icon="check" label="Activar" tone="success" />
+      )}
+      {suspendCount > 0 && (
+        <BulkButton onClick={onSuspend} icon="logout" label="Suspender" tone="warning" />
+      )}
       <BulkButton onClick={onBroadcast} icon="bell" label="Broadcast in-app" />
       <BulkButton onClick={onExport} icon="download" label="Export segmentado" />
       <div className="h-4 w-px bg-[color:var(--color-border)]" aria-hidden="true" />
@@ -44,7 +54,7 @@ export function AdminUserBulkToolbar({
         <Icon name="x" size={11} strokeWidth={2.25} />
         Limpiar
       </button>
-    </div>
+    </section>
   );
 }
 
@@ -55,11 +65,16 @@ function BulkButton({
   tone = 'default',
 }: {
   onClick: () => void;
-  icon: 'logout' | 'bell' | 'download';
+  icon: 'check' | 'logout' | 'bell' | 'download';
   label: string;
-  tone?: 'default' | 'warning';
+  tone?: 'default' | 'warning' | 'success';
 }) {
-  const color = tone === 'warning' ? 'var(--color-primary)' : 'var(--color-text)';
+  const color =
+    tone === 'warning'
+      ? 'var(--color-primary)'
+      : tone === 'success'
+        ? 'var(--color-accent)'
+        : 'var(--color-text)';
   return (
     <button
       type="button"

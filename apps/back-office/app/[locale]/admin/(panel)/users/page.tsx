@@ -83,6 +83,21 @@ export default function AdminUsersPage() {
     });
   }, [allItems, filters]);
 
+  const selectedUsers = useMemo(
+    () => allItems.filter((item) => selectedIds.has(item.id)),
+    [allItems, selectedIds],
+  );
+
+  const selectedActiveIds = useMemo(
+    () => selectedUsers.filter((item) => item.isActive).map((item) => item.id),
+    [selectedUsers],
+  );
+
+  const selectedSuspendedIds = useMemo(
+    () => selectedUsers.filter((item) => !item.isActive).map((item) => item.id),
+    [selectedUsers],
+  );
+
   function toggleSelect(id: string) {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -101,16 +116,32 @@ export default function AdminUsersPage() {
   }
 
   async function handleBulkSuspend() {
-    if (selectedIds.size === 0) return;
+    if (selectedActiveIds.length === 0) return;
     await adminUserBulk({
-      user_ids: Array.from(selectedIds),
+      user_ids: selectedActiveIds,
       action: 'suspend',
     });
     await emitAudit({
       action: 'admin.users.bulk_suspend',
-      entity: { type: 'user_bulk', id: `${selectedIds.size}_users` },
+      entity: { type: 'user_bulk', id: `${selectedActiveIds.length}_users` },
       severity: 'WARN',
-      reason: `Bulk suspend ${selectedIds.size} usuarios`,
+      reason: `Bulk suspend ${selectedActiveIds.length} usuarios`,
+    });
+    setSelectedIds(new Set());
+    void loadUsers(null);
+  }
+
+  async function handleBulkReactivate() {
+    if (selectedSuspendedIds.length === 0) return;
+    await adminUserBulk({
+      user_ids: selectedSuspendedIds,
+      action: 'reactivate',
+    });
+    await emitAudit({
+      action: 'admin.users.bulk_reactivate',
+      entity: { type: 'user_bulk', id: `${selectedSuspendedIds.length}_users` },
+      severity: 'INFO',
+      reason: `Bulk reactivate ${selectedSuspendedIds.length} usuarios`,
     });
     setSelectedIds(new Set());
     void loadUsers(null);
@@ -203,8 +234,11 @@ export default function AdminUsersPage() {
 
       <AdminUserBulkToolbar
         selectedCount={selectedIds.size}
+        suspendCount={selectedActiveIds.length}
+        reactivateCount={selectedSuspendedIds.length}
         onClear={() => setSelectedIds(new Set())}
         onSuspend={() => void handleBulkSuspend()}
+        onReactivate={() => void handleBulkReactivate()}
         onBroadcast={() => void handleBulkBroadcast()}
         onExport={() => handleBulkExport()}
       />
