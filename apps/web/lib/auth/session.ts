@@ -62,6 +62,29 @@ function getJwtExpiresAt(token: string): string | null {
   return expiresAt.toISOString();
 }
 
+function getJwtClaim(token: string, claimNames: readonly string[]): string | null {
+  const payload = decodeJwtPayload(token);
+  if (!payload) return null;
+
+  for (const claimName of claimNames) {
+    const value = payload[claimName];
+    if (typeof value === 'string' && value.trim().length > 0) {
+      return value;
+    }
+  }
+
+  return null;
+}
+
+export function getAccessTokenEmail(token: string): string | null {
+  return getJwtClaim(token, [
+    'email',
+    'mail',
+    'preferred_username',
+    'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress',
+  ]);
+}
+
 export function setSessionFlag(value: boolean): void {
   if (typeof document === 'undefined') return;
   document.cookie = `${AUTH_COOKIE}=${String(value)}; path=/; SameSite=Lax; max-age=${60 * 60 * 24 * 30}`;

@@ -15,9 +15,9 @@ export type AuthMagicLinkRequest = z.infer<typeof AuthMagicLinkRequestSchema>;
 
 export const AuthMagicLinkResponseSchema = z
   .object({
-    sent: z.literal(true),
-    expires_at: z.string().datetime().optional(),
-    expiresAt: z.string().datetime().optional(),
+    sent: z.boolean(),
+    expires_at: z.string().datetime({ offset: true }).optional(),
+    expiresAt: z.string().datetime({ offset: true }).optional(),
     cooldown_seconds: z.number().int().positive().optional(),
     cooldownSeconds: z.number().int().positive().optional(),
   })
@@ -30,7 +30,7 @@ export const AuthMagicLinkResponseSchema = z
     }
 
     return {
-      sent: true as const,
+      sent: response.sent,
       expires_at,
       cooldown_seconds,
     };

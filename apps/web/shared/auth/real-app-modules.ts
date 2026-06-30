@@ -22,7 +22,7 @@ export const REAL_APP_MODULES: readonly string[] = RAW.split(',')
   .filter(Boolean);
 
 // Fragmentos de path de los ENDPOINTS REALES por módulo: SOLO los implementados
-// en backend (los no implementados del mismo módulo —p.ej. SSO, magic-link, 2FA—
+// en backend (los no implementados del mismo módulo —p.ej. 2FA—
 // siguen mockeados aunque el módulo esté activo). Casan tanto con los
 // `handler.info.path` de MSW (URL absoluta con prefijo /api/v1) como con los
 // paths relativos de los contracts.
@@ -30,8 +30,8 @@ export const REAL_APP_MODULES: readonly string[] = RAW.split(',')
 // Fuente de verdad de qué es real: backend/src/apps/webApi/Endpoints + CLAUDE.md §4.
 // Fragmentos verificados 1:1 contra los endpoints del backend (AppApi/Endpoints).
 // SOLO endpoints con implementación real; los del mismo módulo SIN backend real
-// (p.ej. onboarding/skip-step, onboarding/integrations/*, SSO/magic-link/2FA de
-// auth) NO se listan y siguen mockeados.
+// (p.ej. onboarding/skip-step, onboarding/integrations/*, 2FA de auth) NO se
+// listan y siguen mockeados.
 const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // IdentityAccess — backend/src/apps/webApi/Endpoints/IdentityAccess/AuthEndpoints.cs
   auth: [
@@ -51,6 +51,8 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'auth/sso/start',
     'auth/sso/callback',
     'auth/sso/complete',
+    'auth/magic-link',
+    'auth/magic-verify',
   ],
   // UserProfile/Onboarding — OnboardingEndpoints.cs (grupo /onboarding).
   // skip-step e integrations/oauth-start NO existen real → quedan mock.

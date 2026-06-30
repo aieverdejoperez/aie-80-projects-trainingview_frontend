@@ -98,6 +98,16 @@ describe('auth contracts - fixture golden', () => {
   it.each(cases)('golden: %s parses without throwing', (_label, schema, fixture) => {
     expect(() => schema.parse(fixture)).not.toThrow();
   });
+
+  it('magic-link response accepts sent=false from backend cooldown/failure paths', () => {
+    expect(() =>
+      AuthMagicLinkResponseSchema.parse({
+        sent: false,
+        expires_at: '2030-01-01T00:15:00+00:00',
+        cooldown_seconds: 60,
+      }),
+    ).not.toThrow();
+  });
 });
 
 describe('auth/sso - dynamic mock responses', () => {
