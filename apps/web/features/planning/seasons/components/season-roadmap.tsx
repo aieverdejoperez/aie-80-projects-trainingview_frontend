@@ -2,7 +2,6 @@
 
 import {
   addDays,
-  differenceInCalendarMonths,
   differenceInDays,
   format,
   max as maxDate,
@@ -29,22 +28,20 @@ import { PanelDragHandle } from './reorderable-panel';
 const MESO_TYPE_LABEL: Record<MesoType, string> = {
   preparation_general: 'Prep. general',
   preparation_specific: 'Prep. específica',
-  pre_competition: 'Pre-competición',
+  pre_competition: 'Pre-comp.',
   competition: 'Competición',
   transition: 'Transición',
   recovery: 'Recuperación',
 };
 
-const MICRO_FOCUS_LABEL: Record<MicroFocus, string> = {
-  volume: 'Volumen',
-  intensity: 'Intensidad',
-  capacity: 'Capacidad',
-  recovery: 'Recuperación',
-  base: 'Base',
-  taper: 'Taper',
+const MICRO_FOCUS_SHORT: Record<MicroFocus, string> = {
+  volume: 'V',
+  intensity: 'I',
+  recovery: 'R',
+  capacity: 'C',
+  base: 'B',
+  taper: 'T',
 };
-
-const LABEL_COL = 'w-[80px] shrink-0';
 
 export function SeasonRoadmap() {
   const planning = usePlanningCreatorStore((s) => s.active);
@@ -65,27 +62,21 @@ export function SeasonRoadmap() {
         });
       });
     });
-    return {
-      seasonStart: minDate(allStarts),
-      seasonEnd: maxDate(allEnds),
-    };
+    return { seasonStart: minDate(allStarts), seasonEnd: maxDate(allEnds) };
   }, [planning.start_date, planning.macrocycles]);
 
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart));
+  const totalWeeks = Math.ceil(seasonDays / 7);
 
-  const monthMarkers = useMemo(
-    () => buildMonthMarkers(seasonStart, seasonEnd),
-    [seasonStart, seasonEnd],
+  const monthBands = useMemo(
+    () => buildMonthBands(seasonStart, seasonEnd, seasonDays),
+    [seasonStart, seasonEnd, seasonDays],
   );
 
-  const seasonSpan = useMemo(() => {
-    const months = differenceInCalendarMonths(seasonEnd, seasonStart) + 1;
-    const years = Math.floor(months / 12);
-    const remMonths = months % 12;
-    if (years === 0) return `${months} ${months === 1 ? 'mes' : 'meses'}`;
-    if (remMonths === 0) return `${years} ${years === 1 ? 'año' : 'años'}`;
-    return `${years} ${years === 1 ? 'año' : 'años'} ${remMonths} ${remMonths === 1 ? 'mes' : 'meses'}`;
-  }, [seasonStart, seasonEnd]);
+  const weekMarkers = useMemo(
+    () => buildWeekMarkers(seasonDays, totalWeeks),
+    [seasonDays, totalWeeks],
+  );
 
   const allMesos = useMemo(
     () =>
@@ -112,149 +103,135 @@ export function SeasonRoadmap() {
     [planning.macrocycles],
   );
 
+  const currentWeekInSeason = useMemo(() => {
+    const today = new Date();
+    if (today < seasonStart || today > seasonEnd) return null;
+    return Math.floor(differenceInDays(today, seasonStart) / 7) + 1;
+  }, [seasonStart, seasonEnd]);
+
   return (
-    <div className="tv-fade-up space-y-3">
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <PanelDragHandle />
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
-            <CalendarRange className="h-4 w-4" />
-          </span>
-          <h3 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
-            Línea temporal de la temporada
-          </h3>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium border border-[color:var(--color-border)] text-[color:var(--color-text-muted)]">
-            {seasonSpan}
-          </span>
-          <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
-            {format(seasonStart, 'd MMM yyyy', { locale: es })} →{' '}
-            {format(seasonEnd, 'd MMM yyyy', { locale: es })}
-          </span>
-        </div>
+    <div className="tv-fade-up space-y-2">
+      <header className="flex items-center gap-2">
+        <PanelDragHandle />
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
+          <CalendarRange className="h-4 w-4" />
+        </span>
+        <h3 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+          Línea temporal
+        </h3>
       </header>
 
-      <div className="relative space-y-1">
-        {monthMarkers
-          .filter((m) => m.isYearStart && m.offsetPct > 0)
-          .map((marker, idx) => (
-            <span
-              key={`year-divider-${idx}`}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-6 bottom-0 w-px bg-[color:var(--color-primary)]/30"
-              style={{
-                left: `calc(80px + 12px + (100% - 92px) * ${marker.offsetPct} / 100)`,
-              }}
-            />
-          ))}
-        <div className="flex items-center">
-          <span
-            className={`${LABEL_COL} pr-3 text-right text-[10px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]`}
-          >
-            Meses
-          </span>
-          <div className="relative h-6 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
-            {monthMarkers.map((marker, idx) => (
+      <div className="overflow-x-auto">
+        <div className="min-w-[560px]">
+          {/* ── MACROCICLOS ── */}
+          <SectionLabel>Macrociclos</SectionLabel>
+          <div className="relative h-10 w-full">
+            {planning.macrocycles.length === 0 ? (
+              <EmptyHint text="Sin macrociclos. Añade el primero." />
+            ) : (
+              planning.macrocycles.map((macro, idx) => (
+                <MacroBar
+                  key={macro.id}
+                  macro={macro}
+                  macroIdx={idx}
+                  seasonStart={seasonStart}
+                  seasonDays={seasonDays}
+                  delay={idx * 50}
+                />
+              ))
+            )}
+          </div>
+
+          {/* ── MESOCICLOS ── */}
+          <SectionLabel>Mesociclos</SectionLabel>
+          <div className="relative h-8 w-full">
+            {allMesos.length === 0 ? (
+              <EmptyHint text="Sin mesociclos." />
+            ) : (
+              allMesos.map(({ macro, meso, macroIdx, mesoIdx }, idx) => (
+                <MesoBar
+                  key={meso.id}
+                  macroId={macro.id}
+                  meso={meso}
+                  macroIdx={macroIdx}
+                  mesoIdx={mesoIdx}
+                  seasonStart={seasonStart}
+                  seasonDays={seasonDays}
+                  delay={idx * 30}
+                />
+              ))
+            )}
+          </div>
+
+          {/* ── MICROCICLOS ── */}
+          <SectionLabel>Microciclos</SectionLabel>
+          <div className="relative h-7 w-full">
+            {allMicros.length === 0 ? (
+              <EmptyHint text="Sin microciclos." />
+            ) : (
+              allMicros.map(({ macro, meso, micro, macroIdx, mesoIdx, microIdx }, idx) => (
+                <MicroBar
+                  key={micro.id}
+                  macroId={macro.id}
+                  mesoId={meso.id}
+                  micro={micro}
+                  macroIdx={macroIdx}
+                  mesoIdx={mesoIdx}
+                  microIdx={microIdx}
+                  seasonStart={seasonStart}
+                  seasonDays={seasonDays}
+                  delay={idx * 20}
+                />
+              ))
+            )}
+          </div>
+
+          {/* ── SEMANAS ── */}
+          <div className="relative mt-1 h-5 w-full">
+            {weekMarkers.map((w) => (
               <div
-                key={`${marker.label}-${idx}`}
-                className="absolute top-0 flex h-full items-center"
-                style={{ left: `${marker.offsetPct}%` }}
+                key={w.weekNumber}
+                className="absolute top-0 flex h-full items-center justify-center"
+                style={{ left: `${w.offsetPct}%`, width: `${w.widthPct}%` }}
               >
-                <span
-                  className={
-                    marker.isYearStart
-                      ? 'border-l-2 border-[color:var(--color-primary)] pl-1.5 text-[10px] font-bold uppercase tracking-wide text-[color:var(--color-primary)]'
-                      : 'border-l border-[color:var(--color-border)] pl-1.5 text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]'
-                  }
-                >
-                  {marker.label}
+                {currentWeekInSeason === w.weekNumber ? (
+                  <span className="flex h-4 min-w-[14px] items-center justify-center rounded-full bg-[color:var(--color-text-strong)] px-0.5 text-[8px] font-bold text-[color:var(--color-surface)]">
+                    {w.weekNumber}
+                  </span>
+                ) : (
+                  <span className="text-[8px] leading-none text-[color:var(--color-text-faint)]">
+                    {w.weekNumber}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* ── MESES ── */}
+          <div className="relative h-5 w-full">
+            {monthBands.map((m, idx) => (
+              <div
+                key={`${m.label}-${idx}`}
+                className="absolute top-0 flex h-full items-center overflow-hidden"
+                style={{ left: `${m.offsetPct}%`, width: `${m.widthPct}%` }}
+              >
+                <span className="truncate border-l border-[color:var(--color-border)] pl-1 text-[9px] font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                  {m.label}
                 </span>
               </div>
             ))}
           </div>
         </div>
-
-        <Row label="Macros" height={36}>
-          {planning.macrocycles.length === 0 ? (
-            <EmptyHint text="Sin macrociclos. Añade el primero y la línea temporal se ajustará a su duración." />
-          ) : (
-            planning.macrocycles.map((macro, idx) => (
-              <MacroBar
-                key={macro.id}
-                macro={macro}
-                macroIdx={idx}
-                seasonStart={seasonStart}
-                seasonDays={seasonDays}
-                delay={idx * 50}
-              />
-            ))
-          )}
-        </Row>
-
-        <Row label="Mesos" height={28}>
-          {allMesos.length === 0 ? (
-            <EmptyHint text="Sin mesos. Añádelos al macro seleccionado en el editor." />
-          ) : (
-            allMesos.map(({ macro, meso, macroIdx, mesoIdx }, idx) => (
-              <MesoBar
-                key={meso.id}
-                macroId={macro.id}
-                meso={meso}
-                macroIdx={macroIdx}
-                mesoIdx={mesoIdx}
-                seasonStart={seasonStart}
-                seasonDays={seasonDays}
-                delay={idx * 30}
-              />
-            ))
-          )}
-        </Row>
-
-        <Row label="Micros" height={20}>
-          {allMicros.length === 0 ? (
-            <EmptyHint text="Sin micros. Añade micros dentro de un meso." />
-          ) : (
-            allMicros.map(({ macro, meso, micro, macroIdx, mesoIdx, microIdx }, idx) => (
-              <MicroBar
-                key={micro.id}
-                macroId={macro.id}
-                mesoId={meso.id}
-                micro={micro}
-                macroIdx={macroIdx}
-                mesoIdx={mesoIdx}
-                microIdx={microIdx}
-                seasonStart={seasonStart}
-                seasonDays={seasonDays}
-                delay={idx * 20}
-              />
-            ))
-          )}
-        </Row>
       </div>
     </div>
   );
 }
 
-function Row({
-  label,
-  height,
-  children,
-}: { label: string; height: number; children: React.ReactNode }) {
+function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-center">
-      <span
-        className={`${LABEL_COL} pr-3 text-right text-[10px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]`}
-      >
-        {label}
-      </span>
-      <div
-        className="relative flex-1 overflow-hidden rounded-md bg-[color:var(--color-surface-muted)]/60 ring-1 ring-inset ring-[color:var(--color-border-soft)]"
-        style={{ height: `${height}px` }}
-      >
-        {children}
-      </div>
-    </div>
+    <p className="mt-2.5 mb-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+      {children}
+    </p>
   );
 }
 
@@ -266,7 +243,7 @@ function EmptyHint({ text }: { text: string }) {
   );
 }
 
-const SELECTED_RING = 'outline outline-2 outline-offset-2 outline-[color:var(--color-primary)]';
+// ─── Macro bar ──────────────────────────────────────────────────────────────
 
 type MacroBarProps = {
   macro: { id: string; name: string; start_date: string; end_date: string };
@@ -286,27 +263,39 @@ function MacroBar({ macro, macroIdx, seasonStart, seasonDays, delay }: MacroBarP
     seasonStart,
     seasonDays,
     0.6,
+    1,
+  );
+  const weekStart = Math.floor(differenceInDays(parseISO(macro.start_date), seasonStart) / 7) + 1;
+  const weekEnd = Math.max(
+    weekStart,
+    Math.round(differenceInDays(parseISO(macro.end_date), seasonStart) / 7),
   );
 
   return (
     <button
       type="button"
       onClick={() => selectMacro(macro.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[24px] cursor-pointer items-center justify-center overflow-hidden rounded-md px-2 text-center text-[11px] font-semibold text-white shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${isSelected ? SELECTED_RING : ''}`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[24px] cursor-pointer flex-col items-start justify-center overflow-hidden rounded-md px-2.5 text-left shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]${isSelected ? ' ring-2 ring-[color:var(--color-surface)] ring-offset-1' : ''}`}
       style={{
-        left: `${offsetPct}%`,
-        width: `${widthPct}%`,
+        left: `calc(${offsetPct}% + 1px)`,
+        width: `calc(${widthPct}% - 2px)`,
         backgroundColor: macroPaletteColor(macroIdx),
         animationDelay: `${delay}ms`,
       }}
-      title={`${macro.name} · ${format(parseISO(macro.start_date), 'd MMM', { locale: es })} → ${format(parseISO(macro.end_date), 'd MMM', { locale: es })}`}
-      aria-label={`Macrociclo ${macro.name}, ${format(parseISO(macro.start_date), 'd MMM', { locale: es })} a ${format(parseISO(macro.end_date), 'd MMM', { locale: es })}`}
+      title={`${macro.name} · Sem ${weekStart}–${weekEnd}`}
       aria-pressed={isSelected}
     >
-      <span className="truncate">{macro.name}</span>
+      <span className="w-full truncate text-[11px] font-semibold leading-tight text-white">
+        {macro.name}
+      </span>
+      <span className="text-[9px] font-medium leading-tight text-white/70">
+        Sem {weekStart}–{weekEnd}
+      </span>
     </button>
   );
 }
+
+// ─── Meso bar ───────────────────────────────────────────────────────────────
 
 type MesoBarProps = {
   macroId: string;
@@ -335,28 +324,30 @@ function MesoBar({
     meso.end_date,
     seasonStart,
     seasonDays,
-    0.5,
+    0.4,
+    1,
   );
 
   return (
     <button
       type="button"
       onClick={() => selectMeso(macroId, meso.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[18px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-[10px] font-semibold text-white shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${isSelected ? SELECTED_RING : ''}`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[14px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-[10px] font-semibold text-white shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]${isSelected ? ' ring-2 ring-[color:var(--color-surface)] ring-offset-1' : ''}`}
       style={{
-        left: `${offsetPct}%`,
-        width: `${widthPct}%`,
+        left: `calc(${offsetPct}% + 1px)`,
+        width: `calc(${widthPct}% - 2px)`,
         backgroundColor: mesoPaletteColor(macroIdx, mesoIdx),
         animationDelay: `${delay}ms`,
       }}
-      title={`${meso.name} · ${MESO_TYPE_LABEL[meso.type]} · ${format(parseISO(meso.start_date), 'd MMM', { locale: es })} → ${format(parseISO(meso.end_date), 'd MMM', { locale: es })}`}
-      aria-label={`Mesociclo ${meso.name}, ${MESO_TYPE_LABEL[meso.type]}`}
+      title={`${meso.name} · ${MESO_TYPE_LABEL[meso.type]}`}
       aria-pressed={isSelected}
     >
-      <span className="truncate">{meso.name}</span>
+      <span className="truncate">{MESO_TYPE_LABEL[meso.type]}</span>
     </button>
   );
 }
+
+// ─── Micro bar ──────────────────────────────────────────────────────────────
 
 type MicroBarProps = {
   macroId: string;
@@ -389,27 +380,35 @@ function MicroBar({
     micro.end_date,
     seasonStart,
     seasonDays,
-    0.3,
+    0.2,
+    1,
   );
-  const sessionCount = micro.days.reduce((acc, d) => acc + d.sessions.length, 0);
+  const letter = MICRO_FOCUS_SHORT[micro.focus];
+  const normalBg = microPaletteColor(macroIdx, mesoIdx, microIdx);
+  const normalFg = macroPaletteColor(macroIdx);
 
   return (
     <button
       type="button"
       onClick={() => selectMicro(macroId, mesoId, isSelected ? null : micro.id)}
-      className={`tv-bar-grow group absolute top-0 h-full min-w-[8px] cursor-pointer overflow-hidden rounded-[2px] shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${isSelected ? SELECTED_RING : ''}`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[8px] cursor-pointer items-center justify-center overflow-hidden rounded-[2px] text-[9px] font-bold shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]`}
       style={{
-        left: `${offsetPct}%`,
-        width: `${widthPct}%`,
-        backgroundColor: microPaletteColor(macroIdx, mesoIdx, microIdx),
+        left: `calc(${offsetPct}% + 1px)`,
+        width: `calc(${widthPct}% - 2px)`,
+        backgroundColor: isSelected ? normalFg : normalBg,
+        color: isSelected ? 'white' : normalFg,
         animationDelay: `${delay}ms`,
+        ...(isSelected ? { boxShadow: `0 0 0 1.5px ${normalFg}` } : {}),
       }}
-      title={`${micro.name} · ${MICRO_FOCUS_LABEL[micro.focus]}${sessionCount > 0 ? ` · ${sessionCount} sesiones` : ''}`}
-      aria-label={`Microciclo ${micro.name}, ${MICRO_FOCUS_LABEL[micro.focus]}, ${sessionCount} sesiones`}
+      title={`${micro.name} · ${micro.focus}`}
       aria-pressed={isSelected}
-    />
+    >
+      {letter}
+    </button>
   );
 }
+
+// ─── Helpers ────────────────────────────────────────────────────────────────
 
 function positionInSeason(
   startISO: string,
@@ -417,6 +416,7 @@ function positionInSeason(
   seasonStart: Date,
   seasonDays: number,
   minWidthPct: number,
+  _gapPx = 0,
 ): { offsetPct: number; widthPct: number } {
   const start = parseISO(startISO);
   const end = parseISO(endISO);
@@ -433,45 +433,43 @@ function clampPct(p: number): number {
   return Math.min(100, Math.max(0, p));
 }
 
-type MonthMarker = { label: string; offsetPct: number; isYearStart: boolean };
+type WeekMarker = { weekNumber: number; offsetPct: number; widthPct: number };
 
-function buildMonthMarkers(start: Date, end: Date): MonthMarker[] {
-  const totalDays = Math.max(1, differenceInDays(end, start));
-  const monthsSpan = differenceInCalendarMonths(end, start) + 1;
-  const everyN = monthsSpan > 24 ? 3 : 1;
+function buildWeekMarkers(seasonDays: number, totalWeeks: number): WeekMarker[] {
+  const markers: WeekMarker[] = [];
+  const weekWidthPct = (7 / seasonDays) * 100;
+  for (let w = 1; w <= totalWeeks; w++) {
+    const offsetDays = (w - 1) * 7;
+    if (offsetDays >= seasonDays) break;
+    markers.push({
+      weekNumber: w,
+      offsetPct: clampPct((offsetDays / seasonDays) * 100),
+      widthPct: Math.min(weekWidthPct, 100 - clampPct((offsetDays / seasonDays) * 100)),
+    });
+  }
+  return markers;
+}
 
-  const markers: MonthMarker[] = [];
+type MonthBand = { label: string; offsetPct: number; widthPct: number };
+
+function buildMonthBands(start: Date, end: Date, totalDays: number): MonthBand[] {
+  const bands: MonthBand[] = [];
   const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
-  let monthIdx = 0;
   while (cursor <= end) {
-    if (monthIdx % everyN === 0) {
-      const isYearStart = cursor.getMonth() === 0 || markers.length === 0;
-      const offsetDays = Math.max(0, differenceInDays(cursor, start));
-      const monthLabel = format(cursor, 'MMM', { locale: es });
-      let label = monthLabel;
-      if (isYearStart) {
-        label =
-          monthsSpan > 24
-            ? `${monthLabel} '${format(cursor, 'yy')}`
-            : `${monthLabel} ${format(cursor, 'yyyy')}`;
-      }
-      markers.push({ label, offsetPct: clampPct((offsetDays / totalDays) * 100), isYearStart });
+    const monthStart = new Date(cursor);
+    const nextMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
+    const daysFromSeasonStart = Math.max(0, differenceInDays(monthStart, start));
+    const daysToMonthEnd = Math.min(totalDays, differenceInDays(nextMonth, start));
+    const offsetPct = clampPct((daysFromSeasonStart / totalDays) * 100);
+    const widthPct = clampPct(((daysToMonthEnd - daysFromSeasonStart) / totalDays) * 100);
+    if (widthPct > 0.5) {
+      bands.push({
+        label: format(cursor, 'MMM', { locale: es }).toUpperCase(),
+        offsetPct,
+        widthPct,
+      });
     }
     cursor.setMonth(cursor.getMonth() + 1);
-    monthIdx += 1;
   }
-
-  const filtered: MonthMarker[] = [];
-  for (const m of markers) {
-    if (filtered.length === 0) {
-      filtered.push(m);
-      continue;
-    }
-    const prev = filtered[filtered.length - 1]!;
-    const gap = m.offsetPct - prev.offsetPct;
-    const minGap = prev.isYearStart ? 8 : 4;
-    if (gap < minGap) continue;
-    filtered.push(m);
-  }
-  return filtered;
+  return bands;
 }
