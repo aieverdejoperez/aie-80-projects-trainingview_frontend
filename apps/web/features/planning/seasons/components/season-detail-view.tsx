@@ -20,7 +20,7 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { Button, Icon, Skeleton, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CreateMacroArgs,
   CreateMesoArgs,
@@ -223,6 +223,14 @@ function DetailBody({
     setMicroId(selectedMeso?.microcycles[0]?.id ?? '');
   }, [selectedMeso?.id, selectedMeso?.microcycles]);
 
+  const [zoneOverrides, setZoneOverrides] = useState<Record<string, Record<string, number>>>({});
+  const handleZoneChange = useCallback((microId: string, zone: string, minutes: number) => {
+    setZoneOverrides((prev) => ({
+      ...prev,
+      [microId]: { ...(prev[microId] ?? {}), [zone]: minutes },
+    }));
+  }, []);
+
   return (
     <div className="flex flex-col gap-4">
       {/* 1 · Context bar */}
@@ -265,7 +273,13 @@ function DetailBody({
 
       {/* 6 · Distribución por zona — todos los mesos del macro seleccionado */}
       {mesos.some((m) => m.microcycles.length > 0) ? (
-        <ZoneDistributionCard d={d} mesocycles={mesos} seasonStart={planning.start_date} />
+        <ZoneDistributionCard
+          d={d}
+          mesocycles={mesos}
+          seasonStart={planning.start_date}
+          zoneOverrides={zoneOverrides}
+          onZoneChange={handleZoneChange}
+        />
       ) : null}
     </div>
   );
@@ -1862,18 +1876,42 @@ function ZoneDistributionCard({
   d,
   mesocycles,
   seasonStart,
+  zoneOverrides = {},
+  onZoneChange,
 }: {
   d: DetailDict;
   mesocycles: Mesocycle[];
   seasonStart: string;
+  zoneOverrides?: Record<string, Record<string, number>>;
+  onZoneChange?: (microId: string, zone: string, minutes: number) => void;
 }) {
+  const [editing, setEditing] = useState<{ microId: string; zone: string } | null>(null);
+  const [editVal, setEditVal] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const commitEdit = useCallback(
+    (microId: string, zone: string, raw: string) => {
+      const val = raw.trim();
+      let minutes = 0;
+      if (val.includes(':')) {
+        const [h, m] = val.split(':').map(Number);
+        minutes = (h ?? 0) * 60 + (m ?? 0);
+      } else {
+        minutes = Math.round(Number.parseFloat(val) || 0);
+      }
+      onZoneChange?.(microId, zone, minutes);
+      setEditing(null);
+    },
+    [onZoneChange],
+  );
+
   const mesoColumns = useMemo(() => {
     return mesocycles.map((meso) => ({
       meso,
       micros: meso.microcycles.map((micro) => {
         // Prioridad 1: shortcut zone_minutes (backend/fixture pre-calculado).
         // Prioridad 2: agregar desde days→sessions→zones (fallback FE).
-        const totals: Record<string, number> = micro.zone_minutes
+        const base: Record<string, number> = micro.zone_minutes
           ? {
               Z1: micro.zone_minutes.Z1,
               Z2: micro.zone_minutes.Z2,
@@ -1892,10 +1930,11 @@ function ZoneDistributionCard({
               }
               return t;
             })();
+        const totals = { ...base, ...(zoneOverrides[micro.id] ?? {}) };
         return { micro, totals };
       }),
     }));
-  }, [mesocycles]);
+  }, [mesocycles, zoneOverrides]);
 
   const allMicros = mesoColumns.flatMap((mc) => mc.micros);
 
@@ -1906,6 +1945,10 @@ function ZoneDistributionCard({
 
   if (grandTotal === 0) return null;
 
+  const totalMicros = allMicros.length;
+  // Grid: label fijo | N columnas micro (1fr cada una) | sigma | pct
+  const gridCols = `minmax(80px, 130px) repeat(${totalMicros}, minmax(52px, 1fr)) minmax(58px, 80px) 52px`;
+
   return (
     <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
       <Text as="h2" family="display" size="sm" weight="bold" tone="strong">
@@ -1913,48 +1956,45 @@ function ZoneDistributionCard({
       </Text>
 
       <div className="overflow-x-auto rounded-[20px] border border-[color:var(--color-border)] shadow-[var(--shadow-lg)]">
-        <div className="flex flex-col gap-[10px] p-[22px]">
+        <div className="flex min-w-0 flex-col gap-[10px] p-[22px]">
           {/* Fila 1: Pills de mesociclo */}
-          <div className="flex items-center gap-[6px]">
-            <div className="h-[26px] w-[140px] shrink-0" />
+          <div className="grid items-center gap-x-[6px]" style={{ gridTemplateColumns: gridCols }}>
+            <div className="h-[26px]" />
             {mesoColumns.map(({ meso, micros }) => (
               <div
                 key={meso.id}
-                className="flex h-[26px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-planning-pill)]"
-                style={{ width: `${micros.length * 84 + Math.max(0, micros.length - 1) * 6}px` }}
+                className="flex h-[26px] items-center justify-center rounded-[9px] bg-[color:var(--color-planning-pill)]"
+                style={{ gridColumn: `span ${micros.length}` }}
               >
                 <span className="truncate px-2 text-[12px] font-semibold text-white">
                   {meso.name}
                 </span>
               </div>
             ))}
-            <div className="h-[26px] w-[88px] shrink-0" />
-            <div className="h-[26px] w-[64px] shrink-0" />
+            <div className="h-[26px]" />
+            <div className="h-[26px]" />
           </div>
 
           {/* Fila 2: Headers de microciclo */}
-          <div className="flex items-center gap-[6px]">
-            <div className="flex h-[26px] w-[140px] shrink-0 items-center">
+          <div className="grid items-center gap-x-[6px]" style={{ gridTemplateColumns: gridCols }}>
+            <div className="flex h-[26px] items-center">
               <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
                 {d.zone_col_type}
               </span>
             </div>
             {allMicros.map(({ micro }) => (
-              <div
-                key={micro.id}
-                className="flex h-[26px] w-[84px] shrink-0 items-center justify-center"
-              >
+              <div key={micro.id} className="flex h-[26px] items-center justify-center">
                 <span className="truncate text-[11px] font-semibold text-[color:var(--color-text-muted)]">
                   {microWeekNum(seasonStart, micro.start_date)}.{microShortLabel(micro)}
                 </span>
               </div>
             ))}
-            <div className="flex h-[26px] w-[88px] shrink-0 items-center justify-center">
+            <div className="flex h-[26px] items-center justify-center">
               <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
                 {d.zone_sigma}
               </span>
             </div>
-            <div className="flex h-[26px] w-[64px] shrink-0 items-center justify-center">
+            <div className="flex h-[26px] items-center justify-center">
               <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
                 {d.zone_pct}
               </span>
@@ -1967,8 +2007,12 @@ function ZoneDistributionCard({
             const pct = grandTotal > 0 ? Math.round((rowTotal / grandTotal) * 100) : 0;
             const maxInRow = Math.max(0, ...allMicros.map(({ totals }) => totals[zk] ?? 0));
             return (
-              <div key={zk} className="flex items-center gap-[6px]">
-                <div className="flex h-[26px] w-[140px] shrink-0 items-center gap-[8px] pl-[4px]">
+              <div
+                key={zk}
+                className="grid items-center gap-x-[6px]"
+                style={{ gridTemplateColumns: gridCols }}
+              >
+                <div className="flex h-[26px] items-center gap-[8px] pl-[4px]">
                   <span
                     className="size-[10px] shrink-0 rounded-full"
                     style={{ backgroundColor: ZONE_VARS[zi] }}
@@ -1977,25 +2021,59 @@ function ZoneDistributionCard({
                     {interpolate(d.zone_label, { n: zi + 1 })}
                   </span>
                 </div>
-                {allMicros.map(({ micro, totals }) => (
-                  <div
-                    key={micro.id}
-                    className="flex h-[26px] w-[84px] shrink-0 items-center justify-center rounded-[8px]"
-                    style={{
-                      backgroundColor: zoneCellBg(ZONE_VARS[zi]!, totals[zk] ?? 0, maxInRow),
-                    }}
-                  >
-                    <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
-                      {totals[zk] ? formatMinutes(totals[zk]) : '—'}
-                    </span>
-                  </div>
-                ))}
-                <div className="flex h-[26px] w-[88px] shrink-0 items-center justify-center rounded-[8px] bg-[color:var(--color-surface-muted)]">
+                {allMicros.map(({ micro, totals }) => {
+                  const isEditing = editing?.microId === micro.id && editing?.zone === zk;
+                  const cellBg =
+                    zoneCellBg(ZONE_VARS[zi]!, totals[zk] ?? 0, maxInRow) ?? 'transparent';
+                  return isEditing ? (
+                    <div
+                      key={micro.id}
+                      className="flex h-[26px] items-center justify-center rounded-[8px] ring-2 ring-[color:var(--color-planning-pill)]"
+                      style={{ backgroundColor: cellBg }}
+                    >
+                      <input
+                        ref={inputRef}
+                        autoFocus
+                        value={editVal}
+                        onChange={(e) => setEditVal(e.target.value)}
+                        onBlur={() => commitEdit(micro.id, zk, editVal)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') commitEdit(micro.id, zk, editVal);
+                          if (e.key === 'Escape') setEditing(null);
+                        }}
+                        className="w-full bg-transparent text-center text-[11px] font-semibold text-[color:var(--color-text-strong)] outline-none"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      key={micro.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => {
+                        setEditing({ microId: micro.id, zone: zk });
+                        setEditVal(totals[zk] ? formatMinutes(totals[zk] ?? 0) : '0:00');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          setEditing({ microId: micro.id, zone: zk });
+                          setEditVal(totals[zk] ? formatMinutes(totals[zk] ?? 0) : '0:00');
+                        }
+                      }}
+                      className="flex h-[26px] cursor-pointer items-center justify-center rounded-[8px] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-planning-pill)]"
+                      style={{ backgroundColor: cellBg }}
+                    >
+                      <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
+                        {totals[zk] ? formatMinutes(totals[zk]) : '—'}
+                      </span>
+                    </div>
+                  );
+                })}
+                <div className="flex h-[26px] items-center justify-center rounded-[8px] bg-[color:var(--color-surface-muted)]">
                   <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
                     {formatMinutes(rowTotal)}
                   </span>
                 </div>
-                <div className="flex h-[26px] w-[64px] shrink-0 items-center justify-center">
+                <div className="flex h-[26px] items-center justify-center">
                   <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
                     {pct}%
                   </span>
@@ -2008,8 +2086,8 @@ function ZoneDistributionCard({
           <div className="h-px w-full bg-[color:var(--color-border)]" />
 
           {/* Fila Total */}
-          <div className="flex items-center gap-[6px]">
-            <div className="flex h-[26px] w-[140px] shrink-0 items-center pl-[4px]">
+          <div className="grid items-center gap-x-[6px]" style={{ gridTemplateColumns: gridCols }}>
+            <div className="flex h-[26px] items-center pl-[4px]">
               <span className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
                 {d.zone_total}
               </span>
@@ -2019,7 +2097,7 @@ function ZoneDistributionCard({
               return (
                 <div
                   key={micro.id}
-                  className="flex h-[26px] w-[84px] shrink-0 items-center justify-center rounded-[8px] bg-[color:var(--color-surface-muted)]"
+                  className="flex h-[26px] items-center justify-center rounded-[8px] bg-[color:var(--color-surface-muted)]"
                 >
                   <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
                     {formatMinutes(colTotal)}
@@ -2028,14 +2106,14 @@ function ZoneDistributionCard({
               );
             })}
             <div
-              className="flex h-[26px] w-[88px] shrink-0 items-center justify-center rounded-[8px]"
+              className="flex h-[26px] items-center justify-center rounded-[8px]"
               style={{ backgroundColor: 'var(--color-zone-grand-total)' }}
             >
               <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
                 {formatMinutes(grandTotal)}
               </span>
             </div>
-            <div className="flex h-[26px] w-[64px] shrink-0 items-center justify-center">
+            <div className="flex h-[26px] items-center justify-center">
               <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
                 100%
               </span>
