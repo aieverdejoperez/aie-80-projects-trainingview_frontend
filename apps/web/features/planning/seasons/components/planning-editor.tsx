@@ -144,10 +144,10 @@ export function PlanningEditor() {
         <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
           <Layers className="h-3.5 w-3.5" />
         </span>
-        <h3 className="text-[13px] font-semibold leading-none text-[color:var(--color-text-strong)]">
+        <h3 className="text-sm font-semibold leading-none text-[color:var(--color-text-strong)]">
           Editor de periodización
         </h3>
-        <span className="text-[11px] leading-none tabular-nums text-[color:var(--color-text-muted)]">
+        <span className="text-2xs leading-none tabular-nums text-[color:var(--color-text-muted)]">
           <strong className="font-semibold text-[color:var(--color-text)]">
             {macrocycles.length}
           </strong>{' '}
@@ -391,7 +391,7 @@ export function PlanningEditor() {
               key={`${selectedMacro.id}-${selectedMeso?.id ?? 'macro'}`}
               className="tv-fade-up border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-5"
             >
-              <div className="mb-4 flex items-center gap-1.5 text-[12px]">
+              <div className="mb-4 flex items-center gap-1.5 text-xs">
                 <Target className="h-3.5 w-3.5 text-[color:var(--color-primary)]" />
                 <span className="font-semibold text-[color:var(--color-text-strong)]">
                   {selectedMacro.name}
@@ -538,7 +538,7 @@ function Column({
   return (
     <div className="flex flex-col border-b border-[color:var(--color-border)] last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0">
       <header className="flex h-11 items-center justify-between border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-4">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+        <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
           {title}
         </span>
         {headerAction}
@@ -546,7 +546,7 @@ function Column({
       <div className="min-h-[180px] divide-y divide-[color:var(--color-border-soft)]">
         {empty ? (
           <div className="flex h-full min-h-[180px] flex-col items-center justify-center gap-2 px-4 py-6 text-center">
-            <p className="max-w-[200px] text-[12px] leading-snug text-[color:var(--color-text-muted)]">
+            <p className="max-w-[200px] text-xs leading-snug text-[color:var(--color-text-muted)]">
               {empty}
             </p>
             {emptyAction}
@@ -647,11 +647,11 @@ function CycleRow({
                 }
               }}
               aria-label="Renombrar"
-              className="w-full rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-[13px] font-medium leading-tight text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="w-full rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-medium leading-tight text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
             />
           ) : (
             <div
-              className="truncate text-[13px] font-medium leading-tight text-[color:var(--color-text-strong)]"
+              className="truncate text-sm font-medium leading-tight text-[color:var(--color-text-strong)]"
               style={selected ? { color: dotColor } : undefined}
               onDoubleClick={(e) => {
                 e.stopPropagation();
@@ -662,7 +662,7 @@ function CycleRow({
               {title}
             </div>
           )}
-          <div className="mt-0.5 truncate text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
+          <div className="mt-0.5 truncate text-2xs tabular-nums text-[color:var(--color-text-muted)]">
             {meta}
           </div>
         </div>
@@ -705,7 +705,7 @@ function DayToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
       title={on ? 'Ocultar columna de días' : 'Mostrar columna de días'}
       onClick={onToggle}
       className={cn(
-        'inline-flex h-9 w-9 items-center justify-center rounded-lg border text-[12px] font-bold transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+        'inline-flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-bold transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
         on
           ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white shadow-[var(--shadow-cta)]'
           : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
@@ -724,13 +724,11 @@ function Field({
   return (
     <label className="flex flex-col gap-1.5">
       <span className="flex items-baseline justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
+        <span className="text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
           {label}
         </span>
         {hint && (
-          <span className="text-[10px] tabular-nums text-[color:var(--color-text-faint)]">
-            {hint}
-          </span>
+          <span className="text-2xs tabular-nums text-[color:var(--color-text-faint)]">{hint}</span>
         )}
       </span>
       {children}

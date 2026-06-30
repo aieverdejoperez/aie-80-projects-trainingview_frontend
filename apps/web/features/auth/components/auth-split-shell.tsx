@@ -163,7 +163,7 @@ export function AuthSplitShell({
           </div>
 
           <div className="relative max-w-[576px] tv-fade-up tv-stagger-2">
-            <h2 className="font-[family-name:var(--font-display)] text-5xl font-extrabold uppercase italic leading-[1.02] tracking-tight text-[color:var(--color-text-strong)]">
+            <h2 className="font-[family-name:var(--font-display)] text-5xl font-extrabold uppercase italic leading-none tracking-tight text-[color:var(--color-text-strong)]">
               {headline.map((line, i) => (
                 <span
                   key={line}

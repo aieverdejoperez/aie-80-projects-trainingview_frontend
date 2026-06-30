@@ -100,12 +100,12 @@ export function RecoveryVerifyView(props: RecoveryVerifyViewProps) {
         {/* Contenido central: caja escudo + titular "NUEVA / CONTRASEÑA." */}
         <div className="flex flex-1 flex-col items-center justify-center gap-[var(--space-hero-stack)]">
           <span
-            className="flex size-32 items-center justify-center rounded-[24px] bg-[var(--color-surface-muted)]"
+            className="flex size-32 items-center justify-center rounded-xl bg-[var(--color-surface-muted)]"
             aria-hidden="true"
           >
             <Icon name="shield" size={48} className="text-[color:var(--color-text-strong)]" />
           </span>
-          <p className="text-center font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-[1.05] tracking-[var(--text-display-hero-letter-spacing-mobile)] lg:text-[length:var(--text-display-hero-size)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
+          <p className="text-center font-[family-name:var(--font-display)] text-[length:var(--text-display-hero-size-mobile)] font-[number:var(--text-display-hero-weight)] uppercase italic leading-none tracking-[var(--text-display-hero-letter-spacing-mobile)] lg:text-[length:var(--text-display-hero-size)] lg:tracking-[var(--text-display-hero-letter-spacing)]">
             <span className="block text-[color:var(--color-primary-deep)]">
               {t.verify.hero_headline_a}
             </span>

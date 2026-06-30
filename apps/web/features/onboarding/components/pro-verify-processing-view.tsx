@@ -50,7 +50,7 @@ export function ProVerifyProcessingView(props: ProVerifyProcessingViewProps) {
       </span>
 
       <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="font-[family-name:var(--font-display)] text-[2rem] font-[number:var(--text-display-hero-weight)] leading-[1.14] text-[var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-[2rem] font-[number:var(--text-display-hero-weight)] leading-tight text-[var(--color-text-strong)]">
           {t.title}
         </h1>
         <p className="text-base text-[var(--color-text-muted)]">{t.subtitle}</p>
@@ -68,7 +68,7 @@ export function ProVerifyProcessingView(props: ProVerifyProcessingViewProps) {
                 <div className="flex flex-col items-center">
                   <span
                     className={cn(
-                      'flex size-[30px] shrink-0 items-center justify-center rounded-full text-[12px] font-[number:var(--text-title-h1-weight)]',
+                      'flex size-[30px] shrink-0 items-center justify-center rounded-full text-xs font-[number:var(--text-title-h1-weight)]',
                       done && 'bg-[var(--color-primary)] text-[var(--color-on-primary)]',
                       active && 'bg-[var(--color-surface)] text-[var(--color-text-muted)]',
                       !done &&
@@ -98,7 +98,7 @@ export function ProVerifyProcessingView(props: ProVerifyProcessingViewProps) {
                 <div className={cn('flex flex-col gap-0.5 pt-1', isLast ? 'pb-0' : 'pb-1.5')}>
                   <p
                     className={cn(
-                      'text-[15px] font-semibold',
+                      'text-md font-semibold',
                       done || active
                         ? 'text-[var(--color-text-strong)]'
                         : 'text-[var(--color-text-muted)]',
@@ -106,7 +106,7 @@ export function ProVerifyProcessingView(props: ProVerifyProcessingViewProps) {
                   >
                     {item.title}
                   </p>
-                  <p className="text-[13px] text-[var(--color-text-muted)]">{item.body}</p>
+                  <p className="text-sm text-[var(--color-text-muted)]">{item.body}</p>
                 </div>
               </li>
             );
@@ -115,7 +115,7 @@ export function ProVerifyProcessingView(props: ProVerifyProcessingViewProps) {
 
         {/* Mientras esperas */}
         <div className="flex flex-col gap-3.5 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 lg:w-[360px]">
-          <p className="font-[family-name:var(--font-display)] text-[15px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
+          <p className="font-[family-name:var(--font-display)] text-md font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
             {t.meanwhile_title}
           </p>
           {t.meanwhile.map((label, i) => {
@@ -138,7 +138,7 @@ export function ProVerifyProcessingView(props: ProVerifyProcessingViewProps) {
       {/* ETA pill */}
       <div className="flex items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] py-2 pl-3.5 pr-4">
         <Clock size={15} className="text-[var(--color-text-strong)]" aria-hidden="true" />
-        <span className="text-[13px] font-semibold text-[var(--color-text-strong)]">
+        <span className="text-sm font-semibold text-[var(--color-text-strong)]">
           {t.eta.replace('{hours}', String(estimatedHours))}
         </span>
       </div>

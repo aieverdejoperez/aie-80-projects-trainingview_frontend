@@ -64,10 +64,10 @@ export function ProExpertiseView(props: ProExpertiseViewProps) {
       contentClassName="max-w-[1080px]"
     >
       <header className="mb-6 flex flex-col items-center gap-1.5 text-center">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] leading-[1.14] text-[var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] leading-tight text-[var(--color-text-strong)]">
           {t.title}
         </h1>
-        <p className="text-[15px] text-[var(--color-text-muted)]">{t.subtitle}</p>
+        <p className="text-md text-[var(--color-text-muted)]">{t.subtitle}</p>
       </header>
 
       {errorMessage && (
@@ -116,11 +116,11 @@ export function ProExpertiseView(props: ProExpertiseViewProps) {
               >
                 <Icon className="size-6" aria-hidden="true" />
               </span>
-              <span className="font-[family-name:var(--font-display)] text-[17px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
+              <span className="font-[family-name:var(--font-display)] text-md font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                 {sportLabels[sport.slug]}
               </span>
               {isPrimary ? (
-                <span className="rounded-[var(--radius-pill)] bg-[var(--color-primary)] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-[var(--color-on-primary)]">
+                <span className="rounded-[var(--radius-pill)] bg-[var(--color-primary)] px-2.5 py-1 text-2xs font-bold uppercase tracking-wide text-[var(--color-on-primary)]">
                   {t.primary_badge}
                 </span>
               ) : isSelected ? (
@@ -138,14 +138,12 @@ export function ProExpertiseView(props: ProExpertiseViewProps) {
                       onMakePrimary(sport.slug);
                     }
                   }}
-                  className="cursor-pointer rounded-[var(--radius-pill)] px-2 py-0.5 text-[12px] font-semibold text-[var(--color-text-muted)] underline-offset-2 hover:underline"
+                  className="cursor-pointer rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-semibold text-[var(--color-text-muted)] underline-offset-2 hover:underline"
                 >
                   {t.primary_badge.toLowerCase()}
                 </span>
               ) : (
-                <span className="text-[12.5px] text-[var(--color-text-muted)]">
-                  {t.multi_sport}
-                </span>
+                <span className="text-xs text-[var(--color-text-muted)]">{t.multi_sport}</span>
               )}
             </button>
           );
@@ -158,16 +156,14 @@ export function ProExpertiseView(props: ProExpertiseViewProps) {
           <h2 className="font-[family-name:var(--font-display)] text-base font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
             {t.certs_title}
           </h2>
-          <span className="text-[13px] text-[var(--color-text-muted)]">{t.certs_optional}</span>
-          <span className="ml-auto text-[12.5px] text-[var(--color-text-muted)]">
-            {t.certs_kyc_note}
-          </span>
+          <span className="text-sm text-[var(--color-text-muted)]">{t.certs_optional}</span>
+          <span className="ml-auto text-xs text-[var(--color-text-muted)]">{t.certs_kyc_note}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {certifications.map((cert) => (
             <span
               key={cert}
-              className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-border)] bg-[var(--color-surface)] py-2 pl-3 pr-3.5 text-[13px] font-semibold text-[var(--color-text-strong)]"
+              className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-border)] bg-[var(--color-surface)] py-2 pl-3 pr-3.5 text-sm font-semibold text-[var(--color-text-strong)]"
             >
               <Award size={15} className="text-[var(--color-text-muted)]" aria-hidden="true" />
               {cert}
@@ -200,7 +196,7 @@ export function ProExpertiseView(props: ProExpertiseViewProps) {
         </div>
       </section>
 
-      <p className="mt-5 text-center text-[13px] text-[var(--color-text-muted)]">{footerSummary}</p>
+      <p className="mt-5 text-center text-sm text-[var(--color-text-muted)]">{footerSummary}</p>
     </ProWizardShell>
   );
 }

@@ -116,7 +116,7 @@ export function SeasonRoadmap() {
         <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
           <CalendarRange className="h-4 w-4" />
         </span>
-        <h3 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+        <h3 className="text-sm font-semibold text-[color:var(--color-text-strong)]">
           Línea temporal
         </h3>
       </header>
@@ -215,7 +215,7 @@ export function SeasonRoadmap() {
                 className="absolute top-0 flex h-full items-center overflow-hidden"
                 style={{ left: `${m.offsetPct}%`, width: `${m.widthPct}%` }}
               >
-                <span className="truncate border-l border-[color:var(--color-border)] pl-1 text-[9px] font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                <span className="truncate border-l border-[color:var(--color-border)] pl-1 text-3xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
                   {m.label}
                 </span>
               </div>
@@ -229,7 +229,7 @@ export function SeasonRoadmap() {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-2.5 mb-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+    <p className="mt-2.5 mb-0.5 text-3xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
       {children}
     </p>
   );
@@ -237,7 +237,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 function EmptyHint({ text }: { text: string }) {
   return (
-    <span className="absolute inset-0 flex items-center justify-center px-2 text-[10px] italic text-[color:var(--color-text-faint)]">
+    <span className="absolute inset-0 flex items-center justify-center px-2 text-2xs italic text-[color:var(--color-text-faint)]">
       {text}
     </span>
   );
@@ -285,10 +285,10 @@ function MacroBar({ macro, macroIdx, seasonStart, seasonDays, delay }: MacroBarP
       title={`${macro.name} · Sem ${weekStart}–${weekEnd}`}
       aria-pressed={isSelected}
     >
-      <span className="w-full truncate text-[11px] font-semibold leading-tight text-white">
+      <span className="w-full truncate text-2xs font-semibold leading-tight text-white">
         {macro.name}
       </span>
-      <span className="text-[9px] font-medium leading-tight text-white/70">
+      <span className="text-3xs font-medium leading-tight text-white/70">
         Sem {weekStart}–{weekEnd}
       </span>
     </button>
@@ -332,7 +332,7 @@ function MesoBar({
     <button
       type="button"
       onClick={() => selectMeso(macroId, meso.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[14px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-[10px] font-semibold text-white shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]${isSelected ? ' ring-2 ring-[color:var(--color-surface)] ring-offset-1' : ''}`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[14px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-2xs font-semibold text-white shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]${isSelected ? ' ring-2 ring-[color:var(--color-surface)] ring-offset-1' : ''}`}
       style={{
         left: `calc(${offsetPct}% + 1px)`,
         width: `calc(${widthPct}% - 2px)`,
@@ -391,7 +391,7 @@ function MicroBar({
     <button
       type="button"
       onClick={() => selectMicro(macroId, mesoId, isSelected ? null : micro.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[8px] cursor-pointer items-center justify-center overflow-hidden rounded-[2px] text-[9px] font-bold shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[8px] cursor-pointer items-center justify-center overflow-hidden rounded-sm text-3xs font-bold shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]`}
       style={{
         left: `calc(${offsetPct}% + 1px)`,
         width: `calc(${widthPct}% - 2px)`,

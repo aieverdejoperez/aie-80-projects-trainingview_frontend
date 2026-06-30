@@ -116,7 +116,7 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
           <Text as="span" className={eyebrowClassName}>
             {t.eyebrow}
           </Text>
-          <h1 className="font-[family-name:var(--font-display)] text-[2.5rem] font-[number:var(--text-display-hero-weight)] leading-[1.05] tracking-[-0.02em] text-[var(--color-text-strong)] sm:text-[3rem] lg:text-[4rem]">
+          <h1 className="font-[family-name:var(--font-display)] text-[2.5rem] font-[number:var(--text-display-hero-weight)] leading-none tracking-tight text-[var(--color-text-strong)] sm:text-[3rem] lg:text-[4rem]">
             {t.title}
           </h1>
           <p className="max-w-[576px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">

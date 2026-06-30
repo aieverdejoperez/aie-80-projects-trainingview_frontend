@@ -47,7 +47,7 @@ export function PlanningChartFrame() {
           <Select value={chartType} onValueChange={(v: string) => setChartType(v as ChartType)}>
             <SelectTrigger
               aria-label="Seleccionar tipo de gráfica"
-              className="h-7 rounded-md px-2.5 text-[12px]"
+              className="h-7 rounded-md px-2.5 text-xs"
             >
               <SelectValue />
             </SelectTrigger>
@@ -181,7 +181,7 @@ function VolumeTimeChart() {
   if (planning.macrocycles.length === 0) {
     return (
       <div className="flex min-h-[180px] items-center justify-center rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-4 py-8 text-center">
-        <p className="max-w-[320px] text-[12px] leading-snug text-[color:var(--color-text-muted)]">
+        <p className="max-w-[320px] text-xs leading-snug text-[color:var(--color-text-muted)]">
           Crea un macrociclo para ver el volumen de entrenamiento distribuido en el tiempo.
         </p>
       </div>
@@ -202,7 +202,7 @@ function VolumeTimeChart() {
           {yTicks.map(({ value, pct }) => (
             <div
               key={pct}
-              className="absolute right-3 -translate-y-1/2 text-right text-[10px] tabular-nums text-[color:var(--color-text-muted)]"
+              className="absolute right-3 -translate-y-1/2 text-right text-2xs tabular-nums text-[color:var(--color-text-muted)]"
               style={{ bottom: `${pct}%` }}
             >
               {formatMinutes(value)}
@@ -253,7 +253,7 @@ function VolumeTimeChart() {
                 aria-label={`${m.label}, ${formatMinutes(m.volume)} de volumen`}
               >
                 {heightPct > 12 && (
-                  <span className="self-center px-1 pt-1 text-[9px] font-semibold tabular-nums text-white">
+                  <span className="self-center px-1 pt-1 text-3xs font-semibold tabular-nums text-white">
                     {formatMinutes(m.volume)}
                   </span>
                 )}
@@ -267,7 +267,7 @@ function VolumeTimeChart() {
         {buildMonthLabels(seasonStart, seasonEnd).map((m, idx) => (
           <span
             key={`xlabel-${idx}`}
-            className="absolute top-0 -translate-x-1/2 text-[9px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]"
+            className="absolute top-0 -translate-x-1/2 text-3xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]"
             style={{ left: `${m.pct}%` }}
           >
             {m.label}
@@ -276,7 +276,7 @@ function VolumeTimeChart() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--color-border-soft)] pt-2">
-        <span className="text-[11px] text-[color:var(--color-text-muted)]">
+        <span className="text-2xs text-[color:var(--color-text-muted)]">
           <strong className="font-semibold text-[color:var(--color-text)]">
             {microVolumes.length}
           </strong>{' '}
@@ -302,8 +302,8 @@ function PendingChart({ label }: { label: string }) {
   return (
     <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-4 py-10 text-center">
       <BarChart3 className="h-6 w-6 text-[color:var(--color-text-faint)]" />
-      <p className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">{label}</p>
-      <p className="max-w-[320px] text-[12px] leading-snug text-[color:var(--color-text-muted)]">
+      <p className="text-sm font-semibold text-[color:var(--color-text-strong)]">{label}</p>
+      <p className="max-w-[320px] text-xs leading-snug text-[color:var(--color-text-muted)]">
         Esta gráfica todavía no está disponible. La diseñaremos próximamente con la misma lógica
         jerárquica macro / meso / micro.
       </p>

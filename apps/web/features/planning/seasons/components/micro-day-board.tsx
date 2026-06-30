@@ -75,10 +75,10 @@ export function MicroDayBoard({
             <Activity className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <h4 className="truncate text-[13px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
+            <h4 className="truncate text-sm font-semibold leading-tight text-[color:var(--color-text-strong)]">
               {micro.name}
             </h4>
-            <p className="text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
+            <p className="text-2xs tabular-nums text-[color:var(--color-text-muted)]">
               {micro.days.length} días
               <span className="mx-1.5 text-[color:var(--color-border)]">·</span>
               <strong className="font-semibold text-[color:var(--color-text)]">
@@ -111,19 +111,17 @@ export function MicroDayBoard({
               className="tv-row-in flex min-h-[180px] flex-col gap-2 bg-[color:var(--color-surface)] p-3"
             >
               <div className="flex items-baseline justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
+                <span className="text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
                   {format(date, 'EEE', { locale: es })}
                 </span>
-                <span className="text-[18px] font-semibold tabular-nums leading-none text-[color:var(--color-text-strong)]">
+                <span className="text-lg font-semibold tabular-nums leading-none text-[color:var(--color-text-strong)]">
                   {format(date, 'd')}
                 </span>
               </div>
 
               <div className="flex flex-1 flex-col gap-1.5">
                 {day.sessions.length === 0 ? (
-                  <p className="mt-1 text-[10px] text-[color:var(--color-text-faint)]">
-                    Sin sesiones
-                  </p>
+                  <p className="mt-1 text-2xs text-[color:var(--color-text-faint)]">Sin sesiones</p>
                 ) : (
                   day.sessions.map((session) => (
                     <SessionCard
@@ -143,7 +141,7 @@ export function MicroDayBoard({
               <button
                 type="button"
                 onClick={() => addSession(macro.id, meso.id, micro.id, day.id)}
-                className="mt-auto inline-flex h-8 items-center justify-center gap-1 rounded-md border border-dashed border-[color:var(--color-border)] text-[11px] font-medium text-[color:var(--color-text-muted)] transition-[border-color,color,background-color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]"
+                className="mt-auto inline-flex h-8 items-center justify-center gap-1 rounded-md border border-dashed border-[color:var(--color-border)] text-2xs font-medium text-[color:var(--color-text-muted)] transition-[border-color,color,background-color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]"
                 aria-label={`Añadir sesión al ${format(date, 'EEE d', { locale: es })}`}
               >
                 <Plus className="h-3 w-3" /> Sesión
@@ -179,7 +177,7 @@ function SessionCard({
           value={session.name}
           onChange={(e) => onUpdate({ name: e.target.value })}
           aria-label="Nombre de la sesión"
-          className="h-6 flex-1 border-0 bg-transparent p-0 text-[12px] font-medium leading-tight text-[color:var(--color-text-strong)] focus:ring-0"
+          className="h-6 flex-1 border-0 bg-transparent p-0 text-xs font-medium leading-tight text-[color:var(--color-text-strong)] focus:ring-0"
         />
         <button
           type="button"
@@ -193,7 +191,7 @@ function SessionCard({
 
       <div className="flex items-center gap-1">
         <Select value={session.type} onValueChange={(v: string) => onUpdate({ type: v })}>
-          <SelectTrigger className="h-6 flex-1 border-0 bg-[color:var(--color-surface-muted)] px-1.5 text-[10px] [&>svg]:h-3 [&>svg]:w-3">
+          <SelectTrigger className="h-6 flex-1 border-0 bg-[color:var(--color-surface-muted)] px-1.5 text-2xs [&>svg]:h-3 [&>svg]:w-3">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -214,9 +212,9 @@ function SessionCard({
             onUpdate({ duration_min: Math.max(0, Number.parseInt(e.target.value, 10) || 0) })
           }
           aria-label="Duración en minutos"
-          className="h-6 w-14 border-0 bg-[color:var(--color-surface-muted)] px-1.5 text-center text-[10px] tabular-nums focus:ring-0"
+          className="h-6 w-14 border-0 bg-[color:var(--color-surface-muted)] px-1.5 text-center text-2xs tabular-nums focus:ring-0"
         />
-        <span className="text-[10px] text-[color:var(--color-text-muted)]">min</span>
+        <span className="text-2xs text-[color:var(--color-text-muted)]">min</span>
       </div>
 
       <div className="flex items-center justify-between">
@@ -226,7 +224,7 @@ function SessionCard({
         >
           <SelectTrigger
             aria-label="Intensidad"
-            className="h-5 gap-1 border-0 bg-transparent px-0 text-[10px] [&>svg]:hidden"
+            className="h-5 gap-1 border-0 bg-transparent px-0 text-2xs [&>svg]:hidden"
           >
             <span
               className={cn(
@@ -245,7 +243,7 @@ function SessionCard({
             ))}
           </SelectContent>
         </Select>
-        <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[9px] font-medium bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
+        <span className="inline-flex items-center rounded px-1.5 py-0.5 text-3xs font-medium bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
           {typeMeta.label}
         </span>
       </div>

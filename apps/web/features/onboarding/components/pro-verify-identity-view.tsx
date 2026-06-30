@@ -60,10 +60,10 @@ export function ProVerifyIdentityView(props: ProVerifyIdentityViewProps) {
       contentClassName="max-w-[980px]"
     >
       <header className="mb-6 flex flex-col items-center gap-3 text-center">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] leading-[1.14] text-[var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] leading-tight text-[var(--color-text-strong)]">
           {t.title}
         </h1>
-        <p className="max-w-[640px] text-[15px] text-[var(--color-text-muted)]">{t.subtitle}</p>
+        <p className="max-w-[640px] text-md text-[var(--color-text-muted)]">{t.subtitle}</p>
       </header>
 
       {errorMessage && (
@@ -82,7 +82,7 @@ export function ProVerifyIdentityView(props: ProVerifyIdentityViewProps) {
         </span>
         <div className="flex flex-col gap-0.5">
           <p className="text-sm font-semibold text-[var(--color-text-strong)]">{t.privacy_title}</p>
-          <p className="text-[12.5px] text-[var(--color-text-muted)]">{t.privacy_body}</p>
+          <p className="text-xs text-[var(--color-text-muted)]">{t.privacy_body}</p>
         </div>
       </div>
 
@@ -90,7 +90,7 @@ export function ProVerifyIdentityView(props: ProVerifyIdentityViewProps) {
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Identidad — subido */}
         <div className="flex min-h-[200px] flex-col justify-center gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[22px] shadow-[var(--shadow-md)]">
-          <p className="text-[13px] font-semibold text-[var(--color-text-strong)]">
+          <p className="text-sm font-semibold text-[var(--color-text-strong)]">
             {t.doc_identity_label}
           </p>
           {identityDoc ? (
@@ -102,17 +102,17 @@ export function ProVerifyIdentityView(props: ProVerifyIdentityViewProps) {
                 <FileText size={17} />
               </span>
               <div className="flex flex-1 flex-col gap-0.5">
-                <p className="text-[13.5px] font-semibold text-[var(--color-text-strong)]">
+                <p className="text-sm font-semibold text-[var(--color-text-strong)]">
                   {identityDoc.fileName}
                 </p>
-                <p className="text-[12px] text-[var(--color-primary-deep)]">
+                <p className="text-xs text-[var(--color-primary-deep)]">
                   {identityDoc.sizeLabel} · {t.uploaded}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onReplaceIdentity}
-                className="text-[12.5px] font-semibold text-[var(--color-text-muted)] underline underline-offset-2 transition hover:text-[var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                className="text-xs font-semibold text-[var(--color-text-muted)] underline underline-offset-2 transition hover:text-[var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
               >
                 {t.replace}
               </button>
@@ -138,10 +138,10 @@ export function ProVerifyIdentityView(props: ProVerifyIdentityViewProps) {
                 <FileText size={17} />
               </span>
               <div className="flex flex-1 flex-col gap-0.5">
-                <p className="text-[13.5px] font-semibold text-[var(--color-text-strong)]">
+                <p className="text-sm font-semibold text-[var(--color-text-strong)]">
                   {activityDoc.fileName}
                 </p>
-                <p className="text-[12px] text-[var(--color-primary-deep)]">
+                <p className="text-xs text-[var(--color-primary-deep)]">
                   {activityDoc.sizeLabel} · {t.uploaded}
                 </p>
               </div>
@@ -154,16 +154,14 @@ export function ProVerifyIdentityView(props: ProVerifyIdentityViewProps) {
               >
                 <UploadCloud size={22} />
               </span>
-              <p className="text-center text-[14.5px] font-semibold text-[var(--color-text-strong)]">
+              <p className="text-center text-base font-semibold text-[var(--color-text-strong)]">
                 {t.doc_activity_label}
               </p>
-              <p className="text-center text-[12.5px] text-[var(--color-text-muted)]">
-                {t.drop_hint}
-              </p>
+              <p className="text-center text-xs text-[var(--color-text-muted)]">{t.drop_hint}</p>
               <button
                 type="button"
                 onClick={onSelectActivity}
-                className="rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-2 text-[13px] font-semibold text-[var(--color-surface)] transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                className="rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-2 text-sm font-semibold text-[var(--color-surface)] transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
               >
                 {t.select_file}
               </button>
@@ -182,12 +180,12 @@ export function ProVerifyIdentityView(props: ProVerifyIdentityViewProps) {
             >
               <Check size={11} strokeWidth={3} />
             </span>
-            <span className="text-[12.5px] text-[var(--color-text-muted)]">{req}</span>
+            <span className="text-xs text-[var(--color-text-muted)]">{req}</span>
           </li>
         ))}
       </ul>
 
-      <p className="mt-4 text-center text-[12px] leading-[1.4] text-[var(--color-text-muted)]">
+      <p className="mt-4 text-center text-xs leading-snug text-[var(--color-text-muted)]">
         {t.legal_note}
       </p>
 
@@ -207,10 +205,10 @@ export function ProVerifyIdentityView(props: ProVerifyIdentityViewProps) {
                 <Icon size={20} />
               </span>
               <div className="flex flex-col gap-0.5">
-                <p className="font-[family-name:var(--font-display)] text-[13.5px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
+                <p className="font-[family-name:var(--font-display)] text-sm font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                   {item.title}
                 </p>
-                <p className="text-[12px] text-[var(--color-text-muted)]">{item.body}</p>
+                <p className="text-xs text-[var(--color-text-muted)]">{item.body}</p>
               </div>
             </div>
           );
@@ -233,12 +231,12 @@ function DropZone({
 }) {
   return (
     <div className="flex flex-col items-center gap-2">
-      <p className="text-center text-[13px] text-[var(--color-text-muted)]">{hint}</p>
+      <p className="text-center text-sm text-[var(--color-text-muted)]">{hint}</p>
       <button
         type="button"
         onClick={onSelect}
         aria-label={label}
-        className="rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-2 text-[13px] font-semibold text-[var(--color-surface)] transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+        className="rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-2 text-sm font-semibold text-[var(--color-surface)] transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
       >
         {cta}
       </button>

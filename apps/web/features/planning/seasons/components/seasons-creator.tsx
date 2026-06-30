@@ -97,15 +97,15 @@ export function SeasonsCreatorView() {
                 type="date"
                 value={planning.start_date}
                 onChange={(e) => setRange(e.target.value, planning.end_date)}
-                className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
               />
-              <span className="text-[11px] text-[color:var(--color-text-faint)]">→</span>
+              <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
               <input
                 type="date"
                 value={planning.end_date}
                 min={planning.start_date}
                 onChange={(e) => setRange(planning.start_date, e.target.value)}
-                className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
               />
             </div>
           </div>
@@ -115,7 +115,7 @@ export function SeasonsCreatorView() {
       <ReorderablePanelsStack />
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
-        <span className="text-[11px] text-[color:var(--color-text-muted)]">
+        <span className="text-2xs text-[color:var(--color-text-muted)]">
           Los cambios se guardan automáticamente en este dispositivo.
         </span>
         <div className="flex flex-wrap items-center gap-2">
@@ -207,7 +207,7 @@ function PlanningSelector({
         <button
           type="button"
           aria-label="Seleccionar planning"
-          className="group/trigger flex h-10 w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-[14px] text-[color:var(--color-text)] outline-none transition-colors hover:border-[color:var(--color-text-faint)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
+          className="group/trigger flex h-10 w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-base text-[color:var(--color-text)] outline-none transition-colors hover:border-[color:var(--color-text-faint)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
         >
           <span className="truncate">{activeName}</span>
           <ChevronDown
@@ -259,13 +259,13 @@ function PlanningSelector({
                         }
                       }}
                       aria-label="Renombrar planning"
-                      className="min-w-0 flex-1 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-[13px] font-medium text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                      className="min-w-0 flex-1 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
                     />
                   ) : (
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
-                      className="min-w-0 flex-1 truncate text-left text-[13px] font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:underline"
+                      className="min-w-0 flex-1 truncate text-left text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:underline"
                     >
                       {p.name}
                     </button>
