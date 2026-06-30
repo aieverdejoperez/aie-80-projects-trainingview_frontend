@@ -222,7 +222,121 @@
               "sessions_count": 6,
               "total_minutes": 425,
               "zone_minutes": { "Z1": 120, "Z2": 200, "Z3": 80, "Z4": 20, "Z5": 5 },
-              "days": []
+              "days": [
+                {
+                  "id": "day_0101",
+                  "date": "2026-01-01",
+                  "name": "Jueves",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_1",
+                      "name": "Rodaje suave",
+                      "type": "running",
+                      "duration_min": 60,
+                      "intensity": "low",
+                      "description": "",
+                      "category": "sport",
+                      "sport": "running",
+                      "distance_km": 10.0
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0102",
+                  "date": "2026-01-02",
+                  "name": "Viernes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_2",
+                      "name": "Bici base",
+                      "type": "cycling",
+                      "duration_min": 70,
+                      "intensity": "low",
+                      "description": "",
+                      "category": "sport",
+                      "sport": "cycling",
+                      "distance_km": 18.0
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0103",
+                  "date": "2026-01-03",
+                  "name": "Sábado",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_3",
+                      "name": "Salida larga bici",
+                      "type": "cycling",
+                      "duration_min": 90,
+                      "intensity": "moderate",
+                      "description": "",
+                      "category": "sport",
+                      "sport": "cycling",
+                      "distance_km": 26.0
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0105",
+                  "date": "2026-01-05",
+                  "name": "Lunes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_4",
+                      "name": "Natación técnica",
+                      "type": "swimming",
+                      "duration_min": 30,
+                      "intensity": "low",
+                      "description": "",
+                      "category": "sport",
+                      "sport": "swimming",
+                      "distance_km": 1.5
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0106",
+                  "date": "2026-01-06",
+                  "name": "Martes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_5",
+                      "name": "Fuerza general",
+                      "type": "strength",
+                      "duration_min": 40,
+                      "intensity": "moderate",
+                      "description": "",
+                      "category": "sport",
+                      "sport": "strength"
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0107",
+                  "date": "2026-01-07",
+                  "name": "Miércoles",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_6",
+                      "name": "Rodaje fácil",
+                      "type": "running",
+                      "duration_min": 45,
+                      "intensity": "low",
+                      "description": "",
+                      "category": "sport",
+                      "sport": "running",
+                      "distance_km": 8.0
+                    }
+                  ]
+                }
+              ]
             },
             {
               "id": "micro_carga_1",
