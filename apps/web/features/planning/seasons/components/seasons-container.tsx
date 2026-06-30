@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useCreateSeasonMutation } from '../api/queries';
 import { NewSeasonModal } from './new-season-modal';
 import { SeasonDetailContainer } from './season-detail-container';
-import { SeasonsCreatorView } from './seasons-creator-view';
+import { SeasonsCreatorView } from './seasons-creator';
 
 export function SeasonsContainer() {
   const searchParams = useSearchParams();
