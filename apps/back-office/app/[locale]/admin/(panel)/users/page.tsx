@@ -4,14 +4,17 @@ import { AdminUserBulkToolbar } from '@/components/admin/admin-user-bulk-toolbar
 import { AdminUserDrawer } from '@/components/admin/admin-user-drawer';
 import {
   AdminUserFilterBar,
+  DEFAULT_QUERY_FORM,
   EMPTY_FILTERS,
   type UserFilters,
+  type UserQueryForm,
 } from '@/components/admin/admin-user-filter-bar';
 import { AdminUsersTable } from '@/components/admin/admin-users-table';
 import {
   type AdminUserListItem,
   type AdminUserListResponse,
   adminUserBulk,
+  adminUserForceLogout,
   fetchAdminUserList,
 } from '@/features/admin/api/contracts/users.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
@@ -21,35 +24,32 @@ import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-// PAGE-R025.C02-users-list — Gestión usuarios contra el endpoint REAL del backend
-// (GET backoffice/users, lean). El endpoint real no soporta filtros ricos, así que
-// el filtrado (búsqueda + rol + estado) se hace EN CLIENTE sobre la página cargada,
-// para que los filtros correspondan exactamente a los datos mostrados. Las opciones
-// de Rol se derivan de los datos. Columnas/filtros KYC, 2FA, plan, país retirados
-// (el backend lean no los provee — ver enriquecido backend pendiente).
-
 export default function AdminUsersPage() {
   useRequirePermission('users.read');
 
-  const [filters, setFilters] = useState<UserFilters>(EMPTY_FILTERS);
+  const [localFilters, setLocalFilters] = useState<UserFilters>(EMPTY_FILTERS);
+  const [queryForm, setQueryForm] = useState<UserQueryForm>(DEFAULT_QUERY_FORM);
+  const [appliedQuery, setAppliedQuery] = useState<UserQueryForm>(DEFAULT_QUERY_FORM);
+  const [skip, setSkip] = useState(0);
   const [response, setResponse] = useState<AdminUserListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [drawerUser, setDrawerUser] = useState<AdminUserListItem | null>(null);
 
-  // Carga la página del backend (paginación server por skip/take). El filtrado es
-  // client-side, así que NO depende de `filters` (no refetch al filtrar).
-  const loadUsers = useCallback(async (cursor: string | null = null) => {
+  const loadUsers = useCallback(async (nextSkip: number, query: UserQueryForm) => {
     setLoading(true);
     setError(null);
     try {
       const data = await fetchAdminUserList({
-        cursor,
-        limit: 50,
+        cursor: String(nextSkip),
+        limit: query.take,
+        role: query.role ?? undefined,
+        status: query.status ?? undefined,
         sort: 'created_desc',
       });
       setResponse(data);
+      setSkip(nextSkip);
     } catch (err) {
       logError('admin-users', err);
       setError('No se pudieron cargar los usuarios.');
@@ -59,29 +59,24 @@ export default function AdminUsersPage() {
   }, []);
 
   useEffect(() => {
-    void loadUsers(null);
+    void loadUsers(0, DEFAULT_QUERY_FORM);
     setSelectedIds(new Set());
   }, [loadUsers]);
 
   const allItems = useMemo(() => response?.items ?? [], [response]);
 
-  // Roles presentes en los datos cargados → opciones reales del desplegable de Rol.
   const roleOptions = useMemo(
     () => Array.from(new Set(allItems.flatMap((u) => u.roles))).sort(),
     [allItems],
   );
 
-  // Filtrado en cliente: búsqueda (email/nombre/id/rol) + rol + estado.
   const filtered = useMemo(() => {
-    const q = filters.q.trim().toLowerCase();
-    return allItems.filter((u) => {
-      if (filters.role && !u.roles.includes(filters.role)) return false;
-      if (filters.status === 'active' && !u.isActive) return false;
-      if (filters.status === 'suspended' && u.isActive) return false;
-      if (!q) return true;
-      return [u.email, u.name, u.id, u.roles.join(' ')].join(' ').toLowerCase().includes(q);
-    });
-  }, [allItems, filters]);
+    const q = localFilters.q.trim().toLowerCase();
+    if (!q) return allItems;
+    return allItems.filter((u) =>
+      [u.email, u.name, u.id, u.roles.join(' ')].join(' ').toLowerCase().includes(q),
+    );
+  }, [allItems, localFilters]);
 
   const selectedUsers = useMemo(
     () => allItems.filter((item) => selectedIds.has(item.id)),
@@ -95,6 +90,11 @@ export default function AdminUsersPage() {
 
   const selectedSuspendedIds = useMemo(
     () => selectedUsers.filter((item) => !item.isActive).map((item) => item.id),
+    [selectedUsers],
+  );
+
+  const selectedWithActiveSessionIds = useMemo(
+    () => selectedUsers.filter((item) => item.hasActiveSession).map((item) => item.id),
     [selectedUsers],
   );
 
@@ -128,7 +128,7 @@ export default function AdminUsersPage() {
       reason: `Bulk suspend ${selectedActiveIds.length} usuarios`,
     });
     setSelectedIds(new Set());
-    void loadUsers(null);
+    void loadUsers(skip, appliedQuery);
   }
 
   async function handleBulkReactivate() {
@@ -144,7 +144,20 @@ export default function AdminUsersPage() {
       reason: `Bulk reactivate ${selectedSuspendedIds.length} usuarios`,
     });
     setSelectedIds(new Set());
-    void loadUsers(null);
+    void loadUsers(skip, appliedQuery);
+  }
+
+  async function handleBulkForceLogout() {
+    if (selectedWithActiveSessionIds.length === 0) return;
+    await Promise.all(selectedWithActiveSessionIds.map((id) => adminUserForceLogout(id)));
+    await emitAudit({
+      action: 'admin.users.bulk_force_logout',
+      entity: { type: 'user_bulk', id: `${selectedWithActiveSessionIds.length}_users` },
+      severity: 'WARN',
+      reason: `Bulk force logout ${selectedWithActiveSessionIds.length} usuarios`,
+    });
+    setSelectedIds(new Set());
+    void loadUsers(skip, appliedQuery);
   }
 
   async function handleBulkBroadcast() {
@@ -185,12 +198,32 @@ export default function AdminUsersPage() {
     });
   }
 
+  function handleSearch() {
+    setAppliedQuery(queryForm);
+    setSelectedIds(new Set());
+    void loadUsers(0, queryForm);
+  }
+
+  function handlePrevPage() {
+    const nextSkip = Math.max(0, skip - appliedQuery.take);
+    void loadUsers(nextSkip, appliedQuery);
+  }
+
+  function handleNextPage() {
+    if (response?.nextCursor === null) return;
+    void loadUsers(skip + appliedQuery.take, appliedQuery);
+  }
+
   return (
     <>
       <div className="flex flex-col gap-4">
         <AdminUserFilterBar
-          filters={filters}
-          onChange={setFilters}
+          localFilters={localFilters}
+          queryForm={queryForm}
+          onLocalFiltersChange={setLocalFilters}
+          onQueryFormChange={setQueryForm}
+          onSubmit={handleSearch}
+          loading={loading}
           totalCount={filtered.length}
           roleOptions={roleOptions}
         />
@@ -203,7 +236,7 @@ export default function AdminUsersPage() {
             {error}
             <button
               type="button"
-              onClick={() => void loadUsers(null)}
+              onClick={() => void loadUsers(skip, appliedQuery)}
               className="ml-2 underline hover:text-[color:var(--color-primary)]"
             >
               Reintentar
@@ -220,14 +253,15 @@ export default function AdminUsersPage() {
           loading={loading}
         />
 
-        {response && (response.nextCursor !== null || allItems.length > 0) && (
+        {response && (response.nextCursor !== null || skip > 0 || allItems.length > 0) && (
           <Pagination
             shown={filtered.length}
             loadedAll={allItems.length}
+            hasPrev={skip > 0}
             hasNext={response.nextCursor !== null}
             loading={loading}
-            onPrev={() => void loadUsers(null)}
-            onNext={() => void loadUsers(response.nextCursor)}
+            onPrev={handlePrevPage}
+            onNext={handleNextPage}
           />
         )}
       </div>
@@ -236,15 +270,18 @@ export default function AdminUsersPage() {
         selectedCount={selectedIds.size}
         suspendCount={selectedActiveIds.length}
         reactivateCount={selectedSuspendedIds.length}
+        forceLogoutCount={selectedWithActiveSessionIds.length}
         onClear={() => setSelectedIds(new Set())}
         onSuspend={() => void handleBulkSuspend()}
         onReactivate={() => void handleBulkReactivate()}
+        onForceLogout={() => void handleBulkForceLogout()}
         onBroadcast={() => void handleBulkBroadcast()}
         onExport={() => handleBulkExport()}
       />
 
       <AdminUserDrawer
-        user={drawerUser}
+        userId={drawerUser?.id ?? null}
+        summaryUser={drawerUser}
         open={drawerUser !== null}
         onOpenChange={(open) => !open && setDrawerUser(null)}
       />
@@ -255,13 +292,22 @@ export default function AdminUsersPage() {
 interface PaginationProps {
   shown: number;
   loadedAll: number;
+  hasPrev: boolean;
   hasNext: boolean;
   loading: boolean;
   onPrev: () => void;
   onNext: () => void;
 }
 
-function Pagination({ shown, loadedAll, hasNext, loading, onPrev, onNext }: PaginationProps) {
+function Pagination({
+  shown,
+  loadedAll,
+  hasPrev,
+  hasNext,
+  loading,
+  onPrev,
+  onNext,
+}: PaginationProps) {
   return (
     <div
       className="flex items-center justify-between rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2"
@@ -274,10 +320,10 @@ function Pagination({ shown, loadedAll, hasNext, loading, onPrev, onNext }: Pagi
       <div className="flex gap-1">
         <PaginationButton
           onClick={onPrev}
-          disabled={loading}
+          disabled={loading || !hasPrev}
           icon="chevron"
           rotate
-          label="Inicio"
+          label="Anterior"
         />
         <PaginationButton
           onClick={onNext}

@@ -1,33 +1,74 @@
 'use client';
 
-import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
+import {
+  type AdminUserDetail,
+  type AdminUserListItem,
+  fetchAdminUserDetail,
+} from '@/features/admin/api/contracts/users.contract';
+import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useEffect, useState } from 'react';
 
-// CMP-R025.C02-UserDrawer — drawer lateral con tabs (Perfil · Suscripciones · Audit · Notas).
-//
-// Se alimenta de la FILA real ya cargada (AdminUserListItem), que viene del endpoint
-// real `GET backoffice/users`. NO hace un fetch de detalle aparte: el backend todavía
-// NO expone `GET backoffice/users/{id}` (eso es lo que antes daba "No se pudo cargar el
-// detalle" al pulsar un usuario real). Muestra los campos reales que tenemos y marca
-// como "no disponible" los que requieren el endpoint de detalle/enriquecido del backend.
-
 interface AdminUserDrawerProps {
-  user: AdminUserListItem | null;
+  userId: string | null;
+  summaryUser: AdminUserListItem | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 type Tab = 'profile' | 'subscriptions' | 'audit' | 'notes';
 
-export function AdminUserDrawer({ user, open, onOpenChange }: AdminUserDrawerProps) {
+export function AdminUserDrawer({ userId, summaryUser, open, onOpenChange }: AdminUserDrawerProps) {
   const [tab, setTab] = useState<Tab>('profile');
+  const [user, setUser] = useState<AdminUserDetail | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open) setTab('profile');
-  }, [open]);
+    if (!open) {
+      setTab('profile');
+      setUser(null);
+      setError(null);
+      return;
+    }
+
+    if (!userId) {
+      setUser(null);
+      setError(null);
+      return;
+    }
+
+    const detailUserId = userId;
+    let cancelled = false;
+
+    async function loadDetail() {
+      setLoading(true);
+      setError(null);
+      try {
+        const detail = await fetchAdminUserDetail(detailUserId);
+        if (!cancelled) setUser(detail);
+      } catch (err) {
+        logError('admin-user-detail', err);
+        if (!cancelled) {
+          setUser(null);
+          setError('No se pudo cargar el detalle del usuario.');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void loadDetail();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, userId]);
+
+  const headerName = user?.name ?? summaryUser?.name ?? '—';
+  const headerEmail = user?.email ?? summaryUser?.email ?? null;
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -41,11 +82,11 @@ export function AdminUserDrawer({ user, open, onOpenChange }: AdminUserDrawerPro
           <header className="flex items-start justify-between gap-3 border-b border-[color:var(--color-border-soft)] px-5 py-3.5">
             <div className="flex flex-col gap-1">
               <Dialog.Title className="font-[family-name:var(--font-display)] text-[16px] font-semibold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
-                {user?.name ?? '—'}
+                {headerName}
               </Dialog.Title>
-              {user && (
+              {headerEmail && (
                 <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
-                  {user.email}
+                  {headerEmail}
                 </span>
               )}
             </div>
@@ -87,9 +128,19 @@ export function AdminUserDrawer({ user, open, onOpenChange }: AdminUserDrawerPro
           </nav>
 
           <div className="flex-1 overflow-y-auto px-5 py-4">
-            {!user && (
+            {!userId && (
               <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
                 Sin usuario seleccionado
+              </div>
+            )}
+            {userId && loading && (
+              <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                Cargando detalle…
+              </div>
+            )}
+            {userId && !loading && error && (
+              <div className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px] text-[color:var(--color-text)]">
+                {error}
               </div>
             )}
             {user && tab === 'profile' && <ProfileTab user={user} />}
@@ -108,7 +159,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'notes', label: 'Notas' },
 ];
 
-function ProfileTab({ user }: { user: AdminUserListItem }) {
+function ProfileTab({ user }: { user: AdminUserDetail }) {
   return (
     <div className="flex flex-col gap-4">
       <dl className="grid grid-cols-[120px_1fr] gap-y-2.5 text-[12.5px]">
@@ -144,12 +195,19 @@ function ProfileTab({ user }: { user: AdminUserListItem }) {
             <span className="font-semibold text-[color:var(--color-primary-deep)]">Suspendido</span>
           )}
         </Field>
+        <Field label="Teléfono">{user.phone || <Unavailable />}</Field>
+        <Field label="Locale">{user.locale}</Field>
+        <Field label="Timezone">{user.timezone}</Field>
+        <Field label="Menor">{user.isMinor ? 'Sí' : 'No'}</Field>
+        <Field label="Subscripciones">{user.subscriptionsCount}</Field>
+        <Field label="Reviews">{user.reviewsReceived}</Field>
+        <Field label="Reportes">{user.reportsReceived}</Field>
         <Field label="Creado">{new Date(user.createdAt).toLocaleDateString('es-ES')}</Field>
       </dl>
 
       <p className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 font-mono text-[10.5px] leading-relaxed text-[color:var(--color-text-faint)]">
-        Plan, país, 2FA, KYC y último acceso no están disponibles aún: requieren el endpoint de
-        detalle / DTO enriquecido en el backend (pendiente).
+        El listado sigue siendo lean; este drawer usa el endpoint de detalle para completar el
+        perfil del usuario.
       </p>
     </div>
   );
