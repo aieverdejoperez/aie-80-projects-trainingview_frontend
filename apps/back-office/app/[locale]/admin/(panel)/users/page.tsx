@@ -14,7 +14,9 @@ import {
   type AdminUserListItem,
   type AdminUserListResponse,
   adminUserBulk,
-  adminUserForceLogout,
+  adminUserBulkForceLogout,
+  adminUserBulkReactivate,
+  adminUserBulkSuspend,
   fetchAdminUserList,
 } from '@/features/admin/api/contracts/users.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
@@ -117,10 +119,20 @@ export default function AdminUsersPage() {
 
   async function handleBulkSuspend() {
     if (selectedActiveIds.length === 0) return;
-    await adminUserBulk({
-      user_ids: selectedActiveIds,
-      action: 'suspend',
-    });
+
+    const rawReason = window.prompt(
+      'Motivo de suspensión (opcional, mínimo 10 caracteres si se informa):',
+      '',
+    );
+    if (rawReason === null) return;
+
+    const reason = rawReason.trim();
+    if (reason.length > 0 && reason.length < 10) {
+      setError('El motivo debe tener al menos 10 caracteres.');
+      return;
+    }
+
+    await adminUserBulkSuspend(selectedActiveIds, reason || undefined);
     await emitAudit({
       action: 'admin.users.bulk_suspend',
       entity: { type: 'user_bulk', id: `${selectedActiveIds.length}_users` },
@@ -133,10 +145,7 @@ export default function AdminUsersPage() {
 
   async function handleBulkReactivate() {
     if (selectedSuspendedIds.length === 0) return;
-    await adminUserBulk({
-      user_ids: selectedSuspendedIds,
-      action: 'reactivate',
-    });
+    await adminUserBulkReactivate(selectedSuspendedIds);
     await emitAudit({
       action: 'admin.users.bulk_reactivate',
       entity: { type: 'user_bulk', id: `${selectedSuspendedIds.length}_users` },
@@ -149,7 +158,7 @@ export default function AdminUsersPage() {
 
   async function handleBulkForceLogout() {
     if (selectedWithActiveSessionIds.length === 0) return;
-    await Promise.all(selectedWithActiveSessionIds.map((id) => adminUserForceLogout(id)));
+    await adminUserBulkForceLogout(selectedWithActiveSessionIds);
     await emitAudit({
       action: 'admin.users.bulk_force_logout',
       entity: { type: 'user_bulk', id: `${selectedWithActiveSessionIds.length}_users` },

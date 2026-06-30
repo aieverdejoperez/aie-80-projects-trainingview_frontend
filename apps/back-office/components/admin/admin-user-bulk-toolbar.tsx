@@ -8,9 +8,11 @@ interface AdminUserBulkToolbarProps {
   selectedCount: number;
   suspendCount: number;
   reactivateCount: number;
+  forceLogoutCount: number;
   onClear: () => void;
   onSuspend: () => void;
   onReactivate: () => void;
+  onForceLogout: () => void;
   onBroadcast: () => void;
   onExport: () => void;
 }
@@ -19,9 +21,11 @@ export function AdminUserBulkToolbar({
   selectedCount,
   suspendCount,
   reactivateCount,
+  forceLogoutCount,
   onClear,
   onSuspend,
   onReactivate,
+  onForceLogout,
   onBroadcast,
   onExport,
 }: AdminUserBulkToolbarProps) {
@@ -42,6 +46,9 @@ export function AdminUserBulkToolbar({
       )}
       {suspendCount > 0 && (
         <BulkButton onClick={onSuspend} icon="logout" label="Suspender" tone="warning" />
+      )}
+      {forceLogoutCount > 0 && (
+        <BulkButton onClick={onForceLogout} icon="logout" label="Forzar logout" />
       )}
       <BulkButton onClick={onBroadcast} icon="bell" label="Broadcast in-app" />
       <BulkButton onClick={onExport} icon="download" label="Export segmentado" />

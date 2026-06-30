@@ -15,11 +15,10 @@
 //     q/plan/country/kyc/twoFA/sort. Por eso `fetchAdminUserList` parsea la shape
 //     REAL (BackofficeUserCatalog*) y la MAPEA al view-model rico de la tabla,
 //     degradando los campos que el backend aún no provee (ver tickets de enriquecido).
-//   DETALLE + MUTATIONS · siguen FE-FIRST/mock: el backend NO expone aún
-//     `GET backoffice/users/{id}` ni suspend/reactivate/anonymize/bulk/export-rgpd/
-//     force-*. El matcher de módulos reales (shared/auth/real-backoffice-modules)
-//     marca `users` como real SOLO en la raíz de colección (la lista); el resto se
-//     mantiene mockeado por MSW hasta que backend las implemente.
+//   DETALLE · sigue FE-FIRST/mock: el backend NO expone aún `GET backoffice/users/{id}`.
+//   BULK dedicate endpoints ya reales para suspend/reactivate/force-logout; el resto
+//     de mutations individuales y detalle siguen mockeados por MSW hasta que backend
+//     las implemente.
 //   GAP-PREFIX: ya `backoffice/*` (canónico §8). No usa `/admin/*`.
 //   CASING: respuestas de mutation con snake_case (job_id, estimated_minutes,
 //     user_ids) son transport estable consumido por app/admin/users/page.tsx; se
@@ -88,6 +87,7 @@ export const AdminUserListItemSchema = z
     plan: z.string(),
     country: z.string().length(2),
     isActive: z.boolean(),
+    hasActiveSession: z.boolean(),
     is2faEnabled: z.boolean(),
     kycStatus: AdminUserKycFilterSchema,
     lastLoginAt: z.string().datetime().nullable(),
@@ -133,6 +133,8 @@ export const BackofficeUserCatalogItemSchema = z
      *  sessions/auth o audit `login`). `.nullish()` → el real, que aún no la envía,
      *  parsea OK; el mock la rellena. */
     lastLoginAt: z.string().nullish(),
+    /** TV-772: sesión activa resumida para habilitar force-logout bulk. */
+    hasActiveSession: z.boolean().nullish(),
     assignments: z.array(BackofficeUserAssignmentSchema),
   })
   .strict();
@@ -174,6 +176,9 @@ function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
     // El backend serializa AccountStatus en minúsculas (Status.ToString().ToLowerInvariant()):
     // 'active' | 'pendingemailverification' | 'pendingdeletion'. Solo 'active' = activo.
     isActive: u.accountStatus.toLowerCase() === 'active',
+    // No inferimos sesión activa desde `lastLoginAt`: si el backend real aún no la
+    // expone, degradamos a false hasta que TV-772 añada el dato al listado.
+    hasActiveSession: u.hasActiveSession ?? false,
     is2faEnabled: false, // backend no lo provee aún
     kycStatus: 'na', // backend no lo provee aún
     lastLoginAt: u.lastLoginAt ?? null, // FE-first; null hasta que backend la envíe
@@ -249,8 +254,34 @@ export async function adminUserSuspend(id: string, reason: string): Promise<void
   });
 }
 
+export async function adminUserBulkSuspend(userIds: string[], reason?: string): Promise<void> {
+  const parsed = z
+    .object({
+      user_ids: z.array(z.string().uuid()).min(1).max(500),
+      reason: z.string().min(10).max(500).optional(),
+    })
+    .parse({
+      user_ids: userIds,
+      reason: reason?.trim() ? reason.trim() : undefined,
+    });
+  await apiClient.post('backoffice/users/bulk/suspend', {
+    json: parsed,
+    throwHttpErrors: false,
+  });
+}
+
 export async function adminUserReactivate(id: string): Promise<void> {
   await apiClient.post(`backoffice/users/${id}/reactivate`, {
+    throwHttpErrors: false,
+  });
+}
+
+export async function adminUserBulkReactivate(userIds: string[]): Promise<void> {
+  const parsed = z.object({ user_ids: z.array(z.string().uuid()).min(1).max(500) }).parse({
+    user_ids: userIds,
+  });
+  await apiClient.post('backoffice/users/bulk/reactivate', {
+    json: parsed,
     throwHttpErrors: false,
   });
 }
@@ -263,6 +294,16 @@ export async function adminUserForce2FAReset(id: string): Promise<void> {
 
 export async function adminUserForceLogout(id: string): Promise<void> {
   await apiClient.post(`backoffice/users/${id}/force-logout`, {
+    throwHttpErrors: false,
+  });
+}
+
+export async function adminUserBulkForceLogout(userIds: string[]): Promise<void> {
+  const parsed = z.object({ user_ids: z.array(z.string().uuid()).min(1).max(500) }).parse({
+    user_ids: userIds,
+  });
+  await apiClient.post('backoffice/users/bulk/force-logout', {
+    json: parsed,
     throwHttpErrors: false,
   });
 }
