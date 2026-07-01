@@ -66,6 +66,9 @@ export function SeasonRoadmap() {
 
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart));
   const totalWeeks = Math.ceil(seasonDays / 7);
+  // Ancho mínimo por semana: garantiza legibilidad y activa scroll horizontal
+  // en lugar de comprimir barras. Patrón estándar de Jira/Linear/Asana.
+  const timelineMinWidth = Math.max(560, totalWeeks * 44);
 
   const monthBands = useMemo(
     () => buildMonthBands(seasonStart, seasonEnd, seasonDays),
@@ -118,7 +121,7 @@ export function SeasonRoadmap() {
       </header>
 
       <div className="overflow-x-auto">
-        <div className="min-w-[560px]">
+        <div style={{ minWidth: `${timelineMinWidth}px` }}>
           {/* ── MACROCICLOS ── */}
           <SectionLabel>Macrociclos</SectionLabel>
           <div className="relative h-10 w-full">
