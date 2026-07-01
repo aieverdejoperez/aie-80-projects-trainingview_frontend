@@ -48,86 +48,91 @@ export function SeasonsCreatorView() {
   const addMacrocycle = usePlanningCreatorStore((s) => s.addMacrocycle);
 
   return (
-    <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-Creator">
-      {/* Controls row */}
-      <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={addMacrocycle}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
-            aria-label="Crear nuevo macrociclo"
-          >
-            <Plus className="h-[18px] w-[18px]" />
-          </button>
+    <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-surface-muted)] px-4 py-5 lg:-mx-6 lg:px-6">
+      <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-Creator">
+        {/* Controls row */}
+        <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={addMacrocycle}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
+              aria-label="Crear nuevo macrociclo"
+            >
+              <Plus className="h-[18px] w-[18px]" />
+            </button>
 
-          <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <PlanningSelector
-              items={availablePlannings}
-              activeId={planning.id}
-              activeName={planning.name}
-              onRename={renamePlanning}
-            />
-            <Select value={planning.mode} onValueChange={(v: string) => setMode(v as PlanningMode)}>
-              <SelectTrigger aria-label="Tipo de planning">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {MODES.map((m) => (
-                  <SelectItem key={m.value} value={m.value}>
-                    {m.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={planning.sport} onValueChange={(v: string) => setSport(v as Sport)}>
-              <SelectTrigger aria-label="Deporte">
-                <SelectValue placeholder="Deporte" />
-              </SelectTrigger>
-              <SelectContent>
-                {SPORTS.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <div className="flex items-center gap-1.5">
-              <input
-                type="date"
-                value={planning.start_date}
-                onChange={(e) => setRange(e.target.value, planning.end_date)}
-                className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+            <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <PlanningSelector
+                items={availablePlannings}
+                activeId={planning.id}
+                activeName={planning.name}
+                onRename={renamePlanning}
               />
-              <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
-              <input
-                type="date"
-                value={planning.end_date}
-                min={planning.start_date}
-                onChange={(e) => setRange(planning.start_date, e.target.value)}
-                className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
-              />
+              <Select
+                value={planning.mode}
+                onValueChange={(v: string) => setMode(v as PlanningMode)}
+              >
+                <SelectTrigger aria-label="Tipo de planning">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MODES.map((m) => (
+                    <SelectItem key={m.value} value={m.value}>
+                      {m.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={planning.sport} onValueChange={(v: string) => setSport(v as Sport)}>
+                <SelectTrigger aria-label="Deporte">
+                  <SelectValue placeholder="Deporte" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SPORTS.map((s) => (
+                    <SelectItem key={s.value} value={s.value}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="date"
+                  value={planning.start_date}
+                  onChange={(e) => setRange(e.target.value, planning.end_date)}
+                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                />
+                <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
+                <input
+                  type="date"
+                  value={planning.end_date}
+                  min={planning.start_date}
+                  onChange={(e) => setRange(planning.start_date, e.target.value)}
+                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                />
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <ReorderablePanelsStack />
+        <ReorderablePanelsStack />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
-        <span className="text-2xs text-[color:var(--color-text-muted)]">
-          Los cambios se guardan automáticamente en este dispositivo.
-        </span>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" size="sm">
-            <Settings className="h-4 w-4" /> Configurar
-          </Button>
-          <Button variant="secondary" size="sm">
-            <Share2 className="h-4 w-4" /> Compartir
-          </Button>
-          <Button variant="secondary" size="sm">
-            <FileText className="h-4 w-4" /> Exportar
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
+          <span className="text-2xs text-[color:var(--color-text-muted)]">
+            Los cambios se guardan automáticamente en este dispositivo.
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm">
+              <Settings className="h-4 w-4" /> Configurar
+            </Button>
+            <Button variant="secondary" size="sm">
+              <Share2 className="h-4 w-4" /> Compartir
+            </Button>
+            <Button variant="secondary" size="sm">
+              <FileText className="h-4 w-4" /> Exportar
+            </Button>
+          </div>
         </div>
       </div>
     </div>
@@ -141,7 +146,7 @@ function ReorderablePanelsStack() {
       case 'roadmap':
         return (
           <ReorderablePanel key={id} id={id} api={api} label="Línea temporal de la temporada">
-            <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-5 shadow-[var(--shadow-sm)]">
+            <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)]">
               <SeasonRoadmap />
             </div>
           </ReorderablePanel>
