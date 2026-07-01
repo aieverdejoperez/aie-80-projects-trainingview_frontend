@@ -609,51 +609,89 @@ export default function AdminNotificationsPage() {
                 </button>
               </div>
 
-              <div className="grid gap-3">
-                <FieldLabel
-                  id={`${translationIdPrefix}-subject`}
-                  label="Subject"
-                  helper={`${draft.subject.trim().length}/${SUBJECT_MAX_LENGTH}`}
-                >
-                  <input
+              <div
+                className={cn(
+                  'grid gap-4',
+                  editorMode === 'text' ? 'lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.82fr)]' : '',
+                )}
+              >
+                <div className="grid gap-3">
+                  <FieldLabel
                     id={`${translationIdPrefix}-subject`}
-                    type="text"
-                    value={draft.subject}
-                    ref={registerFieldRef('subject')}
-                    onFocus={() => setActiveField('subject')}
-                    onChange={(event) =>
-                      updateDraft((current) => ({
-                        ...current,
-                        subject: event.target.value,
-                      }))
-                    }
-                    className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12.5px] outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
-                    data-component-id="CMP-R025.C12-SubjectInput"
-                  />
-                </FieldLabel>
+                    label="Subject"
+                    helper={`${draft.subject.trim().length}/${SUBJECT_MAX_LENGTH}`}
+                  >
+                    <input
+                      id={`${translationIdPrefix}-subject`}
+                      type="text"
+                      value={draft.subject}
+                      ref={registerFieldRef('subject')}
+                      onFocus={() => setActiveField('subject')}
+                      onChange={(event) =>
+                        updateDraft((current) => ({
+                          ...current,
+                          subject: event.target.value,
+                        }))
+                      }
+                      className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12.5px] outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
+                      data-component-id="CMP-R025.C12-SubjectInput"
+                    />
+                  </FieldLabel>
 
-                <FieldLabel
-                  id={`${translationIdPrefix}-body`}
-                  label="Body HTML"
-                  helper={`${draft.body.trim().length}/${BODY_MAX_LENGTH}`}
-                >
-                  <BodyEditor
+                  <FieldLabel
                     id={`${translationIdPrefix}-body`}
-                    value={draft.body}
-                    mode={editorMode}
-                    fieldKey="body"
-                    registerFieldRef={registerFieldRef}
-                    onFocusField={setActiveField}
-                    onChange={(value) =>
-                      updateDraft((current) => ({
-                        ...current,
-                        body: value,
-                      }))
-                    }
-                    minHeightClass="min-h-[180px]"
-                    dataComponentId="CMP-R025.C12-BodyEditor"
-                  />
-                </FieldLabel>
+                    label="Body HTML"
+                    helper={`${draft.body.trim().length}/${BODY_MAX_LENGTH}`}
+                  >
+                    <BodyEditor
+                      id={`${translationIdPrefix}-body`}
+                      value={draft.body}
+                      mode={editorMode}
+                      fieldKey="body"
+                      registerFieldRef={registerFieldRef}
+                      onFocusField={setActiveField}
+                      onChange={(value) =>
+                        updateDraft((current) => ({
+                          ...current,
+                          body: value,
+                        }))
+                      }
+                      minHeightClass="min-h-[180px]"
+                      dataComponentId="CMP-R025.C12-BodyEditor"
+                    />
+                  </FieldLabel>
+                </div>
+
+                {editorMode === 'text' && (
+                  <div
+                    className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4 shadow-[var(--shadow-sm)]"
+                    data-component-id="CMP-R025.C12-PreviewPanel"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                          Vista previa
+                        </h2>
+                        <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+                          Vista previa del contenido.
+                        </p>
+                      </div>
+                      <span className="rounded-sm bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+                        {selectedNotificationType}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 flex flex-col gap-3">
+                      <PreviewCard
+                        title="Plantilla principal"
+                        subtitle="Contenido base"
+                        locale="default"
+                        subject={draft.subject}
+                        body={draft.body}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -681,73 +719,78 @@ export default function AdminNotificationsPage() {
               </button>
             </div>
 
-            <div className="mt-4 flex flex-col gap-3">
-              {draft.translations.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-[color:var(--color-border)] px-4 py-5 text-[12px] text-[color:var(--color-text-muted)]">
-                  No hay traducciones. Puedes guardar la plantilla así o crear una traducción con el
-                  botón de arriba.
+            <div
+              className={cn(
+                'mt-4 grid gap-4',
+                editorMode === 'text' ? 'lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.9fr)]' : '',
+              )}
+            >
+              <div className="flex flex-col gap-3">
+                {draft.translations.length === 0 ? (
+                  <div className="rounded-lg border border-dashed border-[color:var(--color-border)] px-4 py-5 text-[12px] text-[color:var(--color-text-muted)]">
+                    No hay traducciones. Puedes guardar la plantilla así o crear una traducción con
+                    el botón de arriba.
+                  </div>
+                ) : (
+                  draft.translations.map((translation, index) => (
+                    <TranslationCard
+                      key={`${translation.locale}-${index}`}
+                      index={index}
+                      translation={translation}
+                      onChange={updateTranslationRow}
+                      onRemove={removeTranslationRow}
+                      registerFieldRef={registerFieldRef}
+                      onFocusField={setActiveField}
+                      idPrefix={translationIdPrefix}
+                      editorMode={editorMode}
+                    />
+                  ))
+                )}
+              </div>
+
+              {editorMode === 'text' && (
+                <div
+                  className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4 shadow-[var(--shadow-sm)]"
+                  data-component-id="CMP-R025.C12-TranslationsPreviewPanel"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-[family-name:var(--font-display)] text-[14px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                        Vista previa de traducciones
+                      </h3>
+                      <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+                        Así se verán las traducciones guardadas.
+                      </p>
+                    </div>
+                    <span className="rounded-sm bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+                      {draft.translations.length}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 flex flex-col gap-3">
+                    {draft.translations.length === 0 ? (
+                      <div className="rounded-lg border border-dashed border-[color:var(--color-border)] px-4 py-5 text-[12px] text-[color:var(--color-text-muted)]">
+                        Agrega una traducción para ver su preview aquí.
+                      </div>
+                    ) : (
+                      draft.translations.map((translation, index) => (
+                        <PreviewCard
+                          key={`${translation.locale}-${index}`}
+                          title="Traduccion"
+                          subtitle={normalizeLocale(translation.locale) || 'locale invalido'}
+                          locale={normalizeLocale(translation.locale) || `#${index + 1}`}
+                          subject={translation.subject}
+                          body={translation.body}
+                        />
+                      ))
+                    )}
+                  </div>
                 </div>
-              ) : (
-                draft.translations.map((translation, index) => (
-                  <TranslationCard
-                    key={`${translation.locale}-${index}`}
-                    index={index}
-                    translation={translation}
-                    onChange={updateTranslationRow}
-                    onRemove={removeTranslationRow}
-                    registerFieldRef={registerFieldRef}
-                    onFocusField={setActiveField}
-                    idPrefix={translationIdPrefix}
-                    editorMode={editorMode}
-                  />
-                ))
               )}
             </div>
           </div>
         </div>
-
         <aside className="flex flex-col gap-4">
-          {editorMode === 'text' && (
-            <div
-              className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
-              data-component-id="CMP-R025.C12-PreviewPanel"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
-                    Vista previa
-                  </h2>
-                  <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
-                    Vista previa del contenido.
-                  </p>
-                </div>
-                <span className="rounded-sm bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
-                  {selectedNotificationType}
-                </span>
-              </div>
-
-              <div className="mt-4 flex flex-col gap-3">
-                <PreviewCard
-                  title="Plantilla principal"
-                  subtitle="Contenido base"
-                  locale="default"
-                  subject={draft.subject}
-                  body={draft.body}
-                />
-                {draft.translations.map((translation, index) => (
-                  <PreviewCard
-                    key={`${translation.locale}-${index}`}
-                    title="Traduccion"
-                    subtitle={normalizeLocale(translation.locale) || 'locale invalido'}
-                    locale={normalizeLocale(translation.locale) || `#${index + 1}`}
-                    subject={translation.subject}
-                    body={translation.body}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
           <div
             className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
             data-component-id="CMP-R025.C12-PlaceholderGuide"
