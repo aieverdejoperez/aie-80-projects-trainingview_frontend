@@ -20,7 +20,7 @@ import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
 import { SeasonRoadmap } from './season-roadmap';
 
 type PanelId = 'roadmap' | 'chart' | 'editor';
-const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'chart', 'editor'];
+const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'editor', 'chart'];
 
 const SPORTS: Array<{ value: Sport; label: string }> = [
   { value: 'triathlon', label: 'Triatlón' },

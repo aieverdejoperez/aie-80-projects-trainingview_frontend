@@ -12,16 +12,7 @@ import { cn } from '@/lib/utils/cn';
 import { Input } from '@/shared/ui';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import {
-  ChevronDown,
-  ChevronRight,
-  CircleDot,
-  Layers,
-  Pencil,
-  Plus,
-  Target,
-  Trash2,
-} from 'lucide-react';
+import { ChevronDown, ChevronRight, Layers, Pencil, Plus, Target, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MesoType, MicroFocus } from '../api/contracts/planning-creator.contract';
 import {
@@ -183,18 +174,15 @@ export function PlanningEditor() {
         <div id="planning-editor-body">
           <div
             className={cn(
-              'grid grid-cols-1 gap-0',
+              'grid grid-cols-1 gap-3 p-4',
               showDaysColumn ? 'md:grid-cols-4' : 'md:grid-cols-3',
             )}
           >
             {/* Columna 1: Macrociclos */}
             <Column
               title="Macrociclos"
-              empty={
-                macrocycles.length === 0
-                  ? 'Empieza creando tu primer macrociclo. Define el bloque temporal y los objetivos.'
-                  : null
-              }
+              count={macrocycles.length}
+              empty={macrocycles.length === 0 ? 'Empieza creando tu primer macrociclo.' : null}
               emptyAction={
                 macrocycles.length === 0 ? (
                   <Button size="sm" variant="primary" onClick={addMacrocycle}>
@@ -202,34 +190,46 @@ export function PlanningEditor() {
                   </Button>
                 ) : null
               }
-              headerAction={
-                <Button size="sm" variant="secondary" onClick={addMacrocycle}>
-                  <Plus className="h-3.5 w-3.5" /> Macro
-                </Button>
-              }
+              headerAction={<PillButton onClick={addMacrocycle} label="Macro" />}
             >
-              {macrocycles.map((macro, macroIdx) => (
-                <CycleRow
-                  key={macro.id}
-                  selected={macro.id === selectedMacroId}
-                  onSelect={() => selectMacro(macro.id)}
-                  onRename={(name) => updateMacrocycle(macro.id, { name })}
-                  dotColor={macroPaletteColor(macroIdx)}
-                  ringColor={macroSoftColor(macroIdx)}
-                  title={macro.name}
-                  meta={formatRange(macro.start_date, macro.end_date)}
-                  onRemove={() => {
-                    if (confirm(`¿Eliminar macrociclo «${macro.name}»?`)) {
-                      removeMacrocycle(macro.id);
+              {macrocycles.map((macro, macroIdx) => {
+                const isSelected = macro.id === selectedMacroId;
+                return (
+                  <CycleRow
+                    key={macro.id}
+                    selected={isSelected}
+                    onSelect={() => selectMacro(macro.id)}
+                    onRename={(name) => updateMacrocycle(macro.id, { name })}
+                    barColor={macroPaletteColor(macroIdx)}
+                    softBg={macroSoftColor(macroIdx)}
+                    title={macro.name}
+                    meta={formatWeeksRange(macro.start_date, macro.end_date)}
+                    onRemove={() => {
+                      if (confirm(`¿Eliminar macrociclo «${macro.name}»?`)) {
+                        removeMacrocycle(macro.id);
+                      }
+                    }}
+                    inlinePanel={
+                      isSelected ? (
+                        <MacroInlinePanel
+                          startDate={macro.start_date}
+                          endDate={macro.end_date}
+                          planningRange={`${planningStart} → ${planningEnd}`}
+                          onChangeStart={(v) => updateMacrocycle(macro.id, { start_date: v })}
+                          onChangeEnd={(v) => updateMacrocycle(macro.id, { end_date: v })}
+                        />
+                      ) : undefined
                     }
-                  }}
-                />
-              ))}
+                  />
+                );
+              })}
             </Column>
 
             {/* Columna 2: Mesociclos */}
             <Column
               title="Mesociclos"
+              subtitle={selectedMacro?.name}
+              count={selectedMacro?.mesocycles.length}
               empty={
                 !selectedMacro
                   ? 'Selecciona un macrociclo'
@@ -239,13 +239,7 @@ export function PlanningEditor() {
               }
               headerAction={
                 selectedMacro ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => addMesocycle(selectedMacro.id)}
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Meso
-                  </Button>
+                  <PillButton onClick={() => addMesocycle(selectedMacro.id)} label="Meso" />
                 ) : null
               }
             >
@@ -255,10 +249,12 @@ export function PlanningEditor() {
                   selected={meso.id === selectedMesoId}
                   onSelect={() => selectMeso(selectedMacro.id, meso.id)}
                   onRename={(name) => updateMesocycle(selectedMacro.id, meso.id, { name })}
-                  dotColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
-                  ringColor={macroSoftColor(selectedMacroIdx)}
+                  barColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
+                  softBg={macroSoftColor(selectedMacroIdx)}
                   title={meso.name}
-                  meta={formatRange(meso.start_date, meso.end_date)}
+                  meta={formatWeeksRange(meso.start_date, meso.end_date)}
+                  badge={MESO_TYPE_LABELS[meso.type]}
+                  badgeColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
                   onRemove={() => {
                     if (confirm(`¿Eliminar mesociclo «${meso.name}»?`)) {
                       removeMesocycle(selectedMacro.id, meso.id);
@@ -271,6 +267,8 @@ export function PlanningEditor() {
             {/* Columna 3: Microciclos */}
             <Column
               title="Microciclos"
+              subtitle={selectedMeso?.name}
+              count={selectedMeso?.microcycles.length}
               empty={
                 !selectedMeso
                   ? 'Selecciona un mesociclo'
@@ -281,13 +279,10 @@ export function PlanningEditor() {
               headerAction={
                 selectedMacro && selectedMeso ? (
                   <div className="flex items-center gap-1.5">
-                    <Button
-                      size="sm"
-                      variant="secondary"
+                    <PillButton
                       onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
-                    >
-                      <Plus className="h-3.5 w-3.5" /> Micro
-                    </Button>
+                      label="Micro"
+                    />
                     <DayToggle on={showDaysColumn} onToggle={() => setShowDaysColumn((v) => !v)} />
                   </div>
                 ) : null
@@ -309,10 +304,10 @@ export function PlanningEditor() {
                     onRename={(name) =>
                       updateMicrocycle(selectedMacro!.id, selectedMeso!.id, micro.id, { name })
                     }
-                    dotColor={microPaletteColor(selectedMacroIdx, selectedMesoIdx, microIdx)}
-                    ringColor={macroSoftColor(selectedMacroIdx)}
+                    barColor={microPaletteColor(selectedMacroIdx, selectedMesoIdx, microIdx)}
+                    softBg={macroSoftColor(selectedMacroIdx)}
                     title={micro.name}
-                    meta={`${MICRO_FOCUS_LABELS[micro.focus]} · ${formatRange(micro.start_date, micro.end_date)}${sessionCount > 0 ? ` · ${sessionCount} ses.` : ''}`}
+                    meta={`${MICRO_FOCUS_LABELS[micro.focus]} · ${formatDaysRange(micro.start_date, micro.end_date)}${sessionCount > 0 ? ` · ${sessionCount} ses.` : ''}`}
                     onRemove={() => {
                       if (selectedMacro && confirm(`¿Eliminar microciclo «${micro.name}»?`)) {
                         removeMicrocycle(selectedMacro.id, selectedMeso.id, micro.id);
@@ -327,6 +322,7 @@ export function PlanningEditor() {
             {showDaysColumn && (
               <Column
                 title="Días"
+                count={selectedMicro?.days.length}
                 empty={
                   !selectedMicro
                     ? 'Selecciona un microciclo'
@@ -336,19 +332,11 @@ export function PlanningEditor() {
                 }
                 headerAction={
                   selectedMacro && selectedMeso && selectedMicro ? (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={selectedMicro.days.length >= 21}
+                    <PillButton
                       onClick={() => addDay(selectedMacro.id, selectedMeso.id, selectedMicro.id)}
-                      title={
-                        selectedMicro.days.length >= 21
-                          ? 'Máximo 21 días por microciclo'
-                          : 'Añadir día'
-                      }
-                    >
-                      <Plus className="h-3.5 w-3.5" /> Día
-                    </Button>
+                      label="Día"
+                      disabled={selectedMicro.days.length >= 21}
+                    />
                   ) : null
                 }
               >
@@ -365,8 +353,8 @@ export function PlanningEditor() {
                       key={day.id}
                       selected={false}
                       onSelect={() => undefined}
-                      dotColor={macroSoftColor(selectedMacroIdx)}
-                      ringColor={macroSoftColor(selectedMacroIdx)}
+                      barColor={macroSoftColor(selectedMacroIdx)}
+                      softBg={macroSoftColor(selectedMacroIdx)}
                       title={`Día ${idx + 1} · ${dayLabel}`}
                       meta={sessionsLabel}
                       onRemove={() => {
@@ -386,6 +374,7 @@ export function PlanningEditor() {
             )}
           </div>
 
+          {/* Bottom detail: objectives + meso config + micro board */}
           {selectedMacro && (
             <section
               key={`${selectedMacro.id}-${selectedMeso?.id ?? 'macro'}`}
@@ -420,27 +409,6 @@ export function PlanningEditor() {
                       updateMacrocycle(selectedMacro.id, { objectives: e.target.value })
                     }
                     placeholder="Ej. preparar Cto. España junio"
-                  />
-                </Field>
-                <Field
-                  label="Inicio"
-                  hint={`Temporada: ${planningStart} → ${planningEnd} (se expande si te sales)`}
-                >
-                  <Input
-                    type="date"
-                    value={selectedMacro.start_date}
-                    onChange={(e) =>
-                      updateMacrocycle(selectedMacro.id, { start_date: e.target.value })
-                    }
-                  />
-                </Field>
-                <Field label="Fin">
-                  <Input
-                    type="date"
-                    value={selectedMacro.end_date}
-                    onChange={(e) =>
-                      updateMacrocycle(selectedMacro.id, { end_date: e.target.value })
-                    }
                   />
                 </Field>
               </div>
@@ -478,7 +446,7 @@ export function PlanningEditor() {
                   </Field>
                   <Field
                     label="Inicio meso"
-                    hint={`Macro: ${selectedMacro.start_date} → ${selectedMacro.end_date} (se expande si te sales)`}
+                    hint={`Macro: ${selectedMacro.start_date} → ${selectedMacro.end_date}`}
                   >
                     <Input
                       type="date"
@@ -522,30 +490,48 @@ export function PlanningEditor() {
   );
 }
 
+// ─── Column ────────────────────────────────────────────────────────────────────
+
 function Column({
   title,
+  subtitle,
+  count,
   children,
   empty,
   emptyAction,
   headerAction,
 }: {
   title: string;
+  subtitle?: string;
+  count?: number;
   children?: React.ReactNode;
   empty: string | null;
   emptyAction?: React.ReactNode;
   headerAction?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col border-b border-[color:var(--color-border)] last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0">
-      <header className="flex h-11 items-center justify-between border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-4">
-        <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-          {title}
-        </span>
+    <div className="flex flex-col gap-2.5 rounded-[var(--radius-xl)] bg-[color:var(--color-surface-muted)] p-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="text-xs font-extrabold uppercase tracking-wide text-[color:var(--color-text-strong)]">
+            {title}
+          </span>
+          {subtitle && (
+            <span className="truncate text-xs font-extrabold uppercase tracking-wide text-[color:var(--color-text-muted)]">
+              · {subtitle}
+            </span>
+          )}
+          {count != null && (
+            <span className="rounded-full bg-[color:var(--color-surface)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[color:var(--color-text-muted)]">
+              {count}
+            </span>
+          )}
+        </div>
         {headerAction}
-      </header>
-      <div className="min-h-[180px] divide-y divide-[color:var(--color-border-soft)]">
+      </div>
+      <div className="flex min-h-[160px] flex-col gap-2">
         {empty ? (
-          <div className="flex h-full min-h-[180px] flex-col items-center justify-center gap-2 px-4 py-6 text-center">
+          <div className="flex h-full min-h-[160px] flex-col items-center justify-center gap-2 px-4 py-6 text-center">
             <p className="max-w-[200px] text-xs leading-snug text-[color:var(--color-text-muted)]">
               {empty}
             </p>
@@ -559,6 +545,8 @@ function Column({
   );
 }
 
+// ─── CycleRow ──────────────────────────────────────────────────────────────────
+
 function CycleRow({
   title,
   meta,
@@ -566,9 +554,12 @@ function CycleRow({
   onSelect,
   onRemove,
   onRename,
-  dotColor,
-  ringColor,
+  barColor,
+  softBg,
+  badge,
+  badgeColor,
   removable = true,
+  inlinePanel,
 }: {
   title: string;
   meta: string;
@@ -576,9 +567,12 @@ function CycleRow({
   onSelect: () => void;
   onRemove: () => void;
   onRename?: (next: string) => void;
-  dotColor: string;
-  ringColor: string;
+  barColor: string;
+  softBg: string;
+  badge?: string;
+  badgeColor?: string;
   removable?: boolean;
+  inlinePanel?: React.ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(title);
@@ -614,86 +608,184 @@ function CycleRow({
   return (
     <div
       className={cn(
-        'group tv-row-in relative flex items-center gap-2 px-4 py-2.5 transition-colors duration-150',
-        selected ? 'ring-1 ring-inset' : 'hover:bg-[color:var(--color-surface-muted)]',
-      )}
-      style={
+        'group tv-row-in relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border transition-colors duration-150',
         selected
-          ? ({ backgroundColor: ringColor, '--tw-ring-color': dotColor } as React.CSSProperties)
-          : undefined
-      }
-    >
-      <button
-        type="button"
-        onClick={editing ? undefined : onSelect}
-        className="flex flex-1 items-center gap-2.5 text-left outline-none focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-      >
-        <CircleDot className="h-3.5 w-3.5 shrink-0 transition-colors" style={{ color: dotColor }} />
-        <div className="min-w-0 flex-1">
-          {editing ? (
-            <input
-              ref={inputRef}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={commit}
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  commit();
-                } else if (e.key === 'Escape') {
-                  e.preventDefault();
-                  cancel();
-                }
-              }}
-              aria-label="Renombrar"
-              className="w-full rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-medium leading-tight text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
-            />
-          ) : (
-            <div
-              className="truncate text-sm font-medium leading-tight text-[color:var(--color-text-strong)]"
-              style={selected ? { color: dotColor } : undefined}
-              onDoubleClick={(e) => {
-                e.stopPropagation();
-                if (onRename) startEdit();
-              }}
-              title={onRename ? 'Doble click para renombrar' : undefined}
-            >
-              {title}
-            </div>
-          )}
-          <div className="mt-0.5 truncate text-2xs tabular-nums text-[color:var(--color-text-muted)]">
-            {meta}
-          </div>
-        </div>
-      </button>
-      {!editing && onRename && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            startEdit();
-          }}
-          aria-label="Renombrar"
-          title="Renombrar"
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-faint)] opacity-0 transition-[opacity,background-color,color] duration-150 group-hover:opacity-100 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
-        >
-          <Pencil className="h-3.5 w-3.5" />
-        </button>
+          ? 'border-[color:var(--color-border)]'
+          : 'border-[color:var(--color-border-soft)] hover:border-[color:var(--color-border)]',
       )}
-      {removable && !editing && (
+      style={selected ? { backgroundColor: softBg } : { backgroundColor: 'var(--color-surface)' }}
+    >
+      {/* Card row */}
+      <div className="flex items-center gap-2.5 pl-3 pr-2 py-3">
+        {/* Colored vertical bar */}
+        <div
+          className="shrink-0 rounded-sm"
+          style={{ width: selected ? 6 : 4, height: 28, backgroundColor: barColor }}
+        />
+
         <button
           type="button"
-          onClick={onRemove}
-          aria-label="Eliminar"
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-faint)] opacity-0 transition-[opacity,background-color,color] duration-150 group-hover:opacity-100 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-danger)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
+          onClick={editing ? undefined : onSelect}
+          className="flex flex-1 items-start gap-0 text-left outline-none focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         >
-          <Trash2 className="h-3.5 w-3.5" />
+          <div className="min-w-0 flex-1">
+            {editing ? (
+              <input
+                ref={inputRef}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onBlur={commit}
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commit();
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancel();
+                  }
+                }}
+                aria-label="Renombrar"
+                className="w-full rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-semibold leading-tight text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              />
+            ) : (
+              <div
+                className="truncate text-sm font-semibold leading-tight text-[color:var(--color-text-strong)]"
+                onDoubleClick={(e) => {
+                  e.stopPropagation();
+                  if (onRename) startEdit();
+                }}
+                title={onRename ? 'Doble click para renombrar' : undefined}
+              >
+                {title}
+              </div>
+            )}
+            <div className="mt-0.5 truncate text-2xs tabular-nums text-[color:var(--color-text-muted)]">
+              {meta}
+            </div>
+          </div>
         </button>
+
+        {/* Meso type badge */}
+        {badge && !editing && (
+          <span
+            className="shrink-0 rounded-md px-1.5 py-0.5 text-2xs font-semibold"
+            style={{
+              backgroundColor: softBg,
+              color: badgeColor ?? 'var(--color-text-muted)',
+            }}
+          >
+            {badge}
+          </span>
+        )}
+
+        {/* Action buttons */}
+        {!editing && onRename && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              startEdit();
+            }}
+            aria-label="Renombrar"
+            title="Renombrar"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-faint)] opacity-0 transition-[opacity,background-color,color] duration-150 group-hover:opacity-100 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+        )}
+        {removable && !editing && (
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label="Eliminar"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-faint)] opacity-0 transition-[opacity,background-color,color] duration-150 group-hover:opacity-100 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-danger)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+
+      {/* Inline expansion panel (e.g. date fields for selected macro) */}
+      {inlinePanel && (
+        <div className="border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]/60 px-3.5 pb-3.5 pt-3">
+          {inlinePanel}
+        </div>
       )}
     </div>
   );
 }
+
+// ─── MacroInlinePanel ──────────────────────────────────────────────────────────
+
+function MacroInlinePanel({
+  startDate,
+  endDate,
+  planningRange,
+  onChangeStart,
+  onChangeEnd,
+}: {
+  startDate: string;
+  endDate: string;
+  planningRange: string;
+  onChangeStart: (v: string) => void;
+  onChangeEnd: (v: string) => void;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <div className="flex flex-col gap-1">
+        <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
+          Inicio
+        </span>
+        <input
+          type="date"
+          value={startDate}
+          onChange={(e) => onChangeStart(e.target.value)}
+          title={`Temporada: ${planningRange}`}
+          className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
+          Fin
+        </span>
+        <input
+          type="date"
+          value={endDate}
+          min={startDate}
+          onChange={(e) => onChangeEnd(e.target.value)}
+          className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+        />
+      </div>
+    </div>
+  );
+}
+
+// ─── PillButton ────────────────────────────────────────────────────────────────
+
+function PillButton({
+  onClick,
+  label,
+  disabled,
+}: {
+  onClick: () => void;
+  label: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(26,28,29,0.1)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-xs font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] disabled:pointer-events-none disabled:opacity-40"
+    >
+      <span className="text-sm leading-none">+</span>
+      <span>{label}</span>
+    </button>
+  );
+}
+
+// ─── DayToggle ─────────────────────────────────────────────────────────────────
 
 function DayToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
@@ -705,9 +797,9 @@ function DayToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
       title={on ? 'Ocultar columna de días' : 'Mostrar columna de días'}
       onClick={onToggle}
       className={cn(
-        'inline-flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-bold transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+        'inline-flex h-[30px] w-[30px] items-center justify-center rounded-full border text-xs font-bold transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
         on
-          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white shadow-[var(--shadow-cta)]'
+          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)]'
           : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
       )}
     >
@@ -715,6 +807,8 @@ function DayToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
     </button>
   );
 }
+
+// ─── Field ─────────────────────────────────────────────────────────────────────
 
 function Field({
   label,
@@ -736,13 +830,27 @@ function Field({
   );
 }
 
-function formatRange(startISO: string, endISO: string) {
+// ─── helpers ───────────────────────────────────────────────────────────────────
+
+function formatWeeksRange(startISO: string, endISO: string) {
   try {
     const start = parseISO(startISO);
     const end = parseISO(endISO);
     const days = Math.max(1, differenceInDays(end, start) + 1);
-    return `${format(start, 'd MMM', { locale: es })} → ${format(end, 'd MMM', { locale: es })} · ${days}d`;
+    const weeks = Math.round(days / 7);
+    return `${weeks} sem · ${format(start, 'd MMM', { locale: es })} – ${format(end, 'd MMM', { locale: es })}`;
   } catch {
     return `${startISO} → ${endISO}`;
+  }
+}
+
+function formatDaysRange(startISO: string, endISO: string) {
+  try {
+    const start = parseISO(startISO);
+    const end = parseISO(endISO);
+    const days = Math.max(1, differenceInDays(end, start) + 1);
+    return `${days} días`;
+  } catch {
+    return '';
   }
 }
