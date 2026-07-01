@@ -1,94 +1,85 @@
 'use client';
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { LOAD_METRIC_COLORS } from '@/lib/planning-palette';
 import { cn } from '@/lib/utils/cn';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { BarChart3, ChevronDown } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { mesoColor, microColor } from '../lib/planning-colors';
 import { usePlanningCreatorStore } from '../store';
-import { PanelDragHandle } from './reorderable-panel';
 
-type ChartType = 'volume_time' | 'distance_time' | 'load_time';
+type ChartType = 'volume_time' | 'zone_intensity' | 'metrics';
 
-const CHART_OPTIONS: Array<{ value: ChartType; label: string }> = [
-  { value: 'volume_time', label: 'Volumen / Tiempo' },
-  { value: 'distance_time', label: 'Distancia / Tiempo' },
-  { value: 'load_time', label: 'Carga / Tiempo' },
+const CHART_TABS: Array<{ value: ChartType; label: string }> = [
+  { value: 'volume_time', label: 'Volumen × Tiempo' },
+  { value: 'zone_intensity', label: 'Zona × Intensidad' },
+  { value: 'metrics', label: '+ Métrica' },
+];
+
+const LOAD_LEGEND = [
+  { color: LOAD_METRIC_COLORS.ctl, label: 'CTL (forma)' },
+  { color: LOAD_METRIC_COLORS.atl, label: 'ATL (fatiga)' },
+  { color: LOAD_METRIC_COLORS.tsb, label: 'TSB +18 en pico A' },
 ];
 
 export function PlanningChartFrame() {
-  const [collapsed, setCollapsed] = useState(false);
   const [chartType, setChartType] = useState<ChartType>('volume_time');
 
-  const activeOption = CHART_OPTIONS.find((o) => o.value === chartType)!;
+  const activeTab = CHART_TABS.find((t) => t.value === chartType)!;
 
   return (
     <div
       className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)] transition-shadow duration-200 hover:shadow-[var(--shadow-md)]"
       data-component-id="CMP-R013-INTERACTIVE-CHART"
     >
-      <header
-        className={cn(
-          'flex items-center gap-2.5 px-4 py-1.5',
-          !collapsed && 'border-b border-[color:var(--color-border)]',
-        )}
-      >
-        <PanelDragHandle />
+      <header className="flex flex-wrap items-center gap-3 border-b border-[color:var(--color-border)] px-4 py-2">
+        <span className="shrink-0 text-xs font-bold uppercase tracking-wide text-[color:var(--color-text-strong)]">
+          CARGA · BLOQUE HASTA META
+        </span>
 
-        <div className="w-[180px]">
-          <Select value={chartType} onValueChange={(v: string) => setChartType(v as ChartType)}>
-            <SelectTrigger
-              aria-label="Seleccionar tipo de gráfica"
-              className="h-7 rounded-md px-2.5 text-xs"
+        <div className="flex flex-1 items-center justify-center gap-1.5">
+          {CHART_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              onClick={() => setChartType(tab.value)}
+              className={cn(
+                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                chartType === tab.value
+                  ? 'border-[color:var(--color-primary)] text-[color:var(--color-text-strong)]'
+                  : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:text-[color:var(--color-text)]',
+              )}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {CHART_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setCollapsed((v) => !v)}
-          aria-label={collapsed ? 'Expandir gráfica' : 'Colapsar gráfica'}
-          aria-expanded={!collapsed}
-          aria-controls="planning-chart-body"
-          title={collapsed ? 'Expandir' : 'Colapsar'}
-          className="ml-auto inline-flex h-6 w-6 items-center justify-center rounded text-[color:var(--color-text-muted)] outline-none transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
-        >
-          <ChevronDown
-            className={cn(
-              'h-3.5 w-3.5 transition-transform duration-200',
-              !collapsed && 'rotate-180',
-            )}
-            aria-hidden
-          />
-        </button>
+        <div className="flex shrink-0 items-center gap-3">
+          {LOAD_LEGEND.map((item) => (
+            <span
+              key={item.label}
+              className="flex items-center gap-1.5 text-3xs text-[color:var(--color-text-muted)]"
+            >
+              <span
+                className="inline-block h-[2px] w-5 rounded-full"
+                style={{ backgroundColor: item.color }}
+                aria-hidden
+              />
+              {item.label}
+            </span>
+          ))}
+        </div>
       </header>
 
-      {!collapsed && (
-        <div id="planning-chart-body" className="tv-fade-up p-5">
-          {chartType === 'volume_time' ? (
-            <VolumeTimeChart />
-          ) : (
-            <PendingChart label={activeOption.label} />
-          )}
-        </div>
-      )}
+      <div className="tv-fade-up p-5">
+        {chartType === 'volume_time' ? (
+          <VolumeTimeChart />
+        ) : (
+          <PendingChart label={activeTab.label} />
+        )}
+      </div>
     </div>
   );
 }

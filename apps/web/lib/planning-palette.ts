@@ -40,3 +40,9 @@ export const PLANNING_PALETTE = {
 export type PlanningPhaseName = keyof typeof PLANNING_PALETTE;
 
 export const PLANNING_PHASE_NAMES: PlanningPhaseName[] = ['blue', 'orange', 'red', 'green'];
+
+export const LOAD_METRIC_COLORS = {
+  ctl: '#8ca61a',
+  atl: '#d97706',
+  tsb: '#3b82f6',
+} as const;
