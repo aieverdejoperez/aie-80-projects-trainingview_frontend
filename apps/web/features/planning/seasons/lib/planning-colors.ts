@@ -1,38 +1,42 @@
-const MACRO_HUES = [265, 185, 25, 45, 280, 200, 150, 330] as const;
+// Paleta de periodización — Figma node 17643-16984.
+// Los valores hex viven en brand-tokens.css (@theme). Aquí solo se referencian
+// como var(--color-planning-*) para no violar la regla B7 de boundaries:audit.
 
-export function macroHue(macroIdx: number): number {
-  return MACRO_HUES[macroIdx % MACRO_HUES.length]!;
+type PhaseName = 'blue' | 'orange' | 'red' | 'green';
+
+// Orden: Prep. General → Prep. Específica → Competición → Transición
+const PHASE_NAMES: PhaseName[] = ['blue', 'orange', 'red', 'green'];
+
+function phase(macroIdx: number): PhaseName {
+  return PHASE_NAMES[macroIdx % PHASE_NAMES.length]!;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// API pública — mismas signaturas que la versión anterior para compatibilidad.
+// Devuelven `var(--color-planning-<fase>-<nivel>)`, resueltos en runtime.
+// ─────────────────────────────────────────────────────────────────────────────
 
 export function macroColor(macroIdx: number): string {
-  const h = macroHue(macroIdx);
-  return `oklch(38% 0.15 ${h})`;
+  return `var(--color-planning-${phase(macroIdx)}-macro)`;
 }
 
-export function mesoColor(macroIdx: number, mesoIdx: number): string {
-  const h = macroHue(macroIdx);
-  const lSteps = [52, 56, 60, 58, 54, 62] as const;
-  const cSteps = [0.16, 0.14, 0.13, 0.15, 0.13, 0.14] as const;
-  const l = lSteps[mesoIdx % lSteps.length]!;
-  const c = cSteps[mesoIdx % cSteps.length]!;
-  return `oklch(${l}% ${c} ${h})`;
+export function mesoColor(macroIdx: number, _mesoIdx: number): string {
+  return `var(--color-planning-${phase(macroIdx)}-meso)`;
 }
 
-export function microColor(macroIdx: number, _mesoIdx: number, microIdx: number): string {
-  const h = macroHue(macroIdx);
-  const lSteps = [68, 72, 76, 70, 74, 78, 72] as const;
-  const cSteps = [0.11, 0.1, 0.09, 0.11, 0.1, 0.09, 0.1] as const;
-  const l = lSteps[microIdx % lSteps.length]!;
-  const c = cSteps[microIdx % cSteps.length]!;
-  return `oklch(${l}% ${c} ${h})`;
+export function microColor(macroIdx: number, _mesoIdx: number, _microIdx: number): string {
+  return `var(--color-planning-${phase(macroIdx)}-micro)`;
 }
 
 export function softColor(macroIdx: number): string {
-  const h = macroHue(macroIdx);
-  return `oklch(96% 0.03 ${h})`;
+  return `var(--color-planning-${phase(macroIdx)}-soft)`;
 }
 
 export function ringColor(macroIdx: number): string {
-  const h = macroHue(macroIdx);
-  return `oklch(50% 0.18 ${h})`;
+  return `var(--color-planning-${phase(macroIdx)}-ring)`;
+}
+
+// macroHue ya no se usa, pero se mantiene para no romper imports legacy.
+export function macroHue(_macroIdx: number): number {
+  return 0;
 }

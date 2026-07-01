@@ -9,7 +9,6 @@ import {
   parseISO,
 } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { CalendarRange } from 'lucide-react';
 import { useMemo } from 'react';
 import type {
   MesoType,
@@ -113,10 +112,7 @@ export function SeasonRoadmap() {
     <div className="tv-fade-up space-y-2">
       <header className="flex items-center gap-2">
         <PanelDragHandle />
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
-          <CalendarRange className="h-4 w-4" />
-        </span>
-        <h3 className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+        <h3 className="text-base font-semibold text-[color:var(--color-text-strong)]">
           Línea temporal
         </h3>
       </header>

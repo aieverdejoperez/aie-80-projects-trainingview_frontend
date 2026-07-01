@@ -73,7 +73,7 @@ export function PlanningChartFrame() {
           <ChevronDown
             className={cn(
               'h-3.5 w-3.5 transition-transform duration-200',
-              collapsed && '-rotate-90',
+              !collapsed && 'rotate-180',
             )}
             aria-hidden
           />

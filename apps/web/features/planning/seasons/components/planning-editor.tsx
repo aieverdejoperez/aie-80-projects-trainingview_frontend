@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils/cn';
 import { Input } from '@/shared/ui';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { ChevronDown, ChevronRight, Layers, Pencil, Plus, Target, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Pencil, Plus, Target, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MesoType, MicroFocus } from '../api/contracts/planning-creator.contract';
 import {
@@ -132,10 +132,7 @@ export function PlanningEditor() {
         )}
       >
         <PanelDragHandle />
-        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]">
-          <Layers className="h-3.5 w-3.5" />
-        </span>
-        <h3 className="text-sm font-semibold leading-none text-[color:var(--color-text-strong)]">
+        <h3 className="text-base font-semibold leading-none text-[color:var(--color-text-strong)]">
           Editor de periodización
         </h3>
         <span className="text-2xs leading-none tabular-nums text-[color:var(--color-text-muted)]">
@@ -163,7 +160,7 @@ export function PlanningEditor() {
           <ChevronDown
             className={cn(
               'h-3.5 w-3.5 transition-transform duration-200',
-              collapsed && '-rotate-90',
+              !collapsed && 'rotate-180',
             )}
             aria-hidden
           />

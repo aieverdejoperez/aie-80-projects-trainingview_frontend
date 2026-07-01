@@ -20,6 +20,31 @@
   --color-danger-strong: #c7292e;
   --color-warning-soft: #fffbeb;
 
+  /* ── Paleta de periodización — Figma node 17643-16984 · 4 fases × 5 tonos ── */
+  --color-planning-blue-macro: #3b82f6;
+  --color-planning-blue-meso: #a7c7fb;
+  --color-planning-blue-micro: #cfe0fd;
+  --color-planning-blue-soft: #e8f1fe;
+  --color-planning-blue-ring: #2563eb;
+
+  --color-planning-orange-macro: #e08107;
+  --color-planning-orange-meso: #f1c68f;
+  --color-planning-orange-micro: #f7e0c1;
+  --color-planning-orange-soft: #fdf0e0;
+  --color-planning-orange-ring: #c07006;
+
+  --color-planning-red-macro: #ef4444;
+  --color-planning-red-meso: #f8abab;
+  --color-planning-red-micro: #fbd1d1;
+  --color-planning-red-soft: #fee8e8;
+  --color-planning-red-ring: #dc2626;
+
+  --color-planning-green-macro: #10b981;
+  --color-planning-green-meso: #94e0c7;
+  --color-planning-green-micro: #c4eee0;
+  --color-planning-green-soft: #e0f7f0;
+  --color-planning-green-ring: #059669;
+
   /* ── Tipografía por rol (font / weight / size / line-height / letter-spacing).
    * Familias display/body resueltas desde globals.css @theme. ───────────────── */
 
