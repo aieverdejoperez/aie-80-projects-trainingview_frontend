@@ -24,6 +24,14 @@ const newId = (prefix: string) =>
 export interface PlanningCreatorState {
   active: Planning;
   availablePlannings: Array<Pick<Planning, 'id' | 'name' | 'sport'>>;
+  /**
+   * Árboles de los plannings NO activos, por id (persistidos). Solo el árbol del
+   * activo vive en `active`; al cambiar con setActivePlanning el saliente se
+   * guarda aquí y el entrante se recupera de aquí (o se crea seed si no existía).
+   */
+  planningsById: Record<string, Planning>;
+  /** Cambia el planning activo preservando el árbol del anterior. */
+  setActivePlanning: (planningId: string) => void;
 
   selectedMacroId: string | null;
   selectedMesoId: string | null;
@@ -342,11 +350,36 @@ const INITIAL_AVAILABLE: Array<Pick<Planning, 'id' | 'name' | 'sport'>> = [
   { id: 'sample-2', name: 'Pretemporada running 2026', sport: 'running' },
 ];
 
+// Seed para un planning que aún no tiene árbol (mismo factory que el inicial,
+// con la identidad de availablePlannings).
+function buildSeedPlanning(entry: Pick<Planning, 'id' | 'name' | 'sport'>): Planning {
+  return { ...buildInitialPlanning(), id: entry.id, name: entry.name, sport: entry.sport };
+}
+
 export const usePlanningCreatorStore = create<PlanningCreatorState>()(
   persist(
     (set) => ({
       active: buildInitialPlanning(),
       availablePlannings: INITIAL_AVAILABLE,
+      planningsById: {},
+
+      setActivePlanning: (planningId) =>
+        set((s) => {
+          if (planningId === s.active.id) return {};
+          const entry = s.availablePlannings.find((p) => p.id === planningId);
+          if (!entry) return {};
+          // Árbol entrante: el guardado bajo su id, o seed si nunca se abrió.
+          const { [planningId]: stored, ...rest } = s.planningsById;
+          return {
+            active: rebuild(stored ?? buildSeedPlanning(entry)),
+            // El árbol saliente se preserva bajo su id (el usuario no pierde nada).
+            planningsById: { ...rest, [s.active.id]: s.active },
+            // La selección macro/meso/micro pertenece al árbol saliente.
+            selectedMacroId: null,
+            selectedMesoId: null,
+            selectedMicroId: null,
+          };
+        }),
 
       selectedMacroId: null,
       selectedMesoId: null,
@@ -790,14 +823,18 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
         set(() => ({
           active: buildInitialPlanning(),
           availablePlannings: INITIAL_AVAILABLE,
+          planningsById: {},
         })),
     }),
     {
       name: STORAGE_KEY,
       version: 1,
+      // planningsById es aditivo: storage v1 antiguo sin la clave rehidrata con
+      // el default {} (merge shallow de persist) — no se pierde el árbol activo.
       partialize: (s) => ({
         active: s.active,
         availablePlannings: s.availablePlannings,
+        planningsById: s.planningsById,
       }),
       onRehydrateStorage: () => (state) => {
         if (!state?.active) return;

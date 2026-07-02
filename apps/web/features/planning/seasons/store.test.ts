@@ -163,3 +163,73 @@ describe('setMicroZoneTime', () => {
     expect(getMicro().days).toHaveLength(0);
   });
 });
+
+describe('setActivePlanning', () => {
+  function setup() {
+    const { planning } = makePlanning([
+      makeDay('2026-01-01', [makeSession(90, 'moderate'), makeSession(45, 'low')]),
+    ]);
+    const other = { id: tid('plan'), name: 'Pretemporada running', sport: 'running' as const };
+    usePlanningCreatorStore.setState({
+      active: planning,
+      availablePlannings: [{ id: planning.id, name: planning.name, sport: planning.sport }, other],
+      planningsById: {},
+    });
+    return { planning, other };
+  }
+
+  function sessionMinutes(p: { macrocycles: PlanningCreator['macrocycles'] }): number {
+    return p.macrocycles
+      .flatMap((m) => m.mesocycles)
+      .flatMap((m) => m.microcycles)
+      .flatMap((m) => m.days)
+      .flatMap((d) => d.sessions)
+      .reduce((a, s) => a + s.duration_min, 0);
+  }
+
+  it('cambia el activo creando un seed si el planning nunca se abrió, y preserva el árbol saliente', () => {
+    const { planning, other } = setup();
+
+    usePlanningCreatorStore.getState().setActivePlanning(other.id);
+
+    const s = usePlanningCreatorStore.getState();
+    // El nuevo activo es un seed con la identidad de availablePlannings.
+    expect(s.active.id).toBe(other.id);
+    expect(s.active.name).toBe('Pretemporada running');
+    expect(s.active.sport).toBe('running');
+    expect(s.active.macrocycles).toHaveLength(0);
+    // El árbol del anterior queda guardado íntegro bajo su id.
+    expect(s.planningsById[planning.id]).toBeDefined();
+    expect(sessionMinutes(s.planningsById[planning.id]!)).toBe(135);
+    // La selección macro/meso/micro se limpia (pertenecía al árbol saliente).
+    expect(s.selectedMacroId).toBeNull();
+  });
+
+  it('al volver al planning anterior restaura su árbol y guarda el saliente', () => {
+    const { planning, other } = setup();
+    const macroId = planning.macrocycles[0]!.id;
+
+    usePlanningCreatorStore.getState().setActivePlanning(other.id);
+    usePlanningCreatorStore.getState().setActivePlanning(planning.id);
+
+    const s = usePlanningCreatorStore.getState();
+    expect(s.active.id).toBe(planning.id);
+    expect(s.active.macrocycles[0]!.id).toBe(macroId);
+    expect(sessionMinutes(s.active)).toBe(135);
+    // Ahora el guardado es el otro (y el restaurado ya no está duplicado en el mapa).
+    expect(s.planningsById[other.id]).toBeDefined();
+    expect(s.planningsById[planning.id]).toBeUndefined();
+  });
+
+  it('no hace nada con un id desconocido o con el id ya activo', () => {
+    const { planning } = setup();
+    const before = usePlanningCreatorStore.getState().active;
+
+    usePlanningCreatorStore.getState().setActivePlanning('plan_inexistente');
+    expect(usePlanningCreatorStore.getState().active).toBe(before);
+
+    usePlanningCreatorStore.getState().setActivePlanning(planning.id);
+    expect(usePlanningCreatorStore.getState().active).toBe(before);
+    expect(usePlanningCreatorStore.getState().planningsById).toEqual({});
+  });
+});

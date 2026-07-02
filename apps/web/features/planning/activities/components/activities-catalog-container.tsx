@@ -16,6 +16,11 @@
 // campos visuales — queda como finding, no se falsea aquí.
 
 import {
+  buildSeasonSlug,
+  usePlanningCreatorStore,
+  withSeasonSlug,
+} from '@/features/planning/seasons';
+import {
   CATALOG_ACTIVITIES,
   CATALOG_CATEGORIES,
   type CatalogCategoryId,
@@ -35,9 +40,16 @@ export function ActivitiesCatalogContainer() {
   const searchParams = useSearchParams();
   const returnDate = searchParams.get('date') ?? undefined;
   const cameFromCalendar = searchParams.get('from') === 'calendar';
+  // Vuelta al calendario bajo el slug de la temporada activa (/season/<slug>/calendar).
+  const seasonActiveId = usePlanningCreatorStore((s) => s.active.id);
+  const seasonActiveName = usePlanningCreatorStore((s) => s.active.name);
+  const calendarBase = withSeasonSlug(
+    ROUTES.app.season.bySeason.calendar(),
+    buildSeasonSlug({ id: seasonActiveId, name: seasonActiveName }),
+  );
   const calendarHref = returnDate
-    ? `${ROUTES.app.season.calendar()}?date=${encodeURIComponent(returnDate)}`
-    : ROUTES.app.season.calendar();
+    ? `${calendarBase}?date=${encodeURIComponent(returnDate)}`
+    : calendarBase;
 
   // Contrato GET activities/catalog (capa API-ready). MSW en dev; backend real con
   // NEXT_PUBLIC_MOCK_API=false. El render sigue usando el dataset local hasta que el

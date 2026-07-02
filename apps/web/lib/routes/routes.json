@@ -28,6 +28,16 @@
     "app.feed": "/feed",
     "app.messages": "/messages",
     "app.season": "/season",
+    "app.season.bySeason": "/season/[seasonSlug]",
+    "app.season.bySeason.calendar": "/season/[seasonSlug]/calendar",
+    "app.season.bySeason.activities": "/season/[seasonSlug]/activities",
+    "app.season.bySeason.sessions": "/season/[seasonSlug]/sessions",
+    "app.season.bySeason.sessions.editor": "/season/[seasonSlug]/sessions/editor",
+    "app.season.bySeason.library": "/season/[seasonSlug]/library",
+    "app.season.bySeason.seasons": "/season/[seasonSlug]/seasons",
+    "app.season.bySeason.performance": "/season/[seasonSlug]/performance",
+    "app.season.bySeason.myTeam": "/season/[seasonSlug]/my-team",
+    "app.season.bySeason.myCoaches": "/season/[seasonSlug]/my-coaches",
     "app.season.calendar": "/season/calendar",
     "app.season.activities": "/season/activities",
     "app.season.sessions": "/season/sessions",
@@ -260,8 +270,13 @@
       "kind": "app-screen"
     },
     {
-      "key": "app.season.calendar",
-      "path": "/season/calendar",
+      "key": "app.season.bySeason",
+      "path": "/season/[seasonSlug]",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.calendar",
+      "path": "/season/[seasonSlug]/calendar",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/calendar",
@@ -270,8 +285,8 @@
       "figmaFrame": "PAGE-R011.C001-calendar"
     },
     {
-      "key": "app.season.activities",
-      "path": "/season/activities",
+      "key": "app.season.bySeason.activities",
+      "path": "/season/[seasonSlug]/activities",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/activities",
@@ -280,13 +295,13 @@
       "figmaFrame": "PAGE-R011.C002-activities"
     },
     {
-      "key": "app.season.sessions",
-      "path": "/season/sessions",
+      "key": "app.season.bySeason.sessions",
+      "path": "/season/[seasonSlug]/sessions",
       "kind": "app-screen"
     },
     {
-      "key": "app.season.sessions.editor",
-      "path": "/season/sessions/editor",
+      "key": "app.season.bySeason.sessions.editor",
+      "path": "/season/[seasonSlug]/sessions/editor",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/sessions",
@@ -294,8 +309,8 @@
       }
     },
     {
-      "key": "app.season.library",
-      "path": "/season/library",
+      "key": "app.season.bySeason.library",
+      "path": "/season/[seasonSlug]/library",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/library",
@@ -303,8 +318,8 @@
       }
     },
     {
-      "key": "app.season.seasons",
-      "path": "/season/seasons",
+      "key": "app.season.bySeason.seasons",
+      "path": "/season/[seasonSlug]/seasons",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/seasons",
@@ -313,8 +328,8 @@
       "figmaFrame": "PAGE-R013.C001-seasons"
     },
     {
-      "key": "app.season.performance",
-      "path": "/season/performance",
+      "key": "app.season.bySeason.performance",
+      "path": "/season/[seasonSlug]/performance",
       "kind": "app-screen",
       "slice": {
         "feature": "performance",
@@ -322,8 +337,8 @@
       }
     },
     {
-      "key": "app.season.myTeam",
-      "path": "/season/my-team",
+      "key": "app.season.bySeason.myTeam",
+      "path": "/season/[seasonSlug]/my-team",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/my-team",
@@ -331,13 +346,58 @@
       }
     },
     {
-      "key": "app.season.myCoaches",
-      "path": "/season/my-coaches",
+      "key": "app.season.bySeason.myCoaches",
+      "path": "/season/[seasonSlug]/my-coaches",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/my-coaches",
         "screen": "my-coaches"
       }
+    },
+    {
+      "key": "app.season.calendar",
+      "path": "/season/calendar",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.activities",
+      "path": "/season/activities",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.sessions",
+      "path": "/season/sessions",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.sessions.editor",
+      "path": "/season/sessions/editor",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.library",
+      "path": "/season/library",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.seasons",
+      "path": "/season/seasons",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.performance",
+      "path": "/season/performance",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.myTeam",
+      "path": "/season/my-team",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.myCoaches",
+      "path": "/season/my-coaches",
+      "kind": "static"
     },
     {
       "key": "app.settings",
