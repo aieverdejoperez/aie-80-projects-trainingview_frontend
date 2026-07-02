@@ -73,6 +73,10 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   'user-profile': ['users/me/profile', 'users/me/progress', 'users/me/sports'],
   // UserContracts — UserContractsEndpoints.cs + VisibilityEndpoints.cs.
   'user-contracts': ['user-contracts', 'visibility'],
+  // SIKU — apps/siku-service (NO AppApi; servicio propio, SIKU_SPEC.md §2.1).
+  // Reutiliza este mismo mecanismo de filtrado porque es puramente por
+  // fragmento de path — no importa que el origen no sea AppApi.
+  siku: ['api/siku/stream'],
 };
 
 /** ¿El módulo `key` (p.ej. 'auth') está configurado como real? */

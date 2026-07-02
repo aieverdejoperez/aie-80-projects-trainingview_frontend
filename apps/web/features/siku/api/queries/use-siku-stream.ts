@@ -29,6 +29,42 @@ export interface SikuFrontendToolCall {
   input: unknown;
 }
 
+/**
+ * Carries enough structure (HTTP status / SSE error code) for
+ * `friendlySikuErrorMessage` to map to a message the end user can act on —
+ * `err.message` alone (e.g. "Siku stream falló: HTTP 503") is a debugging
+ * string, never shown as-is in the chat UI.
+ */
+class SikuStreamError extends Error {
+  constructor(
+    message: string,
+    public readonly httpStatus?: number,
+    public readonly sseCode?: string,
+  ) {
+    super(message);
+    this.name = 'SikuStreamError';
+  }
+}
+
+/** User-facing (Spanish) translation of a failed SIKU turn — never a raw error string. */
+function friendlySikuErrorMessage(err: unknown): string {
+  if (err instanceof SikuStreamError) {
+    if (err.httpStatus === 503) {
+      return 'SIKU no está disponible en este momento. Inténtalo de nuevo en unos minutos.';
+    }
+    if (err.httpStatus === 401 || err.httpStatus === 403) {
+      return 'Tu sesión no es válida. Vuelve a iniciar sesión para seguir usando SIKU.';
+    }
+    if (err.httpStatus === 429) {
+      return 'Has enviado demasiados mensajes seguidos a SIKU. Espera un momento y vuelve a intentarlo.';
+    }
+    if (err.sseCode === 'MAX_TOOL_ROUNDTRIPS') {
+      return 'SIKU no ha podido completar la respuesta. Prueba a reformular tu petición.';
+    }
+  }
+  return 'No se pudo conectar con SIKU. Inténtalo de nuevo en unos minutos.';
+}
+
 export interface UseSikuStreamOptions {
   surface: SikuSurface;
   buildContext: () => SikuContext;
@@ -86,7 +122,7 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
         });
 
         if (!response.ok || !response.body) {
-          throw new Error(`Siku stream falló: HTTP ${response.status}`);
+          throw new SikuStreamError(`Siku stream falló: HTTP ${response.status}`, response.status);
         }
 
         let assistantText = '';
@@ -113,7 +149,7 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
               pendingFrontendCall = { id: event.id, name: event.name, input: event.input };
               break;
             case 'error':
-              throw new Error(event.message);
+              throw new SikuStreamError(event.message, undefined, event.code);
             default:
               break;
           }
@@ -162,7 +198,7 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
 
         await runTurn(nextHistory);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error desconocido en el stream de SIKU');
+        setError(friendlySikuErrorMessage(err));
       } finally {
         setIsStreaming(false);
       }

@@ -159,7 +159,9 @@ export function SikuChatPanel() {
   }, [sikuStream.messages, receiveSiku]);
 
   useEffect(() => {
-    if (sikuStream.error) receiveSiku(`Error: ${sikuStream.error}`);
+    // sikuStream.error is already a complete, user-facing Spanish sentence
+    // (friendlySikuErrorMessage in use-siku-stream.ts) — never a raw error string.
+    if (sikuStream.error) receiveSiku(sikuStream.error);
   }, [sikuStream.error, receiveSiku]);
 
   // Auto-scroll al final cuando llega mensaje nuevo.
