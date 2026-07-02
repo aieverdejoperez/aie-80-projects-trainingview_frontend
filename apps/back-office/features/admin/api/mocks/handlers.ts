@@ -573,7 +573,7 @@ export const adminAuthHandlers = [
     const body = (await request.json()) as {
       email?: string;
       password?: string;
-      remember_device?: boolean;
+      remember?: boolean;
     };
 
     // Valida shape mínimo (Zod cliente ya validó pero defensa server)
