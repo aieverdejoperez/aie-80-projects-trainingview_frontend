@@ -6,20 +6,49 @@
 // `Access-Control-Allow-Credentials` is not needed; the browser doesn't gate a plain
 // Bearer header behind `credentials: 'include'`.
 //
-// `SIKU_ALLOWED_ORIGINS` is a comma-separated allow-list of exact origins (e.g.
-// `https://beta.trainingview.es,https://app.trainingview.es`). No wildcard support —
-// SIKU_SPEC.md §12 treats this endpoint as sensitive (LLM calls + user data in
-// context), so the allow-list must stay explicit.
+// [v1.2] `SIKU_ALLOWED_ORIGINS` is a comma-separated list of rules:
+// - exact origin, e.g. `http://localhost:3100` (used for dev, any scheme)
+// - `*.<domain>` suffix rule, e.g. `*.trainingview.es` — matches HTTPS-only, any
+//   subdomain OR the bare apex (`https://trainingview.es`, `https://beta.trainingview.es`,
+//   a future external-app subdomain, etc.), so a new subdomain never needs a config
+//   change. The header always echoes back the exact validated `Origin` the browser
+//   sent — never a literal wildcard, which `Access-Control-Allow-Origin` can't express
+//   for a set of origins anyway.
 
-const ALLOWED_ORIGINS = (process.env.SIKU_ALLOWED_ORIGINS ?? '')
+interface ExactRule {
+  type: 'exact';
+  value: string;
+}
+interface SuffixRule {
+  type: 'suffix';
+  domain: string;
+}
+
+const ALLOWED_RULES: (ExactRule | SuffixRule)[] = (process.env.SIKU_ALLOWED_ORIGINS ?? '')
   .split(',')
   .map((o) => o.trim())
-  .filter(Boolean);
+  .filter(Boolean)
+  .map((entry) =>
+    entry.startsWith('*.')
+      ? { type: 'suffix', domain: entry.slice(2) }
+      : { type: 'exact', value: entry },
+  );
+
+function matchesRule(origin: string, rule: ExactRule | SuffixRule): boolean {
+  if (rule.type === 'exact') return origin === rule.value;
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== 'https:') return false;
+    return url.hostname === rule.domain || url.hostname.endsWith(`.${rule.domain}`);
+  } catch {
+    return false;
+  }
+}
 
 function resolveAllowedOrigin(request: Request): string | null {
   const origin = request.headers.get('origin');
   if (!origin) return null;
-  return ALLOWED_ORIGINS.includes(origin) ? origin : null;
+  return ALLOWED_RULES.some((rule) => matchesRule(origin, rule)) ? origin : null;
 }
 
 /** Attach on every response (success or error) that could be read cross-origin. */
