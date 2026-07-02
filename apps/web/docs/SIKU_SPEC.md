@@ -9,6 +9,8 @@
 
 ## Revision Log
 
+**v1.3 (2026-07-02)** — Excepción de ownership (decisión de Carles): **los endpoints de SIKU los construye el equipo frontend** (Carles), no Pedro. El resto del backend de la app (planning, monitoring, auth emisora, etc.) sigue siendo propiedad de Pedro. La doctrina "la persistencia de dominio vive en las capas Persistence del backend .NET" (`backend/CLAUDE.md` §4-§6) **NO aplica al dominio SIKU**: `apps/siku-service` puede exponer endpoints propios y tener almacenamiento propio (p. ej. Postgres/Redis en Railway) sin coordinar endpoint con backend. Afecta a §11.1 (usage-ledger — la decisión v1.2 de reportar a un endpoint del backend queda ABIERTA a reevaluación), §12.7 (audit trail) y OQ-SIKU-04 (historial de chat). Sigue en manos de Pedro: los endpoints de planning/monitoring que los tools proxean y el material criptográfico del JWT (JWKS/secreto) que necesita el bloqueante de prod de §4.1.
+
 **v1.2 (2026-07-02)** — §2.1 SUPERSEDED. Carles confirmó que habrá una **app externa** que también debe hablar con Siku (además de `apps/web`), y pidió revisar la ADR §2.1 optimizando explícitamente por escalabilidad, sin limitarse a las opciones ya sobre la mesa. Ver §2.1 para el análisis completo y la nueva decisión (extraer a `apps/siku-service`, servicio Node/Next.js propio en Railway — no un rewrite a .NET). Fase 2 (S1) ya construida en v1.1 se **mueve**, no se reescribe: `packages/siku` fue diseñado desde el principio sin dependencia de Next.js (§2.4) precisamente para esto.
 
 **v1.1 (2026-07-01)** — Auditoría de código real antes de arrancar Fase 1. Dos decisiones de producto (Carles) que reescriben partes de v1.0:
@@ -836,6 +838,8 @@ Auth is mandatory on every request (§4.1) precisely so every token consumed can
 **Decision:** `apps/siku-service` does NOT persist usage itself. After each turn, it reports `{userId, model, tier, inputTokens, outputTokens, timestamp}` (already computed for the `metadata` SSE event, §6) to a backend endpoint that owns the durable record in Postgres (new gap, same shape as TV-699 — transport-mock first, real endpoint later). This keeps `apps/siku-service` stateless and matches the existing doctrine that persistence ownership belongs to the .NET backend's module Persistence layers, not to ad-hoc stores per service (`backend/CLAUDE.md` §4-§6). The in-memory rate limiter (§11 above) stays as the *request-throttling* mechanism; this is a separate, durable *usage-accounting* mechanism — they answer different questions ("is this user calling too often right now" vs. "how many tokens has this user cost us this month").
 
 Until that backend endpoint exists: the report call is a no-op behind a feature check (never blocks the response to the user), and is logged so the gap is visible rather than silently dropped.
+
+**[v1.3] Decisión anterior ABIERTA a reevaluación.** Con la excepción de ownership (Revision Log v1.3: los endpoints de SIKU los hace el equipo frontend, no Pedro), el argumento central de esta sección — "la persistencia pertenece al backend .NET" — ya no aplica al dominio SIKU. El usage-ledger puede implementarse como endpoint + almacenamiento propio de `apps/siku-service` (Postgres pequeño en Railway) sin esperar al backend. Trade-off a decidir cuando se implemente: DB propia = autonomía y cero coordinación, pero añade una pieza de infra a operar y separa el dato de coste del resto del dominio de usuario. El reporter no-op sigue siendo el paso intermedio correcto en ambos caminos.
 
 ---
 
