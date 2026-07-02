@@ -86,13 +86,15 @@ Original text: *"Siku's AI logic lives in `apps/web/app/api/siku/`. There is no 
 
 **Trade-off accepted:** one more Railway service to operate (its own deploy pipeline, domain, env vars). Judged worth it because it directly resolves the SSE-serverless-slot ceiling the original ADR flagged, and avoids duplicating the agentic loop across two runtimes.
 
-**Migration status (2026-07-02):** code-complete locally, not yet deployed.
+**Migration status (2026-07-02):** deployed to beta, prod pending.
 - ✅ `apps/siku-service` scaffolded (`package.json`, `tsconfig.json`, `next.config.mjs`, `biome.json`, `Dockerfile`, root workspace scripts `dev:siku-service`/`build:siku-service`/`typecheck:siku-service`/`lint:siku-service`).
-- ✅ `_lib/{auth,rate-limit,anthropic-client}.ts` + `stream/route.ts` moved unchanged; `_lib/cors.ts` added (new — didn't exist when same-origin) with an explicit `SIKU_ALLOWED_ORIGINS` allow-list, no wildcard.
+- ✅ `_lib/{auth,rate-limit,anthropic-client}.ts` + `stream/route.ts` moved unchanged; `_lib/cors.ts` added (new — didn't exist when same-origin) with a `SIKU_ALLOWED_ORIGINS` allow-list supporting exact origins (dev) and `*.<domain>` suffix rules (prod — HTTPS-only, matches every subdomain + apex, so a new subdomain never needs a config change).
 - ✅ `GET /api/health` added for Railway's health check.
 - ✅ `apps/web`'s `useSikuStream` + MSW `stream.handlers.ts` repointed at `NEXT_PUBLIC_SIKU_SERVICE_URL` (falls back to `http://localhost:3300` in dev); old `apps/web/app/api/siku/*` route deleted.
-- ✅ Verified: `apps/siku-service` builds + typechecks + lints clean; `apps/web` typechecks/lints/tests clean (695 tests); live browser check (Playwright) confirms the full S1 flow — chat message → cross-origin `POST http://localhost:3300/api/siku/stream` (200, MSW-intercepted) → streamed reply → confirm-changes modal — still works end-to-end after the move.
-- ⏳ Not deployed: no Railway service created yet, blocked on `ANTHROPIC_API_KEY` (real value pending from Carles) and on deciding `SIKU_ALLOWED_ORIGINS` per environment (beta/prod).
+- ✅ Verified locally: `apps/siku-service` builds + typechecks + lints clean; `apps/web` typechecks/lints/tests clean (695 tests); live browser check (Playwright) confirms the full S1 flow end-to-end.
+- ✅ **Deployed to Railway beta** (2026-07-02): new service `beta-siku` (mirrors the `beta`/`beta-backoffice` pattern — repo `TrainingView/frontend`, branch `beta`, `Dockerfile` at `/apps/siku-service/Dockerfile`, region `europe-west4-drams3a`), public domain `https://beta-siku-production.up.railway.app`. `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` set as **empty placeholders** (intentional — no real key yet, service is up but any `/api/siku/stream` call will 503 with `MissingAnthropicKeyError` until a real key is provided). `SIKU_ALLOWED_ORIGINS=*.trainingview.es`. `NEXT_PUBLIC_SIKU_SERVICE_URL` wired into the `beta` service and redeployed. Verified live: `GET /api/health` → 200; `OPTIONS /api/siku/stream` with `Origin: https://beta.trainingview.es` → 204 with the origin correctly reflected; same request with an unauthorized origin → 403.
+- ⏳ Not deployed to prod — deliberately deferred until beta is exercised with a real `ANTHROPIC_API_KEY` (Carles's call, 2026-07-02: "solo beta-siku ahora").
+- ⏳ Still blocked: real `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` values.
 - ⏳ `SIKU_MCP_SECRET` service-to-service auth (for the external app / S5 MCP) — not implemented yet, still just the §13 design.
 
 ### 2.2 Decision: Multi-Model Router, Cheapest Wins
