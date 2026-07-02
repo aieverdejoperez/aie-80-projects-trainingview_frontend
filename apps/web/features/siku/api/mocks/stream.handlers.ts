@@ -71,7 +71,12 @@ interface StreamRequestBody {
 export const sikuHandlers = [
   http.post(`${SIKU_SERVICE_URL}/api/siku/stream`, async ({ request }) => {
     const body = (await request.json()) as StreamRequestBody;
-    const alreadyApplied = (body.messages ?? []).some((m) => m.role === 'tool');
+    // Solo cuentan los mensajes `tool` POSTERIORES al último mensaje `user`: un
+    // apply de un turno anterior no debe dejar el mock pegado en "aplicada" para
+    // siempre (imposibilitaría probar un segundo generate en el mismo chat).
+    const msgs = body.messages ?? [];
+    const lastUserIdx = msgs.map((m) => m.role).lastIndexOf('user');
+    const alreadyApplied = msgs.slice(lastUserIdx + 1).some((m) => m.role === 'tool');
     return createSseResponse((writer) => produceMockStream(writer, alreadyApplied));
   }),
 ];

@@ -1,7 +1,7 @@
 'use client';
 
 // CMP-R012.C001-CHAT-Panel — panel de conversación con SIKU AI.
-// Lista mensajes (user vs siku) + composer con attachments + send.
+// Lista mensajes (user vs siku) + composer con send.
 // Sugerencias rápidas (chips) cuando el chat está vacío.
 
 import { useSikuStream } from '@/features/siku/api/queries';
@@ -13,9 +13,14 @@ import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { ChatMessage } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
 import type { IRDiff, SikuContext } from '@tv/siku';
-import { ArrowUp, Loader2, Paperclip, Sparkles, X } from 'lucide-react';
+import { ArrowUp, Loader2, Sparkles } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+
+function nowHHmm(): string {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
 
 function MessageBubble({ msg }: { msg: ChatMessage }) {
   const isUser = msg.author === 'user';
@@ -88,13 +93,10 @@ export function SikuChatPanel() {
   const chat = useSessionEditorStore((s) => s.draft.chat);
   const sendUser = useSessionEditorStore((s) => s.sendUserMessage);
   const receiveSiku = useSessionEditorStore((s) => s.receiveSikuMessage);
-  const sportId = useSessionEditorStore((s) => s.draft.sportId);
-  const blocks = useSessionEditorStore((s) => s.draft.blocks);
   const setSelectedNode = useSessionEditorStore((s) => s.setSelectedNode);
   const applyGeneratedBlocks = useSessionEditorStore((s) => s.applyGeneratedBlocks);
 
   const [input, setInput] = useState('');
-  const [attachments, setAttachments] = useState<string[]>([]);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -113,6 +115,10 @@ export function SikuChatPanel() {
   const buildContext = useCallback((): SikuContext => {
     const token = getAccessToken();
     const userId = (token && getAccessTokenUserId(token)) || 'unknown';
+    // Estado FRESCO del store (no la snapshot del render): la continuación tras
+    // aplicar `session.apply_blocks` debe enviar los bloques POST-apply; cerrar
+    // sobre `draft.blocks` del render mandaría el estado pre-apply (stale).
+    const { sportId, blocks } = useSessionEditorStore.getState().draft;
     return {
       surface: 'session_generator',
       userId,
@@ -120,7 +126,7 @@ export function SikuChatPanel() {
       currentRoute: pathname ?? '',
       activeSessionBlocks: blocks,
     };
-  }, [sportId, pathname, blocks]);
+  }, [pathname]);
 
   const onFrontendTool = useCallback(
     (event: { id: string; name: string; input: unknown }) =>
@@ -164,25 +170,40 @@ export function SikuChatPanel() {
     if (sikuStream.error) receiveSiku(sikuStream.error);
   }, [sikuStream.error, receiveSiku]);
 
-  // Auto-scroll al final cuando llega mensaje nuevo.
+  // Auto-scroll al final cuando llega mensaje nuevo o avanza el texto en vivo.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
-  }, [chat.length]);
+  }, [chat.length, sikuStream.streamingText]);
+
+  // Burbuja assistant "en vivo" con los deltas acumulados del stream: sustituye
+  // al placeholder estático "Procesando…" del store mientras llega texto. Al
+  // terminar el stream desaparece y el mensaje final entra por el sync de arriba.
+  const liveStreamingMsg: ChatMessage | null =
+    sikuStream.isStreaming && sikuStream.streamingText
+      ? {
+          id: 'siku-live-stream',
+          author: 'siku',
+          text: sikuStream.streamingText,
+          time: nowHHmm(),
+        }
+      : null;
 
   function send(text: string) {
+    // Guard de doble envío: mientras hay un turno en curso no se admite otro.
+    if (sikuStream.isStreaming) return;
     const trimmed = text.trim();
     if (!trimmed) return;
     sendUser(trimmed);
     setInput('');
-    setAttachments([]);
     sikuStream.sendMessage(trimmed);
   }
 
   function onKey(e: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
+      if (sikuStream.isStreaming) return;
       send(input);
     }
   }
@@ -232,9 +253,12 @@ export function SikuChatPanel() {
         aria-live="polite"
       >
         <div className="flex flex-col gap-4">
-          {chat.map((m) => (
-            <MessageBubble key={m.id} msg={m} />
-          ))}
+          {chat
+            .filter((m) => !(liveStreamingMsg && m.status === 'thinking'))
+            .map((m) => (
+              <MessageBubble key={m.id} msg={m} />
+            ))}
+          {liveStreamingMsg && <MessageBubble msg={liveStreamingMsg} />}
           {chat.length === 0 && (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
               <Sparkles className="h-6 w-6 text-[color:var(--color-accent)]" aria-hidden />
@@ -248,7 +272,8 @@ export function SikuChatPanel() {
                     key={p}
                     type="button"
                     onClick={() => send(p)}
-                    className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-xs text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)]"
+                    disabled={sikuStream.isStreaming}
+                    className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-xs text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[color:var(--color-border)] disabled:hover:bg-[color:var(--color-surface)] disabled:hover:text-[color:var(--color-text)]"
                   >
                     {p}
                   </button>
@@ -267,36 +292,7 @@ export function SikuChatPanel() {
           send(input);
         }}
       >
-        {attachments.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5">
-            {attachments.map((a, idx) => (
-              <li
-                key={`${a}-${idx}`}
-                className="flex items-center gap-1 rounded-full bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-2xs text-[color:var(--color-text-strong)]"
-              >
-                <Paperclip className="h-3 w-3" aria-hidden />
-                {a}
-                <button
-                  type="button"
-                  aria-label={`Quitar adjunto ${a}`}
-                  onClick={() => setAttachments((s) => s.filter((_, i) => i !== idx))}
-                  className="rounded-full hover:bg-[color:var(--color-primary)]/10"
-                >
-                  <X className="h-3 w-3" aria-hidden />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
         <div className="group/composer flex items-end gap-2 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 transition-[border-color,box-shadow] focus-within:border-[color:var(--color-primary)] focus-within:ring-2 focus-within:ring-[color:var(--color-primary-soft)]">
-          <button
-            type="button"
-            onClick={() => setAttachments((s) => [...s, `archivo-${s.length + 1}.pdf`])}
-            aria-label="Adjuntar archivo"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)] active:scale-[0.94]"
-          >
-            <Paperclip className="h-4 w-4" aria-hidden />
-          </button>
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -309,7 +305,7 @@ export function SikuChatPanel() {
           />
           <button
             type="submit"
-            disabled={!input.trim()}
+            disabled={!input.trim() || sikuStream.isStreaming}
             aria-label="Enviar mensaje"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:bg-[color:var(--color-primary-deep)] hover:shadow-[0_6px_18px_color-mix(in_oklch,var(--color-primary)_35%,transparent)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
           >

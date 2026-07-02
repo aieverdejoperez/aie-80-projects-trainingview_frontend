@@ -11,17 +11,26 @@
 // just the frontend one we're waiting on. This hook tracks every `tool_call` +
 // `tool_result` SSE event of a turn so the follow-up POST includes a complete batch,
 // even if the model mixed server tools (already resolved) with a frontend tool
-// (resolved after the user confirms).
+// (resolved after the user confirms). That batch is appended to the history even when
+// the turn does NOT end in a frontend tool: without it, the next POST would carry
+// tool_use blocks sin tool_result y Anthropic respondería 400 (conversación rota).
 
+import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessToken } from '@/lib/auth/session';
 import { env } from '@/lib/env';
 import type { SSEEvent, SikuContentBlock, SikuContext, SikuMessage, SikuSurface } from '@tv/siku';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 // [v1.2, SIKU_SPEC.md §2.1] El motor vive en apps/siku-service (cross-origin) desde que
 // se extrajo de apps/web. Fallback a localhost:3300 solo en dev cuando la env var no
 // está seteada (mismo puerto que apps/siku-service/package.json `dev`).
 const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+
+// Tope de continuaciones (POSTs de seguimiento tras un tool frontend) por turno de
+// usuario. Los tools auto-resueltos (session.select_node, nav.navigate) no requieren
+// confirmación, así que sin tope un modelo que encadene tool_frontend sin parar
+// generaría un bucle infinito de roundtrips.
+const MAX_TOOL_ROUNDTRIPS = 5;
 
 export interface SikuFrontendToolCall {
   id: string;
@@ -71,7 +80,28 @@ export interface UseSikuStreamOptions {
   onFrontendTool: (event: SikuFrontendToolCall) => Promise<unknown>;
 }
 
-async function* parseSseStream(response: Response): AsyncGenerator<SSEEvent> {
+/**
+ * Une TODAS las líneas `data:` de un frame SSE (la spec permite payload multilínea:
+ * cada línea `data:` aporta un fragmento y se unen con \n). Devuelve null para
+ * keepalives (`: comment`) y frames malformados.
+ */
+function parseSseFrame(frame: string): SSEEvent | null {
+  const payload = frame
+    .split('\n')
+    .filter((line) => line.startsWith('data:'))
+    // La spec SSE descarta UN espacio inicial tras los dos puntos (si existe).
+    .map((line) => line.slice('data:'.length).replace(/^ /, ''))
+    .join('\n');
+  if (!payload) return null; // keepalive comment o frame malformado
+  try {
+    return JSON.parse(payload) as SSEEvent;
+  } catch {
+    return null; // ignore malformed frame
+  }
+}
+
+// Exportado solo para tests unitarios (no forma parte de la API pública del feature).
+export async function* parseSseStream(response: Response): AsyncGenerator<SSEEvent> {
   const reader = response.body?.getReader();
   if (!reader) return;
   const decoder = new TextDecoder();
@@ -80,19 +110,25 @@ async function* parseSseStream(response: Response): AsyncGenerator<SSEEvent> {
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-    buffer += decoder.decode(value, { stream: true });
+    // Normaliza \r\n → \n sobre TODO el buffer acumulado: el resto pendiente nunca
+    // contiene un separador de frame ya emitido, así que re-normalizarlo es
+    // idempotente y cubre un \r que quedó cortado al final del chunk anterior.
+    buffer = (buffer + decoder.decode(value, { stream: true })).replace(/\r\n/g, '\n');
     const frames = buffer.split('\n\n');
     buffer = frames.pop() ?? '';
 
     for (const frame of frames) {
-      const dataLine = frame.split('\n').find((line) => line.startsWith('data: '));
-      if (!dataLine) continue; // keepalive comment or malformed frame
-      try {
-        yield JSON.parse(dataLine.slice('data: '.length)) as SSEEvent;
-      } catch {
-        // ignore malformed frame
-      }
+      const event = parseSseFrame(frame);
+      if (event) yield event;
     }
+  }
+
+  // Frame residual: un stream que se cierra sin el \n\n final aún puede contener un
+  // frame completo (p. ej. `data: {...}` justo antes del cierre) — no lo tiramos.
+  buffer = (buffer + decoder.decode()).replace(/\r\n/g, '\n');
+  if (buffer) {
+    const event = parseSseFrame(buffer);
+    if (event) yield event;
   }
 }
 
@@ -103,23 +139,72 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
   const [error, setError] = useState<string | null>(null);
   const messagesRef = useRef<SikuMessage[]>([]);
   messagesRef.current = messages;
+  // Guard síncrono contra doble envío: isStreaming (estado React) puede quedarse
+  // stale dentro del mismo tick; el ref refleja el valor real al instante.
+  const isStreamingRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const runTurn = useCallback(
-    async (history: SikuMessage[]) => {
-      setIsStreaming(true);
-      setStreamingText('');
-      setError(null);
+  // Aborta el stream en curso al desmontar el componente que usa el hook (p. ej.
+  // el tool nav.navigate desmonta el panel a mitad de roundtrip): cancela el fetch
+  // pendiente y evita que se dispare el POST de continuación.
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
-      try {
+  /**
+   * POST crudo al servicio SIKU. No pasa por `apiClient` (ky) porque es un stream
+   * cross-origin, así que replica aquí su handshake de refresh: ante un 401 se
+   * intenta `refreshSession()` (single-flight compartido con apiClient) y se
+   * reintenta UNA sola vez; si el retry vuelve a 401, el error amigable de sesión
+   * inválida sigue su curso en el caller.
+   */
+  const postStream = useCallback(
+    async (history: SikuMessage[], signal: AbortSignal): Promise<Response> => {
+      const doFetch = () => {
         const token = getAccessToken();
-        const response = await fetch(`${SIKU_SERVICE_URL}/api/siku/stream`, {
+        return fetch(`${SIKU_SERVICE_URL}/api/siku/stream`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
           body: JSON.stringify({ surface, messages: history, context: buildContext() }),
+          signal,
         });
+      };
+
+      let response = await doFetch();
+      if (response.status === 401 && !signal.aborted) {
+        const refreshed = await refreshSession();
+        if (refreshed && !signal.aborted) {
+          response = await doFetch();
+        }
+      }
+      return response;
+    },
+    [surface, buildContext],
+  );
+
+  const runTurn = useCallback(
+    async (history: SikuMessage[], roundtrip = 0): Promise<void> => {
+      const signal = abortRef.current?.signal;
+      setIsStreaming(true);
+      isStreamingRef.current = true;
+      setStreamingText('');
+      setError(null);
+
+      try {
+        if (roundtrip > MAX_TOOL_ROUNDTRIPS) {
+          throw new SikuStreamError(
+            `Turno excedió el tope de ${MAX_TOOL_ROUNDTRIPS} continuaciones de tools`,
+            undefined,
+            'MAX_TOOL_ROUNDTRIPS',
+          );
+        }
+
+        const response = await postStream(history, signal ?? new AbortController().signal);
 
         if (!response.ok || !response.body) {
           throw new SikuStreamError(`Siku stream falló: HTTP ${response.status}`, response.status);
@@ -127,7 +212,7 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
 
         let assistantText = '';
         const toolCalls: SikuFrontendToolCall[] = [];
-        const serverResolvedResults = new Map<string, unknown>();
+        const serverResolvedResults = new Map<string, { output: unknown; isError: boolean }>();
         let pendingFrontendCall: SikuFrontendToolCall | null = null;
 
         for await (const event of parseSseStream(response)) {
@@ -143,7 +228,10 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
               toolCalls.push({ id: event.id, name: event.name, input: event.input });
               break;
             case 'tool_result':
-              serverResolvedResults.set(event.tool_call_id, event.output);
+              serverResolvedResults.set(event.tool_call_id, {
+                output: event.output,
+                isError: event.isError,
+              });
               break;
             case 'tool_frontend':
               pendingFrontendCall = { id: event.id, name: event.name, input: event.input };
@@ -181,39 +269,77 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
         let nextHistory = [...history, assistantMessage];
         setMessages(nextHistory);
 
-        if (!pendingFrontendCall) return;
+        // Todos los tool_results de un mismo assistant turn van en UN solo mensaje
+        // tool (batching del contrato Anthropic — ver nota de cabecera). `is_error`
+        // se propaga tal cual llegó en el evento SSE para que el modelo sepa que
+        // ese tool falló (message.schema.ts lo soporta).
+        const buildToolResultBlocks = (): SikuContentBlock[] =>
+          toolCalls.map((call) => {
+            const resolved = serverResolvedResults.get(call.id);
+            return {
+              type: 'tool_result',
+              tool_use_id: call.id,
+              content: JSON.stringify(resolved?.output ?? null),
+              ...(resolved?.isError ? { is_error: true } : {}),
+            };
+          });
+
+        if (!pendingFrontendCall) {
+          // Turno con server-tools pero SIN tool frontend: el mensaje assistant ya
+          // lleva bloques tool_use, así que el historial DEBE incluir también sus
+          // tool_results (resueltos por el server durante el stream). Sin esto, el
+          // siguiente POST violaría el contrato de Anthropic (tool_use sin
+          // tool_result → 400) y la conversación quedaría rota para siempre.
+          if (toolCalls.length > 0) {
+            const toolResultMessage: SikuMessage = {
+              role: 'tool',
+              content: buildToolResultBlocks(),
+            };
+            setMessages([...nextHistory, toolResultMessage]);
+          }
+          return;
+        }
 
         const frontendResult = await onFrontendTool(pendingFrontendCall);
-        serverResolvedResults.set(pendingFrontendCall.id, frontendResult);
+        // El tool frontend puede haber desmontado el panel (nav.navigate) — si el
+        // stream fue abortado, no disparamos el POST de continuación.
+        if (signal?.aborted) return;
+        serverResolvedResults.set(pendingFrontendCall.id, {
+          output: frontendResult,
+          isError: false,
+        });
 
-        const toolResultBlocks: SikuContentBlock[] = toolCalls.map((call) => ({
-          type: 'tool_result',
-          tool_use_id: call.id,
-          content: JSON.stringify(serverResolvedResults.get(call.id) ?? null),
-        }));
-
-        const toolResultMessage: SikuMessage = { role: 'tool', content: toolResultBlocks };
+        const toolResultMessage: SikuMessage = { role: 'tool', content: buildToolResultBlocks() };
         nextHistory = [...nextHistory, toolResultMessage];
         setMessages(nextHistory);
 
-        await runTurn(nextHistory);
+        await runTurn(nextHistory, roundtrip + 1);
       } catch (err) {
+        // Abort (desmontaje del panel / navegación): salida silenciosa — pintar
+        // "No se pudo conectar con SIKU" en un panel que se está desmontando sería
+        // un falso error para el usuario.
+        if ((err instanceof Error && err.name === 'AbortError') || signal?.aborted) return;
         setError(friendlySikuErrorMessage(err));
       } finally {
         setIsStreaming(false);
+        isStreamingRef.current = false;
       }
     },
-    [surface, buildContext, onFrontendTool],
+    [postStream, onFrontendTool],
   );
 
   const sendMessage = useCallback(
     (text: string) => {
+      // Guard de doble envío: un turno en curso (stream o roundtrip de tools) no
+      // admite otro POST en paralelo — rompería el historial intercalado.
+      if (isStreamingRef.current) return;
       const trimmed = text.trim();
       if (!trimmed) return;
+      abortRef.current = new AbortController();
       const userMessage: SikuMessage = { role: 'user', content: trimmed };
       const history = [...messagesRef.current, userMessage];
       setMessages(history);
-      void runTurn(history);
+      void runTurn(history, 0);
     },
     [runTurn],
   );
