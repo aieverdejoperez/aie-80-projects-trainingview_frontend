@@ -999,18 +999,18 @@ The monitoring platform polls `GET /api/siku/mcp/poll/{poll_token}` until `done:
 ### Phase 2 — S1 Session Generator (Weeks 3–5)
 **Goal:** Replace mock `SikuChatPanel` with real streaming session generation.
 
-- [ ] **[v1.1]** Remove obsolete `features/siku/api/contracts/{siku-generate,siku-refine,save-session}.contract.ts` + their MSW handlers + the stale `TV-705/TV-699` comment in `_shared.ts` (see Revision Log)
-- [ ] Implement `session.generate` + `session.refine` tool handlers (operating on `SessionBlock[]`, §7.1)
-- [ ] Implement `session.validate` (local, no LLM)
-- [ ] Implement `POST /api/siku/stream` for `session_generator` surface
-- [ ] Add `applyGeneratedBlocks` + `setSelectedNode` actions to `useSessionEditorStore` (§7.1 store gap)
-- [ ] Implement `useSikuStream` hook + `SikuChatPanel` real wiring (replacing the `setTimeout` mock in `components/sesiones/siku-chat-panel.tsx`)
-- [ ] Implement `session.apply_blocks` tool bridge + diff modal component
-- [ ] MSW handler for `/api/siku/stream` in mock mode (under `features/siku/api/mocks/`, §15)
+- [x] **[v1.1]** Remove obsolete `features/siku/api/contracts/{siku-generate,siku-refine,save-session}.contract.ts` + their MSW handlers + the stale `TV-705/TV-699` comment in `_shared.ts` (see Revision Log)
+- [x] Implement `session.generate` + `session.refine` tool handlers (operating on `SessionBlock[]`, §7.1)
+- [x] Implement `session.validate` (local, no LLM)
+- [x] Implement `POST /api/siku/stream` for `session_generator` surface — **[v1.2]** now lives in `apps/siku-service`, see §2.1
+- [x] Add `applyGeneratedBlocks` + `setSelectedNode` actions to `useSessionEditorStore` (§7.1 store gap)
+- [x] Implement `useSikuStream` hook + `SikuChatPanel` real wiring (replacing the `setTimeout` mock in `components/sesiones/siku-chat-panel.tsx`)
+- [x] Implement `session.apply_blocks` tool bridge + diff modal component
+- [x] MSW handler for `/api/siku/stream` in mock mode (under `features/siku/api/mocks/`, §15)
 - [ ] Unit tests: `session-validator.ts` validation rules (6 rules from SESSION_SCHEMATIC_MODEL.md §7)
 - [ ] E2E smoke test: user types "8×50 Z3" → session blocks appear in editor
 
-**JIRA:** TV-340, TV-341, TV-342, TV-343, TV-361 — **[v1.1] not re-verified in this pass, confirm these are still the right subtasks before Phase 2 starts**
+**JIRA:** **[v1.2] corrección de auditoría (2026-07-02):** los IDs TV-340/341/342/343/361 citados aquí en v1.1 **no existían** en la Jira real. Cobertura real creada bajo `TV-712 "/sessions - Biblioteca de sesiones y plantillas"` (Módulo `TV-706 WEB -> /seasons`, misma Necesidad que `TV-721 "FE: cablear el editor de sesiones a un id real"`): **TV-834** (motor `packages/siku` + servicio `apps/siku-service`) y **TV-835** (chat SIKU en el editor de sesiones). `TV-480 "Agente SIKU"` (huérfana, bajo `TV-513 Gestión empresarial`) queda sin usar — pendiente decidir con Carles si se descarta.
 
 ---
 
