@@ -1,8 +1,10 @@
 'use client';
 
 import { Icon } from '@/components/ui/icon';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { UserProfile } from '@/features/account/api/contracts';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
+import { usePlanningCreatorStore } from '@/features/planning/seasons';
 import { usePlanningListQuery } from '@/features/planning/seasons/api/queries';
 import { Link } from '@/lib/i18n/link';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
@@ -15,6 +17,7 @@ import {
   resolveActiveSection,
   topNavForRole,
 } from '@/lib/nav/top-nav-config';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { BrandLockup } from '@/shared/ui';
 import { usePathname, useRouter } from 'next/navigation';
@@ -148,9 +151,12 @@ export function TopNav({
           etiqueta por item, divisores entre grupos, activo = pill lima-soft + borde lima. */}
       {showSubNav && active?.sub && (
         <div
-          className="flex h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
+          className="relative flex h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
           data-component-id="CMP-R007-NAV-SubNav"
         >
+          {/* Selector de temporada (Figma 17213:17199) — solo en la sección
+              Temporada, alineado al margen izquierdo; la sub-nav sigue centrada. */}
+          {isSeasonSection && <SeasonSelector />}
           <ul className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {active.sub.map((item) => {
               const isActive = isRouteActive(pathname, item.route);
@@ -257,6 +263,74 @@ function ActionButton({
         />
       )}
     </button>
+  );
+}
+
+// Selector de temporada de la sub-nav (Figma 17213:17199): pill con icono de
+// personitas + nombre del planning activo + chevron. Lista los plannings del
+// store del creator; al elegir uno navega a la página de temporadas. El store
+// no expone (hoy) acción para activar otro planning — si se añade, cablearla aquí.
+function SeasonSelector() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const activeId = usePlanningCreatorStore((s) => s.active.id);
+  const activeName = usePlanningCreatorStore((s) => s.active.name);
+  const plannings = usePlanningCreatorStore((s) => s.availablePlannings);
+
+  return (
+    <div className="absolute left-4 hidden md:block lg:left-6">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label="Seleccionar temporada"
+            className="group/season flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2 transition hover:border-[color:var(--color-text-faint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+          >
+            <Icon name="users" size={15} className="text-[color:var(--color-text-muted)]" />
+            <span className="max-w-[220px] truncate text-base font-semibold text-[color:var(--color-text-strong)]">
+              {activeName}
+            </span>
+            <Icon
+              name="chevron"
+              size={13}
+              className={cn(
+                'rotate-90 text-[color:var(--color-text-muted)] transition-transform',
+                open && '-rotate-90',
+              )}
+            />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" sideOffset={6} className="w-64 p-1.5">
+          <ul role="listbox" aria-label="Temporadas disponibles" className="flex flex-col gap-0.5">
+            {plannings.map((p) => {
+              const isActive = p.id === activeId;
+              return (
+                <li key={p.id} role="option" aria-selected={isActive}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      router.push(ROUTES.app.season.seasons());
+                    }}
+                    className={cn(
+                      'flex w-full items-center gap-2 rounded-[var(--radius-md)] px-2.5 py-2 text-left text-sm font-medium transition',
+                      isActive
+                        ? 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
+                        : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                    {isActive && (
+                      <Icon name="check" size={14} className="text-[color:var(--color-primary)]" />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }
 

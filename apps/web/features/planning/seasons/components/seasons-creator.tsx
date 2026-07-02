@@ -18,9 +18,10 @@ import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
 import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
 import { SeasonRoadmap } from './season-roadmap';
+import { VolumeTimeSheet } from './volume-time-sheet';
 
-type PanelId = 'roadmap' | 'chart' | 'editor';
-const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'editor', 'chart'];
+type PanelId = 'roadmap' | 'chart' | 'editor' | 'sheet';
+const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'editor', 'chart', 'sheet'];
 
 const SPORTS: Array<{ value: Sport; label: string }> = [
   { value: 'triathlon', label: 'Triatlón' },
@@ -161,6 +162,12 @@ function ReorderablePanelsStack() {
         return (
           <ReorderablePanel key={id} id={id} api={api} label="Editor de periodización">
             <PlanningEditor />
+          </ReorderablePanel>
+        );
+      case 'sheet':
+        return (
+          <ReorderablePanel key={id} id={id} api={api} label="Volumen / Tiempo (hoja)">
+            <VolumeTimeSheet />
           </ReorderablePanel>
         );
     }

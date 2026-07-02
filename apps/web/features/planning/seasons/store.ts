@@ -66,6 +66,13 @@ export interface PlanningCreatorState {
   ) => void;
 
   addSession: (macroId: string, mesoId: string, microId: string, dayId: string) => void;
+  /**
+   * Fija el tiempo total (minutos) de una zona de la hoja Volumen/Tiempo para un
+   * micro. Zonas: 1 = sesiones 'low' · 2 = 'moderate' · 3 = 'high'+'maximal'.
+   * Escala proporcionalmente las sesiones existentes de la zona (o crea una nueva
+   * en el primer día del micro si no hay ninguna).
+   */
+  setMicroZoneTime: (microId: string, zone: SheetZone, minutes: number) => void;
   updateSession: (
     macroId: string,
     mesoId: string,
@@ -83,6 +90,132 @@ export interface PlanningCreatorState {
   ) => void;
 
   reset: () => void;
+}
+
+// ─── Edición por zonas (hoja Volumen/Tiempo — Figma 17643:17757) ─────────────
+
+export type SheetZone = 1 | 2 | 3;
+
+const ZONE_INTENSITIES: Record<SheetZone, ReadonlyArray<Session['intensity']>> = {
+  1: ['low'],
+  2: ['moderate'],
+  3: ['high', 'maximal'],
+};
+
+// Intensidad representativa al crear una sesión nueva desde la hoja.
+const ZONE_NEW_SESSION_INTENSITY: Record<SheetZone, Session['intensity']> = {
+  1: 'low',
+  2: 'moderate',
+  3: 'high',
+};
+
+// Cap del contrato: SessionSchema.duration_min ≤ 600.
+const MAX_SESSION_MIN = 600;
+
+// Trocea un total de minutos en sesiones válidas según el cap del contrato.
+function chunkMinutes(total: number): number[] {
+  const chunks: number[] = [];
+  let rem = total;
+  while (rem > 0) {
+    const c = Math.min(MAX_SESSION_MIN, rem);
+    chunks.push(c);
+    rem -= c;
+  }
+  return chunks;
+}
+
+function buildZoneSessions(count: number, dur: number[], zone: SheetZone): Session[] {
+  return dur.map((d, i) => ({
+    id: newId('sess'),
+    name: `Sesión ${count + i + 1}`,
+    type: 'endurance',
+    duration_min: d,
+    intensity: ZONE_NEW_SESSION_INTENSITY[zone],
+    description: '',
+  }));
+}
+
+/**
+ * Aplica un total de minutos a la zona de un micro de forma inmutable:
+ * - Con sesiones de la zona → escala proporcional (uniforme si la suma actual es 0),
+ *   redondeo a int con corrección del drift en la última sesión y cap 600/sesión
+ *   (el exceso se reparte en las demás; si todas tocan el cap, sesiones extra).
+ * - Sin sesiones y minutes > 0 → crea sesiones en el primer día del micro.
+ * - minutes === 0 → pone a 0 las duraciones (no borra sesiones del usuario).
+ */
+function applyZoneTimeToMicro(micro: Microcycle, zone: SheetZone, rawMinutes: number): Microcycle {
+  const minutes = Math.max(0, Math.round(rawMinutes));
+  const intensities = ZONE_INTENSITIES[zone];
+
+  const zoneSessions: Session[] = [];
+  let lastZoneDayId: string | null = null;
+  for (const day of micro.days) {
+    for (const session of day.sessions) {
+      if (intensities.includes(session.intensity)) {
+        zoneSessions.push(session);
+        lastZoneDayId = day.id;
+      }
+    }
+  }
+
+  // Sin sesiones de la zona: crear en el primer día (si lo hay; la UI deshabilita si no).
+  if (zoneSessions.length === 0) {
+    if (minutes === 0 || micro.days.length === 0) return micro;
+    const firstDay = micro.days[0]!;
+    const created = buildZoneSessions(firstDay.sessions.length, chunkMinutes(minutes), zone);
+    return {
+      ...micro,
+      days: micro.days.map((day) =>
+        day.id === firstDay.id ? { ...day, sessions: [...day.sessions, ...created] } : day,
+      ),
+    };
+  }
+
+  // Reparto proporcional con drift de redondeo corregido en la última sesión.
+  const n = zoneSessions.length;
+  const currentSum = zoneSessions.reduce((acc, s) => acc + s.duration_min, 0);
+  const next = zoneSessions.map((s) =>
+    Math.round(currentSum > 0 ? (s.duration_min / currentSum) * minutes : minutes / n),
+  );
+  const drift = minutes - next.reduce((acc, v) => acc + v, 0);
+  next[n - 1] = Math.max(0, next[n - 1]! + drift);
+
+  // Cap 600: recorta y redistribuye el exceso entre sesiones con margen.
+  let excess = 0;
+  for (let i = 0; i < n; i++) {
+    if (next[i]! > MAX_SESSION_MIN) {
+      excess += next[i]! - MAX_SESSION_MIN;
+      next[i] = MAX_SESSION_MIN;
+    }
+  }
+  for (let i = 0; i < n && excess > 0; i++) {
+    const add = Math.min(MAX_SESSION_MIN - next[i]!, excess);
+    next[i] = next[i]! + add;
+    excess -= add;
+  }
+
+  const byId = new Map(zoneSessions.map((s, i) => [s.id, next[i]!]));
+  // Exceso restante (todas al cap) → sesiones extra en el día de la última sesión de zona.
+  const extraDayId = excess > 0 ? lastZoneDayId : null;
+
+  return {
+    ...micro,
+    days: micro.days.map((day) => {
+      const sessions = day.sessions.map((s) =>
+        byId.has(s.id) ? { ...s, duration_min: byId.get(s.id)! } : s,
+      );
+      if (day.id === extraDayId) {
+        return {
+          ...day,
+          sessions: [
+            ...sessions,
+            ...buildZoneSessions(sessions.length, chunkMinutes(excess), zone),
+          ],
+        };
+      }
+      return { ...day, sessions };
+    }),
+  };
 }
 
 function buildDays(startISO: string, endISO: string): Day[] {
@@ -568,6 +701,22 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
                 }),
               };
             }),
+          },
+        })),
+
+      setMicroZoneTime: (microId, zone, minutes) =>
+        set((s) => ({
+          active: {
+            ...s.active,
+            macrocycles: s.active.macrocycles.map((macro) => ({
+              ...macro,
+              mesocycles: macro.mesocycles.map((meso) => ({
+                ...meso,
+                microcycles: meso.microcycles.map((micro) =>
+                  micro.id === microId ? applyZoneTimeToMicro(micro, zone, minutes) : micro,
+                ),
+              })),
+            })),
           },
         })),
 

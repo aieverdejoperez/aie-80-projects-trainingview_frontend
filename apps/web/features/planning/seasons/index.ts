@@ -17,3 +17,6 @@ export { SeasonsContainer } from './components/seasons-container';
 export { SeasonDetailContainer } from './components/season-detail-container';
 export { NewSeasonModal } from './components/new-season-modal';
 export type { NewSeasonModalProps } from './components/new-season-modal';
+// Store del creator — consumido también fuera del feature (selector de temporada
+// de la sub-nav en components/nav/top-nav.tsx).
+export { usePlanningCreatorStore } from './store';

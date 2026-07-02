@@ -46,3 +46,13 @@ export const LOAD_METRIC_COLORS = {
   atl: '#d97706',
   tsb: '#3b82f6',
 } as const;
+
+// Chips de zona de la hoja "VOLUMEN / TIEMPO" del creator — Figma 17643:17757.
+// Mapeo determinista: Z1 = sesiones 'low' · Z2 = 'moderate' · Z3 = 'high'+'maximal'.
+// No coinciden con los tokens --color-zone-1..5 (rampa de intensidad del board):
+// la hoja usa la tríada azul/verde/ámbar propia del frame.
+export const SHEET_ZONE_COLORS = {
+  z1: '#93c5fd',
+  z2: '#34d399',
+  z3: '#fbbf24',
+} as const;

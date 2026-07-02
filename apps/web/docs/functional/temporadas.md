@@ -21,10 +21,12 @@
 - **Selector de modo** (`Select`): `Competiciones y eventos` / `Solo entrenamientos` (`PlanningMode`).
 - **Selector de deporte** (`Select`): 8 deportes canónicos TV (Triatlón, Running, Ciclismo, Natación, Fuerza, Trail, Yoga, Escalada).
 - **Rango de fechas** (popover con `Calendar`): selección en dos pasos (primero inicio, luego fin; el fin no puede ser anterior al inicio). Botones Limpiar / Cerrar. Al completar, recalcula el árbol vía `onRangeChange(startISO, endISO)`.
-- **Árbol de periodización (paneles reordenables)** (`ReorderablePanelsStack`): tres paneles que el usuario reordena arrastrando desde el grip; el orden se persiste en `localStorage` (`tv-planning-panel-order`):
+- **Árbol de periodización (paneles reordenables)** (`ReorderablePanelsStack`): cuatro paneles que el usuario reordena arrastrando desde el grip; el orden se persiste en `localStorage` (`tv-planning-panel-order`):
   - **Línea temporal de la temporada** (`SeasonRoadmap`): roadmap Gantt de la jerarquía **Macrociclo → Mesociclo → Microciclo → Día → Sesión**.
   - **Gráfica Volumen / Tiempo** (`PlanningChartFrame`).
   - **Editor de periodización** (`PlanningEditor`): edición por columnas del árbol.
+  - **Volumen / Tiempo (hoja)** (`VolumeTimeSheet`, Figma 17643:17757): hoja de cálculo por microciclo — pills de meso/micro, tipo de micro, tiempo h:mm por zona (Z1 = sesiones `low`, Z2 = `moderate`, Z3 = `high`+`maximal`), columnas Σ Zona y %, y fila Total con gran total destacado. Las celdas de zona son **editables** (input inline H:MM o minutos; Enter/blur commit, Escape cancela): el commit llama a `setMicroZoneTime` del store, que escala proporcionalmente las sesiones de esa zona (o crea una en el primer día del micro si no hay), respetando el cap de 600 min/sesión del contrato — la gráfica, el editor y la línea temporal lo reflejan al instante. Σ Zona, % y Total son derivadas (read-only).
+- **Selector de temporada en la sub-nav** (`SeasonSelector` en `components/nav/top-nav.tsx`, Figma 17213:17199): pill a la izquierda de la sub-navegación de la sección Temporada (visible en todas sus sub-páginas) con el nombre del planning activo; el popover lista los plannings del store del creator y al elegir uno navega a la página de temporadas.
 - **Acciones de pie**: Configurar / Compartir / Exportar (placeholders), más el aviso "Los cambios se guardan automáticamente en este dispositivo." (refleja la persistencia en localStorage).
 - **Indicador de sincronización** (`SeasonsApiSyncHint`): estado del contrato `GET planning/:id` (`Sincronizando…` / `Contrato planning no disponible` / `Contrato planning OK` / `Sin planning activo`).
 

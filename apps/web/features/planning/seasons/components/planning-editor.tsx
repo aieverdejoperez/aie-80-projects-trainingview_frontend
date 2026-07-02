@@ -25,7 +25,8 @@ const MESO_TYPE_LABELS: Record<MesoType, string> = {
   recovery: 'Recuperación',
 };
 
-const MICRO_FOCUS_LABELS: Record<MicroFocus, string> = {
+// Exportado: la hoja "Volumen / Tiempo" (volume-time-sheet.tsx) reusa los mismos labels.
+export const MICRO_FOCUS_LABELS: Record<MicroFocus, string> = {
   volume: 'Volumen',
   intensity: 'Intensidad',
   capacity: 'Capacidad',

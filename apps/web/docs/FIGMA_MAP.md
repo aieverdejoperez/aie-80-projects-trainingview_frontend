@@ -54,6 +54,8 @@
 | `16368:10554` | Modal editar macrociclo (con selector de color) | ↑ mismo archivo |
 | `16101:8277` | Modal editar mesociclo | `features/planning/seasons/components/edit-mesocycle-modal.tsx` |
 | `16872:12020` | Modal editar microciclo | `features/planning/seasons/components/edit-microcycle-modal.tsx` |
+| `17643:17757` | Hoja Volumen/Tiempo del creator (4º panel "R7 Hoja de cálculo") | `features/planning/seasons/components/volume-time-sheet.tsx` |
+| `17213:17199` | Selector de temporada en la sub-nav | `components/nav/top-nav.tsx` |
 
 ### Planning — Calendario
 | nodeId | Qué es | Archivo implementación |
