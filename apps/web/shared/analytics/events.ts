@@ -737,6 +737,24 @@ export const Events = {
     description: 'User followed/unfollowed a public profile.',
     props: { action: ['follow', 'unfollow'] },
   },
+
+  // ── SIKU session editor tool-bridge modal (S1, SIKU_SPEC.md §9.4) ──────
+  'siku.diff_modal.confirm': {
+    category: 'analytics',
+    description: 'User confirmed applying SIKU-generated/refined session blocks.',
+  },
+  'siku.diff_modal.cancel': {
+    category: 'analytics',
+    description: 'User cancelled a SIKU session-blocks proposal.',
+  },
+  'siku.info_modal.confirm': {
+    category: 'analytics',
+    description: 'User confirmed a generic SIKU info/confirm modal (nav.open_modal tool).',
+  },
+  'siku.info_modal.cancel': {
+    category: 'analytics',
+    description: 'User dismissed a generic SIKU info/confirm modal (nav.open_modal tool).',
+  },
 } as const satisfies Record<string, EventSpec>;
 
 export type EventId = keyof typeof Events;
