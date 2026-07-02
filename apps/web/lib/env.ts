@@ -26,6 +26,9 @@ const envSchema = z
     NEXT_PUBLIC_MOCK_AUTH_DEFAULT: booleanString.default('false'),
     NEXT_PUBLIC_API_BASE_URL: z.string().url().or(z.literal('')).default(''),
     NEXT_PUBLIC_BACKOFFICE_API_BASE_URL: z.string().url().or(z.literal('')).default(''),
+    // apps/siku-service — motor de IA, extraído de apps/web (SIKU_SPEC.md §2.1 v1.2).
+    // Vacío en dev = fallback a http://localhost:3300 (ver use-siku-stream.ts).
+    NEXT_PUBLIC_SIKU_SERVICE_URL: z.string().url().or(z.literal('')).default(''),
     NEXT_PUBLIC_DEFAULT_LOCALE: z.string().default('es'),
     // Transporte API conmutable: direct = browser→API pública;
     // proxy = browser→/bff→red privada (API_INTERNAL_ORIGIN). Ver base-url.ts.
@@ -78,6 +81,13 @@ const envSchema = z
         path: ['NEXT_PUBLIC_BACKOFFICE_API_BASE_URL'],
       });
     }
+    if (data.NEXT_PUBLIC_SIKU_SERVICE_URL.includes('localhost')) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `NEXT_PUBLIC_SIKU_SERVICE_URL apunta a localhost en prod: ${data.NEXT_PUBLIC_SIKU_SERVICE_URL}`,
+        path: ['NEXT_PUBLIC_SIKU_SERVICE_URL'],
+      });
+    }
     // En modo direct prod la URL pública es obligatoria (sin ella el browser
     // no tiene a dónde llamar). En modo proxy no aplica: usa /bff + red privada.
     if (data.NEXT_PUBLIC_API_TRANSPORT === 'direct' && !data.NEXT_PUBLIC_API_BASE_URL) {
@@ -98,6 +108,7 @@ function parseEnv(): z.infer<typeof envSchema> {
     NEXT_PUBLIC_MOCK_AUTH_DEFAULT: process.env.NEXT_PUBLIC_MOCK_AUTH_DEFAULT,
     NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
     NEXT_PUBLIC_BACKOFFICE_API_BASE_URL: process.env.NEXT_PUBLIC_BACKOFFICE_API_BASE_URL,
+    NEXT_PUBLIC_SIKU_SERVICE_URL: process.env.NEXT_PUBLIC_SIKU_SERVICE_URL,
     NEXT_PUBLIC_DEFAULT_LOCALE: process.env.NEXT_PUBLIC_DEFAULT_LOCALE,
     NEXT_PUBLIC_API_TRANSPORT: process.env.NEXT_PUBLIC_API_TRANSPORT,
     API_INTERNAL_ORIGIN: process.env.API_INTERNAL_ORIGIN,

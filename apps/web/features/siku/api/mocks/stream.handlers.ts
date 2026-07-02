@@ -1,7 +1,8 @@
-// MSW handler for POST /api/siku/stream (SIKU_SPEC.md §15). Same-origin Next.js route
-// (NOT part of Pedro's AppApi contract surface) — intercepted by literal relative path,
-// not `getApiBaseUrl()` (that helper is for the external AppApi transport toggle, which
-// doesn't apply here).
+// MSW handler for POST /api/siku/stream (SIKU_SPEC.md §15). [v1.2] apps/siku-service
+// is now a separate origin from apps/web — must match the SAME absolute URL
+// use-siku-stream.ts actually fetches, or MSW won't intercept and the request falls
+// through to the real network (memory: MSW handlers must mirror the exact URL the
+// caller uses, never assume same-origin).
 //
 // Deterministic sequence for UI/E2E testing: text_delta chunks → text_done → metadata →
 // tool_call + tool_frontend for `session.apply_blocks` with a fixture SessionBlock[].
@@ -10,9 +11,13 @@
 // behavior, not observable from the client either way; what the client (and this mock)
 // cares about is the `tool_frontend` moment where the user has to confirm.
 
+import { env } from '@/lib/env';
 import { type SSEWriter, createSseResponse } from '@tv/siku';
 import { http } from 'msw';
 import streamGenerateFixture from './fixtures/stream-generate.json';
+
+// Mismo fallback que use-siku-stream.ts — misma fuente (env.NEXT_PUBLIC_SIKU_SERVICE_URL).
+const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
 
 const GENERATE_REPLY =
   'He generado una sesión de natación con calentamiento suave y una serie principal en Z3. ¿Quieres que la aplique?';
@@ -64,7 +69,7 @@ interface StreamRequestBody {
 }
 
 export const sikuHandlers = [
-  http.post('/api/siku/stream', async ({ request }) => {
+  http.post(`${SIKU_SERVICE_URL}/api/siku/stream`, async ({ request }) => {
     const body = (await request.json()) as StreamRequestBody;
     const alreadyApplied = (body.messages ?? []).some((m) => m.role === 'tool');
     return createSseResponse((writer) => produceMockStream(writer, alreadyApplied));

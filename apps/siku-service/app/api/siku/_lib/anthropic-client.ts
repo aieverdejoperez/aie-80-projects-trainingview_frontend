@@ -1,8 +1,7 @@
 // Lazy Anthropic client. `ANTHROPIC_API_KEY` is a pure server secret — never
-// `NEXT_PUBLIC_*`, never in `lib/env.ts` (that file validates client-bundleable config;
-// this is a server-only credential per CLAUDE.md §12.4). We do NOT crash the whole app
-// at boot if it's missing (other routes don't need it) — the error surfaces only when
-// a Siku endpoint is actually invoked, as a clean SSE `error` event.
+// `NEXT_PUBLIC_*`. We do NOT crash the whole service at boot if it's missing — the
+// error surfaces only when a Siku endpoint is actually invoked, as a clean SSE `error`
+// event.
 
 import Anthropic from '@anthropic-ai/sdk';
 

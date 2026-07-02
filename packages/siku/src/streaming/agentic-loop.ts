@@ -19,7 +19,7 @@ import {
   handleSessionRefine,
   handleSessionValidate,
 } from '../tools/session';
-import type { Tier } from '../types';
+import type { SikuToolDefinition, Tier } from '../types';
 import type { SSEWriter } from './sse';
 
 const MAX_TOOL_ROUNDTRIPS = 8;
@@ -51,7 +51,26 @@ function toAnthropicTools(context: SikuContext): Anthropic.Tool[] {
   }));
 }
 
-function runServerTool(name: string, input: unknown, context: SikuContext): unknown {
+// [v1.2, SIKU_SPEC.md §12.5.1 LLM06 Excessive Agency] Defense-in-depth: the Anthropic
+// API already constrains which tool names the model can emit (only those in the
+// `tools` array built from getToolsForSurface — see toAnthropicTools below), so this
+// second check is redundant in normal operation. It exists so a future bug (registry.ts
+// and this switch drifting out of sync, a new surface added without updating one of
+// them) fails closed with a clear error instead of silently executing a tool the
+// surface was never meant to expose.
+function runServerTool(
+  name: string,
+  input: unknown,
+  context: SikuContext,
+  toolDefsByName: Map<string, SikuToolDefinition>,
+): unknown {
+  const def = toolDefsByName.get(name);
+  if (!def || def.executesOn !== 'server') {
+    throw new Error(
+      `Tool "${name}" is not a registered server tool for surface "${context.surface}"`,
+    );
+  }
+
   switch (name) {
     case 'session.generate':
       return handleSessionGenerate(input as Parameters<typeof handleSessionGenerate>[0]);
@@ -129,7 +148,7 @@ export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
       }
 
       try {
-        const output = runServerTool(block.name, block.input, context);
+        const output = runServerTool(block.name, block.input, context, toolDefsByName);
         writer.send({ type: 'tool_result', tool_call_id: block.id, output, isError: false });
         serverResults.push({
           type: 'tool_result',

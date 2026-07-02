@@ -86,6 +86,15 @@ Original text: *"Siku's AI logic lives in `apps/web/app/api/siku/`. There is no 
 
 **Trade-off accepted:** one more Railway service to operate (its own deploy pipeline, domain, env vars). Judged worth it because it directly resolves the SSE-serverless-slot ceiling the original ADR flagged, and avoids duplicating the agentic loop across two runtimes.
 
+**Migration status (2026-07-02):** code-complete locally, not yet deployed.
+- ✅ `apps/siku-service` scaffolded (`package.json`, `tsconfig.json`, `next.config.mjs`, `biome.json`, `Dockerfile`, root workspace scripts `dev:siku-service`/`build:siku-service`/`typecheck:siku-service`/`lint:siku-service`).
+- ✅ `_lib/{auth,rate-limit,anthropic-client}.ts` + `stream/route.ts` moved unchanged; `_lib/cors.ts` added (new — didn't exist when same-origin) with an explicit `SIKU_ALLOWED_ORIGINS` allow-list, no wildcard.
+- ✅ `GET /api/health` added for Railway's health check.
+- ✅ `apps/web`'s `useSikuStream` + MSW `stream.handlers.ts` repointed at `NEXT_PUBLIC_SIKU_SERVICE_URL` (falls back to `http://localhost:3300` in dev); old `apps/web/app/api/siku/*` route deleted.
+- ✅ Verified: `apps/siku-service` builds + typechecks + lints clean; `apps/web` typechecks/lints/tests clean (695 tests); live browser check (Playwright) confirms the full S1 flow — chat message → cross-origin `POST http://localhost:3300/api/siku/stream` (200, MSW-intercepted) → streamed reply → confirm-changes modal — still works end-to-end after the move.
+- ⏳ Not deployed: no Railway service created yet, blocked on `ANTHROPIC_API_KEY` (real value pending from Carles) and on deciding `SIKU_ALLOWED_ORIGINS` per environment (beta/prod).
+- ⏳ `SIKU_MCP_SECRET` service-to-service auth (for the external app / S5 MCP) — not implemented yet, still just the §13 design.
+
 ### 2.2 Decision: Multi-Model Router, Cheapest Wins
 
 Siku never hardcodes a model. The router selects the cheapest capable model based on the task complexity tier.
@@ -854,6 +863,60 @@ LLM inputs include user-provided text (session notes, chat messages). Apply:
 ### 12.4 Server-Side Secrets
 
 Anthropic / Google / OpenAI API keys MUST live in Railway env vars (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_AI_API_KEY`). Never `NEXT_PUBLIC_*`. Never hardcoded.
+
+**[v1.2] Gap:** the audit-trail logging described in §12.3 ("Log all tool calls with userId + tool name") is **not implemented yet** — `agentic-loop.ts` emits `tool_call`/`tool_result` as SSE events to the client only, nothing is persisted server-side today. Needed before any surface leaves mock mode (§12.7 MANAGE).
+
+---
+
+## 12.5 [v1.2] Risk framework — this section exists because Carles asked (2026-07-02) to have the safety/security/authority model spec'd out *before* full implementation, even though enforcement code for most of it lands later. Researched against OWASP Top 10 for LLM Applications 2025, Anthropic's "Trustworthy agents in practice", and NIST AI RMF Generative AI Profile (AI 600-1) — see Sources at the end of this section.
+
+### 12.5.1 OWASP LLM Top 10 (2025) mapped to SIKU
+
+| # | Risk | Relevant surfaces | Mitigated today | Pending |
+|---|------|-------------------|------------------|---------|
+| LLM01 | Prompt Injection | All (user text → prompt) | User input in separate `user`-role messages, never concatenated into system prompt (§12.3); control-char stripping | Adversarial/red-team testing before any surface leaves mock mode; anomaly monitoring on tool-call patterns |
+| LLM02 | Sensitive Information Disclosure | S1/S2/S3/S4 (health-adjacent data to 3rd-party LLM) | No PII in prompt (§12.1); `userId` opaque only | DPIA (§12.2, still open — OQ-SIKU-01); confirm S4 (multi-athlete coach view) never bleeds one athlete's data into another's context window |
+| LLM03 | Supply Chain | Anthropic SDK + future multi-provider router (§2.2) | SDK pinned via `package.json` semver range | DPA with each LLM vendor before prod (blocks OQ-SIKU-01); review vendor model cards for training-data policy before adding a new provider |
+| LLM04 | Data and Model Poisoning | Pattern Cache (§2.3, not yet built) | N/A — no fine-tuning | When the cache is built: promotion criteria must not blindly trust repeated/adversarial inputs as "100% positive signal" — define what a manipulable signal looks like before Phase 7 |
+| LLM05 | Improper Output Handling | S1 (`SessionBlock` JSON → editor state) | Zod `.strict()` validation on every tool output before it touches UI state (`session.schema.ts`, `session-validator.ts`) | Explicit audit that no LLM-generated free-text field (block labels, notes) is ever rendered via `dangerouslySetInnerHTML` — React's default escaping covers this today, but it's an assumption to verify, not a control |
+| LLM06 | **Excessive Agency** — the core risk for an agentic system like SIKU | All, especially S1/S3 mutations | Diff-before-apply confirmation on every mutation (§9.4); tools scoped per surface (`registry.ts`); `MAX_TOOL_ROUNDTRIPS = 8` circuit breaker | Server-side allow-list enforcement — never trust that the LLM only calls tools valid for its surface, verify the tool name against `getToolsForSurface(context.surface)` before executing (not yet implemented — `runServerTool` in `agentic-loop.ts` currently trusts the tool name blindly) |
+| LLM07 | System Prompt Leakage | KB content (`siku-identity.md`, `notation-v5.md`, etc.) | KB is domain knowledge only, no secrets/keys/internal IDs embedded | Decide whether tool JSON Schemas (internal field names, IDs) should be treated as sensitive if echoed back — probably not, but not yet decided |
+| LLM08 | Vector and Embedding Weaknesses | N/A today | — | Only relevant if the KB grows into RAG/embeddings-based retrieval later (not planned in Phase 1-7) |
+| LLM09 | Misinformation | All (physiological/training advice can be wrong) | KB grounds domain rules; `session-validator.ts` catches structural errors; UI disclaimer ("SIKU puede equivocarse...") | No fact-checking of free-text physiological claims in chat; extend the "not medical advice" boundary (already in `siku-identity.md`) to be surface-visible, not just system-prompt-internal |
+| LLM10 | Unbounded Consumption | All | Rate limiting (§11) + per-user token budget (§11.1) + tool-call circuit breaker | Already substantially covered — revisit limits once real usage data exists |
+
+### 12.5.2 Anthropic "trustworthy agent" principles applied to SIKU
+
+- **Human control** — every mutation (S1 `apply_blocks`, S3 planning) requires explicit user confirmation; navigation is the only action that executes without one (§9.4). Consistent with Anthropic's "checkpoints before irreversible actions."
+- **Alignment with intent** — SIKU should pause and ask rather than assume when a request is ambiguous. Partially encoded in `siku-identity.md` ("si falta un dato, dilo"); not yet tested against actual ambiguous inputs.
+- **Tool scoping** — `registry.ts` already scopes which tools exist per surface. Gap: this scoping is *advisory* (what the LLM is offered) but not yet *enforced* (what the server will execute) — see LLM06 above, same underlying gap.
+- **Data boundaries** — `SikuContext` is built per-request from the current user's own state only; no mechanism today lets one user's context reference another's data. Needs explicit verification once S4 (multi-athlete coach Q&A) is built, since that surface's whole point is querying data that isn't the coach's own.
+- **Permission gradation** — today it's binary (frontend tool = always needs confirm, server tool = never does). Anthropic's model suggests a 3-tier grade (always-allow / needs-approval / block) — worth considering per-tool once usage patterns exist, not before.
+
+### 12.5.3 NIST AI RMF (Generative AI Profile, AI 600-1) — governance actions still open
+
+| Function | What it asks | Status for SIKU |
+|---|---|---|
+| **GOVERN** | Clear ownership of AI risk decisions (who approves a new tool/surface) | Not assigned yet — needs an explicit owner (likely Carles) before Phase 3+ |
+| **MAP** | Catalog impact per use case | Done at a high level (§1, five-surface table); not yet done per-tool |
+| **MEASURE** | Pre-deployment testing for hallucination, bias, data leaks | Not started — no red-team/eval suite exists yet. Needed before any surface leaves mock mode |
+| **MANAGE** | Incident response plan, audit logging, access revocation | Not started — §12.4 gap (no tool-call audit log) is part of this; who reviews logs and how a user's SIKU access gets revoked is undefined |
+
+### 12.5.4 Authority matrix by surface (operational summary)
+
+| Surface | Executes without confirmation | Always requires confirmation | Never allowed |
+|---|---|---|---|
+| S1 Session Generator | `session.select_node`, `session.validate` (read-only), navigation | `session.apply_blocks` (any mutation to the editor) | Saving to the backend without going through the real `training-sessions` contract; medical/injury advice (redirect to a professional per `siku-identity.md`) |
+| S2 Daily Recommender | Reading load metrics, generating the recommendation text | N/A — S2 has no mutation tools, it's read+suggest only; the CTA navigates (instant) but never mutates the plan directly | Auto-applying a recommendation without the user tapping the CTA |
+| S3 Plan Mutator (not built) | `planning.get_state` (read) | `planning.update_session`, `planning.add_session` | Deleting a macro/meso/micro autonomously (no delete tool is planned for SIKU — deletion stays a manual coach action) |
+| S4 Monitoring Reader (not built) | Read-only Q&A over the *requesting user's own* metrics | N/A — no mutation tools | Answering with another athlete's data in a coach's multi-athlete context without an explicit, scoped query for that athlete |
+| S5 MCP Server (not built) | `tools/list`, read-only `tools/call` | N/A (service-to-service, no interactive confirmation loop possible) | Anything requiring human confirmation — MCP calls that would need `apply_blocks`-style confirmation must be rejected, not silently auto-approved (SIKU_MCP_SECRET authenticates the *caller*, not a specific end user, so per-user confirmation semantics don't apply) |
+
+**Sources consulted 2026-07-02:**
+- [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)
+- [Anthropic — Trustworthy agents in practice](https://www.anthropic.com/research/trustworthy-agents)
+- [Anthropic — Building Effective AI Agents](https://www.anthropic.com/research/building-effective-agents)
+- [NIST AI 600-1 — AI RMF Generative AI Profile](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)
 
 ---
 

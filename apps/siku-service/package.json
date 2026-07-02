@@ -4,9 +4,9 @@
   "private": true,
   "description": "Siku AI engine — standalone service (SIKU_SPEC.md §2.1 v1.2). API-routes-only Next.js app; no pages, no UI. Consumed by apps/web, the external app, and (later) S5 MCP — all as symmetric HTTP/SSE clients.",
   "scripts": {
-    "dev": "next dev -p 3200",
+    "dev": "next dev -p 3300",
     "build": "next build",
-    "start": "next start -p 3200",
+    "start": "next start -p 3300",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "typecheck": "tsc --noEmit"

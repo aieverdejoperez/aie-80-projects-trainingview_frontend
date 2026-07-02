@@ -14,8 +14,14 @@
 // (resolved after the user confirms).
 
 import { getAccessToken } from '@/lib/auth/session';
+import { env } from '@/lib/env';
 import type { SSEEvent, SikuContentBlock, SikuContext, SikuMessage, SikuSurface } from '@tv/siku';
 import { useCallback, useRef, useState } from 'react';
+
+// [v1.2, SIKU_SPEC.md §2.1] El motor vive en apps/siku-service (cross-origin) desde que
+// se extrajo de apps/web. Fallback a localhost:3300 solo en dev cuando la env var no
+// está seteada (mismo puerto que apps/siku-service/package.json `dev`).
+const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
 
 export interface SikuFrontendToolCall {
   id: string;
@@ -70,7 +76,7 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
 
       try {
         const token = getAccessToken();
-        const response = await fetch('/api/siku/stream', {
+        const response = await fetch(`${SIKU_SERVICE_URL}/api/siku/stream`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

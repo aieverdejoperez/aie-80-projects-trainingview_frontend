@@ -1,11 +1,10 @@
 // In-memory sliding-window rate limiter for Siku endpoints.
 //
-// [v1.1, SIKU_SPEC.md §11] Redis does not exist anywhere in this infra today (no
-// redis/ioredis/@upstash dependency in the monorepo, no Redis service in the backend's
-// docker-compose). This in-memory Map is the ONLY implementation for Phase 1, not an
-// optional fallback. It is correct for a single Next.js instance and silently
-// under-counts (each replica has its own buckets) the moment apps/web scales
-// horizontally on Railway — track adding real Redis before that happens (OQ-SIKU-03).
+// [v1.1, SIKU_SPEC.md §11] Redis does not exist anywhere in this infra today. This
+// in-memory Map is the ONLY implementation for Phase 1/2, not an optional fallback. It
+// is correct for a single instance and silently under-counts (each replica has its own
+// buckets) the moment this service scales horizontally on Railway — track adding real
+// Redis before that happens (OQ-SIKU-03).
 //
 // Limits match SIKU_SPEC.md §11.
 

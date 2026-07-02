@@ -1,17 +1,14 @@
 // Server-side auth for Siku's Next.js Route Handlers.
 //
-// [v1.1, SIKU_SPEC.md §4.1] This app has NO server-readable session cookie carrying
-// identity — the access token lives in memory client-side only (lib/auth/session.ts)
-// and is forwarded as `Authorization: Bearer <token>` on every API call, same as
-// lib/api/client.ts already does against Pedro's AppApi. Siku's route handlers follow
-// the same contract: the client (useSikuStream, Phase 2) must attach that same
-// in-memory token when calling /api/siku/*.
+// [v1.2, SIKU_SPEC.md §2.1/§4.1] This service has no server-readable session cookie —
+// every client (apps/web, the external app, future S5 MCP) carries identity as
+// `Authorization: Bearer <token>`, the same in-memory access token pattern apps/web's
+// own lib/api/client.ts uses against Pedro's AppApi.
 //
 // This module does NOT verify the JWT signature. That trust boundary belongs to
 // Pedro's AppApi, which re-validates the same token on every proxied tool call. The
 // decoded `userId` here is used ONLY for rate-limiting and audit logging, never as an
-// authorization decision — mirrors the same caveat as the client's own
-// `decodeJwtPayload` in lib/auth/session.ts.
+// authorization decision.
 //
 // Claim name confirmed against backend/src/Apps/AppApi/IdentityAccess/JwtTokenService.cs
 // (`ClaimTypes.NameIdentifier`, written verbatim as the JWT claim key since the token

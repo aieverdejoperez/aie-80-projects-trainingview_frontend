@@ -78,9 +78,9 @@ function getJwtClaim(token: string, claimNames: readonly string[]): string | nul
 
 /**
  * Same informational-only caveat as `decodeJwtPayload`: NOT signature-verified.
- * Used to populate `SikuContext.userId` client-side (lib/api/mocks server route
- * re-derives it from the same token and rejects a mismatch — see
- * apps/web/app/api/siku/_lib/auth.ts).
+ * Used to populate `SikuContext.userId` client-side (apps/siku-service re-derives it
+ * from the same token and rejects a mismatch — see
+ * apps/siku-service/app/api/siku/_lib/auth.ts).
  */
 export function getAccessTokenUserId(token: string): string | null {
   return getJwtClaim(token, [
