@@ -18,7 +18,7 @@ import {
 import { createSseResponse, runSikuLoop } from '@tv/siku/streaming';
 import { z } from 'zod';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
-import { SikuAuthError, requireSikuAuth } from '../_lib/auth';
+import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
 import { handlePreflight, withCors } from '../_lib/cors';
 import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
 
@@ -65,6 +65,11 @@ export async function POST(request: Request): Promise<Response> {
   } catch (err) {
     if (err instanceof SikuAuthError) {
       return withCors(Response.json({ error: err.message }, { status: 401 }), request);
+    }
+    if (err instanceof MissingJwtSecretError) {
+      // Fallo de configuración del despliegue, no del cliente — mismo patrón que
+      // MissingAnthropicKeyError más abajo.
+      return withCors(Response.json({ error: err.message }, { status: 503 }), request);
     }
     throw err;
   }
