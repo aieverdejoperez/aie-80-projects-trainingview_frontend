@@ -1,0 +1,1058 @@
+# SIKU — Software Design Document
+
+**Version:** 1.2 · 2026-07-02  
+**Author:** AI Engineering  
+**Status:** DRAFT — source of truth before any code is written  
+**Scope:** Full Siku AI layer: 5 surfaces, API routes, tool registry, streaming, frontend integration, MCP, phased rollout
+
+---
+
+## Revision Log
+
+**v1.2 (2026-07-02)** — §2.1 SUPERSEDED. Carles confirmó que habrá una **app externa** que también debe hablar con Siku (además de `apps/web`), y pidió revisar la ADR §2.1 optimizando explícitamente por escalabilidad, sin limitarse a las opciones ya sobre la mesa. Ver §2.1 para el análisis completo y la nueva decisión (extraer a `apps/siku-service`, servicio Node/Next.js propio en Railway — no un rewrite a .NET). Fase 2 (S1) ya construida en v1.1 se **mueve**, no se reescribe: `packages/siku` fue diseñado desde el principio sin dependencia de Next.js (§2.4) precisamente para esto.
+
+**v1.1 (2026-07-01)** — Auditoría de código real antes de arrancar Fase 1. Dos decisiones de producto (Carles) que reescriben partes de v1.0:
+
+1. **`features/siku/` (contratos `siku-generate`/`siku-refine`/`save-session`, request/response, snake_case) queda OBSOLETO.** Existía ya en el repo pero desconectado de la UI real (el `SikuChatPanel` real ignora esos hooks y hardcodea con `setTimeout`). Se sustituye por el diseño SSE agentic de este documento (§4.1, §6). El comentario en `_shared.ts` que cita "TV-705/TV-699" como tickets gobernantes está **obsoleto/equivocado** (TV-705 es de `/users/me/profile`; TV-699 está Descartada) — no bloquea ni duplica nada vivo en Jira, pero hay que corregir/eliminar ese comentario y los 3 contratos viejos al implementar S1 (Fase 2).
+2. **El modelo de sesión canónico es el que YA usa el editor real** (`lib/data/session-editor-types.ts`: `SessionBlock[]` plano + `V6ExerciseNode` en árbol, camelCase), **no** el IR recursivo Block→Set→Step de `SESSION_SCHEMATIC_MODEL.md`. Éste último queda como referencia de notación visual (símbolos •◦▪–›, orden de campos) pero NO como shape de datos. §7.1, §9.2 y §10.3 de este documento están actualizados para reflejarlo.
+
+Ver ajustes puntuales marcados **[v1.1]**/**[v1.2]** en cada sección afectada.
+
+---
+
+## 0. Purpose & Anti-Scope
+
+This document defines the canonical architecture for Siku. It exists to prevent architectural drift, mismatched contracts, and re-work.
+
+**What Siku is:** An AI layer embedded in Trainingview that understands the athlete's current context (plan, load, sport) and can generate, explain, and mutate training. It works across 5 surfaces and can also be called as an MCP server by the monitoring platform.
+
+**What Siku is NOT:**
+- Hosted inside `apps/web` — **[v1.2]** it's its own service, `apps/siku-service`, precisely so `apps/web` and any other consumer (external app, later desktop-online) are symmetric clients — see §2.1
+- A replacement for Pedro's planning/monitoring API (it proxies it)
+- A synchronous endpoint (it streams SSE)
+- A product with a single LLM (it routes to the cheapest model that can do the job)
+- Available without authentication — every request must carry a valid credential (user Bearer token or service shared-secret), both because tools act on real user data and because token consumption is billed per user (§11.1)
+
+**GDPR constraint:** User training data (sessions, load metrics, athlete profile) constitutes health-adjacent personal data. Sending it to a third-party LLM requires a DPIA and explicit consent flow. See §12.
+
+---
+
+## 1. Five Surfaces
+
+| ID | Name | Entry point | Primary intent | Status |
+|----|------|-------------|----------------|--------|
+| S1 | Session Generator | `/sessions/new` → `SikuChatPanel` | Generate + refine session IR via chat | Partially scaffolded (R012) |
+| S2 | Daily Recommender | `/home` → inline `siku` block in `home-view.tsx` | Daily recommendation + load insight | 100% mock (UI only) — [v1.1] not a separate component, see §9.3 |
+| S3 | Plan Mutator | `/planning/temporadas` → floating chat | Chat-driven mutations to the macro/meso/micro plan | Not started |
+| S4 | Monitoring Reader | `/monitoring` → sidebar | Natural language Q&A over athlete metrics | Not started |
+| S5 | MCP Server | `POST /api/siku/mcp` | Expose Siku as an MCP tool-server for the monitoring platform | Not started |
+
+Marketing already promises S1–S4 ("actúa sobre tu plan", "recalcula el plan", "reajusta la semana"). This document closes the gap.
+
+---
+
+## 2. Architecture Decision Record
+
+### 2.1 Decision: Standalone `apps/siku-service` (Next.js, API-only) — [v1.2] SUPERSEDES v1.0/v1.1
+
+#### v1.0/v1.1 decision (for the record): Next.js API Routes inside `apps/web`, No Separate Service
+
+Original text: *"Siku's AI logic lives in `apps/web/app/api/siku/`. There is no new Railway service."*
+
+**Original rationale — re-audited against what we now know:**
+- ~~"Auth is free — same Next.js session cookie, no token exchange"~~ — **this was false**, discovered while implementing Phase 2: `apps/web` has no server-readable session cookie. Auth had to be built from scratch as a Bearer-token decode module (`_lib/auth.ts`). This pillar of the original decision never held.
+- "Anthropic SDK runs server-side... out of the box" — true, but not a Next.js-exclusive advantage; any server runtime (including .NET's `HttpClient`) talks to Anthropic's REST+SSE API fine.
+- "Tool implementations are thin proxies to Pedro's endpoints" — actually an argument *for* moving closer to the backend: today every tool that needs real data pays an extra frontend→backend hop.
+- "Avoids Railway service coordination" — assumed "backend" meant "a new service." False: `app-api` already exists and is already deployed; adding endpoints there wouldn't have added a new Railway service either.
+- "Can be extracted to a service later if scale requires it" — the escape hatch this section explicitly reserved. See below: that trigger fired.
+- **Trade-off the v1.0/v1.1 text explicitly flagged:** *"Long SSE connections hold a Next.js serverless slot... revisit if concurrent active users exceed ~200."* Still true, and still unresolved by keeping Siku inside `apps/web`.
+
+#### New constraint (2026-07-02, Carles): an external app will also consume Siku
+
+`apps/web` is no longer the only consumer. Three options were evaluated, optimizing explicitly for scalability per Carles's direction (no artificial limitation to "keep it simple"):
+
+| Option | What it means | Verdict |
+|---|---|---|
+| **A. Keep in `apps/web`, expose to the external app from there too** | `apps/web` becomes the host for both user-facing chat traffic and service-to-service traffic (external app + S5 MCP). | Rejected: conflates a product frontend's deploy/scale lifecycle with a service API's; doesn't fix the SSE-slot trade-off already on record. |
+| **B. Move the whole engine into the .NET backend** | Rewrite `packages/siku`'s agentic loop, tool registry, and Anthropic SDK integration from TypeScript into C# (no official .NET Anthropic SDK — would ride raw `HttpClient`). | Rejected for now: full rewrite of code built and verified in Phase 2 (agentic-loop.ts, SSE writer, tool registry), for a benefit (native backend hosting) that option C gets without the rewrite. |
+| **C. Extract to a standalone service** ✅ | `packages/siku` was already designed with zero Next.js dependency (§2.4, written in v1.0 specifically so "the monitoring platform can import Siku types without pulling in Next.js"). Host it as its own small Next.js app, `apps/siku-service` (API routes only, no pages) — reuses the exact Dockerfile/Railway pattern, `transpilePackages`, and SSE Route Handler pattern already proven working for `apps/web`. `apps/web` and the external app become two symmetric clients of the same service. | **Decision.** |
+
+**Decision:** Extract to `apps/siku-service` — a new, minimal Next.js app in the monorepo, API-routes-only, deployed as its own Railway service (`beta-siku` / `siku` in prod, sibling to `beta`/`frontend`). `packages/siku` and the Phase 2 route logic (`_lib/auth.ts`, `_lib/rate-limit.ts`, `_lib/anthropic-client.ts`, `stream/route.ts`) move there unchanged — no rewrite, no logic change, only a new host.
+
+**What changes for existing consumers:**
+- `apps/web`'s `useSikuStream` now calls the service's absolute URL (env var), not a same-origin relative path. CORS is opened on `apps/siku-service` for `apps/web`'s origin(s).
+- User-facing calls (the web app) still forward the client's Bearer token — `apps/siku-service` re-derives `userId` from it exactly as before, no behavior change for S1.
+- Service-to-service calls (the external app, and S5 MCP later) authenticate with a shared secret (`SIKU_MCP_SECRET`) — the same pattern §13 already specified for MCP, now the *general* pattern for any non-web-app consumer, not just the monitoring platform.
+
+**Trade-off accepted:** one more Railway service to operate (its own deploy pipeline, domain, env vars). Judged worth it because it directly resolves the SSE-serverless-slot ceiling the original ADR flagged, and avoids duplicating the agentic loop across two runtimes.
+
+### 2.2 Decision: Multi-Model Router, Cheapest Wins
+
+Siku never hardcodes a model. The router selects the cheapest capable model based on the task complexity tier.
+
+| Tier | Trigger | Model |
+|------|---------|-------|
+| T1 | Daily recommendation, simple Q&A | `claude-haiku-4-5-20251001` or a cheaper non-Anthropic model once OQ-SIKU-01 clears |
+| T2 | Session generation, plan mutation with <5 tools | `claude-sonnet-5` |
+| T3 | Complex multi-step planning, refine with conflicts | `claude-opus-4-8` |
+
+**[v1.1]** Model IDs corrected to what's actually available (the v1.0 draft had placeholder/incorrect names — `claude-sonnet-4-6` doesn't exist; the current Sonnet is `claude-sonnet-5`). `packages/siku/src/router.ts` hardcodes these three IDs for Phase 1; swapping in a non-Anthropic provider per tier is Phase 7+ scope (§2.2), not blocking Foundation.
+
+Router decision is encoded in `packages/siku/src/router.ts`. The route handler never imports a model name directly.
+
+### 2.3 Decision: Pattern Cache (Long-Term Optimization)
+
+When a T1 LLM produces an output with 100% positive feedback signals for N consecutive identical inputs (same sport + load context + request type), the result is cached and served without LLM call. This is a cold-start optimization for the daily recommender (S2).
+
+Cache store: Redis key `siku:cache:{hash(sport, context_hash, request_type)}`, TTL 24h.  
+Implementation: Sprint 4+ (after S2 is live with real data).
+
+### 2.4 Decision: Packages/Siku as Shared Library
+
+All model-agnostic Siku logic (prompt builders, tool schemas, router, KB loader, type definitions) lives in `packages/siku`. The Next.js API routes import from it. This allows the monitoring platform to import Siku types without pulling in Next.js.
+
+**[v1.1] Precondition verified before Phase 1 code — DONE 2026-07-01:** no package under `packages/*` (`@tv/types`, `@tv/data`, `@tv/adapters`) was consumed from `apps/web` before this; they were only imported from `apps/desktop` (Tauri). `@tv/siku` is the first workspace package Next.js resolves from `apps/web`. Spike executed: `transpilePackages: ['@tv/siku']` added to `next.config.mjs`, `packages/siku` created with a trivial exported constant, imported from a throwaway `/api/siku-spike-test` route, confirmed resolving under both `npm run dev` (Turbopack) and `npm run build` (production). Route removed after verification; `transpilePackages` entry and `packages/siku` scaffold kept.
+
+---
+
+## 3. Directory Structure
+
+```
+packages/siku/
+├── src/
+│   ├── types.ts              # SikuMessage, SikuTool, SikuContext, SSEEvent, SikuSurface
+│   ├── router.ts             # model selection by tier + surface
+│   ├── prompt/
+│   │   ├── builder.ts        # buildSystemPrompt(context, surface, kb)
+│   │   ├── kb-loader.ts      # loads relevant KB sections by sport + surface
+│   │   └── kb/
+│   │       ├── siku-identity.md          # who Siku is, tone, limits
+│   │       ├── notation-v5.md            # SIKU V5 canonical notation rules
+│   │       ├── sport-swim.md             # swim-specific knowledge
+│   │       ├── sport-bike.md
+│   │       ├── sport-run.md
+│   │       ├── sport-strength.md
+│   │       ├── planning-rules.md         # macro/meso/micro constraints
+│   │       └── load-metrics.md           # CTL/ATL/TSB interpretation
+│   ├── tools/
+│   │   ├── registry.ts       # all tools indexed by surface
+│   │   ├── session.ts        # S1 session tools (generate, refine, validate, select_node)
+│   │   ├── planning.ts       # S3 planning tools (get_state, mutate, add_session, rebalance)
+│   │   ├── monitoring.ts     # S4 monitoring tools (get_metrics, get_sessions, get_summary)
+│   │   └── navigation.ts     # all surfaces: navigate_to, open_modal
+│   ├── streaming/
+│   │   ├── sse.ts            # SSEWriter: encodes events, handles keepalive
+│   │   └── agentic-loop.ts   # runSikuLoop: drives LLM ↔ tool round-trips
+│   └── schemas/
+│       ├── session.schema.ts  # Zod schemas for session IR (re-exported from app contracts)
+│       ├── planning.schema.ts
+│       └── siku-context.schema.ts
+├── package.json
+└── tsconfig.json
+
+apps/web/app/api/siku/
+├── stream/route.ts       # POST — main agentic SSE endpoint (S1, S3, S4)
+├── daily/route.ts        # GET — S2 daily recommendation (short, cacheable)
+├── mcp/route.ts          # POST — S5 MCP server endpoint
+└── _lib/
+    ├── auth.ts           # extract userId from Next.js session
+    ├── rate-limit.ts     # per-user quota enforcement
+    └── pedro-proxy.ts    # thin fetch wrapper to Pedro's API with auth forwarding
+```
+
+---
+
+## 4. API Endpoints
+
+### 4.1 `POST /api/siku/stream`
+
+Main agentic endpoint. Accepts a message + context, runs the agentic loop, streams SSE.
+
+**Auth:** Required — **[v1.1]** this app has no server-readable session cookie; the access token lives in memory client-side only and is forwarded as `Authorization: Bearer <token>` on every request (same contract `lib/api/client.ts` already uses against Pedro's AppApi — see `_lib/auth.ts`). Returns 401 if the header is missing or unparseable. The JWT is decoded but NOT signature-verified here — Pedro's AppApi re-validates it on every proxied call; the decoded `userId` (claim `.../claims/nameidentifier`, confirmed against `backend/.../JwtTokenService.cs`) is used only for rate-limiting and logging, never as an authorization decision.
+
+**Request body:**
+```ts
+{
+  surface: 'session_generator' | 'plan_mutator' | 'monitoring_reader';
+  messages: SikuMessage[];  // conversation history (max 20 turns kept client-side)
+  context: SikuContext;     // see §10.2
+}
+```
+
+**Response:** `Content-Type: text/event-stream` — see §6 for event types.
+
+**Rate limit:** 10 requests/minute per user per surface (S1/S3/S4 combined: 30/min total).
+
+---
+
+### 4.2 `GET /api/siku/daily`
+
+Daily recommendation for the dashboard widget (S2). Deterministic per-day per-user.
+
+**Auth:** Required.
+
+**Query params:** none (userId from session, date from server).
+
+**Response (JSON):**
+```ts
+{
+  message: string;           // 1–2 sentence recommendation
+  basis: string;             // brief reasoning (CTL/ATL trend or rest signal)
+  ctaApply: string | null;   // e.g. "Añadir sesión Z2 de 45min" (null if rest day)
+  ctaWhy: string;            // "Tu TSB está en -18, zona de fatiga moderada"
+  generated_at: string;      // ISO timestamp
+  model_tier: 'T1' | 'cached'; // for monitoring
+}
+```
+
+**Cache:** Redis key `siku:daily:{userId}:{YYYY-MM-DD}`, TTL until midnight.
+
+**Rate limit:** 20 requests/day per user (cache makes this effectively 1 real LLM call/day).
+
+---
+
+### 4.3 `POST /api/siku/mcp`
+
+Exposes Siku as an MCP server (JSON-RPC 2.0). The monitoring platform calls this endpoint as if it were an MCP tool-server.
+
+**Auth:** Service-to-service bearer token (`SIKU_MCP_SECRET` env var). Not cookie-based.
+
+**Supported MCP methods:**
+- `tools/list` — returns Siku tool definitions
+- `tools/call` — executes a specific Siku tool synchronously (no streaming)
+- `prompts/get` — returns pre-built prompt templates
+
+**Note:** S5 is synchronous (no SSE) to fit MCP's request-response model. Complex calls time out at 30s and return a `partial_result` flag.
+
+---
+
+## 5. LLM Router
+
+```ts
+// packages/siku/src/router.ts
+
+type Tier = 'T1' | 'T2' | 'T3';
+
+interface RoutingDecision {
+  model: string;
+  maxTokens: number;
+  temperature: number;
+}
+
+function selectModel(tier: Tier, surface: SikuSurface): RoutingDecision {
+  // T1: haiku for S2 daily recommendation
+  // T2: sonnet for S1/S3/S4 with <5 tool calls expected
+  // T3: opus for S3 complex plan restructuring
+}
+```
+
+**Tier selection rules:**
+- S2 daily: always T1
+- S1 first generation: T2; subsequent refine turns: T1 (context already built)
+- S3 mutation: T2 unless the request involves >1 microcycle or load conflict resolution → T3
+- S4 monitoring Q&A: T1 unless time-series reasoning requested → T2
+- S5 MCP: T2 (synchronous, must be reliable)
+
+**Fallback chain:** If T1 returns malformed tool call JSON after 2 retries → escalate to T2 automatically. Log the escalation for model quality monitoring.
+
+---
+
+## 6. SSE Streaming Protocol
+
+All events have the shape:
+```
+data: {"type":"<event_type>", ...payload}\n\n
+```
+
+| Event type | Payload fields | Notes |
+|------------|---------------|-------|
+| `text_delta` | `{ delta: string }` | Incremental LLM text output |
+| `text_done` | `{ text: string }` | Full accumulated text of a turn |
+| `tool_call` | `{ id, name, input }` | LLM requesting a tool execution |
+| `tool_result` | `{ tool_call_id, output, isError }` | Result returned to LLM |
+| `tool_frontend` | `{ id, name, input }` | Tool that must be executed CLIENT-SIDE (see §9.2) |
+| `tool_frontend_result` | — | Client sends back result via next POST; no SSE event |
+| `thinking` | `{ delta: string }` | Extended thinking tokens (Opus only, shown in dev) |
+| `metadata` | `{ model, tier, inputTokens, outputTokens }` | End of stream metadata |
+| `done` | — | Stream complete |
+| `error` | `{ code, message }` | Terminal error; stream closes |
+
+**Keepalive:** Server sends `: keepalive\n\n` every 20s to prevent proxy timeouts.
+
+**Client reconnection:** If connection drops mid-stream, client re-sends `POST /api/siku/stream` with full message history + last known `tool_result`. Server detects duplicate and resumes from the next turn.
+
+---
+
+## 7. Tool Registry
+
+### 7.1 Surface: Session Generator (S1)
+
+**[v1.1] Data model correction:** every tool below operates on `SessionBlock[]` / `V6ExerciseNode` (`apps/web/lib/data/session-editor-types.ts`) — the model the real editor already renders and mutates — not on the recursive `SessionIR` (Block→Set→Step) from earlier drafts of this doc. `SESSION_SCHEMATIC_MODEL.md` remains the source of truth for **notation** (symbols, field order — §8.4 below) but not for the wire shape. `packages/siku/src/schemas/session.schema.ts` must define Zod schemas that mirror `SessionBlockSchema`/`V6ExerciseNode` 1:1 (those types are plain TS today, no Zod — Phase 1 adds the Zod mirror for LLM output validation, it does not change the TS types).
+
+#### `session.generate`
+Generates session blocks from natural language input.
+
+```ts
+input: {
+  raw_text: string;          // "8×50 Z3 estilo espalda, descanso 30s entre series"
+  sport: SportSlug;          // "swim" | "bike" | "run" | "strength" | ...
+  pool_length_m?: 25 | 50;  // swim only
+  context?: {
+    current_load_tsb?: number; // informs intensity recommendation
+    week_volume_so_far_min?: number;
+  };
+}
+output: {
+  blocks: SessionBlock[];    // see lib/data/session-editor-types.ts
+  warnings: SikuValidation[];
+  notation_preview: string;  // rendered SIKU V5 notation for display
+}
+```
+
+**Implementation:** Calls `POST /api/pedro/sessions/ai-generate` (Pedro endpoint, 3-agent pipeline normalization → blocks) or falls back to local construction if Pedro endpoint not ready.
+
+---
+
+#### `session.refine`
+Applies a natural language modification to the existing session blocks.
+
+```ts
+input: {
+  blocks: SessionBlock[];
+  instruction: string;      // "cámbiame el tercer bloque a Z4"
+  selected_node_id?: string; // if user clicked a specific V6ExerciseNode first
+}
+output: {
+  blocks: SessionBlock[];   // mutated blocks
+  diff: IRDiff[];           // list of changed nodes for diff display
+  warnings: SikuValidation[];
+}
+```
+
+---
+
+#### `session.validate`
+Checks blocks against SIKU V5 rules (see SESSION_SCHEMATIC_MODEL.md §7 for the rule set; the shape validated is `SessionBlock[]`, not the IR).
+
+```ts
+input: { blocks: SessionBlock[]; sport: SportSlug }
+output: {
+  validations: Array<{
+    node_id: string;
+    severity: 'error' | 'warning' | 'info';
+    code: string;           // e.g. "MATERIAL_STYLE_INCOMPATIBLE"
+    message: string;
+  }>;
+  is_compilable: boolean;
+}
+```
+
+**Runs locally** (no LLM call) — pure validation logic in `packages/siku/src/tools/session-validator.ts`.
+
+---
+
+#### `session.select_node` ← FRONTEND TOOL
+Highlights a specific node in the editor. Executed client-side.
+
+```ts
+input: { block_id: string; node_id: string }
+// No output — side effect only. Store today has no dedicated "selection" state for
+// V6ExerciseNode (only toggleBlockSelected/Expanded at block level). Phase 2 adds
+// selectedNodeId to SessionEditorState + a setSelectedNode(blockId, nodeId) action.
+```
+
+---
+
+#### `session.apply_blocks` ← FRONTEND TOOL (renamed from `session.apply_ir`)
+Replaces the editor's current blocks with the new blocks. Requires user confirmation (diff modal).
+
+```ts
+input: {
+  blocks: SessionBlock[];
+  diff: IRDiff[];
+  requires_confirmation: boolean; // always true for mutations
+}
+// Client shows diff → user clicks "Aplicar" → store.applyGeneratedBlocks(blocks)
+```
+
+**[v1.1] Store gap:** `useSessionEditorStore` (`lib/data/session-editor-store.ts`) has no bulk-replace action today — only `resetBlocks()` (resets to the mock `INITIAL_BLOCKS`) and the granular `updateNodeField(blockId, nodeId, patch)`. Phase 2 must add `applyGeneratedBlocks: (blocks: SessionBlock[]) => void` to the store (same shape as `resetBlocks` but taking Siku's output instead of the mock).
+
+---
+
+### 7.2 Surface: Plan Mutator (S3)
+
+**[v1.1] Store correction:** the real store is `usePlanningCreatorStore` (`apps/web/features/planning/seasons/store.ts`), addressed by **IDs at every level** (`macroId → mesoId → microId → dayId → sessionId`), not by `micro_id` + `day_index`/`session_index` as earlier drafts assumed. There is no `patchMicrocycleSessions` action — the real actions are `addSession`, `updateSession`, `removeSession`, each taking the full ID chain. Tools below are corrected to match.
+
+#### `planning.get_state`
+Reads current planning state from the Zustand store (client-side read, returned to LLM as context).
+
+```ts
+// FRONTEND TOOL — executed synchronously, result injected into context
+// Mirrors PlanningCreatorState['active'] (features/planning/seasons/store.ts)
+output: {
+  macrocycles: Array<{ id, name, start_date, end_date, mesocycles: [...] }>; // full nested tree
+  summary: { total_micros: number; avg_load_min: number; season_days: number };
+}
+```
+
+---
+
+#### `planning.update_session`  (renamed from `planning.mutate_microcycle`)
+Modifies a single existing session. Requires user confirmation.
+
+```ts
+input: {
+  macro_id: string;
+  meso_id: string;
+  micro_id: string;
+  day_id: string;
+  session_id: string;
+  patch: Partial<{
+    name: string; type: string; duration_min: number;
+    intensity: 'low' | 'moderate' | 'high'; description: string;
+  }>; // matches Session type in planning-creator.contract.ts
+  reason: string;             // shown to user in confirmation modal
+}
+// FRONTEND TOOL — shows diff → user confirms →
+//   store.updateSession(macro_id, meso_id, micro_id, day_id, session_id, patch)
+```
+
+For multi-session mutations (e.g. "reduce Monday's session by 20 min AND move Tuesday's to Z2"), Siku emits one `planning.update_session` tool call per session — the diff modal batches them into a single confirmation (§9.4), but the store call remains one `updateSession` per session since that's the store's real granularity.
+
+---
+
+#### `planning.add_session`
+Adds a new session to a specific day in a microcycle.
+
+```ts
+input: {
+  macro_id: string;
+  meso_id: string;
+  micro_id: string;
+  day_id: string;
+  session: {
+    type: string;
+    duration_min: number;
+    intensity: 'low' | 'moderate' | 'high';
+    description?: string;
+  };
+  reason: string;
+}
+// FRONTEND TOOL — confirmation required →
+//   store.addSession(macro_id, meso_id, micro_id, day_id) then store.updateSession(...) with the patch,
+//   since addSession() creates a default session and doesn't accept a payload directly.
+```
+
+---
+
+#### `planning.rebalance_suggestion`
+LLM-computed suggestion for redistributing load across microcycles. Returns a proposal; does NOT mutate — user must accept.
+
+```ts
+input: {
+  target_tsb_at_peak: number; // e.g. 18
+  constraint?: string;         // "no sessions on Sundays"
+}
+output: {
+  proposed_changes: PlanningMutation[];
+  projected_tsb_chart: Array<{ date: string; tsb: number }>;
+  summary: string;
+}
+```
+
+---
+
+### 7.3 Surface: Monitoring Reader (S4)
+
+**[v1.1]** `features/monitoring/` exists today but covers device pairing / indoor-outdoor sessions / sensor test streaming — not CTL/ATL/TSB. Load metrics (`ctl`, `atl` as time series) currently live in `HomeTrainingLoadSchema` (`features/home/api/contracts/dashboard.contract.ts`). Neither tool below has a contract to reuse yet; Phase 5 either extends that dashboard contract into a dedicated `monitoring/load` endpoint or the tool proxies the dashboard contract directly. No collision risk either way — just no shortcut to take.
+
+#### `monitoring.get_load_metrics`
+Reads current CTL/ATL/TSB from Pedro's monitoring API.
+
+```ts
+input: { days_back?: number } // default 60
+output: {
+  current: { ctl: number; atl: number; tsb: number };
+  trend: Array<{ date: string; ctl: number; atl: number; tsb: number }>;
+  zone: 'recovery' | 'maintenance' | 'build' | 'peak' | 'overreach';
+}
+```
+
+---
+
+#### `monitoring.get_recent_sessions`
+Returns last N completed sessions with load data.
+
+```ts
+input: { limit?: number } // default 7
+output: {
+  sessions: Array<{
+    id: string; date: string; sport: SportSlug;
+    duration_min: number; load_score: number; status: SessionStatus;
+    title: string;
+  }>;
+}
+```
+
+---
+
+### 7.4 Navigation Tools (all surfaces)
+
+#### `nav.navigate`  ← FRONTEND TOOL
+```ts
+input: { path: string } // e.g. "/planning/temporadas"
+// Calls router.push(path) — instant, no confirmation
+```
+
+#### `nav.open_modal`  ← FRONTEND TOOL
+```ts
+input: {
+  type: 'confirm_mutation' | 'session_diff' | 'info';
+  title: string;
+  body: string;
+  cta_confirm?: string;
+  cta_cancel?: string;
+}
+output: { confirmed: boolean }
+```
+
+---
+
+## 8. System Prompt Architecture
+
+### 8.1 Builder
+
+```ts
+// packages/siku/src/prompt/builder.ts
+
+function buildSystemPrompt(
+  context: SikuContext,
+  surface: SikuSurface,
+  kb: KBSections,
+): string {
+  return [
+    kb.identity,                          // who Siku is
+    kb.notation,                          // SIKU V5 notation rules (always)
+    kb.sport[context.sport],              // sport-specific section
+    surface === 'plan_mutator' ? kb.planningRules : '',
+    surface === 'monitoring_reader' ? kb.loadMetrics : '',
+    buildContextBlock(context),           // current state injection
+    buildToolGuidelinesBlock(surface),    // when/how to use tools
+    buildOutputFormatBlock(surface),      // response format rules
+  ].filter(Boolean).join('\n\n---\n\n');
+}
+```
+
+### 8.2 Context Block (injected per request)
+
+```
+## Contexto actual del atleta
+
+- Ruta activa: /planning/temporadas
+- Usuario: {userId}
+- Deporte principal: Natación
+- Temporada activa: "Temporada Invierno 2026" (2026-01-01 → 2026-06-30)
+- Semana actual: Micro 12 de 24 · Mesociclo "Específico 2"
+- Carga actual: CTL 58 · ATL 71 · TSB -13 (zona moderada de fatiga)
+- Microciclo actual: 4 sesiones planificadas, 380 min totales
+```
+
+Context block is built from `SikuContext` (see §10.2) and refreshed on every request.
+
+### 8.3 KB Content Summary
+
+| File | Content | Size target |
+|------|---------|-------------|
+| `siku-identity.md` | Siku's persona, tone, limits, what it can/cannot change | 300 tokens |
+| `notation-v5.md` | Full SIKU V5 notation: symbols, field order, defaults, sport variants | 800 tokens |
+| `sport-swim.md` | Strokes, materials, pool logic, pace zones, SWOLF | 400 tokens |
+| `sport-bike.md` | FTP%, NP, IF, zone definitions, modalities | 400 tokens |
+| `sport-run.md` | Pace zones, vVO2, modalities, interval types | 300 tokens |
+| `sport-strength.md` | Series×reps structure, %1RM, RPE scale | 250 tokens |
+| `planning-rules.md` | Macro/meso/micro constraints, periodization logic, load ratios | 600 tokens |
+| `load-metrics.md` | CTL/ATL/TSB interpretation, zones, recovery rules | 300 tokens |
+
+**Total max context overhead:** ~3,350 tokens (sport-specific sections are gated by `context.sport`).
+
+### 8.4 Notation Rules (excerpt for implementation reference)
+
+From `SESSION_SCHEMATIC_MODEL.md` §2 — these MUST be in the `notation-v5.md` KB:
+
+- Hierarchy: `•` Block / `◦` Set / `▪` Rep / `–` Exercise / `›` Note
+- Field order: `[Mult] [Volume] | [Style] | [Type] | [Zone] | [Material] | [Rest] | [Pace|Power]`
+- NEVER write "Bloque", "Serie", "Repetición" literally
+- Crol style silent when simple; Crol printed when compound
+- Pool 25m silent; any other pool length must be printed
+
+---
+
+## 9. Frontend Integration
+
+### 9.1 SikuProvider
+
+Wraps the app at the layout level. Injects current route + page state + userId into every Siku request.
+
+```tsx
+// apps/web/app/layout.tsx (or per-surface layout)
+<SikuProvider>
+  {children}
+</SikuProvider>
+```
+
+```ts
+// SikuContext shape (client-side computed, sent in every POST body)
+interface SikuContext {
+  surface: SikuSurface;
+  userId: string;
+  sport: SportSlug;
+  currentRoute: string;
+  // hydrated from stores on the active surface:
+  activePlanningId?: string;
+  activeSessionBlocks?: SessionBlock[]; // [v1.1] renamed from activeSessionIR — see §10.3
+  currentLoadMetrics?: { ctl: number; atl: number; tsb: number };
+  activeMicroId?: string;
+  seasonDateRange?: { start: string; end: string };
+}
+```
+
+`SikuProvider` subscribes to relevant Zustand stores (planning, session editor) and keeps `SikuContext` up to date. Every `POST /api/siku/stream` includes the latest snapshot.
+
+### 9.2 Tool Bridge (Frontend Tool Executor)
+
+When the SSE stream emits a `tool_frontend` event, the tool bridge executes it client-side and sends the result back.
+
+```ts
+// apps/web/features/siku/tool-bridge.ts
+
+// [v1.1] Tool names + store calls corrected to match the real stores
+// (useSessionEditorStore, usePlanningCreatorStore) — see §7.1/§7.2.
+async function executeFrontendTool(
+  event: ToolFrontendSSEEvent,
+  stores: { planning: PlanningCreatorStore; sessionEditor: SessionEditorStore; router: NextRouter },
+): Promise<unknown> {
+  switch (event.name) {
+    case 'session.select_node':
+      stores.sessionEditor.setSelectedNode(event.input.block_id, event.input.node_id); // Phase 2 adds this action
+      return null;
+
+    case 'session.apply_blocks': {
+      const confirmed = await showDiffModal(event.input.diff);
+      if (!confirmed) return { skipped: true };
+      stores.sessionEditor.applyGeneratedBlocks(event.input.blocks); // Phase 2 adds this action
+      return { applied: true };
+    }
+
+    case 'planning.update_session': {
+      const { macro_id, meso_id, micro_id, day_id, session_id, patch, reason } = event.input;
+      const confirmed = await showConfirmModal(reason, patch);
+      if (!confirmed) return { skipped: true };
+      stores.planning.updateSession(macro_id, meso_id, micro_id, day_id, session_id, patch);
+      return { applied: true };
+    }
+
+    case 'planning.add_session': {
+      const { macro_id, meso_id, micro_id, day_id, session, reason } = event.input;
+      const confirmed = await showConfirmModal(reason);
+      if (!confirmed) return { skipped: true };
+      stores.planning.addSession(macro_id, meso_id, micro_id, day_id);
+      // addSession() creates a default session with a fresh id; Siku's payload is applied
+      // as a follow-up updateSession() once the new session_id is known from store state.
+      return { applied: true };
+    }
+
+    case 'nav.navigate':
+      stores.router.push(event.input.path);
+      return null;
+
+    case 'nav.open_modal':
+      return await showGenericModal(event.input);
+  }
+}
+```
+
+After executing a frontend tool, the client sends a follow-up `POST /api/siku/stream` with the full message history plus the tool result appended. The server continues the agentic loop from that point.
+
+### 9.3 Per-Surface Chat Components
+
+| Surface | Component | Location |
+|---------|-----------|----------|
+| S1 | `SikuChatPanel` | **[v1.1]** `apps/web/components/sesiones/siku-chat-panel.tsx` (legacy `components/`, not `features/` — migrating this to `features/planning/sessions/` is out of scope for the Siku work itself). Today hardcodes a `setTimeout` reply over `useSessionEditorStore`; Phase 2 replaces that with `useSikuStream`. |
+| S2 | *(no separate component)* | **[v1.1]** There is no `HomeSikuWidget`. The `siku` field lives inside `HomeDashboardResponseSchema` (`features/home/api/contracts/dashboard.contract.ts`) and is rendered inline in `features/home/.../home-view.tsx`. Phase 3 decides: keep it inline (S2 daily payload folds into `GET home/dashboard`) or extract a dedicated widget backed by `GET /api/siku/daily` (§4.2) — recommended, since it decouples Siku's cache/rate-limit cadence from the rest of the dashboard fetch. |
+| S3 | `PlanMutatorChat` | `features/planning/seasons/components/PlanMutatorChat.tsx` (not started — path proposed, not verified against an existing file) |
+| S4 | `MonitoringReaderChat` | `features/monitoring/MonitoringReaderChat.tsx` (not started — **[v1.1]** `features/monitoring/` exists today but covers device pairing/indoor-outdoor/test streaming, not CTL/ATL/TSB; this component and its data source are net-new, see §7.3 note) |
+
+All four components share:
+- `useSikuStream` hook — manages SSE connection, message state, retry logic
+- `SikuMessageList` — renders messages + tool_call status indicators
+- `SikuInput` — textarea with submit; shows "pensando..." during stream
+
+### 9.4 Diff-Before-Apply UX Rule
+
+**Planning mutations (S3) and session blocks apply (S1, `session.apply_blocks`) ALWAYS require user confirmation.** No exception.
+
+Navigation (`nav.navigate`) is instant — no confirmation.
+
+The diff modal shows:
+- What will change (highlighted before/after)
+- The reason Siku provided
+- "Aplicar" (green) + "Cancelar" (secondary) buttons
+- If user cancels: Siku receives `{ skipped: true }` in tool_result and produces an explanation ("Entendido, no he aplicado el cambio")
+
+---
+
+## 10. Data Models & Zod Schemas
+
+### 10.1 SikuMessage
+
+```ts
+// packages/siku/src/types.ts
+
+const SikuMessageSchema = z.object({
+  role: z.enum(['user', 'assistant', 'tool']),
+  content: z.string().or(z.array(SikuContentBlockSchema)),
+  tool_call_id: z.string().optional(), // present when role==='tool'
+});
+```
+
+### 10.2 SikuContext
+
+```ts
+const SikuContextSchema = z.object({
+  surface: z.enum(['session_generator', 'plan_mutator', 'monitoring_reader']),
+  userId: z.string(),
+  sport: SportSlugSchema,
+  currentRoute: z.string(),
+  activePlanningId: z.string().optional(),
+  activeSessionBlocks: z.array(SessionBlockSchema).optional(), // [v1.1] renamed from activeSessionIR — see §10.3
+  currentLoadMetrics: z.object({
+    ctl: z.number(), atl: z.number(), tsb: z.number(),
+  }).optional(),
+  activeMicroId: z.string().optional(),
+  seasonDateRange: z.object({ start: z.string(), end: z.string() }).optional(),
+});
+```
+
+### 10.3 SessionBlock / V6ExerciseNode (canonical — [v1.1] mirrors `apps/web/lib/data/session-editor-types.ts` 1:1, NOT the recursive IR)
+
+These are the Zod schemas `packages/siku/src/schemas/session.schema.ts` must define to validate LLM tool output before it reaches the editor store. The TS types already exist in the app (plain interfaces, not Zod) — this is a parallel Zod mirror, kept in sync by hand (no codegen exists for this today; add a unit test in Phase 1 that fails if the two drift, e.g. comparing `Object.keys` of a fixture against the schema shape).
+
+```ts
+const V6ExerciseNodeSchema: z.ZodType<V6ExerciseNode> = z.lazy(() => z.object({
+  id: z.string(),
+  level: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  kind: z.enum(['exercise', 'info']),
+  multiplier: z.string().optional(),      // "8x", "3x"
+  volume: z.string().optional(),          // "100m", "30''"
+  style: z.string().optional(),           // "Crol", "Esp+PB"
+  exerciseType: z.enum(['Tec', 'Suave', 'Prog', 'Sprint']).optional(),
+  zone: z.string().optional(),            // "Z1".."Z5", "Z2-Z4"
+  material: z.array(z.string()).optional(),
+  rest: z.object({ mode: z.enum(['d', 'c']), value: z.string() }).optional(),
+  pace: z.string().optional(),
+  prefix: z.enum(['Variación', 'Patrón', 'Patrón progresivo', 'Nota', 'Bucle continuo']).optional(),
+  text: z.string().optional(),
+  children: z.array(V6ExerciseNodeSchema).optional(),
+}));
+
+const SessionBlockSchema = z.object({
+  id: z.string(),
+  kind: z.enum(['warmup', 'mainset', 'block', 'cooldown', 'rest', 'notes']),
+  label: z.string(),
+  nodes: z.array(V6ExerciseNodeSchema).optional(), // Siku always writes `nodes`, never the deprecated detail/steps/groups
+  duration_min: z.number().optional(),
+  distance_m: z.number().optional(),
+  intensity: ZoneSchema.optional(),
+  expanded: z.boolean(),
+  selected: z.boolean(),
+});
+```
+
+**Notation rendering** (symbols •◦▪–›, field order, "no literal Bloque/Serie/Repetición") still follows `SESSION_SCHEMATIC_MODEL.md` §2 / §8.4 below — it governs how `V6ExerciseNode` fields are rendered as text, not the wire shape.
+
+### 10.4 HomeSikuSchema (S2 daily widget response)
+
+**[v1.1]** The real `siku` field inside `HomeDashboardResponseSchema` (`features/home/api/contracts/dashboard.contract.ts`) today only has `{ message, basis, ctaApply, ctaWhy }` — no `generated_at`/`model_tier`. `GET /api/siku/daily` (§4.2) is a **new, additive** schema for observability (knowing whether a response was cached vs. freshly generated); when S2 lands (Phase 3), either extend the dashboard contract's `siku` field to match this shape (breaking change to an existing contract, needs a version bump) or keep `GET /api/siku/daily` as the real source and have the dashboard's `siku` field become a thinner/deprecated passthrough. Decide at Phase 3 kickoff, not now.
+
+```ts
+const HomeSikuResponseSchema = z.object({
+  message: z.string(),
+  basis: z.string(),
+  ctaApply: z.string().nullable(),
+  ctaWhy: z.string(),
+  generated_at: z.string(),
+  model_tier: z.enum(['T1', 'cached']),
+});
+```
+
+### 10.5 IRDiff (for diff modal)
+
+```ts
+const IRDiffSchema = z.object({
+  node_id: z.string(),
+  action: z.enum(['added', 'removed', 'modified']),
+  before: z.unknown().optional(),
+  after: z.unknown().optional(),
+  description: z.string(), // human-readable: "Cambió zona de Z2 a Z3"
+});
+```
+
+---
+
+## 11. Rate Limiting
+
+Implemented in `apps/web/app/api/siku/_lib/rate-limit.ts` using Redis sliding window.
+
+| Endpoint | Limit | Window | Burst |
+|----------|-------|--------|-------|
+| `/api/siku/stream` | 30 requests | 60s | 5 simultaneous streams max |
+| `/api/siku/daily` | 20 requests | 86400s | — |
+| `/api/siku/mcp` | 60 requests | 60s | service-level only |
+
+On limit exceeded: HTTP 429 with `Retry-After` header. SSE endpoint returns a `done` event immediately with error message before 429 (to avoid client connection errors mid-stream).
+
+Per-user token budget: T2/T3 calls capped at 500K output tokens/day/user. Counter stored in Redis, reset at midnight UTC.
+
+**[v1.1] Redis does not exist in this infra today** — no `redis`/`ioredis`/`@upstash` dependency anywhere in the monorepo, no Redis service in the backend's `docker-compose`. Phase 1 implements rate-limiting and the S2 daily cache with an **in-memory `Map` fallback** (per-instance, reset on deploy) as the only path — not as an optional fallback. This is fine for a single Next.js instance; it silently breaks (each instance has its own counters) the moment `apps/web` scales to >1 replica on Railway. Track adding real Redis as an infra prerequisite before that happens (OQ-SIKU-03, §16).
+
+### 11.1 Per-user token usage (billing/metering) — [v1.2]
+
+Auth is mandatory on every request (§4.1) precisely so every token consumed can be attributed to a user — required now that multiple independent apps (web, external app, later desktop-online) share the same Anthropic key and its cost.
+
+**Decision:** `apps/siku-service` does NOT persist usage itself. After each turn, it reports `{userId, model, tier, inputTokens, outputTokens, timestamp}` (already computed for the `metadata` SSE event, §6) to a backend endpoint that owns the durable record in Postgres (new gap, same shape as TV-699 — transport-mock first, real endpoint later). This keeps `apps/siku-service` stateless and matches the existing doctrine that persistence ownership belongs to the .NET backend's module Persistence layers, not to ad-hoc stores per service (`backend/CLAUDE.md` §4-§6). The in-memory rate limiter (§11 above) stays as the *request-throttling* mechanism; this is a separate, durable *usage-accounting* mechanism — they answer different questions ("is this user calling too often right now" vs. "how many tokens has this user cost us this month").
+
+Until that backend endpoint exists: the report call is a no-op behind a feature check (never blocks the response to the user), and is logged so the gap is visible rather than silently dropped.
+
+---
+
+## 12. Security & GDPR
+
+### 12.1 Data Classification
+
+| Data sent to LLM | Classification | Requirement |
+|-----------------|----------------|-------------|
+| Session content (steps, zones, volume) | Health-adjacent personal data | DPIA required |
+| CTL/ATL/TSB metrics | Health-adjacent personal data | DPIA required |
+| Athlete name / email | PII | Must NOT be sent |
+| Sport type, plan dates | Non-sensitive | OK to send |
+
+**Rule:** NEVER include `user.name`, `user.email`, `user.profile_photo`, or any PII in the LLM prompt. Use `userId` (opaque UUID) only.
+
+### 12.2 DPIA Trigger
+
+Before enabling S2/S3/S4 in production, a Data Protection Impact Assessment is required because health-adjacent training metrics are sent to a third-party (Anthropic / Google / OpenAI). Track as a blocker in Jira. Mitigations:
+- Data processing agreement with each LLM provider
+- Explicit user consent at first Siku activation (modal: "Siku envía tus datos de entrenamiento a [provider] para generar recomendaciones")
+- Opt-out mechanism in user settings
+
+### 12.3 Prompt Injection Defense
+
+LLM inputs include user-provided text (session notes, chat messages). Apply:
+- Strip control characters from user input before inserting into prompt
+- Use separate `user` role messages — never concatenate user input into the system prompt
+- Log all tool calls with userId + tool name for audit trail (no raw prompt text in logs)
+
+### 12.4 Server-Side Secrets
+
+Anthropic / Google / OpenAI API keys MUST live in Railway env vars (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_AI_API_KEY`). Never `NEXT_PUBLIC_*`. Never hardcoded.
+
+---
+
+## 13. MCP Server (S5)
+
+### 13.1 Endpoint
+
+`POST /api/siku/mcp` — JSON-RPC 2.0.
+
+### 13.2 Authentication
+
+Bearer token in `Authorization` header: `Bearer {SIKU_MCP_SECRET}`. This is a shared secret between the monitoring platform and Trainingview. Rotate quarterly.
+
+### 13.3 Exposed Tools (MCP tool list)
+
+```json
+[
+  {
+    "name": "siku_daily_recommendation",
+    "description": "Get today's training recommendation for a user",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" }
+      },
+      "required": ["user_id"]
+    }
+  },
+  {
+    "name": "siku_session_generate",
+    "description": "Generate a session IR from natural language",
+    "inputSchema": { ... }
+  },
+  {
+    "name": "siku_athlete_load_summary",
+    "description": "Get current CTL/ATL/TSB and interpretation for a user",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "days_back": { "type": "number", "default": 60 }
+      }
+    }
+  }
+]
+```
+
+### 13.4 MCP Response Format
+
+MCP `tools/call` returns synchronous results only. No streaming. Maximum response time 30s. If the underlying operation takes longer, return:
+```json
+{
+  "partial": true,
+  "message": "Generando sesión...",
+  "poll_token": "abc123"
+}
+```
+The monitoring platform polls `GET /api/siku/mcp/poll/{poll_token}` until `done: true`.
+
+---
+
+## 14. Phase Plan
+
+### Phase 1 — Foundation (Weeks 1–2)
+**Goal:** `packages/siku` structure, types, schemas, KB content, multi-model router.
+
+- [ ] **[v1.1]** Spike first: `transpilePackages: ['@tv/siku']` in `next.config.mjs` + trivial round-trip import from `apps/web` (§2.4) — verify before anything else, since no `packages/*` is consumed from Next.js today
+- [ ] Create `packages/siku` with package.json (mirror `@tv/types`/`@tv/data` conventions — no per-package `tsconfig.json` in this monorepo, consumed as TS source)
+- [ ] Implement `SikuContextSchema`, `SikuMessageSchema`, `IRDiffSchema`, `SessionBlockSchema`/`V6ExerciseNodeSchema` (§10.3 — Zod mirror of the real editor types, not the old IR)
+- [ ] Write `notation-v5.md`, `siku-identity.md`, `sport-swim.md` KB files (based on `SESSION_SCHEMATIC_MODEL.md` §2)
+- [ ] Implement `router.ts` with T1/T2/T3 model selection
+- [ ] Implement `sse.ts` SSE writer with all event types
+- [ ] Create `apps/web/app/api/siku/_lib/auth.ts` + `rate-limit.ts`
+- [ ] Redis setup (or in-memory fallback for dev)
+
+**Blocker:** DPIA kicked off (legal track).
+
+---
+
+### Phase 2 — S1 Session Generator (Weeks 3–5)
+**Goal:** Replace mock `SikuChatPanel` with real streaming session generation.
+
+- [ ] **[v1.1]** Remove obsolete `features/siku/api/contracts/{siku-generate,siku-refine,save-session}.contract.ts` + their MSW handlers + the stale `TV-705/TV-699` comment in `_shared.ts` (see Revision Log)
+- [ ] Implement `session.generate` + `session.refine` tool handlers (operating on `SessionBlock[]`, §7.1)
+- [ ] Implement `session.validate` (local, no LLM)
+- [ ] Implement `POST /api/siku/stream` for `session_generator` surface
+- [ ] Add `applyGeneratedBlocks` + `setSelectedNode` actions to `useSessionEditorStore` (§7.1 store gap)
+- [ ] Implement `useSikuStream` hook + `SikuChatPanel` real wiring (replacing the `setTimeout` mock in `components/sesiones/siku-chat-panel.tsx`)
+- [ ] Implement `session.apply_blocks` tool bridge + diff modal component
+- [ ] MSW handler for `/api/siku/stream` in mock mode (under `features/siku/api/mocks/`, §15)
+- [ ] Unit tests: `session-validator.ts` validation rules (6 rules from SESSION_SCHEMATIC_MODEL.md §7)
+- [ ] E2E smoke test: user types "8×50 Z3" → session blocks appear in editor
+
+**JIRA:** TV-340, TV-341, TV-342, TV-343, TV-361 — **[v1.1] not re-verified in this pass, confirm these are still the right subtasks before Phase 2 starts**
+
+---
+
+### Phase 3 — S2 Daily Recommender (Weeks 6–7)
+**Goal:** Replace `HomeSikuWidget` mock with real daily recommendation.
+
+- [ ] Implement `GET /api/siku/daily` + `monitoring.get_load_metrics` tool
+- [ ] Implement Redis cache for daily recommendation
+- [ ] Wire `HomeSikuWidget` to real endpoint
+- [ ] DPIA must be resolved before shipping to production
+
+---
+
+### Phase 4 — S3 Plan Mutator (Weeks 8–10)
+**Goal:** Chat-driven mutations to the planning board.
+
+- [ ] Implement `planning.get_state`, `planning.mutate_microcycle`, `planning.add_session` tools
+- [ ] Implement `POST /api/siku/stream` for `plan_mutator` surface
+- [ ] Create `PlanMutatorChat` component (floating panel over `/planning/temporadas`)
+- [ ] Implement confirmation modal with diff view for planning mutations
+- [ ] Implement `planning.rebalance_suggestion` tool (T3 model)
+- [ ] Wire `planning.get_state` as a frontend tool (reads from Zustand, injected as tool_result)
+
+---
+
+### Phase 5 — S4 Monitoring Reader (Weeks 11–12)
+**Goal:** Natural language Q&A over athlete metrics.
+
+- [ ] Implement `monitoring.get_recent_sessions` tool
+- [ ] Wire `POST /api/siku/stream` for `monitoring_reader` surface
+- [ ] Create `MonitoringReaderChat` component
+- [ ] `sport-bike.md` + `sport-run.md` KB files (swim already done in Phase 1)
+
+---
+
+### Phase 6 — S5 MCP Server (Weeks 13–14)
+**Goal:** Expose Siku as an MCP tool-server for the monitoring platform.
+
+- [ ] Implement `POST /api/siku/mcp` (JSON-RPC 2.0)
+- [ ] Implement `siku_daily_recommendation`, `siku_session_generate`, `siku_athlete_load_summary` MCP tools
+- [ ] Implement poll endpoint for long-running operations
+- [ ] Integration test with monitoring platform dev environment
+
+---
+
+### Phase 7 — Pattern Cache + Optimization (Week 15+)
+**Goal:** Reduce LLM calls for common S2 scenarios.
+
+- [ ] Instrument S2 calls: log (input_hash, output, feedback_signal) to analytics
+- [ ] After N=50 positive samples per context_hash → cache pattern
+- [ ] A/B test: cache vs. live LLM for matched hashes
+- [ ] `load-metrics.md` KB file (needed for S4 and cache routing)
+
+---
+
+## 15. Testing Strategy
+
+### Unit Tests
+- `session-validator.ts`: all 6 SIKU V5 validation rules (each: pass + fail case)
+- `router.ts`: tier selection for each surface + fallback escalation
+- `prompt/builder.ts`: output contains expected KB sections for each sport + surface
+- `sse.ts`: event encoding, keepalive interval, error event format
+
+### Integration Tests
+- `POST /api/siku/stream` with mocked Anthropic SDK: tool_call → tool_result → text cycle
+- `GET /api/siku/daily`: cache hit vs cache miss paths
+- Rate limiter: verify 429 on 31st request within 60s window
+- Auth: verify 401 on missing session cookie
+
+### E2E Tests (Playwright)
+- S1: User inputs swim session text → IR appears in editor → user applies → editor shows blocks
+- S1: User clicks node in editor → chat shows "Seleccionado: node-blk2" + chat responds to "cámbiame este"
+- S3: User asks to "reduce Monday session by 20 min" → diff modal appears → user confirms → plan updates
+- S2: Dashboard widget shows recommendation (mocked) → "Aplicar" CTA navigates to session editor
+
+### Mock Mode
+All Siku endpoints have MSW handlers under **`features/siku/api/mocks/`** (canonical vertical-slice location, CLAUDE.md §10 — [v1.1] corrected from the legacy `lib/api/mocks/siku/` path in earlier drafts), re-exported from `features/siku/api/mocks/index.ts` and registered in the real barrel `apps/web/lib/api/mocks/browser.ts` (same pattern already used by the now-obsolete `generate`/`refine`/`save-session` handlers being replaced — see Revision Log):
+- `stream.handlers.ts`: emits deterministic SSE events for test stability
+- `daily.handlers.ts`: returns fixture `HomeSikuResponse`
+
+---
+
+## 16. Open Questions
+
+| ID | Question | Blocks | Owner |
+|----|----------|--------|-------|
+| OQ-SIKU-01 | Which LLM providers are contractually cleared for health-adjacent data? Anthropic + Google only? | S2/S3/S4 launch | Legal |
+| OQ-SIKU-02 | Does Pedro's API have a `/sessions/ai-generate` endpoint ready, or does S1 implement the 3-agent IR pipeline locally? | S1 | Pedro |
+| OQ-SIKU-03 | Does Redis exist on Railway, or do we add it? (Needed for daily cache + rate limiting) | S2 | DevOps |
+| OQ-SIKU-04 | Siku chat history: stored server-side (DB) or client-side only (localStorage)? Affects continuity across sessions | S1 UX | Product |
+| OQ-SIKU-05 | MCP secret rotation: how often + mechanism? Manual Railway env var update? | S5 | Ops |
+| OQ-SIKU-06 | Extended thinking (Opus `thinking` tokens) — show to user in dev mode? Show in prod? | S3 T3 | Product |
+| OQ-SIKU-07 | Plan Mutator S3: should it be a floating panel (always visible on `/planning/temporadas`) or a sidebar toggle? | S3 UX | Design |
+| OQ-SIKU-08 | S3 mutations: are they auto-saved to the backend or only to the Zustand store until the user explicitly saves the plan? | S3 | Product + Pedro |
+
+---
+
+## 17. References
+
+- `apps/web/docs/R012_DOSSIER.md` — Session Editor component hierarchy, Zustand store, JIRA stories TV-340–343
+- `apps/web/docs/SESSION_SCHEMATIC_MODEL.md` — **Notation only as of v1.1** (symbols, field order, validation rules); NOT the wire data model (see §7.1, §10.3)
+- `apps/web/docs/FRONT_API_CONTRACTS.md` — Existing Pedro API contracts
+- `apps/web/lib/planning-palette.ts` — LOAD_METRIC_COLORS (CTL/ATL/TSB)
+- `apps/web/lib/data/session-editor-types.ts` / `session-editor-store.ts` — **[v1.1] canonical session data model + real store actions** (S1 entry point)
+- `apps/web/features/planning/seasons/store.ts` — **[v1.1] canonical planning store** (`usePlanningCreatorStore`, ID-addressed), S3 entry point
+- `apps/web/features/siku/api/contracts/` — **[v1.1] OBSOLETE**, to be removed in Phase 2 (see Revision Log). Kept here only as a pointer for whoever does that removal.
+- `packages/siku/src/prompt/kb/notation-v5.md` — SIKU V5 notation source of truth (to be created in Phase 1)
+- SIKU marketing: `Prompt_Entrenamiento_V4_Corregido.md` — canonical V4/V5 notation reference

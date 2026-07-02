@@ -61,6 +61,18 @@ const nextConfig = {
   output: 'standalone',
   reactStrictMode: true,
   poweredByHeader: false,
+  // @tv/siku es el primer paquete de packages/* consumido desde apps/web (los demás
+  // — @tv/types, @tv/data, @tv/adapters — sólo se usan hoy desde apps/desktop/Tauri).
+  // transpilePackages permite a Next.js compilar su TS fuente directamente, sin build
+  // step propio del paquete. Verificado con spike 2026-07-01 (SIKU_SPEC.md §2.4).
+  transpilePackages: ['@tv/siku'],
+  // @tv/siku's KB prompt content lives in .md files read via fs at runtime
+  // (packages/siku/src/prompt/kb-loader.ts), not imported as JS — the standalone
+  // build's file tracer doesn't follow those on its own, so they're not copied into
+  // .next/standalone without this. Verified with a real build (SIKU_SPEC.md Phase 2).
+  outputFileTracingIncludes: {
+    '/api/siku/**/*': ['../../packages/siku/src/prompt/kb/*.md'],
+  },
   // Source maps de producción deshabilitados explícitamente (TV-672/H3, audit 2026-05-21).
   // El default de Next en prod ya es false, pero explícito > implícito: si el flag se
   // voltea, se publicarían los TS originales + secretos + paths internos al navegador.

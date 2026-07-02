@@ -403,7 +403,12 @@ export const INITIAL_CHAT: ReadonlyArray<ChatMessage> = [
 
 export function emptyDraft(athleteId = 'marti', seasonId = 'tri-2024'): SessionDraft {
   return {
-    id: 'draft-1',
+    // 'draft-1' no existe en features/planning/sessions/api/mocks/fixtures/sessions.json
+    // → PATCH training-sessions/draft-1 devolvía 404 en el mock. Usa un id real del
+    // fixture (sess-swim-001) para que el guardado (session-editor-header.tsx onSync →
+    // useUpdateSessionMutation) funcione en modo mock hasta que el editor cargue el
+    // draft por id de ruta real en lugar de este estado inicial fijo.
+    id: 'sess-swim-001',
     athleteId,
     seasonId,
     date: '2026-05-02',

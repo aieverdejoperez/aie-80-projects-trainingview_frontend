@@ -4,12 +4,18 @@
 // Lista mensajes (user vs siku) + composer con attachments + send.
 // Sugerencias rápidas (chips) cuando el chat está vacío.
 
-import { INITIAL_BLOCKS, SIKU_QUICK_PROMPTS } from '@/lib/data/session-editor-mocks';
+import { useSikuStream } from '@/features/siku/api/queries';
+import { SikuConfirmModal } from '@/features/siku/components/siku-confirm-modal';
+import { executeFrontendTool } from '@/features/siku/tool-bridge';
+import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
+import { SIKU_QUICK_PROMPTS } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { ChatMessage } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
+import type { IRDiff, SikuContext } from '@tv/siku';
 import { ArrowUp, Loader2, Paperclip, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 function MessageBubble({ msg }: { msg: ChatMessage }) {
   const isUser = msg.author === 'user';
@@ -74,13 +80,87 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
   );
 }
 
+type PendingConfirm =
+  | { variant: 'diff'; diff: IRDiff[]; resolve: (confirmed: boolean) => void }
+  | { variant: 'info'; title: string; body: string; resolve: (confirmed: boolean) => void };
+
 export function SikuChatPanel() {
   const chat = useSessionEditorStore((s) => s.draft.chat);
   const sendUser = useSessionEditorStore((s) => s.sendUserMessage);
   const receiveSiku = useSessionEditorStore((s) => s.receiveSikuMessage);
+  const sportId = useSessionEditorStore((s) => s.draft.sportId);
+  const blocks = useSessionEditorStore((s) => s.draft.blocks);
+  const setSelectedNode = useSessionEditorStore((s) => s.setSelectedNode);
+  const applyGeneratedBlocks = useSessionEditorStore((s) => s.applyGeneratedBlocks);
+
   const [input, setInput] = useState('');
   const [attachments, setAttachments] = useState<string[]>([]);
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const requestApplyConfirmation = useCallback((_blocks: unknown, diff: IRDiff[]) => {
+    return new Promise<boolean>((resolve) => setPendingConfirm({ variant: 'diff', diff, resolve }));
+  }, []);
+
+  const openInfoModal = useCallback((title: string, body: string) => {
+    return new Promise<boolean>((resolve) =>
+      setPendingConfirm({ variant: 'info', title, body, resolve }),
+    );
+  }, []);
+
+  const buildContext = useCallback((): SikuContext => {
+    const token = getAccessToken();
+    const userId = (token && getAccessTokenUserId(token)) || 'unknown';
+    return {
+      surface: 'session_generator',
+      userId,
+      sport: sportId,
+      currentRoute: pathname ?? '',
+      activeSessionBlocks: blocks,
+    };
+  }, [sportId, pathname, blocks]);
+
+  const onFrontendTool = useCallback(
+    (event: { id: string; name: string; input: unknown }) =>
+      executeFrontendTool(event, {
+        setSelectedNode,
+        applyGeneratedBlocks,
+        requestApplyConfirmation,
+        navigate: (path) => router.push(path),
+        openInfoModal,
+      }),
+    [setSelectedNode, applyGeneratedBlocks, requestApplyConfirmation, openInfoModal, router],
+  );
+
+  const sikuStream = useSikuStream({
+    surface: 'session_generator',
+    buildContext,
+    onFrontendTool,
+  });
+
+  // Sincroniza los mensajes assistant del stream con el chat visible (draft.chat).
+  const syncedCountRef = useRef(0);
+  useEffect(() => {
+    const newMessages = sikuStream.messages.slice(syncedCountRef.current);
+    for (const msg of newMessages) {
+      if (msg.role !== 'assistant') continue;
+      const text =
+        typeof msg.content === 'string'
+          ? msg.content
+          : msg.content
+              .filter((block) => block.type === 'text')
+              .map((block) => block.text)
+              .join('');
+      if (text) receiveSiku(text);
+    }
+    syncedCountRef.current = sikuStream.messages.length;
+  }, [sikuStream.messages, receiveSiku]);
+
+  useEffect(() => {
+    if (sikuStream.error) receiveSiku(`Error: ${sikuStream.error}`);
+  }, [sikuStream.error, receiveSiku]);
 
   // Auto-scroll al final cuando llega mensaje nuevo.
   useEffect(() => {
@@ -95,9 +175,7 @@ export function SikuChatPanel() {
     sendUser(trimmed);
     setInput('');
     setAttachments([]);
-    // Mock SIKU reply (simula latencia + bloques generados).
-    const sikuReply = `He aplicado tus cambios. Sesión actualizada con ${INITIAL_BLOCKS.length} bloques. ¿Refinamos algún detalle?`;
-    setTimeout(() => receiveSiku(sikuReply), 900);
+    sikuStream.sendMessage(trimmed);
   }
 
   function onKey(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -240,6 +318,39 @@ export function SikuChatPanel() {
           SIKU puede equivocarse. Revisa los datos críticos antes de planificar.
         </p>
       </form>
+
+      {pendingConfirm?.variant === 'diff' && (
+        <SikuConfirmModal
+          variant="diff"
+          open
+          title="SIKU propone estos cambios"
+          diff={pendingConfirm.diff}
+          onConfirm={() => {
+            pendingConfirm.resolve(true);
+            setPendingConfirm(null);
+          }}
+          onCancel={() => {
+            pendingConfirm.resolve(false);
+            setPendingConfirm(null);
+          }}
+        />
+      )}
+      {pendingConfirm?.variant === 'info' && (
+        <SikuConfirmModal
+          variant="info"
+          open
+          title={pendingConfirm.title}
+          body={pendingConfirm.body}
+          onConfirm={() => {
+            pendingConfirm.resolve(true);
+            setPendingConfirm(null);
+          }}
+          onCancel={() => {
+            pendingConfirm.resolve(false);
+            setPendingConfirm(null);
+          }}
+        />
+      )}
     </section>
   );
 }

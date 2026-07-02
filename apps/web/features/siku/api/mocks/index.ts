@@ -1,3 +1,3 @@
 // Barrel — handlers MSW del feature siku.
 
-export { sikuHandlers } from './siku.handlers';
+export { sikuHandlers } from './stream.handlers';

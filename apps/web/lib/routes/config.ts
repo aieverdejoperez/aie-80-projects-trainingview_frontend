@@ -733,14 +733,16 @@ export const routesConfig = {
           analytics: 'landing.careers.view',
           meta: { sitemap: true },
         },
-        // sitemap:false — la página /siku aún no existe (detectado por sitemap-audit, TV-564).
-        // Listarla daría un 404 al crawler. Re-añadir meta.sitemap al crear la página.
-        // PENDIENTE BUILD: `features/siku/` tiene `api/` (contratos + mocks) pero AÚN no
-        // tiene `components/` (no hay `siku-view.tsx`/`-container.tsx`). Sin slice a propósito:
-        // declarar `slice: { feature: 'siku', screen: 'siku' }` generaba un hard gap FALSO
+        // sitemap:false — la página /siku (marketing) aún no existe (detectado por
+        // sitemap-audit, TV-564). Listarla daría un 404 al crawler. Re-añadir
+        // meta.sitemap al crear la página.
+        // PENDIENTE BUILD: no confundir con `packages/siku` (el motor IA, SIKU_SPEC.md) —
+        // esta es la landing marketing. Sin slice a propósito: declarar
+        // `slice: { feature: 'siku', screen: 'siku' }` generaba un hard gap FALSO
         // ("falta view/container") cuando en realidad la pantalla simplemente no está
         // construida todavía. Al crear el trío view/container/view-props bajo
-        // `features/siku/components/`, re-añadir el slice (y meta.sitemap) aquí.
+        // `features/siku-landing/components/` (o el nombre de feature que se elija),
+        // re-añadir el slice (y meta.sitemap) aquí.
         siku: {
           path: 'siku',
           kind: 'marketing',

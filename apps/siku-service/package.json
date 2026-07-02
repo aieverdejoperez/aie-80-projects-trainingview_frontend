@@ -1,0 +1,32 @@
+{
+  "name": "trainingview-siku-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Siku AI engine — standalone service (SIKU_SPEC.md §2.1 v1.2). API-routes-only Next.js app; no pages, no UI. Consumed by apps/web, the external app, and (later) S5 MCP — all as symmetric HTTP/SSE clients.",
+  "scripts": {
+    "dev": "next dev -p 3200",
+    "build": "next build",
+    "start": "next start -p 3200",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.109.0",
+    "@tv/siku": "*",
+    "next": "^15.1.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^22.9.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
