@@ -1,18 +1,10 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { cn } from '@/lib/utils/cn';
-import { Input } from '@/shared/ui';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { ChevronRight, Pencil, Plus, Target, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MesoType, MicroFocus } from '../api/contracts/planning-creator.contract';
 import {
@@ -183,7 +175,7 @@ export function PlanningEditor() {
                       <MacroInlinePanel
                         startDate={macro.start_date}
                         endDate={macro.end_date}
-                        planningRange={`${planningStart} → ${planningEnd}`}
+                        planningRange={`Temporada: ${planningStart} → ${planningEnd}`}
                         onChangeStart={(v) => updateMacrocycle(macro.id, { start_date: v })}
                         onChangeEnd={(v) => updateMacrocycle(macro.id, { end_date: v })}
                       />
@@ -212,25 +204,43 @@ export function PlanningEditor() {
               ) : null
             }
           >
-            {selectedMacro?.mesocycles.map((meso, mesoIdx) => (
-              <CycleRow
-                key={meso.id}
-                selected={meso.id === selectedMesoId}
-                onSelect={() => selectMeso(selectedMacro.id, meso.id)}
-                onRename={(name) => updateMesocycle(selectedMacro.id, meso.id, { name })}
-                barColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
-                softBg={macroSoftColor(selectedMacroIdx)}
-                title={meso.name}
-                meta={formatWeeksRange(meso.start_date, meso.end_date)}
-                badge={MESO_TYPE_LABELS[meso.type]}
-                badgeColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
-                onRemove={() => {
-                  if (confirm(`¿Eliminar mesociclo «${meso.name}»?`)) {
-                    removeMesocycle(selectedMacro.id, meso.id);
+            {selectedMacro?.mesocycles.map((meso, mesoIdx) => {
+              const mesoSelected = meso.id === selectedMesoId;
+              return (
+                <CycleRow
+                  key={meso.id}
+                  selected={mesoSelected}
+                  onSelect={() => selectMeso(selectedMacro.id, meso.id)}
+                  onRename={(name) => updateMesocycle(selectedMacro.id, meso.id, { name })}
+                  barColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
+                  softBg={macroSoftColor(selectedMacroIdx)}
+                  title={meso.name}
+                  meta={formatWeeksRange(meso.start_date, meso.end_date)}
+                  badge={MESO_TYPE_LABELS[meso.type]}
+                  badgeColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
+                  onRemove={() => {
+                    if (confirm(`¿Eliminar mesociclo «${meso.name}»?`)) {
+                      removeMesocycle(selectedMacro.id, meso.id);
+                    }
+                  }}
+                  inlinePanel={
+                    mesoSelected ? (
+                      <MacroInlinePanel
+                        startDate={meso.start_date}
+                        endDate={meso.end_date}
+                        planningRange={`Macro: ${selectedMacro.start_date} → ${selectedMacro.end_date}`}
+                        onChangeStart={(v) =>
+                          updateMesocycle(selectedMacro.id, meso.id, { start_date: v })
+                        }
+                        onChangeEnd={(v) =>
+                          updateMesocycle(selectedMacro.id, meso.id, { end_date: v })
+                        }
+                      />
+                    ) : undefined
                   }
-                }}
-              />
-            ))}
+                />
+              );
+            })}
           </Column>
 
           {/* Columna 3: Microciclos */}
@@ -340,115 +350,16 @@ export function PlanningEditor() {
           )}
         </div>
 
-        {/* Bottom detail: objectives + meso config + micro board */}
-        {selectedMacro && (
-          <section
-            key={`${selectedMacro.id}-${selectedMeso?.id ?? 'macro'}`}
-            className="tv-fade-up border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-5"
-          >
-            <div className="mb-4 flex items-center gap-1.5 text-xs">
-              <Target className="h-3.5 w-3.5 text-[color:var(--color-primary)]" />
-              <span className="font-semibold text-[color:var(--color-text-strong)]">
-                {selectedMacro.name}
-              </span>
-              {selectedMeso && (
-                <>
-                  <ChevronRight className="h-3.5 w-3.5 text-[color:var(--color-text-faint)]" />
-                  <span className="font-semibold text-[color:var(--color-accent)]">
-                    {selectedMeso.name}
-                  </span>
-                </>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <Field label="Nombre del macrociclo">
-                <Input
-                  value={selectedMacro.name}
-                  onChange={(e) => updateMacrocycle(selectedMacro.id, { name: e.target.value })}
-                />
-              </Field>
-              <Field label="Objetivos del macrociclo">
-                <Input
-                  value={selectedMacro.objectives}
-                  onChange={(e) =>
-                    updateMacrocycle(selectedMacro.id, { objectives: e.target.value })
-                  }
-                  placeholder="Ej. preparar Cto. España junio"
-                />
-              </Field>
-            </div>
-
-            {selectedMeso && (
-              <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[color:var(--color-border-soft)] pt-4 md:grid-cols-2">
-                <Field label="Nombre del mesociclo">
-                  <Input
-                    value={selectedMeso.name}
-                    onChange={(e) =>
-                      updateMesocycle(selectedMacro.id, selectedMeso.id, { name: e.target.value })
-                    }
-                  />
-                </Field>
-                <Field label="Tipo de mesociclo">
-                  <Select
-                    value={selectedMeso.type}
-                    onValueChange={(value: string) =>
-                      updateMesocycle(selectedMacro.id, selectedMeso.id, {
-                        type: value as MesoType,
-                      })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(Object.keys(MESO_TYPE_LABELS) as MesoType[]).map((t) => (
-                        <SelectItem key={t} value={t}>
-                          {MESO_TYPE_LABELS[t]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field
-                  label="Inicio meso"
-                  hint={`Macro: ${selectedMacro.start_date} → ${selectedMacro.end_date}`}
-                >
-                  <Input
-                    type="date"
-                    value={selectedMeso.start_date}
-                    onChange={(e) =>
-                      updateMesocycle(selectedMacro.id, selectedMeso.id, {
-                        start_date: e.target.value,
-                      })
-                    }
-                  />
-                </Field>
-                <Field label="Fin meso">
-                  <Input
-                    type="date"
-                    value={selectedMeso.end_date}
-                    onChange={(e) =>
-                      updateMesocycle(selectedMacro.id, selectedMeso.id, {
-                        end_date: e.target.value,
-                      })
-                    }
-                  />
-                </Field>
-              </div>
-            )}
-
-            {selectedMacro && selectedMeso && selectedMicro && (
-              <div className="mt-5 border-t border-[color:var(--color-border-soft)] pt-5">
-                <MicroDayBoard
-                  macro={selectedMacro}
-                  meso={selectedMeso}
-                  micro={selectedMicro}
-                  onClose={() => selectMicro(selectedMacro.id, selectedMeso.id, null)}
-                />
-              </div>
-            )}
-          </section>
+        {/* Micro day board — objectives/name/type/dates now edit inline on the macro/meso rows above */}
+        {selectedMacro && selectedMeso && selectedMicro && (
+          <div className="tv-fade-up border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-5">
+            <MicroDayBoard
+              macro={selectedMacro}
+              meso={selectedMeso}
+              micro={selectedMicro}
+              onClose={() => selectMicro(selectedMacro.id, selectedMeso.id, null)}
+            />
+          </div>
         )}
       </div>
     </div>
@@ -706,7 +617,7 @@ function MacroInlinePanel({
           type="date"
           value={startDate}
           onChange={(e) => onChangeStart(e.target.value)}
-          title={`Temporada: ${planningRange}`}
+          title={planningRange}
           className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
         />
       </div>
@@ -770,28 +681,6 @@ function DayToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
     >
       D
     </button>
-  );
-}
-
-// ─── Field ─────────────────────────────────────────────────────────────────────
-
-function Field({
-  label,
-  hint,
-  children,
-}: { label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1.5">
-      <span className="flex items-baseline justify-between gap-2">
-        <span className="text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
-          {label}
-        </span>
-        {hint && (
-          <span className="text-2xs tabular-nums text-[color:var(--color-text-faint)]">{hint}</span>
-        )}
-      </span>
-      {children}
-    </label>
   );
 }
 
