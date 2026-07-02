@@ -9,11 +9,17 @@
 // Server tools (session.generate/refine/validate) run inline and the loop continues
 // automatically without a network round-trip to the client.
 
-import type Anthropic from '@anthropic-ai/sdk';
+import Anthropic from '@anthropic-ai/sdk';
+import type { z } from 'zod';
 import { selectModel } from '../router';
 import type { SikuMessage } from '../schemas/message.schema';
 import type { SikuContext } from '../schemas/siku-context.schema';
-import { getToolsForSurface } from '../tools/registry';
+import {
+  SessionGenerateInputSchema,
+  SessionRefineInputSchema,
+  SessionValidateInputSchema,
+} from '../schemas/tool-input.schema';
+import { getToolsForSurface, toAnthropicToolParam } from '../tools/registry';
 import {
   handleSessionGenerate,
   handleSessionRefine,
@@ -43,17 +49,25 @@ function toAnthropicMessages(messages: SikuMessage[]): Anthropic.MessageParam[] 
   }));
 }
 
-function toAnthropicTools(context: SikuContext): Anthropic.Tool[] {
-  return getToolsForSurface(context.surface).map((tool) => ({
-    name: tool.name,
-    description: tool.description,
-    input_schema: tool.inputSchema as Anthropic.Tool.InputSchema,
-  }));
+/**
+ * Valida el input de un server tool contra su schema Zod (registry.ts promete que la
+ * validación estricta ocurre aquí, no en los JSON Schema que solo guían al modelo).
+ * Si falla, lanza con un mensaje compacto de issues — el catch del loop lo convierte
+ * en un tool_result con is_error para que el modelo se autocorrija.
+ */
+function parseToolInput<T>(name: string, schema: z.ZodType<T>, input: unknown): T {
+  const parsed = schema.safeParse(input);
+  if (parsed.success) return parsed.data;
+  const issues = parsed.error.issues
+    .slice(0, 8)
+    .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+    .join('; ');
+  throw new Error(`Input inválido para "${name}": ${issues}`);
 }
 
 // [v1.2, SIKU_SPEC.md §12.5.1 LLM06 Excessive Agency] Defense-in-depth: the Anthropic
 // API already constrains which tool names the model can emit (only those in the
-// `tools` array built from getToolsForSurface — see toAnthropicTools below), so this
+// `tools` array built from getToolsForSurface — see runSikuLoop below), so this
 // second check is redundant in normal operation. It exists so a future bug (registry.ts
 // and this switch drifting out of sync, a new surface added without updating one of
 // them) fails closed with a clear error instead of silently executing a tool the
@@ -73,11 +87,11 @@ function runServerTool(
 
   switch (name) {
     case 'session.generate':
-      return handleSessionGenerate(input as Parameters<typeof handleSessionGenerate>[0]);
+      return handleSessionGenerate(parseToolInput(name, SessionGenerateInputSchema, input));
     case 'session.refine':
-      return handleSessionRefine(input as Parameters<typeof handleSessionRefine>[0]);
+      return handleSessionRefine(parseToolInput(name, SessionRefineInputSchema, input));
     case 'session.validate':
-      return handleSessionValidate(input as Parameters<typeof handleSessionValidate>[0]);
+      return handleSessionValidate(parseToolInput(name, SessionValidateInputSchema, input));
     default:
       throw new Error(`Unknown server tool for surface "${context.surface}": ${name}`);
   }
@@ -85,30 +99,64 @@ function runServerTool(
 
 export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
   const { anthropic, systemPrompt, context, tier, writer, signal } = options;
-  const { model, maxTokens, temperature } = selectModel(tier, context.surface);
-  const tools = toAnthropicTools(context);
-  const toolDefsByName = new Map(getToolsForSurface(context.surface).map((t) => [t.name, t]));
+  const { model, maxTokens } = selectModel(tier, context.surface);
+  const toolDefs = getToolsForSurface(context.surface);
+  const tools = toolDefs.map((tool) => toAnthropicToolParam(tool) as Anthropic.Tool);
+  const toolDefsByName = new Map(toolDefs.map((t) => [t.name, t]));
 
   let conversation = toAnthropicMessages(options.messages);
 
   for (let round = 0; round < MAX_TOOL_ROUNDTRIPS; round++) {
     if (signal.aborted) return;
 
-    const stream = anthropic.messages.stream(
-      {
-        model,
-        max_tokens: maxTokens,
-        temperature,
-        system: systemPrompt,
-        messages: conversation,
-        tools,
-      },
-      { signal },
-    );
+    let finalMessage: Anthropic.Message;
+    try {
+      const stream = anthropic.messages.stream(
+        {
+          model,
+          max_tokens: maxTokens,
+          // Sin `temperature`/`top_p`/`top_k`: Opus 4.7+ y la familia Claude 5 los
+          // eliminaron (la API devuelve 400 si se envían) — ver router.ts.
+          system: systemPrompt,
+          messages: conversation,
+          tools,
+        },
+        { signal },
+      );
 
-    stream.on('text', (delta) => writer.send({ type: 'text_delta', delta }));
+      stream.on('text', (delta) => writer.send({ type: 'text_delta', delta }));
 
-    const finalMessage = await stream.finalMessage();
+      finalMessage = await stream.finalMessage();
+    } catch (err) {
+      // Cliente desconectado (abort) — nadie escucha, no emitir nada.
+      if (signal.aborted) return;
+      if (err instanceof Anthropic.APIError) {
+        if (err.status === 429) {
+          writer.send({
+            type: 'error',
+            code: 'PROVIDER_RATE_LIMIT',
+            message: 'El proveedor LLM devolvió rate limit. Inténtalo de nuevo en unos segundos.',
+          });
+          return;
+        }
+        if (err.status === 529 || err.status === 503) {
+          writer.send({
+            type: 'error',
+            code: 'PROVIDER_OVERLOADED',
+            message: 'El proveedor LLM está sobrecargado temporalmente. Inténtalo más tarde.',
+          });
+          return;
+        }
+      }
+      // Resto: no filtrar err.message crudo al cliente — detalle solo en logs.
+      console.error('[siku] agentic-loop: fallo en la llamada al modelo', err);
+      writer.send({
+        type: 'error',
+        code: 'INTERNAL',
+        message: 'Error interno del servicio Siku.',
+      });
+      return;
+    }
 
     const text = finalMessage.content
       .filter((b): b is Anthropic.TextBlock => b.type === 'text')
@@ -123,6 +171,18 @@ export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
       inputTokens: finalMessage.usage.input_tokens,
       outputTokens: finalMessage.usage.output_tokens,
     });
+
+    if (finalMessage.stop_reason === 'max_tokens') {
+      // Respuesta truncada por el límite de tokens: los bloques/tool calls estarían
+      // incompletos — es un error terminal, nunca un `done` "exitoso".
+      writer.send({
+        type: 'error',
+        code: 'MAX_TOKENS',
+        message:
+          'La respuesta del modelo se truncó por el límite de tokens y quedó incompleta. Prueba con una petición más acotada.',
+      });
+      return;
+    }
 
     if (finalMessage.stop_reason !== 'tool_use') {
       writer.send({ type: 'done' });

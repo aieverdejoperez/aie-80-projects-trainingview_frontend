@@ -29,11 +29,20 @@ export const SportSlugSchema = z.enum([
 ]);
 export type SportSlug = z.infer<typeof SportSlugSchema>;
 
+// `currentRoute` y `userId` se interpolan tal cual en el system prompt
+// (prompt/builder.ts) — sin acotarlos, un cliente malicioso podría inyectar
+// instrucciones arbitrarias vía estos campos. `currentRoute` viene de `usePathname()`
+// en apps/web (puede ser '' si aún no hay pathname): solo un path relativo con chars
+// de ruta Next.js. `userId` es el nameidentifier del JWT (o 'unknown' en cliente).
+const CURRENT_ROUTE_REGEX = /^(\/[a-zA-Z0-9\-_/[\]().%]*)?$/;
+
 export const SikuContextSchema = z.object({
   surface: SikuSurfaceSchema,
-  userId: z.string(),
+  userId: z.string().max(100),
   sport: SportSlugSchema,
-  currentRoute: z.string(),
+  currentRoute: z.string().max(200).regex(CURRENT_ROUTE_REGEX, {
+    message: 'currentRoute debe ser un path relativo de la app (p.ej. /es/planning/sessions)',
+  }),
   // Hydrated from the relevant Zustand store on the active surface (S1/S3):
   activePlanningId: z.string().optional(),
   activeSessionBlocks: z.array(SessionBlockSchema).optional(),

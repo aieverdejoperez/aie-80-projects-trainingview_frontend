@@ -14,10 +14,24 @@ export type Tier = 'T1' | 'T2' | 'T3';
 export interface RoutingDecision {
   model: string;
   maxTokens: number;
-  temperature: number;
+  // Sin `temperature`: Opus 4.7+ y la familia Claude 5 eliminaron los sampling params
+  // (la API devuelve 400 si se envían) — ver router.ts.
 }
 
 // ─── SSE Streaming Protocol (SIKU_SPEC.md §6) ──────────────────────────────
+
+/** Códigos de error terminales del stream SSE. */
+export type SSEErrorCode =
+  /** Fallo no tipado — mensaje genérico al cliente, detalle solo en logs server-side. */
+  | 'INTERNAL'
+  /** La respuesta del modelo se truncó por max_tokens — la propuesta estaría incompleta. */
+  | 'MAX_TOKENS'
+  /** Se agotaron las MAX_TOOL_ROUNDTRIPS vueltas del agentic loop sin resolución. */
+  | 'MAX_TOOL_ROUNDTRIPS'
+  /** 429 del proveedor LLM (rate limit de la cuenta Anthropic, no el per-user nuestro). */
+  | 'PROVIDER_RATE_LIMIT'
+  /** 529/503 del proveedor LLM — sobrecarga temporal, reintentar más tarde. */
+  | 'PROVIDER_OVERLOADED';
 
 export type SSEEvent =
   | { type: 'text_delta'; delta: string }
@@ -28,7 +42,7 @@ export type SSEEvent =
   | { type: 'thinking'; delta: string }
   | { type: 'metadata'; model: string; tier: Tier; inputTokens: number; outputTokens: number }
   | { type: 'done' }
-  | { type: 'error'; code: string; message: string };
+  | { type: 'error'; code: SSEErrorCode; message: string };
 
 // ─── Tool Registry (shape only — handlers land per-surface in Phase 2+) ───
 

@@ -181,6 +181,8 @@ Main agentic endpoint. Accepts a message + context, runs the agentic loop, strea
 
 **Auth:** Required — **[v1.1]** this app has no server-readable session cookie; the access token lives in memory client-side only and is forwarded as `Authorization: Bearer <token>` on every request (same contract `lib/api/client.ts` already uses against Pedro's AppApi — see `_lib/auth.ts`). Returns 401 if the header is missing or unparseable. The JWT is decoded but NOT signature-verified here — Pedro's AppApi re-validates it on every proxied call; the decoded `userId` (claim `.../claims/nameidentifier`, confirmed against `backend/.../JwtTokenService.cs`) is used only for rate-limiting and logging, never as an authorization decision.
 
+> **BLOQUEANTE DE PROD (2026-07-02):** el razonamiento anterior ("la firma la re-valida AppApi") tiene un agujero: ni los server tools actuales (`session.generate/refine/validate`, que corren en local) ni la llamada al LLM pasan por AppApi — no hay NINGÚN punto del flujo de S1 donde la firma se verifique de verdad. Un atacante puede fabricar un JWT sin firmar válida con cualquier `nameidentifier` inventado y consumir tokens LLM pagados, además con un bucket de rate-limit propio por cada `userId` falso (el límite per-user deja de limitar nada). Antes de exponer este servicio en producción hay que coordinar con Pedro (backend) una de estas dos vías: (a) secreto HMAC compartido para verificar la firma en `_lib/auth.ts`, o (b) endpoint JWKS / de introspección en AppApi contra el que validar cada token. Hasta entonces, este endpoint no debe estar accesible públicamente.
+
 **Request body:**
 ```ts
 {
@@ -265,6 +267,8 @@ function selectModel(tier: Tier, surface: SikuSurface): RoutingDecision {
 - S5 MCP: T2 (synchronous, must be reliable)
 
 **Fallback chain:** If T1 returns malformed tool call JSON after 2 retries → escalate to T2 automatically. Log the escalation for model quality monitoring.
+
+> **[Deviation registrada 2026-07-02]** El escalado automático T1→T2 descrito arriba NO está implementado. Existía un helper `decideFallback` en `router.ts` pero era código muerto (ningún caller lo cableó nunca al agentic loop) y se eliminó en la auditoría de 2026-07-02 para no aparentar una capacidad que no existe. Cuando se implemente de verdad, el punto de enganche es el manejo de tool-call JSON malformado en `packages/siku/src/streaming/agentic-loop.ts` (hoy el input inválido se devuelve al modelo como `tool_result` con `is_error` para que se autocorrija dentro del mismo tier, sin escalar).
 
 ---
 

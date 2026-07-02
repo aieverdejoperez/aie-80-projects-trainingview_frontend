@@ -6,19 +6,46 @@ import type { SSEEvent } from '../types';
 const encoder = new TextEncoder();
 
 export class SSEWriter {
+  // Tras cancel()/close() el controller está cerrado y cualquier enqueue lanza; ese
+  // throw dentro de un .catch produciría una promesa rechazada sin handler (Node 20
+  // tumba el proceso). Con el flag, send()/keepalive() pasan a ser no-ops silenciosos.
+  private closed = false;
+
   constructor(private readonly controller: ReadableStreamDefaultController<Uint8Array>) {}
 
+  /** El cliente se desconectó (cancel del ReadableStream) — no volver a escribir. */
+  markClosed(): void {
+    this.closed = true;
+  }
+
   send(event: SSEEvent): void {
-    this.controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+    if (this.closed) return;
+    try {
+      this.controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+    } catch {
+      // Controller cerrado entre el check y el enqueue (carrera con cancel) — no-op.
+      this.closed = true;
+    }
   }
 
   /** Comment-line ping so intermediary proxies don't time out a long-idle stream. */
   keepalive(): void {
-    this.controller.enqueue(encoder.encode(': keepalive\n\n'));
+    if (this.closed) return;
+    try {
+      this.controller.enqueue(encoder.encode(': keepalive\n\n'));
+    } catch {
+      this.closed = true;
+    }
   }
 
   close(): void {
-    this.controller.close();
+    if (this.closed) return;
+    this.closed = true;
+    try {
+      this.controller.close();
+    } catch {
+      // Carrera con cancel() del stream — ya estaba cerrado, no-op.
+    }
   }
 }
 
@@ -35,18 +62,25 @@ export function createSseResponse(
 ): Response {
   const abortController = new AbortController();
   let keepaliveTimer: ReturnType<typeof setInterval> | undefined;
+  let writer: SSEWriter | undefined;
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
-      const writer = new SSEWriter(controller);
-      keepaliveTimer = setInterval(() => writer.keepalive(), KEEPALIVE_INTERVAL_MS);
+      writer = new SSEWriter(controller);
+      const w = writer;
+      keepaliveTimer = setInterval(() => w.keepalive(), KEEPALIVE_INTERVAL_MS);
 
-      produce(writer, abortController.signal)
+      produce(w, abortController.signal)
         .catch((err) => {
-          writer.send({
+          // Cliente desconectado: no hay a quién emitirle el error (y el intento de
+          // enqueue sobre el controller cerrado sería otro throw en cadena).
+          if (abortController.signal.aborted) return;
+          // No filtrar err.message crudo al cliente — detalle solo server-side.
+          console.error('[siku] createSseResponse: produce() failed', err);
+          w.send({
             type: 'error',
             code: 'INTERNAL',
-            message: err instanceof Error ? err.message : 'Unknown error',
+            message: 'Error interno del servicio Siku.',
           });
         })
         .finally(() => {
@@ -59,9 +93,11 @@ export function createSseResponse(
         });
     },
     cancel() {
-      // Client disconnected mid-stream — stop the keepalive and signal the agentic
-      // loop to stop making further LLM/tool calls.
+      // Client disconnected mid-stream — stop the keepalive, mark the writer so no
+      // further send() touches the closed controller, and signal the agentic loop to
+      // stop making further LLM/tool calls.
       if (keepaliveTimer) clearInterval(keepaliveTimer);
+      writer?.markClosed();
       abortController.abort();
     },
   });

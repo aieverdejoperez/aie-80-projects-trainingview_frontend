@@ -14,6 +14,23 @@ interface Bucket {
 
 const buckets = new Map<string, Bucket>();
 
+// Sin purga, el Map crece sin límite (una key por userId visto, para siempre). Sweep
+// LAZY — sin timers globales (el proceso puede dormirse/reciclarse en Railway): cada
+// SWEEP_EVERY_CALLS llamadas, o antes si el Map supera MAX_BUCKETS, se recorren los
+// buckets y se borran los que ya no tienen timestamps vigentes en la ventana más
+// larga configurada (SIKU_RATE_LIMITS).
+const SWEEP_EVERY_CALLS = 1_000;
+const MAX_BUCKETS = 10_000;
+let callsSinceSweep = 0;
+
+function sweepStaleBuckets(now: number): void {
+  const longestWindowMs = Math.max(...Object.values(SIKU_RATE_LIMITS).map((r) => r.windowMs));
+  const cutoff = now - longestWindowMs;
+  for (const [key, bucket] of buckets) {
+    if (!bucket.timestamps.some((t) => t > cutoff)) buckets.delete(key);
+  }
+}
+
 export interface RateLimitResult {
   allowed: boolean;
   remaining: number;
@@ -22,9 +39,20 @@ export interface RateLimitResult {
 
 export function checkRateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
   const now = Date.now();
+
+  callsSinceSweep++;
+  if (callsSinceSweep >= SWEEP_EVERY_CALLS || buckets.size > MAX_BUCKETS) {
+    callsSinceSweep = 0;
+    sweepStaleBuckets(now);
+  }
+
   const windowStart = now - windowMs;
   const bucket = buckets.get(key) ?? { timestamps: [] };
   bucket.timestamps = bucket.timestamps.filter((t) => t > windowStart);
+
+  // Bucket vacío tras el filtro → fuera del Map (si vuelve a llegar tráfico de esta
+  // key, se recrea; mientras tanto no ocupa memoria).
+  if (bucket.timestamps.length === 0) buckets.delete(key);
 
   if (bucket.timestamps.length >= limit) {
     buckets.set(key, bucket);

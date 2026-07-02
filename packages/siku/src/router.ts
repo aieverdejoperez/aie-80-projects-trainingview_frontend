@@ -6,13 +6,22 @@
 // [v1.1] Model IDs corrected from the v1.0 draft's placeholders to what's actually
 // available: `claude-sonnet-4-6` doesn't exist, the current Sonnet is `claude-sonnet-5`.
 // Non-Anthropic providers (gemini, etc.) are Phase 7+ scope — see §2.2 in the SDD.
+//
+// [v1.2] Sin `temperature`: Opus 4.7+ y la familia Claude 5 eliminaron los sampling
+// params (`temperature`/`top_p`/`top_k`) — la API devuelve 400 si se envían. No se
+// envía para ningún tier (Haiku 4.5 lo aceptaría, pero el valor por defecto es el
+// correcto y así la request es homogénea entre tiers).
+//
+// [v1.2] T1 maxTokens 1024→4096: un refine debe reemitir TODOS los bloques de la
+// sesión en el tool call (session.refine lleva previous_blocks + blocks completos) y
+// 1024 tokens no alcanzan — el stream moría con stop_reason 'max_tokens'.
 
 import type { RoutingDecision, SikuSurface, Tier } from './types';
 
 const MODELS: Record<Tier, RoutingDecision> = {
-  T1: { model: 'claude-haiku-4-5-20251001', maxTokens: 1024, temperature: 0.3 },
-  T2: { model: 'claude-sonnet-5', maxTokens: 4096, temperature: 0.5 },
-  T3: { model: 'claude-opus-4-8', maxTokens: 8192, temperature: 0.6 },
+  T1: { model: 'claude-haiku-4-5-20251001', maxTokens: 4096 },
+  T2: { model: 'claude-sonnet-5', maxTokens: 4096 },
+  T3: { model: 'claude-opus-4-8', maxTokens: 8192 },
 };
 
 /**
@@ -24,18 +33,7 @@ export function selectModel(tier: Tier, _surface: SikuSurface): RoutingDecision 
   return MODELS[tier];
 }
 
-export interface FallbackDecision {
-  shouldEscalate: boolean;
-  nextTier: Tier | null;
-}
-
-/**
- * Fallback chain (SIKU_SPEC.md §5): a tier that returns malformed tool-call JSON after
- * `maxRetries` attempts escalates one tier up. T3 has nowhere to escalate to.
- */
-export function decideFallback(tier: Tier, retryCount: number, maxRetries = 2): FallbackDecision {
-  if (retryCount < maxRetries) return { shouldEscalate: false, nextTier: null };
-  if (tier === 'T1') return { shouldEscalate: true, nextTier: 'T2' };
-  if (tier === 'T2') return { shouldEscalate: true, nextTier: 'T3' };
-  return { shouldEscalate: false, nextTier: null };
-}
+// [v1.2] `decideFallback` (escalado automático T1→T2→T3 ante tool-call JSON malformado,
+// SIKU_SPEC.md §5) se eliminó: era código muerto — ningún caller lo cableó nunca. El
+// escalado automático queda pendiente de implementación (deviation registrada
+// 2026-07-02 en SIKU_SPEC.md §5).

@@ -31,6 +31,12 @@ RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/apps/siku-service/.next/standalone/apps/siku-service ./
 COPY --from=builder /app/apps/siku-service/.next/standalone/node_modules ./node_modules
+# El KB markdown de @tv/siku (packages/siku/src/prompt/kb/*.md) viaja en el standalone
+# fuera de apps/siku-service. kb-loader.ts lo lee vía fs con una ruta absoluta que
+# webpack inlinea en build (`file:///app/packages/siku/src/prompt/kb-loader.ts`), así
+# que debe existir en /app/packages/... — destino ABSOLUTO, no relativo al WORKDIR
+# (/app/apps/siku-service). Sin este COPY: ENOENT en el primer POST /api/siku/stream.
+COPY --from=builder /app/apps/siku-service/.next/standalone/packages /app/packages
 COPY --from=builder /app/apps/siku-service/.next/static ./.next/static
 
 EXPOSE 8080
