@@ -11,8 +11,9 @@
 // → 503), el widget sigue mostrando el `siku` del dashboard — cero fallo visible.
 // El view no cambia: recibe el mismo shape HomeSiku de siempre.
 
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
+import { sendSikuDailyFeedback } from '../api/siku-feedback';
 import { HomeView } from './home-view';
 
 export function HomeContainer() {
@@ -28,9 +29,28 @@ export function HomeContainer() {
         basis: daily.basis,
         ctaApply: daily.ctaApply,
         ctaWhy: daily.ctaWhy,
+        // [F5] Ancla de feedback: solo el turno REAL de /daily la trae; con el
+        // fallback mockeado del dashboard queda undefined y no se emite nada.
+        turnId: daily.turn_id,
       },
     };
   }, [dashboard, daily]);
 
-  return <HomeView dashboard={dashboardWithDaily} loading={isPending} />;
+  // [F5, SIKU_LEARNING_SPEC.md] Pulsar la CTA del banner = señal 'accepted' del turno
+  // diario (la que alimenta el candidato comunitario del pattern cache). Fire-and-
+  // forget: jamás bloquea la UI. Los pulgares (kind 'rating') esperan frame de Figma
+  // (v1.11: "no se inventa") — el emisor ya los soporta cuando llegue el diseño.
+  const turnId = dashboardWithDaily?.siku?.turnId;
+  const handleSikuApply = useCallback(() => {
+    if (!turnId) return;
+    sendSikuDailyFeedback({ turn_id: turnId, kind: 'accepted' });
+  }, [turnId]);
+
+  return (
+    <HomeView
+      dashboard={dashboardWithDaily}
+      loading={isPending}
+      onSikuApply={turnId ? handleSikuApply : undefined}
+    />
+  );
 }

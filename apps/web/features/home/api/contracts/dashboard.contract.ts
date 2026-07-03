@@ -137,6 +137,12 @@ export const HomeSikuSchema = z
     /** CTA accionable. null = día de descanso (§4.2 del SIKU_SPEC) — el view oculta el botón. */
     ctaApply: z.string().min(1).nullable(),
     ctaWhy: z.string().min(1),
+    /**
+     * [F5] turn_id del turno S2 real (siku_turns) — ancla del feedback del widget.
+     * Solo presente cuando el banner viene de GET /api/siku/daily (el container lo
+     * propaga); el `siku` mockeado del dashboard no lo trae → sin feedback, correcto.
+     */
+    turnId: z.string().optional(),
   })
   .strict();
 export type HomeSiku = z.infer<typeof HomeSikuSchema>;

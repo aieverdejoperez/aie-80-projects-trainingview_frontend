@@ -139,7 +139,7 @@ function promotionRoutes(overrides: Partial<Record<string, RouteRows>> = {}) {
   const base: Record<string, RouteRows> = {
     'FROM siku_turns WHERE id =': [organicTurnRow()],
     'INSERT INTO pattern_cache': [],
-    'SELECT status, sport, blocks FROM pattern_cache': [
+    'SELECT status, sport, blocks, request_kind FROM pattern_cache': [
       { status: 'candidate', sport: 'swimming', blocks: GREEN_BLOCKS },
     ],
     // 5 usuarios distintos, accepts repartidos en 16 días (ventana ≥ 14 cumplida).
@@ -312,7 +312,7 @@ describe('evaluatePatternFeedback — promoción §3.2', () => {
   it('NO promociona si los blocks no re-pasan el validador en verde (criterio 4)', async () => {
     const pool = fakePool(
       promotionRoutes({
-        'SELECT status, sport, blocks FROM pattern_cache': [
+        'SELECT status, sport, blocks, request_kind FROM pattern_cache': [
           { status: 'candidate', sport: 'swimming', blocks: RED_BLOCKS },
         ],
       }),

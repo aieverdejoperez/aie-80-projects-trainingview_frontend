@@ -27,6 +27,7 @@ import { getOpenModelSetup, getRoutingPolicyVersion } from '../_lib/open-model';
 import { emitPatternCacheHit, findServablePattern, persistCachedTurn } from '../_lib/pattern-cache';
 import { persistTurn } from '../_lib/persistence';
 import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
+import { checkDailyTokenBudget } from '../_lib/token-budget';
 
 export const runtime = 'nodejs';
 
@@ -115,7 +116,7 @@ export async function POST(request: Request): Promise<Response> {
 
   // El hit de rate-limit se registra DESPUÉS de validar body + userId: un body basura
   // (que nunca llega al LLM) no debe consumir cuota del usuario.
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     rateLimitKey('stream', auth.userId),
     SIKU_RATE_LIMITS.stream.limit,
     SIKU_RATE_LIMITS.stream.windowMs,
@@ -159,6 +160,21 @@ export async function POST(request: Request): Promise<Response> {
       emitPatternCacheHit(writer, cachedPattern, turnId);
     });
     return withCors(cacheResponse, request);
+  }
+
+  // [§11] Presupuesto diario de tokens del usuario, leído del usage_ledger. Se chequea
+  // DESPUÉS del cortocircuito de caché (un hit es gratis y se sirve aunque el
+  // presupuesto esté agotado) y ANTES de tocar el proveedor. 429 con Retry-After a
+  // medianoche UTC — mismo formato que el rate-limit de requests.
+  const budget = await checkDailyTokenBudget(auth.userId);
+  if (!budget.allowed) {
+    return withCors(
+      Response.json(
+        { error: 'Presupuesto diario de tokens agotado — vuelve mañana' },
+        { status: 429, headers: { 'Retry-After': String(budget.retryAfterSeconds) } },
+      ),
+      request,
+    );
   }
 
   // [F2, SIKU_LEARNING_SPEC.md §6.2] Tier inicial según la política versionada

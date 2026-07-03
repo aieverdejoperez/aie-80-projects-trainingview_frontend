@@ -16,7 +16,12 @@
 //   honestidad: "sin datos de carga recientes") — jamás 500 por falta de datos.
 
 import { selectModel } from '@tv/siku';
-import { DailyGenerationError, runDailyRecommendation } from '@tv/siku/daily';
+import {
+  DailyGenerationError,
+  buildDailySystemPrompt,
+  dailyContextSignature,
+  runDailyRecommendation,
+} from '@tv/siku/daily';
 import { AnthropicProvider, ProviderRequestError } from '@tv/siku/providers';
 import type { SikuDailyResponse } from '@tv/siku/schemas';
 import { handleAthleteGetProfile, handleCalendarGetUpcoming } from '@tv/siku/tools';
@@ -32,8 +37,14 @@ import {
   todayUtc,
 } from '../_lib/daily-cache';
 import { getOpenModelSetup, getRoutingPolicyVersion } from '../_lib/open-model';
+import {
+  buildDailyPatternKey,
+  findServableDailyPattern,
+  persistCachedDailyTurn,
+} from '../_lib/pattern-cache';
 import { persistDailyTurn } from '../_lib/persistence';
 import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
+import { checkDailyTokenBudget } from '../_lib/token-budget';
 
 export const runtime = 'nodejs';
 
@@ -75,7 +86,7 @@ export async function GET(request: Request): Promise<Response> {
 
   // §11: 20 requests/día por usuario — la caché hace que solo ~1 pague LLM. El hit de
   // cuota se registra antes de mirar la caché: el límite es de REQUESTS, no de tokens.
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     rateLimitKey('daily', auth.userId),
     SIKU_RATE_LIMITS.daily.limit,
     SIKU_RATE_LIMITS.daily.windowMs,
@@ -99,6 +110,58 @@ export async function GET(request: Request): Promise<Response> {
     return jsonWithCors(response, 200, request);
   }
 
+  // Snapshot del atleta vía proxy AppApi (§9: Bearer del usuario VERBATIM, jamás la
+  // BD de Pedro). Best-effort: cualquier fallo deja el campo a null y el modelo razona
+  // "sin datos" — un AppApi caído no tumba la recomendación del día. Se obtiene ANTES
+  // del single-flight porque el cortocircuito comunitario F5 necesita la firma; dos
+  // requests concurrentes pueden pagar este GET dos veces (barato), el LLM sigue
+  // protegido por el single-flight.
+  const appApi = getAppApiToolContext(auth);
+  const [profile, upcoming] = appApi
+    ? await Promise.all([
+        handleAthleteGetProfile(appApi).catch(() => null),
+        handleCalendarGetUpcoming(appApi, { days: 7 }).catch(() => null),
+      ])
+    : [null, null];
+  const athlete = { profile, upcoming };
+  const signature = dailyContextSignature(athlete);
+  const sport = mainSportOf(profile);
+  const patternKey = buildDailyPatternKey(sport ?? 'unknown', signature);
+
+  // [F5] Cortocircuito comunitario: recomendación ya validada por la comunidad para
+  // esta MISMA firma de contexto → se sirve a coste 0 (funciona incluso sin
+  // ANTHROPIC_API_KEY, igual que el shortcut F3 de /stream) y alimenta la caché
+  // per-user del día. model_tier 'cached' — semánticamente cierto y aditivo.
+  const communityHit = await findServableDailyPattern({
+    patternKey,
+    systemPrompt: buildDailySystemPrompt(),
+  });
+  if (communityHit) {
+    const turnId = globalThis.crypto.randomUUID();
+    void persistCachedDailyTurn({ userId: auth.userId, turnId, day, signature, hit: communityHit });
+    const payload: DailyCachePayload = {
+      ...communityHit.recommendation,
+      generated_at: new Date().toISOString(),
+      turn_id: turnId,
+    };
+    saveDailyCache(auth.userId, day, payload);
+    const response: SikuDailyResponse = { ...payload, model_tier: 'cached' };
+    return jsonWithCors(response, 200, request);
+  }
+
+  // [§11] Presupuesto diario de tokens — tras las cachés (los hits son gratis) y
+  // antes del proveedor. Mismo 429 + Retry-After a medianoche UTC que /stream.
+  const budget = await checkDailyTokenBudget(auth.userId);
+  if (!budget.allowed) {
+    return withCors(
+      Response.json(
+        { error: 'Presupuesto diario de tokens agotado — vuelve mañana' },
+        { status: 429, headers: { 'Retry-After': String(budget.retryAfterSeconds) } },
+      ),
+      request,
+    );
+  }
+
   // Fail-fast de configuración ANTES del single-flight (mismo 503 tipado que /stream).
   let anthropic: ReturnType<typeof getAnthropicClient>;
   try {
@@ -115,17 +178,6 @@ export async function GET(request: Request): Promise<Response> {
       auth.userId,
       day,
       async (): Promise<DailyCachePayload> => {
-        // Snapshot del atleta vía proxy AppApi (§9: Bearer del usuario VERBATIM, jamás
-        // la BD de Pedro). Best-effort: cualquier fallo deja el campo a null y el modelo
-        // razona "sin datos" — un AppApi caído no tumba la recomendación del día.
-        const appApi = getAppApiToolContext(auth);
-        const [profile, upcoming] = appApi
-          ? await Promise.all([
-              handleAthleteGetProfile(appApi).catch(() => null),
-              handleCalendarGetUpcoming(appApi, { days: 7 }).catch(() => null),
-            ])
-          : [null, null];
-
         // T1 según router (§5: S2 daily siempre T1) — con policy v2 + envs del modelo
         // abierto, T1 resuelve al proveedor OpenAI-compatible, EXACTAMENTE como en S1.
         // T2 (destino del escalado §5) es siempre Anthropic.
@@ -152,7 +204,7 @@ export async function GET(request: Request): Promise<Response> {
             maxTokens: t2Decision.maxTokens,
           },
           today: day,
-          athlete: { profile, upcoming },
+          athlete,
           signal: request.signal,
         });
 
@@ -170,8 +222,12 @@ export async function GET(request: Request): Promise<Response> {
           outputTokens: result.outputTokens,
           latencyMs: result.latencyMs,
           systemPrompt: result.systemPrompt,
-          sport: mainSportOf(profile),
+          sport,
           recommendation: result.recommendation,
+          // [F5] Firma + pattern_key comunitaria: lo que permite agregar señales
+          // positivas de usuarios distintos POR PATRÓN en la promoción §3.2.
+          contextSignature: signature,
+          patternKey,
         });
 
         const fresh: DailyCachePayload = {

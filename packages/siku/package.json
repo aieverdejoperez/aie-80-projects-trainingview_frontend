@@ -14,7 +14,7 @@
     "./tools": "./src/tools/index.ts",
     "./prompt": "./src/prompt/index.ts",
     "./learning": "./src/learning/normalize-request.ts",
-    "./daily": "./src/daily/daily-recommender.ts",
+    "./daily": "./src/daily/index.ts",
     "./tools/platform-info": "./src/tools/platform-info.ts"
   },
   "dependencies": {

@@ -139,6 +139,10 @@ export interface PersistDailyTurnInput {
   sport: string | null;
   /** La recomendación emitida — se guarda entera (A5: todo el dato crudo). */
   recommendation: unknown;
+  /** [F5] Firma discreta del snapshot (dailyContextSignature) → context_bucket. */
+  contextSignature: string;
+  /** [F5] buildDailyPatternKey(sport, firma) — agrega accepts POR PATRÓN comunitario. */
+  patternKey: string | null;
 }
 
 /**
@@ -147,8 +151,9 @@ export interface PersistDailyTurnInput {
  * fire-and-forget, no-op sin SIKU_DATABASE_URL.
  *
  * Diferencias deliberadas con un turno de /stream: no hay petición del usuario
- * (raw_request NULL, prompt_hash = hash del marcador del día) ni pattern_key (la
- * caché de S2 es per-usuario/día — la comunitaria F3 para S2 es alcance F5).
+ * (raw_request NULL, prompt_hash = hash del marcador del día); el context_bucket es
+ * la FIRMA discreta del snapshot y la pattern_key sale de ella (S2 comunitario F5,
+ * implementado 2026-07-03 — pattern-cache.buildDailyPatternKey).
  */
 export async function persistDailyTurn(input: PersistDailyTurnInput): Promise<void> {
   const pool = getPool();
@@ -172,7 +177,7 @@ export async function persistDailyTurn(input: PersistDailyTurnInput): Promise<vo
         input.model,
         input.escalated,
         sha256Hex(`daily:${input.day}`),
-        'daily',
+        input.contextSignature,
         null, // sin petición del usuario — S2 es GET sin texto (§4.2)
         JSON.stringify(input.recommendation),
         0,
@@ -183,7 +188,7 @@ export async function persistDailyTurn(input: PersistDailyTurnInput): Promise<vo
         JSON.stringify([{ name: 'daily.recommend', ts: new Date().toISOString() }]),
         computeKbVersion(input.systemPrompt),
         input.sport,
-        null,
+        input.patternKey,
       ],
     );
 

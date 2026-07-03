@@ -16,16 +16,23 @@ Motor de IA de SIKU como **servicio propio** (Next.js API-routes-only, sin pági
 
 ```
 app/api/health/route.ts        GET — health check de Railway
-app/api/siku/stream/route.ts   POST — endpoint agentic SSE (S1); cortocircuito pattern-cache antes de tocar Anthropic
+app/api/siku/stream/route.ts   POST — endpoint agentic SSE (S1); cortocircuito pattern-cache antes de tocar Anthropic;
+                               presupuesto diario de tokens §11 tras el cortocircuito (429 Retry-After a medianoche)
 app/api/siku/daily/route.ts    GET — S2 recomendación diaria (JSON, no SSE): 1 ronda T1 con tool
                                daily.recommend (@tv/siku/daily; fallback §5: 2×T1→T2), caché diaria
-                               per-user hasta medianoche UTC + single-flight; sin key → 503 tipado
+                               per-user hasta medianoche UTC + single-flight; cortocircuito COMUNITARIO
+                               F5 (pattern_cache por firma de snapshot — sirve a 0 tokens incluso sin
+                               key) + presupuesto §11; sin key → 503 tipado
 app/api/siku/feedback/route.ts POST — captura de feedback (202, escritura en background)
 app/api/siku/memory/route.ts   GET/DELETE — memoria por atleta (derechos RGPD: responden incluso con el gate OFF)
 app/api/siku/_lib/
   auth.ts            requireSikuAuth — JWT HS256 verificado (via @tv/siku/auth); fail closed (sin secret → 503)
   cors.ts            allow-list SIKU_ALLOWED_ORIGINS (exact origins dev · sufijo *.dominio HTTPS-only prod)
-  rate-limit.ts      límites por usuario/endpoint (Map en memoria, per-instance)
+  rate-limit.ts      límites por usuario/endpoint — ventana deslizante en el Postgres propio
+                     (siku_rate_limit_hits, multi-réplica; OQ-SIKU-03 cerrado) con degradación
+                     a Map en memoria sin BD; async desde 2026-07-04
+  token-budget.ts    presupuesto diario de output tokens por usuario (§11) leído de usage_ledger;
+                     default 500K (SIKU_DAILY_TOKEN_BUDGET); fail-open sin BD
   anthropic-client.ts cliente Anthropic (503 MissingAnthropicKeyError sin key)
   app-api-proxy.ts   contexto de los tools de datos reales §9 (SIKU_APPAPI_BASE_URL + Bearer verbatim)
   db.ts              pool pg (SIKU_DATABASE_URL)
@@ -33,10 +40,12 @@ app/api/siku/_lib/
   pattern-cache.ts   servido sin LLM + promoción anti-poisoning + decay (hook sobre persistFeedback)
   daily-cache.ts     caché diaria S2 (Map memoria + siku_daily_cache si hay BD) + single-flight
   athlete-memory.ts  extractor determinista de facts (gate DPIA, exige consent_at)
-migrations/          001_core · 002_pattern_serving · 003_capability_analytics · 004_daily_cache — SQL plano,
-                     auto-aplicadas en boot con `--if-configured` (y a mano: npm run migrate:siku)
-evals/               harness `npm run eval:siku` (raíz) — 36 golden cases, capa objetiva gratis,
-                     LLM-judge haiku solo con ANTHROPIC_API_KEY; modo fixtures verde sin key
+migrations/          001_core · 002_pattern_serving · 003_capability_analytics · 004_daily_cache ·
+                     005_rate_limit — SQL plano, auto-aplicadas en boot con `--if-configured`
+                     (y a mano: npm run migrate:siku)
+evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36 S1 + 4 S2 daily),
+                     capa objetiva gratis, LLM-judge haiku solo con ANTHROPIC_API_KEY (S1; el de
+                     S2 pendiente de cablear); modo fixtures verde sin key; gate en CI (ci.yml)
 ```
 
 ## Envs — qué enciende cada una (sin la env: degradación no-op, jamás crash)
@@ -49,7 +58,8 @@ evals/               harness `npm run eval:siku` (raíz) — 36 golden cases, ca
 | `SIKU_ALLOWED_ORIGINS` | CORS (`*.trainingview.es` en beta). |
 | `SIKU_APPAPI_BASE_URL` | Tools de lectura de datos reales §9 (`athlete.get_profile`/`athlete.get_zones`/`calendar.get_upcoming`): proxy al AppApi con el Bearer del usuario verbatim. Base CON `/api/v1` (beta → beta-app-api). Sin ella: los tools NO se registran, el modelo ni los ve. |
 | `SIKU_ATHLETE_MEMORY_ENABLED` | Memoria por atleta. **Default OFF; NO encender en prod hasta DPIA aprobada (D5)** — GET/DELETE /memory funcionan igualmente. |
-| `SIKU_PATTERN_*` / `SIKU_PATTERN_CACHE=off` | Umbrales de promoción del cache (defaults D4 en LEARNING_SPEC) / kill switch. |
+| `SIKU_PATTERN_*` / `SIKU_PATTERN_CACHE=off` | Umbrales de promoción del cache (defaults D4 en LEARNING_SPEC) / kill switch. Aplica también a los patrones daily (F5). |
+| `SIKU_DAILY_TOKEN_BUDGET` | Tope §11 de output tokens LLM por usuario/día UTC (default 500000; `off` desactiva). Solo aplica con BD (sin `SIKU_DATABASE_URL` no se cuenta nada → sin límite). |
 
 ## Reglas duras
 

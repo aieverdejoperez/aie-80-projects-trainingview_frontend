@@ -31,6 +31,9 @@ function dailyInput(userId: string): PersistDailyTurnInput {
       ctaApply: null,
       ctaWhy: 'Fatiga moderada.',
     },
+    contextSignature:
+      'dsig1|sport:swim|level:intermediate|goal:endurance|weekly:3-4|age:30s|upcoming:1-3',
+    patternKey: 'a'.repeat(64),
   };
 }
 
@@ -89,7 +92,9 @@ describe.runIf(Boolean(TEST_DB))('persistDailyTurn — integración con Postgres
     expect(turn?.rows[0].surface).toBe('daily_recommender');
     expect(turn?.rows[0].request_kind).toBe('daily');
     expect(turn?.rows[0].raw_request).toBeNull();
-    expect(turn?.rows[0].pattern_key).toBeNull();
+    // [F5] pattern_key comunitaria estampada desde 2026-07-03 (antes era NULL).
+    expect(turn?.rows[0].pattern_key).toBe(input.patternKey);
+    expect(turn?.rows[0].context_bucket).toBe(input.contextSignature);
     expect(turn?.rows[0].sport).toBe('swimming');
     expect(turn?.rows[0].tool_calls).toHaveLength(1);
   });

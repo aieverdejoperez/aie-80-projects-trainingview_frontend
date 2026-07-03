@@ -14,6 +14,8 @@
 import { createHash } from 'node:crypto';
 import { contextBucket, normalizeRequest } from '@tv/siku/learning';
 import {
+  type DailyRecommendation,
+  DailyRecommendationSchema,
   type FeedbackEvent,
   type SessionBlock,
   SessionBlockSchema,
@@ -138,6 +140,15 @@ export function buildPatternKey(
   bucket: string,
 ): string {
   return sha256Hex(`pk1|${sport}|${requestKind}|${normalizeRequest(rawRequest)}|${bucket}`);
+}
+
+/**
+ * pattern_key de un turno S2 (F5): misma fórmula §3.1 con request_kind 'daily' — la
+ * "petición" es la firma discreta del snapshot (dailyContextSignature) y el bucket es
+ * la propia firma (el contexto de S2 ES la petición; no hay texto del usuario).
+ */
+export function buildDailyPatternKey(sport: string, signature: string): string {
+  return buildPatternKey(sport, 'daily', signature, signature);
 }
 
 // ─── Acceso a BD inyectable (pg mockeable en tests) ────────────────────────
@@ -339,6 +350,152 @@ export function emitPatternCacheHit(
     name: 'session.apply_blocks',
     input: applyInput,
   });
+}
+
+// ─── S2 comunitario (F5) — servido de recomendación diaria sin LLM ─────────
+//
+// Reutiliza la MISMA tabla pattern_cache que F3 discriminando por request_kind
+// 'daily': la columna `blocks` (JSONB) guarda la DailyRecommendation y
+// `notation_preview` su `message` (la preview humana de un patrón daily ES el
+// mensaje). Sin migración: el DDL del spec §2.4 no se fragmenta.
+
+export interface ServableDailyPattern {
+  patternKey: string;
+  kbVersion: string;
+  sport: string;
+  recommendation: DailyRecommendation;
+}
+
+export interface FindServableDailyPatternArgs {
+  /** buildDailyPatternKey(sport, dailyContextSignature(snapshot)). */
+  patternKey: string;
+  /** System prompt S2 vigente (buildDailySystemPrompt) — invalidación §3.4. */
+  systemPrompt: string;
+}
+
+/**
+ * Cortocircuito F5 de /daily: patrón daily `active` con la misma firma de contexto y
+ * kb_version vigente → la recomendación validada por la comunidad se sirve a coste 0
+ * (incluso sin ANTHROPIC_API_KEY, igual que el shortcut F3 de /stream). Cualquier
+ * miss/error/kill-switch devuelve null y el request sigue el camino LLM normal.
+ */
+export async function findServableDailyPattern(
+  args: FindServableDailyPatternArgs,
+  pool: PatternDb | null = getPool(),
+): Promise<ServableDailyPattern | null> {
+  if (!pool || !isPatternCacheEnabled()) return null;
+
+  try {
+    const kbVersion = computeKbVersion(args.systemPrompt);
+    const result = await pool.query(
+      `SELECT pattern_key, sport, blocks, kb_version
+         FROM pattern_cache
+        WHERE pattern_key = $1 AND request_kind = 'daily' AND status = 'active'`,
+      [args.patternKey],
+    );
+    const row = result.rows[0];
+    if (!row) return null;
+
+    // §3.4: conocimiento nuevo → el patrón vuelve a candidate (revalidación).
+    if (String(row.kb_version) !== kbVersion) {
+      await pool.query(
+        `UPDATE pattern_cache
+            SET status = 'candidate', promoted_at = NULL, updated_at = now()
+          WHERE pattern_key = $1`,
+        [args.patternKey],
+      );
+      return null;
+    }
+
+    const recommendation = parseDailyRecommendation(row.blocks);
+    if (!recommendation) {
+      await pool.query(
+        `UPDATE pattern_cache SET status = 'retired', updated_at = now() WHERE pattern_key = $1`,
+        [args.patternKey],
+      );
+      return null;
+    }
+
+    return {
+      patternKey: args.patternKey,
+      kbVersion,
+      sport: String(row.sport),
+      recommendation,
+    };
+  } catch (err) {
+    logIgnored('findServableDailyPattern', err);
+    return null;
+  }
+}
+
+function parseDailyRecommendation(raw: unknown): DailyRecommendation | null {
+  const value = typeof raw === 'string' ? safeJsonParse(raw) : raw;
+  const parsed = DailyRecommendationSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+export interface PersistCachedDailyTurnArgs {
+  userId: string;
+  turnId: string;
+  /** YYYY-MM-DD UTC — mismo prompt_hash marcador que persistDailyTurn. */
+  day: string;
+  /** Firma de contexto (dailyContextSignature) — el context_bucket del turno. */
+  signature: string;
+  hit: ServableDailyPattern;
+}
+
+/**
+ * Turno S2 servido de patrón comunitario: fila en siku_turns con 0 tokens y marca de
+ * origen (model 'pattern-cache', tier 'cached'), ledger cache_hits++ y hit_count del
+ * patrón. Mismo contrato fire-and-forget que persistCachedTurn.
+ */
+export async function persistCachedDailyTurn(
+  args: PersistCachedDailyTurnArgs,
+  pool: PatternDb | null = getPool(),
+): Promise<void> {
+  if (!pool) return;
+  try {
+    await pool.query(
+      `INSERT INTO siku_turns
+         (id, user_id, surface, request_kind, tier, model, escalated, prompt_hash,
+          context_bucket, raw_request, output_blocks, validator_errors,
+          validator_warnings, input_tokens, output_tokens, latency_ms, tool_calls,
+          kb_version, sport, pattern_key)
+       VALUES ($1,$2,'daily_recommender','daily',$3,$4,FALSE,$5,$6,NULL,$7,0,0,0,0,0,$8,$9,$10,$11)
+       ON CONFLICT (id) DO NOTHING`,
+      [
+        args.turnId,
+        args.userId,
+        PATTERN_CACHE_TIER,
+        PATTERN_CACHE_MODEL,
+        sha256Hex(`daily:${args.day}`),
+        args.signature,
+        JSON.stringify(args.hit.recommendation),
+        JSON.stringify([{ name: 'daily.recommend', ts: new Date().toISOString() }]),
+        args.hit.kbVersion,
+        args.hit.sport,
+        args.hit.patternKey,
+      ],
+    );
+
+    await pool.query(
+      `INSERT INTO usage_ledger (user_id, day, model, input_tokens, output_tokens, turns, cache_hits)
+       VALUES ($1, CURRENT_DATE, $2, 0, 0, 1, 1)
+       ON CONFLICT (user_id, day, model) DO UPDATE SET
+         turns      = usage_ledger.turns + 1,
+         cache_hits = usage_ledger.cache_hits + 1`,
+      [args.userId, PATTERN_CACHE_MODEL],
+    );
+
+    await pool.query(
+      `UPDATE pattern_cache
+          SET hit_count = hit_count + 1, updated_at = now()
+        WHERE pattern_key = $1`,
+      [args.hit.patternKey],
+    );
+  } catch (err) {
+    logIgnored('persistCachedDailyTurn', err);
+  }
 }
 
 export interface PersistCachedTurnArgs {
@@ -543,10 +700,59 @@ async function upsertCandidate(
 }
 
 /**
+ * Alta/refresco del candidato DAILY (F5) a partir de un turno S2 orgánico con feedback
+ * positivo. Requisito duro (equivalente al criterio 4 de §3.2 para S2): la
+ * recomendación guardada re-pasa HOY el Zod estricto (DailyRecommendationSchema) —
+ * el gate de calidad objetivo de S2 (v1.11). notation_preview = message (la preview
+ * humana de un patrón daily es su propio mensaje).
+ */
+async function upsertDailyCandidate(
+  pool: PatternDb,
+  turn: PatternTurnRow,
+  sourceTurnId: string,
+): Promise<boolean> {
+  if (!turn.patternKey || !turn.sport) return false;
+
+  const recommendation = parseDailyRecommendation(turn.outputBlocks);
+  if (!recommendation) return false;
+
+  await pool.query(
+    `INSERT INTO pattern_cache
+       (pattern_key, sport, request_kind, context_bucket, blocks, notation_preview,
+        source_turn_id, status, kb_version, first_accept_at)
+     VALUES ($1,$2,'daily',$3,$4,$5,$6,'candidate',$7, now())
+     ON CONFLICT (pattern_key) DO UPDATE SET
+       blocks = EXCLUDED.blocks,
+       notation_preview = EXCLUDED.notation_preview,
+       source_turn_id = EXCLUDED.source_turn_id,
+       kb_version = EXCLUDED.kb_version,
+       updated_at = now()
+     WHERE pattern_cache.status = 'candidate'
+       AND pattern_cache.kb_version <> EXCLUDED.kb_version`,
+    [
+      turn.patternKey,
+      turn.sport,
+      turn.contextBucket,
+      JSON.stringify(recommendation),
+      recommendation.message,
+      sourceTurnId,
+      turn.kbVersion,
+    ],
+  );
+  return true;
+}
+
+/**
  * Evalúa TODOS los criterios de promoción de §3.2 para un candidato. La agregación
  * anti-poisoning (usuarios distintos una sola vez, cualificación por antigüedad y
  * actividad, ventana temporal) se computa en TS sobre los eventos crudos para que el
  * criterio sea unit-testeable sin Postgres.
+ *
+ * [F5] Los patrones 'daily' comparten TODOS los criterios anti-poisoning; difieren en
+ * (a) qué cuenta como accept orgánico — S2 no tiene botón "aplicar propuesta" en chat:
+ * cuentan `accepted` (CTA aplicada) y `rating +1` (pulgar del widget) — y (b) el
+ * criterio 4 de calidad: Zod estricto de la recomendación en vez del validador de
+ * bloques. Los de 'generate' mantienen la semántica F3 EXACTA (solo kind 'accepted').
  */
 async function maybePromote(
   pool: PatternDb,
@@ -554,18 +760,22 @@ async function maybePromote(
   patternKey: string,
 ): Promise<void> {
   const patternResult = await pool.query(
-    'SELECT status, sport, blocks FROM pattern_cache WHERE pattern_key = $1',
+    'SELECT status, sport, blocks, request_kind FROM pattern_cache WHERE pattern_key = $1',
     [patternKey],
   );
   const pattern = patternResult.rows[0];
   if (!pattern || String(pattern.status) !== 'candidate') return;
+  const isDaily = String(pattern.request_kind) === 'daily';
 
   // Accepts ORGÁNICOS (los post-servido no re-promocionan nada: el patrón ya sirvió).
+  const positiveKindsSql = isDaily
+    ? `(fe.kind = 'accepted' OR (fe.kind = 'rating' AND fe.rating = 1))`
+    : `fe.kind = 'accepted'`;
   const acceptsResult = await pool.query(
     `SELECT fe.user_id, fe.created_at
        FROM feedback_events fe
        JOIN siku_turns t ON t.id = fe.turn_id
-      WHERE t.pattern_key = $1 AND fe.kind = 'accepted' AND t.model <> $2
+      WHERE t.pattern_key = $1 AND ${positiveKindsSql} AND t.model <> $2
       ORDER BY fe.created_at ASC`,
     [patternKey, PATTERN_CACHE_MODEL],
   );
@@ -631,12 +841,13 @@ async function maybePromote(
   if (Math.max(...times) - Math.min(...times) < config.minWindowDays * dayMs) return;
 
   // Criterio 5: sin señal negativa dominante sobre TODAS las interacciones del patrón.
+  // [F5] Para daily, un rating -1 (pulgar abajo del widget) también es señal negativa.
   const kindsResult = await pool.query(
-    `SELECT fe.kind, COUNT(*)::int AS n
+    `SELECT fe.kind, fe.rating, COUNT(*)::int AS n
        FROM feedback_events fe
        JOIN siku_turns t ON t.id = fe.turn_id
       WHERE t.pattern_key = $1
-      GROUP BY fe.kind`,
+      GROUP BY fe.kind, fe.rating`,
     [patternKey],
   );
   let total = 0;
@@ -644,18 +855,25 @@ async function maybePromote(
   for (const row of kindsResult.rows) {
     const n = Number(row.n);
     total += n;
-    if (row.kind === 'rejected' || row.kind === 'accepted_with_edits') negativeCount += n;
+    const negativeRating = isDaily && row.kind === 'rating' && Number(row.rating) === -1;
+    if (row.kind === 'rejected' || row.kind === 'accepted_with_edits' || negativeRating) {
+      negativeCount += n;
+    }
   }
   if (total > 0 && negativeCount / total > config.maxNegativeRatio) return;
 
-  // Criterio 4 (calidad objetiva): los blocks cacheados re-pasan el validador VIGENTE
-  // con 0 errors / 0 warnings en el momento de activar. (La pata LLM-judge del eval
-  // harness NO corre inline — desviación documentada en §8 F3.)
-  const blocks = parseBlocks(pattern.blocks);
-  const sport = SportSlugSchema.safeParse(pattern.sport);
-  if (!blocks || !sport.success) return;
-  const { validations, is_compilable } = validateSessionBlocks(blocks, sport.data);
-  if (!is_compilable || validations.length > 0) return;
+  // Criterio 4 (calidad objetiva): re-validación VIGENTE en el momento de activar —
+  // blocks por el validador (S1) o recomendación por Zod estricto (S2/F5). (La pata
+  // LLM-judge del eval harness NO corre inline — desviación documentada en §8 F3.)
+  if (isDaily) {
+    if (!parseDailyRecommendation(pattern.blocks)) return;
+  } else {
+    const blocks = parseBlocks(pattern.blocks);
+    const sport = SportSlugSchema.safeParse(pattern.sport);
+    if (!blocks || !sport.success) return;
+    const { validations, is_compilable } = validateSessionBlocks(blocks, sport.data);
+    if (!is_compilable || validations.length > 0) return;
+  }
 
   await pool.query(
     `UPDATE pattern_cache
@@ -704,6 +922,16 @@ export async function evaluatePatternFeedback(
 
     if (event.kind === 'accepted' && turn.requestKind === 'generate') {
       const isCandidate = await upsertCandidate(pool, turn, event.turn_id);
+      if (isCandidate) await maybePromote(pool, config, turn.patternKey);
+    }
+
+    // [F5] S2 comunitario: un turno daily orgánico con señal positiva (CTA aplicada o
+    // pulgar arriba del widget) alimenta el candidato de su firma de contexto.
+    const dailyPositive =
+      turn.requestKind === 'daily' &&
+      (event.kind === 'accepted' || (event.kind === 'rating' && event.rating === 1));
+    if (dailyPositive) {
+      const isCandidate = await upsertDailyCandidate(pool, turn, event.turn_id);
       if (isCandidate) await maybePromote(pool, config, turn.patternKey);
     }
 
