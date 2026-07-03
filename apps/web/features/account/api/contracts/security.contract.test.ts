@@ -16,6 +16,7 @@ import {
   TwoFaEnrollStartResponseSchema,
   TwoFaEnrollVerifyRequestSchema,
   TwoFaEnrollVerifyResponseSchema,
+  TwoFaStatusResponseSchema,
 } from './security.contract';
 
 describe('contrato account/security', () => {
@@ -91,6 +92,31 @@ describe('contrato account/security', () => {
 
     it('strict: una clave extra lanza', () => {
       expect(() => ChangePasswordRequestSchema.parse({ ...valid, __extra: 1 })).toThrow();
+    });
+  });
+
+  describe('2FA status (real/mock, objeto minimo)', () => {
+    it('TwoFaStatusResponseSchema acepta un estado enabled valido', () => {
+      expect(() =>
+        TwoFaStatusResponseSchema.parse({
+          status: 'enabled',
+          isEnabled: true,
+          enabledAt: '2026-07-03T05:00:00.000Z',
+          enrollmentExpiresAt: null,
+        }),
+      ).not.toThrow();
+    });
+
+    it('TwoFaStatusResponseSchema rechaza claves extra', () => {
+      expect(() =>
+        TwoFaStatusResponseSchema.parse({
+          status: 'disabled',
+          isEnabled: false,
+          enabledAt: null,
+          enrollmentExpiresAt: null,
+          __extra: 1,
+        }),
+      ).toThrow();
     });
   });
 

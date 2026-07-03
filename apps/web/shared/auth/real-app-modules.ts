@@ -1,4 +1,4 @@
-﻿// shared/auth — mock SELECTIVO del app (producto). Espejo de
+// shared/auth — mock SELECTIVO del app (producto). Espejo de
 // `real-backoffice-modules.ts` para el frente de usuario.
 //
 // PRINCIPIO (skills-lock, directiva `no-downgrade-to-mock` + Carles 2026-06-16):
@@ -40,7 +40,12 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'auth/refresh',
     'auth/logout',
     'auth/me',
+    'auth/2fa/status',
     'auth/change-password',
+    'auth/2fa/enroll/start',
+    'auth/2fa/enroll/verify',
+    'auth/2fa/disable',
+    'auth/2fa/regenerate-recovery',
     'auth/forgot-password',
     'auth/reset-password',
     'auth/recovery-confirm/verify',

@@ -8,6 +8,7 @@
 // Consume los hooks 2FA (security.contract, transport-mock MSW).
 
 import { SettingsCard } from '@/components/settings/settings-shell';
+import { normalizeApiError } from '@/lib/api/api-error';
 import { Button, Input, Text } from '@/shared/ui';
 import {
   Check,
@@ -31,6 +32,19 @@ import {
 
 type Method = 'app' | 'sms';
 type Stage = 'method' | 'setup' | 'codes' | 'enabled' | 'disable';
+
+function getSetupErrorMessage(error: unknown): string {
+  const apiError = error as { code?: unknown } | null;
+  switch (apiError?.code) {
+    case 'invalid_code':
+      return 'Codigo incorrecto. Intentalo de nuevo.';
+    case 'invalid_enrollment':
+    case 'enrollment_not_pending':
+      return 'La configuracion cambio mientras verificabas. Ya generamos un QR nuevo; vuelve a escanearlo y usa el codigo actualizado.';
+    default:
+      return 'No pudimos verificar el codigo. Intentalo de nuevo.';
+  }
+}
 
 const METHODS: {
   id: Method;
@@ -62,6 +76,7 @@ export function TwoFactorPanel() {
   const [codes, setCodes] = useState<string[]>([]);
   const [confirmed, setConfirmed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [setupError, setSetupError] = useState<string | null>(null);
 
   const [disablePassword, setDisablePassword] = useState('');
   const [disableCode, setDisableCode] = useState('');
@@ -76,29 +91,65 @@ export function TwoFactorPanel() {
   // directamente en "activo" en vez de la selección de método. Solo una vez,
   // cuando resuelve el estado (no pisar la navegación del usuario por el flujo).
   const initialisedRef = useRef(false);
+  const configureRequestIdRef = useRef(0);
   useEffect(() => {
     if (initialisedRef.current || !status.isSuccess) return;
     initialisedRef.current = true;
     if (status.enabled) setStage('enabled');
   }, [status.isSuccess, status.enabled]);
 
-  async function handleConfigure() {
-    if (method !== 'app') return; // SMS aún no tiene backend; solo App Authenticator
+  function resetSetupState() {
+    configureRequestIdRef.current += 1;
+    setEnrollmentId('');
+    setQr('');
+    setSecret('');
+    setCode('');
+    setSetupError(null);
+  }
+
+  async function refreshEnrollment(options?: { keepMessage?: string | null }) {
+    const requestId = configureRequestIdRef.current + 1;
+    configureRequestIdRef.current = requestId;
     const r = await enrollStart.mutateAsync();
+    if (configureRequestIdRef.current !== requestId) return false;
     setEnrollmentId(r.enrollment_id);
     setQr(r.qr_code_data_url);
     setSecret(r.secret);
+    setCode('');
     setStage('setup');
+    setSetupError(options?.keepMessage ?? null);
+    return true;
+  }
+
+  async function handleConfigure() {
+    if (method !== 'app' || enrollStart.isPending) return; // SMS aún no tiene backend; solo App Authenticator
+    setSetupError(null);
+    try {
+      await refreshEnrollment();
+    } catch {}
   }
 
   async function handleVerify() {
-    const r = await enrollVerify.mutateAsync({
-      enrollment_id: enrollmentId,
-      code,
-    });
-    setCodes(r.recovery_codes);
-    setConfirmed(false);
-    setStage('codes');
+    setSetupError(null);
+    try {
+      const r = await enrollVerify.mutateAsync({
+        enrollment_id: enrollmentId,
+        code,
+      });
+      setCodes(r.recovery_codes);
+      setConfirmed(false);
+      setStage('codes');
+    } catch (error) {
+      const apiError = await normalizeApiError(error);
+      const nextMessage = getSetupErrorMessage(apiError);
+      if (apiError.code === 'invalid_enrollment' || apiError.code === 'enrollment_not_pending') {
+        try {
+          await refreshEnrollment({ keepMessage: nextMessage });
+          return;
+        } catch {}
+      }
+      setSetupError(nextMessage);
+    }
   }
 
   async function handleRegenerate() {
@@ -254,6 +305,11 @@ export function TwoFactorPanel() {
               <code className="select-all break-all rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 py-2 font-mono text-sm text-[color:var(--color-text-strong)]">
                 {secret}
               </code>
+              {process.env.NODE_ENV === 'development' && enrollmentId && (
+                <Text as="p" size="xs" tone="muted" className="font-mono">
+                  Debug local · enrollmentId …{enrollmentId.slice(-12)}
+                </Text>
+              )}
             </div>
           </div>
 
@@ -267,12 +323,15 @@ export function TwoFactorPanel() {
               maxLength={6}
               placeholder="000000"
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="max-w-[200px] tracking-widest"
+              onChange={(e) => {
+                setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+                if (setupError) setSetupError(null);
+              }}
+              className="max-w-[200px] tracking-[0.4em]"
             />
-            {enrollVerify.isError && (
+            {setupError && (
               <Text as="span" role="alert" size="xs" weight="medium" tone="danger">
-                Código incorrecto. Inténtalo de nuevo.
+                {setupError}
               </Text>
             )}
           </div>
@@ -283,7 +342,10 @@ export function TwoFactorPanel() {
               variant="ghost"
               eventId="settings.security.2fa.setup.cancel"
               disabled={enrollVerify.isPending}
-              onClick={() => setStage('method')}
+              onClick={() => {
+                resetSetupState();
+                setStage('method');
+              }}
             >
               Cancelar
             </Button>
@@ -497,7 +559,7 @@ export function TwoFactorPanel() {
               placeholder="000000"
               value={disableCode}
               onChange={(e) => setDisableCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="max-w-[200px] tracking-widest"
+              className="max-w-[200px] tracking-[0.4em]"
             />
             {disable.isError && (
               <Text as="span" role="alert" size="xs" weight="medium" tone="danger">
