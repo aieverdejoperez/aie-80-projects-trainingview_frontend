@@ -1,44 +1,246 @@
 // Store en memoria del mock de temporadas (board de coach).
 //
-// Doctrina "vacío + stateful" (decisión Carles 2026-06-19): el listado arranca
-// VACÍO para que un coach sin temporadas vea el ESTADO VACÍO (Figma 17152:26256
-// — "Aún no hay temporadas"). Al crear una temporada (POST season/create) se
-// añade aquí y pasa a verse en el board (GET season/list) y en el detalle
-// (GET season/:id). Flujo real: cuenta nueva → vacío → crea la primera → aparece.
+// Arquitectura de dos capas:
+//   1. listStore  → array de stubs de lista (GET /season). Pre-seeded con planning-list.json.
+//   2. detailStore → Map<id, PlanningDetail completo>. Pre-seeded con planning-detail.json
+//      para "sample-1". Se actualiza en cada mutación CRUD (macro/meso/micro) para que
+//      el GET /season/:id devuelva el estado actual, igual que haría un backend real.
 //
-// In-memory por sesión de página: se resetea en cada recarga, de modo que cada
-// arranque vuelve a mostrar el vacío por defecto (que es justo el estado inicial
-// que pide el diseño). Cuando el backend (Pedro) implemente season/* real, este
-// store desaparece y la persistencia la da la BD.
+// En producción este store desaparece y la persistencia la da la BD (Pedro).
 
+import planningDetailFx from './fixtures/planning-detail.json';
+import planningListFx from './fixtures/planning-list.json';
+
+// ── Tipos internos del store ─────────────────────────────────────────────────
+
+interface StoredMicro {
+  id: string;
+  days: unknown[];
+  [k: string]: unknown;
+}
+interface StoredMeso {
+  id: string;
+  microcycles: StoredMicro[];
+  [k: string]: unknown;
+}
+interface StoredMacro {
+  id: string;
+  mesocycles: StoredMeso[];
+  [k: string]: unknown;
+}
+interface StoredDetail {
+  id: string;
+  macrocycles: StoredMacro[];
+  [k: string]: unknown;
+}
 type StoredSeason = Record<string, unknown> & { id: string };
 
-const createdSeasons: StoredSeason[] = [];
-let seq = 0;
+// ── LIST STORE ───────────────────────────────────────────────────────────────
 
-/** Lista de temporadas creadas en esta sesión (vacía al arrancar). */
+const listStore: StoredSeason[] = planningListFx.plannings as StoredSeason[];
+let listSeq = 0;
+
 export function listSeasons(): StoredSeason[] {
-  return createdSeasons;
+  return listStore;
 }
 
-/** Busca una temporada creada por id (para el detalle). */
 export function findSeason(id: string): StoredSeason | undefined {
-  return createdSeasons.find((s) => s.id === id);
+  return listStore.find((s) => s.id === id);
 }
 
-/**
- * Crea una temporada a partir del body del POST: id determinista por contador,
- * macrocycles vacíos y updated_at fresco. Devuelve el Planning completo (encaja
- * con PlanningSchema; el listado descarta los campos extra vía `.pick`).
- */
 export function addSeason(body: Record<string, unknown>): StoredSeason {
-  seq += 1;
+  listSeq += 1;
+  const id = `planning_mock_${listSeq}`;
   const season: StoredSeason = {
     ...body,
-    id: `planning_mock_${seq}`,
+    id,
     macrocycles: [],
     updated_at: new Date().toISOString(),
   };
-  createdSeasons.push(season);
+  listStore.push(season);
+  // Seed the detail store so GET /season/:id works immediately after creation
+  detailStore.set(id, { ...season, macrocycles: [] } as StoredDetail);
   return season;
+}
+
+// ── DETAIL STORE ─────────────────────────────────────────────────────────────
+// Pre-seeded with a deep clone of the fixture so mutations don't corrupt the import.
+
+const detailStore = new Map<string, StoredDetail>();
+detailStore.set(
+  'sample-1',
+  JSON.parse(JSON.stringify(planningDetailFx)) as unknown as StoredDetail,
+);
+
+export function getDetail(id: string): StoredDetail | undefined {
+  return detailStore.get(id);
+}
+
+// ── MACROCYCLE mutations ─────────────────────────────────────────────────────
+
+let macroSeq = 0;
+
+export function addMacro(seasonId: string, body: Record<string, unknown>): StoredMacro {
+  const detail = ensureDetail(seasonId);
+  macroSeq += 1;
+  const macro: StoredMacro = {
+    type: 'annual',
+    mesocycles: [],
+    objectives: '',
+    ...body,
+    id: `macro_mock_${macroSeq}`,
+  };
+  detail.macrocycles.push(macro);
+  return macro;
+}
+
+export function updateMacro(
+  seasonId: string,
+  macroId: string,
+  body: Record<string, unknown>,
+): StoredMacro | undefined {
+  const detail = getDetail(seasonId);
+  if (!detail) return undefined;
+  const idx = detail.macrocycles.findIndex((m) => m.id === macroId);
+  if (idx < 0) return undefined;
+  const prev = detail.macrocycles[idx]!;
+  const updated: StoredMacro = {
+    ...prev,
+    ...body,
+    id: macroId,
+    mesocycles: prev.mesocycles,
+  };
+  detail.macrocycles[idx] = updated;
+  return updated;
+}
+
+export function deleteMacro(seasonId: string, macroId: string): void {
+  const detail = getDetail(seasonId);
+  if (!detail) return;
+  detail.macrocycles = detail.macrocycles.filter((m) => m.id !== macroId);
+}
+
+// ── MESOCYCLE mutations ──────────────────────────────────────────────────────
+
+let mesoSeq = 0;
+
+export function addMeso(
+  seasonId: string,
+  macroId: string,
+  body: Record<string, unknown>,
+): StoredMeso | undefined {
+  const detail = ensureDetail(seasonId);
+  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  if (!macro) return undefined;
+  mesoSeq += 1;
+  const meso: StoredMeso = {
+    microcycles: [],
+    objectives: [],
+    ...body,
+    id: `meso_mock_${mesoSeq}`,
+  };
+  macro.mesocycles.push(meso);
+  return meso;
+}
+
+export function updateMeso(
+  seasonId: string,
+  macroId: string,
+  mesoId: string,
+  body: Record<string, unknown>,
+): StoredMeso | undefined {
+  const detail = getDetail(seasonId);
+  if (!detail) return undefined;
+  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  if (!macro) return undefined;
+  const idx = macro.mesocycles.findIndex((m) => m.id === mesoId);
+  if (idx < 0) return undefined;
+  const prev = macro.mesocycles[idx]!;
+  const updated: StoredMeso = {
+    ...prev,
+    ...body,
+    id: mesoId,
+    microcycles: prev.microcycles,
+  };
+  macro.mesocycles[idx] = updated;
+  return updated;
+}
+
+export function deleteMeso(seasonId: string, macroId: string, mesoId: string): void {
+  const detail = getDetail(seasonId);
+  if (!detail) return;
+  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  if (!macro) return;
+  macro.mesocycles = macro.mesocycles.filter((m) => m.id !== mesoId);
+}
+
+// ── MICROCYCLE mutations ─────────────────────────────────────────────────────
+
+let microSeq = 0;
+
+export function addMicro(
+  seasonId: string,
+  macroId: string,
+  mesoId: string,
+  body: Record<string, unknown>,
+): StoredMicro | undefined {
+  const detail = ensureDetail(seasonId);
+  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  if (!macro) return undefined;
+  const meso = macro.mesocycles.find((m) => m.id === mesoId);
+  if (!meso) return undefined;
+  microSeq += 1;
+  const micro: StoredMicro = {
+    days: [],
+    notes: '',
+    ...body,
+    id: `micro_mock_${microSeq}`,
+  };
+  meso.microcycles.push(micro);
+  return micro;
+}
+
+export function updateMicro(
+  seasonId: string,
+  macroId: string,
+  mesoId: string,
+  microId: string,
+  body: Record<string, unknown>,
+): StoredMicro | undefined {
+  const detail = getDetail(seasonId);
+  if (!detail) return undefined;
+  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  if (!macro) return undefined;
+  const meso = macro.mesocycles.find((m) => m.id === mesoId);
+  if (!meso) return undefined;
+  const idx = meso.microcycles.findIndex((m) => m.id === microId);
+  if (idx < 0) return undefined;
+  const updated: StoredMicro = { ...meso.microcycles[idx]!, ...body, id: microId };
+  meso.microcycles[idx] = updated;
+  return updated;
+}
+
+export function deleteMicro(
+  seasonId: string,
+  macroId: string,
+  mesoId: string,
+  microId: string,
+): void {
+  const detail = getDetail(seasonId);
+  if (!detail) return;
+  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  if (!macro) return;
+  const meso = macro.mesocycles.find((m) => m.id === mesoId);
+  if (!meso) return;
+  meso.microcycles = meso.microcycles.filter((m) => m.id !== microId);
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function ensureDetail(seasonId: string): StoredDetail {
+  const existing = detailStore.get(seasonId);
+  if (existing) return existing;
+  const detail: StoredDetail = { id: seasonId, macrocycles: [] };
+  detailStore.set(seasonId, detail);
+  return detail;
 }

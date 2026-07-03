@@ -7,7 +7,7 @@ function mapRoleCode(roleCode: string): AdminRole {
       return 'super_admin';
     case 'platform_admin':
       return 'platform_admin';
-    case 'compliance':
+    case 'compliance_officer':
       return 'compliance_officer';
     default:
       return 'platform_admin';

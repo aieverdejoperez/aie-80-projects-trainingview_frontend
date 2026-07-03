@@ -137,6 +137,14 @@ export interface SessionBlock {
   selected: boolean;
 }
 
+/**
+ * Shape of a block as SIKU generates/refines it: same as `SessionBlock` but without
+ * the UI-only `expanded`/`selected` flags, which the LLM has no reason to set. The
+ * store fills them with defaults when merging (see `applyGeneratedBlocks`).
+ */
+export type GeneratedSessionBlock = Omit<SessionBlock, 'expanded' | 'selected'> &
+  Partial<Pick<SessionBlock, 'expanded' | 'selected'>>;
+
 // ─────────────────────────────────────────────────────────────
 // CHAT SIKU
 // ─────────────────────────────────────────────────────────────

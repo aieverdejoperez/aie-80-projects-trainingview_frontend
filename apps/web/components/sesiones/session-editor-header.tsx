@@ -5,6 +5,8 @@
 // Fila 2: SportProfileBar embebido (sport · specific · intensity · material) — un solo card.
 // Tokens-only (no hex literales). A11y: cada selector con aria-label, acciones con title + sr-only.
 
+import { useUpdateSessionMutation } from '@/features/planning/sessions/api/queries';
+import { toUpdateSessionRequest } from '@/lib/data/session-editor-mappers';
 import { MOCK_ATHLETES, MOCK_SEASONS } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import { cn } from '@/lib/utils/cn';
@@ -167,7 +169,23 @@ export function SessionEditorHeader() {
   const setTime = useSessionEditorStore((s) => s.setTime);
   const save = useSessionEditorStore((s) => s.save);
   const reset = useSessionEditorStore((s) => s.reset);
-  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  // PATCH training-sessions/{id} vía el contrato real (features/planning/sessions/api/
+  // contracts/sessions.contract.ts). El backend aún no expone el endpoint (TV-699,
+  // Descartada) — hoy resuelve contra el mock MSW, igual que el resto de la app
+  // mock-first; cuando Pedro lo implemente, esto empieza a persistir de verdad sin
+  // tocar este componente.
+  const updateSession = useUpdateSessionMutation({
+    onSuccess: () => {
+      setSyncError(null);
+      save();
+    },
+    onError: () => {
+      setSyncError('No se pudo guardar la sesión. Reintenta.');
+    },
+  });
+  const syncing = updateSession.isPending;
 
   const athlete = useMemo(
     () => MOCK_ATHLETES.find((a) => a.id === draft.athleteId) ?? MOCK_ATHLETES[0]!,
@@ -179,9 +197,8 @@ export function SessionEditorHeader() {
   );
 
   function onSync() {
-    setSyncing(true);
-    save();
-    setTimeout(() => setSyncing(false), 700);
+    setSyncError(null);
+    updateSession.mutate({ id: draft.id, body: toUpdateSessionRequest(draft) });
   }
 
   return (
@@ -285,34 +302,41 @@ export function SessionEditorHeader() {
           </div>
         </PillSelect>
 
-        <div className="ml-auto flex items-center gap-0.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/60 p-0.5">
-          <ActionIcon
-            label={draft.dirty ? 'Guardar cambios' : 'Sincronizado'}
-            onClick={onSync}
-            highlight={draft.dirty}
-            spinning={syncing}
-          >
-            {syncing ? (
-              <Loader2 className="h-4 w-4" aria-hidden />
-            ) : draft.dirty ? (
-              <CloudOff className="h-4 w-4" aria-hidden />
-            ) : (
-              <Cloud className="h-4 w-4" aria-hidden />
-            )}
-          </ActionIcon>
-          <ActionIcon label="Restablecer sesión" onClick={reset}>
-            <RefreshCw className="h-4 w-4" aria-hidden />
-          </ActionIcon>
-          <span className="mx-0.5 h-4 w-px bg-[color:var(--color-border)]" aria-hidden />
-          <ActionIcon label="Exportar sesión">
-            <Download className="h-4 w-4" aria-hidden />
-          </ActionIcon>
-          <ActionIcon label="Compartir con coach">
-            <Share2 className="h-4 w-4" aria-hidden />
-          </ActionIcon>
-          <ActionIcon label="Configuración avanzada">
-            <SettingsIcon className="h-4 w-4" aria-hidden />
-          </ActionIcon>
+        <div className="ml-auto flex items-center gap-1.5">
+          {syncError && (
+            <span role="alert" className="text-2xs font-medium text-[color:var(--color-danger)]">
+              {syncError}
+            </span>
+          )}
+          <div className="flex items-center gap-0.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/60 p-0.5">
+            <ActionIcon
+              label={syncError ?? (draft.dirty ? 'Guardar cambios' : 'Sincronizado')}
+              onClick={onSync}
+              highlight={draft.dirty || Boolean(syncError)}
+              spinning={syncing}
+            >
+              {syncing ? (
+                <Loader2 className="h-4 w-4" aria-hidden />
+              ) : syncError || draft.dirty ? (
+                <CloudOff className="h-4 w-4" aria-hidden />
+              ) : (
+                <Cloud className="h-4 w-4" aria-hidden />
+              )}
+            </ActionIcon>
+            <ActionIcon label="Restablecer sesión" onClick={reset}>
+              <RefreshCw className="h-4 w-4" aria-hidden />
+            </ActionIcon>
+            <span className="mx-0.5 h-4 w-px bg-[color:var(--color-border)]" aria-hidden />
+            <ActionIcon label="Exportar sesión">
+              <Download className="h-4 w-4" aria-hidden />
+            </ActionIcon>
+            <ActionIcon label="Compartir con coach">
+              <Share2 className="h-4 w-4" aria-hidden />
+            </ActionIcon>
+            <ActionIcon label="Configuración avanzada">
+              <SettingsIcon className="h-4 w-4" aria-hidden />
+            </ActionIcon>
+          </div>
         </div>
       </div>
 

@@ -289,83 +289,151 @@ export const routesConfig = {
         },
         season: {
           path: 'season',
-          // Nodo de agrupación: /season redirige a /season/calendar. Sin view propia.
+          // Nodo de agrupación: /season (sin slug) redirige a la temporada activa. Sin view propia.
           // NOTA: el área de RUTAS se renombró planning→season (singular). La carpeta de
           // feature `features/planning/` y los eventIds analytics `app.planning.*` se
           // mantienen a propósito (slice.feature/analytics apuntan a la feature, no a la URL).
           kind: 'app-screen',
           analytics: 'app.planning.view',
           children: {
+            // ── Segmento dinámico [seasonSlug] — la TEMPORADA vertebra la sección ──
+            // URL canónica: /season/<seasonSlug>/…  donde el slug es híbrido
+            // `slugify(nombre)-<sufijo de id>` y la RESOLUCIÓN es solo por el sufijo
+            // (renombrar no rompe URLs). Helpers: features/planning/seasons/lib/season-slug.ts.
+            // Modelado del segmento dinámico: mismo patrón `params` del registro
+            // (sessions.editor / publicProfile) — `params` es metadata, el builder
+            // devuelve el path con el token literal `[seasonSlug]` (idéntico al
+            // segmento físico de app/) y los consumidores lo interpolan con
+            // `withSeasonSlug(template, slug)`.
+            bySeason: {
+              path: '[seasonSlug]',
+              params: ['seasonSlug'],
+              kind: 'app-screen',
+              analytics: 'app.planning.season.view',
+              children: {
+                calendar: {
+                  path: 'calendar',
+                  kind: 'app-screen',
+                  slice: { feature: 'planning/calendar', screen: 'calendar' },
+                  analytics: 'app.planning.calendar.view',
+                  meta: { figmaFrame: 'PAGE-R011.C001-calendar' },
+                },
+                activities: {
+                  path: 'activities',
+                  kind: 'app-screen',
+                  slice: {
+                    feature: 'planning/activities',
+                    screen: 'activities-catalog',
+                  },
+                  analytics: 'app.planning.activities.view',
+                  meta: { figmaFrame: 'PAGE-R011.C002-activities' },
+                },
+                sessions: {
+                  path: 'sessions',
+                  // Entry al editor de sesiones: `sessions` y `sessions/editor` renderizan
+                  // el MISMO `SessionEditorContainer` (el editor SIKU es la vista por
+                  // defecto; el listado/biblioteca vive en `library`). La pantalla física
+                  // es el slice `session-editor`, declarado en el hijo `editor`. Por eso
+                  // este nodo NO lleva slice propio: sería un slice falso (dos rutas
+                  // reclamando el mismo `session-editor-view`).
+                  kind: 'app-screen',
+                  analytics: 'app.planning.sessions.view',
+                  children: {
+                    editor: {
+                      path: 'editor',
+                      kind: 'app-screen',
+                      slice: {
+                        feature: 'planning/sessions',
+                        screen: 'session-editor',
+                      },
+                      params: ['id'],
+                    },
+                  },
+                },
+                library: {
+                  path: 'library',
+                  kind: 'app-screen',
+                  slice: { feature: 'planning/library', screen: 'library' },
+                  analytics: 'app.planning.library.view',
+                },
+                seasons: {
+                  path: 'seasons',
+                  kind: 'app-screen',
+                  slice: { feature: 'planning/seasons', screen: 'seasons' },
+                  analytics: 'app.planning.seasons.view',
+                  meta: { figmaFrame: 'PAGE-R013.C001-seasons' },
+                },
+                performance: {
+                  path: 'performance',
+                  kind: 'app-screen',
+                  slice: { feature: 'performance', screen: 'performance' },
+                  analytics: 'app.planning.performance.view',
+                },
+                myTeam: {
+                  path: 'my-team',
+                  kind: 'app-screen',
+                  slice: { feature: 'planning/my-team', screen: 'my-team' },
+                  analytics: 'app.planning.my-team.view',
+                },
+                myCoaches: {
+                  path: 'my-coaches',
+                  kind: 'app-screen',
+                  slice: { feature: 'planning/my-coaches', screen: 'my-coaches' },
+                  analytics: 'app.planning.my-coaches.view',
+                },
+              },
+            },
+            // ── Rutas legacy SIN slug (compatibilidad de deep-links) ──
+            // Páginas puente client (`SeasonPathRedirect`) que redirigen a la URL
+            // equivalente de la temporada ACTIVA (vive en el store client/localStorage).
+            // kind 'static' (redirect sin slice). No borrar mientras existan enlaces
+            // antiguos; los views puros (B8, sin acceso al store) siguen enlazando aquí.
             calendar: {
               path: 'calendar',
-              kind: 'app-screen',
-              slice: { feature: 'planning/calendar', screen: 'calendar' },
-              analytics: 'app.planning.calendar.view',
-              meta: { figmaFrame: 'PAGE-R011.C001-calendar' },
+              kind: 'static',
+              analytics: 'app.planning.calendar.redirect',
             },
             activities: {
               path: 'activities',
-              kind: 'app-screen',
-              slice: {
-                feature: 'planning/activities',
-                screen: 'activities-catalog',
-              },
-              analytics: 'app.planning.activities.view',
-              meta: { figmaFrame: 'PAGE-R011.C002-activities' },
+              kind: 'static',
+              analytics: 'app.planning.activities.redirect',
             },
             sessions: {
               path: 'sessions',
-              // Entry al editor de sesiones: `/season/sessions` y
-              // `/season/sessions/editor` renderizan el MISMO `SessionEditorContainer`
-              // (el editor SIKU es la vista por defecto; el listado/biblioteca vive en
-              // `/season/library`). La pantalla física es el slice `session-editor`,
-              // declarado en el hijo `editor`. Por eso este nodo NO lleva slice propio:
-              // sería un slice falso (dos rutas reclamando el mismo `session-editor-view`).
-              // Honesto: nodo de entrada sin pantalla propia; el view real vive en el hijo.
-              kind: 'app-screen',
-              analytics: 'app.planning.sessions.view',
+              kind: 'static',
+              analytics: 'app.planning.sessions.redirect',
               children: {
                 editor: {
                   path: 'editor',
-                  kind: 'app-screen',
-                  slice: {
-                    feature: 'planning/sessions',
-                    screen: 'session-editor',
-                  },
-                  params: ['id'],
+                  kind: 'static',
+                  analytics: 'app.planning.sessions.editor.redirect',
                 },
               },
             },
             library: {
               path: 'library',
-              kind: 'app-screen',
-              slice: { feature: 'planning/library', screen: 'library' },
-              analytics: 'app.planning.library.view',
+              kind: 'static',
+              analytics: 'app.planning.library.redirect',
             },
             seasons: {
               path: 'seasons',
-              kind: 'app-screen',
-              slice: { feature: 'planning/seasons', screen: 'seasons' },
-              analytics: 'app.planning.seasons.view',
-              meta: { figmaFrame: 'PAGE-R013.C001-seasons' },
+              kind: 'static',
+              analytics: 'app.planning.seasons.redirect',
             },
             performance: {
               path: 'performance',
-              kind: 'app-screen',
-              slice: { feature: 'performance', screen: 'performance' },
-              analytics: 'app.planning.performance.view',
+              kind: 'static',
+              analytics: 'app.planning.performance.redirect',
             },
             myTeam: {
               path: 'my-team',
-              kind: 'app-screen',
-              slice: { feature: 'planning/my-team', screen: 'my-team' },
-              analytics: 'app.planning.my-team.view',
+              kind: 'static',
+              analytics: 'app.planning.my-team.redirect',
             },
             myCoaches: {
               path: 'my-coaches',
-              kind: 'app-screen',
-              slice: { feature: 'planning/my-coaches', screen: 'my-coaches' },
-              analytics: 'app.planning.my-coaches.view',
+              kind: 'static',
+              analytics: 'app.planning.my-coaches.redirect',
             },
           },
         },
@@ -733,14 +801,16 @@ export const routesConfig = {
           analytics: 'landing.careers.view',
           meta: { sitemap: true },
         },
-        // sitemap:false — la página /siku aún no existe (detectado por sitemap-audit, TV-564).
-        // Listarla daría un 404 al crawler. Re-añadir meta.sitemap al crear la página.
-        // PENDIENTE BUILD: `features/siku/` tiene `api/` (contratos + mocks) pero AÚN no
-        // tiene `components/` (no hay `siku-view.tsx`/`-container.tsx`). Sin slice a propósito:
-        // declarar `slice: { feature: 'siku', screen: 'siku' }` generaba un hard gap FALSO
+        // sitemap:false — la página /siku (marketing) aún no existe (detectado por
+        // sitemap-audit, TV-564). Listarla daría un 404 al crawler. Re-añadir
+        // meta.sitemap al crear la página.
+        // PENDIENTE BUILD: no confundir con `packages/siku` (el motor IA, SIKU_SPEC.md) —
+        // esta es la landing marketing. Sin slice a propósito: declarar
+        // `slice: { feature: 'siku', screen: 'siku' }` generaba un hard gap FALSO
         // ("falta view/container") cuando en realidad la pantalla simplemente no está
         // construida todavía. Al crear el trío view/container/view-props bajo
-        // `features/siku/components/`, re-añadir el slice (y meta.sitemap) aquí.
+        // `features/siku-landing/components/` (o el nombre de feature que se elija),
+        // re-añadir el slice (y meta.sitemap) aquí.
         siku: {
           path: 'siku',
           kind: 'marketing',

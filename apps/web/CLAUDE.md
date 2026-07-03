@@ -69,6 +69,10 @@ Tabla docs LOCALES de este repo (instrucciones especificas):
 | Instrucciones repo | `CLAUDE.md` (este archivo) | Stack repo, comandos, estructura, reglas especificas |
 | Historial propio | `CHANGELOG.md` | Cambios significativos en este repo |
 | README publico | `README.md` | Onboarding tecnico para devs externos |
+| ⭐ SIKU producto/metodología | `docs/SIKU_PRODUCT_SPEC.md` | **Autor: Carles Siles — MANDA sobre los otros dos docs SIKU.** Decisiones de producto firmadas + secciones `[CARLES]` que solo él rellena |
+| SIKU arquitectura | `docs/SIKU_SPEC.md` | SDD del motor SIKU (superficies, endpoints, tools, SSE, seguridad). Leer el Revision Log antes de asumir vigente nada |
+| SIKU autolearning | `docs/SIKU_LEARNING_SPEC.md` | Feedback, pattern cache, memoria por atleta, eval harness, router v2 |
+| Mapa Figma | `docs/FIGMA_MAP.md` | nodeIds de cada pantalla en Figma (fileKey `YYxnM1ZL3VM9VXW3c0NPYj`) — consultar antes de tocar layout/estilos |
 
 Tabla repos hermanos para consultar info externa:
 
@@ -176,8 +180,8 @@ The backend host serializes camelCase by default. Frontend contracts may demand 
 
 ### Adding a new endpoint
 
-1. Write the Zod schema in `lib/api/contracts/<feature>.contract.ts`.
-2. Add an MSW handler in `lib/api/mocks/<feature>-handlers.ts` so the UI can be developed offline.
+1. Write the Zod schema in `features/<feature>/api/contracts/<endpoint>.contract.ts` (canonical) — **not** `lib/api/contracts/` (legacy, in migration).
+2. Add an MSW handler in `features/<feature>/api/mocks/<endpoint>.handlers.ts` so the UI can be developed offline.
 3. **Verificar si el endpoint ya existe en el backend real.** Inspeccionar `backend/src/Apps/AppApi` y `backend/src/Apps/BackofficeApi`:
    - **Existe** → consumirlo directamente; mantener el handler MSW solo para desarrollo offline.
    - **No existe** → mantener o crear el mock en frontend/MSW y registrar el gap como trabajo backend real en Jira. **No crear transport-only mocks en el backend** (política retirada 2026-06-25; ver [`handbook/specs/03-constraints/politica-mocks-fe-be.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/politica-mocks-fe-be.md)).
@@ -188,7 +192,10 @@ Never duplicate business logic on the frontend that belongs in the backend. The 
 ## 5. Repository layout
 
 Monorepo: **`apps/web`** (esta app — producto usuario) + **`apps/back-office`** (admin, app
-Next.js independiente con su propio dominio). El área admin ya NO vive aquí; consume esta app
+Next.js independiente con su propio dominio) + **`apps/siku-service`** (motor IA SIKU — servicio
+Next.js API-only en Railway, doctrina propia en `apps/siku-service/CLAUDE.md`) +
+**`packages/siku`** (`@tv/siku` — lógica SIKU compartida: router, KB, tools, schemas Zod, agentic
+loop; sin dependencia de Next.js). El área admin ya NO vive aquí; consume esta app
 solo vía `@shared/*`. Estructura de `apps/web`:
 
 ```
@@ -210,6 +217,8 @@ lib/
 scripts/              audits (tokens, boundaries, sitemap), route-gen, security
 docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 ```
+
+> ⭐ **Routing de la sección season:** vive bajo `/season/[seasonSlug]/*` — el slug es híbrido `slugify(nombre)-<sufijo de id>` y se resuelve SOLO por el sufijo (renombrar no rompe URLs; slugs stale se canonicalizan), con puentes legacy desde las rutas antiguas. Detalle y matriz completa en [`docs/ROUTES.md`](./docs/ROUTES.md); helpers en `features/planning/seasons/lib/season-slug.ts`.
 
 ## 6. Engineering rules
 
@@ -244,7 +253,7 @@ docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 6. **i18n completo o nada.** Una clave nueva se añade al interface + los **7 locales** (es/en/ca/fr/de/it/pt) en el mismo commit.
 7. **Logo de marca SIEMPRE presente en auth.** El wordmark `BrandLockup` arriba-izquierda en toda pantalla de auth, aunque el componente Figma del hero lo omita.
 8. **Renderizar en la RUTA real y revisar wrappers de página.** Los `*-view.tsx` de auth son split-screen full-bleed (gestionan su propio `min-h-screen`); el `*-page.tsx` renderiza el container directo (`return <XContainer />`), nunca en un wrapper centrado. Verificar en la URL real.
-9. **Responsive 100% + verificación antes de afirmar "hecho".** Cero overflow horizontal, `w-full max-w-[N]`, breakpoints sm/md/lg. `typecheck` + tests + `tokens:audit` + `boundaries:audit` + biome en verde, **y** captura en navegador real (mock) comparada lado a lado con el frame de Figma. Lo no verificado se reporta como no verificado.
+9. **Responsive 100% + verificación antes de afirmar "hecho".** Cero overflow horizontal, `w-full max-w-[N]`, breakpoints sm/md/lg. `typecheck` + tests + `tokens:audit` + `boundaries:audit` + biome en verde, **y** captura en navegador real (mock) comparada lado a lado con el frame de Figma — ejecutar `npm run fidelity:check` (score ≥ 85; ver skill `figma-implementation` Fase 3). Lo no verificado se reporta como no verificado.
 
 ### 6.1 Convención de commits (obligatoria)
 

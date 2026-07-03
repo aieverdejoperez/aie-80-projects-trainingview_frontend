@@ -57,10 +57,10 @@ export function ProServicesView(props: ProServicesViewProps) {
       contentClassName="max-w-[1080px]"
     >
       <header className="mb-6 flex flex-col items-center gap-1.5 text-center">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] leading-[1.14] text-[var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] leading-tight text-[var(--color-text-strong)]">
           {t.title}
         </h1>
-        <p className="text-[15px] text-[var(--color-text-muted)]">{t.subtitle}</p>
+        <p className="text-md text-[var(--color-text-muted)]">{t.subtitle}</p>
       </header>
 
       {errorMessage && (
@@ -81,12 +81,10 @@ export function ProServicesView(props: ProServicesViewProps) {
               <CreditCard size={18} />
             </span>
             <div className="flex flex-1 flex-col gap-0.5">
-              <p className="font-[family-name:var(--font-display)] text-[14.5px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
+              <p className="font-[family-name:var(--font-display)] text-base font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                 {t.stripe_connected_title}
               </p>
-              <p className="text-[12.5px] text-[var(--color-text-muted)]">
-                {t.stripe_connected_body}
-              </p>
+              <p className="text-xs text-[var(--color-text-muted)]">{t.stripe_connected_body}</p>
             </div>
             <Button
               type="button"
@@ -100,7 +98,7 @@ export function ProServicesView(props: ProServicesViewProps) {
             </Button>
           </div>
 
-          <p className="mt-1 text-[11.5px] font-semibold uppercase tracking-[0.46px] text-[var(--color-text-muted)]">
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.46px] text-[var(--color-text-muted)]">
             {t.services_eyebrow}
           </p>
 
@@ -110,20 +108,18 @@ export function ProServicesView(props: ProServicesViewProps) {
               className="flex items-center gap-3.5 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] py-3.5 pl-[18px] pr-4"
             >
               <div className="flex flex-1 flex-col gap-0.5">
-                <p className="font-[family-name:var(--font-display)] text-[15px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
+                <p className="font-[family-name:var(--font-display)] text-md font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                   {service.name}
                 </p>
                 {service.description && (
-                  <p className="text-[12.5px] text-[var(--color-text-muted)]">
-                    {service.description}
-                  </p>
+                  <p className="text-xs text-[var(--color-text-muted)]">{service.description}</p>
                 )}
               </div>
-              <p className="font-[family-name:var(--font-display)] text-[18px] font-[number:var(--text-display-hero-weight)] text-[var(--color-text-strong)]">
+              <p className="font-[family-name:var(--font-display)] text-lg font-[number:var(--text-display-hero-weight)] text-[var(--color-text-strong)]">
                 {euros(service.priceCents)}
               </p>
               {service.active && (
-                <span className="flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--color-text-strong)]">
+                <span className="flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-text-strong)]">
                   <span
                     className="size-[7px] rounded-full bg-[var(--color-primary)]"
                     aria-hidden="true"
@@ -175,7 +171,7 @@ export function ProServicesView(props: ProServicesViewProps) {
 
         {/* RIGHT — desglose payout */}
         <aside className="flex h-fit flex-col gap-3.5 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[22px] shadow-[var(--shadow-md)]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.44px] text-[var(--color-text-muted)]">
+          <p className="text-2xs font-semibold uppercase tracking-[0.44px] text-[var(--color-text-muted)]">
             {t.payout_eyebrow}
           </p>
           <PayoutRow label={t.payout_client_pays} value={euros(example)} strong />
@@ -187,9 +183,9 @@ export function ProServicesView(props: ProServicesViewProps) {
               <p className="font-[family-name:var(--font-display)] text-sm font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                 {t.payout_net_title}
               </p>
-              <p className="text-[12px] text-[var(--color-text-muted)]">{t.payout_net_pct}</p>
+              <p className="text-xs text-[var(--color-text-muted)]">{t.payout_net_pct}</p>
             </div>
-            <p className="font-[family-name:var(--font-display)] text-[22px] font-[number:var(--text-display-hero-weight)] text-[var(--color-text-strong)]">
+            <p className="font-[family-name:var(--font-display)] text-xl font-[number:var(--text-display-hero-weight)] text-[var(--color-text-strong)]">
               {euros(net)}
             </p>
           </div>
@@ -212,7 +208,7 @@ function PayoutRow({
 }) {
   return (
     <div className="flex items-center justify-between">
-      <span className="text-[13.5px] text-[var(--color-text-muted)]">{label}</span>
+      <span className="text-sm text-[var(--color-text-muted)]">{label}</span>
       <span
         className={
           muted

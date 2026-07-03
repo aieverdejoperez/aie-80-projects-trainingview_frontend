@@ -4,10 +4,11 @@
 // handlers son la spec ejecutable que permite desarrollar el catálogo de servicios
 // sin backend. Contrato: features/business/services/api/contracts/business-services.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import businessServicesFx from './fixtures/business-services.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const businessServicesHandlers = [
   // GET business/services → { services: BusinessService[] }.

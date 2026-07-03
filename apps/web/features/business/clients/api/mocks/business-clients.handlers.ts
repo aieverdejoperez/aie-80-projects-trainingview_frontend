@@ -4,10 +4,11 @@
 // handlers son la spec ejecutable que permite desarrollar la gestión de clientes
 // sin backend. Contrato: features/business/clients/api/contracts/business-clients.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import businessClientsFx from './fixtures/business-clients.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const businessClientsHandlers = [
   // GET business/clients → { clients: BusinessClient[] }.

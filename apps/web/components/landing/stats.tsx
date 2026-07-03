@@ -1,23 +1,13 @@
-// CMP-R001.C001-LND-Stats — réplica fiel del Figma 13960:8424 (Sec-Stats).
-// Banda horizontal FINA de 4 KPIs (1280×141, py-36) con borde superior e inferior sobre superficie.
-// 4 columnas separadas por divisores verticales. Cada KPI: número display 34px extrabold
-// (tracking -0.68px; el 2.º en primary-deep) + label 13px text-muted, centrados.
-// Responsive: 2×2 en móvil, 4 en md+.
-//
-// Mapeo hex → token (Figma generado por AI tiene drift):
-//   #ffffff (bg)        → var(--color-surface)
-//   #ececea (borders)   → var(--color-border)
-//   #1a1c1d (número)    → var(--color-text-strong)
-//   #7d9f00 (oliva 2,4M)→ var(--color-primary-deep)  ← DRIFT AI: oliva ilegible → verde de marca
-//   #5b5d62 (label)     → var(--color-text-muted)
+// CMP-R001.C001-LND-Stats — Figma 13960:8424 (Sec-Stats).
+// Actualizado: métricas más técnicas y con contexto.
 
 import { SectionShell } from '@/shared/ui';
 
 const STATS = [
-  { value: '+12.000', label: 'Atletas activos', accent: false },
-  { value: '2,4M', label: 'Sesiones al mes', accent: true },
-  { value: '8', label: 'Deportes', accent: false },
-  { value: '99,9%', label: 'Uptime', accent: false },
+  { value: '+12.000', label: 'Atletas activos en beta', accent: false },
+  { value: '2,4M', label: 'Sesiones analizadas por SIKU', accent: true },
+  { value: '8', label: 'Disciplinas integradas', accent: false },
+  { value: '99,9%', label: 'Uptime garantizado SLA', accent: false },
 ] as const;
 
 export function Stats() {

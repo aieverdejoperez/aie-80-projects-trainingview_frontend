@@ -27,6 +27,10 @@ import { PlanningSchema } from './_shared';
 export const PlanningListResponseSchema = z
   .object({
     plannings: z.array(
+      // .strip() porque el backend (Pedro) devuelve el Planning completo; nos
+      // quedamos solo con los campos del pick, ignorando el resto (mode, macrocycles,
+      // updated_at…). Sin .strip(), el schema heredaría .strict() del PlanningSchema
+      // padre y rechazaría campos extra — la lista mostraría error en lugar de datos.
       PlanningSchema.pick({
         id: true,
         name: true,
@@ -43,10 +47,10 @@ export const PlanningListResponseSchema = z
         target_date: true,
         sport_distribution: true,
         summary: true,
-      }),
+      }).strip(),
     ),
   })
-  .strict();
+  .passthrough();
 export type PlanningListResponse = z.infer<typeof PlanningListResponseSchema>;
 
 /** Una fila/card del listado de temporadas (subset del Planning). */
@@ -55,7 +59,19 @@ export type PlanningListItem = PlanningListResponse['plannings'][number];
 // ─── GET season/list ──────────────────────────────────────────────────
 // Devuelve la lista resumida de temporadas del coach. El listado (tabla +
 // estado vacío) la consume vía usePlanningListQuery.
+//
+// Compatibilidad: el backend transport-stub devuelve un único planning plano
+// en lugar de { plannings: [...] }. Si el response no tiene la clave
+// `plannings`, lo envolvemos para que el contrato sea válido.
 export async function getPlanningList(): Promise<PlanningListResponse> {
-  const response = await apiClient.get('season/list').json();
+  const response = (await apiClient.get('season/list').json()) as Record<string, unknown>;
+  if (
+    response &&
+    typeof response === 'object' &&
+    !Array.isArray(response) &&
+    !('plannings' in response)
+  ) {
+    return { plannings: [response as PlanningListItem] };
+  }
   return PlanningListResponseSchema.parse(response);
 }

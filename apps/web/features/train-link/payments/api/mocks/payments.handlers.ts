@@ -5,10 +5,11 @@
 // Los pagos del fixture referencian contractId reales de train-link/contracts.
 // Contrato: features/train-link/payments/api/contracts/payments.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import paymentsFx from './fixtures/payments.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const paymentsHandlers = [
   // GET train-link/payments → { payments[], balanceCents }

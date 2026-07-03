@@ -25,6 +25,8 @@ import {
   useUpdateMesocycleMutation,
   useUpdateMicrocycleMutation,
 } from '../api/queries';
+import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
+import { usePlanningCreatorStore } from '../store';
 import { EditMacrocycleModal } from './edit-macrocycle-modal';
 import { EditMesocycleModal } from './edit-mesocycle-modal';
 import { EditMicrocycleModal } from './edit-microcycle-modal';
@@ -35,6 +37,9 @@ export function SeasonDetailContainer({ id }: { id: string }) {
   const router = useRouter();
   const { data, isPending, isError } = usePlanningDetailQuery(id);
   const [editMode, setEditMode] = useState(false);
+  // Slug de la temporada activa del creator para el back a /season/<slug>/seasons.
+  const creatorActiveId = usePlanningCreatorStore((s) => s.active.id);
+  const creatorActiveName = usePlanningCreatorStore((s) => s.active.name);
 
   // ── Hooks de ciclo F2 — crear / borrar ──────────────────────────────────
   const createMacroMutation = useCreateMacrocycleMutation({ planningId: id });
@@ -73,7 +78,13 @@ export function SeasonDetailContainer({ id }: { id: string }) {
     deleteMicroMutation.isPending ||
     updateMicroMutation.isPending;
 
-  const onBack = () => router.push(ROUTES.app.season.seasons());
+  const onBack = () =>
+    router.push(
+      withSeasonSlug(
+        ROUTES.app.season.bySeason.seasons(),
+        buildSeasonSlug({ id: creatorActiveId, name: creatorActiveName }),
+      ),
+    );
 
   // ── Callbacks F2 (crear / borrar) ───────────────────────────────────────
   const onCreateMacro = (args: CreateMacroArgs) =>

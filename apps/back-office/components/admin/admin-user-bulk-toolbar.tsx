@@ -3,11 +3,13 @@
 import { Icon } from '@shared/ui';
 
 // CMP-R025.C02-BulkToolbar — sticky bottom toolbar cuando hay rows seleccionadas.
+// Muestra "Suspender" si hay activos seleccionados, "Activar" si hay suspendidos.
+// Ambos si la selección es mixta (TV-763).
 
 interface AdminUserBulkToolbarProps {
   selectedCount: number;
-  suspendCount: number;
-  reactivateCount: number;
+  selectedActive: number;
+  selectedSuspended: number;
   forceLogoutCount: number;
   onClear: () => void;
   onSuspend: () => void;
@@ -19,8 +21,8 @@ interface AdminUserBulkToolbarProps {
 
 export function AdminUserBulkToolbar({
   selectedCount,
-  suspendCount,
-  reactivateCount,
+  selectedActive,
+  selectedSuspended,
   forceLogoutCount,
   onClear,
   onSuspend,
@@ -41,10 +43,10 @@ export function AdminUserBulkToolbar({
         {selectedCount} {selectedCount === 1 ? 'usuario' : 'usuarios'}
       </span>
       <div className="h-4 w-px bg-[color:var(--color-border)]" aria-hidden="true" />
-      {reactivateCount > 0 && (
-        <BulkButton onClick={onReactivate} icon="check" label="Activar" tone="success" />
+      {selectedSuspended > 0 && (
+        <BulkButton onClick={onReactivate} icon="check-circle" label="Activar" tone="success" />
       )}
-      {suspendCount > 0 && (
+      {selectedActive > 0 && (
         <BulkButton onClick={onSuspend} icon="logout" label="Suspender" tone="warning" />
       )}
       {forceLogoutCount > 0 && (
@@ -72,7 +74,7 @@ function BulkButton({
   tone = 'default',
 }: {
   onClick: () => void;
-  icon: 'check' | 'logout' | 'bell' | 'download';
+  icon: 'check' | 'logout' | 'bell' | 'download' | 'check-circle';
   label: string;
   tone?: 'default' | 'warning' | 'success';
 }) {

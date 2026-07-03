@@ -1,12 +1,11 @@
-import { SessionEditorContainer } from '@/features/planning/sessions';
+import { SeasonPathRedirect } from '@/features/planning/seasons';
+import { ROUTES } from '@/lib/routes/gen';
 
+// Puente legacy sin slug: /season/sessions → /season/<seasonSlug>/sessions.
 export const metadata = {
   title: 'Sesiones · TrainingView',
 };
 
-// PAGE-R012.C001-session-editor — la ruta `/season/sessions` muestra el editor
-// SIKU como vista por defecto. La gestión múltiple (listado/biblioteca) vive en
-// `/season/library` (R011.C020).
 export default function Page() {
-  return <SessionEditorContainer />;
+  return <SeasonPathRedirect to={ROUTES.app.season.bySeason.sessions()} />;
 }

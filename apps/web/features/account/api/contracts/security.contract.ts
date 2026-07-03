@@ -1,4 +1,4 @@
-﻿// API contract — Seguridad: cambio de contraseña + 2FA (enroll/verify/disable/regenerate).
+// API contract — Seguridad: cambio de contraseña + 2FA (enroll/verify/disable/regenerate).
 // R24.C02 §1-§2.
 //
 // ENDURECIDO strict-by-default (fase Zods, CONTRACT_AUDIT_2026-06-03 §5/§7.2).
@@ -10,20 +10,21 @@
 //       backend/src/apps/webApi/Endpoints/IdentityAccess/AuthEndpoints.cs:146
 //       Request  : ChangePasswordCommand(currentPassword, newPassword)  (camelCase)
 //       Response : ChangePasswordResponse(ok: bool, sessionsInvalidated: int)  (camelCase)
-//   · 2FA enroll/verify/disable/regenerate → FE-first, transport-mock.
-//       El backend NO expone hoy ningún endpoint /auth/2fa/*. El mock MSW + los
-//       fixtures SON la spec ejecutable. Cuando Pedro implemente 2FA, este shape
-//       es el contrato que debe cumplir.
+//   · 2FA enroll/verify/disable/regenerate → REAL-BE cuando el transporte pega
+//       al backend real. En modo mock siguen existiendo handlers MSW para dev
+//       offline, pero el contrato ya está alineado con el backend.
 //
 // ── Findings FE↔BE ─────────────────────────────────────────────────────────
 //   F-SEC1 · El response real del backend es camelCase `sessionsInvalidated`.
 //            El contrato FE usaba snake_case `sessions_invalidated` → CORREGIDO
 //            a camelCase (D3). Consumidor (password-change-form.tsx) alineado.
-//   F-SEC2 · Todo el flujo 2FA (/auth/2fa/*) NO existe en el backend. Es FE-first.
-//            Requiere ticket para que Pedro lo implemente alineado a este contrato.
+//   F-SEC2 · El flujo 2FA (/auth/2fa/*) ya existe en backend y también tiene
+//            soporte mock. El frontend debe poder distinguir ambos transportes
+//            sin cambiar el shape del contrato.
 
 import { z } from 'zod';
 
+import { normalizeApiError } from '@/lib/api/api-error';
 import { apiClient } from '@/lib/api/client';
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -64,23 +65,27 @@ export async function changePasswordRequest(
   body: ChangePasswordRequest,
 ): Promise<ChangePasswordResponse> {
   const parsed = ChangePasswordRequestSchema.parse(body);
-  const response = await apiClient
-    .post('auth/change-password', {
-      json: {
-        currentPassword: parsed.current_password,
-        newPassword: parsed.new_password,
-      },
-    })
-    .json();
-  return ChangePasswordResponseSchema.parse(response);
+  try {
+    const response = await apiClient
+      .post('auth/change-password', {
+        json: {
+          currentPassword: parsed.current_password,
+          newPassword: parsed.new_password,
+        },
+      })
+      .json();
+    return ChangePasswordResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
 // API · 2FA Enrollment + Management
 // ═══════════════════════════════════════════════════════════════════════════
 
-// 2FA endpoints: FE-first (transport-mock). Casing snake_case por coherencia con el
-// resto del shape FE-first del feature (handle/bio/...); el contrato lo fija el mock.
+// 2FA endpoints: mismo shape en backend real y mock. Casing snake_case por coherencia
+// con el resto del feature; el contrato debe mantenerse estable en ambos transportes.
 export const TwoFaEnrollStartResponseSchema = z
   .object({
     enrollment_id: z.string().min(1),
@@ -91,9 +96,32 @@ export const TwoFaEnrollStartResponseSchema = z
   .strict();
 export type TwoFaEnrollStartResponse = z.infer<typeof TwoFaEnrollStartResponseSchema>;
 
+export const TwoFaStatusResponseSchema = z
+  .object({
+    status: z.enum(['disabled', 'pending', 'enabled']),
+    isEnabled: z.boolean(),
+    enabledAt: z.string().datetime().nullable(),
+    enrollmentExpiresAt: z.string().datetime().nullable(),
+  })
+  .strict();
+export type TwoFaStatusResponse = z.infer<typeof TwoFaStatusResponseSchema>;
+
+export async function twoFaStatus(): Promise<TwoFaStatusResponse> {
+  try {
+    const response = await apiClient.get('auth/2fa/status').json();
+    return TwoFaStatusResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
+}
+
 export async function twoFaEnrollStart(): Promise<TwoFaEnrollStartResponse> {
-  const response = await apiClient.post('auth/2fa/enroll/start').json();
-  return TwoFaEnrollStartResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/2fa/enroll/start').json();
+    return TwoFaEnrollStartResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 export const TwoFaEnrollVerifyRequestSchema = z
@@ -116,8 +144,12 @@ export async function twoFaEnrollVerify(
   body: TwoFaEnrollVerifyRequest,
 ): Promise<TwoFaEnrollVerifyResponse> {
   const parsed = TwoFaEnrollVerifyRequestSchema.parse(body);
-  const response = await apiClient.post('auth/2fa/enroll/verify', { json: parsed }).json();
-  return TwoFaEnrollVerifyResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/2fa/enroll/verify', { json: parsed }).json();
+    return TwoFaEnrollVerifyResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 export const TwoFaDisableRequestSchema = z
@@ -133,11 +165,19 @@ export type TwoFaDisableResponse = z.infer<typeof TwoFaDisableResponseSchema>;
 
 export async function twoFaDisable(body: TwoFaDisableRequest): Promise<TwoFaDisableResponse> {
   const parsed = TwoFaDisableRequestSchema.parse(body);
-  const response = await apiClient.post('auth/2fa/disable', { json: parsed }).json();
-  return TwoFaDisableResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/2fa/disable', { json: parsed }).json();
+    return TwoFaDisableResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 export async function twoFaRegenerateRecoveryCodes(): Promise<TwoFaEnrollVerifyResponse> {
-  const response = await apiClient.post('auth/2fa/regenerate-recovery').json();
-  return TwoFaEnrollVerifyResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post('auth/2fa/regenerate-recovery').json();
+    return TwoFaEnrollVerifyResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }

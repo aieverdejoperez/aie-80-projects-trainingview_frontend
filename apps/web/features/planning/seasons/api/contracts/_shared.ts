@@ -104,6 +104,19 @@ export const PlanningLoadPointSchema = z
     ctl: z.number().min(0).optional(),
     atl: z.number().min(0).optional(),
     tsb: z.number().optional(),
+    // Desglose de tiempo (minutos) por zona para el gráfico apilado (Figma 17643-16863).
+    // Opcional: si no viene, el chart cae en barras simples de `load`.
+    zone_minutes: z
+      .object({
+        z1: z.number().min(0),
+        z2: z.number().min(0),
+        z3: z.number().min(0),
+        z4: z.number().min(0),
+        z5: z.number().min(0),
+      })
+      .optional(),
+    // Nombre corto del microciclo de la semana (p.ej. "10.Base") — etiqueta bajo barra.
+    micro_label: z.string().max(20).optional(),
   })
   .strict();
 export type PlanningLoadPoint = z.infer<typeof PlanningLoadPointSchema>;
@@ -184,6 +197,19 @@ export const MicrocycleSchema = z
     target_tss: z.number().int().min(0).optional(),
     sessions_count: z.number().int().min(0).optional(),
     total_minutes: z.number().int().min(0).optional(),
+    // Shortcut de desglose por zona para ZoneDistributionCard (Figma 17643:17757).
+    // Evita recorrer days→sessions→zones en el view. Cuando viene, el view lo usa
+    // directamente; si falta, cae a agregar desde sessions. Backend puede calcularlo
+    // server-side o que el FE lo derive del árbol. Mismas claves que TrainingZone (Z1-Z5).
+    zone_minutes: z
+      .object({
+        Z1: z.number().min(0),
+        Z2: z.number().min(0),
+        Z3: z.number().min(0),
+        Z4: z.number().min(0),
+        Z5: z.number().min(0),
+      })
+      .optional(),
   })
   .strict();
 export type Microcycle = z.infer<typeof MicrocycleSchema>;

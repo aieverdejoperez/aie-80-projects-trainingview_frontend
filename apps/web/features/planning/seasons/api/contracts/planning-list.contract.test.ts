@@ -45,19 +45,30 @@ describe('contrato planning-list', () => {
     expect(() => PlanningListResponseSchema.parse({ plannings: [card] })).not.toThrow();
   });
 
-  // ─── Test 2 · strict: clave inesperada en el wrapper lanza ─────────────────
-  it('rechaza una clave inesperada en el objeto respuesta (strict muerde)', () => {
+  // ─── Test 2 · tolerante: clave inesperada en el wrapper se ignora ──────────
+  // Desde ef7c5fe (2026-06-29) el wrapper es .passthrough() a propósito: el
+  // backend puede añadir campos de paginación (total, page…) sin romper el
+  // parse. Antes era .strict() y lanzaba — este test comprobaba ESE
+  // comportamiento viejo; se actualiza para reflejar la decisión deliberada.
+  it('tolera una clave inesperada en el objeto respuesta (passthrough)', () => {
     const valid = makeListResponse();
-    expect(() => PlanningListResponseSchema.parse({ ...valid, __extra: 1 })).toThrow();
+    const parsed = PlanningListResponseSchema.parse({ ...valid, __extra: 1 });
+    expect(parsed).toMatchObject(valid);
   });
 
-  // ─── Test 2-bis · strict: clave inesperada en una card lanza ───────────────
-  it('rechaza una clave inesperada dentro de una card (strict heredado del .pick)', () => {
+  // ─── Test 2-bis · tolerante: clave inesperada en una card se descarta ──────
+  // Desde ef7c5fe el pick de card usa .strip() a propósito: el backend (Pedro)
+  // devuelve el Planning completo (mode, macrocycles, updated_at…) y solo nos
+  // quedamos con los campos del pick, sin fallar. Antes heredaba .strict() del
+  // PlanningSchema padre y lanzaba — mismo motivo que el test anterior.
+  it('descarta (sin lanzar) una clave inesperada dentro de una card (strip heredado del .pick)', () => {
     const valid = makeListResponse();
     const tampered = {
       plannings: [{ ...valid.plannings[0], extraField: true }],
     };
-    expect(() => PlanningListResponseSchema.parse(tampered)).toThrow();
+    const parsed = PlanningListResponseSchema.parse(tampered);
+    expect(parsed.plannings[0]).not.toHaveProperty('extraField');
+    expect(parsed.plannings[0]).toMatchObject(valid.plannings[0]!);
   });
 
   // ─── Test 3 · campo requerido ausente lanza ────────────────────────────────

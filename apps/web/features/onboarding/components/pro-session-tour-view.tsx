@@ -38,27 +38,27 @@ export function ProSessionTourView(props: ProSessionTourViewProps) {
       contentClassName="flex flex-col items-center gap-6 max-w-[1120px]"
     >
       <header className="flex flex-col items-center gap-1.5 text-center">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] leading-[1.14] text-[var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] leading-tight text-[var(--color-text-strong)]">
           {t.title}
         </h1>
-        <p className="text-[15px] text-[var(--color-text-muted)]">{t.subtitle}</p>
+        <p className="text-md text-[var(--color-text-muted)]">{t.subtitle}</p>
       </header>
 
       {/* Preview card */}
       <div className="flex w-full flex-col gap-5 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] px-7 py-6">
         <div className="flex items-center justify-between gap-3">
-          <p className="font-[family-name:var(--font-display)] text-[15px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
+          <p className="font-[family-name:var(--font-display)] text-md font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
             {t.session_name}
           </p>
           <div className="flex items-center gap-2.5">
-            <span className="flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--color-text-strong)]">
+            <span className="flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-text-strong)]">
               <span
                 className="size-[7px] rounded-full bg-[var(--color-primary)]"
                 aria-hidden="true"
               />
               {t.saved_badge}
             </span>
-            <span className="rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-2 text-[13px] font-semibold text-[var(--color-surface)]">
+            <span className="rounded-[var(--radius-pill)] bg-[var(--color-text-strong)] px-4 py-2 text-sm font-semibold text-[var(--color-surface)]">
               {t.assign_btn}
             </span>
           </div>
@@ -68,13 +68,13 @@ export function ProSessionTourView(props: ProSessionTourViewProps) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <TourSegment label={t.warmup_label} value={t.warmup_value} desc={t.warmup_desc} />
           <div className="flex flex-col gap-2 rounded-[var(--radius-lg)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] p-[18px]">
-            <p className="text-[11px] font-semibold tracking-[0.5px] text-[var(--color-text-muted)]">
+            <p className="text-2xs font-semibold tracking-[0.5px] text-[var(--color-text-muted)]">
               {t.main_label}
             </p>
-            <p className="font-[family-name:var(--font-display)] text-[22px] font-[number:var(--text-display-hero-weight)] text-[var(--color-text-strong)]">
+            <p className="font-[family-name:var(--font-display)] text-xl font-[number:var(--text-display-hero-weight)] text-[var(--color-text-strong)]">
               {t.main_value}
             </p>
-            <p className="text-[13px] text-[var(--color-text-muted)]">{t.main_desc}</p>
+            <p className="text-sm text-[var(--color-text-muted)]">{t.main_desc}</p>
             <div className="mt-1 flex items-end gap-1.5" aria-hidden="true">
               {PYRAMID_BARS.map((h, i) => (
                 <span
@@ -128,10 +128,10 @@ export function ProSessionTourView(props: ProSessionTourViewProps) {
                 <Icon size={20} />
               </span>
               <div className="flex flex-col gap-0.5">
-                <p className="font-[family-name:var(--font-display)] text-[13.5px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
+                <p className="font-[family-name:var(--font-display)] text-sm font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                   {feature.title}
                 </p>
-                <p className="text-[12px] text-[var(--color-text-muted)]">{feature.body}</p>
+                <p className="text-xs text-[var(--color-text-muted)]">{feature.body}</p>
               </div>
             </div>
           );
@@ -144,13 +144,13 @@ export function ProSessionTourView(props: ProSessionTourViewProps) {
 function TourSegment({ label, value, desc }: { label: string; value: string; desc: string }) {
   return (
     <div className="flex flex-col gap-2 rounded-[var(--radius-lg)] bg-[var(--color-surface-muted)] p-[18px]">
-      <p className="text-[11px] font-semibold tracking-[0.5px] text-[var(--color-text-muted)]">
+      <p className="text-2xs font-semibold tracking-[0.5px] text-[var(--color-text-muted)]">
         {label}
       </p>
-      <p className="font-[family-name:var(--font-display)] text-[20px] font-[number:var(--text-display-hero-weight)] text-[var(--color-text-strong)]">
+      <p className="font-[family-name:var(--font-display)] text-xl font-[number:var(--text-display-hero-weight)] text-[var(--color-text-strong)]">
         {value}
       </p>
-      <p className="text-[13px] text-[var(--color-text-muted)]">{desc}</p>
+      <p className="text-sm text-[var(--color-text-muted)]">{desc}</p>
     </div>
   );
 }
@@ -158,7 +158,7 @@ function TourSegment({ label, value, desc }: { label: string; value: string; des
 function Metric({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <p className="text-[11px] tracking-[0.3px] text-[var(--color-text-muted)]">{label}</p>
+      <p className="text-2xs tracking-[0.3px] text-[var(--color-text-muted)]">{label}</p>
       <p
         className={cn(
           'font-[family-name:var(--font-display)] text-base font-[number:var(--text-title-h1-weight)]',

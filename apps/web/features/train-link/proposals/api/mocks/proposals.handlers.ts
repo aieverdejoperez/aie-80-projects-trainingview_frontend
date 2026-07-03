@@ -4,10 +4,11 @@
 // Estos handlers + el contrato Zod (.strict()) SON la spec ejecutable.
 // Contrato: features/train-link/proposals/api/contracts/proposals.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import proposalsFx from './fixtures/proposals.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const proposalsHandlers = [
   // GET train-link/proposals → { proposals[] }

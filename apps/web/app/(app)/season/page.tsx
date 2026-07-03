@@ -1,11 +1,13 @@
+import { SeasonPathRedirect } from '@/features/planning/seasons';
 import { ROUTES } from '@/lib/routes/gen';
-import { redirect } from 'next/navigation';
 
-// Índice /season (R011) — landing: redirige a la sección por defecto (calendario).
+// Índice /season (legacy sin slug) — puente client: redirige a la sección por
+// defecto (calendario) de la TEMPORADA ACTIVA (/season/<seasonSlug>/calendar).
+// La activa vive en el store client, por eso no puede ser un redirect server.
 export const metadata = {
   title: 'Planning · TrainingView',
 };
 
 export default function Page() {
-  redirect(ROUTES.app.season.calendar());
+  return <SeasonPathRedirect to={ROUTES.app.season.bySeason.calendar()} />;
 }

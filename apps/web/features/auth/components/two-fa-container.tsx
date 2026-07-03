@@ -39,6 +39,9 @@ export function TwoFaContainer() {
   const track = useTrack();
   const login = useAuthStore((s) => s.login);
   const challenge = searchParams.get('challenge') ?? '';
+  const recoveryHref = challenge
+    ? ROUTES.auth.login.twoFa.recovery() + `?challenge=${encodeURIComponent(challenge)}`
+    : ROUTES.auth.login.twoFa.recovery();
 
   const [code, setCode] = useState('');
   const [errorState, setErrorState] = useState<ErrorState | undefined>();
@@ -95,6 +98,7 @@ export function TwoFaContainer() {
       errorBody={errorState?.body}
       attemptsLeft={attemptsLeft}
       loading={mutation.isPending}
+      recoveryHref={recoveryHref}
       secondsLeft={secondsLeft}
       onCodeChange={setCode}
       onSubmit={() => submit(code)}

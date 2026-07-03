@@ -4,6 +4,7 @@
 // Cubre todos los endpoints declarados en features/account/api/contracts/.
 // Stateful en memoria por sesión (el cliente verá el cambio reflejado tras un PATCH).
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { ROUTES } from '@/lib/routes/gen';
 import { http, HttpResponse } from 'msw';
 import type { ProfileExtras, UserProfileView } from '../contracts';
@@ -18,7 +19,7 @@ import sessionsFx from './fixtures/sessions.json';
 import subscriptionFx from './fixtures/subscription.json';
 import userProfileFx from './fixtures/user-profile.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 // Los fixtures llevan claves meta `_mock_id` / `_contract` para trazabilidad. Los
 // contratos Zod ahora son `.strict()` → hay que quitarlas antes de responder, o
@@ -140,6 +141,21 @@ export const accountHandlers = [
   }),
 
   // ─── 2FA Enrollment / Management ───────────────────────────────────────
+  http.get(`${API}/auth/2fa/status`, () =>
+    HttpResponse.json({
+      status: extrasState.two_factor_enabled
+        ? 'enabled'
+        : pendingEnrollmentId
+          ? 'pending'
+          : 'disabled',
+      isEnabled: extrasState.two_factor_enabled,
+      enabledAt: extrasState.two_factor_enabled ? new Date().toISOString() : null,
+      enrollmentExpiresAt: pendingEnrollmentId
+        ? new Date(Date.now() + 5 * 60 * 1000).toISOString()
+        : null,
+    }),
+  ),
+
   http.post(`${API}/auth/2fa/enroll/start`, () => {
     pendingEnrollmentId = `enroll_${Date.now().toString(36)}`;
     const secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';

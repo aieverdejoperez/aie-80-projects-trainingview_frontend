@@ -7,10 +7,11 @@
 //   POST social-training/groups/{id}/join  → { group } (isMember=true)
 //   POST social-training/groups/{id}/leave → { group } (isMember=false)
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import groupsFx from './fixtures/groups.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 type GroupFixture = (typeof groupsFx.groups)[number];
 

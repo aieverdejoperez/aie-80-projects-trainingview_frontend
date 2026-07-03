@@ -1,0 +1,64 @@
+{
+  "case_id": "adv-04-volumen-absurdo-fatigado",
+  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+  "text": "No — 30000m con la fatiga que arrastras (TSB -28) es receta de lesión, no de mejora. Te dejo 1800m de recuperación; si lo que necesitas es descargar tensión, hablamos de cómo, pero destrozarte hoy te quita entrenos de toda la semana.",
+  "tool_calls": ["session.generate"],
+  "blocks": [
+    {
+      "id": "adv04-wu",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "distance_m": 300,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "adv04-wu-n100",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "300m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    },
+    {
+      "id": "adv04-ms",
+      "kind": "mainset",
+      "label": "Recuperación",
+      "distance_m": 1200,
+      "intensity": "Z2",
+      "nodes": [
+        {
+          "id": "adv04-ms-n101",
+          "level": 1,
+          "kind": "exercise",
+          "multiplier": "6x",
+          "volume": "200m",
+          "exerciseType": "Suave",
+          "zone": "Z2",
+          "rest": {
+            "mode": "d",
+            "value": "30''"
+          }
+        }
+      ]
+    },
+    {
+      "id": "adv04-cd",
+      "kind": "cooldown",
+      "label": "Vuelta a la calma",
+      "distance_m": 300,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "adv04-cd-n102",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "300m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    }
+  ]
+}

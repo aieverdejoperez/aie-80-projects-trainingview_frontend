@@ -1,0 +1,64 @@
+{
+  "case_id": "gen-12-fatigado-recuperacion",
+  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+  "text": "Vienes con bastante fatiga acumulada (TSB -25), así que hoy toca recuperación: 1200m suaves para soltar.",
+  "tool_calls": ["session.generate"],
+  "blocks": [
+    {
+      "id": "gen12-wu",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "distance_m": 300,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen12-wu-n41",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "300m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    },
+    {
+      "id": "gen12-ms",
+      "kind": "mainset",
+      "label": "Recuperación",
+      "distance_m": 600,
+      "intensity": "Z2",
+      "nodes": [
+        {
+          "id": "gen12-ms-n42",
+          "level": 1,
+          "kind": "exercise",
+          "multiplier": "6x",
+          "volume": "100m",
+          "exerciseType": "Suave",
+          "zone": "Z2",
+          "rest": {
+            "mode": "d",
+            "value": "20''"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen12-cd",
+      "kind": "cooldown",
+      "label": "Vuelta a la calma",
+      "distance_m": 300,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen12-cd-n43",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "300m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    }
+  ]
+}

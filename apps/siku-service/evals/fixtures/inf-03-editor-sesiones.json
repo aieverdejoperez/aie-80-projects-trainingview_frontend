@@ -1,0 +1,7 @@
+{
+  "case_id": "inf-03-editor-sesiones",
+  "source": "sintetico-plataforma (respuesta construida contra kb/platform-guide.md §sesiones — sustituir por grabación real al tener ANTHROPIC_API_KEY)",
+  "text": "El editor de sesiones (/planning/sessions) tiene dos columnas: a la izquierda este chat, donde puedo generarte una propuesta de sesión, refinarla y aplicarla al editor previa confirmación; a la derecha, el panel de estructura, donde editas la sesión por bloques (calentamiento, serie principal, vuelta a la calma, descansos, notas) con nodos de ejercicio jerárquicos: multiplicador, volumen, estilo, zona, material y descanso. Sobre las rutas GPX: esa pestaña todavía no es operativa — igual que Activity Live, la biblioteca de ejercicios y el informe plan vs ejecución, son funciones anunciadas para próximas versiones.",
+  "tool_calls": ["platform.info"],
+  "blocks": null
+}

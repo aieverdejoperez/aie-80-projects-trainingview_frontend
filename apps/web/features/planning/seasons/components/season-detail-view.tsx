@@ -1,35 +1,31 @@
 'use client';
-// figma-frame: /season/seasons?id
+// figma-frame: /season/seasons?id — board de coach (Figma 17643-16863)
 
-// season-detail-view.tsx — visual PURO del DETALLE de temporada en LECTURA (F1c).
+// season-detail-view.tsx — visual PURO del BOARD de temporada (coach).
 //
-// Fiel a Figma 15995:7970 (pestaña "Planificación" del board de coach), en LECTURA:
-//   1. Banda de CONTEXTO (16778:10475): título de la temporada + badge de estado +
-//      evento/fecha objetivo + chip de atleta + chip de modelo de periodización.
-//   2. SummaryBand (16171:9156): 4 KPIs (duración/volumen/distancia/carga pico) desde
-//      `summary` + "Distribución por deporte" (lista dot+label con %) desde
-//      `sport_distribution`.
-//   3. ESTRUCTURA macro → meso → micro (16763:10495) en LECTURA: master-detail de 3
-//      columnas en lg, acordeón apilado en móvil. Cada macro tiñe su acento con su
-//      `color`; cada meso muestra su `focus_label`; cada micro su target_tss /
-//      sesiones / minutos. SIN edición / crear / reordenar / Gantt (eso es F2).
-//   4. Gráfico de CARGA (16024:8108 + 16089:8303) en LECTURA: barras de carga semanal
-//      + curvas CTL/ATL/TSB desde `load_series`.
+// Secciones (fiel a Figma 17643-16863):
+//   1. ContextBar   — nombre + KPIs inline (duración/volumen/distancia/carga) + atleta
+//   2. TimelineCard — Gantt colapsable: bloques macro coloreados + meso/micro rows +
+//                     número de semana + mes + marcador HOY
+//   3. LoadCard     — selector de métrica + barras apiladas por zona (Z1-Z5) +
+//                     curvas CTL/ATL/TSB superpuestas
+//   4. EditorCard   — editor jerárquico colapsable (macro→meso→micro) con F2 edit
+//   5. MicrocyclesCard — calendario semanal (LUN-DOM) del microciclo seleccionado
+//   6. ZoneDistributionCard — tabla de tiempo por zona por microciclo del meso activo
 //
-// Recibe SeasonDetailViewProps y emite onBack; NO importa store ni api/ runtime (guard
-// B8) — sólo tipos del contrato vía season-detail-view-props. Copy 100% useDict, color
-// 100% tokens var(--*) (salvo el acento de macrociclo, que es DATO del contrato y se
-// aplica por style inline — no es un literal en el código). Primitivas canónicas.
+// Reglas: view puro (guard B8) — sólo tipos del contrato vía view-props, copy 100%
+// useDict, color 100% var(--*) o dato inline (mac.color), primitivas canónicas.
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { Button, Icon, Skeleton, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CreateMacroArgs,
   CreateMesoArgs,
   CreateMicroArgs,
+  Day,
   Macrocycle,
   Mesocycle,
   Microcycle,
@@ -38,13 +34,13 @@ import type {
   PlanningLoadPoint,
   PlanningStatus,
   SeasonDetailViewProps,
+  Session,
   Sport,
 } from './season-detail-view-props';
 
 type SeasonsDict = (typeof PLANNING_DICTIONARIES)['es']['seasons'];
+type DetailDict = SeasonsDict['detail'];
 
-// ─── Tipo interno que agrupa los callbacks del editor (F2) ─────────────────────
-// Permite pasar el objeto completo sin prop drilling individual por cada componente.
 interface EditorCallbacks {
   editMode: boolean;
   editLoading: boolean;
@@ -65,8 +61,6 @@ function interpolate(template: string, values: Record<string, string | number>):
     key in values ? String(values[key]) : `{${key}}`,
   );
 }
-
-// ─── Mapeos enum → copy (reutilizan las claves seasons del dict) ───────────────
 
 function statusLabel(t: SeasonsDict, status: PlanningStatus): string {
   switch (status) {
@@ -96,32 +90,6 @@ function modelLabel(t: SeasonsDict, model: PeriodizationModel): string {
   }
 }
 
-function sportLabel(t: SeasonsDict, sport: Sport): string {
-  switch (sport) {
-    case 'triathlon':
-      return t.sport_triathlon;
-    case 'running':
-      return t.sport_running;
-    case 'cycling':
-      return t.sport_cycling;
-    case 'swimming':
-      return t.sport_swimming;
-    case 'strength':
-      return t.sport_strength;
-    case 'trail':
-      return t.sport_trail;
-    case 'yoga':
-      return t.sport_yoga;
-    case 'climbing':
-      return t.sport_climbing;
-  }
-}
-
-/** Token de color de marca por deporte (existe `--color-sport-*` para los 8). */
-function sportColorVar(sport: Sport): string {
-  return `var(--color-sport-${sport})`;
-}
-
 const MONTHS_ES = [
   'ene',
   'feb',
@@ -136,17 +104,29 @@ const MONTHS_ES = [
   'nov',
   'dic',
 ];
+const MONTHS_ES_SHORT = [
+  'ENE',
+  'FEB',
+  'MAR',
+  'ABR',
+  'MAY',
+  'JUN',
+  'JUL',
+  'AGO',
+  'SEP',
+  'OCT',
+  'NOV',
+  'DIC',
+];
 
-function formatTargetDate(iso?: string): string | undefined {
-  if (!iso) return undefined;
+function formatDateShort(iso: string): string {
   const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!parts) return iso;
-  const month = Number(parts[2]) - 1;
-  if (month < 0 || month > 11) return iso;
-  return `${Number(parts[3])} ${MONTHS_ES[month]}`;
+  const m = Number(parts[2]) - 1;
+  return `${Number(parts[3])} ${MONTHS_ES[m] ?? ''}`;
 }
 
-// ─── Componente raíz ───────────────────────────────────────────────────────────
+// ─── Raíz ─────────────────────────────────────────────────────────────────────
 
 export function SeasonDetailView(props: SeasonDetailViewProps) {
   const {
@@ -154,6 +134,7 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
     loading,
     error,
     onBack,
+    currentWeek,
     editMode = false,
     editLoading = false,
     onToggleEdit,
@@ -167,10 +148,11 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
     onDeleteMicro,
     onEditMicro,
   } = props;
+
   const t = useDict(PLANNING_DICTIONARIES).seasons;
   const d = t.detail;
 
-  const editorProps: EditorCallbacks = {
+  const editorCallbacks: EditorCallbacks = {
     editMode,
     editLoading,
     onToggleEdit,
@@ -186,18 +168,10 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
   };
 
   return (
-    <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-SeasonDetail">
-      <Button
-        eventId="planning.season.row_menu.open"
-        variant="ghost"
-        size="sm"
-        iconLeft={<Icon name="chevron-right" size={15} className="rotate-180" />}
-        onClick={onBack}
-        className="-ml-1 w-fit normal-case tracking-normal text-[color:var(--color-text-muted)]"
-      >
-        {d.back_to_list}
-      </Button>
-
+    <div
+      className="tv-fade-up -mx-4 -my-5 flex min-h-screen flex-col gap-4 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
+      data-page-id="PAGE-R013-SeasonDetail"
+    >
       {loading ? (
         <SeasonDetailSkeleton />
       ) : error ? (
@@ -205,135 +179,256 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
       ) : !planning ? (
         <DetailNotice message={d.not_found} tone="muted" />
       ) : (
-        <DetailBody t={t} d={d} planning={planning} editor={editorProps} />
+        <DetailBody
+          t={t}
+          d={d}
+          planning={planning}
+          currentWeek={currentWeek}
+          editor={editorCallbacks}
+        />
       )}
     </div>
   );
 }
 
+// ─── DetailBody: organiza las 6 secciones ──────────────────────────────────────
+
 function DetailBody({
   t,
   d,
   planning,
+  currentWeek,
   editor,
 }: {
   t: SeasonsDict;
-  d: SeasonsDict['detail'];
+  d: DetailDict;
   planning: PlanningDetailResponse;
+  currentWeek?: number;
   editor: EditorCallbacks;
 }) {
+  const [macroId, setMacroId] = useState(planning.macrocycles[0]?.id ?? '');
+  const selectedMacro =
+    planning.macrocycles.find((m) => m.id === macroId) ?? planning.macrocycles[0];
+
+  const mesos = selectedMacro?.mesocycles ?? [];
+  const [mesoId, setMesoId] = useState(mesos[0]?.id ?? '');
+  const selectedMeso = mesos.find((m) => m.id === mesoId) ?? mesos[0];
+
+  useEffect(() => {
+    setMesoId(selectedMacro?.mesocycles[0]?.id ?? '');
+  }, [selectedMacro?.id, selectedMacro?.mesocycles]);
+
+  const micros = selectedMeso?.microcycles ?? [];
+  const [microId, setMicroId] = useState(micros[0]?.id ?? '');
+  const selectedMicro = micros.find((m) => m.id === microId) ?? micros[0];
+
+  useEffect(() => {
+    setMicroId(selectedMeso?.microcycles[0]?.id ?? '');
+  }, [selectedMeso?.id, selectedMeso?.microcycles]);
+
+  const [zoneOverrides, setZoneOverrides] = useState<Record<string, Record<string, number>>>({});
+  const handleZoneChange = useCallback((microId: string, zone: string, minutes: number) => {
+    setZoneOverrides((prev) => ({
+      ...prev,
+      [microId]: { ...(prev[microId] ?? {}), [zone]: minutes },
+    }));
+  }, []);
+
   return (
     <div className="flex flex-col gap-4">
-      <ContextBand t={t} d={d} planning={planning} editor={editor} />
-      <SummaryBand t={t} d={d} planning={planning} />
-      <GanttCard d={d} planning={planning} />
-      <StructureCard t={t} d={d} macrocycles={planning.macrocycles} editor={editor} />
-      <LoadCard d={d} series={planning.load_series} peakLoad={planning.summary?.peak_load} />
+      {/* 1 · Context bar */}
+      <ContextBar t={t} d={d} planning={planning} editor={editor} />
+
+      {/* 2 · Línea temporal (Gantt colapsable) */}
+      <TimelineCard d={d} planning={planning} currentWeek={currentWeek} />
+
+      {/* 4 · Editor de periodización (colapsable) */}
+      <EditorCard
+        t={t}
+        d={d}
+        planning={planning}
+        macroId={macroId}
+        selectedMacro={selectedMacro}
+        mesoId={mesoId}
+        selectedMeso={selectedMeso}
+        microId={microId}
+        onMacroSelect={setMacroId}
+        onMesoSelect={setMesoId}
+        onMicroSelect={setMicroId}
+        editor={editor}
+      />
+
+      {/* 5 · Microciclos — calendario semanal del micro seleccionado */}
+      {selectedMeso && selectedMicro ? (
+        <MicrocyclesCard
+          d={d}
+          selectedMacro={selectedMacro}
+          selectedMeso={selectedMeso}
+          micros={micros}
+          microId={microId}
+          onMicroSelect={setMicroId}
+          seasonStart={planning.start_date}
+        />
+      ) : null}
+
+      {/* 6 · Distribución por zona — todos los mesos del macro seleccionado */}
+      {mesos.some((m) => m.microcycles.length > 0) ? (
+        <ZoneDistributionCard
+          d={d}
+          mesocycles={mesos}
+          seasonStart={planning.start_date}
+          zoneOverrides={zoneOverrides}
+          onZoneChange={handleZoneChange}
+        />
+      ) : null}
     </div>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 1 · Banda de contexto (Figma 16778:10475)
+// 1 · Context bar — nombre + KPIs inline + atleta (Figma 17643:18652)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function ContextBand({
+function ContextBar({
   t,
   d,
   planning,
   editor,
 }: {
   t: SeasonsDict;
-  d: SeasonsDict['detail'];
+  d: DetailDict;
   planning: PlanningDetailResponse;
   editor: EditorCallbacks;
 }) {
-  const targetDate = formatTargetDate(planning.target_date);
+  const s = planning.summary;
 
   return (
-    <header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Text as="h1" family="display" size="2xl" weight="bold" tone="strong">
-            {planning.name}
-          </Text>
+    <header className="flex flex-col gap-3 bg-[color:var(--color-surface)] px-[16px] py-[14px] lg:flex-row lg:items-center lg:justify-between">
+      {/* Nombre — pill selector (Figma 17643:18653: rounded-18, border, px-14, py-9, text-16 bold) */}
+      <div className="flex min-w-0 shrink-0 flex-col gap-1.5">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[14px] py-[9px]">
+            <span className="text-md font-bold leading-none text-[color:var(--color-text-strong)] truncate">
+              {planning.name}
+            </span>
+            <Icon
+              name="chevron-right"
+              size={13}
+              className="rotate-90 shrink-0 text-[color:var(--color-text-muted)]"
+              aria-hidden
+            />
+          </span>
           {planning.status ? (
             <StatusBadge status={planning.status} label={statusLabel(t, planning.status)} />
           ) : null}
+          {editor.onToggleEdit && !editor.editMode ? (
+            <button
+              type="button"
+              onClick={editor.onToggleEdit}
+              aria-label={d.edit}
+              className="shrink-0 rounded p-0.5 text-[color:var(--color-text-faint)] transition-colors hover:text-[color:var(--color-primary)]"
+            >
+              <Icon name="edit" size={13} aria-hidden />
+            </button>
+          ) : null}
         </div>
-
         {planning.target_event ? (
-          <div className="flex items-center gap-1.5">
-            <Icon name="trophy" size={14} className="text-[color:var(--color-text-muted)]" />
-            <Text as="span" size="xs" tone="muted">
-              <span className="font-semibold">{d.target_event_label}:</span> {planning.target_event}
-              {targetDate ? ` · ${targetDate}` : ''}
-            </Text>
-          </div>
+          <Text as="p" size="xs" tone="muted" truncate>
+            <span className="font-medium">{planning.target_event}</span>
+            {planning.target_date ? ` · ${formatDateShort(planning.target_date)}` : ''}
+          </Text>
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
+      {/* KPIs — SummaryBand pill (Figma 17643:18657: h-58, w-422, px-22, py-14, r-14, border-card, gap-36 items-start) */}
+      {s ? (
+        <div className="season-kpi-band flex h-[58px] w-full shrink-0 items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[22px] py-[14px] lg:w-[422px]">
+          <div className="flex gap-9 items-start">
+            {typeof s.duration_weeks === 'number' ? (
+              <KpiInline label={d.kpi_duration} value={`${s.duration_weeks} ${d.duration_unit}`} />
+            ) : null}
+            {typeof s.volume_h === 'number' ? (
+              <KpiInline label={d.kpi_volume} value={`${s.volume_h} ${d.volume_unit}`} />
+            ) : null}
+            {typeof s.distance_km === 'number' ? (
+              <KpiInline
+                label={d.kpi_distance}
+                value={`${s.distance_km.toLocaleString('es-ES')} ${d.distance_unit}`}
+              />
+            ) : null}
+            {typeof s.peak_load === 'number' ? (
+              <KpiInline label={d.kpi_peak_load} value={String(s.peak_load)} />
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Atleta — inline: label + chip en fila (Figma 17643:18671-18676: gap-12, h-36, r-18, pl-5 pr-12 py-7, avatar-24, text-13) */}
+      <div className="flex shrink-0 flex-wrap items-center gap-3">
         {planning.athlete_name || planning.group_name ? (
-          <ContextChip
-            icon={planning.athlete_name ? 'profile' : 'users'}
-            label={planning.athlete_name ?? planning.group_name ?? ''}
-          />
+          <>
+            <span className="text-3xs font-semibold uppercase tracking-[0.54px] text-[color:var(--color-text-muted)]">
+              {d.assigned_label}
+            </span>
+            <span className="inline-flex h-[36px] items-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-[5px] pr-[12px] py-[7px]">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)]">
+                <Icon
+                  name={planning.athlete_name ? 'profile' : 'users'}
+                  size={12}
+                  className="text-[color:var(--color-text-muted)]"
+                />
+              </span>
+              <span className="text-sm font-semibold text-[color:var(--color-text-strong)] truncate">
+                {planning.athlete_name ?? planning.group_name}
+              </span>
+              <Icon
+                name="chevron-right"
+                size={14}
+                className="text-[color:var(--color-text-faint)]"
+                aria-hidden
+              />
+            </span>
+          </>
         ) : null}
         {planning.periodization_model ? (
-          <ContextChip
-            label={`${d.model_prefix}: ${modelLabel(t, planning.periodization_model)}`}
-          />
+          <span className="rounded-[var(--radius-pill)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5">
+            <Text as="span" size="xs" weight="semibold" tone="muted">
+              {modelLabel(t, planning.periodization_model)}
+            </Text>
+          </span>
         ) : null}
-
-        {/* F2: botón Editar / Cancelar (solo si el container pasa onToggleEdit) */}
-        {editor.onToggleEdit ? (
-          editor.editMode ? (
-            <Button
-              eventId="planning.season.editor.cancel"
-              variant="ghost"
-              size="sm"
-              onClick={editor.onToggleEdit}
-              disabled={editor.editLoading}
-            >
-              {d.cancel_edit}
-            </Button>
-          ) : (
-            <Button
-              eventId="planning.season.editor.enter"
-              variant="secondary"
-              size="sm"
-              iconLeft={<Icon name="edit" size={14} />}
-              onClick={editor.onToggleEdit}
-            >
-              {d.edit}
-            </Button>
-          )
+        {editor.onToggleEdit && editor.editMode ? (
+          <Button
+            eventId="planning.season.editor.cancel"
+            variant="ghost"
+            size="sm"
+            onClick={editor.onToggleEdit}
+            disabled={editor.editLoading}
+          >
+            {d.cancel_edit}
+          </Button>
         ) : null}
       </div>
     </header>
   );
 }
 
-function ContextChip({ icon, label }: { icon?: string; label: string }) {
+function KpiInline({ label, value }: { label: string; value: string }) {
   return (
-    <span className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3">
-      {icon ? (
-        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
-          <Icon name={icon} size={12} />
-        </span>
-      ) : null}
-      <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
+    <div className="flex flex-col gap-[3px]">
+      <span className="text-2xs font-semibold uppercase tracking-[0.4px] text-[color:var(--color-text-muted)]">
         {label}
       </span>
-    </span>
+      <span className="text-lg font-bold tabular-nums text-[color:var(--color-text-strong)]">
+        {value}
+      </span>
+    </div>
   );
 }
 
 function StatusBadge({ status, label }: { status: PlanningStatus; label: string }) {
   const base =
-    'inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border px-2.5 py-1 text-2xs font-semibold leading-none whitespace-nowrap';
-
+    'inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-2xs font-semibold leading-none whitespace-nowrap';
   if (status === 'activa') {
     return (
       <span
@@ -385,352 +480,810 @@ function StatusBadge({ status, label }: { status: PlanningStatus; label: string 
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 2 · SummaryBand (Figma 16171:9156)
+// 2 · Línea temporal — Gantt colapsable (Figma 17643:16984)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function SummaryBand({
-  t,
+function isoToDays(iso: string): number {
+  const parts = iso.split('-').map(Number);
+  const y = parts[0] ?? 2000;
+  const mo0 = parts[1] ?? 1;
+  const dy = parts[2] ?? 1;
+  const a = Math.floor((14 - mo0) / 12);
+  const yr = y + 4800 - a;
+  const mo = mo0 + 12 * a - 3;
+  return (
+    dy +
+    Math.floor((153 * mo + 2) / 5) +
+    365 * yr +
+    Math.floor(yr / 4) -
+    Math.floor(yr / 100) +
+    Math.floor(yr / 400) -
+    32045
+  );
+}
+
+function diffDays(a: string, b: string): number {
+  return isoToDays(b) - isoToDays(a);
+}
+
+const MICRO_FOCUS_SHORT: Record<string, string> = {
+  volume: 'V',
+  intensity: 'I',
+  recovery: 'R',
+  capacity: 'C',
+  base: 'B',
+  taper: 'T',
+};
+
+function TimelineCard({
   d,
   planning,
+  currentWeek,
 }: {
-  t: SeasonsDict;
-  d: SeasonsDict['detail'];
+  d: DetailDict;
   planning: PlanningDetailResponse;
+  currentWeek?: number;
 }) {
-  const s = planning.summary;
+  const [expanded, setExpanded] = useState(true);
+  const macros = planning.macrocycles;
 
-  const subtitle =
-    typeof s?.duration_weeks === 'number'
-      ? interpolate(d.summary_subtitle, {
-          weeks: s.duration_weeks,
-          event: planning.target_event ?? '—',
-          date: formatTargetDate(planning.target_date) ?? '—',
-        })
-      : (planning.target_event ?? '');
+  const totalDays = diffDays(planning.start_date, planning.end_date) + 1;
+  const totalWeeks = Math.max(1, Math.ceil(totalDays / 7));
+  const originDay = isoToDays(planning.start_date);
 
-  const kpis: Array<{ label: string; value: string }> = [];
-  if (typeof s?.duration_weeks === 'number')
-    kpis.push({
-      label: d.kpi_duration,
-      value: `${s.duration_weeks} ${d.duration_unit}`,
-    });
-  if (typeof s?.volume_h === 'number')
-    kpis.push({ label: d.kpi_volume, value: `${s.volume_h} ${d.volume_unit}` });
-  if (typeof s?.distance_km === 'number')
-    kpis.push({
-      label: d.kpi_distance,
-      value: `${s.distance_km.toLocaleString('es-ES')} ${d.distance_unit}`,
-    });
-  if (typeof s?.peak_load === 'number')
-    kpis.push({ label: d.kpi_peak_load, value: String(s.peak_load) });
+  const weekLabels = Array.from({ length: totalWeeks }, (_, i) => i + 1);
+
+  // Etiquetas de mes: mostrar el mes cuando cambia a lo largo de las semanas
+  const monthLabels = useMemo(() => {
+    const labels: Array<{ weekIdx: number; label: string }> = [];
+    let lastMonth = -1;
+    for (let i = 0; i < totalWeeks; i++) {
+      const dayOffset = i * 7;
+      // approximar el mes de esta semana
+      const approxDayNum = isoToDays(planning.start_date) + dayOffset;
+      // convertir de vuelta a fecha (simplificado: usamos Date)
+      const ms = (approxDayNum - 2440588) * 86400000 + 946684800000;
+      const d = new Date(ms);
+      const month = d.getUTCMonth();
+      if (month !== lastMonth) {
+        labels.push({ weekIdx: i, label: MONTHS_ES_SHORT[month] ?? '' });
+        lastMonth = month;
+      }
+    }
+    return labels;
+  }, [planning.start_date, totalWeeks]);
+
+  if (!macros.length) {
+    return (
+      <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
+        <CollapsibleHeader
+          title={d.timeline_title}
+          expanded={expanded}
+          onToggle={() => setExpanded((v) => !v)}
+          expandLabel={d.timeline_expand}
+          collapseLabel={d.timeline_collapse}
+        />
+      </section>
+    );
+  }
 
   return (
-    <section className="flex flex-col gap-5 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <Text as="h2" family="display" size="sm" weight="bold" tone="strong">
-          {d.summary_title}
-        </Text>
-        {subtitle ? (
-          <Text as="p" size="xs" tone="muted" truncate>
-            {subtitle}
-          </Text>
-        ) : null}
-      </div>
+    <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
+      <CollapsibleHeader
+        title={d.timeline_title}
+        expanded={expanded}
+        onToggle={() => setExpanded((v) => !v)}
+        expandLabel={d.timeline_expand}
+        collapseLabel={d.timeline_collapse}
+      />
 
-      {kpis.length > 0 ? (
-        <dl className="flex flex-wrap gap-x-8 gap-y-3">
-          {kpis.map((kpi) => (
-            <div key={kpi.label} className="flex flex-col gap-0.5">
-              <dt className="text-2xs font-semibold uppercase tracking-[0.5px] text-[color:var(--color-text-muted)]">
-                {kpi.label}
-              </dt>
-              <dd className="text-lg font-bold tabular-nums text-[color:var(--color-text-strong)]">
-                {kpi.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+      {expanded ? (
+        <div className="flex w-full flex-col gap-y-[2px]">
+          {/* Fila MACROCICLOS */}
+          <span className="text-[8px] font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
+            {d.timeline_row_macro}
+          </span>
+          <div className="relative h-[44px] w-full">
+            {macros.map((macro) => {
+              const startDay = isoToDays(macro.start_date) - originDay;
+              const dur = diffDays(macro.start_date, macro.end_date) + 1;
+              const leftPct = Math.max(0, (startDay / totalDays) * 100);
+              const widthPct = Math.min((dur / totalDays) * 100, 100 - leftPct);
+              const color = macro.color ?? 'var(--color-primary)';
+              const wkStart = Math.floor(startDay / 7) + 1;
+              const wkEnd = Math.min(totalWeeks, Math.floor((startDay + dur - 1) / 7) + 1);
+              return (
+                <div
+                  key={macro.id}
+                  title={macro.name}
+                  className="absolute top-0 flex h-full items-center justify-between overflow-hidden rounded-lg pl-[10px] pr-[8px]"
+                  style={{
+                    left: `${leftPct}%`,
+                    width: `calc(${widthPct}% - 2px)`,
+                    backgroundColor: color,
+                  }}
+                >
+                  <div className="flex min-w-0 flex-col items-start gap-0.5 leading-none">
+                    <span className="truncate text-xs font-semibold text-white">{macro.name}</span>
+                    <span className="truncate text-2xs text-[rgba(255,255,255,0.68)]">
+                      Sem {wkStart}–{wkEnd}
+                    </span>
+                  </div>
+                  <Icon
+                    name="chevron-right"
+                    size={16}
+                    className="shrink-0 text-white opacity-40"
+                    aria-hidden
+                  />
+                </div>
+              );
+            })}
+          </div>
 
-      {planning.sport_distribution && planning.sport_distribution.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <Text
-            as="span"
-            size="xs"
-            tone="muted"
-            className="text-2xs font-semibold uppercase tracking-[0.5px]"
-          >
-            {d.sport_distribution_title}
-          </Text>
-          <SportDistribution t={t} entries={planning.sport_distribution} />
+          {/* Fila MESOCICLOS */}
+          <span className="mt-[3px] text-[8px] font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
+            {d.timeline_row_meso}
+          </span>
+          <div className="relative h-[28px] w-full">
+            {macros.flatMap((macro) =>
+              macro.mesocycles.map((meso) => {
+                const startDay = isoToDays(meso.start_date) - originDay;
+                const dur = diffDays(meso.start_date, meso.end_date) + 1;
+                const leftPct = Math.max(0, (startDay / totalDays) * 100);
+                const widthPct = Math.min((dur / totalDays) * 100, 100 - leftPct);
+                const color = macro.color ?? 'var(--color-primary)';
+                const shortLabel = meso.focus_label?.slice(0, 6) ?? meso.name.slice(0, 4);
+                return (
+                  <div
+                    key={meso.id}
+                    title={meso.name}
+                    className="absolute top-0 flex h-full items-center justify-center overflow-hidden rounded-md"
+                    style={{
+                      left: `${leftPct}%`,
+                      width: `calc(${widthPct}% - 1px)`,
+                      backgroundColor: `${color}55`,
+                    }}
+                  >
+                    <span className="truncate px-1 text-2xs font-semibold text-[rgba(26,28,29,0.85)]">
+                      {shortLabel}
+                    </span>
+                  </div>
+                );
+              }),
+            )}
+          </div>
+
+          {/* Fila MICROCICLOS */}
+          <span className="mt-[3px] text-[8px] font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
+            {d.timeline_row_micro}
+          </span>
+          <div className="relative h-[18px] w-full">
+            {macros.flatMap((macro) =>
+              macro.mesocycles.flatMap((meso) =>
+                meso.microcycles.map((micro) => {
+                  const startDay = isoToDays(micro.start_date) - originDay;
+                  const dur = diffDays(micro.start_date, micro.end_date) + 1;
+                  const leftPct = Math.max(0, (startDay / totalDays) * 100);
+                  const widthPct = Math.min((dur / totalDays) * 100, 100 - leftPct);
+                  const color = macro.color ?? 'var(--color-primary)';
+                  const letter = MICRO_FOCUS_SHORT[micro.focus] ?? '?';
+                  return (
+                    <div
+                      key={micro.id}
+                      title={micro.name}
+                      className="absolute top-0 flex h-full items-center justify-center overflow-hidden rounded-sm"
+                      style={{
+                        left: `${leftPct}%`,
+                        width: `calc(${widthPct}% - 1px)`,
+                        backgroundColor: `${color}33`,
+                      }}
+                    >
+                      <span className="text-3xs font-extrabold text-[rgba(26,28,29,0.6)]">
+                        {letter}
+                      </span>
+                    </div>
+                  );
+                }),
+              ),
+            )}
+          </div>
+
+          {/* Números de semana — cada slot es 1/totalWeeks del ancho */}
+          <div className="relative mt-[6px] flex w-full">
+            {weekLabels.map((wk) => {
+              const isToday = currentWeek === wk;
+              return (
+                <div
+                  key={wk}
+                  className="relative flex flex-col items-center"
+                  style={{ width: `${100 / totalWeeks}%` }}
+                >
+                  <span
+                    className={cn(
+                      'tabular-nums leading-none',
+                      isToday
+                        ? 'text-3xs font-bold text-[color:var(--color-text-strong)]'
+                        : 'text-[8px] font-medium text-[color:var(--color-text-faint)]',
+                    )}
+                  >
+                    {wk}
+                  </span>
+                  {isToday ? (
+                    <div className="absolute bottom-[22px] left-1/2 z-10 -translate-x-1/2">
+                      <span className="whitespace-nowrap rounded-sm bg-[color:var(--color-text-strong)] px-[8px] py-[2px] text-3xs font-semibold text-white">
+                        {d.timeline_today} · {interpolate(d.timeline_week_label, { n: wk })}
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Eje de meses — posición porcentual */}
+          <div className="relative mt-[2px] h-[16px] w-full">
+            {monthLabels.map(({ weekIdx, label }) => (
+              <span
+                key={weekIdx}
+                className="absolute flex items-center gap-[4px]"
+                style={{ left: `${(weekIdx / totalWeeks) * 100}%` }}
+              >
+                <span className="h-[7px] w-px bg-[color:var(--color-border)]" />
+                <span className="text-2xs font-semibold tracking-[0.2px] text-[color:var(--color-text-faint)]">
+                  {label}
+                </span>
+              </span>
+            ))}
+          </div>
         </div>
       ) : null}
     </section>
   );
 }
 
-function SportDistribution({
-  t,
-  entries,
+// ─────────────────────────────────────────────────────────────────────────────
+// 3 · Carga — barras apiladas por zona + CTL/ATL/TSB (Figma 17643:load)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const ZONE_VARS = [
+  'var(--color-zone-1)',
+  'var(--color-zone-2)',
+  'var(--color-zone-3)',
+  'var(--color-zone-4)',
+  'var(--color-zone-5)',
+];
+
+type LoadMetric = 'volume' | 'zone';
+
+function LoadCard({
+  d,
+  series,
 }: {
-  t: SeasonsDict;
-  entries: ReadonlyArray<{ sport: Sport; pct: number }>;
+  d: DetailDict;
+  series?: ReadonlyArray<PlanningLoadPoint>;
+}) {
+  const [metric, setMetric] = useState<LoadMetric>('volume');
+
+  return (
+    <section className="flex flex-col gap-[10px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 pt-[14px] pb-[16px]">
+      {/* Header (Figma 17643:17340): título + pills en IZQUIERDA · leyenda en DERECHA */}
+      <div className="flex items-center justify-between gap-10">
+        <div className="flex items-center gap-2.5 overflow-hidden">
+          <span className="shrink-0 text-sm font-extrabold uppercase leading-none text-[color:var(--color-text-strong)]">
+            {d.load_title}
+          </span>
+          <MetricPill active={metric === 'volume'} onClick={() => setMetric('volume')}>
+            {d.load_metric_volume}
+          </MetricPill>
+          <MetricPill active={metric === 'zone'} onClick={() => setMetric('zone')}>
+            {d.load_metric_zone}
+          </MetricPill>
+          <MetricPill active={false} onClick={() => {}}>
+            {d.load_metric_add}
+          </MetricPill>
+        </div>
+        <div className="flex shrink-0 items-center gap-3.5">
+          <LegendItem colorVar="var(--color-primary-deep)" label={d.load_legend_ctl} />
+          <LegendItem colorVar="var(--color-warn)" label={d.load_legend_atl} />
+          <LegendItem colorVar="var(--color-info)" label={d.load_legend_tsb} dashed />
+        </div>
+      </div>
+
+      {series && series.length > 0 ? (
+        <LoadChart series={series} metric={metric} />
+      ) : (
+        <DetailNotice message={d.load_empty} tone="muted" />
+      )}
+    </section>
+  );
+}
+
+function MetricPill({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      {/* Barra apilada por deporte (acento por token --color-sport-*). */}
-      <div
-        className="flex h-2 w-full min-w-[180px] overflow-hidden rounded-[var(--radius-pill)] bg-[color:var(--color-surface-muted)]"
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'rounded-[var(--radius-pill)] px-3 py-1.5 text-xs font-semibold transition-colors',
+        active
+          ? 'border-[1.5px] border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
+          : 'border border-[color:var(--color-border)] bg-transparent text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function LegendItem({
+  colorVar,
+  label,
+  dashed,
+}: { colorVar: string; label: string; dashed?: boolean }) {
+  return (
+    <span className="flex items-center gap-[5px]">
+      <span
+        className="h-[3px] w-3 rounded-sm"
+        style={
+          dashed
+            ? {
+                backgroundImage: `repeating-linear-gradient(90deg, ${colorVar} 0, ${colorVar} 4px, transparent 4px, transparent 7px)`,
+              }
+            : { backgroundColor: colorVar }
+        }
         aria-hidden
-      >
-        {entries.map((e) => (
-          <span
-            key={e.sport}
-            className="h-full first:rounded-l-[var(--radius-pill)] last:rounded-r-[var(--radius-pill)]"
-            style={{
-              width: `${e.pct}%`,
-              backgroundColor: sportColorVar(e.sport),
-            }}
-          />
-        ))}
-      </div>
-      {/* Leyenda dot + label + %. */}
-      <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
-        {entries.map((e) => (
-          <li key={e.sport} className="flex items-center gap-1.5">
-            <span
-              className="size-2 shrink-0 rounded-full"
-              style={{ backgroundColor: sportColorVar(e.sport) }}
-              aria-hidden
+      />
+      <span className="text-2xs text-[color:var(--color-text-muted)]">{label}</span>
+    </span>
+  );
+}
+
+function LoadChart({
+  series,
+  metric,
+}: {
+  series: ReadonlyArray<PlanningLoadPoint>;
+  metric: LoadMetric;
+}) {
+  const W = 100;
+  const H = 40;
+  const n = series.length;
+
+  const hasZoneData = series.some((p) => p.zone_minutes);
+
+  const { maxLoad, maxCtl, minTsb, maxTsb } = useMemo(() => {
+    let maxLoad = 0;
+    let maxCtl = 0;
+    let minTsb = 0;
+    let maxTsb = 0;
+    for (const p of series) {
+      if (hasZoneData && p.zone_minutes) {
+        const zm = p.zone_minutes;
+        maxLoad = Math.max(maxLoad, zm.z1 + zm.z2 + zm.z3 + zm.z4 + zm.z5);
+      } else {
+        maxLoad = Math.max(maxLoad, p.load);
+      }
+      maxCtl = Math.max(maxCtl, p.ctl ?? 0, p.atl ?? 0);
+      if (typeof p.tsb === 'number') {
+        minTsb = Math.min(minTsb, p.tsb);
+        maxTsb = Math.max(maxTsb, p.tsb);
+      }
+    }
+    return { maxLoad: maxLoad || 1, maxCtl: maxCtl || 1, minTsb, maxTsb: maxTsb || 1 };
+  }, [series, hasZoneData]);
+
+  const xAt = (i: number) => (n <= 1 ? W / 2 : (i / (n - 1)) * W);
+  const barW = n > 0 ? Math.max(0.6, (W / n) * 0.65) : 1;
+
+  const lineFor = (key: 'ctl' | 'atl') =>
+    series
+      .map((p, i) => {
+        const v = p[key];
+        if (typeof v !== 'number') return null;
+        return `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(2)},${(H - (v / maxCtl) * H).toFixed(2)}`;
+      })
+      .filter(Boolean)
+      .join(' ');
+
+  const tsbRange = maxTsb - minTsb || 1;
+  const tsbLine = series
+    .map((p, i) => {
+      if (typeof p.tsb !== 'number') return null;
+      return `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(2)},${(H - ((p.tsb - minTsb) / tsbRange) * H).toFixed(2)}`;
+    })
+    .filter(Boolean)
+    .join(' ');
+
+  const monthTicks = series.map((p, i) => ({ label: p.label, i })).filter((t) => Boolean(t.label));
+  const microTicks = series
+    .map((p, i) => ({ label: p.micro_label, i }))
+    .filter((t) => Boolean(t.label));
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="h-48 w-full">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="none"
+          className="h-full w-full overflow-visible"
+          role="img"
+        >
+          {/* Gridlines */}
+          {[0.25, 0.5, 0.75].map((g) => (
+            <line
+              key={g}
+              x1={0}
+              x2={W}
+              y1={H * g}
+              y2={H * g}
+              stroke="var(--color-border-soft)"
+              strokeWidth={0.2}
             />
-            <span className="text-xs text-[color:var(--color-text-muted)]">
-              {sportLabel(t, e.sport)} {e.pct}%
+          ))}
+
+          {/* Barras */}
+          {series.map((p, i) => {
+            const x = xAt(i) - barW / 2;
+            if (metric === 'zone' && hasZoneData && p.zone_minutes) {
+              const zm = p.zone_minutes;
+              const total = zm.z1 + zm.z2 + zm.z3 + zm.z4 + zm.z5 || 1;
+              const totalH = (total / maxLoad) * H;
+              let y = H;
+              return (
+                <g key={p.week}>
+                  {[zm.z1, zm.z2, zm.z3, zm.z4, zm.z5].map((v, zi) => {
+                    const h = (v / maxLoad) * H;
+                    y -= h;
+                    return (
+                      <rect
+                        key={zi}
+                        x={x}
+                        y={y}
+                        width={barW}
+                        height={h}
+                        fill={ZONE_VARS[zi]}
+                        rx={zi === 4 ? 0.4 : 0}
+                      />
+                    );
+                  })}
+                </g>
+              );
+            }
+            const h = (p.load / maxLoad) * H;
+            return (
+              <rect
+                key={p.week}
+                x={x}
+                y={H - h}
+                width={barW}
+                height={h}
+                rx={0.4}
+                fill="var(--color-accent-soft)"
+              />
+            );
+          })}
+
+          {/* CTL / ATL / TSB */}
+          <path
+            d={lineFor('ctl')}
+            fill="none"
+            stroke="var(--color-primary-deep)"
+            strokeWidth={0.8}
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d={lineFor('atl')}
+            fill="none"
+            stroke="var(--color-warn)"
+            strokeWidth={0.8}
+            vectorEffect="non-scaling-stroke"
+          />
+          {tsbLine ? (
+            <path
+              d={tsbLine}
+              fill="none"
+              stroke="var(--color-info)"
+              strokeWidth={0.8}
+              strokeDasharray="1.5 1"
+              vectorEffect="non-scaling-stroke"
+            />
+          ) : null}
+        </svg>
+      </div>
+
+      {/* Etiquetas bajo las barras */}
+      {microTicks.length > 0 ? (
+        <div className="relative h-4">
+          {microTicks.map((t) => (
+            <span
+              key={t.i}
+              className="absolute whitespace-nowrap text-3xs text-[color:var(--color-text-faint)]"
+              style={{
+                left: `${n <= 1 ? 50 : (t.i / (n - 1)) * 100}%`,
+                transform: 'translateX(-50%)',
+              }}
+            >
+              {t.label}
             </span>
-          </li>
-        ))}
-      </ul>
+          ))}
+        </div>
+      ) : null}
+
+      {monthTicks.length > 0 ? (
+        <div className="flex justify-between px-0.5">
+          {monthTicks.map((t) => (
+            <span key={t.i} className="text-2xs text-[color:var(--color-text-faint)]">
+              {t.label}
+            </span>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 3 · Estructura macro → meso → micro (F1c lectura + F2 editor)
+// 4 · Editor de periodización (colapsable) — reutiliza lógica F2
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Calcula la fecha ISO del día siguiente a `endISO` (para auto-continuar ciclos). */
+function EditorCard({
+  t,
+  d,
+  planning,
+  macroId,
+  selectedMacro,
+  mesoId,
+  selectedMeso,
+  microId,
+  onMacroSelect,
+  onMesoSelect,
+  onMicroSelect,
+  editor,
+}: {
+  t: SeasonsDict;
+  d: DetailDict;
+  planning: PlanningDetailResponse;
+  macroId: string;
+  selectedMacro?: Macrocycle;
+  mesoId: string;
+  selectedMeso?: Mesocycle;
+  microId: string;
+  onMacroSelect: (id: string) => void;
+  onMesoSelect: (id: string) => void;
+  onMicroSelect: (id: string) => void;
+  editor: EditorCallbacks;
+}) {
+  const [expanded, setExpanded] = useState(true);
+  const macros = planning.macrocycles;
+  const mesos = selectedMacro?.mesocycles ?? [];
+  const micros = selectedMeso?.microcycles ?? [];
+  const accent = selectedMacro?.color;
+
+  const lastMacro = macros[macros.length - 1];
+  const nextMacroStart = lastMacro?.end_date
+    ? dayAfter(lastMacro.end_date)
+    : new Date().toISOString().slice(0, 10);
+  const lastMeso = mesos[mesos.length - 1];
+  const nextMesoStart = lastMeso?.end_date ? dayAfter(lastMeso.end_date) : nextMacroStart;
+  const lastMicro = micros[micros.length - 1];
+  const nextMicroStart = lastMicro?.end_date ? dayAfter(lastMicro.end_date) : nextMesoStart;
+
+  return (
+    <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
+      <CollapsibleHeader
+        title={d.structure_title}
+        expanded={expanded}
+        onToggle={() => setExpanded((v) => !v)}
+        expandLabel={d.timeline_expand}
+        collapseLabel={d.timeline_collapse}
+      />
+
+      {expanded ? (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:h-[360px]">
+          {/* MACROCICLOS */}
+          <StructureColumn
+            title={d.col_macrocycles}
+            count={macros.length}
+            addLabel={editor.onCreateMacro ? d.add_macrocycle : undefined}
+            addDisabled={editor.editLoading}
+            onAdd={
+              editor.onCreateMacro
+                ? () =>
+                    editor.onCreateMacro!({
+                      name: `Macrociclo ${macros.length + 1}`,
+                      start_date: nextMacroStart,
+                      end_date: addWeeks(nextMacroStart, 12),
+                    })
+                : undefined
+            }
+          >
+            {macros.map((macro) => (
+              <MacroRow
+                key={macro.id}
+                d={d}
+                macro={macro}
+                selected={macro.id === macroId}
+                onSelect={() => onMacroSelect(macro.id)}
+                editMode={editor.editMode}
+                editLoading={editor.editLoading}
+                onDelete={editor.onDeleteMacro ? () => editor.onDeleteMacro!(macro.id) : undefined}
+                onEdit={editor.onEditMacro ? () => editor.onEditMacro!(macro) : undefined}
+              />
+            ))}
+          </StructureColumn>
+
+          {/* MESOCICLOS */}
+          <StructureColumn
+            title={`${d.col_mesocycles}${selectedMacro ? ` · ${selectedMacro.name}` : ''}`}
+            count={mesos.length}
+            addLabel={editor.onCreateMeso && selectedMacro ? d.add_mesocycle : undefined}
+            addDisabled={editor.editLoading}
+            onAdd={
+              editor.onCreateMeso && selectedMacro
+                ? () =>
+                    editor.onCreateMeso!(selectedMacro.id, {
+                      name: `Mesociclo ${mesos.length + 1}`,
+                      start_date: nextMesoStart,
+                      end_date: addWeeks(nextMesoStart, 4),
+                    })
+                : undefined
+            }
+          >
+            {mesos.length === 0 ? (
+              !editor.editMode ? (
+                <ColumnEmpty message={d.no_mesocycles} />
+              ) : null
+            ) : (
+              mesos.map((meso) => (
+                <MesoRow
+                  key={meso.id}
+                  d={d}
+                  meso={meso}
+                  accent={accent}
+                  selected={meso.id === mesoId}
+                  onSelect={() => onMesoSelect(meso.id)}
+                  editMode={editor.editMode}
+                  editLoading={editor.editLoading}
+                  onDelete={
+                    editor.onDeleteMeso && selectedMacro
+                      ? () => editor.onDeleteMeso!(selectedMacro.id, meso.id)
+                      : undefined
+                  }
+                  onEdit={
+                    editor.onEditMeso && selectedMacro
+                      ? () => editor.onEditMeso!(selectedMacro.id, meso)
+                      : undefined
+                  }
+                />
+              ))
+            )}
+          </StructureColumn>
+
+          {/* MICROCICLOS */}
+          <StructureColumn
+            title={`${d.col_microcycles}${selectedMeso ? ` · ${selectedMeso.focus_label ?? selectedMeso.name}` : ''}`}
+            count={micros.length}
+            addLabel={
+              editor.onCreateMicro && selectedMacro && selectedMeso ? d.add_microcycle : undefined
+            }
+            addDisabled={editor.editLoading}
+            onAdd={
+              editor.onCreateMicro && selectedMacro && selectedMeso
+                ? () =>
+                    editor.onCreateMicro!(selectedMacro.id, selectedMeso.id, {
+                      name: `Microciclo ${micros.length + 1}`,
+                      start_date: nextMicroStart,
+                      end_date: addWeeks(nextMicroStart, 1),
+                    })
+                : undefined
+            }
+          >
+            {micros.length === 0 ? (
+              !editor.editMode ? (
+                <ColumnEmpty
+                  message={mesos.length === 0 ? d.select_macro_hint : d.no_microcycles}
+                />
+              ) : null
+            ) : (
+              micros.map((micro, idx) => (
+                <MicroRow
+                  key={micro.id}
+                  d={d}
+                  micro={micro}
+                  accent={accent}
+                  selected={micro.id === microId}
+                  onSelect={() => onMicroSelect(micro.id)}
+                  editMode={editor.editMode}
+                  editLoading={editor.editLoading}
+                  idx={idx}
+                  onDelete={
+                    editor.onDeleteMicro && selectedMacro && selectedMeso
+                      ? () => editor.onDeleteMicro!(selectedMacro.id, selectedMeso.id, micro.id)
+                      : undefined
+                  }
+                  onEdit={
+                    editor.onEditMicro && selectedMacro && selectedMeso
+                      ? () => editor.onEditMicro!(selectedMacro.id, selectedMeso.id, micro)
+                      : undefined
+                  }
+                />
+              ))
+            )}
+          </StructureColumn>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 function dayAfter(isoDate: string): string {
   const d = new Date(isoDate);
   d.setDate(d.getDate() + 1);
   return d.toISOString().slice(0, 10);
 }
 
-/** Fecha ISO N semanas después de `startISO`. */
 function addWeeks(isoDate: string, weeks: number): string {
   const d = new Date(isoDate);
   d.setDate(d.getDate() + weeks * 7 - 1);
   return d.toISOString().slice(0, 10);
 }
 
-function StructureCard({
-  t,
-  d,
-  macrocycles,
-  editor,
-}: {
-  t: SeasonsDict;
-  d: SeasonsDict['detail'];
-  macrocycles: ReadonlyArray<Macrocycle>;
-  editor: EditorCallbacks;
-}) {
-  const [macroId, setMacroId] = useState(macrocycles[0]?.id ?? '');
-  const selectedMacro = macrocycles.find((m) => m.id === macroId) ?? macrocycles[0];
-
-  const mesos = selectedMacro?.mesocycles ?? [];
-  const [mesoId, setMesoId] = useState(mesos[0]?.id ?? '');
-  const selectedMeso = mesos.find((m) => m.id === mesoId) ?? mesos[0];
-
-  // Al cambiar de macro, reselecciona el primer meso del nuevo macro.
-  useEffect(() => {
-    setMesoId(selectedMacro?.mesocycles[0]?.id ?? '');
-  }, [selectedMacro?.id, selectedMacro?.mesocycles]);
-
-  const micros = selectedMeso?.microcycles ?? [];
-  const accent = selectedMacro?.color;
-
-  // ── F2: auto-args para crear el siguiente ciclo ──────────────────────────
-  const nextMacroStart = (() => {
-    const last = macrocycles[macrocycles.length - 1];
-    return last?.end_date ? dayAfter(last.end_date) : new Date().toISOString().slice(0, 10);
-  })();
-
-  const nextMesoStart = (() => {
-    const last = mesos[mesos.length - 1];
-    return last?.end_date ? dayAfter(last.end_date) : nextMacroStart;
-  })();
-
-  const nextMicroStart = (() => {
-    const last = micros[micros.length - 1];
-    return last?.end_date ? dayAfter(last.end_date) : nextMesoStart;
-  })();
-
-  return (
-    <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4">
-      <Text as="h2" family="display" size="sm" weight="bold" tone="strong">
-        {d.structure_title}
-      </Text>
-
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        {/* Columna MACROCICLOS */}
-        <StructureColumn title={d.col_macrocycles} count={macrocycles.length}>
-          {macrocycles.map((macro) => (
-            <MacroRow
-              key={macro.id}
-              t={t}
-              d={d}
-              macro={macro}
-              selected={macro.id === selectedMacro?.id}
-              onSelect={() => setMacroId(macro.id)}
-              editMode={editor.editMode}
-              editLoading={editor.editLoading}
-              onDelete={editor.onDeleteMacro ? () => editor.onDeleteMacro!(macro.id) : undefined}
-              onEdit={editor.onEditMacro ? () => editor.onEditMacro!(macro) : undefined}
-            />
-          ))}
-          {/* F2: botón añadir macrociclo */}
-          {editor.editMode && editor.onCreateMacro ? (
-            <AddCycleButton
-              label={d.add_macrocycle}
-              disabled={editor.editLoading}
-              onClick={() =>
-                editor.onCreateMacro!({
-                  name: `Macrociclo ${macrocycles.length + 1}`,
-                  start_date: nextMacroStart,
-                  end_date: addWeeks(nextMacroStart, 12),
-                })
-              }
-            />
-          ) : null}
-        </StructureColumn>
-
-        {/* Columna MESOCICLOS (del macro seleccionado) */}
-        <StructureColumn title={d.col_mesocycles} count={mesos.length}>
-          {mesos.length === 0 ? (
-            !editor.editMode ? (
-              <ColumnEmpty message={d.no_mesocycles} />
-            ) : null
-          ) : (
-            mesos.map((meso) => (
-              <MesoRow
-                key={meso.id}
-                d={d}
-                meso={meso}
-                accent={accent}
-                selected={meso.id === selectedMeso?.id}
-                onSelect={() => setMesoId(meso.id)}
-                editMode={editor.editMode}
-                editLoading={editor.editLoading}
-                onDelete={
-                  editor.onDeleteMeso && selectedMacro
-                    ? () => editor.onDeleteMeso!(selectedMacro.id, meso.id)
-                    : undefined
-                }
-                onEdit={
-                  editor.onEditMeso && selectedMacro
-                    ? () => editor.onEditMeso!(selectedMacro.id, meso)
-                    : undefined
-                }
-              />
-            ))
-          )}
-          {/* F2: botón añadir mesociclo */}
-          {editor.editMode && editor.onCreateMeso && selectedMacro ? (
-            <AddCycleButton
-              label={d.add_mesocycle}
-              disabled={editor.editLoading}
-              onClick={() =>
-                editor.onCreateMeso!(selectedMacro.id, {
-                  name: `Mesociclo ${mesos.length + 1}`,
-                  start_date: nextMesoStart,
-                  end_date: addWeeks(nextMesoStart, 4),
-                })
-              }
-            />
-          ) : null}
-        </StructureColumn>
-
-        {/* Columna MICROCICLOS (del meso seleccionado) */}
-        <StructureColumn title={d.col_microcycles} count={micros.length}>
-          {micros.length === 0 ? (
-            !editor.editMode ? (
-              <ColumnEmpty message={mesos.length === 0 ? d.select_macro_hint : d.no_microcycles} />
-            ) : null
-          ) : (
-            micros.map((micro) => (
-              <MicroRow
-                key={micro.id}
-                d={d}
-                micro={micro}
-                accent={accent}
-                editMode={editor.editMode}
-                editLoading={editor.editLoading}
-                onDelete={
-                  editor.onDeleteMicro && selectedMacro && selectedMeso
-                    ? () => editor.onDeleteMicro!(selectedMacro.id, selectedMeso.id, micro.id)
-                    : undefined
-                }
-                onEdit={
-                  editor.onEditMicro && selectedMacro && selectedMeso
-                    ? () => editor.onEditMicro!(selectedMacro.id, selectedMeso.id, micro)
-                    : undefined
-                }
-              />
-            ))
-          )}
-          {/* F2: botón añadir microciclo */}
-          {editor.editMode && editor.onCreateMicro && selectedMacro && selectedMeso ? (
-            <AddCycleButton
-              label={d.add_microcycle}
-              disabled={editor.editLoading}
-              onClick={() =>
-                editor.onCreateMicro!(selectedMacro.id, selectedMeso.id, {
-                  name: `Microciclo ${micros.length + 1}`,
-                  start_date: nextMicroStart,
-                  end_date: addWeeks(nextMicroStart, 1),
-                })
-              }
-            />
-          ) : null}
-        </StructureColumn>
-      </div>
-    </section>
-  );
-}
-
 function StructureColumn({
   title,
   count,
+  addLabel,
+  addDisabled,
+  onAdd,
   children,
 }: {
   title: string;
   count: number;
+  addLabel?: string;
+  addDisabled?: boolean;
+  onAdd?: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex items-baseline justify-between px-1">
-        <span className="text-2xs font-semibold uppercase tracking-[0.5px] text-[color:var(--color-text-muted)]">
-          {title}
-        </span>
-        <span className="text-2xs tabular-nums text-[color:var(--color-text-faint)]">{count}</span>
+    <div className="flex min-w-0 flex-col gap-[10px] rounded-xl bg-[color:var(--color-surface-muted)] p-[16px]">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-[6px]">
+          <span className="font-display text-xs font-extrabold uppercase tracking-[0.5px] text-[color:var(--color-text-strong)] truncate">
+            {title}
+          </span>
+          <span className="rounded-xl border border-[color:var(--color-border)] px-[7px] py-[2px] text-2xs font-semibold text-[color:var(--color-text-muted)]">
+            {count}
+          </span>
+        </div>
+        {addLabel && onAdd ? (
+          <button
+            type="button"
+            onClick={onAdd}
+            disabled={addDisabled}
+            className="flex shrink-0 items-center gap-[4px] rounded-xl border border-[rgba(26,28,29,0.1)] bg-[color:var(--color-surface)] pl-[8px] pr-[11px] py-[6px] disabled:opacity-50"
+          >
+            <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">+</span>
+            <span className="text-2xs font-semibold text-[color:var(--color-text-strong)]">
+              {addLabel.replace(/^\+ /, '')}
+            </span>
+          </button>
+        ) : null}
       </div>
-      <div className="flex flex-col gap-1.5">{children}</div>
+      <div className="flex flex-col gap-[10px]">{children}</div>
     </div>
   );
 }
 
 function ColumnEmpty({ message }: { message: string }) {
   return (
-    <div className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border-soft)] px-3 py-4">
+    <div className="rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] px-3 py-4">
       <Text as="p" size="xs" tone="faint">
         {message}
       </Text>
@@ -738,49 +1291,194 @@ function ColumnEmpty({ message }: { message: string }) {
   );
 }
 
-/** Caja de fila seleccionable (master-detail), borde acentuado si está activa. */
 function rowClass(selected: boolean): string {
   return cn(
-    'group/row flex w-full flex-col gap-1 rounded-[var(--radius-md)] border px-3 py-2.5 text-left outline-none transition-colors',
+    'group/row flex h-[52px] w-full items-center gap-[10px] rounded-lg border pl-[12px] pr-[10px] text-left outline-none transition-colors',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
     selected
-      ? 'border-[color:var(--color-text-strong)] bg-[color:var(--color-surface-muted)]'
-      : 'border-[color:var(--color-border-soft)] hover:bg-[color:var(--color-surface-muted)]',
+      ? 'border-[1.5px] border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
+      : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] hover:bg-[color:var(--color-surface-muted)]',
   );
 }
 
-// ─── F2: Botón "añadir ciclo" al pie de una columna ──────────────────────────
-function AddCycleButton({
-  label,
-  disabled,
-  onClick,
+function MacroRow({
+  d,
+  macro,
+  selected,
+  onSelect,
+  editMode,
+  editLoading,
+  onDelete,
+  onEdit,
 }: {
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
+  d: DetailDict;
+  macro: Macrocycle;
+  selected: boolean;
+  onSelect: () => void;
+  editMode: boolean;
+  editLoading: boolean;
+  onDelete?: () => void;
+  onEdit?: () => void;
 }) {
+  const dur = diffDays(macro.start_date, macro.end_date);
+  const weeks = Math.max(1, Math.round(dur / 7));
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] py-2 text-xs font-medium text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:pointer-events-none disabled:opacity-50"
-    >
-      {label}
+    <button type="button" onClick={onSelect} aria-pressed={selected} className={rowClass(selected)}>
+      <span
+        className="h-[28px] w-[4px] shrink-0 rounded-sm"
+        style={{ backgroundColor: macro.color ?? 'var(--color-border)' }}
+        aria-hidden
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-base font-semibold text-[color:var(--color-text-strong)]">
+            {macro.name}
+          </span>
+          {editMode ? (
+            <div className="flex shrink-0 items-center gap-0.5">
+              {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
+              {onDelete ? (
+                <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        <span className="text-xs font-normal text-[color:var(--color-text-muted)]">
+          {weeks} sem · {formatDateShort(macro.start_date)} – {formatDateShort(macro.end_date)}
+        </span>
+      </div>
     </button>
   );
 }
 
-// ─── F3: Botón de editar ciclo (inline, dentro de la fila) ───────────────────
+function MesoRow({
+  d,
+  meso,
+  accent,
+  selected,
+  onSelect,
+  editMode,
+  editLoading,
+  onDelete,
+  onEdit,
+}: {
+  d: DetailDict;
+  meso: Mesocycle;
+  accent?: string;
+  selected: boolean;
+  onSelect: () => void;
+  editMode: boolean;
+  editLoading: boolean;
+  onDelete?: () => void;
+  onEdit?: () => void;
+}) {
+  const dur = diffDays(meso.start_date, meso.end_date);
+  const weeks = Math.max(1, Math.round(dur / 7));
+  return (
+    <button type="button" onClick={onSelect} aria-pressed={selected} className={rowClass(selected)}>
+      <span
+        className="h-[28px] w-[4px] shrink-0 rounded-sm"
+        style={{ backgroundColor: accent ?? 'var(--color-border)' }}
+        aria-hidden
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-base font-semibold text-[color:var(--color-text-strong)]">
+            {meso.name}
+          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {meso.focus_label && !editMode ? (
+              <span
+                className="rounded-[var(--radius-pill)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-2xs font-medium"
+                style={accent ? { color: accent } : undefined}
+              >
+                {meso.focus_label}
+              </span>
+            ) : null}
+            {editMode ? (
+              <div className="flex items-center gap-0.5">
+                {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
+                {onDelete ? (
+                  <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} />
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+        <span className="text-xs font-normal text-[color:var(--color-text-muted)]">
+          {weeks} sem ·{' '}
+          {meso.objectives[0] ??
+            `${formatDateShort(meso.start_date)} – ${formatDateShort(meso.end_date)}`}
+        </span>
+      </div>
+    </button>
+  );
+}
+
+function MicroRow({
+  d,
+  micro,
+  accent,
+  selected,
+  onSelect,
+  editMode,
+  editLoading,
+  onDelete,
+  onEdit,
+  idx,
+}: {
+  d: DetailDict;
+  micro: Microcycle;
+  accent?: string;
+  selected: boolean;
+  onSelect: () => void;
+  editMode: boolean;
+  editLoading: boolean;
+  onDelete?: () => void;
+  onEdit?: () => void;
+  idx: number;
+}) {
+  const meta: string[] = [];
+  const dur = diffDays(micro.start_date, micro.end_date) + 1;
+  meta.push(`${dur} días`);
+  if (typeof micro.target_tss === 'number') meta.push(`${micro.target_tss} TSS`);
+
+  return (
+    <button type="button" onClick={onSelect} aria-pressed={selected} className={rowClass(selected)}>
+      <span
+        className="h-[28px] w-[4px] shrink-0 rounded-sm"
+        style={{ backgroundColor: accent ?? 'var(--color-border)' }}
+        aria-hidden
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-base font-medium text-[color:var(--color-text-strong)]">
+            Micro {idx + 1} · {micro.name}
+          </span>
+          {editMode ? (
+            <div className="flex items-center gap-0.5">
+              {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
+              {onDelete ? (
+                <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        {meta.length > 0 ? (
+          <span className="text-xs tabular-nums text-[color:var(--color-text-muted)]">
+            {meta.join(' · ')}
+          </span>
+        ) : null}
+      </div>
+    </button>
+  );
+}
+
 function EditRowButton({
   d,
   disabled,
   onEdit,
-}: {
-  d: SeasonsDict['detail'];
-  disabled: boolean;
-  onEdit: () => void;
-}) {
+}: { d: DetailDict; disabled: boolean; onEdit: () => void }) {
   return (
     <button
       type="button"
@@ -797,18 +1495,12 @@ function EditRowButton({
   );
 }
 
-// ─── F2: Botón de borrar ciclo (inline, dentro de la fila) ────────────────────
 function DeleteRowButton({
   d,
   disabled,
   onDelete,
-}: {
-  d: SeasonsDict['detail'];
-  disabled: boolean;
-  onDelete: () => void;
-}) {
+}: { d: DetailDict; disabled: boolean; onDelete: () => void }) {
   const [confirming, setConfirming] = useState(false);
-
   if (confirming) {
     return (
       <span className="flex shrink-0 items-center gap-1">
@@ -838,7 +1530,6 @@ function DeleteRowButton({
       </span>
     );
   }
-
   return (
     <button
       type="button"
@@ -855,621 +1546,591 @@ function DeleteRowButton({
   );
 }
 
-function MacroRow({
-  t,
-  d,
-  macro,
-  selected,
-  onSelect,
-  editMode = false,
-  editLoading = false,
-  onDelete,
-  onEdit,
-}: {
-  t: SeasonsDict;
-  d: SeasonsDict['detail'];
-  macro: Macrocycle;
-  selected: boolean;
-  onSelect: () => void;
-  editMode?: boolean;
-  editLoading?: boolean;
-  onDelete?: () => void;
-  onEdit?: () => void;
-}) {
-  const weeks = weekRange(macro.start_date, macro.end_date);
-  return (
-    <button type="button" onClick={onSelect} aria-pressed={selected} className={rowClass(selected)}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          {/* Acento de color = DATO del contrato (macro.color); inline style, no literal. */}
-          <span
-            className="h-3.5 w-1 shrink-0 rounded-[var(--radius-pill)] bg-[color:var(--color-border)]"
-            style={macro.color ? { backgroundColor: macro.color } : undefined}
-            aria-hidden
-          />
-          <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
-            {macro.name}
-          </span>
-        </div>
-        {editMode ? (
-          <div className="flex shrink-0 items-center gap-0.5">
-            {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
-            {onDelete ? <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} /> : null}
-          </div>
-        ) : null}
-      </div>
-      {weeks ? (
-        <span className="pl-3 text-2xs text-[color:var(--color-text-muted)]">
-          {interpolate(d.week_range, weeks)}
-        </span>
-      ) : null}
-      {macro.target_event ? (
-        <span className="pl-3 text-2xs text-[color:var(--color-text-faint)] truncate">
-          {macro.target_event}
-        </span>
-      ) : null}
-      <span className="sr-only">{t.col_model}</span>
-    </button>
-  );
-}
-
-function MesoRow({
-  d,
-  meso,
-  accent,
-  selected,
-  onSelect,
-  editMode = false,
-  editLoading = false,
-  onDelete,
-  onEdit,
-}: {
-  d: SeasonsDict['detail'];
-  meso: Mesocycle;
-  accent?: string;
-  selected: boolean;
-  onSelect: () => void;
-  editMode?: boolean;
-  editLoading?: boolean;
-  onDelete?: () => void;
-  onEdit?: () => void;
-}) {
-  const weeks = weekRange(meso.start_date, meso.end_date);
-  return (
-    <button type="button" onClick={onSelect} aria-pressed={selected} className={rowClass(selected)}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
-          {meso.name}
-        </span>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {meso.focus_label && !editMode ? (
-            <span
-              className="rounded-[var(--radius-pill)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-2xs font-medium text-[color:var(--color-text-muted)]"
-              style={accent ? { color: accent } : undefined}
-            >
-              {meso.focus_label}
-            </span>
-          ) : null}
-          {editMode ? (
-            <div className="flex items-center gap-0.5">
-              {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
-              {onDelete ? (
-                <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} />
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      </div>
-      {weeks ? (
-        <span className="text-2xs text-[color:var(--color-text-muted)]">
-          {interpolate(d.week_range, weeks)}
-        </span>
-      ) : null}
-    </button>
-  );
-}
-
-function MicroRow({
-  d,
-  micro,
-  accent,
-  editMode = false,
-  editLoading = false,
-  onDelete,
-  onEdit,
-}: {
-  d: SeasonsDict['detail'];
-  micro: Microcycle;
-  accent?: string;
-  editMode?: boolean;
-  editLoading?: boolean;
-  onDelete?: () => void;
-  onEdit?: () => void;
-}) {
-  const meta: string[] = [];
-  if (typeof micro.target_tss === 'number')
-    meta.push(interpolate(d.micro_tss, { tss: micro.target_tss }));
-  if (typeof micro.sessions_count === 'number')
-    meta.push(interpolate(d.micro_sessions, { count: micro.sessions_count }));
-  if (typeof micro.total_minutes === 'number')
-    meta.push(interpolate(d.micro_minutes, { minutes: micro.total_minutes }));
-
-  return (
-    <div className="group/row flex flex-col gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] px-3 py-2.5">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            className="size-1.5 shrink-0 rounded-full bg-[color:var(--color-border)]"
-            style={accent ? { backgroundColor: accent } : undefined}
-            aria-hidden
-          />
-          <span className="truncate text-sm font-medium text-[color:var(--color-text-strong)]">
-            {micro.name}
-          </span>
-        </div>
-        {editMode ? (
-          <div className="flex items-center gap-0.5">
-            {onEdit ? <EditRowButton d={d} disabled={editLoading} onEdit={onEdit} /> : null}
-            {onDelete ? <DeleteRowButton d={d} disabled={editLoading} onDelete={onDelete} /> : null}
-          </div>
-        ) : null}
-      </div>
-      {meta.length > 0 ? (
-        <span className="pl-3.5 text-2xs tabular-nums text-[color:var(--color-text-muted)]">
-          {meta.join(' · ')}
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
-/** Deriva "Sem N–M" a partir de fechas ISO contra el inicio de la temporada. */
-function weekRange(startISO: string, endISO: string): { start: number; end: number } | null {
-  const start = Date.parse(startISO);
-  const end = Date.parse(endISO);
-  if (Number.isNaN(start) || Number.isNaN(end)) return null;
-  const MS_WEEK = 7 * 24 * 60 * 60 * 1000;
-  const spanWeeks = Math.max(1, Math.round((end - start) / MS_WEEK) + 1);
-  return { start: 1, end: spanWeeks };
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
-// 3b · Gantt de bloques (F2b) — vista horizontal 52 semanas (Figma 16059:8602)
+// 5 · Microciclos — calendario semanal LUN-DOM (Figma 17643:microcycles)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Calcula cuántos días hay entre dos fechas ISO (positivo o negativo).
- * Opera sobre cadenas YYYY-MM-DD sin construir objetos Date completos, lo que
- * evita desfases de timezone (los Date de JS asumen UTC medianoche).
- */
-function isoToDays(iso: string): number {
-  const parts = iso.split('-').map(Number);
-  const y = parts[0] ?? 2000;
-  const mo0 = parts[1] ?? 1;
-  const dy = parts[2] ?? 1;
-  // Días julianos simplificados — suficiente para calcular diferencias en rango ±50 años.
-  const a = Math.floor((14 - mo0) / 12);
-  const yr = y + 4800 - a;
-  const mo = mo0 + 12 * a - 3;
-  return (
-    dy +
-    Math.floor((153 * mo + 2) / 5) +
-    365 * yr +
-    Math.floor(yr / 4) -
-    Math.floor(yr / 100) +
-    Math.floor(yr / 400) -
-    32045
-  );
-}
+const DAY_KEYS = [
+  'day_lun',
+  'day_mar',
+  'day_mie',
+  'day_jue',
+  'day_vie',
+  'day_sab',
+  'day_dom',
+] as const;
 
-function diffDays(startIso: string, endIso: string): number {
-  return isoToDays(endIso) - isoToDays(startIso);
-}
-
-interface GanttBlock {
-  id: string;
-  name: string;
-  startDay: number;
-  durationDays: number;
-  color?: string;
-}
-
-function GanttCard({
+function MicrocyclesCard({
   d,
-  planning,
+  selectedMacro,
+  selectedMeso,
+  micros,
+  microId,
+  onMicroSelect,
+  seasonStart,
 }: {
-  d: SeasonsDict['detail'];
-  planning: PlanningDetailResponse;
+  d: DetailDict;
+  selectedMacro?: Macrocycle;
+  selectedMeso?: Mesocycle;
+  micros: ReadonlyArray<Microcycle>;
+  microId: string;
+  onMicroSelect: (id: string) => void;
+  seasonStart: string;
 }) {
-  const totalDays = diffDays(planning.start_date, planning.end_date) + 1;
-  if (totalDays <= 0 || !planning.macrocycles?.length) {
-    return null;
+  const micro = micros.find((m) => m.id === microId) ?? micros[0];
+  const microIdx = micros.findIndex((m) => m.id === (micro?.id ?? ''));
+  const [expanded, setExpanded] = useState(true);
+
+  if (!micro) return null;
+
+  const breadcrumb = [selectedMacro?.name, selectedMeso?.focus_label ?? selectedMeso?.name]
+    .filter(Boolean)
+    .join(' · ');
+  const dur = diffDays(micro.start_date, micro.end_date) + 1;
+
+  // Alinear días con columnas LUN-DOM (ISO weekday: 1=lun … 7=dom)
+  function isoWeekday(isoDate: string): number {
+    const parts = isoDate.split('-').map(Number);
+    const d = new Date(Date.UTC(parts[0] ?? 2000, (parts[1] ?? 1) - 1, parts[2] ?? 1));
+    return (d.getUTCDay() + 6) % 7; // 0=lun…6=dom
   }
 
-  const totalWeeks = Math.ceil(totalDays / 7);
-  const originDay = isoToDays(planning.start_date);
-
-  const macroBlocks: GanttBlock[] = planning.macrocycles.map((macro) => ({
-    id: macro.id,
-    name: macro.name,
-    startDay: isoToDays(macro.start_date) - originDay,
-    durationDays: diffDays(macro.start_date, macro.end_date) + 1,
-    color: macro.color,
-  }));
-
-  const mesoBlocks: GanttBlock[] = planning.macrocycles.flatMap((macro) =>
-    macro.mesocycles.map((meso) => ({
-      id: meso.id,
-      name: meso.name,
-      startDay: isoToDays(meso.start_date) - originDay,
-      durationDays: diffDays(meso.start_date, meso.end_date) + 1,
-      color: macro.color,
-    })),
-  );
-
-  const microBlocks: GanttBlock[] = planning.macrocycles.flatMap((macro) =>
-    macro.mesocycles.flatMap((meso) =>
-      meso.microcycles.map((micro) => ({
-        id: micro.id,
-        name: micro.name,
-        startDay: isoToDays(micro.start_date) - originDay,
-        durationDays: diffDays(micro.start_date, micro.end_date) + 1,
-        color: macro.color,
-      })),
-    ),
-  );
-
-  // Columna de labels (fija, ancho fijo) + filas desplazables
-  const LABEL_W = 44; // px de la columna de etiqueta de fila
-  const COL_W = 28; // px por semana en el Gantt
-
-  const gridW = totalWeeks * COL_W;
-
-  const weekLabels = Array.from({ length: totalWeeks }, (_, i) => i + 1);
+  const daysByCol: Array<Day | null> = Array.from({ length: 7 }, () => null);
+  for (const day of micro.days ?? []) {
+    const col = isoWeekday(day.date);
+    daysByCol[col] = day;
+  }
 
   return (
-    <section
-      className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4"
-      data-component-id="CMP-R013-GanttCard"
-    >
-      <Text as="h2" family="display" size="sm" weight="bold" tone="strong">
-        {d.gantt_title}
-      </Text>
+    <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <Text as="h2" family="display" size="sm" weight="bold" tone="strong">
+            {d.microcycles_title}
+          </Text>
+          {breadcrumb ? (
+            <Text as="span" size="xs" tone="muted">
+              {breadcrumb}
+            </Text>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          {micros.length > 1 ? (
+            <span className="text-xs text-[color:var(--color-text-muted)]">
+              {interpolate(d.microcycles_weeks, { n: micros.length })}
+            </span>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="flex items-center gap-1 text-xs text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]"
+          >
+            <Icon
+              name="chevron-right"
+              size={13}
+              className={cn('transition-transform', expanded ? '-rotate-90' : 'rotate-90')}
+            />
+            {expanded ? d.timeline_collapse : d.timeline_expand}
+          </button>
+        </div>
+      </div>
 
-      {macroBlocks.length === 0 ? (
-        <DetailNotice message={d.gantt_empty} tone="muted" />
-      ) : (
-        <div className="flex flex-col">
-          {/* Cabecera de semanas (scroll horizontal junto con las filas) */}
-          <div className="flex min-w-0">
-            {/* Espacio de columna label */}
-            <div style={{ width: LABEL_W, flexShrink: 0 }} aria-hidden />
-            {/* Scroll area de cabecera */}
-            <div className="overflow-x-auto" id="gantt-scroll-header">
-              <div style={{ width: gridW }} className="flex">
-                {weekLabels.map((wk) => (
-                  <div
-                    key={wk}
-                    style={{ width: COL_W, flexShrink: 0 }}
-                    className="text-center text-[10px] tabular-nums text-[color:var(--color-text-faint)]"
+      {expanded ? (
+        <div className="mt-4 flex flex-col gap-3">
+          {/* Selector de microciclo + título de semana */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              {micros.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={microIdx <= 0}
+                    onClick={() => {
+                      if (microIdx > 0) onMicroSelect(micros[microIdx - 1]!.id);
+                    }}
+                    className="rounded p-0.5 text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)] disabled:opacity-30"
+                    aria-label={d.micro_week_prev}
                   >
-                    {wk % 4 === 1 || wk === 1 ? interpolate(d.gantt_week, { n: wk }) : ''}
+                    <Icon name="chevron-right" size={15} className="rotate-180" />
+                  </button>
+                  <Text as="span" size="sm" weight="semibold" tone="strong">
+                    {interpolate(d.week_label, { n: microWeekNum(seasonStart, micro.start_date) })}
+                  </Text>
+                  <button
+                    type="button"
+                    disabled={microIdx >= micros.length - 1}
+                    onClick={() => {
+                      if (microIdx < micros.length - 1) onMicroSelect(micros[microIdx + 1]!.id);
+                    }}
+                    className="rounded p-0.5 text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)] disabled:opacity-30"
+                    aria-label={d.micro_week_next}
+                  >
+                    <Icon name="chevron-right" size={15} />
+                  </button>
+                </>
+              ) : (
+                <Text as="span" size="sm" weight="semibold" tone="strong">
+                  {micro.name}
+                </Text>
+              )}
+              {micro.focus ? <MicroFocusBadge focus={micro.focus} /> : null}
+            </div>
+            <Text as="span" size="xs" tone="muted">
+              {dur} días{typeof micro.target_tss === 'number' ? ` · ${micro.target_tss} TSS` : ''}
+            </Text>
+          </div>
+
+          {/* Grid LUN-DOM — PlannerWeek */}
+          <div className="overflow-x-auto rounded-lg bg-[color:var(--color-surface-muted)] px-[12px] py-[14px]">
+            <div className="flex flex-col gap-[11px]" style={{ minWidth: 560 }}>
+              {/* Cabeceras de día */}
+              <div className="flex gap-[11px] items-start">
+                {DAY_KEYS.map((key) => (
+                  <div
+                    key={key}
+                    className="flex flex-[1_0_0] min-w-0 items-start pb-[8px] pt-[2px]"
+                  >
+                    <span className="text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                      {d[key]}
+                    </span>
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
-
-          {/* Filas: macro / meso / micro */}
-          <GanttScrollBody
-            labelW={LABEL_W}
-            colW={COL_W}
-            gridW={gridW}
-            totalWeeks={totalWeeks}
-            rows={[
-              { label: d.gantt_row_macro, blocks: macroBlocks, height: 22 },
-              { label: d.gantt_row_meso, blocks: mesoBlocks, height: 18 },
-              { label: d.gantt_row_micro, blocks: microBlocks, height: 14 },
-            ]}
-          />
-        </div>
-      )}
-    </section>
-  );
-}
-
-interface GanttRowDef {
-  label: string;
-  blocks: GanttBlock[];
-  height: number;
-}
-
-function GanttScrollBody({
-  labelW,
-  colW,
-  gridW,
-  totalWeeks,
-  rows,
-}: {
-  labelW: number;
-  colW: number;
-  gridW: number;
-  totalWeeks: number;
-  rows: GanttRowDef[];
-}) {
-  return (
-    <div className="flex min-w-0 overflow-x-auto">
-      {/* Columna de etiquetas de fila (fija, NO hace scroll) */}
-      <div style={{ width: labelW, flexShrink: 0 }} className="flex flex-col">
-        {rows.map((row) => (
-          <div
-            key={row.label}
-            style={{ height: row.height + 6 }}
-            className="flex items-center text-[10px] font-semibold text-[color:var(--color-text-muted)]"
-          >
-            {row.label}
-          </div>
-        ))}
-      </div>
-
-      {/* Área desplazable con las barras */}
-      <div className="flex-1 overflow-x-auto">
-        <div style={{ width: gridW }} className="relative flex flex-col">
-          {/* Líneas verticales de semana (grid) */}
-          <div className="pointer-events-none absolute inset-0 flex" aria-hidden>
-            {Array.from({ length: totalWeeks }, (_, i) => (
-              <div
-                key={i}
-                style={{ width: colW, flexShrink: 0 }}
-                className={cn(
-                  'h-full border-r',
-                  i % 4 === 3
-                    ? 'border-[color:var(--color-border)]'
-                    : 'border-[color:var(--color-border-soft)]',
-                )}
-              />
-            ))}
-          </div>
-
-          {/* Filas de barras */}
-          {rows.map((row) => (
-            <div key={row.label} style={{ height: row.height + 6 }} className="relative">
-              {row.blocks.map((block) => {
-                const leftPct = (block.startDay / (totalWeeks * 7)) * 100;
-                const widthPct = (block.durationDays / (totalWeeks * 7)) * 100;
-                // Clampear para no salir del rango visible
-                const clampedLeft = Math.max(0, Math.min(leftPct, 100));
-                const clampedWidth = Math.min(widthPct, 100 - clampedLeft);
-
-                return (
-                  <div
-                    key={block.id}
-                    title={block.name}
-                    className="absolute top-1 overflow-hidden rounded-[var(--radius-sm)] px-1"
-                    style={{
-                      left: `${clampedLeft}%`,
-                      width: `${clampedWidth}%`,
-                      height: row.height,
-                      backgroundColor: block.color
-                        ? `${block.color}33`
-                        : 'var(--color-primary-soft)',
-                      borderLeft: `2px solid ${block.color ?? 'var(--color-primary)'}`,
-                    }}
-                  >
-                    <span
-                      className="block truncate text-[9px] font-medium leading-none"
-                      style={{
-                        color: block.color ?? 'var(--color-primary)',
-                        paddingTop: row.height > 16 ? 3 : 1,
-                      }}
+              {/* Celdas de día */}
+              <div className="flex gap-[11px] items-start">
+                {DAY_KEYS.map((key, col) => {
+                  const day = daysByCol[col];
+                  const dayNum = day ? Number(day.date.split('-')[2]) : null;
+                  return (
+                    <div
+                      key={key}
+                      className="flex min-w-0 flex-[1_0_0] flex-col gap-[7px] rounded-lg bg-[color:var(--color-surface)] pb-[12px] pt-[14px] px-[12px]"
                     >
-                      {block.name}
-                    </span>
-                  </div>
-                );
-              })}
+                      {/* Número */}
+                      <span className="font-display text-md font-extrabold text-[color:var(--color-text-strong)]">
+                        {dayNum ?? '—'}
+                      </span>
+                      {/* Sesiones */}
+                      {day?.sessions.map((session) => (
+                        <SessionChip key={session.id} session={session} />
+                      ))}
+                      {/* + añadir */}
+                      <button
+                        type="button"
+                        className="flex w-full items-center justify-center rounded-md border border-dashed border-[color:var(--color-border)] py-[5px] text-md font-medium text-[color:var(--color-text-faint)] hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                        aria-label={d.session_add}
+                      >
+                        +
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          ))}
+          </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-// 4 · Gráfico de carga (lectura) (Figma 16024:8108 + 16089:8303)
-// ─────────────────────────────────────────────────────────────────────────────
-
-function LoadCard({
-  d,
-  series,
-  peakLoad,
-}: {
-  d: SeasonsDict['detail'];
-  series?: ReadonlyArray<PlanningLoadPoint>;
-  peakLoad?: number;
-}) {
-  return (
-    <section className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-5 py-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Text as="h2" family="display" size="sm" weight="bold" tone="strong">
-          {d.load_title}
-        </Text>
-        <div className="flex flex-wrap items-center gap-3.5">
-          <LegendItem colorVar="var(--color-primary)" label={d.load_legend_ctl} />
-          <LegendItem colorVar="var(--color-warn)" label={d.load_legend_atl} />
-          <LegendItem colorVar="var(--color-info)" label={d.load_legend_tsb} />
-        </div>
-      </div>
-
-      {series && series.length > 0 ? (
-        <LoadChart series={series} peakLoad={peakLoad} />
-      ) : (
-        <DetailNotice message={d.load_empty} tone="muted" />
-      )}
+      ) : null}
     </section>
   );
 }
 
-function LegendItem({ colorVar, label }: { colorVar: string; label: string }) {
+const MICRO_FOCUS_COLOR: Record<string, string> = {
+  volume: 'bg-[color:var(--color-info)] text-white',
+  intensity: 'bg-[color:var(--color-danger)] text-white',
+  recovery: 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
+  capacity: 'bg-[color:var(--color-warn)] text-[color:var(--color-text-strong)]',
+  base: 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
+  taper: 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
+};
+
+const MICRO_FOCUS_LABEL: Record<string, string> = {
+  volume: 'Volumen',
+  intensity: 'Carga',
+  recovery: 'Recuperación',
+  capacity: 'Capacidad',
+  base: 'Base',
+  taper: 'Taper',
+};
+
+function MicroFocusBadge({ focus }: { focus: string }) {
   return (
-    <span className="flex items-center gap-1.5">
-      <span
-        className="h-[3px] w-3 rounded-[var(--radius-pill)]"
-        style={{ backgroundColor: colorVar }}
-        aria-hidden
-      />
-      <span className="text-xs text-[color:var(--color-text-muted)]">{label}</span>
+    <span
+      className={cn(
+        'rounded-[var(--radius-pill)] px-2 py-0.5 text-2xs font-semibold',
+        MICRO_FOCUS_COLOR[focus] ??
+          'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
+      )}
+    >
+      {MICRO_FOCUS_LABEL[focus] ?? focus}
     </span>
   );
 }
 
-/**
- * Gráfico combinado barras (carga semanal) + curvas CTL/ATL/TSB. SVG con viewBox
- * normalizado (100×40) + preserveAspectRatio="none" para escalar responsive. Colores
- * por token (--color-primary / --color-warning / --color-info). Lectura pura.
- */
-function LoadChart({
-  series,
-  peakLoad,
-}: {
-  series: ReadonlyArray<PlanningLoadPoint>;
-  peakLoad?: number;
-}) {
-  const W = 100;
-  const H = 40;
-  const n = series.length;
-
-  const { maxLoad, maxCtl, minTsb, maxTsb } = useMemo(() => {
-    let maxLoad = peakLoad ?? 0;
-    let maxCtl = 0;
-    let minTsb = 0;
-    let maxTsb = 0;
-    for (const p of series) {
-      maxLoad = Math.max(maxLoad, p.load);
-      maxCtl = Math.max(maxCtl, p.ctl ?? 0, p.atl ?? 0);
-      if (typeof p.tsb === 'number') {
-        minTsb = Math.min(minTsb, p.tsb);
-        maxTsb = Math.max(maxTsb, p.tsb);
-      }
-    }
-    return {
-      maxLoad: maxLoad || 1,
-      maxCtl: maxCtl || 1,
-      minTsb,
-      maxTsb: maxTsb || 1,
-    };
-  }, [series, peakLoad]);
-
-  const xAt = (i: number) => (n <= 1 ? W / 2 : (i / (n - 1)) * W);
-  const barW = n > 0 ? Math.max(0.6, (W / n) * 0.55) : 1;
-
-  const lineFor = (key: 'ctl' | 'atl') =>
-    series
-      .map((p, i) => {
-        const v = p[key];
-        if (typeof v !== 'number') return null;
-        const y = H - (v / maxCtl) * H;
-        return `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(2)},${y.toFixed(2)}`;
-      })
-      .filter(Boolean)
-      .join(' ');
-
-  const tsbRange = maxTsb - minTsb || 1;
-  const tsbLine = series
-    .map((p, i) => {
-      if (typeof p.tsb !== 'number') return null;
-      const y = H - ((p.tsb - minTsb) / tsbRange) * H;
-      return `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(2)},${y.toFixed(2)}`;
-    })
-    .filter(Boolean)
-    .join(' ');
-
-  const monthTicks = series.map((p, i) => ({ label: p.label, i })).filter((t) => Boolean(t.label));
+function SessionChip({ session }: { session: Session }) {
+  const sport = session.sport;
+  const durationLabel = session.duration_min ? `${session.duration_min} min` : null;
+  const distLabel = session.distance_km ? `· ${session.distance_km} km` : null;
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="h-44 w-full">
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          preserveAspectRatio="none"
-          className="h-full w-full overflow-visible"
-          role="img"
-        >
-          {/* Gridlines horizontales */}
-          {[0.25, 0.5, 0.75].map((g) => (
-            <line
-              key={g}
-              x1={0}
-              x2={W}
-              y1={H * g}
-              y2={H * g}
-              stroke="var(--color-border-soft)"
-              strokeWidth={0.2}
-            />
-          ))}
-
-          {/* Barras de carga semanal */}
-          {series.map((p, i) => {
-            const h = (p.load / maxLoad) * H;
-            return (
-              <rect
-                key={p.week}
-                x={xAt(i) - barW / 2}
-                y={H - h}
-                width={barW}
-                height={h}
-                rx={0.4}
-                fill="var(--color-accent-soft)"
-              />
-            );
-          })}
-
-          {/* Curvas CTL / ATL / TSB */}
-          <path
-            d={lineFor('ctl')}
-            fill="none"
-            stroke="var(--color-primary)"
-            strokeWidth={0.7}
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            d={lineFor('atl')}
-            fill="none"
-            stroke="var(--color-warn)"
-            strokeWidth={0.7}
-            vectorEffect="non-scaling-stroke"
-          />
-          {tsbLine ? (
-            <path
-              d={tsbLine}
-              fill="none"
-              stroke="var(--color-info)"
-              strokeWidth={0.7}
-              strokeDasharray="1.5 1"
-              vectorEffect="non-scaling-stroke"
-            />
-          ) : null}
-        </svg>
-      </div>
-
-      {/* Eje X: etiquetas de mes */}
-      {monthTicks.length > 0 ? (
-        <div className="flex justify-between px-0.5">
-          {monthTicks.map((t) => (
-            <span key={t.i} className="text-2xs text-[color:var(--color-text-faint)]">
-              {t.label}
-            </span>
-          ))}
-        </div>
+    <div
+      className="flex w-full items-center gap-[7px] rounded-md pb-[6px] pt-[7px] px-[8px]"
+      style={{
+        backgroundColor: sport ? `var(--color-sport-${sport})` : 'var(--color-surface-muted)',
+      }}
+    >
+      {sport ? (
+        <Icon name={sportIconName(sport)} size={16} className="shrink-0 text-white" />
       ) : null}
+      <span
+        className={cn(
+          'min-w-0 text-2xs font-medium leading-none',
+          sport ? 'text-white' : 'text-[color:var(--color-text-muted)]',
+        )}
+      >
+        {durationLabel}
+        {distLabel ? ` ${distLabel}` : ''}
+      </span>
     </div>
   );
 }
 
+function sportIconName(sport: Sport): string {
+  switch (sport) {
+    case 'swimming':
+      return 'swimming';
+    case 'cycling':
+      return 'cycling';
+    case 'running':
+      return 'running';
+    case 'strength':
+      return 'strength';
+    case 'trail':
+      return 'trail';
+    case 'yoga':
+      return 'yoga';
+    case 'climbing':
+      return 'climbing';
+    case 'triathlon':
+      return 'triathlon';
+    default:
+      return 'report';
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
-// Estados auxiliares
+// 6 · Tabla de distribución por zona — todos los mesos del macro seleccionado
+// Figma 17643:17757 · R7 Hoja de cálculo
 // ─────────────────────────────────────────────────────────────────────────────
+
+function formatMinutes(totalMin: number): string {
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return `${h}:${String(m).padStart(2, '0')}`;
+}
+
+const ZONE_KEYS: Array<'Z1' | 'Z2' | 'Z3' | 'Z4' | 'Z5'> = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
+
+function microWeekNum(seasonStart: string, microStart: string): number {
+  const s = new Date(seasonStart + 'T00:00:00').getTime();
+  const m = new Date(microStart + 'T00:00:00').getTime();
+  return Math.max(1, Math.floor((m - s) / (7 * 24 * 60 * 60 * 1000)) + 1);
+}
+
+function microShortLabel(micro: Microcycle): string {
+  return micro.name.split(' ')[0] ?? micro.name;
+}
+
+function zoneCellBg(zoneVar: string, value: number, maxInRow: number): string | undefined {
+  if (value === 0) return undefined;
+  const pct = maxInRow > 0 ? Math.max(22, Math.round((value / maxInRow) * 78)) : 35;
+  return `color-mix(in oklch, ${zoneVar} ${pct}%, white)`;
+}
+
+function ZoneDistributionCard({
+  d,
+  mesocycles,
+  seasonStart,
+  zoneOverrides = {},
+  onZoneChange,
+}: {
+  d: DetailDict;
+  mesocycles: Mesocycle[];
+  seasonStart: string;
+  zoneOverrides?: Record<string, Record<string, number>>;
+  onZoneChange?: (microId: string, zone: string, minutes: number) => void;
+}) {
+  const [editing, setEditing] = useState<{ microId: string; zone: string } | null>(null);
+  const [editVal, setEditVal] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const commitEdit = useCallback(
+    (microId: string, zone: string, raw: string) => {
+      const val = raw.trim();
+      let minutes = 0;
+      if (val.includes(':')) {
+        const [h, m] = val.split(':').map(Number);
+        minutes = (h ?? 0) * 60 + (m ?? 0);
+      } else {
+        minutes = Math.round(Number.parseFloat(val) || 0);
+      }
+      onZoneChange?.(microId, zone, minutes);
+      setEditing(null);
+    },
+    [onZoneChange],
+  );
+
+  const mesoColumns = useMemo(() => {
+    return mesocycles.map((meso) => ({
+      meso,
+      micros: meso.microcycles.map((micro) => {
+        // Prioridad 1: shortcut zone_minutes (backend/fixture pre-calculado).
+        // Prioridad 2: agregar desde days→sessions→zones (fallback FE).
+        const base: Record<string, number> = micro.zone_minutes
+          ? {
+              Z1: micro.zone_minutes.Z1,
+              Z2: micro.zone_minutes.Z2,
+              Z3: micro.zone_minutes.Z3,
+              Z4: micro.zone_minutes.Z4,
+              Z5: micro.zone_minutes.Z5,
+            }
+          : (() => {
+              const t: Record<string, number> = {};
+              for (const day of micro.days ?? []) {
+                for (const session of day.sessions ?? []) {
+                  for (const z of session.zones ?? []) {
+                    t[z.zone] = (t[z.zone] ?? 0) + (z.minutes ?? 0);
+                  }
+                }
+              }
+              return t;
+            })();
+        const totals = { ...base, ...(zoneOverrides[micro.id] ?? {}) };
+        return { micro, totals };
+      }),
+    }));
+  }, [mesocycles, zoneOverrides]);
+
+  const allMicros = mesoColumns.flatMap((mc) => mc.micros);
+
+  const zoneRowTotals = ZONE_KEYS.map((zk) =>
+    allMicros.reduce((sum, { totals }) => sum + (totals[zk] ?? 0), 0),
+  );
+  const grandTotal = zoneRowTotals.reduce((a, b) => a + b, 0);
+
+  if (grandTotal === 0) return null;
+
+  const totalMicros = allMicros.length;
+  // Grid: label fijo | N columnas micro (1fr cada una) | sigma | pct
+  const gridCols = `minmax(80px, 130px) repeat(${totalMicros}, minmax(52px, 1fr)) minmax(58px, 80px) 52px`;
+
+  return (
+    <section className="flex flex-col gap-[14px] rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[20px] pt-[16px] pb-[20px]">
+      <Text as="h2" family="display" size="sm" weight="bold" tone="strong">
+        {d.zone_table_title}
+      </Text>
+
+      <div className="overflow-x-auto rounded-xl border border-[color:var(--color-border)] shadow-[var(--shadow-lg)]">
+        <div className="flex min-w-0 flex-col gap-[10px] p-[22px]">
+          {/* Fila 1: Pills de mesociclo */}
+          <div className="grid items-center gap-x-[6px]" style={{ gridTemplateColumns: gridCols }}>
+            <div className="h-[26px]" />
+            {mesoColumns.map(({ meso, micros }) => (
+              <div
+                key={meso.id}
+                className="flex h-[26px] items-center justify-center rounded-md bg-[color:var(--color-planning-pill)]"
+                style={{ gridColumn: `span ${micros.length}` }}
+              >
+                <span className="truncate px-2 text-xs font-semibold text-white">{meso.name}</span>
+              </div>
+            ))}
+            <div className="h-[26px]" />
+            <div className="h-[26px]" />
+          </div>
+
+          {/* Fila 2: Headers de microciclo */}
+          <div className="grid items-center gap-x-[6px]" style={{ gridTemplateColumns: gridCols }}>
+            <div className="flex h-[26px] items-center">
+              <span className="text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                {d.zone_col_type}
+              </span>
+            </div>
+            {allMicros.map(({ micro }) => (
+              <div key={micro.id} className="flex h-[26px] items-center justify-center">
+                <span className="truncate text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                  {microWeekNum(seasonStart, micro.start_date)}.{microShortLabel(micro)}
+                </span>
+              </div>
+            ))}
+            <div className="flex h-[26px] items-center justify-center">
+              <span className="text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                {d.zone_sigma}
+              </span>
+            </div>
+            <div className="flex h-[26px] items-center justify-center">
+              <span className="text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                {d.zone_pct}
+              </span>
+            </div>
+          </div>
+
+          {/* Filas de zonas */}
+          {ZONE_KEYS.map((zk, zi) => {
+            const rowTotal = zoneRowTotals[zi] ?? 0;
+            const pct = grandTotal > 0 ? Math.round((rowTotal / grandTotal) * 100) : 0;
+            const maxInRow = Math.max(0, ...allMicros.map(({ totals }) => totals[zk] ?? 0));
+            return (
+              <div
+                key={zk}
+                className="grid items-center gap-x-[6px]"
+                style={{ gridTemplateColumns: gridCols }}
+              >
+                <div className="flex h-[26px] items-center gap-[8px] pl-[4px]">
+                  <span
+                    className="size-[10px] shrink-0 rounded-full"
+                    style={{ backgroundColor: ZONE_VARS[zi] }}
+                  />
+                  <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
+                    {interpolate(d.zone_label, { n: zi + 1 })}
+                  </span>
+                </div>
+                {allMicros.map(({ micro, totals }) => {
+                  const isEditing = editing?.microId === micro.id && editing?.zone === zk;
+                  const cellBg =
+                    zoneCellBg(ZONE_VARS[zi]!, totals[zk] ?? 0, maxInRow) ?? 'transparent';
+                  return isEditing ? (
+                    <div
+                      key={micro.id}
+                      className="flex h-[26px] items-center justify-center rounded-md ring-2 ring-[color:var(--color-planning-pill)]"
+                      style={{ backgroundColor: cellBg }}
+                    >
+                      <input
+                        ref={inputRef}
+                        autoFocus
+                        value={editVal}
+                        onChange={(e) => setEditVal(e.target.value)}
+                        onBlur={() => commitEdit(micro.id, zk, editVal)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') commitEdit(micro.id, zk, editVal);
+                          if (e.key === 'Escape') setEditing(null);
+                        }}
+                        className="w-full bg-transparent text-center text-2xs font-semibold text-[color:var(--color-text-strong)] outline-none"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      key={micro.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => {
+                        setEditing({ microId: micro.id, zone: zk });
+                        setEditVal(totals[zk] ? formatMinutes(totals[zk] ?? 0) : '0:00');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          setEditing({ microId: micro.id, zone: zk });
+                          setEditVal(totals[zk] ? formatMinutes(totals[zk] ?? 0) : '0:00');
+                        }
+                      }}
+                      className="flex h-[26px] cursor-pointer items-center justify-center rounded-md transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-planning-pill)]"
+                      style={{ backgroundColor: cellBg }}
+                    >
+                      <span className="text-2xs font-semibold text-[color:var(--color-text-strong)]">
+                        {totals[zk] ? formatMinutes(totals[zk]) : '—'}
+                      </span>
+                    </div>
+                  );
+                })}
+                <div className="flex h-[26px] items-center justify-center rounded-md bg-[color:var(--color-surface-muted)]">
+                  <span className="text-2xs font-semibold text-[color:var(--color-text-strong)]">
+                    {formatMinutes(rowTotal)}
+                  </span>
+                </div>
+                <div className="flex h-[26px] items-center justify-center">
+                  <span className="text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                    {pct}%
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Separador */}
+          <div className="h-px w-full bg-[color:var(--color-border)]" />
+
+          {/* Fila Total */}
+          <div className="grid items-center gap-x-[6px]" style={{ gridTemplateColumns: gridCols }}>
+            <div className="flex h-[26px] items-center pl-[4px]">
+              <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
+                {d.zone_total}
+              </span>
+            </div>
+            {allMicros.map(({ micro, totals }) => {
+              const colTotal = ZONE_KEYS.reduce((s, z) => s + (totals[z] ?? 0), 0);
+              return (
+                <div
+                  key={micro.id}
+                  className="flex h-[26px] items-center justify-center rounded-md bg-[color:var(--color-surface-muted)]"
+                >
+                  <span className="text-2xs font-semibold text-[color:var(--color-text-strong)]">
+                    {formatMinutes(colTotal)}
+                  </span>
+                </div>
+              );
+            })}
+            <div
+              className="flex h-[26px] items-center justify-center rounded-md"
+              style={{ backgroundColor: 'var(--color-zone-grand-total)' }}
+            >
+              <span className="text-2xs font-semibold text-[color:var(--color-text-strong)]">
+                {formatMinutes(grandTotal)}
+              </span>
+            </div>
+            <div className="flex h-[26px] items-center justify-center">
+              <span className="text-2xs font-semibold text-[color:var(--color-text-strong)]">
+                100%
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Utilidades compartidas
+// ─────────────────────────────────────────────────────────────────────────────
+
+function CollapsibleHeader({
+  title,
+  expanded,
+  onToggle,
+  expandLabel,
+  collapseLabel,
+}: {
+  title: string;
+  expanded: boolean;
+  onToggle: () => void;
+  expandLabel: string;
+  collapseLabel: string;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <Text as="h2" family="display" size="sm" weight="bold" tone="strong">
+        {title}
+      </Text>
+      <button
+        type="button"
+        onClick={onToggle}
+        className="flex items-center gap-[6px] rounded-xl border border-[color:var(--color-border)] py-[7px] pl-[10px] pr-[12px] text-xs font-semibold text-[color:var(--color-text-muted)] transition-colors hover:text-[color:var(--color-text)]"
+      >
+        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={14} />
+        {expanded ? collapseLabel : expandLabel}
+      </button>
+    </div>
+  );
+}
 
 function DetailNotice({ message, tone }: { message: string; tone: 'danger' | 'muted' }) {
   return (
@@ -1484,13 +2145,10 @@ function DetailNotice({ message, tone }: { message: string; tone: 'danger' | 'mu
 function SeasonDetailSkeleton() {
   return (
     <div role="status" aria-busy="true" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-7 w-56" />
-        <Skeleton className="h-9 w-40 rounded-[var(--radius-pill)]" />
-      </div>
-      <Skeleton className="h-24 w-full rounded-[var(--radius-lg)]" />
+      <Skeleton className="h-20 w-full rounded-[var(--radius-lg)]" />
+      <Skeleton className="h-40 w-full rounded-[var(--radius-lg)]" />
+      <Skeleton className="h-52 w-full rounded-[var(--radius-lg)]" />
       <Skeleton className="h-64 w-full rounded-[var(--radius-lg)]" />
-      <Skeleton className="h-56 w-full rounded-[var(--radius-lg)]" />
     </div>
   );
 }

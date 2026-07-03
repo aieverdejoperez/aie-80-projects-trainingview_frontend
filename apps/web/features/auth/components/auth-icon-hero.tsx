@@ -63,7 +63,7 @@ export function AuthIconHero({
       <div className="flex flex-1 items-center justify-center">
         <div className="relative flex flex-col items-center">
           <span
-            className="absolute bottom-full left-1/2 mb-10 flex size-32 -translate-x-1/2 items-center justify-center rounded-[24px] bg-[var(--color-surface-muted)]"
+            className="absolute bottom-full left-1/2 mb-10 flex size-32 -translate-x-1/2 items-center justify-center rounded-xl bg-[var(--color-surface-muted)]"
             aria-hidden="true"
           >
             {badge ?? (

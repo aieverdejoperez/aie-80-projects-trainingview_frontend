@@ -9,6 +9,7 @@ import { TwoFaRecoveryView, type TwoFaRecoveryViewProps } from './two-fa-recover
 
 function makeProps(overrides: Partial<TwoFaRecoveryViewProps> = {}): TwoFaRecoveryViewProps {
   return {
+    backToTotpHref: '/auth/login/2fa?challenge=test-challenge',
     code: '',
     loading: false,
     onCodeChange: vi.fn(),
@@ -25,6 +26,13 @@ describe('TwoFaRecoveryView', () => {
     expect(
       screen.getByRole('link', { name: /Volver al código del autenticador/i }),
     ).toBeInTheDocument();
+  });
+
+  it('preserva el challenge al volver al TOTP', () => {
+    renderWithProviders(<TwoFaRecoveryView {...makeProps()} />);
+    expect(
+      screen.getByRole('link', { name: /Volver al código del autenticador/i }),
+    ).toHaveAttribute('href', '/es/auth/login/2fa?challenge=test-challenge');
   });
 
   it('deshabilita botón cuando code.length < 8', () => {

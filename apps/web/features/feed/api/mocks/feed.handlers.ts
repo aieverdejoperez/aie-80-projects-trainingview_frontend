@@ -8,13 +8,14 @@
 //
 // Cubre los 4 endpoints declarados en features/feed/api/contracts/.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import feedCommentCreatedFx from './fixtures/feed-comment-created.json';
 import feedCommentsFx from './fixtures/feed-comments.json';
 import feedLikeFx from './fixtures/feed-like.json';
 import feedFx from './fixtures/feed.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const feedHandlers = [
   // GET feed?cursor → FeedResponse (items[] + nextCursor?)

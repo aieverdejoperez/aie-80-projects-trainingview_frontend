@@ -59,21 +59,24 @@
   --color-success: oklch(63% 0.194 149); /* green-600 (~#16a34a) */
   --color-info: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
 
-  /* Zonas de intensidad Z1–Z5 (invariantes) — barra "TIEMPO EN ZONAS" del detalle del
-     día del calendario (Figma 16893-16509, sidebar). En el diseño es una rampa monocroma
-     que va de gris claro (Z1, baja intensidad) a casi-onyx (Z5, máxima). Se tokeniza como
-     escala dedicada para que el render de la barra sea consistente y reskinnable. */
-  --color-zone-1: #d8dade; /* Z1 — gris claro (recuperación) */
-  --color-zone-2: #a9adb4; /* Z2 — gris medio (aeróbico) */
-  --color-zone-3: #6f747c; /* Z3 — gris oscuro (tempo) */
-  --color-zone-4: #3f444b; /* Z4 — casi onyx (umbral) */
-  --color-zone-5: #1a1c1d; /* Z5 — onyx (VO2/anaeróbico) = --color-text-strong */
+  /* Zonas de intensidad Z1–Z5 (invariantes) — gráfico de carga del board de temporada
+     (Figma 17643-16863) y barra "TIEMPO EN ZONAS" del calendario. Rampa cromática
+     verde→amarillo→naranja→rojo→morado (convención coach: intensidad creciente). */
+  --color-zone-1: oklch(72% 0.196 145); /* Z1 — verde (recuperación / aeróbico base) */
+  --color-zone-2: oklch(77% 0.188 70); /* Z2 — ámbar (aeróbico moderado) */
+  --color-zone-3: oklch(70% 0.22 45); /* Z3 — naranja (tempo / subumbral) */
+  --color-zone-4: oklch(64% 0.237 25); /* Z4 — rojo (umbral láctico) */
+  --color-zone-5: oklch(54% 0.281 293); /* Z5 — morado (VO2max / anaeróbico) */
+  --color-zone-grand-total: oklch(96% 0.05 115); /* fila grand-total tabla zonas (#f2f6c7 Figma) */
+  /* Azul de las píldoras de mesociclo en ZoneDistributionCard.
+     Figma 17643:17762 bg #2563eb (blue-600 ≈ oklch 47%). */
+  --color-planning-pill: oklch(47% 0.277 264);
 
   /* Sport (invariantes) */
-  --color-sport-swimming: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
-  --color-sport-running: oklch(64% 0.237 25); /* red-500 (~#ef4444) */
-  --color-sport-cycling: oklch(77% 0.188 70); /* amber-500 (~#f59e0b) */
-  --color-sport-strength: oklch(60% 0.25 293); /* violet-500 (~#8b5cf6) */
+  --color-sport-swimming: oklch(60% 0.18 237); /* azul natación (~#0284c7) */
+  --color-sport-running: oklch(68% 0.22 45); /* naranja running (~#f97316) */
+  --color-sport-cycling: oklch(66% 0.19 145); /* verde ciclismo (~#22c55e) */
+  --color-sport-strength: oklch(45% 0.12 35); /* marrón fuerza (~#92400e) */
   --color-sport-trail: oklch(54% 0.281 293); /* violet-600 (~#7c3aed) */
   --color-sport-yoga: oklch(66% 0.241 354); /* pink-500 (~#ec4899) */
   --color-sport-triathlon: oklch(72% 0.143 215); /* cyan-500 (~#06b6d4) */

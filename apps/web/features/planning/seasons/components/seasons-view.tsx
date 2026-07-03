@@ -90,87 +90,89 @@ export function SeasonsView(props: SeasonsViewProps) {
   const isFiltering = query.trim().length > 0 || athleteFilter.length > 0;
 
   return (
-    <div className="tv-fade-up flex flex-col gap-5" data-page-id="PAGE-R013-Seasons">
-      {/* Toolbar: título + conteo · buscador · filtro de atletas · Nueva temporada */}
-      <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-col gap-1">
-          <Text as="h1" family="display" size="2xl" weight="bold" tone="strong">
-            {t.title}
-          </Text>
-          <Text as="p" size="xs" tone="muted">
-            {countSummary}
-          </Text>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="w-full sm:w-64">
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => onQueryChange(e.target.value)}
-              placeholder={t.search_placeholder}
-              aria-label={t.search_label}
-              iconLeft={<Icon name="search" size={16} />}
-            />
+    <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
+      <div className="tv-fade-up flex flex-col gap-5" data-page-id="PAGE-R013-Seasons">
+        {/* Toolbar: título + conteo · buscador · filtro de atletas · Nueva temporada */}
+        <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-1">
+            <Text as="h1" family="display" size="2xl" weight="bold" tone="strong">
+              {t.title}
+            </Text>
+            <Text as="p" size="xs" tone="muted">
+              {countSummary}
+            </Text>
           </div>
 
-          <AthleteFilter
-            options={athleteOptions}
-            value={athleteFilter}
-            label={t.filter_athlete_label}
-            allLabel={t.filter_all_athletes}
-            onChange={onAthleteFilterChange}
-          />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="w-full sm:w-64">
+              <Input
+                type="search"
+                value={query}
+                onChange={(e) => onQueryChange(e.target.value)}
+                placeholder={t.search_placeholder}
+                aria-label={t.search_label}
+                iconLeft={<Icon name="search" size={16} />}
+              />
+            </div>
 
-          <Button
-            eventId="planning.season.create"
-            variant="primary"
-            size="md"
-            iconLeft={<Icon name="plus" size={16} />}
-            onClick={onNew}
+            <AthleteFilter
+              options={athleteOptions}
+              value={athleteFilter}
+              label={t.filter_athlete_label}
+              allLabel={t.filter_all_athletes}
+              onChange={onAthleteFilterChange}
+            />
+
+            <Button
+              eventId="planning.season.create"
+              variant="primary"
+              size="md"
+              iconLeft={<Icon name="plus" size={16} />}
+              onClick={onNew}
+            >
+              {t.new_season}
+            </Button>
+          </div>
+        </header>
+
+        {hasActionError ? (
+          <div
+            role="alert"
+            className="rounded-[var(--radius-md)] border border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)] px-4 py-3"
           >
-            {t.new_season}
-          </Button>
-        </div>
-      </header>
+            <Text as="p" size="sm" tone="danger">
+              {t.action_error}
+            </Text>
+          </div>
+        ) : null}
 
-      {hasActionError ? (
-        <div
-          role="alert"
-          className="rounded-[var(--radius-md)] border border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)] px-4 py-3"
-        >
-          <Text as="p" size="sm" tone="danger">
-            {t.action_error}
-          </Text>
-        </div>
-      ) : null}
-
-      {loading ? (
-        <SeasonsTableSkeleton />
-      ) : error ? (
-        <ErrorPanel message={t.load_error} />
-      ) : rows.length === 0 ? (
-        <EmptyState
-          title={isFiltering ? t.empty_search_title : t.empty_title}
-          body={isFiltering ? t.empty_search_body : t.empty_body}
-          showCta={!isFiltering}
-          ctaLabel={t.new_season}
-          onNew={onNew}
-        />
-      ) : (
-        <SeasonsTable
-          t={t}
-          rows={rows}
-          totalCount={totalCount}
-          actionPending={actionPending}
-          onOpen={onOpen}
-          onEdit={onEdit}
-          onDuplicate={onDuplicate}
-          onArchive={onArchive}
-          onExportPdf={onExportPdf}
-          onDelete={onDelete}
-        />
-      )}
+        {loading ? (
+          <SeasonsTableSkeleton />
+        ) : error ? (
+          <ErrorPanel message={t.load_error} />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            title={isFiltering ? t.empty_search_title : t.empty_title}
+            body={isFiltering ? t.empty_search_body : t.empty_body}
+            showCta={!isFiltering}
+            ctaLabel={t.new_season}
+            onNew={onNew}
+          />
+        ) : (
+          <SeasonsTable
+            t={t}
+            rows={rows}
+            totalCount={totalCount}
+            actionPending={actionPending}
+            onOpen={onOpen}
+            onEdit={onEdit}
+            onDuplicate={onDuplicate}
+            onArchive={onArchive}
+            onExportPdf={onExportPdf}
+            onDelete={onDelete}
+          />
+        )}
+      </div>
     </div>
   );
 }

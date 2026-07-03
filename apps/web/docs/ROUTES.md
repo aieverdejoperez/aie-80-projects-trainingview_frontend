@@ -60,15 +60,16 @@ Resumen legible de la matriz de rutas + reglas de auth + convenciones mock.
 | `/home` | `R007` | Dashboard. Default entry post-login y default-dev (cookie undefined + `NEXT_PUBLIC_MOCK_AUTH_DEFAULT=true` → seed cookie + redirect aquí) |
 | `/feed` | `R009` | Social feed |
 | `/messages` | `R010` | Chat / mensajería |
-| `/planning` | `R011` | Alias raíz · render PAGE-R011.C001-calendar |
-| `/planning/calendar` | `R011.C001` | Calendario semanal + drag&drop + new-session-modal + weekly-summary + charts |
-| `/planning/activities` | `R011.C002` | Catálogo actividades + search + return-to-calendar via `?date=&from=calendar` |
-| `/planning/sessions` | `R011.C010` | Listado sesiones planificadas (+ `/planning/sessions/editor/[id]`) |
-| `/planning/library` | `R011.C020` | Biblioteca personal: mis sesiones · favoritas · compartidas coach · plantillas SIKU |
-| `/planning/seasons` | `R013.C001` | Editor temporadas + plan macro/meso/micro |
-| `/planning/performance` | `R012.C001` | Widgets agregados rendimiento |
-| `/planning/my-team` | `R014.C001` | Gestión equipo atleta-coach |
-| `/planning/my-coaches` | `R014.C010` | Directorio coaches activos |
+| `/season/[seasonSlug]` | `R011` | Raíz del segmento de TEMPORADA · redirect a `…/calendar`. El slug es híbrido `slugify(nombre)-<sufijo de id>` y se resuelve SOLO por el sufijo (renombrar no rompe URLs; el layout del segmento canonicaliza slugs stale). Helpers en `features/planning/seasons/lib/season-slug.ts`; builders `ROUTES.app.season.bySeason.*()` devuelven el template con el token `[seasonSlug]` y se interpola con `withSeasonSlug()` |
+| `/season/[seasonSlug]/calendar` | `R011.C001` | Calendario semanal + drag&drop + new-session-modal + weekly-summary + charts |
+| `/season/[seasonSlug]/activities` | `R011.C002` | Catálogo actividades + search + return-to-calendar via `?date=&from=calendar` |
+| `/season/[seasonSlug]/sessions` | `R011.C010` | Editor de sesión SIKU (+ `…/sessions/editor`) |
+| `/season/[seasonSlug]/library` | `R011.C020` | Biblioteca personal: mis sesiones · favoritas · compartidas coach · plantillas SIKU |
+| `/season/[seasonSlug]/seasons` | `R013.C001` | Editor temporadas + plan macro/meso/micro |
+| `/season/[seasonSlug]/performance` | `R012.C001` | Widgets agregados rendimiento |
+| `/season/[seasonSlug]/my-team` | `R014.C001` | Gestión equipo atleta-coach |
+| `/season/[seasonSlug]/my-coaches` | `R014.C010` | Directorio coaches activos |
+| `/season`, `/season/{calendar,activities,sessions,library,seasons,performance,my-team,my-coaches}` | — | Legacy SIN slug: páginas puente client (`SeasonPathRedirect`) que redirigen a la equivalente de la temporada ACTIVA (vive en el store client). Se mantienen por compatibilidad de deep-links |
 | `/monitoring/{devices,indoor,outdoor,streaming,test}` | R018-R022 | Live monitoring + análisis |
 | `/social-training/{events,gamification,groups,challenges,routes}` | R023-R027 | Social training |
 | `/business/{dashboard,clients,services,billing,reports,marketing}` | R029-R035 | Backoffice business_owner (PRO) |

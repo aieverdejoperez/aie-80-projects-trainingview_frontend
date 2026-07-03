@@ -117,6 +117,19 @@ export default function AdminUsersPage() {
     });
   }
 
+  const selectedItems = useMemo(
+    () => allItems.filter((u) => selectedIds.has(u.id)),
+    [allItems, selectedIds],
+  );
+  const selectedActive = useMemo(
+    () => selectedItems.filter((u) => u.isActive).length,
+    [selectedItems],
+  );
+  const selectedSuspended = useMemo(
+    () => selectedItems.filter((u) => !u.isActive).length,
+    [selectedItems],
+  );
+
   async function handleBulkSuspend() {
     if (selectedActiveIds.length === 0) return;
 
@@ -277,8 +290,8 @@ export default function AdminUsersPage() {
 
       <AdminUserBulkToolbar
         selectedCount={selectedIds.size}
-        suspendCount={selectedActiveIds.length}
-        reactivateCount={selectedSuspendedIds.length}
+        selectedActive={selectedActive}
+        selectedSuspended={selectedSuspended}
         forceLogoutCount={selectedWithActiveSessionIds.length}
         onClear={() => setSelectedIds(new Set())}
         onSuspend={() => void handleBulkSuspend()}

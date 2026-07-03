@@ -2,41 +2,54 @@ import { Suspense } from 'react';
 
 import { Audiences } from '@/components/landing/audiences';
 import { Challenges } from '@/components/landing/challenges';
+import { FaqSection } from '@/components/landing/faq-section';
 import { Features } from '@/components/landing/features';
 import { FinalCta } from '@/components/landing/final-cta';
 import { Hero } from '@/components/landing/hero';
 import { HowItWorks } from '@/components/landing/how-it-works';
+import { LogoWall } from '@/components/landing/logo-wall';
 import { LogoutToast } from '@/components/landing/logout-toast';
 import { PricingSection } from '@/components/landing/pricing-section';
+import { ProblemSection } from '@/components/landing/problem-section';
 import { SportsStrip } from '@/components/landing/sports-strip';
 import { Stats } from '@/components/landing/stats';
 import { Testimonials } from '@/components/landing/testimonials';
 
 export const metadata = {
-  title: 'TrainingView — Tu entrenamiento deportivo, inteligente y conectado',
+  title: 'TrainingView — IA para tu entrenamiento deportivo',
   description:
-    'Plataforma deportiva integral: SIKU AI, planificación, registro, análisis, marketplace profesional y comunidad. Beta abierta en España.',
+    'SIKU AI analiza tu sueño, fatiga y carga para ajustar tu plan cada día. Planificación, análisis y comunidad para 8 deportes. 14 días gratis, sin tarjeta.',
 };
 
 // PAGE-R001.C001-home-default — public landing.
-// Implementa fielmente el diseño Figma "Landing (Moderna)" (node 11117:311). Orden:
-// TopBar · Hero · Stats · Deportes · Cómo funciona · Features · Retos · Pricing ·
-// Roles · Testimonios · CTA · Footer. (Integraciones viven en el Hero, no como tira.)
+// Orden narrativo: credibilidad → problema → solución → prueba social → cierre.
 export default function LandingPage() {
   return (
     <div data-page-id="PAGE-R001.C001-home-default" data-figma-frame="R001.C001">
       <Suspense fallback={null}>
         <LogoutToast />
       </Suspense>
+      {/* 1. Hook + propuesta de valor */}
       <Hero />
+      {/* 2. Señales de credibilidad */}
       <Stats />
       <SportsStrip />
+      {/* 3. Nombrar el dolor */}
+      <ProblemSection />
+      {/* 4. Presentar la solución */}
       <HowItWorks />
       <Features />
+      {/* 5. Trust técnico */}
+      <LogoWall />
+      {/* 6. Prueba social + gamificación */}
       <Challenges />
+      <Testimonials />
+      {/* 7. Decisión de compra */}
       <PricingSection />
       <Audiences />
-      <Testimonials />
+      {/* 8. Manejar objeciones */}
+      <FaqSection />
+      {/* 9. Cierre */}
       <FinalCta />
     </div>
   );

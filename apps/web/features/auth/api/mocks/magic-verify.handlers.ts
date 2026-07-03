@@ -14,9 +14,10 @@
 
 import { http, HttpResponse } from 'msw';
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import loginSuccess from './fixtures/login-success.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 type TokenVerdict = 'expired' | 'invalid' | 'valid';
 

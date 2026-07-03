@@ -90,27 +90,25 @@ export function ProDetailsView(props: ProDetailsViewProps) {
             >
               {t.eyebrow}
             </Text>
-            <h1 className="font-[family-name:var(--font-display)] text-[2rem] font-[number:var(--text-display-hero-weight)] leading-[1.06] text-[var(--color-text-strong)]">
+            <h1 className="font-[family-name:var(--font-display)] text-[2rem] font-[number:var(--text-display-hero-weight)] leading-none text-[var(--color-text-strong)]">
               {t.title}
             </h1>
-            <p className="text-[15px] leading-[1.45] text-[var(--color-text-muted)]">
-              {t.subtitle}
-            </p>
+            <p className="text-md leading-normal text-[var(--color-text-muted)]">{t.subtitle}</p>
           </div>
 
           {/* Avatar uploader */}
           <div className="flex items-center gap-4 rounded-[var(--radius-xl)] bg-[var(--color-surface-muted)] py-3.5 pl-4 pr-[18px]">
             <span
-              className="flex size-16 shrink-0 items-center justify-center rounded-full border-[2.5px] border-[var(--color-primary)] bg-[var(--color-text-strong)] font-[family-name:var(--font-display)] text-[22px] font-[number:var(--text-title-h1-weight)] text-[var(--color-primary)]"
+              className="flex size-16 shrink-0 items-center justify-center rounded-full border-[2.5px] border-[var(--color-primary)] bg-[var(--color-text-strong)] font-[family-name:var(--font-display)] text-xl font-[number:var(--text-title-h1-weight)] text-[var(--color-primary)]"
               aria-hidden="true"
             >
               {initials}
             </span>
             <div className="flex flex-1 flex-col gap-0.5">
-              <p className="font-[family-name:var(--font-display)] text-[15px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
+              <p className="font-[family-name:var(--font-display)] text-md font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                 {t.avatar_title}
               </p>
-              <p className="text-[12.5px] text-[var(--color-text-muted)]">{t.avatar_hint}</p>
+              <p className="text-xs text-[var(--color-text-muted)]">{t.avatar_hint}</p>
             </div>
             <Button
               type="button"
@@ -151,7 +149,7 @@ export function ProDetailsView(props: ProDetailsViewProps) {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <Label htmlFor="pro-bio">{t.field_bio_label}</Label>
-              <span className="rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-muted)]">
+              <span className="rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)] px-2 py-0.5 text-2xs font-semibold text-[var(--color-text-muted)]">
                 {bio.length} / 500
               </span>
             </div>
@@ -162,7 +160,7 @@ export function ProDetailsView(props: ProDetailsViewProps) {
               placeholder={t.field_bio_placeholder}
               maxLength={500}
               rows={3}
-              className="w-full rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[15px] py-3.5 font-[family-name:var(--font-body)] text-[14.5px] leading-[1.45] text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] outline-none transition-[border-color] focus-visible:border-[var(--color-primary)]"
+              className="w-full rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[15px] py-3.5 font-[family-name:var(--font-body)] text-base leading-normal text-[var(--color-text-strong)] placeholder:text-[var(--color-text-faint)] outline-none transition-[border-color] focus-visible:border-[var(--color-primary)]"
             />
           </div>
 
@@ -173,7 +171,7 @@ export function ProDetailsView(props: ProDetailsViewProps) {
               {languages.map((lang) => (
                 <span
                   key={lang}
-                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-text-strong)]"
+                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1.5 text-sm font-semibold text-[var(--color-text-strong)]"
                 >
                   {lang}
                   <button
@@ -244,7 +242,7 @@ export function ProDetailsView(props: ProDetailsViewProps) {
                   onClick={() => onModalityChange(m)}
                   aria-pressed={workModality === m}
                   className={cn(
-                    'flex flex-1 items-center justify-center rounded-[var(--radius-md)] py-2.5 text-[13.5px] font-semibold transition',
+                    'flex flex-1 items-center justify-center rounded-[var(--radius-md)] py-2.5 text-sm font-semibold transition',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
                     workModality === m
                       ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-sm)]'
@@ -269,7 +267,7 @@ export function ProDetailsView(props: ProDetailsViewProps) {
           />
           <Text
             as="span"
-            className="relative font-[family-name:var(--font-body)] text-[11.5px] font-semibold uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-strong)]"
+            className="relative font-[family-name:var(--font-body)] text-xs font-semibold uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-strong)]"
           >
             {t.preview_eyebrow}
           </Text>
@@ -284,7 +282,7 @@ export function ProDetailsView(props: ProDetailsViewProps) {
                 >
                   {initials}
                 </span>
-                <span className="rounded-[var(--radius-pill)] bg-[var(--color-warning-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-warn)]">
+                <span className="rounded-[var(--radius-pill)] bg-[var(--color-warning-soft)] px-2.5 py-1 text-2xs font-semibold text-[var(--color-warn)]">
                   {t.preview_pending_badge}
                 </span>
               </div>
@@ -292,17 +290,17 @@ export function ProDetailsView(props: ProDetailsViewProps) {
                 <p className="font-[family-name:var(--font-display)] text-[21px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                   {professionalName || t.field_name_placeholder}
                 </p>
-                <p className="text-[13.5px] text-[var(--color-text-muted)]">
+                <p className="text-sm text-[var(--color-text-muted)]">
                   {publicAlias || t.field_alias_placeholder}
                 </p>
               </div>
               {previewSport && (
-                <span className="w-fit rounded-[var(--radius-pill)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--color-text-strong)]">
+                <span className="w-fit rounded-[var(--radius-pill)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-strong)]">
                   {previewSport}
                 </span>
               )}
               {bio && (
-                <p className="text-[13.5px] leading-[1.45] text-[var(--color-text-muted)]">{bio}</p>
+                <p className="text-sm leading-normal text-[var(--color-text-muted)]">{bio}</p>
               )}
               <div className="h-px w-full bg-[var(--color-border-soft)]" />
               <div className="flex items-start justify-between">
@@ -323,7 +321,7 @@ export function ProDetailsView(props: ProDetailsViewProps) {
             <Search size={16} className="text-[var(--color-text-muted)]" aria-hidden="true" />
             <Text
               as="span"
-              className="font-[family-name:var(--font-body)] text-[12.5px] font-semibold text-[var(--color-text-strong)]"
+              className="font-[family-name:var(--font-body)] text-xs font-semibold text-[var(--color-text-strong)]"
             >
               {searchHint}
             </Text>
@@ -340,7 +338,7 @@ function PreviewStat({ value, label }: { value: string; label: string }) {
       <p className="font-[family-name:var(--font-display)] text-sm font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
         {value}
       </p>
-      <p className="text-[11.5px] text-[var(--color-text-muted)]">{label}</p>
+      <p className="text-xs text-[var(--color-text-muted)]">{label}</p>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { INITIAL_BLOCKS, emptyDraft } from './session-editor-mocks';
 import type {
   ChatMessage,
   EditorTab,
+  GeneratedSessionBlock,
   SessionBlock,
   SessionDraft,
   V6ExerciseNode,
@@ -17,6 +18,8 @@ import type {
 interface SessionEditorState {
   draft: SessionDraft;
   activeTab: EditorTab;
+  /** Nodo V6 seleccionado por click en el editor (sincronizado con el chat SIKU). */
+  selectedNodeId: { blockId: string; nodeId: string } | null;
   /** Cambia el tab activo, sin perder el resto del estado. */
   setActiveTab: (t: EditorTab) => void;
   /** Mutaciones del header. */
@@ -39,6 +42,11 @@ interface SessionEditorState {
   resetBlocks: () => void;
   /** Edición granular de un nodo del árbol V6 (zona, volumen, descanso, etc). */
   updateNodeField: (blockId: string, nodeId: string, patch: Partial<V6ExerciseNode>) => void;
+  /** Marca un nodo como seleccionado (click en editor o tool `session.select_node` de SIKU). */
+  setSelectedNode: (blockId: string, nodeId: string) => void;
+  clearSelectedNode: () => void;
+  /** Sustituye TODOS los bloques por los generados/refinados por SIKU (tras confirmación del usuario). */
+  applyGeneratedBlocks: (blocks: GeneratedSessionBlock[]) => void;
   /** Chat. */
   sendUserMessage: (text: string) => void;
   receiveSikuMessage: (text: string) => void;
@@ -59,6 +67,7 @@ function withDirty<S extends SessionEditorState>(s: S, patch: Partial<SessionDra
 export const useSessionEditorStore = create<SessionEditorState>((set) => ({
   draft: emptyDraft(),
   activeTab: 'training',
+  selectedNodeId: null,
 
   setActiveTab: (t) => set({ activeTab: t }),
 
@@ -160,6 +169,23 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
         ),
       });
     }),
+
+  setSelectedNode: (blockId, nodeId) => set({ selectedNodeId: { blockId, nodeId } }),
+
+  clearSelectedNode: () => set({ selectedNodeId: null }),
+
+  applyGeneratedBlocks: (blocks) =>
+    set((s) =>
+      withDirty(s, {
+        blocks: blocks.map(
+          (b): SessionBlock => ({
+            ...b,
+            expanded: b.expanded ?? true,
+            selected: b.selected ?? false,
+          }),
+        ),
+      }),
+    ),
 
   sendUserMessage: (text) =>
     set((s) => {

@@ -15,12 +15,13 @@
 //   DELETE marketplace/cart/items/{productId}
 //   POST   marketplace/checkout
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import cartFx from './fixtures/cart.json';
 import checkoutFx from './fixtures/checkout.json';
 import productsFx from './fixtures/products.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const marketplaceHandlers = [
   // GET marketplace/products?category → ProductsResponse

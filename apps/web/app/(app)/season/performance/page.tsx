@@ -1,32 +1,11 @@
-import dynamic from 'next/dynamic';
+import { SeasonPathRedirect } from '@/features/planning/seasons';
+import { ROUTES } from '@/lib/routes/gen';
 
-import { Spinner } from '@/shared/ui';
-
-// PerformanceContainer monta un view de ~2k LOC con charts. Dynamic import lo separa
-// del bundle inicial del route group y reduce el First Load JS de esta ruta. El
-// container es 'use client', así que el chunk solo evalúa en cliente.
-const PerformanceContainer = dynamic(
-  () =>
-    import('@/features/performance').then((m) => ({
-      default: m.PerformanceContainer,
-    })),
-  {
-    loading: () => (
-      <div
-        className="flex min-h-[60vh] items-center justify-center"
-        role="status"
-        aria-label="Cargando performance"
-      >
-        <Spinner size="lg" />
-      </div>
-    ),
-  },
-);
-
+// Puente legacy sin slug: /season/performance → /season/<seasonSlug>/performance.
 export const metadata = {
   title: 'Performance · TrainingView',
 };
 
 export default function Page() {
-  return <PerformanceContainer />;
+  return <SeasonPathRedirect to={ROUTES.app.season.bySeason.performance()} />;
 }

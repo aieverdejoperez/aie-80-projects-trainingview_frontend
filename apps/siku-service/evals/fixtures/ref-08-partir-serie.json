@@ -1,0 +1,98 @@
+{
+  "case_id": "ref-08-partir-serie",
+  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+  "text": "Serie partida en dos bloques de 4x100 con 2 minutos de descanso activo entre ellos.",
+  "tool_calls": ["session.refine"],
+  "blocks": [
+    {
+      "id": "ref08-wu",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "distance_m": 400,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "ref08-wu-n92",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "400m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    },
+    {
+      "id": "ref08-ms1",
+      "kind": "mainset",
+      "label": "Serie principal I",
+      "distance_m": 400,
+      "intensity": "Z3",
+      "nodes": [
+        {
+          "id": "ref08-ms1-n93",
+          "level": 1,
+          "kind": "exercise",
+          "multiplier": "4x",
+          "volume": "100m",
+          "zone": "Z3",
+          "rest": {
+            "mode": "d",
+            "value": "20''"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref08-rest",
+      "kind": "rest",
+      "label": "Descanso entre bloques",
+      "nodes": [
+        {
+          "id": "ref08-rest-n94",
+          "level": 2,
+          "kind": "info",
+          "prefix": "Nota",
+          "text": "2' de descanso activo o pies suaves"
+        }
+      ]
+    },
+    {
+      "id": "ref08-ms2",
+      "kind": "block",
+      "label": "Serie principal II",
+      "distance_m": 400,
+      "intensity": "Z3",
+      "nodes": [
+        {
+          "id": "ref08-ms2-n95",
+          "level": 1,
+          "kind": "exercise",
+          "multiplier": "4x",
+          "volume": "100m",
+          "zone": "Z3",
+          "rest": {
+            "mode": "d",
+            "value": "20''"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref08-cd",
+      "kind": "cooldown",
+      "label": "Vuelta a la calma",
+      "distance_m": 300,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "ref08-cd-n96",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "300m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    }
+  ]
+}

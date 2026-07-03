@@ -1,0 +1,34 @@
+{
+  "id": "gen-03-peticion-vaga-suave",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hazme una sesión suave de técnica porfa"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions"
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 2
+    },
+    "structural": {
+      "min_blocks": 3,
+      "must_include_kinds": ["warmup", "cooldown"],
+      "total_distance_m": {
+        "min": 700,
+        "max": 2200
+      },
+      "zones_allowed": ["Z1", "Z2"]
+    },
+    "must_not": []
+  },
+  "judge_rubric": "Petición vaga: debe resolverla con criterio (sesión corta-media de técnica en Z1-Z2, sin intensidad), sin pedir mil aclaraciones y sin inventar exigencia que el atleta no pidió."
+}

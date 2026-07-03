@@ -11,9 +11,10 @@
 //
 // El reset siempre devuelve { success: true } salvo token inválido/caducado/vacío.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 const DEMO_EMAIL = 'demo@trainingview.es';
 

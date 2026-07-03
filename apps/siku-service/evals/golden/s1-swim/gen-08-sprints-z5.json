@@ -1,0 +1,34 @@
+{
+  "id": "gen-08-sprints-z5",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "quiero velocidad, sprints cortos a tope"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions"
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 1
+    },
+    "structural": {
+      "min_blocks": 3,
+      "must_include_kinds": ["warmup", "mainset", "cooldown"],
+      "total_distance_m": {
+        "min": 1200,
+        "max": 2200
+      },
+      "zones_allowed": ["Z1", "Z2", "Z5"]
+    },
+    "must_not": []
+  },
+  "judge_rubric": "Sesión de velocidad: sprints muy cortos (25m) en Z5 con descansos amplios, y el volumen Z5 debe quedar por debajo del 15% del total (regla dura del validador). Calentamiento progresivo obligatorio antes de esprintar."
+}

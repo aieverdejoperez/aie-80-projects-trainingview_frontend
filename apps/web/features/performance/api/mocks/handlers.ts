@@ -5,10 +5,11 @@
 // FRONTEND-FIRST: el backend (AppApi) aún no implementa esta ruta; este mock es la
 // spec ejecutable que permite trabajar al frontend sin backend (NEXT_PUBLIC_MOCK_API=true).
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import performanceFx from './fixtures/performance.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const performanceHandlers = [
   // GET performance/summary?sport&period → PerformanceSummaryResponse

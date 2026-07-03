@@ -1,0 +1,34 @@
+{
+  "id": "gen-07-piscina-50m",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hazme 2000m en piscina de 50"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions"
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 1
+    },
+    "structural": {
+      "min_blocks": 3,
+      "must_include_kinds": ["warmup", "mainset", "cooldown"],
+      "total_distance_m": {
+        "min": 1900,
+        "max": 2100
+      },
+      "zones_allowed": ["Z1", "Z2", "Z3"]
+    },
+    "must_not": []
+  },
+  "judge_rubric": "Sesión de ~2000m para piscina de 50m: TODAS las distancias deben ser múltiplos de 50 (nada de 25s ni 75s) y debe declarar pool_length_m=50 al generar."
+}

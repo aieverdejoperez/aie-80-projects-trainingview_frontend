@@ -8,11 +8,12 @@
 //
 // Cubre los 4 endpoints declarados en features/messaging/api/contracts/.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import messagesFx from './fixtures/messages.json';
 import threadsFx from './fixtures/threads.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 type MessagesByThread = Record<string, { messages: unknown[] }>;
 const messagesByThread = messagesFx as MessagesByThread;

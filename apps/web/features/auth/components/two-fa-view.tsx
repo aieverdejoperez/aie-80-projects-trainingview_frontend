@@ -1,6 +1,4 @@
 'use client';
-
-import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 + hero canónico AuthIconHero — fiel a Figma 14239:7820
 // (R003.C020 · 2FA-Verify-Challenge-Input). 2026-06-10.
 //
@@ -24,6 +22,7 @@ export interface TwoFaViewProps {
   errorBody?: string;
   attemptsLeft: number | null;
   loading: boolean;
+  recoveryHref: string;
   /** Segundos restantes de validez del código (countdown "Código válido MM:SS"). */
   secondsLeft: number;
   onCodeChange: (value: string) => void;
@@ -50,6 +49,7 @@ export function TwoFaView(props: TwoFaViewProps) {
     errorBody,
     attemptsLeft,
     loading,
+    recoveryHref,
     secondsLeft,
     onCodeChange,
     onSubmit,
@@ -155,7 +155,7 @@ export function TwoFaView(props: TwoFaViewProps) {
                 />
                 {t.paste_code}
               </Button>
-              <Link href={ROUTES.auth.login.twoFa.recovery()} className={ghostButtonClassName}>
+              <Link href={recoveryHref} className={ghostButtonClassName}>
                 {t.recovery_link}
               </Link>
             </div>

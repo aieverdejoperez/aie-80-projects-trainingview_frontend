@@ -1,31 +1,29 @@
-// CMP-R001.C001-LND-HowItWorks — réplica fiel del Figma "Sec-Como" (node 13960:8467).
-// figma-frame: 13960:8467
-// Layout Figma: section px-48 py-80, gap-40, fondo bg. Header centrado (eyebrow 13px/track-2px +
-// H2 display 38px/track--0.76). Fila de 3 pasos (flex-1, gap-24). Cada paso: border-top 2px,
-// pt-22, gap-14; fila CHIP (izq) + número (der). Chip 40×40 radius-10 GRIS neutro (#f3f3f5 →
-// --color-surface-muted) con icono onyx 20 — NO lima. Número 30px gris claro (#d6d9db). Título
-// 19px semibold; desc 15px line-1.55. Solo tokens de marca.
+// CMP-R001.C001-LND-HowItWorks — Figma "Sec-Como" (node 13960:8467).
+// Actualizado: descripciones más específicas, tiempo de setup explícito.
 
 import { Icon, type IconName, SectionHeader, SectionShell } from '@/shared/ui';
 
-const STEPS: { number: string; icon: IconName; title: string; desc: string }[] = [
+const STEPS: { number: string; icon: IconName; title: string; desc: string; time: string }[] = [
   {
     number: '01',
     icon: 'link',
-    title: 'Conecta',
-    desc: 'Vincula Garmin, Strava y tus dispositivos en segundos. Importamos todo tu historial.',
+    title: 'Conecta tus dispositivos',
+    desc: 'Vincula Garmin, Strava, Apple Health o Polar en segundos. Importamos tu historial completo — sin exportaciones manuales, sin configurar nada.',
+    time: '2 min',
   },
   {
     number: '02',
     icon: 'bot',
-    title: 'Planifica',
-    desc: 'SIKU AI crea tu plan y lo ajusta a tu calendario, tu nivel y tus objetivos.',
+    title: 'SIKU analiza tu historial',
+    desc: 'SIKU AI lee tus últimos 90 días de entrenamiento, sueño y recuperación. Genera tu plan base ajustado a tu nivel, objetivos y disponibilidad real.',
+    time: '1 min',
   },
   {
     number: '03',
     icon: 'trending',
-    title: 'Mejora',
-    desc: 'Analiza cada sesión con métricas reales y progresa semana a semana.',
+    title: 'Entrena. SIKU ajusta.',
+    desc: 'Cada mañana recibes la sesión del día, recalculada según cómo dormiste y cuánta carga llevas. Tu plan nunca envejece — se actualiza contigo.',
+    time: 'Cada día',
   },
 ];
 
@@ -37,7 +35,11 @@ export function HowItWorks() {
       data-component-id="CMP-R001.C001-LND-HowItWorks"
       data-figma-node="13960:8467"
     >
-      <SectionHeader eyebrow="Cómo funciona" title="Empieza en tres pasos." />
+      <SectionHeader
+        eyebrow="Cómo funciona"
+        title="De cero a tu primer plan en 5 minutos."
+        subtitle="Sin configuración técnica. Sin importar archivos. Solo conecta y entrena."
+      />
 
       <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {STEPS.map((step, idx) => (
@@ -47,16 +49,21 @@ export function HowItWorks() {
             style={{ animationDelay: `${idx * 60}ms` }}
           >
             <div className="flex w-full items-center justify-between gap-4">
-              <span
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-surface-muted)]"
-                aria-hidden="true"
-              >
-                <Icon
-                  name={step.icon}
-                  size={20}
-                  className="text-[color:var(--color-text-strong)]"
-                />
-              </span>
+              <div className="flex items-center gap-3">
+                <span
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-surface-muted)]"
+                  aria-hidden="true"
+                >
+                  <Icon
+                    name={step.icon}
+                    size={20}
+                    className="text-[color:var(--color-text-strong)]"
+                  />
+                </span>
+                <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-2xs font-semibold text-[var(--color-primary-deep)]">
+                  {step.time}
+                </span>
+              </div>
               <span
                 className="font-[family-name:var(--font-display)] text-[30px] font-extrabold leading-none tracking-[-0.6px] text-[color:var(--color-border)]"
                 aria-hidden="true"

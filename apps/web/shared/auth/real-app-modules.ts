@@ -1,4 +1,4 @@
-﻿// shared/auth — mock SELECTIVO del app (producto). Espejo de
+// shared/auth — mock SELECTIVO del app (producto). Espejo de
 // `real-backoffice-modules.ts` para el frente de usuario.
 //
 // PRINCIPIO (skills-lock, directiva `no-downgrade-to-mock` + Carles 2026-06-16):
@@ -22,7 +22,7 @@ export const REAL_APP_MODULES: readonly string[] = RAW.split(',')
   .filter(Boolean);
 
 // Fragmentos de path de los ENDPOINTS REALES por módulo: SOLO los implementados
-// en backend (los no implementados del mismo módulo —p.ej. SSO, magic-link, 2FA—
+// en backend (los no implementados del mismo módulo —p.ej. 2FA—
 // siguen mockeados aunque el módulo esté activo). Casan tanto con los
 // `handler.info.path` de MSW (URL absoluta con prefijo /api/v1) como con los
 // paths relativos de los contracts.
@@ -30,8 +30,8 @@ export const REAL_APP_MODULES: readonly string[] = RAW.split(',')
 // Fuente de verdad de qué es real: backend/src/apps/webApi/Endpoints + CLAUDE.md §4.
 // Fragmentos verificados 1:1 contra los endpoints del backend (AppApi/Endpoints).
 // SOLO endpoints con implementación real; los del mismo módulo SIN backend real
-// (p.ej. onboarding/skip-step, onboarding/integrations/*, SSO/magic-link/2FA de
-// auth) NO se listan y siguen mockeados.
+// (p.ej. onboarding/skip-step, onboarding/integrations/*, 2FA de auth) NO se
+// listan y siguen mockeados.
 const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // IdentityAccess — backend/src/apps/webApi/Endpoints/IdentityAccess/AuthEndpoints.cs
   auth: [
@@ -40,7 +40,12 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'auth/refresh',
     'auth/logout',
     'auth/me',
+    'auth/2fa/status',
     'auth/change-password',
+    'auth/2fa/enroll/start',
+    'auth/2fa/enroll/verify',
+    'auth/2fa/disable',
+    'auth/2fa/regenerate-recovery',
     'auth/forgot-password',
     'auth/reset-password',
     'auth/recovery-confirm/verify',
@@ -51,6 +56,8 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'auth/sso/start',
     'auth/sso/callback',
     'auth/sso/complete',
+    'auth/magic-link',
+    'auth/magic-verify',
   ],
   // UserProfile/Onboarding — OnboardingEndpoints.cs (grupo /onboarding).
   // skip-step e integrations/oauth-start NO existen real → quedan mock.
@@ -71,6 +78,10 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   'user-profile': ['users/me/profile', 'users/me/progress', 'users/me/sports'],
   // UserContracts — UserContractsEndpoints.cs + VisibilityEndpoints.cs.
   'user-contracts': ['user-contracts', 'visibility'],
+  // SIKU — apps/siku-service (NO AppApi; servicio propio, SIKU_SPEC.md §2.1).
+  // Reutiliza este mismo mecanismo de filtrado porque es puramente por
+  // fragmento de path — no importa que el origen no sea AppApi.
+  siku: ['api/siku/stream'],
 };
 
 /** ¿El módulo `key` (p.ej. 'auth') está configurado como real? */

@@ -4,10 +4,11 @@
 // Estos handlers + el contrato Zod (.strict()) SON la spec ejecutable.
 // Contrato: features/train-link/reviews/api/contracts/reviews.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import reviewsFx from './fixtures/reviews.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const reviewsHandlers = [
   // GET train-link/reviews → { reviews[] }

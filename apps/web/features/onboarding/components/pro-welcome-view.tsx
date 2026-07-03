@@ -57,10 +57,10 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
             >
               {t.eyebrow}
             </Text>
-            <h1 className="font-[family-name:var(--font-display)] text-[2.25rem] font-[number:var(--text-display-hero-weight)] leading-[1.04] text-[var(--color-text-strong)] lg:text-[2.875rem]">
+            <h1 className="font-[family-name:var(--font-display)] text-[2.25rem] font-[number:var(--text-display-hero-weight)] leading-none text-[var(--color-text-strong)] lg:text-[2.875rem]">
               {heading}
             </h1>
-            <p className="font-[family-name:var(--font-body)] text-[17px] leading-[1.38] text-[var(--color-text-muted)]">
+            <p className="font-[family-name:var(--font-body)] text-md leading-snug text-[var(--color-text-muted)]">
               {t.subtitle}
             </p>
           </div>
@@ -82,10 +82,10 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
                   >
                     <Icon className="h-[var(--size-icon-md)] w-[var(--size-icon-md)]" />
                   </span>
-                  <p className="font-[family-name:var(--font-display)] text-[length:var(--text-button-label-size)] font-[number:var(--text-title-h1-weight)] leading-[1.16] text-[var(--color-text-strong)]">
+                  <p className="font-[family-name:var(--font-display)] text-[length:var(--text-button-label-size)] font-[number:var(--text-title-h1-weight)] leading-tight text-[var(--color-text-strong)]">
                     {card.title}
                   </p>
-                  <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] leading-[1.38] text-[var(--color-text-muted)]">
+                  <p className="font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] leading-snug text-[var(--color-text-muted)]">
                     {card.body}
                   </p>
                 </div>
@@ -141,7 +141,7 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
             {t.showcase_title}
           </Text>
 
-          <ol className="relative flex w-[404px] flex-col rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-3.5 shadow-[var(--shadow-md)]">
+          <ol className="relative flex w-[404px] flex-col rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-[22px] py-3.5 shadow-[var(--shadow-md)]">
             {t.roadmap.map((label, i) => (
               <li
                 key={label}
@@ -152,7 +152,7 @@ export function ProWelcomeView(props: ProWelcomeViewProps) {
               >
                 <span
                   className={cn(
-                    'flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-pill)] font-[family-name:var(--font-display)] text-[12.5px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]',
+                    'flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-pill)] font-[family-name:var(--font-display)] text-xs font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]',
                     i === 0 ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-surface-muted)]',
                   )}
                   aria-hidden="true"

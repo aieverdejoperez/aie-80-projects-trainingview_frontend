@@ -102,7 +102,7 @@ export function AdminLoginForm({
     const parsed = AdminLoginRequestSchema.safeParse({
       email: email.trim(),
       password,
-      remember_device: rememberDevice,
+      remember: rememberDevice,
     });
     if (!parsed.success) {
       // Anti-enum: error genérico (NO mostramos qué campo falló).

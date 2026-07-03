@@ -38,7 +38,7 @@ Leyenda estado: ✅ REAL · ⛔ MOCK (pendiente backend). Función = export del 
 
 | # | Verbo · Path | Función contrato | Request | Response | Estado |
 |---|---|---|---|---|---|
-| 1 | POST `auth/login` | `backofficeLoginRequest` (REAL) | `{ email, password, remember_device }` | `{ userId, sessionId, accessToken, accessTokenExpiresAt, refreshTokenExpiresAt }` ó `{ errorCode, errorMessage }` | ✅ |
+| 1 | POST `auth/login` | `backofficeLoginRequest` (REAL) | `{ email, password, remember }` | `{ userId, sessionId, accessToken, accessTokenExpiresAt, refreshTokenExpiresAt }` ó `{ errorCode, errorMessage }` | ✅ |
 | 1b | POST `auth/login` | `adminLoginRequest` (diseño 2FA) | idem | `{ ok:true, requires_2fa, challenge, email_canonical }` ó `{ ok:false, code, message, retry_after_seconds? }` | ⛔ (acuerdo 2FA pendiente) |
 | 2 | POST `auth/2fa/verify` | `admin2FAVerifyRequest` | `{ challenge, code(6 díg) }` | `{ ok:true, user{id,email,name,role} }` ó error 2FA (lockout 5→24h) | ⛔ |
 | 3 | POST `auth/recovery` | `adminRecoveryRequest` | `{ challenge, code([A-Z0-9]{8}) }` | `{ ok:true, user{…}, remaining_codes }` ó error | ⛔ |

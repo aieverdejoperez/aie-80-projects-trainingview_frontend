@@ -80,6 +80,13 @@ export const ADMIN_NAV: AdminNavSection[] = [
         icon: 'privacy',
         requires: 'security.read',
       },
+      {
+        id: 'identity-access',
+        label: 'Roles y permisos',
+        route: ADMIN_ROUTES.identityAccess(),
+        icon: 'shield',
+        requires: 'admins.create',
+      },
     ],
   },
   {

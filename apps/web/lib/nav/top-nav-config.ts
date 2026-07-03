@@ -130,9 +130,14 @@ export const TOP_NAV: TopNavSection[] = [
     // Etiqueta del top-nav: "Temporada" (cambio pedido por Carles — arriba se llama
     // "Temporada"). El área de rutas se renombró /planning→/season (singular); la
     // carpeta de feature `features/planning/` se mantiene a propósito.
+    //
+    // Las rutas de esta sección son TEMPLATES con el token `[seasonSlug]`
+    // (ROUTES.app.season.bySeason.*): la TEMPORADA vertebra la sección
+    // (/season/<slug>/…). El TopNav interpola el slug de la activa al renderizar
+    // (withSeasonSlug); los matchers de abajo entienden el token.
     label: 'Temporada',
     icon: 'calendar',
-    route: ROUTES.app.season.calendar(),
+    route: ROUTES.app.season.bySeason.calendar(),
     roles: ALL_ROLES,
     // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, 3 grupos separados por
     // divisor — Calendario·Temporada·Sesión │ Teams·Personal │ Performance·Biblioteca.
@@ -140,45 +145,45 @@ export const TOP_NAV: TopNavSection[] = [
       {
         id: 'calendario',
         label: 'Calendario',
-        route: ROUTES.app.season.calendar(),
+        route: ROUTES.app.season.bySeason.calendar(),
         icon: 'calendar',
       },
       {
         id: 'temporada',
         label: 'Temporada',
-        route: ROUTES.app.season.seasons(),
+        route: ROUTES.app.season.bySeason.seasons(),
         icon: 'seasons',
       },
       {
         id: 'sesion',
         label: 'Sesión',
-        route: ROUTES.app.season.sessions(),
+        route: ROUTES.app.season.bySeason.sessions(),
         icon: 'session',
       },
       {
         id: 'teams',
         label: 'Teams',
-        route: ROUTES.app.season.myTeam(),
+        route: ROUTES.app.season.bySeason.myTeam(),
         icon: 'team',
         dividerBefore: true,
       },
       {
         id: 'personal',
         label: 'Personal',
-        route: ROUTES.app.season.myCoaches(),
+        route: ROUTES.app.season.bySeason.myCoaches(),
         icon: 'profile',
       },
       {
         id: 'performance',
         label: 'Performance',
-        route: ROUTES.app.season.performance(),
+        route: ROUTES.app.season.bySeason.performance(),
         icon: 'perf',
         dividerBefore: true,
       },
       {
         id: 'biblioteca',
         label: 'Biblioteca',
-        route: ROUTES.app.season.library(),
+        route: ROUTES.app.season.bySeason.library(),
         icon: 'library',
       },
     ],
@@ -340,6 +345,31 @@ function stripLocale(pathname: string): string {
   return pathname;
 }
 
+/**
+ * Match de un path (sin locale) contra una ruta del registro. Las rutas de la
+ * sección Temporada son templates con el token `[seasonSlug]`: ese segmento
+ * matchea cualquier valor, y además se acepta la variante legacy SIN slug
+ * (/season/calendar) para que la sección quede activa durante el puente.
+ */
+function pathMatchesRoute(p: string, route: string): boolean {
+  const candidates = route.includes('[') ? [route, route.replace(/\/\[[^\]]+\]/, '')] : [route];
+  for (const cand of candidates) {
+    if (cand.includes('[')) {
+      const routeSegs = cand.split('/').filter(Boolean);
+      const pathSegs = p.split('/').filter(Boolean);
+      if (
+        pathSegs.length >= routeSegs.length &&
+        routeSegs.every((seg, i) => seg.startsWith('[') || seg === pathSegs[i])
+      ) {
+        return true;
+      }
+    } else if (p === cand || p.startsWith(`${cand}/`)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function resolveActiveSection(
   pathname: string,
   sections: TopNavSection[],
@@ -349,7 +379,7 @@ export function resolveActiveSection(
   for (const section of sections) {
     const routes = [section.route, ...(section.sub?.map((s) => s.route) ?? [])];
     for (const r of routes) {
-      if ((p === r || p.startsWith(`${r}/`)) && (!best || r.length > best.len)) {
+      if (pathMatchesRoute(p, r) && (!best || r.length > best.len)) {
         best = { section, len: r.length };
       }
     }
@@ -357,8 +387,7 @@ export function resolveActiveSection(
   return best?.section ?? null;
 }
 
-/** True si la ruta de un item está activa para el pathname dado. */
+/** True si la ruta de un item está activa para el pathname dado (token-aware). */
 export function isRouteActive(pathname: string, route: string): boolean {
-  const p = stripLocale(pathname);
-  return p === route || p.startsWith(`${route}/`);
+  return pathMatchesRoute(stripLocale(pathname), route);
 }

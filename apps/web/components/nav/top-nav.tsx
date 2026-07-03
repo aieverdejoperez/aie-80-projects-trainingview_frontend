@@ -1,8 +1,16 @@
 'use client';
 
 import { Icon } from '@/components/ui/icon';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { UserProfile } from '@/features/account/api/contracts';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
+import {
+  SEASON_SLUG_TOKEN,
+  buildSeasonSlug,
+  extractSeasonSubpath,
+  usePlanningCreatorStore,
+  withSeasonSlug,
+} from '@/features/planning/seasons';
 import { usePlanningListQuery } from '@/features/planning/seasons/api/queries';
 import { Link } from '@/lib/i18n/link';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
@@ -15,6 +23,7 @@ import {
   resolveActiveSection,
   topNavForRole,
 } from '@/lib/nav/top-nav-config';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { BrandLockup } from '@/shared/ui';
 import { usePathname, useRouter } from 'next/navigation';
@@ -51,6 +60,20 @@ export function TopNav({
   const role: NavRole = storedRole ?? navRoleFromUserRole(authUser?.role);
   const sections = topNavForRole(role);
   const active = resolveActiveSection(pathname, sections);
+
+  // Slug de la TEMPORADA activa para las rutas template de la sección Temporada
+  // (/season/[seasonSlug]/…). Gate `mounted`: en SSR el store tiene un id seed
+  // aleatorio (≠ del persistido en el cliente) — hasta montar se renderiza la
+  // variante legacy sin slug (URL puente válida) para no romper la hidratación.
+  const seasonActiveId = usePlanningCreatorStore((s) => s.active.id);
+  const seasonActiveName = usePlanningCreatorStore((s) => s.active.name);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const seasonSlug = buildSeasonSlug({ id: seasonActiveId, name: seasonActiveName });
+  const resolveNavRoute = (route: string): string => {
+    if (!route.includes(SEASON_SLUG_TOKEN)) return route;
+    return mounted ? withSeasonSlug(route, seasonSlug) : route.replace(`/${SEASON_SLUG_TOKEN}`, '');
+  };
 
   // Estado vacío de la sección "Temporada" (id 'calendario'): el Figma del vacío NO
   // lleva submenú. Cuando NO hay temporadas (lista = 0) se oculta el sub-nav de ESA
@@ -107,7 +130,7 @@ export function TopNav({
                 <PrimaryItem
                   section={section}
                   active={active?.id === section.id}
-                  onClick={() => router.push(section.route)}
+                  onClick={() => router.push(resolveNavRoute(section.route))}
                 />
               </li>
             ))}
@@ -148,9 +171,12 @@ export function TopNav({
           etiqueta por item, divisores entre grupos, activo = pill lima-soft + borde lima. */}
       {showSubNav && active?.sub && (
         <div
-          className="flex h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
+          className="relative flex h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
           data-component-id="CMP-R007-NAV-SubNav"
         >
+          {/* Selector de temporada (Figma 17213:17199) — solo en la sección
+              Temporada, alineado al margen izquierdo; la sub-nav sigue centrada. */}
+          {isSeasonSection && <SeasonSelector />}
           <ul className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {active.sub.map((item) => {
               const isActive = isRouteActive(pathname, item.route);
@@ -163,7 +189,7 @@ export function TopNav({
                     />
                   )}
                   <Link
-                    href={item.route}
+                    href={resolveNavRoute(item.route)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
                       'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-3.5 text-sm transition',
@@ -257,6 +283,80 @@ function ActionButton({
         />
       )}
     </button>
+  );
+}
+
+// Selector de temporada de la sub-nav (Figma 17213:17199): pill con icono de
+// personitas + nombre de la temporada activa + chevron. Lista las temporadas del
+// store del creator; al elegir una la ACTIVA (setActivePlanning preserva el
+// árbol de la anterior) y navega al MISMO subpath actual bajo el slug de la
+// nueva (/season/<slug>/<subpath>); fuera de la sección → …/seasons.
+function SeasonSelector() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const activeId = usePlanningCreatorStore((s) => s.active.id);
+  const activeName = usePlanningCreatorStore((s) => s.active.name);
+  const plannings = usePlanningCreatorStore((s) => s.availablePlannings);
+  const setActivePlanning = usePlanningCreatorStore((s) => s.setActivePlanning);
+
+  return (
+    <div className="absolute left-4 hidden md:block lg:left-6">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label="Seleccionar temporada"
+            className="group/season flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2 transition hover:border-[color:var(--color-text-faint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+          >
+            <Icon name="users" size={15} className="text-[color:var(--color-text-muted)]" />
+            <span className="max-w-[220px] truncate text-base font-semibold text-[color:var(--color-text-strong)]">
+              {activeName}
+            </span>
+            <Icon
+              name="chevron"
+              size={13}
+              className={cn(
+                'rotate-90 text-[color:var(--color-text-muted)] transition-transform',
+                open && '-rotate-90',
+              )}
+            />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" sideOffset={6} className="w-64 p-1.5">
+          <ul role="listbox" aria-label="Temporadas disponibles" className="flex flex-col gap-0.5">
+            {plannings.map((p) => {
+              const isActive = p.id === activeId;
+              return (
+                <li key={p.id} role="option" aria-selected={isActive}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      setActivePlanning(p.id);
+                      const subpath = extractSeasonSubpath(pathname ?? '') ?? 'seasons';
+                      const base = withSeasonSlug(ROUTES.app.season.bySeason(), buildSeasonSlug(p));
+                      router.push(`${base}/${subpath}`);
+                    }}
+                    className={cn(
+                      'flex w-full items-center gap-2 rounded-[var(--radius-md)] px-2.5 py-2 text-left text-sm font-medium transition',
+                      isActive
+                        ? 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
+                        : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                    {isActive && (
+                      <Icon name="check" size={14} className="text-[color:var(--color-primary)]" />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }
 

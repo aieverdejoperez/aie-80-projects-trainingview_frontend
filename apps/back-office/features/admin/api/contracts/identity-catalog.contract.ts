@@ -1,15 +1,10 @@
-// BE-REAL: GET /api/v1/backoffice/roles  → RoleCatalogRecord[]
-//          GET /api/v1/backoffice/permissions → PermissionDefinition[]
-// Fuente: BackofficeApi/Endpoints/IdentityAccess/IdentityAccessCatalogEndpoints.cs
-// Módulo: añadir "roles" y "permissions" a NEXT_PUBLIC_REAL_BACKOFFICE_MODULES para activar.
-// Útil para: UI de asignación de roles en administradores, filtros de usuario, panel de permisos.
-
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
-// ── Roles ────────────────────────────────────────────────────────────────────
-// Espejo de IdentityAccess/Domain/IdentityAccessContracts.cs → RoleCatalogRecord.
+const LEGACY_GROUP = 'backoffice';
+const CATALOG_GROUP = 'backoffice/catalog';
 
+// Legacy surface kept for compatibility.
 export const RoleCatalogRecordSchema = z
   .object({
     id: z.number().int(),
@@ -23,13 +18,9 @@ export const RoleCatalogRecordSchema = z
 export type RoleCatalogRecord = z.infer<typeof RoleCatalogRecordSchema>;
 
 export async function fetchRoles(): Promise<RoleCatalogRecord[]> {
-  const response = await apiClient.get('backoffice/roles', { throwHttpErrors: false }).json();
+  const response = await apiClient.get(`${LEGACY_GROUP}/roles`, { throwHttpErrors: false }).json();
   return z.array(RoleCatalogRecordSchema).parse(response);
 }
-
-// ── Permissions ──────────────────────────────────────────────────────────────
-// Espejo de SharedKernel/Authorization/PermissionDefinition.cs.
-// Surface: 1 = Application, 2 = Backoffice.
 
 export const PermissionSurfaceSchema = z.union([z.literal(1), z.literal(2)]);
 export type PermissionSurface = z.infer<typeof PermissionSurfaceSchema>;
@@ -45,6 +36,187 @@ export const PermissionDefinitionSchema = z
 export type PermissionDefinition = z.infer<typeof PermissionDefinitionSchema>;
 
 export async function fetchPermissions(): Promise<PermissionDefinition[]> {
-  const response = await apiClient.get('backoffice/permissions', { throwHttpErrors: false }).json();
+  const response = await apiClient
+    .get(`${LEGACY_GROUP}/permissions`, { throwHttpErrors: false })
+    .json();
   return z.array(PermissionDefinitionSchema).parse(response);
+}
+
+// New catalog surface.
+export const RoleCatalogTranslationSchema = z
+  .object({
+    locale: z.string().min(1),
+    displayName: z.string().min(1),
+    updatedAt: z.string().min(1),
+  })
+  .strict();
+export type RoleCatalogTranslation = z.infer<typeof RoleCatalogTranslationSchema>;
+
+export const RoleCatalogTextRecordSchema = z
+  .object({
+    id: z.number().int(),
+    code: z.string().min(1),
+    displayName: z.string().min(1),
+    isEntityScoped: z.boolean(),
+    requiresVerification: z.boolean(),
+    isDefault: z.boolean(),
+    translations: z.array(RoleCatalogTranslationSchema),
+  })
+  .strict();
+export type RoleCatalogTextRecord = z.infer<typeof RoleCatalogTextRecordSchema>;
+
+export const PermissionCatalogTranslationSchema = z
+  .object({
+    locale: z.string().min(1),
+    description: z.string().min(1),
+    updatedAt: z.string().min(1),
+  })
+  .strict();
+export type PermissionCatalogTranslation = z.infer<typeof PermissionCatalogTranslationSchema>;
+
+export const PermissionCatalogTextRecordSchema = z
+  .object({
+    id: z.number().int(),
+    code: z.string().min(1),
+    module: z.string().min(1),
+    description: z.string().min(1),
+    translations: z.array(PermissionCatalogTranslationSchema),
+  })
+  .strict();
+export type PermissionCatalogTextRecord = z.infer<typeof PermissionCatalogTextRecordSchema>;
+
+export const BackofficeCatalogSyncStatusSchema = z
+  .object({
+    hasDrift: z.boolean(),
+    missingRoleCodes: z.array(z.string()),
+    missingPermissionCodes: z.array(z.string()),
+    driftedRoleCodes: z.array(z.string()),
+    driftedPermissionCodes: z.array(z.string()),
+    extraRoleCodes: z.array(z.string()),
+    extraPermissionCodes: z.array(z.string()),
+  })
+  .strict();
+export type BackofficeCatalogSyncStatus = z.infer<typeof BackofficeCatalogSyncStatusSchema>;
+
+export const BackofficeCatalogSyncResultSchema = z
+  .object({
+    syncedAtUtc: z.string().min(1),
+    upsertedRoleCount: z.number().int(),
+    upsertedPermissionCount: z.number().int(),
+    before: BackofficeCatalogSyncStatusSchema,
+    after: BackofficeCatalogSyncStatusSchema,
+  })
+  .strict();
+export type BackofficeCatalogSyncResult = z.infer<typeof BackofficeCatalogSyncResultSchema>;
+
+export const UpdateRoleDescriptionRequestSchema = z
+  .object({
+    displayName: z.string().trim().min(1, 'El nombre visible es obligatorio'),
+  })
+  .strict();
+export type UpdateRoleDescriptionRequest = z.infer<typeof UpdateRoleDescriptionRequestSchema>;
+
+export const UpsertRoleTranslationRequestSchema = z
+  .object({
+    displayName: z.string().trim().min(1, 'El nombre visible es obligatorio'),
+  })
+  .strict();
+export type UpsertRoleTranslationRequest = z.infer<typeof UpsertRoleTranslationRequestSchema>;
+
+export const UpdatePermissionDescriptionRequestSchema = z
+  .object({
+    description: z.string().trim().min(1, 'La descripción es obligatoria'),
+  })
+  .strict();
+export type UpdatePermissionDescriptionRequest = z.infer<
+  typeof UpdatePermissionDescriptionRequestSchema
+>;
+
+export const UpsertPermissionTranslationRequestSchema = z
+  .object({
+    description: z.string().trim().min(1, 'La descripción es obligatoria'),
+  })
+  .strict();
+export type UpsertPermissionTranslationRequest = z.infer<
+  typeof UpsertPermissionTranslationRequestSchema
+>;
+
+export async function fetchRoleCatalog(): Promise<RoleCatalogTextRecord[]> {
+  const response = await apiClient.get(`${CATALOG_GROUP}/roles`, { throwHttpErrors: false }).json();
+  return z.array(RoleCatalogTextRecordSchema).parse(response);
+}
+
+export async function fetchPermissionCatalog(): Promise<PermissionCatalogTextRecord[]> {
+  const response = await apiClient
+    .get(`${CATALOG_GROUP}/permissions`, { throwHttpErrors: false })
+    .json();
+  return z.array(PermissionCatalogTextRecordSchema).parse(response);
+}
+
+export async function updateRoleDescription(
+  id: number,
+  input: UpdateRoleDescriptionRequest,
+): Promise<RoleCatalogTextRecord> {
+  const body = UpdateRoleDescriptionRequestSchema.parse(input);
+  const response = await apiClient
+    .put(`${CATALOG_GROUP}/roles/${id}/description`, {
+      json: body,
+      throwHttpErrors: false,
+    })
+    .json();
+  return RoleCatalogTextRecordSchema.parse(response);
+}
+
+export async function upsertRoleTranslation(
+  id: number,
+  locale: string,
+  input: UpsertRoleTranslationRequest,
+): Promise<RoleCatalogTranslation> {
+  const body = UpsertRoleTranslationRequestSchema.parse(input);
+  const response = await apiClient
+    .post(`${CATALOG_GROUP}/roles/${id}/translations/${locale}`, {
+      json: body,
+      throwHttpErrors: false,
+    })
+    .json();
+  return RoleCatalogTranslationSchema.parse(response);
+}
+
+export async function updatePermissionDescription(
+  id: number,
+  input: UpdatePermissionDescriptionRequest,
+): Promise<PermissionCatalogTextRecord> {
+  const body = UpdatePermissionDescriptionRequestSchema.parse(input);
+  const response = await apiClient
+    .put(`${CATALOG_GROUP}/permissions/${id}/description`, {
+      json: body,
+      throwHttpErrors: false,
+    })
+    .json();
+  return PermissionCatalogTextRecordSchema.parse(response);
+}
+
+export async function upsertPermissionTranslation(
+  id: number,
+  locale: string,
+  input: UpsertPermissionTranslationRequest,
+): Promise<PermissionCatalogTranslation> {
+  const body = UpsertPermissionTranslationRequestSchema.parse(input);
+  const response = await apiClient
+    .post(`${CATALOG_GROUP}/permissions/${id}/translations/${locale}`, {
+      json: body,
+      throwHttpErrors: false,
+    })
+    .json();
+  return PermissionCatalogTranslationSchema.parse(response);
+}
+
+export async function fetchCatalogSyncStatus(): Promise<BackofficeCatalogSyncStatus> {
+  const response = await apiClient.get(`${CATALOG_GROUP}-sync`, { throwHttpErrors: false }).json();
+  return BackofficeCatalogSyncStatusSchema.parse(response);
+}
+
+export async function syncCatalog(): Promise<BackofficeCatalogSyncResult> {
+  const response = await apiClient.post(`${CATALOG_GROUP}-sync`, { throwHttpErrors: false }).json();
+  return BackofficeCatalogSyncResultSchema.parse(response);
 }

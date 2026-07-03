@@ -5,11 +5,12 @@
 // estos mocks SON la spec ejecutable. Fixtures construidos para parsear contra los
 // response schemas strict de devices.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import deviceConnectionFx from './fixtures/device-connection.json';
 import devicesFx from './fixtures/devices.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const devicesHandlers = [
   // GET monitoring/devices → { devices: MonitoringDevice[] }

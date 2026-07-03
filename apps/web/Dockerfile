@@ -5,6 +5,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS deps
 COPY package.json ./
 COPY apps/web/package.json apps/web/package.json
+# @tv/siku es dependencia workspace de apps/web (SIKU_SPEC.md §2.4/§2.1). Sin copiar su
+# package.json aquí, `npm install` no lo reconoce como miembro del workspace y trata de
+# resolverlo contra el registro npm público (donde no existe) → build roto. Añadir aquí
+# cualquier otro packages/* nuevo del que apps/web pase a depender.
+COPY packages/siku/package.json packages/siku/package.json
 RUN npm install --ignore-scripts
 
 FROM base AS builder
@@ -63,7 +68,7 @@ ENV NEXT_PUBLIC_BACKOFFICE_API_BASE_URL=${NEXT_PUBLIC_BACKOFFICE_API_BASE_URL}
 ENV NEXT_PUBLIC_DEFAULT_LOCALE=${NEXT_PUBLIC_DEFAULT_LOCALE}
 ENV NEXT_PUBLIC_API_TRANSPORT=${NEXT_PUBLIC_API_TRANSPORT}
 ENV API_INTERNAL_ORIGIN=${API_INTERNAL_ORIGIN}
-ENV PORT=3100
+ENV PORT=8080
 ENV HOSTNAME=0.0.0.0
 
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
@@ -73,6 +78,6 @@ COPY --from=builder /app/apps/web/.next/standalone/node_modules ./node_modules
 COPY --from=builder /app/apps/web/.next/static ./.next/static
 COPY --from=builder /app/apps/web/public ./public
 
-EXPOSE 3100
+EXPOSE 8080
 USER nextjs
 CMD ["node", "server.js"]

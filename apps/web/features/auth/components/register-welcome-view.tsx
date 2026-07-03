@@ -37,6 +37,7 @@ const CARDS: ReadonlyArray<{
   titleKey: 'card_athlete_title' | 'card_pro_title' | 'card_business_title';
   bodyKey: 'card_athlete_body' | 'card_pro_body' | 'card_business_body';
   tagKey: 'card_athlete_tag' | 'card_pro_tag' | 'card_business_tag';
+  disabled?: boolean;
 }> = [
   {
     intent: 'athlete',
@@ -51,6 +52,7 @@ const CARDS: ReadonlyArray<{
     titleKey: 'card_pro_title',
     bodyKey: 'card_pro_body',
     tagKey: 'card_pro_tag',
+    disabled: true,
   },
   {
     intent: 'business',
@@ -58,6 +60,7 @@ const CARDS: ReadonlyArray<{
     titleKey: 'card_business_title',
     bodyKey: 'card_business_body',
     tagKey: 'card_business_tag',
+    disabled: true,
   },
 ];
 
@@ -113,7 +116,7 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
           <Text as="span" className={eyebrowClassName}>
             {t.eyebrow}
           </Text>
-          <h1 className="font-[family-name:var(--font-display)] text-[2.5rem] font-[number:var(--text-display-hero-weight)] leading-[1.05] tracking-[-0.02em] text-[var(--color-text-strong)] sm:text-[3rem] lg:text-[4rem]">
+          <h1 className="font-[family-name:var(--font-display)] text-[2.5rem] font-[number:var(--text-display-hero-weight)] leading-none tracking-tight text-[var(--color-text-strong)] sm:text-[3rem] lg:text-[4rem]">
             {t.title}
           </h1>
           <p className="max-w-[576px] font-[family-name:var(--font-body)] text-[length:var(--text-body-size)] leading-[var(--text-body-line-height)] text-[var(--color-text-muted)]">
@@ -127,22 +130,33 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
         >
           {CARDS.map((card) => {
             const Icon = card.icon;
-            const active = selected === card.intent;
+            const active = selected === card.intent && !card.disabled;
             return (
               <button
                 key={card.intent}
                 type="button"
-                onClick={() => onSelect(card.intent)}
+                onClick={() => !card.disabled && onSelect(card.intent)}
                 aria-pressed={active}
+                disabled={card.disabled}
                 className={cn(
                   'group relative flex flex-1 flex-col items-center rounded-[2rem] p-10 text-center transition lg:max-w-[352px]',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]',
-                  active
-                    ? 'border-2 border-[var(--color-primary)] bg-[var(--color-primary-soft)] shadow-[var(--shadow-md)]'
-                    : 'border-2 border-transparent bg-[var(--color-surface)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)]',
+                  card.disabled
+                    ? 'cursor-not-allowed border-2 border-transparent bg-[var(--color-surface)] opacity-50 shadow-[var(--shadow-sm)]'
+                    : active
+                      ? 'border-2 border-[var(--color-primary)] bg-[var(--color-primary-soft)] shadow-[var(--shadow-md)]'
+                      : 'border-2 border-transparent bg-[var(--color-surface)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)]',
                 )}
                 data-component-id={`CMP-R002.C008-AUTH-PathCard-${card.intent}`}
               >
+                {card.disabled && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-[22px] top-[22px] rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)] px-2.5 py-0.5 font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]"
+                  >
+                    {t.card_coming_soon}
+                  </span>
+                )}
                 {active && (
                   <span
                     aria-hidden="true"
