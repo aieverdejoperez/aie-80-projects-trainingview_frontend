@@ -166,6 +166,7 @@ export type RegisterDict = {
     card_business_title: string;
     card_business_body: string;
     card_business_tag: string;
+    card_coming_soon: string; // badge "Próximamente" en cards deshabilitadas
     selected_aria: string; // aria para badge check (decorativo)
     back: string; // "Atrás"
     autosave: string; // "Guardado automático · Cifrado"
@@ -347,6 +348,7 @@ const es: RegisterDict = {
     card_business_body:
       'Soluciones integrales para equipos. Dashboard de gestión grupal y análisis de salud organizacional.',
     card_business_tag: 'Club · Gimnasio · Federación',
+    card_coming_soon: 'Próximamente',
     selected_aria: 'Seleccionado',
     back: 'Atrás',
     autosave: 'Guardado automático · Cifrado',
@@ -524,6 +526,7 @@ const en: RegisterDict = {
     card_business_body:
       'End-to-end solutions for teams. Group management dashboard and organisational health analysis.',
     card_business_tag: 'Club · Gym · Federation',
+    card_coming_soon: 'Coming soon',
     selected_aria: 'Selected',
     back: 'Back',
     autosave: 'Auto-saved · Encrypted',
@@ -703,6 +706,7 @@ const ca: RegisterDict = {
     card_business_body:
       'Solucions integrals per a equips. Tauler de gestió grupal i anàlisi de salut organitzativa.',
     card_business_tag: 'Club · Gimnàs · Federació',
+    card_coming_soon: 'Pròximament',
     selected_aria: 'Seleccionat',
     back: 'Enrere',
     autosave: 'Desat automàtic · Xifrat',
@@ -882,6 +886,7 @@ const fr: RegisterDict = {
     card_business_body:
       'Des solutions complètes pour les équipes. Tableau de bord de gestion collective et analyse de la santé organisationnelle.',
     card_business_tag: 'Club · Salle · Fédération',
+    card_coming_soon: 'Bientôt disponible',
     selected_aria: 'Sélectionné',
     back: 'Retour',
     autosave: 'Enregistrement automatique · Chiffré',
@@ -1062,6 +1067,7 @@ const de: RegisterDict = {
     card_business_body:
       'Ganzheitliche Lösungen für Teams. Dashboard für Gruppenmanagement und Analyse der Organisationsgesundheit.',
     card_business_tag: 'Verein · Studio · Verband',
+    card_coming_soon: 'Demnächst',
     selected_aria: 'Ausgewählt',
     back: 'Zurück',
     autosave: 'Automatisch gespeichert · Verschlüsselt',
@@ -1241,6 +1247,7 @@ const it: RegisterDict = {
     card_business_body:
       'Soluzioni integrali per i team. Dashboard di gestione di gruppo e analisi della salute organizzativa.',
     card_business_tag: 'Club · Palestra · Federazione',
+    card_coming_soon: 'Prossimamente',
     selected_aria: 'Selezionato',
     back: 'Indietro',
     autosave: 'Salvataggio automatico · Crittografato',
@@ -1418,6 +1425,7 @@ const pt: RegisterDict = {
     card_business_body:
       'Soluções integrais para equipas. Painel de gestão de grupo e análise de saúde organizacional.',
     card_business_tag: 'Clube · Ginásio · Federação',
+    card_coming_soon: 'Em breve',
     selected_aria: 'Selecionado',
     back: 'Voltar',
     autosave: 'Guardado automaticamente · Encriptado',

@@ -40,6 +40,15 @@ const NOTIFICATION_PAGE_CONFIGS = {
     labelFallback: 'Password recovery',
     placeholderExample: '{{temporaryPassword}}',
   },
+  magicLink: {
+    notificationType: 'magicLink',
+    slug: 'magic-link',
+    title: 'Plantilla de acceso por magic link',
+    summary:
+      'Gestiona el contenido del correo de acceso sin contraseña que reciben los usuarios para entrar en la app.',
+    labelFallback: 'Magic link',
+    placeholderExample: '{{magicLinkUrl}}',
+  },
 } as const;
 
 const SUBJECT_MAX_LENGTH = 200;

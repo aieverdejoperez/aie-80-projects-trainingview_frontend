@@ -111,8 +111,8 @@ const ADMIN_ACTORS: Record<string, { name: string; email: string }> = {
     email: 'platform.admin@trainingview.test',
   },
   '00000001-0000-4000-8000-000000000003': {
-    name: 'compliance',
-    email: 'compliance@trainingview.test',
+    name: 'compliance_officer',
+    email: 'compliance.officer@trainingview.test',
   },
   '00000001-0000-4000-8000-000000000004': {
     name: 'pedro.admin',
@@ -450,7 +450,7 @@ export const MOCK_SECURITY_EVENTS: SecurityEvent[] = [
     category: 'pii_access',
     severity: 'INFO',
     description: 'Bulk export RGPD ejecutado · 47 usuarios',
-    actorEmail: 'compliance@trainingview.test',
+    actorEmail: 'compliance.officer@trainingview.test',
     ipAddress: '192.168.1.4',
   },
   {

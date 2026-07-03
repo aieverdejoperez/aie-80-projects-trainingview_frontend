@@ -1,0 +1,33 @@
+// Zod schemas de los INPUTS de los server tools de S1 (session.generate / session.refine /
+// session.validate). Los JSON Schema de tools/registry.ts solo GUÍAN la forma del output
+// del modelo; la validación estricta real ocurre server-side con estos schemas antes de
+// ejecutar cada handler (ver runServerTool en streaming/agentic-loop.ts). Deben reflejar
+// 1:1 los tipos de input declarados en tools/session.ts.
+
+import { z } from 'zod';
+import { SessionBlockSchema } from './session.schema';
+import { SportSlugSchema } from './siku-context.schema';
+
+export const PoolLengthSchema = z.union([z.literal(25), z.literal(50), z.literal(100)]);
+
+export const SessionGenerateInputSchema = z.object({
+  blocks: z.array(SessionBlockSchema),
+  sport: SportSlugSchema,
+  pool_length_m: PoolLengthSchema.optional(),
+});
+export type SessionGenerateInputParsed = z.infer<typeof SessionGenerateInputSchema>;
+
+export const SessionRefineInputSchema = z.object({
+  previous_blocks: z.array(SessionBlockSchema),
+  blocks: z.array(SessionBlockSchema),
+  sport: SportSlugSchema,
+  pool_length_m: PoolLengthSchema.optional(),
+});
+export type SessionRefineInputParsed = z.infer<typeof SessionRefineInputSchema>;
+
+export const SessionValidateInputSchema = z.object({
+  blocks: z.array(SessionBlockSchema),
+  sport: SportSlugSchema,
+  pool_length_m: PoolLengthSchema.optional(),
+});
+export type SessionValidateInputParsed = z.infer<typeof SessionValidateInputSchema>;

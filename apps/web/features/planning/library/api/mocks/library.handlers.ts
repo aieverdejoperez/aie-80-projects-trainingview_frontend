@@ -3,10 +3,11 @@
 // Cubre el endpoint de features/planning/library/api/contracts/library.contract.ts:
 //   GET planning/library?q=&kind=   (FRONTEND-FIRST: no existe en backend)
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import libraryFx from './fixtures/library.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const libraryHandlers = [
   // GET planning/library → { items: LibraryItem[] } (FRONTEND-FIRST, fixture).

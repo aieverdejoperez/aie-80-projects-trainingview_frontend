@@ -62,6 +62,41 @@ function getJwtExpiresAt(token: string): string | null {
   return expiresAt.toISOString();
 }
 
+function getJwtClaim(token: string, claimNames: readonly string[]): string | null {
+  const payload = decodeJwtPayload(token);
+  if (!payload) return null;
+
+  for (const claimName of claimNames) {
+    const value = payload[claimName];
+    if (typeof value === 'string' && value.trim().length > 0) {
+      return value;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Same informational-only caveat as `decodeJwtPayload`: NOT signature-verified.
+ * Used to populate `SikuContext.userId` client-side (apps/siku-service re-derives it
+ * from the same token and rejects a mismatch — see
+ * apps/siku-service/app/api/siku/_lib/auth.ts).
+ */
+export function getAccessTokenUserId(token: string): string | null {
+  return getJwtClaim(token, [
+    'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier',
+  ]);
+}
+
+export function getAccessTokenEmail(token: string): string | null {
+  return getJwtClaim(token, [
+    'email',
+    'mail',
+    'preferred_username',
+    'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress',
+  ]);
+}
+
 export function setSessionFlag(value: boolean): void {
   if (typeof document === 'undefined') return;
   document.cookie = `${AUTH_COOKIE}=${String(value)}; path=/; SameSite=Lax; max-age=${60 * 60 * 24 * 30}`;

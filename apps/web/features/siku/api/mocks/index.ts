@@ -1,3 +1,6 @@
 // Barrel — handlers MSW del feature siku.
 
-export { sikuHandlers } from './siku.handlers';
+import { sikuFeedbackHandlers } from './feedback.handlers';
+import { sikuStreamHandlers } from './stream.handlers';
+
+export const sikuHandlers = [...sikuStreamHandlers, ...sikuFeedbackHandlers];

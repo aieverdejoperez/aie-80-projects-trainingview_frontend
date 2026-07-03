@@ -5,10 +5,11 @@
 // desarrollar el marketplace de coaching sin backend.
 // Contrato: features/train-link/network/api/contracts/network.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import networkFx from './fixtures/network.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const networkHandlers = [
   // GET train-link/network → { coaches[] }

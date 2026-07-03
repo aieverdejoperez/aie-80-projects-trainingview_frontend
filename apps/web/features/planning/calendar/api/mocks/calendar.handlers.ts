@@ -10,6 +10,7 @@
 // selector de calendario de la UI devuelva datos distintos por calendarId. El calendario
 // por defecto usa los fixtures sueltos (calendar-view.json / calendar-summary.json).
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import { listSeasons } from '../../../seasons/api/mocks/_seasons-store';
 import calendarDayByDateFx from './fixtures/calendar-day-by-date.json';
@@ -20,7 +21,7 @@ import calendarViewByIdFx from './fixtures/calendar-view-by-id.json';
 import calendarViewFx from './fixtures/calendar-view.json';
 import calendarsFx from './fixtures/calendars.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 const DEFAULT_CALENDAR_ID = 'c0000000-0000-4000-8000-000000000001';
 const viewById = calendarViewByIdFx as Record<string, unknown[]>;

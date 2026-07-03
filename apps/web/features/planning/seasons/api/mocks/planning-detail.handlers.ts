@@ -8,19 +8,23 @@
 // REAL (Pedro): exponer en backend como /season/* (no /planning); transport-mock
 // de referencia TV-712 a actualizar.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
-import { findSeason } from './_seasons-store';
+import { getDetail } from './_seasons-store';
 import planningDetailFx from './fixtures/planning-detail.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const planningDetailHandlers = [
-  // GET season/:id → Planning completo (temporada + macros + mesos + micros + días + sesiones)
-  // Si la temporada se creó en esta sesión (store stateful), se devuelve tal cual;
-  // si no (p.ej. demo por URL directa), se cae al fixture inyectando el id solicitado.
+  // GET season/:id → Planning completo (temporada + macros + mesos + micros + días + sesiones).
+  // El detailStore se pre-seedea con el fixture de "sample-1" y se actualiza en cada CRUD,
+  // por lo que siempre refleja el estado actual (igual que un backend real con BD).
+  // Para ids no conocidos se cae al fixture inyectando el id solicitado.
   http.get(`${API}/season/:id`, ({ params }) => {
-    const created = findSeason(String(params.id));
-    return HttpResponse.json(created ?? { ...planningDetailFx, id: params.id });
+    const id = String(params.id);
+    const detail = getDetail(id);
+    if (detail) return HttpResponse.json(detail);
+    return HttpResponse.json({ ...planningDetailFx, id });
   }),
 
   // PATCH season/:id → guarda el árbol editado y devuelve el planning resultante.

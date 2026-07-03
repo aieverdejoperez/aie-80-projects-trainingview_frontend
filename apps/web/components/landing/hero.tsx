@@ -2,20 +2,9 @@ import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { Icon, type IconName, SectionShell, SportGlyph, type SportGlyphName } from '@/shared/ui';
 
-// CMP-R001.C001-LND-Hero — réplica fiel del Figma Hero (13960:8287).
-// Figma: gap-40 px-48 py-76 · bg blanco (--color-surface) + Hero-BG decorativo (13960:8288):
-//   glow lima top-right (ellipse 620), glow suave bottom-left (520) y grid de puntos bottom-left.
-//   Reconstruido con tokens (radial-gradient sobre --color-primary), anclado a esquinas para
-//   sobrevivir al layout responsive. (La línea-gráfico del Figma se omite a propósito.)
-// Izq (Hero-Copy 13960:8341, gap-26): H1 56px/-1.68px/leading-1.02 en 2 líneas + subhead 18px
-//   + 2 CTAs (Empieza gratis / Ver demo →) + microcopy 13px + social-proof (3 avatares + ★ 4,9)
-//   + "Sincroniza con" + 4 chips integración.
-// Der (Hero-Mock 13960:8369, w-500): WeekCard p-22 r-20 "Esta semana" · pill Semana 32 · strip
-//   LUN-DOM (VIE 16 activo GRIS #f3f3f5 → surface-muted, NO lima — así está en este frame) ·
-//   3 eventos (sport-glyph) + footer SIKU (bot, primary-soft).
+// CMP-R001.C001-LND-Hero — Figma Hero (13960:8287).
+// Actualizado: copy con propuesta de valor más específica, badge beta, proof más técnica.
 
-// "Sincroniza con" — el Figma (13960:8363) usa iconos Lucide outline blancos sobre chip onyx,
-// NO logos de marca: Garmin→Watch, Strava→Activity (pulso), Stripe→CreditCard, Apple Health→Heart.
 const INTEGRATIONS: { label: string; icon: IconName }[] = [
   { label: 'Garmin', icon: 'device' },
   { label: 'Strava', icon: 'monitor' },
@@ -40,9 +29,6 @@ export function Hero() {
   );
 }
 
-// Hero-BG (Figma 13960:8288): decoración reconstruida con tokens y anclada a esquinas para
-// sobrevivir al layout responsive (el Figma es un lienzo fijo de 1280×739). Glows lima +
-// grid de puntos + línea-gráfico; aria-hidden y detrás del contenido (z-0).
 function HeroBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -56,15 +42,26 @@ function HeroBackdrop() {
 function HeroCopy() {
   return (
     <div className="relative z-[1] flex w-full max-w-[644px] flex-col gap-[26px] motion-safe:tv-hero-entrance">
+      {/* Beta badge */}
+      <div className="flex items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-primary-deep)]">
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary-deep)]"
+            aria-hidden="true"
+          />
+          Beta abierta · España
+        </span>
+        <span className="text-xs text-[var(--color-text-faint)]">Acceso gratuito limitado</span>
+      </div>
+
       <h1 className="font-[family-name:var(--font-display)] text-4xl font-extrabold leading-[1.02] tracking-[-0.03em] text-[color:var(--color-text-strong)] sm:text-5xl lg:text-[56px] lg:tracking-[-1.68px]">
-        Entrena con datos.
-        <br />
-        Progresa con intención.
+        El plan que se ajusta
+        <br />a ti. Cada día.
       </h1>
 
       <p className="max-w-[520px] text-lg leading-[1.6] text-[var(--color-text)]">
-        Planificación, análisis, comunidad y marketplace en una sola plataforma — potenciada por
-        SIKU AI. Diseñada para 8 deportes y todos los niveles.
+        SIKU AI analiza tu sueño, tu fatiga y tu historial para reescribir tu plan cada mañana. Sin
+        configurar. Sin adivinar. Solo entrenar.
       </p>
 
       <div className="flex flex-col items-stretch gap-[14px] pt-1.5 sm:flex-row sm:items-start">
@@ -72,7 +69,7 @@ function HeroCopy() {
           href={ROUTES.auth.signUp()}
           className="inline-flex items-center justify-center rounded-full bg-[var(--color-primary)] px-6 py-[15px] text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
-          Empieza gratis
+          Empieza gratis — 14 días Premium
         </Link>
         <Link
           href={`${ROUTES.landing.contact()}?intent=demo`}
@@ -83,7 +80,7 @@ function HeroCopy() {
       </div>
 
       <p className="text-sm text-[var(--color-text-faint)]">
-        Sin tarjeta de crédito · Cancela cuando quieras
+        Sin tarjeta · Cancela cuando quieras · Configuración en 5 minutos
       </p>
 
       <div className="flex flex-wrap items-center gap-[14px] pt-1">
@@ -109,13 +106,13 @@ function HeroCopy() {
             <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">4,9</span>
           </div>
           <span className="text-xs text-[var(--color-text-muted)]">
-            +12.000 atletas ya entrenan con TrainingView
+            +12.000 atletas · 8 deportes · 2,4 M sesiones registradas
           </span>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 pt-2.5">
-        <span className="text-sm text-[var(--color-text-faint)]">Sincroniza con</span>
+        <span className="text-sm text-[var(--color-text-faint)]">Conecta con</span>
         {INTEGRATIONS.map((it) => (
           <span
             key={it.label}
@@ -147,32 +144,10 @@ const WEEK_DAYS = [
   { d: 'DOM', n: '18' },
 ];
 
-// Eventos del WeekCard: el Figma usa CMP-ICON-Sports (pictogramas de disciplina),
-// no iconos genéricos. Natación→swimming, Fuerza→strength, Tirada larga→running.
-const EVENTS: {
-  glyph: SportGlyphName;
-  title: string;
-  detail: string;
-  time: string;
-}[] = [
-  {
-    glyph: 'swimming',
-    title: 'Natación',
-    detail: '1.500 m · técnica',
-    time: '07:00',
-  },
-  {
-    glyph: 'strength',
-    title: 'Fuerza',
-    detail: '5 series · 45 min',
-    time: '18:00',
-  },
-  {
-    glyph: 'running',
-    title: 'Tirada larga',
-    detail: '18 km · Z2',
-    time: '09:00',
-  },
+const EVENTS: { glyph: SportGlyphName; title: string; detail: string; time: string }[] = [
+  { glyph: 'swimming', title: 'Natación', detail: '1.500 m · técnica Z2', time: '07:00' },
+  { glyph: 'strength', title: 'Fuerza', detail: '5 series · 45 min', time: '18:00' },
+  { glyph: 'running', title: 'Tirada larga', detail: '18 km · FC 145 ppm', time: '09:00' },
 ];
 
 function HeroMock() {
@@ -185,9 +160,15 @@ function HeroMock() {
         <span className="font-[family-name:var(--font-display)] text-md font-semibold text-[color:var(--color-text-strong)]">
           Esta semana
         </span>
-        <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[var(--color-primary-deep)]">
-          Semana 32
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[var(--color-primary-deep)]">
+            Semana 32
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-muted)] px-2 py-1 text-2xs font-medium text-[var(--color-text-muted)]">
+            <span className="h-1 w-1 rounded-full bg-[var(--color-primary-deep)]" />
+            CTL 82
+          </span>
+        </div>
       </div>
 
       <div className="mt-4 flex gap-1">
@@ -233,13 +214,16 @@ function HeroMock() {
         ))}
       </ul>
 
-      <div className="mt-4 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] px-3 py-2.5">
-        <span className="text-[color:var(--color-text-strong)]">
-          <Icon name="bot" size={16} />
-        </span>
-        <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
-          SIKU AI optimizó tu semana
-        </span>
+      <div className="mt-4 flex items-center justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] px-3 py-2.5">
+        <div className="flex items-center gap-2">
+          <span className="text-[color:var(--color-text-strong)]">
+            <Icon name="bot" size={16} />
+          </span>
+          <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
+            SIKU ajustó tu martes — dormiste poco
+          </span>
+        </div>
+        <span className="text-2xs font-medium text-[var(--color-primary-deep)]">hace 3 min</span>
       </div>
     </div>
   );

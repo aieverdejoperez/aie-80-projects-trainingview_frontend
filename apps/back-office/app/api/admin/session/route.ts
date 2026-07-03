@@ -39,7 +39,7 @@ function apiOrigin(): string {
 const LoginBodySchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
-  remember_device: z.boolean().optional(),
+  remember: z.boolean().optional(),
 });
 
 export async function POST(request: NextRequest) {

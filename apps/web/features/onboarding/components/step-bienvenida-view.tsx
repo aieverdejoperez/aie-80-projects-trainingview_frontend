@@ -55,12 +55,12 @@ export function StepBienvenidaView(props: StepBienvenidaViewProps) {
       >
         {/* Título + acento + subtítulo (centrados, como las cabeceras del wizard). */}
         <div className="flex flex-col items-center gap-4">
-          <h1 className="font-[family-name:var(--font-display)] text-[2rem] font-[number:var(--text-display-hero-weight)] leading-[1.14] text-[color:var(--color-text-strong)] lg:text-[2.5rem]">
+          <h1 className="font-[family-name:var(--font-display)] text-[2rem] font-[number:var(--text-display-hero-weight)] leading-tight text-[color:var(--color-text-strong)] lg:text-[2.5rem]">
             {t.greeting_line_a} {greeting ?? t.greeting_fallback}
             <span className="text-[color:var(--color-primary)]">.</span>
           </h1>
           <AccentLine orientation="horizontal" size="md" />
-          <p className="max-w-[480px] font-[family-name:var(--font-body)] text-[15.5px] leading-[1.5] text-[color:var(--color-text-muted)]">
+          <p className="max-w-[480px] font-[family-name:var(--font-body)] text-md leading-normal text-[color:var(--color-text-muted)]">
             {t.panel_subtitle}
           </p>
         </div>
@@ -84,10 +84,10 @@ export function StepBienvenidaView(props: StepBienvenidaViewProps) {
                 {`0${i + 1}`}
               </span>
               <span className="flex flex-1 flex-col gap-px">
-                <span className="font-[family-name:var(--font-body)] text-[15px] font-semibold text-[color:var(--color-text-strong)]">
+                <span className="font-[family-name:var(--font-body)] text-md font-semibold text-[color:var(--color-text-strong)]">
                   {step.title}
                 </span>
-                <span className="font-[family-name:var(--font-body)] text-[12.5px] text-[color:var(--color-text-muted)]">
+                <span className="font-[family-name:var(--font-body)] text-xs text-[color:var(--color-text-muted)]">
                   {step.hint}
                 </span>
               </span>

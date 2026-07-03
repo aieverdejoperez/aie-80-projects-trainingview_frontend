@@ -19,9 +19,10 @@
 
 import { http, HttpResponse } from 'msw';
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import planningDetailFx from './fixtures/planning-detail.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 // Id determinista del planning duplicado (sin Math.random: el mock es reproducible).
 const DUPLICATED_ID = 'planning_duplicated_mock';

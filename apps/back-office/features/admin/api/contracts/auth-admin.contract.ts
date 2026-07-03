@@ -24,9 +24,10 @@
 //   FE-FIRST: este contrato modela el flujo 2FA del DISEÑO (R025.C001-003) contra el
 //     mock MSW (challenge + TOTP + recovery codes). Strict-match al mock. La
 //     señalización 2FA real es un acuerdo FE↔BE pendiente (igual que TV-705 en app).
-//   CASING: campos snake_case (requires_2fa, email_canonical, remember_device,
-//     retry_after_seconds, remaining_codes) son transport estable consumido por
-//     app/admin/login/* + components/admin/admin-login-form.tsx. Se mantienen.
+//   CASING: el contrato real usa camelCase en request (`remember`) y el contrato
+//     mock del diseño mantiene snake_case donde ya está canonizado por el flujo 2FA
+//     pendiente (`requires_2fa`, `email_canonical`, `retry_after_seconds`,
+//     `remaining_codes`).
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
@@ -66,7 +67,7 @@ export const AdminLoginRequestSchema = z
   .object({
     email: z.string().email().max(254),
     password: z.string().min(1).max(128),
-    remember_device: z.boolean().default(false),
+    remember: z.boolean().default(false),
   })
   .strict();
 export type AdminLoginRequest = z.infer<typeof AdminLoginRequestSchema>;

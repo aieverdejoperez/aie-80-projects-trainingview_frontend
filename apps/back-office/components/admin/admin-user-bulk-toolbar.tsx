@@ -3,19 +3,27 @@
 import { Icon } from '@shared/ui';
 
 // CMP-R025.C02-BulkToolbar — sticky bottom toolbar cuando hay rows seleccionadas.
+// Muestra "Suspender" si hay activos seleccionados, "Activar" si hay suspendidos.
+// Ambos si la selección es mixta (TV-763).
 
 interface AdminUserBulkToolbarProps {
   selectedCount: number;
+  selectedActive: number;
+  selectedSuspended: number;
   onClear: () => void;
   onSuspend: () => void;
+  onReactivate: () => void;
   onBroadcast: () => void;
   onExport: () => void;
 }
 
 export function AdminUserBulkToolbar({
   selectedCount,
+  selectedActive,
+  selectedSuspended,
   onClear,
   onSuspend,
+  onReactivate,
   onBroadcast,
   onExport,
 }: AdminUserBulkToolbarProps) {
@@ -32,7 +40,12 @@ export function AdminUserBulkToolbar({
         {selectedCount} {selectedCount === 1 ? 'usuario' : 'usuarios'}
       </span>
       <div className="h-4 w-px bg-[color:var(--color-border)]" aria-hidden="true" />
-      <BulkButton onClick={onSuspend} icon="logout" label="Suspender" tone="warning" />
+      {selectedActive > 0 && (
+        <BulkButton onClick={onSuspend} icon="logout" label="Suspender" tone="warning" />
+      )}
+      {selectedSuspended > 0 && (
+        <BulkButton onClick={onReactivate} icon="check-circle" label="Activar" tone="success" />
+      )}
       <BulkButton onClick={onBroadcast} icon="bell" label="Broadcast in-app" />
       <BulkButton onClick={onExport} icon="download" label="Export segmentado" />
       <div className="h-4 w-px bg-[color:var(--color-border)]" aria-hidden="true" />
@@ -55,11 +68,16 @@ function BulkButton({
   tone = 'default',
 }: {
   onClick: () => void;
-  icon: 'logout' | 'bell' | 'download';
+  icon: 'logout' | 'bell' | 'download' | 'check-circle';
   label: string;
-  tone?: 'default' | 'warning';
+  tone?: 'default' | 'warning' | 'success';
 }) {
-  const color = tone === 'warning' ? 'var(--color-primary)' : 'var(--color-text)';
+  const color =
+    tone === 'warning'
+      ? 'var(--color-primary)'
+      : tone === 'success'
+        ? 'var(--color-accent)'
+        : 'var(--color-text)';
   return (
     <button
       type="button"

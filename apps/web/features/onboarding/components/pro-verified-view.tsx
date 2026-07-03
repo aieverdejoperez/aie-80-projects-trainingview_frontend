@@ -38,7 +38,7 @@ export function ProVerifiedView(props: ProVerifiedViewProps) {
       contentClassName="flex flex-col items-center gap-[18px] max-w-[640px]"
     >
       <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="font-[family-name:var(--font-display)] text-[34px] font-[number:var(--text-display-hero-weight)] leading-[1.12] text-[var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-4xl font-[number:var(--text-display-hero-weight)] leading-none text-[var(--color-text-strong)]">
           {t.title}
         </h1>
         <p className="text-base text-[var(--color-text-muted)]">{t.subtitle}</p>
@@ -52,25 +52,23 @@ export function ProVerifiedView(props: ProVerifiedViewProps) {
         >
           <ShieldCheck size={28} />
         </span>
-        <p className="text-[12px] font-bold uppercase tracking-[0.6px] text-[var(--color-primary)]">
+        <p className="text-xs font-bold uppercase tracking-[0.6px] text-[var(--color-primary)]">
           {t.seal_badge}
         </p>
-        <p className="font-[family-name:var(--font-display)] text-[26px] font-[number:var(--text-display-hero-weight)] text-[var(--color-surface)]">
+        <p className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] text-[var(--color-surface)]">
           {coachName}
         </p>
         <p className="text-sm text-[var(--color-text-faint)]">{coachSubtitle}</p>
         <div className="h-px w-full bg-[var(--color-text-muted)]/35" />
-        <p className="text-[12.5px] text-[var(--color-text-faint)]">{validityLine}</p>
-        <span className="rounded-[var(--radius-sm)] bg-[var(--color-surface)]/10 px-3 py-1.5 text-[12px] font-semibold text-[var(--color-text-faint)]">
+        <p className="text-xs text-[var(--color-text-faint)]">{validityLine}</p>
+        <span className="rounded-[var(--radius-sm)] bg-[var(--color-surface)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--color-text-faint)]">
           {certIdLine}
         </span>
       </div>
 
       {/* Beneficios */}
       <div className="flex w-full flex-col gap-2.5">
-        <p className="text-[13px] font-semibold text-[var(--color-text-strong)]">
-          {t.benefits_title}
-        </p>
+        <p className="text-sm font-semibold text-[var(--color-text-strong)]">{t.benefits_title}</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {t.benefits.map((label, i) => {
             const Icon = BENEFIT_ICONS[i] ?? CreditCard;
@@ -85,7 +83,7 @@ export function ProVerifiedView(props: ProVerifiedViewProps) {
                 >
                   <Icon size={15} />
                 </span>
-                <span className="text-[13px] font-semibold text-[var(--color-text-strong)]">
+                <span className="text-sm font-semibold text-[var(--color-text-strong)]">
                   {label}
                 </span>
               </div>

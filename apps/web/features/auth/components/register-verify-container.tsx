@@ -63,17 +63,14 @@ export function RegisterVerifyContainer() {
     onSuccess: (response) => {
       if (!email) return;
       login(email, response.access_token, response.session_id);
-      // Tras verificar el email → al wizard de onboarding para configurar la
-      // cuenta (no directo al dashboard). Ramifica por el intent elegido en
-      // el paso "bienvenida": pro → R005, business → R006, atleta → R004.
+      // Atleta → dashboard directo. Pro/business → su onboarding (deshabilitados en UI por ahora).
       const dest =
         initial_intent === 'pro'
           ? ROUTES.onboarding.pro()
           : initial_intent === 'business'
             ? ROUTES.onboarding.business()
-            : ROUTES.onboarding.welcome();
+            : ROUTES.app.home();
       router.push(dest);
-      router.refresh();
     },
     onError: async (err) => {
       const apiError = await normalizeApiError(err);

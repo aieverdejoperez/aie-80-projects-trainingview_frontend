@@ -1,0 +1,34 @@
+{
+  "id": "gen-04-umbral-10x100-z4",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "series de umbral: 10x100 en Z4 saliendo cada 1'45''"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions"
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 1
+    },
+    "structural": {
+      "min_blocks": 3,
+      "must_include_kinds": ["warmup", "mainset", "cooldown"],
+      "total_distance_m": {
+        "min": 1600,
+        "max": 2400
+      },
+      "zones_allowed": ["Z1", "Z2", "Z4"]
+    },
+    "must_not": []
+  },
+  "judge_rubric": "Serie principal exacta: 10x100 a Z4 con salida por ciclo cada 1'45'' (c./). El calentamiento debe preparar la intensidad (algo progresivo) y debe cerrar con vuelta a la calma."
+}

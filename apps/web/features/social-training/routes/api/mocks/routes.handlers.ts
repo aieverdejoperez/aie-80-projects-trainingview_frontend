@@ -7,10 +7,11 @@
 //   POST social-training/routes/{id}/save   → { route } (savedByMe=true)
 //   POST social-training/routes/{id}/unsave → { route } (savedByMe=false)
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import routesFx from './fixtures/routes.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 type RouteFixture = (typeof routesFx.routes)[number];
 

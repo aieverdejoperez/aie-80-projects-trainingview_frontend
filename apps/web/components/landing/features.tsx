@@ -518,8 +518,8 @@ const ROWS: {
     row: {
       eyebrow: 'Inteligencia · SIKU AI',
       iconName: 'bot',
-      title: 'Un copiloto que entrena contigo',
-      body: 'SIKU lee tu sueño, tu carga y tu frecuencia cardíaca para recomendarte cada día qué hacer — y por qué. No es un dato más: es una decisión de entrenamiento.',
+      title: 'La IA que ajusta tu plan mientras duermes',
+      body: 'SIKU lee tu sueño, tu carga y tu frecuencia cardíaca cada noche y recalcula tu plan antes de que te despiertes. Llega al entrenamiento sabiendo exactamente qué hacer — y por qué.',
       bullets: [
         'Recomendaciones diarias explicadas',
         'Ajuste automático de tu plan',

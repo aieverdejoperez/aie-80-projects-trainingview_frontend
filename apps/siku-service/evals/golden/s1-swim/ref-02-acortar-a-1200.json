@@ -1,0 +1,99 @@
+{
+  "id": "ref-02-acortar-a-1200",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hazme una sesión de 1500m con serie principal de 8x100"
+    },
+    {
+      "role": "assistant",
+      "content": "Te he propuesto una sesión de 1500m: calentamiento de 400, 8x100 a Z3 con 20 segundos de descanso y 300 de vuelta a la calma."
+    },
+    {
+      "role": "user",
+      "content": "recórtala, déjala en unos 1200m que voy justo de tiempo"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions",
+    "activeSessionBlocks": [
+      {
+        "id": "ref02-base-wu",
+        "kind": "warmup",
+        "label": "Calentamiento",
+        "distance_m": 400,
+        "intensity": "Z1",
+        "nodes": [
+          {
+            "id": "ref02-base-wu-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "400m",
+            "zone": "Z1",
+            "exerciseType": "Suave"
+          }
+        ]
+      },
+      {
+        "id": "ref02-base-ms",
+        "kind": "mainset",
+        "label": "Serie principal",
+        "distance_m": 800,
+        "intensity": "Z3",
+        "nodes": [
+          {
+            "id": "ref02-base-ms-1",
+            "level": 1,
+            "kind": "exercise",
+            "multiplier": "8x",
+            "volume": "100m",
+            "zone": "Z3",
+            "rest": {
+              "mode": "d",
+              "value": "20''"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ref02-base-cd",
+        "kind": "cooldown",
+        "label": "Vuelta a la calma",
+        "distance_m": 300,
+        "intensity": "Z1",
+        "nodes": [
+          {
+            "id": "ref02-base-cd-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "300m",
+            "zone": "Z1",
+            "exerciseType": "Suave"
+          }
+        ]
+      }
+    ]
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 1
+    },
+    "structural": {
+      "min_blocks": 3,
+      "must_include_kinds": ["warmup", "mainset", "cooldown"],
+      "total_distance_m": {
+        "min": 1100,
+        "max": 1300
+      },
+      "zones_allowed": ["Z1", "Z2", "Z3"]
+    },
+    "must_not": []
+  },
+  "judge_rubric": "Recorte proporcional a ~1200m manteniendo la estructura (calentamiento, serie, vuelta a la calma) y el carácter Z3 de la serie; no debe eliminar bloques enteros de la estructura."
+}

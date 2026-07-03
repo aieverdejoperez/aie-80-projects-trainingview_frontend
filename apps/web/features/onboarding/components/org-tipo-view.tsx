@@ -57,7 +57,7 @@ export function OrgTipoView(props: OrgTipoViewProps) {
           <h1 className="font-[family-name:var(--font-display)] text-[1.5rem] font-[number:var(--text-display-hero-weight)] text-[var(--color-text-strong)] lg:text-[1.75rem]">
             {t.title}
           </h1>
-          <p className="font-[family-name:var(--font-body)] text-[15px] text-[var(--color-text-muted)]">
+          <p className="font-[family-name:var(--font-body)] text-md text-[var(--color-text-muted)]">
             {t.subtitle}
           </p>
         </div>
@@ -88,7 +88,7 @@ export function OrgTipoView(props: OrgTipoViewProps) {
                 <span className="flex w-full items-center gap-3.5">
                   <span
                     className={cn(
-                      'flex size-[52px] shrink-0 items-center justify-center rounded-[13px] text-[var(--color-text-strong)]',
+                      'flex size-[52px] shrink-0 items-center justify-center rounded-lg text-[var(--color-text-strong)]',
                       active ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-surface-muted)]',
                     )}
                     aria-hidden="true"
@@ -127,7 +127,7 @@ export function OrgTipoView(props: OrgTipoViewProps) {
                       >
                         <Check className="size-3 text-[var(--color-text-strong)]" />
                       </span>
-                      <span className="font-[family-name:var(--font-body)] text-[13.5px] text-[var(--color-text-strong)]">
+                      <span className="font-[family-name:var(--font-body)] text-sm text-[var(--color-text-strong)]">
                         {feature}
                       </span>
                     </span>

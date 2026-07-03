@@ -27,6 +27,16 @@ import {
   MOCK_TOKENS_ADMIN,
 } from './events-tokens-fixtures';
 import { MOCK_DICTIONARIES, MOCK_FEATURE_FLAGS } from './flags-dicts-fixtures';
+import {
+  getCatalogSyncStatusFixture,
+  getPermissionCatalogFixtures,
+  getRoleCatalogFixtures,
+  syncCatalogFixtures,
+  updatePermissionDescriptionFixture,
+  updateRoleDescriptionFixture,
+  upsertPermissionTranslationFixture,
+  upsertRoleTranslationFixture,
+} from './identity-access-fixtures';
 import { MOCK_KB_ADMIN, MOCK_TICKETS_ADMIN } from './kb-tickets-fixtures';
 import { filterModerationQueue } from './moderation-fixtures';
 import { MOCK_I18N, MOCK_SIKU_CONFIG, MOCK_THEMES_ADMIN } from './product-config-fixtures';
@@ -573,7 +583,7 @@ export const adminAuthHandlers = [
     const body = (await request.json()) as {
       email?: string;
       password?: string;
-      remember_device?: boolean;
+      remember?: boolean;
     };
 
     // Valida shape mínimo (Zod cliente ya validó pero defensa server)
@@ -2505,6 +2515,72 @@ export const adminAuthHandlers = [
         ? HttpResponse.json(view)
         : HttpResponse.json({ error: 'not_found' }, { status: 404 });
     },
+  ),
+
+  // ─── Identity access catalog · roles & permissions text management ─────────
+  http.get(`${API}/backoffice/catalog/roles`, () => HttpResponse.json(getRoleCatalogFixtures())),
+  http.put(`${API}/backoffice/catalog/roles/:id/description`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as { displayName?: string } | null;
+    if (!body?.displayName?.trim()) {
+      return HttpResponse.json({ error: 'display_name_required' }, { status: 400 });
+    }
+    const updated = updateRoleDescriptionFixture(Number(params.id), body.displayName);
+    return updated
+      ? HttpResponse.json(updated)
+      : HttpResponse.json({ error: 'role_not_found' }, { status: 404 });
+  }),
+  http.post(
+    `${API}/backoffice/catalog/roles/:id/translations/:locale`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as { displayName?: string } | null;
+      if (!body?.displayName?.trim()) {
+        return HttpResponse.json({ error: 'display_name_required' }, { status: 400 });
+      }
+      const updated = upsertRoleTranslationFixture(
+        Number(params.id),
+        String(params.locale),
+        body.displayName,
+      );
+      return updated
+        ? HttpResponse.json(updated)
+        : HttpResponse.json({ error: 'role_not_found' }, { status: 404 });
+    },
+  ),
+  http.get(`${API}/backoffice/catalog/permissions`, () =>
+    HttpResponse.json(getPermissionCatalogFixtures()),
+  ),
+  http.put(`${API}/backoffice/catalog/permissions/:id/description`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as { description?: string } | null;
+    if (!body?.description?.trim()) {
+      return HttpResponse.json({ error: 'description_required' }, { status: 400 });
+    }
+    const updated = updatePermissionDescriptionFixture(Number(params.id), body.description);
+    return updated
+      ? HttpResponse.json(updated)
+      : HttpResponse.json({ error: 'permission_not_found' }, { status: 404 });
+  }),
+  http.post(
+    `${API}/backoffice/catalog/permissions/:id/translations/:locale`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as { description?: string } | null;
+      if (!body?.description?.trim()) {
+        return HttpResponse.json({ error: 'description_required' }, { status: 400 });
+      }
+      const updated = upsertPermissionTranslationFixture(
+        Number(params.id),
+        String(params.locale),
+        body.description,
+      );
+      return updated
+        ? HttpResponse.json(updated)
+        : HttpResponse.json({ error: 'permission_not_found' }, { status: 404 });
+    },
+  ),
+  http.get(`${API}/backoffice/catalog-sync`, () =>
+    HttpResponse.json(getCatalogSyncStatusFixture()),
+  ),
+  http.post(`${API}/backoffice/catalog-sync`, () =>
+    HttpResponse.json(syncCatalogFixtures(new Date().toISOString())),
   ),
 ];
 

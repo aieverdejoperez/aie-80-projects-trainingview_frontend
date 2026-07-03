@@ -380,6 +380,10 @@ export const Events = {
     description: 'Coach changed the athlete filter on the season list.',
   },
   // F2: editor jerárquico
+  'planning.season.back': {
+    category: 'analytics',
+    description: 'User navigated back from season detail to the seasons list.',
+  },
   'planning.season.editor.enter': {
     category: 'analytics',
     description: 'Coach activated the hierarchical editor for a season.',
@@ -732,6 +736,24 @@ export const Events = {
     category: 'analytics',
     description: 'User followed/unfollowed a public profile.',
     props: { action: ['follow', 'unfollow'] },
+  },
+
+  // ── SIKU session editor tool-bridge modal (S1, SIKU_SPEC.md §9.4) ──────
+  'siku.diff_modal.confirm': {
+    category: 'analytics',
+    description: 'User confirmed applying SIKU-generated/refined session blocks.',
+  },
+  'siku.diff_modal.cancel': {
+    category: 'analytics',
+    description: 'User cancelled a SIKU session-blocks proposal.',
+  },
+  'siku.info_modal.confirm': {
+    category: 'analytics',
+    description: 'User confirmed a generic SIKU info/confirm modal (nav.open_modal tool).',
+  },
+  'siku.info_modal.cancel': {
+    category: 'analytics',
+    description: 'User dismissed a generic SIKU info/confirm modal (nav.open_modal tool).',
   },
 } as const satisfies Record<string, EventSpec>;
 

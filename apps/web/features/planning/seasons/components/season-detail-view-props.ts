@@ -19,6 +19,7 @@ import type { PlanningDetailResponse } from '../api/contracts/planning-detail.co
 // manteniéndose limpio de imports a `api/` (regla B8) — los tipos son parte del
 // contrato visible, no wiring.
 export type {
+  Day,
   Macrocycle,
   MesoType,
   Mesocycle,
@@ -27,6 +28,7 @@ export type {
   PeriodizationModel,
   PlanningLoadPoint,
   PlanningStatus,
+  Session,
   Sport,
 } from '../api/contracts/_shared';
 export type { PlanningDetailResponse } from '../api/contracts/planning-detail.contract';
@@ -70,6 +72,8 @@ export interface SeasonDetailViewProps {
   error: boolean;
   /** Volver a la lista de temporadas (limpia el `?id=`). */
   onBack: () => void;
+  /** Semana actual de la temporada (1-based) para el marcador HOY en la línea temporal. */
+  currentWeek?: number;
 
   // ── F2: editor jerárquico (opcionales; si no se pasan, el view es read-only) ──
   /** El usuario está en modo edición (muestra controles de crear/borrar). */

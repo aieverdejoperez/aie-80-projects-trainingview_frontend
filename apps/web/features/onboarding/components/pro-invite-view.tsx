@@ -53,10 +53,10 @@ export function ProInviteView(props: ProInviteViewProps) {
       contentClassName="flex flex-col items-center gap-6 max-w-[1120px]"
     >
       <header className="flex flex-col items-center gap-1.5 text-center">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] leading-[1.14] text-[var(--color-text-strong)]">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-[number:var(--text-display-hero-weight)] leading-tight text-[var(--color-text-strong)]">
           {t.title}
         </h1>
-        <p className="text-[15px] text-[var(--color-text-muted)]">{t.subtitle}</p>
+        <p className="text-md text-[var(--color-text-muted)]">{t.subtitle}</p>
       </header>
 
       {errorMessage && (
@@ -80,12 +80,12 @@ export function ProInviteView(props: ProInviteViewProps) {
               <p className="font-[family-name:var(--font-display)] text-base font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                 {t.link_title}
               </p>
-              <p className="text-[13px] text-[var(--color-text-muted)]">{t.link_subtitle}</p>
+              <p className="text-sm text-[var(--color-text-muted)]">{t.link_subtitle}</p>
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] px-3.5 py-3">
-            <span className="truncate text-[13px] text-[var(--color-text-muted)]">
+            <span className="truncate text-sm text-[var(--color-text-muted)]">
               {loadingLink ? '…' : (inviteUrl ?? '—')}
             </span>
             <button
@@ -129,13 +129,13 @@ export function ProInviteView(props: ProInviteViewProps) {
             </Button>
           </div>
 
-          <p className="text-[12px] text-[var(--color-text-muted)]">
+          <p className="text-xs text-[var(--color-text-muted)]">
             {t.link_validity.replace('{count}', String(acceptedCount))}
           </p>
 
           <button
             type="button"
-            className="flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[var(--color-text-strong)] transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+            className="flex w-fit items-center gap-1.5 text-sm font-semibold text-[var(--color-text-strong)] transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           >
             {t.manage_link}
             <ChevronRight size={16} aria-hidden="true" />
@@ -155,7 +155,7 @@ export function ProInviteView(props: ProInviteViewProps) {
               <p className="font-[family-name:var(--font-display)] text-base font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                 {t.qr_title}
               </p>
-              <p className="text-[13px] text-[var(--color-text-muted)]">{t.qr_subtitle}</p>
+              <p className="text-sm text-[var(--color-text-muted)]">{t.qr_subtitle}</p>
             </div>
           </div>
           <div className="flex w-full flex-1 items-center justify-center">
@@ -169,7 +169,7 @@ export function ProInviteView(props: ProInviteViewProps) {
           </div>
           <button
             type="button"
-            className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--color-text-strong)] transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+            className="flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-strong)] transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           >
             {t.qr_download}
           </button>
@@ -220,10 +220,10 @@ export function ProInviteView(props: ProInviteViewProps) {
               {i + 1}
             </span>
             <div className="flex flex-col gap-px">
-              <p className="font-[family-name:var(--font-display)] text-[13.5px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
+              <p className="font-[family-name:var(--font-display)] text-sm font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                 {step.title}
               </p>
-              <p className="text-[12px] text-[var(--color-text-muted)]">{step.body}</p>
+              <p className="text-xs text-[var(--color-text-muted)]">{step.body}</p>
             </div>
             {i < t.how_steps.length - 1 && (
               <ArrowRight
@@ -242,9 +242,9 @@ export function ProInviteView(props: ProInviteViewProps) {
           <p className="font-[family-name:var(--font-display)] text-sm font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
             {t.later_title}
           </p>
-          <p className="text-[13px] text-[var(--color-text-muted)]">{t.later_body}</p>
+          <p className="text-sm text-[var(--color-text-muted)]">{t.later_body}</p>
         </div>
-        <span className="hidden shrink-0 text-[13px] font-semibold text-[var(--color-text-strong)] sm:block">
+        <span className="hidden shrink-0 text-sm font-semibold text-[var(--color-text-strong)] sm:block">
           {t.later_remind}
         </span>
       </div>
@@ -265,7 +265,7 @@ function ShareButton({
     <button
       type="button"
       disabled={disabled}
-      className="inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--color-border)] bg-[var(--color-surface)] py-2.5 text-[13px] font-semibold text-[var(--color-text-strong)] transition hover:bg-[var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-50"
+      className="inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--color-border)] bg-[var(--color-surface)] py-2.5 text-sm font-semibold text-[var(--color-text-strong)] transition hover:bg-[var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-50"
     >
       {icon}
       {label}

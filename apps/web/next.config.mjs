@@ -61,6 +61,14 @@ const nextConfig = {
   output: 'standalone',
   reactStrictMode: true,
   poweredByHeader: false,
+  // @tv/siku es el primer paquete de packages/* consumido desde apps/web (los demás
+  // — @tv/types, @tv/data, @tv/adapters — sólo se usan hoy desde apps/desktop/Tauri).
+  // [v1.2] El motor (agentic loop + kb-loader) se extrajo a apps/siku-service
+  // (SIKU_SPEC.md §2.1); apps/web solo sigue importando tipos + SSEWriter/
+  // createSseResponse para su mock MSW (features/siku/api/mocks/stream.handlers.ts) y
+  // el hook cliente — nada que lea el KB en .md por fs, así que
+  // outputFileTracingIncludes ya no aplica aquí.
+  transpilePackages: ['@tv/siku'],
   // Source maps de producción deshabilitados explícitamente (TV-672/H3, audit 2026-05-21).
   // El default de Next en prod ya es false, pero explícito > implícito: si el flag se
   // voltea, se publicarían los TS originales + secretos + paths internos al navegador.

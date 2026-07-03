@@ -17,18 +17,18 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useCatalog } from './catalog-context';
 import { RowActionButton } from './catalog-table';
 
-// Editor master-detail de ejercicios (injertado de la implementaciÃ³n de RamÃ³n,
+// Editor master-detail de ejercicios (injertado de la implementación de Ramón,
 // adaptado a MI contrato/contexto/estructura). Reusa el CatalogProvider (NO refetcha
-// ni gestiona auth: eso lo hace el contexto/middleware), MI contrato Ãºnico
+// ni gestiona auth: eso lo hace el contexto/middleware), MI contrato único
 // (createExercise/updateExercise + isFactorApplicableToSport) y MI diccionario.
 //
 // UX injertada:
-//   Â· Lista (izq) con bÃºsqueda por nombre/deporte + selecciÃ³n de fila.
-//   Â· Detalle (der) con deporte, nÂº de factores y factores requeridos como chips
+//   · Lista (izq) con búsqueda por nombre/deporte + selección de fila.
+//   · Detalle (der) con deporte, n° de factores y factores requeridos como chips
 //     CON NOMBRE (no GUIDs).
-//   Â· Form rico: selecciÃ³n de factores filtrada por compatibilidad con el deporte
+//   · Form rico: selección de factores filtrada por compatibilidad con el deporte
 //     (los incompatibles se bloquean y se purgan al cambiar de deporte), buscador
-//     de factores, chips removibles y validaciÃ³n currada (Zod del contrato).
+//     de factores, chips removibles y validación currada (Zod del contrato).
 
 interface ExerciseFormState {
   sportId: string;
@@ -56,7 +56,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
   const exerciseRows = exercises.rows;
   const factorById = useMemo(() => new Map(factors.rows.map((f) => [f.id, f])), [factors.rows]);
 
-  // Mantiene seleccionada una fila vÃ¡lida cuando cambia la lista (tras crear/editar).
+  // Mantiene seleccionada una fila válida cuando cambia la lista (tras crear/editar).
   useEffect(() => {
     const first = exerciseRows[0];
     if (!first) {
@@ -221,7 +221,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
               <ul className="flex flex-col">
                 {filtered.map((x) => {
                   const active = x.id === selectedId;
-                  const sportName = sportNameById.get(x.sportId) ?? 'â€”';
+                  const sportName = sportNameById.get(x.sportId) ?? '-';
                   return (
                     <li key={x.id}>
                       <button
@@ -320,7 +320,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
 
               <div className="grid grid-cols-2 gap-3 px-5 py-4">
                 <DetailField label={e.fields.sport}>
-                  {sportNameById.get(selected.sportId) ?? 'â€”'}
+                  {sportNameById.get(selected.sportId) ?? '-'}
                 </DetailField>
                 <DetailField label={e.fields.requiredFactors}>
                   {selected.requiredFactorIds.length}
@@ -442,7 +442,7 @@ function ExerciseFormDialog({
     setForm((prev) => {
       const isSelected = prev.requiredFactorIds.includes(factor.id);
       if (!isSelected && !isFactorApplicableToSport(factor, prev.sportId)) {
-        return prev; // incompatible â†’ no se puede aÃ±adir
+        return prev; // incompatible -> no se puede añadir
       }
       return {
         ...prev,
@@ -663,7 +663,7 @@ function ExerciseFormDialog({
   );
 }
 
-// â”€â”€ Sub-componentes locales (tokens Â· sin primitivas nuevas) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Sub-componentes locales (tokens · sin primitivas nuevas) ────────────────
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

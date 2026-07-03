@@ -4,10 +4,11 @@
 // handler es la spec ejecutable que permite desarrollar los informes sin backend.
 // Contrato: features/business/reports/api/contracts/business-reports.contract.ts.
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import businessReportsFx from './fixtures/business-reports.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const businessReportsHandlers = [
   // GET business/reports → { revenueByMonth[], clientGrowth[], topServices[] }.

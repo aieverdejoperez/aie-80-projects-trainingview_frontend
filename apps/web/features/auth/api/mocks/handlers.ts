@@ -4,6 +4,7 @@
 import { ROUTES } from '@/lib/routes/gen';
 import { http, HttpResponse } from 'msw';
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import twoFaVerifySuccess from './fixtures/2fa-verify-success.json';
 import currentUser from './fixtures/current-user.json';
 import loginRequires2fa from './fixtures/login-requires-2fa.json';
@@ -19,7 +20,7 @@ import ssoCompleteSuccess from './fixtures/sso-complete-success.json';
 import ssoLoginSuccess from './fixtures/sso-login-success.json';
 import ssoStart from './fixtures/sso-start.json';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 const loginAttempts = new Map<string, number>();
 const MAX_ATTEMPTS_BEFORE_RATELIMIT = 5;

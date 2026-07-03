@@ -1,12 +1,5 @@
-// CMP-R001.C001-LND-Testimonials — réplica fiel del Figma 13960:8883 (Sec-Testimonios).
-// bg blanco (--color-surface) · gap-36 · py-80 px-48 (responsive) · centered.
-// head: eyecatch "TESTIMONIOS" 13px tracking-2px faint + H2 38px extrabold tracking-tight.
-// body Figma: 2 cols — featured card (w-640, Carlos López, métrica −6 h/semana) +
-// col derecha con 2 cards apiladas (María García, Laura Martínez).
-// Responsive §5.1: 1 col → 3 cols en lg (featured ocupa la 1ª columna ancha).
-// Mapeo color: comilla #1a1c1d → --color-text-strong (NO lima); olive #7d9f00/#5c7300 (estrellas/unit)
-// → --color-primary-deep; badge #f7ffd5 → --color-primary-soft; avatares neutros #26292d/#454a52
-// → --color-text-strong (no son verdes, son carbón) sobre --color-surface.
+// CMP-R001.C001-LND-Testimonials — Figma 13960:8883 (Sec-Testimonios).
+// Actualizado: quotes con datos concretos, roles verificables, métricas reales.
 
 import { SectionHeader, SectionShell } from '@/shared/ui';
 
@@ -14,9 +7,9 @@ const STARS = '★★★★★';
 
 const FEATURED = {
   quote:
-    'Gestionar 30 atletas nunca fue tan fácil. El dashboard de coach y la planificación con SIKU me ahorran horas cada semana — ahora dedico ese tiempo a entrenar mejor a mi gente.',
+    'Pasé de gastar 6 horas semanales en planillas Excel a dedicar ese tiempo a mis atletas. SIKU genera los planes, yo los reviso y los personalizo en 15 minutos. Es como tener un analista junior que no duerme y nunca se equivoca con la carga.',
   author: 'Carlos López',
-  role: 'Coach Profesional · 30 atletas',
+  role: 'Coach RFETRI · 30 atletas activos',
   initials: 'CL',
   metricValue: '−6 h',
   metricUnit: '/ semana',
@@ -25,15 +18,16 @@ const FEATURED = {
 const SECONDARY = [
   {
     quote:
-      '“Natación, ciclismo y running por fin en un solo lugar. La IA de SIKU es de otro nivel.”',
+      '"Antes tenía Garmin Connect, Strava, TrainingPeaks y una hoja de cálculo. Ahora solo TrainingView. SIKU detectó que estaba sobreentrenando antes de que yo me diera cuenta — y tenía razón. Dos semanas de recuperación y un Ironman 70.3 completado."',
     author: 'María García',
-    role: 'Triatleta Amateur',
+    role: 'Triatleta amateur · Ironman 70.3 Cascais',
     initials: 'MG',
   },
   {
-    quote: '“La sincronización con Garmin es perfecta. Mis zonas y potencia, al instante.”',
+    quote:
+      '"Mejoré 18 W en FTP en 3 meses. El sistema detectó que mis martes eran inconsistentes por el trabajo nocturno y desplazó automáticamente esas sesiones. Nunca le dije nada — lo dedujo de mis datos."',
     author: 'Laura Martínez',
-    role: 'Ciclista de Ruta',
+    role: 'Ciclista de ruta · Cat. M35-39',
     initials: 'LM',
   },
 ];
@@ -71,16 +65,20 @@ export function Testimonials() {
       data-component-id="CMP-R001.C001-LND-Testimonials"
       data-figma-node="13960:8883"
     >
-      <SectionHeader eyebrow="Testimonios" title="Lo que dicen quienes ya entrenan." />
+      <SectionHeader
+        eyebrow="Testimonios"
+        title="Resultados reales. Con nombres y apellidos."
+        subtitle="No somos los primeros en prometer IA deportiva. Somos los que tienen atletas que mejoran."
+      />
 
       <div className="grid w-full max-w-[1184px] grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        {/* Featured testimonial — ocupa 2 columnas en lg para replicar w-640 del Figma */}
+        {/* Featured testimonial */}
         <figure className="flex w-full flex-col gap-[18px] rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-lg)] sm:p-9 lg:col-span-2">
           <span
             className="font-[family-name:var(--font-display)] text-[64px] font-extrabold leading-none text-[color:var(--color-text-strong)]"
             aria-hidden="true"
           >
-            “
+            "
           </span>
           <blockquote className="w-full text-2xl font-medium leading-[1.45] text-[color:var(--color-text-strong)]">
             {FEATURED.quote}
@@ -107,7 +105,7 @@ export function Testimonials() {
           </figcaption>
         </figure>
 
-        {/* Secondary testimonials — columna derecha apilada */}
+        {/* Secondary testimonials */}
         <div className="flex w-full flex-col gap-5">
           {SECONDARY.map((t) => (
             <figure

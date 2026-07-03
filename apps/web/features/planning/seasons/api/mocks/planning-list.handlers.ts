@@ -17,9 +17,10 @@
 
 import { http, HttpResponse } from 'msw';
 
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { addSeason, listSeasons } from './_seasons-store';
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 export const planningListHandlers = [
   // GET season/list → lista resumida de temporadas (cards de /season/seasons).
