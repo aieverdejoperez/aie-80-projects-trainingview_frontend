@@ -60,15 +60,19 @@ export function withCors(response: Response, request: Request): Response {
   return response;
 }
 
-/** Call from an `OPTIONS` route export. Returns the full preflight response. */
-export function handlePreflight(request: Request): Response {
+/**
+ * Call from an `OPTIONS` route export. Returns the full preflight response.
+ * `allowMethods` default cubre los endpoints POST históricos; rutas con otros verbos
+ * (GET/DELETE /api/siku/memory — F4) pasan su propia lista.
+ */
+export function handlePreflight(request: Request, allowMethods = 'POST, OPTIONS'): Response {
   const allowOrigin = resolveAllowedOrigin(request);
   if (!allowOrigin) return new Response(null, { status: 403 });
   return new Response(null, {
     status: 204,
     headers: {
       'Access-Control-Allow-Origin': allowOrigin,
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Methods': allowMethods,
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       'Access-Control-Max-Age': '86400',
       Vary: 'Origin',

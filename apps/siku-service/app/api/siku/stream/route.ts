@@ -19,6 +19,7 @@ import {
 import { createSseResponse, runSikuLoop } from '@tv/siku/streaming';
 import { z } from 'zod';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
+import { loadMemoryBlockForPrompt } from '../_lib/athlete-memory';
 import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
 import { handlePreflight, withCors } from '../_lib/cors';
 import { emitPatternCacheHit, findServablePattern, persistCachedTurn } from '../_lib/pattern-cache';
@@ -127,7 +128,16 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  // Prompt BASE (sin memoria): es el que alimenta kb_version y pattern_key. El bloque
+  // de memoria F4 es per-usuario y NUNCA entra aquí — contaminaría la caché comunitaria
+  // (cada usuario tendría un kb_version distinto y ningún patrón matchearía jamás).
   const systemPrompt = buildSystemPrompt(context, surface);
+
+  // [F4, SIKU_LEARNING_SPEC.md §4.2] Bloque de memoria del atleta AUTENTICADO (1 SELECT
+  // por PK). null salvo que el gate DPIA (SIKU_ATHLETE_MEMORY_ENABLED) esté encendido,
+  // haya consent_at y algún fact supere seen>=3 — en cuyo caso el prompt que ve el LLM
+  // lleva el bloque (≤300 tokens) al final.
+  const memoryBlock = await loadMemoryBlockForPrompt(auth.userId);
 
   // [F3, SIKU_LEARNING_SPEC.md §3.3] Cortocircuito del pattern cache ANTES de decidir
   // tier y de tocar Anthropic — SOLO para generate de primer turno en S1 con pattern
@@ -135,7 +145,11 @@ export async function POST(request: Request): Promise<Response> {
   // (SIKU_PATTERN_CACHE=off) o ausencia de SIKU_DATABASE_URL sigue el camino LLM
   // normal intacto. El turno servido cuesta 0 tokens y se persiste con marca de origen
   // (model 'pattern-cache', tier 'cached') + usage_ledger.cache_hits++.
-  const cachedPattern = await findServablePattern({ surface, messages, context, systemPrompt });
+  // [F4] Con memoria activa para este usuario NO se sirve de caché: un patrón
+  // comunitario ignora sus preferencias/restricciones — la personalización gana.
+  const cachedPattern = memoryBlock
+    ? null
+    : await findServablePattern({ surface, messages, context, systemPrompt });
   if (cachedPattern) {
     const turnId = globalThis.crypto.randomUUID();
     void persistCachedTurn({ userId: auth.userId, surface, context, hit: cachedPattern, turnId });
@@ -163,7 +177,9 @@ export async function POST(request: Request): Promise<Response> {
   const response = createSseResponse(async (writer, signal) => {
     await runSikuLoop({
       anthropic,
-      systemPrompt,
+      // El LLM ve el prompt CON memoria (si la hay); la persistencia de abajo sigue
+      // usando el prompt base para kb_version (ver comentario del bloque F4 arriba).
+      systemPrompt: memoryBlock ? buildSystemPrompt(context, surface, memoryBlock) : systemPrompt,
       context,
       messages,
       tier,

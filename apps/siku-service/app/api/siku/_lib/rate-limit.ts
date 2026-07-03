@@ -79,6 +79,8 @@ export const SIKU_RATE_LIMITS = {
   mcp: { limit: 60, windowMs: 60_000 },
   /** POST /api/siku/feedback — F1 feedback capture (SIKU_LEARNING_SPEC.md §2.3). */
   feedback: { limit: 60, windowMs: 60_000 },
+  /** GET/DELETE /api/siku/memory — F4 transparencia/borrado RGPD (LEARNING_SPEC §4.3). */
+  memory: { limit: 30, windowMs: 60_000 },
 } as const;
 
 export function rateLimitKey(scope: keyof typeof SIKU_RATE_LIMITS, userId: string): string {

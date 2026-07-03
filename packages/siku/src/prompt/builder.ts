@@ -26,10 +26,22 @@ function buildContextBlock(context: SikuContext): string {
   return lines.join('\n');
 }
 
-export function buildSystemPrompt(context: SikuContext, _surface: SikuSurface): string {
+/**
+ * `memoryBlock` (SIKU_LEARNING_SPEC.md §4.2 — F4): bloque de memoria por atleta ya
+ * renderizado (buildMemoryBlock), inyectado SOLO para el userId autenticado. OJO para
+ * los callers: el prompt CON memoria es per-usuario — kb_version y pattern_key del
+ * pattern cache (F3) deben computarse sobre el prompt BASE (sin memoryBlock), o cada
+ * usuario invalidaría la caché comunitaria.
+ */
+export function buildSystemPrompt(
+  context: SikuContext,
+  _surface: SikuSurface,
+  memoryBlock?: string,
+): string {
   const kb = loadKb();
   const sections = [kb.identity, kb.notation];
   if (context.sport === 'swimming') sections.push(kb.sportSwim);
   sections.push(buildContextBlock(context));
+  if (memoryBlock) sections.push(memoryBlock);
   return sections.filter(Boolean).join('\n\n---\n\n');
 }

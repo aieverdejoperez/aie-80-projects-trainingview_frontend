@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { contextBucket, normalizeRequest } from '@tv/siku/learning';
 import type { FeedbackEvent, SikuContext, SikuMessage } from '@tv/siku/schemas';
 import type { SikuTurnSummary } from '@tv/siku/types';
+import { learnFromFeedback } from './athlete-memory';
 import { getPool } from './db';
 import { buildPatternKey, computeKbVersion, evaluatePatternFeedback } from './pattern-cache';
 
@@ -161,6 +162,10 @@ export async function persistFeedback(userId: string, event: FeedbackEvent): Pro
     // decay. Fire-and-forget: evaluatePatternFeedback nunca lanza y sin BD es no-op.
     if (inserted.rowCount === 1) {
       void evaluatePatternFeedback(userId, event);
+      // [F4, SIKU_LEARNING_SPEC.md §4.1] Extractor de memoria por atleta, mismo patrón
+      // fire-and-forget que el hook F3 (sin cron): NO-OP total salvo que el gate DPIA
+      // (SIKU_ATHLETE_MEMORY_ENABLED) esté encendido Y el usuario tenga consent_at.
+      void learnFromFeedback(userId, event);
     }
   } catch (err) {
     console.error(
