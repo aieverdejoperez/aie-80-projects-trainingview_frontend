@@ -9,9 +9,23 @@
 // Server tools (session.generate/refine/validate) run inline and the loop continues
 // automatically without a network round-trip to the client.
 
-import Anthropic from '@anthropic-ai/sdk';
+import type Anthropic from '@anthropic-ai/sdk';
 import type { z } from 'zod';
-import { type FailureKind, decideFallback, selectModel } from '../router';
+import { AnthropicProvider } from '../providers/anthropic';
+import { ProviderRequestError } from '../providers/errors';
+import type {
+  LoopContentBlock,
+  LoopMessage,
+  ProviderTurn,
+  SikuModelProvider,
+} from '../providers/types';
+import {
+  type FailureKind,
+  type TierResolutionOptions,
+  decideFallback,
+  selectModel,
+} from '../router';
+import type { RoutingPolicyVersion } from '../routing-policy';
 import type { SikuMessage } from '../schemas/message.schema';
 import type { SikuContext } from '../schemas/siku-context.schema';
 import {
@@ -21,7 +35,7 @@ import {
   SessionValidateInputSchema,
 } from '../schemas/tool-input.schema';
 import { handlePlatformInfo } from '../tools/platform-info';
-import { getToolsForSurface, toAnthropicToolParam } from '../tools/registry';
+import { getToolsForSurface } from '../tools/registry';
 import {
   handleSessionGenerate,
   handleSessionRefine,
@@ -34,6 +48,15 @@ const MAX_TOOL_ROUNDTRIPS = 8;
 
 export interface RunSikuLoopOptions {
   anthropic: Anthropic;
+  /**
+   * [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Modelo abierto OpenAI-compatible opcional
+   * (Groq/Together/DeepInfra/vLLM). Lo inyecta el servicio cuando las 3 envs están
+   * (SIKU_OPEN_MODEL_BASE_URL + SIKU_OPEN_MODEL_ID + OPENAI_API_KEY); sin él — o con
+   * policy v1 — el loop es Anthropic puro, bit-a-bit el comportamiento de siempre.
+   */
+  openModel?: { modelId: string; provider: SikuModelProvider };
+  /** [Nivel 1, §6.3] Versión activa de la routing policy (SIKU_ROUTING_POLICY). Default 1. */
+  policyVersion?: RoutingPolicyVersion;
   systemPrompt: string;
   context: SikuContext;
   messages: SikuMessage[];
@@ -49,13 +72,38 @@ export interface RunSikuLoopOptions {
   onTurnComplete?: (summary: SikuTurnSummary) => void;
 }
 
-function toAnthropicMessages(messages: SikuMessage[]): Anthropic.MessageParam[] {
+function toLoopMessages(messages: SikuMessage[]): LoopMessage[] {
   return messages.map((m) => ({
-    // Anthropic has no 'tool' role — tool results travel as user-role messages
-    // containing tool_result content blocks (SikuContentBlock mirrors that shape).
+    // The loop's neutral conversation has no 'tool' role — tool results travel as
+    // user-role messages containing tool_result content blocks (SikuContentBlock and
+    // LoopContentBlock share that Anthropic-Messages-API shape).
     role: m.role === 'tool' ? 'user' : m.role,
-    content: m.content as Anthropic.MessageParam['content'],
+    content: m.content as LoopMessage['content'],
   }));
+}
+
+/**
+ * [Nivel 1, §6.3] Resuelve tier → { decisión de modelo, adapter que la ejecuta }.
+ * Si la decisión pide el proveedor abierto pero no está inyectado (configuración a
+ * medias imposible en la práctica: selectModel solo lo devuelve cuando openModelId
+ * existe), cae a Anthropic — fail-safe hacia el camino de siempre.
+ */
+function resolveTierProvider(
+  tier: Tier,
+  surface: SikuContext['surface'],
+  options: RunSikuLoopOptions,
+  anthropicProvider: SikuModelProvider,
+): { decision: ReturnType<typeof selectModel>; provider: SikuModelProvider } {
+  const resolution: TierResolutionOptions = {
+    policyVersion: options.policyVersion,
+    openModelId: options.openModel?.modelId ?? null,
+  };
+  const decision = selectModel(tier, surface, resolution);
+  const provider =
+    decision.provider === 'openai-compatible' && options.openModel
+      ? options.openModel.provider
+      : anthropicProvider;
+  return { decision, provider };
 }
 
 /**
@@ -144,9 +192,7 @@ function sessionOutputHasValidatorErrors(name: string, output: unknown): boolean
   if (name !== 'session.generate' && name !== 'session.refine') return false;
   if (!output || typeof output !== 'object') return false;
   const record = output as { warnings?: Array<{ severity?: string }> };
-  return (
-    Array.isArray(record.warnings) && record.warnings.some((w) => w?.severity === 'error')
-  );
+  return Array.isArray(record.warnings) && record.warnings.some((w) => w?.severity === 'error');
 }
 
 /**
@@ -198,7 +244,10 @@ function toTurnSummary(telemetry: TurnTelemetry, tier: Tier): SikuTurnSummary {
 
 export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
   const { tier, context } = options;
-  const { model } = selectModel(tier, context.surface);
+  const { model } = selectModel(tier, context.surface, {
+    policyVersion: options.policyVersion,
+    openModelId: options.openModel?.modelId ?? null,
+  });
   const telemetry: TurnTelemetry = {
     // [F1] turnId por invocación del loop (un POST /stream = un turno). Viaja en cada
     // evento SSE `metadata` y ancla el feedback del cliente + la fila de siku_turns.
@@ -235,52 +284,77 @@ async function runSikuLoopRounds(
   options: RunSikuLoopOptions,
   telemetry: TurnTelemetry,
 ): Promise<void> {
-  const { anthropic, systemPrompt, context, writer, signal } = options;
+  const { systemPrompt, context, writer, signal } = options;
   const toolDefs = getToolsForSurface(context.surface);
-  const tools = toolDefs.map((tool) => toAnthropicToolParam(tool) as Anthropic.Tool);
   const toolDefsByName = new Map(toolDefs.map((t) => [t.name, t]));
+
+  // [Nivel 1, §6.3] Adapter Anthropic sobre el cliente inyectado — envuelve el
+  // messages.stream de siempre sin cambiar ni un parámetro (ver providers/anthropic.ts).
+  const anthropicProvider: SikuModelProvider = new AnthropicProvider(options.anthropic);
 
   // [F2, SIKU_LEARNING_SPEC.md §6.1] Router v2: tier/model son MUTABLES dentro del
   // turno. El 1er fallo de un tipo se devuelve al modelo como tool_result is_error
   // (autocorrección en el mismo tier); al 2º fallo del mismo tipo, decideFallback
   // escala y la SIGUIENTE ronda rehace la llamada con el modelo del tier superior
-  // (la conversación se conserva — solo cambia `model` del próximo messages.stream).
+  // (la conversación se conserva — solo cambian modelo/proveedor de la próxima ronda,
+  // lo que con el modelo abierto en T1 implica cruzar de proveedor hacia Anthropic).
   let currentTier = options.tier;
-  let { model, maxTokens } = selectModel(currentTier, context.surface);
+  let { decision, provider } = resolveTierProvider(
+    currentTier,
+    context.surface,
+    options,
+    anthropicProvider,
+  );
   const failuresByKind: Record<FailureKind, number> = {
     malformed_tool_input: 0,
     validator_red: 0,
     provider_error: 0,
   };
 
-  let conversation = toAnthropicMessages(options.messages);
+  let conversation = toLoopMessages(options.messages);
 
   for (let round = 0; round < MAX_TOOL_ROUNDTRIPS; round++) {
     if (signal.aborted) return;
 
-    let finalMessage: Anthropic.Message;
+    let turn: ProviderTurn;
     try {
-      const stream = anthropic.messages.stream(
-        {
-          model,
-          max_tokens: maxTokens,
-          // Sin `temperature`/`top_p`/`top_k`: Opus 4.7+ y la familia Claude 5 los
-          // eliminaron (la API devuelve 400 si se envían) — ver router.ts.
-          system: systemPrompt,
-          messages: conversation,
-          tools,
-        },
-        { signal },
-      );
-
-      stream.on('text', (delta) => writer.send({ type: 'text_delta', delta }));
-
-      finalMessage = await stream.finalMessage();
+      turn = await provider.streamTurn({
+        model: decision.model,
+        maxTokens: decision.maxTokens,
+        system: systemPrompt,
+        messages: conversation,
+        tools: toolDefs,
+        signal,
+        onTextDelta: (delta) => writer.send({ type: 'text_delta', delta }),
+      });
     } catch (err) {
       // Cliente desconectado (abort) — nadie escucha, no emitir nada.
       if (signal.aborted) return;
-      if (err instanceof Anthropic.APIError) {
-        if (err.status === 429) {
+
+      // [Nivel 1, §6.3] Resiliencia cross-provider: si el que falla es el modelo
+      // abierto (vLLM caído, rate limit de Groq…), NO se mata el turno — se escala al
+      // tier Anthropic (T1→T2) y se rehace la ronda. Nota: para Anthropic el
+      // provider_error sigue siendo terminal (decideFallback: no es señal de
+      // capacidad), pero aquí el proveedor entero es opcional y Anthropic ES el
+      // camino de respaldo garantizado.
+      if (provider.name !== 'anthropic' && currentTier !== 'T3') {
+        console.error(
+          '[siku] agentic-loop: el proveedor abierto falló — escalando al tier Anthropic',
+          err instanceof ProviderRequestError ? (err.cause ?? err) : err,
+        );
+        currentTier = currentTier === 'T1' ? 'T2' : 'T3';
+        ({ decision, provider } = resolveTierProvider(
+          currentTier,
+          context.surface,
+          options,
+          anthropicProvider,
+        ));
+        telemetry.escalated = true;
+        continue;
+      }
+
+      if (err instanceof ProviderRequestError) {
+        if (err.kind === 'rate_limit') {
           writer.send({
             type: 'error',
             code: 'PROVIDER_RATE_LIMIT',
@@ -288,7 +362,7 @@ async function runSikuLoopRounds(
           });
           return;
         }
-        if (err.status === 529 || err.status === 503) {
+        if (err.kind === 'overloaded') {
           writer.send({
             type: 'error',
             code: 'PROVIDER_OVERLOADED',
@@ -298,7 +372,10 @@ async function runSikuLoopRounds(
         }
       }
       // Resto: no filtrar err.message crudo al cliente — detalle solo en logs.
-      console.error('[siku] agentic-loop: fallo en la llamada al modelo', err);
+      console.error(
+        '[siku] agentic-loop: fallo en la llamada al modelo',
+        err instanceof ProviderRequestError ? (err.cause ?? err) : err,
+      );
       writer.send({
         type: 'error',
         code: 'INTERNAL',
@@ -307,29 +384,25 @@ async function runSikuLoopRounds(
       return;
     }
 
-    const text = finalMessage.content
-      .filter((b): b is Anthropic.TextBlock => b.type === 'text')
-      .map((b) => b.text)
-      .join('');
-    if (text) writer.send({ type: 'text_done', text });
+    if (turn.text) writer.send({ type: 'text_done', text: turn.text });
 
     telemetry.roundsCompleted++;
-    telemetry.inputTokens += finalMessage.usage.input_tokens;
-    telemetry.outputTokens += finalMessage.usage.output_tokens;
-    telemetry.finalModel = model;
+    telemetry.inputTokens += turn.usage.inputTokens;
+    telemetry.outputTokens += turn.usage.outputTokens;
+    telemetry.finalModel = decision.model;
 
     writer.send({
       type: 'metadata',
-      model,
+      model: decision.model,
       tier: currentTier,
-      inputTokens: finalMessage.usage.input_tokens,
-      outputTokens: finalMessage.usage.output_tokens,
+      inputTokens: turn.usage.inputTokens,
+      outputTokens: turn.usage.outputTokens,
       turnId: telemetry.turnId,
       // [F2, §6.1] Solo se emite cuando el turno ya escaló — cambio aditivo.
       ...(telemetry.escalated ? { escalated: true } : {}),
     });
 
-    if (finalMessage.stop_reason === 'max_tokens') {
+    if (turn.stopReason === 'max_tokens') {
       // Respuesta truncada por el límite de tokens: los bloques/tool calls estarían
       // incompletos — es un error terminal, nunca un `done` "exitoso".
       writer.send({
@@ -341,43 +414,40 @@ async function runSikuLoopRounds(
       return;
     }
 
-    if (finalMessage.stop_reason !== 'tool_use') {
+    if (turn.stopReason !== 'tool_use') {
       writer.send({ type: 'done' });
       return;
     }
 
-    conversation = [...conversation, { role: 'assistant', content: finalMessage.content }];
+    conversation = [...conversation, { role: 'assistant', content: turn.assistantContent }];
 
-    const toolUseBlocks = finalMessage.content.filter(
-      (b): b is Anthropic.ToolUseBlock => b.type === 'tool_use',
-    );
-    const serverResults: Anthropic.ToolResultBlockParam[] = [];
+    const serverResults: LoopContentBlock[] = [];
     let hitFrontendTool = false;
 
-    for (const block of toolUseBlocks) {
-      const def = toolDefsByName.get(block.name);
-      writer.send({ type: 'tool_call', id: block.id, name: block.name, input: block.input });
+    for (const call of turn.toolCalls) {
+      const def = toolDefsByName.get(call.name);
+      writer.send({ type: 'tool_call', id: call.id, name: call.name, input: call.input });
       // Audit trail §12.3 (SIKU_SPEC.md): toda tool call del turno, server y frontend.
-      telemetry.toolCalls.push({ name: block.name, ts: new Date().toISOString() });
+      telemetry.toolCalls.push({ name: call.name, ts: new Date().toISOString() });
 
       if (def?.executesOn === 'frontend') {
-        writer.send({ type: 'tool_frontend', id: block.id, name: block.name, input: block.input });
+        writer.send({ type: 'tool_frontend', id: call.id, name: call.name, input: call.input });
         hitFrontendTool = true;
         continue;
       }
 
       try {
-        const output = runServerTool(block.name, block.input, context, toolDefsByName);
-        captureSessionToolOutput(block.name, output, telemetry);
+        const output = runServerTool(call.name, call.input, context, toolDefsByName);
+        captureSessionToolOutput(call.name, output, telemetry);
         // [F2, §6.1] Propuesta en rojo (generate/refine con errores del validador):
         // cuenta como fallo de capacidad del tier aunque el tool ejecutara sin lanzar.
-        if (sessionOutputHasValidatorErrors(block.name, output)) {
+        if (sessionOutputHasValidatorErrors(call.name, output)) {
           failuresByKind.validator_red++;
         }
-        writer.send({ type: 'tool_result', tool_call_id: block.id, output, isError: false });
+        writer.send({ type: 'tool_result', tool_call_id: call.id, output, isError: false });
         serverResults.push({
           type: 'tool_result',
-          tool_use_id: block.id,
+          tool_use_id: call.id,
           content: JSON.stringify(output),
         });
       } catch (err) {
@@ -389,13 +459,13 @@ async function runSikuLoopRounds(
         const message = err instanceof Error ? err.message : 'Unknown tool error';
         writer.send({
           type: 'tool_result',
-          tool_call_id: block.id,
+          tool_call_id: call.id,
           output: { error: message },
           isError: true,
         });
         serverResults.push({
           type: 'tool_result',
-          tool_use_id: block.id,
+          tool_use_id: call.id,
           content: JSON.stringify({ error: message }),
           is_error: true,
         });
@@ -412,12 +482,19 @@ async function runSikuLoopRounds(
     // [F2, §6.1] Escalado: al 2º fallo acumulado del mismo tipo en el tier actual,
     // decideFallback sube de tier y la siguiente ronda reintenta con el modelo nuevo.
     // El contador del tipo escalado se resetea para que el tier superior tenga sus
-    // propios 2 intentos antes de volver a escalar (T2 → T3).
+    // propios 2 intentos antes de volver a escalar (T2 → T3). Con el modelo abierto
+    // sirviendo T1 (Nivel 1, §6.3), este mismo salto CRUZA de proveedor: T2/T3 son
+    // siempre Anthropic (routing-policy.allowsOpenModelForTier).
     for (const kind of ['malformed_tool_input', 'validator_red'] as const) {
       const nextTier = decideFallback(currentTier, kind, failuresByKind[kind]);
       if (nextTier) {
         currentTier = nextTier;
-        ({ model, maxTokens } = selectModel(currentTier, context.surface));
+        ({ decision, provider } = resolveTierProvider(
+          currentTier,
+          context.surface,
+          options,
+          anthropicProvider,
+        ));
         failuresByKind[kind] = 0;
         telemetry.escalated = true;
         break;

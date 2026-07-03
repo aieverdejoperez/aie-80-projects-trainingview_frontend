@@ -209,3 +209,39 @@ export function toAnthropicToolParam(tool: SikuToolDefinition): {
 } {
   return { name: tool.name, description: tool.description, input_schema: tool.inputSchema };
 }
+
+// ─── OpenAI-compatible function calling (Nivel 1 — SIKU_LEARNING_SPEC.md §6.3) ──────
+//
+// La API de OpenAI (y los servidores compatibles: Groq/Together/DeepInfra/vLLM) exige
+// nombres de función `^[a-zA-Z0-9_-]+$` — nuestros tools llevan punto (`session.generate`).
+// Mapeo determinista y reversible: `.` ↔ `__`. Es lossless porque ningún tool del
+// registry usa `__` en su nombre (los guiones bajos simples como `apply_blocks` no
+// colisionan); si algún día se registra un tool con `__`, este mapeo debe revisarse.
+
+export function toOpenAiFunctionName(name: string): string {
+  return name.replace(/\./g, '__');
+}
+
+export function fromOpenAiFunctionName(name: string): string {
+  return name.replace(/__/g, '.');
+}
+
+/**
+ * Equivalente OpenAI de toAnthropicToolParam: mismo JSON Schema del registry (los
+ * schemas GUÍAN al modelo; la validación estricta sigue siendo Zod en agentic-loop.ts),
+ * envuelto en el shape `function` de chat.completions. Sin `strict: true` a propósito —
+ * no todos los servidores compatibles (vLLM, Groq) lo soportan.
+ */
+export function toOpenAiToolParam(tool: SikuToolDefinition): {
+  type: 'function';
+  function: { name: string; description: string; parameters: Record<string, unknown> };
+} {
+  return {
+    type: 'function',
+    function: {
+      name: toOpenAiFunctionName(tool.name),
+      description: tool.description,
+      parameters: tool.inputSchema,
+    },
+  };
+}

@@ -11,9 +11,17 @@ export type { SessionBlock, IRDiff, SikuValidation } from './schemas/session.sch
 
 export type Tier = 'T1' | 'T2' | 'T3';
 
+/** [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Proveedor que sirve un modelo del router. */
+export type ProviderName = 'anthropic' | 'openai-compatible';
+
 export interface RoutingDecision {
   model: string;
   maxTokens: number;
+  /**
+   * [Nivel 1, §6.3] Con qué adapter se ejecuta el modelo. 'anthropic' salvo que la
+   * policy v2 + config del modelo abierto resuelvan el tier al proveedor abierto.
+   */
+  provider: ProviderName;
   // Sin `temperature`: Opus 4.7+ y la familia Claude 5 eliminaron los sampling params
   // (la API devuelve 400 si se envían) — ver router.ts.
 }

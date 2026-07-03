@@ -22,6 +22,7 @@ import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-
 import { loadMemoryBlockForPrompt } from '../_lib/athlete-memory';
 import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
 import { handlePreflight, withCors } from '../_lib/cors';
+import { getOpenModelSetup, getRoutingPolicyVersion } from '../_lib/open-model';
 import { emitPatternCacheHit, findServablePattern, persistCachedTurn } from '../_lib/pattern-cache';
 import { persistTurn } from '../_lib/persistence';
 import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
@@ -174,9 +175,17 @@ export async function POST(request: Request): Promise<Response> {
     throw err;
   }
 
+  // [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Modelo abierto OpenAI-compatible opcional:
+  // solo cuenta con las 3 envs presentes Y SIKU_ROUTING_POLICY=v2 (selectModel exige
+  // ambas). Sin ellas, openModel/policyVersion son inertes y el loop es el de siempre.
+  const openModel = getOpenModelSetup();
+  const policyVersion = getRoutingPolicyVersion();
+
   const response = createSseResponse(async (writer, signal) => {
     await runSikuLoop({
       anthropic,
+      openModel: openModel ?? undefined,
+      policyVersion,
       // El LLM ve el prompt CON memoria (si la hay); la persistencia de abajo sigue
       // usando el prompt base para kb_version (ver comentario del bloque F4 arriba).
       systemPrompt: memoryBlock ? buildSystemPrompt(context, surface, memoryBlock) : systemPrompt,

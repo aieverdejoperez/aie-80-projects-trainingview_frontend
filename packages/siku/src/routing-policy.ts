@@ -15,6 +15,33 @@ import type { SikuSurface, Tier } from './types';
 
 export const ROUTING_POLICY_VERSION = 1;
 
+// ─── Versionado activo por env (Nivel 1 — SIKU_LEARNING_SPEC.md §6.3) ──────────────
+//
+// v1 (default): comportamiento actual — todos los tiers resuelven a Anthropic.
+// v2: idéntica asignación tarea→tier que v1; lo ÚNICO que añade es que T1 puede
+// resolverse al modelo abierto OpenAI-compatible cuando las 3 envs de configuración
+// están presentes (SIKU_OPEN_MODEL_BASE_URL + SIKU_OPEN_MODEL_ID + OPENAI_API_KEY —
+// ver apps/siku-service/_lib/open-model.ts). Sin envs, v2 ≡ v1 en runtime.
+// La versión activa se elige con `SIKU_ROUTING_POLICY` ('v2'/'2' → v2; resto → v1);
+// el parseo vive aquí para que la semántica de la policy quede versionada en un solo
+// sitio, pero la LECTURA de process.env es del servicio (packages/siku no lee env).
+
+export type RoutingPolicyVersion = 1 | 2;
+
+/** 'v2' | '2' → 2; cualquier otro valor (incluido undefined) → 1 (default seguro). */
+export function parseRoutingPolicyVersion(raw: string | undefined | null): RoutingPolicyVersion {
+  return raw === 'v2' || raw === '2' ? 2 : 1;
+}
+
+/**
+ * ¿La policy permite servir este tier con el modelo abierto? Solo v2 y solo T1 —
+ * T2/T3 son los tiers de calidad/escalado y siguen siendo SIEMPRE Anthropic (el
+ * escalado cross-provider de Router v2 depende de ello).
+ */
+export function allowsOpenModelForTier(version: RoutingPolicyVersion, tier: Tier): boolean {
+  return version === 2 && tier === 'T1';
+}
+
 interface SurfacePolicy {
   /** Primer turno (generación fresca — el modelo construye la sesión desde cero). */
   firstTurn: Tier;

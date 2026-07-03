@@ -271,6 +271,29 @@ export function decideFallback(current: Tier, failure: FailureKind, attempt: num
 
 Los modelos son los vigentes y no se cuestionan: T1 `claude-haiku-4-5-20251001`, T2 `claude-sonnet-5`, T3 `claude-opus-4-8`. Lo que se ajusta es **qué tarea va a qué tier**, con dos fuentes: (a) eval harness por tier (§5.3) y (b) producción: `% escalated` + `% accepted` por `(request_kind, tier)` desde `siku_turns`+`feedback_events`. Política versionada en `packages/siku/src/routing-policy.ts` (const, revisada por humano en PR con el reporte de evals adjunto — **no** auto-tuning en runtime). Regla de decisión: si T1 en `refine` sostiene pass-rate ≥ 95% y escalado < 5% → se queda; si no, `refine` sube a T2 y el ahorro se busca en el pattern cache, no degradando calidad.
 
+### 6.3 Adapter multi-proveedor (Nivel 1 del plan "LLM propio") — ✅ IMPLEMENTADO (2026-07-03)
+
+**Qué es.** El agentic loop ya no habla con el SDK de Anthropic directamente: habla con la interfaz `SikuModelProvider` (`packages/siku/src/providers/`), que abstrae exactamente lo que el loop necesita — una ronda streaming con system+messages+tools, deltas de texto, mensaje final con stop reason/tool calls/usage, señal de abort y errores tipados (`ProviderRequestError`: rate_limit / overloaded / other). Dos adapters:
+
+- **`AnthropicProvider`** — envuelve `anthropic.messages.stream` + `finalMessage()` sin cambiar un solo parámetro: el camino Anthropic es **bit-a-bit** el anterior (mismos modelos claude-* por tier, mismos eventos SSE, mismos errores al cliente). Los bloques del `finalMessage` se re-anexan a la conversación VERBATIM.
+- **`OpenAiCompatibleProvider`** — `chat.completions` streaming + function calling con el SDK oficial `openai`. Un solo adapter sirve para **Groq / Together / DeepInfra / vLLM self-hosted**: todos exponen la misma API y solo cambian `baseURL` + model id + api key. Los nombres de tool se sanean `.` ↔ `__` (OpenAI exige `^[a-zA-Z0-9_-]+$`; mapeo reversible en `tools/registry.ts`, `toOpenAiToolParam`); los `tool_result` viajan como mensajes `role: 'tool'`; `arguments` con JSON roto no lanza — se entrega crudo y el Zod del loop lo convierte en `malformed_tool_input` (o sea, en señal de escalado §6.1).
+
+**Cómo se enchufa Groq/vLLM (3 envs + 1 flag, cero código):**
+
+```bash
+# apps/siku-service (Railway) — ver .env.example
+SIKU_OPEN_MODEL_BASE_URL=https://api.groq.com/openai/v1   # o http://<vllm>:8000/v1
+SIKU_OPEN_MODEL_ID=llama-3.3-70b-versatile                # o Qwen/Qwen2.5-72B-Instruct
+OPENAI_API_KEY=gsk_...                                    # en vLLM propio: cualquier valor
+SIKU_ROUTING_POLICY=v2                                    # sin esto, las 3 de arriba son inertes
+```
+
+**Routing.** La policy v2 (`routing-policy.ts`, versionada: `parseRoutingPolicyVersion` + `allowsOpenModelForTier`) mantiene la asignación tarea→tier de v1; lo ÚNICO que añade es que **T1 puede resolverse al modelo abierto** (`selectModel(tier, surface, { policyVersion, openModelId })`). Default v1 = Anthropic puro; sin cualquiera de las 3 envs también. **T2/T3 son SIEMPRE Anthropic**: el escalado de Router v2 (§6.1 — 2 fallos del mismo tipo) **cruza de proveedor** (T1 abierto → T2 Anthropic) con la conversación conservada. Añadido sobre §6.1: si el proveedor abierto **falla duro** (vLLM caído, 429/503 de Groq), el turno NO muere con error — escala al tier Anthropic y rehace la ronda (`escalated=true`); para Anthropic el provider_error sigue siendo terminal como siempre (es el respaldo, no hay adónde caer).
+
+**Persistencia y SSE.** Cero cambios de protocolo: `siku_turns.model` ya registra el modelo REAL que respondió (el id abierto si sirvió T1, el claude-* si escaló) y el proveedor es deducible del model id (`claude-*` → Anthropic; resto → abierto) — no hace falta columna `provider` hoy; se añadiría con migración numerada si alguna query lo exigiera. `metadata.model/tier/escalated` funcionan igual (aditivo, clientes viejos intactos).
+
+**Verificación:** tests en `apps/web/tests/unit/siku/` (`provider-adapter`, `openai-tool-mapping`, `agentic-loop-cross-provider`, `router-open-model`) — ambos adapters mockeados a nivel SDK, escalado cross-provider, y el invariante crítico: config apagada ⇒ camino Anthropic intacto (los tests previos de escalado pasan sin tocarse).
+
 ---
 
 ## 7. Completar el KB
