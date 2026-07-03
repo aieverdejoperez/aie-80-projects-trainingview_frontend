@@ -5,7 +5,8 @@
 // transacción que su DDL — una migración a medias nunca queda marcada como aplicada.
 //
 // Uso:  SIKU_DATABASE_URL=postgres://... npm run migrate:siku
-// (En Railway: one-off `railway run npm run migrate:siku` o deploy hook.)
+// (En Railway corre en el arranque del contenedor — ver CMD del Dockerfile — con
+// `--if-configured`: sin la env sale 0 y el servicio arranca en modo no-op.)
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -16,6 +17,12 @@ const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'migr
 
 const databaseUrl = process.env.SIKU_DATABASE_URL;
 if (!databaseUrl) {
+  // En el boot del contenedor la BD es opcional (degradación no-op de F1); en uso
+  // manual sin env sigue siendo un error para no "migrar" contra la nada en silencio.
+  if (process.argv.includes('--if-configured')) {
+    console.log('[migrate:siku] SIKU_DATABASE_URL no definida — se omite la migración (no-op).');
+    process.exit(0);
+  }
   console.error(
     '[migrate:siku] SIKU_DATABASE_URL no está definida — nada que migrar. ' +
       'Exporta la connection string del Postgres de siku-service (Railway) y reintenta.',

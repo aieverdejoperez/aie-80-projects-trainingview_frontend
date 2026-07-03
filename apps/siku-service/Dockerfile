@@ -38,7 +38,12 @@ COPY --from=builder /app/apps/siku-service/.next/standalone/node_modules ./node_
 # (/app/apps/siku-service). Sin este COPY: ENOENT en el primer POST /api/siku/stream.
 COPY --from=builder /app/apps/siku-service/.next/standalone/packages /app/packages
 COPY --from=builder /app/apps/siku-service/.next/static ./.next/static
+# Migraciones F1 (SIKU_LEARNING_SPEC §2.4): el migrador corre en el arranque con
+# --if-configured (sin SIKU_DATABASE_URL sale 0 y el server arranca en modo no-op).
+# `pg` ya viaja en el node_modules del standalone (lo importa _lib/persistence.ts).
+COPY --from=builder /app/apps/siku-service/migrations ./migrations
+COPY --from=builder /app/apps/siku-service/scripts/migrate.mjs ./scripts/migrate.mjs
 
 EXPOSE 8080
 USER nextjs
-CMD ["node", "server.js"]
+CMD ["sh", "-c", "node scripts/migrate.mjs --if-configured && node server.js"]
