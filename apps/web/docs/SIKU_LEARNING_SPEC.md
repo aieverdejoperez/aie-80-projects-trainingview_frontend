@@ -172,7 +172,7 @@ En `stream/route.ts`, antes de decidir tier: si `request_kind='generate'` y hay 
 
 ### 3.5 Métrica objetivo
 
-`hit_rate = cache_hits / (cache_hits + llm_generates)` por semana, en una vista SQL sobre `usage_ledger`. Objetivos: **≥ 15% en S1** a los 3 meses de F3 (las peticiones de generación repiten mucho: "técnica de crol 2000m", "series de Z3"…), **≥ 60% en S2 daily** cuando exista (S2 es el caso ideal: input casi determinista por día). Si a los 3 meses el hit-rate S1 < 5%, la normalización (3.1) es demasiado estricta — se revisa con datos, no se adivina.
+`hit_rate = cache_hits / (cache_hits + llm_generates)` por semana, en una vista SQL sobre `usage_ledger`. Objetivos: **≥ 15% en S1** a los 3 meses de F3 (las peticiones de generación repiten mucho: "técnica de crol 2000m", "series de Z3"…), **≥ 60% en S2 daily** cuando exista (S2 es el caso ideal: input casi determinista por día) — **[2026-07-03, SIKU_SPEC v1.11]** S2 ya existe (`GET /api/siku/daily`) con caché diaria PER-USER (`siku_daily_cache` + memoria, ≈1 llamada LLM/usuario/día); el patrón COMUNITARIO S2 sobre el pattern cache (compartir recomendación entre usuarios con el mismo bucket de contexto) sigue siendo alcance F5. Si a los 3 meses el hit-rate S1 < 5%, la normalización (3.1) es demasiado estricta — se revisa con datos, no se adivina.
 
 ---
 

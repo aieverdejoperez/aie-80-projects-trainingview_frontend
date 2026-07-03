@@ -244,6 +244,9 @@ const TOOLS_BY_SURFACE: Record<SikuSurface, SikuToolDefinition[]> = {
   // S3/S4 tool sets land in their own phases (SIKU_SPEC.md §14 Phase 4/5).
   plan_mutator: [...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
   monitoring_reader: [...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
+  // S2 no pasa por el agentic loop: su único tool (daily.recommend) se registra ad hoc
+  // en la ronda de daily-recommender.ts — read+suggest, sin mutaciones (§12.5.4).
+  daily_recommender: [],
 };
 
 export function getToolsForSurface(surface: SikuSurface): SikuToolDefinition[] {

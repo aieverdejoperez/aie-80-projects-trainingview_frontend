@@ -1,0 +1,210 @@
+// GET /api/siku/daily — S2 Daily Recommender (SIKU_SPEC.md §4.2, Fase 3).
+// Recomendación diaria del atleta autenticado. Determinista per-day per-user: la
+// primera request del día genera con T1 (fallback chain §5 en daily-recommender.ts);
+// el resto del día se sirve de la caché diaria (memoria + Postgres, _lib/daily-cache.ts)
+// con model_tier 'cached'.
+//
+// Node runtime (kb-loader lee ficheros) — NO añadir `export const runtime = 'edge'`.
+//
+// Degradaciones (decididas con el spec en la mano, ver Revision Log v1.11):
+// - Sin ANTHROPIC_API_KEY → 503 tipado, MISMO patrón que /stream. No se sirve una
+//   recomendación "de reglas": §4.2 solo contempla model_tier 'T1'|'cached' y A2
+//   (PRODUCT_SPEC) prohíbe degradar calidad en silencio — mock-first se cumple en el
+//   CLIENTE (MSW sirve el widget sin backend; el container cae al siku del dashboard).
+// - Sin SIKU_DATABASE_URL → caché solo en memoria + telemetría no-op (patrón §11.1).
+// - Sin SIKU_APPAPI_BASE_URL / AppApi caído → se genera sin snapshot (el prompt exige
+//   honestidad: "sin datos de carga recientes") — jamás 500 por falta de datos.
+
+import { selectModel } from '@tv/siku';
+import { DailyGenerationError, runDailyRecommendation } from '@tv/siku/daily';
+import { AnthropicProvider, ProviderRequestError } from '@tv/siku/providers';
+import type { SikuDailyResponse } from '@tv/siku/schemas';
+import { handleAthleteGetProfile, handleCalendarGetUpcoming } from '@tv/siku/tools';
+import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
+import { getAppApiToolContext } from '../_lib/app-api-proxy';
+import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
+import { handlePreflight, withCors } from '../_lib/cors';
+import {
+  type DailyCachePayload,
+  getCachedDaily,
+  getOrCreateDaily,
+  saveDailyCache,
+  todayUtc,
+} from '../_lib/daily-cache';
+import { getOpenModelSetup, getRoutingPolicyVersion } from '../_lib/open-model';
+import { persistDailyTurn } from '../_lib/persistence';
+import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
+
+export const runtime = 'nodejs';
+
+export function OPTIONS(request: Request): Response {
+  return handlePreflight(request);
+}
+
+function jsonWithCors(body: unknown, status: number, request: Request): Response {
+  // La respuesta es per-usuario y va con Authorization: jamás cacheable por
+  // intermediarios — la caché diaria es NUESTRA (servidor), no del navegador.
+  return withCors(
+    Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } }),
+    request,
+  );
+}
+
+/** Deporte principal del snapshot podado de athlete.get_profile, si vino. */
+function mainSportOf(profile: Record<string, unknown> | null): string | null {
+  const sports = profile?.sports;
+  if (!Array.isArray(sports)) return null;
+  const main = sports.find((s) => (s as { main?: boolean }).main) ?? sports[0];
+  const sport = (main as { sport?: unknown } | undefined)?.sport;
+  return typeof sport === 'string' ? sport : null;
+}
+
+export async function GET(request: Request): Promise<Response> {
+  let auth: ReturnType<typeof requireSikuAuth>;
+  try {
+    auth = requireSikuAuth(request);
+  } catch (err) {
+    if (err instanceof SikuAuthError) {
+      return jsonWithCors({ error: err.message }, 401, request);
+    }
+    if (err instanceof MissingJwtSecretError) {
+      return jsonWithCors({ error: err.message }, 503, request);
+    }
+    throw err;
+  }
+
+  // §11: 20 requests/día por usuario — la caché hace que solo ~1 pague LLM. El hit de
+  // cuota se registra antes de mirar la caché: el límite es de REQUESTS, no de tokens.
+  const rateLimit = checkRateLimit(
+    rateLimitKey('daily', auth.userId),
+    SIKU_RATE_LIMITS.daily.limit,
+    SIKU_RATE_LIMITS.daily.windowMs,
+  );
+  if (!rateLimit.allowed) {
+    return withCors(
+      Response.json(
+        { error: 'Rate limit excedido' },
+        { status: 429, headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) } },
+      ),
+      request,
+    );
+  }
+
+  const day = todayUtc();
+
+  // Caché diaria (memoria → Postgres): hit = 0 tokens, model_tier 'cached' (§4.2).
+  const cached = await getCachedDaily(auth.userId, day);
+  if (cached) {
+    const response: SikuDailyResponse = { ...cached, model_tier: 'cached' };
+    return jsonWithCors(response, 200, request);
+  }
+
+  // Fail-fast de configuración ANTES del single-flight (mismo 503 tipado que /stream).
+  let anthropic: ReturnType<typeof getAnthropicClient>;
+  try {
+    anthropic = getAnthropicClient();
+  } catch (err) {
+    if (err instanceof MissingAnthropicKeyError) {
+      return jsonWithCors({ error: err.message }, 503, request);
+    }
+    throw err;
+  }
+
+  try {
+    const payload = await getOrCreateDaily(
+      auth.userId,
+      day,
+      async (): Promise<DailyCachePayload> => {
+        // Snapshot del atleta vía proxy AppApi (§9: Bearer del usuario VERBATIM, jamás
+        // la BD de Pedro). Best-effort: cualquier fallo deja el campo a null y el modelo
+        // razona "sin datos" — un AppApi caído no tumba la recomendación del día.
+        const appApi = getAppApiToolContext(auth);
+        const [profile, upcoming] = appApi
+          ? await Promise.all([
+              handleAthleteGetProfile(appApi).catch(() => null),
+              handleCalendarGetUpcoming(appApi, { days: 7 }).catch(() => null),
+            ])
+          : [null, null];
+
+        // T1 según router (§5: S2 daily siempre T1) — con policy v2 + envs del modelo
+        // abierto, T1 resuelve al proveedor OpenAI-compatible, EXACTAMENTE como en S1.
+        // T2 (destino del escalado §5) es siempre Anthropic.
+        const openModel = getOpenModelSetup();
+        const anthropicProvider = new AnthropicProvider(anthropic);
+        const t1Decision = selectModel('T1', 'daily_recommender', {
+          policyVersion: getRoutingPolicyVersion(),
+          openModelId: openModel?.modelId ?? null,
+        });
+        const t2Decision = selectModel('T2', 'daily_recommender');
+
+        const result = await runDailyRecommendation({
+          t1: {
+            provider:
+              t1Decision.provider === 'openai-compatible' && openModel
+                ? openModel.provider
+                : anthropicProvider,
+            model: t1Decision.model,
+            maxTokens: t1Decision.maxTokens,
+          },
+          t2: {
+            provider: anthropicProvider,
+            model: t2Decision.model,
+            maxTokens: t2Decision.maxTokens,
+          },
+          today: day,
+          athlete: { profile, upcoming },
+          signal: request.signal,
+        });
+
+        const turnId = globalThis.crypto.randomUUID();
+
+        // Telemetría F1: siku_turns (surface propia) + usage_ledger. Fire-and-forget —
+        // jamás bloquea ni rompe la respuesta (contrato de persistence.ts).
+        void persistDailyTurn({
+          userId: auth.userId,
+          turnId,
+          day,
+          model: result.model,
+          escalated: result.escalated,
+          inputTokens: result.inputTokens,
+          outputTokens: result.outputTokens,
+          latencyMs: result.latencyMs,
+          systemPrompt: result.systemPrompt,
+          sport: mainSportOf(profile),
+          recommendation: result.recommendation,
+        });
+
+        const fresh: DailyCachePayload = {
+          ...result.recommendation,
+          generated_at: new Date().toISOString(),
+          turn_id: turnId,
+        };
+        saveDailyCache(auth.userId, day, fresh);
+        return fresh;
+      },
+    );
+
+    const response: SikuDailyResponse = { ...payload, model_tier: 'T1' };
+    return jsonWithCors(response, 200, request);
+  } catch (err) {
+    if (err instanceof ProviderRequestError) {
+      // Límite/sobrecarga del PROVEEDOR (no del usuario): temporalmente no disponible.
+      const status = err.kind === 'other' ? 502 : 503;
+      console.error('[siku] daily: fallo de proveedor —', err.kind, err.message);
+      return jsonWithCors(
+        { error: 'El modelo no está disponible ahora mismo — reinténtalo más tarde' },
+        status,
+        request,
+      );
+    }
+    if (err instanceof DailyGenerationError) {
+      console.error('[siku] daily:', err.message);
+      return jsonWithCors(
+        { error: 'No se pudo generar una recomendación válida hoy' },
+        502,
+        request,
+      );
+    }
+    throw err;
+  }
+}

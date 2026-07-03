@@ -17,6 +17,9 @@ Motor de IA de SIKU como **servicio propio** (Next.js API-routes-only, sin pági
 ```
 app/api/health/route.ts        GET — health check de Railway
 app/api/siku/stream/route.ts   POST — endpoint agentic SSE (S1); cortocircuito pattern-cache antes de tocar Anthropic
+app/api/siku/daily/route.ts    GET — S2 recomendación diaria (JSON, no SSE): 1 ronda T1 con tool
+                               daily.recommend (@tv/siku/daily; fallback §5: 2×T1→T2), caché diaria
+                               per-user hasta medianoche UTC + single-flight; sin key → 503 tipado
 app/api/siku/feedback/route.ts POST — captura de feedback (202, escritura en background)
 app/api/siku/memory/route.ts   GET/DELETE — memoria por atleta (derechos RGPD: responden incluso con el gate OFF)
 app/api/siku/_lib/
@@ -28,8 +31,9 @@ app/api/siku/_lib/
   db.ts              pool pg (SIKU_DATABASE_URL)
   persistence.ts     persistTurn/persistFeedback → siku_turns, feedback_events, usage_ledger
   pattern-cache.ts   servido sin LLM + promoción anti-poisoning + decay (hook sobre persistFeedback)
+  daily-cache.ts     caché diaria S2 (Map memoria + siku_daily_cache si hay BD) + single-flight
   athlete-memory.ts  extractor determinista de facts (gate DPIA, exige consent_at)
-migrations/          001_core · 002_pattern_serving · 003_capability_analytics — SQL plano,
+migrations/          001_core · 002_pattern_serving · 003_capability_analytics · 004_daily_cache — SQL plano,
                      auto-aplicadas en boot con `--if-configured` (y a mano: npm run migrate:siku)
 evals/               harness `npm run eval:siku` (raíz) — 36 golden cases, capa objetiva gratis,
                      LLM-judge haiku solo con ANTHROPIC_API_KEY; modo fixtures verde sin key
@@ -39,7 +43,7 @@ evals/               harness `npm run eval:siku` (raíz) — 36 golden cases, ca
 
 | Env | Enciende |
 |---|---|
-| `ANTHROPIC_API_KEY` | Llamadas reales al modelo + LLM-judge de evals. Vacía a propósito en beta hoy → `/stream` da 503. |
+| `ANTHROPIC_API_KEY` | Llamadas reales al modelo + LLM-judge de evals. Vacía a propósito en beta hoy → `/stream` y `/daily` dan 503. |
 | `SIKU_DATABASE_URL` | Toda la persistencia (turnos, feedback, ledger, cache, memoria) + migraciones en boot. Sin ella: cero escritura, camino LLM intacto. |
 | `SIKU_JWT_SECRET` / `SIKU_JWT_ISSUER` / `SIKU_JWT_AUDIENCE` | Verificación HS256. En Railway son **referencias** `${{beta-app-api.Jwt__*}}` — nunca copiar el valor. Sin secret: 503 a todo (fail closed). |
 | `SIKU_ALLOWED_ORIGINS` | CORS (`*.trainingview.es` en beta). |

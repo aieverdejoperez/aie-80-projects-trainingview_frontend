@@ -205,14 +205,16 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
             >
               {siku.ctaWhy}
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              eventId="home.siku.apply"
-              className="rounded-[var(--radius-pill)] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] normal-case tracking-normal hover:opacity-90"
-            >
-              {siku.ctaApply}
-            </Button>
+            {siku.ctaApply && (
+              <Button
+                variant="secondary"
+                size="sm"
+                eventId="home.siku.apply"
+                className="rounded-[var(--radius-pill)] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] normal-case tracking-normal hover:opacity-90"
+              >
+                {siku.ctaApply}
+              </Button>
+            )}
           </div>
         </div>
       )}

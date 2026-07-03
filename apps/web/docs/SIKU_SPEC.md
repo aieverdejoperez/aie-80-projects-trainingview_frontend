@@ -9,6 +9,8 @@
 
 ## Revision Log
 
+**v1.11 (2026-07-03)** — S2 Daily Recommender implementada (§4.2 / §14 Fase 3, siguiente del backlog aprobado por Carles): `GET /api/siku/daily` en `apps/siku-service` (requireSikuAuth + CORS + rate-limit 20/día §11) servido por UNA ronda T1 con salida estructurada vía tool `daily.recommend` (`packages/siku/src/daily/daily-recommender.ts` — S2 no usa el agentic loop: read+suggest sin tools de mutación, §12.5.4) aplicando la fallback chain §5 literal (2 intentos T1 con tool-JSON inválido → escalado T2 → 502), con snapshot del atleta vía el proxy AppApi §9 (best-effort: sin `SIKU_APPAPI_BASE_URL` o AppApi caído se genera "sin datos" con honestidad, jamás 500). Caché diaria per-user hasta medianoche UTC en dos niveles — Map en memoria + tabla `siku_daily_cache` (migración 004; Redis sigue sin existir, [v1.1] §11) — con single-flight anti doble-gasto. `daily_recommender` entra como superficie de pleno derecho en `SikuSurface`/routing-policy (siempre T1)/registry (sin tools). **Decisiones tomadas con el spec en la mano:** (a) sin `ANTHROPIC_API_KEY` → **503 tipado** (mismo patrón que /stream); NO se sirve recomendación "por reglas" — §4.2 solo contempla `model_tier: 'T1'|'cached'` y A2 del PRODUCT_SPEC prohíbe degradar calidad en silencio; mock-first (A8) se cumple en el CLIENTE: MSW sirve el widget sin backend y el container cae al `siku` del dashboard si la query falla. (b) La decisión abierta de §10.4/§9.3 queda resuelta: **`GET /api/siku/daily` es la fuente real** y el campo `siku` de `HomeDashboardResponseSchema` pasa a passthrough/fallback (su `ctaApply` se amplía a nullable — día de descanso — y el view oculta el botón Aplicar con `ctaApply: null`; cambio de contrato ampliador, la fixture vieja sigue parseando). (c) `turn_id` **aditivo** en la respuesta JSON (ancla de feedback F1, mismo rol que `turnId` del SSE `metadata`); el turno S2 persiste en `siku_turns` (surface `daily_recommender`, request_kind `daily`, raw_request NULL — no hay petición del usuario) y cuenta en `usage_ledger`. Cliente: contrato+query viven en `features/home/api` (regla B1: home no puede importar de features/siku) y el handler MSW+fixture+golden-parse en `features/siku/api/mocks` (§15). **Pendientes anotados:** feedback UI del widget NO implementado (este spec no define eventos de feedback S2 y exigiría frame Figma — no se inventa); golden cases S2 en `eval:siku` NO aplican aún (el harness ejecuta el loop S1 y evalúa bloques/notación; el gate de calidad de S2 es el Zod estricto del tool + unit tests `daily-*.test.ts`; S2 comunitario sobre pattern cache es F5 del LEARNING_SPEC).
+
 **v1.10 (2026-07-03)** — Tools de LECTURA DE DATOS REALES (LEARNING_SPEC §9, gap nº1 de F2, aprobado por Carles): `athlete.get_profile` / `athlete.get_zones` / `calendar.get_upcoming` proxian los endpoints reales del AppApi (verificados contra `backend/src/Apps/AppApi/**/Endpoints`) con el Bearer del usuario reenviado VERBATIM — jamás la BD de Pedro; handlers async en `packages/siku/src/tools/athlete-data.ts` (timeout 5s, Zod laxo-suficiente, salida PODADA §10.2 con PII fuera por construcción), `runServerTool` ahora async con contexto de ejecución `RunSikuLoopOptions.appApi` inyectado por `_lib/app-api-proxy.ts` SOLO con la env nueva `SIKU_APPAPI_BASE_URL` (sin env: tools no registrados, comportamiento previo bit-a-bit); fallo del proxy = `tool_result is_error` compacto sin romper el stream ni escalar tier; 3 golden cases `dat-*` + fixtures, tests con fetch mockeado y turno demostrable en el mock MSW.
 
 **v1.9 (2026-07-03)** — Adapter multi-proveedor del router (Nivel 1 "LLM propio", aprobado por Carles — `SIKU_LEARNING_SPEC.md` §6.3): el agentic loop habla con la interfaz `SikuModelProvider` (`packages/siku/src/providers/`) — adapter Anthropic (bit-a-bit el camino actual, modelos claude-* intactos) + adapter OpenAI-compatible (SDK `openai`: Groq/Together/DeepInfra/vLLM por baseURL). Apagado por defecto; solo con las 3 envs (`SIKU_OPEN_MODEL_BASE_URL`/`SIKU_OPEN_MODEL_ID`/`OPENAI_API_KEY`) + `SIKU_ROUTING_POLICY=v2` el T1 se sirve con el modelo abierto; el escalado Router v2 cruza de proveedor hacia Anthropic (T2/T3 siempre Anthropic), incluida caída dura del proveedor abierto. SSE y persistencia sin cambios de protocolo (`siku_turns.model` = modelo real; proveedor deducible del id).
@@ -234,9 +236,11 @@ Daily recommendation for the dashboard widget (S2). Deterministic per-day per-us
 }
 ```
 
-**Cache:** Redis key `siku:daily:{userId}:{YYYY-MM-DD}`, TTL until midnight.
+**Cache:** Redis key `siku:daily:{userId}:{YYYY-MM-DD}`, TTL until midnight. — **[v1.11] Implementado sin Redis** (no existe en esta infra, [v1.1] §11): Map en memoria per-instance + tabla `siku_daily_cache` en el Postgres propio (migración 004, solo con `SIKU_DATABASE_URL`), día = fecha UTC del servidor, single-flight para requests concurrentes. La respuesta añade `turn_id` (aditivo — ancla de feedback F1) y `model_tier: 'cached'` marca el servido desde caché; una generación escalada a T2 por la fallback chain §5 sigue reportando `'T1'` (significa "LLM fresco"; el escalado queda en `siku_turns.escalated`).
 
 **Rate limit:** 20 requests/day per user (cache makes this effectively 1 real LLM call/day).
+
+**[v1.11] Degradación:** sin `ANTHROPIC_API_KEY` → 503 tipado (mismo patrón que §4.1); sin BD → caché solo-memoria + telemetría no-op; sin `SIKU_APPAPI_BASE_URL` → se genera sin snapshot del atleta ("sin datos de carga recientes"). Ver Revision Log v1.11 para el razonamiento.
 
 ---
 
@@ -708,7 +712,7 @@ After executing a frontend tool, the client sends a follow-up `POST /api/siku/st
 | Surface | Component | Location |
 |---------|-----------|----------|
 | S1 | `SikuChatPanel` | **[v1.1]** `apps/web/components/sesiones/siku-chat-panel.tsx` (legacy `components/`, not `features/` — migrating this to `features/planning/sessions/` is out of scope for the Siku work itself). Today hardcodes a `setTimeout` reply over `useSessionEditorStore`; Phase 2 replaces that with `useSikuStream`. |
-| S2 | *(no separate component)* | **[v1.1]** There is no `HomeSikuWidget`. The `siku` field lives inside `HomeDashboardResponseSchema` (`features/home/api/contracts/dashboard.contract.ts`) and is rendered inline in `features/home/.../home-view.tsx`. Phase 3 decides: keep it inline (S2 daily payload folds into `GET home/dashboard`) or extract a dedicated widget backed by `GET /api/siku/daily` (§4.2) — recommended, since it decouples Siku's cache/rate-limit cadence from the rest of the dashboard fetch. |
+| S2 | *(no separate component)* | **[v1.1]** There is no `HomeSikuWidget`. The `siku` field lives inside `HomeDashboardResponseSchema` (`features/home/api/contracts/dashboard.contract.ts`) and is rendered inline in `features/home/.../home-view.tsx`. ~~Phase 3 decides…~~ **[v1.11] DECIDIDO:** el bloque sigue inline (cero cambio visual) pero su DATO viene de `GET /api/siku/daily` — `useSikuDailyQuery` (`features/home/api/queries/use-siku-daily.ts`, contrato `siku-daily.contract.ts` en features/home por la regla B1) sobreescribe `dashboard.siku` en el home-container; el campo del dashboard queda como passthrough/fallback si el servicio no responde. |
 | S3 | `PlanMutatorChat` | `features/planning/seasons/components/PlanMutatorChat.tsx` (not started — path proposed, not verified against an existing file) |
 | S4 | `MonitoringReaderChat` | `features/monitoring/MonitoringReaderChat.tsx` (not started — **[v1.1]** `features/monitoring/` exists today but covers device pairing/indoor-outdoor/test streaming, not CTL/ATL/TSB; this component and its data source are net-new, see §7.3 note) |
 
@@ -802,7 +806,7 @@ const SessionBlockSchema = z.object({
 
 ### 10.4 HomeSikuSchema (S2 daily widget response)
 
-**[v1.1]** The real `siku` field inside `HomeDashboardResponseSchema` (`features/home/api/contracts/dashboard.contract.ts`) today only has `{ message, basis, ctaApply, ctaWhy }` — no `generated_at`/`model_tier`. `GET /api/siku/daily` (§4.2) is a **new, additive** schema for observability (knowing whether a response was cached vs. freshly generated); when S2 lands (Phase 3), either extend the dashboard contract's `siku` field to match this shape (breaking change to an existing contract, needs a version bump) or keep `GET /api/siku/daily` as the real source and have the dashboard's `siku` field become a thinner/deprecated passthrough. Decide at Phase 3 kickoff, not now.
+**[v1.1]** The real `siku` field inside `HomeDashboardResponseSchema` (`features/home/api/contracts/dashboard.contract.ts`) today only has `{ message, basis, ctaApply, ctaWhy }` — no `generated_at`/`model_tier`. `GET /api/siku/daily` (§4.2) is a **new, additive** schema for observability (knowing whether a response was cached vs. freshly generated); when S2 lands (Phase 3), either extend the dashboard contract's `siku` field to match this shape (breaking change to an existing contract, needs a version bump) or keep `GET /api/siku/daily` as the real source and have the dashboard's `siku` field become a thinner/deprecated passthrough. ~~Decide at Phase 3 kickoff, not now.~~ **[v1.11] DECIDIDO (Fase 3): la segunda opción.** El schema real vive en `@tv/siku/schemas` (`SikuDailyResponseSchema`, con `turn_id` aditivo); `HomeSikuSchema.ctaApply` pasó a nullable (día de descanso). Ver Revision Log v1.11.
 
 ```ts
 const HomeSikuResponseSchema = z.object({
@@ -1045,9 +1049,9 @@ The monitoring platform polls `GET /api/siku/mcp/poll/{poll_token}` until `done:
 ### Phase 3 — S2 Daily Recommender (Weeks 6–7)
 **Goal:** Replace `HomeSikuWidget` mock with real daily recommendation.
 
-- [ ] Implement `GET /api/siku/daily` + `monitoring.get_load_metrics` tool
-- [ ] Implement Redis cache for daily recommendation
-- [ ] Wire `HomeSikuWidget` to real endpoint
+- [x] Implement `GET /api/siku/daily` — **[v1.11]** hecho; `monitoring.get_load_metrics` NO (no existe endpoint de carga en el AppApi, §7.3/[v1.1] — el snapshot sale de `athlete.get_profile` + `calendar.get_upcoming` vía proxy §9; la serie de carga llegará por ingesta propia, LEARNING_SPEC "Catálogo")
+- [x] Implement ~~Redis~~ cache for daily recommendation — **[v1.11]** memoria + `siku_daily_cache` (migración 004)
+- [x] Wire `HomeSikuWidget` to real endpoint — **[v1.11]** el bloque siku inline de `home-view.tsx` (§9.3: no hay componente separado) se cablea vía `useSikuDailyQuery` en el home-container, con fallback al `siku` del dashboard
 - [ ] DPIA must be resolved before shipping to production
 
 ---

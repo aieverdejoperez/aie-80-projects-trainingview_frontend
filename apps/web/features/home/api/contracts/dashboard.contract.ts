@@ -118,13 +118,24 @@ export const HomeGreetingSchema = z
   .strict();
 export type HomeGreeting = z.infer<typeof HomeGreetingSchema>;
 
-/** Banner de recomendación de SIKU AI. */
+/**
+ * Banner de recomendación de SIKU AI.
+ *
+ * [S2, SIKU_SPEC.md v1.11] Este campo del dashboard es ahora un PASSTHROUGH/fallback:
+ * la fuente real es GET /api/siku/daily del siku-service (contrato compartido
+ * `SikuDailyResponseSchema` en @tv/siku/schemas, cliente en features/siku/api/daily.ts).
+ * El home-container sobreescribe `siku` con la recomendación diaria cuando la query
+ * resuelve; si el servicio no está disponible (beta sin key → 503), se muestra este
+ * valor mockeado y el widget nunca se rompe. Decisión de la Fase 3 registrada en
+ * SIKU_SPEC.md §9.3/§10.4.
+ */
 export const HomeSikuSchema = z
   .object({
     message: z.string().min(1),
     /** Bases de la recomendación ("Sueño 6h 20m · Carga 7d +12% · FC reposo 52"). */
     basis: z.string().nullable(),
-    ctaApply: z.string().min(1),
+    /** CTA accionable. null = día de descanso (§4.2 del SIKU_SPEC) — el view oculta el botón. */
+    ctaApply: z.string().min(1).nullable(),
     ctaWhy: z.string().min(1),
   })
   .strict();
