@@ -69,6 +69,10 @@ Tabla docs LOCALES de este repo (instrucciones especificas):
 | Instrucciones repo | `CLAUDE.md` (este archivo) | Stack repo, comandos, estructura, reglas especificas |
 | Historial propio | `CHANGELOG.md` | Cambios significativos en este repo |
 | README publico | `README.md` | Onboarding tecnico para devs externos |
+| ⭐ SIKU producto/metodología | `docs/SIKU_PRODUCT_SPEC.md` | **Autor: Carles Siles — MANDA sobre los otros dos docs SIKU.** Decisiones de producto firmadas + secciones `[CARLES]` que solo él rellena |
+| SIKU arquitectura | `docs/SIKU_SPEC.md` | SDD del motor SIKU (superficies, endpoints, tools, SSE, seguridad). Leer el Revision Log antes de asumir vigente nada |
+| SIKU autolearning | `docs/SIKU_LEARNING_SPEC.md` | Feedback, pattern cache, memoria por atleta, eval harness, router v2 |
+| Mapa Figma | `docs/FIGMA_MAP.md` | nodeIds de cada pantalla en Figma (fileKey `YYxnM1ZL3VM9VXW3c0NPYj`) — consultar antes de tocar layout/estilos |
 
 Tabla repos hermanos para consultar info externa:
 
@@ -188,7 +192,10 @@ Never duplicate business logic on the frontend that belongs in the backend. The 
 ## 5. Repository layout
 
 Monorepo: **`apps/web`** (esta app — producto usuario) + **`apps/back-office`** (admin, app
-Next.js independiente con su propio dominio). El área admin ya NO vive aquí; consume esta app
+Next.js independiente con su propio dominio) + **`apps/siku-service`** (motor IA SIKU — servicio
+Next.js API-only en Railway, doctrina propia en `apps/siku-service/CLAUDE.md`) +
+**`packages/siku`** (`@tv/siku` — lógica SIKU compartida: router, KB, tools, schemas Zod, agentic
+loop; sin dependencia de Next.js). El área admin ya NO vive aquí; consume esta app
 solo vía `@shared/*`. Estructura de `apps/web`:
 
 ```
@@ -210,6 +217,8 @@ lib/
 scripts/              audits (tokens, boundaries, sitemap), route-gen, security
 docs/                 engineering docs (BRAND_SYSTEM, ROUTES, SITEMAP, audits/)
 ```
+
+> ⭐ **Routing de la sección season:** vive bajo `/season/[seasonSlug]/*` — el slug es híbrido `slugify(nombre)-<sufijo de id>` y se resuelve SOLO por el sufijo (renombrar no rompe URLs; slugs stale se canonicalizan), con puentes legacy desde las rutas antiguas. Detalle y matriz completa en [`docs/ROUTES.md`](./docs/ROUTES.md); helpers en `features/planning/seasons/lib/season-slug.ts`.
 
 ## 6. Engineering rules
 

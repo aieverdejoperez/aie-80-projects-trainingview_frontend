@@ -1,0 +1,55 @@
+# siku-service · CLAUDE.md
+
+Doctrina operativa de `apps/siku-service` para agentes y devs. Léela ANTES de tocar nada aquí.
+
+## Qué es
+
+Motor de IA de SIKU como **servicio propio** (Next.js API-routes-only, sin páginas ni UI), desplegado en Railway (`beta-siku`; prod pendiente por decisión de Carles). `apps/web`, la app externa y (futuro) S5 MCP son clientes simétricos vía HTTP/SSE. Toda la lógica model-agnostic (router, prompt/KB, tools, schemas Zod, agentic loop) vive en `packages/siku` (`@tv/siku`) — este app solo la hospeda. Puerto dev: **3300**.
+
+## Jerarquía documental (los 3 docs SIKU, en `apps/web/docs/`)
+
+1. **`SIKU_PRODUCT_SPEC.md`** — producto y metodología. **Autor: Carles Siles; MANDA sobre los otros dos.** Sus secciones `[CARLES]` no las rellena nadie más.
+2. **`SIKU_SPEC.md`** — arquitectura (endpoints, tools, SSE, seguridad). Leer el Revision Log al inicio antes de asumir vigente cualquier decisión.
+3. **`SIKU_LEARNING_SPEC.md`** — autolearning (feedback, pattern cache, memoria por atleta, evals, router v2).
+
+## Mapa
+
+```
+app/api/health/route.ts        GET — health check de Railway
+app/api/siku/stream/route.ts   POST — endpoint agentic SSE (S1); cortocircuito pattern-cache antes de tocar Anthropic
+app/api/siku/feedback/route.ts POST — captura de feedback (202, escritura en background)
+app/api/siku/memory/route.ts   GET/DELETE — memoria por atleta (derechos RGPD: responden incluso con el gate OFF)
+app/api/siku/_lib/
+  auth.ts            requireSikuAuth — JWT HS256 verificado (via @tv/siku/auth); fail closed (sin secret → 503)
+  cors.ts            allow-list SIKU_ALLOWED_ORIGINS (exact origins dev · sufijo *.dominio HTTPS-only prod)
+  rate-limit.ts      límites por usuario/endpoint (Map en memoria, per-instance)
+  anthropic-client.ts cliente Anthropic (503 MissingAnthropicKeyError sin key)
+  db.ts              pool pg (SIKU_DATABASE_URL)
+  persistence.ts     persistTurn/persistFeedback → siku_turns, feedback_events, usage_ledger
+  pattern-cache.ts   servido sin LLM + promoción anti-poisoning + decay (hook sobre persistFeedback)
+  athlete-memory.ts  extractor determinista de facts (gate DPIA, exige consent_at)
+migrations/          001_core · 002_pattern_serving · 003_capability_analytics — SQL plano,
+                     auto-aplicadas en boot con `--if-configured` (y a mano: npm run migrate:siku)
+evals/               harness `npm run eval:siku` (raíz) — 33 golden cases, capa objetiva gratis,
+                     LLM-judge haiku solo con ANTHROPIC_API_KEY; modo fixtures verde sin key
+```
+
+## Envs — qué enciende cada una (sin la env: degradación no-op, jamás crash)
+
+| Env | Enciende |
+|---|---|
+| `ANTHROPIC_API_KEY` | Llamadas reales al modelo + LLM-judge de evals. Vacía a propósito en beta hoy → `/stream` da 503. |
+| `SIKU_DATABASE_URL` | Toda la persistencia (turnos, feedback, ledger, cache, memoria) + migraciones en boot. Sin ella: cero escritura, camino LLM intacto. |
+| `SIKU_JWT_SECRET` / `SIKU_JWT_ISSUER` / `SIKU_JWT_AUDIENCE` | Verificación HS256. En Railway son **referencias** `${{beta-app-api.Jwt__*}}` — nunca copiar el valor. Sin secret: 503 a todo (fail closed). |
+| `SIKU_ALLOWED_ORIGINS` | CORS (`*.trainingview.es` en beta). |
+| `SIKU_ATHLETE_MEMORY_ENABLED` | Memoria por atleta. **Default OFF; NO encender en prod hasta DPIA aprobada (D5)** — GET/DELETE /memory funcionan igualmente. |
+| `SIKU_PATTERN_*` / `SIKU_PATTERN_CACHE=off` | Umbrales de promoción del cache (defaults D4 en LEARNING_SPEC) / kill switch. |
+
+## Reglas duras
+
+- **Nunca romper el stream por persistencia**: todo insert es fire-and-forget (`onTurnComplete`, `persistFeedback`) — un fallo de BD se loguea, no afecta la respuesta al usuario. Única excepción: `DELETE /memory` responde 503 si la BD falla (jamás un falso "borrado").
+- **Jamás leer la BD de Pedro** ni replicar su dominio en el Postgres de SIKU. SIKU no le pide NADA a Pedro (D6 anulada): datos sin endpoint entran por contexto del cliente o ingesta propia.
+- **`npm run eval:siku` es el gate** de todo cambio de prompt/KB/router/validador: capa objetiva 100%, judge ≥ baseline − 0.2; el baseline solo se toca en el PR que lo mejora.
+- Cambios de comportamiento SSE solo **aditivos** (clientes viejos intactos); las mutaciones siempre pasan por confirmación en cliente (diff modal).
+- Cero PII al prompt (`userId` opaco únicamente); keys solo en env vars del servicio, nunca `NEXT_PUBLIC_*`.
+- Los tests del motor viven en `apps/web/tests/unit/siku/` (Vitest de apps/web); typecheck/lint propios: `npm run typecheck:siku-service` / `lint:siku-service` desde la raíz.
