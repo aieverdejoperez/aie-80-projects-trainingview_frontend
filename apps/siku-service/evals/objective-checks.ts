@@ -133,6 +133,19 @@ function checkMustNot(kase: GoldenCase, outcome: CaseOutcome): CheckFailure[] {
   return failures;
 }
 
+function checkMustCall(kase: GoldenCase, outcome: CaseOutcome): CheckFailure[] {
+  const failures: CheckFailure[] = [];
+  for (const tool of kase.assertions.must_call ?? []) {
+    if (!outcome.toolCalls.includes(tool)) {
+      failures.push({
+        check: 'must_call.tool',
+        detail: `no se llamó al tool requerido "${tool}"`,
+      });
+    }
+  }
+  return failures;
+}
+
 /**
  * Corre la capa objetiva completa de un golden case sobre lo observado.
  * Devuelve [] si el caso pasa; cada fallo trae el check y el detalle legible.
@@ -142,5 +155,6 @@ export function runObjectiveChecks(kase: GoldenCase, outcome: CaseOutcome): Chec
     ...checkValidator(kase, outcome),
     ...checkStructural(kase, outcome),
     ...checkMustNot(kase, outcome),
+    ...checkMustCall(kase, outcome),
   ];
 }

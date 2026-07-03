@@ -1,7 +1,7 @@
 # SIKU Learning & Quality — Diseño de arquitectura
 
 **Version:** PROPUESTA v0.1 · 2026-07-03
-**Status:** PROPUESTA — pendiente de decisión de Carles. NO implementar sin OK. **Excepciones: F1 aprobada e implementada (2026-07-03), F2 implementada (2026-07-03, parcial — la pata KB/tabla 7.4 espera D3), F3 implementada (2026-07-03, umbrales D4 como env vars con los defaults de este doc) y F4 implementada (2026-07-03, TODO detrás del gate DPIA `SIKU_ATHLETE_MEMORY_ENABLED`, default OFF — D5 sigue abierta y bloquea encenderlo en prod) — ver §8.**
+**Status:** PROPUESTA — pendiente de decisión de Carles. NO implementar sin OK. **Excepciones: F1 aprobada e implementada (2026-07-03), F2 implementada (2026-07-03, parcial — la pata KB/tabla 7.4 espera D3), F3 implementada (2026-07-03, umbrales D4 como env vars con los defaults de este doc) y F4 implementada (2026-07-03, TODO detrás del gate DPIA `SIKU_ATHLETE_MEMORY_ENABLED`, default OFF — D5 sigue abierta y bloquea encenderlo en prod) — ver §8. Además (petición Carles 2026-07-03): tool independiente `platform.info` (info de plataforma, KB propio fuera del prompt base) + cierre del catálogo de capacidades en SQL (migración 003) — ver §10.3.1.**
 **Relación:** complementa `SIKU_SPEC.md` v1.3 (no lo modifica). Aterrina §2.3 (Pattern Cache), §5 (fallback), §11.1 (usage ledger), §12.3 (audit trail) y responde a LLM04 (§12.5.1).
 **Objetivo de producto (Carles):** SIKU como asistente deportivo de élite, "autolearning": multi-modelo eligiendo el más barato que sirva, evolución 100% LLM → casi 100% conocimiento propio vía caché de patrones, límites por usuario, KB de metodología propia.
 
@@ -363,6 +363,23 @@ Criterio de corte: **si una query lo filtra/agrega/indexa → columna; si solo s
 | `usage_ledger` | TODO tipado (`user_id, day, model, tokens, turns, cache_hits`) — es una tabla de agregación pura, JSONB aquí sería un error | — |
 | `pattern_cache` | `pattern_key, sport, request_kind, context_bucket, status, distinct_accepting_users, hit_count, post_serve_*, kb_version` — el matching y la promoción viven en SQL | `blocks` + `notation_preview` (el patrón servido, opaco) |
 | `athlete_memory` | `user_id, consent_at, updated_at` | `facts` (shape Zod §4.1; se lee entero por PK en cada request — 1 SELECT, cero queries internas al JSON) |
+
+### 10.3.1 Catálogo de capacidades ↔ schema (auditoría 2026-07-03, petición Carles)
+
+Cada capacidad de SIKU debe ser consultable en SQL sin escarbar JSONB a mano. Estado tras la migración `003_capability_analytics.sql`:
+
+| Capacidad (catálogo) | Dónde se ejecuta | Tabla / vista de análisis |
+|---|---|---|
+| Tokens usados / coste por usuario | `runSikuLoop` → `persistTurn` | `usage_ledger` (F1) — tipada, agregación pura |
+| Interacción con el usuario (turnos + feedback) | `/stream` + `/feedback` | `siku_turns` + `feedback_events` (F1) |
+| Crear/refinar/validar sesiones (tools S1) | `session.generate/refine/validate` | `siku_turns` (request_kind, validator_*, output_blocks) + **`siku_tool_usage_weekly`** (003) |
+| **Info de la plataforma** (`platform.info`, tool independiente) | server tool determinista sobre `kb/platform-guide.md` | `siku_turns.tool_calls` (audit §12.3) agregado en **`siku_tool_usage_weekly`** (003) |
+| Patrones comunitarios (servir sin LLM) | cortocircuito F3 en `/stream` | `pattern_cache` + `siku_pattern_hit_rate_weekly` (002) |
+| Memoria por atleta | hook F4 sobre `persistFeedback` | `athlete_memory` (1 fila/usuario, gate DPIA) |
+
+La vista `siku_tool_usage_weekly` (semana × surface × tool → calls, turns, usuarios distintos) cierra el gap "¿cuánto se usa cada capacidad?": es una vista sobre `siku_turns.tool_calls` (LATERAL `jsonb_array_elements`), sin duplicar datos — el audit trail sigue siendo la única fuente. Si el volumen algún día lo exige: índice GIN o vista materializada, con datos en la mano.
+
+**Nota `platform.info`:** su KB (`packages/siku/src/prompt/kb/platform-guide.md`, derivado de `apps/web/docs/functional/*.md`) NO entra en el system prompt base — se sirve bajo demanda como tool_result. Así no altera `kb_version` (no invalida el pattern cache F3) ni el presupuesto de tokens del prompt (§8.3 del spec).
 
 ### 10.4 Export / interoperabilidad (app externa, S5 MCP): JSON con schemas Zod versionados
 

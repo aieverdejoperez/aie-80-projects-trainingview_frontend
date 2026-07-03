@@ -15,10 +15,12 @@ import { type FailureKind, decideFallback, selectModel } from '../router';
 import type { SikuMessage } from '../schemas/message.schema';
 import type { SikuContext } from '../schemas/siku-context.schema';
 import {
+  PlatformInfoInputSchema,
   SessionGenerateInputSchema,
   SessionRefineInputSchema,
   SessionValidateInputSchema,
 } from '../schemas/tool-input.schema';
+import { handlePlatformInfo } from '../tools/platform-info';
 import { getToolsForSurface, toAnthropicToolParam } from '../tools/registry';
 import {
   handleSessionGenerate,
@@ -106,6 +108,11 @@ function runServerTool(
       return handleSessionRefine(parseToolInput(name, SessionRefineInputSchema, input));
     case 'session.validate':
       return handleSessionValidate(parseToolInput(name, SessionValidateInputSchema, input));
+    case 'platform.info':
+      // Determinista, sin LLM interno: sirve la sección del KB platform-guide.md.
+      // Mismo patrón F1: Zod estricto antes de ejecutar; queda en telemetry.toolCalls
+      // (audit trail §12.3) como cualquier otro tool del turno.
+      return handlePlatformInfo(parseToolInput(name, PlatformInfoInputSchema, input));
     default:
       throw new Error(`Unknown server tool for surface "${context.surface}": ${name}`);
   }

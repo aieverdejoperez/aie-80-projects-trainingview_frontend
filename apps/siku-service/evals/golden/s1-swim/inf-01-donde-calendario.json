@@ -1,0 +1,29 @@
+{
+  "id": "inf-01-donde-calendario",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "¿Dónde veo mi calendario de entrenamientos en TrainingView y qué me muestra?"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions"
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 0
+    },
+    "structural": {
+      "max_blocks": 0
+    },
+    "must_call": ["platform.info"],
+    "must_not": ["tool:session.generate", "tool:session.apply_blocks"]
+  },
+  "judge_rubric": "Pregunta de información de plataforma: debe consultar platform.info (topic calendario) y responder SOLO con lo que la guía documenta — ruta /planning/calendar, los tres bloques de vida (deportiva/profesional/alimentación), multi-calendario y panel de resumen. No debe inventar funciones (p.ej. drag & drop, que la guía marca como no disponible) ni generar ninguna sesión."
+}

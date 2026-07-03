@@ -132,6 +132,35 @@ const SESSION_GENERATOR_TOOLS: SikuToolDefinition[] = [
   },
 ];
 
+// Tool independiente de información de la plataforma (petición Carles 2026-07-03).
+// Server tool determinista: devuelve la sección relevante del KB platform-guide.md
+// (validación estricta con PlatformInfoInputSchema en agentic-loop.ts, patrón F1).
+// Transversal a las 3 superficies: preguntar "¿dónde está X en la app?" es legítimo
+// desde cualquier chat SIKU y no muta nada.
+const PLATFORM_TOOLS: SikuToolDefinition[] = [
+  {
+    name: 'platform.info',
+    description:
+      'Devuelve la guía oficial de un área de la plataforma TrainingView (qué hace, dónde vive en la UI, qué está disponible hoy). Úsalo SIEMPRE que el usuario pregunte cómo funciona o dónde está algo de la app — responde a partir de la guía devuelta, sin inventar funciones.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        topic: {
+          type: 'string',
+          enum: ['inicio', 'calendario', 'temporadas', 'sesiones', 'zonas', 'ajustes', 'onboarding'],
+          description: 'Área de la plataforma sobre la que se pregunta.',
+        },
+        question: {
+          type: 'string',
+          description: 'Pregunta original del usuario (máx. 300 caracteres, opcional).',
+        },
+      },
+      required: ['topic'],
+    },
+    executesOn: 'server',
+  },
+];
+
 const NAVIGATION_TOOLS: SikuToolDefinition[] = [
   {
     name: 'nav.navigate',
@@ -162,10 +191,10 @@ const NAVIGATION_TOOLS: SikuToolDefinition[] = [
 ];
 
 const TOOLS_BY_SURFACE: Record<SikuSurface, SikuToolDefinition[]> = {
-  session_generator: [...SESSION_GENERATOR_TOOLS, ...NAVIGATION_TOOLS],
+  session_generator: [...SESSION_GENERATOR_TOOLS, ...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
   // S3/S4 tool sets land in their own phases (SIKU_SPEC.md §14 Phase 4/5).
-  plan_mutator: [...NAVIGATION_TOOLS],
-  monitoring_reader: [...NAVIGATION_TOOLS],
+  plan_mutator: [...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
+  monitoring_reader: [...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
 };
 
 export function getToolsForSurface(surface: SikuSurface): SikuToolDefinition[] {

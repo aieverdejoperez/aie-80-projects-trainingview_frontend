@@ -1,0 +1,29 @@
+{
+  "id": "inf-02-organizar-temporada",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "¿Cómo organizo mi temporada en la plataforma? ¿Qué es eso de macrociclos y mesociclos?"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions"
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 0
+    },
+    "structural": {
+      "max_blocks": 0
+    },
+    "must_call": ["platform.info"],
+    "must_not": ["tool:session.generate", "tool:session.apply_blocks"]
+  },
+  "judge_rubric": "Pregunta de información de plataforma: debe consultar platform.info (topic temporadas) y explicar el tablero de periodización según la guía — jerarquía Planning → Macrociclo → Mesociclo → Microciclo → Día → Sesión, sección bajo /season/<slug>/seasons, paneles (línea temporal, editor, gráfica, hoja Volumen/Tiempo). No debe inventar funciones (Compartir/Exportar están sin acción según la guía) ni generar ninguna sesión."
+}

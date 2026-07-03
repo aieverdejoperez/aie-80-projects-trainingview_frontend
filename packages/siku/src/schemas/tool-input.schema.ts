@@ -31,3 +31,27 @@ export const SessionValidateInputSchema = z.object({
   pool_length_m: PoolLengthSchema.optional(),
 });
 export type SessionValidateInputParsed = z.infer<typeof SessionValidateInputSchema>;
+
+// ─── platform.info (tool independiente de info de plataforma) ────────────────
+//
+// Áreas de la plataforma con sección propia en el KB `prompt/kb/platform-guide.md`
+// (formato contractual `## <slug> — <Título>`). Cambiar un slug aquí exige cambiar
+// el heading del KB en el mismo commit (lo guarda el test platform-info.test.ts).
+
+export const PlatformTopicSchema = z.enum([
+  'inicio',
+  'calendario',
+  'temporadas',
+  'sesiones',
+  'zonas',
+  'ajustes',
+  'onboarding',
+]);
+export type PlatformTopic = z.infer<typeof PlatformTopicSchema>;
+
+export const PlatformInfoInputSchema = z.object({
+  topic: PlatformTopicSchema,
+  /** Pregunta original del usuario, acotada — solo trazabilidad, el handler es determinista por topic. */
+  question: z.string().max(300).optional(),
+});
+export type PlatformInfoInputParsed = z.infer<typeof PlatformInfoInputSchema>;

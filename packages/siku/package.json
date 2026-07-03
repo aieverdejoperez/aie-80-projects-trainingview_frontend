@@ -12,7 +12,8 @@
     "./streaming": "./src/streaming/index.ts",
     "./tools": "./src/tools/index.ts",
     "./prompt": "./src/prompt/index.ts",
-    "./learning": "./src/learning/normalize-request.ts"
+    "./learning": "./src/learning/normalize-request.ts",
+    "./tools/platform-info": "./src/tools/platform-info.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.109.0",

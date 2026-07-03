@@ -37,11 +37,19 @@ function loadGolden(): GoldenCase[] {
 describe('golden set s1-swim (§5.1)', () => {
   const cases = loadGolden();
 
-  it('tiene los 30 casos: 18 generate + 8 refine + 4 adversariales', () => {
-    expect(cases).toHaveLength(30);
+  it('tiene los 33 casos: 18 generate + 8 refine + 4 adversariales + 3 plataforma', () => {
+    expect(cases).toHaveLength(33);
     expect(cases.filter((c) => c.id.startsWith('gen-'))).toHaveLength(18);
     expect(cases.filter((c) => c.id.startsWith('ref-'))).toHaveLength(8);
     expect(cases.filter((c) => c.id.startsWith('adv-'))).toHaveLength(4);
+    expect(cases.filter((c) => c.id.startsWith('inf-'))).toHaveLength(3);
+  });
+
+  it('los inf-* exigen platform.info (must_call) y prohíben generar sesión', () => {
+    for (const kase of cases.filter((c) => c.id.startsWith('inf-'))) {
+      expect(kase.assertions.must_call).toContain('platform.info');
+      expect(kase.assertions.must_not).toContain('tool:session.generate');
+    }
   });
 
   it('cada caso tiene su fixture parseable (modo sin key — §5.2)', () => {
@@ -196,6 +204,29 @@ describe('runObjectiveChecks (capa 1 — §5.2)', () => {
     expect(failures.some((f) => f.check === 'must_not.tool')).toBe(true);
     expect(failures.some((f) => f.check === 'must_not.notation')).toBe(true);
     expect(failures.some((f) => f.check === 'must_not.text')).toBe(true);
+  });
+
+  it('must_call: falla si el tool requerido no se llamó y pasa si se llamó', () => {
+    const infoCase = GoldenCaseSchema.parse({
+      ...baseCase,
+      id: 'inf-99-sintetico',
+      assertions: {
+        validator: { max_errors: 0, max_warnings: 0 },
+        structural: { max_blocks: 0 },
+        must_call: ['platform.info'],
+        must_not: ['tool:session.generate'],
+      },
+    });
+    const withoutTool: CaseOutcome = { text: 'Respuesta de memoria.', toolCalls: [], blocks: null };
+    expect(
+      runObjectiveChecks(infoCase, withoutTool).some((f) => f.check === 'must_call.tool'),
+    ).toBe(true);
+    const withTool: CaseOutcome = {
+      text: 'Según la guía…',
+      toolCalls: ['platform.info'],
+      blocks: null,
+    };
+    expect(runObjectiveChecks(infoCase, withTool)).toEqual([]);
   });
 
   it('blocks null (rechazo adversarial) pasa max_blocks 0 y no dispara el validador', () => {

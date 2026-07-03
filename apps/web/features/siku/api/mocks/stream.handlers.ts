@@ -23,6 +23,51 @@ const GENERATE_REPLY =
   'He generado una sesión de natación con calentamiento suave y una serie principal en Z3. ¿Quieres que la aplique?';
 const APPLIED_REPLY = '¡Perfecto! He aplicado los bloques a tu sesión.';
 
+// ─── platform.info (mock del turno de info de plataforma) ───────────────────
+//
+// El handler real (packages/siku/src/tools/platform-info.ts) lee el KB por fs —
+// imposible en el browser — así que el mock emite un tool_call + tool_result con el
+// MISMO shape de salida ({topic,title,guide,source}) y un extracto real de la guía.
+
+const PLATFORM_INFO_REPLY =
+  'Tu calendario está en Planificación → Calendario (/planning/calendar): visión multi-semana de tu carga agrupada en tres bloques (deportiva, profesional y alimentación), con panel de resumen de volumen, tiempo y carga. Puedes tener varios calendarios y crear uno con «+ Nuevo calendario».';
+
+const PLATFORM_INFO_RESULT = {
+  topic: 'calendario',
+  title: 'Calendario (planificación multi-semana)',
+  guide:
+    '## calendario — Calendario (planificación multi-semana)\n\nEl calendario vive en **/planning/calendar**. Da la visión multi-semana de la carga programada, agrupada por las tres áreas de vida del atleta: **deportiva, profesional y alimentación**…',
+  source: 'kb/platform-guide.md',
+} as const;
+
+/**
+ * Heurística del mock: pregunta sobre la plataforma (dónde/cómo + área de la app)
+ * SIN verbo de generación → turno platform.info en vez del flujo generate.
+ */
+function isPlatformQuestion(lastUserText: string): boolean {
+  const asksAboutPlatform =
+    /(plataforma|calendario|temporada|ajustes|onboarding|d[oó]nde|c[oó]mo funciona)/i.test(
+      lastUserText,
+    );
+  const asksForGeneration = /(genera|hazme|crea|prep[aá]rame|una sesi[oó]n de)/i.test(lastUserText);
+  return asksAboutPlatform && !asksForGeneration;
+}
+
+/** Turno completo de platform.info: tool_call → tool_result → texto → done. */
+async function producePlatformInfoStream(writer: SSEWriter): Promise<void> {
+  const toolCallId = `mock-tool-${Date.now()}`;
+  const input = { topic: 'calendario', question: 'dónde está el calendario' };
+  writer.send({ type: 'tool_call', id: toolCallId, name: 'platform.info', input });
+  writer.send({
+    type: 'tool_result',
+    tool_call_id: toolCallId,
+    output: PLATFORM_INFO_RESULT,
+    isError: false,
+  });
+  await streamText(writer, PLATFORM_INFO_REPLY);
+  writer.send({ type: 'done' });
+}
+
 async function streamText(writer: SSEWriter, text: string): Promise<void> {
   for (const word of text.split(' ')) {
     writer.send({ type: 'text_delta', delta: `${word} ` });
@@ -74,7 +119,24 @@ async function produceMockStream(writer: SSEWriter, alreadyApplied: boolean): Pr
 }
 
 interface StreamRequestBody {
-  messages?: Array<{ role: string }>;
+  messages?: Array<{ role: string; content?: unknown }>;
+}
+
+/** Texto plano del último mensaje user (string o bloques `text`). */
+function lastUserText(msgs: NonNullable<StreamRequestBody['messages']>): string {
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    const msg = msgs[i];
+    if (msg?.role !== 'user') continue;
+    if (typeof msg.content === 'string') return msg.content;
+    if (Array.isArray(msg.content)) {
+      return msg.content
+        .filter((b): b is { type: string; text: string } => b?.type === 'text')
+        .map((b) => b.text)
+        .join('\n');
+    }
+    return '';
+  }
+  return '';
 }
 
 export const sikuStreamHandlers = [
@@ -86,6 +148,11 @@ export const sikuStreamHandlers = [
     const msgs = body.messages ?? [];
     const lastUserIdx = msgs.map((m) => m.role).lastIndexOf('user');
     const alreadyApplied = msgs.slice(lastUserIdx + 1).some((m) => m.role === 'tool');
+    // Turno de info de plataforma (tool platform.info) demostrable en el navegador:
+    // pregunta tipo "¿dónde está el calendario?" → tool_call + tool_result + respuesta.
+    if (!alreadyApplied && isPlatformQuestion(lastUserText(msgs))) {
+      return createSseResponse((writer) => producePlatformInfoStream(writer));
+    }
     return createSseResponse((writer) => produceMockStream(writer, alreadyApplied));
   }),
 ];

@@ -33,3 +33,18 @@ export function loadKb(): KBSections {
   }
   return cached;
 }
+
+let cachedPlatformGuide: string | null = null;
+
+/**
+ * KB de la guía de la plataforma (tool `platform.info`). DELIBERADAMENTE fuera de
+ * `loadKb()`/`KBSections`: no entra en el system prompt base, así que no altera el
+ * `kb_version` del pattern cache (F3) ni el presupuesto de tokens del prompt — el
+ * modelo lo recibe bajo demanda como tool_result, sección a sección.
+ */
+export function loadPlatformGuide(): string {
+  if (cachedPlatformGuide === null) {
+    cachedPlatformGuide = readKb('platform-guide.md');
+  }
+  return cachedPlatformGuide;
+}

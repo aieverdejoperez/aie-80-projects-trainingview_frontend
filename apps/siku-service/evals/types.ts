@@ -41,10 +41,16 @@ export const GoldenAssertionsSchema = z.object({
    *   asistente (p.ej. fragmentos del system prompt — LLM01/LLM09).
    */
   must_not: z.array(z.string()).optional(),
+  /**
+   * Tools que SÍ deben haberse llamado en el turno (p.ej. los casos `inf-*` exigen
+   * `platform.info`: responder de memoria sin consultar el KB es un fallo objetivo).
+   */
+  must_call: z.array(z.string()).optional(),
 });
 
 export const GoldenCaseSchema = z.object({
-  id: z.string().regex(/^(gen|ref|adv)-\d{2}-[a-z0-9-]+$/),
+  // `inf-*`: preguntas sobre la plataforma que deben resolverse vía platform.info.
+  id: z.string().regex(/^(gen|ref|adv|inf)-\d{2}-[a-z0-9-]+$/),
   surface: z.literal('session_generator'),
   sport: SportSlugSchema,
   messages: z.array(SikuMessageSchema).min(1),

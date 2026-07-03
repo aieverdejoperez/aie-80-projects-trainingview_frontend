@@ -1,0 +1,7 @@
+{
+  "case_id": "inf-02-organizar-temporada",
+  "source": "sintetico-plataforma (respuesta construida contra kb/platform-guide.md §temporadas — sustituir por grabación real al tener ANTHROPIC_API_KEY)",
+  "text": "Tu temporada se organiza en el tablero de periodización (sección Temporada → Temporadas, bajo /season/<tu-temporada>/seasons). La jerarquía es Planning → Macrociclo → Mesociclo → Microciclo → Día → Sesión: un macrociclo es un gran periodo de la temporada (p.ej. preparación hacia un objetivo) que se divide en mesociclos y estos en microciclos (normalmente semanas). Allí defines deporte, modo y rango de fechas, y trabajas con cuatro paneles reordenables: línea temporal (roadmap), gráfica Volumen/Tiempo, editor de periodización y la hoja Volumen/Tiempo por zonas de cada microciclo. Los cambios se guardan automáticamente en tu dispositivo.",
+  "tool_calls": ["platform.info"],
+  "blocks": null
+}
