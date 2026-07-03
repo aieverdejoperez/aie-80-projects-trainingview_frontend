@@ -234,16 +234,16 @@ export const MOCK_FEATURE_FLAGS: FeatureFlag[] = [
     dependencies: [],
     createdAt: '2026-03-10T11:00:00Z',
     updatedAt: '2026-03-25T14:00:00Z',
-    updatedBy: 'compliance@trainingview.test',
+    updatedBy: 'compliance.officer@trainingview.test',
     history: [
       {
         at: '2026-03-10T11:00:00Z',
-        actor: 'compliance',
+        actor: 'compliance_officer',
         change: 'Created · global · staged 50%',
       },
       {
         at: '2026-03-25T14:00:00Z',
-        actor: 'compliance',
+        actor: 'compliance_officer',
         change: 'Status staged→on',
       },
     ],
