@@ -9,6 +9,8 @@
 
 ## Revision Log
 
+**v1.6 (2026-07-03)** — F3 del `SIKU_LEARNING_SPEC.md` implementada (§2.3 aterrizado): pattern cache servido sin LLM (cortocircuito en `/stream` para generate de primer turno S1, `metadata {model:'pattern-cache', tier:'cached'}` aditivo, turno persistido a 0 tokens + `usage_ledger.cache_hits`), promoción anti-poisoning como hook fire-and-forget en `persistFeedback` con umbrales D4 configurables por env (defaults del spec), decay por feedback negativo post-servido / cambio de `kb_version` / 90 días sin hits, kill switch `SIKU_PATTERN_CACHE=off`, migración 002 (`siku_turns.sport`/`pattern_key` + vista `siku_pattern_hit_rate_weekly`). Sin `SIKU_DATABASE_URL`, cero caché — camino LLM intacto.
+
 **v1.5 (2026-07-03)** — F2 del `SIKU_LEARNING_SPEC.md` implementada (parcial — KB/tabla 7.4 esperan la sesión D3 con Carles): eval harness `npm run eval:siku` (30 golden cases S1-swim con adversariales, capa objetiva gratis + LLM-judge haiku solo con `ANTHROPIC_API_KEY`, baseline versionado, modo fixtures verde sin key) y Router v2 (`decideFallback` restaurado con caller real en el agentic loop — resuelve la deviation de §5 —, `routing-policy.ts` versionado, `escalated` en SSE `metadata` y en `siku_turns`).
 
 **v1.4 (2026-07-03)** — F1 del `SIKU_LEARNING_SPEC.md` implementada: feedback capture (`POST /api/siku/feedback` + captura cliente de los 5 eventos), Postgres propio de siku-service (`SIKU_DATABASE_URL`, migraciones `apps/siku-service/migrations/` + `npm run migrate:siku`), `siku_turns` con `tool_calls` (cierra el audit trail de §12.3/§12.4) y `usage_ledger` (§11.1 resuelto con almacenamiento propio, no-op elegante si la env no está). `turnId` añadido al evento SSE `metadata` (cambio aditivo).

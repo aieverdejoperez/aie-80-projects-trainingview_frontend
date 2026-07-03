@@ -46,10 +46,14 @@ export type SSEEvent =
   // [F2, SIKU_LEARNING_SPEC.md §6.1] `model`/`tier` reflejan la RONDA que acaba de
   // completarse (con Router v2 pueden cambiar a mitad de turno); `escalated` solo se
   // emite (true) cuando el turno ya escaló de tier. Cambio aditivo.
+  // [F3, SIKU_LEARNING_SPEC.md §3.3] Marca de origen caché: un turno servido desde el
+  // pattern cache emite `model: 'pattern-cache'` y `tier: 'cached'` (0 tokens, sin
+  // tocar Anthropic). Cambio aditivo — clientes viejos solo leen `turnId` y siguen
+  // funcionando igual.
   | {
       type: 'metadata';
       model: string;
-      tier: Tier;
+      tier: Tier | 'cached';
       inputTokens: number;
       outputTokens: number;
       turnId: string;

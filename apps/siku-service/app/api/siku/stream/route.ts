@@ -21,6 +21,7 @@ import { z } from 'zod';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
 import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
 import { handlePreflight, withCors } from '../_lib/cors';
+import { emitPatternCacheHit, findServablePattern, persistCachedTurn } from '../_lib/pattern-cache';
 import { persistTurn } from '../_lib/persistence';
 import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
 
@@ -126,11 +127,28 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  const systemPrompt = buildSystemPrompt(context, surface);
+
+  // [F3, SIKU_LEARNING_SPEC.md §3.3] Cortocircuito del pattern cache ANTES de decidir
+  // tier y de tocar Anthropic — SOLO para generate de primer turno en S1 con pattern
+  // key exacta, patrón `active` y kb_version vigente. Cualquier miss/error/kill-switch
+  // (SIKU_PATTERN_CACHE=off) o ausencia de SIKU_DATABASE_URL sigue el camino LLM
+  // normal intacto. El turno servido cuesta 0 tokens y se persiste con marca de origen
+  // (model 'pattern-cache', tier 'cached') + usage_ledger.cache_hits++.
+  const cachedPattern = await findServablePattern({ surface, messages, context, systemPrompt });
+  if (cachedPattern) {
+    const turnId = globalThis.crypto.randomUUID();
+    void persistCachedTurn({ userId: auth.userId, surface, context, hit: cachedPattern, turnId });
+    const cacheResponse = createSseResponse(async (writer) => {
+      emitPatternCacheHit(writer, cachedPattern, turnId);
+    });
+    return withCors(cacheResponse, request);
+  }
+
   // [F2, SIKU_LEARNING_SPEC.md §6.2] Tier inicial según la política versionada
   // (routing-policy.ts) — hereda la heurística de SIKU_SPEC.md §5 (primer turno → T2,
   // refine → T1). El escalado en fallo (Router v2 §6.1) vive dentro de runSikuLoop.
   const tier = decideInitialTier(surface, messages.length);
-  const systemPrompt = buildSystemPrompt(context, surface);
 
   let anthropic: ReturnType<typeof getAnthropicClient>;
   try {

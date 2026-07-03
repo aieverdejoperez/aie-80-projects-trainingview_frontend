@@ -11,6 +11,7 @@ import { contextBucket, normalizeRequest } from '@tv/siku/learning';
 import type { FeedbackEvent, SikuContext, SikuMessage } from '@tv/siku/schemas';
 import type { SikuTurnSummary } from '@tv/siku/types';
 import { getPool } from './db';
+import { buildPatternKey, computeKbVersion, evaluatePatternFeedback } from './pattern-cache';
 
 export function sha256Hex(input: string): string {
   return createHash('sha256').update(input, 'utf8').digest('hex');
@@ -53,15 +54,23 @@ export async function persistTurn(input: PersistTurnInput): Promise<void> {
     const rawRequest = lastUserText(messages);
     const promptHash = sha256Hex(normalizeRequest(rawRequest));
     // kb_version = hash del conocimiento vigente (KB + system prompt + validador van
-    // todos embebidos en el system prompt renderizado) — invalidación §3.4.
-    const kbVersion = sha256Hex(systemPrompt).slice(0, 16);
+    // todos embebidos en el system prompt renderizado) — invalidación §3.4. Fórmula
+    // única compartida con el servido de F3 (pattern-cache.computeKbVersion).
+    const kbVersion = computeKbVersion(systemPrompt);
+    // [F3, §3.1/§3.2] pattern_key estampada en cada turno 'generate': es lo que
+    // permite agregar accepts de usuarios distintos POR PATRÓN en la promoción.
+    const patternKey =
+      summary.requestKind === 'generate'
+        ? buildPatternKey(context.sport, 'generate', rawRequest, contextBucket(context))
+        : null;
 
     await pool.query(
       `INSERT INTO siku_turns
          (id, user_id, surface, request_kind, tier, model, escalated, prompt_hash,
           context_bucket, raw_request, output_blocks, validator_errors,
-          validator_warnings, input_tokens, output_tokens, latency_ms, tool_calls, kb_version)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+          validator_warnings, input_tokens, output_tokens, latency_ms, tool_calls,
+          kb_version, sport, pattern_key)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
        ON CONFLICT (id) DO NOTHING`,
       [
         summary.turnId,
@@ -87,6 +96,8 @@ export async function persistTurn(input: PersistTurnInput): Promise<void> {
         summary.latencyMs,
         JSON.stringify(summary.toolCalls),
         kbVersion,
+        context.sport,
+        patternKey,
       ],
     );
 
@@ -130,10 +141,11 @@ export async function persistFeedback(userId: string, event: FeedbackEvent): Pro
     }
 
     // UNIQUE (turn_id, kind) → un voto por tipo y turno; repetir es no-op (anti-spam).
-    await pool.query(
+    const inserted = await pool.query(
       `INSERT INTO feedback_events (turn_id, user_id, kind, edit_diff, rating)
        VALUES ($1,$2,$3,$4,$5)
-       ON CONFLICT (turn_id, kind) DO NOTHING`,
+       ON CONFLICT (turn_id, kind) DO NOTHING
+       RETURNING id`,
       [
         event.turn_id,
         userId,
@@ -142,6 +154,14 @@ export async function persistFeedback(userId: string, event: FeedbackEvent): Pro
         event.rating ?? null,
       ],
     );
+
+    // [F3, SIKU_LEARNING_SPEC.md §3.2/§3.4] Hook del pattern cache: cada feedback
+    // NUEVO (el ON CONFLICT no dispara — un voto repetido no re-cuenta) dispara la
+    // evaluación de candidatos/promoción, los contadores post-servido y el barrido de
+    // decay. Fire-and-forget: evaluatePatternFeedback nunca lanza y sin BD es no-op.
+    if (inserted.rowCount === 1) {
+      void evaluatePatternFeedback(userId, event);
+    }
   } catch (err) {
     console.error(
       '[siku] persistFeedback falló (ignorado — el endpoint ya respondió 202):',
