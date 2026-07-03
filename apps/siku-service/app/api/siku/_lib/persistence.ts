@@ -50,7 +50,8 @@ export async function persistTurn(input: PersistTurnInput): Promise<void> {
 
   const { userId, surface, context, messages, systemPrompt, summary } = input;
   try {
-    const promptHash = sha256Hex(normalizeRequest(lastUserText(messages)));
+    const rawRequest = lastUserText(messages);
+    const promptHash = sha256Hex(normalizeRequest(rawRequest));
     // kb_version = hash del conocimiento vigente (KB + system prompt + validador van
     // todos embebidos en el system prompt renderizado) — invalidación §3.4.
     const kbVersion = sha256Hex(systemPrompt).slice(0, 16);
@@ -60,7 +61,7 @@ export async function persistTurn(input: PersistTurnInput): Promise<void> {
          (id, user_id, surface, request_kind, tier, model, escalated, prompt_hash,
           context_bucket, raw_request, output_blocks, validator_errors,
           validator_warnings, input_tokens, output_tokens, latency_ms, tool_calls, kb_version)
-       VALUES ($1,$2,$3,$4,$5,$6,FALSE,$7,$8,NULL,$9,$10,$11,$12,$13,$14,$15,$16)
+       VALUES ($1,$2,$3,$4,$5,$6,FALSE,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
        ON CONFLICT (id) DO NOTHING`,
       [
         summary.turnId,
@@ -71,6 +72,10 @@ export async function persistTurn(input: PersistTurnInput): Promise<void> {
         summary.model,
         promptHash,
         contextBucket(context),
+        // [D2, Carles 2026-07-03] Se guarda TODO el dato crudo: es la materia prima
+        // para analizar y mejorar el modelo (pattern cache F3, evals F2). La política
+        // de retención/TTL se fijará con la DPIA (D5) — hasta entonces, sin recorte.
+        rawRequest,
         summary.outputBlocks === null ? null : JSON.stringify(summary.outputBlocks),
         summary.validatorErrors,
         summary.validatorWarnings,

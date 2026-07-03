@@ -13,7 +13,7 @@ CREATE TABLE siku_turns (
   escalated     BOOLEAN NOT NULL DEFAULT FALSE,  -- router v2 (§6)
   prompt_hash   TEXT NOT NULL,                   -- sha256 de la petición normalizada (§3.1)
   context_bucket TEXT NOT NULL,                  -- bucket discreto de contexto (§3.1)
-  raw_request   TEXT,                            -- NULL hasta que Carles decida retención (D2)
+  raw_request   TEXT,                            -- [D2 2026-07-03] se guarda TODO (retención/TTL se fija con la DPIA)
   output_blocks JSONB,                           -- propuesta emitida (necesario para cache/diffs)
   validator_errors INT NOT NULL DEFAULT 0, validator_warnings INT NOT NULL DEFAULT 0,
   input_tokens  INT, output_tokens INT, latency_ms INT,
