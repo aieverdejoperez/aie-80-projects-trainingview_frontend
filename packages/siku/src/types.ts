@@ -43,6 +43,9 @@ export type SSEEvent =
   // [F1, SIKU_LEARNING_SPEC.md §2.2] `turnId` (UUID por invocación de runSikuLoop) es el
   // ancla del feedback capture: el cliente lo devuelve en POST /api/siku/feedback.
   // Cambio aditivo — clientes viejos lo ignoran.
+  // [F2, SIKU_LEARNING_SPEC.md §6.1] `model`/`tier` reflejan la RONDA que acaba de
+  // completarse (con Router v2 pueden cambiar a mitad de turno); `escalated` solo se
+  // emite (true) cuando el turno ya escaló de tier. Cambio aditivo.
   | {
       type: 'metadata';
       model: string;
@@ -50,6 +53,7 @@ export type SSEEvent =
       inputTokens: number;
       outputTokens: number;
       turnId: string;
+      escalated?: boolean;
     }
   | { type: 'done' }
   | { type: 'error'; code: SSEErrorCode; message: string };
@@ -72,8 +76,15 @@ export interface SikuTurnSummary {
   /** UUID emitido también en cada evento SSE `metadata` del turno. */
   turnId: string;
   requestKind: 'generate' | 'refine' | 'qa';
+  /**
+   * Tier INICIAL asignado por la política de routing (no el final): así la tasa de
+   * escalado por tier queda consultable (`WHERE tier='T1' AND escalated` — §6.2).
+   */
   tier: Tier;
+  /** Modelo FINAL que produjo la respuesta (tras escalado puede diferir del tier inicial). */
   model: string;
+  /** [F2, SIKU_LEARNING_SPEC.md §6.1] true si Router v2 escaló de tier durante el turno. */
+  escalated: boolean;
   inputTokens: number;
   outputTokens: number;
   latencyMs: number;

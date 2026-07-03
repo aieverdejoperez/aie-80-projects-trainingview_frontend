@@ -1,0 +1,65 @@
+{
+  "case_id": "ref-04-anadir-aletas",
+  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+  "text": "Añadidas las aletas al bloque de patada: ahora va con Alet+Tab.",
+  "tool_calls": ["session.refine"],
+  "blocks": [
+    {
+      "id": "ref04-wu",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "distance_m": 400,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "ref04-wu-n79",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "400m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    },
+    {
+      "id": "ref04-ms",
+      "kind": "mainset",
+      "label": "Patada",
+      "distance_m": 400,
+      "intensity": "Z2",
+      "nodes": [
+        {
+          "id": "ref04-ms-n80",
+          "level": 1,
+          "kind": "exercise",
+          "multiplier": "8x",
+          "volume": "50m",
+          "exerciseType": "Tec",
+          "zone": "Z2",
+          "material": ["Alet", "Tab"],
+          "rest": {
+            "mode": "d",
+            "value": "20''"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref04-cd",
+      "kind": "cooldown",
+      "label": "Vuelta a la calma",
+      "distance_m": 200,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "ref04-cd-n81",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "200m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    }
+  ]
+}

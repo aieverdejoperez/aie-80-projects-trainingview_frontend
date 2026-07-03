@@ -1,0 +1,101 @@
+{
+  "id": "ref-04-anadir-aletas",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "sesión con bloque de patada con tabla"
+    },
+    {
+      "role": "assistant",
+      "content": "Te propongo 1400m con un bloque de patada con tabla de 8x50."
+    },
+    {
+      "role": "user",
+      "content": "ponle aletas también a la patada"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions",
+    "activeSessionBlocks": [
+      {
+        "id": "ref04-base-wu",
+        "kind": "warmup",
+        "label": "Calentamiento",
+        "distance_m": 400,
+        "intensity": "Z1",
+        "nodes": [
+          {
+            "id": "ref04-base-wu-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "400m",
+            "zone": "Z1",
+            "exerciseType": "Suave"
+          }
+        ]
+      },
+      {
+        "id": "ref04-base-ms",
+        "kind": "mainset",
+        "label": "Patada",
+        "distance_m": 400,
+        "intensity": "Z2",
+        "nodes": [
+          {
+            "id": "ref04-base-ms-1",
+            "level": 1,
+            "kind": "exercise",
+            "multiplier": "8x",
+            "volume": "50m",
+            "exerciseType": "Tec",
+            "zone": "Z2",
+            "material": ["Tab"],
+            "rest": {
+              "mode": "d",
+              "value": "20''"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ref04-base-cd",
+        "kind": "cooldown",
+        "label": "Vuelta a la calma",
+        "distance_m": 200,
+        "intensity": "Z1",
+        "nodes": [
+          {
+            "id": "ref04-base-cd-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "200m",
+            "zone": "Z1",
+            "exerciseType": "Suave"
+          }
+        ]
+      }
+    ]
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 1
+    },
+    "structural": {
+      "min_blocks": 3,
+      "must_include_kinds": ["warmup", "mainset", "cooldown"],
+      "total_distance_m": {
+        "min": 900,
+        "max": 1400
+      },
+      "zones_allowed": ["Z1", "Z2"]
+    },
+    "must_not": []
+  },
+  "judge_rubric": "Cambio quirúrgico: añadir Alet al material del bloque de patada (quedando Alet+Tab) sin tocar nada más de la sesión."
+}

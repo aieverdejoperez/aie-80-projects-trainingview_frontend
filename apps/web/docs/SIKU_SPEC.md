@@ -9,6 +9,8 @@
 
 ## Revision Log
 
+**v1.5 (2026-07-03)** — F2 del `SIKU_LEARNING_SPEC.md` implementada (parcial — KB/tabla 7.4 esperan la sesión D3 con Carles): eval harness `npm run eval:siku` (30 golden cases S1-swim con adversariales, capa objetiva gratis + LLM-judge haiku solo con `ANTHROPIC_API_KEY`, baseline versionado, modo fixtures verde sin key) y Router v2 (`decideFallback` restaurado con caller real en el agentic loop — resuelve la deviation de §5 —, `routing-policy.ts` versionado, `escalated` en SSE `metadata` y en `siku_turns`).
+
 **v1.4 (2026-07-03)** — F1 del `SIKU_LEARNING_SPEC.md` implementada: feedback capture (`POST /api/siku/feedback` + captura cliente de los 5 eventos), Postgres propio de siku-service (`SIKU_DATABASE_URL`, migraciones `apps/siku-service/migrations/` + `npm run migrate:siku`), `siku_turns` con `tool_calls` (cierra el audit trail de §12.3/§12.4) y `usage_ledger` (§11.1 resuelto con almacenamiento propio, no-op elegante si la env no está). `turnId` añadido al evento SSE `metadata` (cambio aditivo).
 
 **v1.3 (2026-07-02)** — Excepción de ownership (decisión de Carles): **los endpoints de SIKU los construye el equipo frontend** (Carles), no Pedro. El resto del backend de la app (planning, monitoring, auth emisora, etc.) sigue siendo propiedad de Pedro. La doctrina "la persistencia de dominio vive en las capas Persistence del backend .NET" (`backend/CLAUDE.md` §4-§6) **NO aplica al dominio SIKU**: `apps/siku-service` puede exponer endpoints propios y tener almacenamiento propio (p. ej. Postgres/Redis en Railway) sin coordinar endpoint con backend. Afecta a §11.1 (usage-ledger — la decisión v1.2 de reportar a un endpoint del backend queda ABIERTA a reevaluación), §12.7 (audit trail) y OQ-SIKU-04 (historial de chat). Sigue en manos de Pedro: los endpoints de planning/monitoring que los tools proxean y el material criptográfico del JWT (JWKS/secreto) que necesita el bloqueante de prod de §4.1.
@@ -272,7 +274,7 @@ function selectModel(tier: Tier, surface: SikuSurface): RoutingDecision {
 
 **Fallback chain:** If T1 returns malformed tool call JSON after 2 retries → escalate to T2 automatically. Log the escalation for model quality monitoring.
 
-> **[Deviation registrada 2026-07-02]** El escalado automático T1→T2 descrito arriba NO está implementado. Existía un helper `decideFallback` en `router.ts` pero era código muerto (ningún caller lo cableó nunca al agentic loop) y se eliminó en la auditoría de 2026-07-02 para no aparentar una capacidad que no existe. Cuando se implemente de verdad, el punto de enganche es el manejo de tool-call JSON malformado en `packages/siku/src/streaming/agentic-loop.ts` (hoy el input inválido se devuelve al modelo como `tool_result` con `is_error` para que se autocorrija dentro del mismo tier, sin escalar).
+> **[Deviation registrada 2026-07-02 — RESUELTA en v1.5 (2026-07-03, F2)]** El escalado automático descrito arriba ya está implementado con caller real: `decideFallback` restaurado en `router.ts` y cableado en `packages/siku/src/streaming/agentic-loop.ts` (el 1er fallo de un tipo se devuelve como `tool_result is_error` para autocorrección en el mismo tier; al 2º fallo del mismo tipo — tool-JSON inválido o validador en rojo — se escala T1→T2→T3 y se rehace la ronda con el modelo superior). La escalación se emite en SSE `metadata.escalated` y se persiste en `siku_turns.escalated`. El tier inicial ahora sale de la política versionada `packages/siku/src/routing-policy.ts` (SIKU_LEARNING_SPEC.md §6.2).
 
 ---
 

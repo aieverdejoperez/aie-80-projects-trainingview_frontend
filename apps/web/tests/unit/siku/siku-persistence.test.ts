@@ -39,6 +39,7 @@ function summaryWith(turnId: string): SikuTurnSummary {
     requestKind: 'generate',
     tier: 'T2',
     model: 'claude-sonnet-5',
+    escalated: false,
     inputTokens: 1200,
     outputTokens: 800,
     latencyMs: 4200,

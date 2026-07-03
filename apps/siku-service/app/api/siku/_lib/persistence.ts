@@ -61,15 +61,18 @@ export async function persistTurn(input: PersistTurnInput): Promise<void> {
          (id, user_id, surface, request_kind, tier, model, escalated, prompt_hash,
           context_bucket, raw_request, output_blocks, validator_errors,
           validator_warnings, input_tokens, output_tokens, latency_ms, tool_calls, kb_version)
-       VALUES ($1,$2,$3,$4,$5,$6,FALSE,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
        ON CONFLICT (id) DO NOTHING`,
       [
         summary.turnId,
         userId,
         surface,
         summary.requestKind,
+        // [F2, §6.1] tier = tier INICIAL de la política; escalated marca si Router v2
+        // subió de tier a mitad de turno (la tasa de escalado es la salud de T1).
         summary.tier,
         summary.model,
+        summary.escalated,
         promptHash,
         contextBucket(context),
         // [D2, Carles 2026-07-03] Se guarda TODO el dato crudo: es la materia prima

@@ -33,7 +33,26 @@ export function selectModel(tier: Tier, _surface: SikuSurface): RoutingDecision 
   return MODELS[tier];
 }
 
-// [v1.2] `decideFallback` (escalado automático T1→T2→T3 ante tool-call JSON malformado,
-// SIKU_SPEC.md §5) se eliminó: era código muerto — ningún caller lo cableó nunca. El
-// escalado automático queda pendiente de implementación (deviation registrada
-// 2026-07-02 en SIKU_SPEC.md §5).
+// ─── Escalado automático de tier (Router v2 — SIKU_LEARNING_SPEC.md §6.1) ─────
+//
+// [F2] `decideFallback` restaurado CON caller real esta vez (la versión v1.0 se borró
+// en v1.2 por ser código muerto): el caller vive en streaming/agentic-loop.ts, que
+// cuenta fallos por tipo dentro del turno y rehace la ronda con el tier superior
+// cuando esta función lo decide. La tasa de escalado (`siku_turns.escalated`) ES la
+// métrica de salud de T1.
+
+/** Tipos de fallo que el agentic loop contabiliza por turno. */
+export type FailureKind = 'malformed_tool_input' | 'validator_red' | 'provider_error';
+
+/**
+ * Decide si un fallo repetido justifica escalar de tier. `attempt` es el número de
+ * fallos ACUMULADOS del mismo tipo en el tier actual (el 1er fallo se devuelve al
+ * modelo como tool_result is_error para autocorrección en el mismo tier; al 2º se
+ * escala). Devuelve el tier destino o `null` si no procede escalar.
+ */
+export function decideFallback(current: Tier, failure: FailureKind, attempt: number): Tier | null {
+  if (current === 'T3') return null; // no hay techo por encima
+  if (failure === 'malformed_tool_input' && attempt >= 2) return current === 'T1' ? 'T2' : 'T3';
+  if (failure === 'validator_red' && attempt >= 2) return current === 'T1' ? 'T2' : 'T3';
+  return null; // provider_error NO escala (no es un problema de capacidad del modelo)
+}

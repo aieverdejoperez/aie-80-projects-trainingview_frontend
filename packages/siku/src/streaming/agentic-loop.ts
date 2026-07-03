@@ -11,7 +11,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import type { z } from 'zod';
-import { selectModel } from '../router';
+import { type FailureKind, decideFallback, selectModel } from '../router';
 import type { SikuMessage } from '../schemas/message.schema';
 import type { SikuContext } from '../schemas/siku-context.schema';
 import {
@@ -57,6 +57,13 @@ function toAnthropicMessages(messages: SikuMessage[]): Anthropic.MessageParam[] 
 }
 
 /**
+ * [F2, SIKU_LEARNING_SPEC.md §6.1] Error tipado para distinguir "el modelo emitió un
+ * tool input que no pasa Zod" (señal de CAPACIDAD del tier → cuenta para el escalado)
+ * de cualquier otro fallo de ejecución del tool (que no escala).
+ */
+class MalformedToolInputError extends Error {}
+
+/**
  * Valida el input de un server tool contra su schema Zod (registry.ts promete que la
  * validación estricta ocurre aquí, no en los JSON Schema que solo guían al modelo).
  * Si falla, lanza con un mensaje compacto de issues — el catch del loop lo convierte
@@ -69,7 +76,7 @@ function parseToolInput<T>(name: string, schema: z.ZodType<T>, input: unknown): 
     .slice(0, 8)
     .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
     .join('; ');
-  throw new Error(`Input inválido para "${name}": ${issues}`);
+  throw new MalformedToolInputError(`Input inválido para "${name}": ${issues}`);
 }
 
 // [v1.2, SIKU_SPEC.md §12.5.1 LLM06 Excessive Agency] Defense-in-depth: the Anthropic
@@ -115,6 +122,24 @@ interface TurnTelemetry {
   validatorWarnings: number;
   outputBlocks: unknown[] | null;
   roundsCompleted: number;
+  /** [F2, §6.1] true si Router v2 escaló de tier durante el turno. */
+  escalated: boolean;
+  /** Modelo de la última ronda ejecutada (tras escalado difiere del tier inicial). */
+  finalModel: string;
+}
+
+/**
+ * [F2, §6.1] ¿La salida de session.generate/refine dejó la propuesta en rojo? Cuenta
+ * como fallo `validator_red` para el escalado (generate expone `is_compilable`; refine
+ * no lo trae, así que se deriva de los warnings con severity 'error' en ambos casos).
+ */
+function sessionOutputHasValidatorErrors(name: string, output: unknown): boolean {
+  if (name !== 'session.generate' && name !== 'session.refine') return false;
+  if (!output || typeof output !== 'object') return false;
+  const record = output as { warnings?: Array<{ severity?: string }> };
+  return (
+    Array.isArray(record.warnings) && record.warnings.some((w) => w?.severity === 'error')
+  );
 }
 
 /**
@@ -139,7 +164,7 @@ function captureSessionToolOutput(name: string, output: unknown, telemetry: Turn
   }
 }
 
-function toTurnSummary(telemetry: TurnTelemetry, tier: Tier, model: string): SikuTurnSummary {
+function toTurnSummary(telemetry: TurnTelemetry, tier: Tier): SikuTurnSummary {
   const toolNames = telemetry.toolCalls.map((t) => t.name);
   const requestKind = toolNames.includes('session.refine')
     ? 'refine'
@@ -149,8 +174,11 @@ function toTurnSummary(telemetry: TurnTelemetry, tier: Tier, model: string): Sik
   return {
     turnId: telemetry.turnId,
     requestKind,
+    // Tier INICIAL de la política + escalated: así la tasa de escalado por tier queda
+    // consultable en siku_turns (§6.2); `model` es el modelo FINAL que respondió.
     tier,
-    model,
+    model: telemetry.finalModel,
+    escalated: telemetry.escalated,
     inputTokens: telemetry.inputTokens,
     outputTokens: telemetry.outputTokens,
     latencyMs: Date.now() - telemetry.startedAt,
@@ -176,6 +204,8 @@ export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
     validatorWarnings: 0,
     outputBlocks: null,
     roundsCompleted: 0,
+    escalated: false,
+    finalModel: model,
   };
 
   try {
@@ -185,7 +215,7 @@ export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
     // provider error inmediato con 0 tokens) — evita filas vacías en siku_turns.
     if (options.onTurnComplete && telemetry.roundsCompleted > 0) {
       try {
-        options.onTurnComplete(toTurnSummary(telemetry, tier, model));
+        options.onTurnComplete(toTurnSummary(telemetry, tier));
       } catch (err) {
         // La persistencia jamás rompe el stream (SIKU_LEARNING_SPEC.md §2.4).
         console.error('[siku] agentic-loop: onTurnComplete falló (ignorado)', err);
@@ -198,11 +228,23 @@ async function runSikuLoopRounds(
   options: RunSikuLoopOptions,
   telemetry: TurnTelemetry,
 ): Promise<void> {
-  const { anthropic, systemPrompt, context, tier, writer, signal } = options;
-  const { model, maxTokens } = selectModel(tier, context.surface);
+  const { anthropic, systemPrompt, context, writer, signal } = options;
   const toolDefs = getToolsForSurface(context.surface);
   const tools = toolDefs.map((tool) => toAnthropicToolParam(tool) as Anthropic.Tool);
   const toolDefsByName = new Map(toolDefs.map((t) => [t.name, t]));
+
+  // [F2, SIKU_LEARNING_SPEC.md §6.1] Router v2: tier/model son MUTABLES dentro del
+  // turno. El 1er fallo de un tipo se devuelve al modelo como tool_result is_error
+  // (autocorrección en el mismo tier); al 2º fallo del mismo tipo, decideFallback
+  // escala y la SIGUIENTE ronda rehace la llamada con el modelo del tier superior
+  // (la conversación se conserva — solo cambia `model` del próximo messages.stream).
+  let currentTier = options.tier;
+  let { model, maxTokens } = selectModel(currentTier, context.surface);
+  const failuresByKind: Record<FailureKind, number> = {
+    malformed_tool_input: 0,
+    validator_red: 0,
+    provider_error: 0,
+  };
 
   let conversation = toAnthropicMessages(options.messages);
 
@@ -267,14 +309,17 @@ async function runSikuLoopRounds(
     telemetry.roundsCompleted++;
     telemetry.inputTokens += finalMessage.usage.input_tokens;
     telemetry.outputTokens += finalMessage.usage.output_tokens;
+    telemetry.finalModel = model;
 
     writer.send({
       type: 'metadata',
       model,
-      tier,
+      tier: currentTier,
       inputTokens: finalMessage.usage.input_tokens,
       outputTokens: finalMessage.usage.output_tokens,
       turnId: telemetry.turnId,
+      // [F2, §6.1] Solo se emite cuando el turno ya escaló — cambio aditivo.
+      ...(telemetry.escalated ? { escalated: true } : {}),
     });
 
     if (finalMessage.stop_reason === 'max_tokens') {
@@ -317,6 +362,11 @@ async function runSikuLoopRounds(
       try {
         const output = runServerTool(block.name, block.input, context, toolDefsByName);
         captureSessionToolOutput(block.name, output, telemetry);
+        // [F2, §6.1] Propuesta en rojo (generate/refine con errores del validador):
+        // cuenta como fallo de capacidad del tier aunque el tool ejecutara sin lanzar.
+        if (sessionOutputHasValidatorErrors(block.name, output)) {
+          failuresByKind.validator_red++;
+        }
         writer.send({ type: 'tool_result', tool_call_id: block.id, output, isError: false });
         serverResults.push({
           type: 'tool_result',
@@ -324,6 +374,11 @@ async function runSikuLoopRounds(
           content: JSON.stringify(output),
         });
       } catch (err) {
+        // [F2, §6.1] Solo el input Zod inválido señala falta de capacidad del modelo;
+        // otros errores de ejecución del tool no escalan.
+        if (err instanceof MalformedToolInputError) {
+          failuresByKind.malformed_tool_input++;
+        }
         const message = err instanceof Error ? err.message : 'Unknown tool error';
         writer.send({
           type: 'tool_result',
@@ -346,6 +401,21 @@ async function runSikuLoopRounds(
     }
 
     conversation = [...conversation, { role: 'user', content: serverResults }];
+
+    // [F2, §6.1] Escalado: al 2º fallo acumulado del mismo tipo en el tier actual,
+    // decideFallback sube de tier y la siguiente ronda reintenta con el modelo nuevo.
+    // El contador del tipo escalado se resetea para que el tier superior tenga sus
+    // propios 2 intentos antes de volver a escalar (T2 → T3).
+    for (const kind of ['malformed_tool_input', 'validator_red'] as const) {
+      const nextTier = decideFallback(currentTier, kind, failuresByKind[kind]);
+      if (nextTier) {
+        currentTier = nextTier;
+        ({ model, maxTokens } = selectModel(currentTier, context.surface));
+        failuresByKind[kind] = 0;
+        telemetry.escalated = true;
+        break;
+      }
+    }
   }
 
   writer.send({

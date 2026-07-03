@@ -8,6 +8,7 @@
 // callers are now cross-origin, hence the CORS handling (see ../_lib/cors.ts) that
 // didn't exist when this route was same-origin.
 
+import { decideInitialTier } from '@tv/siku';
 import { buildSystemPrompt } from '@tv/siku/prompt';
 import {
   SessionBlockSchema,
@@ -125,9 +126,10 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  // First turn (single user message) generates fresh → T2. Refine turns → T1
-  // (context already built, cheaper model suffices) — SIKU_SPEC.md §5.
-  const tier = messages.length <= 1 ? 'T2' : 'T1';
+  // [F2, SIKU_LEARNING_SPEC.md §6.2] Tier inicial según la política versionada
+  // (routing-policy.ts) — hereda la heurística de SIKU_SPEC.md §5 (primer turno → T2,
+  // refine → T1). El escalado en fallo (Router v2 §6.1) vive dentro de runSikuLoop.
+  const tier = decideInitialTier(surface, messages.length);
   const systemPrompt = buildSystemPrompt(context, surface);
 
   let anthropic: ReturnType<typeof getAnthropicClient>;
