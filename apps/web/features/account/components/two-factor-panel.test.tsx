@@ -95,14 +95,12 @@ describe('TwoFactorPanel', () => {
     );
     mockUseTwoFaEnrollVerify.mockReturnValue(
       makeMutation({
-        mutateAsync: vi
-          .fn()
-          .mockRejectedValue(
-            Object.assign(new Error('invalid enrollment'), {
-              code: 'invalid_enrollment',
-              kind: 'business',
-            }),
-          ),
+        mutateAsync: vi.fn().mockRejectedValue(
+          Object.assign(new Error('invalid enrollment'), {
+            code: 'invalid_enrollment',
+            kind: 'business',
+          }),
+        ),
       }),
     );
 
