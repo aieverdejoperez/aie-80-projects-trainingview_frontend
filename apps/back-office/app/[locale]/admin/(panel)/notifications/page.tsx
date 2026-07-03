@@ -45,7 +45,7 @@ const NOTIFICATION_PAGE_CONFIGS = {
     slug: 'magic-link',
     title: 'Plantilla de acceso por magic link',
     summary:
-      'Gestiona el contenido del correo de acceso sin contraseÃ±a que reciben los usuarios para entrar en la app.',
+      'Gestiona el contenido del correo de acceso sin contraseña que reciben los usuarios para entrar en la app.',
     labelFallback: 'Magic link',
     placeholderExample: '{{magicLinkUrl}}',
   },

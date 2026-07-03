@@ -38,7 +38,7 @@ export const MOCK_ADMIN_USERS: ReadonlyArray<AdminUser> = [
   },
   {
     id: '00000001-0000-4000-8000-000000000004',
-    email: 'compliance@trainingview.test',
+    email: 'compliance.officer@trainingview.test',
     name: 'Compliance Officer',
     role: 'compliance_officer',
     twoFactorVerified: false,

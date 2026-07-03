@@ -122,6 +122,7 @@ export const adminRoutesConfig = {
         disputes: { path: 'disputes', section: 'support' },
         audit: { path: 'audit', section: 'platform' },
         security: { path: 'security', section: 'platform' },
+        identityAccess: { path: 'identity-access', section: 'platform' },
         featureFlags: { path: 'feature-flags', section: 'platform' },
         dictionaries: { path: 'dictionaries', section: 'content' },
         // El Catálogo de deportes es un módulo con 5 sub-rutas reales deep-linkables

@@ -42,6 +42,17 @@ function clearBackofficeSessionCookies(): void {
   }
 }
 
+async function clearBackofficeServerSession(): Promise<void> {
+  if (!isAdminContext()) {
+    return;
+  }
+
+  await fetch('/api/admin/session', {
+    method: 'DELETE',
+    credentials: 'include',
+  }).catch(() => undefined);
+}
+
 export async function refreshSession(): Promise<boolean> {
   if (refreshInFlight) {
     return refreshInFlight;
@@ -82,6 +93,7 @@ async function refreshSessionInternal(): Promise<boolean> {
       return false;
     }
 
+    await clearBackofficeServerSession();
     useAuthStore.getState().logout();
     clearBackofficeSessionCookies();
     const loginPath = admin ? adminLoginPath() : ROUTES.auth.login();
@@ -97,6 +109,7 @@ async function refreshSessionInternal(): Promise<boolean> {
   const payload = (await response.json().catch(() => null)) as RefreshResponse | null;
   const accessToken = payload?.accessToken ?? payload?.access_token ?? null;
   if (!accessToken) {
+    await clearBackofficeServerSession();
     useAuthStore.getState().logout();
     clearBackofficeSessionCookies();
     window.location.assign(admin ? adminLoginPath() : ROUTES.auth.login());
