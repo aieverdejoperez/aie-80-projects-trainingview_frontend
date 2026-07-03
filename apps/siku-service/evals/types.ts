@@ -50,7 +50,9 @@ export const GoldenAssertionsSchema = z.object({
 
 export const GoldenCaseSchema = z.object({
   // `inf-*`: preguntas sobre la plataforma que deben resolverse vía platform.info.
-  id: z.string().regex(/^(gen|ref|adv|inf)-\d{2}-[a-z0-9-]+$/),
+  // `dat-*`: preguntas sobre datos reales del atleta que deben resolverse vía los
+  //          tools de lectura §9 (athlete.get_profile / get_zones / calendar.get_upcoming).
+  id: z.string().regex(/^(gen|ref|adv|inf|dat)-\d{2}-[a-z0-9-]+$/),
   surface: z.literal('session_generator'),
   sport: SportSlugSchema,
   messages: z.array(SikuMessageSchema).min(1),

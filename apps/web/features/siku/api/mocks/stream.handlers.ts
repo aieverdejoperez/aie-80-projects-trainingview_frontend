@@ -40,6 +40,76 @@ const PLATFORM_INFO_RESULT = {
   source: 'kb/platform-guide.md',
 } as const;
 
+// ─── Tools de datos reales §9 (mock del turno athlete.get_profile + get_zones) ──────
+//
+// El motor real (SIKU_APPAPI_BASE_URL configurada) proxya el AppApi con el Bearer del
+// usuario; aquí se emite el MISMO shape PODADO que producen los handlers reales
+// (packages/siku/src/tools/athlete-data.ts) para que la UI pueda recorrer el turno
+// completo en modo mock: tool_call + tool_result de cada lectura → respuesta → done.
+
+const ATHLETE_PROFILE_RESULT = {
+  age: 35,
+  time_zone: 'Europe/Madrid',
+  sports: [
+    {
+      sport_profile_id: '7b326a5e-2f4c-4a7d-9e1f-0a1b2c3d4e5f',
+      sport: 'swimming',
+      main: true,
+      level: 'intermediate',
+      weekly_sessions_target: 3,
+      preferred_session_duration_min: 60,
+      goal: 'mejorar umbral',
+      experience_years: 5,
+    },
+  ],
+} as const;
+
+const ATHLETE_ZONES_RESULT = {
+  sport_profile_id: '7b326a5e-2f4c-4a7d-9e1f-0a1b2c3d4e5f',
+  zones: [
+    { n: 1, name: 'Recuperación', metric: 'pace_100m', lower: 130, upper: 145 },
+    { n: 2, name: 'Aeróbico ligero', metric: 'pace_100m', lower: 115, upper: 130 },
+    { n: 3, name: 'Aeróbico', metric: 'pace_100m', lower: 105, upper: 115 },
+    { n: 4, name: 'Umbral', metric: 'pace_100m', lower: 98, upper: 105 },
+    { n: 5, name: 'VO2máx', metric: 'pace_100m', lower: null, upper: 98 },
+  ],
+} as const;
+
+const ATHLETE_DATA_REPLY =
+  'Según tu perfil real, estas son tus zonas de natación (ritmo por 100m): Z1 Recuperación 2:10–2:25, Z2 Aeróbico ligero 1:55–2:10, Z3 Aeróbico 1:45–1:55, Z4 Umbral 1:38–1:45 y Z5 VO2máx por debajo de 1:38. ¿Quieres que prepare una sesión con estos rangos?';
+
+/** Pregunta por datos reales del atleta (zonas/perfil/agenda propios) → turno de tools §9. */
+function isAthleteDataQuestion(lastUserText: string): boolean {
+  return /(mis zonas|mi perfil deportivo|qu[eé] (entrenamientos|actividades) tengo)/i.test(
+    lastUserText,
+  );
+}
+
+/** Turno completo de lectura de datos: get_profile → get_zones → texto → done. */
+async function produceAthleteDataStream(writer: SSEWriter): Promise<void> {
+  const profileCallId = `mock-tool-${Date.now()}-profile`;
+  writer.send({ type: 'tool_call', id: profileCallId, name: 'athlete.get_profile', input: {} });
+  writer.send({
+    type: 'tool_result',
+    tool_call_id: profileCallId,
+    output: ATHLETE_PROFILE_RESULT,
+    isError: false,
+  });
+
+  const zonesCallId = `mock-tool-${Date.now()}-zones`;
+  const zonesInput = { sport_profile_id: ATHLETE_PROFILE_RESULT.sports[0].sport_profile_id };
+  writer.send({ type: 'tool_call', id: zonesCallId, name: 'athlete.get_zones', input: zonesInput });
+  writer.send({
+    type: 'tool_result',
+    tool_call_id: zonesCallId,
+    output: ATHLETE_ZONES_RESULT,
+    isError: false,
+  });
+
+  await streamText(writer, ATHLETE_DATA_REPLY);
+  writer.send({ type: 'done' });
+}
+
 /**
  * Heurística del mock: pregunta sobre la plataforma (dónde/cómo + área de la app)
  * SIN verbo de generación → turno platform.info en vez del flujo generate.
@@ -148,6 +218,13 @@ export const sikuStreamHandlers = [
     const msgs = body.messages ?? [];
     const lastUserIdx = msgs.map((m) => m.role).lastIndexOf('user');
     const alreadyApplied = msgs.slice(lastUserIdx + 1).some((m) => m.role === 'tool');
+    // Turno de datos reales (tools §9) demostrable en el navegador: pregunta tipo
+    // "¿cuáles son mis zonas?" → get_profile + get_zones + respuesta con los datos.
+    // Va ANTES que el check de plataforma: "mis zonas" es dato del atleta, no la
+    // sección Zonas de la app.
+    if (!alreadyApplied && isAthleteDataQuestion(lastUserText(msgs))) {
+      return createSseResponse((writer) => produceAthleteDataStream(writer));
+    }
     // Turno de info de plataforma (tool platform.info) demostrable en el navegador:
     // pregunta tipo "¿dónde está el calendario?" → tool_call + tool_result + respuesta.
     if (!alreadyApplied && isPlatformQuestion(lastUserText(msgs))) {

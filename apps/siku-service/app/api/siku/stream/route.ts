@@ -19,6 +19,7 @@ import {
 import { createSseResponse, runSikuLoop } from '@tv/siku/streaming';
 import { z } from 'zod';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
+import { getAppApiToolContext } from '../_lib/app-api-proxy';
 import { loadMemoryBlockForPrompt } from '../_lib/athlete-memory';
 import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
 import { handlePreflight, withCors } from '../_lib/cors';
@@ -181,11 +182,17 @@ export async function POST(request: Request): Promise<Response> {
   const openModel = getOpenModelSetup();
   const policyVersion = getRoutingPolicyVersion();
 
+  // [§9, SIKU_LEARNING_SPEC.md] Tools de lectura de datos reales: solo con
+  // SIKU_APPAPI_BASE_URL configurada. El Bearer del usuario se reenvía verbatim al
+  // AppApi; sin la env el contexto es null y los tools ni se registran en la surface.
+  const appApi = getAppApiToolContext(auth);
+
   const response = createSseResponse(async (writer, signal) => {
     await runSikuLoop({
       anthropic,
       openModel: openModel ?? undefined,
       policyVersion,
+      appApi: appApi ?? undefined,
       // El LLM ve el prompt CON memoria (si la hay); la persistencia de abajo sigue
       // usando el prompt base para kb_version (ver comentario del bloque F4 arriba).
       systemPrompt: memoryBlock ? buildSystemPrompt(context, surface, memoryBlock) : systemPrompt,

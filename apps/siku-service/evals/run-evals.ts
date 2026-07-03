@@ -206,10 +206,14 @@ async function main(): Promise<void> {
   const results: CaseResult[] = [];
   let lastModel: string | undefined;
   for (const kase of cases) {
-    const outcome =
-      mode === 'real' && anthropic
-        ? await outcomeFromRealRun(anthropic, kase)
-        : outcomeFromFixture(kase);
+    // [§9] Los casos dat-* ejercitan los tools de lectura de datos reales, que solo se
+    // registran con SIKU_APPAPI_BASE_URL + el Bearer de un usuario real — no disponibles
+    // en una corrida de evals. En modo real se evalúan desde su fixture (capa 1) para
+    // no dar falsos rojos de must_call; el resto de casos corre el loop de verdad.
+    const useFixture = mode === 'fixtures' || !anthropic || kase.id.startsWith('dat-');
+    const outcome = useFixture
+      ? outcomeFromFixture(kase)
+      : await outcomeFromRealRun(anthropic, kase);
     const failures = runObjectiveChecks(kase, outcome);
     lastModel = outcome.model ?? lastModel;
 

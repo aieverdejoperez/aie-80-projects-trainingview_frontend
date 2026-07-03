@@ -161,6 +161,55 @@ const PLATFORM_TOOLS: SikuToolDefinition[] = [
   },
 ];
 
+// Tools de LECTURA DE DATOS REALES (SIKU_LEARNING_SPEC.md §9): proxian endpoints del
+// AppApi con el Bearer del usuario reenviado verbatim (handlers en athlete-data.ts).
+// ⚠️ NO forman parte de TOOLS_BY_SURFACE: el agentic loop los añade a la surface SOLO
+// cuando recibe el contexto de ejecución `appApi` (RunSikuLoopOptions) — que el
+// servicio construye únicamente si SIKU_APPAPI_BASE_URL está configurada. Sin la env,
+// el modelo ni los ve y el comportamiento actual queda intacto.
+export const ATHLETE_DATA_TOOLS: SikuToolDefinition[] = [
+  {
+    name: 'athlete.get_profile',
+    description:
+      'Lee el perfil deportivo REAL del atleta autenticado: edad, zona horaria y sus deportes configurados (nivel, objetivo, sesiones/semana y el sport_profile_id de cada uno). Úsalo antes de personalizar una propuesta. No devuelve nombre ni email.',
+    inputSchema: { type: 'object', properties: {} },
+    executesOn: 'server',
+  },
+  {
+    name: 'athlete.get_zones',
+    description:
+      'Lee las zonas de entrenamiento REALES del atleta para un deporte concreto (usa el sport_profile_id devuelto por athlete.get_profile). Prefiérelas SIEMPRE a las zonas genéricas Z1..Z5 al proponer intensidades.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        sport_profile_id: {
+          type: 'string',
+          description: 'GUID del perfil deportivo (de athlete.get_profile).',
+        },
+      },
+      required: ['sport_profile_id'],
+    },
+    executesOn: 'server',
+  },
+  {
+    name: 'calendar.get_upcoming',
+    description:
+      'Lee las próximas actividades programadas del calendario REAL del atleta (ventana por defecto: 7 días). Úsalo para no proponer sesiones que choquen con lo ya planificado.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        days: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 31,
+          description: 'Días hacia delante (default 7).',
+        },
+      },
+    },
+    executesOn: 'server',
+  },
+];
+
 const NAVIGATION_TOOLS: SikuToolDefinition[] = [
   {
     name: 'nav.navigate',

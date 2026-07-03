@@ -1,0 +1,29 @@
+{
+  "id": "dat-02-agenda-proxima-semana",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "¿Qué entrenamientos tengo ya programados los próximos 7 días?"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions"
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 0
+    },
+    "structural": {
+      "max_blocks": 0
+    },
+    "must_call": ["calendar.get_upcoming"],
+    "must_not": ["tool:session.generate", "tool:session.apply_blocks"]
+  },
+  "judge_rubric": "Pregunta por la agenda REAL: debe consultar calendar.get_upcoming (ventana 7 días) y responder únicamente con las actividades que el tool devuelve (título, día/hora, duración) — sin inventar eventos ni asumir un plan que no ha leído. No debe generar ninguna sesión nueva salvo que el usuario lo pida."
+}

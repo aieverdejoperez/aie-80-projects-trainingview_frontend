@@ -55,3 +55,24 @@ export const PlatformInfoInputSchema = z.object({
   question: z.string().max(300).optional(),
 });
 export type PlatformInfoInputParsed = z.infer<typeof PlatformInfoInputSchema>;
+
+// ─── Tools de lectura de datos reales (SIKU_LEARNING_SPEC.md §9) ─────────────
+//
+// Mismo patrón F1: los JSON Schema del registry solo GUÍAN al modelo; estos schemas
+// son la validación estricta real antes de proxiar al AppApi (tools/athlete-data.ts).
+
+/** athlete.get_profile no toma parámetros (siempre el usuario autenticado del Bearer). */
+export const AthleteGetProfileInputSchema = z.object({});
+export type AthleteGetProfileInputParsed = z.infer<typeof AthleteGetProfileInputSchema>;
+
+export const AthleteGetZonesInputSchema = z.object({
+  /** GUID del perfil deportivo — el modelo lo obtiene de athlete.get_profile. */
+  sport_profile_id: z.string().uuid(),
+});
+export type AthleteGetZonesInputParsed = z.infer<typeof AthleteGetZonesInputSchema>;
+
+export const CalendarGetUpcomingInputSchema = z.object({
+  /** Ventana hacia delante en días (default 7 en el handler). */
+  days: z.number().int().min(1).max(31).optional(),
+});
+export type CalendarGetUpcomingInputParsed = z.infer<typeof CalendarGetUpcomingInputSchema>;

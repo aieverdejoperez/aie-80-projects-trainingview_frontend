@@ -29,13 +29,22 @@ import type { RoutingPolicyVersion } from '../routing-policy';
 import type { SikuMessage } from '../schemas/message.schema';
 import type { SikuContext } from '../schemas/siku-context.schema';
 import {
+  AthleteGetProfileInputSchema,
+  AthleteGetZonesInputSchema,
+  CalendarGetUpcomingInputSchema,
   PlatformInfoInputSchema,
   SessionGenerateInputSchema,
   SessionRefineInputSchema,
   SessionValidateInputSchema,
 } from '../schemas/tool-input.schema';
+import {
+  type AppApiToolContext,
+  handleAthleteGetProfile,
+  handleAthleteGetZones,
+  handleCalendarGetUpcoming,
+} from '../tools/athlete-data';
 import { handlePlatformInfo } from '../tools/platform-info';
-import { getToolsForSurface } from '../tools/registry';
+import { ATHLETE_DATA_TOOLS, getToolsForSurface } from '../tools/registry';
 import {
   handleSessionGenerate,
   handleSessionRefine,
@@ -57,6 +66,14 @@ export interface RunSikuLoopOptions {
   openModel?: { modelId: string; provider: SikuModelProvider };
   /** [Nivel 1, §6.3] Versión activa de la routing policy (SIKU_ROUTING_POLICY). Default 1. */
   policyVersion?: RoutingPolicyVersion;
+  /**
+   * [§9, SIKU_LEARNING_SPEC.md] Contexto de ejecución de los tools de LECTURA DE DATOS
+   * REALES (athlete.get_profile / athlete.get_zones / calendar.get_upcoming): base URL
+   * del AppApi + Bearer del usuario reenviado verbatim. Lo inyecta el servicio SOLO si
+   * SIKU_APPAPI_BASE_URL está configurada (mismo patrón que openModel §6.3). Sin él,
+   * esos tools NO se registran en la surface — el modelo ni los ve.
+   */
+  appApi?: AppApiToolContext;
   systemPrompt: string;
   context: SikuContext;
   messages: SikuMessage[];
@@ -136,18 +153,30 @@ function parseToolInput<T>(name: string, schema: z.ZodType<T>, input: unknown): 
 // and this switch drifting out of sync, a new surface added without updating one of
 // them) fails closed with a clear error instead of silently executing a tool the
 // surface was never meant to expose.
-function runServerTool(
+async function runServerTool(
   name: string,
   input: unknown,
   context: SikuContext,
   toolDefsByName: Map<string, SikuToolDefinition>,
-): unknown {
+  appApi: AppApiToolContext | undefined,
+): Promise<unknown> {
   const def = toolDefsByName.get(name);
   if (!def || def.executesOn !== 'server') {
     throw new Error(
       `Tool "${name}" is not a registered server tool for surface "${context.surface}"`,
     );
   }
+
+  // [§9] Guardia de los tools de datos: sin contexto AppApi no están registrados
+  // (toolDefsByName ya lo impide), pero esta segunda comprobación hace fail-closed
+  // cualquier drift futuro entre registro y ejecución — mismo espíritu que el check
+  // LLM06 de arriba.
+  const requireAppApi = (): AppApiToolContext => {
+    if (!appApi) {
+      throw new Error(`Tool "${name}" requiere el contexto AppApi y el loop no lo recibió`);
+    }
+    return appApi;
+  };
 
   switch (name) {
     case 'session.generate':
@@ -161,6 +190,23 @@ function runServerTool(
       // Mismo patrón F1: Zod estricto antes de ejecutar; queda en telemetry.toolCalls
       // (audit trail §12.3) como cualquier otro tool del turno.
       return handlePlatformInfo(parseToolInput(name, PlatformInfoInputSchema, input));
+    // [§9] Lectura de datos reales — async: proxy al AppApi con el Bearer verbatim,
+    // timeout corto y salida podada (athlete-data.ts). Un fallo del proxy lanza un
+    // Error normal (no MalformedToolInputError): tool_result is_error compacto, el
+    // modelo sigue sin ese dato y el fallo NO cuenta para el escalado de tier.
+    case 'athlete.get_profile':
+      parseToolInput(name, AthleteGetProfileInputSchema, input ?? {});
+      return handleAthleteGetProfile(requireAppApi());
+    case 'athlete.get_zones':
+      return handleAthleteGetZones(
+        requireAppApi(),
+        parseToolInput(name, AthleteGetZonesInputSchema, input),
+      );
+    case 'calendar.get_upcoming':
+      return handleCalendarGetUpcoming(
+        requireAppApi(),
+        parseToolInput(name, CalendarGetUpcomingInputSchema, input ?? {}),
+      );
     default:
       throw new Error(`Unknown server tool for surface "${context.surface}": ${name}`);
   }
@@ -285,7 +331,12 @@ async function runSikuLoopRounds(
   telemetry: TurnTelemetry,
 ): Promise<void> {
   const { systemPrompt, context, writer, signal } = options;
-  const toolDefs = getToolsForSurface(context.surface);
+  // [§9] Los tools de datos reales SOLO entran en la surface con el contexto AppApi
+  // inyectado (SIKU_APPAPI_BASE_URL en el servicio): sin él, ni aparecen en el array
+  // `tools` que ve el modelo — comportamiento actual bit-a-bit.
+  const toolDefs = options.appApi
+    ? [...getToolsForSurface(context.surface), ...ATHLETE_DATA_TOOLS]
+    : getToolsForSurface(context.surface);
   const toolDefsByName = new Map(toolDefs.map((t) => [t.name, t]));
 
   // [Nivel 1, §6.3] Adapter Anthropic sobre el cliente inyectado — envuelve el
@@ -437,7 +488,13 @@ async function runSikuLoopRounds(
       }
 
       try {
-        const output = runServerTool(call.name, call.input, context, toolDefsByName);
+        const output = await runServerTool(
+          call.name,
+          call.input,
+          context,
+          toolDefsByName,
+          options.appApi,
+        );
         captureSessionToolOutput(call.name, output, telemetry);
         // [F2, §6.1] Propuesta en rojo (generate/refine con errores del validador):
         // cuenta como fallo de capacidad del tier aunque el tool ejecutara sin lanzar.
