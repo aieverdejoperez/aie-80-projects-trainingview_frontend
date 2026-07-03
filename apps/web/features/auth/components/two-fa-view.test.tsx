@@ -12,6 +12,7 @@ function makeProps(overrides: Partial<TwoFaViewProps> = {}): TwoFaViewProps {
     code: '',
     attemptsLeft: null,
     loading: false,
+    recoveryHref: '/auth/login/2fa/recovery?challenge=test-challenge',
     secondsLeft: 30,
     onCodeChange: vi.fn(),
     onSubmit: vi.fn(),
@@ -27,6 +28,14 @@ describe('TwoFaView', () => {
     expect(screen.getByRole('button', { name: /Verificar y entrar/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Código de respaldo/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Pegar código/i })).toBeInTheDocument();
+  });
+
+  it('preserva el challenge en el enlace a recovery', () => {
+    renderWithProviders(<TwoFaView {...makeProps()} />);
+    expect(screen.getByRole('link', { name: /Código de respaldo/i })).toHaveAttribute(
+      'href',
+      '/es/auth/login/2fa/recovery?challenge=test-challenge',
+    );
   });
 
   it('deshabilita verificar cuando code.length !== 6', () => {

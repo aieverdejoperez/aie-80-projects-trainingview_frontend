@@ -140,6 +140,21 @@ export const accountHandlers = [
   }),
 
   // ─── 2FA Enrollment / Management ───────────────────────────────────────
+  http.get(`${API}/auth/2fa/status`, () =>
+    HttpResponse.json({
+      status: extrasState.two_factor_enabled
+        ? 'enabled'
+        : pendingEnrollmentId
+          ? 'pending'
+          : 'disabled',
+      isEnabled: extrasState.two_factor_enabled,
+      enabledAt: extrasState.two_factor_enabled ? new Date().toISOString() : null,
+      enrollmentExpiresAt: pendingEnrollmentId
+        ? new Date(Date.now() + 5 * 60 * 1000).toISOString()
+        : null,
+    }),
+  ),
+
   http.post(`${API}/auth/2fa/enroll/start`, () => {
     pendingEnrollmentId = `enroll_${Date.now().toString(36)}`;
     const secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';

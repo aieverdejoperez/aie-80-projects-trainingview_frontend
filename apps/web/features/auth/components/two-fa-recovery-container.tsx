@@ -46,6 +46,9 @@ export function TwoFaRecoveryContainer() {
   const track = useTrack();
   const login = useAuthStore((s) => s.login);
   const challenge = searchParams.get('challenge') ?? '';
+  const backToTotpHref = challenge
+    ? ROUTES.auth.login.twoFa() + `?challenge=${encodeURIComponent(challenge)}`
+    : ROUTES.auth.login.twoFa();
 
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState<string | undefined>();
@@ -62,7 +65,9 @@ export function TwoFaRecoveryContainer() {
     },
     onError: async (err) => {
       const apiError = await normalizeApiError(err);
-      if (apiError.status === 429 || apiError.code === 'rate_limited') {
+      if (apiError.code === 'token_expired') {
+        setServerError(CHALLENGE_EXPIRED);
+      } else if (apiError.status === 429 || apiError.code === 'rate_limited') {
         setServerError(CODE_RATELIMIT);
       } else {
         setServerError(CODE_INVALID);
@@ -92,6 +97,7 @@ export function TwoFaRecoveryContainer() {
 
   return (
     <TwoFaRecoveryView
+      backToTotpHref={backToTotpHref}
       code={code}
       codeError={codeError}
       serverError={serverError}

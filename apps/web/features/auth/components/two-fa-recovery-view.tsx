@@ -1,6 +1,4 @@
 'use client';
-
-import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
 // Consume var(--*). Mismo patron que login/register/recovery/2fa views.
 //
@@ -19,6 +17,7 @@ import { useDict } from '@/lib/i18n/provider';
 import { AccentLine, Alert, BrandLockup, Button, Input, Label, Pill, Text } from '@/shared/ui';
 
 export interface TwoFaRecoveryViewProps {
+  backToTotpHref: string;
   code: string;
   codeError?: string;
   serverError?: { title: string; body: string };
@@ -70,7 +69,7 @@ const labelUppercaseClassName = [
 ].join(' ');
 
 export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
-  const { code, codeError, serverError, loading, onCodeChange, onSubmit } = props;
+  const { backToTotpHref, code, codeError, serverError, loading, onCodeChange, onSubmit } = props;
 
   const t = useDict(TWO_FA_DICTIONARIES).recovery;
 
@@ -202,7 +201,7 @@ export function TwoFaRecoveryView(props: TwoFaRecoveryViewProps) {
               className="text-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)]"
             >
               <Link
-                href={ROUTES.auth.login.twoFa()}
+                href={backToTotpHref}
                 className="font-semibold text-[var(--color-text-strong)] underline-offset-4 hover:underline"
               >
                 {t.back_to_totp}
