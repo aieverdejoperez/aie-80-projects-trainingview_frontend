@@ -20,6 +20,7 @@ import { z } from 'zod';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
 import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
 import { handlePreflight, withCors } from '../_lib/cors';
+import { persistTurn } from '../_lib/persistence';
 import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -140,7 +141,29 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const response = createSseResponse(async (writer, signal) => {
-    await runSikuLoop({ anthropic, systemPrompt, context, messages, tier, writer, signal });
+    await runSikuLoop({
+      anthropic,
+      systemPrompt,
+      context,
+      messages,
+      tier,
+      writer,
+      signal,
+      // [F1, SIKU_LEARNING_SPEC.md §2.4] Telemetría del turno → siku_turns (incluye el
+      // audit trail §12.3 en tool_calls) + usage_ledger (§11.1). Fire-and-forget:
+      // persistTurn nunca lanza (catch+log interno) y sin SIKU_DATABASE_URL es no-op
+      // — jamás bloquea ni rompe el stream.
+      onTurnComplete: (summary) => {
+        void persistTurn({
+          userId: auth.userId,
+          surface,
+          context,
+          messages,
+          systemPrompt,
+          summary,
+        });
+      },
+    });
   });
   return withCors(response, request);
 }

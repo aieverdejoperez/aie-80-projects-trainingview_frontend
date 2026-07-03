@@ -29,7 +29,16 @@ async function streamText(writer: SSEWriter, text: string): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 15));
   }
   writer.send({ type: 'text_done', text });
-  writer.send({ type: 'metadata', model: 'mock', tier: 'T2', inputTokens: 0, outputTokens: 0 });
+  writer.send({
+    type: 'metadata',
+    model: 'mock',
+    tier: 'T2',
+    inputTokens: 0,
+    outputTokens: 0,
+    // [F1] turnId como en el motor real (agentic-loop.ts) — ancla del feedback capture;
+    // el mock del feedback endpoint valida que sea un UUID de verdad.
+    turnId: crypto.randomUUID(),
+  });
 }
 
 /**
@@ -68,7 +77,7 @@ interface StreamRequestBody {
   messages?: Array<{ role: string }>;
 }
 
-export const sikuHandlers = [
+export const sikuStreamHandlers = [
   http.post(`${SIKU_SERVICE_URL}/api/siku/stream`, async ({ request }) => {
     const body = (await request.json()) as StreamRequestBody;
     // Solo cuentan los mensajes `tool` POSTERIORES al último mensaje `user`: un

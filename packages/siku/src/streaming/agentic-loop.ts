@@ -25,7 +25,7 @@ import {
   handleSessionRefine,
   handleSessionValidate,
 } from '../tools/session';
-import type { SikuToolDefinition, Tier } from '../types';
+import type { SikuToolCallAudit, SikuToolDefinition, SikuTurnSummary, Tier } from '../types';
 import type { SSEWriter } from './sse';
 
 const MAX_TOOL_ROUNDTRIPS = 8;
@@ -38,6 +38,13 @@ export interface RunSikuLoopOptions {
   tier: Tier;
   writer: SSEWriter;
   signal: AbortSignal;
+  /**
+   * [F1, SIKU_LEARNING_SPEC.md §2.4] Callback opcional con el resumen del turno
+   * (tokens, tool calls = audit trail §12.3, validador, blocks propuestos). El caller
+   * (siku-service) persiste en Postgres fire-and-forget; este loop NUNCA espera ni
+   * falla por él — un throw del callback se loggea y se traga.
+   */
+  onTurnComplete?: (summary: SikuTurnSummary) => void;
 }
 
 function toAnthropicMessages(messages: SikuMessage[]): Anthropic.MessageParam[] {
@@ -97,7 +104,100 @@ function runServerTool(
   }
 }
 
+/** Telemetría mutable que el loop rellena y el finally convierte en SikuTurnSummary. */
+interface TurnTelemetry {
+  turnId: string;
+  startedAt: number;
+  inputTokens: number;
+  outputTokens: number;
+  toolCalls: SikuToolCallAudit[];
+  validatorErrors: number;
+  validatorWarnings: number;
+  outputBlocks: unknown[] | null;
+  roundsCompleted: number;
+}
+
+/**
+ * Extrae señal de calidad de la salida de los server tools de sesión: counts del
+ * validador (del ÚLTIMO generate/refine/validate — el estado de la propuesta final)
+ * y el snapshot de blocks propuesto (SIKU_LEARNING_SPEC.md §2.4 `output_blocks`).
+ */
+function captureSessionToolOutput(name: string, output: unknown, telemetry: TurnTelemetry): void {
+  if (!output || typeof output !== 'object') return;
+  const record = output as {
+    blocks?: unknown[];
+    warnings?: Array<{ severity?: string }>;
+    validations?: Array<{ severity?: string }>;
+  };
+  const validations = record.warnings ?? record.validations;
+  if (Array.isArray(validations)) {
+    telemetry.validatorErrors = validations.filter((v) => v?.severity === 'error').length;
+    telemetry.validatorWarnings = validations.filter((v) => v?.severity === 'warning').length;
+  }
+  if ((name === 'session.generate' || name === 'session.refine') && Array.isArray(record.blocks)) {
+    telemetry.outputBlocks = record.blocks;
+  }
+}
+
+function toTurnSummary(telemetry: TurnTelemetry, tier: Tier, model: string): SikuTurnSummary {
+  const toolNames = telemetry.toolCalls.map((t) => t.name);
+  const requestKind = toolNames.includes('session.refine')
+    ? 'refine'
+    : toolNames.includes('session.generate')
+      ? 'generate'
+      : 'qa';
+  return {
+    turnId: telemetry.turnId,
+    requestKind,
+    tier,
+    model,
+    inputTokens: telemetry.inputTokens,
+    outputTokens: telemetry.outputTokens,
+    latencyMs: Date.now() - telemetry.startedAt,
+    toolCalls: telemetry.toolCalls,
+    validatorErrors: telemetry.validatorErrors,
+    validatorWarnings: telemetry.validatorWarnings,
+    outputBlocks: telemetry.outputBlocks,
+  };
+}
+
 export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
+  const { tier, context } = options;
+  const { model } = selectModel(tier, context.surface);
+  const telemetry: TurnTelemetry = {
+    // [F1] turnId por invocación del loop (un POST /stream = un turno). Viaja en cada
+    // evento SSE `metadata` y ancla el feedback del cliente + la fila de siku_turns.
+    turnId: globalThis.crypto.randomUUID(),
+    startedAt: Date.now(),
+    inputTokens: 0,
+    outputTokens: 0,
+    toolCalls: [],
+    validatorErrors: 0,
+    validatorWarnings: 0,
+    outputBlocks: null,
+    roundsCompleted: 0,
+  };
+
+  try {
+    await runSikuLoopRounds(options, telemetry);
+  } finally {
+    // Sin al menos una respuesta del modelo no hay turno que contabilizar (p. ej.
+    // provider error inmediato con 0 tokens) — evita filas vacías en siku_turns.
+    if (options.onTurnComplete && telemetry.roundsCompleted > 0) {
+      try {
+        options.onTurnComplete(toTurnSummary(telemetry, tier, model));
+      } catch (err) {
+        // La persistencia jamás rompe el stream (SIKU_LEARNING_SPEC.md §2.4).
+        console.error('[siku] agentic-loop: onTurnComplete falló (ignorado)', err);
+      }
+    }
+  }
+}
+
+async function runSikuLoopRounds(
+  options: RunSikuLoopOptions,
+  telemetry: TurnTelemetry,
+): Promise<void> {
   const { anthropic, systemPrompt, context, tier, writer, signal } = options;
   const { model, maxTokens } = selectModel(tier, context.surface);
   const toolDefs = getToolsForSurface(context.surface);
@@ -164,12 +264,17 @@ export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
       .join('');
     if (text) writer.send({ type: 'text_done', text });
 
+    telemetry.roundsCompleted++;
+    telemetry.inputTokens += finalMessage.usage.input_tokens;
+    telemetry.outputTokens += finalMessage.usage.output_tokens;
+
     writer.send({
       type: 'metadata',
       model,
       tier,
       inputTokens: finalMessage.usage.input_tokens,
       outputTokens: finalMessage.usage.output_tokens,
+      turnId: telemetry.turnId,
     });
 
     if (finalMessage.stop_reason === 'max_tokens') {
@@ -200,6 +305,8 @@ export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
     for (const block of toolUseBlocks) {
       const def = toolDefsByName.get(block.name);
       writer.send({ type: 'tool_call', id: block.id, name: block.name, input: block.input });
+      // Audit trail §12.3 (SIKU_SPEC.md): toda tool call del turno, server y frontend.
+      telemetry.toolCalls.push({ name: block.name, ts: new Date().toISOString() });
 
       if (def?.executesOn === 'frontend') {
         writer.send({ type: 'tool_frontend', id: block.id, name: block.name, input: block.input });
@@ -209,6 +316,7 @@ export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
 
       try {
         const output = runServerTool(block.name, block.input, context, toolDefsByName);
+        captureSessionToolOutput(block.name, output, telemetry);
         writer.send({ type: 'tool_result', tool_call_id: block.id, output, isError: false });
         serverResults.push({
           type: 'tool_result',

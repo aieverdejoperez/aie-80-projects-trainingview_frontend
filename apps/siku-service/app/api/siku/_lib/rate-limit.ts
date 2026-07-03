@@ -77,6 +77,8 @@ export const SIKU_RATE_LIMITS = {
   daily: { limit: 20, windowMs: 86_400_000 },
   /** POST /api/siku/mcp — service-level, not per-user. */
   mcp: { limit: 60, windowMs: 60_000 },
+  /** POST /api/siku/feedback — F1 feedback capture (SIKU_LEARNING_SPEC.md §2.3). */
+  feedback: { limit: 60, windowMs: 60_000 },
 } as const;
 
 export function rateLimitKey(scope: keyof typeof SIKU_RATE_LIMITS, userId: string): string {

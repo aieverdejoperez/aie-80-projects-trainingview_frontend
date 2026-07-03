@@ -40,9 +40,50 @@ export type SSEEvent =
   | { type: 'tool_result'; tool_call_id: string; output: unknown; isError: boolean }
   | { type: 'tool_frontend'; id: string; name: string; input: unknown }
   | { type: 'thinking'; delta: string }
-  | { type: 'metadata'; model: string; tier: Tier; inputTokens: number; outputTokens: number }
+  // [F1, SIKU_LEARNING_SPEC.md §2.2] `turnId` (UUID por invocación de runSikuLoop) es el
+  // ancla del feedback capture: el cliente lo devuelve en POST /api/siku/feedback.
+  // Cambio aditivo — clientes viejos lo ignoran.
+  | {
+      type: 'metadata';
+      model: string;
+      tier: Tier;
+      inputTokens: number;
+      outputTokens: number;
+      turnId: string;
+    }
   | { type: 'done' }
   | { type: 'error'; code: SSEErrorCode; message: string };
+
+// ─── Turn telemetry (F1, SIKU_LEARNING_SPEC.md §2.4) ───────────────────────
+//
+// packages/siku NO depende de pg: el motor solo computa este resumen y lo entrega al
+// callback opcional `onTurnComplete` de RunSikuLoopOptions; el INSERT en Postgres vive
+// en apps/siku-service (_lib/persistence.ts) y es fire-and-forget.
+
+/** Una entrada del audit trail §12.3 del SIKU_SPEC: qué tool se llamó y cuándo. */
+export interface SikuToolCallAudit {
+  name: string;
+  /** ISO timestamp del momento en que el modelo emitió la tool call. */
+  ts: string;
+}
+
+/** Resumen de un turno completo del agentic loop (una invocación de runSikuLoop). */
+export interface SikuTurnSummary {
+  /** UUID emitido también en cada evento SSE `metadata` del turno. */
+  turnId: string;
+  requestKind: 'generate' | 'refine' | 'qa';
+  tier: Tier;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  latencyMs: number;
+  /** Audit trail (SIKU_SPEC.md §12.3): TODAS las tool calls del turno, server y frontend. */
+  toolCalls: SikuToolCallAudit[];
+  validatorErrors: number;
+  validatorWarnings: number;
+  /** Última propuesta de bloques emitida por session.generate/refine (si la hubo). */
+  outputBlocks: unknown[] | null;
+}
 
 // ─── Tool Registry (shape only — handlers land per-surface in Phase 2+) ───
 

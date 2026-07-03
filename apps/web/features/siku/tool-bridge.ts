@@ -20,6 +20,13 @@ export interface SessionToolBridgeDeps {
   navigate: (path: string) => void;
   /** Shows a generic info/confirm modal; resolves true if the user confirmed. */
   openInfoModal: (title: string, body: string) => Promise<boolean>;
+  /**
+   * [F1, SIKU_LEARNING_SPEC.md §2.1] Feedback capture de la decisión del usuario sobre
+   * la propuesta de `session.apply_blocks`: 'accepted' (pulsó Aplicar) / 'rejected'
+   * (pulsó Cancelar). Fire-and-forget — el caller lo cablea a sendSikuFeedback con el
+   * turn_id vigente; opcional para no acoplar tests/usos sin telemetría.
+   */
+  reportFeedback?: (kind: 'accepted' | 'rejected') => void;
 }
 
 export async function executeFrontendTool(
@@ -36,8 +43,12 @@ export async function executeFrontendTool(
     case 'session.apply_blocks': {
       const input = event.input as { blocks: GeneratedSessionBlock[]; diff?: IRDiff[] };
       const confirmed = await deps.requestApplyConfirmation(input.blocks, input.diff ?? []);
-      if (!confirmed) return { skipped: true };
+      if (!confirmed) {
+        deps.reportFeedback?.('rejected');
+        return { skipped: true };
+      }
       deps.applyGeneratedBlocks(input.blocks);
+      deps.reportFeedback?.('accepted');
       return { applied: true };
     }
 

@@ -15,6 +15,7 @@
 // the turn does NOT end in a frontend tool: without it, the next POST would carry
 // tool_use blocks sin tool_result y Anthropic respondería 400 (conversación rota).
 
+import { sendSikuFeedback } from '@/features/siku/api/feedback';
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessToken } from '@/lib/auth/session';
 import { env } from '@/lib/env';
@@ -143,6 +144,12 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
   // stale dentro del mismo tick; el ref refleja el valor real al instante.
   const isStreamingRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
+  // [F1, SIKU_LEARNING_SPEC.md §2.1] turnId del último evento SSE `metadata` recibido
+  // — ancla del feedback capture (accepted/rejected/rating usan este id vía el panel).
+  const lastTurnIdRef = useRef<string | null>(null);
+  // turnId de la última propuesta (session.apply_blocks) que el usuario NO llegó a
+  // aplicar: si pide otra generación en el mismo hilo, eso ES el evento `regenerated`.
+  const unappliedProposalTurnRef = useRef<string | null>(null);
 
   // Aborta el stream en curso al desmontar el componente que usa el hook (p. ej.
   // el tool nav.navigate desmonta el panel a mitad de roundtrip): cancela el fetch
@@ -235,6 +242,16 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
               break;
             case 'tool_frontend':
               pendingFrontendCall = { id: event.id, name: event.name, input: event.input };
+              // Propuesta de bloques en vuelo: si el usuario no la aplica y pide otra
+              // generación, el próximo sendMessage emitirá `regenerated` (F1 §2.1).
+              // El `metadata` del round llega ANTES que los eventos de tools, así que
+              // lastTurnIdRef ya apunta al turno de esta propuesta.
+              if (event.name === 'session.apply_blocks') {
+                unappliedProposalTurnRef.current = lastTurnIdRef.current;
+              }
+              break;
+            case 'metadata':
+              lastTurnIdRef.current = event.turnId;
               break;
             case 'error':
               throw new SikuStreamError(event.message, undefined, event.code);
@@ -301,6 +318,17 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
         }
 
         const frontendResult = await onFrontendTool(pendingFrontendCall);
+        // Propuesta aplicada → ya no hay "propuesta sin aplicar" que convertir en
+        // `regenerated` en el siguiente mensaje. (Si el usuario canceló, el ref se
+        // conserva: un rechazo seguido de nueva petición ES un regenerated — §2.1.)
+        if (
+          pendingFrontendCall.name === 'session.apply_blocks' &&
+          typeof frontendResult === 'object' &&
+          frontendResult !== null &&
+          (frontendResult as { applied?: boolean }).applied === true
+        ) {
+          unappliedProposalTurnRef.current = null;
+        }
         // El tool frontend puede haber desmontado el panel (nav.navigate) — si el
         // stream fue abortado, no disparamos el POST de continuación.
         if (signal?.aborted) return;
@@ -335,14 +363,28 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
       if (isStreamingRef.current) return;
       const trimmed = text.trim();
       if (!trimmed) return;
+      // [F1 §2.1] Nueva petición con una propuesta previa sin aplicar en el mismo
+      // hilo → evento `regenerated` sobre el turno de aquella propuesta. Fire-and-
+      // forget: jamás bloquea el envío del mensaje.
+      if (unappliedProposalTurnRef.current) {
+        sendSikuFeedback({
+          turn_id: unappliedProposalTurnRef.current,
+          surface,
+          kind: 'regenerated',
+        });
+        unappliedProposalTurnRef.current = null;
+      }
       abortRef.current = new AbortController();
       const userMessage: SikuMessage = { role: 'user', content: trimmed };
       const history = [...messagesRef.current, userMessage];
       setMessages(history);
       void runTurn(history, 0);
     },
-    [runTurn],
+    [runTurn, surface],
   );
 
-  return { messages, streamingText, isStreaming, error, sendMessage };
+  /** turnId del último evento `metadata` — estable entre renders (lee un ref). */
+  const getLastTurnId = useCallback(() => lastTurnIdRef.current, []);
+
+  return { messages, streamingText, isStreaming, error, sendMessage, getLastTurnId };
 }

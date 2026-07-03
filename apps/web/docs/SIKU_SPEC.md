@@ -9,6 +9,8 @@
 
 ## Revision Log
 
+**v1.4 (2026-07-03)** — F1 del `SIKU_LEARNING_SPEC.md` implementada: feedback capture (`POST /api/siku/feedback` + captura cliente de los 5 eventos), Postgres propio de siku-service (`SIKU_DATABASE_URL`, migraciones `apps/siku-service/migrations/` + `npm run migrate:siku`), `siku_turns` con `tool_calls` (cierra el audit trail de §12.3/§12.4) y `usage_ledger` (§11.1 resuelto con almacenamiento propio, no-op elegante si la env no está). `turnId` añadido al evento SSE `metadata` (cambio aditivo).
+
 **v1.3 (2026-07-02)** — Excepción de ownership (decisión de Carles): **los endpoints de SIKU los construye el equipo frontend** (Carles), no Pedro. El resto del backend de la app (planning, monitoring, auth emisora, etc.) sigue siendo propiedad de Pedro. La doctrina "la persistencia de dominio vive en las capas Persistence del backend .NET" (`backend/CLAUDE.md` §4-§6) **NO aplica al dominio SIKU**: `apps/siku-service` puede exponer endpoints propios y tener almacenamiento propio (p. ej. Postgres/Redis en Railway) sin coordinar endpoint con backend. Afecta a §11.1 (usage-ledger — la decisión v1.2 de reportar a un endpoint del backend queda ABIERTA a reevaluación), §12.7 (audit trail) y OQ-SIKU-04 (historial de chat). Sigue en manos de Pedro: los endpoints de planning/monitoring que los tools proxean y el material criptográfico del JWT (JWKS/secreto) que necesita el bloqueante de prod de §4.1.
 
 **v1.2 (2026-07-02)** — §2.1 SUPERSEDED. Carles confirmó que habrá una **app externa** que también debe hablar con Siku (además de `apps/web`), y pidió revisar la ADR §2.1 optimizando explícitamente por escalabilidad, sin limitarse a las opciones ya sobre la mesa. Ver §2.1 para el análisis completo y la nueva decisión (extraer a `apps/siku-service`, servicio Node/Next.js propio en Railway — no un rewrite a .NET). Fase 2 (S1) ya construida en v1.1 se **mueve**, no se reescribe: `packages/siku` fue diseñado desde el principio sin dependencia de Next.js (§2.4) precisamente para esto.
@@ -839,6 +841,8 @@ Auth is mandatory on every request (§4.1) precisely so every token consumed can
 
 Until that backend endpoint exists: the report call is a no-op behind a feature check (never blocks the response to the user), and is logged so the gap is visible rather than silently dropped.
 
+**[v1.4] IMPLEMENTADO (F1 del LEARNING_SPEC):** el usage-ledger vive en el Postgres propio de `apps/siku-service` (`usage_ledger`, UPSERT por `(user_id, day, model)` tras cada turno vía `onTurnComplete` → `_lib/persistence.ts`). Sin `SIKU_DATABASE_URL` configurada, la escritura es el no-op con log previsto en esta sección — nunca bloquea la respuesta.
+
 **[v1.3] Decisión anterior ABIERTA a reevaluación.** Con la excepción de ownership (Revision Log v1.3: los endpoints de SIKU los hace el equipo frontend, no Pedro), el argumento central de esta sección — "la persistencia pertenece al backend .NET" — ya no aplica al dominio SIKU. El usage-ledger puede implementarse como endpoint + almacenamiento propio de `apps/siku-service` (Postgres pequeño en Railway) sin esperar al backend. Trade-off a decidir cuando se implemente: DB propia = autonomía y cero coordinación, pero añade una pieza de infra a operar y separa el dato de coste del resto del dominio de usuario. El reporter no-op sigue siendo el paso intermedio correcto en ambos caminos.
 
 ---
@@ -875,6 +879,8 @@ LLM inputs include user-provided text (session notes, chat messages). Apply:
 Anthropic / Google / OpenAI API keys MUST live in Railway env vars (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_AI_API_KEY`). Never `NEXT_PUBLIC_*`. Never hardcoded.
 
 **[v1.2] Gap:** the audit-trail logging described in §12.3 ("Log all tool calls with userId + tool name") is **not implemented yet** — `agentic-loop.ts` emits `tool_call`/`tool_result` as SSE events to the client only, nothing is persisted server-side today. Needed before any surface leaves mock mode (§12.7 MANAGE).
+
+**[v1.4] Gap CERRADO (F1 del LEARNING_SPEC):** cada turno persiste `siku_turns.tool_calls` (`[{name, ts}]` + `user_id` en la fila) en el Postgres propio de siku-service — sin texto crudo de prompt en el registro (`raw_request` queda NULL hasta la decisión D2). Requiere `SIKU_DATABASE_URL`; sin ella la escritura degrada a no-op con log (§11.1).
 
 ---
 

@@ -4,6 +4,7 @@
 // Lista mensajes (user vs siku) + composer con send.
 // Sugerencias rápidas (chips) cuando el chat está vacío.
 
+import { sendSikuFeedback } from '@/features/siku/api/feedback';
 import { useSikuStream } from '@/features/siku/api/queries';
 import { SikuConfirmModal } from '@/features/siku/components/siku-confirm-modal';
 import { executeFrontendTool } from '@/features/siku/tool-bridge';
@@ -12,8 +13,9 @@ import { SIKU_QUICK_PROMPTS } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { ChatMessage } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
-import type { IRDiff, SikuContext } from '@tv/siku';
-import { ArrowUp, Loader2, Sparkles } from 'lucide-react';
+import type { IRDiff, SessionBlock, SikuContext } from '@tv/siku';
+import { diffBlocks } from '@tv/siku/tools';
+import { ArrowUp, Loader2, Sparkles, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -22,7 +24,17 @@ function nowHHmm(): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-function MessageBubble({ msg }: { msg: ChatMessage }) {
+function MessageBubble({
+  msg,
+  rating,
+  onRate,
+}: {
+  msg: ChatMessage;
+  /** Valoración ya emitida para este mensaje (pinta el icono activo). */
+  rating?: 1 | -1;
+  /** [F1 §2.1 'rating'] Presente solo en mensajes de SIKU con turno conocido. */
+  onRate?: (value: 1 | -1) => void;
+}) {
   const isUser = msg.author === 'user';
   return (
     <div
@@ -79,6 +91,36 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
           <span className="font-semibold tracking-wide">{isUser ? 'Tú' : 'SIKU'}</span>
           <span aria-hidden>·</span>
           <span className="font-mono">{msg.time}</span>
+          {onRate && (
+            <span className="ml-1 flex items-center gap-0.5">
+              <button
+                type="button"
+                aria-label="Valorar respuesta de SIKU como útil"
+                aria-pressed={rating === 1}
+                disabled={rating !== undefined}
+                onClick={() => onRate(1)}
+                className={cn(
+                  'rounded-full p-1 transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-success)] disabled:cursor-default disabled:hover:bg-transparent',
+                  rating === 1 && 'text-[color:var(--color-success)]',
+                )}
+              >
+                <ThumbsUp className="h-3 w-3" aria-hidden />
+              </button>
+              <button
+                type="button"
+                aria-label="Valorar respuesta de SIKU como poco útil"
+                aria-pressed={rating === -1}
+                disabled={rating !== undefined}
+                onClick={() => onRate(-1)}
+                className={cn(
+                  'rounded-full p-1 transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-danger)] disabled:cursor-default disabled:hover:bg-transparent',
+                  rating === -1 && 'text-[color:var(--color-danger)]',
+                )}
+              >
+                <ThumbsDown className="h-3 w-3" aria-hidden />
+              </button>
+            </span>
+          )}
         </span>
       </div>
     </div>
@@ -101,6 +143,31 @@ export function SikuChatPanel() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
+
+  // ── Feedback capture F1 (SIKU_LEARNING_SPEC.md §2.1) ──────────────────────
+  // getLastTurnId del hook llega DESPUÉS de construir onFrontendTool (dependencia
+  // circular hook↔bridge) — se puentea con un ref que se rellena tras crear el hook.
+  const getTurnIdRef = useRef<() => string | null>(() => null);
+  // Snapshot post-apply de los bloques (turnId + blocks): al guardar la sesión se
+  // compara con el estado actual vía diffBlocks() → evento `accepted_with_edits`.
+  const appliedSnapshotRef = useRef<{ turnId: string; blocks: SessionBlock[] } | null>(null);
+  // turnId por mensaje de SIKU en el chat (para el rating por mensaje).
+  const [msgTurnIds, setMsgTurnIds] = useState<Record<string, string>>({});
+  const [msgRatings, setMsgRatings] = useState<Record<string, 1 | -1>>({});
+
+  const reportFeedback = useCallback((kind: 'accepted' | 'rejected') => {
+    const turnId = getTurnIdRef.current();
+    if (!turnId) return;
+    sendSikuFeedback({ turn_id: turnId, surface: 'session_generator', kind });
+    if (kind === 'accepted') {
+      // Blocks POST-apply desde el store (el apply ya ocurrió en el tool-bridge):
+      // la base contra la que se detectan ediciones manuales antes de guardar.
+      appliedSnapshotRef.current = {
+        turnId,
+        blocks: useSessionEditorStore.getState().draft.blocks as SessionBlock[],
+      };
+    }
+  }, []);
 
   const requestApplyConfirmation = useCallback((_blocks: unknown, diff: IRDiff[]) => {
     return new Promise<boolean>((resolve) => setPendingConfirm({ variant: 'diff', diff, resolve }));
@@ -136,8 +203,16 @@ export function SikuChatPanel() {
         requestApplyConfirmation,
         navigate: (path) => router.push(path),
         openInfoModal,
+        reportFeedback,
       }),
-    [setSelectedNode, applyGeneratedBlocks, requestApplyConfirmation, openInfoModal, router],
+    [
+      setSelectedNode,
+      applyGeneratedBlocks,
+      requestApplyConfirmation,
+      openInfoModal,
+      router,
+      reportFeedback,
+    ],
   );
 
   const sikuStream = useSikuStream({
@@ -145,6 +220,29 @@ export function SikuChatPanel() {
     buildContext,
     onFrontendTool,
   });
+  getTurnIdRef.current = sikuStream.getLastTurnId;
+
+  // [F1 §2.1 'accepted_with_edits'] Al guardar la sesión (save() → dirty pasa a false)
+  // con un snapshot post-apply pendiente: si el usuario editó los bloques aplicados,
+  // se emite el evento con el diff de lo que tocó. Con 0 ediciones no se emite nada
+  // (el 'accepted' del apply ya quedó registrado).
+  const draftDirty = useSessionEditorStore((s) => s.draft.dirty);
+  useEffect(() => {
+    if (draftDirty || !appliedSnapshotRef.current) return;
+    const { turnId, blocks } = appliedSnapshotRef.current;
+    appliedSnapshotRef.current = null;
+    const editDiff = diffBlocks(
+      blocks,
+      useSessionEditorStore.getState().draft.blocks as SessionBlock[],
+    );
+    if (editDiff.length === 0) return;
+    sendSikuFeedback({
+      turn_id: turnId,
+      surface: 'session_generator',
+      kind: 'accepted_with_edits',
+      edit_diff: editDiff.slice(0, 200),
+    });
+  }, [draftDirty]);
 
   // Sincroniza los mensajes assistant del stream con el chat visible (draft.chat).
   const syncedCountRef = useRef(0);
@@ -159,10 +257,21 @@ export function SikuChatPanel() {
               .filter((block) => block.type === 'text')
               .map((block) => block.text)
               .join('');
-      if (text) receiveSiku(text);
+      if (text) {
+        receiveSiku(text);
+        // [F1 'rating'] Ancla el mensaje recién añadido al chat con el turnId vigente
+        // para que sus botones de valoración voten el turno correcto.
+        const turnId = sikuStream.getLastTurnId();
+        if (turnId) {
+          const added = useSessionEditorStore.getState().draft.chat.at(-1);
+          if (added && added.author === 'siku') {
+            setMsgTurnIds((prev) => ({ ...prev, [added.id]: turnId }));
+          }
+        }
+      }
     }
     syncedCountRef.current = sikuStream.messages.length;
-  }, [sikuStream.messages, receiveSiku]);
+  }, [sikuStream.messages, sikuStream.getLastTurnId, receiveSiku]);
 
   useEffect(() => {
     // sikuStream.error is already a complete, user-facing Spanish sentence
@@ -256,7 +365,24 @@ export function SikuChatPanel() {
           {chat
             .filter((m) => !(liveStreamingMsg && m.status === 'thinking'))
             .map((m) => (
-              <MessageBubble key={m.id} msg={m} />
+              <MessageBubble
+                key={m.id}
+                msg={m}
+                rating={msgRatings[m.id]}
+                onRate={
+                  m.author === 'siku' && msgTurnIds[m.id]
+                    ? (value) => {
+                        setMsgRatings((prev) => ({ ...prev, [m.id]: value }));
+                        sendSikuFeedback({
+                          turn_id: msgTurnIds[m.id] as string,
+                          surface: 'session_generator',
+                          kind: 'rating',
+                          rating: value,
+                        });
+                      }
+                    : undefined
+                }
+              />
             ))}
           {liveStreamingMsg && <MessageBubble msg={liveStreamingMsg} />}
           {chat.length === 0 && (
