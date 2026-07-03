@@ -15,6 +15,24 @@ export const SEASON_SLUG_TOKEN = '[seasonSlug]';
 /** Longitud del sufijo de id (rango acordado 4-6; usamos 6 para minimizar colisiones). */
 const SEASON_ID_SUFFIX_LEN = 6;
 
+/**
+ * Tope de la parte de NOMBRE del slug (el sufijo de id nunca se recorta — la
+ * resolución depende de él). Acota el largo total de la URL: el slug convive
+ * con locale + sub-rutas (p.ej. `/es/season/<slug>/sessions/editor`) y con
+ * cualquier segmento/query que se añada en el futuro, así que el nombre no
+ * puede crecer libre con lo que escriba el usuario. 48 + 1 + 6 = slug ≤ 55.
+ */
+const SEASON_SLUG_NAME_MAX = 48;
+
+/** Recorta la parte de nombre a SEASON_SLUG_NAME_MAX sin dejar palabras a medias. */
+function truncateSlugName(base: string): string {
+  if (base.length <= SEASON_SLUG_NAME_MAX) return base;
+  const cut = base.slice(0, SEASON_SLUG_NAME_MAX);
+  // Retrocede hasta el último guion para no cortar una palabra por la mitad.
+  const lastHyphen = cut.lastIndexOf('-');
+  return (lastHyphen > 0 ? cut.slice(0, lastHyphen) : cut).replace(/-+$/g, '');
+}
+
 /** Sub-rutas conocidas de la sección season (para distinguir slug de subpath). */
 const SEASON_SUBPATH_ROOTS = [
   'calendar',
@@ -48,7 +66,7 @@ function idSuffix(id: string): string {
 
 /** Construye el slug canónico de una temporada: nombre slugificado + sufijo de id. */
 export function buildSeasonSlug(season: { id: string; name: string }): string {
-  const base = slugifyName(season.name);
+  const base = truncateSlugName(slugifyName(season.name));
   const suffix = idSuffix(season.id);
   return base ? `${base}-${suffix}` : suffix;
 }

@@ -23,6 +23,26 @@ describe('buildSeasonSlug', () => {
   it('con nombre vacío devuelve solo el sufijo', () => {
     expect(buildSeasonSlug({ id: 'sample-1', name: '   ' })).toBe('ample1');
   });
+
+  it('capa la parte de nombre a 48 chars cortando en palabra, sin tocar el sufijo', () => {
+    const longName =
+      'Planificación anual completa de triatlón olímpico con bloque de fuerza y transición 2026-2027';
+    const slug = buildSeasonSlug({ id: 'plan_ample1', name: longName });
+    // El slug entero queda acotado: nombre ≤ 48 + '-' + sufijo 6 = 55.
+    expect(slug.length).toBeLessThanOrEqual(55);
+    expect(slug.endsWith('-ample1')).toBe(true);
+    // No corta una palabra por la mitad ni deja guiones colgando…
+    const namePart = slug.slice(0, -'-ample1'.length);
+    expect(namePart.endsWith('-')).toBe(false);
+    // …y la resolución sigue funcionando con el slug recortado.
+    expect(resolveSeasonIdFromSlug(slug, [{ id: 'plan_ample1' }])).toBe('plan_ample1');
+  });
+
+  it('nombre largo sin guiones (una sola palabra) se recorta duro y conserva el sufijo', () => {
+    const slug = buildSeasonSlug({ id: 'plan_ample1', name: 'x'.repeat(120) });
+    expect(slug.length).toBeLessThanOrEqual(55);
+    expect(slug.endsWith('-ample1')).toBe(true);
+  });
 });
 
 describe('resolveSeasonIdFromSlug', () => {
