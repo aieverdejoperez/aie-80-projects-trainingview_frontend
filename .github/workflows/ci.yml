@@ -61,6 +61,17 @@ jobs:
       - name: Unit tests
         run: npm run test
 
+      - name: SIKU · typecheck + lint (siku-service)
+        run: |
+          npm run typecheck:siku-service
+          npm run lint:siku-service
+
+      # Gate de evals del motor SIKU (SIKU_LEARNING_SPEC.md §5.3): sin API key corre
+      # en modo fixtures — capa 1 objetiva, determinista y gratis. Exit 1 si el
+      # pass-rate cae por debajo del baseline versionado (evals/baseline.json).
+      - name: SIKU · evals gate (modo fixtures)
+        run: npm run eval:siku
+
       - name: Coverage
         run: npm run test:coverage
         continue-on-error: true
