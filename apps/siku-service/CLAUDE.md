@@ -34,8 +34,9 @@ app/api/siku/_lib/
   rate-limit.ts      límites por usuario/endpoint — ventana deslizante en el Postgres propio
                      (siku_rate_limit_hits, multi-réplica; OQ-SIKU-03 cerrado) con degradación
                      a Map en memoria sin BD; async desde 2026-07-04
-  token-budget.ts    presupuesto diario de output tokens por usuario (§11) leído de usage_ledger;
-                     default 500K (SIKU_DAILY_TOKEN_BUDGET); fail-open sin BD
+  token-budget.ts    presupuestos de output tokens (§11) sobre usage_ledger: per-usuario
+                     (SIKU_DAILY_TOKEN_BUDGET, default 500K → 429) + circuit breaker GLOBAL
+                     (SIKU_GLOBAL_DAILY_TOKEN_BUDGET, default OFF → 503); ambos fail-open sin BD
   anthropic-client.ts cliente Anthropic (503 MissingAnthropicKeyError sin key)
   app-api-proxy.ts   contexto de los tools de datos reales §9 (SIKU_APPAPI_BASE_URL + Bearer verbatim)
   db.ts              pool pg (SIKU_DATABASE_URL)
@@ -46,8 +47,8 @@ app/api/siku/_lib/
   athlete-load.ts    carga real del atleta (§9 ingesta): saveAthleteLoad/getLatestAthleteLoad sobre
                      athlete_load; dominio PROPIO de SIKU (NO proxy AppApi); no-op sin BD
 migrations/          001_core · 002_pattern_serving · 003_capability_analytics · 004_daily_cache ·
-                     005_rate_limit · 006_athlete_load — SQL plano, auto-aplicadas en boot con
-                     `--if-configured` (y a mano: npm run migrate:siku)
+                     005_rate_limit · 006_athlete_load · 007_usage_ledger_day_index — SQL plano,
+                     auto-aplicadas en boot con `--if-configured` (y a mano: npm run migrate:siku)
 evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36 S1 + 4 S2 daily),
                      capa objetiva gratis, LLM-judge haiku solo con ANTHROPIC_API_KEY (S1; el de
                      S2 pendiente de cablear); modo fixtures verde sin key; gate en CI (ci.yml)
@@ -65,6 +66,7 @@ evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36
 | `SIKU_ATHLETE_MEMORY_ENABLED` | Memoria por atleta. **Default OFF; NO encender en prod hasta DPIA aprobada (D5)** — GET/DELETE /memory funcionan igualmente. |
 | `SIKU_PATTERN_*` / `SIKU_PATTERN_CACHE=off` | Umbrales de promoción del cache (defaults D4 en LEARNING_SPEC) / kill switch. Aplica también a los patrones daily (F5). |
 | `SIKU_DAILY_TOKEN_BUDGET` | Tope §11 de output tokens LLM por usuario/día UTC (default 500000; `off` desactiva). Solo aplica con BD (sin `SIKU_DATABASE_URL` no se cuenta nada → sin límite). |
+| `SIKU_GLOBAL_DAILY_TOKEN_BUDGET` | Circuit breaker §11 de coste GLOBAL (todos los usuarios/día → 503). **Default OFF**; fijarlo al encender la key es la red de seguridad contra factura desbocada. |
 
 ## Reglas duras
 

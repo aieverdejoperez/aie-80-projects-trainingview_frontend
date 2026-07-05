@@ -14,6 +14,14 @@
 //   aplicar; el chequeo jamás tumba el servicio — patrón §11.1).
 // - Kill switch/ajuste por env: SIKU_DAILY_TOKEN_BUDGET (default 500000; 0 u 'off'
 //   desactiva el límite).
+//
+// [Circuit breaker de coste GLOBAL, 2026-07-05] El tope per-usuario acota el abuso de
+// UN usuario, pero N usuarios × 500K/día podrían reventar la factura de Anthropic sin
+// freno. checkGlobalTokenBudget añade un tope GLOBAL de output tokens/día (todos los
+// usuarios) leído del mismo ledger — la red de seguridad para encender la key sin
+// miedo. Default OFF: el valor correcto es una decisión de negocio (cuánto/día estás
+// dispuesto a gastar), no algo que se pueda hardcodear — SIKU_GLOBAL_DAILY_TOKEN_BUDGET
+// debe fijarse como parte del checklist de "encender la ANTHROPIC_API_KEY".
 
 import { getPool } from './db';
 
@@ -84,6 +92,57 @@ export async function checkDailyTokenBudget(
   } catch (err) {
     console.error(
       '[siku] checkDailyTokenBudget falló (fail-open — el presupuesto nunca tumba el servicio):',
+      err instanceof Error ? err.message : err,
+    );
+    return { allowed: true };
+  }
+}
+
+/**
+ * Tope GLOBAL de output tokens/día (todos los usuarios). Default 0 = DESACTIVADO: a
+ * diferencia del per-usuario, no hay valor sensato por defecto (depende del presupuesto
+ * y del volumen esperado). Fijar SIKU_GLOBAL_DAILY_TOKEN_BUDGET al encender la key.
+ */
+export function getGlobalDailyTokenBudget(): number {
+  const raw = process.env.SIKU_GLOBAL_DAILY_TOKEN_BUDGET;
+  if (raw === undefined || raw === '' || raw === 'off') return 0;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.floor(parsed);
+}
+
+/**
+ * Circuit breaker de coste GLOBAL: ¿ha gastado el SERVICIO (todos los usuarios) más
+ * output tokens de los permitidos hoy? Se consulta tras el tope per-usuario y antes del
+ * proveedor. Un corte aquí NO es culpa del usuario → el caller responde 503 (servicio
+ * temporalmente no disponible), no 429. Fail-open ante cualquier problema de BD (mismo
+ * criterio §11.1: el contador jamás tumba el servicio; el per-usuario + rate-limit
+ * siguen acotando). Default OFF → allowed inmediato sin tocar BD.
+ */
+export async function checkGlobalTokenBudget(
+  pool: BudgetDb | null = getPool(),
+): Promise<TokenBudgetResult> {
+  const budget = getGlobalDailyTokenBudget();
+  if (budget === 0) return { allowed: true }; // desactivado por defecto
+  if (!pool) return { allowed: true };
+
+  try {
+    const result = await pool.query(
+      `SELECT COALESCE(SUM(output_tokens), 0)::bigint AS spent
+         FROM usage_ledger
+        WHERE day = CURRENT_DATE AND model <> $1`,
+      [CACHE_MODEL],
+    );
+    const spent = Number(result.rows[0]?.spent ?? 0);
+    if (spent < budget) return { allowed: true, spentOutputTokens: spent };
+    return {
+      allowed: false,
+      spentOutputTokens: spent,
+      retryAfterSeconds: secondsUntilMidnightUtc(),
+    };
+  } catch (err) {
+    console.error(
+      '[siku] checkGlobalTokenBudget falló (fail-open — el breaker nunca tumba el servicio):',
       err instanceof Error ? err.message : err,
     );
     return { allowed: true };

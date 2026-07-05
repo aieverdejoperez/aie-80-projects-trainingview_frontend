@@ -28,7 +28,7 @@ import { getOpenModelSetup, getRoutingPolicyVersion } from '../_lib/open-model';
 import { emitPatternCacheHit, findServablePattern, persistCachedTurn } from '../_lib/pattern-cache';
 import { persistTurn } from '../_lib/persistence';
 import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
-import { checkDailyTokenBudget } from '../_lib/token-budget';
+import { checkDailyTokenBudget, checkGlobalTokenBudget } from '../_lib/token-budget';
 
 export const runtime = 'nodejs';
 
@@ -173,6 +173,20 @@ export async function POST(request: Request): Promise<Response> {
       Response.json(
         { error: 'Presupuesto diario de tokens agotado — vuelve mañana' },
         { status: 429, headers: { 'Retry-After': String(budget.retryAfterSeconds) } },
+      ),
+      request,
+    );
+  }
+
+  // [§11] Circuit breaker de coste GLOBAL: si el SERVICIO agotó su presupuesto diario de
+  // tokens, se corta para TODOS (no es culpa del usuario → 503, no 429). Default OFF —
+  // solo actúa con SIKU_GLOBAL_DAILY_TOKEN_BUDGET fijado.
+  const globalBudget = await checkGlobalTokenBudget();
+  if (!globalBudget.allowed) {
+    return withCors(
+      Response.json(
+        { error: 'SIKU no está disponible ahora mismo — reinténtalo más tarde' },
+        { status: 503, headers: { 'Retry-After': String(globalBudget.retryAfterSeconds) } },
       ),
       request,
     );

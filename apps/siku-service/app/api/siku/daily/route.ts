@@ -45,7 +45,7 @@ import {
 } from '../_lib/pattern-cache';
 import { persistDailyTurn } from '../_lib/persistence';
 import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
-import { checkDailyTokenBudget } from '../_lib/token-budget';
+import { checkDailyTokenBudget, checkGlobalTokenBudget } from '../_lib/token-budget';
 
 export const runtime = 'nodejs';
 
@@ -163,6 +163,17 @@ export async function GET(request: Request): Promise<Response> {
         { error: 'Presupuesto diario de tokens agotado — vuelve mañana' },
         { status: 429, headers: { 'Retry-After': String(budget.retryAfterSeconds) } },
       ),
+      request,
+    );
+  }
+
+  // [§11] Circuit breaker de coste GLOBAL (todos los usuarios) — 503 si el servicio
+  // agotó su presupuesto del día. Default OFF (SIKU_GLOBAL_DAILY_TOKEN_BUDGET).
+  const globalBudget = await checkGlobalTokenBudget();
+  if (!globalBudget.allowed) {
+    return jsonWithCors(
+      { error: 'SIKU no está disponible ahora mismo — reinténtalo más tarde' },
+      503,
       request,
     );
   }

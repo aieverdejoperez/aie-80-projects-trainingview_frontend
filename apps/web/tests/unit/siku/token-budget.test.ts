@@ -14,7 +14,9 @@ import {
   type BudgetDb,
   DAILY_TOKEN_BUDGET_DEFAULT,
   checkDailyTokenBudget,
+  checkGlobalTokenBudget,
   getDailyTokenBudget,
+  getGlobalDailyTokenBudget,
   secondsUntilMidnightUtc,
 } from '../../../../siku-service/app/api/siku/_lib/token-budget';
 
@@ -31,6 +33,7 @@ function poolReturningSpent(spent: number): { pool: BudgetDb; queries: unknown[]
 
 afterEach(() => {
   Reflect.deleteProperty(process.env, 'SIKU_DAILY_TOKEN_BUDGET');
+  Reflect.deleteProperty(process.env, 'SIKU_GLOBAL_DAILY_TOKEN_BUDGET');
   vi.restoreAllMocks();
 });
 
@@ -108,6 +111,67 @@ describe('checkDailyTokenBudget — enforcement §11', () => {
     const { pool } = poolReturningSpent(1_000);
     const result = await checkDailyTokenBudget('user-1', pool);
     expect(result.allowed).toBe(false);
+  });
+});
+
+describe('getGlobalDailyTokenBudget — default OFF', () => {
+  it('sin env → 0 (desactivado): a diferencia del per-usuario NO tiene default sensato', () => {
+    expect(getGlobalDailyTokenBudget()).toBe(0);
+  });
+
+  it('env válida manda; off/basura/negativo → 0', () => {
+    process.env.SIKU_GLOBAL_DAILY_TOKEN_BUDGET = '10000000';
+    expect(getGlobalDailyTokenBudget()).toBe(10_000_000);
+    process.env.SIKU_GLOBAL_DAILY_TOKEN_BUDGET = 'off';
+    expect(getGlobalDailyTokenBudget()).toBe(0);
+    process.env.SIKU_GLOBAL_DAILY_TOKEN_BUDGET = 'basura';
+    expect(getGlobalDailyTokenBudget()).toBe(0);
+  });
+});
+
+describe('checkGlobalTokenBudget — circuit breaker de coste global (§11)', () => {
+  it('desactivado por defecto → allowed sin tocar la BD', async () => {
+    const { pool, queries } = poolReturningSpent(999_999_999);
+    const result = await checkGlobalTokenBudget(pool);
+    expect(result).toEqual({ allowed: true });
+    expect(queries).toHaveLength(0);
+  });
+
+  it('con tope fijado, gasto global por debajo → allowed', async () => {
+    process.env.SIKU_GLOBAL_DAILY_TOKEN_BUDGET = '1000000';
+    const { pool, queries } = poolReturningSpent(999_999);
+    const result = await checkGlobalTokenBudget(pool);
+    expect(result).toEqual({ allowed: true, spentOutputTokens: 999_999 });
+    // La query global suma por día SIN filtrar por user_id, excluyendo la caché.
+    const [text, values] = queries[0] as [string, unknown[]];
+    expect(text).toContain('day = CURRENT_DATE');
+    expect(text).not.toContain('user_id');
+    expect(values).toEqual(['pattern-cache']);
+  });
+
+  it('gasto global en el tope → bloqueado con Retry-After a medianoche', async () => {
+    process.env.SIKU_GLOBAL_DAILY_TOKEN_BUDGET = '1000000';
+    const { pool } = poolReturningSpent(1_000_000);
+    const result = await checkGlobalTokenBudget(pool);
+    expect(result.allowed).toBe(false);
+    expect(result.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+  });
+
+  it('sin BD → fail-open (allowed)', async () => {
+    process.env.SIKU_GLOBAL_DAILY_TOKEN_BUDGET = '1000000';
+    expect(await checkGlobalTokenBudget(null)).toEqual({ allowed: true });
+  });
+
+  it('query fallando → fail-open con log (el breaker jamás tumba el servicio)', async () => {
+    process.env.SIKU_GLOBAL_DAILY_TOKEN_BUDGET = '1000000';
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const pool: BudgetDb = {
+      query: async () => {
+        throw new Error('pg caído');
+      },
+    };
+    expect(await checkGlobalTokenBudget(pool)).toEqual({ allowed: true });
+    expect(error).toHaveBeenCalledTimes(1);
   });
 });
 
