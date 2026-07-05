@@ -20,6 +20,7 @@ import { createSseResponse, runSikuLoop } from '@tv/siku/streaming';
 import { z } from 'zod';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
 import { getAppApiToolContext } from '../_lib/app-api-proxy';
+import { getLatestAthleteLoad } from '../_lib/athlete-load';
 import { loadMemoryBlockForPrompt } from '../_lib/athlete-memory';
 import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
 import { handlePreflight, withCors } from '../_lib/cors';
@@ -203,12 +204,19 @@ export async function POST(request: Request): Promise<Response> {
   // AppApi; sin la env el contexto es null y los tools ni se registran en la surface.
   const appApi = getAppApiToolContext(auth);
 
+  // [§9 ingesta] Contexto de datos PROPIOS de SIKU: registra el tool athlete.get_load
+  // (lee la carga real del Postgres de SIKU). Canal separado del proxy AppApi; el lector
+  // degrada a null sin BD (el handler responde "sin datos"). Se pasa siempre — el tool
+  // solo se ofrece al modelo cuando este contexto está presente.
+  const sikuData = { getLoad: () => getLatestAthleteLoad(auth.userId) };
+
   const response = createSseResponse(async (writer, signal) => {
     await runSikuLoop({
       anthropic,
       openModel: openModel ?? undefined,
       policyVersion,
       appApi: appApi ?? undefined,
+      sikuData,
       // El LLM ve el prompt CON memoria (si la hay); la persistencia de abajo sigue
       // usando el prompt base para kb_version (ver comentario del bloque F4 arriba).
       systemPrompt: memoryBlock ? buildSystemPrompt(context, surface, memoryBlock) : systemPrompt,

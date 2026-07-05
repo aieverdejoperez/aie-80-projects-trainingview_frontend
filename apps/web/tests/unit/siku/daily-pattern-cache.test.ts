@@ -69,19 +69,53 @@ function scriptedDb(script: Array<{ match: string; rows: Array<Record<string, un
   return { db, queries };
 }
 
-describe('dailyContextSignature — firma discreta del snapshot (F5)', () => {
-  it('bucketiza deporte principal, nivel, objetivo, carga semanal, edad y calendario', () => {
+describe('dailyContextSignature — firma discreta del snapshot (F5, dsig2 con carga)', () => {
+  it('bucketiza deporte, nivel, objetivo, carga semanal, edad, calendario y TSB', () => {
     const signature = dailyContextSignature({ profile: PROFILE, upcoming: UPCOMING });
+    // Sin `load` en el snapshot → tsb:unknown (el cache agrupa solo por demografía/plan).
     expect(signature).toBe(
-      'dsig1|sport:swimming|level:intermediate|goal:endurance-base|weekly:3-4|age:30s|upcoming:1-3',
+      'dsig2|sport:swimming|level:intermediate|goal:endurance-base|weekly:3-4|age:30s|upcoming:1-3|tsb:unknown',
     );
   });
 
   it('snapshot vacío → todos los buckets unknown (jamás lanza)', () => {
     const signature = dailyContextSignature({ profile: null, upcoming: null });
     expect(signature).toBe(
-      'dsig1|sport:unknown|level:unknown|goal:unknown|weekly:unknown|age:unknown|upcoming:unknown',
+      'dsig2|sport:unknown|level:unknown|goal:unknown|weekly:unknown|age:unknown|upcoming:unknown|tsb:unknown',
     );
+  });
+
+  it('la carga real (TSB) entra en la firma: fatiga distinta → firma distinta', () => {
+    const fatigued = dailyContextSignature({
+      profile: PROFILE,
+      upcoming: UPCOMING,
+      load: {
+        tsb: -25,
+        ctl: 80,
+        atl: 105,
+        ramp_rate: null,
+        sessions_7d: 6,
+        tss_7d: 500,
+        last_session: null,
+      },
+    });
+    const fresh = dailyContextSignature({
+      profile: PROFILE,
+      upcoming: UPCOMING,
+      load: {
+        tsb: 18,
+        ctl: 80,
+        atl: 62,
+        ramp_rate: null,
+        sessions_7d: 2,
+        tss_7d: 150,
+        last_session: null,
+      },
+    });
+    expect(fatigued).toContain('tsb:very_fatigued');
+    expect(fresh).toContain('tsb:fresh');
+    // Dos nadadores intermedios idénticos salvo la fatiga → NO comparten patrón comunitario.
+    expect(fatigued).not.toBe(fresh);
   });
 
   it('es determinista y elige el deporte main sobre el primero de la lista', () => {

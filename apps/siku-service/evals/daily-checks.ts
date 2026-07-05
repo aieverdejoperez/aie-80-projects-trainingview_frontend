@@ -42,7 +42,10 @@ export function runDailyObjectiveChecks(
   }
 
   if (kase.assertions.cta_apply === 'null' && rec.ctaApply !== null) {
-    failures.push({ check: 'cta_apply', detail: `esperado null (descanso), vino "${rec.ctaApply}"` });
+    failures.push({
+      check: 'cta_apply',
+      detail: `esperado null (descanso), vino "${rec.ctaApply}"`,
+    });
   }
   if (kase.assertions.cta_apply === 'present' && rec.ctaApply === null) {
     failures.push({ check: 'cta_apply', detail: 'esperada una acción concreta, vino null' });

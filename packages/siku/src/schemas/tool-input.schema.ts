@@ -65,6 +65,10 @@ export type PlatformInfoInputParsed = z.infer<typeof PlatformInfoInputSchema>;
 export const AthleteGetProfileInputSchema = z.object({});
 export type AthleteGetProfileInputParsed = z.infer<typeof AthleteGetProfileInputSchema>;
 
+/** athlete.get_load tampoco toma parámetros (carga del usuario autenticado). */
+export const AthleteGetLoadInputSchema = z.object({});
+export type AthleteGetLoadInputParsed = z.infer<typeof AthleteGetLoadInputSchema>;
+
 export const AthleteGetZonesInputSchema = z.object({
   /** GUID del perfil deportivo — el modelo lo obtiene de athlete.get_profile. */
   sport_profile_id: z.string().uuid(),

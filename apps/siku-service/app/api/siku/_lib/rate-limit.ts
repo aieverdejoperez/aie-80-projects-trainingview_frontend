@@ -119,9 +119,7 @@ async function checkRateLimitInPostgres(
   pool: RateLimitDb,
 ): Promise<RateLimitResult> {
   const result = await pool.query(CHECK_SQL, [key, windowMs / 1000, limit]);
-  const row = result.rows[0] as
-    | { hits: number; oldest: Date | null; allowed: boolean }
-    | undefined;
+  const row = result.rows[0] as { hits: number; oldest: Date | null; allowed: boolean } | undefined;
   if (!row) throw new Error('rate-limit query sin filas');
 
   if (row.allowed) {
@@ -169,6 +167,8 @@ export const SIKU_RATE_LIMITS = {
   feedback: { limit: 60, windowMs: 60_000 },
   /** GET/DELETE /api/siku/memory — F4 transparencia/borrado RGPD (LEARNING_SPEC §4.3). */
   memory: { limit: 30, windowMs: 60_000 },
+  /** POST /api/siku/ingest/load — ingesta de carga (§9): 1-2/día en uso normal, 30/60s es holgado. */
+  ingest: { limit: 30, windowMs: 60_000 },
 } as const;
 
 export function rateLimitKey(scope: keyof typeof SIKU_RATE_LIMITS, userId: string): string {

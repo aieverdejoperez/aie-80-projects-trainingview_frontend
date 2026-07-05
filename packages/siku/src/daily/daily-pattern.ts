@@ -14,8 +14,12 @@
 
 import type { DailyAthleteSnapshot } from './daily-recommender';
 
-/** Versión de la firma — cambiarla invalida naturalmente todos los patrones daily. */
-const SIGNATURE_VERSION = 'dsig1';
+// Versión de la firma — cambiarla invalida naturalmente todos los patrones daily.
+// dsig2 (2026-07-05): añade el bucket de carga real (tsb) ahora que S2 ve fatiga real
+// (§9 ingesta). Es el salto clave del cache comunitario: agrupar atletas por su ESTADO
+// DE FATIGA real, no solo por demografía/plan — dos nadadores intermedios idénticos con
+// TSB -25 vs +15 necesitan consejos opuestos y ahora caen en firmas distintas.
+const SIGNATURE_VERSION = 'dsig2';
 
 /** Bucket normalizado de un valor de texto libre del perfil (level, goal). */
 function textBucket(value: unknown): string {
@@ -45,6 +49,21 @@ function upcomingBucket(upcoming: Record<string, unknown> | null): string {
   if (events.length === 0) return '0';
   if (events.length <= 3) return '1-3';
   return '4+';
+}
+
+/**
+ * Bucket de forma/fatiga a partir del TSB real (dsig2). Cortes según el modelo PMC
+ * habitual: TSB muy negativo = fatiga fuerte, positivo alto = descansado/de pico. Sin
+ * carga real (tsb null) → 'unknown', y ahí el cache comunitario agrupa solo por
+ * demografía/plan como antes (peor pero honesto).
+ */
+function tsbBucket(tsb: number | null | undefined): string {
+  if (typeof tsb !== 'number' || !Number.isFinite(tsb)) return 'unknown';
+  if (tsb < -20) return 'very_fatigued';
+  if (tsb < -5) return 'fatigued';
+  if (tsb <= 5) return 'neutral';
+  if (tsb <= 20) return 'fresh';
+  return 'very_fresh';
 }
 
 interface MainSportFields {
@@ -83,5 +102,6 @@ export function dailyContextSignature(athlete: DailyAthleteSnapshot): string {
   const { sport, level, goal, weekly } = mainSportFields(athlete.profile);
   const age = ageBucket(athlete.profile?.age);
   const upcoming = upcomingBucket(athlete.upcoming);
-  return `${SIGNATURE_VERSION}|sport:${sport}|level:${level}|goal:${goal}|weekly:${weekly}|age:${age}|upcoming:${upcoming}`;
+  const tsb = tsbBucket(athlete.load?.tsb);
+  return `${SIGNATURE_VERSION}|sport:${sport}|level:${level}|goal:${goal}|weekly:${weekly}|age:${age}|upcoming:${upcoming}|tsb:${tsb}`;
 }

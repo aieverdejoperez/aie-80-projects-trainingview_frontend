@@ -23,6 +23,7 @@
 // de capacidad del tier y NO escala (Router v2 §6.1).
 
 import { z } from 'zod';
+import type { AthleteLoad } from '../schemas/athlete-load.schema';
 import type {
   AthleteGetZonesInputParsed,
   CalendarGetUpcomingInputParsed,
@@ -246,5 +247,42 @@ export async function handleCalendarGetUpcoming(
     count: parsed.data.length,
     truncated: parsed.data.length > MAX_CALENDAR_EVENTS ? true : null,
     events,
+  });
+}
+
+// ─── athlete.get_load — carga PROPIA de SIKU (athlete_load, ingesta §9) ──────
+//
+// A diferencia de los tres tools de arriba, NO proxya el AppApi de Pedro: lee la carga
+// que el cliente empujó al Postgres propio de SIKU (dominio de SIKU, excepción v1.3).
+// Por eso su contexto de ejecución es un LECTOR inyectado (no un baseUrl+bearer): el
+// servicio lo construye con getLatestAthleteLoad; packages/siku sigue sin tocar pg.
+
+/** Lector de la carga real del atleta autenticado (inyectado por el servicio). */
+export type AthleteLoadReader = () => Promise<AthleteLoad | null>;
+
+export interface SikuDataToolContext {
+  getLoad: AthleteLoadReader;
+}
+
+/**
+ * Devuelve la carga real (forma/fatiga/TSB/volumen 7d/última sesión) podada, o un
+ * marcador honesto de "sin datos" si no hay ingesta — nunca lanza por ausencia de dato
+ * (misma filosofía que el "sin datos de carga recientes" de S2).
+ */
+export async function handleAthleteGetLoad(
+  ctx: SikuDataToolContext,
+): Promise<Record<string, unknown>> {
+  const load = await ctx.getLoad();
+  if (!load) {
+    return { available: false, note: 'sin datos de carga recientes para este atleta' };
+  }
+  return compact({
+    tsb: load.tsb,
+    ctl: load.ctl,
+    atl: load.atl,
+    ramp_rate: load.ramp_rate,
+    sessions_7d: load.sessions_7d,
+    tss_7d: load.tss_7d,
+    last_session: load.last_session,
   });
 }

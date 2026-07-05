@@ -13,6 +13,7 @@
 import { loadKb } from '../prompt/kb-loader';
 import { ProviderRequestError } from '../providers/errors';
 import type { SikuModelProvider } from '../providers/types';
+import type { AthleteLoad } from '../schemas/athlete-load.schema';
 import {
   type DailyRecommendation,
   DailyRecommendationLlmSchema,
@@ -60,6 +61,12 @@ export interface DailyAthleteSnapshot {
   profile: Record<string, unknown> | null;
   /** Output de handleCalendarGetUpcoming (7 días), o null. */
   upcoming: Record<string, unknown> | null;
+  /**
+   * Carga de entrenamiento REAL (forma/fatiga/TSB) del Postgres propio de SIKU
+   * (athlete_load, ingesta §9). null = sin datos → el prompt exige honestidad. Es lo
+   * que convierte a S2 de "razona con demografía y plan" a "razona con fatiga real".
+   */
+  load?: AthleteLoad | null;
 }
 
 /**
@@ -74,7 +81,9 @@ export function buildDailySystemPrompt(): string {
     '',
     'Eres la superficie "recomendador diario" del dashboard. A partir del snapshot del atleta:',
     '- Da UNA recomendación accionable para HOY (message, 1–2 frases).',
-    '- Justifícala con la señal más relevante del snapshot (basis). Si el snapshot no trae datos, dilo con honestidad ("sin datos de carga recientes") y recomienda algo prudente y genérico para su deporte.',
+    '- Justifícala con la señal más relevante del snapshot (basis). PRIORIZA la carga real (`load`) cuando venga: `tsb` es el balance de estrés (forma) — negativo = fatiga acumulada, positivo = fresco/descansado; `ctl` la forma de fondo; `atl` la fatiga reciente; `sessions_7d`/`tss_7d` el volumen de la semana; `last_session` la última sesión completada. Cita el número real (p.ej. "TSB -13, fatiga moderada"), no lo aproximes.',
+    '- Si `load` es null o no trae señal, dilo con honestidad ("sin datos de carga recientes") y recomienda algo prudente y genérico para su deporte — NUNCA inventes un TSB u otra métrica que no está en el snapshot.',
+    '- Coherencia con la carga: TSB muy negativo → prioriza recuperación/suave; TSB alto y sin sesiones recientes → puede tocar un estímulo de calidad; respeta lo ya planificado en el calendario.',
     '- Si hoy conviene descansar, ctaApply debe ser null.',
     '- Responde llamando al tool `daily.recommend` EXACTAMENTE una vez. Nada de texto suelto.',
     '- Prohibido: consejo médico (deriva a un profesional), prometer resultados, inventar métricas que el snapshot no contiene.',
@@ -89,7 +98,11 @@ export function buildDailyUserMessage(today: string, athlete: DailyAthleteSnapsh
     '',
     'Snapshot del atleta (JSON podado, puede venir vacío):',
     JSON.stringify(
-      { profile: athlete.profile, upcoming_calendar: athlete.upcoming },
+      {
+        profile: athlete.profile,
+        upcoming_calendar: athlete.upcoming,
+        load: athlete.load ?? null,
+      },
       null,
       2,
     ),

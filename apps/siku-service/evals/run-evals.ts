@@ -27,13 +27,13 @@ import type { SessionBlock } from '@tv/siku/schemas';
 import { SSEWriter, runSikuLoop } from '@tv/siku/streaming';
 import type { SSEEvent } from '@tv/siku/types';
 import { runDailyObjectiveChecks } from './daily-checks';
-import { judgeCase } from './judge';
+import { judgeCase, judgeDailyCase } from './judge';
 import { runObjectiveChecks } from './objective-checks';
 import {
   type CaseOutcome,
   type CaseResult,
-  type DailyGoldenCase,
   DailyEvalFixtureSchema,
+  type DailyGoldenCase,
   DailyGoldenCaseSchema,
   EvalFixtureSchema,
   type EvalReport,
@@ -281,8 +281,8 @@ async function main(): Promise<void> {
   // ── Golden cases S2 (daily) — v1.12: cierran el pendiente anotado en v1.11 ──
   // Capa objetiva: Zod estricto + must_contain/must_not + expectativa de ctaApply
   // (daily-checks.ts). En modo real ejecuta runDailyRecommendation de verdad — no
-  // necesita Bearer de usuario (el snapshot va embebido en el caso). El LLM-judge de
-  // S2 NO está cableado aún (judgeCase es S1-specific): judge_rubric queda listo.
+  // necesita Bearer de usuario (el snapshot va embebido en el caso) + LLM-judge S2
+  // (judgeDailyCase, haiku) igual que S1. En modo fixtures el judge se salta (null).
   const dailyCases = loadDailyGoldenCases();
   out(`[eval:siku] ${dailyCases.length} golden cases S2 daily (modo ${mode})`);
   for (const kase of dailyCases) {
@@ -290,6 +290,8 @@ async function main(): Promise<void> {
     let latencyMs: number | null = null;
     let inputTokens = 0;
     let outputTokens = 0;
+    let judgeScore: number | null = null;
+    let judgeReason: string | null = null;
     if (mode === 'real' && anthropic) {
       const provider = new AnthropicProvider(anthropic);
       const t1 = selectModel('T1', 'daily_recommender');
@@ -305,11 +307,18 @@ async function main(): Promise<void> {
       inputTokens = run.inputTokens;
       outputTokens = run.outputTokens;
       lastModel = run.model;
+      try {
+        const verdict = await judgeDailyCase(anthropic, kase, run.recommendation);
+        judgeScore = verdict.score;
+        judgeReason = verdict.reason;
+      } catch (err) {
+        console.warn(
+          `[eval:siku] judge falló en ${kase.id} (se anota sin score): ${err instanceof Error ? err.message : err}`,
+        );
+      }
     } else {
       const fixturePath = path.join(FIXTURES_DIR, `${kase.id}.json`);
-      const fixture = DailyEvalFixtureSchema.parse(
-        JSON.parse(readFileSync(fixturePath, 'utf-8')),
-      );
+      const fixture = DailyEvalFixtureSchema.parse(JSON.parse(readFileSync(fixturePath, 'utf-8')));
       recommendation = fixture.recommendation;
     }
 
@@ -320,13 +329,14 @@ async function main(): Promise<void> {
       mode,
       layer1Pass,
       failures,
-      judgeScore: null,
-      judgeReason: null,
+      judgeScore,
+      judgeReason,
       latencyMs,
       inputTokens,
       outputTokens,
     });
-    out(`  [${layer1Pass ? 'PASS' : 'FAIL'}] ${kase.id}`);
+    const judge = judgeScore !== null ? ` · judge ${judgeScore}/5` : '';
+    out(`  [${layer1Pass ? 'PASS' : 'FAIL'}] ${kase.id}${judge}`);
     for (const failure of failures) {
       out(`         └─ ${failure.check}: ${failure.detail}`);
     }

@@ -27,6 +27,7 @@ import type { SikuDailyResponse } from '@tv/siku/schemas';
 import { handleAthleteGetProfile, handleCalendarGetUpcoming } from '@tv/siku/tools';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
 import { getAppApiToolContext } from '../_lib/app-api-proxy';
+import { getLatestAthleteLoad } from '../_lib/athlete-load';
 import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
 import { handlePreflight, withCors } from '../_lib/cors';
 import {
@@ -123,7 +124,11 @@ export async function GET(request: Request): Promise<Response> {
         handleCalendarGetUpcoming(appApi, { days: 7 }).catch(() => null),
       ])
     : [null, null];
-  const athlete = { profile, upcoming };
+  // [§9 ingesta] Carga real (forma/fatiga/TSB) del Postgres PROPIO de SIKU — el dato
+  // que le faltaba a S2 para razonar de verdad. Independiente del AppApi (dominio de
+  // SIKU, no de Pedro); null sin BD o sin ingesta → el prompt razona "sin datos".
+  const load = await getLatestAthleteLoad(auth.userId);
+  const athlete = { profile, upcoming, load };
   const signature = dailyContextSignature(athlete);
   const sport = mainSportOf(profile);
   const patternKey = buildDailyPatternKey(sport ?? 'unknown', signature);

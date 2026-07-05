@@ -210,6 +210,21 @@ export const ATHLETE_DATA_TOOLS: SikuToolDefinition[] = [
   },
 ];
 
+// Tool de lectura de la carga PROPIA de SIKU (athlete_load, ingesta §9). A diferencia
+// de ATHLETE_DATA_TOOLS (proxy al AppApi de Pedro), lee el Postgres propio de SIKU, así
+// que se registra por un canal DISTINTO: el loop lo añade SOLO con el contexto
+// `sikuData` inyectado (que el servicio construye cuando hay BD, via getLatestAthleteLoad).
+// Sin él, el modelo no lo ve — mismo patrón lazy que ATHLETE_DATA_TOOLS.
+export const SIKU_DATA_TOOLS: SikuToolDefinition[] = [
+  {
+    name: 'athlete.get_load',
+    description:
+      'Lee la carga de entrenamiento REAL del atleta autenticado: forma/fatiga (TSB, CTL, ATL), volumen de los últimos 7 días (sesiones y TSS) y su última sesión completada. Úsalo para adaptar la intensidad a su fatiga actual — prefiérelo a asumir que llega descansado. Si no hay datos, lo indica y debes decirlo con honestidad.',
+    inputSchema: { type: 'object', properties: {} },
+    executesOn: 'server',
+  },
+];
+
 const NAVIGATION_TOOLS: SikuToolDefinition[] = [
   {
     name: 'nav.navigate',

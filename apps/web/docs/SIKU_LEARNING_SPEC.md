@@ -330,6 +330,8 @@ Transversal a F2–F5: los tools de lectura sobre endpoints reales del AppApi (�
 
 **Regla de arquitectura innegociable:** los tools de SIKU leen datos de producto **proxiando los endpoints del AppApi de Pedro con el Bearer del usuario** (mismo token que ya verifica `_lib/auth.ts`). NUNCA lectura directa de la BD del backend — rompería el boundary modular y la excepción de ownership v1.3 cubre solo la persistencia PROPIA de SIKU (feedback/patrones/memoria), no el dominio de Pedro. El Postgres de SIKU jamás replica datos de dominio: solo lo que SIKU genera y aprende.
 
+**⭐ CARGA/FATIGA REAL — vía ingesta propia (implementado 2026-07-05, SIKU_SPEC v1.13).** El dato de mayor palanca que faltaba (forma/fatiga: TSB/CTL/ATL, volumen 7d, última sesión) NO existe como endpoint del AppApi (los módulos `Monitoring`/`TrainingResult` no exponen nada). Solución dentro del dominio SIKU, sin pedir NADA a Pedro (D6 anulada): **el cliente empuja la carga que ya tiene** (el dashboard ya la calcula) a `POST /api/siku/ingest/load` → tabla propia `athlete_load` (migración 006). S2 (`/daily`) y el tool `athlete.get_load` (S1) la leen de ahí. Cuando el backend real compute estas métricas, el cliente empuja números reales sin que SIKU cambie. Cero PII: solo agregados, jamás GPS/FC crudos.
+
 Inventario exhaustivo (cruzado 2026-07-03 contra `backend/src/Apps/AppApi/Endpoints/**` — los únicos grupos montados hoy son `auth`, `users/me`, `onboarding`, `user-contracts`, `visibility`, `metrics`, `activities`; los módulos `Monitoring`, `TrainingPlanning`, `TrainingResult`, `WorkoutLibrary` existen como módulos pero **no exponen ningún endpoint en AppApi**):
 
 | Dato que un asistente de élite necesita leer | Fuente real hoy | Cómo lo lee SIKU | Gap |

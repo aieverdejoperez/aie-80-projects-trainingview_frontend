@@ -29,6 +29,7 @@ import type { RoutingPolicyVersion } from '../routing-policy';
 import type { SikuMessage } from '../schemas/message.schema';
 import type { SikuContext } from '../schemas/siku-context.schema';
 import {
+  AthleteGetLoadInputSchema,
   AthleteGetProfileInputSchema,
   AthleteGetZonesInputSchema,
   CalendarGetUpcomingInputSchema,
@@ -39,12 +40,14 @@ import {
 } from '../schemas/tool-input.schema';
 import {
   type AppApiToolContext,
+  type SikuDataToolContext,
+  handleAthleteGetLoad,
   handleAthleteGetProfile,
   handleAthleteGetZones,
   handleCalendarGetUpcoming,
 } from '../tools/athlete-data';
 import { handlePlatformInfo } from '../tools/platform-info';
-import { ATHLETE_DATA_TOOLS, getToolsForSurface } from '../tools/registry';
+import { ATHLETE_DATA_TOOLS, SIKU_DATA_TOOLS, getToolsForSurface } from '../tools/registry';
 import {
   handleSessionGenerate,
   handleSessionRefine,
@@ -74,6 +77,13 @@ export interface RunSikuLoopOptions {
    * esos tools NO se registran en la surface — el modelo ni los ve.
    */
   appApi?: AppApiToolContext;
+  /**
+   * [§9 ingesta] Contexto de lectura de datos PROPIOS de SIKU (hoy: athlete.get_load,
+   * la carga real del Postgres de SIKU). Canal SEPARADO de `appApi` a propósito: aquel
+   * proxya el AppApi de Pedro, este lee el store propio de SIKU. Lo inyecta el servicio
+   * cuando hay BD; sin él, `athlete.get_load` NO se registra — el modelo ni lo ve.
+   */
+  sikuData?: SikuDataToolContext;
   systemPrompt: string;
   context: SikuContext;
   messages: SikuMessage[];
@@ -159,6 +169,7 @@ async function runServerTool(
   context: SikuContext,
   toolDefsByName: Map<string, SikuToolDefinition>,
   appApi: AppApiToolContext | undefined,
+  sikuData: SikuDataToolContext | undefined,
 ): Promise<unknown> {
   const def = toolDefsByName.get(name);
   if (!def || def.executesOn !== 'server') {
@@ -207,6 +218,15 @@ async function runServerTool(
         requireAppApi(),
         parseToolInput(name, CalendarGetUpcomingInputSchema, input ?? {}),
       );
+    // [§9 ingesta] Lectura de la carga PROPIA de SIKU (no proxy AppApi): usa el contexto
+    // sikuData inyectado. Sin input. Fail-closed igual que los tools AppApi si el loop no
+    // recibió el contexto (no debería: el tool solo se registra con sikuData presente).
+    case 'athlete.get_load':
+      parseToolInput(name, AthleteGetLoadInputSchema, input ?? {});
+      if (!sikuData) {
+        throw new Error(`Tool "${name}" requiere el contexto sikuData y el loop no lo recibió`);
+      }
+      return handleAthleteGetLoad(sikuData);
     default:
       throw new Error(`Unknown server tool for surface "${context.surface}": ${name}`);
   }
@@ -334,9 +354,14 @@ async function runSikuLoopRounds(
   // [§9] Los tools de datos reales SOLO entran en la surface con el contexto AppApi
   // inyectado (SIKU_APPAPI_BASE_URL en el servicio): sin él, ni aparecen en el array
   // `tools` que ve el modelo — comportamiento actual bit-a-bit.
-  const toolDefs = options.appApi
-    ? [...getToolsForSurface(context.surface), ...ATHLETE_DATA_TOOLS]
-    : getToolsForSurface(context.surface);
+  // [§9] Tools de datos que solo entran con su contexto inyectado: los de proxy AppApi
+  // con `appApi` (SIKU_APPAPI_BASE_URL), y athlete.get_load con `sikuData` (BD propia).
+  // Sin cada contexto, sus tools ni aparecen en el array que ve el modelo.
+  const toolDefs = [
+    ...getToolsForSurface(context.surface),
+    ...(options.appApi ? ATHLETE_DATA_TOOLS : []),
+    ...(options.sikuData ? SIKU_DATA_TOOLS : []),
+  ];
   const toolDefsByName = new Map(toolDefs.map((t) => [t.name, t]));
 
   // [Nivel 1, §6.3] Adapter Anthropic sobre el cliente inyectado — envuelve el
@@ -494,6 +519,7 @@ async function runSikuLoopRounds(
           context,
           toolDefsByName,
           options.appApi,
+          options.sikuData,
         );
         captureSessionToolOutput(call.name, output, telemetry);
         // [F2, §6.1] Propuesta en rojo (generate/refine con errores del validador):

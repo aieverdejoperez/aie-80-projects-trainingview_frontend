@@ -11,9 +11,10 @@
 // → 503), el widget sigue mostrando el `siku` del dashboard — cero fallo visible.
 // El view no cambia: recibe el mismo shape HomeSiku de siempre.
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
 import { sendSikuDailyFeedback } from '../api/siku-feedback';
+import { deriveAthleteLoad, sendSikuLoad } from '../api/siku-load';
 import { HomeView } from './home-view';
 
 export function HomeContainer() {
@@ -45,6 +46,20 @@ export function HomeContainer() {
     if (!turnId) return;
     sendSikuDailyFeedback({ turn_id: turnId, kind: 'accepted' });
   }, [turnId]);
+
+  // [SIKU §9] El cliente empuja la carga que el dashboard ya calcula (CTL/ATL/TSB) a
+  // POST /api/siku/ingest/load — así S2/S1 razonan con carga REAL, no solo perfil+plan.
+  // Fire-and-forget (no bloquea render). Una sola vez por trainingLoad resuelto: el ref
+  // guarda la referencia ya empujada para no re-emitir en cada render. Si no hay carga
+  // (dashboard.trainingLoad === null), no se empuja nada.
+  const trainingLoad = dashboard?.trainingLoad ?? null;
+  const stats = dashboard?.stats;
+  const pushedLoadRef = useRef<typeof trainingLoad>(null);
+  useEffect(() => {
+    if (!trainingLoad || pushedLoadRef.current === trainingLoad) return;
+    pushedLoadRef.current = trainingLoad;
+    sendSikuLoad(deriveAthleteLoad(trainingLoad, stats));
+  }, [trainingLoad, stats]);
 
   return (
     <HomeView

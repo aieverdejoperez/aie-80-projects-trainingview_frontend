@@ -25,6 +25,9 @@ app/api/siku/daily/route.ts    GET — S2 recomendación diaria (JSON, no SSE): 
                                key) + presupuesto §11; sin key → 503 tipado
 app/api/siku/feedback/route.ts POST — captura de feedback (202, escritura en background)
 app/api/siku/memory/route.ts   GET/DELETE — memoria por atleta (derechos RGPD: responden incluso con el gate OFF)
+app/api/siku/ingest/load/route.ts POST — ingesta de carga real (§9): el cliente empuja CTL/ATL/TSB/volumen
+                               que ya tiene → athlete_load. 202, escritura background, día estampado por el
+                               servidor. Lo lee /daily (snapshot del recommender) y el tool athlete.get_load (S1)
 app/api/siku/_lib/
   auth.ts            requireSikuAuth — JWT HS256 verificado (via @tv/siku/auth); fail closed (sin secret → 503)
   cors.ts            allow-list SIKU_ALLOWED_ORIGINS (exact origins dev · sufijo *.dominio HTTPS-only prod)
@@ -40,9 +43,11 @@ app/api/siku/_lib/
   pattern-cache.ts   servido sin LLM + promoción anti-poisoning + decay (hook sobre persistFeedback)
   daily-cache.ts     caché diaria S2 (Map memoria + siku_daily_cache si hay BD) + single-flight
   athlete-memory.ts  extractor determinista de facts (gate DPIA, exige consent_at)
+  athlete-load.ts    carga real del atleta (§9 ingesta): saveAthleteLoad/getLatestAthleteLoad sobre
+                     athlete_load; dominio PROPIO de SIKU (NO proxy AppApi); no-op sin BD
 migrations/          001_core · 002_pattern_serving · 003_capability_analytics · 004_daily_cache ·
-                     005_rate_limit — SQL plano, auto-aplicadas en boot con `--if-configured`
-                     (y a mano: npm run migrate:siku)
+                     005_rate_limit · 006_athlete_load — SQL plano, auto-aplicadas en boot con
+                     `--if-configured` (y a mano: npm run migrate:siku)
 evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36 S1 + 4 S2 daily),
                      capa objetiva gratis, LLM-judge haiku solo con ANTHROPIC_API_KEY (S1; el de
                      S2 pendiente de cablear); modo fixtures verde sin key; gate en CI (ci.yml)
