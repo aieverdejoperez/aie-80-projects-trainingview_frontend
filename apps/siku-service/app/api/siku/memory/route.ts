@@ -29,7 +29,7 @@ export function OPTIONS(request: Request): Response {
 }
 
 /** Auth + rate-limit compartidos por ambos verbos; null = pasa, Response = error listo. */
-function guard(request: Request): { userId: string } | Response {
+async function guard(request: Request): Promise<{ userId: string } | Response> {
   let auth: ReturnType<typeof requireSikuAuth>;
   try {
     auth = requireSikuAuth(request);
@@ -45,7 +45,7 @@ function guard(request: Request): { userId: string } | Response {
 
   // GET y DELETE comparten bucket: son la misma superficie (Ajustes) y el límite de
   // §11 es por endpoint-group, igual que stream/daily/feedback.
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     rateLimitKey('memory', auth.userId),
     SIKU_RATE_LIMITS.memory.limit,
     SIKU_RATE_LIMITS.memory.windowMs,
@@ -64,7 +64,7 @@ function guard(request: Request): { userId: string } | Response {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const guarded = guard(request);
+  const guarded = await guard(request);
   if (guarded instanceof Response) return guarded;
 
   try {
@@ -87,7 +87,7 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 export async function DELETE(request: Request): Promise<Response> {
-  const guarded = guard(request);
+  const guarded = await guard(request);
   if (guarded instanceof Response) return guarded;
 
   try {

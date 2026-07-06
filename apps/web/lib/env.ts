@@ -67,26 +67,28 @@ const envSchema = z
         path: ['NEXT_PUBLIC_MOCK_AUTH_DEFAULT'],
       });
     }
-    if (data.NEXT_PUBLIC_API_BASE_URL.includes('localhost')) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: `NEXT_PUBLIC_API_BASE_URL apunta a localhost en prod: ${data.NEXT_PUBLIC_API_BASE_URL}`,
-        path: ['NEXT_PUBLIC_API_BASE_URL'],
-      });
-    }
-    if (data.NEXT_PUBLIC_BACKOFFICE_API_BASE_URL.includes('localhost')) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: `NEXT_PUBLIC_BACKOFFICE_API_BASE_URL apunta a localhost en prod: ${data.NEXT_PUBLIC_BACKOFFICE_API_BASE_URL}`,
-        path: ['NEXT_PUBLIC_BACKOFFICE_API_BASE_URL'],
-      });
-    }
-    if (data.NEXT_PUBLIC_SIKU_SERVICE_URL.includes('localhost')) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: `NEXT_PUBLIC_SIKU_SERVICE_URL apunta a localhost en prod: ${data.NEXT_PUBLIC_SIKU_SERVICE_URL}`,
-        path: ['NEXT_PUBLIC_SIKU_SERVICE_URL'],
-      });
+    if (data.NEXT_PUBLIC_APP_ENV === 'production') {
+      if (data.NEXT_PUBLIC_API_BASE_URL.includes('localhost')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `NEXT_PUBLIC_API_BASE_URL apunta a localhost en prod: ${data.NEXT_PUBLIC_API_BASE_URL}`,
+          path: ['NEXT_PUBLIC_API_BASE_URL'],
+        });
+      }
+      if (data.NEXT_PUBLIC_BACKOFFICE_API_BASE_URL.includes('localhost')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `NEXT_PUBLIC_BACKOFFICE_API_BASE_URL apunta a localhost en prod: ${data.NEXT_PUBLIC_BACKOFFICE_API_BASE_URL}`,
+          path: ['NEXT_PUBLIC_BACKOFFICE_API_BASE_URL'],
+        });
+      }
+      if (data.NEXT_PUBLIC_SIKU_SERVICE_URL.includes('localhost')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `NEXT_PUBLIC_SIKU_SERVICE_URL apunta a localhost en prod: ${data.NEXT_PUBLIC_SIKU_SERVICE_URL}`,
+          path: ['NEXT_PUBLIC_SIKU_SERVICE_URL'],
+        });
+      }
     }
     // En modo direct prod la URL pública es obligatoria (sin ella el browser
     // no tiene a dónde llamar). En modo proxy no aplica: usa /bff + red privada.

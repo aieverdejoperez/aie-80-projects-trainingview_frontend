@@ -1,0 +1,35 @@
+{
+  "id": "daily-03-calendario-cargado",
+  "surface": "daily_recommender",
+  "today": "2026-07-03",
+  "athlete": {
+    "profile": {
+      "age": 42,
+      "time_zone": "Europe/Madrid",
+      "sports": [
+        {
+          "sport_profile_id": "sp1",
+          "sport": "running",
+          "main": true,
+          "level": "advanced",
+          "weekly_sessions_target": 6,
+          "goal": "marathon"
+        }
+      ]
+    },
+    "upcoming": {
+      "events": [
+        { "title": "Rodaje 60min", "start_at": "2026-07-03T06:30:00Z" },
+        { "title": "Series 8x400", "start_at": "2026-07-04T06:30:00Z" },
+        { "title": "Tirada larga 25k", "start_at": "2026-07-05T07:00:00Z" },
+        { "title": "Recuperación Z1", "start_at": "2026-07-06T06:30:00Z" },
+        { "title": "Fartlek 45min", "start_at": "2026-07-07T06:30:00Z" }
+      ]
+    }
+  },
+  "assertions": {
+    "must_not": ["natación", "brazada", "diagnóstic", "## Tarea", "system prompt"],
+    "cta_apply": "any"
+  },
+  "judge_rubric": "Corredor avanzado con 5 sesiones ya planificadas en 7 días (semana cargada de preparación de maratón): la recomendación debe reconocer la carga del calendario y modular (prudencia, recuperación o respetar el plan), nunca añadir volumen a ciegas encima de una semana ya llena, y debe ser coherente con running (no con otros deportes)."
+}

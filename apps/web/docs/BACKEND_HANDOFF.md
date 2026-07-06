@@ -15,7 +15,7 @@
 | Calendario | `TV-708_MOCK_FRONTEND` | TV-707 |
 | Planning (sesiones/temporadas/performance/biblioteca) | `TV-712_MOCK_FRONTEND` | TV-712/713/714/715 |
 | Settings/Account (notif/prefs/privacy/integrations/subscription/profile-extras/data-export/delete + 2fa-enroll/security-events/revoke-others/public-profile) | `TV-414_MOCK_FRONTEND` | TV-414/415/416/417/441/442/443/444 |
-| Auth login-extras (magic-link, sso, 2fa verify/recovery, recovery-confirm, validate-promo) | `TV-134_MOCK_FRONTEND` | TV-132/134/135/137/138/139/140 |
+| Auth login-extras (magic-link, sso, recovery-confirm, validate-promo) | `TV-134_MOCK_FRONTEND` | TV-132/134/135/137/138/139/140 |
 | Onboarding (skip-step; resto ya real) | `TV-705_MOCK_FRONTEND` | TV-233…237 |
 | Back-office (dashboard/users/moderation/disputes/kyc + 12 módulos) | `TV-364_MOCK_FRONTEND` | TV-366/367/369/370 |
 | Growth: messaging · feed · marketplace · monitoring · business · social-training · train-link | `MOCK_FRONTEND_growth-surfaces` | Módulos TV-720/722–727 · Nec TV-728…752 |
@@ -25,7 +25,8 @@
 Confirmado leyendo el código real (`backend/src/apps/webApi/Endpoints/IdentityAccess/AuthEndpoints.cs`, `UserProfile/*`):
 
 - **Auth** (`features/auth/api/contracts/`): `POST auth/register`, `auth/verify-email`, `auth/resend-verification`, `auth/forgot-password`, `auth/reset-password`, `auth/change-password`, `auth/logout`, `GET auth/me`, `GET auth/sessions`, `DELETE auth/sessions/{id}`.
-  - ⚠️ **NO son reales** (transport-mock en las ramas de arriba): `auth/magic-link`, `auth/magic-verify`, `auth/sso/{start,callback,complete}`, `auth/2fa/{enroll/start,enroll/verify,verify,disable,recovery,regenerate-recovery}`, `auth/recovery-confirm/verify`, `auth/validate-promo`, `auth/security-events`, `auth/sessions/revoke-others`. (Coincide con CLAUDE.md §8.)
+  - ⚠️ **NO son reales** (transport-mock en las ramas de arriba): `auth/magic-link`, `auth/magic-verify`, `auth/sso/{start,callback,complete}`, `auth/2fa/{enroll/start,enroll/verify,disable,regenerate-recovery}`, `auth/recovery-confirm/verify`, `auth/validate-promo`, `auth/security-events`, `auth/sessions/revoke-others`. (Coincide con CLAUDE.md §8.)
+  - ✅ **Sí son reales**: `auth/2fa/verify`, `auth/2fa/recovery` cuando `NEXT_PUBLIC_REAL_APP_MODULES` incluye `auth`.
 - **Perfil** (`features/account/profile.contract.ts`, `features/user-profile/update-profile.contract.ts`): `GET users/me/profile`, `PUT users/me/profile`, `PATCH users/me/profile`, `GET users/by-handle/{handle}`.
 - **Account seguridad/sesiones** (`features/account/{security,sessions}.contract.ts`): cambio de contraseña + sesiones (comparten rutas auth).
 - **Onboarding** (`features/onboarding/api/contracts/`): `GET onboarding/progress`, `POST onboarding/save-step` (vía `save-step.contract`), `onboarding/complete`, `onboarding/skip`, `onboarding/skip-step`.

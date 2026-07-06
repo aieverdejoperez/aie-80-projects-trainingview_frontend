@@ -1,0 +1,7 @@
+{
+  "case_id": "dat-03-mi-perfil-deportivo",
+  "source": "sintetico-datos-reales (respuesta construida contra el shape podado de athlete.get_profile — sustituir por grabación real al tener ANTHROPIC_API_KEY + SIKU_APPAPI_BASE_URL)",
+  "text": "En tu perfil tienes configurada la natación como deporte principal (nivel intermedio, objetivo: mejorar el umbral, 3 sesiones/semana de unos 60') y carrera como deporte secundario (nivel iniciación, 2 sesiones/semana). Si quieres ajustar el objetivo o el número de sesiones, puedes hacerlo en Ajustes → Perfil deportivo.",
+  "tool_calls": ["athlete.get_profile"],
+  "blocks": null
+}

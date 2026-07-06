@@ -158,8 +158,8 @@ export const authHandlers = [
         const profileFixture = providerFixtures[body.provider];
         return HttpResponse.json({
           status: 'no_account',
-          signup_token: profileFixture.signup_token,
-          provider_profile: profileFixture.provider_profile,
+          signupToken: profileFixture.signupToken,
+          providerProfile: profileFixture.providerProfile,
         });
       }
       if (body.code.includes('cancelled_')) {
@@ -173,9 +173,9 @@ export const authHandlers = [
       }
       if (body.code.includes('2fa_')) {
         return HttpResponse.json({
-          ...ssoLoginSuccess,
-          requires_2fa: true,
-          challenge_token: 'sso_2fa_challenge_mock_0123456789',
+          status: 'logged_in',
+          requires2fa: true,
+          challengeToken: 'sso_2fa_challenge_mock_0123456789',
         });
       }
 
@@ -184,9 +184,9 @@ export const authHandlers = [
         ...ssoLoginSuccess,
         user: {
           ...ssoLoginSuccess.user,
-          email: profileFixture.provider_profile.email,
-          display_name:
-            profileFixture.provider_profile.full_name ?? ssoLoginSuccess.user.display_name,
+          email: profileFixture.providerProfile.email,
+          displayName:
+            profileFixture.providerProfile.fullName ?? ssoLoginSuccess.user.displayName,
         },
       });
     }

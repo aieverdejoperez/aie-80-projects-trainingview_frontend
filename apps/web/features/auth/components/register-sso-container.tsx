@@ -85,7 +85,7 @@ export function RegisterSsoContainer() {
   const provider =
     (searchParams.get('provider') as AuthSsoProvider | null) ?? getProviderFromSsoState(state);
   const code = searchParams.get('code');
-  const signupToken = searchParams.get('signup_token');
+  const signupToken = searchParams.get('signupToken');
 
   const [phase, setPhase] = useState<RegisterSsoPhase>({ kind: 'verifying' });
   const [submitting, setSubmitting] = useState(false);
@@ -124,17 +124,17 @@ export function RegisterSsoContainer() {
       }
 
       const email = searchParams.get('email') ?? '';
-      const fullName = searchParams.get('full_name');
-      const avatarUrl = searchParams.get('avatar_url');
+      const fullName = searchParams.get('fullName');
+      const avatarUrl = searchParams.get('avatarUrl');
       const emailPrefix = email.split('@')[0] ?? '';
       const prefillName = fullName || toDisplayName(emailPrefix);
       const prefillUsername = fullName || emailPrefix;
       const profile = {
         provider,
         email,
-        email_verified: true,
-        full_name: fullName || null,
-        avatar_url: avatarUrl || null,
+        emailVerified: true,
+        fullName: fullName || null,
+        avatarUrl: avatarUrl || null,
       } as const;
 
       setValue('full_name', prefillName);
@@ -143,8 +143,8 @@ export function RegisterSsoContainer() {
         kind: 'completing',
         data: {
           status: 'needs_completion',
-          signup_token: signupToken,
-          provider_profile: profile,
+          signupToken,
+          providerProfile: profile,
         },
       });
       return;
@@ -174,11 +174,11 @@ export function RegisterSsoContainer() {
         const remaining = Math.max(0, minDelay - elapsed);
         setTimeout(() => {
           if (response.status === 'needs_completion') {
-            const profile = response.provider_profile;
+            const profile = response.providerProfile;
             // Prefill editable: nombre completo + username derivado, desde el provider.
-            setValue('full_name', profile.full_name ?? '');
-            if (profile.full_name) {
-              setValue('username', toUsername(profile.full_name));
+            setValue('full_name', profile.fullName ?? '');
+            if (profile.fullName) {
+              setValue('username', toUsername(profile.fullName));
             } else {
               const emailPrefix = profile.email.split('@')[0] ?? '';
               // Sin nombre del provider: derivamos un nombre legible del email
@@ -195,9 +195,27 @@ export function RegisterSsoContainer() {
               setPhase({ kind: 'completing', data: response });
             }
           } else if (response.status === 'logged_in') {
-            const accessToken =
-              response.access_token ?? response.accessToken ?? response.token.access;
-            const sessionId = response.session_id ?? response.sessionId ?? null;
+            if (response.requires2fa) {
+              const challengeToken = response.challengeToken ?? '';
+              const params = new URLSearchParams(
+                challengeToken ? { challenge: challengeToken } : {},
+              );
+              router.push(`${ROUTES.auth.login.twoFa()}?${params.toString()}`);
+              return;
+            }
+
+            if (!response.user || !response.token) {
+              setPhase({
+                kind: 'error',
+                reasonText: tInterpolate(t.sso.error_oauth_failed, {
+                  provider: providerLabel(provider),
+                }),
+              });
+              return;
+            }
+
+            const accessToken = response.accessToken ?? response.token.access;
+            const sessionId = response.sessionId ?? null;
             login(response.user.email, accessToken, sessionId);
             setPhase({ kind: 'logged_in_redirect' });
             router.push(ROUTES.app.home());
@@ -243,7 +261,7 @@ export function RegisterSsoContainer() {
     const data = pendingCompletionRef.current;
     if (!data) return;
     // El toggle (relayHideEmail) es informativo: Apple ya decide qué email
-    // comparte; el registro continúa con el signup_token del callback.
+    // comparte; el registro continúa con el signupToken del callback.
     setPhase({ kind: 'completing', data });
   }
 
@@ -254,7 +272,7 @@ export function RegisterSsoContainer() {
     setSubmitError(null);
     try {
       const response = await ssoCompleteRequest({
-        signupToken: phase.data.signup_token,
+        signupToken: phase.data.signupToken,
         username: values.username,
         fullName: values.full_name,
         // Enfoque por defecto; el real lo fija el Paso 2 (register-welcome).
@@ -263,14 +281,13 @@ export function RegisterSsoContainer() {
         marketingOptIn: false,
         locale,
       });
-      const accessToken = response.access_token ?? response.accessToken ?? response.token.access;
-      const sessionId = response.session_id ?? response.sessionId ?? null;
+      const accessToken = response.accessToken ?? response.token.access;
+      const sessionId = response.sessionId ?? null;
       login(response.user.email, accessToken, sessionId);
       setAfterRegister({
         email: response.user.email,
         user_id: response.user.id,
         verification_expires_at:
-          response.access_token_expires_at ??
           response.accessTokenExpiresAt ??
           response.token.expires_at,
         username: values.username,

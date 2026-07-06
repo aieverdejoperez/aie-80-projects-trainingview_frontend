@@ -161,6 +161,70 @@ const PLATFORM_TOOLS: SikuToolDefinition[] = [
   },
 ];
 
+// Tools de LECTURA DE DATOS REALES (SIKU_LEARNING_SPEC.md §9): proxian endpoints del
+// AppApi con el Bearer del usuario reenviado verbatim (handlers en athlete-data.ts).
+// ⚠️ NO forman parte de TOOLS_BY_SURFACE: el agentic loop los añade a la surface SOLO
+// cuando recibe el contexto de ejecución `appApi` (RunSikuLoopOptions) — que el
+// servicio construye únicamente si SIKU_APPAPI_BASE_URL está configurada. Sin la env,
+// el modelo ni los ve y el comportamiento actual queda intacto.
+export const ATHLETE_DATA_TOOLS: SikuToolDefinition[] = [
+  {
+    name: 'athlete.get_profile',
+    description:
+      'Lee el perfil deportivo REAL del atleta autenticado: edad, zona horaria y sus deportes configurados (nivel, objetivo, sesiones/semana y el sport_profile_id de cada uno). Úsalo antes de personalizar una propuesta. No devuelve nombre ni email.',
+    inputSchema: { type: 'object', properties: {} },
+    executesOn: 'server',
+  },
+  {
+    name: 'athlete.get_zones',
+    description:
+      'Lee las zonas de entrenamiento REALES del atleta para un deporte concreto (usa el sport_profile_id devuelto por athlete.get_profile). Prefiérelas SIEMPRE a las zonas genéricas Z1..Z5 al proponer intensidades.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        sport_profile_id: {
+          type: 'string',
+          description: 'GUID del perfil deportivo (de athlete.get_profile).',
+        },
+      },
+      required: ['sport_profile_id'],
+    },
+    executesOn: 'server',
+  },
+  {
+    name: 'calendar.get_upcoming',
+    description:
+      'Lee las próximas actividades programadas del calendario REAL del atleta (ventana por defecto: 7 días). Úsalo para no proponer sesiones que choquen con lo ya planificado.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        days: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 31,
+          description: 'Días hacia delante (default 7).',
+        },
+      },
+    },
+    executesOn: 'server',
+  },
+];
+
+// Tool de lectura de la carga PROPIA de SIKU (athlete_load, ingesta §9). A diferencia
+// de ATHLETE_DATA_TOOLS (proxy al AppApi de Pedro), lee el Postgres propio de SIKU, así
+// que se registra por un canal DISTINTO: el loop lo añade SOLO con el contexto
+// `sikuData` inyectado (que el servicio construye cuando hay BD, via getLatestAthleteLoad).
+// Sin él, el modelo no lo ve — mismo patrón lazy que ATHLETE_DATA_TOOLS.
+export const SIKU_DATA_TOOLS: SikuToolDefinition[] = [
+  {
+    name: 'athlete.get_load',
+    description:
+      'Lee la carga de entrenamiento REAL del atleta autenticado: forma/fatiga (TSB, CTL, ATL), volumen de los últimos 7 días (sesiones y TSS) y su última sesión completada. Úsalo para adaptar la intensidad a su fatiga actual — prefiérelo a asumir que llega descansado. Si no hay datos, lo indica y debes decirlo con honestidad.',
+    inputSchema: { type: 'object', properties: {} },
+    executesOn: 'server',
+  },
+];
+
 const NAVIGATION_TOOLS: SikuToolDefinition[] = [
   {
     name: 'nav.navigate',
@@ -195,6 +259,9 @@ const TOOLS_BY_SURFACE: Record<SikuSurface, SikuToolDefinition[]> = {
   // S3/S4 tool sets land in their own phases (SIKU_SPEC.md §14 Phase 4/5).
   plan_mutator: [...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
   monitoring_reader: [...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
+  // S2 no pasa por el agentic loop: su único tool (daily.recommend) se registra ad hoc
+  // en la ronda de daily-recommender.ts — read+suggest, sin mutaciones (§12.5.4).
+  daily_recommender: [],
 };
 
 export function getToolsForSurface(surface: SikuSurface): SikuToolDefinition[] {

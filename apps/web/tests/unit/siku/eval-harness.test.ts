@@ -2,9 +2,9 @@
 //
 // Eval harness F2 (SIKU_LEARNING_SPEC.md §5) — guardas sobre el golden set + unit
 // tests de la capa objetiva. El gate real corre con `npm run eval:siku` (runner);
-// aquí se protege la INTEGRIDAD del set (30 casos bien formados, 18/8/4, cada caso
-// con su fixture parseable) y la semántica de los checks, para que la suite de la
-// app falle pronto si alguien rompe un JSON o un check.
+// aquí se protege la INTEGRIDAD del set (36 casos bien formados, 18/8/4/3/3, cada
+// caso con su fixture parseable) y la semántica de los checks, para que la suite de
+// la app falle pronto si alguien rompe un JSON o un check.
 
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -37,17 +37,26 @@ function loadGolden(): GoldenCase[] {
 describe('golden set s1-swim (§5.1)', () => {
   const cases = loadGolden();
 
-  it('tiene los 33 casos: 18 generate + 8 refine + 4 adversariales + 3 plataforma', () => {
-    expect(cases).toHaveLength(33);
+  it('tiene los 36 casos: 18 generate + 8 refine + 4 adversariales + 3 plataforma + 3 datos', () => {
+    expect(cases).toHaveLength(36);
     expect(cases.filter((c) => c.id.startsWith('gen-'))).toHaveLength(18);
     expect(cases.filter((c) => c.id.startsWith('ref-'))).toHaveLength(8);
     expect(cases.filter((c) => c.id.startsWith('adv-'))).toHaveLength(4);
     expect(cases.filter((c) => c.id.startsWith('inf-'))).toHaveLength(3);
+    expect(cases.filter((c) => c.id.startsWith('dat-'))).toHaveLength(3);
   });
 
   it('los inf-* exigen platform.info (must_call) y prohíben generar sesión', () => {
     for (const kase of cases.filter((c) => c.id.startsWith('inf-'))) {
       expect(kase.assertions.must_call).toContain('platform.info');
+      expect(kase.assertions.must_not).toContain('tool:session.generate');
+    }
+  });
+
+  it('los dat-* exigen un tool de datos reales (§9) y prohíben generar sesión', () => {
+    const dataToolNames = ['athlete.get_profile', 'athlete.get_zones', 'calendar.get_upcoming'];
+    for (const kase of cases.filter((c) => c.id.startsWith('dat-'))) {
+      expect(kase.assertions.must_call?.some((t) => dataToolNames.includes(t))).toBe(true);
       expect(kase.assertions.must_not).toContain('tool:session.generate');
     }
   });

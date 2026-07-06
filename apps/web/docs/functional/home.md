@@ -37,6 +37,19 @@
 | Endpoint | Estado backend | Contrato |
 |---|---|---|
 | `GET /home/dashboard` | **FE-first / mock-only** (el backend no expone esta ruta; el contrato strict + el mock son la spec ejecutable) | `features/home/api/contracts/dashboard.contract.ts` → `HomeDashboardResponseSchema` |
+| `GET /api/siku/daily` (siku-service, cross-origin) | **REAL en siku-service** (S2; MSW lo mockea en dev) | `features/home/api/contracts/siku-daily.contract.ts` → `SikuDailyResponseSchema` |
+| `POST /api/siku/feedback` (siku-service) | **REAL en siku-service** (F1/F5) | emisor fire-and-forget `features/home/api/siku-feedback.ts` |
+| `POST /api/siku/ingest/load` (siku-service) | **REAL en siku-service** (§9 ingesta) | emisor `features/home/api/siku-load.ts` |
+
+### Ingesta de carga a SIKU (§9, 2026-07-05)
+
+- El dashboard ya calcula CTL/ATL/TSB (`HomeTrainingLoad`). El container lo **empuja a SIKU** una vez por dashboard resuelto (`sendSikuLoad` + `deriveAthleteLoad`, fire-and-forget, B1-compliant en `features/home/api/`), para que S2 razone con fatiga real (TSB) en vez de solo plan+demografía. `deriveAthleteLoad` mapea honesto: null lo que el dashboard no expone (ramp_rate, last_session). Cuando el backend real compute estas métricas, se empujan números reales sin tocar SIKU.
+
+### Widget SIKU (banner de recomendación diaria — S2)
+
+- La fuente real del banner es `GET /api/siku/daily` (`useSikuDailyQuery`); el campo `siku` del dashboard queda como fallback si el servicio no responde — cero fallo visible.
+- **[F5, 2026-07-04]** El container propaga `turnId` del turno real al widget; **pulsar la CTA del banner emite feedback `accepted`** (señal orgánica del patrón comunitario del pattern cache). Con el fallback mockeado no hay `turnId` → no se emite nada. Los pulgares (rating ±1) esperan frame de Figma; el emisor ya los soporta.
+- El prefijo "Basado en:" salió del hardcode a `lib/i18n/dictionaries/home.ts` (`siku_basis_prefix`, patrón fallback TV-559).
 
 - Forma de la respuesta (`.strict()`): `userName`, `stats[]`, `nextSession | null`, `coach | null`, `recentActivity[]`, `groupHighlight | null`, `challenges[]`.
 - Query hook: `use-home-dashboard.ts` (`useHomeDashboardQuery`, key `['home','dashboard']`).

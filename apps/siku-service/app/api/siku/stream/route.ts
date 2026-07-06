@@ -19,6 +19,8 @@ import {
 import { createSseResponse, runSikuLoop } from '@tv/siku/streaming';
 import { z } from 'zod';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
+import { getAppApiToolContext } from '../_lib/app-api-proxy';
+import { getLatestAthleteLoad } from '../_lib/athlete-load';
 import { loadMemoryBlockForPrompt } from '../_lib/athlete-memory';
 import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
 import { handlePreflight, withCors } from '../_lib/cors';
@@ -26,6 +28,7 @@ import { getOpenModelSetup, getRoutingPolicyVersion } from '../_lib/open-model';
 import { emitPatternCacheHit, findServablePattern, persistCachedTurn } from '../_lib/pattern-cache';
 import { persistTurn } from '../_lib/persistence';
 import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
+import { checkDailyTokenBudget, checkGlobalTokenBudget } from '../_lib/token-budget';
 
 export const runtime = 'nodejs';
 
@@ -114,7 +117,7 @@ export async function POST(request: Request): Promise<Response> {
 
   // El hit de rate-limit se registra DESPUÉS de validar body + userId: un body basura
   // (que nunca llega al LLM) no debe consumir cuota del usuario.
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     rateLimitKey('stream', auth.userId),
     SIKU_RATE_LIMITS.stream.limit,
     SIKU_RATE_LIMITS.stream.windowMs,
@@ -160,6 +163,35 @@ export async function POST(request: Request): Promise<Response> {
     return withCors(cacheResponse, request);
   }
 
+  // [§11] Presupuesto diario de tokens del usuario, leído del usage_ledger. Se chequea
+  // DESPUÉS del cortocircuito de caché (un hit es gratis y se sirve aunque el
+  // presupuesto esté agotado) y ANTES de tocar el proveedor. 429 con Retry-After a
+  // medianoche UTC — mismo formato que el rate-limit de requests.
+  const budget = await checkDailyTokenBudget(auth.userId);
+  if (!budget.allowed) {
+    return withCors(
+      Response.json(
+        { error: 'Presupuesto diario de tokens agotado — vuelve mañana' },
+        { status: 429, headers: { 'Retry-After': String(budget.retryAfterSeconds) } },
+      ),
+      request,
+    );
+  }
+
+  // [§11] Circuit breaker de coste GLOBAL: si el SERVICIO agotó su presupuesto diario de
+  // tokens, se corta para TODOS (no es culpa del usuario → 503, no 429). Default OFF —
+  // solo actúa con SIKU_GLOBAL_DAILY_TOKEN_BUDGET fijado.
+  const globalBudget = await checkGlobalTokenBudget();
+  if (!globalBudget.allowed) {
+    return withCors(
+      Response.json(
+        { error: 'SIKU no está disponible ahora mismo — reinténtalo más tarde' },
+        { status: 503, headers: { 'Retry-After': String(globalBudget.retryAfterSeconds) } },
+      ),
+      request,
+    );
+  }
+
   // [F2, SIKU_LEARNING_SPEC.md §6.2] Tier inicial según la política versionada
   // (routing-policy.ts) — hereda la heurística de SIKU_SPEC.md §5 (primer turno → T2,
   // refine → T1). El escalado en fallo (Router v2 §6.1) vive dentro de runSikuLoop.
@@ -181,11 +213,24 @@ export async function POST(request: Request): Promise<Response> {
   const openModel = getOpenModelSetup();
   const policyVersion = getRoutingPolicyVersion();
 
+  // [§9, SIKU_LEARNING_SPEC.md] Tools de lectura de datos reales: solo con
+  // SIKU_APPAPI_BASE_URL configurada. El Bearer del usuario se reenvía verbatim al
+  // AppApi; sin la env el contexto es null y los tools ni se registran en la surface.
+  const appApi = getAppApiToolContext(auth);
+
+  // [§9 ingesta] Contexto de datos PROPIOS de SIKU: registra el tool athlete.get_load
+  // (lee la carga real del Postgres de SIKU). Canal separado del proxy AppApi; el lector
+  // degrada a null sin BD (el handler responde "sin datos"). Se pasa siempre — el tool
+  // solo se ofrece al modelo cuando este contexto está presente.
+  const sikuData = { getLoad: () => getLatestAthleteLoad(auth.userId) };
+
   const response = createSseResponse(async (writer, signal) => {
     await runSikuLoop({
       anthropic,
       openModel: openModel ?? undefined,
       policyVersion,
+      appApi: appApi ?? undefined,
+      sikuData,
       // El LLM ve el prompt CON memoria (si la hay); la persistencia de abajo sigue
       // usando el prompt base para kb_version (ver comentario del bloque F4 arriba).
       systemPrompt: memoryBlock ? buildSystemPrompt(context, surface, memoryBlock) : systemPrompt,

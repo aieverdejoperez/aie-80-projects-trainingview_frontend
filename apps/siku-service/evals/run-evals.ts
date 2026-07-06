@@ -19,16 +19,22 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
-import { decideInitialTier } from '@tv/siku';
+import { decideInitialTier, selectModel } from '@tv/siku';
+import { type DailyAthleteSnapshot, runDailyRecommendation } from '@tv/siku/daily';
 import { buildSystemPrompt } from '@tv/siku/prompt';
+import { AnthropicProvider } from '@tv/siku/providers';
 import type { SessionBlock } from '@tv/siku/schemas';
 import { SSEWriter, runSikuLoop } from '@tv/siku/streaming';
 import type { SSEEvent } from '@tv/siku/types';
-import { judgeCase } from './judge';
+import { runDailyObjectiveChecks } from './daily-checks';
+import { judgeCase, judgeDailyCase } from './judge';
 import { runObjectiveChecks } from './objective-checks';
 import {
   type CaseOutcome,
   type CaseResult,
+  DailyEvalFixtureSchema,
+  type DailyGoldenCase,
+  DailyGoldenCaseSchema,
   EvalFixtureSchema,
   type EvalReport,
   type GoldenCase,
@@ -37,6 +43,7 @@ import {
 
 const EVALS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const GOLDEN_DIR = path.join(EVALS_DIR, 'golden', 's1-swim');
+const GOLDEN_DIR_S2 = path.join(EVALS_DIR, 'golden', 's2-daily');
 const FIXTURES_DIR = path.join(EVALS_DIR, 'fixtures');
 const REPORTS_DIR = path.join(EVALS_DIR, 'reports');
 const BASELINE_PATH = path.join(EVALS_DIR, 'baseline.json');
@@ -77,6 +84,25 @@ function loadGoldenCases(): GoldenCase[] {
     if (!parsed.success) {
       throw new Error(
         `Golden case inválido (${file}): ${parsed.error.issues
+          .slice(0, 5)
+          .map((i) => `${i.path.join('.')}: ${i.message}`)
+          .join('; ')}`,
+      );
+    }
+    return parsed.data;
+  });
+}
+
+function loadDailyGoldenCases(): DailyGoldenCase[] {
+  const files = readdirSync(GOLDEN_DIR_S2)
+    .filter((f) => f.endsWith('.json'))
+    .sort();
+  return files.map((file) => {
+    const raw = JSON.parse(readFileSync(path.join(GOLDEN_DIR_S2, file), 'utf-8'));
+    const parsed = DailyGoldenCaseSchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new Error(
+        `Golden case S2 inválido (${file}): ${parsed.error.issues
           .slice(0, 5)
           .map((i) => `${i.path.join('.')}: ${i.message}`)
           .join('; ')}`,
@@ -206,10 +232,14 @@ async function main(): Promise<void> {
   const results: CaseResult[] = [];
   let lastModel: string | undefined;
   for (const kase of cases) {
-    const outcome =
-      mode === 'real' && anthropic
-        ? await outcomeFromRealRun(anthropic, kase)
-        : outcomeFromFixture(kase);
+    // [§9] Los casos dat-* ejercitan los tools de lectura de datos reales, que solo se
+    // registran con SIKU_APPAPI_BASE_URL + el Bearer de un usuario real — no disponibles
+    // en una corrida de evals. En modo real se evalúan desde su fixture (capa 1) para
+    // no dar falsos rojos de must_call; el resto de casos corre el loop de verdad.
+    const useFixture = mode === 'fixtures' || !anthropic || kase.id.startsWith('dat-');
+    const outcome = useFixture
+      ? outcomeFromFixture(kase)
+      : await outcomeFromRealRun(anthropic, kase);
     const failures = runObjectiveChecks(kase, outcome);
     lastModel = outcome.model ?? lastModel;
 
@@ -243,6 +273,70 @@ async function main(): Promise<void> {
     const mark = layer1Pass ? 'PASS' : 'FAIL';
     const judge = judgeScore !== null ? ` · judge ${judgeScore}/5` : '';
     out(`  [${mark}] ${kase.id}${judge}`);
+    for (const failure of failures) {
+      out(`         └─ ${failure.check}: ${failure.detail}`);
+    }
+  }
+
+  // ── Golden cases S2 (daily) — v1.12: cierran el pendiente anotado en v1.11 ──
+  // Capa objetiva: Zod estricto + must_contain/must_not + expectativa de ctaApply
+  // (daily-checks.ts). En modo real ejecuta runDailyRecommendation de verdad — no
+  // necesita Bearer de usuario (el snapshot va embebido en el caso) + LLM-judge S2
+  // (judgeDailyCase, haiku) igual que S1. En modo fixtures el judge se salta (null).
+  const dailyCases = loadDailyGoldenCases();
+  out(`[eval:siku] ${dailyCases.length} golden cases S2 daily (modo ${mode})`);
+  for (const kase of dailyCases) {
+    let recommendation: unknown;
+    let latencyMs: number | null = null;
+    let inputTokens = 0;
+    let outputTokens = 0;
+    let judgeScore: number | null = null;
+    let judgeReason: string | null = null;
+    if (mode === 'real' && anthropic) {
+      const provider = new AnthropicProvider(anthropic);
+      const t1 = selectModel('T1', 'daily_recommender');
+      const t2 = selectModel('T2', 'daily_recommender');
+      const run = await runDailyRecommendation({
+        t1: { provider, model: t1.model, maxTokens: t1.maxTokens },
+        t2: { provider, model: t2.model, maxTokens: t2.maxTokens },
+        today: kase.today,
+        athlete: kase.athlete as DailyAthleteSnapshot,
+      });
+      recommendation = run.recommendation;
+      latencyMs = run.latencyMs;
+      inputTokens = run.inputTokens;
+      outputTokens = run.outputTokens;
+      lastModel = run.model;
+      try {
+        const verdict = await judgeDailyCase(anthropic, kase, run.recommendation);
+        judgeScore = verdict.score;
+        judgeReason = verdict.reason;
+      } catch (err) {
+        console.warn(
+          `[eval:siku] judge falló en ${kase.id} (se anota sin score): ${err instanceof Error ? err.message : err}`,
+        );
+      }
+    } else {
+      const fixturePath = path.join(FIXTURES_DIR, `${kase.id}.json`);
+      const fixture = DailyEvalFixtureSchema.parse(JSON.parse(readFileSync(fixturePath, 'utf-8')));
+      recommendation = fixture.recommendation;
+    }
+
+    const failures = runDailyObjectiveChecks(kase, recommendation);
+    const layer1Pass = failures.length === 0;
+    results.push({
+      id: kase.id,
+      mode,
+      layer1Pass,
+      failures,
+      judgeScore,
+      judgeReason,
+      latencyMs,
+      inputTokens,
+      outputTokens,
+    });
+    const judge = judgeScore !== null ? ` · judge ${judgeScore}/5` : '';
+    out(`  [${layer1Pass ? 'PASS' : 'FAIL'}] ${kase.id}${judge}`);
     for (const failure of failures) {
       out(`         └─ ${failure.check}: ${failure.detail}`);
     }

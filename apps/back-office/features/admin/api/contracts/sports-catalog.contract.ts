@@ -168,6 +168,49 @@ export async function updateExercise(input: UpdateExerciseRequest): Promise<Exer
 }
 
 // ── Metrics ─────────────────────────────────────────────────────────────────
+export const MetricUnitDefinitionSchema = z
+  .object({
+    unitCode: z.string().trim().min(1),
+    displayUnit: z.string().trim().min(1),
+    quantityKind: z.string().trim().min(1),
+    hasVolume: z.boolean(),
+  })
+  .strict();
+export type MetricUnitDefinition = z.infer<typeof MetricUnitDefinitionSchema>;
+
+export async function fetchMetricUnitDefinitions(): Promise<MetricUnitDefinition[]> {
+  const response = await apiClient
+    .get(`${GROUP}/metrics/unit-definitions`, { throwHttpErrors: false })
+    .json();
+  return z.array(MetricUnitDefinitionSchema).parse(response);
+}
+
+export const MetricVolumeSchema = z
+  .object({
+    volume: z.number(),
+    volumeUnit: z.string().trim().min(1),
+  })
+  .strict();
+export type MetricVolume = z.infer<typeof MetricVolumeSchema>;
+
+export async function calculateMetricVolume(input: {
+  durationSeconds: number;
+  unitValue: number;
+  unitCode: string;
+}): Promise<MetricVolume> {
+  const response = await apiClient
+    .get(`${GROUP}/metrics/volume`, {
+      searchParams: {
+        durationSeconds: input.durationSeconds,
+        unitValue: input.unitValue,
+        unitCode: input.unitCode,
+      },
+      throwHttpErrors: false,
+    })
+    .json();
+  return MetricVolumeSchema.parse(response);
+}
+
 export const MetricSchema = z
   .object({
     id: z.string().uuid(),

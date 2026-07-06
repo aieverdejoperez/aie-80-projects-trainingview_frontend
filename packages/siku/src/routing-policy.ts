@@ -58,6 +58,8 @@ const POLICY: Record<SikuSurface, SurfacePolicy> = {
   session_generator: { firstTurn: 'T2', followUp: 'T1' },
   plan_mutator: { firstTurn: 'T2', followUp: 'T1' },
   monitoring_reader: { firstTurn: 'T1', followUp: 'T1' },
+  // S2 daily: siempre T1 (SIKU_SPEC.md §5) — el escalado §5 vive en daily-recommender.ts.
+  daily_recommender: { firstTurn: 'T1', followUp: 'T1' },
 };
 
 /**

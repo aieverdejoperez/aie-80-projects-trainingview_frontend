@@ -10,6 +10,8 @@ export interface HomeDict {
   week_time: string;
   week_load: string;
   msg_send_aria: string;
+  /** Prefijo de la línea de señales del banner SIKU ("Basado en: TSB -13 …"). */
+  siku_basis_prefix: string;
 }
 
 const es: HomeDict = {
@@ -20,6 +22,7 @@ const es: HomeDict = {
   week_time: 'Tiempo',
   week_load: 'Carga TSS',
   msg_send_aria: 'Enviar mensaje',
+  siku_basis_prefix: 'Basado en:',
 };
 
 // Fallback honesto: los 6 locales restantes apuntan a `es` (alias) hasta que el

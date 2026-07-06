@@ -341,7 +341,7 @@ These are the integration items that need closure before declaring the frontend 
 |---|---|
 | Some admin contracts call `/admin/*` while the canonical backend prefix for backoffice is `/api/v1/backoffice/*`. Backend now exposes both via mocks; align frontend on `backoffice/*` when wiring the real backoffice flow. | Frontend |
 | `PATCH /users/me/profile` is mocked while the real backend only exposes `PUT`. Decide whether profile updates remain full-replace (PUT) or partial (PATCH) and align both sides. | Frontend + Backend |
-| Several public auth flows (SSO, magic-link, validate-promo, 2FA verify/recovery) hit frontend MSW mocks until the real backend `IdentityAccess` slice lands. Real implementations land in the `IdentityAccess` module; contracts are stable. | Backend |
+| Several public auth flows (SSO, magic-link, validate-promo) still hit frontend MSW mocks; 2FA verify/recovery are real when `auth` is enabled in `NEXT_PUBLIC_REAL_APP_MODULES`. | Backend |
 
 ## 9. Governance scripts
 
@@ -497,4 +497,4 @@ Cada feature legacy (`auth`, `account`, `onboarding`, `admin`, `r012-siku`, `r01
 - [`docs/ROUTES.md`](./docs/ROUTES.md) — public vs protected route matrix and logout flow.
 - [`docs/SITEMAP.md`](./docs/SITEMAP.md) — criterio de inclusión en sitemap.xml/robots.txt, hreflang, el gate `sitemap:audit`, y la directiva de mantener backend/admin ocultos en ficheros públicos.
 - [`docs/SECURITY_PROTOCOL.md`](./docs/SECURITY_PROTOCOL.md) — security scanning workflow.
-- ⭐ [`docs/audits/CONTRACT_AUDIT_2026-06-03.md`](./docs/audits/CONTRACT_AUDIT_2026-06-03.md) — auditoría view/container + contratos Zod laxos + **la verdad del backend auth (`AuthSessionResponse`)** + divergencia FE↔BE en 2FA + plan de endurecimiento strict-by-default. Leer antes de tocar contratos o conectar el backend real.
+- ⭐ [`docs/audits/CONTRACT_AUDIT_2026-06-03.md`](./docs/audits/CONTRACT_AUDIT_2026-06-03.md) — auditoría view/container + contratos Zod laxos + **la verdad del backend auth (`AuthSessionResponse`)** + plan de endurecimiento strict-by-default. Leer antes de tocar contratos o conectar el backend real.

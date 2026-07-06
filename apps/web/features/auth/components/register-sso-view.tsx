@@ -233,7 +233,7 @@ export function RegisterSsoView(props: RegisterSsoViewProps) {
   }
 
   // ─── Phase: COMPLETING (form) — split-hero responsive shell ───
-  const profile = phase.data.provider_profile;
+  const profile = phase.data.providerProfile;
   const {
     register,
     formState: { errors },

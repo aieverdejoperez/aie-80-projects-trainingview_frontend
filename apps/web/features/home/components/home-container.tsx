@@ -3,11 +3,69 @@
 // home-container.tsx — wiring del dashboard de inicio. Cablea el contrato
 // GET home/dashboard (vía useHomeDashboardQuery) y renderiza <HomeView/>.
 // Autocontenido: el saludo viene de dashboard.userName (no importa account → B1 limpio).
+//
+// [S2, SIKU_SPEC.md §4.2/§9.3] El banner SIKU se cablea a la fuente REAL
+// (GET /api/siku/daily del siku-service, vía useSikuDailyQuery): cuando la query
+// resuelve, su recomendación SOBREESCRIBE el campo `siku` del dashboard (que queda
+// como passthrough/fallback). Si el servicio no responde (beta sin ANTHROPIC_API_KEY
+// → 503), el widget sigue mostrando el `siku` del dashboard — cero fallo visible.
+// El view no cambia: recibe el mismo shape HomeSiku de siempre.
 
-import { useHomeDashboardQuery } from '../api/queries';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
+import { sendSikuDailyFeedback } from '../api/siku-feedback';
+import { deriveAthleteLoad, sendSikuLoad } from '../api/siku-load';
 import { HomeView } from './home-view';
 
 export function HomeContainer() {
   const { data: dashboard, isPending } = useHomeDashboardQuery();
-  return <HomeView dashboard={dashboard} loading={isPending} />;
+  const { data: daily } = useSikuDailyQuery();
+
+  const dashboardWithDaily = useMemo(() => {
+    if (!dashboard || !daily) return dashboard;
+    return {
+      ...dashboard,
+      siku: {
+        message: daily.message,
+        basis: daily.basis,
+        ctaApply: daily.ctaApply,
+        ctaWhy: daily.ctaWhy,
+        // [F5] Ancla de feedback: solo el turno REAL de /daily la trae; con el
+        // fallback mockeado del dashboard queda undefined y no se emite nada.
+        turnId: daily.turn_id,
+      },
+    };
+  }, [dashboard, daily]);
+
+  // [F5, SIKU_LEARNING_SPEC.md] Pulsar la CTA del banner = señal 'accepted' del turno
+  // diario (la que alimenta el candidato comunitario del pattern cache). Fire-and-
+  // forget: jamás bloquea la UI. Los pulgares (kind 'rating') esperan frame de Figma
+  // (v1.11: "no se inventa") — el emisor ya los soporta cuando llegue el diseño.
+  const turnId = dashboardWithDaily?.siku?.turnId;
+  const handleSikuApply = useCallback(() => {
+    if (!turnId) return;
+    sendSikuDailyFeedback({ turn_id: turnId, kind: 'accepted' });
+  }, [turnId]);
+
+  // [SIKU §9] El cliente empuja la carga que el dashboard ya calcula (CTL/ATL/TSB) a
+  // POST /api/siku/ingest/load — así S2/S1 razonan con carga REAL, no solo perfil+plan.
+  // Fire-and-forget (no bloquea render). Una sola vez por trainingLoad resuelto: el ref
+  // guarda la referencia ya empujada para no re-emitir en cada render. Si no hay carga
+  // (dashboard.trainingLoad === null), no se empuja nada.
+  const trainingLoad = dashboard?.trainingLoad ?? null;
+  const stats = dashboard?.stats;
+  const pushedLoadRef = useRef<typeof trainingLoad>(null);
+  useEffect(() => {
+    if (!trainingLoad || pushedLoadRef.current === trainingLoad) return;
+    pushedLoadRef.current = trainingLoad;
+    sendSikuLoad(deriveAthleteLoad(trainingLoad, stats));
+  }, [trainingLoad, stats]);
+
+  return (
+    <HomeView
+      dashboard={dashboardWithDaily}
+      loading={isPending}
+      onSikuApply={turnId ? handleSikuApply : undefined}
+    />
+  );
 }

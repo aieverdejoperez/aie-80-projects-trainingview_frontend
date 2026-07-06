@@ -9,6 +9,9 @@ _build
 .env
 .env.local
 .env.*.local
+apps/**/.env
+apps/**/.env.local
+apps/**/.env.*.local
 
 apps/**/.next
 apps/**/node_modules

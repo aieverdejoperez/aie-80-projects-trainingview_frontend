@@ -48,6 +48,7 @@ import {
   MOCK_FACTOR_CATEGORIES,
   MOCK_INTENSITY_METRICS,
   MOCK_INTENSITY_ZONES,
+  MOCK_METRIC_UNIT_DEFINITIONS,
   MOCK_SPORTS,
   MOCK_SUPPORTED_LOCALES,
 } from './sports-catalog-fixtures';
@@ -1415,6 +1416,51 @@ export const adminAuthHandlers = [
   http.get(`${API}/backoffice/sports-catalog/metrics`, () =>
     HttpResponse.json(MOCK_INTENSITY_METRICS),
   ),
+  http.get(`${API}/backoffice/sports-catalog/metrics/unit-definitions`, () =>
+    HttpResponse.json(MOCK_METRIC_UNIT_DEFINITIONS),
+  ),
+  http.get(`${API}/backoffice/sports-catalog/metrics/volume`, ({ request }) => {
+    const url = new URL(request.url);
+    const durationSeconds = Number(url.searchParams.get('durationSeconds'));
+    const unitValue = Number(url.searchParams.get('unitValue'));
+    const unitCode = String(url.searchParams.get('unitCode') ?? '').trim();
+
+    if (!durationSeconds || !unitValue || !unitCode) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+
+    switch (unitCode) {
+      case 'm_per_s':
+        return HttpResponse.json({ volume: unitValue * durationSeconds, volumeUnit: 'm' });
+      case 'km_per_h':
+        return HttpResponse.json({
+          volume: (unitValue * durationSeconds * 1000) / 3600,
+          volumeUnit: 'm',
+        });
+      case 'min_per_100m':
+      case 'm/100m':
+        return HttpResponse.json({
+          volume: (durationSeconds * 100) / (unitValue * 60),
+          volumeUnit: 'm',
+        });
+      case 'rpm':
+        return HttpResponse.json(
+          {
+            errorCode: 'metric_volume_not_defined',
+            errorMessage: 'La unidad indicada no tiene volumen definido.',
+          },
+          { status: 400 },
+        );
+      default:
+        return HttpResponse.json(
+          {
+            errorCode: 'metric_unit_not_found',
+            errorMessage: 'No se ha encontrado la unidad indicada.',
+          },
+          { status: 400 },
+        );
+    }
+  }),
   http.get(
     `${API}/backoffice/sports-catalog/disciplines/:disciplineId/intensity-zones`,
     ({ params }) => {

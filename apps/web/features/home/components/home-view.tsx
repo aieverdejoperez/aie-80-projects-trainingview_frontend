@@ -41,7 +41,9 @@ const CTA_BASE =
 const CTA_PRIMARY = `${CTA_BASE} bg-[color:var(--color-primary)] text-[var(--color-on-primary)] hover:opacity-95`;
 const CTA_SECONDARY = `${CTA_BASE} border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]`;
 
-export function HomeView({ dashboard, loading }: HomeViewProps) {
+export function HomeView({ dashboard, loading, onSikuApply }: HomeViewProps) {
+  const dict = useDict(HOME_DICTIONARIES);
+
   if (loading || !dashboard) {
     return (
       <div className="w-full">
@@ -192,7 +194,7 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
             </Text>
             {siku.basis && (
               <Text size="xs" className="text-[color:var(--color-label)]">
-                Basado en: {siku.basis}
+                {dict.siku_basis_prefix} {siku.basis}
               </Text>
             )}
           </div>
@@ -205,14 +207,17 @@ export function HomeView({ dashboard, loading }: HomeViewProps) {
             >
               {siku.ctaWhy}
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              eventId="home.siku.apply"
-              className="rounded-[var(--radius-pill)] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] normal-case tracking-normal hover:opacity-90"
-            >
-              {siku.ctaApply}
-            </Button>
+            {siku.ctaApply && (
+              <Button
+                variant="secondary"
+                size="sm"
+                eventId="home.siku.apply"
+                onClick={onSikuApply}
+                className="rounded-[var(--radius-pill)] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] normal-case tracking-normal hover:opacity-90"
+              >
+                {siku.ctaApply}
+              </Button>
+            )}
           </div>
         </div>
       )}

@@ -65,7 +65,7 @@ export async function POST(request: Request): Promise<Response> {
 
   // Igual que en /stream: el hit de rate-limit se registra tras validar — un body
   // basura no consume cuota.
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimit(
     rateLimitKey('feedback', auth.userId),
     SIKU_RATE_LIMITS.feedback.limit,
     SIKU_RATE_LIMITS.feedback.windowMs,

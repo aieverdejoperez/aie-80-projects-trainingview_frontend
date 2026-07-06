@@ -23,4 +23,9 @@ export interface HomeViewProps {
   dashboard?: HomeDashboardResponse;
   /** Fetch del contrato GET home/dashboard en curso. */
   loading: boolean;
+  /**
+   * [F5] Click en la CTA del banner SIKU (señal 'accepted' del turno diario).
+   * undefined cuando el banner es el fallback mockeado (sin turno real que votar).
+   */
+  onSikuApply?: () => void;
 }

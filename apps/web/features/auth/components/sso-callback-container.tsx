@@ -84,7 +84,7 @@ export function SsoCallbackContainer() {
   const provider =
     (searchParams.get('provider') as AuthSsoProvider | null) ?? getProviderFromSsoState(state);
   const code = searchParams.get('code');
-  const signupToken = searchParams.get('signup_token');
+  const signupToken = searchParams.get('signupToken');
   const providerName = provider ? PROVIDER_NAMES[provider] : '—';
 
   const [result, setResult] = useState<CallbackResult>({ kind: 'verifying' });
@@ -106,14 +106,14 @@ export function SsoCallbackContainer() {
       }
 
       const email = searchParams.get('email') ?? '';
-      const fullName = searchParams.get('full_name');
-      const avatarUrl = searchParams.get('avatar_url');
+      const fullName = searchParams.get('fullName');
+      const avatarUrl = searchParams.get('avatarUrl');
       const profile: SsoCallbackProviderProfile = {
         provider,
         email,
-        full_name: fullName || null,
-        avatar_url: avatarUrl || null,
-        email_verified: true,
+        fullName: fullName || null,
+        avatarUrl: avatarUrl || null,
+        emailVerified: true,
       };
 
       setResult({
@@ -145,41 +145,49 @@ export function SsoCallbackContainer() {
         const remaining = Math.max(0, MIN_VERIFY_DELAY_MS - (Date.now() - startTime));
         verifyTimeoutRef.current = setTimeout(() => {
           if (response.status === 'logged_in') {
-            if (response.requires_2fa) {
+            if (response.requires2fa) {
               // H4 (TV-673): NUNCA pasar el access token por la URL. Con 2FA pendiente
               // la sesión no está completa; se usa el challenge_token dedicado (TV-679).
-              const challengeToken = response.challenge_token ?? '';
+              const challengeToken = response.challengeToken ?? '';
               const params = new URLSearchParams(
                 challengeToken ? { challenge: challengeToken } : {},
               );
               router.push(`${ROUTES.auth.login.twoFa()}?${params.toString()}`);
             } else {
-              const accessToken =
-                response.access_token ?? response.accessToken ?? response.token.access;
-              const sessionId = response.session_id ?? response.sessionId ?? null;
+              if (!response.user || !response.token) {
+                setResult({
+                  kind: 'error',
+                  variant: 'generic',
+                  reasonText: errorReasonText(t, 'oauth_failed', name),
+                });
+                return;
+              }
+
+              const accessToken = response.accessToken ?? response.token.access;
+              const sessionId = response.sessionId ?? null;
               login(response.user.email, accessToken, sessionId);
               setResult({ kind: 'logged_in_redirect' });
               router.push(ROUTES.app.home());
               router.refresh();
             }
           } else if (response.status === 'no_account') {
-            const profile = response.provider_profile;
+            const profile = response.providerProfile;
             const registerParams = new URLSearchParams({
               provider: profile.provider,
               intent: 'register',
-              signup_token: response.signup_token,
+              signupToken: response.signupToken,
               email: profile.email,
             });
-            if (profile.full_name) registerParams.set('full_name', profile.full_name);
-            if (profile.avatar_url) registerParams.set('avatar_url', profile.avatar_url);
+            if (profile.fullName) registerParams.set('fullName', profile.fullName);
+            if (profile.avatarUrl) registerParams.set('avatarUrl', profile.avatarUrl);
             setResult({
               kind: 'no_account',
               profile: {
                 provider: profile.provider,
                 email: profile.email,
-                full_name: profile.full_name,
-                avatar_url: profile.avatar_url,
-                email_verified: profile.email_verified,
+                fullName: profile.fullName,
+                avatarUrl: profile.avatarUrl,
+                emailVerified: profile.emailVerified,
               },
               registerHref: `${ROUTES.auth.signUp.sso()}?${registerParams.toString()}`,
             });
@@ -284,10 +292,10 @@ function buildRegisterHref(args: {
   const params = new URLSearchParams({
     provider: args.provider,
     intent: 'register',
-    signup_token: args.signupToken,
+    signupToken: args.signupToken,
     email: args.profile.email,
   });
-  if (args.profile.full_name) params.set('full_name', args.profile.full_name);
-  if (args.profile.avatar_url) params.set('avatar_url', args.profile.avatar_url);
+  if (args.profile.fullName) params.set('fullName', args.profile.fullName);
+  if (args.profile.avatarUrl) params.set('avatarUrl', args.profile.avatarUrl);
   return `${ROUTES.auth.signUp.sso()}?${params.toString()}`;
 }

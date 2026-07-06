@@ -119,6 +119,96 @@ export async function persistTurn(input: PersistTurnInput): Promise<void> {
   }
 }
 
+// ─── S2 Daily Recommender (SIKU_SPEC.md §4.2, Fase 3) ───────────────────────────────
+
+export interface PersistDailyTurnInput {
+  userId: string;
+  /** UUID emitido como `turn_id` en la respuesta JSON (ancla de feedback F1). */
+  turnId: string;
+  /** YYYY-MM-DD UTC del día generado — determinismo per-day per-user (§4.2). */
+  day: string;
+  model: string;
+  /** true si la fallback chain §5 escaló T1→T2 durante la generación. */
+  escalated: boolean;
+  inputTokens: number;
+  outputTokens: number;
+  latencyMs: number;
+  /** System prompt de S2 — su hash es el kb_version (misma fórmula que /stream). */
+  systemPrompt: string;
+  /** Deporte principal del snapshot del atleta, si el proxy AppApi lo trajo. */
+  sport: string | null;
+  /** La recomendación emitida — se guarda entera (A5: todo el dato crudo). */
+  recommendation: unknown;
+  /** [F5] Firma discreta del snapshot (dailyContextSignature) → context_bucket. */
+  contextSignature: string;
+  /** [F5] buildDailyPatternKey(sport, firma) — agrega accepts POR PATRÓN comunitario. */
+  patternKey: string | null;
+}
+
+/**
+ * Telemetría del turno S2 → siku_turns (surface 'daily_recommender', request_kind
+ * 'daily') + UPSERT de usage_ledger. Mismo contrato que persistTurn: NUNCA lanza,
+ * fire-and-forget, no-op sin SIKU_DATABASE_URL.
+ *
+ * Diferencias deliberadas con un turno de /stream: no hay petición del usuario
+ * (raw_request NULL, prompt_hash = hash del marcador del día); el context_bucket es
+ * la FIRMA discreta del snapshot y la pattern_key sale de ella (S2 comunitario F5,
+ * implementado 2026-07-03 — pattern-cache.buildDailyPatternKey).
+ */
+export async function persistDailyTurn(input: PersistDailyTurnInput): Promise<void> {
+  const pool = getPool();
+  if (!pool) return;
+
+  try {
+    await pool.query(
+      `INSERT INTO siku_turns
+         (id, user_id, surface, request_kind, tier, model, escalated, prompt_hash,
+          context_bucket, raw_request, output_blocks, validator_errors,
+          validator_warnings, input_tokens, output_tokens, latency_ms, tool_calls,
+          kb_version, sport, pattern_key)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
+       ON CONFLICT (id) DO NOTHING`,
+      [
+        input.turnId,
+        input.userId,
+        'daily_recommender',
+        'daily',
+        'T1', // tier INICIAL de la política (§5: S2 daily siempre T1); escalated marca el salto
+        input.model,
+        input.escalated,
+        sha256Hex(`daily:${input.day}`),
+        input.contextSignature,
+        null, // sin petición del usuario — S2 es GET sin texto (§4.2)
+        JSON.stringify(input.recommendation),
+        0,
+        0,
+        input.inputTokens,
+        input.outputTokens,
+        input.latencyMs,
+        JSON.stringify([{ name: 'daily.recommend', ts: new Date().toISOString() }]),
+        computeKbVersion(input.systemPrompt),
+        input.sport,
+        input.patternKey,
+      ],
+    );
+
+    await pool.query(
+      `INSERT INTO usage_ledger (user_id, day, model, input_tokens, output_tokens, turns)
+       VALUES ($1, CURRENT_DATE, $2, $3, $4, 1)
+       ON CONFLICT (user_id, day, model) DO UPDATE SET
+         input_tokens  = usage_ledger.input_tokens  + EXCLUDED.input_tokens,
+         output_tokens = usage_ledger.output_tokens + EXCLUDED.output_tokens,
+         turns         = usage_ledger.turns + 1`,
+      [input.userId, input.model, input.inputTokens, input.outputTokens],
+    );
+  } catch (err) {
+    console.error(
+      '[siku] persistDailyTurn falló (ignorado — la persistencia nunca rompe la respuesta):',
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
 /**
  * Inserta un feedback_event verificando ANTES que el turn_id pertenece al userId del
  * token (anti-spoofing §2.3: un usuario no puede votar turnos ajenos — clave para el

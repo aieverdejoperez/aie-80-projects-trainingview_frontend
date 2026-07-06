@@ -6,12 +6,14 @@ import {
   type Factor,
   type FactorCategory,
   type Metric,
+  type MetricUnitDefinition,
   type Sport,
   type SupportedLocale,
   fetchDisciplines,
   fetchExercises,
   fetchFactorCategories,
   fetchFactors,
+  fetchMetricUnitDefinitions,
   fetchMetrics,
   fetchSports,
   fetchSupportedLocales,
@@ -69,11 +71,13 @@ interface CatalogContextValue {
   disciplines: CatalogList<Discipline>;
   exercises: CatalogList<Exercise>;
   metrics: CatalogList<Metric>;
+  metricUnitDefinitions: CatalogList<MetricUnitDefinition>;
   factors: CatalogList<Factor>;
   categories: CatalogList<FactorCategory>;
   // Lookups id→nombre para resolver columnas de relación a nombre legible.
   sportNameById: Map<string, string>;
   categoryNameById: Map<string, string>;
+  metricUnitDisplayByCode: Map<string, string>;
   // Editor: abrir creación / edición desde cualquier tabla.
   openCreate: (entity: CatalogEntity) => void;
   openEdit: (entity: CatalogEntity, row: CatalogRow) => void;
@@ -142,6 +146,7 @@ export function CatalogProvider({
   const disciplines = useCatalogList<Discipline>(fetchDisciplines);
   const exercises = useCatalogList<Exercise>(fetchExercises);
   const metrics = useCatalogList<Metric>(fetchMetrics);
+  const metricUnitDefinitions = useCatalogList<MetricUnitDefinition>(fetchMetricUnitDefinitions);
   const factors = useCatalogList<Factor>(fetchFactors);
   const categories = useCatalogList<FactorCategory>(fetchFactorCategories);
   const supportedLocales = useCatalogList<SupportedLocale>(fetchSupportedLocales);
@@ -153,6 +158,10 @@ export function CatalogProvider({
   const categoryNameById = useMemo(
     () => new Map(categories.rows.map((c) => [c.id, c.name])),
     [categories.rows],
+  );
+  const metricUnitDisplayByCode = useMemo(
+    () => new Map(metricUnitDefinitions.rows.map((unit) => [unit.unitCode, unit.displayUnit])),
+    [metricUnitDefinitions.rows],
   );
 
   const [modal, setModal] = useState<CatalogModalState>({
@@ -224,10 +233,12 @@ export function CatalogProvider({
       disciplines,
       exercises,
       metrics,
+      metricUnitDefinitions,
       factors,
       categories,
       sportNameById,
       categoryNameById,
+      metricUnitDisplayByCode,
       openCreate,
       openEdit,
       openTranslations,
@@ -239,10 +250,12 @@ export function CatalogProvider({
       disciplines,
       exercises,
       metrics,
+      metricUnitDefinitions,
       factors,
       categories,
       sportNameById,
       categoryNameById,
+      metricUnitDisplayByCode,
       openCreate,
       openEdit,
       openTranslations,

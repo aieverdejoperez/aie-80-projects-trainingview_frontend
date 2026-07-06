@@ -104,8 +104,9 @@ export const AuthSessionResponseSchema = z.object({
 });
 export type AuthSessionResponse = z.infer<typeof AuthSessionResponseSchema>;
 
-// Reto 2FA. MOCK-ONLY por ahora: AuthSessionResponse no señala 2FA; pendiente
-// definir el formato real con backend (Pedro). El frontend ya tiene el flujo.
+// Reto 2FA. El backend real de `auth/login` ya puede devolver este envelope
+// cuando el usuario requiere verificación en dos pasos; el mock MSW lo usa
+// también para desarrollo offline.
 export const AuthTwoFaChallengeSchema = z.object({
   requires2fa: z.literal(true),
   challengeToken: z.string().min(1),

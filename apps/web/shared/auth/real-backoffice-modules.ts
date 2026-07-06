@@ -46,6 +46,18 @@ export function isRealApiPath(path: string): boolean {
     // backend no expone (romperían). Cuando backend implemente detalle+mutations,
     // quitar este caso especial y `users` pasa a real como el resto de módulos.
     if (m === 'users') return isBackofficeCollectionRoot(path, 'users');
+
+    // Identity access en back-office usa el surface `backoffice/catalog/*`
+    // aunque la ruta UI sea `/admin/identity-access`. El backend real ya expone
+    // esas operaciones, así que el módulo se activa por el alias funcional y no
+    // por el prefijo técnico del path.
+    if (m === 'identity-access') {
+      return (
+        pathHasFragment(path, 'backoffice/catalog') ||
+        pathHasFragment(path, 'backoffice/catalog-sync')
+      );
+    }
+
     return path.includes(`backoffice/${m}`);
   });
 }
@@ -59,6 +71,17 @@ export function isRealApiPath(path: string): boolean {
 function isBackofficeCollectionRoot(path: string, collection: string): boolean {
   const noQuery = path.split('?')[0] ?? path;
   return noQuery.endsWith(`backoffice/${collection}`);
+}
+
+/**
+ * ¿`path` contiene `fragment` respetando frontera de segmento? Evita falsos
+ * positivos entre `catalog` y `catalog-sync`, etc.
+ */
+function pathHasFragment(path: string, fragment: string): boolean {
+  const idx = path.indexOf(fragment);
+  if (idx === -1) return false;
+  const after = path.charAt(idx + fragment.length);
+  return after === '' || after === '/' || after === '?';
 }
 
 /**

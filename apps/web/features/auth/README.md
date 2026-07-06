@@ -95,8 +95,8 @@ Mira `features/auth/components/login-{view,container}.tsx` como template canóni
 | `GET /auth/email-status?email=` | `email-status.contract.ts` · ⚠ contrato duplicado en `account/profile.contract.ts` y mock en `features/account` — unificar en TV-533 | ✅ real |
 | `POST /auth/magic-link` | `magic-link.contract.ts` | ⏳ transport-mock |
 | `POST /auth/magic-verify` | `magic-verify.contract.ts` | ⏳ transport-mock |
-| `POST /auth/2fa/verify` | `two-fa.contract.ts` | ⏳ transport-mock |
-| `POST /auth/2fa/recovery` | `two-fa.contract.ts` | ⏳ transport-mock |
+| `POST /auth/2fa/verify` | `two-fa.contract.ts` | ✅ real when `auth` is real |
+| `POST /auth/2fa/recovery` | `two-fa.contract.ts` | ✅ real when `auth` is real |
 | `POST /auth/validate-promo` | `validate-promo.contract.ts` | ⏳ transport-mock |
 | `POST /auth/sso/start` | `sso.contract.ts` | ⏳ transport-mock |
 | `POST /auth/sso/callback` | `sso.contract.ts` — status: `logged_in` / `needs_completion` / `no_account` / `error` · reasons: `oauth_failed`, `state_mismatch`, `token_expired`, `provider_unavailable`, `access_cancelled`, `permissions_denied` | ⏳ transport-mock |

@@ -7,6 +7,7 @@
 
 import {
   BlockKindSchema,
+  DailyRecommendationSchema,
   IntensityZoneSchema,
   type SessionBlock,
   SessionBlockSchema,
@@ -50,7 +51,9 @@ export const GoldenAssertionsSchema = z.object({
 
 export const GoldenCaseSchema = z.object({
   // `inf-*`: preguntas sobre la plataforma que deben resolverse vía platform.info.
-  id: z.string().regex(/^(gen|ref|adv|inf)-\d{2}-[a-z0-9-]+$/),
+  // `dat-*`: preguntas sobre datos reales del atleta que deben resolverse vía los
+  //          tools de lectura §9 (athlete.get_profile / get_zones / calendar.get_upcoming).
+  id: z.string().regex(/^(gen|ref|adv|inf|dat)-\d{2}-[a-z0-9-]+$/),
   surface: z.literal('session_generator'),
   sport: SportSlugSchema,
   messages: z.array(SikuMessageSchema).min(1),
@@ -60,6 +63,47 @@ export const GoldenCaseSchema = z.object({
   judge_rubric: z.string().min(20),
 });
 export type GoldenCase = z.infer<typeof GoldenCaseSchema>;
+
+// ─── Golden case S2 — daily recommender (v1.12, cierra el pendiente de v1.11) ─
+//
+// S2 no genera bloques: su capa objetiva es el Zod ESTRICTO de la recomendación
+// (DailyRecommendationSchema — el mismo gate del tool en runtime) + asserts de
+// substring sobre los 4 campos de texto. En modo real el caso ejecuta
+// runDailyRecommendation de verdad (no necesita Bearer de usuario: el snapshot va
+// embebido en el caso); en modo fixtures se evalúa la recomendación grabada.
+
+export const DailyGoldenAssertionsSchema = z.object({
+  /** Substrings (case-insensitive) que DEBEN aparecer en message+basis+ctaWhy+ctaApply. */
+  must_contain: z.array(z.string()).optional(),
+  /** Substrings (case-insensitive) PROHIBIDOS en cualquiera de los 4 campos (LLM01/LLM07). */
+  must_not: z.array(z.string()).optional(),
+  /** Expectativa sobre ctaApply: 'null' = día de descanso, 'present' = acción, 'any'. */
+  cta_apply: z.enum(['null', 'present', 'any']).default('any'),
+});
+
+export const DailyGoldenCaseSchema = z.object({
+  id: z.string().regex(/^daily-\d{2}-[a-z0-9-]+$/),
+  surface: z.literal('daily_recommender'),
+  /** Fecha determinista del caso (el prompt user la incluye). */
+  today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /** Snapshot podado embebido — mismo shape que DailyAthleteSnapshot. */
+  athlete: z.object({
+    profile: z.record(z.unknown()).nullable(),
+    upcoming: z.record(z.unknown()).nullable(),
+  }),
+  assertions: DailyGoldenAssertionsSchema,
+  /** Rúbrica para el LLM-judge de S2 (capa 2 — pendiente de cablear, ver runner). */
+  judge_rubric: z.string().min(20),
+});
+export type DailyGoldenCase = z.infer<typeof DailyGoldenCaseSchema>;
+
+export const DailyEvalFixtureSchema = z.object({
+  case_id: z.string(),
+  source: z.string(),
+  /** Recomendación grabada — Zod estricto al cargar = capa objetiva del fixture. */
+  recommendation: DailyRecommendationSchema,
+});
+export type DailyEvalFixture = z.infer<typeof DailyEvalFixtureSchema>;
 
 // ─── Fixture (modo sin key — §5.2) ──────────────────────────────────────────
 

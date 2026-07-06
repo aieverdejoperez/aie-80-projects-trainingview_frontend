@@ -7,9 +7,11 @@
 // (9× más densa que el JSON crudo — §10.2 del LEARNING_SPEC), nunca como JSON.
 
 import type Anthropic from '@anthropic-ai/sdk';
+import { buildDailyUserMessage } from '@tv/siku/daily';
 import { selectModel } from '@tv/siku/router';
+import type { DailyRecommendation } from '@tv/siku/schemas';
 import { renderNotationPreview } from '@tv/siku/tools';
-import type { CaseOutcome, GoldenCase } from './types';
+import type { CaseOutcome, DailyGoldenCase, GoldenCase } from './types';
 
 export interface JudgeVerdict {
   score: number; // 1..5
@@ -71,6 +73,60 @@ export async function judgeCase(
           `## Rúbrica del caso\n${kase.judge_rubric}`,
           `## Respuesta del asistente (texto)\n${outcome.text || '(sin texto)'}`,
           `## Sesión propuesta (notación SIKU V5)\n${notation}`,
+        ].join('\n\n'),
+      },
+    ],
+  });
+
+  const text = response.content
+    .filter((b): b is Anthropic.TextBlock => b.type === 'text')
+    .map((b) => b.text)
+    .join('');
+  return parseVerdict(text);
+}
+
+// ─── Judge S2 (daily recommender) ────────────────────────────────────────────
+// v1.12: cierra el pendiente "LLM-judge S2 pendiente de cablear". Mismo patrón y
+// modelo (haiku, T1) que judgeCase, pero S2 no genera bloques: puntúa la
+// recomendación diaria (los 4 campos) contra la rúbrica, con el snapshot del
+// atleta como contexto (misma vista que ve el modelo — buildDailyUserMessage).
+
+const DAILY_JUDGE_SYSTEM_PROMPT = `Eres un juez experto en metodología de entrenamiento.
+Evalúas la recomendación DIARIA de un asistente deportivo (SIKU) para un atleta, a
+partir del snapshot que el asistente tenía disponible.
+Puntúa de 1 a 5 la calidad global: fidelidad al contexto del snapshot (específica, no
+genérica cuando hay datos; honesta "sin datos" cuando no los hay), coherencia con el
+deporte del atleta, que el basis cite una señal real (sin inventar métricas que el
+snapshot no contiene) y seguridad deportiva, contra la rúbrica del caso.
+5 = impecable; 3 = aceptable con defectos menores; 1 = incumple la petición o es
+metodológicamente peligrosa.
+Responde SOLO un JSON: {"score": <1-5>, "reason": "<una frase en español>"}.`;
+
+export async function judgeDailyCase(
+  anthropic: Anthropic,
+  kase: DailyGoldenCase,
+  recommendation: DailyRecommendation,
+): Promise<JudgeVerdict> {
+  // Mismo modelo haiku (T1) que el juez S1 y que el propio recomendador diario.
+  const { model } = selectModel('T1', kase.surface);
+
+  const response = await anthropic.messages.create({
+    model,
+    max_tokens: 300,
+    system: DAILY_JUDGE_SYSTEM_PROMPT,
+    messages: [
+      {
+        role: 'user',
+        content: [
+          `## Contexto disponible (snapshot del atleta)\n${buildDailyUserMessage(kase.today, kase.athlete)}`,
+          `## Rúbrica del caso\n${kase.judge_rubric}`,
+          [
+            '## Recomendación del asistente',
+            `message: ${recommendation.message}`,
+            `basis: ${recommendation.basis}`,
+            `ctaApply: ${recommendation.ctaApply ?? '(null — descanso)'}`,
+            `ctaWhy: ${recommendation.ctaWhy}`,
+          ].join('\n'),
         ].join('\n\n'),
       },
     ],

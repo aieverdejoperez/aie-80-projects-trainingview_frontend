@@ -114,8 +114,8 @@ describe('auth/sso - dynamic mock responses', () => {
   it('no_account (trigger noaccount_) parses the callback schema', () => {
     const shape = {
       status: 'no_account',
-      signup_token: ssoCallbackGoogle.signup_token,
-      provider_profile: ssoCallbackGoogle.provider_profile,
+      signupToken: ssoCallbackGoogle.signupToken,
+      providerProfile: ssoCallbackGoogle.providerProfile,
     };
     expect(() => AuthSsoCallbackResponseSchema.parse(shape)).not.toThrow();
   });
@@ -138,6 +138,34 @@ describe('auth/sso - dynamic mock responses', () => {
         reason: 'totally_unknown',
       }),
     ).toThrow();
+  });
+
+  it('2FA challenge parses without session payload', () => {
+    expect(() =>
+      AuthSsoCallbackResponseSchema.parse({
+        status: 'logged_in',
+        requires2fa: true,
+        challengeToken: 'challenge-token-123',
+        user: null,
+        token: null,
+        sessionId: null,
+        accessToken: null,
+        accessTokenExpiresAt: null,
+        refreshTokenExpiresAt: null,
+      }),
+    ).not.toThrow();
+  });
+
+  it('logged_in without 2FA accepts null challengeToken', () => {
+    expect(() =>
+      AuthSsoCallbackResponseSchema.parse({
+        status: 'logged_in',
+        requires2fa: false,
+        challengeToken: null,
+        user: ssoLoginSuccess.user,
+        token: ssoLoginSuccess.token,
+      }),
+    ).not.toThrow();
   });
 });
 

@@ -1,0 +1,7 @@
+{
+  "case_id": "dat-02-agenda-proxima-semana",
+  "source": "sintetico-datos-reales (respuesta construida contra el shape podado de calendar.get_upcoming — sustituir por grabación real al tener ANTHROPIC_API_KEY + SIKU_APPAPI_BASE_URL)",
+  "text": "Estos próximos 7 días tienes 3 entrenamientos programados: el martes a las 07:00 «Natación — técnica de crol» (60'), el jueves a las 07:00 «Natación — series Z3» (75') y el sábado a las 09:00 «Fondo suave Z2» (90'). Tienes libres lunes, miércoles, viernes y domingo por si quieres añadir algo.",
+  "tool_calls": ["calendar.get_upcoming"],
+  "blocks": null
+}
