@@ -1,5 +1,6 @@
 'use client';
 
+import { useCatalog } from '@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context';
 import {
   type Discipline,
   type Metric,
@@ -27,6 +28,7 @@ export function SportsCatalogIntensityMetricsModal({
   onSaved,
 }: SportsCatalogIntensityMetricsModalProps) {
   const t = useDict(sportsCatalogDict);
+  const { metricUnitDisplayByCode } = useCatalog();
   const titleId = useId();
 
   const [metrics, setMetrics] = useState<Metric[]>([]);
@@ -45,9 +47,12 @@ export function SportsCatalogIntensityMetricsModal({
     return metrics.filter(
       (metric) =>
         !selectedMetricIds.includes(metric.id) &&
-        (!q || metric.name.toLowerCase().includes(q) || metric.measure.toLowerCase().includes(q)),
+        (!q ||
+          metric.name.toLowerCase().includes(q) ||
+          metric.measure.toLowerCase().includes(q) ||
+          (metricUnitDisplayByCode.get(metric.measure)?.toLowerCase().includes(q) ?? false)),
     );
-  }, [metrics, query, selectedMetricIds]);
+  }, [metricUnitDisplayByCode, metrics, query, selectedMetricIds]);
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -278,7 +283,7 @@ export function SportsCatalogIntensityMetricsModal({
                               {metric.name}
                             </td>
                             <td className="px-3 py-2 text-[color:var(--color-text-muted)]">
-                              {metric.measure}
+                              {metricUnitDisplayByCode.get(metric.measure) ?? metric.measure}
                             </td>
                             <td className="px-3 py-2 text-right">
                               <button

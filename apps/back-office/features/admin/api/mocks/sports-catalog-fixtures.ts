@@ -14,6 +14,7 @@ import type {
   Factor,
   FactorCategory,
   Metric,
+  MetricUnitDefinition,
   Sport,
   SupportedLocale,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
@@ -226,6 +227,33 @@ export const MOCK_INTENSITY_METRICS: Metric[] = [
     id: METRIC_TECHNIQUE_STRENGTH,
     name: 'Load',
     measure: 'kg',
+  },
+];
+
+export const MOCK_METRIC_UNIT_DEFINITIONS: MetricUnitDefinition[] = [
+  {
+    unitCode: 'm_per_s',
+    displayUnit: 'm/s',
+    quantityKind: 'speed',
+    hasVolume: true,
+  },
+  {
+    unitCode: 'km_per_h',
+    displayUnit: 'km/h',
+    quantityKind: 'speed',
+    hasVolume: true,
+  },
+  {
+    unitCode: 'min_per_100m',
+    displayUnit: 'min/100m',
+    quantityKind: 'pace',
+    hasVolume: true,
+  },
+  {
+    unitCode: 'rpm',
+    displayUnit: 'rpm',
+    quantityKind: 'cadence',
+    hasVolume: false,
   },
 ];
 

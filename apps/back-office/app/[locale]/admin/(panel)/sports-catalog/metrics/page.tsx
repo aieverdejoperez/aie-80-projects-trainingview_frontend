@@ -16,7 +16,7 @@ import {
 
 export default function MetricsTabPage() {
   const t = useDict(sportsCatalogDict);
-  const { metrics, openCreate, openEdit, openTranslations } = useCatalog();
+  const { metrics, metricUnitDisplayByCode, openCreate, openEdit, openTranslations } = useCatalog();
   const { rows, loading, error } = metrics;
 
   const [query, setQuery] = useState('');
@@ -24,7 +24,9 @@ export default function MetricsTabPage() {
   const filtered = q
     ? rows.filter(
         (metric) =>
-          metric.name.toLowerCase().includes(q) || metric.measure.toLowerCase().includes(q),
+          metric.name.toLowerCase().includes(q) ||
+          metric.measure.toLowerCase().includes(q) ||
+          (metricUnitDisplayByCode.get(metric.measure)?.toLowerCase().includes(q) ?? false),
       )
     : rows;
 
@@ -71,7 +73,9 @@ export default function MetricsTabPage() {
       {filtered.map((metric) => (
         <tr key={metric.id} className="border-t border-[color:var(--color-border-soft)]">
           <NameCell>{metric.name}</NameCell>
-          <td className="px-3 py-2 text-[color:var(--color-text-muted)]">{metric.measure}</td>
+          <td className="px-3 py-2 text-[color:var(--color-text-muted)]">
+            {metricUnitDisplayByCode.get(metric.measure) ?? metric.measure}
+          </td>
           <ActionsCell>
             <div className="flex justify-end gap-2">
               <RowActionButton onClick={() => openEdit('metric', metric)} label={t.actions.edit} />

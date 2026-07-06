@@ -50,7 +50,7 @@ export function SportsCatalogIntensityZonesModal({
 }: SportsCatalogIntensityZonesModalProps) {
   const t = useDict(sportsCatalogDict);
   const titleId = useId();
-  const { openIntensityMetrics } = useCatalog();
+  const { openIntensityMetrics, metricUnitDisplayByCode } = useCatalog();
 
   const [metrics, setMetrics] = useState<Metric[]>([]);
   const [rows, setRows] = useState<ZoneDraftRow[]>([]);
@@ -69,6 +69,16 @@ export function SportsCatalogIntensityZonesModal({
   const orderedRows = useMemo(() => sortRows(rows), [rows]);
   const groupedRows = useMemo(() => groupRows(orderedRows), [orderedRows]);
   const hasMetrics = metrics.length > 0;
+  const metricDisplayById = useMemo(
+    () =>
+      new Map(
+        metrics.map((metric) => [
+          metric.id,
+          metricUnitDisplayByCode.get(metric.measure) ?? metric.measure,
+        ]),
+      ),
+    [metricUnitDisplayByCode, metrics],
+  );
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -451,7 +461,7 @@ export function SportsCatalogIntensityZonesModal({
                                           <span>
                                             {metric.name} (
                                             <span className="font-normal normal-case tracking-normal text-[color:var(--color-text-faint)]">
-                                              {metric.measure}
+                                              {metricDisplayById.get(metric.id) ?? metric.measure}
                                             </span>
                                             )
                                           </span>
@@ -498,7 +508,9 @@ export function SportsCatalogIntensityZonesModal({
                                             <RangeCell
                                               active={isActive}
                                               value={isActive ? activeDraft : currentValue}
-                                              metricName={metric.name + ' (' + metric.measure + ')'}
+                                              metricName={`${metric.name} (${
+                                                metricDisplayById.get(metric.id) ?? metric.measure
+                                              })`}
                                               onOpen={() => startEditingCell(row.id, metric.id)}
                                               onChange={(next) => setActiveDraft(next)}
                                               onApply={() => commitEditingCell()}

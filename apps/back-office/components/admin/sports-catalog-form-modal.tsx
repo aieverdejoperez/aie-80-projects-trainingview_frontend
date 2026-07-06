@@ -1,5 +1,6 @@
 'use client';
 
+import { useCatalog } from '@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context';
 import {
   CreateDisciplineRequestSchema,
   CreateExerciseRequestSchema,
@@ -83,6 +84,7 @@ export function SportsCatalogFormModal({
   factors,
   categories,
 }: SportsCatalogFormModalProps) {
+  const { metricUnitDefinitions, metricUnitDisplayByCode } = useCatalog();
   const titleId = useId();
   const [name, setName] = useState('');
   const [sportId, setSportId] = useState('');
@@ -140,9 +142,20 @@ export function SportsCatalogFormModal({
     if (entity !== 'discipline') return [];
     return metrics.map((metric) => ({
       value: metric.id,
-      label: `${metric.name} · ${metric.measure}`,
+      label: `${metric.name} · ${metricUnitDisplayByCode.get(metric.measure) ?? metric.measure}`,
     }));
-  }, [entity, metrics]);
+  }, [entity, metricUnitDisplayByCode, metrics]);
+
+  const metricUnitOptions: Option[] = useMemo(
+    () =>
+      metricUnitDefinitions.rows.map((unit) => ({
+        value: unit.unitCode,
+        label: `${unit.displayUnit}`,
+      })),
+    [metricUnitDefinitions.rows],
+  );
+
+  const metricUnitValue = measure;
 
   function toggleMulti(value: string) {
     setMulti((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
@@ -279,16 +292,24 @@ export function SportsCatalogFormModal({
             )}
 
             {entity === 'metric' && (
-              <Field label="Medida">
-                <input
-                  type="text"
-                  value={measure}
-                  disabled={submitting}
-                  onChange={(e) => setMeasure(e.target.value)}
-                  placeholder="Ej. W, bpm, min/100m"
-                  className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
-                />
-              </Field>
+              <SelectField
+                label="Unidad"
+                value={metricUnitValue}
+                onChange={setMeasure}
+                disabled={submitting}
+                placeholder="Selecciona una unidadâ€¦"
+                options={
+                  measure && !metricUnitOptions.some((option) => option.value === measure)
+                    ? [
+                        {
+                          value: measure,
+                          label: `${measure} (código legado)`,
+                        },
+                        ...metricUnitOptions,
+                      ]
+                    : metricUnitOptions
+                }
+              />
             )}
 
             {/* Categoría (factor) */}
