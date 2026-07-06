@@ -6,9 +6,9 @@ export type SsoProvider = 'google' | 'apple' | 'microsoft' | 'facebook';
 export interface SsoCallbackProviderProfile {
   provider: SsoProvider;
   email: string;
-  full_name?: string | null;
-  avatar_url?: string | null;
-  email_verified?: boolean;
+  fullName?: string | null;
+  avatarUrl?: string | null;
+  emailVerified?: boolean;
 }
 
 export type SsoErrorVariant = 'cancelled' | 'denied' | 'generic';

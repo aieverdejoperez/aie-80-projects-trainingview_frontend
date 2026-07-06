@@ -4,7 +4,8 @@
 > [`audits/CONTRACT_AUDIT_2026-06-03.md`](./audits/CONTRACT_AUDIT_2026-06-03.md):
 > los contratos Zod actuales son **laxos** (todo `.optional()` + `.passthrough()`),
 > documenta la **verdad del backend** (`AuthSessionResponse` = 5 campos requeridos),
-> la **divergencia FE↔BE en 2FA**, y el plan de endurecimiento *strict-by-default*.
+> y el plan de endurecimiento *strict-by-default*. El reto 2FA del login ya tiene
+> shape backend-compatible; la distinción real/mock depende del módulo activo.
 
 **Status:** living document. Actualizado cuando cambia o se añade endpoint.
 **Versión:** 0.3.0 (Fase 1 Auth + `/logout` server route) · 2026-04-24
@@ -68,7 +69,9 @@ Los endpoints `magic-link`, `forgot-password` y `register` **deben devolver la m
 - **Login** bloquea cuenta tras 5 intentos en 15 minutos.
 - **Magic-link / forgot-password** cooldown 60s entre envíos por email.
 - **Resend verification** cooldown 60s.
-- **2FA** máximo 5 intentos antes de invalidar el challenge.
+- **2FA** máximo 5 intentos antes de invalidar el challenge. El login puede
+  devolver `requires_2fa`/`challengeToken` cuando `auth` está activo; el mismo
+  envelope se usa en MSW para dev offline.
 
 ### Tokens y sesión
 

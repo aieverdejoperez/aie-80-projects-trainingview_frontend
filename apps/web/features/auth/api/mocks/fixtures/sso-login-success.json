@@ -5,14 +5,15 @@
   "user": {
     "id": "11111111-2222-3333-4444-555555555555",
     "email": "marti.verdejo@gmail.com",
-    "display_name": "Marti Verdejo",
+    "displayName": "Marti Verdejo",
     "role": "athlete",
-    "avatar_url": null
+    "avatarUrl": null
   },
   "token": {
     "access": "mock_sso_login_access_token_xY9zKpQrLm",
     "refresh": "mock_sso_login_refresh_token_aB3cDfHjKl",
     "expires_at": "2027-04-25T00:00:00.000Z"
   },
-  "requires_2fa": false
+  "requires2fa": false,
+  "challengeToken": null
 }

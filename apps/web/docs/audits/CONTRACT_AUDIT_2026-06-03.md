@@ -104,7 +104,7 @@ record AuthSessionResponse(
 | `requires_2fa`, `challenge_token` | **NO existen** | usados por el flujo 2FA del frontend |
 | `user` / `token` (anidados) | **NO existen** | legacy del mock |
 
-**Conclusión clave:** el **flujo 2FA del frontend está basado en el mock, no en el backend real** — el backend no devuelve `requires_2fa`. Hay que descubrir cómo el backend señala el reto 2FA (¿status code? ¿endpoint aparte?) antes de tocar esos campos. Es un acuerdo FE↔BE, no solo un cambio de Zod.
+**Conclusión clave (historical audit, 2026-06-03):** el flujo 2FA del frontend estaba basado en mock y el backend no señalaba `requires_2fa`. **Estado actual (2026-07-06):** el login de `auth` ya puede devolver `requires_2fa`/`challengeToken` cuando el módulo está real, y el frontend acepta ese envelope; lo que sigue siendo mock-only son los flujos de auth que la tabla marca como transport-mock.
 
 ---
 
@@ -136,7 +136,7 @@ Patrón a aplicar por contrato:
 5. **Mantener el tipo de salida** que consumen containers/queries, o migrarlos en el mismo paso.
 
 ### Riesgos
-- Endurecer **auth/login toca el login que funciona en producción** + arrastra la divergencia 2FA → requiere coordinar con backend (Pedro) antes de quitar `requires_2fa`/`user`/`token`.
+- Endurecer **auth/login** sigue requiriendo coordinación con backend para no romper compatibilidad, pero la pieza 2FA ya no es una divergencia abierta: el envelope `requires_2fa`/`challengeToken` está alineado y el mock solo cubre el offline dev.
 - Cada contrato endurecido obliga a alinear su mock.
 
 ---

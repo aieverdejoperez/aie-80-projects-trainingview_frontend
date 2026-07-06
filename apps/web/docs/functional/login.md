@@ -34,7 +34,7 @@ Permitir que un usuario existente acceda a su cuenta de TrainingView (plan, sesi
 
 ## Conexiones
 
-- **Endpoint principal**: `POST auth/login` (contrato `login.contract.ts` → `loginRequest`). Respuesta validada por `AuthLoginResponseSchema` (`_shared.ts`): unión de `AuthSessionResponseSchema` (sesión válida, strict, camelCase) o `AuthTwoFaChallengeSchema` (reto 2FA, mock-only por ahora).
+- **Endpoint principal**: `POST auth/login` (contrato `login.contract.ts` → `loginRequest`). Respuesta validada por `AuthLoginResponseSchema` (`_shared.ts`): unión de `AuthSessionResponseSchema` (sesión válida, strict, camelCase) o `AuthTwoFaChallengeSchema` (reto 2FA, real cuando `auth` está activado y también servido por MSW en dev).
 - **SSO**: `ssoStartRequest` (contrato `sso.contract.ts`) → redirige al callback `/auth/login/sso`.
 - **Navegación saliente**:
   - `ROUTES.auth.recovery()` → `/es/auth/recovery` (¿Olvidaste tu contraseña?).
@@ -49,4 +49,5 @@ Permitir que un usuario existente acceda a su cuenta de TrainingView (plan, sesi
 
 - **Construido y funcional**: vista v2 (rediseño fiel a Figma R002.C001), container con wiring completo, validación Zod, mutación, manejo de errores traducidos, SSO start y ramificación 2FA. Patrón split view/container (piloto TV-531 del refactor TV-526), con contrato de props en `login-view-props.ts`.
 - **Backend real**: el endpoint `auth/login` está implementado en el backend (módulo `IdentityAccess`); `AuthSessionResponseSchema` es el contrato canónico (5 campos camelCase, refresh en cookie httpOnly).
-- **Pendiente / mock-only**: el reto 2FA (`AuthTwoFaChallengeSchema`) es mock-only — `AuthSessionResponse` aún no señala 2FA; el formato real está pendiente de definir con backend (Pedro). El flujo FE ya existe. SSO golpea mocks transport-only del backend.
+- **2FA login**: el reto 2FA (`AuthTwoFaChallengeSchema`) ya está alineado con backend + MSW. Cuando `NEXT_PUBLIC_REAL_APP_MODULES` incluye `auth`, el login puede devolver `requires2fa=true` y el container redirige a `/es/auth/login/2fa`; en dev offline, MSW sigue sirviendo el mismo envelope.
+- **SSO**: sigue golpeando mocks transport-only del backend.

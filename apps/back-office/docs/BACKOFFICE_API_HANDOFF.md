@@ -17,7 +17,7 @@
 El flip mock→real es **selectivo por módulo** vía la env `NEXT_PUBLIC_REAL_BACKOFFICE_MODULES` (CSV). Vacía = todo mock (dev local intacto). El matcher `isRealApiPath(path)` (en `@shared/auth/real-backoffice-modules.ts`) empareja **por substring `backoffice/<m>`**: por cada módulo `m` del CSV, todo path que contenga `backoffice/<m>` pega al backend real; el resto lo sigue interceptando MSW.
 
 - **Cero cambio FE para activar:** cuando el BE implemente un módulo con la misma shape, basta añadir su segmento al CSV.
-- **Activos hoy en `beta` (REAL, no tocar):** `auth`, `sports-catalog`, `billing-sales`, `audits`.
+- **Activos hoy en `beta` (REAL, no tocar):** `auth`, `sports-catalog`, `billing-sales`, `audits`, `identity-access` (alias funcional para `backoffice/catalog/*` + `backoffice/catalog-sync`).
 - ⚠️ **Cuidado con el matcher por substring:** empareja por `path.includes("backoffice/<m>")`. El segmento de flip de un módulo = el **primer segmento de su path** (`users`, `metrics`, `moderation`, `disputes`, `billing`, `notifications`, `kyc`, `kb`, `tickets`, `events`, `tokens`, `marketplace`, `feature-flags`, `dictionaries`, `siku`, `themes`, `i18n`, `security`, `impersonate`, `audit-log`). Ojo: `billing` como segmento activaría también `billing-sales/*`; usar `billing-sales` para coupons y mantener `billing` separado para refunds/subscriptions (confirmar grupo, ver mismatch #4).
 
 | Estado | Módulos | Segmento(s) flip |

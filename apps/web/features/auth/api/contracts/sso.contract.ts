@@ -16,19 +16,16 @@ export const AuthSsoProviderProfileSchema = z
   .object({
     provider: AuthSsoProviderSchema,
     email: z.string().email(),
-    email_verified: z.boolean().optional(),
     emailVerified: z.boolean().optional(),
-    full_name: z.string().nullable().optional(),
     fullName: z.string().nullable().optional(),
-    avatar_url: z.string().url().nullable().optional(),
     avatarUrl: z.string().url().nullable().optional(),
   })
   .transform((profile) => ({
     provider: profile.provider,
     email: profile.email,
-    email_verified: profile.email_verified ?? profile.emailVerified ?? true,
-    full_name: profile.full_name ?? profile.fullName ?? null,
-    avatar_url: profile.avatar_url ?? profile.avatarUrl ?? null,
+    emailVerified: profile.emailVerified ?? true,
+    fullName: profile.fullName ?? null,
+    avatarUrl: profile.avatarUrl ?? null,
   }));
 export type AuthSsoProviderProfile = z.infer<typeof AuthSsoProviderProfileSchema>;
 
@@ -77,28 +74,24 @@ export type AuthSsoCallbackRequest = z.infer<typeof AuthSsoCallbackRequestSchema
 export const AuthSsoCallbackResponseSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('logged_in'),
-    user: AuthCurrentUserResponseSchema,
-    token: AuthTokenSchema,
-    sessionId: z.string().uuid().optional(),
-    session_id: z.string().uuid().optional(),
-    accessToken: z.string().min(1).optional(),
-    access_token: z.string().min(1).optional(),
-    accessTokenExpiresAt: z.string().min(1).optional(),
-    access_token_expires_at: z.string().min(1).optional(),
-    refreshTokenExpiresAt: z.string().min(1).optional(),
-    refresh_token_expires_at: z.string().min(1).optional(),
-    requires_2fa: z.boolean(),
-    challenge_token: z.string().min(1).optional(),
+    user: AuthCurrentUserResponseSchema.nullable().optional(),
+    token: AuthTokenSchema.nullable().optional(),
+    sessionId: z.string().uuid().nullable().optional(),
+    accessToken: z.string().min(1).nullable().optional(),
+    accessTokenExpiresAt: z.string().min(1).nullable().optional(),
+    refreshTokenExpiresAt: z.string().min(1).nullable().optional(),
+    requires2fa: z.boolean(),
+    challengeToken: z.string().min(1).nullable().optional(),
   }),
   z.object({
     status: z.literal('needs_completion'),
-    signup_token: z.string().min(10),
-    provider_profile: AuthSsoProviderProfileSchema,
+    signupToken: z.string().min(10),
+    providerProfile: AuthSsoProviderProfileSchema,
   }),
   z.object({
     status: z.literal('no_account'),
-    signup_token: z.string().min(10),
-    provider_profile: AuthSsoProviderProfileSchema,
+    signupToken: z.string().min(10),
+    providerProfile: AuthSsoProviderProfileSchema,
   }),
   z.object({
     status: z.literal('error'),
@@ -144,15 +137,11 @@ export const AuthSsoCompleteResponseSchema = z.object({
   user: AuthCurrentUserResponseSchema,
   token: AuthTokenSchema,
   sessionId: z.string().uuid().optional(),
-  session_id: z.string().uuid().optional(),
   accessToken: z.string().min(1).optional(),
-  access_token: z.string().min(1).optional(),
   accessTokenExpiresAt: z.string().min(1).optional(),
-  access_token_expires_at: z.string().min(1).optional(),
   refreshTokenExpiresAt: z.string().min(1).optional(),
-  refresh_token_expires_at: z.string().min(1).optional(),
-  requires_2fa: z.boolean(),
-  challenge_token: z.string().min(1).optional(),
+  requires2fa: z.boolean(),
+  challengeToken: z.string().min(1).nullable().optional(),
 });
 export type AuthSsoCompleteResponse = z.infer<typeof AuthSsoCompleteResponseSchema>;
 
