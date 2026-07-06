@@ -952,7 +952,7 @@ export const adminAuthHandlers = [
 
   // ─── Otras mutations admin users (mocked OK) ──────────────────
   http.post(`${API}/backoffice/users/:id/reactivate`, () => HttpResponse.json({ ok: true })),
-  http.post(`${API}/backoffice/users/:id/force-2fa-reset`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API}/backoffice/users/:id/2fa/reset`, () => HttpResponse.json({ ok: true })),
   http.post(`${API}/backoffice/users/:id/force-logout`, () => HttpResponse.json({ ok: true })),
   http.post(`${API}/backoffice/users/:id/export-rgpd`, () =>
     HttpResponse.json({

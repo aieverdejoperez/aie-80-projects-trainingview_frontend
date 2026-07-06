@@ -1,4 +1,4 @@
-﻿// API contract: Backoffice auth REAL (BackofficeApi · AuthEndpoints.cs).
+// API contract: Backoffice auth REAL (BackofficeApi · AuthEndpoints.cs).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
 // apps/web/features/account/api/contracts/profile.contract.ts).
@@ -53,7 +53,7 @@ export type BackofficeAuthLoginResponse = z.infer<typeof BackofficeAuthLoginResp
 
 const BackofficeRoleAssignmentSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.string().min(1),
     roleCode: z.string().min(1),
     isVerified: z.boolean(),
     isActive: z.boolean(),

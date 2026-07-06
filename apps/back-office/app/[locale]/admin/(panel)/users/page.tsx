@@ -133,27 +133,24 @@ export default function AdminUsersPage() {
   async function handleBulkSuspend() {
     if (selectedActiveIds.length === 0) return;
 
-    const rawReason = window.prompt(
-      'Motivo de suspensión (opcional, mínimo 10 caracteres si se informa):',
-      '',
-    );
-    if (rawReason === null) return;
+    setError(null);
 
-    const reason = rawReason.trim();
-    if (reason.length > 0 && reason.length < 10) {
-      setError('El motivo debe tener al menos 10 caracteres.');
-      return;
+    try {
+      await adminUserBulkSuspend(selectedActiveIds);
+      await emitAudit({
+        action: 'admin.users.bulk_suspend',
+        entity: { type: 'user_bulk', id: `${selectedActiveIds.length}_users` },
+        severity: 'WARN',
+        reason: `Bulk suspend ${selectedActiveIds.length} usuarios`,
+      });
+      setSelectedIds(new Set());
+      await loadUsers(skip, appliedQuery);
+    } catch (err) {
+      logError('admin-users.bulk-suspend', err);
+      setError(
+        err instanceof Error ? err.message : 'No se pudieron suspender los usuarios seleccionados.',
+      );
     }
-
-    await adminUserBulkSuspend(selectedActiveIds, reason || undefined);
-    await emitAudit({
-      action: 'admin.users.bulk_suspend',
-      entity: { type: 'user_bulk', id: `${selectedActiveIds.length}_users` },
-      severity: 'WARN',
-      reason: `Bulk suspend ${selectedActiveIds.length} usuarios`,
-    });
-    setSelectedIds(new Set());
-    void loadUsers(skip, appliedQuery);
   }
 
   async function handleBulkReactivate() {
@@ -306,6 +303,7 @@ export default function AdminUsersPage() {
         summaryUser={drawerUser}
         open={drawerUser !== null}
         onOpenChange={(open) => !open && setDrawerUser(null)}
+        onUserChanged={() => void loadUsers(skip, appliedQuery)}
       />
     </>
   );

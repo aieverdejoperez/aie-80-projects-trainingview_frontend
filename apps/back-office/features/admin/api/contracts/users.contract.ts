@@ -15,7 +15,7 @@
 //     q/plan/country/kyc/twoFA/sort. Por eso `fetchAdminUserList` parsea la shape
 //     REAL (BackofficeUserCatalog*) y la MAPEA al view-model rico de la tabla,
 //     degradando los campos que el backend aún no provee (ver tickets de enriquecido).
-//   DETALLE · sigue FE-FIRST/mock: el backend NO expone aún `GET backoffice/users/{id}`.
+//   DETALLE · el drawer ya consume endpoints dedicados por pestaña (`/profile`, `/subscriptions`, `/audits`, `/notes`).
 //   BULK dedicate endpoints ya reales para suspend/reactivate/force-logout; el resto
 //     de mutations individuales y detalle siguen mockeados por MSW hasta que backend
 //     las implemente.
@@ -186,6 +186,30 @@ function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
   };
 }
 
+async function ensureMutationSucceeded(response: Response, fallbackMessage: string): Promise<void> {
+  if (response.ok) {
+    return;
+  }
+
+  let message = fallbackMessage;
+
+  try {
+    const payload = (await response.json()) as
+      | {
+          errorMessage?: string;
+          detail?: string;
+          title?: string;
+        }
+      | undefined;
+
+    message = payload?.errorMessage ?? payload?.detail ?? payload?.title ?? fallbackMessage;
+  } catch {
+    // Ignore invalid or empty error payloads and keep the fallback message.
+  }
+
+  throw new Error(message);
+}
+
 export async function fetchAdminUserList(
   params: AdminUserListRequest,
 ): Promise<AdminUserListResponse> {
@@ -219,26 +243,6 @@ export async function fetchAdminUserList(
   };
 }
 
-// ─── Detalle (drawer) ────────────────────────────────────────────
-
-export const AdminUserDetailSchema = AdminUserListItemSchema.extend({
-  phone: z.string().nullable(),
-  locale: z.string(),
-  timezone: z.string(),
-  isMinor: z.boolean(),
-  initialIntent: z.enum(['athlete', 'pro', 'business']).nullable(),
-  subscriptionsCount: z.number().int().nonnegative(),
-  reviewsReceived: z.number().int().nonnegative(),
-  reportsReceived: z.number().int().nonnegative(),
-  internalNotes: z.string(),
-}).strict();
-export type AdminUserDetail = z.infer<typeof AdminUserDetailSchema>;
-
-export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail> {
-  const response = await apiClient.get(`backoffice/users/${id}`, { throwHttpErrors: false }).json();
-  return AdminUserDetailSchema.parse(response);
-}
-
 // ─── Mutations ───────────────────────────────────────────────────
 
 export const AdminUserSuspendRequestSchema = z
@@ -248,10 +252,11 @@ export const AdminUserSuspendRequestSchema = z
   .strict();
 
 export async function adminUserSuspend(id: string, reason: string): Promise<void> {
-  await apiClient.post(`backoffice/users/${id}/suspend`, {
+  const response = await apiClient.post(`backoffice/users/${id}/suspend`, {
     json: { reason },
     throwHttpErrors: false,
   });
+  await ensureMutationSucceeded(response, 'No se pudo suspender el usuario.');
 }
 
 export async function adminUserBulkSuspend(userIds: string[], reason?: string): Promise<void> {
@@ -264,48 +269,57 @@ export async function adminUserBulkSuspend(userIds: string[], reason?: string): 
       user_ids: userIds,
       reason: reason?.trim() ? reason.trim() : undefined,
     });
-  await apiClient.post('backoffice/users/bulk/suspend', {
+  const response = await apiClient.post('backoffice/users/bulk/suspend', {
     json: parsed,
     throwHttpErrors: false,
   });
+  await ensureMutationSucceeded(response, 'No se pudieron suspender los usuarios seleccionados.');
 }
 
 export async function adminUserReactivate(id: string): Promise<void> {
-  await apiClient.post(`backoffice/users/${id}/reactivate`, {
+  const response = await apiClient.post(`backoffice/users/${id}/reactivate`, {
     throwHttpErrors: false,
   });
+  await ensureMutationSucceeded(response, 'No se pudo reactivar el usuario.');
 }
 
 export async function adminUserBulkReactivate(userIds: string[]): Promise<void> {
   const parsed = z.object({ user_ids: z.array(z.string().uuid()).min(1).max(500) }).parse({
     user_ids: userIds,
   });
-  await apiClient.post('backoffice/users/bulk/reactivate', {
+  const response = await apiClient.post('backoffice/users/bulk/reactivate', {
     json: parsed,
     throwHttpErrors: false,
   });
+  await ensureMutationSucceeded(response, 'No se pudieron reactivar los usuarios seleccionados.');
 }
 
 export async function adminUserForce2FAReset(id: string): Promise<void> {
-  await apiClient.post(`backoffice/users/${id}/force-2fa-reset`, {
+  const response = await apiClient.post(`backoffice/users/${id}/2fa/reset`, {
     throwHttpErrors: false,
   });
+  await ensureMutationSucceeded(response, 'No se pudo resetear el 2FA del usuario.');
 }
 
 export async function adminUserForceLogout(id: string): Promise<void> {
-  await apiClient.post(`backoffice/users/${id}/force-logout`, {
+  const response = await apiClient.post(`backoffice/users/${id}/force-logout`, {
     throwHttpErrors: false,
   });
+  await ensureMutationSucceeded(response, 'No se pudo forzar el logout del usuario.');
 }
 
 export async function adminUserBulkForceLogout(userIds: string[]): Promise<void> {
   const parsed = z.object({ user_ids: z.array(z.string().uuid()).min(1).max(500) }).parse({
     user_ids: userIds,
   });
-  await apiClient.post('backoffice/users/bulk/force-logout', {
+  const response = await apiClient.post('backoffice/users/bulk/force-logout', {
     json: parsed,
     throwHttpErrors: false,
   });
+  await ensureMutationSucceeded(
+    response,
+    'No se pudo forzar el cierre de sesión de los usuarios seleccionados.',
+  );
 }
 
 export const AdminUserExportRgpdResponseSchema = z
@@ -326,10 +340,11 @@ export async function adminUserExportRgpd(
 }
 
 export async function adminUserAnonymize(id: string, reason: string): Promise<void> {
-  await apiClient.post(`backoffice/users/${id}/anonymize`, {
+  const response = await apiClient.post(`backoffice/users/${id}/anonymize`, {
     json: { reason },
     throwHttpErrors: false,
   });
+  await ensureMutationSucceeded(response, 'No se pudo anonimizar el usuario.');
 }
 
 // ─── Bulk ────────────────────────────────────────────────────────

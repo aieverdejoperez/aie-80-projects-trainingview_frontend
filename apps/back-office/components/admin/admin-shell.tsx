@@ -4,8 +4,9 @@ import { useImpersonateStore } from '@/lib/admin/impersonate-store';
 import { ADMIN_NAV } from '@/lib/admin/nav-config';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
+import { getAccessToken, refreshSession } from '@shared/auth';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useEffect, useMemo } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { AdminImpersonateBanner } from './admin-impersonate-banner';
 import { AdminSidebarNav } from './admin-sidebar-nav';
 import { AdminTopHeader } from './admin-top-header';
@@ -28,6 +29,7 @@ export function AdminShell({ children, pageTitle }: AdminShellProps) {
   const setRole = useAdminPermissionStore((s) => s.setRole);
   const hydrateImpersonate = useImpersonateStore((s) => s.hydrate);
   const pathname = usePathname();
+  const [isBootstrapping, setIsBootstrapping] = useState(true);
 
   // Derivar título del item de nav activo si no se pasa por prop.
   const resolvedTitle = useMemo(
@@ -41,13 +43,38 @@ export function AdminShell({ children, pageTitle }: AdminShellProps) {
     hydrateImpersonate();
   }, [hydrate, hydrateImpersonate]);
 
+  // Rehidratar el access token del back-office tras hard refresh. El token vive
+  // solo en memoria, así que sin este bootstrap el panel pierde auth aunque
+  // la cookie HttpOnly siga viva.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function bootstrapSession() {
+      try {
+        if (!getAccessToken()) {
+          await refreshSession();
+        }
+      } finally {
+        if (!cancelled) {
+          setIsBootstrapping(false);
+        }
+      }
+    }
+
+    void bootstrapSession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Sincronizar rol con permission store cuando llega user.
   useEffect(() => {
     setRole(user?.role ?? null);
   }, [user, setRole]);
 
   // Loading state mientras hidrata (evita flash de contenido).
-  if (!isHydrated) {
+  if (!isHydrated || isBootstrapping) {
     return (
       <div
         className="flex h-screen items-center justify-center bg-[color:var(--color-bg)]"
