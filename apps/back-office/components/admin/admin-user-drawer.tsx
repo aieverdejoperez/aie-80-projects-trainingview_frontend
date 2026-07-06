@@ -1,103 +1,321 @@
 'use client';
 
+import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
+import {
+  type UserAuditLogPageResponse,
+  type UserDetailUnavailableTabResponse,
+  type UserProfileTabResponse,
+  fetchAdminUserAuditLogPage,
+  fetchAdminUserNotesTab,
+  fetchAdminUserProfileTab,
+  fetchAdminUserSubscriptionsTab,
+} from '@/features/admin/api/contracts/user-detail.contract';
 import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
+import { adminUserForce2FAReset } from '@/features/admin/api/contracts/users.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useHasPermission } from '@/lib/admin/use-require-permission';
+import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
-import { useEffect, useState } from 'react';
-
-// CMP-R025.C02-UserDrawer — drawer lateral con tabs (Perfil · Suscripciones · Audit · Notas).
-//
-// Se alimenta de la FILA real ya cargada (AdminUserListItem), que viene del endpoint
-// real `GET backoffice/users`. NO hace un fetch de detalle aparte: el backend todavía
-// NO expone `GET backoffice/users/{id}` (eso es lo que antes daba "No se pudo cargar el
-// detalle" al pulsar un usuario real). Muestra los campos reales que tenemos y marca
-// como "no disponible" los que requieren el endpoint de detalle/enriquecido del backend.
+import { type ReactNode, useEffect, useState } from 'react';
 
 interface AdminUserDrawerProps {
-  user: AdminUserListItem | null;
+  userId: string | null;
+  summaryUser: AdminUserListItem | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onUserChanged?: () => void;
 }
 
 type Tab = 'profile' | 'subscriptions' | 'audit' | 'notes';
+type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
-export function AdminUserDrawer({ user, open, onOpenChange }: AdminUserDrawerProps) {
+type LoadState<T> = {
+  status: LoadStatus;
+  data: T | null;
+  error: string | null;
+};
+
+const AUDIT_PAGE_SIZE = 10;
+
+function createLoadState<T>(): LoadState<T> {
+  return { status: 'idle', data: null, error: null };
+}
+
+export function AdminUserDrawer({
+  userId,
+  summaryUser,
+  open,
+  onOpenChange,
+  onUserChanged,
+}: AdminUserDrawerProps) {
   const [tab, setTab] = useState<Tab>('profile');
+  const [profileState, setProfileState] = useState<LoadState<UserProfileTabResponse>>(() =>
+    createLoadState<UserProfileTabResponse>(),
+  );
+  const [subscriptionsState, setSubscriptionsState] = useState<
+    LoadState<UserDetailUnavailableTabResponse>
+  >(() => createLoadState<UserDetailUnavailableTabResponse>());
+  const [auditState, setAuditState] = useState<LoadState<UserAuditLogPageResponse>>(() =>
+    createLoadState<UserAuditLogPageResponse>(),
+  );
+  const [notesState, setNotesState] = useState<LoadState<UserDetailUnavailableTabResponse>>(() =>
+    createLoadState<UserDetailUnavailableTabResponse>(),
+  );
+  const [auditPage, setAuditPage] = useState(0);
+  const [force2FAResetOpen, setForce2FAResetOpen] = useState(false);
+  const canForce2FAReset = useHasPermission('users.write');
 
   useEffect(() => {
-    if (!open) setTab('profile');
-  }, [open]);
+    if (!open) {
+      setTab('profile');
+      setProfileState(createLoadState<UserProfileTabResponse>());
+      setSubscriptionsState(createLoadState<UserDetailUnavailableTabResponse>());
+      setAuditState(createLoadState<UserAuditLogPageResponse>());
+      setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
+      setAuditPage(0);
+      setForce2FAResetOpen(false);
+      return;
+    }
+
+    if (!userId) {
+      setProfileState(createLoadState<UserProfileTabResponse>());
+      setSubscriptionsState(createLoadState<UserDetailUnavailableTabResponse>());
+      setAuditState(createLoadState<UserAuditLogPageResponse>());
+      setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
+      setAuditPage(0);
+      setForce2FAResetOpen(false);
+    }
+  }, [open, userId]);
+
+  useEffect(() => {
+    if (!open || !userId) return;
+
+    let cancelled = false;
+    setProfileState({ status: 'loading', data: null, error: null });
+    void fetchAdminUserProfileTab(userId)
+      .then((data) => {
+        if (!cancelled) {
+          setProfileState({ status: 'ready', data, error: null });
+        }
+      })
+      .catch((err) => {
+        logError('admin-user-profile-tab', err);
+        if (!cancelled) {
+          setProfileState({
+            status: 'error',
+            data: null,
+            error: 'No se pudo cargar la pestaña Perfil.',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, userId]);
+
+  useEffect(() => {
+    if (!open || !userId) return;
+
+    let cancelled = false;
+    setSubscriptionsState({ status: 'loading', data: null, error: null });
+    void fetchAdminUserSubscriptionsTab(userId)
+      .then((data) => {
+        if (!cancelled) {
+          setSubscriptionsState({ status: 'ready', data, error: null });
+        }
+      })
+      .catch((err) => {
+        logError('admin-user-subscriptions-tab', err);
+        if (!cancelled) {
+          setSubscriptionsState({
+            status: 'error',
+            data: null,
+            error: 'No se pudo cargar la pestaña Suscripciones.',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, userId]);
+
+  useEffect(() => {
+    if (!open || !userId) return;
+
+    let cancelled = false;
+    setNotesState({ status: 'loading', data: null, error: null });
+    void fetchAdminUserNotesTab(userId)
+      .then((data) => {
+        if (!cancelled) {
+          setNotesState({ status: 'ready', data, error: null });
+        }
+      })
+      .catch((err) => {
+        logError('admin-user-notes-tab', err);
+        if (!cancelled) {
+          setNotesState({
+            status: 'error',
+            data: null,
+            error: 'No se pudo cargar la pestaña Notas.',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, userId]);
+
+  useEffect(() => {
+    if (!open || !userId) return;
+
+    let cancelled = false;
+    setAuditState({ status: 'loading', data: null, error: null });
+    void fetchAdminUserAuditLogPage(userId, {
+      skip: auditPage * AUDIT_PAGE_SIZE,
+      take: AUDIT_PAGE_SIZE,
+    })
+      .then((data) => {
+        if (!cancelled) {
+          setAuditState({ status: 'ready', data, error: null });
+        }
+      })
+      .catch((err) => {
+        logError('admin-user-audit-tab', err);
+        if (!cancelled) {
+          setAuditState({
+            status: 'error',
+            data: null,
+            error: 'No se pudo cargar la pestaña Audit log.',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, userId, auditPage]);
+
+  async function handleForce2FAReset() {
+    if (!userId) return;
+
+    await adminUserForce2FAReset(userId);
+    await emitAudit({
+      action: 'admin.users.force_2fa_reset',
+      entity: { type: 'user', id: userId },
+      severity: 'WARN',
+      reason: `Force 2FA reset ${summaryUser?.email ?? userId}`,
+    });
+    setForce2FAResetOpen(false);
+    onUserChanged?.();
+  }
+
+  const profile = profileState.data;
+  const headerName = getHeaderName(profile, summaryUser);
+  const headerEmail = profile?.access.email ?? summaryUser?.email ?? null;
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/30 backdrop-blur-[1px]" />
-        <Dialog.Content
-          className="fixed right-0 top-0 z-50 flex h-screen w-full max-w-[640px] flex-col bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
-          aria-describedby={undefined}
-          data-component-id="CMP-R025.C02-UserDrawer"
-        >
-          <header className="flex items-start justify-between gap-3 border-b border-[color:var(--color-border-soft)] px-5 py-3.5">
-            <div className="flex flex-col gap-1">
-              <Dialog.Title className="font-[family-name:var(--font-display)] text-[16px] font-semibold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
-                {user?.name ?? '—'}
-              </Dialog.Title>
-              {user && (
-                <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
-                  {user.email}
-                </span>
-              )}
-            </div>
-            <Dialog.Close asChild>
-              <button
-                type="button"
-                aria-label="Cerrar drawer"
-                className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
-              >
-                <Icon name="x" size={14} strokeWidth={2.25} />
-              </button>
-            </Dialog.Close>
-          </header>
-
-          <nav
-            className="flex border-b border-[color:var(--color-border-soft)] px-5"
-            aria-label="Secciones detalle usuario"
+    <>
+      <Dialog.Root open={open} onOpenChange={onOpenChange}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/30 backdrop-blur-[1px]" />
+          <Dialog.Content
+            className="fixed right-0 top-0 z-50 flex h-screen w-full max-w-[720px] flex-col bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
+            aria-describedby={undefined}
+            data-component-id="CMP-R025.C02-UserDrawer"
           >
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={cn(
-                  'relative px-3 py-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors',
-                  tab === t.id
-                    ? 'text-[color:var(--color-primary)]'
-                    : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
+            <header className="flex items-start justify-between gap-3 border-b border-[color:var(--color-border-soft)] px-5 py-3.5">
+              <div className="flex flex-col gap-1">
+                <Dialog.Title className="font-[family-name:var(--font-display)] text-[16px] font-semibold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                  {headerName}
+                </Dialog.Title>
+                {headerEmail && (
+                  <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                    {headerEmail}
+                  </span>
                 )}
-                aria-current={tab === t.id ? 'page' : undefined}
-                data-component-id={`CMP-R025.C02-UserDrawer-Tab-${t.id}`}
-              >
-                {t.label}
-                {tab === t.id && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[color:var(--color-primary)]" />
-                )}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex-1 overflow-y-auto px-5 py-4">
-            {!user && (
-              <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-                Sin usuario seleccionado
               </div>
-            )}
-            {user && tab === 'profile' && <ProfileTab user={user} />}
-            {user && tab !== 'profile' && <PendingBackendTab userId={user.id} tab={tab} />}
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  aria-label="Cerrar drawer"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
+                >
+                  <Icon name="x" size={14} strokeWidth={2.25} />
+                </button>
+              </Dialog.Close>
+            </header>
+
+            <nav
+              className="flex border-b border-[color:var(--color-border-soft)] px-5"
+              aria-label="Secciones detalle usuario"
+            >
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={cn(
+                    'relative px-3 py-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors',
+                    tab === t.id
+                      ? 'text-[color:var(--color-primary)]'
+                      : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
+                  )}
+                  aria-current={tab === t.id ? 'page' : undefined}
+                  data-component-id={`CMP-R025.C02-UserDrawer-Tab-${t.id}`}
+                >
+                  {t.label}
+                  {tab === t.id && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[color:var(--color-primary)]" />
+                  )}
+                </button>
+              ))}
+            </nav>
+
+            <div className="flex-1 overflow-y-auto px-5 py-4">
+              {!userId && <EmptyState>Sin usuario seleccionado</EmptyState>}
+
+              {userId && tab === 'profile' && (
+                <ProfileTab
+                  state={profileState}
+                  summaryUser={summaryUser}
+                  canForce2FAReset={canForce2FAReset}
+                  onForce2FAReset={() => setForce2FAResetOpen(true)}
+                />
+              )}
+
+              {userId && tab === 'subscriptions' && <UnavailableTab state={subscriptionsState} />}
+
+              {userId && tab === 'audit' && (
+                <AuditTab
+                  state={auditState}
+                  page={auditPage}
+                  onPrev={() => setAuditPage((prev) => Math.max(0, prev - 1))}
+                  onNext={() => setAuditPage((prev) => prev + 1)}
+                />
+              )}
+
+              {userId && tab === 'notes' && <UnavailableTab state={notesState} />}
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
+      <AdminConfirmDestructiveModal
+        open={force2FAResetOpen}
+        onOpenChange={setForce2FAResetOpen}
+        title="Forzar reinicio de 2FA"
+        description="Se reiniciará la configuración de 2FA de este usuario y quedará registrado en audit_log. El usuario tendrá que volver a configurar su segundo factor en el próximo acceso."
+        confirmWord="RESET2FA"
+        confirmLabel="Resetear 2FA"
+        tone="danger"
+        onConfirm={handleForce2FAReset}
+      />
+    </>
   );
 }
 
@@ -108,61 +326,441 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'notes', label: 'Notas' },
 ];
 
-function ProfileTab({ user }: { user: AdminUserListItem }) {
+function ProfileTab({
+  state,
+  summaryUser,
+  canForce2FAReset,
+  onForce2FAReset,
+}: {
+  state: LoadState<UserProfileTabResponse>;
+  summaryUser: AdminUserListItem | null;
+  canForce2FAReset: boolean;
+  onForce2FAReset: () => void;
+}) {
+  if (state.status === 'loading' || state.status === 'idle') {
+    return <SectionLoader label="Cargando perfil…" />;
+  }
+
+  if (state.status === 'error') {
+    return <SectionError message={state.error ?? 'No se pudo cargar el perfil.'} />;
+  }
+
+  if (!state.data) {
+    return <EmptyState>Sin datos de perfil</EmptyState>;
+  }
+
+  const { access, profile } = state.data;
+  const roles = access.assignments
+    .filter((assignment) => assignment.isActive)
+    .map((assignment) => assignment.roleCode);
+  const fullName = profile
+    ? (buildFullName(profile.firstName, profile.lastName) ??
+      access.username ??
+      summaryUser?.name ??
+      '—')
+    : (access.username ?? summaryUser?.name ?? '—');
+  const avatarUrl = summaryUser?.avatarUrl ?? profile?.avatarUrl ?? null;
+  const lastLoginAt = summaryUser?.lastLoginAt ?? null;
+
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid grid-cols-[120px_1fr] gap-y-2.5 text-[12.5px]">
+      <div className="flex items-center gap-3 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
+        {avatarUrl ? (
+          <img src={avatarUrl} alt={fullName} className="h-10 w-10 rounded-full object-cover" />
+        ) : (
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 font-mono text-[11px] font-semibold uppercase text-[color:var(--color-primary)]">
+            {getUserInitials(fullName)}
+          </div>
+        )}
+        <div className="min-w-0">
+          <div className="truncate font-semibold text-[color:var(--color-text-strong)]">
+            {fullName}
+          </div>
+          <div className="truncate font-mono text-[11px] text-[color:var(--color-text-muted)]">
+            {access.email}
+          </div>
+        </div>
+      </div>
+
+      {canForce2FAReset && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onForce2FAReset}
+            className="inline-flex h-9 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-semibold text-[color:var(--color-primary-deep)] transition-colors hover:border-[color:var(--color-primary-deep)] hover:bg-[color:var(--color-surface-muted)]"
+          >
+            Resetear 2FA forzado
+          </button>
+        </div>
+      )}
+
+      <dl className="grid grid-cols-[140px_1fr] gap-y-2.5 text-[12.5px]">
         <Field label="ID">
           <code className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
-            {user.id}
+            {access.userId}
           </code>
         </Field>
-        <Field label="Email">
-          <span className="font-mono">{user.email}</span>
-        </Field>
-        <Field label="Nombre">{user.name}</Field>
+        <Field label="Usuario">{access.username}</Field>
+        <Field label="Email">{access.email}</Field>
+        <Field label="Email verificado">{access.emailVerified ? 'Sí' : 'No'}</Field>
+        <Field label="Estado">{access.accountStatus}</Field>
         <Field label="Roles">
-          {user.roles.length > 0 ? (
-            <div className="flex flex-wrap gap-1">
-              {user.roles.map((r) => (
-                <span
-                  key={r}
-                  className="rounded-sm bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]"
-                >
-                  {r}
-                </span>
-              ))}
-            </div>
+          {roles.length > 0 ? <TagList values={roles} /> : <Unavailable />}
+        </Field>
+        <Field label="Permisos">{access.permissions.length}</Field>
+        <Field label="Nombre">{fullName}</Field>
+        <Field label="Último login">
+          {lastLoginAt ? (
+            <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+              {new Date(lastLoginAt).toLocaleString('es-ES', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+              })}
+            </span>
           ) : (
             <Unavailable />
           )}
         </Field>
-        <Field label="Estado">
-          {user.isActive ? (
-            <span className="font-semibold text-[color:var(--color-accent)]">Activo</span>
-          ) : (
-            <span className="font-semibold text-[color:var(--color-primary-deep)]">Suspendido</span>
-          )}
-        </Field>
-        <Field label="Creado">{new Date(user.createdAt).toLocaleDateString('es-ES')}</Field>
+        {profile ? (
+          <>
+            <Field label="Nacimiento">{profile.birthDate}</Field>
+            <Field label="Teléfono">{profile.phone || <Unavailable />}</Field>
+            <Field label="Timezone">{profile.timeZone}</Field>
+            <Field label="Sports">{profile.sports.length}</Field>
+          </>
+        ) : (
+          <>
+            <Field label="Nacimiento">
+              <Unavailable />
+            </Field>
+            <Field label="Teléfono">
+              <Unavailable />
+            </Field>
+            <Field label="Timezone">
+              <Unavailable />
+            </Field>
+            <Field label="Sports">0</Field>
+          </>
+        )}
       </dl>
 
-      <p className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 font-mono text-[10.5px] leading-relaxed text-[color:var(--color-text-faint)]">
-        Plan, país, 2FA, KYC y último acceso no están disponibles aún: requieren el endpoint de
-        detalle / DTO enriquecido en el backend (pendiente).
+      {!profile && (
+        <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-3 text-[12px] text-[color:var(--color-text-muted)]">
+          Este usuario no tiene perfil extendido todavía. Se muestran los datos base de acceso.
+        </div>
+      )}
+
+      {profile && profile.sports.length > 0 && (
+        <div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
+          <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+            Deportes
+          </div>
+          <div className="flex flex-col gap-2">
+            {profile.sports.map((sport) => (
+              <SportRow key={sport.sportProfileId} sport={sport} />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AuditTab({
+  state,
+  page,
+  onPrev,
+  onNext,
+}: {
+  state: LoadState<UserAuditLogPageResponse>;
+  page: number;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  if (state.status === 'loading' || state.status === 'idle') {
+    return <SectionLoader label="Cargando audit log…" />;
+  }
+
+  if (state.status === 'error') {
+    return <SectionError message={state.error ?? 'No se pudo cargar el audit log.'} />;
+  }
+
+  if (!state.data) {
+    return <EmptyState>Sin entradas de audit log</EmptyState>;
+  }
+
+  const { items, hasMore, skip, take } = state.data;
+  const hasPrev = page > 0;
+  const from = items.length === 0 ? 0 : skip + 1;
+  const to = skip + items.length;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2">
+        <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+          Mostrando {from.toLocaleString('es-ES')}–{to.toLocaleString('es-ES')} de página {page + 1}
+        </span>
+        <div className="flex items-center gap-1">
+          <PageButton onClick={onPrev} disabled={!hasPrev} label="Anterior" rotate />
+          <span className="px-1 font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
+            {page + 1}
+          </span>
+          <PageButton
+            onClick={onNext}
+            disabled={!hasMore || items.length < take}
+            label="Siguiente"
+          />
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]">
+        <table className="w-full min-w-[760px] text-[12px]">
+          <thead className="bg-[color:var(--color-surface-muted)]">
+            <tr>
+              <Th className="w-24">Fecha</Th>
+              <Th className="w-20">Hora</Th>
+              <Th className="w-28">Categoría</Th>
+              <Th className="w-40">Evento</Th>
+              <Th>Mensaje</Th>
+              <Th className="w-36">IP</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+                >
+                  Sin entradas en esta página
+                </td>
+              </tr>
+            ) : (
+              items.map((entry) => (
+                <tr
+                  key={entry.auditId}
+                  className="border-t border-[color:var(--color-border-soft)] hover:bg-[color:var(--color-surface-muted)]"
+                  data-component-id={`CMP-R025.C02-AuditRow-${entry.auditId}`}
+                >
+                  <Td>
+                    <span className="font-mono text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
+                      {new Date(entry.createdAt).toLocaleDateString('es-ES', {
+                        year: '2-digit',
+                        month: '2-digit',
+                        day: '2-digit',
+                      })}
+                    </span>
+                  </Td>
+                  <Td>
+                    <span className="font-mono text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
+                      {new Date(entry.createdAt).toLocaleTimeString('es-ES', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                      })}
+                    </span>
+                  </Td>
+                  <Td>
+                    <span className="rounded-sm bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+                      {entry.category}
+                    </span>
+                  </Td>
+                  <Td>
+                    <code className="font-mono text-[11px] text-[color:var(--color-text)]">
+                      {entry.eventType}
+                    </code>
+                  </Td>
+                  <Td>
+                    <span className="text-[11.5px] text-[color:var(--color-text)]">
+                      {entry.message}
+                    </span>
+                  </Td>
+                  <Td>
+                    <span className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
+                      {formatIp(entry.ipAddress)}
+                    </span>
+                  </Td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function UnavailableTab({ state }: { state: LoadState<UserDetailUnavailableTabResponse> }) {
+  if (state.status === 'loading' || state.status === 'idle') {
+    return <SectionLoader label="Cargando pestaña…" />;
+  }
+
+  if (state.status === 'error') {
+    return <SectionError message={state.error ?? 'No se pudo cargar la pestaña.'} />;
+  }
+
+  if (!state.data) {
+    return <EmptyState>Sin datos</EmptyState>;
+  }
+
+  return (
+    <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-4 text-center">
+      <p className="text-[12.5px] text-[color:var(--color-text-muted)]">
+        {state.data.tab === 'subscriptions' ? 'Suscripciones' : 'Notas'}: {state.data.message}
       </p>
     </div>
   );
 }
 
-function PendingBackendTab({ userId, tab }: { userId: string; tab: Tab }) {
-  const label = tab === 'subscriptions' ? 'Suscripciones' : tab === 'audit' ? 'Audit log' : 'Notas';
+function SectionLoader({ label }: { label: string }) {
   return (
-    <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-4 text-center">
-      <p className="text-[12.5px] text-[color:var(--color-text-muted)]">
-        {label}: sin endpoint de backend todavía (user_id{' '}
-        <code className="font-mono">{userId}</code>). Se mostrará cuando el backend lo exponga.
-      </p>
+    <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+      {label}
+    </div>
+  );
+}
+
+function SectionError({ message }: { message: string }) {
+  return (
+    <div className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px] text-[color:var(--color-text)]">
+      {message}
+    </div>
+  );
+}
+
+function EmptyState({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+      {children}
+    </div>
+  );
+}
+
+function SportRow({
+  sport,
+}: {
+  sport: {
+    sportProfileId: string;
+    sportCode: string;
+    isPrimary: boolean;
+    level: string | null;
+    weeklySessionsTarget: number | null;
+    preferredSessionDurationMin: number | null;
+    primaryGoal: string | null;
+    experienceYears: number | null;
+  };
+}) {
+  return (
+    <div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-semibold text-[color:var(--color-text-strong)]">
+          {sport.sportCode}
+        </span>
+        {sport.isPrimary && (
+          <span className="rounded-sm bg-[color:var(--color-primary)]/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-primary)]">
+            Principal
+          </span>
+        )}
+      </div>
+      <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px] text-[color:var(--color-text-muted)]">
+        <span>Nivel: {sport.level ?? '—'}</span>
+        <span>Sesiones/semana: {sport.weeklySessionsTarget ?? '—'}</span>
+        <span>Duracion: {sport.preferredSessionDurationMin ?? '—'} min</span>
+        <span>Experiencia: {sport.experienceYears ?? '—'} anos</span>
+        <span className="col-span-2">Objetivo: {sport.primaryGoal ?? '—'}</span>
+      </div>
+    </div>
+  );
+}
+
+function getHeaderName(
+  profile: UserProfileTabResponse | null,
+  summaryUser: AdminUserListItem | null,
+): string {
+  if (profile?.profile) {
+    return (
+      buildFullName(profile.profile.firstName, profile.profile.lastName) ?? profile.access.username
+    );
+  }
+  return summaryUser?.name ?? '—';
+}
+
+function buildFullName(firstName: string, lastName: string): string | null {
+  const full = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
+  return full.length > 0 ? full : null;
+}
+
+function getUserInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || 'A';
+}
+
+function formatIp(ip: string | null): string {
+  if (!ip) return '—';
+  return ip.replace(/^::ffff:/i, '');
+}
+
+function PageButton({
+  onClick,
+  disabled,
+  label,
+  rotate,
+}: {
+  onClick: () => void;
+  disabled: boolean;
+  label: string;
+  rotate?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className="flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11px] font-semibold transition-colors hover:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      <Icon name="chevron" size={11} strokeWidth={2.25} className={cn(rotate && 'rotate-180')} />
+      {label}
+    </button>
+  );
+}
+
+function Th({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <th
+      className={cn(
+        'px-3 py-2 text-left font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]',
+        className,
+      )}
+    >
+      {children}
+    </th>
+  );
+}
+
+function Td({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <td className={cn('px-3 py-2 align-top text-[color:var(--color-text)]', className)}>
+      {children}
+    </td>
+  );
+}
+
+function TagList({ values }: { values: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-1">
+      {values.map((value) => (
+        <span
+          key={value}
+          className="rounded-sm bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]"
+        >
+          {value}
+        </span>
+      ))}
     </div>
   );
 }
@@ -171,7 +769,7 @@ function Unavailable() {
   return <span className="text-[color:var(--color-text-faint)]">—</span>;
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
       <dt className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">

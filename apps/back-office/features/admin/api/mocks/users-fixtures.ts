@@ -119,6 +119,7 @@ export function buildMockUsers(count: number): AdminUserListItem[] {
     const kycStatus = KYC_STATUSES[Math.floor(rand() * KYC_STATUSES.length)] ?? 'na';
     const is2faEnabled = rand() > 0.55;
     const isActive = rand() > 0.05;
+    const hasActiveSession = isActive && rand() > 0.35;
     const createdDaysAgo = Math.floor(rand() * 720);
     const lastLoginDaysAgo = Math.floor(rand() * Math.max(createdDaysAgo, 1));
     const lastLoginAt =
@@ -133,6 +134,7 @@ export function buildMockUsers(count: number): AdminUserListItem[] {
       plan,
       country,
       isActive,
+      hasActiveSession,
       is2faEnabled,
       kycStatus,
       lastLoginAt,

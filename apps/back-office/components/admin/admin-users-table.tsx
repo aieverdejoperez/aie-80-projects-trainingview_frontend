@@ -51,9 +51,7 @@ export function AdminUsersTable({
             <Th>Email</Th>
             <Th>Nombre</Th>
             <Th>Roles</Th>
-            <Th>Plan</Th>
-            <Th className="w-12">País</Th>
-            <Th className="w-14">2FA</Th>
+
             <Th className="w-24">Activo</Th>
             <Th className="w-32">Last login</Th>
           </tr>
@@ -62,7 +60,7 @@ export function AdminUsersTable({
           {loading && items.length === 0 && (
             <tr>
               <td
-                colSpan={9}
+                colSpan={6}
                 className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
               >
                 Cargando…
@@ -72,7 +70,7 @@ export function AdminUsersTable({
           {!loading && items.length === 0 && (
             <tr>
               <td
-                colSpan={9}
+                colSpan={6}
                 className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
               >
                 Sin resultados con los filtros aplicados
@@ -124,32 +122,7 @@ export function AdminUsersTable({
                     ))}
                   </div>
                 </Td>
-                <Td>
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
-                    {item.plan || '—'}
-                  </span>
-                </Td>
-                <Td>
-                  <span className="font-mono text-[10.5px] uppercase">{item.country || '—'}</span>
-                </Td>
-                <Td>
-                  <span
-                    className="inline-flex h-4 w-7 items-center rounded-full px-0.5"
-                    style={{
-                      background: item.is2faEnabled
-                        ? 'color-mix(in srgb, var(--color-accent) 35%, transparent)'
-                        : 'color-mix(in srgb, var(--color-text-muted) 18%, transparent)',
-                    }}
-                    aria-label={item.is2faEnabled ? '2FA activado' : '2FA desactivado'}
-                  >
-                    <span
-                      className="h-3 w-3 rounded-full bg-[color:var(--color-surface)]"
-                      style={{
-                        marginLeft: item.is2faEnabled ? 'auto' : '0',
-                      }}
-                    />
-                  </span>
-                </Td>
+
                 <Td>
                   {item.isActive ? (
                     <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-accent)]">

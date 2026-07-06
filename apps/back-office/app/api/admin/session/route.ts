@@ -1,5 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import {
+  applyAdminSidCookie,
+  applyUpstreamAuthCookies,
+  expireBackofficeAuthCookies,
+} from './_lib/upstream-auth-cookies';
 
 // TV-758 — Secure session gate para el panel admin.
 //
@@ -24,9 +29,6 @@ import { z } from 'zod';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-
-const SID_COOKIE = 'tv_admin_sid';
-const SID_MAX_AGE = 60 * 60 * 8; // 8h
 
 function apiOrigin(): string {
   return (
@@ -117,14 +119,8 @@ export async function POST(request: NextRequest) {
     refreshTokenExpiresAt,
   });
 
-  const secure = process.env.NODE_ENV === 'production';
-  response.cookies.set(SID_COOKIE, sessionId, {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: SID_MAX_AGE,
-    secure,
-  });
+  applyUpstreamAuthCookies(response, loginRes);
+  applyAdminSidCookie(response, sessionId);
 
   return response;
 }
@@ -147,11 +143,6 @@ export async function DELETE(request: NextRequest) {
   }
 
   const response = NextResponse.json({ ok: true });
-  // Expirar tv_admin_sid — el middleware ya no deja pasar.
-  response.cookies.set(SID_COOKIE, '', {
-    httpOnly: true,
-    maxAge: 0,
-    path: '/',
-  });
+  expireBackofficeAuthCookies(response);
   return response;
 }

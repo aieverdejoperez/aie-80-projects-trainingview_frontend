@@ -74,9 +74,9 @@ async function refreshSessionInternal(): Promise<boolean> {
   // producto, contra el de la app de usuario.
   // Sin slash inicial: son paths de API (no rutas de navegación). El guard B9 exenta
   // los endpoints relativos ('auth/...') y solo flagea literales de página con slash.
-  const refreshPath = admin ? 'backoffice/auth/refresh' : 'auth/refresh';
+  const refreshUrl = admin ? '/api/admin/session/refresh' : `${baseUrl}/auth/refresh`;
 
-  const response = await fetch(`${baseUrl}/${refreshPath}`, {
+  const response = await fetch(refreshUrl, {
     method: 'POST',
     credentials: 'include',
     headers: {

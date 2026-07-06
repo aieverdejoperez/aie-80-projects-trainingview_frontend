@@ -10,9 +10,11 @@ interface AdminUserBulkToolbarProps {
   selectedCount: number;
   selectedActive: number;
   selectedSuspended: number;
+  forceLogoutCount: number;
   onClear: () => void;
   onSuspend: () => void;
   onReactivate: () => void;
+  onForceLogout: () => void;
   onBroadcast: () => void;
   onExport: () => void;
 }
@@ -21,18 +23,19 @@ export function AdminUserBulkToolbar({
   selectedCount,
   selectedActive,
   selectedSuspended,
+  forceLogoutCount,
   onClear,
   onSuspend,
   onReactivate,
+  onForceLogout,
   onBroadcast,
   onExport,
 }: AdminUserBulkToolbarProps) {
   if (selectedCount === 0) return null;
 
   return (
-    <div
+    <section
       className="fixed bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 shadow-[var(--shadow-lg)]"
-      role="region"
       aria-label="Acciones bulk"
       data-component-id="CMP-R025.C02-BulkToolbar"
     >
@@ -40,11 +43,14 @@ export function AdminUserBulkToolbar({
         {selectedCount} {selectedCount === 1 ? 'usuario' : 'usuarios'}
       </span>
       <div className="h-4 w-px bg-[color:var(--color-border)]" aria-hidden="true" />
+      {selectedSuspended > 0 && (
+        <BulkButton onClick={onReactivate} icon="check-circle" label="Activar" tone="success" />
+      )}
       {selectedActive > 0 && (
         <BulkButton onClick={onSuspend} icon="logout" label="Suspender" tone="warning" />
       )}
-      {selectedSuspended > 0 && (
-        <BulkButton onClick={onReactivate} icon="check-circle" label="Activar" tone="success" />
+      {forceLogoutCount > 0 && (
+        <BulkButton onClick={onForceLogout} icon="logout" label="Forzar logout" />
       )}
       <BulkButton onClick={onBroadcast} icon="bell" label="Broadcast in-app" />
       <BulkButton onClick={onExport} icon="download" label="Export segmentado" />
@@ -57,7 +63,7 @@ export function AdminUserBulkToolbar({
         <Icon name="x" size={11} strokeWidth={2.25} />
         Limpiar
       </button>
-    </div>
+    </section>
   );
 }
 
@@ -68,7 +74,7 @@ function BulkButton({
   tone = 'default',
 }: {
   onClick: () => void;
-  icon: 'logout' | 'bell' | 'download' | 'check-circle';
+  icon: 'check' | 'logout' | 'bell' | 'download' | 'check-circle';
   label: string;
   tone?: 'default' | 'warning' | 'success';
 }) {

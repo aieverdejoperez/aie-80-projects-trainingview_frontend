@@ -75,10 +75,13 @@ Leyenda estado: ✅ REAL · ⛔ MOCK (pendiente backend). Función = export del 
 | # | Verbo · Path | Función contrato | Request | Response | Estado |
 |---|---|---|---|---|---|
 | 20 | GET `users` | `fetchAdminUserList` | query: `cursor, limit, q, role, status, plan, country, kyc, twoFA, sort` | `{ items: AdminUserListItem[], nextCursor, totalCount }` (cursor pagination) | ✅ (lista) |
-| 21 | GET `users/{id}` | `fetchAdminUserDetail` | — | `AdminUserDetail` (item + phone, locale, timezone, isMinor, subscriptionsCount, internalNotes…) | ⛔ |
+| 21 | GET `users/{id}/profile` | `fetchAdminUserProfileTab` | — | `{ access, profile }` (`profile` puede ser `null`) | ✅ |
+| 21b | GET `users/{id}/subscriptions` | `fetchAdminUserSubscriptionsTab` | — | `UserDetailUnavailableTabView` | ✅ |
+| 21c | GET `users/{id}/audits` | `fetchAdminUserAuditLogPage` | query `skip, take, category?` | `{ skip, take, hasMore, items[] }` | ✅ |
+| 21d | GET `users/{id}/notes` | `fetchAdminUserNotesTab` | — | `UserDetailUnavailableTabView` | ✅ |
 | 22 | POST `users/{id}/suspend` | `adminUserSuspend` | `{ reason(≥10) }` | `{ ok:true }` (400 `reason_too_short`) | ⛔ |
 | 23 | POST `users/{id}/reactivate` | `adminUserReactivate` | — | `{ ok:true }` | ⛔ |
-| 24 | POST `users/{id}/force-2fa-reset` | `adminUserForce2FAReset` | — | `{ ok:true }` | ⛔ |
+| 24 | POST `users/{id}/2fa/reset` | `adminUserForce2FAReset` | — | `{ ok:true }` | ⛔ |
 | 25 | POST `users/{id}/force-logout` | `adminUserForceLogout` | — | `{ ok:true }` | ⛔ |
 | 26 | POST `users/{id}/export-rgpd` | `adminUserExportRgpd` | — | `{ ok:true, job_id, estimated_minutes }` | ⛔ |
 | 27 | POST `users/{id}/anonymize` | `adminUserAnonymize` | `{ reason(≥10) }` | `{ ok:true }` | ⛔ |
@@ -201,7 +204,7 @@ Leyenda estado: ✅ REAL · ⛔ MOCK (pendiente backend). Función = export del 
 | Audit & seguridad (emitter + viewer + 8 security GET + purge) | 11 | viewer REAL; resto MOCK |
 | Impersonate | 2 | MOCK |
 | Dashboard / métricas | 1 | MOCK |
-| Users (+acciones) | 9 | lista REAL; resto MOCK |
+| Users (+acciones) | 12 | lista + tabs profile/subscriptions/audits/notes REAL; resto MOCK |
 | Moderation | 2 | MOCK |
 | Disputes | 5 | MOCK |
 | Feature flags | 2 | MOCK |
@@ -241,3 +244,5 @@ Leyenda estado: ✅ REAL · ⛔ MOCK (pendiente backend). Función = export del 
 3. Añadir el segmento del módulo al CSV `NEXT_PUBLIC_REAL_BACKOFFICE_MODULES` (en `beta-backoffice`, Railway). El flip es **selectivo por módulo** (no global): los módulos no listados siguen en mock MSW. Cero cambio de código FE.
 
 _Generado desde los contratos FE del back-office (SSoT de shapes). Mantener sincronizado si cambia un contrato._
+
+
