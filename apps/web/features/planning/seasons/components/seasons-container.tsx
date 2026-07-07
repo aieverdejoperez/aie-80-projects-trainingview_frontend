@@ -4,6 +4,10 @@ import { ROUTES } from '@/lib/routes/gen';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+// SIKU S3 vive en components/ (capa de composición) para cablear features/siku + el store
+// de planning sin cruzar el límite B1 features↔features (igual que el panel S1 en
+// components/sesiones/).
+import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
 import { useCreateSeasonMutation } from '../api/queries';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
 import { usePlanningCreatorStore } from '../store';
@@ -46,6 +50,8 @@ function SeasonsCreatorContainer() {
         submitError={createMutation.isError}
         onSubmit={(body) => createMutation.mutate(body)}
       />
+      {/* SIKU S3 — chat flotante que razona y muta el plan de la temporada activa. */}
+      <SikuPlanChat />
     </>
   );
 }

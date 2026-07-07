@@ -35,12 +35,18 @@ function buildContextBlock(context: SikuContext): string {
  */
 export function buildSystemPrompt(
   context: SikuContext,
-  _surface: SikuSurface,
+  surface: SikuSurface,
   memoryBlock?: string,
 ): string {
   const kb = loadKb();
   const sections = [kb.identity, kb.notation];
   if (context.sport === 'swimming') sections.push(kb.sportSwim);
+  // [S3, Phase 4] La superficie de temporadas gatea las reglas de periodización: solo
+  // aquí importan macro/meso/micro y las mutaciones planning.* (SIKU_SPEC.md §8.2).
+  if (surface === 'plan_mutator') sections.push(kb.planningRules);
+  // [S4, Phase 5] El Monitoring Reader gatea la guía de interpretación de carga/forma
+  // (TSB/CTL/ATL) para el Q&A de métricas (SIKU_SPEC.md §8.2).
+  if (surface === 'monitoring_reader') sections.push(kb.loadMetrics);
   sections.push(buildContextBlock(context));
   if (memoryBlock) sections.push(memoryBlock);
   return sections.filter(Boolean).join('\n\n---\n\n');
