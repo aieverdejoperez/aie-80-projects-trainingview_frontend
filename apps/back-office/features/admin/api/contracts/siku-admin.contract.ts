@@ -12,6 +12,7 @@
 //   Shapes espejo de los endpoints admin de siku-service (contrato acordado
 //   2026-07-07). Strict-by-default; snake_case como el upstream (Postgres).
 
+import { getAccessToken, refreshSession } from '@shared/auth';
 import { z } from 'zod';
 
 const BFF_SIKU_BASE = '/bff-siku/api/siku/admin';
@@ -33,11 +34,34 @@ export class SikuAdminNoDatabaseError extends Error {
   }
 }
 
-async function sikuAdminFetch(path: string, init?: RequestInit): Promise<unknown> {
-  const response = await fetch(`${BFF_SIKU_BASE}${path}`, {
+// El proxy /bff-siku valida el access token del operador contra /backoffice/me (el
+// gate por cookie era falsificable). El token vive EN MEMORIA del cliente (anti-XSS),
+// así que lo adjuntamos en Authorization; si falta (hard refresh) se intenta refrescar,
+// y ante un 401 se reintenta UNA vez tras refrescar — igual que el handshake de apiClient.
+async function doSikuAdminFetch(path: string, token: string | null, init?: RequestInit) {
+  return fetch(`${BFF_SIKU_BASE}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...init?.headers,
+    },
   });
+}
+
+async function sikuAdminFetch(path: string, init?: RequestInit): Promise<unknown> {
+  let token = getAccessToken();
+  if (!token) {
+    await refreshSession().catch(() => undefined);
+    token = getAccessToken();
+  }
+
+  let response = await doSikuAdminFetch(path, token, init);
+  if (response.status === 401) {
+    const refreshed = await refreshSession().catch(() => false);
+    if (refreshed) response = await doSikuAdminFetch(path, getAccessToken(), init);
+  }
+
   if (response.status === 501) throw new SikuAdminDisabledError();
   if (response.status === 503) throw new SikuAdminNoDatabaseError();
   if (!response.ok) {
