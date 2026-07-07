@@ -2,6 +2,7 @@
 // Decisión D-01: frontend arranca con mocks completos (super_admin + 2 platform_admin + 1 compliance_officer)
 // para que se pueda iterar sin esperar backend. Cableado real ~2-3h al final (EJECUCIÓN 18).
 
+import { ADMIN_ROLE_PERMISSIONS } from './types';
 import type { AdminUser } from './types';
 
 // Credenciales mock dev (NO usar en prod).
@@ -49,6 +50,13 @@ export const MOCK_ADMIN_USERS: ReadonlyArray<AdminUser> = [
 
 export function findMockAdmin(email: string): AdminUser | null {
   return MOCK_ADMIN_USERS.find((u) => u.email.toLowerCase() === email.toLowerCase()) ?? null;
+}
+
+const BACKOFFICE_MAGIC_LINK_PERMISSION = 'users.read';
+
+export function canRequestBackofficeMagicLink(user: AdminUser | null): boolean {
+  if (!user) return false;
+  return ADMIN_ROLE_PERMISSIONS[user.role].has(BACKOFFICE_MAGIC_LINK_PERMISSION);
 }
 
 // Mock TOTP code: 123456 siempre válido. Recovery code: cualquier 8 chars uppercase.

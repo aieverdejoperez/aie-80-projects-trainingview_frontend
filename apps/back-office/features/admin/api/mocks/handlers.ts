@@ -1,7 +1,11 @@
 // MSW handlers · Admin auth (R025) — extraídos de handlers.ts para aislar el surface admin.
 // Doctrine: lockout/2FA state vive aquí en Maps en memoria (sustituye Redis backend hasta cableo).
 
-import { MOCK_ADMIN_PASSWORD, findMockAdmin } from '@/lib/admin/mock-fixtures';
+import {
+  MOCK_ADMIN_PASSWORD,
+  canRequestBackofficeMagicLink,
+  findMockAdmin,
+} from '@/lib/admin/mock-fixtures';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { http, HttpResponse } from 'msw';
 import {
@@ -657,6 +661,31 @@ export const adminAuthHandlers = [
     });
   }),
 
+  // ─── API-POST-auth-admin-magic-link ───────────────────────────────
+  http.post(`${API}/backoffice/auth/magic-link`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      email?: string;
+    } | null;
+
+    const email = body?.email?.trim();
+    const user = email ? findMockAdmin(email) : null;
+    const allowed = canRequestBackofficeMagicLink(user);
+
+    if (!email || !user || !allowed) {
+      return HttpResponse.json(
+        {
+          sent: false,
+        },
+        { status: 200 },
+      );
+    }
+
+    return HttpResponse.json({
+      sent: true,
+      expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+      cooldownSeconds: 60,
+    });
+  }),
   // ─── API-POST-auth-admin-2fa-verify (EJ-03 · lockout 5 fallos → 24h) ──
   // Mock: code === '123456' acepta. Tras 5 fallos → two_factor_locked 24h.
   http.post(`${API}/backoffice/auth/2fa/verify`, async ({ request }) => {
