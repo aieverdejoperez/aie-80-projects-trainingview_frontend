@@ -129,12 +129,12 @@ export const BackofficeUserCatalogItemSchema = z
     emailVerified: z.boolean(),
     createdAt: z.string(),
     updatedAt: z.string(),
+    /** Indicador de sesión activa que el backend real ya expone. */
+    hasActiveSession: z.boolean().optional(),
     /** Última sesión del usuario (FE-first; backend pendiente de resolverla desde
      *  sessions/auth o audit `login`). `.nullish()` → el real, que aún no la envía,
      *  parsea OK; el mock la rellena. */
     lastLoginAt: z.string().nullish(),
-    /** TV-772: sesión activa resumida para habilitar force-logout bulk. */
-    hasActiveSession: z.boolean().nullish(),
     assignments: z.array(BackofficeUserAssignmentSchema),
   })
   .strict();
@@ -151,13 +151,9 @@ const FE_TO_BACKEND_STATUS: Partial<Record<string, string>> = {
   pending_verification: 'PendingEmailVerification',
 };
 
-/** Rol implícito del producto cuando la cuenta no tiene asignaciones reales. */
-const DEFAULT_ROLE = 'athlete';
-
-/** Roles a mostrar: quita el rol técnico 'default' y, si no queda ninguno, athlete. */
+/** Roles a mostrar: quita el rol técnico 'default' y conserva el resto tal cual. */
 function defaultRoles(roleCodes: string[]): string[] {
-  const real = roleCodes.filter((r) => r && r !== 'default');
-  return real.length > 0 ? real : [DEFAULT_ROLE];
+  return roleCodes.filter((r) => r && r !== 'default');
 }
 
 /** Proyecta la shape lean del backend al view-model rico de la tabla, degradando
