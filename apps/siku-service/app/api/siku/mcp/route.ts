@@ -27,6 +27,7 @@ import { buildSystemPrompt } from '@tv/siku/prompt';
 import { AnthropicProvider, ProviderRequestError } from '@tv/siku/providers';
 import { type SikuContext, SportSlugSchema } from '@tv/siku/schemas';
 import { SSEWriter, runSikuLoop } from '@tv/siku/streaming';
+import { isKillSwitchOn } from '../_lib/admin-settings';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
 import { getLatestAthleteLoad } from '../_lib/athlete-load';
 import { handlePreflight, withCors } from '../_lib/cors';
@@ -88,6 +89,11 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
 
     // ── daily_recommendation: F5 comunitario (0 tokens) → si no, requiere key ──
     siku_daily_recommendation: async ({ user_id }) => {
+      // [§13.5] Kill switch admin: apaga la generación también vía MCP (los tools de
+      // LLM; load_summary es lectura pura y sigue funcionando).
+      if (await isKillSwitchOn()) {
+        throw new McpToolUnavailableError('SIKU está desactivado por administración.');
+      }
       // MCP no porta Bearer de usuario → sin proxy AppApi (profile/upcoming null); la
       // carga propia sí se lee por user_id. El prompt razona "sin datos" donde falte.
       const load = await getLatestAthleteLoad(user_id);
@@ -141,6 +147,10 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
 
     // ── session_generate: drena runSikuLoop → outputBlocks (IR). Requiere key ──
     siku_session_generate: async ({ prompt, sport, pool_length_m }) => {
+      // [§13.5] Kill switch admin — mismo corte que en /stream y /daily.
+      if (await isKillSwitchOn()) {
+        throw new McpToolUnavailableError('SIKU está desactivado por administración.');
+      }
       const anthropic = requireAnthropic();
       const sportSlug = SportSlugSchema.safeParse(sport);
       const context: SikuContext = {

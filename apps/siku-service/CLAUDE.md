@@ -34,8 +34,22 @@ app/api/siku/mcp/route.ts      POST — S5 MCP Server (JSON-RPC 2.0): expone SIK
                                (siku_athlete_load_summary / siku_daily_recommendation / siku_session_generate);
                                protocolo/auth/interpretación en mcp/{protocol,auth,load-summary}.ts. Síncrono
                                (poll §13.4 = fase posterior); rate-limit service-level slot `mcp`
+app/api/siku/admin/            API de ADMINISTRACIÓN (la consume el back-office vía su proxy
+                               server-side /bff-siku con SIKU_ADMIN_SECRET; el browser nunca la toca).
+                               11 endpoints de gestión: overview (uso hoy + presupuestos + estado),
+                               usage(/users), turns + turns/[id] (raw_request SOLO en detalle — PII),
+                               feedback (vista semanal), patterns + patterns/retire, memory +
+                               DELETE memory/[userId] (RGPD admin), settings GET/PUT (kill switch).
+                               Guard común admin/_lib/guard.ts: auth (501 sin SIKU_ADMIN_SECRET,
+                               fail-closed) → rate-limit slot `admin` → BD obligatoria (503
+                               NO_DATABASE). Queries en admin/_lib/admin-queries.ts (primera capa
+                               de lectura del servicio); params Zod en admin/_lib/params.ts
 app/api/siku/_lib/
   auth.ts            requireSikuAuth — JWT HS256 verificado (via @tv/siku/auth); fail closed (sin secret → 503)
+  admin-settings.ts  kill switch GLOBAL gestionado desde el back-office (siku_admin_settings,
+                     migración 008): isKillSwitchOn (caché 10s, fail-open sin BD) corta /stream,
+                     /daily y los tools LLM del MCP con 503 SIKU_DISABLED_BY_ADMIN antes de
+                     presupuestos/LLM; setKillSwitch (UPSERT + reason, auditado en el panel)
   cors.ts            allow-list SIKU_ALLOWED_ORIGINS (exact origins dev · sufijo *.dominio HTTPS-only prod)
   rate-limit.ts      límites por usuario/endpoint — ventana deslizante en el Postgres propio
                      (siku_rate_limit_hits, multi-réplica; OQ-SIKU-03 cerrado) con degradación
@@ -53,8 +67,10 @@ app/api/siku/_lib/
   athlete-load.ts    carga real del atleta (§9 ingesta): saveAthleteLoad/getLatestAthleteLoad sobre
                      athlete_load; dominio PROPIO de SIKU (NO proxy AppApi); no-op sin BD
 migrations/          001_core · 002_pattern_serving · 003_capability_analytics · 004_daily_cache ·
-                     005_rate_limit · 006_athlete_load · 007_usage_ledger_day_index — SQL plano,
-                     auto-aplicadas en boot con `--if-configured` (y a mano: npm run migrate:siku)
+                     005_rate_limit · 006_athlete_load · 007_usage_ledger_day_index ·
+                     008_admin (vista siku_feedback_weekly + índice feedback_events(created_at) +
+                     tabla siku_admin_settings del kill switch) — SQL plano, auto-aplicadas en
+                     boot con `--if-configured` (y a mano: npm run migrate:siku)
 evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36 S1 + 4 S2 daily),
                      capa objetiva gratis, LLM-judge haiku solo con ANTHROPIC_API_KEY (S1 y S2
                      cableados: judgeCase / judgeDailyCase); modo fixtures verde sin key; gate en CI (ci.yml)
@@ -69,6 +85,7 @@ evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36
 | `SIKU_JWT_SECRET` / `SIKU_JWT_ISSUER` / `SIKU_JWT_AUDIENCE` | Verificación HS256. En Railway son **referencias** `${{beta-app-api.Jwt__*}}` — nunca copiar el valor. Sin secret: 503 a todo (fail closed). |
 | `SIKU_ALLOWED_ORIGINS` | CORS (`*.trainingview.es` en beta). |
 | `SIKU_MCP_SECRET` | **S5 MCP Server** (`POST /api/siku/mcp`): secreto compartido service-to-service (§13.2). **Default OFF**: sin él el endpoint responde 501 (deshabilitado). Autentica al caller (monitoring/app externa), no a un usuario. Rota trimestralmente. |
+| `SIKU_ADMIN_SECRET` | **API de administración** (`/api/siku/admin/*`): secreto compartido con el back-office, que lo usa SOLO server-side (proxy `/bff-siku`; jamás `NEXT_PUBLIC_*`). **Default OFF** (501). Distinto de `SIKU_MCP_SECRET` a propósito — audiencias y rotaciones independientes. |
 | `SIKU_APPAPI_BASE_URL` | Tools de lectura de datos reales §9 (`athlete.get_profile`/`athlete.get_zones`/`calendar.get_upcoming`): proxy al AppApi con el Bearer del usuario verbatim. Base CON `/api/v1` (beta → beta-app-api). Sin ella: los tools NO se registran, el modelo ni los ve. |
 | `SIKU_ATHLETE_MEMORY_ENABLED` | Memoria por atleta. **Default OFF; NO encender en prod hasta DPIA aprobada (D5)** — GET/DELETE /memory funcionan igualmente. |
 | `SIKU_PATTERN_*` / `SIKU_PATTERN_CACHE=off` | Umbrales de promoción del cache (defaults D4 en LEARNING_SPEC) / kill switch. Aplica también a los patrones daily (F5). |

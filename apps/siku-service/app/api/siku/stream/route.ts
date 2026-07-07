@@ -18,6 +18,7 @@ import {
 } from '@tv/siku/schemas';
 import { createSseResponse, runSikuLoop } from '@tv/siku/streaming';
 import { z } from 'zod';
+import { isKillSwitchOn } from '../_lib/admin-settings';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
 import { getAppApiToolContext } from '../_lib/app-api-proxy';
 import { getLatestAthleteLoad } from '../_lib/athlete-load';
@@ -176,6 +177,13 @@ export async function POST(request: Request): Promise<Response> {
       ),
       request,
     );
+  }
+
+  // [§13.5] Kill switch de administración (siku_admin_settings, panel del back-office):
+  // apagado humano de la generación sin redeploy. Junto al breaker global — mismo
+  // criterio: no es culpa del usuario → 503. Fail-open (caché ~10s en admin-settings).
+  if (await isKillSwitchOn()) {
+    return withCors(Response.json({ error: 'SIKU_DISABLED_BY_ADMIN' }, { status: 503 }), request);
   }
 
   // [§11] Circuit breaker de coste GLOBAL: si el SERVICIO agotó su presupuesto diario de
