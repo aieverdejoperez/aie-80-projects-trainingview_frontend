@@ -33,6 +33,7 @@ import {
   AthleteGetProfileInputSchema,
   AthleteGetZonesInputSchema,
   CalendarGetUpcomingInputSchema,
+  MonitoringGetLoadMetricsInputSchema,
   PlatformInfoInputSchema,
   SessionGenerateInputSchema,
   SessionRefineInputSchema,
@@ -227,6 +228,18 @@ async function runServerTool(
         throw new Error(`Tool "${name}" requiere el contexto sikuData y el loop no lo recibió`);
       }
       return handleAthleteGetLoad(sikuData);
+    // [S4, §7.3] Lectura de forma/fatiga del Monitoring Reader — reutiliza el data-path de
+    // athlete.get_load (misma tabla athlete_load). A diferencia de aquél, se ofrece SIEMPRE
+    // en monitoring_reader: sin sikuData (sin BD) devuelve el marcador honesto "sin datos"
+    // en vez de fallar, para que el Q&A de la surface siga siendo utilizable.
+    case 'monitoring.get_load_metrics':
+      parseToolInput(name, MonitoringGetLoadMetricsInputSchema, input ?? {});
+      return sikuData
+        ? handleAthleteGetLoad(sikuData)
+        : {
+            available: false,
+            note: 'sin datos de carga recientes para este atleta',
+          };
     default:
       throw new Error(`Unknown server tool for surface "${context.surface}": ${name}`);
   }
@@ -360,7 +373,10 @@ async function runSikuLoopRounds(
   const toolDefs = [
     ...getToolsForSurface(context.surface),
     ...(options.appApi ? ATHLETE_DATA_TOOLS : []),
-    ...(options.sikuData ? SIKU_DATA_TOOLS : []),
+    // athlete.get_load (S1) se inyecta lazy con sikuData; monitoring_reader (S4) NO lo
+    // recibe por aquí — expone su propio monitoring.get_load_metrics en TOOLS_BY_SURFACE
+    // (misma lectura de athlete_load, sin duplicar el tool en esa surface).
+    ...(options.sikuData && context.surface !== 'monitoring_reader' ? SIKU_DATA_TOOLS : []),
   ];
   const toolDefsByName = new Map(toolDefs.map((t) => [t.name, t]));
 
@@ -502,12 +518,25 @@ async function runSikuLoopRounds(
 
     for (const call of turn.toolCalls) {
       const def = toolDefsByName.get(call.name);
-      writer.send({ type: 'tool_call', id: call.id, name: call.name, input: call.input });
+      writer.send({
+        type: 'tool_call',
+        id: call.id,
+        name: call.name,
+        input: call.input,
+      });
       // Audit trail §12.3 (SIKU_SPEC.md): toda tool call del turno, server y frontend.
-      telemetry.toolCalls.push({ name: call.name, ts: new Date().toISOString() });
+      telemetry.toolCalls.push({
+        name: call.name,
+        ts: new Date().toISOString(),
+      });
 
       if (def?.executesOn === 'frontend') {
-        writer.send({ type: 'tool_frontend', id: call.id, name: call.name, input: call.input });
+        writer.send({
+          type: 'tool_frontend',
+          id: call.id,
+          name: call.name,
+          input: call.input,
+        });
         hitFrontendTool = true;
         continue;
       }
@@ -527,7 +556,12 @@ async function runSikuLoopRounds(
         if (sessionOutputHasValidatorErrors(call.name, output)) {
           failuresByKind.validator_red++;
         }
-        writer.send({ type: 'tool_result', tool_call_id: call.id, output, isError: false });
+        writer.send({
+          type: 'tool_result',
+          tool_call_id: call.id,
+          output,
+          isError: false,
+        });
         serverResults.push({
           type: 'tool_result',
           tool_use_id: call.id,
