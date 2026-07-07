@@ -55,8 +55,15 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get('host') ?? '';
 
-  // 1. Infra: nunca tocar assets, API ni ficheros con extensión.
-  if (pathname.startsWith('/_next') || pathname.startsWith('/api') || pathname.includes('.')) {
+  // 1. Infra: nunca tocar assets, API ni ficheros con extensión. `/bff-siku` es un
+  // route handler server-side (proxy al siku-service) SIN locale: prependearle `/es`
+  // lo rompería con un 307→404; su auth la hace el propio route (cookie de operador).
+  if (
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/api') ||
+    pathname.startsWith('/bff-siku') ||
+    pathname.includes('.')
+  ) {
     return NextResponse.next();
   }
 

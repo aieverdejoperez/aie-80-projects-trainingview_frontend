@@ -46,7 +46,6 @@ export function isRealApiPath(path: string): boolean {
     // backend no expone (romperían). Cuando backend implemente detalle+mutations,
     // quitar este caso especial y `users` pasa a real como el resto de módulos.
     if (m === 'users') return isBackofficeCollectionRoot(path, 'users');
-
     // Identity access en back-office usa el surface `backoffice/catalog/*`
     // aunque la ruta UI sea `/admin/identity-access`. El backend real ya expone
     // esas operaciones, así que el módulo se activa por el alias funcional y no
@@ -58,6 +57,12 @@ export function isRealApiPath(path: string): boolean {
       );
     }
 
+    // 'siku': el panel SIKU admin NO pega al BackofficeApi sino al siku-service vía el
+    // proxy server-side del back-office (`/bff-siku/*` → SIKU_SERVICE_ORIGIN con
+    // SIKU_ADMIN_SECRET). Sus handlers MSW registran esas URLs, así que el módulo casa
+    // también ese prefijo — añadir `siku` al CSV apaga el mock del panel igual que en
+    // cualquier otro módulo. (El legacy `backoffice/siku/config` cae en la regla genérica.)
+    if (m === 'siku' && path.includes('/bff-siku/')) return true;
     return path.includes(`backoffice/${m}`);
   });
 }

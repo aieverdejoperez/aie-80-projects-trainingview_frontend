@@ -39,7 +39,7 @@ import {
 } from './identity-access-fixtures';
 import { MOCK_KB_ADMIN, MOCK_TICKETS_ADMIN } from './kb-tickets-fixtures';
 import { filterModerationQueue } from './moderation-fixtures';
-import { MOCK_I18N, MOCK_SIKU_CONFIG, MOCK_THEMES_ADMIN } from './product-config-fixtures';
+import { MOCK_I18N, MOCK_THEMES_ADMIN } from './product-config-fixtures';
 import { MOCK_COUPONS, MOCK_KYC_ADMIN } from './promo-kyc-fixtures';
 import {
   MOCK_DISCIPLINES,
@@ -1125,22 +1125,6 @@ export const adminAuthHandlers = [
   http.post(`${API}/backoffice/dictionaries/user_custom_exercises/:id/reject`, () =>
     HttpResponse.json({ ok: true }),
   ),
-
-  // ─── R025.C09 SIKU config (EJ-11) ──────────────────────────────
-  http.get(`${API}/backoffice/siku/config`, () => HttpResponse.json(MOCK_SIKU_CONFIG)),
-  http.patch(`${API}/backoffice/siku/config`, async ({ request }) => {
-    const body = (await request.json().catch(() => null)) as {
-      defaultModel?: string;
-      killSwitchActive?: boolean;
-      globalDailyLimitTokens?: number;
-    } | null;
-    if (body?.defaultModel) MOCK_SIKU_CONFIG.defaultModel = body.defaultModel as never;
-    if (typeof body?.killSwitchActive === 'boolean')
-      MOCK_SIKU_CONFIG.killSwitchActive = body.killSwitchActive;
-    if (typeof body?.globalDailyLimitTokens === 'number')
-      MOCK_SIKU_CONFIG.globalDailyLimitTokens = body.globalDailyLimitTokens;
-    return HttpResponse.json({ ok: true });
-  }),
 
   // ─── R025.C10 Themes admin (EJ-11) ─────────────────────────────
   http.get(`${API}/backoffice/themes`, () => HttpResponse.json(MOCK_THEMES_ADMIN)),

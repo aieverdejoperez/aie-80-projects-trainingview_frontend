@@ -1,100 +1,16 @@
-﻿// API contract: SIKU AI config + Themes admin + i18n editor (R025.C09 + C10 + C11 EJ-11).
+﻿// API contract: Themes admin + i18n editor (R025.C10 + C11 EJ-11).
+// (La sección SIKU se movió a siku-admin.contract.ts — panel contra el motor real.)
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
 // apps/web/features/account/api/contracts/profile.contract.ts).
 //
 // ── Verdad FE↔BE ────────────────────────────────────────────────────────────
-//   FE-FIRST · No existen endpoints siku/config, themes, i18n en BackofficeApi real
-//     (backlog producto). → strict-match a los mocks (MOCK_SIKU_CONFIG,
-//     MOCK_THEMES_ADMIN, MOCK_I18N). camelCase, prefix backoffice/*.
+//   FE-FIRST · No existen endpoints themes, i18n en BackofficeApi real
+//     (backlog producto). → strict-match a los mocks (MOCK_THEMES_ADMIN, MOCK_I18N). camelCase, prefix backoffice/*.
 //   NOTA: I18nEntry.values usa z.record (no .strict): claves dinámicas por locale.
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
-
-// ─── SIKU AI config ─────────────────────────────────────────────
-
-export const SikuModelSchema = z.enum([
-  'claude-opus-4-7',
-  'claude-sonnet-4-6',
-  'claude-haiku-4-5',
-  'gpt-5',
-  'gpt-5-mini',
-]);
-export type SikuModel = z.infer<typeof SikuModelSchema>;
-
-export const SikuPromptVersionSchema = z
-  .object({
-    id: z.string(),
-    version: z.string(),
-    /** True si está activa en prod. Solo una versión por prompt key activa. */
-    isActive: z.boolean(),
-    /** True si está siendo testeada A/B. */
-    isAbTesting: z.boolean(),
-    /** % traffic asignado a esta versión (0-100). */
-    trafficPct: z.number().min(0).max(100),
-    body: z.string(),
-    createdAt: z.string().datetime(),
-    createdBy: z.string(),
-  })
-  .strict();
-
-export const SikuPromptSchema = z
-  .object({
-    key: z.string(),
-    description: z.string(),
-    versions: z.array(SikuPromptVersionSchema),
-  })
-  .strict();
-export type SikuPrompt = z.infer<typeof SikuPromptSchema>;
-
-export const SikuTokenLimitSchema = z
-  .object({
-    plan: z.string(),
-    dailyLimitTokens: z.number().int().nonnegative(),
-    currentUsageTokens: z.number().int().nonnegative(),
-  })
-  .strict();
-
-export const SikuConfigSchema = z
-  .object({
-    defaultModel: SikuModelSchema,
-    killSwitchActive: z.boolean(),
-    globalDailyLimitTokens: z.number().int().nonnegative(),
-    globalUsageTodayTokens: z.number().int().nonnegative(),
-    perPlanLimits: z.array(SikuTokenLimitSchema),
-    prompts: z.array(SikuPromptSchema),
-    /** Trace metrics últimas 24h. */
-    metrics24h: z
-      .object({
-        requestsTotal: z.number().int().nonnegative(),
-        avgLatencyMs: z.number().int().nonnegative(),
-        p95LatencyMs: z.number().int().nonnegative(),
-        errorRate: z.number().min(0).max(1),
-        avgCostUsd: z.number().nonnegative(),
-      })
-      .strict(),
-  })
-  .strict();
-export type SikuConfig = z.infer<typeof SikuConfigSchema>;
-
-export async function fetchSikuConfig(): Promise<SikuConfig> {
-  const response = await apiClient.get('backoffice/siku/config', { throwHttpErrors: false }).json();
-  return SikuConfigSchema.parse(response);
-}
-
-export async function patchSikuConfig(
-  body: Partial<{
-    defaultModel: SikuModel;
-    killSwitchActive: boolean;
-    globalDailyLimitTokens: number;
-  }>,
-): Promise<void> {
-  await apiClient.patch('backoffice/siku/config', {
-    json: body,
-    throwHttpErrors: false,
-  });
-}
 
 // ─── Themes admin ───────────────────────────────────────────────
 
