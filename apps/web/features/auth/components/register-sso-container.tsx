@@ -287,9 +287,7 @@ export function RegisterSsoContainer() {
       setAfterRegister({
         email: response.user.email,
         user_id: response.user.id,
-        verification_expires_at:
-          response.accessTokenExpiresAt ??
-          response.token.expires_at,
+        verification_expires_at: response.accessTokenExpiresAt ?? response.token.expires_at,
         username: values.username,
       });
       // Paso 2: "¿Cuál es tu enfoque?" → ramifica a onboarding R004/R005/R006.

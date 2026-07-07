@@ -185,8 +185,7 @@ export const authHandlers = [
         user: {
           ...ssoLoginSuccess.user,
           email: profileFixture.providerProfile.email,
-          displayName:
-            profileFixture.providerProfile.fullName ?? ssoLoginSuccess.user.displayName,
+          displayName: profileFixture.providerProfile.fullName ?? ssoLoginSuccess.user.displayName,
         },
       });
     }

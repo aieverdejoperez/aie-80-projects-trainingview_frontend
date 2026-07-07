@@ -106,7 +106,6 @@ export function SikuMonitoringChat() {
   });
 
   // Auto-scroll al final con cada mensaje o delta (sikuStream.error ya se renderiza en JSX).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: messages/streamingText son disparadores del scroll, no se leen en el cuerpo.
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
