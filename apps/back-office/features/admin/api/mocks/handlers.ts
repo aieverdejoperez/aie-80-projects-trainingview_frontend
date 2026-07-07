@@ -177,6 +177,27 @@ function consumeChallenge(challengeId: string): { email: string } | null {
   return { email: rec.email };
 }
 
+// ─── Magic-link tokens · Map token→email (efímero hasta /verify) ──────
+const magicLinkTokens = new Map<string, { email: string; createdAt: number }>();
+const MAGIC_LINK_TOKEN_TTL_MS = 15 * 60 * 1000;
+
+function issueMagicLinkToken(email: string): string {
+  const token = `mock-magic-link-${crypto.randomUUID()}`;
+  magicLinkTokens.set(token, { email, createdAt: Date.now() });
+  return token;
+}
+
+function consumeMagicLinkToken(token: string): { email: string } | null {
+  const rec = magicLinkTokens.get(token);
+  if (!rec) return null;
+  if (Date.now() - rec.createdAt > MAGIC_LINK_TOKEN_TTL_MS) {
+    magicLinkTokens.delete(token);
+    return null;
+  }
+  magicLinkTokens.delete(token);
+  return { email: rec.email };
+}
+
 // ─── 2FA lockout · 5 fallos código → 24h locked (clave: email_lower) ──
 const TFA_MAX_ATTEMPTS = 5;
 const TFA_LOCKOUT_MS = 24 * 60 * 60 * 1000; // 24h
@@ -680,10 +701,42 @@ export const adminAuthHandlers = [
       );
     }
 
+    const verificationToken = issueMagicLinkToken(user.email);
+
     return HttpResponse.json({
       sent: true,
       expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
       cooldownSeconds: 60,
+      verificationToken,
+    });
+  }),
+  // ─── API-POST-auth-admin-magic-link-verify ─────────────────────────
+  http.post(`${API}/backoffice/auth/magic-link/verify`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      token?: string;
+    } | null;
+
+    const token = body?.token?.trim();
+    const rec = token ? consumeMagicLinkToken(token) : null;
+    const user = rec ? findMockAdmin(rec.email) : null;
+    const allowed = canRequestBackofficeMagicLink(user);
+
+    if (!token || !rec || !user || !allowed) {
+      return HttpResponse.json(
+        {
+          errorCode: 'invalid_magic_link',
+          errorMessage: 'Acceso no válido.',
+        },
+        { status: 401 },
+      );
+    }
+
+    return HttpResponse.json({
+      userId: user.id,
+      sessionId: crypto.randomUUID(),
+      accessToken: `mock-access-token-${crypto.randomUUID()}`,
+      accessTokenExpiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
+      refreshTokenExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
     });
   }),
   // ─── API-POST-auth-admin-2fa-verify (EJ-03 · lockout 5 fallos → 24h) ──

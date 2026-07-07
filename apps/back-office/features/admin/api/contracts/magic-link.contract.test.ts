@@ -25,6 +25,7 @@ describe('BackofficeMagicLinkResponseSchema', () => {
       sent: false,
       expiresAt: undefined,
       cooldownSeconds: undefined,
+      verificationToken: undefined,
     });
   });
 
@@ -34,11 +35,13 @@ describe('BackofficeMagicLinkResponseSchema', () => {
         sent: true,
         expiresAt: '2099-12-31T23:59:59.000Z',
         cooldownSeconds: 60,
+        verificationToken: 'mock-magic-link-token',
       }),
     ).toEqual({
       sent: true,
       expiresAt: '2099-12-31T23:59:59.000Z',
       cooldownSeconds: 60,
+      verificationToken: 'mock-magic-link-token',
     });
   });
 });

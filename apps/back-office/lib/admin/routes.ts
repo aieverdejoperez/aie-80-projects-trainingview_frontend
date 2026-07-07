@@ -1,4 +1,4 @@
-﻿// apps/back-office/lib/admin/routes.ts
+// apps/back-office/lib/admin/routes.ts
 // ============================================================================
 // API pública de las rutas del backoffice (routing-002, aplicado al admin).
 // ----------------------------------------------------------------------------
@@ -218,6 +218,15 @@ export const ADMIN_HOME: string = ADMIN_ROUTES.dashboard();
  *
  * @example adminUrl(ADMIN_ROUTES.login.recovery()) // → 'https://admin.trainingview.com/es/login/recovery'
  */
+/**
+ * Helper para construir la URL del callback de verificación del magic-link.
+ * El token viaja en el último segmento para mantener el patrón funcional de WEB
+ * (`/login/magic-link/verify/[token]`) sin acoplarlo al árbol estático.
+ */
+export function adminMagicLinkVerifyUrl(token: string): string {
+  return `${ADMIN_ROUTES.login.magicLink.verify()}/${encodeURIComponent(token)}`;
+}
+
 export function adminUrl(path: string): string {
   const base = (process.env.NEXT_PUBLIC_BACKOFFICE_URL ?? adminRoutesConfig.baseUrl ?? '').replace(
     /\/+$/,
