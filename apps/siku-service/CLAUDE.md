@@ -28,6 +28,12 @@ app/api/siku/memory/route.ts   GET/DELETE — memoria por atleta (derechos RGPD:
 app/api/siku/ingest/load/route.ts POST — ingesta de carga real (§9): el cliente empuja CTL/ATL/TSB/volumen
                                que ya tiene → athlete_load. 202, escritura background, día estampado por el
                                servidor. Lo lee /daily (snapshot del recommender) y el tool athlete.get_load (S1)
+app/api/siku/mcp/route.ts      POST — S5 MCP Server (JSON-RPC 2.0): expone SIKU como tool-server para la
+                               plataforma de monitoring / app externa. Auth service-to-service SIKU_MCP_SECRET
+                               (§13, fail-closed → 501 sin secreto). 3 tools que envuelven lógica existente
+                               (siku_athlete_load_summary / siku_daily_recommendation / siku_session_generate);
+                               protocolo/auth/interpretación en mcp/{protocol,auth,load-summary}.ts. Síncrono
+                               (poll §13.4 = fase posterior); rate-limit service-level slot `mcp`
 app/api/siku/_lib/
   auth.ts            requireSikuAuth — JWT HS256 verificado (via @tv/siku/auth); fail closed (sin secret → 503)
   cors.ts            allow-list SIKU_ALLOWED_ORIGINS (exact origins dev · sufijo *.dominio HTTPS-only prod)
@@ -50,8 +56,8 @@ migrations/          001_core · 002_pattern_serving · 003_capability_analytics
                      005_rate_limit · 006_athlete_load · 007_usage_ledger_day_index — SQL plano,
                      auto-aplicadas en boot con `--if-configured` (y a mano: npm run migrate:siku)
 evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36 S1 + 4 S2 daily),
-                     capa objetiva gratis, LLM-judge haiku solo con ANTHROPIC_API_KEY (S1; el de
-                     S2 pendiente de cablear); modo fixtures verde sin key; gate en CI (ci.yml)
+                     capa objetiva gratis, LLM-judge haiku solo con ANTHROPIC_API_KEY (S1 y S2
+                     cableados: judgeCase / judgeDailyCase); modo fixtures verde sin key; gate en CI (ci.yml)
 ```
 
 ## Envs — qué enciende cada una (sin la env: degradación no-op, jamás crash)
@@ -62,6 +68,7 @@ evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36
 | `SIKU_DATABASE_URL` | Toda la persistencia (turnos, feedback, ledger, cache, memoria) + migraciones en boot. Sin ella: cero escritura, camino LLM intacto. |
 | `SIKU_JWT_SECRET` / `SIKU_JWT_ISSUER` / `SIKU_JWT_AUDIENCE` | Verificación HS256. En Railway son **referencias** `${{beta-app-api.Jwt__*}}` — nunca copiar el valor. Sin secret: 503 a todo (fail closed). |
 | `SIKU_ALLOWED_ORIGINS` | CORS (`*.trainingview.es` en beta). |
+| `SIKU_MCP_SECRET` | **S5 MCP Server** (`POST /api/siku/mcp`): secreto compartido service-to-service (§13.2). **Default OFF**: sin él el endpoint responde 501 (deshabilitado). Autentica al caller (monitoring/app externa), no a un usuario. Rota trimestralmente. |
 | `SIKU_APPAPI_BASE_URL` | Tools de lectura de datos reales §9 (`athlete.get_profile`/`athlete.get_zones`/`calendar.get_upcoming`): proxy al AppApi con el Bearer del usuario verbatim. Base CON `/api/v1` (beta → beta-app-api). Sin ella: los tools NO se registran, el modelo ni los ve. |
 | `SIKU_ATHLETE_MEMORY_ENABLED` | Memoria por atleta. **Default OFF; NO encender en prod hasta DPIA aprobada (D5)** — GET/DELETE /memory funcionan igualmente. |
 | `SIKU_PATTERN_*` / `SIKU_PATTERN_CACHE=off` | Umbrales de promoción del cache (defaults D4 en LEARNING_SPEC) / kill switch. Aplica también a los patrones daily (F5). |
