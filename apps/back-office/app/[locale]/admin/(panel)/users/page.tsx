@@ -11,6 +11,10 @@ import {
 } from '@/components/admin/admin-user-filter-bar';
 import { AdminUsersTable } from '@/components/admin/admin-users-table';
 import {
+  type BackofficeAdministratorRoleCode,
+  createAdministrator,
+} from '@/features/admin/api/contracts/administrators.contract';
+import {
   type AdminUserListItem,
   type AdminUserListResponse,
   adminUserBulk,
@@ -20,14 +24,36 @@ import {
   fetchAdminUserList,
 } from '@/features/admin/api/contracts/users.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
-import { useRequirePermission } from '@/lib/admin/use-require-permission';
+import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { useHasPermission, useRequirePermission } from '@/lib/admin/use-require-permission';
 import { logError } from '@/lib/log-error';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+const BACKOFFICE_ROLE_OPTIONS: Array<{
+  code: BackofficeAdministratorRoleCode;
+  label: string;
+}> = [
+  { code: 'platform_admin', label: 'Platform admin' },
+  { code: 'compliance_officer', label: 'Compliance officer' },
+  { code: 'dpo', label: 'DPO' },
+  { code: 'media_ops', label: 'Media ops' },
+  { code: 'partner_ops', label: 'Partner ops' },
+  { code: 'sales_internal', label: 'Sales internal' },
+  { code: 'super_admin', label: 'Super admin' },
+];
+
+// PAGE-R025.C02-users-list - Gestión usuarios contra el endpoint REAL del backend
+// (GET backoffice/users, lean). El endpoint real no soporta filtros ricos, así que
+// el filtrado (búsqueda + rol + estado) se hace EN CLIENTE sobre la página cargada,
+// para que los filtros correspondan exactamente a los datos mostrados.
+
 export default function AdminUsersPage() {
   useRequirePermission('users.read');
+
+  const canCreateUsers = useHasPermission('users.write');
+  const currentRole = useAdminPermissionStore((s) => s.role);
 
   const [localFilters, setLocalFilters] = useState<UserFilters>(EMPTY_FILTERS);
   const [queryForm, setQueryForm] = useState<UserQueryForm>(DEFAULT_QUERY_FORM);
@@ -38,6 +64,15 @@ export default function AdminUsersPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [drawerUser, setDrawerUser] = useState<AdminUserListItem | null>(null);
+  const [createEmail, setCreateEmail] = useState('');
+  const [createUsername, setCreateUsername] = useState('');
+  const [createPassword, setCreatePassword] = useState('');
+  const [createRoleCode, setCreateRoleCode] =
+    useState<BackofficeAdministratorRoleCode>('platform_admin');
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [createMessage, setCreateMessage] = useState<string | null>(null);
+  const [createPanelOpen, setCreatePanelOpen] = useState(false);
 
   const loadUsers = useCallback(async (nextSkip: number, query: UserQueryForm) => {
     setLoading(true);
@@ -70,6 +105,14 @@ export default function AdminUsersPage() {
   const roleOptions = useMemo(
     () => Array.from(new Set(allItems.flatMap((u) => u.roles))).sort(),
     [allItems],
+  );
+
+  const createRoleOptions = useMemo(
+    () =>
+      BACKOFFICE_ROLE_OPTIONS.filter(
+        (option) => option.code !== 'super_admin' || currentRole === 'super_admin',
+      ),
+    [currentRole],
   );
 
   const filtered = useMemo(() => {
@@ -233,9 +276,180 @@ export default function AdminUsersPage() {
     void loadUsers(skip + appliedQuery.take, appliedQuery);
   }
 
+  async function handleCreateAdministrator(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canCreateUsers || creating) return;
+
+    setCreating(true);
+    setCreateError(null);
+    setCreateMessage(null);
+
+    try {
+      const created = await createAdministrator({
+        email: createEmail.trim(),
+        username: createUsername.trim(),
+        password: createPassword,
+        roleCode: createRoleCode,
+      });
+
+      const createdRole = created.assignments[0]?.roleCode ?? createRoleCode;
+      setCreateMessage(`${created.username} creado con rol ${createdRole}.`);
+      setCreateEmail('');
+      setCreateUsername('');
+      setCreatePassword('');
+      setCreateRoleCode('platform_admin');
+      await loadUsers(skip, appliedQuery);
+    } catch (err) {
+      logError('admin-users-create', err);
+      setCreateError('No se pudo crear el usuario interno.');
+    } finally {
+      setCreating(false);
+    }
+  }
+
   return (
     <>
       <div className="flex flex-col gap-4">
+        {canCreateUsers && (
+          <section className="rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="max-w-3xl">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
+                  <Icon name="users" size={11} strokeWidth={2.5} />
+                  Alta de usuario interno
+                </div>
+                <h1 className="mt-3 font-[family-name:var(--font-display)] text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[color:var(--color-text-strong)]">
+                  Crear acceso de backoffice
+                </h1>
+                <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[color:var(--color-text-muted)]">
+                  Da de alta una cuenta interna con información mínima. El usuario completará su
+                  perfil una vez dentro. El rol de backoffice se selecciona en la creación.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setCreatePanelOpen((current) => !current)}
+              aria-expanded={createPanelOpen}
+              aria-controls="admin-create-panel"
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+            >
+              <Icon
+                name="chevron"
+                size={12}
+                strokeWidth={2.5}
+                className={cn('transition-transform', createPanelOpen && 'rotate-180')}
+              />
+              {createPanelOpen ? 'Ocultar alta' : 'Mostrar alta'}
+            </button>
+
+            {!createPanelOpen && (
+              <div className="mt-4 rounded-xl border border-dashed border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-3 text-[12px] text-[color:var(--color-text-muted)]">
+                El formulario de alta está oculto para priorizar la lista. Ábrelo cuando necesites
+                crear un nuevo usuario interno.
+              </div>
+            )}
+
+            <form
+              id="admin-create-panel"
+              className={cn('mt-4 grid gap-3 lg:grid-cols-4', !createPanelOpen && 'hidden')}
+              onSubmit={handleCreateAdministrator}
+            >
+              <Field label="Email" htmlFor="admin-create-email">
+                <input
+                  id="admin-create-email"
+                  type="email"
+                  value={createEmail}
+                  onChange={(event) => setCreateEmail(event.target.value)}
+                  required
+                  autoComplete="email"
+                  className={INPUT_CLASSNAME}
+                />
+              </Field>
+              <Field label="Username" htmlFor="admin-create-username">
+                <input
+                  id="admin-create-username"
+                  type="text"
+                  value={createUsername}
+                  onChange={(event) => setCreateUsername(event.target.value)}
+                  required
+                  autoComplete="username"
+                  className={INPUT_CLASSNAME}
+                />
+              </Field>
+              <Field label="Password" htmlFor="admin-create-password">
+                <input
+                  id="admin-create-password"
+                  type="password"
+                  value={createPassword}
+                  onChange={(event) => setCreatePassword(event.target.value)}
+                  required
+                  autoComplete="new-password"
+                  className={INPUT_CLASSNAME}
+                />
+              </Field>
+              <Field label="Rol backoffice" htmlFor="admin-create-role">
+                <select
+                  id="admin-create-role"
+                  value={createRoleCode}
+                  onChange={(event) =>
+                    setCreateRoleCode(event.target.value as BackofficeAdministratorRoleCode)
+                  }
+                  className={INPUT_CLASSNAME}
+                >
+                  {createRoleOptions.map((option) => (
+                    <option key={option.code} value={option.code}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <div className="lg:col-span-2 flex flex-col gap-2">
+                {createError && (
+                  <div
+                    role="alert"
+                    className="rounded-md border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]"
+                  >
+                    {createError}
+                  </div>
+                )}
+                {createMessage && (
+                  <div
+                    role="status"
+                    className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] text-[color:var(--color-text)]"
+                  >
+                    {createMessage}
+                  </div>
+                )}
+                <div className="flex items-center justify-end">
+                  <button
+                    type="submit"
+                    disabled={
+                      creating ||
+                      !createEmail.trim() ||
+                      !createUsername.trim() ||
+                      !createPassword.trim()
+                    }
+                    className={cn(
+                      'inline-flex items-center gap-2 rounded-xl bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)]',
+                      (creating ||
+                        !createEmail.trim() ||
+                        !createUsername.trim() ||
+                        !createPassword.trim()) &&
+                        'cursor-not-allowed opacity-60',
+                    )}
+                  >
+                    <Icon name="plus" size={12} strokeWidth={2.5} />
+                    {creating ? 'Creando...' : 'Crear usuario'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+        )}
+
         <AdminUserFilterBar
           localFilters={localFilters}
           queryForm={queryForm}
@@ -386,3 +600,25 @@ function PaginationButton({
     </button>
   );
 }
+
+function Field({
+  label,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label htmlFor={htmlFor} className="flex flex-col gap-1.5">
+      <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+        {label}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+const INPUT_CLASSNAME =
+  'h-10 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] outline-none transition-colors focus:border-[color:var(--color-primary)]';

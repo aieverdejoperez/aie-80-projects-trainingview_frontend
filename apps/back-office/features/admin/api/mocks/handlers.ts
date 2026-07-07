@@ -2,6 +2,7 @@
 // Doctrine: lockout/2FA state vive aquí en Maps en memoria (sustituye Redis backend hasta cableo).
 
 import { MOCK_ADMIN_PASSWORD, findMockAdmin } from '@/lib/admin/mock-fixtures';
+import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { http, HttpResponse } from 'msw';
 import {
@@ -55,6 +56,104 @@ import {
 import { MOCK_USERS_DATASET, getMockUserDetail } from './users-fixtures';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+
+const BACKOFFICE_ADMIN_ROLE_CODES = new Set([
+  'super_admin',
+  'platform_admin',
+  'compliance_officer',
+  'dpo',
+  'media_ops',
+  'partner_ops',
+  'sales_internal',
+]);
+
+function normalizeBackofficeRoleCode(roleCode: unknown): string | null {
+  if (typeof roleCode !== 'string') return null;
+  const normalized = roleCode.trim().toLowerCase();
+  return normalized && BACKOFFICE_ADMIN_ROLE_CODES.has(normalized) ? normalized : null;
+}
+
+function insertMockAdministrator(body: {
+  email?: string;
+  username?: string;
+  password?: string;
+  roleCode?: string;
+}) {
+  const email = body.email?.trim().toLowerCase() ?? '';
+  const username = body.username?.trim().toLowerCase() ?? '';
+  const password = body.password?.trim() ?? '';
+  if (!email || !username || !password) {
+    return { error: 'invalid', status: 400 as const };
+  }
+
+  const roleCode = normalizeBackofficeRoleCode(body.roleCode) ?? 'platform_admin';
+  const currentActorRole = useAdminPermissionStore.getState().role;
+  if (roleCode === 'super_admin' && currentActorRole !== 'super_admin') {
+    return {
+      error: {
+        ok: false,
+        code: 'forbidden_super_admin_creation',
+        message: 'Solo un super_admin puede crear otro super_admin.',
+      },
+      status: 403 as const,
+    };
+  }
+
+  const duplicateEmail = MOCK_USERS_DATASET.some((user) => user.email === email);
+  const duplicateUsername = MOCK_USERS_DATASET.some((user) => user.name.toLowerCase() === username);
+  if (duplicateEmail) {
+    return {
+      error: { ok: false, code: 'duplicate_email', message: 'El email ya existe.' },
+      status: 409 as const,
+    };
+  }
+  if (duplicateUsername) {
+    return {
+      error: { ok: false, code: 'duplicate_username', message: 'El username ya existe.' },
+      status: 409 as const,
+    };
+  }
+
+  const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const displayName = username
+    .split(/[._\-\s]+/g)
+    .filter(Boolean)
+    .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
+    .join(' ');
+  const datasetUser = {
+    id,
+    email,
+    name: displayName || username,
+    avatarUrl: null,
+    roles: [roleCode],
+    plan: 'free',
+    country: 'ES',
+    isActive: true,
+    is2faEnabled: false,
+    kycStatus: 'na' as const,
+    hasActiveSession: false,
+    lastLoginAt: null,
+    createdAt,
+  };
+
+  MOCK_USERS_DATASET.unshift(datasetUser);
+  return {
+    userId: datasetUser.id,
+    email: datasetUser.email,
+    username,
+    accountStatus: 'active',
+    emailVerified: true,
+    createdAt: datasetUser.createdAt,
+    updatedAt: datasetUser.createdAt,
+    assignments: datasetUser.roles.map((assignmentRoleCode, index) => ({
+      id: `${datasetUser.id}-assignment-${index}`,
+      roleCode: assignmentRoleCode,
+      isVerified: true,
+      isActive: true,
+    })),
+  };
+}
 
 const intensityZoneStore = new Map(
   MOCK_INTENSITY_ZONES.map((view) => [view.disciplineId, structuredClone(view)] as const),
@@ -886,6 +985,23 @@ export const adminAuthHandlers = [
     return HttpResponse.json(buildDashboardFixture(range));
   }),
 
+  // ─── API-POST-backoffice-administrators ────────────────────────
+  http.post(`${API}/backoffice/administrators`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      email?: string;
+      username?: string;
+      password?: string;
+      roleCode?: string;
+    } | null;
+
+    const result = insertMockAdministrator(body ?? {});
+    if ('status' in result) {
+      return HttpResponse.json(result.error, { status: result.status });
+    }
+
+    return HttpResponse.json(result, { status: 200 });
+  }),
+
   // ─── API-GET-admin-users · ESPEJO del endpoint REAL lean (UserCatalogView[]) ──
   // El BackofficeApi real (ListUsers) devuelve un ARRAY de UserCatalogView paginado
   // por skip/take y filtrado por status (AccountStatus) y roleCode. Este handler
@@ -919,6 +1035,7 @@ export const adminAuthHandlers = [
       emailVerified: true,
       createdAt: u.createdAt,
       updatedAt: u.createdAt,
+      hasActiveSession: u.lastLoginAt !== null,
       lastLoginAt: u.lastLoginAt ?? null,
       assignments: u.roles.map((code, i) => ({
         id: `${u.id}-role-${i}`,
