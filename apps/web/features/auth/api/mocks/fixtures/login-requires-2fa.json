@@ -2,7 +2,7 @@
   "_mock_id": "MOCK-auth-login-requires-2fa",
   "_contract": "DTO-AuthTwoFaChallenge",
   "_scenario": "Triggered when email starts with '2fa' (mock convention).",
-  "_note": "El reto 2FA es mock-only por ahora: el backend real (AuthSessionResponse) aún NO señala 2FA en el login. Pendiente definir con backend (ver docs/audits/CONTRACT_AUDIT_2026-06-03.md).",
+  "_note": "Payload canónico del reto 2FA. Lo usan login y magic-link cuando el usuario requiere challenge antes de obtener sesión.",
   "requires2fa": true,
   "challengeToken": "mock-2fa-challenge-token"
 }

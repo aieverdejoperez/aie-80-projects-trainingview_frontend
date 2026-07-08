@@ -66,6 +66,25 @@ export function AdminMagicLinkVerifyPage({ token }: AdminMagicLinkVerifyPageProp
           return;
         }
 
+        if ('requires2fa' in response && response.requires2fa) {
+          if (!cancelled) {
+            const query = new URLSearchParams({
+              challenge: response.challenge,
+              continue: continueTo,
+              stepUp: 'true',
+            });
+            if (response.emailCanonical) {
+              query.set('email', response.emailCanonical);
+            }
+            router.replace(`${ADMIN_ROUTES.login.twoFa()}?${query.toString()}`);
+          }
+          return;
+        }
+
+        if (!('accessToken' in response)) {
+          throw new Error('Invalid magic-link verify response');
+        }
+
         setAccessToken(response.accessToken);
         const me = await backofficeMeRequest();
         const user = mapBackofficeMeToAdminUser(me, response.accessTokenExpiresAt);

@@ -165,12 +165,7 @@ export function AdminMagicLinkPage() {
               </Link>
             </div>
           ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void submitMagicLink();
-              }}
-              noValidate
+            <div
               className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
               aria-busy={isSubmitting || undefined}
             >
@@ -211,7 +206,8 @@ export function AdminMagicLinkPage() {
               )}
 
               <button
-                type="submit"
+                type="button"
+                onClick={() => void submitMagicLink()}
                 disabled={isSubmitting}
                 className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] text-[var(--brand-v2-color-text-primary)] uppercase tracking-wide shadow-none transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -229,7 +225,7 @@ export function AdminMagicLinkPage() {
                   {submitNonce > 0 ? 'Reintento preparado' : 'Acceso sin contraseña'}
                 </span>
               </div>
-            </form>
+            </div>
           )}
         </div>
       </section>

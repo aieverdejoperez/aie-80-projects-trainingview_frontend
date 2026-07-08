@@ -51,6 +51,55 @@ export const BackofficeAuthLoginResponseSchema = z.union([
 ]);
 export type BackofficeAuthLoginResponse = z.infer<typeof BackofficeAuthLoginResponseSchema>;
 
+export const BackofficeTwoFactorVerifyRequestSchema = z
+  .object({
+    challenge: z.string().min(8),
+    code: z.string().regex(/^\d{6}$/),
+  })
+  .strict();
+export type BackofficeTwoFactorVerifyRequest = z.infer<
+  typeof BackofficeTwoFactorVerifyRequestSchema
+>;
+
+const BackofficeTwoFactorUserSchema = z
+  .object({
+    id: z.string().uuid(),
+    email: z.string().email(),
+    name: z.string().min(1),
+    role: z.enum([
+      'super_admin',
+      'platform_admin',
+      'compliance_officer',
+      'dpo',
+      'media_ops',
+      'partner_ops',
+      'sales_internal',
+    ]),
+  })
+  .strict();
+
+const BackofficeTwoFactorVerifyErrorSchema = z
+  .object({
+    ok: z.literal(false),
+    code: z.string().min(1),
+    message: z.string().min(1),
+    retry_after_seconds: z.number().int().nonnegative().optional(),
+  })
+  .strict();
+
+export const BackofficeTwoFactorVerifyResponseSchema = z.union([
+  z
+    .object({
+      ok: z.literal(true),
+      user: BackofficeTwoFactorUserSchema,
+    })
+    .strict(),
+  BackofficeTwoFactorVerifyErrorSchema,
+]);
+export type BackofficeTwoFactorVerifyResponse = z.infer<
+  typeof BackofficeTwoFactorVerifyResponseSchema
+>;
+
 const BackofficeRoleAssignmentSchema = z
   .object({
     id: z.string().min(1),
@@ -89,6 +138,20 @@ export async function backofficeLoginRequest(
   return BackofficeAuthLoginResponseSchema.parse(data);
 }
 
+export async function backofficeTwoFactorVerifyRequest(
+  body: BackofficeTwoFactorVerifyRequest,
+): Promise<BackofficeTwoFactorVerifyResponse> {
+  const parsed = BackofficeTwoFactorVerifyRequestSchema.parse(body);
+  const response = await fetch(SESSION_ROUTE, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(parsed),
+  });
+  const data = await response.json().catch(() => null);
+  return BackofficeTwoFactorVerifyResponseSchema.parse(data);
+}
+
 export async function backofficeMeRequest(): Promise<BackofficeMeResponse> {
   const response = await apiClient.get('backoffice/me', { throwHttpErrors: false }).json();
   return BackofficeMeResponseSchema.parse(response);
@@ -101,4 +164,12 @@ export async function backofficeLogoutRequest(): Promise<void> {
     method: 'DELETE',
     credentials: 'include',
   }).catch(() => undefined);
+}
+
+export function formatLockoutMessage(retryAfterSeconds: number | undefined): string {
+  if (!retryAfterSeconds || retryAfterSeconds <= 0) {
+    return 'Cuenta bloqueada temporalmente.';
+  }
+  const minutes = Math.ceil(retryAfterSeconds / 60);
+  return `Cuenta bloqueada. Reintenta en ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}.`;
 }

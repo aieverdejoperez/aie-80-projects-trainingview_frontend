@@ -5,6 +5,8 @@
 // montar contra el backend. En éxito: setea la sesión (igual que login) →
 // invalida la cache de sesión → push a /home + refresh. En error (token
 // inválido/caducado) muestra la fase de error con CTA para pedir otro enlace.
+// Si el backend responde que requiere 2FA, redirige a /auth/login/2fa con el
+// challenge token y deja el resto del flujo en la pantalla dedicada.
 //
 // Cuando el diseño se rediseña en Figma, este archivo NO se toca — solo
 // `magic-link-verify-view.tsx`.
@@ -35,6 +37,14 @@ export function MagicLinkVerifyContainer({ token }: MagicLinkVerifyContainerProp
 
   const mutation = useMagicVerifyMutation({
     onSuccess: async (response) => {
+      if (response.requires_2fa) {
+        router.push(
+          `${ROUTES.auth.login.twoFa()}?challenge=${encodeURIComponent(response.challenge_token ?? '')}`,
+        );
+        router.refresh();
+        return;
+      }
+
       if (response.access_token) {
         setAccessToken(response.access_token);
       }

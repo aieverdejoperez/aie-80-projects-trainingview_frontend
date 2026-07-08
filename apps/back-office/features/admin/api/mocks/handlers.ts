@@ -731,12 +731,12 @@ export const adminAuthHandlers = [
       );
     }
 
+    const challenge = issueChallenge(user.email);
+
     return HttpResponse.json({
-      userId: user.id,
-      sessionId: crypto.randomUUID(),
-      accessToken: `mock-access-token-${crypto.randomUUID()}`,
-      accessTokenExpiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
-      refreshTokenExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      ok: true,
+      requires_2fa: true,
+      challenge,
     });
   }),
   // ─── API-POST-auth-admin-2fa-verify (EJ-03 · lockout 5 fallos → 24h) ──

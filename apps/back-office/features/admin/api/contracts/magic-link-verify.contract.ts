@@ -4,7 +4,6 @@
 // token retorna la misma sesión que el login estricto y, ante errores, un
 // mensaje genérico sin exponer causa.
 
-import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const BackofficeMagicLinkVerifyRequestSchema = z
@@ -26,6 +25,17 @@ const BackofficeMagicLinkVerifySuccessRawSchema = z
     access_token_expires_at: z.string().min(1).optional(),
     refreshTokenExpiresAt: z.string().min(1).optional(),
     refresh_token_expires_at: z.string().min(1).optional(),
+  })
+  .strict();
+
+const BackofficeMagicLinkVerifyTwoFactorRawSchema = z
+  .object({
+    ok: z.literal(true).optional(),
+    requires_2fa: z.literal(true).optional(),
+    requires2fa: z.literal(true).optional(),
+    challenge: z.string().min(8),
+    email_canonical: z.string().email().optional(),
+    emailCanonical: z.string().email().optional(),
   })
   .strict();
 
@@ -58,6 +68,16 @@ function normalizeVerifySuccess(
   };
 }
 
+function normalizeVerifyTwoFactor(
+  response: z.infer<typeof BackofficeMagicLinkVerifyTwoFactorRawSchema>,
+) {
+  return {
+    requires2fa: true as const,
+    challenge: response.challenge,
+    emailCanonical: response.email_canonical ?? response.emailCanonical,
+  };
+}
+
 function normalizeVerifyError(response: z.infer<typeof BackofficeMagicLinkVerifyErrorRawSchema>) {
   const errorCode = response.errorCode ?? response.error_code;
   const errorMessage = response.errorMessage ?? response.error_message;
@@ -74,6 +94,7 @@ function normalizeVerifyError(response: z.infer<typeof BackofficeMagicLinkVerify
 
 export const BackofficeMagicLinkVerifyResponseSchema = z.union([
   BackofficeMagicLinkVerifySuccessRawSchema.transform(normalizeVerifySuccess),
+  BackofficeMagicLinkVerifyTwoFactorRawSchema.transform(normalizeVerifyTwoFactor),
   BackofficeMagicLinkVerifyErrorRawSchema.transform(normalizeVerifyError),
 ]);
 export type BackofficeMagicLinkVerifyResponse = z.infer<
@@ -84,11 +105,15 @@ export async function backofficeMagicLinkVerifyRequest(
   body: BackofficeMagicLinkVerifyRequest,
 ): Promise<BackofficeMagicLinkVerifyResponse> {
   const parsed = BackofficeMagicLinkVerifyRequestSchema.parse(body);
-  const response = await apiClient
-    .post('backoffice/auth/magic-link/verify', {
-      json: parsed,
-      throwHttpErrors: false,
-    })
-    .json();
-  return BackofficeMagicLinkVerifyResponseSchema.parse(response);
+  const response = await fetch('/api/admin/session', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(parsed),
+  });
+
+  const data = await response.json().catch(() => null);
+  return BackofficeMagicLinkVerifyResponseSchema.parse(data);
 }
