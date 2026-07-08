@@ -2,7 +2,7 @@
 
 **Version:** PROPUESTA v0.1 · 2026-07-03
 **Status:** PROPUESTA — pendiente de decisión de Carles. NO implementar sin OK. **Excepciones: F1 aprobada e implementada (2026-07-03), F2 implementada (2026-07-03, parcial — la pata KB/tabla 7.4 espera D3), F3 implementada (2026-07-03, umbrales D4 como env vars con los defaults de este doc) y F4 implementada (2026-07-03, TODO detrás del gate DPIA `SIKU_ATHLETE_MEMORY_ENABLED`, default OFF — D5 sigue abierta y bloquea encenderlo en prod) — ver §8. Además (petición Carles 2026-07-03): tool independiente `platform.info` (info de plataforma, KB propio fuera del prompt base) + cierre del catálogo de capacidades en SQL (migración 003) — ver §10.3.1.**
-**Relación:** complementa `SIKU_SPEC.md` v1.3 (no lo modifica). Aterrina §2.3 (Pattern Cache), §5 (fallback), §11.1 (usage ledger), §12.3 (audit trail) y responde a LLM04 (§12.5.1).
+**Relación:** complementa `SIKU_SPEC.md` v1.3 (no lo modifica). Aterrina §2.3 (Pattern Cache), §5 (fallback), §11.1 (usage ledger), §12.3 (audit trail) y responde a LLM04 (§12.5.1). **La ESTRATEGIA de dirección (qué capturar, cuándo gastar tokens, camino al modelo propio N1→N2→N3, guardarraíles PII/ToS) vive en [`SIKU_SELF_IMPROVEMENT_STRATEGY.md`](./SIKU_SELF_IMPROVEMENT_STRATEGY.md) (2026-07-08, con fuentes) — este doc es el CÓMO implementado, aquél el PORQUÉ/hacia-dónde.**
 **Objetivo de producto (Carles):** SIKU como asistente deportivo de élite, "autolearning": multi-modelo eligiendo el más barato que sirva, evolución 100% LLM → casi 100% conocimiento propio vía caché de patrones, límites por usuario, KB de metodología propia.
 
 ---
