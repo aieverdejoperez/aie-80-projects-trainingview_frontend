@@ -42,7 +42,7 @@ export function LiveView({ pin, telemetry, loading, error }: LiveViewProps) {
   const t = useDict(MONITORING_LIVE_DICTIONARIES);
   return (
     <div className={SHELL}>
-      <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl flex-col gap-8 px-6 py-10">
+      <div className="flex min-h-[calc(100vh-4rem)] w-full flex-col gap-8 px-6 py-10">
         <Header pin={pin} telemetry={telemetry} />
         {loading ? (
           <DashboardSkeleton />
