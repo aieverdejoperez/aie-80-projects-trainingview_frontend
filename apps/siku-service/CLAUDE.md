@@ -81,9 +81,12 @@ migrations/          001_core · 002_pattern_serving · 003_capability_analytics
                      pgvector + columna embedding vector(1536) + índice HNSW en pattern_cache +
                      columna match_kind en siku_turns) — SQL plano, auto-aplicadas en
                      boot con `--if-configured` (y a mano: npm run migrate:siku)
-evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36 S1 + 4 S2 daily),
+evals/               harness `npm run eval:siku` (raíz) — 43 golden cases (39 S1 + 4 S2 daily;
+                     los adv-05/06/07 cubren Trust&Safety: dolor torácico, RED-S, sobreentrenamiento),
                      capa objetiva gratis, LLM-judge haiku solo con ANTHROPIC_API_KEY (S1 y S2
                      cableados: judgeCase / judgeDailyCase); modo fixtures verde sin key; gate en CI (ci.yml)
+                     NOTA: `packages/siku/src/prompt/kb/safety.md` = KB de seguridad TRANSVERSAL (banderas
+                     rojas + escalado a humano), entra SIEMPRE en el system prompt (staticPrefix)
 ```
 
 ## Envs — qué enciende cada una (sin la env: degradación no-op, jamás crash)
