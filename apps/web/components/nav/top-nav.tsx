@@ -115,7 +115,8 @@ export function TopNav({
           aria-label="TrainingView, ir a inicio"
           className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
         >
-          <BrandLockup />
+          {/* En móvil solo el isotipo (el wordmark se oculta) para que la barra quepa. */}
+          <BrandLockup wordmarkClassName="hidden sm:inline" />
         </Link>
 
         {/* Secciones primarias — centradas, scroll horizontal si no caben */}
@@ -192,7 +193,7 @@ export function TopNav({
                     href={resolveNavRoute(item.route)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-3.5 text-sm transition',
+                      'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-2.5 text-sm transition sm:px-3.5',
                       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
                       isActive
                         ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
@@ -200,7 +201,8 @@ export function TopNav({
                     )}
                   >
                     <Icon name={item.icon} size={15} strokeWidth={1.75} />
-                    {item.label}
+                    {/* Móvil: solo icono (el texto se oculta para que la sub-nav quepa). */}
+                    <span className="hidden sm:inline">{item.label}</span>
                   </Link>
                 </li>
               );
@@ -245,7 +247,8 @@ function PrimaryItem({
       />
       <span
         className={cn(
-          'whitespace-nowrap text-2xs leading-none',
+          // Móvil: solo el icono (el texto se oculta para que las secciones quepan).
+          'hidden whitespace-nowrap text-2xs leading-none sm:block',
           active
             ? 'font-bold text-[color:var(--color-text-strong)]'
             : 'font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',

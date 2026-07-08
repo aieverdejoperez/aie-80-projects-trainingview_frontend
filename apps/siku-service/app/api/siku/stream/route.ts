@@ -9,7 +9,7 @@
 // didn't exist when this route was same-origin.
 
 import { decideInitialTier } from '@tv/siku';
-import { buildSystemPrompt } from '@tv/siku/prompt';
+import { buildSystemPrompt, buildSystemPromptParts } from '@tv/siku/prompt';
 import {
   SessionBlockSchema,
   SikuContextSchema,
@@ -239,9 +239,11 @@ export async function POST(request: Request): Promise<Response> {
       policyVersion,
       appApi: appApi ?? undefined,
       sikuData,
-      // El LLM ve el prompt CON memoria (si la hay); la persistencia de abajo sigue
-      // usando el prompt base para kb_version (ver comentario del bloque F4 arriba).
-      systemPrompt: memoryBlock ? buildSystemPrompt(context, surface, memoryBlock) : systemPrompt,
+      // El LLM ve el prompt CON memoria (si la hay), TROCEADO en prefijo estático
+      // (cacheable) + volátil para el prompt caching de Anthropic. La persistencia de
+      // abajo sigue usando el prompt base STRING para kb_version (bloque F4 arriba); el
+      // troceado es byte-idéntico al string, así que kb_version/pattern_key no cambian.
+      systemPrompt: buildSystemPromptParts(context, surface, memoryBlock ?? undefined),
       context,
       messages,
       tier,

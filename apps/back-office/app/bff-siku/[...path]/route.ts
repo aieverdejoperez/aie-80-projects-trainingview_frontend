@@ -1,5 +1,5 @@
-import { ADMIN_SID_COOKIE } from '@/lib/admin/cookie';
 import { type NextRequest, NextResponse } from 'next/server';
+import { authorizeOperator, requiredPermissionFor } from '../_lib/authorize-operator';
 
 // BFF proxy → siku-service (panel SIKU admin).
 //
@@ -9,12 +9,15 @@ import { type NextRequest, NextResponse } from 'next/server';
 //   - Añade `Authorization: Bearer ${SIKU_ADMIN_SECRET}` SERVER-SIDE. El secreto
 //     jamás viaja al browser (no es NEXT_PUBLIC_*) — mismo esquema service-to-service
 //     que el MCP de siku-service (fail-closed allí: sin secreto → 501).
-//   - Gate de sesión: sin cookie de operador (tv_admin_sid) → 401. El enforce real
-//     de permisos por acción es del panel (siku.read/write/kill_switch) + auditoría;
-//     este proxy solo garantiza que NADIE sin sesión de back-office alcanza el motor.
+//   - AUTORIZACIÓN REAL (no solo presencia de cookie): el siku-service confía en el
+//     secreto de servicio, así que si este proxy no autentica al operador NADIE lo hace.
+//     Validamos el access token del operador (Authorization Bearer que envía el panel)
+//     contra el BackofficeApi (/backoffice/me) y exigimos el permiso siku.* de la acción
+//     — el `tv_admin_sid` (mera presencia) era falsificable. Ver _lib/authorize-operator.
 //   - Path allowlist: SOLO `api/siku/admin/*` es proxeable. Nada más del motor
 //     (stream/daily/feedback/mcp) se expone por aquí.
-//   - NO reenvía cookies al upstream (siku-service no las usa; el Bearer basta).
+//   - NO reenvía cookies ni el Bearer del operador al upstream (siku-service no los usa;
+//     su Bearer es el SIKU_ADMIN_SECRET).
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -54,15 +57,6 @@ function isAllowedSikuAdminPath(path: readonly string[]): boolean {
 }
 
 async function proxy(request: NextRequest, path: string[]): Promise<Response> {
-  // Gate de sesión de operador — misma cookie HttpOnly que gatea el middleware
-  // del panel. Sin sesión, este proxy no existe para el caller.
-  if (!request.cookies.get(ADMIN_SID_COOKIE)?.value) {
-    return NextResponse.json(
-      { error: 'bff_siku_unauthorized', message: 'Sesión de operador requerida' },
-      { status: 401 },
-    );
-  }
-
   const secret = process.env.SIKU_ADMIN_SECRET;
   if (!secret) {
     // Sin secreto configurado en el back-office el panel no puede hablar con el
@@ -76,6 +70,19 @@ async function proxy(request: NextRequest, path: string[]): Promise<Response> {
 
   if (!isSafeProxyPath(path) || !isAllowedSikuAdminPath(path)) {
     return NextResponse.json({ error: 'bff_bad_path', message: 'Ruta no válida' }, { status: 400 });
+  }
+
+  // Autorización real: valida el access token del operador contra el BackofficeApi y
+  // exige el permiso siku.* de la acción (GET→read, PUT settings→kill_switch, resto de
+  // mutaciones→write). El token viaja en Authorization desde el panel (same-origin).
+  const bearer = request.headers.get('authorization');
+  const accessToken = bearer?.toLowerCase().startsWith('bearer ')
+    ? bearer.slice(7).trim()
+    : undefined;
+  const required = requiredPermissionFor(request.method, path.slice(3));
+  const auth = await authorizeOperator(accessToken, required);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error, message: auth.message }, { status: auth.status });
   }
 
   const search = request.nextUrl.search;
