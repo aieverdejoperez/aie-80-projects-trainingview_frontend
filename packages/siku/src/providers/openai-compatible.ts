@@ -19,6 +19,7 @@ import type {
   ChatCompletionChunk,
   ChatCompletionMessageParam,
 } from 'openai/resources/chat/completions';
+import { joinSystemParts } from '../prompt/system-parts';
 import { fromOpenAiFunctionName, toOpenAiFunctionName, toOpenAiToolParam } from '../tools/registry';
 import { ProviderRequestError } from './errors';
 import type {
@@ -146,7 +147,12 @@ export class OpenAiCompatibleProvider implements SikuModelProvider {
           max_tokens: params.maxTokens,
           stream: true,
           stream_options: { include_usage: true },
-          messages: toOpenAiMessages(params.system, params.messages),
+          // Los modelos OpenAI-compatible no soportan cache_control: si el system llega
+          // troceado (para el caché de Anthropic), se re-une al string de siempre.
+          messages: toOpenAiMessages(
+            typeof params.system === 'string' ? params.system : joinSystemParts(params.system),
+            params.messages,
+          ),
           tools: params.tools.map(toOpenAiToolParam),
         },
         { signal: params.signal },

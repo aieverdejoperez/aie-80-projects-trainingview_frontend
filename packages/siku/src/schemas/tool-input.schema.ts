@@ -80,3 +80,67 @@ export const CalendarGetUpcomingInputSchema = z.object({
   days: z.number().int().min(1).max(31).optional(),
 });
 export type CalendarGetUpcomingInputParsed = z.infer<typeof CalendarGetUpcomingInputSchema>;
+
+// ─── S3 Plan Mutator (SIKU_SPEC.md §7.2) ─────────────────────────────────────
+//
+// Inputs de los tools frontend de planning. A diferencia de los server tools, estos se
+// ejecutan en el navegador (mutan usePlanningCreatorStore) y el que valida es el bridge
+// del cliente (apps/web/features/siku/plan-tool-bridge.ts), no runServerTool. Los campos
+// de `patch`/`session` reflejan 1:1 el tipo `Session` del contrato de temporadas
+// (apps/web/.../planning-creator.contract.ts): duration_min ≤ 600, intensity de 4 valores.
+
+/** Campos editables de una sesión del plan (subconjunto de `Session`, todos opcionales en patch). */
+const PlanSessionIntensitySchema = z.enum(['low', 'moderate', 'high', 'maximal']);
+
+export const PlanSessionPatchSchema = z.object({
+  name: z.string().min(1).max(80).optional(),
+  type: z.string().min(1).max(40).optional(),
+  duration_min: z.number().int().min(0).max(600).optional(),
+  intensity: PlanSessionIntensitySchema.optional(),
+  description: z.string().max(500).optional(),
+});
+export type PlanSessionPatchParsed = z.infer<typeof PlanSessionPatchSchema>;
+
+/** planning.get_state no toma parámetros (siempre la temporada activa del store). */
+export const PlanningGetStateInputSchema = z.object({});
+export type PlanningGetStateInputParsed = z.infer<typeof PlanningGetStateInputSchema>;
+
+export const PlanningUpdateSessionInputSchema = z.object({
+  macro_id: z.string(),
+  meso_id: z.string(),
+  micro_id: z.string(),
+  day_id: z.string(),
+  session_id: z.string(),
+  patch: PlanSessionPatchSchema,
+  requires_confirmation: z.boolean().optional(),
+});
+export type PlanningUpdateSessionInputParsed = z.infer<typeof PlanningUpdateSessionInputSchema>;
+
+export const PlanningAddSessionInputSchema = z.object({
+  macro_id: z.string(),
+  meso_id: z.string(),
+  micro_id: z.string(),
+  day_id: z.string(),
+  session: PlanSessionPatchSchema.optional(),
+  requires_confirmation: z.boolean().optional(),
+});
+export type PlanningAddSessionInputParsed = z.infer<typeof PlanningAddSessionInputSchema>;
+
+// ─── S4 Monitoring Reader (SIKU_SPEC.md §7.3) ────────────────────────────────
+//
+// monitoring.get_load_metrics no toma parámetros (siempre la carga del usuario
+// autenticado). Server tool: lee athlete_load reutilizando handleAthleteGetLoad.
+export const MonitoringGetLoadMetricsInputSchema = z.object({});
+export type MonitoringGetLoadMetricsInputParsed = z.infer<
+  typeof MonitoringGetLoadMetricsInputSchema
+>;
+
+export const PlanningRemoveSessionInputSchema = z.object({
+  macro_id: z.string(),
+  meso_id: z.string(),
+  micro_id: z.string(),
+  day_id: z.string(),
+  session_id: z.string(),
+  requires_confirmation: z.boolean().optional(),
+});
+export type PlanningRemoveSessionInputParsed = z.infer<typeof PlanningRemoveSessionInputSchema>;

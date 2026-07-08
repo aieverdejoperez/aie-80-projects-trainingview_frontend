@@ -19,7 +19,10 @@ const V6_NODE_JSON_SCHEMA = {
     kind: { type: 'string', enum: ['exercise', 'info'] },
     multiplier: { type: 'string', description: '"8x", "3x"' },
     volume: { type: 'string', description: '"100m", "30\'\'"' },
-    style: { type: 'string', description: '"Crol", "Esp+PB" — omit if Crol simple (default)' },
+    style: {
+      type: 'string',
+      description: '"Crol", "Esp+PB" — omit if Crol simple (default)',
+    },
     exerciseType: { type: 'string', enum: ['Tec', 'Suave', 'Prog', 'Sprint'] },
     zone: { type: 'string', description: '"Z1".."Z5", "Z2-Z4"' },
     material: { type: 'array', items: { type: 'string' } },
@@ -46,7 +49,10 @@ const SESSION_BLOCK_JSON_SCHEMA = {
   type: 'object',
   properties: {
     id: { type: 'string' },
-    kind: { type: 'string', enum: ['warmup', 'mainset', 'block', 'cooldown', 'rest', 'notes'] },
+    kind: {
+      type: 'string',
+      enum: ['warmup', 'mainset', 'block', 'cooldown', 'rest', 'notes'],
+    },
     label: { type: 'string' },
     nodes: { type: 'array', items: V6_NODE_JSON_SCHEMA },
     duration_min: { type: 'number' },
@@ -147,7 +153,15 @@ const PLATFORM_TOOLS: SikuToolDefinition[] = [
       properties: {
         topic: {
           type: 'string',
-          enum: ['inicio', 'calendario', 'temporadas', 'sesiones', 'zonas', 'ajustes', 'onboarding'],
+          enum: [
+            'inicio',
+            'calendario',
+            'temporadas',
+            'sesiones',
+            'zonas',
+            'ajustes',
+            'onboarding',
+          ],
           description: 'Área de la plataforma sobre la que se pregunta.',
         },
         question: {
@@ -225,6 +239,109 @@ export const SIKU_DATA_TOOLS: SikuToolDefinition[] = [
   },
 ];
 
+// ─── S3 Plan Mutator (SIKU_SPEC.md §7.2) ─────────────────────────────────────
+//
+// Tools de la superficie `plan_mutator`: chat flotante sobre /season/[slug]. Igual que
+// `session.apply_blocks` de S1, las MUTACIONES son tools FRONTEND — mutan el store
+// Zustand `usePlanningCreatorStore` en el navegador (no hay endpoint server de planning;
+// la persistencia del plan vive en el cliente / futuro AppApi de Pedro, NUNCA en SIKU).
+// El id-chain macro→meso→micro→day→session es posicional en las acciones del store; el
+// modelo lo obtiene llamando primero a `planning.get_state` (read, sin confirmación) —
+// así el árbol NO infla el system prompt y escala a planes grandes (planes con muchos
+// micros no caben en el contexto base). La validación estricta la hace el bridge del
+// cliente (plan-tool-bridge.ts) contra los schemas Zod de ../schemas/tool-input.schema.
+const PLAN_MUTATOR_TOOLS: SikuToolDefinition[] = [
+  {
+    name: 'planning.get_state',
+    description:
+      'Devuelve el árbol ACTUAL de la temporada activa (macrociclos → mesociclos → microciclos → días → sesiones) con sus ids, nombres, fechas y para cada sesión su duración e intensidad. Úsalo SIEMPRE antes de proponer un cambio, para referenciar los ids reales. No muta nada.',
+    inputSchema: { type: 'object', properties: {} },
+    executesOn: 'frontend',
+  },
+  {
+    name: 'planning.update_session',
+    description:
+      'Modifica una sesión existente del plan (nombre, tipo, duración en minutos, intensidad o descripción). Requiere los ids exactos de planning.get_state. SIEMPRE requiere confirmación del usuario antes de aplicarse.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        macro_id: { type: 'string' },
+        meso_id: { type: 'string' },
+        micro_id: { type: 'string' },
+        day_id: { type: 'string' },
+        session_id: { type: 'string' },
+        patch: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            type: {
+              type: 'string',
+              description: 'p.ej. "endurance", "intervals", "recovery"',
+            },
+            duration_min: { type: 'integer', minimum: 0, maximum: 600 },
+            intensity: {
+              type: 'string',
+              enum: ['low', 'moderate', 'high', 'maximal'],
+            },
+            description: { type: 'string' },
+          },
+        },
+        requires_confirmation: { type: 'boolean' },
+      },
+      required: ['macro_id', 'meso_id', 'micro_id', 'day_id', 'session_id', 'patch'],
+    },
+    executesOn: 'frontend',
+  },
+  {
+    name: 'planning.add_session',
+    description:
+      'Añade una nueva sesión a un día concreto del plan. Requiere los ids de día (de planning.get_state). Opcionalmente define nombre, tipo, duración e intensidad; si se omiten, se crea una sesión por defecto. SIEMPRE requiere confirmación del usuario.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        macro_id: { type: 'string' },
+        meso_id: { type: 'string' },
+        micro_id: { type: 'string' },
+        day_id: { type: 'string' },
+        session: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            type: { type: 'string' },
+            duration_min: { type: 'integer', minimum: 0, maximum: 600 },
+            intensity: {
+              type: 'string',
+              enum: ['low', 'moderate', 'high', 'maximal'],
+            },
+            description: { type: 'string' },
+          },
+        },
+        requires_confirmation: { type: 'boolean' },
+      },
+      required: ['macro_id', 'meso_id', 'micro_id', 'day_id'],
+    },
+    executesOn: 'frontend',
+  },
+  {
+    name: 'planning.remove_session',
+    description:
+      'Elimina una sesión existente del plan. Requiere los ids exactos de planning.get_state. SIEMPRE requiere confirmación del usuario antes de aplicarse.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        macro_id: { type: 'string' },
+        meso_id: { type: 'string' },
+        micro_id: { type: 'string' },
+        day_id: { type: 'string' },
+        session_id: { type: 'string' },
+        requires_confirmation: { type: 'boolean' },
+      },
+      required: ['macro_id', 'meso_id', 'micro_id', 'day_id', 'session_id'],
+    },
+    executesOn: 'frontend',
+  },
+];
+
 const NAVIGATION_TOOLS: SikuToolDefinition[] = [
   {
     name: 'nav.navigate',
@@ -242,7 +359,10 @@ const NAVIGATION_TOOLS: SikuToolDefinition[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        type: { type: 'string', enum: ['confirm_mutation', 'session_diff', 'info'] },
+        type: {
+          type: 'string',
+          enum: ['confirm_mutation', 'session_diff', 'info'],
+        },
         title: { type: 'string' },
         body: { type: 'string' },
         cta_confirm: { type: 'string' },
@@ -254,11 +374,35 @@ const NAVIGATION_TOOLS: SikuToolDefinition[] = [
   },
 ];
 
+// ─── S4 Monitoring Reader (SIKU_SPEC.md §7.3) ────────────────────────────────
+//
+// Superficie `monitoring_reader`: chat de Q&A sobre la forma/fatiga del atleta. Su tool
+// de lectura vive en TOOLS_BY_SURFACE (siempre ofrecido → el Q&A es fiable aun sin BD:
+// el handler devuelve un marcador honesto "sin datos"), a diferencia de athlete.get_load
+// de S1 que se inyecta lazy solo con `sikuData`. Lee la MISMA carga propia (athlete_load)
+// reutilizando handleAthleteGetLoad (agentic-loop.ts) — no duplica la query. NO le pide
+// nada a Pedro (dominio propio, excepción v1.3).
+//
+// `monitoring.get_recent_sessions` queda FUERA a propósito: athlete_load guarda solo el
+// snapshot latest-por-día con UNA `last_session`, no una serie de sesiones — implementarlo
+// sería inventar un histórico que no existe. Entra cuando haya ingesta/endpoint de serie
+// real (SIKU_SPEC.md §7.3, pendiente de dato histórico).
+const MONITORING_TOOLS: SikuToolDefinition[] = [
+  {
+    name: 'monitoring.get_load_metrics',
+    description:
+      'Lee la forma/fatiga ACTUAL del atleta autenticado: TSB (forma), CTL (fondo), ATL (fatiga), ramp rate, volumen de los últimos 7 días (sesiones y TSS) y su última sesión completada. Úsalo para responder cualquier pregunta sobre su estado de carga. Si no hay datos, lo indica y debes decirlo con honestidad — no inventes cifras.',
+    inputSchema: { type: 'object', properties: {} },
+    executesOn: 'server',
+  },
+];
+
 const TOOLS_BY_SURFACE: Record<SikuSurface, SikuToolDefinition[]> = {
   session_generator: [...SESSION_GENERATOR_TOOLS, ...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
-  // S3/S4 tool sets land in their own phases (SIKU_SPEC.md §14 Phase 4/5).
-  plan_mutator: [...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
-  monitoring_reader: [...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
+  // S3 (Phase 4) — muta el store de temporadas vía tools frontend (SIKU_SPEC.md §7.2).
+  plan_mutator: [...PLAN_MUTATOR_TOOLS, ...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
+  // S4 (Phase 5) — lectura de forma/fatiga sobre athlete_load (SIKU_SPEC.md §7.3).
+  monitoring_reader: [...MONITORING_TOOLS, ...PLATFORM_TOOLS, ...NAVIGATION_TOOLS],
   // S2 no pasa por el agentic loop: su único tool (daily.recommend) se registra ad hoc
   // en la ronda de daily-recommender.ts — read+suggest, sin mutaciones (§12.5.4).
   daily_recommender: [],
@@ -274,7 +418,11 @@ export function toAnthropicToolParam(tool: SikuToolDefinition): {
   description: string;
   input_schema: Record<string, unknown>;
 } {
-  return { name: tool.name, description: tool.description, input_schema: tool.inputSchema };
+  return {
+    name: tool.name,
+    description: tool.description,
+    input_schema: tool.inputSchema,
+  };
 }
 
 // ─── OpenAI-compatible function calling (Nivel 1 — SIKU_LEARNING_SPEC.md §6.3) ──────
@@ -301,7 +449,11 @@ export function fromOpenAiFunctionName(name: string): string {
  */
 export function toOpenAiToolParam(tool: SikuToolDefinition): {
   type: 'function';
-  function: { name: string; description: string; parameters: Record<string, unknown> };
+  function: {
+    name: string;
+    description: string;
+    parameters: Record<string, unknown>;
+  };
 } {
   return {
     type: 'function',

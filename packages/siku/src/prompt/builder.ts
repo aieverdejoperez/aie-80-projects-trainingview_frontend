@@ -5,6 +5,7 @@
 
 import type { SikuContext, SikuSurface } from '../schemas/siku-context.schema';
 import { loadKb } from './kb-loader';
+import { type SystemPromptParts, joinSystemParts } from './system-parts';
 
 function buildContextBlock(context: SikuContext): string {
   const lines = [
@@ -33,15 +34,43 @@ function buildContextBlock(context: SikuContext): string {
  * pattern cache (F3) deben computarse sobre el prompt BASE (sin memoryBlock), o cada
  * usuario invalidaría la caché comunitaria.
  */
+/**
+ * Igual que buildSystemPrompt pero devuelve el prompt TROCEADO en prefijo estático
+ * (cacheable: identity+notation+KB) y contexto volátil (per-request: atleta + memoria),
+ * para que el adapter Anthropic marque el prefijo con cache_control (−90% del input, gap
+ * #2 de SIKU_SELF_IMPROVEMENT_STRATEGY.md). `joinSystemParts` de las dos partes es
+ * BYTE-IDÉNTICO a buildSystemPrompt → kb_version y pattern_key (que se computan sobre el
+ * prompt base) NO cambian: el modelo ve el mismo prompt, solo se marca dónde cortar la caché.
+ */
+export function buildSystemPromptParts(
+  context: SikuContext,
+  surface: SikuSurface,
+  memoryBlock?: string,
+): SystemPromptParts {
+  const kb = loadKb();
+  // safety = TRANSVERSAL: entra siempre, en todas las superficies, justo tras la identidad
+  // (banderas rojas + escalado a humano; SIKU_SPEC.md §Trust&Safety). Es contenido estable
+  // → cacheable con el resto del prefijo (prompt caching).
+  const staticSections = [kb.identity, kb.notation, kb.safety];
+  if (context.sport === 'swimming') staticSections.push(kb.sportSwim);
+  // [S3, Phase 4] La superficie de temporadas gatea las reglas de periodización: solo
+  // aquí importan macro/meso/micro y las mutaciones planning.* (SIKU_SPEC.md §8.2).
+  if (surface === 'plan_mutator') staticSections.push(kb.planningRules);
+  // [S4, Phase 5] El Monitoring Reader gatea la guía de interpretación de carga/forma
+  // (TSB/CTL/ATL) para el Q&A de métricas (SIKU_SPEC.md §8.2).
+  if (surface === 'monitoring_reader') staticSections.push(kb.loadMetrics);
+  const volatileSections = [buildContextBlock(context)];
+  if (memoryBlock) volatileSections.push(memoryBlock);
+  return {
+    staticPrefix: staticSections.filter(Boolean).join('\n\n---\n\n'),
+    volatile: volatileSections.filter(Boolean).join('\n\n---\n\n'),
+  };
+}
+
 export function buildSystemPrompt(
   context: SikuContext,
-  _surface: SikuSurface,
+  surface: SikuSurface,
   memoryBlock?: string,
 ): string {
-  const kb = loadKb();
-  const sections = [kb.identity, kb.notation];
-  if (context.sport === 'swimming') sections.push(kb.sportSwim);
-  sections.push(buildContextBlock(context));
-  if (memoryBlock) sections.push(memoryBlock);
-  return sections.filter(Boolean).join('\n\n---\n\n');
+  return joinSystemParts(buildSystemPromptParts(context, surface, memoryBlock));
 }

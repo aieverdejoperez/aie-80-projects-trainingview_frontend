@@ -7,12 +7,7 @@ const CARD_KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
 export default function Loading() {
   return (
-    <div
-      className="mx-auto w-full max-w-6xl px-6 py-8"
-      role="status"
-      aria-live="polite"
-      aria-busy="true"
-    >
+    <div className="w-full px-6 py-8" role="status" aria-live="polite" aria-busy="true">
       <span className="sr-only">Cargando contenido</span>
       <Skeleton className="h-8 w-64 max-w-full" />
       <Skeleton className="mt-3 h-4 w-96 max-w-full" />

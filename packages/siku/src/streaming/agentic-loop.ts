@@ -11,6 +11,7 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 import type { z } from 'zod';
+import type { SystemPromptParts } from '../prompt/system-parts';
 import { AnthropicProvider } from '../providers/anthropic';
 import { ProviderRequestError } from '../providers/errors';
 import type {
@@ -33,6 +34,7 @@ import {
   AthleteGetProfileInputSchema,
   AthleteGetZonesInputSchema,
   CalendarGetUpcomingInputSchema,
+  MonitoringGetLoadMetricsInputSchema,
   PlatformInfoInputSchema,
   SessionGenerateInputSchema,
   SessionRefineInputSchema,
@@ -84,7 +86,13 @@ export interface RunSikuLoopOptions {
    * cuando hay BD; sin él, `athlete.get_load` NO se registra — el modelo ni lo ve.
    */
   sikuData?: SikuDataToolContext;
-  systemPrompt: string;
+  /**
+   * System prompt para el modelo. Como `SystemPromptParts` (troceado) el adapter
+   * Anthropic marca el prefijo estático con cache_control (prompt caching, −90% input);
+   * como `string` va sin caché. En ambos casos el texto total es idéntico — kb_version y
+   * pattern_key se computan aparte, sobre el prompt base (ver stream/route.ts).
+   */
+  systemPrompt: string | SystemPromptParts;
   context: SikuContext;
   messages: SikuMessage[];
   tier: Tier;
@@ -227,6 +235,18 @@ async function runServerTool(
         throw new Error(`Tool "${name}" requiere el contexto sikuData y el loop no lo recibió`);
       }
       return handleAthleteGetLoad(sikuData);
+    // [S4, §7.3] Lectura de forma/fatiga del Monitoring Reader — reutiliza el data-path de
+    // athlete.get_load (misma tabla athlete_load). A diferencia de aquél, se ofrece SIEMPRE
+    // en monitoring_reader: sin sikuData (sin BD) devuelve el marcador honesto "sin datos"
+    // en vez de fallar, para que el Q&A de la surface siga siendo utilizable.
+    case 'monitoring.get_load_metrics':
+      parseToolInput(name, MonitoringGetLoadMetricsInputSchema, input ?? {});
+      return sikuData
+        ? handleAthleteGetLoad(sikuData)
+        : {
+            available: false,
+            note: 'sin datos de carga recientes para este atleta',
+          };
     default:
       throw new Error(`Unknown server tool for surface "${context.surface}": ${name}`);
   }
@@ -360,7 +380,10 @@ async function runSikuLoopRounds(
   const toolDefs = [
     ...getToolsForSurface(context.surface),
     ...(options.appApi ? ATHLETE_DATA_TOOLS : []),
-    ...(options.sikuData ? SIKU_DATA_TOOLS : []),
+    // athlete.get_load (S1) se inyecta lazy con sikuData; monitoring_reader (S4) NO lo
+    // recibe por aquí — expone su propio monitoring.get_load_metrics en TOOLS_BY_SURFACE
+    // (misma lectura de athlete_load, sin duplicar el tool en esa surface).
+    ...(options.sikuData && context.surface !== 'monitoring_reader' ? SIKU_DATA_TOOLS : []),
   ];
   const toolDefsByName = new Map(toolDefs.map((t) => [t.name, t]));
 
@@ -502,12 +525,25 @@ async function runSikuLoopRounds(
 
     for (const call of turn.toolCalls) {
       const def = toolDefsByName.get(call.name);
-      writer.send({ type: 'tool_call', id: call.id, name: call.name, input: call.input });
+      writer.send({
+        type: 'tool_call',
+        id: call.id,
+        name: call.name,
+        input: call.input,
+      });
       // Audit trail §12.3 (SIKU_SPEC.md): toda tool call del turno, server y frontend.
-      telemetry.toolCalls.push({ name: call.name, ts: new Date().toISOString() });
+      telemetry.toolCalls.push({
+        name: call.name,
+        ts: new Date().toISOString(),
+      });
 
       if (def?.executesOn === 'frontend') {
-        writer.send({ type: 'tool_frontend', id: call.id, name: call.name, input: call.input });
+        writer.send({
+          type: 'tool_frontend',
+          id: call.id,
+          name: call.name,
+          input: call.input,
+        });
         hitFrontendTool = true;
         continue;
       }
@@ -527,7 +563,12 @@ async function runSikuLoopRounds(
         if (sessionOutputHasValidatorErrors(call.name, output)) {
           failuresByKind.validator_red++;
         }
-        writer.send({ type: 'tool_result', tool_call_id: call.id, output, isError: false });
+        writer.send({
+          type: 'tool_result',
+          tool_call_id: call.id,
+          output,
+          isError: false,
+        });
         serverResults.push({
           type: 'tool_result',
           tool_use_id: call.id,

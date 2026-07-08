@@ -17,9 +17,9 @@ describe('real-backoffice-modules', () => {
     const { isRealApiPath, REAL_MODULES } = await loadModule(['identity-access']);
 
     expect(REAL_MODULES).toEqual(['identity-access']);
-    expect(isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/catalog/roles')).toBe(
-      true,
-    );
+    expect(
+      isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/catalog/roles'),
+    ).toBe(true);
     expect(
       isRealApiPath(
         'https://beta-backoffice.trainingview.es/api/v1/backoffice/catalog/roles/7/description',
@@ -31,18 +31,16 @@ describe('real-backoffice-modules', () => {
       ),
     ).toBe(true);
     expect(
-      isRealApiPath(
-        'https://beta-backoffice.trainingview.es/api/v1/backoffice/catalog-sync',
-      ),
+      isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/catalog-sync'),
     ).toBe(true);
   });
 
   it('no filtra rutas ajenas al catálogo al activar identity-access', async () => {
     const { isRealApiPath } = await loadModule(['identity-access']);
 
-    expect(
-      isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/users'),
-    ).toBe(false);
+    expect(isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/users')).toBe(
+      false,
+    );
     expect(
       isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/auth/login'),
     ).toBe(false);

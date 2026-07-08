@@ -12,7 +12,7 @@
 // inyectan un fake (pg mockeado) y el código de producción no cambia.
 
 import { createHash } from 'node:crypto';
-import { contextBucket, normalizeRequest } from '@tv/siku/learning';
+import { contextBucket, embeddableRequest, normalizeRequest } from '@tv/siku/learning';
 import {
   type DailyRecommendation,
   DailyRecommendationSchema,
@@ -27,6 +27,15 @@ import { renderNotationPreview, validateSessionBlocks } from '@tv/siku/tools';
 import type { SSEEvent } from '@tv/siku/types';
 import { z } from 'zod';
 import { getPool } from './db';
+import {
+  embedRequest,
+  getSemanticThreshold,
+  isSemanticCacheEnabled,
+  toVectorLiteral,
+} from './embeddings';
+
+/** Firma inyectable del embebedor (los tests pasan un fake determinista). */
+export type EmbedFn = (text: string) => Promise<number[] | null>;
 
 // ─── Marca de origen caché (§3.3) ──────────────────────────────────────────
 
@@ -206,6 +215,8 @@ export interface ServablePattern {
   blocks: SessionBlock[];
   notationPreview: string;
   rawRequest: string;
+  /** Cómo se encontró: 'exact' (hash) o 'semantic' (embedding) — para medir el lift. */
+  matchKind: 'exact' | 'semantic';
 }
 
 export interface FindServablePatternArgs {
@@ -224,6 +235,7 @@ export interface FindServablePatternArgs {
 export async function findServablePattern(
   args: FindServablePatternArgs,
   pool: PatternDb | null = getPool(),
+  embed: EmbedFn = embedRequest,
 ): Promise<ServablePattern | null> {
   if (!pool || !isPatternCacheEnabled()) return null;
   if (args.surface !== 'session_generator') return null;
@@ -235,57 +247,128 @@ export async function findServablePattern(
   if (!rawRequest.trim()) return null;
 
   try {
-    const patternKey = buildPatternKey(
-      args.context.sport,
-      'generate',
-      rawRequest,
-      contextBucket(args.context),
-    );
+    const bucket = contextBucket(args.context);
+    const patternKey = buildPatternKey(args.context.sport, 'generate', rawRequest, bucket);
     const kbVersion = computeKbVersion(args.systemPrompt);
 
-    const result = await pool.query(
-      `SELECT pattern_key, sport, blocks, notation_preview, kb_version
-         FROM pattern_cache
-        WHERE pattern_key = $1 AND status = 'active'`,
-      [patternKey],
+    // 1) Fast-path EXACTO (0 coste de embedding en hit exacto).
+    const exact = await tryExactPattern(pool, patternKey, kbVersion, rawRequest);
+    if (exact) return exact;
+
+    // 2) Segundo intento SEMÁNTICO (gated SIKU_SEMANTIC_CACHE=on): solo si el exacto
+    //    falló, así el embedding solo se calcula cuando de todas formas ibas al LLM.
+    if (!isSemanticCacheEnabled()) return null;
+    return await findSemanticPattern(
+      pool,
+      { sport: args.context.sport, bucket, kbVersion, rawRequest },
+      embed,
     );
-    const row = result.rows[0];
-    if (!row) return null;
-
-    // §3.4 invalidación por versionado de conocimiento: kb distinto → el patrón vuelve
-    // a candidate (revalidación, no borrado) y este request va al LLM.
-    if (String(row.kb_version) !== kbVersion) {
-      await pool.query(
-        `UPDATE pattern_cache
-            SET status = 'candidate', promoted_at = NULL, updated_at = now()
-          WHERE pattern_key = $1`,
-        [patternKey],
-      );
-      return null;
-    }
-
-    const blocks = parseBlocks(row.blocks);
-    if (!blocks) {
-      // Payload corrupto/irreparable: retirarlo para no reintentarlo en cada request.
-      await pool.query(
-        `UPDATE pattern_cache SET status = 'retired', updated_at = now() WHERE pattern_key = $1`,
-        [patternKey],
-      );
-      return null;
-    }
-
-    return {
-      patternKey,
-      kbVersion,
-      sport: String(row.sport),
-      blocks,
-      notationPreview: String(row.notation_preview),
-      rawRequest,
-    };
   } catch (err) {
     logIgnored('findServablePattern', err);
     return null;
   }
+}
+
+/** Cortocircuito exacto §3.3 (fast-path). Efectos: demote por kb / retire por payload. */
+async function tryExactPattern(
+  pool: PatternDb,
+  patternKey: string,
+  kbVersion: string,
+  rawRequest: string,
+): Promise<ServablePattern | null> {
+  const result = await pool.query(
+    `SELECT pattern_key, sport, blocks, notation_preview, kb_version
+       FROM pattern_cache
+      WHERE pattern_key = $1 AND status = 'active'`,
+    [patternKey],
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+
+  // §3.4 invalidación por versionado de conocimiento: kb distinto → el patrón vuelve a
+  // candidate (revalidación, no borrado) y este request va al LLM.
+  if (String(row.kb_version) !== kbVersion) {
+    await pool.query(
+      `UPDATE pattern_cache
+          SET status = 'candidate', promoted_at = NULL, updated_at = now()
+        WHERE pattern_key = $1`,
+      [patternKey],
+    );
+    return null;
+  }
+
+  const blocks = parseBlocks(row.blocks);
+  if (!blocks) {
+    // Payload corrupto/irreparable: retirarlo para no reintentarlo en cada request.
+    await pool.query(
+      `UPDATE pattern_cache SET status = 'retired', updated_at = now() WHERE pattern_key = $1`,
+      [patternKey],
+    );
+    return null;
+  }
+
+  return {
+    patternKey,
+    kbVersion,
+    sport: String(row.sport),
+    blocks,
+    notationPreview: String(row.notation_preview),
+    rawRequest,
+    matchKind: 'exact',
+  };
+}
+
+/**
+ * Segundo intento por SIMILITUD (caché semántica — SIKU_SELF_IMPROVEMENT_STRATEGY.md).
+ * Filtros DUROS por sport + context_bucket (el bucket YA incluye la banda de TSB/fatiga
+ * → NUNCA cruza banda de fatiga) + kb_version vigente; fuzzy solo el texto. Guardarraíl
+ * anti-falso-positivo: umbral de coseno conservador + re-validación VIGENTE de los blocks
+ * (idéntica a la promoción §3.2 crit.4). Un falso positivo va al LLM, jamás sirve mal.
+ * Fail-open: sin vector (embed null) → null → camino LLM.
+ */
+async function findSemanticPattern(
+  pool: PatternDb,
+  args: { sport: string; bucket: string; kbVersion: string; rawRequest: string },
+  embed: EmbedFn,
+): Promise<ServablePattern | null> {
+  const vector = await embed(embeddableRequest(args.rawRequest));
+  if (!vector) return null;
+
+  const result = await pool.query(
+    `SELECT pattern_key, sport, blocks, notation_preview, kb_version,
+            (embedding <=> $1::vector) AS distance
+       FROM pattern_cache
+      WHERE status = 'active' AND request_kind = 'generate'
+        AND sport = $2 AND context_bucket = $3 AND kb_version = $4
+        AND embedding IS NOT NULL
+      ORDER BY embedding <=> $1::vector
+      LIMIT 1`,
+    [toVectorLiteral(vector), args.sport, args.bucket, args.kbVersion],
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+
+  const distance = Number(row.distance);
+  if (!Number.isFinite(distance)) return null;
+  // pgvector `<=>` es distancia coseno ∈ [0,2]; similitud = 1 - distancia.
+  if (1 - distance < getSemanticThreshold()) return null;
+
+  const blocks = parseBlocks(row.blocks);
+  if (!blocks) return null;
+  const sport = SportSlugSchema.safeParse(String(row.sport));
+  if (!sport.success) return null;
+  const { validations, is_compilable } = validateSessionBlocks(blocks, sport.data);
+  if (!is_compilable || validations.length > 0) return null;
+
+  return {
+    patternKey: String(row.pattern_key),
+    kbVersion: args.kbVersion,
+    sport: String(row.sport),
+    blocks,
+    notationPreview: String(row.notation_preview),
+    rawRequest: args.rawRequest,
+    matchKind: 'semantic',
+  };
 }
 
 /** Lo mínimo de SSEWriter que necesita la emisión — los tests pasan un colector. */
@@ -525,8 +608,8 @@ export async function persistCachedTurn(
          (id, user_id, surface, request_kind, tier, model, escalated, prompt_hash,
           context_bucket, raw_request, output_blocks, validator_errors,
           validator_warnings, input_tokens, output_tokens, latency_ms, tool_calls,
-          kb_version, sport, pattern_key)
-       VALUES ($1,$2,$3,'generate',$4,$5,FALSE,$6,$7,$8,$9,0,0,0,0,0,$10,$11,$12,$13)
+          kb_version, sport, pattern_key, match_kind)
+       VALUES ($1,$2,$3,'generate',$4,$5,FALSE,$6,$7,$8,$9,0,0,0,0,0,$10,$11,$12,$13,$14)
        ON CONFLICT (id) DO NOTHING`,
       [
         turnId,
@@ -545,6 +628,7 @@ export async function persistCachedTurn(
         hit.kbVersion,
         context.sport,
         hit.patternKey,
+        hit.matchKind,
       ],
     );
 
@@ -585,12 +669,14 @@ interface PatternTurnRow {
   validatorErrors: number;
   validatorWarnings: number;
   kbVersion: string;
+  /** Texto crudo del usuario (para embeber el patrón al crearlo candidato). null en turnos daily/cache. */
+  rawRequest: string | null;
 }
 
 async function fetchTurn(pool: PatternDb, turnId: string): Promise<PatternTurnRow | null> {
   const result = await pool.query(
     `SELECT model, request_kind, sport, pattern_key, context_bucket, output_blocks,
-            validator_errors, validator_warnings, kb_version
+            validator_errors, validator_warnings, kb_version, raw_request
        FROM siku_turns WHERE id = $1`,
     [turnId],
   );
@@ -607,6 +693,8 @@ async function fetchTurn(pool: PatternDb, turnId: string): Promise<PatternTurnRo
     validatorErrors: Number(row.validator_errors),
     validatorWarnings: Number(row.validator_warnings),
     kbVersion: String(row.kb_version),
+    rawRequest:
+      row.raw_request === null || row.raw_request === undefined ? null : String(row.raw_request),
   };
 }
 
@@ -696,7 +784,36 @@ async function upsertCandidate(
       turn.kbVersion,
     ],
   );
+  await ingestPatternEmbedding(pool, turn.patternKey, turn.rawRequest);
   return true;
+}
+
+/**
+ * Rellena el `embedding` del patrón (caché semántica) al crearse candidato: SOLO si el
+ * gate está on, hay texto crudo, y el patrón aún no tiene vector (no re-embebe en cada
+ * accept). Fail-open y aislado: un fallo de embedding jamás bloquea la promoción.
+ */
+async function ingestPatternEmbedding(
+  pool: PatternDb,
+  patternKey: string,
+  rawRequest: string | null,
+): Promise<void> {
+  if (!isSemanticCacheEnabled() || !rawRequest) return;
+  try {
+    const need = await pool.query(
+      'SELECT 1 FROM pattern_cache WHERE pattern_key = $1 AND embedding IS NULL',
+      [patternKey],
+    );
+    if (need.rows.length === 0) return;
+    const vector = await embedRequest(embeddableRequest(rawRequest));
+    if (!vector) return;
+    await pool.query('UPDATE pattern_cache SET embedding = $2::vector WHERE pattern_key = $1', [
+      patternKey,
+      toVectorLiteral(vector),
+    ]);
+  } catch (err) {
+    logIgnored('ingestPatternEmbedding', err);
+  }
 }
 
 /**

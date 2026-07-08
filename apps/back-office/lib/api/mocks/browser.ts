@@ -9,6 +9,7 @@
 // Con la env var vacía no se filtra nada (local dev intacto: todo mock).
 
 import { adminAuthHandlers } from '@/features/admin/api/mocks';
+import { sikuAdminHandlers } from '@/features/admin/api/mocks/siku-admin.handlers';
 import { isRealApiPath } from '@/lib/admin/real-modules';
 import { setupWorker } from 'msw/browser';
 
@@ -19,4 +20,10 @@ const activeHandlers = adminAuthHandlers.filter(
   (handler) => !isRealApiPath(String(handler.info.path)),
 );
 
-export const worker = setupWorker(...activeHandlers);
+// Panel SIKU: sus handlers interceptan el BFF same-origin (/bff-siku/*), no
+// backoffice/*, así que el flip a real usa el MISMO mecanismo con la clave
+// sintética `backoffice/siku`: añade `siku` a NEXT_PUBLIC_REAL_BACKOFFICE_MODULES
+// y el panel deja de mockearse (la request llega al BFF real → siku-service).
+const activeSikuHandlers = isRealApiPath('backoffice/siku') ? [] : sikuAdminHandlers;
+
+export const worker = setupWorker(...activeHandlers, ...activeSikuHandlers);

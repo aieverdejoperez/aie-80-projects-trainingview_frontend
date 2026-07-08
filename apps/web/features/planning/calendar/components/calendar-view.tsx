@@ -60,7 +60,7 @@ export function CalendarView(props: CalendarViewProps) {
     <div
       data-page-id="PAGE-R011.C001-Calendar"
       data-figma-frame="16893-16509"
-      className="flex w-full max-w-[1440px] flex-col gap-4"
+      className="flex w-full flex-col gap-4"
     >
       <CalendarHeader
         selected={selected}
@@ -270,34 +270,40 @@ function MonthGrid({
   onExpandDay: (dateISO: string) => void;
 }) {
   return (
-    <div className="flex flex-col">
-      {/* Cabecera de días de la semana */}
-      <div className="grid grid-cols-7 border-b border-[color:var(--color-border-soft)] px-2 py-3">
-        {grid.weekdayLabels.map((label, i) => (
-          <Text
-            key={`${label}-${i}`}
-            tone="faint"
-            className="text-center text-2xs uppercase tracking-widest"
-          >
-            {label}
-          </Text>
-        ))}
-      </div>
+    // Full-width y responsive dentro: la cuadrícula mensual de 7 días es contenido
+    // ancho irreducible; en móvil no se recorta (antes el overflow-hidden de la Card
+    // cortaba los chips en silencio), sino que scrollea DENTRO de su propio contenedor
+    // con un ancho mínimo legible (~91px/celda). Desde ≥40rem cabe sin scroll.
+    <div className="overflow-x-auto">
+      <div className="flex min-w-[40rem] flex-col">
+        {/* Cabecera de días de la semana */}
+        <div className="grid grid-cols-7 border-b border-[color:var(--color-border-soft)] px-2 py-3">
+          {grid.weekdayLabels.map((label, i) => (
+            <Text
+              key={`${label}-${i}`}
+              tone="faint"
+              className="text-center text-2xs uppercase tracking-widest"
+            >
+              {label}
+            </Text>
+          ))}
+        </div>
 
-      {/* Filas de semanas */}
-      <div className="flex flex-col">
-        {grid.weeks.map((week, w) => (
-          <div key={week[0]?.dateISO ?? `week-${w}`} className="grid grid-cols-7">
-            {week.map((cell) => (
-              <DayCell
-                key={cell.dateISO}
-                cell={cell}
-                onSelectDay={onSelectDay}
-                onExpandDay={onExpandDay}
-              />
-            ))}
-          </div>
-        ))}
+        {/* Filas de semanas */}
+        <div className="flex flex-col">
+          {grid.weeks.map((week, w) => (
+            <div key={week[0]?.dateISO ?? `week-${w}`} className="grid grid-cols-7">
+              {week.map((cell) => (
+                <DayCell
+                  key={cell.dateISO}
+                  cell={cell}
+                  onSelectDay={onSelectDay}
+                  onExpandDay={onExpandDay}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

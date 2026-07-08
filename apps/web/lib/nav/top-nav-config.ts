@@ -139,8 +139,10 @@ export const TOP_NAV: TopNavSection[] = [
     icon: 'calendar',
     route: ROUTES.app.season.bySeason.calendar(),
     roles: ALL_ROLES,
-    // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, 3 grupos separados por
-    // divisor — Calendario·Temporada·Sesión │ Teams·Personal │ Performance·Biblioteca.
+    // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, grupos separados por
+    // divisor — Calendario·Temporada·Sesión │ Teams·Personal │ Performance.
+    // (Biblioteca se promovió a SECCIÓN PRIMARIA — petición Carles 2026-07-07: la quiere
+    // en la barra superior a la derecha de Temporada, no dentro del sub-nav.)
     sub: [
       {
         id: 'calendario',
@@ -180,13 +182,19 @@ export const TOP_NAV: TopNavSection[] = [
         icon: 'perf',
         dividerBefore: true,
       },
-      {
-        id: 'biblioteca',
-        label: 'Biblioteca',
-        route: ROUTES.app.season.bySeason.library(),
-        icon: 'library',
-      },
     ],
+  },
+  {
+    // Biblioteca como SECCIÓN PRIMARIA, a la derecha de Temporada (petición Carles
+    // 2026-07-07). Página única (sin sub-nav). Su ruta lleva el token [seasonSlug]
+    // igual que Temporada; el TopNav lo interpola con la temporada activa
+    // (resolveNavRoute). Al no estar ya en el sub-nav de Temporada, en /…/library la
+    // sección activa que resalta es Biblioteca (un solo match), no Temporada.
+    id: 'biblioteca',
+    label: 'Biblioteca',
+    icon: 'library',
+    route: ROUTES.app.season.bySeason.library(),
+    roles: ALL_ROLES,
   },
   {
     id: 'mensajes',

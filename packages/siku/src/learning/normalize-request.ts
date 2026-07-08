@@ -100,6 +100,25 @@ export function normalizeRequest(rawRequest: string): string {
   return [...ordinal, ...nonOrdinal].join(' ');
 }
 
+/**
+ * Texto de la petición preparado para EMBEDDING semántico (caché semántica —
+ * SIKU_SELF_IMPROVEMENT_STRATEGY.md, palanca #1). Comparte la limpieza de
+ * `normalizeRequest` (acentos, minúsculas, canoniza notación, quita cortesía) PERO
+ * conserva el ORDEN de los tokens: el reordenado alfabético de `normalizeRequest` está
+ * pensado para un hash EXACTO invariante a la frase; para un embedding, reordenar
+ * destroza la señal semántica (el modelo lee secuencia). Se usa SOLO para el vector, no
+ * para el pattern_key exacto (que sigue con `normalizeRequest`).
+ */
+export function embeddableRequest(rawRequest: string): string {
+  const base = canonizeNotation(stripAccents(rawRequest).toLowerCase().replace(/\s+/g, ' ').trim());
+  return base
+    .split(' ')
+    .map((t) => t.replace(/[¡!¿?.,;:]+$/g, '').replace(/^[¡!¿?.,;:]+/g, ''))
+    .filter((t) => t.length > 0)
+    .filter((t) => !COURTESY_STOPWORDS.has(t))
+    .join(' ');
+}
+
 export type TsbBucket = 'muy_fatigado' | 'fatigado' | 'neutro' | 'fresco' | 'sin_datos';
 
 function tsbBucket(tsb: number | undefined): TsbBucket {

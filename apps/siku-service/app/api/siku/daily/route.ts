@@ -25,6 +25,7 @@ import {
 import { AnthropicProvider, ProviderRequestError } from '@tv/siku/providers';
 import type { SikuDailyResponse } from '@tv/siku/schemas';
 import { handleAthleteGetProfile, handleCalendarGetUpcoming } from '@tv/siku/tools';
+import { isKillSwitchOn } from '../_lib/admin-settings';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
 import { getAppApiToolContext } from '../_lib/app-api-proxy';
 import { getLatestAthleteLoad } from '../_lib/athlete-load';
@@ -165,6 +166,12 @@ export async function GET(request: Request): Promise<Response> {
       ),
       request,
     );
+  }
+
+  // [§13.5] Kill switch de administración (panel del back-office): apagado humano sin
+  // redeploy — 503 antes de presupuestos/LLM. Fail-open (caché ~10s).
+  if (await isKillSwitchOn()) {
+    return jsonWithCors({ error: 'SIKU_DISABLED_BY_ADMIN' }, 503, request);
   }
 
   // [§11] Circuit breaker de coste GLOBAL (todos los usuarios) — 503 si el servicio

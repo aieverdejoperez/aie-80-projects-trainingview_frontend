@@ -9,7 +9,7 @@
 // didn't exist when this route was same-origin.
 
 import { decideInitialTier } from '@tv/siku';
-import { buildSystemPrompt } from '@tv/siku/prompt';
+import { buildSystemPrompt, buildSystemPromptParts } from '@tv/siku/prompt';
 import {
   SessionBlockSchema,
   SikuContextSchema,
@@ -18,6 +18,7 @@ import {
 } from '@tv/siku/schemas';
 import { createSseResponse, runSikuLoop } from '@tv/siku/streaming';
 import { z } from 'zod';
+import { isKillSwitchOn } from '../_lib/admin-settings';
 import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
 import { getAppApiToolContext } from '../_lib/app-api-proxy';
 import { getLatestAthleteLoad } from '../_lib/athlete-load';
@@ -178,6 +179,13 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  // [§13.5] Kill switch de administración (siku_admin_settings, panel del back-office):
+  // apagado humano de la generación sin redeploy. Junto al breaker global — mismo
+  // criterio: no es culpa del usuario → 503. Fail-open (caché ~10s en admin-settings).
+  if (await isKillSwitchOn()) {
+    return withCors(Response.json({ error: 'SIKU_DISABLED_BY_ADMIN' }, { status: 503 }), request);
+  }
+
   // [§11] Circuit breaker de coste GLOBAL: si el SERVICIO agotó su presupuesto diario de
   // tokens, se corta para TODOS (no es culpa del usuario → 503, no 429). Default OFF —
   // solo actúa con SIKU_GLOBAL_DAILY_TOKEN_BUDGET fijado.
@@ -231,9 +239,11 @@ export async function POST(request: Request): Promise<Response> {
       policyVersion,
       appApi: appApi ?? undefined,
       sikuData,
-      // El LLM ve el prompt CON memoria (si la hay); la persistencia de abajo sigue
-      // usando el prompt base para kb_version (ver comentario del bloque F4 arriba).
-      systemPrompt: memoryBlock ? buildSystemPrompt(context, surface, memoryBlock) : systemPrompt,
+      // El LLM ve el prompt CON memoria (si la hay), TROCEADO en prefijo estático
+      // (cacheable) + volátil para el prompt caching de Anthropic. La persistencia de
+      // abajo sigue usando el prompt base STRING para kb_version (bloque F4 arriba); el
+      // troceado es byte-idéntico al string, así que kb_version/pattern_key no cambian.
+      systemPrompt: buildSystemPromptParts(context, surface, memoryBlock ?? undefined),
       context,
       messages,
       tier,

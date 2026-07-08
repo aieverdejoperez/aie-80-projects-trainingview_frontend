@@ -163,6 +163,8 @@ export const SIKU_RATE_LIMITS = {
   daily: { limit: 20, windowMs: 86_400_000 },
   /** POST /api/siku/mcp — service-level, not per-user. */
   mcp: { limit: 60, windowMs: 60_000 },
+  /** /api/siku/admin/* — service-level (el caller es el BFF del back-office). */
+  admin: { limit: 120, windowMs: 60_000 },
   /** POST /api/siku/feedback — F1 feedback capture (SIKU_LEARNING_SPEC.md §2.3). */
   feedback: { limit: 60, windowMs: 60_000 },
   /** GET/DELETE /api/siku/memory — F4 transparencia/borrado RGPD (LEARNING_SPEC §4.3). */

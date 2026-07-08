@@ -23,10 +23,14 @@ interface AdminConfirmDestructiveModalProps {
   confirmLabel?: string;
   /** Color de la acción · primary para neutro · danger para destructivo (default). */
   tone?: 'danger' | 'warning';
-  /** Async callback cuando user confirma. Modal cierra al resolver. */
-  onConfirm: () => Promise<void> | void;
+  /** Async callback cuando user confirma. Modal cierra al resolver. Recibe el motivo si requireReason. */
+  onConfirm: (reason?: string) => Promise<void> | void;
   /** Si true → muestra checkbox extra "entiendo consecuencias" (default true para danger). */
   requireUnderstoodCheckbox?: boolean;
+  /** Si true → exige un motivo textual (se pasa a onConfirm; útil para audit trail). */
+  requireReason?: boolean;
+  /** Label del campo motivo (default "Motivo"). */
+  reasonLabel?: string;
 }
 
 export function AdminConfirmDestructiveModal({
@@ -39,8 +43,11 @@ export function AdminConfirmDestructiveModal({
   tone = 'danger',
   onConfirm,
   requireUnderstoodCheckbox = true,
+  requireReason = false,
+  reasonLabel = 'Motivo',
 }: AdminConfirmDestructiveModalProps) {
   const [typed, setTyped] = useState('');
+  const [reason, setReason] = useState('');
   const [understood, setUnderstood] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const titleId = useId();
@@ -49,19 +56,22 @@ export function AdminConfirmDestructiveModal({
   useEffect(() => {
     if (!open) {
       setTyped('');
+      setReason('');
       setUnderstood(false);
       setSubmitting(false);
     }
   }, [open]);
 
   const wordMatches = typed.trim().toUpperCase() === confirmWord.toUpperCase();
-  const canConfirm = wordMatches && (!requireUnderstoodCheckbox || understood) && !submitting;
+  const reasonOk = !requireReason || reason.trim().length >= 5;
+  const canConfirm =
+    wordMatches && reasonOk && (!requireUnderstoodCheckbox || understood) && !submitting;
 
   async function handleConfirm() {
     if (!canConfirm) return;
     setSubmitting(true);
     try {
-      await onConfirm();
+      await onConfirm(requireReason ? reason.trim() : undefined);
       onOpenChange(false);
     } finally {
       setSubmitting(false);
@@ -129,6 +139,23 @@ export function AdminConfirmDestructiveModal({
                 aria-invalid={typed.length > 0 && !wordMatches}
               />
             </label>
+
+            {requireReason && (
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
+                  {reasonLabel} <span aria-hidden>*</span>
+                </span>
+                <textarea
+                  rows={2}
+                  value={reason}
+                  disabled={submitting}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Queda registrado en audit_log (mín. 5 caracteres)"
+                  className="resize-none rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12.5px] text-[color:var(--color-text-strong)] outline-none ring-2 ring-transparent transition-all focus:border-[color:var(--color-primary)] focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60"
+                  data-component-id="CMP-R025-NAV-ConfirmDestructiveModal-Reason"
+                />
+              </label>
+            )}
 
             {requireUnderstoodCheckbox && (
               <label className="flex cursor-pointer items-start gap-2 text-[12.5px] text-[color:var(--color-text)]">

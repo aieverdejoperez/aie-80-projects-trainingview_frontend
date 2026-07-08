@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// ensure-env-local.mjs — copia .env.example -> .env.local si no existe.
+// ensure-env-local.mjs — postinstall/setup del back-office.
 //
-// Misma utilidad que en apps/web: si falta .env.local, se crea desde
-// .env.example para que Next tenga los defaults de desarrollo.
+// Si no existe `.env.local`, lo crea copiando `.env.example` para que `npm run dev`
+// arranque con la config por defecto (mock). Nunca pisa un `.env.local` existente.
+// En CI o entornos de produccion sale siempre 0.
 
 import { copyFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { cwd, env } from 'node:process';
+import path from 'node:path';
+import { env } from 'node:process';
+import { fileURLToPath } from 'node:url';
 
 const isCiOrProd =
   env.NODE_ENV === 'production' ||
@@ -19,18 +21,25 @@ if (isCiOrProd) {
   process.exit(0);
 }
 
-const root = cwd();
-const example = resolve(root, '.env.example');
-const target = resolve(root, '.env.local');
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const envLocal = path.join(root, '.env.local');
+const envExample = path.join(root, '.env.example');
 
-if (!existsSync(example)) {
-  console.warn('[ensure-env-local] .env.example no encontrado, saltando.');
-  process.exit(0);
+try {
+  if (!existsSync(envExample)) {
+    console.warn('[ensure-env-local] .env.example no encontrado, saltando.');
+    process.exit(0);
+  }
+
+  if (!existsSync(envLocal)) {
+    copyFileSync(envExample, envLocal);
+    console.log(
+      '[ensure-env-local] .env.local creado desde .env.example (MSW + mock auth activos).',
+    );
+  }
+} catch (err) {
+  // Best-effort: avisar sin romper el install.
+  console.warn('[ensure-env-local] aviso:', err?.message ?? err);
 }
 
-if (existsSync(target)) {
-  process.exit(0);
-}
-
-copyFileSync(example, target);
-console.log('[ensure-env-local] .env.local creado desde .env.example (MSW + mock auth activos).');
+process.exit(0);

@@ -15,6 +15,13 @@ export interface BrandLockupProps {
   /** Color del wordmark. `inverse` sobre fondos oscuros. */
   tone?: 'brand' | 'inverse';
   className?: string;
+  /**
+   * Clases extra SOLO para el wordmark "TRAININGVIEW". Útil para ocultarlo de forma
+   * responsive dejando solo el isotipo (p.ej. `hidden sm:inline` en móvil, donde la
+   * barra no tiene sitio). El isotipo aporta el nombre accesible, así que ocultar el
+   * wordmark visualmente no afecta a la a11y.
+   */
+  wordmarkClassName?: string;
 }
 
 const WORDMARK_TONE: Record<NonNullable<BrandLockupProps['tone']>, string> = {
@@ -22,7 +29,7 @@ const WORDMARK_TONE: Record<NonNullable<BrandLockupProps['tone']>, string> = {
   inverse: 'text-[var(--color-surface)]',
 };
 
-export function BrandLockup({ tone = 'brand', className }: BrandLockupProps) {
+export function BrandLockup({ tone = 'brand', className, wordmarkClassName }: BrandLockupProps) {
   return (
     <span className={cn('inline-flex select-none items-center gap-2', className)}>
       {/* El isotipo aporta el nombre accesible ("TrainingView"); el wordmark es
@@ -33,6 +40,7 @@ export function BrandLockup({ tone = 'brand', className }: BrandLockupProps) {
         className={cn(
           'font-[family-name:var(--text-wordmark-font)] text-[length:var(--text-wordmark-size)] font-[number:var(--text-wordmark-weight)] italic leading-[var(--text-wordmark-line-height)] tracking-[var(--text-wordmark-letter-spacing)]',
           WORDMARK_TONE[tone],
+          wordmarkClassName,
         )}
       >
         TRAININGVIEW

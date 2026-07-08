@@ -72,6 +72,9 @@ Tabla docs LOCALES de este repo (instrucciones especificas):
 | ⭐ SIKU producto/metodología | `docs/SIKU_PRODUCT_SPEC.md` | **Autor: Carles Siles — MANDA sobre los otros dos docs SIKU.** Decisiones de producto firmadas + secciones `[CARLES]` que solo él rellena |
 | SIKU arquitectura | `docs/SIKU_SPEC.md` | SDD del motor SIKU (superficies, endpoints, tools, SSE, seguridad). Leer el Revision Log antes de asumir vigente nada |
 | SIKU autolearning | `docs/SIKU_LEARNING_SPEC.md` | Feedback, pattern cache, memoria por atleta, eval harness, router v2 |
+| ⭐ SIKU auto-mejora (estrategia) | `docs/SIKU_SELF_IMPROVEMENT_STRATEGY.md` | Data flywheel, política de tokens en cascada, camino al modelo propio (N1→N2→N3: teacher abierto, DPO, Orca, QLoRA), guardarraíles dedup/PII/DPIA, restricción ToS. Investigación con fuentes |
+| ⭐ SIKU roadmap competitivo | `docs/SIKU_COMPETITIVE_ROADMAP.md` | Qué falta para ser el mejor del mercado: capacidades vs líderes (WHOOP/Oura/Strava/Athletica…), gaps técnicos reales, qué desbloquea SIKU ya (Trust&Safety, Explicabilidad) vs qué bloquea Pedro (dato ejecutado, carga, wearables, scheduler) / Carles (metodología). Con fuentes |
+| ⭐ SIKU checklist de encendido | `docs/SIKU_GO_LIVE_CHECKLIST.md` | Runbook para poner la ANTHROPIC_API_KEY en beta-siku: qué encender, qué no tocar, pasos post-key (evals, baseline, ahorros) |
 | Mapa Figma | `docs/FIGMA_MAP.md` | nodeIds de cada pantalla en Figma (fileKey `YYxnM1ZL3VM9VXW3c0NPYj`) — consultar antes de tocar layout/estilos |
 
 Tabla repos hermanos para consultar info externa:

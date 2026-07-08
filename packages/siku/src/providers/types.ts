@@ -10,6 +10,7 @@
 // Anthropic lo pasa tal cual (cero transformación — bit-a-bit lo que había); el
 // adapter OpenAI-compatible lo traduce a chat.completions en su frontera.
 
+import type { SystemPromptParts } from '../prompt/system-parts';
 import type { SikuToolDefinition } from '../types';
 
 /** Bloques de contenido neutros del loop — mismo shape que SikuContentBlock. */
@@ -57,7 +58,13 @@ export interface ProviderTurn {
 export interface ProviderStreamParams {
   model: string;
   maxTokens: number;
-  system: string;
+  /**
+   * System prompt. Como `string` → comportamiento de siempre (sin caché). Como
+   * `SystemPromptParts` → el adapter Anthropic marca `staticPrefix` con cache_control
+   * (prompt caching, −90% del input); el adapter OpenAI-compatible lo re-une a string
+   * (no soporta caché). El texto total es idéntico en ambos casos.
+   */
+  system: string | SystemPromptParts;
   messages: LoopMessage[];
   /** Registry interno — cada adapter lo mapea a su formato de tools en su frontera. */
   tools: SikuToolDefinition[];

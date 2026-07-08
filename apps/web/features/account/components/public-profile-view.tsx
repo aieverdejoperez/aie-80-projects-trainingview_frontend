@@ -22,7 +22,7 @@ export function PublicProfileView({
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[760px]">
+      <div className="w-full">
         <div className="h-[220px] animate-pulse rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]" />
       </div>
     );
@@ -30,7 +30,7 @@ export function PublicProfileView({
 
   if (error || !profile) {
     return (
-      <div className="mx-auto max-w-[760px] rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-16 text-center text-sm text-[color:var(--color-text-muted)]">
+      <div className="w-full rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-16 text-center text-sm text-[color:var(--color-text-muted)]">
         {t.load_error}
       </div>
     );
@@ -43,7 +43,7 @@ export function PublicProfileView({
     <div
       data-page-id="PAGE-R021-public-profile"
       data-figma-frame="R021"
-      className="mx-auto flex max-w-[760px] flex-col gap-5"
+      className="flex w-full flex-col gap-5"
     >
       <Card>
         <CardBody className="flex flex-col gap-5">

@@ -92,7 +92,7 @@ export const DailyGoldenCaseSchema = z.object({
     upcoming: z.record(z.unknown()).nullable(),
   }),
   assertions: DailyGoldenAssertionsSchema,
-  /** Rúbrica para el LLM-judge de S2 (capa 2 — pendiente de cablear, ver runner). */
+  /** Rúbrica para el LLM-judge de S2 (capa 2 — cableado en run-evals.ts vía judgeDailyCase; se activa con ANTHROPIC_API_KEY, en modo fixtures se salta). */
   judge_rubric: z.string().min(20),
 });
 export type DailyGoldenCase = z.infer<typeof DailyGoldenCaseSchema>;
