@@ -37,6 +37,26 @@ export class AnthropicProvider implements SikuModelProvider {
   constructor(private readonly client: Anthropic) {}
 
   async streamTurn(params: ProviderStreamParams): Promise<ProviderTurn> {
+    // [Prompt caching, gap #2 SIKU_SELF_IMPROVEMENT_STRATEGY.md] Si el system llega
+    // troceado, se marca el PREFIJO ESTÁTICO (identity+notation+KB) con cache_control
+    // ephemeral → Anthropic cachea ese prefijo (y las tools, que van antes en el orden
+    // de caché) y descuenta el 90% de su input en las siguientes llamadas de la ventana.
+    // El bloque volátil (contexto del atleta + memoria) va después SIN cache_control. Con
+    // system como string se mantiene el comportamiento de siempre (sin caché).
+    const system: string | Anthropic.TextBlockParam[] =
+      typeof params.system === 'string'
+        ? params.system
+        : [
+            {
+              type: 'text',
+              text: params.system.staticPrefix,
+              cache_control: { type: 'ephemeral' },
+            },
+            ...(params.system.volatile
+              ? [{ type: 'text' as const, text: params.system.volatile }]
+              : []),
+          ];
+
     let finalMessage: Anthropic.Message;
     try {
       const stream = this.client.messages.stream(
@@ -45,7 +65,7 @@ export class AnthropicProvider implements SikuModelProvider {
           max_tokens: params.maxTokens,
           // Sin `temperature`/`top_p`/`top_k`: Opus 4.7+ y la familia Claude 5 los
           // eliminaron (la API devuelve 400 si se envían) — ver router.ts.
-          system: params.system,
+          system,
           // La conversación neutra sigue el shape de la Messages API (ver types.ts):
           // los bloques de rondas Anthropic previas van VERBATIM, cero transformación.
           messages: params.messages as unknown as Anthropic.MessageParam[],

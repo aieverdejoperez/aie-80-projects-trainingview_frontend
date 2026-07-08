@@ -57,7 +57,11 @@ app/api/siku/_lib/
   token-budget.ts    presupuestos de output tokens (§11) sobre usage_ledger: per-usuario
                      (SIKU_DAILY_TOKEN_BUDGET, default 500K → 429) + circuit breaker GLOBAL
                      (SIKU_GLOBAL_DAILY_TOKEN_BUDGET, default OFF → 503); ambos fail-open sin BD
-  anthropic-client.ts cliente Anthropic (503 MissingAnthropicKeyError sin key)
+  anthropic-client.ts cliente Anthropic (503 MissingAnthropicKeyError sin key). El system
+                     prompt viaja TROCEADO (SystemPromptParts): el adapter Anthropic marca el
+                     prefijo estático (identity+notation+KB) con cache_control ephemeral
+                     (prompt caching −90% input, SIKU_SPEC v1.18); byte-idéntico a
+                     buildSystemPrompt → kb_version/pattern_key intactos
   app-api-proxy.ts   contexto de los tools de datos reales §9 (SIKU_APPAPI_BASE_URL + Bearer verbatim)
   db.ts              pool pg (SIKU_DATABASE_URL)
   persistence.ts     persistTurn/persistFeedback → siku_turns, feedback_events, usage_ledger

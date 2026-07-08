@@ -11,6 +11,7 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 import type { z } from 'zod';
+import type { SystemPromptParts } from '../prompt/system-parts';
 import { AnthropicProvider } from '../providers/anthropic';
 import { ProviderRequestError } from '../providers/errors';
 import type {
@@ -85,7 +86,13 @@ export interface RunSikuLoopOptions {
    * cuando hay BD; sin él, `athlete.get_load` NO se registra — el modelo ni lo ve.
    */
   sikuData?: SikuDataToolContext;
-  systemPrompt: string;
+  /**
+   * System prompt para el modelo. Como `SystemPromptParts` (troceado) el adapter
+   * Anthropic marca el prefijo estático con cache_control (prompt caching, −90% input);
+   * como `string` va sin caché. En ambos casos el texto total es idéntico — kb_version y
+   * pattern_key se computan aparte, sobre el prompt base (ver stream/route.ts).
+   */
+  systemPrompt: string | SystemPromptParts;
   context: SikuContext;
   messages: SikuMessage[];
   tier: Tier;
