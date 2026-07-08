@@ -31,6 +31,7 @@ export type AdminPermission =
   // Users
   | 'users.read'
   | 'users.write'
+  | 'users.manage'
   | 'users.suspend'
   | 'users.impersonate'
   | 'users.anonymize'
@@ -116,6 +117,7 @@ export const ADMIN_ROLE_PERMISSIONS: Readonly<Record<AdminRole, ReadonlySet<Admi
     // Todo
     'users.read',
     'users.write',
+    'users.manage',
     'users.suspend',
     'users.impersonate',
     'users.anonymize',
@@ -179,6 +181,7 @@ export const ADMIN_ROLE_PERMISSIONS: Readonly<Record<AdminRole, ReadonlySet<Admi
   platform_admin: new Set<AdminPermission>([
     'users.read',
     'users.write',
+    'users.manage',
     'users.suspend',
     'users.impersonate',
     'users.export_rgpd',

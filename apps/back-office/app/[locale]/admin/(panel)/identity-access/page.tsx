@@ -15,10 +15,16 @@ import {
   upsertPermissionTranslation,
   upsertRoleTranslation,
 } from '@/features/admin/api/contracts/identity-catalog.contract';
+import { adminRoleAssignUsers } from '@/features/admin/api/contracts/role-users.contract';
 import {
   type SupportedLocale,
   fetchSupportedLocales,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
+import {
+  type AdminUserListItem,
+  adminUserRevokeRole,
+  fetchAdminUserList,
+} from '@/features/admin/api/contracts/users.contract';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -31,16 +37,6 @@ type TabKey = 'roles' | 'permissions';
 type EditorKind = 'role' | 'permission';
 type EditorMode = 'description' | 'translation';
 
-const BACKOFFICE_ROLE_CODES = new Set([
-  'super_admin',
-  'platform_admin',
-  'compliance_officer',
-  'dpo',
-  'media_ops',
-  'partner_ops',
-  'sales_internal',
-]);
-
 interface EditorState {
   kind: EditorKind;
   mode: EditorMode;
@@ -51,6 +47,11 @@ interface EditorState {
   locale?: string;
   translationValues: Record<string, string>;
   sourceLocale: string;
+}
+
+interface RoleUsersDialogState {
+  code: string;
+  displayName: string;
 }
 
 export default function AdminIdentityAccessPage() {
@@ -69,6 +70,20 @@ export default function AdminIdentityAccessPage() {
   const [draftLocale, setDraftLocale] = useState('');
   const [draftValue, setDraftValue] = useState('');
   const [query, setQuery] = useState('');
+  const [roleUsersDialog, setRoleUsersDialog] = useState<RoleUsersDialogState | null>(null);
+  const [roleUsersLoading, setRoleUsersLoading] = useState(false);
+  const [roleUsersSaving, setRoleUsersSaving] = useState(false);
+  const [roleUsersCurrentError, setRoleUsersCurrentError] = useState<string | null>(null);
+  const [roleUsersCandidatesError, setRoleUsersCandidatesError] = useState<string | null>(null);
+  const [roleUsersMessage, setRoleUsersMessage] = useState<string | null>(null);
+  const [roleUsersCurrent, setRoleUsersCurrent] = useState<AdminUserListItem[]>([]);
+  const [roleUsersCandidates, setRoleUsersCandidates] = useState<AdminUserListItem[]>([]);
+  const [roleUsersCandidatesNextCursor, setRoleUsersCandidatesNextCursor] = useState<string | null>(
+    null,
+  );
+  const [roleUsersQuery, setRoleUsersQuery] = useState('');
+  const [roleUsersSelectedIds, setRoleUsersSelectedIds] = useState<Set<string>>(new Set());
+  const [roleUsersLoadingMore, setRoleUsersLoadingMore] = useState(false);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -117,7 +132,12 @@ export default function AdminIdentityAccessPage() {
         });
 
     return [...list].sort((a, b) =>
-      compareCatalogEntries(getRoleScopeLabel(a.code), a.code, getRoleScopeLabel(b.code), b.code),
+      compareCatalogEntries(
+        getRoleScopeLabel(a.isBackofficeRole),
+        a.code,
+        getRoleScopeLabel(b.isBackofficeRole),
+        b.code,
+      ),
     );
   }, [query, roles]);
 
@@ -255,6 +275,180 @@ export default function AdminIdentityAccessPage() {
     }
   }, [draftLocale, editor]);
 
+  useEffect(() => {
+    if (!roleUsersDialog) return;
+    const dialog = roleUsersDialog;
+
+    let cancelled = false;
+    setRoleUsersLoading(true);
+    setRoleUsersCurrentError(null);
+    setRoleUsersCandidatesError(null);
+    setRoleUsersMessage(null);
+    setRoleUsersQuery('');
+    setRoleUsersSelectedIds(new Set());
+    setRoleUsersCurrent([]);
+    setRoleUsersCandidates([]);
+    setRoleUsersCandidatesNextCursor(null);
+
+    async function loadRoleUsers() {
+      const [currentResponse, candidatesResponse] = await Promise.allSettled([
+        fetchAdminUserList({
+          cursor: '0',
+          limit: 100,
+          role: dialog.code,
+          sort: 'created_desc',
+        }),
+        fetchAdminUserList({
+          cursor: '0',
+          limit: 100,
+          sort: 'created_desc',
+        }),
+      ]);
+
+      if (cancelled) return;
+
+      if (currentResponse.status === 'fulfilled') {
+        setRoleUsersCurrent(currentResponse.value.items);
+      } else {
+        logError('admin-identity-access-role-users-load-current', currentResponse.reason);
+        setRoleUsersCurrentError('No se pudo cargar el listado de usuarios asignados.');
+      }
+
+      if (candidatesResponse.status === 'fulfilled') {
+        setRoleUsersCandidates(candidatesResponse.value.items);
+        setRoleUsersCandidatesNextCursor(candidatesResponse.value.nextCursor);
+      } else {
+        logError('admin-identity-access-role-users-load-candidates', candidatesResponse.reason);
+        setRoleUsersCandidatesError('No se pudo cargar el listado de usuarios para añadir.');
+      }
+
+      if (!cancelled) {
+        setRoleUsersLoading(false);
+      }
+    }
+
+    void loadRoleUsers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [roleUsersDialog]);
+
+  const roleUsersAssignedIds = useMemo(
+    () => new Set(roleUsersCurrent.map((user) => user.id)),
+    [roleUsersCurrent],
+  );
+
+  const filteredRoleUsersCandidates = useMemo(() => {
+    const q = roleUsersQuery.trim().toLowerCase();
+    return roleUsersCandidates.filter((user) => {
+      if (roleUsersAssignedIds.has(user.id)) return false;
+      if (!q) return true;
+
+      return (
+        user.email.toLowerCase().includes(q) ||
+        user.name.toLowerCase().includes(q) ||
+        user.id.toLowerCase().includes(q) ||
+        user.roles.join(' ').toLowerCase().includes(q)
+      );
+    });
+  }, [roleUsersAssignedIds, roleUsersCandidates, roleUsersQuery]);
+
+  const roleUsersCanLoadMore = roleUsersCandidatesNextCursor !== null;
+
+  async function handleLoadMoreRoleUsersCandidates() {
+    if (!roleUsersDialog || !roleUsersCandidatesNextCursor || roleUsersLoadingMore) return;
+
+    setRoleUsersLoadingMore(true);
+    setRoleUsersCandidatesError(null);
+    try {
+      const response = await fetchAdminUserList({
+        cursor: roleUsersCandidatesNextCursor,
+        limit: 100,
+        sort: 'created_desc',
+      });
+
+      setRoleUsersCandidates((current) => {
+        const next = new Map(current.map((user) => [user.id, user]));
+        for (const user of response.items) {
+          next.set(user.id, user);
+        }
+        return [...next.values()];
+      });
+      setRoleUsersCandidatesNextCursor(response.nextCursor);
+    } catch (err) {
+      logError('admin-identity-access-role-users-load-more', err);
+      setRoleUsersCandidatesError('No se pudieron cargar más usuarios.');
+    } finally {
+      setRoleUsersLoadingMore(false);
+    }
+  }
+
+  async function handleAssignSelectedUsersToRole() {
+    if (!roleUsersDialog || roleUsersSelectedIds.size === 0) return;
+
+    setRoleUsersSaving(true);
+    setRoleUsersCandidatesError(null);
+    setRoleUsersMessage(null);
+
+    const ids = [...roleUsersSelectedIds];
+
+    try {
+      const result = await adminRoleAssignUsers(roleUsersDialog.code, ids);
+      setRoleUsersMessage(
+        result.skippedCount > 0
+          ? `Se han añadido ${result.assignedCount} usuarios al rol. ${result.skippedCount} no se pudieron asignar.`
+          : `Se han añadido ${result.assignedCount} usuarios al rol.`,
+      );
+      setRoleUsersSelectedIds(new Set());
+      await reloadRoleUsers(roleUsersDialog);
+    } catch (err) {
+      logError('admin-identity-access-role-users-assign', err);
+      setRoleUsersCandidatesError('No se pudieron asignar los usuarios seleccionados.');
+    } finally {
+      setRoleUsersSaving(false);
+    }
+  }
+
+  async function handleRevokeUserFromRole(userId: string) {
+    if (!roleUsersDialog) return;
+
+    setRoleUsersSaving(true);
+    setRoleUsersCurrentError(null);
+    setRoleUsersMessage(null);
+
+    try {
+      await adminUserRevokeRole(userId, roleUsersDialog.code);
+      setRoleUsersMessage('Se ha quitado el usuario del rol.');
+      await reloadRoleUsers(roleUsersDialog);
+    } catch (err) {
+      logError('admin-identity-access-role-users-revoke', err);
+      setRoleUsersCurrentError('No se pudo quitar el usuario del rol.');
+    } finally {
+      setRoleUsersSaving(false);
+    }
+  }
+
+  async function reloadRoleUsers(dialog: RoleUsersDialogState) {
+    const [currentResponse, candidatesResponse] = await Promise.all([
+      fetchAdminUserList({
+        cursor: '0',
+        limit: 100,
+        role: dialog.code,
+        sort: 'created_desc',
+      }),
+      fetchAdminUserList({
+        cursor: '0',
+        limit: 100,
+        sort: 'created_desc',
+      }),
+    ]);
+
+    setRoleUsersCurrent(currentResponse.items);
+    setRoleUsersCandidates(candidatesResponse.items);
+    setRoleUsersCandidatesNextCursor(candidatesResponse.nextCursor);
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <section className="rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
@@ -382,6 +576,12 @@ export default function AdminIdentityAccessPage() {
             items={filteredRoles}
             onEditDescription={(item) => openDescriptionEditor(item)}
             onEditTranslation={(item, locale, value) => openTranslationEditor(item, locale, value)}
+            onOpenUsers={(item) =>
+              setRoleUsersDialog({
+                code: item.code,
+                displayName: item.displayName,
+              })
+            }
           />
         ) : (
           <CatalogTable
@@ -413,6 +613,38 @@ export default function AdminIdentityAccessPage() {
         onSave={() => void handleSaveEditor()}
         saving={saving}
       />
+
+      <RoleUsersDialog
+        open={roleUsersDialog !== null}
+        roleUsersDialog={roleUsersDialog}
+        onOpenChange={(open) => {
+          if (!open) setRoleUsersDialog(null);
+        }}
+        loading={roleUsersLoading}
+        saving={roleUsersSaving}
+        loadingMore={roleUsersLoadingMore}
+        currentError={roleUsersCurrentError}
+        candidatesError={roleUsersCandidatesError}
+        message={roleUsersMessage}
+        currentUsers={roleUsersCurrent}
+        candidateUsers={filteredRoleUsersCandidates}
+        selectedCount={roleUsersSelectedIds.size}
+        selectedIds={roleUsersSelectedIds}
+        canLoadMore={roleUsersCanLoadMore}
+        query={roleUsersQuery}
+        onQueryChange={setRoleUsersQuery}
+        onToggleSelected={(userId) =>
+          setRoleUsersSelectedIds((current) => {
+            const next = new Set(current);
+            if (next.has(userId)) next.delete(userId);
+            else next.add(userId);
+            return next;
+          })
+        }
+        onLoadMore={() => void handleLoadMoreRoleUsersCandidates()}
+        onAssignSelected={() => void handleAssignSelectedUsersToRole()}
+        onRevokeUser={handleRevokeUserFromRole}
+      />
     </div>
   );
 }
@@ -422,6 +654,7 @@ function CatalogTable({
   items,
   onEditDescription,
   onEditTranslation,
+  onOpenUsers,
 }: {
   kind: EditorKind;
   items: RoleCatalogTextRecord[] | PermissionCatalogTextRecord[];
@@ -431,6 +664,7 @@ function CatalogTable({
     locale?: string,
     value?: string,
   ) => void;
+  onOpenUsers?: (item: RoleCatalogTextRecord) => void;
 }) {
   const getTranslationLabel = (
     translation: RoleCatalogTranslation | PermissionCatalogTranslation,
@@ -456,16 +690,21 @@ function CatalogTable({
             <tr key={item.id} className="border-t border-[color:var(--color-border-soft)]">
               <Td>
                 {kind === 'role' ? (
-                  <span
-                    className={cn(
-                      'inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]',
-                      BACKOFFICE_ROLE_CODES.has(item.code)
-                        ? 'bg-[color:color-mix(in_srgb,var(--color-primary)_12%,transparent)] text-[color:var(--color-primary-deep)]'
-                        : 'bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] text-[color:var(--color-accent)]',
-                    )}
-                  >
-                    {getRoleScopeLabel(item.code)}
-                  </span>
+                  (() => {
+                    const roleItem = item as RoleCatalogTextRecord;
+                    return (
+                      <span
+                        className={cn(
+                          'inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]',
+                          roleItem.isBackofficeRole
+                            ? 'bg-[color:color-mix(in_srgb,var(--color-primary)_12%,transparent)] text-[color:var(--color-primary-deep)]'
+                            : 'bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] text-[color:var(--color-accent)]',
+                        )}
+                      >
+                        {getRoleScopeLabel(roleItem.isBackofficeRole)}
+                      </span>
+                    );
+                  })()
                 ) : (
                   <span className="inline-flex rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
                     {(item as PermissionCatalogTextRecord).module}
@@ -518,6 +757,23 @@ function CatalogTable({
               </Td>
               <Td align="right">
                 <div className="flex items-center justify-end gap-2">
+                  {kind === 'role' &&
+                    (() => {
+                      const roleItem = item as RoleCatalogTextRecord;
+                      return (
+                        onOpenUsers &&
+                        roleItem.isBackofficeRole && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenUsers(roleItem)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2.5 py-1.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)]"
+                          >
+                            <Icon name="users" size={11} strokeWidth={2.5} />
+                            Usuarios
+                          </button>
+                        )
+                      );
+                    })()}
                   <button
                     type="button"
                     onClick={() => onEditDescription(item)}
@@ -558,8 +814,8 @@ function compareCatalogEntries(
   return codeA.localeCompare(codeB, 'es', { sensitivity: 'base' });
 }
 
-function getRoleScopeLabel(code: string): string {
-  return BACKOFFICE_ROLE_CODES.has(code) ? 'Backoffice' : 'WEB';
+function getRoleScopeLabel(isBackofficeRole: boolean): string {
+  return isBackofficeRole ? 'Backoffice' : 'WEB';
 }
 
 function TextEditorDialog({
@@ -689,6 +945,323 @@ function TextEditorDialog({
               >
                 {saving ? 'Guardando...' : 'Guardar'}
               </button>
+            </div>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+function RoleUsersDialog({
+  open,
+  roleUsersDialog,
+  onOpenChange,
+  loading,
+  saving,
+  loadingMore,
+  currentError,
+  candidatesError,
+  message,
+  currentUsers,
+  candidateUsers,
+  selectedCount,
+  selectedIds,
+  canLoadMore,
+  query,
+  onQueryChange,
+  onToggleSelected,
+  onLoadMore,
+  onAssignSelected,
+  onRevokeUser,
+}: {
+  open: boolean;
+  roleUsersDialog: RoleUsersDialogState | null;
+  onOpenChange: (open: boolean) => void;
+  loading: boolean;
+  saving: boolean;
+  loadingMore: boolean;
+  currentError: string | null;
+  candidatesError: string | null;
+  message: string | null;
+  currentUsers: AdminUserListItem[];
+  candidateUsers: AdminUserListItem[];
+  selectedCount: number;
+  selectedIds: Set<string>;
+  canLoadMore: boolean;
+  query: string;
+  onQueryChange: (value: string) => void;
+  onToggleSelected: (userId: string) => void;
+  onLoadMore: () => void;
+  onAssignSelected: () => void;
+  onRevokeUser: (userId: string) => void;
+}) {
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/40 backdrop-blur-[2px]" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[min(94vw,1080px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]">
+          <div className="flex items-start justify-between gap-4 border-b border-[color:var(--color-border-soft)] px-5 py-4">
+            <div>
+              <Dialog.Title className="font-[family-name:var(--font-display)] text-[18px] font-semibold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                Usuarios del rol {roleUsersDialog?.displayName ?? ''}
+              </Dialog.Title>
+              <Dialog.Description className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
+                Consulta los miembros actuales del rol y añade varios usuarios a la vez desde el
+                multiselector.
+              </Dialog.Description>
+            </div>
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                className="rounded-full border border-[color:var(--color-border)] p-2 text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+              >
+                <Icon name="x" size={14} strokeWidth={2.25} />
+              </button>
+            </Dialog.Close>
+          </div>
+
+          <div className="grid gap-4 overflow-auto px-5 py-4 lg:grid-cols-[1.1fr_1fr]">
+            <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+                    Usuarios asignados
+                  </h3>
+                  <p className="mt-0.5 text-[11.5px] text-[color:var(--color-text-muted)]">
+                    Miembros activos en este rol.
+                  </p>
+                </div>
+                <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+                  {currentUsers.length} usuarios
+                </span>
+              </div>
+
+              <div className="max-h-[360px] overflow-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">
+                {loading ? (
+                  <div className="px-4 py-10 text-center text-[12px] text-[color:var(--color-text-muted)]">
+                    Cargando usuarios...
+                  </div>
+                ) : currentError ? (
+                  <div className="px-4 py-10 text-center text-[12px] text-[color:var(--color-danger)]">
+                    {currentError}
+                  </div>
+                ) : currentUsers.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-[12px] text-[color:var(--color-text-muted)]">
+                    El rol no tiene usuarios asignados.
+                  </div>
+                ) : (
+                  <table className="w-full text-[12px]">
+                    <thead className="sticky top-0 bg-[color:var(--color-surface-muted)]">
+                      <tr>
+                        <Th>Usuario</Th>
+                        <Th>Email</Th>
+                        <Th>Estado</Th>
+                        <Th align="right">Acción</Th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {currentUsers.map((user) => (
+                        <tr
+                          key={user.id}
+                          className="border-t border-[color:var(--color-border-soft)]"
+                        >
+                          <Td>
+                            <div className="flex flex-col gap-0.5">
+                              <span className="font-semibold text-[color:var(--color-text-strong)]">
+                                {user.name}
+                              </span>
+                              <span className="font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
+                                {user.id}
+                              </span>
+                            </div>
+                          </Td>
+                          <Td>
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-[color:var(--color-text)]">{user.email}</span>
+                              <span className="text-[10.5px] text-[color:var(--color-text-faint)]">
+                                Último login:{' '}
+                                {user.lastLoginAt
+                                  ? new Date(user.lastLoginAt).toLocaleString('es-ES')
+                                  : 'Sin dato'}
+                              </span>
+                            </div>
+                          </Td>
+                          <Td>
+                            <span
+                              className={cn(
+                                'inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]',
+                                user.isActive
+                                  ? 'bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] text-[color:var(--color-accent)]'
+                                  : 'bg-[color:color-mix(in_srgb,var(--color-primary)_12%,transparent)] text-[color:var(--color-primary-deep)]',
+                              )}
+                            >
+                              {user.isActive ? 'Activo' : 'Suspendido'}
+                            </span>
+                          </Td>
+                          <Td align="right">
+                            <button
+                              type="button"
+                              onClick={() => onRevokeUser(user.id)}
+                              disabled={saving}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              <Icon name="x" size={11} strokeWidth={2.5} />
+                              Quitar
+                            </button>
+                          </Td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </section>
+
+            <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4">
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+                      Añadir usuarios
+                    </h3>
+                    <p className="mt-0.5 text-[11.5px] text-[color:var(--color-text-muted)]">
+                      Filtra, selecciona varios usuarios y aplica el rol en bloque.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+                    {selectedCount} seleccionados
+                  </span>
+                </div>
+
+                <label className="flex items-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2">
+                  <Icon name="search" size={12} strokeWidth={2.5} />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(event) => onQueryChange(event.target.value)}
+                    placeholder="Buscar por email, username o id"
+                    className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-[color:var(--color-text-faint)]"
+                  />
+                </label>
+              </div>
+
+              {message && (
+                <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2 text-[12px] text-[color:var(--color-text)]">
+                  {message}
+                </div>
+              )}
+              {candidatesError && (
+                <div className="rounded-xl border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]">
+                  {candidatesError}
+                </div>
+              )}
+
+              <div className="max-h-[300px] overflow-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">
+                {loading ? (
+                  <div className="px-4 py-10 text-center text-[12px] text-[color:var(--color-text-muted)]">
+                    Cargando candidatos...
+                  </div>
+                ) : candidateUsers.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-[12px] text-[color:var(--color-text-muted)]">
+                    No hay usuarios para mostrar con ese filtro.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[color:var(--color-border-soft)]">
+                    {candidateUsers.map((user) => (
+                      <label
+                        key={user.id}
+                        className={cn(
+                          'flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors hover:bg-[color:var(--color-surface-muted)]',
+                          selectedIds.has(user.id) &&
+                            'bg-[color:color-mix(in_srgb,var(--color-primary)_6%,white)]',
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(user.id)}
+                          onChange={() => onToggleSelected(user.id)}
+                          className="mt-1 h-4 w-4 rounded border-[color:var(--color-border)] text-[color:var(--color-primary)] focus:ring-[color:var(--color-primary)]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-[color:var(--color-text-strong)]">
+                              {user.name}
+                            </span>
+                            <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-border)_30%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+                              {user.isActive ? 'Activo' : 'Suspendido'}
+                            </span>
+                          </div>
+                          <div className="mt-1 text-[11.5px] text-[color:var(--color-text-muted)]">
+                            {user.email}
+                          </div>
+                          <div className="mt-1 font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
+                            {user.id}
+                          </div>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                {canLoadMore ? (
+                  <button
+                    type="button"
+                    onClick={() => void onLoadMore()}
+                    disabled={loadingMore || loading}
+                    className={cn(
+                      'inline-flex items-center gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)]',
+                      (loadingMore || loading) && 'cursor-not-allowed opacity-60',
+                    )}
+                  >
+                    <Icon name="plus" size={12} strokeWidth={2.5} />
+                    {loadingMore ? 'Cargando...' : 'Cargar más'}
+                  </button>
+                ) : (
+                  <span className="text-[11.5px] text-[color:var(--color-text-faint)]">
+                    No hay más usuarios para cargar.
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => void onAssignSelected()}
+                  disabled={saving || selectedCount === 0}
+                  className={cn(
+                    'inline-flex items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)]',
+                    (saving || selectedCount === 0) && 'cursor-not-allowed opacity-60',
+                  )}
+                >
+                  <Icon name="users" size={12} strokeWidth={2.5} />
+                  {saving
+                    ? 'Asignando...'
+                    : `Añadir ${selectedCount > 0 ? selectedCount : ''}`.trim()}
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-t border-[color:var(--color-border-soft)] px-5 py-4">
+            <div className="text-[11.5px] text-[color:var(--color-text-muted)]">
+              {roleUsersDialog?.code ? (
+                <>
+                  Rol técnico: <span className="font-mono">{roleUsersDialog.code}</span>
+                </>
+              ) : (
+                'Selecciona un rol para gestionar sus usuarios.'
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)]"
+                >
+                  Cerrar
+                </button>
+              </Dialog.Close>
             </div>
           </div>
         </Dialog.Content>

@@ -53,7 +53,6 @@ export type BackofficeAuthLoginResponse = z.infer<typeof BackofficeAuthLoginResp
 
 const BackofficeRoleAssignmentSchema = z
   .object({
-    id: z.string().min(1),
     roleCode: z.string().min(1),
     isVerified: z.boolean(),
     isActive: z.boolean(),

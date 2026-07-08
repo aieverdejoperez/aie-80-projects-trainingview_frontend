@@ -112,14 +112,20 @@ export function AdminUsersTable({
                 <Td>{item.name}</Td>
                 <Td>
                   <div className="flex flex-wrap gap-0.5">
-                    {item.roles.map((r) => (
-                      <span
-                        key={r}
-                        className="rounded-sm bg-[color:var(--color-surface-muted)] px-1 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]"
-                      >
-                        {r}
+                    {item.roles.length > 0 ? (
+                      item.roles.map((r) => (
+                        <span
+                          key={r}
+                          className="rounded-sm bg-[color:var(--color-surface-muted)] px-1 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]"
+                        >
+                          {r}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-[11px] text-[color:var(--color-text-faint)]">
+                        Sin roles activos
                       </span>
-                    ))}
+                    )}
                   </div>
                 </Td>
 

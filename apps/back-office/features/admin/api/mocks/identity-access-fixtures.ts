@@ -48,6 +48,7 @@ const ROLE_FIXTURES: Record<AdminRole, RoleCatalogTextRecord> = {
     isEntityScoped: false,
     requiresVerification: true,
     isDefault: false,
+    isBackofficeRole: true,
     translations: buildRoleTranslations('Superadministrador'),
   },
   platform_admin: {
@@ -57,6 +58,7 @@ const ROLE_FIXTURES: Record<AdminRole, RoleCatalogTextRecord> = {
     isEntityScoped: false,
     requiresVerification: true,
     isDefault: false,
+    isBackofficeRole: true,
     translations: buildRoleTranslations('Administrador de plataforma'),
   },
   compliance_officer: {
@@ -66,6 +68,7 @@ const ROLE_FIXTURES: Record<AdminRole, RoleCatalogTextRecord> = {
     isEntityScoped: false,
     requiresVerification: true,
     isDefault: false,
+    isBackofficeRole: true,
     translations: buildRoleTranslations('Oficial de cumplimiento'),
   },
   dpo: {
@@ -75,6 +78,7 @@ const ROLE_FIXTURES: Record<AdminRole, RoleCatalogTextRecord> = {
     isEntityScoped: false,
     requiresVerification: true,
     isDefault: false,
+    isBackofficeRole: true,
     translations: buildRoleTranslations('Delegado de protección de datos'),
   },
   media_ops: {
@@ -84,6 +88,7 @@ const ROLE_FIXTURES: Record<AdminRole, RoleCatalogTextRecord> = {
     isEntityScoped: true,
     requiresVerification: false,
     isDefault: false,
+    isBackofficeRole: true,
     translations: buildRoleTranslations('Operaciones de medios'),
   },
   partner_ops: {
@@ -93,6 +98,7 @@ const ROLE_FIXTURES: Record<AdminRole, RoleCatalogTextRecord> = {
     isEntityScoped: true,
     requiresVerification: false,
     isDefault: false,
+    isBackofficeRole: true,
     translations: buildRoleTranslations('Operaciones de partners'),
   },
   sales_internal: {
@@ -102,6 +108,7 @@ const ROLE_FIXTURES: Record<AdminRole, RoleCatalogTextRecord> = {
     isEntityScoped: true,
     requiresVerification: false,
     isDefault: false,
+    isBackofficeRole: true,
     translations: buildRoleTranslations('Ventas internas'),
   },
 };

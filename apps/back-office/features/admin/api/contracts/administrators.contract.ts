@@ -7,15 +7,7 @@ import { z } from 'zod';
 
 const GROUP = 'backoffice/administrators';
 
-export const BackofficeAdministratorRoleCodeSchema = z.enum([
-  'super_admin',
-  'platform_admin',
-  'compliance_officer',
-  'dpo',
-  'media_ops',
-  'partner_ops',
-  'sales_internal',
-]);
+export const BackofficeAdministratorRoleCodeSchema = z.string().min(1);
 export type BackofficeAdministratorRoleCode = z.infer<typeof BackofficeAdministratorRoleCodeSchema>;
 
 const AdministratorRoleViewSchema = z

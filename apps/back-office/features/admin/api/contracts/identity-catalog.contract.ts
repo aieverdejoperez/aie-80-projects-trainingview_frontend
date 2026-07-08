@@ -13,6 +13,7 @@ export const RoleCatalogRecordSchema = z
     isEntityScoped: z.boolean(),
     requiresVerification: z.boolean(),
     isDefault: z.boolean(),
+    isBackofficeRole: z.boolean(),
   })
   .strict();
 export type RoleCatalogRecord = z.infer<typeof RoleCatalogRecordSchema>;
@@ -60,6 +61,7 @@ export const RoleCatalogTextRecordSchema = z
     isEntityScoped: z.boolean(),
     requiresVerification: z.boolean(),
     isDefault: z.boolean(),
+    isBackofficeRole: z.boolean(),
     translations: z.array(RoleCatalogTranslationSchema),
   })
   .strict();

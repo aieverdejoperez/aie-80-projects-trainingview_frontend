@@ -32,10 +32,22 @@ export const UserProfileTabProfileSchema = z
   .strict();
 export type UserProfileTabProfile = z.infer<typeof UserProfileTabProfileSchema>;
 
+export const UserRoleAssignmentSchema = z
+  .object({
+    roleCode: z.string(),
+    isVerified: z.boolean(),
+    isActive: z.boolean(),
+    assignedAt: z.string().datetime(),
+    deactivatedAt: z.string().datetime().nullable(),
+  })
+  .strict();
+export type UserRoleAssignment = z.infer<typeof UserRoleAssignmentSchema>;
+
 export const UserProfileTabResponseSchema = z
   .object({
     access: BackofficeMeResponseSchema,
     profile: UserProfileTabProfileSchema.nullable(),
+    roleAssignments: z.array(UserRoleAssignmentSchema),
   })
   .strict();
 export type UserProfileTabResponse = z.infer<typeof UserProfileTabResponseSchema>;

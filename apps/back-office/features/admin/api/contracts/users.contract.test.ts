@@ -20,7 +20,6 @@ describe('UserProfileTabResponseSchema', () => {
         accountStatus: 'active',
         assignments: [
           {
-            id: '1c8c0859-0d94-4d59-bb7b-ab845f671f9e',
             roleCode: 'super_admin',
             isVerified: true,
             isActive: true,

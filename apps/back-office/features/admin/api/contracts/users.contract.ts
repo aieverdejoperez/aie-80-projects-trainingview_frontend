@@ -26,20 +26,11 @@
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { UserRoleAssignmentSchema } from './user-detail.contract';
 
 // ─── Filtros + ordenación ────────────────────────────────────────
 
-export const AdminUserRoleFilterSchema = z.enum([
-  'athlete',
-  'coach',
-  'health_professional',
-  'org_admin',
-  'business_owner',
-  'distributor',
-  'advertiser',
-  'platform_admin',
-  'super_admin',
-]);
+export const AdminUserRoleFilterSchema = z.string().min(1);
 export type AdminUserRoleFilter = z.infer<typeof AdminUserRoleFilterSchema>;
 
 export const AdminUserStatusFilterSchema = z.enum([
@@ -112,12 +103,12 @@ export type AdminUserListResponse = z.infer<typeof AdminUserListResponseSchema>;
 
 export const BackofficeUserAssignmentSchema = z
   .object({
-    id: z.string(),
     roleCode: z.string(),
     isVerified: z.boolean(),
     isActive: z.boolean(),
   })
   .strict();
+export type BackofficeUserAssignment = z.infer<typeof BackofficeUserAssignmentSchema>;
 
 export const BackofficeUserCatalogItemSchema = z
   .object({
@@ -151,9 +142,12 @@ const FE_TO_BACKEND_STATUS: Partial<Record<string, string>> = {
   pending_verification: 'PendingEmailVerification',
 };
 
-/** Roles a mostrar: quita el rol técnico 'default' y conserva el resto tal cual. */
-function defaultRoles(roleCodes: string[]): string[] {
-  return roleCodes.filter((r) => r && r !== 'default');
+/** Roles a mostrar en listado: solo roles activos y sin el rol técnico 'default'. */
+function activeRoles(assignments: BackofficeUserAssignment[]): string[] {
+  return assignments
+    .filter((assignment) => assignment.isActive)
+    .map((assignment) => assignment.roleCode)
+    .filter((roleCode) => roleCode && roleCode !== 'default');
 }
 
 /** Proyecta la shape lean del backend al view-model rico de la tabla, degradando
@@ -164,9 +158,9 @@ function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
     email: u.email,
     name: u.username,
     avatarUrl: null,
-    // Roles reales del usuario, descartando el rol técnico 'default'. Si no queda
-    // ninguno (cuenta sin asignaciones) → 'athlete' es el rol implícito del producto.
-    roles: defaultRoles(u.assignments.map((a) => a.roleCode)),
+    // Roles activos visibles en el listado. El histórico completo vive en el drawer
+    // de perfil, donde sí se muestran activos y revocados con fechas.
+    roles: activeRoles(u.assignments),
     plan: '', // backend no lo provee aún
     country: '', // backend no lo provee aún
     // El backend serializa AccountStatus en minúsculas (Status.ToString().ToLowerInvariant()):
@@ -341,6 +335,37 @@ export async function adminUserAnonymize(id: string, reason: string): Promise<vo
     throwHttpErrors: false,
   });
   await ensureMutationSucceeded(response, 'No se pudo anonimizar el usuario.');
+}
+
+export const AdminUserRoleAssignmentRequestSchema = z
+  .object({
+    roleCode: z.string().min(1),
+  })
+  .strict();
+
+export async function adminUserAssignRole(
+  id: string,
+  roleCode: string,
+): Promise<z.infer<typeof UserRoleAssignmentSchema>> {
+  const response = await apiClient
+    .post(`backoffice/users/${id}/roles`, {
+      json: AdminUserRoleAssignmentRequestSchema.parse({ roleCode }),
+      throwHttpErrors: false,
+    })
+    .json();
+  return UserRoleAssignmentSchema.parse(response);
+}
+
+export async function adminUserRevokeRole(
+  id: string,
+  roleCode: string,
+): Promise<z.infer<typeof UserRoleAssignmentSchema>> {
+  const response = await apiClient
+    .delete(`backoffice/users/${id}/roles/${encodeURIComponent(roleCode)}`, {
+      throwHttpErrors: false,
+    })
+    .json();
+  return UserRoleAssignmentSchema.parse(response);
 }
 
 // ─── Bulk ────────────────────────────────────────────────────────
