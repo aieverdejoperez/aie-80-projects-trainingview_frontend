@@ -61,7 +61,11 @@ app/api/siku/_lib/
   app-api-proxy.ts   contexto de los tools de datos reales §9 (SIKU_APPAPI_BASE_URL + Bearer verbatim)
   db.ts              pool pg (SIKU_DATABASE_URL)
   persistence.ts     persistTurn/persistFeedback → siku_turns, feedback_events, usage_ledger
-  pattern-cache.ts   servido sin LLM + promoción anti-poisoning + decay (hook sobre persistFeedback)
+  pattern-cache.ts   servido sin LLM + promoción anti-poisoning + decay (hook sobre persistFeedback);
+                     2º intento SEMÁNTICO tras el miss exacto (gated SIKU_SEMANTIC_CACHE) con filtros
+                     duros sport+bucket + re-validación + umbral coseno (fail-open al LLM)
+  embeddings.ts      cliente de embeddings (text-embedding-3-small vía SDK openai; fail-open) para
+                     la caché semántica — palanca #1 de SIKU_SELF_IMPROVEMENT_STRATEGY.md
   daily-cache.ts     caché diaria S2 (Map memoria + siku_daily_cache si hay BD) + single-flight
   athlete-memory.ts  extractor determinista de facts (gate DPIA, exige consent_at)
   athlete-load.ts    carga real del atleta (§9 ingesta): saveAthleteLoad/getLatestAthleteLoad sobre
@@ -69,7 +73,9 @@ app/api/siku/_lib/
 migrations/          001_core · 002_pattern_serving · 003_capability_analytics · 004_daily_cache ·
                      005_rate_limit · 006_athlete_load · 007_usage_ledger_day_index ·
                      008_admin (vista siku_feedback_weekly + índice feedback_events(created_at) +
-                     tabla siku_admin_settings del kill switch) — SQL plano, auto-aplicadas en
+                     tabla siku_admin_settings del kill switch) · 009_semantic_cache (extensión
+                     pgvector + columna embedding vector(1536) + índice HNSW en pattern_cache +
+                     columna match_kind en siku_turns) — SQL plano, auto-aplicadas en
                      boot con `--if-configured` (y a mano: npm run migrate:siku)
 evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36 S1 + 4 S2 daily),
                      capa objetiva gratis, LLM-judge haiku solo con ANTHROPIC_API_KEY (S1 y S2
@@ -89,6 +95,7 @@ evals/               harness `npm run eval:siku` (raíz) — 40 golden cases (36
 | `SIKU_APPAPI_BASE_URL` | Tools de lectura de datos reales §9 (`athlete.get_profile`/`athlete.get_zones`/`calendar.get_upcoming`): proxy al AppApi con el Bearer del usuario verbatim. Base CON `/api/v1` (beta → beta-app-api). Sin ella: los tools NO se registran, el modelo ni los ve. |
 | `SIKU_ATHLETE_MEMORY_ENABLED` | Memoria por atleta. **Default OFF; NO encender en prod hasta DPIA aprobada (D5)** — GET/DELETE /memory funcionan igualmente. |
 | `SIKU_PATTERN_*` / `SIKU_PATTERN_CACHE=off` | Umbrales de promoción del cache (defaults D4 en LEARNING_SPEC) / kill switch. Aplica también a los patrones daily (F5). |
+| `SIKU_SEMANTIC_CACHE` (default `off`) | **Caché semántica** (palanca #1): 2º intento por embeddings tras el miss exacto. Con `off`, cero embeddings (byte-idéntico a hoy). `SIKU_SEMANTIC_CACHE_THRESHOLD` (0.92), `SIKU_EMBEDDING_MODEL` (text-embedding-3-small), `SIKU_EMBEDDING_BASE_URL` (endpoint OpenAI-compatible propio, opcional). Reutiliza `OPENAI_API_KEY`. |
 | `SIKU_DAILY_TOKEN_BUDGET` | Tope §11 de output tokens LLM por usuario/día UTC (default 500000; `off` desactiva). Solo aplica con BD (sin `SIKU_DATABASE_URL` no se cuenta nada → sin límite). |
 | `SIKU_GLOBAL_DAILY_TOKEN_BUDGET` | Circuit breaker §11 de coste GLOBAL (todos los usuarios/día → 503). **Default OFF**; fijarlo al encender la key es la red de seguridad contra factura desbocada. |
 
