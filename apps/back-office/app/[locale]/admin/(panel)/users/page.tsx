@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  AdminUserBroadcastDialog,
+  type AdminUserBroadcastDraft,
+} from '@/components/admin/admin-user-broadcast-dialog';
 import { AdminUserBulkToolbar } from '@/components/admin/admin-user-bulk-toolbar';
 import { AdminUserDrawer } from '@/components/admin/admin-user-drawer';
 import {
@@ -17,7 +21,6 @@ import {
 import {
   type AdminUserListItem,
   type AdminUserListResponse,
-  adminUserBulk,
   adminUserBulkForceLogout,
   adminUserBulkReactivate,
   adminUserBulkSuspend,
@@ -73,6 +76,8 @@ export default function AdminUsersPage() {
   const [createError, setCreateError] = useState<string | null>(null);
   const [createMessage, setCreateMessage] = useState<string | null>(null);
   const [createPanelOpen, setCreatePanelOpen] = useState(false);
+  const [broadcastDialogOpen, setBroadcastDialogOpen] = useState(false);
+  const [broadcastMessage, setBroadcastMessage] = useState<string | null>(null);
 
   const loadUsers = useCallback(async (nextSkip: number, query: UserQueryForm) => {
     setLoading(true);
@@ -222,19 +227,20 @@ export default function AdminUsersPage() {
     void loadUsers(skip, appliedQuery);
   }
 
-  async function handleBulkBroadcast() {
+  function handleBulkBroadcast() {
     if (selectedIds.size === 0) return;
-    await adminUserBulk({
-      user_ids: Array.from(selectedIds),
-      action: 'broadcast_inapp',
-      payload: { template: 'mock-template-id' },
-    });
-    await emitAudit({
-      action: 'admin.users.bulk_broadcast',
-      entity: { type: 'user_bulk', id: `${selectedIds.size}_users` },
-      severity: 'INFO',
-    });
-    setSelectedIds(new Set());
+    setBroadcastDialogOpen(true);
+  }
+
+  function handleBroadcastPrepared(draft: AdminUserBroadcastDraft) {
+    const recipientLabel =
+      draft.scope === 'selected'
+        ? `${draft.userIds.length} ${
+            draft.userIds.length === 1 ? 'usuario seleccionado' : 'usuarios seleccionados'
+          }`
+        : 'todos los usuarios';
+
+    setBroadcastMessage(`Broadcast preparado para ${recipientLabel}: "${draft.subject}".`);
   }
 
   function handleBulkExport() {
@@ -477,6 +483,15 @@ export default function AdminUsersPage() {
           </div>
         )}
 
+        {broadcastMessage && (
+          <div
+            role="status"
+            className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px] text-[color:var(--color-text)]"
+          >
+            {broadcastMessage}
+          </div>
+        )}
+
         <AdminUsersTable
           items={filtered}
           selectedIds={selectedIds}
@@ -508,8 +523,16 @@ export default function AdminUsersPage() {
         onSuspend={() => void handleBulkSuspend()}
         onReactivate={() => void handleBulkReactivate()}
         onForceLogout={() => void handleBulkForceLogout()}
-        onBroadcast={() => void handleBulkBroadcast()}
+        onBroadcast={handleBulkBroadcast}
         onExport={() => handleBulkExport()}
+      />
+
+      <AdminUserBroadcastDialog
+        open={broadcastDialogOpen}
+        selectedCount={selectedIds.size}
+        selectedIds={Array.from(selectedIds)}
+        onOpenChange={setBroadcastDialogOpen}
+        onPrepare={handleBroadcastPrepared}
       />
 
       <AdminUserDrawer
