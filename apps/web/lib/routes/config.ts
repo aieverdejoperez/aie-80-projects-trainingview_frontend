@@ -287,6 +287,15 @@ export const routesConfig = {
           // FILTROS de la misma página, no rutas hijas. Se navegan con `?filter=`.
           query: { filter: 'string?' },
         },
+        // Biblioteca de sesiones/plantillas: TRANSVERSAL, NO pertenece a una temporada
+        // (decisión Carles 2026-07-09). Ruta top-level /library, hermana de home/messages.
+        // Las viejas /season/[slug]/library y /season/library redirigen aquí (abajo).
+        library: {
+          path: 'library',
+          kind: 'app-screen',
+          slice: { feature: 'planning/library', screen: 'library' },
+          analytics: 'app.library.view',
+        },
         season: {
           path: 'season',
           // Nodo de agrupación: /season (sin slug) redirige a la temporada activa. Sin view propia.
@@ -350,11 +359,12 @@ export const routesConfig = {
                     },
                   },
                 },
+                // Biblioteca movida a top-level /library (transversal, no de temporada).
+                // Esta ruta legacy /season/[slug]/library redirige a /library.
                 library: {
                   path: 'library',
-                  kind: 'app-screen',
-                  slice: { feature: 'planning/library', screen: 'library' },
-                  analytics: 'app.planning.library.view',
+                  kind: 'static',
+                  analytics: 'app.library.bySeasonRedirect',
                 },
                 seasons: {
                   path: 'seasons',
