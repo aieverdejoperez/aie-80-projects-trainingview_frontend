@@ -1,49 +1,12 @@
-import dynamic from 'next/dynamic';
-import { Suspense } from 'react';
+import { SeasonsToPlanRedirect } from '@/features/planning/seasons';
 
-import { Spinner } from '@/shared/ui';
-
-// La pantalla seasons (timeline + drag&drop + editor + gráfica) es pesada.
-// Dynamic import del container lo separa del bundle compartido del route group.
-// El container es 'use client', así que el chunk solo evalúa en cliente.
-const SeasonsContainer = dynamic(
-  () =>
-    import('@/features/planning/seasons').then((m) => ({
-      default: m.SeasonsContainer,
-    })),
-  {
-    loading: () => (
-      <div
-        className="flex min-h-[60vh] items-center justify-center"
-        role="status"
-        aria-label="Cargando temporadas"
-      >
-        <Spinner size="lg" />
-      </div>
-    ),
-  },
-);
-
+// Legacy: /season/<seasonSlug>/seasons → /season/<seasonSlug>/plan. El board de
+// una temporada es su PLANIFICACIÓN (doctrina Temporada≠Planificación — Carles
+// 2026-07-09). Preserva slug y query (?id= del detalle).
 export const metadata = {
-  title: 'Temporadas · TrainingView',
+  title: 'Planificación · TrainingView',
 };
 
 export default function Page() {
-  // Suspense boundary: el container raíz lee `useSearchParams` (`?id=`) para ramificar
-  // listado ↔ detalle; Next 15 lo exige envuelto en Suspense para el prerender.
-  return (
-    <Suspense
-      fallback={
-        <div
-          className="flex min-h-[60vh] items-center justify-center"
-          role="status"
-          aria-label="Cargando temporadas"
-        >
-          <Spinner size="lg" />
-        </div>
-      }
-    >
-      <SeasonsContainer />
-    </Suspense>
-  );
+  return <SeasonsToPlanRedirect />;
 }

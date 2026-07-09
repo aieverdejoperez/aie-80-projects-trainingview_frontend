@@ -54,13 +54,13 @@ El **árbol de periodización**, cambiante y **versionado**. Atributos:
 
 ## 4. Rutas (decisión Carles — sin query params)
 - `seasonSlug` = slug de la **Temporada** (mismo mecanismo actual `slugify(nombre)-<sufijo6>`, resuelto por sufijo de id; renombrar no rompe). Reutiliza `season-slug.ts`.
-- **Planificación = segmento de path corto y OPCIONAL** bajo la vista de gestión de planes:
+- **El board dentro de una temporada es su PLANIFICACIÓN** → el segmento pasa de `seasons` a **`plan`** (decisión Carles 2026-07-09; implementado, con puentes legacy desde `…/seasons`). La pestaña del sub-nav "Temporada" pasa a llamarse **"Planificación"**.
   ```
-  Activa (99% de casos):   /es/season/<seasonSlug>/seasons
-  Plan concreto:           /es/season/<seasonSlug>/seasons/plan/<hash4>
+  Activa (99% de casos):   /es/season/<seasonSlug>/plan
+  Plan concreto:           /es/season/<seasonSlug>/plan/<hash4>
   ```
   - `hash4` = sufijo de id de la planificación, **4 chars** (solo desambigua entre las pocas planificaciones de ESA temporada). Segmento en inglés `plan` (regla de URLs del repo).
-  - Sin `/plan/<hash>` → **planificación activa** por defecto. El hash solo aparece al abrir una versión concreta o compartir el enlace exacto.
+  - Sin `/<hash>` → **planificación activa** por defecto. El hash solo aparece al abrir una versión concreta o compartir el enlace exacto.
   - Las demás pestañas (Calendario, Sesión, Performance…) muestran la planificación **activa**; no arrastran el segmento (URLs cortas).
   - El layout `[seasonSlug]` ya canonicaliza el slug stale; se extiende para resolver `plan/<hash>` → si no existe, cae a la activa.
 
@@ -84,4 +84,6 @@ El store del **S3 Plan Mutator** ES hoy este objeto de 1 nivel; sus tools `plann
 Jerarquía/periodización: [Matveyev](https://en.wikipedia.org/wiki/Sports_periodization) · [Friel ATP](https://www.trainingpeaks.com/learn/articles/the-comprehensive-guide-to-creating-an-annual-training-plan/) · [Issurin block/ATR](https://pubmed.ncbi.nlm.nih.gov/30411234/) · [TrainingPeaks macro/meso/micro](https://www.trainingpeaks.com/blog/macrocycles-mesocycles-and-microcycles-understanding-the-3-cycles-of-periodization/). Modelado plataformas: [TrainingPeaks ATP](https://help.trainingpeaks.com/hc/en-us/articles/224662768) · [Intervals.icu Plan](https://www.intervals.icu/features/plan/) · [Athletica](https://athletica.ai/). Taper: [Bosquet](https://pubmed.ncbi.nlm.nih.gov/17762369/). Multideporte: [220 Triathlon](https://www.220triathlon.com/training/training-plans/how-to-build-your-own-triathlon-training-plan). Contingencia: [Coach & AD](https://coachad.com/articles/contingency-plans/).
 
 ## Revision Log
+**v1.1 (2026-07-09)** — Rutas: el segmento del board pasa de `…/seasons` a `…/plan` (`/es/season/<slug>/plan`), IMPLEMENTADO en el registro de rutas + carpeta `app/(app)/season/[seasonSlug]/plan/` + puentes legacy (`…/seasons` con y sin slug redirigen a `…/plan`). Sub-nav: pestaña "Temporada" → "Planificación". El plan concreto será `…/plan/<hash4>` (pendiente F3).
+
 **v1.0 (2026-07-09)** — Modelo inicial. Cierra las decisiones tomadas con Carles: 3 niveles (Atleta→Temporada→Planificación), Temporada≠Planificación (dos entidades), N temporadas por atleta (histórico, deportes distintos), N planificaciones versionadas por temporada (desde el día 1, diferenciador), objetivos A/B/C en la Temporada, rutas `seasons/plan/[hash4]` sin query params, método de periodización agnóstico. Plan de implementación F1-F7 frontend-first. Pendiente de firma de detalles de UI por Carles.

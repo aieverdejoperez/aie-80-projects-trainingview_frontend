@@ -33,7 +33,7 @@ function SeasonsCreatorContainer() {
       setNewModalOpen(false);
       // URL con slug de la temporada activa del creator; el detalle creado va en ?id=.
       const base = withSeasonSlug(
-        ROUTES.app.season.bySeason.seasons(),
+        ROUTES.app.season.bySeason.plan(),
         buildSeasonSlug({ id: activeId, name: activeName }),
       );
       router.push(`${base}?id=${encodeURIComponent(created.id)}`);

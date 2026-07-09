@@ -293,7 +293,7 @@ function ActionButton({
 // personitas + nombre de la temporada activa + chevron. Lista las temporadas del
 // store del creator; al elegir una la ACTIVA (setActivePlanning preserva el
 // árbol de la anterior) y navega al MISMO subpath actual bajo el slug de la
-// nueva (/season/<slug>/<subpath>); fuera de la sección → …/seasons.
+// nueva (/season/<slug>/<subpath>); fuera de la sección → …/plan.
 function SeasonSelector() {
   const router = useRouter();
   const pathname = usePathname();
@@ -337,7 +337,7 @@ function SeasonSelector() {
                     onClick={() => {
                       setOpen(false);
                       setActivePlanning(p.id);
-                      const subpath = extractSeasonSubpath(pathname ?? '') ?? 'seasons';
+                      const subpath = extractSeasonSubpath(pathname ?? '') ?? 'plan';
                       const base = withSeasonSlug(ROUTES.app.season.bySeason(), buildSeasonSlug(p));
                       router.push(`${base}/${subpath}`);
                     }}

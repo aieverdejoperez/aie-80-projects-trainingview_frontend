@@ -65,11 +65,11 @@ Resumen legible de la matriz de rutas + reglas de auth + convenciones mock.
 | `/season/[seasonSlug]/activities` | `R011.C002` | Catálogo actividades + search + return-to-calendar via `?date=&from=calendar` |
 | `/season/[seasonSlug]/sessions` | `R011.C010` | Editor de sesión SIKU (+ `…/sessions/editor`) |
 | `/season/[seasonSlug]/library` | `R011.C020` | Biblioteca personal: mis sesiones · favoritas · compartidas coach · plantillas SIKU |
-| `/season/[seasonSlug]/seasons` | `R013.C001` | Editor temporadas + plan macro/meso/micro |
+| `/season/[seasonSlug]/plan` | `R013.C001` | PLANIFICACIÓN de la temporada (board macro/meso/micro). Antes `…/seasons` (renombrado 2026-07-09, doctrina Temporada≠Planificación — `SEASON_PLANNING_MODEL.md`); `…/seasons` queda como puente (`SeasonsToPlanRedirect`, preserva slug y query) |
 | `/season/[seasonSlug]/performance` | `R012.C001` | Widgets agregados rendimiento |
 | `/season/[seasonSlug]/my-team` | `R014.C001` | Gestión equipo atleta-coach |
 | `/season/[seasonSlug]/my-coaches` | `R014.C010` | Directorio coaches activos |
-| `/season`, `/season/{calendar,activities,sessions,library,seasons,performance,my-team,my-coaches}` | — | Legacy SIN slug: páginas puente client (`SeasonPathRedirect`) que redirigen a la equivalente de la temporada ACTIVA (vive en el store client). Se mantienen por compatibilidad de deep-links |
+| `/season`, `/season/{calendar,activities,sessions,library,plan,seasons,performance,my-team,my-coaches}` | — | Legacy SIN slug: páginas puente client (`SeasonPathRedirect`) que redirigen a la equivalente de la temporada ACTIVA (vive en el store client). Se mantienen por compatibilidad de deep-links (`seasons` redirige a `…/plan`) |
 | `/monitoring/{devices,indoor,outdoor,streaming,test}` | R018-R022 | Live monitoring + análisis |
 | `/social-training/{events,gamification,groups,challenges,routes}` | R023-R027 | Social training |
 | `/business/{dashboard,clients,services,billing,reports,marketing}` | R029-R035 | Backoffice business_owner (PRO) |
