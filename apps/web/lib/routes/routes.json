@@ -27,6 +27,7 @@
     "app.home": "/home",
     "app.feed": "/feed",
     "app.messages": "/messages",
+    "app.library": "/library",
     "app.season": "/season",
     "app.season.bySeason": "/season/[seasonSlug]",
     "app.season.bySeason.calendar": "/season/[seasonSlug]/calendar",
@@ -265,6 +266,15 @@
       }
     },
     {
+      "key": "app.library",
+      "path": "/library",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/library",
+        "screen": "library"
+      }
+    },
+    {
       "key": "app.season",
       "path": "/season",
       "kind": "app-screen"
@@ -311,11 +321,7 @@
     {
       "key": "app.season.bySeason.library",
       "path": "/season/[seasonSlug]/library",
-      "kind": "app-screen",
-      "slice": {
-        "feature": "planning/library",
-        "screen": "library"
-      }
+      "kind": "static"
     },
     {
       "key": "app.season.bySeason.seasons",

@@ -1,11 +1,11 @@
-import { SeasonPathRedirect } from '@/features/planning/seasons';
-import { ROUTES } from '@/lib/routes/gen';
+import { LibraryRedirect } from '@/features/planning/library';
 
-// Puente legacy sin slug: /season/library → /season/<seasonSlug>/library.
+// Legacy sin slug: /season/library → /library (biblioteca sacada de la sección
+// temporada; es transversal — decisión Carles 2026-07-09).
 export const metadata = {
   title: 'Biblioteca · TrainingView',
 };
 
 export default function Page() {
-  return <SeasonPathRedirect to={ROUTES.app.season.bySeason.library()} />;
+  return <LibraryRedirect />;
 }

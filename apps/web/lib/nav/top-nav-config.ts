@@ -185,15 +185,14 @@ export const TOP_NAV: TopNavSection[] = [
     ],
   },
   {
-    // Biblioteca como SECCIÓN PRIMARIA, a la derecha de Temporada (petición Carles
-    // 2026-07-07). Página única (sin sub-nav). Su ruta lleva el token [seasonSlug]
-    // igual que Temporada; el TopNav lo interpola con la temporada activa
-    // (resolveNavRoute). Al no estar ya en el sub-nav de Temporada, en /…/library la
-    // sección activa que resalta es Biblioteca (un solo match), no Temporada.
+    // Biblioteca como SECCIÓN PRIMARIA (petición Carles 2026-07-07), a la derecha de
+    // Temporada. Página única sin sub-nav. Es TRANSVERSAL, NO de una temporada
+    // (Carles 2026-07-09): ruta top-level /library (sin [seasonSlug]); las viejas
+    // /season/*/library redirigen aquí. En /library resalta la sección Biblioteca.
     id: 'biblioteca',
     label: 'Biblioteca',
     icon: 'library',
-    route: ROUTES.app.season.bySeason.library(),
+    route: ROUTES.app.library(),
     roles: ALL_ROLES,
   },
   {
