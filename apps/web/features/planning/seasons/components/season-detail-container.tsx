@@ -29,7 +29,7 @@ import {
   useUpdateMicrocycleMutation,
 } from '../api/queries';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
-import { usePlanningCreatorStore } from '../store';
+import { useActiveSeason } from '../season-store';
 import { EditMacrocycleModal } from './edit-macrocycle-modal';
 import { EditMesocycleModal } from './edit-mesocycle-modal';
 import { EditMicrocycleModal } from './edit-microcycle-modal';
@@ -41,9 +41,8 @@ export function SeasonDetailContainer({ id }: { id: string }) {
   // `id` = TEMPORADA; el board muestra su planificación ACTIVA.
   const { data, isPending, isError } = useActivePlanQuery(id);
   const [editMode, setEditMode] = useState(false);
-  // Slug de la temporada activa del creator para el back a /season/<slug>/plan.
-  const creatorActiveId = usePlanningCreatorStore((s) => s.active.id);
-  const creatorActiveName = usePlanningCreatorStore((s) => s.active.name);
+  // Slug de la temporada activa para el back a /season/<slug>/plan.
+  const activeSeason = useActiveSeason();
 
   // Los CRUD de ciclo operan sobre el PLAN activo (plan/:planId/*). Hasta que
   // el query resuelve, planId es '' — los botones de edición solo se renderizan
@@ -88,12 +87,7 @@ export function SeasonDetailContainer({ id }: { id: string }) {
     updateMicroMutation.isPending;
 
   const onBack = () =>
-    router.push(
-      withSeasonSlug(
-        ROUTES.app.season.bySeason.plan(),
-        buildSeasonSlug({ id: creatorActiveId, name: creatorActiveName }),
-      ),
-    );
+    router.push(withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(activeSeason)));
 
   // ── Callbacks F2 (crear / borrar) ───────────────────────────────────────
   const onCreateMacro = (args: CreateMacroArgs) =>

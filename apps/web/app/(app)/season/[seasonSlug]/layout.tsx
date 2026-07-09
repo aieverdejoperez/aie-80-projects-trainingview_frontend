@@ -3,16 +3,18 @@
 // Layout del segmento [seasonSlug] — guard client de la TEMPORADA activa.
 // Resuelve el slug (SOLO por sufijo de id; el nombre puede estar stale):
 //   · id desconocido/ambiguo → redirect a la misma sub-ruta de la temporada activa.
-//   · id válido pero no activo → setActivePlanning(id) (cambio real de temporada).
+//   · id válido pero no activo → setActiveSeason(id) (cambio real de temporada).
 //   · slug no canónico (solo-sufijo o stale tras rename) → router.replace a la
 //     forma canónica actual, preservando locale y sub-ruta.
-// Client a propósito: la temporada activa vive en el store (localStorage).
+// Client a propósito: la temporada activa vive en el store (localStorage) y la
+// lista la sirve el backend (season-store, F2).
 
 import {
   buildSeasonSlug,
   replaceSeasonSlugInPathname,
   resolveSeasonIdFromSlug,
-  usePlanningCreatorStore,
+  useActiveSeason,
+  useSeasonStore,
 } from '@/features/planning/seasons';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -21,10 +23,10 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
   const params = useParams<{ seasonSlug: string }>();
   const pathname = usePathname();
   const router = useRouter();
-  const activeId = usePlanningCreatorStore((s) => s.active.id);
-  const activeName = usePlanningCreatorStore((s) => s.active.name);
-  const available = usePlanningCreatorStore((s) => s.availablePlannings);
-  const setActivePlanning = usePlanningCreatorStore((s) => s.setActivePlanning);
+  const activeSeason = useActiveSeason();
+  const available = useSeasonStore((s) => s.seasons);
+  const hydrated = useSeasonStore((s) => s.hydrated);
+  const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
 
   useEffect(() => {
     const slug = params.seasonSlug;
@@ -32,17 +34,18 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
 
     const resolvedId = resolveSeasonIdFromSlug(slug, available);
     if (!resolvedId) {
-      // Slug inválido → misma sub-ruta bajo la temporada activa.
-      router.replace(
-        replaceSeasonSlugInPathname(pathname, buildSeasonSlug({ id: activeId, name: activeName })),
-      );
+      // La lista es caché hasta que responde el servidor: un slug que aún no
+      // resuelve puede ser de una temporada que está por llegar. Se espera a
+      // `hydrated` antes de dar el slug por inválido y rebotar a la activa.
+      if (!hydrated) return;
+      router.replace(replaceSeasonSlugInPathname(pathname, buildSeasonSlug(activeSeason)));
       return;
     }
 
-    if (resolvedId !== activeId) {
+    if (resolvedId !== activeSeason.id) {
       // El cambio re-dispara este efecto con la nueva activa; la
       // canonicalización (si toca) ocurre en esa pasada.
-      setActivePlanning(resolvedId);
+      setActiveSeason(resolvedId);
       return;
     }
 
@@ -51,7 +54,7 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
     if (canonical && slug !== canonical) {
       router.replace(replaceSeasonSlugInPathname(pathname, canonical));
     }
-  }, [params.seasonSlug, pathname, router, activeId, activeName, available, setActivePlanning]);
+  }, [params.seasonSlug, pathname, router, activeSeason, available, hydrated, setActiveSeason]);
 
   return <>{children}</>;
 }

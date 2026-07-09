@@ -8,10 +8,11 @@ import {
   SEASON_SLUG_TOKEN,
   buildSeasonSlug,
   extractSeasonSubpath,
-  usePlanningCreatorStore,
+  useActiveSeason,
+  useHydrateSeasons,
+  useSeasonStore,
   withSeasonSlug,
 } from '@/features/planning/seasons';
-import { useSeasonListQuery } from '@/features/planning/seasons/api/queries';
 import { Link } from '@/lib/i18n/link';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
 import {
@@ -62,14 +63,13 @@ export function TopNav({
   const active = resolveActiveSection(pathname, sections);
 
   // Slug de la TEMPORADA activa para las rutas template de la sección Temporada
-  // (/season/[seasonSlug]/…). Gate `mounted`: en SSR el store tiene un id seed
-  // aleatorio (≠ del persistido en el cliente) — hasta montar se renderiza la
+  // (/season/[seasonSlug]/…). Gate `mounted`: el store persiste la activa y
+  // rehidrata tras montar (SSR ≠ cliente) — hasta entonces se renderiza la
   // variante legacy sin slug (URL puente válida) para no romper la hidratación.
-  const seasonActiveId = usePlanningCreatorStore((s) => s.active.id);
-  const seasonActiveName = usePlanningCreatorStore((s) => s.active.name);
+  const activeSeason = useActiveSeason();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const seasonSlug = buildSeasonSlug({ id: seasonActiveId, name: seasonActiveName });
+  const seasonSlug = buildSeasonSlug(activeSeason);
   const resolveNavRoute = (route: string): string => {
     if (!route.includes(SEASON_SLUG_TOKEN)) return route;
     return mounted ? withSeasonSlug(route, seasonSlug) : route.replace(`/${SEASON_SLUG_TOKEN}`, '');
@@ -77,10 +77,10 @@ export function TopNav({
 
   // Estado vacío de la sección "Temporada" (id 'calendario'): el Figma del vacío NO
   // lleva submenú. Cuando NO hay temporadas (lista = 0) se oculta el sub-nav de ESA
-  // sección. Se consulta la misma query del listado (TanStack deduplica por queryKey,
-  // así que no añade fetch extra). El resto del top-nav queda intacto.
+  // sección. `useHydrateSeasons` alimenta además el season-store con la lista REAL
+  // del servidor (F2) — es el único punto de hidratación de toda el área.
   const isSeasonSection = active?.id === 'calendario';
-  const seasonsList = useSeasonListQuery();
+  const seasonsList = useHydrateSeasons();
   const hideSeasonSubNav =
     isSeasonSection && seasonsList.isSuccess && seasonsList.data.seasons.length === 0;
   const showSubNav = Boolean(active?.sub && active.sub.length > 0) && !hideSeasonSubNav;
@@ -291,17 +291,17 @@ function ActionButton({
 
 // Selector de temporada de la sub-nav (Figma 17213:17199): pill con icono de
 // personitas + nombre de la temporada activa + chevron. Lista las temporadas del
-// store del creator; al elegir una la ACTIVA (setActivePlanning preserva el
-// árbol de la anterior) y navega al MISMO subpath actual bajo el slug de la
-// nueva (/season/<slug>/<subpath>); fuera de la sección → …/plan.
+// SERVIDOR (season-store, hidratado desde `GET season/list` — F2); al elegir una
+// la ACTIVA (setActiveSeason arrastra el árbol del creator, preservando el de la
+// anterior) y navega al MISMO subpath actual bajo el slug de la nueva
+// (/season/<slug>/<subpath>); fuera de la sección → …/plan.
 function SeasonSelector() {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const activeId = usePlanningCreatorStore((s) => s.active.id);
-  const activeName = usePlanningCreatorStore((s) => s.active.name);
-  const plannings = usePlanningCreatorStore((s) => s.availablePlannings);
-  const setActivePlanning = usePlanningCreatorStore((s) => s.setActivePlanning);
+  const { id: activeId, name: activeName } = useActiveSeason();
+  const seasons = useSeasonStore((s) => s.seasons);
+  const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
 
   return (
     <div className="absolute left-4 hidden md:block lg:left-6">
@@ -328,7 +328,7 @@ function SeasonSelector() {
         </PopoverTrigger>
         <PopoverContent align="start" sideOffset={6} className="w-64 p-1.5">
           <ul role="listbox" aria-label="Temporadas disponibles" className="flex flex-col gap-0.5">
-            {plannings.map((p) => {
+            {seasons.map((p) => {
               const isActive = p.id === activeId;
               return (
                 <li key={p.id} role="option" aria-selected={isActive}>
@@ -336,7 +336,7 @@ function SeasonSelector() {
                     type="button"
                     onClick={() => {
                       setOpen(false);
-                      setActivePlanning(p.id);
+                      setActiveSeason(p.id);
                       const subpath = extractSeasonSubpath(pathname ?? '') ?? 'plan';
                       const base = withSeasonSlug(ROUTES.app.season.bySeason(), buildSeasonSlug(p));
                       router.push(`${base}/${subpath}`);

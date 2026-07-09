@@ -13,6 +13,13 @@
 import { createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Cada test hace `vi.resetModules()` y REIMPORTA el grafo entero del route (ver
+// loadRoute): el coste de transform/import ronda el timeout por defecto (5 s) y
+// lo supera cuando la suite corre en paralelo con carga alta → fallo flaky del
+// primer caso ("401 sin Authorization", el que paga el import en frío). El
+// timeout amplio es de infraestructura: no relaja ninguna aserción.
+vi.setConfig({ testTimeout: 30_000 });
+
 vi.mock('@tv/siku/daily', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tv/siku/daily')>();
   return { ...actual, runDailyRecommendation: vi.fn() };
