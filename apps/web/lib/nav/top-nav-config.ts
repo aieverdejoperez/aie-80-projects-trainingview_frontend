@@ -140,9 +140,11 @@ export const TOP_NAV: TopNavSection[] = [
     route: ROUTES.app.season.bySeason.calendar(),
     roles: ALL_ROLES,
     // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, grupos separados por
-    // divisor — Calendario·Temporada·Sesión │ Teams·Personal │ Performance.
+    // divisor — Calendario·Planificación·Sesión │ Teams·Personal │ Performance.
     // (Biblioteca se promovió a SECCIÓN PRIMARIA — petición Carles 2026-07-07: la quiere
     // en la barra superior a la derecha de Temporada, no dentro del sub-nav.)
+    // ("Temporada"→"Planificación" en el sub-item: el board dentro de una temporada
+    // es su PLANIFICACIÓN — doctrina Temporada≠Planificación, Carles 2026-07-09.)
     sub: [
       {
         id: 'calendario',
@@ -151,9 +153,9 @@ export const TOP_NAV: TopNavSection[] = [
         icon: 'calendar',
       },
       {
-        id: 'temporada',
-        label: 'Temporada',
-        route: ROUTES.app.season.bySeason.seasons(),
+        id: 'planificacion',
+        label: 'Planificación',
+        route: ROUTES.app.season.bySeason.plan(),
         icon: 'seasons',
       },
       {

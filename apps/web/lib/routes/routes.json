@@ -35,6 +35,7 @@
     "app.season.bySeason.sessions": "/season/[seasonSlug]/sessions",
     "app.season.bySeason.sessions.editor": "/season/[seasonSlug]/sessions/editor",
     "app.season.bySeason.library": "/season/[seasonSlug]/library",
+    "app.season.bySeason.plan": "/season/[seasonSlug]/plan",
     "app.season.bySeason.seasons": "/season/[seasonSlug]/seasons",
     "app.season.bySeason.performance": "/season/[seasonSlug]/performance",
     "app.season.bySeason.myTeam": "/season/[seasonSlug]/my-team",
@@ -44,6 +45,7 @@
     "app.season.sessions": "/season/sessions",
     "app.season.sessions.editor": "/season/sessions/editor",
     "app.season.library": "/season/library",
+    "app.season.plan": "/season/plan",
     "app.season.seasons": "/season/seasons",
     "app.season.performance": "/season/performance",
     "app.season.myTeam": "/season/my-team",
@@ -324,14 +326,19 @@
       "kind": "static"
     },
     {
-      "key": "app.season.bySeason.seasons",
-      "path": "/season/[seasonSlug]/seasons",
+      "key": "app.season.bySeason.plan",
+      "path": "/season/[seasonSlug]/plan",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/seasons",
         "screen": "seasons"
       },
       "figmaFrame": "PAGE-R013.C001-seasons"
+    },
+    {
+      "key": "app.season.bySeason.seasons",
+      "path": "/season/[seasonSlug]/seasons",
+      "kind": "static"
     },
     {
       "key": "app.season.bySeason.performance",
@@ -383,6 +390,11 @@
     {
       "key": "app.season.library",
       "path": "/season/library",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.plan",
+      "path": "/season/plan",
       "kind": "static"
     },
     {

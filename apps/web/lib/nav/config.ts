@@ -90,9 +90,9 @@ export const NAV: NavSection[] = [
           },
           {
             id: 'temporadas',
-            label: 'Temporadas',
+            label: 'Planificación',
             icon: 'seasons',
-            route: ROUTES.app.season.seasons(),
+            route: ROUTES.app.season.plan(),
             rId: 'R013',
           },
           {

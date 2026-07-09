@@ -366,12 +366,21 @@ export const routesConfig = {
                   kind: 'static',
                   analytics: 'app.library.bySeasonRedirect',
                 },
-                seasons: {
-                  path: 'seasons',
+                // El board dentro de una temporada es su PLANIFICACIÓN (doctrina
+                // Temporada≠Planificación, SEASON_PLANNING_MODEL.md — Carles 2026-07-09).
+                // URL: /season/<slug>/plan (antes /season/<slug>/seasons, puente abajo).
+                plan: {
+                  path: 'plan',
                   kind: 'app-screen',
                   slice: { feature: 'planning/seasons', screen: 'seasons' },
                   analytics: 'app.planning.seasons.view',
                   meta: { figmaFrame: 'PAGE-R013.C001-seasons' },
+                },
+                // Puente legacy /season/[slug]/seasons → /season/[slug]/plan.
+                seasons: {
+                  path: 'seasons',
+                  kind: 'static',
+                  analytics: 'app.planning.seasons.bySeasonRedirect',
                 },
                 performance: {
                   path: 'performance',
@@ -424,6 +433,11 @@ export const routesConfig = {
               path: 'library',
               kind: 'static',
               analytics: 'app.planning.library.redirect',
+            },
+            plan: {
+              path: 'plan',
+              kind: 'static',
+              analytics: 'app.planning.plan.redirect',
             },
             seasons: {
               path: 'seasons',

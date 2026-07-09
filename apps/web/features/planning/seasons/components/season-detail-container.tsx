@@ -37,7 +37,7 @@ export function SeasonDetailContainer({ id }: { id: string }) {
   const router = useRouter();
   const { data, isPending, isError } = usePlanningDetailQuery(id);
   const [editMode, setEditMode] = useState(false);
-  // Slug de la temporada activa del creator para el back a /season/<slug>/seasons.
+  // Slug de la temporada activa del creator para el back a /season/<slug>/plan.
   const creatorActiveId = usePlanningCreatorStore((s) => s.active.id);
   const creatorActiveName = usePlanningCreatorStore((s) => s.active.name);
 
@@ -81,7 +81,7 @@ export function SeasonDetailContainer({ id }: { id: string }) {
   const onBack = () =>
     router.push(
       withSeasonSlug(
-        ROUTES.app.season.bySeason.seasons(),
+        ROUTES.app.season.bySeason.plan(),
         buildSeasonSlug({ id: creatorActiveId, name: creatorActiveName }),
       ),
     );

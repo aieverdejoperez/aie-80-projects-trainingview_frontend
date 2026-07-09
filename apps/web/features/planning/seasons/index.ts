@@ -30,3 +30,4 @@ export {
   withSeasonSlug,
 } from './lib/season-slug';
 export { SeasonPathRedirect } from './components/season-path-redirect';
+export { SeasonsToPlanRedirect } from './components/seasons-to-plan-redirect';

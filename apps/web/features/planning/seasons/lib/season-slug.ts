@@ -39,6 +39,7 @@ const SEASON_SUBPATH_ROOTS = [
   'activities',
   'sessions',
   'library',
+  'plan',
   'seasons',
   'performance',
   'my-team',

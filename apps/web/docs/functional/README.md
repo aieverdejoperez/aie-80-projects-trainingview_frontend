@@ -40,7 +40,7 @@
 | [onboarding.md](./onboarding.md) | `/onboarding/*` | `features/onboarding/` |
 | [home.md](./home.md) | `/home` | `features/home/` |
 | [calendario.md](./calendario.md) | `/app/planning/calendar` | `features/planning/calendar/` |
-| [temporadas.md](./temporadas.md) | `/app/planning/seasons` | `features/planning/seasons/` |
+| [temporadas.md](./temporadas.md) | `/season/[seasonSlug]/plan` | `features/planning/seasons/` |
 | [sesiones.md](./sesiones.md) | `/app/planning/sessions` (+ editor) | `features/planning/sessions/` |
 | [settings.md](./settings.md) | `/settings/*` | `features/account/` |
 
