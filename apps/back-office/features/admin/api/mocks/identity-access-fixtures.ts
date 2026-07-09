@@ -10,6 +10,12 @@ import { ADMIN_ROLE_PERMISSIONS, type AdminPermission, type AdminRole } from '@/
 
 type RoleState = RoleCatalogTextRecord;
 type PermissionState = PermissionCatalogTextRecord;
+type RolePermissionState = {
+  permissionCode: string;
+  isActive: boolean;
+  assignedAt: string;
+  deactivatedAt: string | null;
+};
 
 const nowIso = () => new Date().toISOString();
 
@@ -151,6 +157,22 @@ const canonicalPermissions: PermissionState[] = canonicalPermissionCodes.map((co
 
 const roleStore: RoleState[] = structuredClone(canonicalRoles);
 const permissionStore: PermissionState[] = structuredClone(canonicalPermissions);
+const rolePermissionStore = new Map<AdminRole, RolePermissionState[]>();
+
+for (const roleCode of canonicalRoleOrder) {
+  const assignedAt = nowIso();
+  rolePermissionStore.set(
+    roleCode,
+    [...(ADMIN_ROLE_PERMISSIONS[roleCode] ?? [])]
+      .map((permissionCode) => ({
+        permissionCode,
+        isActive: true,
+        assignedAt,
+        deactivatedAt: null,
+      }))
+      .sort((a, b) => a.permissionCode.localeCompare(b.permissionCode)),
+  );
+}
 
 function cloneRole(record: RoleState): RoleState {
   return structuredClone(record);
@@ -358,4 +380,79 @@ export function upsertPermissionTranslationFixture(
     clonePermission(permission).translations.find((item) => item.locale === normalizedLocale) ??
     null
   );
+}
+
+function cloneRolePermission(record: RolePermissionState): RolePermissionState {
+  return structuredClone(record);
+}
+
+function getRolePermissionStore(roleCode: string): RolePermissionState[] | null {
+  const normalizedRoleCode = roleCode.trim().toLowerCase() as AdminRole;
+  return rolePermissionStore.get(normalizedRoleCode) ?? null;
+}
+
+export function getRolePermissionAssignmentsFixture(roleCode: string): RolePermissionState[] | null {
+  const assignments = getRolePermissionStore(roleCode);
+  return assignments ? assignments.map(cloneRolePermission) : null;
+}
+
+export function assignRolePermissionsFixture(roleCode: string, permissionCodes: string[]) {
+  const assignments = getRolePermissionStore(roleCode);
+  if (!assignments) return null;
+
+  const requested = permissionCodes.map((code) => code.trim()).filter(Boolean);
+  const requestedSet = new Set(requested);
+  const knownPermissions = new Set(canonicalPermissions.map((permission) => permission.code));
+  const assignedAt = nowIso();
+  let assignedCount = 0;
+
+  for (const permissionCode of requestedSet) {
+    if (!knownPermissions.has(permissionCode)) {
+      continue;
+    }
+
+    const current = assignments.find(
+      (item) => item.permissionCode === permissionCode && item.isActive,
+    );
+    if (current) {
+      continue;
+    }
+
+    assignments.push({
+      permissionCode,
+      isActive: true,
+      assignedAt,
+      deactivatedAt: null,
+    });
+    assignedCount += 1;
+  }
+
+  assignments.sort((a, b) => {
+    if (a.permissionCode === b.permissionCode) {
+      return a.assignedAt.localeCompare(b.assignedAt);
+    }
+    return a.permissionCode.localeCompare(b.permissionCode);
+  });
+
+  return {
+    roleCode: String(roleCode).trim().toLowerCase(),
+    requestedCount: requested.length,
+    assignedCount,
+    skippedCount: requested.length - assignedCount,
+  };
+}
+
+export function revokeRolePermissionFixture(roleCode: string, permissionCode: string) {
+  const assignments = getRolePermissionStore(roleCode);
+  if (!assignments) return null;
+
+  const normalizedPermissionCode = permissionCode.trim();
+  const current = [...assignments]
+    .reverse()
+    .find((item) => item.permissionCode === normalizedPermissionCode && item.isActive);
+  if (!current) return null;
+
+  current.isActive = false;
+  current.deactivatedAt = nowIso();
+  return cloneRolePermission(current);
 }

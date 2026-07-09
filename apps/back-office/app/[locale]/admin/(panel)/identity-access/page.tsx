@@ -15,6 +15,13 @@ import {
   upsertPermissionTranslation,
   upsertRoleTranslation,
 } from '@/features/admin/api/contracts/identity-catalog.contract';
+import { type UserRoleAssignment } from '@/features/admin/api/contracts/user-detail.contract';
+import {
+  type RolePermissionAssignment,
+  adminRoleAssignPermissions,
+  adminRoleRevokePermission,
+  fetchRolePermissionAssignments,
+} from '@/features/admin/api/contracts/role-permissions.contract';
 import { adminRoleAssignUsers } from '@/features/admin/api/contracts/role-users.contract';
 import {
   type SupportedLocale,
@@ -54,6 +61,11 @@ interface RoleUsersDialogState {
   displayName: string;
 }
 
+interface RolePermissionsDialogState {
+  code: string;
+  displayName: string;
+}
+
 export default function AdminIdentityAccessPage() {
   useRequirePermission('admins.create');
 
@@ -71,6 +83,8 @@ export default function AdminIdentityAccessPage() {
   const [draftValue, setDraftValue] = useState('');
   const [query, setQuery] = useState('');
   const [roleUsersDialog, setRoleUsersDialog] = useState<RoleUsersDialogState | null>(null);
+  const [rolePermissionsDialog, setRolePermissionsDialog] =
+    useState<RolePermissionsDialogState | null>(null);
   const [roleUsersLoading, setRoleUsersLoading] = useState(false);
   const [roleUsersSaving, setRoleUsersSaving] = useState(false);
   const [roleUsersCurrentError, setRoleUsersCurrentError] = useState<string | null>(null);
@@ -84,6 +98,22 @@ export default function AdminIdentityAccessPage() {
   const [roleUsersQuery, setRoleUsersQuery] = useState('');
   const [roleUsersSelectedIds, setRoleUsersSelectedIds] = useState<Set<string>>(new Set());
   const [roleUsersLoadingMore, setRoleUsersLoadingMore] = useState(false);
+  const [rolePermissionsLoading, setRolePermissionsLoading] = useState(false);
+  const [rolePermissionsSaving, setRolePermissionsSaving] = useState(false);
+  const [rolePermissionsCurrentError, setRolePermissionsCurrentError] = useState<string | null>(
+    null,
+  );
+  const [rolePermissionsCandidatesError, setRolePermissionsCandidatesError] = useState<
+    string | null
+  >(null);
+  const [rolePermissionsMessage, setRolePermissionsMessage] = useState<string | null>(null);
+  const [rolePermissionsCurrent, setRolePermissionsCurrent] = useState<
+    RolePermissionAssignment[]
+  >([]);
+  const [rolePermissionsQuery, setRolePermissionsQuery] = useState('');
+  const [rolePermissionsSelectedCodes, setRolePermissionsSelectedCodes] = useState<Set<string>>(
+    new Set(),
+  );
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -334,6 +364,44 @@ export default function AdminIdentityAccessPage() {
     };
   }, [roleUsersDialog]);
 
+  useEffect(() => {
+    if (!rolePermissionsDialog) return;
+    const dialog = rolePermissionsDialog;
+
+    let cancelled = false;
+    setRolePermissionsLoading(true);
+    setRolePermissionsCurrentError(null);
+    setRolePermissionsCandidatesError(null);
+    setRolePermissionsMessage(null);
+    setRolePermissionsQuery('');
+    setRolePermissionsSelectedCodes(new Set());
+    setRolePermissionsCurrent([]);
+
+    async function loadRolePermissions() {
+      try {
+        const current = await fetchRolePermissionAssignments(dialog.code);
+        if (!cancelled) {
+          setRolePermissionsCurrent(current);
+        }
+      } catch (err) {
+        logError('admin-identity-access-role-permissions-load-current', err);
+        if (!cancelled) {
+          setRolePermissionsCurrentError('No se pudo cargar el listado de permisos asignados.');
+        }
+      } finally {
+        if (!cancelled) {
+          setRolePermissionsLoading(false);
+        }
+      }
+    }
+
+    void loadRolePermissions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [rolePermissionsDialog]);
+
   const roleUsersAssignedIds = useMemo(
     () => new Set(roleUsersCurrent.map((user) => user.id)),
     [roleUsersCurrent],
@@ -355,6 +423,41 @@ export default function AdminIdentityAccessPage() {
   }, [roleUsersAssignedIds, roleUsersCandidates, roleUsersQuery]);
 
   const roleUsersCanLoadMore = roleUsersCandidatesNextCursor !== null;
+
+  const rolePermissionsAssignedCodes = useMemo(
+    () =>
+      new Set(
+        rolePermissionsCurrent
+          .filter((assignment) => assignment.isActive)
+          .map((assignment) => assignment.permissionCode),
+      ),
+    [rolePermissionsCurrent],
+  );
+
+  const filteredRolePermissionsCandidates = useMemo(() => {
+    const q = rolePermissionsQuery.trim().toLowerCase();
+    return [...permissions]
+      .filter((permission) => {
+        if (rolePermissionsAssignedCodes.has(permission.code)) return false;
+        if (!q) return true;
+
+        const translationMatch = permission.translations.some(
+          (translation) =>
+            translation.locale.toLowerCase().includes(q) ||
+            translation.description.toLowerCase().includes(q),
+        );
+
+        return (
+          permission.code.toLowerCase().includes(q) ||
+          permission.module.toLowerCase().includes(q) ||
+          permission.description.toLowerCase().includes(q) ||
+          translationMatch
+        );
+      })
+      .sort((a, b) => compareCatalogEntries(a.module, a.code, b.module, b.code));
+  }, [permissions, rolePermissionsAssignedCodes, rolePermissionsQuery]);
+
+  const rolePermissionsSelectedCount = rolePermissionsSelectedCodes.size;
 
   async function handleLoadMoreRoleUsersCandidates() {
     if (!roleUsersDialog || !roleUsersCandidatesNextCursor || roleUsersLoadingMore) return;
@@ -429,6 +532,51 @@ export default function AdminIdentityAccessPage() {
     }
   }
 
+  async function handleAssignSelectedPermissionsToRole() {
+    if (!rolePermissionsDialog || rolePermissionsSelectedCodes.size === 0) return;
+
+    setRolePermissionsSaving(true);
+    setRolePermissionsCandidatesError(null);
+    setRolePermissionsMessage(null);
+
+    const codes = [...rolePermissionsSelectedCodes];
+
+    try {
+      const result = await adminRoleAssignPermissions(rolePermissionsDialog.code, codes);
+      setRolePermissionsMessage(
+        result.skippedCount > 0
+          ? `Se han añadido ${result.assignedCount} permisos al rol. ${result.skippedCount} no se pudieron asignar.`
+          : `Se han añadido ${result.assignedCount} permisos al rol.`,
+      );
+      setRolePermissionsSelectedCodes(new Set());
+      await reloadRolePermissions(rolePermissionsDialog);
+    } catch (err) {
+      logError('admin-identity-access-role-permissions-assign', err);
+      setRolePermissionsCandidatesError('No se pudieron asignar los permisos seleccionados.');
+    } finally {
+      setRolePermissionsSaving(false);
+    }
+  }
+
+  async function handleRevokePermissionFromRole(permissionCode: string) {
+    if (!rolePermissionsDialog) return;
+
+    setRolePermissionsSaving(true);
+    setRolePermissionsCurrentError(null);
+    setRolePermissionsMessage(null);
+
+    try {
+      await adminRoleRevokePermission(rolePermissionsDialog.code, permissionCode);
+      setRolePermissionsMessage('Se ha quitado el permiso del rol.');
+      await reloadRolePermissions(rolePermissionsDialog);
+    } catch (err) {
+      logError('admin-identity-access-role-permissions-revoke', err);
+      setRolePermissionsCurrentError('No se pudo quitar el permiso del rol.');
+    } finally {
+      setRolePermissionsSaving(false);
+    }
+  }
+
   async function reloadRoleUsers(dialog: RoleUsersDialogState) {
     const [currentResponse, candidatesResponse] = await Promise.all([
       fetchAdminUserList({
@@ -447,6 +595,16 @@ export default function AdminIdentityAccessPage() {
     setRoleUsersCurrent(currentResponse.items);
     setRoleUsersCandidates(candidatesResponse.items);
     setRoleUsersCandidatesNextCursor(candidatesResponse.nextCursor);
+  }
+
+  async function reloadRolePermissions(dialog: RolePermissionsDialogState) {
+    try {
+      const current = await fetchRolePermissionAssignments(dialog.code);
+      setRolePermissionsCurrent(current);
+    } catch (err) {
+      logError('admin-identity-access-role-permissions-reload', err);
+      setRolePermissionsCurrentError('No se pudo actualizar el listado de permisos.');
+    }
   }
 
   return (
@@ -582,6 +740,12 @@ export default function AdminIdentityAccessPage() {
                 displayName: item.displayName,
               })
             }
+            onOpenPermissions={(item) =>
+              setRolePermissionsDialog({
+                code: item.code,
+                displayName: item.displayName,
+              })
+            }
           />
         ) : (
           <CatalogTable
@@ -645,6 +809,35 @@ export default function AdminIdentityAccessPage() {
         onAssignSelected={() => void handleAssignSelectedUsersToRole()}
         onRevokeUser={handleRevokeUserFromRole}
       />
+
+      <RolePermissionsDialog
+        open={rolePermissionsDialog !== null}
+        rolePermissionsDialog={rolePermissionsDialog}
+        onOpenChange={(open) => {
+          if (!open) setRolePermissionsDialog(null);
+        }}
+        loading={rolePermissionsLoading}
+        saving={rolePermissionsSaving}
+        currentError={rolePermissionsCurrentError}
+        candidatesError={rolePermissionsCandidatesError}
+        message={rolePermissionsMessage}
+        currentPermissions={rolePermissionsCurrent}
+        candidatePermissions={filteredRolePermissionsCandidates}
+        selectedCount={rolePermissionsSelectedCount}
+        selectedCodes={rolePermissionsSelectedCodes}
+        query={rolePermissionsQuery}
+        onQueryChange={setRolePermissionsQuery}
+        onToggleSelected={(permissionCode) =>
+          setRolePermissionsSelectedCodes((current) => {
+            const next = new Set(current);
+            if (next.has(permissionCode)) next.delete(permissionCode);
+            else next.add(permissionCode);
+            return next;
+          })
+        }
+        onAssignSelected={() => void handleAssignSelectedPermissionsToRole()}
+        onRevokePermission={handleRevokePermissionFromRole}
+      />
     </div>
   );
 }
@@ -655,6 +848,7 @@ function CatalogTable({
   onEditDescription,
   onEditTranslation,
   onOpenUsers,
+  onOpenPermissions,
 }: {
   kind: EditorKind;
   items: RoleCatalogTextRecord[] | PermissionCatalogTextRecord[];
@@ -665,6 +859,7 @@ function CatalogTable({
     value?: string,
   ) => void;
   onOpenUsers?: (item: RoleCatalogTextRecord) => void;
+  onOpenPermissions?: (item: RoleCatalogTextRecord) => void;
 }) {
   const getTranslationLabel = (
     translation: RoleCatalogTranslation | PermissionCatalogTranslation,
@@ -761,16 +956,29 @@ function CatalogTable({
                     (() => {
                       const roleItem = item as RoleCatalogTextRecord;
                       return (
-                        onOpenUsers &&
                         roleItem.isBackofficeRole && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenUsers(roleItem)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2.5 py-1.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)]"
-                          >
-                            <Icon name="users" size={11} strokeWidth={2.5} />
-                            Usuarios
-                          </button>
+                          <>
+                            {onOpenPermissions && (
+                              <button
+                                type="button"
+                                onClick={() => onOpenPermissions(roleItem)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2.5 py-1.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)]"
+                              >
+                                <Icon name="shield" size={11} strokeWidth={2.5} />
+                                Permisos
+                              </button>
+                            )}
+                            {onOpenUsers && (
+                              <button
+                                type="button"
+                                onClick={() => onOpenUsers(roleItem)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2.5 py-1.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)]"
+                              >
+                                <Icon name="users" size={11} strokeWidth={2.5} />
+                                Usuarios
+                              </button>
+                            )}
+                          </>
                         )
                       );
                     })()}
@@ -1270,6 +1478,313 @@ function RoleUsersDialog({
   );
 }
 
+function RolePermissionsDialog({
+  open,
+  rolePermissionsDialog,
+  onOpenChange,
+  loading,
+  saving,
+  currentError,
+  candidatesError,
+  message,
+  currentPermissions,
+  candidatePermissions,
+  selectedCount,
+  selectedCodes,
+  query,
+  onQueryChange,
+  onToggleSelected,
+  onAssignSelected,
+  onRevokePermission,
+}: {
+  open: boolean;
+  rolePermissionsDialog: RolePermissionsDialogState | null;
+  onOpenChange: (open: boolean) => void;
+  loading: boolean;
+  saving: boolean;
+  currentError: string | null;
+  candidatesError: string | null;
+  message: string | null;
+  currentPermissions: RolePermissionAssignment[];
+  candidatePermissions: PermissionCatalogTextRecord[];
+  selectedCount: number;
+  selectedCodes: Set<string>;
+  query: string;
+  onQueryChange: (value: string) => void;
+  onToggleSelected: (permissionCode: string) => void;
+  onAssignSelected: () => void;
+  onRevokePermission: (permissionCode: string) => void;
+}) {
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/40 backdrop-blur-[2px]" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[min(94vw,1100px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]">
+          <div className="flex items-start justify-between gap-4 border-b border-[color:var(--color-border-soft)] px-5 py-4">
+            <div>
+              <Dialog.Title className="font-[family-name:var(--font-display)] text-[18px] font-semibold leading-tight tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+                Permisos del rol {rolePermissionsDialog?.displayName ?? ''}
+              </Dialog.Title>
+              <Dialog.Description className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
+                Gestiona la relación N:M entre roles y permisos desde el back-office. Puedes añadir
+                varios permisos a la vez y revocarlos uno a uno.
+              </Dialog.Description>
+            </div>
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                className="rounded-full border border-[color:var(--color-border)] p-2 text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+              >
+                <Icon name="x" size={14} strokeWidth={2.25} />
+              </button>
+            </Dialog.Close>
+          </div>
+
+          <div className="grid gap-4 overflow-auto px-5 py-4 lg:grid-cols-[1fr_1.1fr]">
+            <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+                    Permisos asignados
+                  </h3>
+                  <p className="mt-0.5 text-[11.5px] text-[color:var(--color-text-muted)]">
+                    Permisos activos sobre este rol.
+                  </p>
+                </div>
+                <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+                  {currentPermissions.filter((permission) => permission.isActive).length} permisos
+                </span>
+              </div>
+
+              <div className="max-h-[360px] overflow-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">
+                {loading ? (
+                  <div className="px-4 py-10 text-center text-[12px] text-[color:var(--color-text-muted)]">
+                    Cargando permisos...
+                  </div>
+                ) : currentError ? (
+                  <div className="px-4 py-10 text-center text-[12px] text-[color:var(--color-danger)]">
+                    {currentError}
+                  </div>
+                ) : currentPermissions.filter((permission) => permission.isActive).length === 0 ? (
+                  <div className="px-4 py-10 text-center text-[12px] text-[color:var(--color-text-muted)]">
+                    El rol no tiene permisos activos.
+                  </div>
+                ) : (
+                  <table className="w-full text-[12px]">
+                    <thead className="sticky top-0 bg-[color:var(--color-surface-muted)]">
+                      <tr>
+                        <Th>Permiso</Th>
+                        <Th>Módulo</Th>
+                        <Th>Estado</Th>
+                        <Th align="right">Acción</Th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {currentPermissions
+                        .filter((permission) => permission.isActive)
+                        .map((permission) => (
+                          <tr
+                            key={`${permission.permissionCode}-${permission.assignedAt}`}
+                            className="border-t border-[color:var(--color-border-soft)]"
+                          >
+                            <Td>
+                              <div className="flex flex-col gap-0.5">
+                                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-strong)]">
+                                  {permission.permissionCode}
+                                </span>
+                                <span className="font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
+                                  {formatRolePermissionPeriod(permission)}
+                                </span>
+                              </div>
+                            </Td>
+                            <Td>
+                              <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+                                {permission.permissionCode.split('.')[0] ?? 'general'}
+                              </span>
+                            </Td>
+                            <Td>
+                              <span className="inline-flex rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+                                Activo
+                              </span>
+                            </Td>
+                            <Td align="right">
+                              <button
+                                type="button"
+                                onClick={() => onRevokePermission(permission.permissionCode)}
+                                disabled={saving}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+                              >
+                                <Icon name="x" size={11} strokeWidth={2.5} />
+                                Quitar
+                              </button>
+                            </Td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+
+              {currentPermissions.some((permission) => !permission.isActive) && (
+                <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                    Historial
+                  </div>
+                  <div className="mt-2 flex flex-col gap-1.5">
+                    {currentPermissions
+                      .filter((permission) => !permission.isActive)
+                      .map((permission) => (
+                        <div
+                          key={`${permission.permissionCode}-${permission.assignedAt}`}
+                          className="flex items-center justify-between gap-3 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="truncate font-mono text-[11px] uppercase tracking-[0.08em] text-[color:var(--color-text)]">
+                              {permission.permissionCode}
+                            </div>
+                            <div className="mt-0.5 text-[11px] text-[color:var(--color-text-muted)]">
+                              {formatRolePermissionPeriod(permission)}
+                            </div>
+                          </div>
+                          <span className="rounded-sm bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+                            Revocado
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4">
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+                      Añadir permisos
+                    </h3>
+                    <p className="mt-0.5 text-[11.5px] text-[color:var(--color-text-muted)]">
+                      Filtra permisos del catálogo y aplícalos en bloque sobre este rol.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+                    {selectedCount} seleccionados
+                  </span>
+                </div>
+
+                <label className="flex items-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2">
+                  <Icon name="search" size={12} strokeWidth={2.5} />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(event) => onQueryChange(event.target.value)}
+                    placeholder="Buscar por código, módulo o descripción"
+                    className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-[color:var(--color-text-faint)]"
+                  />
+                </label>
+              </div>
+
+              {message && (
+                <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2 text-[12px] text-[color:var(--color-text)]">
+                  {message}
+                </div>
+              )}
+              {candidatesError && (
+                <div className="rounded-xl border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]">
+                  {candidatesError}
+                </div>
+              )}
+
+              <div className="max-h-[450px] overflow-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">
+                {loading ? (
+                  <div className="px-4 py-10 text-center text-[12px] text-[color:var(--color-text-muted)]">
+                    Cargando catálogo...
+                  </div>
+                ) : candidatePermissions.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-[12px] text-[color:var(--color-text-muted)]">
+                    No hay permisos para mostrar con ese filtro.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[color:var(--color-border-soft)]">
+                    {candidatePermissions.map((permission) => (
+                      <label
+                        key={permission.code}
+                        className={cn(
+                          'flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors hover:bg-[color:var(--color-surface-muted)]',
+                          selectedCodes.has(permission.code) &&
+                            'bg-[color:color-mix(in_srgb,var(--color-primary)_6%,white)]',
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedCodes.has(permission.code)}
+                          onChange={() => onToggleSelected(permission.code)}
+                          className="mt-1 h-4 w-4 rounded border-[color:var(--color-border)] text-[color:var(--color-primary)] focus:ring-[color:var(--color-primary)]"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-strong)]">
+                              {permission.code}
+                            </span>
+                            <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-border)_30%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]">
+                              {permission.module}
+                            </span>
+                          </div>
+                          <div className="mt-1 text-[11.5px] text-[color:var(--color-text-muted)]">
+                            {permission.description}
+                          </div>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11.5px] text-[color:var(--color-text-faint)]">
+                  {rolePermissionsDialog?.code ? (
+                    <>
+                      Rol técnico: <span className="font-mono">{rolePermissionsDialog.code}</span>
+                    </>
+                  ) : (
+                    'Selecciona un rol para gestionar sus permisos.'
+                  )}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => void onAssignSelected()}
+                  disabled={saving || selectedCount === 0}
+                  className={cn(
+                    'inline-flex items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)]',
+                    (saving || selectedCount === 0) && 'cursor-not-allowed opacity-60',
+                  )}
+                >
+                  <Icon name="shield" size={12} strokeWidth={2.5} />
+                  {saving
+                    ? 'Asignando...'
+                    : `Añadir ${selectedCount > 0 ? selectedCount : ''}`.trim()}
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 border-t border-[color:var(--color-border-soft)] px-5 py-4">
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)]"
+              >
+                Cerrar
+              </button>
+            </Dialog.Close>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 function TabButton({
   active,
   label,
@@ -1377,4 +1892,90 @@ function Td({
       {children}
     </td>
   );
+}
+
+function PageButton({
+  onClick,
+  disabled,
+  label,
+  rotate,
+}: {
+  onClick: () => void;
+  disabled: boolean;
+  label: string;
+  rotate?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className="flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11px] font-semibold transition-colors hover:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      <Icon name="chevron" size={11} strokeWidth={2.25} className={cn(rotate && 'rotate-180')} />
+      {label}
+    </button>
+  );
+}
+
+function formatAssignmentPeriod(assignment: UserRoleAssignment): string {
+  const assignedAt = new Date(assignment.assignedAt).toLocaleString('es-ES', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  if (!assignment.deactivatedAt) {
+    return `Asignado ${assignedAt}`;
+  }
+
+  const deactivatedAt = new Date(assignment.deactivatedAt).toLocaleString('es-ES', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return `Asignado ${assignedAt} · Revocado ${deactivatedAt}`;
+}
+
+function formatRolePermissionPeriod(permission: RolePermissionAssignment): string {
+  const assignedAt = new Date(permission.assignedAt).toLocaleString('es-ES', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  if (!permission.deactivatedAt) {
+    return `Asignado ${assignedAt}`;
+  }
+
+  const deactivatedAt = new Date(permission.deactivatedAt).toLocaleString('es-ES', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return `Asignado ${assignedAt} · Revocado ${deactivatedAt}`;
+}
+
+function buildFullName(firstName: string, lastName: string): string | null {
+  const full = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
+  return full.length > 0 ? full : null;
+}
+
+function getUserInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || 'A';
+}
+
+function formatIp(ip: string | null): string {
+  if (!ip) return '—';
+  return ip.replace(/^::ffff:/i, '');
 }

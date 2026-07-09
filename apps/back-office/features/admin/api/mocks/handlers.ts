@@ -30,11 +30,14 @@ import {
 import { MOCK_DICTIONARIES, MOCK_FEATURE_FLAGS } from './flags-dicts-fixtures';
 import {
   getCatalogSyncStatusFixture,
+  assignRolePermissionsFixture,
   getPermissionCatalogFixtures,
+  getRolePermissionAssignmentsFixture,
   getRoleCatalogFixtures,
   syncCatalogFixtures,
   updatePermissionDescriptionFixture,
   updateRoleDescriptionFixture,
+  revokeRolePermissionFixture,
   upsertPermissionTranslationFixture,
   upsertRoleTranslationFixture,
 } from './identity-access-fixtures';
@@ -2746,6 +2749,37 @@ export const adminAuthHandlers = [
         Number(params.id),
         String(params.locale),
         body.description,
+      );
+      return updated
+        ? HttpResponse.json(updated)
+        : HttpResponse.json({ error: 'permission_not_found' }, { status: 404 });
+    },
+  ),
+  http.get(`${API}/backoffice/roles/:roleCode/permissions`, ({ params }) => {
+    const assignments = getRolePermissionAssignmentsFixture(String(params.roleCode));
+    return assignments
+      ? HttpResponse.json(assignments)
+      : HttpResponse.json({ error: 'role_not_found' }, { status: 404 });
+  }),
+  http.post(`${API}/backoffice/roles/:roleCode/permissions`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      permissionCodes?: string[];
+    } | null;
+    if (!body?.permissionCodes?.length) {
+      return HttpResponse.json({ error: 'invalid' }, { status: 400 });
+    }
+
+    const result = assignRolePermissionsFixture(String(params.roleCode), body.permissionCodes);
+    return result
+      ? HttpResponse.json(result)
+      : HttpResponse.json({ error: 'role_not_found' }, { status: 404 });
+  }),
+  http.delete(
+    `${API}/backoffice/roles/:roleCode/permissions/:permissionCode`,
+    ({ params }) => {
+      const updated = revokeRolePermissionFixture(
+        String(params.roleCode),
+        String(params.permissionCode),
       );
       return updated
         ? HttpResponse.json(updated)
