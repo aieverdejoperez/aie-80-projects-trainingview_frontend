@@ -1,13 +1,19 @@
 // planning/seasons — TanStack Query hooks (barrel).
+// Doctrina Temporada≠Planificación: hooks de SEASON (lista/alta/acciones) +
+// hooks de PLAN (árbol activo, versiones, CRUD granular de ciclos).
 export {
-  PLANNING_LIST_KEY,
-  usePlanningListQuery,
-  usePlanningDetailQuery,
+  SEASON_LIST_KEY,
+  useSeasonListQuery,
   useCreateSeasonMutation,
-  useUpdatePlanningMutation,
-  useDeletePlanningMutation,
-  useDuplicatePlanningMutation,
-  useSetPlanningStatusMutation,
+  useDeleteSeasonMutation,
+  useDuplicateSeasonMutation,
+  useSetSeasonStatusMutation,
+  useActivePlanQuery,
+  usePlanDetailQuery,
+  usePlanVersionsQuery,
+  useUpdatePlanMutation,
+  useCreatePlanMutation,
+  useActivatePlanMutation,
   // F2: ciclos granulares
   useCreateMacrocycleMutation,
   useUpdateMacrocycleMutation,
@@ -21,6 +27,8 @@ export {
 } from './use-planning';
 export type {
   UseCreateSeasonMutationOptions,
-  UseUpdatePlanningMutationOptions,
+  UseUpdatePlanMutationOptions,
+  UseCreatePlanMutationOptions,
+  UseActivatePlanMutationOptions,
   UseSeasonActionOptions,
 } from './use-planning';

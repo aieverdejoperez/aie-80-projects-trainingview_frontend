@@ -11,7 +11,7 @@ import {
   usePlanningCreatorStore,
   withSeasonSlug,
 } from '@/features/planning/seasons';
-import { usePlanningListQuery } from '@/features/planning/seasons/api/queries';
+import { useSeasonListQuery } from '@/features/planning/seasons/api/queries';
 import { Link } from '@/lib/i18n/link';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
 import {
@@ -80,9 +80,9 @@ export function TopNav({
   // sección. Se consulta la misma query del listado (TanStack deduplica por queryKey,
   // así que no añade fetch extra). El resto del top-nav queda intacto.
   const isSeasonSection = active?.id === 'calendario';
-  const seasonsList = usePlanningListQuery();
+  const seasonsList = useSeasonListQuery();
   const hideSeasonSubNav =
-    isSeasonSection && seasonsList.isSuccess && seasonsList.data.plannings.length === 0;
+    isSeasonSection && seasonsList.isSuccess && seasonsList.data.seasons.length === 0;
   const showSubNav = Boolean(active?.sub && active.sub.length > 0) && !hideSeasonSubNav;
 
   const displayName =

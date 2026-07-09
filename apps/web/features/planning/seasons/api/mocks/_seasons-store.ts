@@ -1,15 +1,19 @@
-// Store en memoria del mock de temporadas (board de coach).
+// Store en memoria del mock de temporadas + planificaciones (board de coach).
 //
-// Arquitectura de dos capas:
-//   1. listStore  → array de stubs de lista (GET /season). Pre-seeded con planning-list.json.
-//   2. detailStore → Map<id, PlanningDetail completo>. Pre-seeded con planning-detail.json
-//      para "sample-1". Se actualiza en cada mutación CRUD (macro/meso/micro) para que
-//      el GET /season/:id devuelva el estado actual, igual que haría un backend real.
+// Doctrina Temporada≠Planificación (SEASON_PLANNING_MODEL.md): DOS niveles.
+//   1. seasonsStore → array de Seasons (GET season/list). Pre-seed: season-list.json.
+//   2. plansStore   → Map<planId, StoredPlan> (árboles de periodización) +
+//      plansBySeason → Map<seasonId, planId[]>. Pre-seed: plan-detail.json como
+//      planificación MAESTRA de "sample-1" + una versión "Plan B" de contingencia
+//      (demo del versionado). El resto de temporadas obtienen su maestra vacía
+//      on-demand (ensureActivePlan), como haría el backend al crear la temporada.
 //
-// En producción este store desaparece y la persistencia la da la BD (Pedro).
+// Cada mutación CRUD (macro/meso/micro) actualiza el árbol del plan para que el
+// GET plan/:planId subsiguiente devuelva el estado actual, igual que un backend
+// real. En producción este store desaparece: la persistencia la da la BD (Pedro).
 
-import planningDetailFx from './fixtures/planning-detail.json';
-import planningListFx from './fixtures/planning-list.json';
+import planDetailFx from './fixtures/plan-detail.json';
+import seasonListFx from './fixtures/season-list.json';
 
 // ── Tipos internos del store ─────────────────────────────────────────────────
 
@@ -28,60 +32,225 @@ interface StoredMacro {
   mesocycles: StoredMeso[];
   [k: string]: unknown;
 }
-interface StoredDetail {
+interface StoredPlan {
   id: string;
+  season_id: string;
+  version_kind: string;
+  is_active: boolean;
   macrocycles: StoredMacro[];
   [k: string]: unknown;
 }
-type StoredSeason = Record<string, unknown> & { id: string };
+type StoredSeason = Record<string, unknown> & { id: string; active_planning_id?: string };
 
-// ── LIST STORE ───────────────────────────────────────────────────────────────
+function deepClone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
 
-const listStore: StoredSeason[] = planningListFx.plannings as StoredSeason[];
-let listSeq = 0;
+// ── SEASONS ──────────────────────────────────────────────────────────────────
+
+const seasonsStore: StoredSeason[] = deepClone(seasonListFx.seasons) as StoredSeason[];
+let seasonSeq = 0;
 
 export function listSeasons(): StoredSeason[] {
-  return listStore;
+  return seasonsStore;
 }
 
 export function findSeason(id: string): StoredSeason | undefined {
-  return listStore.find((s) => s.id === id);
+  return seasonsStore.find((s) => s.id === id);
 }
 
+/** Alta de temporada: crea el Season Y su planificación maestra vacía (como el backend). */
 export function addSeason(body: Record<string, unknown>): StoredSeason {
-  listSeq += 1;
-  const id = `planning_mock_${listSeq}`;
+  seasonSeq += 1;
+  const id = `season_mock_${seasonSeq}`;
+  const planId = `plan_${id}`;
   const season: StoredSeason = {
+    status: 'borrador',
+    objectives: [],
     ...body,
     id,
-    macrocycles: [],
+    active_planning_id: planId,
     updated_at: new Date().toISOString(),
   };
-  listStore.push(season);
-  // Seed the detail store so GET /season/:id works immediately after creation
-  detailStore.set(id, { ...season, macrocycles: [] } as StoredDetail);
+  seasonsStore.push(season);
+  registerPlan({
+    id: planId,
+    season_id: id,
+    version_kind: 'master',
+    is_active: true,
+    name: String(body.name ?? 'Planificación maestra'),
+    sport: body.sport,
+    mode: 'competitions',
+    start_date: body.start_date,
+    end_date: body.end_date,
+    macrocycles: [],
+  } as StoredPlan);
   return season;
 }
 
-// ── DETAIL STORE ─────────────────────────────────────────────────────────────
-// Pre-seeded with a deep clone of the fixture so mutations don't corrupt the import.
-
-const detailStore = new Map<string, StoredDetail>();
-detailStore.set(
-  'sample-1',
-  JSON.parse(JSON.stringify(planningDetailFx)) as unknown as StoredDetail,
-);
-
-export function getDetail(id: string): StoredDetail | undefined {
-  return detailStore.get(id);
+export function deleteSeason(id: string): void {
+  const idx = seasonsStore.findIndex((s) => s.id === id);
+  if (idx >= 0) seasonsStore.splice(idx, 1);
+  for (const planId of plansBySeason.get(id) ?? []) plansStore.delete(planId);
+  plansBySeason.delete(id);
 }
 
-// ── MACROCYCLE mutations ─────────────────────────────────────────────────────
+/** Duplica la temporada y clona sus planificaciones (nuevo id + " (copia)"). */
+export function duplicateSeason(id: string): StoredSeason | undefined {
+  const season = findSeason(id);
+  if (!season) return undefined;
+  seasonSeq += 1;
+  const newId = `season_dup_${seasonSeq}`;
+  const copy: StoredSeason = {
+    ...deepClone(season),
+    id: newId,
+    name: `${String(season.name)} (copia)`,
+    status: 'borrador',
+    updated_at: new Date().toISOString(),
+  };
+  for (const planId of plansBySeason.get(id) ?? []) {
+    const plan = plansStore.get(planId);
+    if (!plan) continue;
+    const planCopy = { ...deepClone(plan), id: `${planId}_dup_${seasonSeq}`, season_id: newId };
+    registerPlan(planCopy);
+    if (plan.is_active) copy.active_planning_id = planCopy.id;
+  }
+  seasonsStore.push(copy);
+  return copy;
+}
+
+export function setSeasonStatus(id: string, status: string): StoredSeason | undefined {
+  const season = findSeason(id);
+  if (!season) return undefined;
+  season.status = status;
+  season.updated_at = new Date().toISOString();
+  return season;
+}
+
+// ── PLANS (versiones de planificación) ───────────────────────────────────────
+
+const plansStore = new Map<string, StoredPlan>();
+const plansBySeason = new Map<string, string[]>();
+let planSeq = 0;
+
+function registerPlan(plan: StoredPlan): void {
+  plansStore.set(plan.id, plan);
+  const ids = plansBySeason.get(plan.season_id) ?? [];
+  if (!ids.includes(plan.id)) ids.push(plan.id);
+  plansBySeason.set(plan.season_id, ids);
+}
+
+// Seed: maestra de sample-1 desde el fixture + "Plan B" de contingencia (demo
+// del versionado: mismo árbol, inactiva).
+registerPlan(deepClone(planDetailFx) as unknown as StoredPlan);
+registerPlan({
+  ...(deepClone(planDetailFx) as unknown as StoredPlan),
+  id: 'plan-sample-1b',
+  name: 'Plan B — contingencia',
+  version_kind: 'contingency',
+  is_active: false,
+});
+
+export function getPlan(planId: string): StoredPlan | undefined {
+  return plansStore.get(planId);
+}
+
+export function listPlans(seasonId: string): StoredPlan[] {
+  ensureActivePlan(seasonId);
+  return (plansBySeason.get(seasonId) ?? [])
+    .map((id) => plansStore.get(id))
+    .filter((p): p is StoredPlan => Boolean(p));
+}
+
+/** Resumen de versión (sin árbol) para GET season/:id/plan/list. */
+export function planSummary(plan: StoredPlan): Record<string, unknown> {
+  const { id, name, season_id, version_kind, is_active, start_date, end_date, updated_at } = plan;
+  return { id, name, season_id, version_kind, is_active, start_date, end_date, updated_at };
+}
+
+/**
+ * Planificación ACTIVA de la temporada. Si la temporada aún no tiene ninguna
+ * (seed de lista sin árbol), crea la maestra vacía con el marco de la temporada
+ * — igual que el backend, que la auto-crea en el alta.
+ */
+export function ensureActivePlan(seasonId: string): StoredPlan {
+  const existing = (plansBySeason.get(seasonId) ?? [])
+    .map((id) => plansStore.get(id))
+    .find((p) => p?.is_active);
+  if (existing) return existing;
+  const season = findSeason(seasonId);
+  const plan: StoredPlan = {
+    id: `plan-${seasonId}`,
+    season_id: seasonId,
+    version_kind: 'master',
+    is_active: true,
+    name: String(season?.name ?? 'Planificación maestra'),
+    sport: season?.sport ?? 'running',
+    mode: 'competitions',
+    start_date: season?.start_date ?? '2026-01-01',
+    end_date: season?.end_date ?? '2026-12-31',
+    macrocycles: [],
+  };
+  registerPlan(plan);
+  return plan;
+}
+
+/** Nueva versión de planificación (POST season/:id/plan/create). */
+export function addPlan(seasonId: string, body: Record<string, unknown>): StoredPlan {
+  planSeq += 1;
+  const season = findSeason(seasonId);
+  const source = body.copy_from_plan_id ? plansStore.get(String(body.copy_from_plan_id)) : null;
+  const plan: StoredPlan = {
+    ...(source ? deepClone(source) : {}),
+    id: `plan_mock_${planSeq}`,
+    season_id: seasonId,
+    version_kind: String(body.version_kind ?? 'replan'),
+    is_active: false,
+    name: String(body.name ?? 'Nueva planificación'),
+    sport: source?.sport ?? season?.sport ?? 'running',
+    mode: source?.mode ?? 'competitions',
+    start_date: body.start_date ?? source?.start_date ?? season?.start_date ?? '2026-01-01',
+    end_date: body.end_date ?? source?.end_date ?? season?.end_date ?? '2026-12-31',
+    macrocycles: source ? deepClone(source.macrocycles) : [],
+    updated_at: new Date().toISOString(),
+  };
+  registerPlan(plan);
+  return plan;
+}
+
+/** Activa una versión y desactiva las demás de su temporada. */
+export function activatePlan(planId: string): StoredPlan | undefined {
+  const plan = plansStore.get(planId);
+  if (!plan) return undefined;
+  for (const id of plansBySeason.get(plan.season_id) ?? []) {
+    const sibling = plansStore.get(id);
+    if (sibling) sibling.is_active = sibling.id === planId;
+  }
+  const season = findSeason(plan.season_id);
+  if (season) season.active_planning_id = planId;
+  return plan;
+}
+
+/** PATCH plan/:planId — sustituye el árbol editado (echo con id/updated_at). */
+export function updatePlanTree(planId: string, body: Record<string, unknown>): StoredPlan {
+  const prev = plansStore.get(planId);
+  const updated: StoredPlan = {
+    ...(prev ?? { season_id: 'unknown', version_kind: 'master', is_active: true }),
+    ...body,
+    id: planId,
+    macrocycles: (body.macrocycles ?? prev?.macrocycles ?? []) as StoredMacro[],
+    updated_at: new Date().toISOString(),
+  } as StoredPlan;
+  registerPlan(updated);
+  return updated;
+}
+
+// ── MACROCYCLE mutations (sobre el árbol de un PLAN) ─────────────────────────
 
 let macroSeq = 0;
 
-export function addMacro(seasonId: string, body: Record<string, unknown>): StoredMacro {
-  const detail = ensureDetail(seasonId);
+export function addMacro(planId: string, body: Record<string, unknown>): StoredMacro {
+  const plan = ensurePlan(planId);
   macroSeq += 1;
   const macro: StoredMacro = {
     type: 'annual',
@@ -90,34 +259,34 @@ export function addMacro(seasonId: string, body: Record<string, unknown>): Store
     ...body,
     id: `macro_mock_${macroSeq}`,
   };
-  detail.macrocycles.push(macro);
+  plan.macrocycles.push(macro);
   return macro;
 }
 
 export function updateMacro(
-  seasonId: string,
+  planId: string,
   macroId: string,
   body: Record<string, unknown>,
 ): StoredMacro | undefined {
-  const detail = getDetail(seasonId);
-  if (!detail) return undefined;
-  const idx = detail.macrocycles.findIndex((m) => m.id === macroId);
+  const plan = getPlan(planId);
+  if (!plan) return undefined;
+  const idx = plan.macrocycles.findIndex((m) => m.id === macroId);
   if (idx < 0) return undefined;
-  const prev = detail.macrocycles[idx]!;
+  const prev = plan.macrocycles[idx]!;
   const updated: StoredMacro = {
     ...prev,
     ...body,
     id: macroId,
     mesocycles: prev.mesocycles,
   };
-  detail.macrocycles[idx] = updated;
+  plan.macrocycles[idx] = updated;
   return updated;
 }
 
-export function deleteMacro(seasonId: string, macroId: string): void {
-  const detail = getDetail(seasonId);
-  if (!detail) return;
-  detail.macrocycles = detail.macrocycles.filter((m) => m.id !== macroId);
+export function deleteMacro(planId: string, macroId: string): void {
+  const plan = getPlan(planId);
+  if (!plan) return;
+  plan.macrocycles = plan.macrocycles.filter((m) => m.id !== macroId);
 }
 
 // ── MESOCYCLE mutations ──────────────────────────────────────────────────────
@@ -125,12 +294,12 @@ export function deleteMacro(seasonId: string, macroId: string): void {
 let mesoSeq = 0;
 
 export function addMeso(
-  seasonId: string,
+  planId: string,
   macroId: string,
   body: Record<string, unknown>,
 ): StoredMeso | undefined {
-  const detail = ensureDetail(seasonId);
-  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  const plan = ensurePlan(planId);
+  const macro = plan.macrocycles.find((m) => m.id === macroId);
   if (!macro) return undefined;
   mesoSeq += 1;
   const meso: StoredMeso = {
@@ -144,14 +313,14 @@ export function addMeso(
 }
 
 export function updateMeso(
-  seasonId: string,
+  planId: string,
   macroId: string,
   mesoId: string,
   body: Record<string, unknown>,
 ): StoredMeso | undefined {
-  const detail = getDetail(seasonId);
-  if (!detail) return undefined;
-  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  const plan = getPlan(planId);
+  if (!plan) return undefined;
+  const macro = plan.macrocycles.find((m) => m.id === macroId);
   if (!macro) return undefined;
   const idx = macro.mesocycles.findIndex((m) => m.id === mesoId);
   if (idx < 0) return undefined;
@@ -166,10 +335,10 @@ export function updateMeso(
   return updated;
 }
 
-export function deleteMeso(seasonId: string, macroId: string, mesoId: string): void {
-  const detail = getDetail(seasonId);
-  if (!detail) return;
-  const macro = detail.macrocycles.find((m) => m.id === macroId);
+export function deleteMeso(planId: string, macroId: string, mesoId: string): void {
+  const plan = getPlan(planId);
+  if (!plan) return;
+  const macro = plan.macrocycles.find((m) => m.id === macroId);
   if (!macro) return;
   macro.mesocycles = macro.mesocycles.filter((m) => m.id !== mesoId);
 }
@@ -179,13 +348,13 @@ export function deleteMeso(seasonId: string, macroId: string, mesoId: string): v
 let microSeq = 0;
 
 export function addMicro(
-  seasonId: string,
+  planId: string,
   macroId: string,
   mesoId: string,
   body: Record<string, unknown>,
 ): StoredMicro | undefined {
-  const detail = ensureDetail(seasonId);
-  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  const plan = ensurePlan(planId);
+  const macro = plan.macrocycles.find((m) => m.id === macroId);
   if (!macro) return undefined;
   const meso = macro.mesocycles.find((m) => m.id === mesoId);
   if (!meso) return undefined;
@@ -201,15 +370,15 @@ export function addMicro(
 }
 
 export function updateMicro(
-  seasonId: string,
+  planId: string,
   macroId: string,
   mesoId: string,
   microId: string,
   body: Record<string, unknown>,
 ): StoredMicro | undefined {
-  const detail = getDetail(seasonId);
-  if (!detail) return undefined;
-  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  const plan = getPlan(planId);
+  if (!plan) return undefined;
+  const macro = plan.macrocycles.find((m) => m.id === macroId);
   if (!macro) return undefined;
   const meso = macro.mesocycles.find((m) => m.id === mesoId);
   if (!meso) return undefined;
@@ -221,14 +390,14 @@ export function updateMicro(
 }
 
 export function deleteMicro(
-  seasonId: string,
+  planId: string,
   macroId: string,
   mesoId: string,
   microId: string,
 ): void {
-  const detail = getDetail(seasonId);
-  if (!detail) return;
-  const macro = detail.macrocycles.find((m) => m.id === macroId);
+  const plan = getPlan(planId);
+  if (!plan) return;
+  const macro = plan.macrocycles.find((m) => m.id === macroId);
   if (!macro) return;
   const meso = macro.mesocycles.find((m) => m.id === mesoId);
   if (!meso) return;
@@ -237,10 +406,18 @@ export function deleteMicro(
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
-function ensureDetail(seasonId: string): StoredDetail {
-  const existing = detailStore.get(seasonId);
+// Árbol mínimo para CRUDs contra un planId desconocido (deep-link a un plan que
+// el store no seedeó): mismo comportamiento tolerante del store anterior.
+function ensurePlan(planId: string): StoredPlan {
+  const existing = plansStore.get(planId);
   if (existing) return existing;
-  const detail: StoredDetail = { id: seasonId, macrocycles: [] };
-  detailStore.set(seasonId, detail);
-  return detail;
+  const plan: StoredPlan = {
+    id: planId,
+    season_id: 'unknown',
+    version_kind: 'master',
+    is_active: true,
+    macrocycles: [],
+  };
+  plansStore.set(planId, plan);
+  return plan;
 }

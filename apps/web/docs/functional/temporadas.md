@@ -9,10 +9,10 @@
 > - `features/planning/seasons/components/seasons-view.tsx` (visual puro)
 > - `features/planning/seasons/components/seasons-container.tsx` (wiring de datos)
 > - `features/planning/seasons/components/seasons-view-props.ts` (contrato visual)
-> - `features/planning/seasons/api/contracts/_shared.ts` (modelo jerárquico Planning→Macro→Meso→Micro→Día→Sesión)
-> - `features/planning/seasons/api/contracts/planning-detail.contract.ts` (GET/PATCH detalle)
-> - `features/planning/seasons/api/contracts/planning-list.contract.ts` · `planning-create.contract.ts` (schema-only)
-> - `features/planning/seasons/api/mocks/planning-detail.handlers.ts` · `planning-list.handlers.ts` (+ `fixtures/*.json`)
+> - `features/planning/seasons/api/contracts/_shared.ts` (Season + Planning versionado; árbol Planning→Macro→Meso→Micro→Día→Sesión)
+> - `features/planning/seasons/api/contracts/plan-detail.contract.ts` (GET/PATCH plan/:planId) · `plan-versions.contract.ts` (versiones + plan activo)
+> - `features/planning/seasons/api/contracts/season-list.contract.ts` · `season-create.contract.ts` · `season-actions.contract.ts`
+> - `features/planning/seasons/api/mocks/*.handlers.ts` + `_seasons-store.ts` (+ `fixtures/season-list.json`, `fixtures/plan-detail.json`)
 > - `features/planning/seasons/api/queries/use-planning.ts` (hooks TanStack Query)
 > - `lib/data/planning-store.ts` (store zustand, localStorage `tv:planning:v1`) — fuente de verdad real de la edición
 > - `components/planning/*` (sub-componentes legacy: `season-roadmap`, `planning-editor`, `planning-chart-frame`, `reorderable-panel`)
