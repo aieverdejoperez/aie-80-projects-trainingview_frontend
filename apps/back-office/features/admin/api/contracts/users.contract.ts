@@ -143,14 +143,13 @@ export type BackofficeUserCatalogItem = z.infer<typeof BackofficeUserCatalogItem
 /** La respuesta real es un array directo (sin metadatos de paginación). */
 export const BackofficeUserCatalogResponseSchema = z.array(BackofficeUserCatalogItemSchema);
 
-// Mapeo estado FE → AccountStatus del backend (IdentityAccessModel.cs). El backend
-// no tiene 'suspended'/'banned' → esos filtros no se pueden representar server-side
-// y se omiten (no constriñen la query) hasta que backend amplíe los estados.
+// Mapeo estado FE → AccountStatus del backend (IdentityAccessModel.cs).
+// `Todos` se omite; el resto se traduce al valor que espera la query del backend.
 const FE_TO_BACKEND_STATUS: Partial<Record<string, string>> = {
   active: 'Active',
+  suspended: 'Suspended',
   pending_verification: 'PendingEmailVerification',
 };
-
 /** Roles a mostrar: quita el rol técnico 'default' y conserva el resto tal cual. */
 function defaultRoles(roleCodes: string[]): string[] {
   return roleCodes.filter((r) => r && r !== 'default');
@@ -318,6 +317,49 @@ export async function adminUserBulkForceLogout(userIds: string[]): Promise<void>
   );
 }
 
+export const AdminUserBroadcastEmailRequestSchema = z
+  .object({
+    subject: z.string().min(1).max(140),
+    body: z.string().min(1),
+    scope: z.enum(['all', 'selected']),
+    user_ids: z.array(z.string().uuid()).optional(),
+  })
+  .strict();
+
+export const AdminUserBroadcastEmailResponseSchema = z
+  .object({
+    ok: z.boolean(),
+    scope: z.enum(['all', 'selected', 'invalid']),
+    requestedCount: z.number().int().nonnegative(),
+    deliveredCount: z.number().int().nonnegative(),
+    skippedCount: z.number().int().nonnegative(),
+  })
+  .strict();
+
+export type AdminUserBroadcastEmailResponse = z.infer<typeof AdminUserBroadcastEmailResponseSchema>;
+
+export async function adminUserBroadcastEmail(
+  body: z.infer<typeof AdminUserBroadcastEmailRequestSchema>,
+): Promise<AdminUserBroadcastEmailResponse> {
+  const response = await apiClient.post('backoffice/users/bulk/broadcast-email', {
+    json: AdminUserBroadcastEmailRequestSchema.parse(body),
+    throwHttpErrors: false,
+  });
+  const payload = (await response.json().catch(() => undefined)) as
+    | { errorMessage?: string }
+    | undefined;
+
+  if (!response.ok) {
+    throw new Error(
+      typeof payload?.errorMessage === 'string' && payload.errorMessage.trim()
+        ? payload.errorMessage
+        : 'No se pudo enviar el broadcast de email.',
+    );
+  }
+
+  return AdminUserBroadcastEmailResponseSchema.parse(payload);
+}
+
 export const AdminUserExportRgpdResponseSchema = z
   .object({
     ok: z.literal(true),
@@ -348,7 +390,7 @@ export async function adminUserAnonymize(id: string, reason: string): Promise<vo
 export const AdminUserBulkActionSchema = z.enum([
   'suspend',
   'reactivate',
-  'broadcast_inapp',
+  'broadcast_email',
   'export_segment',
   'tag',
 ]);
