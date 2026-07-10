@@ -809,6 +809,33 @@ export const adminAuthHandlers = [
       verificationToken,
     });
   }),
+  // ─── API-POST-auth-admin-recovery-request ───────────────────────
+  http.post(`${API}/backoffice/auth/recovery/request`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      email?: string;
+    } | null;
+
+    const email = body?.email?.trim();
+    if (!email) {
+      return HttpResponse.json(
+        {
+          ok: false,
+          code: 'invalid_request',
+          message: 'Solicitud inválida.',
+        },
+        { status: 400 },
+      );
+    }
+
+    // Anti-enumeración: la UI no distingue si existe la cuenta o si tiene acceso.
+    const user = findMockAdmin(email);
+    const allowed = canRequestBackofficeMagicLink(user);
+    if (!user || !allowed) {
+      return HttpResponse.json({ ok: true });
+    }
+
+    return HttpResponse.json({ ok: true });
+  }),
   // ─── API-POST-auth-admin-magic-link-verify ─────────────────────────
   http.post(`${API}/backoffice/auth/magic-link/verify`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as {

@@ -173,9 +173,10 @@ export default function Admin2FAPage() {
   const errorBody = state.kind === 'error' ? state.body : null;
   const alertTitle = state.kind === 'locked' ? 'Verificación bloqueada' : errorTitle;
   const alertBody = state.kind === 'locked' ? state.message : errorBody;
-  const recoveryHref = challenge
-    ? `${ADMIN_ROUTES.login.recovery()}?challenge=${encodeURIComponent(challenge)}${continueTo === ADMIN_ROUTES.dashboard() ? '' : `&continue=${encodeURIComponent(continueTo)}`}${emailHint ? `&email=${encodeURIComponent(emailHint)}` : ''}`
-    : ADMIN_ROUTES.login.recovery();
+  const recoveryHref =
+    continueTo === ADMIN_ROUTES.dashboard()
+      ? `${ADMIN_ROUTES.login.recovery()}${emailHint ? `?email=${encodeURIComponent(emailHint)}` : ''}`
+      : `${ADMIN_ROUTES.login.recovery()}?continue=${encodeURIComponent(continueTo)}${emailHint ? `&email=${encodeURIComponent(emailHint)}` : ''}`;
   const requestNewLinkHref =
     continueTo === ADMIN_ROUTES.dashboard()
       ? ADMIN_ROUTES.login.magicLink()
@@ -326,7 +327,7 @@ export default function Admin2FAPage() {
                   href={recoveryHref}
                   className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
                 >
-                  Usar código de recuperación
+                  Recuperar contraseña
                 </Link>
               </div>
 

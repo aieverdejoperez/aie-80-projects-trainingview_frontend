@@ -165,6 +165,40 @@ export async function backofficeLogoutRequest(): Promise<void> {
     credentials: 'include',
   }).catch(() => undefined);
 }
+export const BackofficePasswordRecoveryRequestSchema = z
+  .object({
+    email: z.string().email(),
+  })
+  .strict();
+export type BackofficePasswordRecoveryRequest = z.infer<
+  typeof BackofficePasswordRecoveryRequestSchema
+>;
+
+export const BackofficePasswordRecoveryResponseSchema = z
+  .object({
+    ok: z.literal(true),
+  })
+  .strict();
+export type BackofficePasswordRecoveryResponse = z.infer<
+  typeof BackofficePasswordRecoveryResponseSchema
+>;
+
+export async function backofficePasswordRecoveryRequest(
+  body: BackofficePasswordRecoveryRequest,
+): Promise<BackofficePasswordRecoveryResponse> {
+  const parsed = BackofficePasswordRecoveryRequestSchema.parse(body);
+  const response = await apiClient.post('backoffice/auth/recovery/request', {
+    json: parsed,
+    throwHttpErrors: false,
+  });
+
+  const data = (await response.json().catch(() => null)) as unknown;
+  if (!response.ok) {
+    throw new Error('No hemos podido procesar la solicitud. Inténtalo de nuevo.');
+  }
+
+  return BackofficePasswordRecoveryResponseSchema.parse(data);
+}
 
 export function formatLockoutMessage(retryAfterSeconds: number | undefined): string {
   if (!retryAfterSeconds || retryAfterSeconds <= 0) {
