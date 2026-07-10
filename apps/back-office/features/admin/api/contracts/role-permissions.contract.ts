@@ -1,5 +1,6 @@
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 
 export const RolePermissionAssignmentSchema = z
   .object({
@@ -37,42 +38,57 @@ export type RolePermissionsBulkAssignResponse = z.infer<
 export async function fetchRolePermissionAssignments(
   roleCode: string,
 ): Promise<RolePermissionAssignment[]> {
-  const response = await apiClient
-    .get(`backoffice/roles/${encodeURIComponent(roleCode)}/permissions`, {
+  const response = await apiClient.get(
+    `backoffice/roles/${encodeURIComponent(roleCode)}/permissions`,
+    {
       throwHttpErrors: false,
-    })
-    .json();
-  return z.array(RolePermissionAssignmentSchema).parse(response);
+    },
+  );
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el listado de permisos asignados.',
+    'No tienes permisos para ver los permisos de este rol.',
+  );
+  return z.array(RolePermissionAssignmentSchema).parse(payload);
 }
 
 export async function adminRoleAssignPermissions(
   roleCode: string,
   permissionCodes: string[],
 ): Promise<RolePermissionsBulkAssignResponse> {
-  const response = await apiClient
-    .post(`backoffice/roles/${encodeURIComponent(roleCode)}/permissions`, {
+  const response = await apiClient.post(
+    `backoffice/roles/${encodeURIComponent(roleCode)}/permissions`,
+    {
       json: RolePermissionsBulkAssignRequestSchema.parse({
         permissionCodes,
       }),
       throwHttpErrors: false,
-    })
-    .json();
-  return RolePermissionsBulkAssignResponseSchema.parse(response);
+    },
+  );
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron asignar los permisos seleccionados.',
+    'No tienes permisos para asignar permisos a este rol.',
+  );
+  return RolePermissionsBulkAssignResponseSchema.parse(payload);
 }
 
 export async function adminRoleRevokePermission(
   roleCode: string,
   permissionCode: string,
 ): Promise<RolePermissionAssignment> {
-  const response = await apiClient
-    .delete(
-      `backoffice/roles/${encodeURIComponent(roleCode)}/permissions/${encodeURIComponent(
-        permissionCode,
-      )}`,
-      {
-        throwHttpErrors: false,
-      },
-    )
-    .json();
-  return RolePermissionAssignmentSchema.parse(response);
+  const response = await apiClient.delete(
+    `backoffice/roles/${encodeURIComponent(roleCode)}/permissions/${encodeURIComponent(
+      permissionCode,
+    )}`,
+    {
+      throwHttpErrors: false,
+    },
+  );
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo quitar el permiso del rol.',
+    'No tienes permisos para revocar permisos de este rol.',
+  );
+  return RolePermissionAssignmentSchema.parse(payload);
 }

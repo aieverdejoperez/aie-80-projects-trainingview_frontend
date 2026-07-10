@@ -35,6 +35,10 @@ export default function AdminI18nPage() {
   const [data, setData] = useState<I18nResponse | null>(null);
   const [supportedLocaleItems, setSupportedLocaleItems] = useState<SupportedLocale[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // 1. Añadimos un estado para guardar el mensaje de error de los locales
+  const [localesError, setLocalesError] = useState<string | null>(null);
+
   const canManageLocales = useHasPermission('i18n.write');
 
   const supportedLocales = data?.supportedLocales ?? [...FALLBACK_SUPPORTED_LOCALES];
@@ -55,10 +59,15 @@ export default function AdminI18nPage() {
 
     async function reload() {
       try {
+        setLocalesError(null); // Limpiamos errores previos
         const locales = await fetchSupportedLocales();
         if (!cancelled) setSupportedLocaleItems(locales);
-      } catch {
-        if (!cancelled) setSupportedLocaleItems([]);
+      } catch (err) {
+        if (!cancelled) {
+          setSupportedLocaleItems([]);
+          // Guardamos el mensaje ("No tienes permisos para ver los locales soportados.")
+          setLocalesError(err instanceof Error ? err.message : 'Error desconocido');
+        }
       }
     }
 
@@ -137,17 +146,31 @@ export default function AdminI18nPage() {
   }
 
   async function reloadSupportedLocales() {
-    const locales = await fetchSupportedLocales();
-    setSupportedLocaleItems(locales);
+    try {
+      setLocalesError(null);
+      const locales = await fetchSupportedLocales();
+      setSupportedLocaleItems(locales);
+    } catch (err) {
+      setSupportedLocaleItems([]);
+      setLocalesError(err instanceof Error ? err.message : 'Error al recargar locales');
+    }
   }
 
   return (
     <>
+      {localesError && (
+        <div
+          className="mb-4 p-4 text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg"
+          role="alert"
+        >
+          <span className="font-medium">Aviso:</span> {localesError}
+        </div>
+      )}
       <div className="mb-4">
         <SupportedLocalesManager
           supportedLocales={supportedLocaleItems}
           canManage={canManageLocales}
-          loading={supportedLocaleItems.length === 0 && loading}
+          loading={supportedLocaleItems.length === 0 && loading && !localesError} // Evitamos spinner infinito si hay error
           onChanged={reloadSupportedLocales}
         />
       </div>

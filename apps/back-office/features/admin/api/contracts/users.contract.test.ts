@@ -25,7 +25,8 @@ describe('UserProfileTabResponseSchema', () => {
             isActive: true,
           },
         ],
-        permissions: ['users.read'],
+        isSuperAdmin: true,
+        hasBackofficeAccess: true,
       },
       profile: null,
     };

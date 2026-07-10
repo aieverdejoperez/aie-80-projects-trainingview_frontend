@@ -1,5 +1,6 @@
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 import { AuditLogViewSchema } from './audit-log.contract';
 import { BackofficeMeResponseSchema } from './backoffice-auth.contract';
 
@@ -47,10 +48,17 @@ export const UserProfileTabResponseSchema = z
   .object({
     access: BackofficeMeResponseSchema,
     profile: UserProfileTabProfileSchema.nullable(),
-    roleAssignments: z.array(UserRoleAssignmentSchema),
   })
   .strict();
 export type UserProfileTabResponse = z.infer<typeof UserProfileTabResponseSchema>;
+
+export const UserRoleAssignmentsTabResponseSchema = z
+  .object({
+    userId: z.string().uuid(),
+    roleAssignments: z.array(UserRoleAssignmentSchema),
+  })
+  .strict();
+export type UserRoleAssignmentsTabResponse = z.infer<typeof UserRoleAssignmentsTabResponseSchema>;
 
 export const UserAuditLogPageResponseSchema = z
   .object({
@@ -78,10 +86,29 @@ export type UserDetailUnavailableTabResponse = z.infer<
 >;
 
 export async function fetchAdminUserProfileTab(id: string): Promise<UserProfileTabResponse> {
-  const response = await apiClient
-    .get(`backoffice/users/${id}/profile`, { throwHttpErrors: false })
-    .json();
-  return UserProfileTabResponseSchema.parse(response);
+  const response = await apiClient.get(`backoffice/users/${id}/profile`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar la pestaña Perfil.',
+    'No tienes permisos para ver el perfil de este usuario.',
+  );
+  return UserProfileTabResponseSchema.parse(payload);
+}
+
+export async function fetchAdminUserRoleAssignmentsTab(
+  id: string,
+): Promise<UserRoleAssignmentsTabResponse> {
+  const response = await apiClient.get(`backoffice/users/${id}/roles`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar la pestaña Roles.',
+    'No tienes permisos para ver las asignaciones de roles de este usuario.',
+  );
+  return UserRoleAssignmentsTabResponseSchema.parse(payload);
 }
 
 export async function fetchAdminUserAuditLogPage(
@@ -94,19 +121,29 @@ export async function fetchAdminUserAuditLogPage(
   if (params.category?.trim()) {
     search.set('category', params.category.trim());
   }
-  const response = await apiClient
-    .get(`backoffice/users/${id}/audits?${search.toString()}`, { throwHttpErrors: false })
-    .json();
-  return UserAuditLogPageResponseSchema.parse(response);
+  const response = await apiClient.get(`backoffice/users/${id}/audits?${search.toString()}`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar la pestaña Audit log.',
+    'No tienes permisos para ver el audit log de este usuario.',
+  );
+  return UserAuditLogPageResponseSchema.parse(payload);
 }
 
 export async function fetchAdminUserSubscriptionsTab(
   id: string,
 ): Promise<UserDetailUnavailableTabResponse> {
-  const response = await apiClient
-    .get(`backoffice/users/${id}/subscriptions`, { throwHttpErrors: false })
-    .json();
-  const base = UserDetailUnavailableTabBaseSchema.parse(response);
+  const response = await apiClient.get(`backoffice/users/${id}/subscriptions`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar la pestaña Suscripciones.',
+    'No tienes permisos para ver las suscripciones de este usuario.',
+  );
+  const base = UserDetailUnavailableTabBaseSchema.parse(payload);
   return UserDetailUnavailableTabResponseSchema.parse({
     ...base,
     tab: 'subscriptions',
@@ -116,10 +153,13 @@ export async function fetchAdminUserSubscriptionsTab(
 export async function fetchAdminUserNotesTab(
   id: string,
 ): Promise<UserDetailUnavailableTabResponse> {
-  const response = await apiClient
-    .get(`backoffice/users/${id}/notes`, { throwHttpErrors: false })
-    .json();
-  const base = UserDetailUnavailableTabBaseSchema.parse(response);
+  const response = await apiClient.get(`backoffice/users/${id}/notes`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar la pestaña Notas.',
+    'No tienes permisos para ver las notas de este usuario.',
+  );
+  const base = UserDetailUnavailableTabBaseSchema.parse(payload);
   return UserDetailUnavailableTabResponseSchema.parse({
     ...base,
     tab: 'notes',

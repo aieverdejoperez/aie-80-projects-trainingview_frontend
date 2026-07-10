@@ -17,7 +17,7 @@ import {
 export default function SportsTabPage() {
   const t = useDict(sportsCatalogDict);
   const { sports, openCreate, openEdit, openTranslations } = useCatalog();
-  const { rows, loading, error } = sports;
+  const { rows, loading, error, errorMessage } = sports;
 
   // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
   const [query, setQuery] = useState('');
@@ -33,6 +33,7 @@ export default function SportsTabPage() {
       searchPlaceholder={t.search.placeholder}
       loading={loading}
       error={error}
+      errorMessage={errorMessage}
       createLabel={t.create.sport}
       toolbarActions={
         <div className="flex flex-col gap-2">

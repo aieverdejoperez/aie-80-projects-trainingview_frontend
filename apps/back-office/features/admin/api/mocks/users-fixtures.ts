@@ -2,6 +2,14 @@
 
 import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
 
+type MockUserRoleAssignment = {
+  roleCode: string;
+  isVerified: boolean;
+  isActive: boolean;
+  assignedAt: string;
+  deactivatedAt: string | null;
+};
+
 const FIRST_NAMES = [
   'Marta',
   'Carlos',
@@ -161,5 +169,69 @@ export function getMockUserDetail(id: string) {
     reviewsReceived: Math.floor(Math.random() * 12),
     reportsReceived: Math.floor(Math.random() * 4),
     internalNotes: '',
+  };
+}
+
+function buildMockUserRoleAssignments(user: AdminUserListItem): MockUserRoleAssignment[] {
+  const baseTime = new Date(user.createdAt).getTime();
+  return user.roles.map((roleCode, index) => ({
+    roleCode,
+    isVerified: true,
+    isActive: true,
+    assignedAt: new Date(baseTime + index * 60_000).toISOString(),
+    deactivatedAt: null,
+  }));
+}
+
+export function getMockUserProfileTab(id: string) {
+  const item = getMockUserDetail(id);
+  if (!item) return null;
+
+  const assignments = buildMockUserRoleAssignments(item);
+  const activeAssignments = assignments.filter((assignment) => assignment.isActive);
+  const roleCodes = new Set(activeAssignments.map((assignment) => assignment.roleCode));
+
+  return {
+    access: {
+      userId: item.id,
+      username: item.name,
+      email: item.email,
+      emailVerified: true,
+      accountStatus: item.isActive ? 'active' : 'pendingdeletion',
+      assignments: activeAssignments.map(({ roleCode, isVerified, isActive }) => ({
+        roleCode,
+        isVerified,
+        isActive,
+      })),
+      isSuperAdmin: roleCodes.has('super_admin'),
+      hasBackofficeAccess:
+        roleCodes.has('super_admin') ||
+        roleCodes.has('platform_admin') ||
+        roleCodes.has('compliance_officer') ||
+        roleCodes.has('dpo') ||
+        roleCodes.has('media_ops') ||
+        roleCodes.has('partner_ops') ||
+        roleCodes.has('sales_internal'),
+    },
+    profile: {
+      userId: item.id,
+      firstName: item.name.split(' ')[0] ?? item.name,
+      lastName: item.name.split(' ').slice(1).join(' ') || '',
+      birthDate: '1990-01-01',
+      phone: null,
+      avatarUrl: null,
+      timeZone: 'Europe/Madrid',
+      sports: [],
+    },
+  };
+}
+
+export function getMockUserRoleAssignments(id: string) {
+  const item = getMockUserDetail(id);
+  if (!item) return null;
+
+  return {
+    userId: item.id,
+    roleAssignments: buildMockUserRoleAssignments(item),
   };
 }

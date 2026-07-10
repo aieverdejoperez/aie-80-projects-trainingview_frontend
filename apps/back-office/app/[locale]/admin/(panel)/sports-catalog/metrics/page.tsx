@@ -17,7 +17,7 @@ import {
 export default function MetricsTabPage() {
   const t = useDict(sportsCatalogDict);
   const { metrics, metricUnitDisplayByCode, openCreate, openEdit, openTranslations } = useCatalog();
-  const { rows, loading, error } = metrics;
+  const { rows, loading, error, errorMessage } = metrics;
 
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
@@ -50,6 +50,7 @@ export default function MetricsTabPage() {
       searchPlaceholder={t.search.placeholder}
       loading={loading}
       error={error}
+      errorMessage={errorMessage}
       createLabel={t.create.metric}
       toolbarActions={
         <div className="flex flex-col gap-2">

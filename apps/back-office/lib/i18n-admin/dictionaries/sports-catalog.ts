@@ -223,7 +223,7 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
     states: {
       loading: 'Cargando…',
       entries: (n) => `${n} entradas`,
-      error: 'Error al cargar el catálogo',
+      error: 'No se pudieron cargar los datos del catálogo.',
       empty: 'Sin entradas en el catálogo',
     },
     scope: {

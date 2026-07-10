@@ -1,5 +1,6 @@
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 
 const LEGACY_GROUP = 'backoffice';
 const CATALOG_GROUP = 'backoffice/catalog';
@@ -19,8 +20,13 @@ export const RoleCatalogRecordSchema = z
 export type RoleCatalogRecord = z.infer<typeof RoleCatalogRecordSchema>;
 
 export async function fetchRoles(): Promise<RoleCatalogRecord[]> {
-  const response = await apiClient.get(`${LEGACY_GROUP}/roles`, { throwHttpErrors: false }).json();
-  return z.array(RoleCatalogRecordSchema).parse(response);
+  const response = await apiClient.get(`${LEGACY_GROUP}/roles`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el catálogo de roles.',
+    'No tienes permisos para ver el catálogo de roles.',
+  );
+  return z.array(RoleCatalogRecordSchema).parse(payload);
 }
 
 export const PermissionSurfaceSchema = z.union([z.literal(1), z.literal(2)]);
@@ -37,10 +43,13 @@ export const PermissionDefinitionSchema = z
 export type PermissionDefinition = z.infer<typeof PermissionDefinitionSchema>;
 
 export async function fetchPermissions(): Promise<PermissionDefinition[]> {
-  const response = await apiClient
-    .get(`${LEGACY_GROUP}/permissions`, { throwHttpErrors: false })
-    .json();
-  return z.array(PermissionDefinitionSchema).parse(response);
+  const response = await apiClient.get(`${LEGACY_GROUP}/permissions`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el catálogo de permisos.',
+    'No tienes permisos para ver el catálogo de permisos.',
+  );
+  return z.array(PermissionDefinitionSchema).parse(payload);
 }
 
 // New catalog surface.
@@ -144,15 +153,23 @@ export type UpsertPermissionTranslationRequest = z.infer<
 >;
 
 export async function fetchRoleCatalog(): Promise<RoleCatalogTextRecord[]> {
-  const response = await apiClient.get(`${CATALOG_GROUP}/roles`, { throwHttpErrors: false }).json();
-  return z.array(RoleCatalogTextRecordSchema).parse(response);
+  const response = await apiClient.get(`${CATALOG_GROUP}/roles`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el catálogo de roles.',
+    'No tienes permisos para ver el catálogo de roles.',
+  );
+  return z.array(RoleCatalogTextRecordSchema).parse(payload);
 }
 
 export async function fetchPermissionCatalog(): Promise<PermissionCatalogTextRecord[]> {
-  const response = await apiClient
-    .get(`${CATALOG_GROUP}/permissions`, { throwHttpErrors: false })
-    .json();
-  return z.array(PermissionCatalogTextRecordSchema).parse(response);
+  const response = await apiClient.get(`${CATALOG_GROUP}/permissions`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el catálogo de permisos.',
+    'No tienes permisos para ver el catálogo de permisos.',
+  );
+  return z.array(PermissionCatalogTextRecordSchema).parse(payload);
 }
 
 export async function updateRoleDescription(
@@ -214,11 +231,21 @@ export async function upsertPermissionTranslation(
 }
 
 export async function fetchCatalogSyncStatus(): Promise<BackofficeCatalogSyncStatus> {
-  const response = await apiClient.get(`${CATALOG_GROUP}-sync`, { throwHttpErrors: false }).json();
-  return BackofficeCatalogSyncStatusSchema.parse(response);
+  const response = await apiClient.get(`${CATALOG_GROUP}-sync`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el estado de sincronización del catálogo.',
+    'No tienes permisos para ver el estado de sincronización del catálogo.',
+  );
+  return BackofficeCatalogSyncStatusSchema.parse(payload);
 }
 
 export async function syncCatalog(): Promise<BackofficeCatalogSyncResult> {
-  const response = await apiClient.post(`${CATALOG_GROUP}-sync`, { throwHttpErrors: false }).json();
-  return BackofficeCatalogSyncResultSchema.parse(response);
+  const response = await apiClient.post(`${CATALOG_GROUP}-sync`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo sincronizar el catálogo.',
+    'No tienes permisos para sincronizar el catálogo.',
+  );
+  return BackofficeCatalogSyncResultSchema.parse(payload);
 }

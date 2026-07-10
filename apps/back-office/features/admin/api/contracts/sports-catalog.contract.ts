@@ -29,6 +29,7 @@
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 
 const GROUP = 'backoffice/sports-catalog';
 
@@ -42,8 +43,15 @@ export const SportSchema = z
 export type Sport = z.infer<typeof SportSchema>;
 
 export async function fetchSports(): Promise<Sport[]> {
-  const response = await apiClient.get(`${GROUP}/sports`, { throwHttpErrors: false }).json();
-  return z.array(SportSchema).parse(response);
+  const response = await apiClient.get(`${GROUP}/sports`, { throwHttpErrors: false });
+
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar los deportes.',
+    'No tienes permisos para ver el catálogo de deportes.',
+  );
+
+  return z.array(SportSchema).parse(payload);
 }
 
 export const CreateSportRequestSchema = z
@@ -83,8 +91,15 @@ export const DisciplineSchema = z
 export type Discipline = z.infer<typeof DisciplineSchema>;
 
 export async function fetchDisciplines(): Promise<Discipline[]> {
-  const response = await apiClient.get(`${GROUP}/disciplines`, { throwHttpErrors: false }).json();
-  return z.array(DisciplineSchema).parse(response);
+  const response = await apiClient.get(`${GROUP}/disciplines`, { throwHttpErrors: false });
+
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar las disciplinas.',
+    'No tienes permisos para ver las disciplinas.',
+  );
+
+  return z.array(DisciplineSchema).parse(payload);
 }
 
 export const CreateDisciplineRequestSchema = z
@@ -126,8 +141,15 @@ export const ExerciseSchema = z
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
 export async function fetchExercises(): Promise<Exercise[]> {
-  const response = await apiClient.get(`${GROUP}/exercises`, { throwHttpErrors: false }).json();
-  return z.array(ExerciseSchema).parse(response);
+  const response = await apiClient.get(`${GROUP}/exercises`, { throwHttpErrors: false });
+
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar los ejercicios.',
+    'No tienes permisos para ver los ejercicios.',
+  );
+
+  return z.array(ExerciseSchema).parse(payload);
 }
 
 export const CreateExerciseRequestSchema = z
@@ -221,8 +243,15 @@ export const MetricSchema = z
 export type Metric = z.infer<typeof MetricSchema>;
 
 export async function fetchMetrics(): Promise<Metric[]> {
-  const response = await apiClient.get(`${GROUP}/metrics`, { throwHttpErrors: false }).json();
-  return z.array(MetricSchema).parse(response);
+  const response = await apiClient.get(`${GROUP}/metrics`, { throwHttpErrors: false });
+
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar las métricas.',
+    'No tienes permisos para ver las métricas.',
+  );
+
+  return z.array(MetricSchema).parse(payload);
 }
 
 export const CreateMetricRequestSchema = z
@@ -290,8 +319,15 @@ export function isFactorApplicableToSport(factor: Factor, sportId: string): bool
 }
 
 export async function fetchFactors(): Promise<Factor[]> {
-  const response = await apiClient.get(`${GROUP}/factors`, { throwHttpErrors: false }).json();
-  return z.array(FactorSchema).parse(response);
+  const response = await apiClient.get(`${GROUP}/factors`, { throwHttpErrors: false });
+
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar los factores.',
+    'No tienes permisos para ver los factores.',
+  );
+
+  return z.array(FactorSchema).parse(payload);
 }
 
 export const CreateFactorRequestSchema = z
@@ -330,10 +366,17 @@ export const FactorCategorySchema = z
 export type FactorCategory = z.infer<typeof FactorCategorySchema>;
 
 export async function fetchFactorCategories(): Promise<FactorCategory[]> {
-  const response = await apiClient
-    .get(`${GROUP}/training-factor-categories`, { throwHttpErrors: false })
-    .json();
-  return z.array(FactorCategorySchema).parse(response);
+  const response = await apiClient.get(`${GROUP}/training-factor-categories`, {
+    throwHttpErrors: false,
+  });
+
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar las categorías de factores.',
+    'No tienes permisos para ver las categorías de factores.',
+  );
+
+  return z.array(FactorCategorySchema).parse(payload);
 }
 
 // ── Supported locales (trivial · opcional) ──────────────────────────────────
@@ -356,8 +399,13 @@ export const SupportedLocalesViewSchema = z
   .strict();
 
 export async function fetchSupportedLocales(): Promise<SupportedLocale[]> {
-  const response = await apiClient.get(`${GROUP}/locales`, { throwHttpErrors: false }).json();
-  return SupportedLocalesViewSchema.parse(response).items;
+  const response = await apiClient.get(`${GROUP}/locales`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar los locales soportados.',
+    'No tienes permisos para ver los locales soportados.',
+  );
+  return SupportedLocalesViewSchema.parse(payload).items;
 }
 
 export const CreateSupportedLocaleRequestSchema = z

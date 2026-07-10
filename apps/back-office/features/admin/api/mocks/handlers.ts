@@ -29,15 +29,15 @@ import {
 } from './events-tokens-fixtures';
 import { MOCK_DICTIONARIES, MOCK_FEATURE_FLAGS } from './flags-dicts-fixtures';
 import {
-  getCatalogSyncStatusFixture,
   assignRolePermissionsFixture,
+  getCatalogSyncStatusFixture,
   getPermissionCatalogFixtures,
-  getRolePermissionAssignmentsFixture,
   getRoleCatalogFixtures,
+  getRolePermissionAssignmentsFixture,
+  revokeRolePermissionFixture,
   syncCatalogFixtures,
   updatePermissionDescriptionFixture,
   updateRoleDescriptionFixture,
-  revokeRolePermissionFixture,
   upsertPermissionTranslationFixture,
   upsertRoleTranslationFixture,
 } from './identity-access-fixtures';
@@ -56,7 +56,12 @@ import {
   MOCK_SPORTS,
   MOCK_SUPPORTED_LOCALES,
 } from './sports-catalog-fixtures';
-import { MOCK_USERS_DATASET, getMockUserDetail } from './users-fixtures';
+import {
+  MOCK_USERS_DATASET,
+  getMockUserDetail,
+  getMockUserProfileTab,
+  getMockUserRoleAssignments,
+} from './users-fixtures';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
@@ -1052,6 +1057,22 @@ export const adminAuthHandlers = [
   }),
 
   // ─── API-GET-admin-users-:id (drawer detail) ──────────────────
+  http.get(`${API}/backoffice/users/:id/profile`, ({ params }) => {
+    const profile = getMockUserProfileTab(params.id as string);
+    if (!profile) {
+      return HttpResponse.json({ ok: false, code: 'not_found' }, { status: 404 });
+    }
+    return HttpResponse.json(profile);
+  }),
+
+  http.get(`${API}/backoffice/users/:id/roles`, ({ params }) => {
+    const roles = getMockUserRoleAssignments(params.id as string);
+    if (!roles) {
+      return HttpResponse.json({ ok: false, code: 'not_found' }, { status: 404 });
+    }
+    return HttpResponse.json(roles);
+  }),
+
   http.get(`${API}/backoffice/users/:id`, ({ params }) => {
     const detail = getMockUserDetail(params.id as string);
     if (!detail) {
@@ -2774,18 +2795,15 @@ export const adminAuthHandlers = [
       ? HttpResponse.json(result)
       : HttpResponse.json({ error: 'role_not_found' }, { status: 404 });
   }),
-  http.delete(
-    `${API}/backoffice/roles/:roleCode/permissions/:permissionCode`,
-    ({ params }) => {
-      const updated = revokeRolePermissionFixture(
-        String(params.roleCode),
-        String(params.permissionCode),
-      );
-      return updated
-        ? HttpResponse.json(updated)
-        : HttpResponse.json({ error: 'permission_not_found' }, { status: 404 });
-    },
-  ),
+  http.delete(`${API}/backoffice/roles/:roleCode/permissions/:permissionCode`, ({ params }) => {
+    const updated = revokeRolePermissionFixture(
+      String(params.roleCode),
+      String(params.permissionCode),
+    );
+    return updated
+      ? HttpResponse.json(updated)
+      : HttpResponse.json({ error: 'permission_not_found' }, { status: 404 });
+  }),
   http.get(`${API}/backoffice/catalog-sync`, () =>
     HttpResponse.json(getCatalogSyncStatusFixture()),
   ),

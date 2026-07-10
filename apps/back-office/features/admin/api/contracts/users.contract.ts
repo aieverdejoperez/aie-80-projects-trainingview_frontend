@@ -26,6 +26,7 @@
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 import { UserRoleAssignmentSchema } from './user-detail.contract';
 
 // ─── Filtros + ordenación ────────────────────────────────────────
@@ -219,10 +220,15 @@ export async function fetchAdminUserList(
   // NOTA: q/plan/country/kyc/twoFA/sort no los soporta el endpoint real todavía;
   // se ignoran server-side (degradación documentada; ver ticket de enriquecido BE).
 
-  const response = await apiClient
-    .get(`backoffice/users?${search.toString()}`, { throwHttpErrors: false })
-    .json();
-  const rows = BackofficeUserCatalogResponseSchema.parse(response);
+  const response = await apiClient.get(`backoffice/users?${search.toString()}`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el listado de usuarios.',
+    'No tienes permisos para ver el listado de usuarios.',
+  );
+  const rows = BackofficeUserCatalogResponseSchema.parse(payload);
 
   return {
     items: rows.map(mapCatalogToListItem),

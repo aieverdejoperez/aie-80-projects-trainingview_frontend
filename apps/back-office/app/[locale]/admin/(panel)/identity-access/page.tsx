@@ -15,7 +15,6 @@ import {
   upsertPermissionTranslation,
   upsertRoleTranslation,
 } from '@/features/admin/api/contracts/identity-catalog.contract';
-import { type UserRoleAssignment } from '@/features/admin/api/contracts/user-detail.contract';
 import {
   type RolePermissionAssignment,
   adminRoleAssignPermissions,
@@ -27,11 +26,13 @@ import {
   type SupportedLocale,
   fetchSupportedLocales,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
+import type { UserRoleAssignment } from '@/features/admin/api/contracts/user-detail.contract';
 import {
   type AdminUserListItem,
   adminUserRevokeRole,
   fetchAdminUserList,
 } from '@/features/admin/api/contracts/users.contract';
+import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -107,13 +108,14 @@ export default function AdminIdentityAccessPage() {
     string | null
   >(null);
   const [rolePermissionsMessage, setRolePermissionsMessage] = useState<string | null>(null);
-  const [rolePermissionsCurrent, setRolePermissionsCurrent] = useState<
-    RolePermissionAssignment[]
-  >([]);
+  const [rolePermissionsCurrent, setRolePermissionsCurrent] = useState<RolePermissionAssignment[]>(
+    [],
+  );
   const [rolePermissionsQuery, setRolePermissionsQuery] = useState('');
   const [rolePermissionsSelectedCodes, setRolePermissionsSelectedCodes] = useState<Set<string>>(
     new Set(),
   );
+  const currentUserId = useAdminSessionStore((s) => s.user?.id ?? null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -133,7 +135,9 @@ export default function AdminIdentityAccessPage() {
       setSupportedLocales(localesResponse);
     } catch (err) {
       logError('admin-identity-access-load', err);
-      setError('No se pudo cargar el catálogo de roles y permisos.');
+      setError(
+        err instanceof Error ? err.message : 'No se pudo cargar el catálogo de roles y permisos.',
+      );
     } finally {
       setLoading(false);
     }
@@ -341,7 +345,11 @@ export default function AdminIdentityAccessPage() {
         setRoleUsersCurrent(currentResponse.value.items);
       } else {
         logError('admin-identity-access-role-users-load-current', currentResponse.reason);
-        setRoleUsersCurrentError('No se pudo cargar el listado de usuarios asignados.');
+        setRoleUsersCurrentError(
+          currentResponse.reason instanceof Error
+            ? currentResponse.reason.message
+            : 'No se pudo cargar el listado de usuarios asignados.',
+        );
       }
 
       if (candidatesResponse.status === 'fulfilled') {
@@ -349,7 +357,11 @@ export default function AdminIdentityAccessPage() {
         setRoleUsersCandidatesNextCursor(candidatesResponse.value.nextCursor);
       } else {
         logError('admin-identity-access-role-users-load-candidates', candidatesResponse.reason);
-        setRoleUsersCandidatesError('No se pudo cargar el listado de usuarios para añadir.');
+        setRoleUsersCandidatesError(
+          candidatesResponse.reason instanceof Error
+            ? candidatesResponse.reason.message
+            : 'No se pudo cargar el listado de usuarios para añadir.',
+        );
       }
 
       if (!cancelled) {
@@ -386,7 +398,11 @@ export default function AdminIdentityAccessPage() {
       } catch (err) {
         logError('admin-identity-access-role-permissions-load-current', err);
         if (!cancelled) {
-          setRolePermissionsCurrentError('No se pudo cargar el listado de permisos asignados.');
+          setRolePermissionsCurrentError(
+            err instanceof Error
+              ? err.message
+              : 'No se pudo cargar el listado de permisos asignados.',
+          );
         }
       } finally {
         if (!cancelled) {
@@ -481,7 +497,9 @@ export default function AdminIdentityAccessPage() {
       setRoleUsersCandidatesNextCursor(response.nextCursor);
     } catch (err) {
       logError('admin-identity-access-role-users-load-more', err);
-      setRoleUsersCandidatesError('No se pudieron cargar más usuarios.');
+      setRoleUsersCandidatesError(
+        err instanceof Error ? err.message : 'No se pudieron cargar más usuarios.',
+      );
     } finally {
       setRoleUsersLoadingMore(false);
     }
@@ -507,7 +525,9 @@ export default function AdminIdentityAccessPage() {
       await reloadRoleUsers(roleUsersDialog);
     } catch (err) {
       logError('admin-identity-access-role-users-assign', err);
-      setRoleUsersCandidatesError('No se pudieron asignar los usuarios seleccionados.');
+      setRoleUsersCandidatesError(
+        err instanceof Error ? err.message : 'No se pudieron asignar los usuarios seleccionados.',
+      );
     } finally {
       setRoleUsersSaving(false);
     }
@@ -526,7 +546,9 @@ export default function AdminIdentityAccessPage() {
       await reloadRoleUsers(roleUsersDialog);
     } catch (err) {
       logError('admin-identity-access-role-users-revoke', err);
-      setRoleUsersCurrentError('No se pudo quitar el usuario del rol.');
+      setRoleUsersCurrentError(
+        err instanceof Error ? err.message : 'No se pudo quitar el usuario del rol.',
+      );
     } finally {
       setRoleUsersSaving(false);
     }
@@ -552,7 +574,9 @@ export default function AdminIdentityAccessPage() {
       await reloadRolePermissions(rolePermissionsDialog);
     } catch (err) {
       logError('admin-identity-access-role-permissions-assign', err);
-      setRolePermissionsCandidatesError('No se pudieron asignar los permisos seleccionados.');
+      setRolePermissionsCandidatesError(
+        err instanceof Error ? err.message : 'No se pudieron asignar los permisos seleccionados.',
+      );
     } finally {
       setRolePermissionsSaving(false);
     }
@@ -571,7 +595,9 @@ export default function AdminIdentityAccessPage() {
       await reloadRolePermissions(rolePermissionsDialog);
     } catch (err) {
       logError('admin-identity-access-role-permissions-revoke', err);
-      setRolePermissionsCurrentError('No se pudo quitar el permiso del rol.');
+      setRolePermissionsCurrentError(
+        err instanceof Error ? err.message : 'No se pudo quitar el permiso del rol.',
+      );
     } finally {
       setRolePermissionsSaving(false);
     }
@@ -603,7 +629,9 @@ export default function AdminIdentityAccessPage() {
       setRolePermissionsCurrent(current);
     } catch (err) {
       logError('admin-identity-access-role-permissions-reload', err);
-      setRolePermissionsCurrentError('No se pudo actualizar el listado de permisos.');
+      setRolePermissionsCurrentError(
+        err instanceof Error ? err.message : 'No se pudo actualizar el listado de permisos.',
+      );
     }
   }
 
@@ -808,6 +836,7 @@ export default function AdminIdentityAccessPage() {
         onLoadMore={() => void handleLoadMoreRoleUsersCandidates()}
         onAssignSelected={() => void handleAssignSelectedUsersToRole()}
         onRevokeUser={handleRevokeUserFromRole}
+        currentUserId={currentUserId}
       />
 
       <RolePermissionsDialog
@@ -1182,6 +1211,7 @@ function RoleUsersDialog({
   onLoadMore,
   onAssignSelected,
   onRevokeUser,
+  currentUserId,
 }: {
   open: boolean;
   roleUsersDialog: RoleUsersDialogState | null;
@@ -1203,6 +1233,7 @@ function RoleUsersDialog({
   onLoadMore: () => void;
   onAssignSelected: () => void;
   onRevokeUser: (userId: string) => void;
+  currentUserId: string | null;
 }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -1308,15 +1339,22 @@ function RoleUsersDialog({
                             </span>
                           </Td>
                           <Td align="right">
-                            <button
-                              type="button"
-                              onClick={() => onRevokeUser(user.id)}
-                              disabled={saving}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                              <Icon name="x" size={11} strokeWidth={2.5} />
-                              Quitar
-                            </button>
+                            {roleUsersDialog?.code === 'super_admin' &&
+                            user.id === currentUserId ? (
+                              <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+                                Bloqueado
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => onRevokeUser(user.id)}
+                                disabled={saving}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+                              >
+                                <Icon name="x" size={11} strokeWidth={2.5} />
+                                Quitar
+                              </button>
+                            )}
                           </Td>
                         </tr>
                       ))}
