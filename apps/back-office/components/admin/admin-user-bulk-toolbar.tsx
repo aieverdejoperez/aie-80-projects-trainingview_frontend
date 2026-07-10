@@ -52,7 +52,7 @@ export function AdminUserBulkToolbar({
       {forceLogoutCount > 0 && (
         <BulkButton onClick={onForceLogout} icon="logout" label="Forzar logout" />
       )}
-      <BulkButton onClick={onBroadcast} icon="bell" label="Broadcast in-app" />
+      <BulkButton onClick={onBroadcast} icon="mail" label="Broadcast email" />
       <BulkButton onClick={onExport} icon="download" label="Export segmentado" />
       <div className="h-4 w-px bg-[color:var(--color-border)]" aria-hidden="true" />
       <button
@@ -74,7 +74,7 @@ function BulkButton({
   tone = 'default',
 }: {
   onClick: () => void;
-  icon: 'check' | 'logout' | 'bell' | 'download' | 'check-circle';
+  icon: 'check' | 'logout' | 'bell' | 'download' | 'check-circle' | 'mail';
   label: string;
   tone?: 'default' | 'warning' | 'success';
 }) {

@@ -20,6 +20,7 @@ interface AdminUserBroadcastDialogProps {
   selectedIds: string[];
   onOpenChange: (open: boolean) => void;
   onPrepare: (draft: AdminUserBroadcastDraft) => void;
+  submitting?: boolean;
 }
 
 const EMPTY_EDITOR_HTML = '<p><br></p>';
@@ -31,6 +32,7 @@ export function AdminUserBroadcastDialog({
   selectedIds,
   onOpenChange,
   onPrepare,
+  submitting = false,
 }: AdminUserBroadcastDialogProps) {
   const titleId = useId();
   const descId = useId();
@@ -240,12 +242,12 @@ export function AdminUserBroadcastDialog({
               onClick={handlePrepare}
               className={cn(
                 'flex h-9 items-center gap-2 rounded-md bg-[color:var(--color-primary)] px-3 text-[12.5px] font-semibold text-white shadow-[var(--shadow-cta)] transition-colors hover:bg-[color:var(--color-primary-deep)]',
-                !formValid && 'opacity-80',
+                (submitting || !formValid) && 'opacity-80',
               )}
               data-component-id="CMP-TV836-BroadcastDialog-Prepare"
             >
               <Icon name="check" size={12} strokeWidth={2.25} />
-              Preparar broadcast
+              {submitting ? 'Enviando...' : 'Preparar broadcast'}
             </button>
           </div>
         </Dialog.Content>
