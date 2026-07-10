@@ -1,9 +1,12 @@
 'use client';
 
-// season-detail-container.tsx — wiring del DETALLE de temporada (F1c lectura + F2 editor + F3 modales).
+// season-detail-container.tsx — wiring del board de detalle (F1c lectura + F2 editor + F3 modales).
 //
-// F1c: cablea usePlanningDetailQuery y pasa el planning al SeasonDetailView.
-// F2: gestiona editMode local + hooks granulares de ciclo (crear/borrar).
+// Doctrina Temporada≠Planificación: `id` es el id de la TEMPORADA (?id= de la
+// card del listado); el árbol que se muestra/edita es su PLANIFICACIÓN ACTIVA
+// (useActivePlanQuery). Los CRUD de ciclo operan sobre el plan (plan/:planId/*)
+// e invalidan tanto el detalle del plan como el plan activo de la temporada.
+// F2: editMode local + hooks granulares de ciclo (crear/borrar).
 // F3: estado para los tres modales de edición (macrociclo, mesociclo, microciclo)
 //     + hooks de update (PATCH). Los modales se montan aquí (fuera del view — la view
 //     es pura y no puede importar de api/).
@@ -14,19 +17,19 @@ import { useState } from 'react';
 
 import type { Macrocycle, Mesocycle, Microcycle } from '../api/contracts/_shared';
 import {
+  useActivePlanQuery,
   useCreateMacrocycleMutation,
   useCreateMesocycleMutation,
   useCreateMicrocycleMutation,
   useDeleteMacrocycleMutation,
   useDeleteMesocycleMutation,
   useDeleteMicrocycleMutation,
-  usePlanningDetailQuery,
   useUpdateMacrocycleMutation,
   useUpdateMesocycleMutation,
   useUpdateMicrocycleMutation,
 } from '../api/queries';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
-import { usePlanningCreatorStore } from '../store';
+import { useActiveSeason } from '../season-store';
 import { EditMacrocycleModal } from './edit-macrocycle-modal';
 import { EditMesocycleModal } from './edit-mesocycle-modal';
 import { EditMicrocycleModal } from './edit-microcycle-modal';
@@ -35,24 +38,29 @@ import type { CreateMacroArgs, CreateMesoArgs, CreateMicroArgs } from './season-
 
 export function SeasonDetailContainer({ id }: { id: string }) {
   const router = useRouter();
-  const { data, isPending, isError } = usePlanningDetailQuery(id);
+  // `id` = TEMPORADA; el board muestra su planificación ACTIVA.
+  const { data, isPending, isError } = useActivePlanQuery(id);
   const [editMode, setEditMode] = useState(false);
-  // Slug de la temporada activa del creator para el back a /season/<slug>/plan.
-  const creatorActiveId = usePlanningCreatorStore((s) => s.active.id);
-  const creatorActiveName = usePlanningCreatorStore((s) => s.active.name);
+  // Slug de la temporada activa para el back a /season/<slug>/plan.
+  const activeSeason = useActiveSeason();
+
+  // Los CRUD de ciclo operan sobre el PLAN activo (plan/:planId/*). Hasta que
+  // el query resuelve, planId es '' — los botones de edición solo se renderizan
+  // con data cargada, así que ninguna mutación puede dispararse antes.
+  const planId = data?.id ?? '';
 
   // ── Hooks de ciclo F2 — crear / borrar ──────────────────────────────────
-  const createMacroMutation = useCreateMacrocycleMutation({ planningId: id });
-  const deleteMacroMutation = useDeleteMacrocycleMutation({ planningId: id });
-  const createMesoMutation = useCreateMesocycleMutation({ planningId: id });
-  const deleteMesoMutation = useDeleteMesocycleMutation({ planningId: id });
-  const createMicroMutation = useCreateMicrocycleMutation({ planningId: id });
-  const deleteMicroMutation = useDeleteMicrocycleMutation({ planningId: id });
+  const createMacroMutation = useCreateMacrocycleMutation({ planId, seasonId: id });
+  const deleteMacroMutation = useDeleteMacrocycleMutation({ planId, seasonId: id });
+  const createMesoMutation = useCreateMesocycleMutation({ planId, seasonId: id });
+  const deleteMesoMutation = useDeleteMesocycleMutation({ planId, seasonId: id });
+  const createMicroMutation = useCreateMicrocycleMutation({ planId, seasonId: id });
+  const deleteMicroMutation = useDeleteMicrocycleMutation({ planId, seasonId: id });
 
   // ── Hooks de ciclo F3 — actualizar (PATCH) ───────────────────────────────
-  const updateMacroMutation = useUpdateMacrocycleMutation({ planningId: id });
-  const updateMesoMutation = useUpdateMesocycleMutation({ planningId: id });
-  const updateMicroMutation = useUpdateMicrocycleMutation({ planningId: id });
+  const updateMacroMutation = useUpdateMacrocycleMutation({ planId, seasonId: id });
+  const updateMesoMutation = useUpdateMesocycleMutation({ planId, seasonId: id });
+  const updateMicroMutation = useUpdateMicrocycleMutation({ planId, seasonId: id });
 
   // ── Estado de modales F3 — qué ciclo se está editando ───────────────────
   const [editingMacro, setEditingMacro] = useState<Macrocycle | null>(null);
@@ -79,12 +87,7 @@ export function SeasonDetailContainer({ id }: { id: string }) {
     updateMicroMutation.isPending;
 
   const onBack = () =>
-    router.push(
-      withSeasonSlug(
-        ROUTES.app.season.bySeason.plan(),
-        buildSeasonSlug({ id: creatorActiveId, name: creatorActiveName }),
-      ),
-    );
+    router.push(withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(activeSeason)));
 
   // ── Callbacks F2 (crear / borrar) ───────────────────────────────────────
   const onCreateMacro = (args: CreateMacroArgs) =>

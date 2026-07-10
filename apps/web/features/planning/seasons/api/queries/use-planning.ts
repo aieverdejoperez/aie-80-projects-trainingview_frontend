@@ -1,32 +1,42 @@
-// planning/seasons — TanStack Query hooks (periodización / temporadas).
+// planning/seasons — TanStack Query hooks (Temporada + Planificación).
 //
-// Hooks expuestos (uno por función tipada del contrato):
-//   - getPlanningList     → usePlanningListQuery       (listado / board de coach)
-//   - getPlanningDetail   → usePlanningDetailQuery     (detalle, otra fase)
-//   - createSeason        → useCreateSeasonMutation    (alta mínima de temporada)
-//   - updatePlanning      → useUpdatePlanningMutation  (guarda el árbol, otra fase)
-//   - deletePlanning      → useDeletePlanningMutation  (acción de fila)
-//   - duplicatePlanning   → useDuplicatePlanningMutation (acción de fila)
-//   - setPlanningStatus   → useSetPlanningStatusMutation (archivar/activar fila)
+// Doctrina Temporada≠Planificación (SEASON_PLANNING_MODEL.md): hooks de SEASON
+// (lista/alta/acciones — el "qué y cuándo") y hooks de PLAN (árbol versionado —
+// el "cómo"), uno por función tipada del contrato:
+//   - getSeasonList     → useSeasonListQuery        (cards + selector top-nav)
+//   - createSeason      → useCreateSeasonMutation   (modal "Nueva temporada")
+//   - deleteSeason      → useDeleteSeasonMutation   (acción de fila)
+//   - duplicateSeason   → useDuplicateSeasonMutation
+//   - setSeasonStatus   → useSetSeasonStatusMutation
+//   - getActivePlan     → useActivePlanQuery        (board: plan activo de la temporada)
+//   - getPlanDetail     → usePlanDetailQuery        (versión concreta, plan/[hash] F3)
+//   - updatePlan        → useUpdatePlanMutation
+//   - getPlanVersions   → usePlanVersionsQuery      (selector de versiones F4)
+//   - createPlan        → useCreatePlanMutation     (nueva versión / Plan B)
+//   - activatePlan      → useActivatePlanMutation
+//   + CRUD granular de ciclos (macro/meso/micro) sobre el plan.
 
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
-  type DeletePlanningResponse,
-  type DuplicatePlanningResponse,
-  type SetPlanningStatusRequest,
-  type SetPlanningStatusResponse,
-  deletePlanning,
-  duplicatePlanning,
-  setPlanningStatus,
-} from '../contracts/planning-actions.contract';
+  type PlanDetailResponse,
+  type PlanUpdateRequest,
+  getPlanDetail,
+  updatePlan,
+} from '../contracts/plan-detail.contract';
 import {
-  type PlanningCreateRequest,
-  type PlanningCreateResponse,
-  createSeason,
-} from '../contracts/planning-create.contract';
+  type ActivatePlanResponse,
+  type ActivePlanResponse,
+  type PlanCreateRequest,
+  type PlanCreateResponse,
+  type PlanVersionListResponse,
+  activatePlan,
+  createPlan,
+  getActivePlan,
+  getPlanVersions,
+} from '../contracts/plan-versions.contract';
 import {
   type CreateMacrocycleRequest,
   type CreateMesocycleRequest,
@@ -45,131 +55,225 @@ import {
   updateMicrocycle,
 } from '../contracts/planning-cycle-actions.contract';
 import {
-  type PlanningDetailResponse,
-  type PlanningUpdateRequest,
-  getPlanningDetail,
-  updatePlanning,
-} from '../contracts/planning-detail.contract';
-import { type PlanningListResponse, getPlanningList } from '../contracts/planning-list.contract';
+  type DeleteSeasonResponse,
+  type DuplicateSeasonResponse,
+  type SetSeasonStatusRequest,
+  type SetSeasonStatusResponse,
+  deleteSeason,
+  duplicateSeason,
+  setSeasonStatus,
+} from '../contracts/season-actions.contract';
+import {
+  type SeasonCreateRequest,
+  type SeasonCreateResponse,
+  createSeason,
+} from '../contracts/season-create.contract';
+import { type SeasonListResponse, getSeasonList } from '../contracts/season-list.contract';
+
+// ─── Query keys ───────────────────────────────────────────────────────────────
 
 /** Query key raíz del listado de temporadas (para invalidar tras una acción). */
-export const PLANNING_LIST_KEY = ['planning', 'seasons', 'list'] as const;
+export const SEASON_LIST_KEY = ['season', 'list'] as const;
 
-export function usePlanningListQuery() {
-  return useQuery<PlanningListResponse>({
-    queryKey: PLANNING_LIST_KEY,
-    queryFn: getPlanningList,
+/** Plan ACTIVO de una temporada (el board /season/<slug>/plan). */
+function activePlanKey(seasonId: string) {
+  return ['season', seasonId, 'plan', 'active'] as const;
+}
+
+/** Versiones de plan de una temporada (selector F4). */
+function planVersionsKey(seasonId: string) {
+  return ['season', seasonId, 'plan', 'list'] as const;
+}
+
+/** Detalle de una versión concreta por su id. */
+function planDetailKey(planId: string) {
+  return ['plan', planId] as const;
+}
+
+// ─── SEASON — lista / alta / acciones ─────────────────────────────────────────
+
+export function useSeasonListQuery() {
+  return useQuery<SeasonListResponse>({
+    queryKey: SEASON_LIST_KEY,
+    queryFn: getSeasonList,
     staleTime: 30 * 1000,
   });
 }
-
-export function usePlanningDetailQuery(id: string) {
-  return useQuery<PlanningDetailResponse>({
-    queryKey: ['planning', 'seasons', 'detail', id],
-    queryFn: () => getPlanningDetail(id),
-    staleTime: 30 * 1000,
-    enabled: Boolean(id),
-  });
-}
-
-export interface UseUpdatePlanningMutationOptions {
-  onSuccess?: (data: PlanningDetailResponse) => void;
-  onError?: (error: unknown) => void;
-}
-
-export function useUpdatePlanningMutation(options: UseUpdatePlanningMutationOptions = {}) {
-  return useMutation<PlanningDetailResponse, unknown, { id: string; body: PlanningUpdateRequest }>({
-    mutationFn: ({ id, body }) => updatePlanning(id, body),
-    onSuccess: options.onSuccess,
-    onError: options.onError,
-  });
-}
-
-// ─── Alta de temporada (modal "Nueva temporada", F2-mínimo) ─────────────────
-// Crea la cabecera de la temporada (POST season/create) e invalida el listado al
-// terminar para que la nueva temporada aparezca. El container usa el id devuelto
-// para navegar a la temporada recién creada.
 
 export interface UseCreateSeasonMutationOptions {
-  onSuccess?: (data: PlanningCreateResponse) => void;
+  onSuccess?: (data: SeasonCreateResponse) => void;
   onError?: (error: unknown) => void;
 }
 
+// Alta de temporada (modal "Nueva temporada"). El backend/mock auto-crea la
+// planificación maestra (active_planning_id); el container navega con el id
+// del Season devuelto e invalida el listado.
 export function useCreateSeasonMutation(options: UseCreateSeasonMutationOptions = {}) {
   const queryClient = useQueryClient();
-  return useMutation<PlanningCreateResponse, unknown, PlanningCreateRequest>({
+  return useMutation<SeasonCreateResponse, unknown, SeasonCreateRequest>({
     mutationFn: (body) => createSeason(body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: PLANNING_LIST_KEY });
+      void queryClient.invalidateQueries({ queryKey: SEASON_LIST_KEY });
       options.onSuccess?.(data);
     },
     onError: options.onError,
   });
 }
 
-// ─── Acciones de fila del listado (board de coach, F1b) ──────────────────────
-// Cada mutación invalida el listado al terminar para refrescar la tabla. El
-// `onError`/`onSuccess` lo cablea el container para feedback visible (regla §6.0.5).
+// Acciones de fila del listado. Cada mutación invalida el listado al terminar;
+// el onError/onSuccess lo cablea el container para feedback visible (§6.0.5).
 
 export interface UseSeasonActionOptions {
   onSuccess?: () => void;
   onError?: (error: unknown) => void;
 }
 
-export function useDeletePlanningMutation(options: UseSeasonActionOptions = {}) {
+export function useDeleteSeasonMutation(options: UseSeasonActionOptions = {}) {
   const queryClient = useQueryClient();
-  return useMutation<DeletePlanningResponse, unknown, string>({
-    mutationFn: (id) => deletePlanning(id),
+  return useMutation<DeleteSeasonResponse, unknown, string>({
+    mutationFn: (id) => deleteSeason(id),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: PLANNING_LIST_KEY });
+      void queryClient.invalidateQueries({ queryKey: SEASON_LIST_KEY });
       options.onSuccess?.();
     },
     onError: options.onError,
   });
 }
 
-export function useDuplicatePlanningMutation(options: UseSeasonActionOptions = {}) {
+export function useDuplicateSeasonMutation(options: UseSeasonActionOptions = {}) {
   const queryClient = useQueryClient();
-  return useMutation<DuplicatePlanningResponse, unknown, string>({
-    mutationFn: (id) => duplicatePlanning(id),
+  return useMutation<DuplicateSeasonResponse, unknown, string>({
+    mutationFn: (id) => duplicateSeason(id),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: PLANNING_LIST_KEY });
+      void queryClient.invalidateQueries({ queryKey: SEASON_LIST_KEY });
       options.onSuccess?.();
     },
     onError: options.onError,
   });
 }
 
-export function useSetPlanningStatusMutation(options: UseSeasonActionOptions = {}) {
+export function useSetSeasonStatusMutation(options: UseSeasonActionOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation<
-    SetPlanningStatusResponse,
+    SetSeasonStatusResponse,
     unknown,
-    { id: string; status: SetPlanningStatusRequest['status'] }
+    { id: string; status: SetSeasonStatusRequest['status'] }
   >({
-    mutationFn: ({ id, status }) => setPlanningStatus(id, status),
+    mutationFn: ({ id, status }) => setSeasonStatus(id, status),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: PLANNING_LIST_KEY });
+      void queryClient.invalidateQueries({ queryKey: SEASON_LIST_KEY });
       options.onSuccess?.();
     },
     onError: options.onError,
   });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Hooks F2 — CRUD granular de ciclos (Macro / Meso / Micro)
-// Cada mutación invalida el query de detalle del planning afectado para que el
-// editor refleje el árbol actualizado sin recargar la página.
-// ─────────────────────────────────────────────────────────────────────────────
+// ─── PLAN — árbol activo / versiones ──────────────────────────────────────────
 
-function planningDetailKey(planningId: string) {
-  return ['planning', 'seasons', 'detail', planningId] as const;
+// Plan ACTIVO de la temporada: lo que muestra el board sin hash de plan (99%).
+export function useActivePlanQuery(seasonId: string) {
+  return useQuery<ActivePlanResponse>({
+    queryKey: activePlanKey(seasonId),
+    queryFn: () => getActivePlan(seasonId),
+    staleTime: 30 * 1000,
+    enabled: Boolean(seasonId),
+  });
 }
 
+// Versión concreta por id (ruta plan/<hash4>, F3; comparador de versiones F4).
+export function usePlanDetailQuery(planId: string) {
+  return useQuery<PlanDetailResponse>({
+    queryKey: planDetailKey(planId),
+    queryFn: () => getPlanDetail(planId),
+    staleTime: 30 * 1000,
+    enabled: Boolean(planId),
+  });
+}
+
+export function usePlanVersionsQuery(seasonId: string) {
+  return useQuery<PlanVersionListResponse>({
+    queryKey: planVersionsKey(seasonId),
+    queryFn: () => getPlanVersions(seasonId),
+    staleTime: 30 * 1000,
+    enabled: Boolean(seasonId),
+  });
+}
+
+export interface UseUpdatePlanMutationOptions {
+  onSuccess?: (data: PlanDetailResponse) => void;
+  onError?: (error: unknown) => void;
+}
+
+export function useUpdatePlanMutation(options: UseUpdatePlanMutationOptions = {}) {
+  return useMutation<PlanDetailResponse, unknown, { planId: string; body: PlanUpdateRequest }>({
+    mutationFn: ({ planId, body }) => updatePlan(planId, body),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
+}
+
+export interface UseCreatePlanMutationOptions {
+  seasonId: string;
+  onSuccess?: (data: PlanCreateResponse) => void;
+  onError?: (error: unknown) => void;
+}
+
+export function useCreatePlanMutation(options: UseCreatePlanMutationOptions) {
+  const queryClient = useQueryClient();
+  return useMutation<PlanCreateResponse, unknown, PlanCreateRequest>({
+    mutationFn: (body) => createPlan(options.seasonId, body),
+    onSuccess: (data) => {
+      void queryClient.invalidateQueries({ queryKey: planVersionsKey(options.seasonId) });
+      options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
+}
+
+export interface UseActivatePlanMutationOptions {
+  seasonId: string;
+  onSuccess?: (data: ActivatePlanResponse) => void;
+  onError?: (error: unknown) => void;
+}
+
+export function useActivatePlanMutation(options: UseActivatePlanMutationOptions) {
+  const queryClient = useQueryClient();
+  return useMutation<ActivatePlanResponse, unknown, string>({
+    mutationFn: (planId) => activatePlan(planId),
+    onSuccess: (data) => {
+      // Cambia el árbol que muestra el board + la lista de versiones + el
+      // active_planning_id de la card del listado.
+      void queryClient.invalidateQueries({ queryKey: activePlanKey(options.seasonId) });
+      void queryClient.invalidateQueries({ queryKey: planVersionsKey(options.seasonId) });
+      void queryClient.invalidateQueries({ queryKey: SEASON_LIST_KEY });
+      options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Hooks F2 — CRUD granular de ciclos (Macro / Meso / Micro) sobre un PLAN.
+// Cada mutación invalida el detalle del plan afectado Y el plan activo de su
+// temporada (el board consume useActivePlanQuery) para refrescar sin recargar.
+// ─────────────────────────────────────────────────────────────────────────────
+
 interface UseCycleActionOptions<TData> {
-  planningId: string;
+  planId: string;
+  /** Temporada dueña del plan — invalida el query del plan activo del board. */
+  seasonId?: string;
   onSuccess?: (data: TData) => void;
   onError?: (error: unknown) => void;
+}
+
+function useInvalidatePlan(planId: string, seasonId?: string) {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: planDetailKey(planId) });
+    if (seasonId) {
+      void queryClient.invalidateQueries({ queryKey: activePlanKey(seasonId) });
+    }
+  };
 }
 
 // ─── Macrocycle ──────────────────────────────────────────────────────────────
@@ -179,14 +283,12 @@ export function useCreateMacrocycleMutation(
     ReturnType<typeof createMacrocycle> extends Promise<infer T> ? T : never
   >,
 ) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
   return useMutation({
     mutationFn: ({ body }: { body: CreateMacrocycleRequest }) =>
-      createMacrocycle(options.planningId, body),
+      createMacrocycle(options.planId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({
-        queryKey: planningDetailKey(options.planningId),
-      });
+      invalidate();
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -198,14 +300,12 @@ export function useUpdateMacrocycleMutation(
     ReturnType<typeof updateMacrocycle> extends Promise<infer T> ? T : never
   >,
 ) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
   return useMutation({
     mutationFn: ({ macroId, body }: { macroId: string; body: UpdateMacrocycleRequest }) =>
-      updateMacrocycle(options.planningId, macroId, body),
+      updateMacrocycle(options.planId, macroId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({
-        queryKey: planningDetailKey(options.planningId),
-      });
+      invalidate();
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -213,13 +313,11 @@ export function useUpdateMacrocycleMutation(
 }
 
 export function useDeleteMacrocycleMutation(options: UseCycleActionOptions<{ ok: true }>) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
   return useMutation({
-    mutationFn: ({ macroId }: { macroId: string }) => deleteMacrocycle(options.planningId, macroId),
+    mutationFn: ({ macroId }: { macroId: string }) => deleteMacrocycle(options.planId, macroId),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({
-        queryKey: planningDetailKey(options.planningId),
-      });
+      invalidate();
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -233,14 +331,12 @@ export function useCreateMesocycleMutation(
     ReturnType<typeof createMesocycle> extends Promise<infer T> ? T : never
   >,
 ) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
   return useMutation({
     mutationFn: ({ macroId, body }: { macroId: string; body: CreateMesocycleRequest }) =>
-      createMesocycle(options.planningId, macroId, body),
+      createMesocycle(options.planId, macroId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({
-        queryKey: planningDetailKey(options.planningId),
-      });
+      invalidate();
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -252,18 +348,16 @@ export function useUpdateMesocycleMutation(
     ReturnType<typeof updateMesocycle> extends Promise<infer T> ? T : never
   >,
 ) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
   return useMutation({
     mutationFn: ({
       macroId,
       mesoId,
       body,
     }: { macroId: string; mesoId: string; body: UpdateMesocycleRequest }) =>
-      updateMesocycle(options.planningId, macroId, mesoId, body),
+      updateMesocycle(options.planId, macroId, mesoId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({
-        queryKey: planningDetailKey(options.planningId),
-      });
+      invalidate();
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -271,14 +365,12 @@ export function useUpdateMesocycleMutation(
 }
 
 export function useDeleteMesocycleMutation(options: UseCycleActionOptions<{ ok: true }>) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
   return useMutation({
     mutationFn: ({ macroId, mesoId }: { macroId: string; mesoId: string }) =>
-      deleteMesocycle(options.planningId, macroId, mesoId),
+      deleteMesocycle(options.planId, macroId, mesoId),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({
-        queryKey: planningDetailKey(options.planningId),
-      });
+      invalidate();
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -292,18 +384,16 @@ export function useCreateMicrocycleMutation(
     ReturnType<typeof createMicrocycle> extends Promise<infer T> ? T : never
   >,
 ) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
   return useMutation({
     mutationFn: ({
       macroId,
       mesoId,
       body,
     }: { macroId: string; mesoId: string; body: CreateMicrocycleRequest }) =>
-      createMicrocycle(options.planningId, macroId, mesoId, body),
+      createMicrocycle(options.planId, macroId, mesoId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({
-        queryKey: planningDetailKey(options.planningId),
-      });
+      invalidate();
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -315,7 +405,7 @@ export function useUpdateMicrocycleMutation(
     ReturnType<typeof updateMicrocycle> extends Promise<infer T> ? T : never
   >,
 ) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
   return useMutation({
     mutationFn: ({
       macroId,
@@ -327,11 +417,9 @@ export function useUpdateMicrocycleMutation(
       mesoId: string;
       microId: string;
       body: UpdateMicrocycleRequest;
-    }) => updateMicrocycle(options.planningId, macroId, mesoId, microId, body),
+    }) => updateMicrocycle(options.planId, macroId, mesoId, microId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({
-        queryKey: planningDetailKey(options.planningId),
-      });
+      invalidate();
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -339,18 +427,16 @@ export function useUpdateMicrocycleMutation(
 }
 
 export function useDeleteMicrocycleMutation(options: UseCycleActionOptions<{ ok: true }>) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
   return useMutation({
     mutationFn: ({
       macroId,
       mesoId,
       microId,
     }: { macroId: string; mesoId: string; microId: string }) =>
-      deleteMicrocycle(options.planningId, macroId, mesoId, microId),
+      deleteMicrocycle(options.planId, macroId, mesoId, microId),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({
-        queryKey: planningDetailKey(options.planningId),
-      });
+      invalidate();
       options.onSuccess?.(data);
     },
     onError: options.onError,

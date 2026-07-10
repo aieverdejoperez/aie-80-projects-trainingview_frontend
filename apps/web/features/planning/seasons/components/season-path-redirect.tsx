@@ -10,18 +10,17 @@ import { Spinner } from '@/shared/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
-import { usePlanningCreatorStore } from '../store';
+import { useActiveSeason } from '../season-store';
 
 export function SeasonPathRedirect({ to }: { to: string }) {
   const router = useRouter();
-  const activeId = usePlanningCreatorStore((s) => s.active.id);
-  const activeName = usePlanningCreatorStore((s) => s.active.name);
+  const activeSeason = useActiveSeason();
 
   useEffect(() => {
-    const slug = buildSeasonSlug({ id: activeId, name: activeName });
+    const slug = buildSeasonSlug(activeSeason);
     const search = window.location.search ?? '';
     router.replace(`${withSeasonSlug(to, slug)}${search}`);
-  }, [router, to, activeId, activeName]);
+  }, [router, to, activeSeason]);
 
   return (
     <div

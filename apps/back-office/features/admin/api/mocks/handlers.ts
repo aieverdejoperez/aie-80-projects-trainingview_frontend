@@ -1,7 +1,11 @@
 // MSW handlers · Admin auth (R025) — extraídos de handlers.ts para aislar el surface admin.
 // Doctrine: lockout/2FA state vive aquí en Maps en memoria (sustituye Redis backend hasta cableo).
 
-import { MOCK_ADMIN_PASSWORD, findMockAdmin } from '@/lib/admin/mock-fixtures';
+import {
+  MOCK_ADMIN_PASSWORD,
+  canRequestBackofficeMagicLink,
+  findMockAdmin,
+} from '@/lib/admin/mock-fixtures';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { http, HttpResponse } from 'msw';
@@ -269,6 +273,27 @@ function consumeChallenge(challengeId: string): { email: string } | null {
     challenges.delete(challengeId);
     return null;
   }
+  return { email: rec.email };
+}
+
+// ─── Magic-link tokens · Map token→email (efímero hasta /verify) ──────
+const magicLinkTokens = new Map<string, { email: string; createdAt: number }>();
+const MAGIC_LINK_TOKEN_TTL_MS = 15 * 60 * 1000;
+
+function issueMagicLinkToken(email: string): string {
+  const token = `mock-magic-link-${crypto.randomUUID()}`;
+  magicLinkTokens.set(token, { email, createdAt: Date.now() });
+  return token;
+}
+
+function consumeMagicLinkToken(token: string): { email: string } | null {
+  const rec = magicLinkTokens.get(token);
+  if (!rec) return null;
+  if (Date.now() - rec.createdAt > MAGIC_LINK_TOKEN_TTL_MS) {
+    magicLinkTokens.delete(token);
+    return null;
+  }
+  magicLinkTokens.delete(token);
   return { email: rec.email };
 }
 
@@ -756,6 +781,63 @@ export const adminAuthHandlers = [
     });
   }),
 
+  // ─── API-POST-auth-admin-magic-link ───────────────────────────────
+  http.post(`${API}/backoffice/auth/magic-link`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      email?: string;
+    } | null;
+
+    const email = body?.email?.trim();
+    const user = email ? findMockAdmin(email) : null;
+    const allowed = canRequestBackofficeMagicLink(user);
+
+    if (!email || !user || !allowed) {
+      return HttpResponse.json(
+        {
+          sent: false,
+        },
+        { status: 200 },
+      );
+    }
+
+    const verificationToken = issueMagicLinkToken(user.email);
+
+    return HttpResponse.json({
+      sent: true,
+      expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+      cooldownSeconds: 60,
+      verificationToken,
+    });
+  }),
+  // ─── API-POST-auth-admin-magic-link-verify ─────────────────────────
+  http.post(`${API}/backoffice/auth/magic-link/verify`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      token?: string;
+    } | null;
+
+    const token = body?.token?.trim();
+    const rec = token ? consumeMagicLinkToken(token) : null;
+    const user = rec ? findMockAdmin(rec.email) : null;
+    const allowed = canRequestBackofficeMagicLink(user);
+
+    if (!token || !rec || !user || !allowed) {
+      return HttpResponse.json(
+        {
+          errorCode: 'invalid_magic_link',
+          errorMessage: 'Acceso no válido.',
+        },
+        { status: 401 },
+      );
+    }
+
+    const challenge = issueChallenge(user.email);
+
+    return HttpResponse.json({
+      ok: true,
+      requires_2fa: true,
+      challenge,
+    });
+  }),
   // ─── API-POST-auth-admin-2fa-verify (EJ-03 · lockout 5 fallos → 24h) ──
   // Mock: code === '123456' acepta. Tras 5 fallos → two_factor_locked 24h.
   http.post(`${API}/backoffice/auth/2fa/verify`, async ({ request }) => {

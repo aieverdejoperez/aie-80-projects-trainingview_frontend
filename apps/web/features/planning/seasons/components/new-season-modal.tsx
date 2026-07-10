@@ -22,7 +22,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 
 import type { PeriodizationModel } from '../api/contracts/_shared';
-import type { PlanningCreateRequest } from '../api/contracts/planning-create.contract';
+import type { SeasonCreateRequest } from '../api/contracts/season-create.contract';
 
 // Sport por defecto del alta mínima (F3 añade el selector de deporte). `running` es
 // el deporte más común del board; el contrato exige `sport` (no opcional).
@@ -43,7 +43,7 @@ export interface NewSeasonModalProps {
   /** Error de envío (la mutación falló) — el modal muestra el mensaje traducido. */
   submitError: boolean;
   /** El padre construye el body, llama a la mutación y navega on success. */
-  onSubmit: (body: PlanningCreateRequest) => void;
+  onSubmit: (body: SeasonCreateRequest) => void;
 }
 
 export function NewSeasonModal({
@@ -103,10 +103,11 @@ export function NewSeasonModal({
     }
     setValidationError(null);
 
+    // Body = SeasonCreateRequest (identidad de la TEMPORADA; `mode` es del plan
+    // y lo fija el backend al auto-crear la planificación maestra).
     onSubmit({
       name: trimmedName,
       sport: DEFAULT_SPORT,
-      mode: 'competitions',
       start_date: startDate,
       end_date: endDate,
       periodization_model: model,

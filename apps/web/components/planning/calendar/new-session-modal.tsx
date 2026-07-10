@@ -1,10 +1,6 @@
 'use client';
 
-import {
-  buildSeasonSlug,
-  usePlanningCreatorStore,
-  withSeasonSlug,
-} from '@/features/planning/seasons';
+import { buildSeasonSlug, useActiveSeason, withSeasonSlug } from '@/features/planning/seasons';
 import { ROUTES } from '@/lib/routes/gen';
 // R011 Calendar — modal de creación rápida (Radix Dialog: focus-trap + Escape automáticos).
 // Estructura: 1) Header título · 2) DEPORTES (8 tarjetas con avatar circular + letra) ·
@@ -598,11 +594,10 @@ function BrowseStep({
 }: BrowseStepProps) {
   const [searchQuery, setSearchQuery] = useState('');
   // Catálogo bajo el slug de la temporada activa (/season/<slug>/activities).
-  const seasonActiveId = usePlanningCreatorStore((s) => s.active.id);
-  const seasonActiveName = usePlanningCreatorStore((s) => s.active.name);
+  const activeSeason = useActiveSeason();
   const activitiesPathname = withSeasonSlug(
     ROUTES.app.season.bySeason.activities(),
-    buildSeasonSlug({ id: seasonActiveId, name: seasonActiveName }),
+    buildSeasonSlug(activeSeason),
   );
 
   // 3 divisiones del calendario: lane 0 (sports) · lane 1 (recovery+pro) · lane 2 (nutrition).

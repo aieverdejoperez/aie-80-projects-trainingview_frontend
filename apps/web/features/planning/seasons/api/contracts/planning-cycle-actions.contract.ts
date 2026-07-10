@@ -5,22 +5,23 @@
 // SPEC EJECUTABLE para Pedro (temporadas de entrenamiento). Casing snake_case,
 // .strict() en request/response; misma doctrina que planning-actions.contract.ts.
 //
-// Árbol de rutas (prefijo `season/`, endpoints granulares, no PATCH árbol entero):
+// Árbol de rutas (prefijo `plan/` — el árbol es de la PLANIFICACIÓN, doctrina
+// Temporada≠Planificación; antes colgaba de `season/:id`, semánticamente mal):
 //
-//   POST   season/:id/macrocycle                                     → crear Macrocycle
-//   PATCH  season/:id/macrocycle/:macroId                            → editar Macrocycle
-//   DELETE season/:id/macrocycle/:macroId                            → borrar Macrocycle
+//   POST   plan/:planId/macrocycle                                     → crear Macrocycle
+//   PATCH  plan/:planId/macrocycle/:macroId                            → editar Macrocycle
+//   DELETE plan/:planId/macrocycle/:macroId                            → borrar Macrocycle
 //
-//   POST   season/:id/macrocycle/:macroId/mesocycle                  → crear Mesocycle
-//   PATCH  season/:id/macrocycle/:macroId/mesocycle/:mesoId          → editar Mesocycle
-//   DELETE season/:id/macrocycle/:macroId/mesocycle/:mesoId          → borrar Mesocycle
+//   POST   plan/:planId/macrocycle/:macroId/mesocycle                  → crear Mesocycle
+//   PATCH  plan/:planId/macrocycle/:macroId/mesocycle/:mesoId          → editar Mesocycle
+//   DELETE plan/:planId/macrocycle/:macroId/mesocycle/:mesoId          → borrar Mesocycle
 //
-//   POST   season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle          → crear Microcycle
-//   PATCH  season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId → editar Microcycle
-//   DELETE season/:id/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId → borrar Microcycle
+//   POST   plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle          → crear Microcycle
+//   PATCH  plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId → editar Microcycle
+//   DELETE plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId → borrar Microcycle
 //
 // NOTA de reordenación: F2 NO incluye drag-and-drop. La reordenación de ciclos se
-// añadirá en F3 via POST season/:id/macrocycle/:macroId/reorder (array de ids).
+// añadirá en F3 via POST plan/:planId/macrocycle/:macroId/reorder (array de ids).
 //
 // TODO Pedro: implementar estos 9 endpoints en AppApi/SeasonEndpoints.cs con
 // persistencia contra PostgreSQL. El mock devuelve siempre el árbol afectado para
@@ -68,7 +69,7 @@ export async function createMacrocycle(
   body: CreateMacrocycleRequest,
 ): Promise<z.infer<typeof MacrocycleSchema>> {
   const parsed = CreateMacrocycleRequestSchema.parse(body);
-  const response = await apiClient.post(`season/${planningId}/macrocycle`, { json: parsed }).json();
+  const response = await apiClient.post(`plan/${planningId}/macrocycle`, { json: parsed }).json();
   return MacrocycleSchema.parse(response);
 }
 
@@ -79,13 +80,13 @@ export async function updateMacrocycle(
 ): Promise<z.infer<typeof MacrocycleSchema>> {
   const parsed = UpdateMacrocycleRequestSchema.parse(body);
   const response = await apiClient
-    .patch(`season/${planningId}/macrocycle/${macroId}`, { json: parsed })
+    .patch(`plan/${planningId}/macrocycle/${macroId}`, { json: parsed })
     .json();
   return MacrocycleSchema.parse(response);
 }
 
 export async function deleteMacrocycle(planningId: string, macroId: string): Promise<OkResponse> {
-  const response = await apiClient.delete(`season/${planningId}/macrocycle/${macroId}`).json();
+  const response = await apiClient.delete(`plan/${planningId}/macrocycle/${macroId}`).json();
   return OkResponseSchema.parse(response);
 }
 
@@ -115,7 +116,7 @@ export async function createMesocycle(
 ): Promise<z.infer<typeof MesocycleSchema>> {
   const parsed = CreateMesocycleRequestSchema.parse(body);
   const response = await apiClient
-    .post(`season/${planningId}/macrocycle/${macroId}/mesocycle`, {
+    .post(`plan/${planningId}/macrocycle/${macroId}/mesocycle`, {
       json: parsed,
     })
     .json();
@@ -130,7 +131,7 @@ export async function updateMesocycle(
 ): Promise<z.infer<typeof MesocycleSchema>> {
   const parsed = UpdateMesocycleRequestSchema.parse(body);
   const response = await apiClient
-    .patch(`season/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}`, {
+    .patch(`plan/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}`, {
       json: parsed,
     })
     .json();
@@ -143,7 +144,7 @@ export async function deleteMesocycle(
   mesoId: string,
 ): Promise<OkResponse> {
   const response = await apiClient
-    .delete(`season/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}`)
+    .delete(`plan/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}`)
     .json();
   return OkResponseSchema.parse(response);
 }
@@ -175,7 +176,7 @@ export async function createMicrocycle(
 ): Promise<z.infer<typeof MicrocycleSchema>> {
   const parsed = CreateMicrocycleRequestSchema.parse(body);
   const response = await apiClient
-    .post(`season/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}/microcycle`, {
+    .post(`plan/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}/microcycle`, {
       json: parsed,
     })
     .json();
@@ -191,7 +192,7 @@ export async function updateMicrocycle(
 ): Promise<z.infer<typeof MicrocycleSchema>> {
   const parsed = UpdateMicrocycleRequestSchema.parse(body);
   const response = await apiClient
-    .patch(`season/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}/microcycle/${microId}`, {
+    .patch(`plan/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}/microcycle/${microId}`, {
       json: parsed,
     })
     .json();
@@ -205,7 +206,7 @@ export async function deleteMicrocycle(
   microId: string,
 ): Promise<OkResponse> {
   const response = await apiClient
-    .delete(`season/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}/microcycle/${microId}`)
+    .delete(`plan/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}/microcycle/${microId}`)
     .json();
   return OkResponseSchema.parse(response);
 }

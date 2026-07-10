@@ -21,6 +21,7 @@ import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { logError } from '@/lib/log-error';
 import { clearAccessToken, setAccessToken } from '@shared/auth';
 import { cn } from '@shared/utils/cn';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 
@@ -251,6 +252,16 @@ export function AdminLoginForm({
       >
         {isSubmitting ? 'Verificando…' : isLocked ? 'Bloqueado' : 'Acceder'}
       </button>
+
+      <div className="flex items-center justify-between gap-4 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]">
+        <span>¿Prefieres acceder sin contraseña?</span>
+        <Link
+          href={ADMIN_ROUTES.login.magicLink()}
+          className="underline-offset-4 transition-colors hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
+        >
+          Solicitar magic-link
+        </Link>
+      </div>
     </form>
   );
 }

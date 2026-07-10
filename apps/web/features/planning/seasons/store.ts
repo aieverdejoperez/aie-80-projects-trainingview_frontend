@@ -13,6 +13,10 @@ import type {
   Session,
   Sport,
 } from './api/contracts/planning-creator.contract';
+// Type-only: la identidad de temporada vive en season-store (F2). Import de tipo
+// (se borra al compilar) → no crea ciclo en runtime con season-store, que sí
+// importa este store para arrastrar el árbol al cambiar de temporada.
+import type { SeasonRef } from './season-store';
 
 const STORAGE_KEY = 'tv:planning-creator:v1';
 
@@ -21,17 +25,24 @@ const isoDate = (d: Date) => format(d, 'yyyy-MM-dd');
 const newId = (prefix: string) =>
   `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 
+// F2 (doctrina Temporada≠Planificación): este store ya NO es dueño de la lista
+// de temporadas (`availablePlannings` se retiró) — esa identidad vive en
+// `season-store.ts`, alimentada por el servidor. Aquí queda SOLO el árbol de
+// periodización editable del creator, indexado por id de TEMPORADA.
 export interface PlanningCreatorState {
   active: Planning;
-  availablePlannings: Array<Pick<Planning, 'id' | 'name' | 'sport'>>;
   /**
-   * Árboles de los plannings NO activos, por id (persistidos). Solo el árbol del
-   * activo vive en `active`; al cambiar con setActivePlanning el saliente se
+   * Árboles de las temporadas NO activas, por id (persistidos). Solo el árbol de
+   * la activa vive en `active`; al cambiar con setActivePlanning el saliente se
    * guarda aquí y el entrante se recupera de aquí (o se crea seed si no existía).
    */
   planningsById: Record<string, Planning>;
-  /** Cambia el planning activo preservando el árbol del anterior. */
-  setActivePlanning: (planningId: string) => void;
+  /**
+   * Cambia el árbol activo al de la temporada indicada, preservando el saliente.
+   * Recibe la referencia completa (no solo el id) porque la lista de temporadas
+   * ya no vive aquí: si nunca se abrió, se siembra con su identidad.
+   */
+  setActivePlanning: (season: SeasonRef) => void;
 
   selectedMacroId: string | null;
   selectedMesoId: string | null;
@@ -330,12 +341,17 @@ function rebuild(planning: Planning): Planning {
   };
 }
 
+// El árbol inicial se indexa con el id de la temporada activa por defecto (F2:
+// antes llevaba un id aleatorio que no existía en la lista → el slug del primer
+// render no resolvía y el árbol quedaba huérfano al cambiar de temporada).
+const DEFAULT_SEASON_ID = 'sample-1';
+
 function buildInitialPlanning(): Planning {
   const today = new Date();
   const seasonStart = new Date(today.getFullYear(), 0, 1);
   const seasonEnd = new Date(today.getFullYear(), 11, 31);
   return {
-    id: newId('plan'),
+    id: DEFAULT_SEASON_ID,
     name: 'Planning anual triatlón 2026',
     sport: 'triathlon',
     mode: 'competitions',
@@ -345,33 +361,32 @@ function buildInitialPlanning(): Planning {
   };
 }
 
-const INITIAL_AVAILABLE: Array<Pick<Planning, 'id' | 'name' | 'sport'>> = [
-  { id: 'sample-1', name: 'Planning anual triatlón 2026', sport: 'triathlon' },
-  { id: 'sample-2', name: 'Pretemporada running 2026', sport: 'running' },
-];
-
-// Seed para un planning que aún no tiene árbol (mismo factory que el inicial,
-// con la identidad de availablePlannings).
-function buildSeedPlanning(entry: Pick<Planning, 'id' | 'name' | 'sport'>): Planning {
-  return { ...buildInitialPlanning(), id: entry.id, name: entry.name, sport: entry.sport };
+// Seed para una temporada que aún no tiene árbol (mismo factory que el inicial,
+// con la identidad que llega de season-store).
+function buildSeedPlanning(season: SeasonRef): Planning {
+  return { ...buildInitialPlanning(), id: season.id, name: season.name, sport: season.sport };
 }
 
 export const usePlanningCreatorStore = create<PlanningCreatorState>()(
   persist(
     (set) => ({
       active: buildInitialPlanning(),
-      availablePlannings: INITIAL_AVAILABLE,
       planningsById: {},
 
-      setActivePlanning: (planningId) =>
+      setActivePlanning: (season) =>
         set((s) => {
-          if (planningId === s.active.id) return {};
-          const entry = s.availablePlannings.find((p) => p.id === planningId);
-          if (!entry) return {};
+          if (season.id === s.active.id) return {};
           // Árbol entrante: el guardado bajo su id, o seed si nunca se abrió.
-          const { [planningId]: stored, ...rest } = s.planningsById;
+          const { [season.id]: stored, ...rest } = s.planningsById;
           return {
-            active: rebuild(stored ?? buildSeedPlanning(entry)),
+            // La IDENTIDAD (nombre/deporte) la manda siempre la temporada, no el
+            // árbol: un árbol local guardado puede tener el nombre stale respecto
+            // al servidor (rename en otro dispositivo). El árbol solo aporta ciclos.
+            active: rebuild({
+              ...(stored ?? buildSeedPlanning(season)),
+              name: season.name,
+              sport: season.sport,
+            }),
             // El árbol saliente se preserva bajo su id (el usuario no pierde nada).
             planningsById: { ...rest, [s.active.id]: s.active },
             // La selección macro/meso/micro pertenece al árbol saliente.
@@ -406,20 +421,16 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
           selectedMicroId: microId,
         })),
 
-      setName: (name) =>
-        set((s) => ({
-          active: { ...s.active, name },
-          availablePlannings: s.availablePlannings.map((p) =>
-            p.id === s.active.id ? { ...p, name } : p,
-          ),
-        })),
+      // Renombrar toca solo el ÁRBOL. El nombre de la temporada (lista + slug) lo
+      // lleva season-store: los componentes llaman también a `renameSeason`.
+      setName: (name) => set((s) => ({ active: { ...s.active, name } })),
 
       renamePlanning: (planningId, name) =>
         set((s) => ({
           active: s.active.id === planningId ? { ...s.active, name } : s.active,
-          availablePlannings: s.availablePlannings.map((p) =>
-            p.id === planningId ? { ...p, name } : p,
-          ),
+          planningsById: s.planningsById[planningId]
+            ? { ...s.planningsById, [planningId]: { ...s.planningsById[planningId]!, name } }
+            : s.planningsById,
         })),
 
       setSport: (sport) => set((s) => ({ active: { ...s.active, sport } })),
@@ -822,18 +833,22 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
       reset: () =>
         set(() => ({
           active: buildInitialPlanning(),
-          availablePlannings: INITIAL_AVAILABLE,
           planningsById: {},
         })),
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
-      // planningsById es aditivo: storage v1 antiguo sin la clave rehidrata con
-      // el default {} (merge shallow de persist) — no se pierde el árbol activo.
+      version: 2,
+      // v1 → v2 (F2): `availablePlannings` sale de este store (la identidad de
+      // temporada la sirve el backend vía season-store). Los árboles (`active`,
+      // `planningsById`) se conservan intactos.
+      migrate: (persisted, version) => {
+        if (version >= 2 || !persisted || typeof persisted !== 'object') return persisted;
+        const { availablePlannings: _dropped, ...rest } = persisted as Record<string, unknown>;
+        return rest;
+      },
       partialize: (s) => ({
         active: s.active,
-        availablePlannings: s.availablePlannings,
         planningsById: s.planningsById,
       }),
       onRehydrateStorage: () => (state) => {

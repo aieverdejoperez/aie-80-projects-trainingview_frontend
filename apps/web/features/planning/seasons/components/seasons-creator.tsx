@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils/cn';
 import { Check, ChevronDown, FileText, Pencil, Plus, Settings, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { PlanningMode, Sport } from '../api/contracts/planning-creator.contract';
+import { useActiveSeason, useSeasonStore } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
 import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
@@ -41,12 +42,22 @@ const MODES: Array<{ value: PlanningMode; label: string }> = [
 
 export function SeasonsCreatorView() {
   const planning = usePlanningCreatorStore((s) => s.active);
-  const availablePlannings = usePlanningCreatorStore((s) => s.availablePlannings);
   const renamePlanning = usePlanningCreatorStore((s) => s.renamePlanning);
   const setSport = usePlanningCreatorStore((s) => s.setSport);
   const setMode = usePlanningCreatorStore((s) => s.setMode);
   const setRange = usePlanningCreatorStore((s) => s.setRange);
   const addMacrocycle = usePlanningCreatorStore((s) => s.addMacrocycle);
+  // La lista de temporadas y su NOMBRE los sirve el servidor (season-store, F2);
+  // el árbol sigue en el creator. El selector muestra la identidad de la
+  // temporada activa, no la del árbol (que puede estar stale tras un rename en
+  // otro dispositivo). Renombrar toca ambos: identidad + nombre del árbol.
+  const seasons = useSeasonStore((s) => s.seasons);
+  const activeSeason = useActiveSeason();
+  const renameSeason = useSeasonStore((s) => s.renameSeason);
+  const onRenameSeason = (seasonId: string, next: string) => {
+    renameSeason(seasonId, next);
+    renamePlanning(seasonId, next);
+  };
 
   return (
     <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-surface-muted)] px-4 py-5 lg:-mx-6 lg:px-6">
@@ -65,10 +76,10 @@ export function SeasonsCreatorView() {
 
             <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <PlanningSelector
-                items={availablePlannings}
-                activeId={planning.id}
-                activeName={planning.name}
-                onRename={renamePlanning}
+                items={seasons}
+                activeId={activeSeason.id}
+                activeName={activeSeason.name}
+                onRename={onRenameSeason}
               />
               <Select
                 value={planning.mode}

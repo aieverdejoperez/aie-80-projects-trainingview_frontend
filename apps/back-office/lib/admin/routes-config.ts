@@ -1,4 +1,4 @@
-﻿// apps/back-office/lib/admin/routes-config.ts
+// apps/back-office/lib/admin/routes-config.ts
 // ============================================================================
 // SOLE SOURCE OF TRUTH (declarativo) de todas las URLs del backoffice.
 // Espejo del shape de `apps/web/lib/routes/config.ts`, adaptado al admin.
@@ -100,6 +100,14 @@ export const adminRoutesConfig = {
           public: true,
           section: 'auth',
           children: {
+            magicLink: {
+              path: 'magic-link',
+              public: true,
+              section: 'auth',
+              children: {
+                verify: { path: 'verify', public: true, section: 'auth' },
+              },
+            },
             twoFa: { path: '2fa', public: true, section: 'auth' },
             locked: { path: 'locked', public: true, section: 'auth' },
             recovery: { path: 'recovery', public: true, section: 'auth' },

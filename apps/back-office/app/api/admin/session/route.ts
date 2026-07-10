@@ -44,6 +44,15 @@ const LoginBodySchema = z.object({
   remember: z.boolean().optional(),
 });
 
+const MagicLinkVerifyBodySchema = z.object({
+  token: z.string().min(1),
+});
+
+const TwoFactorVerifyBodySchema = z.object({
+  challenge: z.string().min(8),
+  code: z.string().regex(/^\d{6}$/),
+});
+
 export async function POST(request: NextRequest) {
   let body: unknown;
   try {
@@ -51,14 +60,6 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json(
       { errorCode: 'bad_request', errorMessage: 'Invalid JSON' },
-      { status: 400 },
-    );
-  }
-
-  const parsed = LoginBodySchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { errorCode: 'bad_request', errorMessage: 'Invalid body' },
       { status: 400 },
     );
   }
@@ -71,7 +72,53 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 1. Login contra el BE (server-to-server).
+  const loginParsed = LoginBodySchema.safeParse(body);
+  if (loginParsed.success) {
+    return proxyLogin(origin, loginParsed.data);
+  }
+
+  const magicLinkParsed = MagicLinkVerifyBodySchema.safeParse(body);
+  if (magicLinkParsed.success) {
+    return proxyMagicLinkVerify(origin, magicLinkParsed.data.token);
+  }
+
+  const twoFactorParsed = TwoFactorVerifyBodySchema.safeParse(body);
+  if (twoFactorParsed.success) {
+    return proxyTwoFactorVerify(origin, twoFactorParsed.data);
+  }
+
+  return NextResponse.json(
+    { errorCode: 'bad_request', errorMessage: 'Invalid body' },
+    { status: 400 },
+  );
+}
+
+export async function DELETE(request: NextRequest) {
+  const origin = apiOrigin();
+
+  // Intenta logout en el BE si hay token en Authorization.
+  if (origin) {
+    const auth = request.headers.get('authorization');
+    if (auth) {
+      await fetch(`${origin}/api/v1/backoffice/auth/logout`, {
+        method: 'POST',
+        headers: {
+          Authorization: auth,
+          'X-TV-Client': 'bff-backoffice-session',
+        },
+      }).catch(() => undefined);
+    }
+  }
+
+  const response = NextResponse.json({ ok: true });
+  expireBackofficeAuthCookies(response);
+  return response;
+}
+
+async function proxyLogin(
+  origin: string,
+  body: { email: string; password: string; remember?: boolean },
+) {
   let loginRes: Response;
   try {
     loginRes = await fetch(`${origin}/api/v1/backoffice/auth/login`, {
@@ -80,7 +127,7 @@ export async function POST(request: NextRequest) {
         'Content-Type': 'application/json',
         'X-TV-Client': 'bff-backoffice-session',
       },
-      body: JSON.stringify(parsed.data),
+      body: JSON.stringify(body),
     });
   } catch (err) {
     return NextResponse.json(
@@ -106,11 +153,6 @@ export async function POST(request: NextRequest) {
     refreshTokenExpiresAt: string;
   };
 
-  // 2. Emitir tv_admin_sid HttpOnly — gate del middleware, infalsificable desde JS.
-  // Devolvemos exactamente el mismo shape que BackofficeAuthSessionResponseSchema
-  // (userId, sessionId, accessToken, accessTokenExpiresAt, refreshTokenExpiresAt)
-  // para que el Zod .strict() del contrato lo valide sin problemas.
-  // El login form llama backofficeMeRequest() por su cuenta (mismo flujo que antes).
   const response = NextResponse.json({
     userId: loginData.userId,
     sessionId,
@@ -125,24 +167,125 @@ export async function POST(request: NextRequest) {
   return response;
 }
 
-export async function DELETE(request: NextRequest) {
-  const origin = apiOrigin();
+async function proxyTwoFactorVerify(origin: string, body: { challenge: string; code: string }) {
+  let verifyRes: Response;
+  try {
+    verifyRes = await fetch(`${origin}/api/v1/backoffice/auth/2fa/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TV-Client': 'bff-backoffice-session',
+      },
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { errorCode: 'upstream_unreachable', errorMessage: String(err) },
+      { status: 502 },
+    );
+  }
 
-  // Intenta logout en el BE si hay token en Authorization.
-  if (origin) {
-    const auth = request.headers.get('authorization');
-    if (auth) {
-      await fetch(`${origin}/api/v1/backoffice/auth/logout`, {
-        method: 'POST',
-        headers: {
-          Authorization: auth,
-          'X-TV-Client': 'bff-backoffice-session',
-        },
-      }).catch(() => undefined);
+  const verifyData = (await verifyRes.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!verifyRes.ok || !verifyData) {
+    return NextResponse.json(
+      verifyData ?? { errorCode: 'two_factor_verify_failed', errorMessage: 'Verification failed' },
+      { status: verifyRes.status },
+    );
+  }
+
+  const response = NextResponse.json(verifyData);
+  applyUpstreamAuthCookies(response, verifyRes);
+
+  const sessionId = extractSessionIdFromSetCookie(verifyRes);
+  if (sessionId) {
+    applyAdminSidCookie(response, sessionId);
+  }
+
+  return response;
+}
+
+async function proxyMagicLinkVerify(origin: string, token: string) {
+  let verifyRes: Response;
+  try {
+    verifyRes = await fetch(`${origin}/api/v1/backoffice/auth/magic-link/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TV-Client': 'bff-backoffice-session',
+      },
+      body: JSON.stringify({ token }),
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { errorCode: 'upstream_unreachable', errorMessage: String(err) },
+      { status: 502 },
+    );
+  }
+
+  const verifyData = (await verifyRes.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!verifyRes.ok || !verifyData) {
+    return NextResponse.json(
+      verifyData ?? { errorCode: 'magic_link_verify_failed', errorMessage: 'Verification failed' },
+      { status: verifyRes.status },
+    );
+  }
+
+  if ('requires_2fa' in verifyData || 'requires2fa' in verifyData) {
+    return NextResponse.json(verifyData, { status: 200 });
+  }
+
+  const { accessToken, sessionId, accessTokenExpiresAt, refreshTokenExpiresAt } = verifyData as {
+    accessToken: string;
+    sessionId: string;
+    accessTokenExpiresAt: string;
+    refreshTokenExpiresAt: string;
+  };
+
+  const response = NextResponse.json({
+    userId: verifyData.userId,
+    sessionId,
+    accessToken,
+    accessTokenExpiresAt,
+    refreshTokenExpiresAt,
+  });
+
+  applyUpstreamAuthCookies(response, verifyRes);
+  applyAdminSidCookie(response, sessionId);
+
+  return response;
+}
+
+function extractSessionIdFromSetCookie(response: Response): string | null {
+  const nextHeaders = response.headers as Headers & { getSetCookie?: () => string[] };
+  const rawCookies =
+    typeof nextHeaders.getSetCookie === 'function'
+      ? nextHeaders.getSetCookie()
+      : splitSetCookieHeader(response.headers.get('set-cookie') ?? '');
+
+  for (const rawCookie of rawCookies) {
+    const parsed = parseSetCookie(rawCookie);
+    if (parsed?.name === 'tv_session_id') {
+      return parsed.value;
     }
   }
 
-  const response = NextResponse.json({ ok: true });
-  expireBackofficeAuthCookies(response);
-  return response;
+  return null;
+}
+
+function splitSetCookieHeader(header: string): string[] {
+  return header
+    .split(/,(?=\s*[^;=]+=[^;]+)/g)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function parseSetCookie(setCookie: string): { name: string; value: string } | null {
+  const [pair] = setCookie.split(';').map((part) => part.trim());
+  if (!pair) return null;
+  const separator = pair.indexOf('=');
+  if (separator <= 0) return null;
+  return {
+    name: pair.slice(0, separator),
+    value: pair.slice(separator + 1),
+  };
 }
