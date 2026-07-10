@@ -177,13 +177,16 @@ export async function updateRoleDescription(
   input: UpdateRoleDescriptionRequest,
 ): Promise<RoleCatalogTextRecord> {
   const body = UpdateRoleDescriptionRequestSchema.parse(input);
-  const response = await apiClient
-    .put(`${CATALOG_GROUP}/roles/${id}/description`, {
-      json: body,
-      throwHttpErrors: false,
-    })
-    .json();
-  return RoleCatalogTextRecordSchema.parse(response);
+  const response = await apiClient.put(`${CATALOG_GROUP}/roles/${id}/description`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar la descripción del rol.',
+    'No tienes permisos para actualizar la descripción de los roles.',
+  );
+  return RoleCatalogTextRecordSchema.parse(payload);
 }
 
 export async function upsertRoleTranslation(
@@ -192,13 +195,16 @@ export async function upsertRoleTranslation(
   input: UpsertRoleTranslationRequest,
 ): Promise<RoleCatalogTranslation> {
   const body = UpsertRoleTranslationRequestSchema.parse(input);
-  const response = await apiClient
-    .post(`${CATALOG_GROUP}/roles/${id}/translations/${locale}`, {
-      json: body,
-      throwHttpErrors: false,
-    })
-    .json();
-  return RoleCatalogTranslationSchema.parse(response);
+  const response = await apiClient.post(`${CATALOG_GROUP}/roles/${id}/translations/${locale}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo guardar la traducción del rol.',
+    'No tienes permisos para guardar traducciones de roles.',
+  );
+  return RoleCatalogTranslationSchema.parse(payload);
 }
 
 export async function updatePermissionDescription(
@@ -206,13 +212,16 @@ export async function updatePermissionDescription(
   input: UpdatePermissionDescriptionRequest,
 ): Promise<PermissionCatalogTextRecord> {
   const body = UpdatePermissionDescriptionRequestSchema.parse(input);
-  const response = await apiClient
-    .put(`${CATALOG_GROUP}/permissions/${id}/description`, {
-      json: body,
-      throwHttpErrors: false,
-    })
-    .json();
-  return PermissionCatalogTextRecordSchema.parse(response);
+  const response = await apiClient.put(`${CATALOG_GROUP}/permissions/${id}/description`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar la descripción del permiso.',
+    'No tienes permisos para actualizar la descripción de los permisos.',
+  );
+  return PermissionCatalogTextRecordSchema.parse(payload);
 }
 
 export async function upsertPermissionTranslation(
@@ -221,13 +230,19 @@ export async function upsertPermissionTranslation(
   input: UpsertPermissionTranslationRequest,
 ): Promise<PermissionCatalogTranslation> {
   const body = UpsertPermissionTranslationRequestSchema.parse(input);
-  const response = await apiClient
-    .post(`${CATALOG_GROUP}/permissions/${id}/translations/${locale}`, {
+  const response = await apiClient.post(
+    `${CATALOG_GROUP}/permissions/${id}/translations/${locale}`,
+    {
       json: body,
       throwHttpErrors: false,
-    })
-    .json();
-  return PermissionCatalogTranslationSchema.parse(response);
+    },
+  );
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo guardar la traducción del permiso.',
+    'No tienes permisos para guardar traducciones de permisos.',
+  );
+  return PermissionCatalogTranslationSchema.parse(payload);
 }
 
 export async function fetchCatalogSyncStatus(): Promise<BackofficeCatalogSyncStatus> {

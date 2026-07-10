@@ -15,11 +15,7 @@
 // actividades). El swap dataset→contrato requiere ENRIQUECER el contrato con los
 // campos visuales — queda como finding, no se falsea aquí.
 
-import {
-  buildSeasonSlug,
-  usePlanningCreatorStore,
-  withSeasonSlug,
-} from '@/features/planning/seasons';
+import { buildSeasonSlug, useActiveSeason, withSeasonSlug } from '@/features/planning/seasons';
 import {
   CATALOG_ACTIVITIES,
   CATALOG_CATEGORIES,
@@ -41,11 +37,10 @@ export function ActivitiesCatalogContainer() {
   const returnDate = searchParams.get('date') ?? undefined;
   const cameFromCalendar = searchParams.get('from') === 'calendar';
   // Vuelta al calendario bajo el slug de la temporada activa (/season/<slug>/calendar).
-  const seasonActiveId = usePlanningCreatorStore((s) => s.active.id);
-  const seasonActiveName = usePlanningCreatorStore((s) => s.active.name);
+  const activeSeason = useActiveSeason();
   const calendarBase = withSeasonSlug(
     ROUTES.app.season.bySeason.calendar(),
-    buildSeasonSlug({ id: seasonActiveId, name: seasonActiveName }),
+    buildSeasonSlug(activeSeason),
   );
   const calendarHref = returnDate
     ? `${calendarBase}?date=${encodeURIComponent(returnDate)}`

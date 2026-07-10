@@ -1,5 +1,6 @@
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 
 import { type FactorCategory, FactorCategorySchema } from './sports-catalog.contract';
 
@@ -23,18 +24,30 @@ export async function createFactorCategory(
   input: CreateFactorCategoryRequest,
 ): Promise<FactorCategory> {
   const body = CreateFactorCategoryRequestSchema.parse(input);
-  const response = await apiClient
-    .post(`${GROUP}/training-factor-categories`, { json: body })
-    .json();
-  return FactorCategorySchema.parse(response);
+  const response = await apiClient.post(`${GROUP}/training-factor-categories`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo crear la categoría de factores.',
+    'No tienes permisos para crear categorías de factores.',
+  );
+  return FactorCategorySchema.parse(payload);
 }
 
 export async function updateFactorCategory(
   input: UpdateFactorCategoryRequest,
 ): Promise<FactorCategory> {
   const body = UpdateFactorCategoryRequestSchema.parse(input);
-  const response = await apiClient
-    .put(`${GROUP}/training-factor-categories/${body.id}`, { json: body })
-    .json();
-  return FactorCategorySchema.parse(response);
+  const response = await apiClient.put(`${GROUP}/training-factor-categories/${body.id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar la categoría de factores.',
+    'No tienes permisos para actualizar categorías de factores.',
+  );
+  return FactorCategorySchema.parse(payload);
 }

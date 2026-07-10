@@ -1,5 +1,6 @@
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 
 const GROUP = 'backoffice/sports-catalog';
 
@@ -37,8 +38,13 @@ export const UpsertCatalogTranslationRequestSchema = z
 export type UpsertCatalogTranslationRequest = z.infer<typeof UpsertCatalogTranslationRequestSchema>;
 
 async function fetchTranslations(path: string): Promise<CatalogTranslationsView> {
-  const response = await apiClient.get(path, { throwHttpErrors: false }).json();
-  return CatalogTranslationsViewSchema.parse(response);
+  const response = await apiClient.get(path, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar las traducciones.',
+    'No tienes permisos para ver las traducciones de este elemento.',
+  );
+  return CatalogTranslationsViewSchema.parse(payload);
 }
 
 async function upsertTranslation(
@@ -46,8 +52,13 @@ async function upsertTranslation(
   input: UpsertCatalogTranslationRequest,
 ): Promise<CatalogTranslationItem> {
   const body = UpsertCatalogTranslationRequestSchema.parse(input);
-  const response = await apiClient.put(path, { json: body }).json();
-  return CatalogTranslationItemSchema.parse(response);
+  const response = await apiClient.put(path, { json: body, throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo guardar la traducción.',
+    'No tienes permisos para guardar traducciones de este elemento.',
+  );
+  return CatalogTranslationItemSchema.parse(payload);
 }
 
 export function fetchSportTranslations(sportId: string): Promise<CatalogTranslationsView> {

@@ -1,5 +1,8 @@
 {
-  "id": "sample-1",
+  "id": "plan-sample-1",
+  "season_id": "sample-1",
+  "version_kind": "master",
+  "is_active": true,
   "name": "Planning anual triatlón 2026",
   "sport": "triathlon",
   "mode": "competitions",

@@ -1,5 +1,6 @@
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 
 export const AdminRoleUsersBulkAssignRequestSchema = z
   .object({
@@ -24,11 +25,14 @@ export async function adminRoleAssignUsers(
   roleCode: string,
   userIds: string[],
 ): Promise<AdminRoleUsersBulkAssignResponse> {
-  const response = await apiClient
-    .post(`backoffice/roles/${encodeURIComponent(roleCode)}/users`, {
-      json: AdminRoleUsersBulkAssignRequestSchema.parse({ user_ids: userIds }),
-      throwHttpErrors: false,
-    })
-    .json();
-  return AdminRoleUsersBulkAssignResponseSchema.parse(response);
+  const response = await apiClient.post(`backoffice/roles/${encodeURIComponent(roleCode)}/users`, {
+    json: AdminRoleUsersBulkAssignRequestSchema.parse({ user_ids: userIds }),
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron asignar usuarios al rol.',
+    'No tienes permisos para asignar usuarios a este rol.',
+  );
+  return AdminRoleUsersBulkAssignResponseSchema.parse(payload);
 }

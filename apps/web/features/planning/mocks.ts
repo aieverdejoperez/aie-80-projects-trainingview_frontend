@@ -4,23 +4,27 @@ import { calendarHandlers } from './calendar/api/mocks/calendar.handlers';
 import { libraryHandlers } from './library/api/mocks/library.handlers';
 import { myCoachesHandlers } from './my-coaches/api/mocks/my-coaches.handlers';
 import { myTeamHandlers } from './my-team/api/mocks/my-team.handlers';
-import { planningActionsHandlers } from './seasons/api/mocks/planning-actions.handlers';
+import { planDetailHandlers } from './seasons/api/mocks/plan-detail.handlers';
+import { planVersionsHandlers } from './seasons/api/mocks/plan-versions.handlers';
 import { planningCycleActionsHandlers } from './seasons/api/mocks/planning-cycle-actions.handlers';
-import { planningDetailHandlers } from './seasons/api/mocks/planning-detail.handlers';
-import { planningListHandlers } from './seasons/api/mocks/planning-list.handlers';
+import { seasonActionsHandlers } from './seasons/api/mocks/season-actions.handlers';
+import { seasonListHandlers } from './seasons/api/mocks/season-list.handlers';
 import { sessionsHandlers } from './sessions/api/mocks/sessions.handlers';
 
 export const planningHandlers = [
   ...calendarHandlers,
   ...activitiesHandlers,
   ...sessionsHandlers,
+  // Doctrina Temporada≠Planificación: season/* (entidad Season) + plan/* (árbol).
   // Ciclos granulares (create/edit/delete macro/meso/micro) ANTES del detalle
-  // genérico: las rutas específicas (/macrocycle/:id/…) deben evaluarse primero.
+  // de plan genérico: las rutas específicas (/macrocycle/:id/…) van primero.
   ...planningCycleActionsHandlers,
-  // Acciones del listado (delete/duplicate/status) ANTES del detalle.
-  ...planningActionsHandlers,
-  ...planningDetailHandlers,
-  ...planningListHandlers,
+  // Versiones (season/:id/plan/* + plan/:id/activate) ANTES de plan/:planId.
+  ...planVersionsHandlers,
+  ...planDetailHandlers,
+  // Acciones de temporada (delete/duplicate/status) + lista/alta.
+  ...seasonActionsHandlers,
+  ...seasonListHandlers,
   ...libraryHandlers,
   ...myCoachesHandlers,
   ...myTeamHandlers,

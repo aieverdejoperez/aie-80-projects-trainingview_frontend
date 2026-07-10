@@ -90,9 +90,9 @@ export const NAV: NavSection[] = [
           },
           {
             id: 'temporadas',
-            label: 'Temporadas',
+            label: 'Planificación',
             icon: 'seasons',
-            route: ROUTES.app.season.seasons(),
+            route: ROUTES.app.season.plan(),
             rId: 'R013',
           },
           {
@@ -120,7 +120,8 @@ export const NAV: NavSection[] = [
             id: 'biblioteca',
             label: 'Biblioteca',
             icon: 'library',
-            route: ROUTES.app.season.library(),
+            // Transversal, no de temporada (Carles 2026-07-09): ruta top-level /library.
+            route: ROUTES.app.library(),
             rId: 'R017',
           },
         ],

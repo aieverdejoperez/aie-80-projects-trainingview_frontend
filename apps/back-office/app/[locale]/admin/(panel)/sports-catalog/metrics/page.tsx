@@ -37,7 +37,7 @@ export default function MetricsTabPage() {
       metrics.reload();
     } catch (err) {
       logError('sports-catalog-metrics-delete', err);
-      window.alert('No se pudo eliminar la métrica.');
+      window.alert(err instanceof Error ? err.message : 'No se pudo eliminar la métrica.');
     }
   }
 

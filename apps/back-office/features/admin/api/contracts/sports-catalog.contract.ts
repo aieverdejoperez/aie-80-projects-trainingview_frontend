@@ -68,14 +68,30 @@ export type UpdateSportRequest = z.infer<typeof UpdateSportRequestSchema>;
 
 export async function createSport(input: CreateSportRequest): Promise<Sport> {
   const body = CreateSportRequestSchema.parse(input);
-  const response = await apiClient.post(`${GROUP}/sports`, { json: body }).json();
-  return SportSchema.parse(response);
+  const response = await apiClient.post(`${GROUP}/sports`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo crear el deporte.',
+    'No tienes permisos para crear deportes.',
+  );
+  return SportSchema.parse(payload);
 }
 
 export async function updateSport(input: UpdateSportRequest): Promise<Sport> {
   const body = UpdateSportRequestSchema.parse(input);
-  const response = await apiClient.put(`${GROUP}/sports/${body.id}`, { json: body }).json();
-  return SportSchema.parse(response);
+  const response = await apiClient.put(`${GROUP}/sports/${body.id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar el deporte.',
+    'No tienes permisos para actualizar deportes.',
+  );
+  return SportSchema.parse(payload);
 }
 
 // ── Disciplines ─────────────────────────────────────────────────────────────
@@ -119,14 +135,30 @@ export type UpdateDisciplineRequest = z.infer<typeof UpdateDisciplineRequestSche
 
 export async function createDiscipline(input: CreateDisciplineRequest): Promise<Discipline> {
   const body = CreateDisciplineRequestSchema.parse(input);
-  const response = await apiClient.post(`${GROUP}/disciplines`, { json: body }).json();
-  return DisciplineSchema.parse(response);
+  const response = await apiClient.post(`${GROUP}/disciplines`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo crear la disciplina.',
+    'No tienes permisos para crear disciplinas.',
+  );
+  return DisciplineSchema.parse(payload);
 }
 
 export async function updateDiscipline(input: UpdateDisciplineRequest): Promise<Discipline> {
   const body = UpdateDisciplineRequestSchema.parse(input);
-  const response = await apiClient.put(`${GROUP}/disciplines/${body.id}`, { json: body }).json();
-  return DisciplineSchema.parse(response);
+  const response = await apiClient.put(`${GROUP}/disciplines/${body.id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar la disciplina.',
+    'No tienes permisos para actualizar disciplinas.',
+  );
+  return DisciplineSchema.parse(payload);
 }
 
 // ── Exercises ───────────────────────────────────────────────────────────────
@@ -179,14 +211,30 @@ export type UpdateExerciseRequest = z.infer<typeof UpdateExerciseRequestSchema>;
 
 export async function createExercise(input: CreateExerciseRequest): Promise<Exercise> {
   const body = CreateExerciseRequestSchema.parse(input);
-  const response = await apiClient.post(`${GROUP}/exercises`, { json: body }).json();
-  return ExerciseSchema.parse(response);
+  const response = await apiClient.post(`${GROUP}/exercises`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo crear el ejercicio.',
+    'No tienes permisos para crear ejercicios.',
+  );
+  return ExerciseSchema.parse(payload);
 }
 
 export async function updateExercise(input: UpdateExerciseRequest): Promise<Exercise> {
   const body = UpdateExerciseRequestSchema.parse(input);
-  const response = await apiClient.put(`${GROUP}/exercises/${body.id}`, { json: body }).json();
-  return ExerciseSchema.parse(response);
+  const response = await apiClient.put(`${GROUP}/exercises/${body.id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar el ejercicio.',
+    'No tienes permisos para actualizar ejercicios.',
+  );
+  return ExerciseSchema.parse(payload);
 }
 
 // ── Metrics ─────────────────────────────────────────────────────────────────
@@ -277,23 +325,41 @@ export type UpdateMetricRequest = z.infer<typeof UpdateMetricRequestSchema>;
 
 export async function createMetric(input: CreateMetricRequest): Promise<Metric> {
   const body = CreateMetricRequestSchema.parse(input);
-  const response = await apiClient.post(`${GROUP}/metrics`, { json: body }).json();
-  return MetricSchema.parse(response);
+  const response = await apiClient.post(`${GROUP}/metrics`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo crear la métrica.',
+    'No tienes permisos para crear métricas.',
+  );
+  return MetricSchema.parse(payload);
 }
 
 export async function updateMetric(input: UpdateMetricRequest): Promise<Metric> {
   const body = UpdateMetricRequestSchema.parse(input);
-  const response = await apiClient.put(`${GROUP}/metrics/${body.id}`, { json: body }).json();
-  return MetricSchema.parse(response);
+  const response = await apiClient.put(`${GROUP}/metrics/${body.id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar la métrica.',
+    'No tienes permisos para actualizar métricas.',
+  );
+  return MetricSchema.parse(payload);
 }
 
 export async function deleteMetric(id: string): Promise<void> {
   const response = await apiClient.delete(`${GROUP}/metrics/${id}`, {
     throwHttpErrors: false,
   });
-  if (!response.ok) {
-    throw new Error(`Unable to delete metric (${response.status})`);
-  }
+  await readBackofficeJson<unknown>(
+    response,
+    'No se pudo eliminar la métrica.',
+    'No tienes permisos para eliminar métricas.',
+  );
 }
 
 // ── Factors ─────────────────────────────────────────────────────────────────
@@ -346,14 +412,30 @@ export type UpdateFactorRequest = z.infer<typeof UpdateFactorRequestSchema>;
 
 export async function createFactor(input: CreateFactorRequest): Promise<Factor> {
   const body = CreateFactorRequestSchema.parse(input);
-  const response = await apiClient.post(`${GROUP}/factors`, { json: body }).json();
-  return FactorSchema.parse(response);
+  const response = await apiClient.post(`${GROUP}/factors`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo crear el factor.',
+    'No tienes permisos para crear factores.',
+  );
+  return FactorSchema.parse(payload);
 }
 
 export async function updateFactor(input: UpdateFactorRequest): Promise<Factor> {
   const body = UpdateFactorRequestSchema.parse(input);
-  const response = await apiClient.put(`${GROUP}/factors/${body.id}`, { json: body }).json();
-  return FactorSchema.parse(response);
+  const response = await apiClient.put(`${GROUP}/factors/${body.id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar el factor.',
+    'No tienes permisos para actualizar factores.',
+  );
+  return FactorSchema.parse(payload);
 }
 
 // ── Factor categories (read · pobla el select de categoría en el form Factor) ──
@@ -435,13 +517,16 @@ export async function createSupportedLocale(
   input: CreateSupportedLocaleRequest,
 ): Promise<SupportedLocale> {
   const body = CreateSupportedLocaleRequestSchema.parse(input);
-  const response = await apiClient
-    .post(`${GROUP}/locales`, {
-      json: body,
-      throwHttpErrors: false,
-    })
-    .json();
-  return SupportedLocaleSchema.parse(response);
+  const response = await apiClient.post(`${GROUP}/locales`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo crear el locale soportado.',
+    'No tienes permisos para crear locales soportados.',
+  );
+  return SupportedLocaleSchema.parse(payload);
 }
 
 export async function updateSupportedLocale(
@@ -449,20 +534,26 @@ export async function updateSupportedLocale(
   input: UpdateSupportedLocaleRequest,
 ): Promise<SupportedLocale> {
   const body = UpdateSupportedLocaleRequestSchema.parse(input);
-  const response = await apiClient
-    .put(`${GROUP}/locales/${encodeURIComponent(code)}`, {
-      json: body,
-      throwHttpErrors: false,
-    })
-    .json();
-  return SupportedLocaleSchema.parse(response);
+  const response = await apiClient.put(`${GROUP}/locales/${encodeURIComponent(code)}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar el locale soportado.',
+    'No tienes permisos para actualizar locales soportados.',
+  );
+  return SupportedLocaleSchema.parse(payload);
 }
 
 export async function disableSupportedLocale(code: string): Promise<SupportedLocale> {
-  const response = await apiClient
-    .put(`${GROUP}/locales/${encodeURIComponent(code)}/disable`, {
-      throwHttpErrors: false,
-    })
-    .json();
-  return SupportedLocaleSchema.parse(response);
+  const response = await apiClient.put(`${GROUP}/locales/${encodeURIComponent(code)}/disable`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo desactivar el locale soportado.',
+    'No tienes permisos para desactivar locales soportados.',
+  );
+  return SupportedLocaleSchema.parse(payload);
 }

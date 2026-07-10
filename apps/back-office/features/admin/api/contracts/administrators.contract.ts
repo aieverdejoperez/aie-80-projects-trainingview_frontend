@@ -4,6 +4,7 @@
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 
 const GROUP = 'backoffice/administrators';
 
@@ -59,8 +60,13 @@ export async function createAdministrator(
   input: CreateAdministratorRequest,
 ): Promise<AdministratorView> {
   const body = CreateAdministratorRequestSchema.parse(input);
-  const response = await apiClient.post(GROUP, { json: body }).json();
-  return AdministratorViewSchema.parse(response);
+  const response = await apiClient.post(GROUP, { json: body, throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo crear el administrador.',
+    'No tienes permisos para crear administradores.',
+  );
+  return AdministratorViewSchema.parse(payload);
 }
 
 export async function updateAdministrator(
@@ -68,6 +74,14 @@ export async function updateAdministrator(
   input: UpdateAdministratorRequest,
 ): Promise<AdministratorView> {
   const body = UpdateAdministratorRequestSchema.parse(input);
-  const response = await apiClient.put(`${GROUP}/${userId}`, { json: body }).json();
-  return AdministratorViewSchema.parse(response);
+  const response = await apiClient.put(`${GROUP}/${userId}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar el administrador.',
+    'No tienes permisos para actualizar administradores.',
+  );
+  return AdministratorViewSchema.parse(payload);
 }

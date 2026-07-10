@@ -270,7 +270,7 @@ export default function AdminIdentityAccessPage() {
       await loadAll();
     } catch (err) {
       logError('admin-identity-access-save', err);
-      setError('No se pudieron guardar los cambios.');
+      setError(err instanceof Error ? err.message : 'No se pudieron guardar los cambios.');
     } finally {
       setSaving(false);
     }
@@ -287,7 +287,9 @@ export default function AdminIdentityAccessPage() {
       await loadAll();
     } catch (err) {
       logError('admin-identity-access-sync', err);
-      setError('No se pudo ejecutar la sincronización del catálogo.');
+      setError(
+        err instanceof Error ? err.message : 'No se pudo ejecutar la sincronización del catálogo.',
+      );
     } finally {
       setSaving(false);
     }

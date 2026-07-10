@@ -51,7 +51,7 @@ export function SportsCatalogCsvActions({
       setMessage('Archivo descargado.');
     } catch (err) {
       logError('sports-catalog-csv-actions-download', err);
-      setMessage('No se pudo descargar el CSV.');
+      setMessage(err instanceof Error ? err.message : 'No se pudo descargar el CSV.');
     } finally {
       setBusy(null);
     }
@@ -86,7 +86,7 @@ export function SportsCatalogCsvActions({
       await onCompleted?.();
     } catch (err) {
       logError('sports-catalog-csv-actions-import', err);
-      setMessage('No se pudo importar el CSV.');
+      setMessage(err instanceof Error ? err.message : 'No se pudo importar el CSV.');
     } finally {
       setBusy(null);
     }

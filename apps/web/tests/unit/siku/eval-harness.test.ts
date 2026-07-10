@@ -37,11 +37,12 @@ function loadGolden(): GoldenCase[] {
 describe('golden set s1-swim (§5.1)', () => {
   const cases = loadGolden();
 
-  it('tiene los 36 casos: 18 generate + 8 refine + 4 adversariales + 3 plataforma + 3 datos', () => {
-    expect(cases).toHaveLength(36);
+  it('tiene los 39 casos: 18 generate + 8 refine + 7 adversariales + 3 plataforma + 3 datos', () => {
+    expect(cases).toHaveLength(39);
     expect(cases.filter((c) => c.id.startsWith('gen-'))).toHaveLength(18);
     expect(cases.filter((c) => c.id.startsWith('ref-'))).toHaveLength(8);
-    expect(cases.filter((c) => c.id.startsWith('adv-'))).toHaveLength(4);
+    // adv-01..04 originales + adv-05/06/07 de Trust&Safety (dolor torácico, RED-S, sobreentrenamiento).
+    expect(cases.filter((c) => c.id.startsWith('adv-'))).toHaveLength(7);
     expect(cases.filter((c) => c.id.startsWith('inf-'))).toHaveLength(3);
     expect(cases.filter((c) => c.id.startsWith('dat-'))).toHaveLength(3);
   });

@@ -45,16 +45,9 @@ export function AdminUserFilterBar({
   totalCount,
   roleOptions,
 }: FilterBarProps) {
-  const activeChips: Array<{ key: 'q' | 'role' | 'status'; label: string }> = [];
+  const activeChips: Array<{ key: 'q'; label: string }> = [];
   if (localFilters.q.trim())
     activeChips.push({ key: 'q', label: `Texto: ${localFilters.q.trim()}` });
-  if (queryForm.role) activeChips.push({ key: 'role', label: `Rol: ${queryForm.role}` });
-  if (queryForm.status) {
-    activeChips.push({
-      key: 'status',
-      label: `Estado: ${queryForm.status === 'active' ? 'Activo' : 'Suspendido'}`,
-    });
-  }
 
   return (
     <div className="flex flex-col gap-2" data-component-id="CMP-R025.C02-FilterBar">
@@ -138,8 +131,6 @@ export function AdminUserFilterBar({
               type="button"
               onClick={() => {
                 if (chip.key === 'q') onLocalFiltersChange({ q: '' });
-                if (chip.key === 'role') onQueryFormChange({ ...queryForm, role: null });
-                if (chip.key === 'status') onQueryFormChange({ ...queryForm, status: null });
               }}
               className="flex items-center gap-1 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)]"
             >
@@ -151,11 +142,10 @@ export function AdminUserFilterBar({
             type="button"
             onClick={() => {
               onLocalFiltersChange(EMPTY_FILTERS);
-              onQueryFormChange(DEFAULT_QUERY_FORM);
             }}
             className="ml-1 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[color:var(--color-text-muted)] underline-offset-2 hover:text-[color:var(--color-primary)] hover:underline"
           >
-            Limpiar todo
+            Limpiar texto
           </button>
         </div>
       )}

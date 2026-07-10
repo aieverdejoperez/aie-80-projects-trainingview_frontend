@@ -17,6 +17,8 @@ function readKb(filename: string): string {
 export interface KBSections {
   identity: string;
   notation: string;
+  /** Seguridad/banderas rojas — TRANSVERSAL: entra siempre en el system prompt (§Trust&Safety). */
+  safety: string;
   /** Only swim exists as of Phase 2. bike/run/strength land in Phase 5 (SIKU_SPEC.md §14). */
   sportSwim: string;
   /** [S3, Phase 4] Reglas de periodización — solo entra en el prompt de `plan_mutator`. */
@@ -32,6 +34,7 @@ export function loadKb(): KBSections {
     cached = {
       identity: readKb('siku-identity.md'),
       notation: readKb('notation-v5.md'),
+      safety: readKb('safety.md'),
       sportSwim: readKb('sport-swim.md'),
       planningRules: readKb('planning-rules.md'),
       loadMetrics: readKb('load-metrics.md'),

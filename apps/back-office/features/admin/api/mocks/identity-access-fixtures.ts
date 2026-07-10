@@ -391,7 +391,9 @@ function getRolePermissionStore(roleCode: string): RolePermissionState[] | null 
   return rolePermissionStore.get(normalizedRoleCode) ?? null;
 }
 
-export function getRolePermissionAssignmentsFixture(roleCode: string): RolePermissionState[] | null {
+export function getRolePermissionAssignmentsFixture(
+  roleCode: string,
+): RolePermissionState[] | null {
   const assignments = getRolePermissionStore(roleCode);
   return assignments ? assignments.map(cloneRolePermission) : null;
 }

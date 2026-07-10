@@ -102,7 +102,7 @@ export function SportsCatalogIntensityMetricsModal({
       onOpenChange(false);
     } catch (err) {
       logError('sports-catalog-intensity-metrics-save', err);
-      setError(t.intensityMetrics.errors.save);
+      setError(err instanceof Error ? err.message : t.intensityMetrics.errors.save);
     } finally {
       setSaving(false);
     }

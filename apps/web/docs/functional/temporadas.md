@@ -1,18 +1,23 @@
-# Documentación funcional — Temporadas (/es/app/planning/seasons)
+# Documentación funcional — Planificación de temporada (/es/season/[seasonSlug]/plan)
+
+> **Rename 2026-07-09** (doctrina Temporada≠Planificación, `docs/SEASON_PLANNING_MODEL.md`): el
+> board dentro de una temporada es su PLANIFICACIÓN — el segmento de URL pasó de `…/seasons` a
+> `…/plan` (con puentes legacy) y la pestaña del sub-nav "Temporada" pasó a "Planificación".
 
 > Ticket: TV-641 · Padre: TV-549. **Mantener al día**: si cambian los archivos fuente de abajo, actualizar este doc.
 > Fuente (código):
 > - `features/planning/seasons/components/seasons-view.tsx` (visual puro)
 > - `features/planning/seasons/components/seasons-container.tsx` (wiring de datos)
 > - `features/planning/seasons/components/seasons-view-props.ts` (contrato visual)
-> - `features/planning/seasons/api/contracts/_shared.ts` (modelo jerárquico Planning→Macro→Meso→Micro→Día→Sesión)
-> - `features/planning/seasons/api/contracts/planning-detail.contract.ts` (GET/PATCH detalle)
-> - `features/planning/seasons/api/contracts/planning-list.contract.ts` · `planning-create.contract.ts` (schema-only)
-> - `features/planning/seasons/api/mocks/planning-detail.handlers.ts` · `planning-list.handlers.ts` (+ `fixtures/*.json`)
+> - `features/planning/seasons/api/contracts/_shared.ts` (Season + Planning versionado; árbol Planning→Macro→Meso→Micro→Día→Sesión)
+> - `features/planning/seasons/api/contracts/plan-detail.contract.ts` (GET/PATCH plan/:planId) · `plan-versions.contract.ts` (versiones + plan activo)
+> - `features/planning/seasons/api/contracts/season-list.contract.ts` · `season-create.contract.ts` · `season-actions.contract.ts`
+> - `features/planning/seasons/api/mocks/*.handlers.ts` + `_seasons-store.ts` (+ `fixtures/season-list.json`, `fixtures/plan-detail.json`)
 > - `features/planning/seasons/api/queries/use-planning.ts` (hooks TanStack Query)
-> - `lib/data/planning-store.ts` (store zustand, localStorage `tv:planning:v1`) — fuente de verdad real de la edición
+> - `features/planning/seasons/season-store.ts` (identidad: lista de temporadas del servidor + activa, `tv:season:v1`)
+> - `features/planning/seasons/store.ts` (árbol editable del creator, `tv:planning-creator:v1` v2)
 > - `components/planning/*` (sub-componentes legacy: `season-roadmap`, `planning-editor`, `planning-chart-frame`, `reorderable-panel`)
-> - `app/(app)/planning/seasons/page.tsx` (ruta, dynamic import) · `lib/routes/config.ts` (`figmaFrame: PAGE-R013.C001-seasons`)
+> - `app/(app)/season/[seasonSlug]/plan/page.tsx` (ruta, dynamic import) · `lib/routes/config.ts` (`figmaFrame: PAGE-R013.C001-seasons`)
 
 ## Funciones
 
@@ -26,8 +31,9 @@
   - **Gráfica Volumen / Tiempo** (`PlanningChartFrame`).
   - **Editor de periodización** (`PlanningEditor`): edición por columnas del árbol.
   - **Volumen / Tiempo (hoja)** (`VolumeTimeSheet`, Figma 17643:17757): hoja de cálculo por microciclo — pills de meso/micro, tipo de micro, tiempo h:mm por zona (Z1 = sesiones `low`, Z2 = `moderate`, Z3 = `high`+`maximal`), columnas Σ Zona y %, y fila Total con gran total destacado. Las celdas de zona son **editables** (input inline H:MM o minutos; Enter/blur commit, Escape cancela): el commit llama a `setMicroZoneTime` del store, que escala proporcionalmente las sesiones de esa zona (o crea una en el primer día del micro si no hay), respetando el cap de 600 min/sesión del contrato — la gráfica, el editor y la línea temporal lo reflejan al instante. Σ Zona, % y Total son derivadas (read-only).
-- **Selector de temporada en la sub-nav** (`SeasonSelector` en `components/nav/top-nav.tsx`, Figma 17213:17199): pill a la izquierda de la sub-navegación de la sección Temporada (visible en todas sus sub-páginas) con el nombre de la temporada activa; el popover lista las temporadas del store del creator y al elegir una la **activa de verdad** (`setActivePlanning`: guarda el árbol saliente en `planningsById` —persistido— y restaura el del entrante, o crea un seed vacío si nunca se abrió) y navega al **mismo subpath** actual bajo el slug de la nueva (`/season/<slug>/<subpath>`).
-- **URLs con slug de TEMPORADA**: toda la sección vive bajo `/season/<seasonSlug>/…` (p.ej. `/es/season/planning-anual-triatlon-2026-ample1/seasons`). El slug es híbrido `slugify(nombre)-<sufijo de id>` y la resolución es **solo por el sufijo de id** → renombrar no rompe URLs (el layout `app/(app)/season/[seasonSlug]/layout.tsx` activa la temporada del slug y canonicaliza slugs stale/solo-sufijo con `router.replace`; slug inválido → redirect a la activa). Las URLs viejas sin slug (`/season/seasons`, `/season/calendar`, …) son puentes client (`SeasonPathRedirect`) que redirigen a la equivalente de la activa. Helpers: `features/planning/seasons/lib/season-slug.ts`; templates en el registro: `ROUTES.app.season.bySeason.*()`.
+- **Selector de temporada en la sub-nav** (`SeasonSelector` en `components/nav/top-nav.tsx`, Figma 17213:17199): pill a la izquierda de la sub-navegación de la sección Temporada (visible en todas sus sub-páginas) con el nombre de la temporada activa; el popover lista las temporadas **del servidor** (`GET season/list` → `useSeasonStore`, hidratado una vez desde el top-nav) y al elegir una la **activa de verdad** (`setActiveSeason`, que arrastra el árbol del creator: guarda el saliente en `planningsById` —persistido— y restaura el del entrante, o siembra uno vacío si nunca se abrió) y navega al **mismo subpath** actual bajo el slug de la nueva (`/season/<slug>/<subpath>`).
+- **Identidad vs árbol** (F2, doctrina Temporada≠Planificación): `useSeasonStore` (`season-store.ts`) es dueño de la lista de temporadas y de la activa — es lo que vertebra las URLs; `usePlanningCreatorStore` (`store.ts`) solo guarda el **árbol** editable por temporada, en localStorage. El nombre/deporte que se muestra sale siempre de la temporada (el árbol local puede tener el nombre stale y se re-ancla al cambiar de temporada).
+- **URLs con slug de TEMPORADA**: toda la sección vive bajo `/season/<seasonSlug>/…` (p.ej. `/es/season/planning-anual-triatlon-2026-ample1/plan`). El slug es híbrido `slugify(nombre)-<sufijo de id>` y la resolución es **solo por el sufijo de id** → renombrar no rompe URLs (el layout `app/(app)/season/[seasonSlug]/layout.tsx` activa la temporada del slug y canonicaliza slugs stale/solo-sufijo con `router.replace`; slug inválido → redirect a la activa). Las URLs viejas sin slug (`/season/seasons`, `/season/calendar`, …) son puentes client (`SeasonPathRedirect`) que redirigen a la equivalente de la activa. Helpers: `features/planning/seasons/lib/season-slug.ts`; templates en el registro: `ROUTES.app.season.bySeason.*()`.
 - **Acciones de pie**: Configurar / Compartir / Exportar (placeholders), más el aviso "Los cambios se guardan automáticamente en este dispositivo." (refleja la persistencia en localStorage).
 - **Indicador de sincronización** (`SeasonsApiSyncHint`): estado del contrato `GET planning/:id` (`Sincronizando…` / `Contrato planning no disponible` / `Contrato planning OK` / `Sin planning activo`).
 

@@ -1,4 +1,4 @@
-﻿// API contract: Admin dashboard metrics (R025.C01)
+// API contract: Admin dashboard metrics (R025.C01)
 // Detalle: R025_BACKOFFICE_SPEC.md §4.1 + PRD §22.3.1.
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
@@ -102,17 +102,66 @@ export const AdminDashboardMetricsResponseSchema = z
   .strict();
 export type AdminDashboardMetricsResponse = z.infer<typeof AdminDashboardMetricsResponseSchema>;
 
+function buildEmptySparkline(): number[] {
+  return Array.from({ length: 30 }, () => 0);
+}
+
+function buildUnavailableDashboardMetrics(
+  _range: AdminDashboardRange,
+): AdminDashboardMetricsResponse {
+  const now = new Date().toISOString();
+  return {
+    range: {
+      from: now,
+      to: now,
+    },
+    kpis: {
+      mau: { value: 0, deltaPct: null, sparkline: buildEmptySparkline() },
+      dau: { value: 0, deltaPct: null, sparkline: buildEmptySparkline() },
+      mrr: { value: 0, deltaPct: null, sparkline: buildEmptySparkline() },
+      churnMonthly: { value: 0, deltaPct: null, sparkline: buildEmptySparkline() },
+      fillRate: { value: 0, deltaPct: null, sparkline: buildEmptySparkline() },
+      reviewBacklog: { value: 0, deltaPct: null, sparkline: buildEmptySparkline() },
+      timeToApproveMinutes: { value: 0, deltaPct: null, sparkline: buildEmptySparkline() },
+      fraudRate: { value: 0, deltaPct: null, sparkline: buildEmptySparkline() },
+    },
+    alerts: [],
+    topAdvertisers: [],
+    partnerPipeline: [],
+    payoutAging: [],
+    systemHealth: {
+      uptimePct: 0,
+      error5xxRate: 0,
+      latencyP95Ms: 0,
+    },
+  };
+}
+
 export async function fetchAdminDashboardMetrics(
   range: AdminDashboardRange = '30d',
 ): Promise<AdminDashboardMetricsResponse> {
-  const response = await apiClient.get(`backoffice/metrics/dashboard?range=${range}`, {
-    throwHttpErrors: false,
-  });
+  try {
+    const response = await apiClient.get(`backoffice/metrics/dashboard?range=${range}`, {
+      throwHttpErrors: false,
+    });
 
-  if (!response.ok) {
-    throw new Error(`Dashboard metrics unavailable (${response.status})`);
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) {
+        throw new Error(`Dashboard metrics unauthorized (${response.status})`);
+      }
+
+      return buildUnavailableDashboardMetrics(range);
+    }
+
+    const payload = await response.json();
+    return AdminDashboardMetricsResponseSchema.parse(payload);
+  } catch (error) {
+    // El dashboard es FE-FIRST: si el backend real todavía no lo expone,
+    // degradamos a un payload vacío para no romper la sesión ni el panel.
+    // Solo autorizaciones explícitas siguen subiendo como error real.
+    if (error instanceof Error && error.message.startsWith('Dashboard metrics unauthorized')) {
+      throw error;
+    }
+    return buildUnavailableDashboardMetrics(range);
   }
-
-  const payload = await response.json();
-  return AdminDashboardMetricsResponseSchema.parse(payload);
 }

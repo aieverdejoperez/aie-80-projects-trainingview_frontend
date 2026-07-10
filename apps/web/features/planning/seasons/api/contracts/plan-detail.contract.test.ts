@@ -1,0 +1,55 @@
+// Tests de contrato — plan-detail (GET/PATCH plan/:planId).
+// Sin red, sin MSW, sin providers: importamos el schema y el fixture y validamos
+// la frontera de datos directamente. El fixture plan-detail.json ES la spec
+// ejecutable (FRONTEND-FIRST): debe parsear contra PlanningSchema strict, con
+// el versionado de la doctrina Temporada≠Planificación (season_id/version_kind/
+// is_active).
+
+import { describe, expect, it } from 'vitest';
+
+import planDetailFx from '../mocks/fixtures/plan-detail.json';
+import { PlanDetailResponseSchema, PlanUpdateRequestSchema } from './plan-detail.contract';
+
+describe('contrato plan-detail', () => {
+  // ─── Test 1 · golden: el fixture parsea contra el response schema ──────────
+  it('el fixture plan-detail parsea contra PlanDetailResponseSchema', () => {
+    expect(() => PlanDetailResponseSchema.parse(planDetailFx)).not.toThrow();
+  });
+
+  // ─── Test 1-bis · versionado: la maestra de sample-1 está activa ───────────
+  it('el fixture es la planificación maestra ACTIVA de la temporada sample-1', () => {
+    const parsed = PlanDetailResponseSchema.parse(planDetailFx);
+    expect(parsed.season_id).toBe('sample-1');
+    expect(parsed.version_kind).toBe('master');
+    expect(parsed.is_active).toBe(true);
+  });
+
+  // ─── Test 2 · strict: una clave inesperada hace fallar el parse ────────────
+  it('rechaza una clave inesperada en el plan (strict muerde)', () => {
+    const valid = PlanDetailResponseSchema.parse(planDetailFx);
+    expect(() => PlanDetailResponseSchema.parse({ ...valid, __extra: 1 })).toThrow();
+  });
+
+  // ─── Test 3 · request: PATCH body válido pasa, inválido lanza ──────────────
+  it('PlanUpdateRequestSchema acepta un body válido (sin id/updated_at/season_id)', () => {
+    // El request es el plan completo sin id/updated_at (viajan aparte) ni
+    // season_id (inmutable: un plan no cambia de temporada).
+    const {
+      id: _id,
+      updated_at: _updatedAt,
+      season_id: _seasonId,
+      ...body
+    } = PlanDetailResponseSchema.parse(planDetailFx);
+    expect(() => PlanUpdateRequestSchema.parse(body)).not.toThrow();
+  });
+
+  it('PlanUpdateRequestSchema rechaza un body con sport inválido', () => {
+    const {
+      id: _id,
+      updated_at: _updatedAt,
+      season_id: _seasonId,
+      ...body
+    } = PlanDetailResponseSchema.parse(planDetailFx);
+    expect(() => PlanUpdateRequestSchema.parse({ ...body, sport: 'quidditch' })).toThrow();
+  });
+});

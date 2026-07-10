@@ -140,9 +140,11 @@ export const TOP_NAV: TopNavSection[] = [
     route: ROUTES.app.season.bySeason.calendar(),
     roles: ALL_ROLES,
     // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, grupos separados por
-    // divisor — Calendario·Temporada·Sesión │ Teams·Personal │ Performance.
+    // divisor — Calendario·Planificación·Sesión │ Teams·Personal │ Performance.
     // (Biblioteca se promovió a SECCIÓN PRIMARIA — petición Carles 2026-07-07: la quiere
     // en la barra superior a la derecha de Temporada, no dentro del sub-nav.)
+    // ("Temporada"→"Planificación" en el sub-item: el board dentro de una temporada
+    // es su PLANIFICACIÓN — doctrina Temporada≠Planificación, Carles 2026-07-09.)
     sub: [
       {
         id: 'calendario',
@@ -151,9 +153,9 @@ export const TOP_NAV: TopNavSection[] = [
         icon: 'calendar',
       },
       {
-        id: 'temporada',
-        label: 'Temporada',
-        route: ROUTES.app.season.bySeason.seasons(),
+        id: 'planificacion',
+        label: 'Planificación',
+        route: ROUTES.app.season.bySeason.plan(),
         icon: 'seasons',
       },
       {
@@ -185,15 +187,14 @@ export const TOP_NAV: TopNavSection[] = [
     ],
   },
   {
-    // Biblioteca como SECCIÓN PRIMARIA, a la derecha de Temporada (petición Carles
-    // 2026-07-07). Página única (sin sub-nav). Su ruta lleva el token [seasonSlug]
-    // igual que Temporada; el TopNav lo interpola con la temporada activa
-    // (resolveNavRoute). Al no estar ya en el sub-nav de Temporada, en /…/library la
-    // sección activa que resalta es Biblioteca (un solo match), no Temporada.
+    // Biblioteca como SECCIÓN PRIMARIA (petición Carles 2026-07-07), a la derecha de
+    // Temporada. Página única sin sub-nav. Es TRANSVERSAL, NO de una temporada
+    // (Carles 2026-07-09): ruta top-level /library (sin [seasonSlug]); las viejas
+    // /season/*/library redirigen aquí. En /library resalta la sección Biblioteca.
     id: 'biblioteca',
     label: 'Biblioteca',
     icon: 'library',
-    route: ROUTES.app.season.bySeason.library(),
+    route: ROUTES.app.library(),
     roles: ALL_ROLES,
   },
   {

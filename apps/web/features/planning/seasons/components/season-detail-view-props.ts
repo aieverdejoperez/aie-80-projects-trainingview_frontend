@@ -12,7 +12,10 @@
 // Los props de edición son opcionales (undefined = view en modo lectura sin controles
 // de edición; el container de F1 los omite sin cambios).
 
-import type { PlanningDetailResponse } from '../api/contracts/planning-detail.contract';
+// Doctrina Temporada≠Planificación: el árbol del board es la PLANIFICACIÓN
+// activa (plan-detail.contract). El alias conserva el nombre viejo del tipo
+// para no tocar la view (regenerable); F4 renombra la prop `planning` → plan.
+import type { PlanDetailResponse as PlanningDetailResponse } from '../api/contracts/plan-detail.contract';
 
 // Re-export de los tipos de dominio que el view necesita para derivar su render desde
 // el árbol. El view importa SÓLO desde este contrato de props (single import type-only),
@@ -31,7 +34,7 @@ export type {
   Session,
   Sport,
 } from '../api/contracts/_shared';
-export type { PlanningDetailResponse } from '../api/contracts/planning-detail.contract';
+export type { PlanDetailResponse as PlanningDetailResponse } from '../api/contracts/plan-detail.contract';
 
 // ─── Tipos para los argumentos de creación en F2 (sin depender del contrato ───
 // de mutations, que sería un import de api/ — los inline como alias simples).

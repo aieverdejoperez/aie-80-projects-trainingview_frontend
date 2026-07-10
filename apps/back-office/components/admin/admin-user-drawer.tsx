@@ -412,7 +412,7 @@ export function AdminUserDrawer({
       setProfileReloadKey((value) => value + 1);
     } catch (err) {
       logError('admin-user-assign-role', err);
-      setRoleMutationError('No se pudo asignar el rol.');
+      setRoleMutationError(err instanceof Error ? err.message : 'No se pudo asignar el rol.');
     } finally {
       setRoleMutationBusy(false);
     }
@@ -436,7 +436,7 @@ export function AdminUserDrawer({
       setProfileReloadKey((value) => value + 1);
     } catch (err) {
       logError('admin-user-revoke-role', err);
-      setRoleMutationError('No se pudo revocar el rol.');
+      setRoleMutationError(err instanceof Error ? err.message : 'No se pudo revocar el rol.');
     } finally {
       setRoleMutationBusy(false);
     }

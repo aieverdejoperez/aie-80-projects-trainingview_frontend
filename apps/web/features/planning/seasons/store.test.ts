@@ -169,13 +169,15 @@ describe('setActivePlanning', () => {
     const { planning } = makePlanning([
       makeDay('2026-01-01', [makeSession(90, 'moderate'), makeSession(45, 'low')]),
     ]);
+    // F2: la identidad de temporada ya no vive en este store — `setActivePlanning`
+    // recibe la SeasonRef completa (viene de season-store) y siembra si no hay árbol.
     const other = { id: tid('plan'), name: 'Pretemporada running', sport: 'running' as const };
+    const current = { id: planning.id, name: planning.name, sport: planning.sport };
     usePlanningCreatorStore.setState({
       active: planning,
-      availablePlannings: [{ id: planning.id, name: planning.name, sport: planning.sport }, other],
       planningsById: {},
     });
-    return { planning, other };
+    return { planning, other, current };
   }
 
   function sessionMinutes(p: { macrocycles: PlanningCreator['macrocycles'] }): number {
@@ -190,10 +192,10 @@ describe('setActivePlanning', () => {
   it('cambia el activo creando un seed si el planning nunca se abrió, y preserva el árbol saliente', () => {
     const { planning, other } = setup();
 
-    usePlanningCreatorStore.getState().setActivePlanning(other.id);
+    usePlanningCreatorStore.getState().setActivePlanning(other);
 
     const s = usePlanningCreatorStore.getState();
-    // El nuevo activo es un seed con la identidad de availablePlannings.
+    // El nuevo activo es un seed con la identidad de la SeasonRef recibida.
     expect(s.active.id).toBe(other.id);
     expect(s.active.name).toBe('Pretemporada running');
     expect(s.active.sport).toBe('running');
@@ -206,11 +208,11 @@ describe('setActivePlanning', () => {
   });
 
   it('al volver al planning anterior restaura su árbol y guarda el saliente', () => {
-    const { planning, other } = setup();
+    const { planning, other, current } = setup();
     const macroId = planning.macrocycles[0]!.id;
 
-    usePlanningCreatorStore.getState().setActivePlanning(other.id);
-    usePlanningCreatorStore.getState().setActivePlanning(planning.id);
+    usePlanningCreatorStore.getState().setActivePlanning(other);
+    usePlanningCreatorStore.getState().setActivePlanning(current);
 
     const s = usePlanningCreatorStore.getState();
     expect(s.active.id).toBe(planning.id);
@@ -221,15 +223,48 @@ describe('setActivePlanning', () => {
     expect(s.planningsById[planning.id]).toBeUndefined();
   });
 
-  it('no hace nada con un id desconocido o con el id ya activo', () => {
-    const { planning } = setup();
+  it('no hace nada si la temporada ya es la activa', () => {
+    const { current } = setup();
     const before = usePlanningCreatorStore.getState().active;
 
-    usePlanningCreatorStore.getState().setActivePlanning('plan_inexistente');
-    expect(usePlanningCreatorStore.getState().active).toBe(before);
+    usePlanningCreatorStore.getState().setActivePlanning(current);
 
-    usePlanningCreatorStore.getState().setActivePlanning(planning.id);
     expect(usePlanningCreatorStore.getState().active).toBe(before);
     expect(usePlanningCreatorStore.getState().planningsById).toEqual({});
+  });
+
+  // La identidad la manda la TEMPORADA: un árbol guardado con nombre stale
+  // (rename en otro dispositivo) se re-ancla al nombre/deporte del servidor.
+  it('re-ancla nombre y deporte del árbol guardado a los de la temporada', () => {
+    const { planning, other, current } = setup();
+    // Guardamos el árbol de `other` con identidad vieja y volvemos a él con la
+    // identidad nueva que llega del servidor.
+    usePlanningCreatorStore.getState().setActivePlanning(other);
+    usePlanningCreatorStore.getState().setActivePlanning(current);
+    usePlanningCreatorStore
+      .getState()
+      .setActivePlanning({ ...other, name: 'Maratón otoño 2026', sport: 'trail' });
+
+    const s = usePlanningCreatorStore.getState();
+    expect(s.active.id).toBe(other.id);
+    expect(s.active.name).toBe('Maratón otoño 2026');
+    expect(s.active.sport).toBe('trail');
+    // El árbol de la saliente sigue intacto (solo cambió la identidad de la entrante).
+    expect(s.planningsById[planning.id]).toBeDefined();
+  });
+
+  // F2: una temporada del SERVIDOR puede no tener árbol local todavía (nunca se
+  // abrió en este dispositivo). El creator la siembra en vez de ignorarla — la
+  // validación de "existe" la hace season-store contra la lista del backend.
+  it('siembra un árbol para una temporada sin árbol local', () => {
+    setup();
+    const fromServer = { id: 'sample-3', name: 'Bloque fuerza', sport: 'strength' as const };
+
+    usePlanningCreatorStore.getState().setActivePlanning(fromServer);
+
+    const s = usePlanningCreatorStore.getState();
+    expect(s.active.id).toBe('sample-3');
+    expect(s.active.name).toBe('Bloque fuerza');
+    expect(s.active.macrocycles).toHaveLength(0);
   });
 });

@@ -257,6 +257,8 @@ function buildInitialPlanning(): Planning {
     start_date: isoDate(seasonStart),
     end_date: isoDate(seasonEnd),
     macrocycles: [],
+    version_kind: 'master',
+    is_active: true,
   };
 }
 
