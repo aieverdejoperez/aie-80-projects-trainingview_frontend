@@ -27,7 +27,7 @@ export default function DisciplinesTabPage() {
     openIntensityMetrics,
     openIntensityZones,
   } = useCatalog();
-  const { rows, loading, error } = disciplines;
+  const { rows, loading, error, errorMessage } = disciplines;
 
   // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
   const [query, setQuery] = useState('');
@@ -43,6 +43,7 @@ export default function DisciplinesTabPage() {
       searchPlaceholder={t.search.placeholder}
       loading={loading}
       error={error}
+      errorMessage={errorMessage}
       createLabel={t.create.discipline}
       toolbarActions={
         <div className="flex flex-col gap-2">

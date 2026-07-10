@@ -28,6 +28,7 @@
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 
 // ─── Coupons (BillingSales) ─────────────────────────────────────
 
@@ -91,8 +92,13 @@ export type CreateCouponRequest = z.infer<typeof CreateCouponRequestSchema>;
 
 export async function createCoupon(input: CreateCouponRequest): Promise<Coupon> {
   const body = CreateCouponRequestSchema.parse(input);
-  const response = await apiClient.post(COUPONS, { json: body, throwHttpErrors: false }).json();
-  return CouponSchema.parse(response);
+  const response = await apiClient.post(COUPONS, { json: body, throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo crear el cupón.',
+    'No tienes permisos para crear cupones.',
+  );
+  return CouponSchema.parse(payload);
 }
 
 // UpdateCouponCommand: todos los campos opcionales (partial update).
@@ -111,10 +117,16 @@ export type UpdateCouponRequest = z.infer<typeof UpdateCouponRequestSchema>;
 
 export async function updateCoupon(id: string, input: UpdateCouponRequest): Promise<Coupon> {
   const body = UpdateCouponRequestSchema.parse(input);
-  const response = await apiClient
-    .put(`${COUPONS}/${id}`, { json: body, throwHttpErrors: false })
-    .json();
-  return CouponSchema.parse(response);
+  const response = await apiClient.put(`${COUPONS}/${id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar el cupón.',
+    'No tienes permisos para actualizar cupones.',
+  );
+  return CouponSchema.parse(payload);
 }
 
 /** Conveniencia: activar/pausar un cupón (PUT parcial isActive). */

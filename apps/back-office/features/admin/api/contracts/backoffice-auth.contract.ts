@@ -10,7 +10,8 @@
 //     (no en body). 403 Forbid si el rol no tiene backoffice access.
 //     Fuente: backend/src/Apps/BackofficeApi/Endpoints/IdentityAccess/AuthEndpoints.cs.
 //   REAL-BE · GET /api/v1/backoffice/me → UserAccessView (200) =
-//     { userId, username, email, emailVerified, accountStatus, assignments[], permissions[] }
+//     { userId, username, email, emailVerified, accountStatus, assignments[],
+//       isSuperAdmin, hasBackofficeAccess }
 //     Fuente: IdentityAccessMeEndpoints.cs + Access/Shared/UserAccessView.cs.
 //   NOTA: accessTokenExpiresAt/refreshTokenExpiresAt son DateTimeOffset → ISO string.
 //     Se valida con .min(1) (no .datetime()) por tolerancia al formato de serialización.
@@ -102,7 +103,6 @@ export type BackofficeTwoFactorVerifyResponse = z.infer<
 
 const BackofficeRoleAssignmentSchema = z
   .object({
-    id: z.string().min(1),
     roleCode: z.string().min(1),
     isVerified: z.boolean(),
     isActive: z.boolean(),
@@ -117,7 +117,8 @@ export const BackofficeMeResponseSchema = z
     emailVerified: z.boolean(),
     accountStatus: z.string().min(1),
     assignments: z.array(BackofficeRoleAssignmentSchema),
-    permissions: z.array(z.string()),
+    isSuperAdmin: z.boolean(),
+    hasBackofficeAccess: z.boolean(),
   })
   .strict();
 export type BackofficeMeResponse = z.infer<typeof BackofficeMeResponseSchema>;

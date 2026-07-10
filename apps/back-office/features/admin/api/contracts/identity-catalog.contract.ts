@@ -1,5 +1,6 @@
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 
 const LEGACY_GROUP = 'backoffice';
 const CATALOG_GROUP = 'backoffice/catalog';
@@ -13,13 +14,19 @@ export const RoleCatalogRecordSchema = z
     isEntityScoped: z.boolean(),
     requiresVerification: z.boolean(),
     isDefault: z.boolean(),
+    isBackofficeRole: z.boolean(),
   })
   .strict();
 export type RoleCatalogRecord = z.infer<typeof RoleCatalogRecordSchema>;
 
 export async function fetchRoles(): Promise<RoleCatalogRecord[]> {
-  const response = await apiClient.get(`${LEGACY_GROUP}/roles`, { throwHttpErrors: false }).json();
-  return z.array(RoleCatalogRecordSchema).parse(response);
+  const response = await apiClient.get(`${LEGACY_GROUP}/roles`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el catálogo de roles.',
+    'No tienes permisos para ver el catálogo de roles.',
+  );
+  return z.array(RoleCatalogRecordSchema).parse(payload);
 }
 
 export const PermissionSurfaceSchema = z.union([z.literal(1), z.literal(2)]);
@@ -36,10 +43,13 @@ export const PermissionDefinitionSchema = z
 export type PermissionDefinition = z.infer<typeof PermissionDefinitionSchema>;
 
 export async function fetchPermissions(): Promise<PermissionDefinition[]> {
-  const response = await apiClient
-    .get(`${LEGACY_GROUP}/permissions`, { throwHttpErrors: false })
-    .json();
-  return z.array(PermissionDefinitionSchema).parse(response);
+  const response = await apiClient.get(`${LEGACY_GROUP}/permissions`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el catálogo de permisos.',
+    'No tienes permisos para ver el catálogo de permisos.',
+  );
+  return z.array(PermissionDefinitionSchema).parse(payload);
 }
 
 // New catalog surface.
@@ -60,6 +70,7 @@ export const RoleCatalogTextRecordSchema = z
     isEntityScoped: z.boolean(),
     requiresVerification: z.boolean(),
     isDefault: z.boolean(),
+    isBackofficeRole: z.boolean(),
     translations: z.array(RoleCatalogTranslationSchema),
   })
   .strict();
@@ -142,15 +153,23 @@ export type UpsertPermissionTranslationRequest = z.infer<
 >;
 
 export async function fetchRoleCatalog(): Promise<RoleCatalogTextRecord[]> {
-  const response = await apiClient.get(`${CATALOG_GROUP}/roles`, { throwHttpErrors: false }).json();
-  return z.array(RoleCatalogTextRecordSchema).parse(response);
+  const response = await apiClient.get(`${CATALOG_GROUP}/roles`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el catálogo de roles.',
+    'No tienes permisos para ver el catálogo de roles.',
+  );
+  return z.array(RoleCatalogTextRecordSchema).parse(payload);
 }
 
 export async function fetchPermissionCatalog(): Promise<PermissionCatalogTextRecord[]> {
-  const response = await apiClient
-    .get(`${CATALOG_GROUP}/permissions`, { throwHttpErrors: false })
-    .json();
-  return z.array(PermissionCatalogTextRecordSchema).parse(response);
+  const response = await apiClient.get(`${CATALOG_GROUP}/permissions`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el catálogo de permisos.',
+    'No tienes permisos para ver el catálogo de permisos.',
+  );
+  return z.array(PermissionCatalogTextRecordSchema).parse(payload);
 }
 
 export async function updateRoleDescription(
@@ -158,13 +177,16 @@ export async function updateRoleDescription(
   input: UpdateRoleDescriptionRequest,
 ): Promise<RoleCatalogTextRecord> {
   const body = UpdateRoleDescriptionRequestSchema.parse(input);
-  const response = await apiClient
-    .put(`${CATALOG_GROUP}/roles/${id}/description`, {
-      json: body,
-      throwHttpErrors: false,
-    })
-    .json();
-  return RoleCatalogTextRecordSchema.parse(response);
+  const response = await apiClient.put(`${CATALOG_GROUP}/roles/${id}/description`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar la descripción del rol.',
+    'No tienes permisos para actualizar la descripción de los roles.',
+  );
+  return RoleCatalogTextRecordSchema.parse(payload);
 }
 
 export async function upsertRoleTranslation(
@@ -173,13 +195,16 @@ export async function upsertRoleTranslation(
   input: UpsertRoleTranslationRequest,
 ): Promise<RoleCatalogTranslation> {
   const body = UpsertRoleTranslationRequestSchema.parse(input);
-  const response = await apiClient
-    .post(`${CATALOG_GROUP}/roles/${id}/translations/${locale}`, {
-      json: body,
-      throwHttpErrors: false,
-    })
-    .json();
-  return RoleCatalogTranslationSchema.parse(response);
+  const response = await apiClient.post(`${CATALOG_GROUP}/roles/${id}/translations/${locale}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo guardar la traducción del rol.',
+    'No tienes permisos para guardar traducciones de roles.',
+  );
+  return RoleCatalogTranslationSchema.parse(payload);
 }
 
 export async function updatePermissionDescription(
@@ -187,13 +212,16 @@ export async function updatePermissionDescription(
   input: UpdatePermissionDescriptionRequest,
 ): Promise<PermissionCatalogTextRecord> {
   const body = UpdatePermissionDescriptionRequestSchema.parse(input);
-  const response = await apiClient
-    .put(`${CATALOG_GROUP}/permissions/${id}/description`, {
-      json: body,
-      throwHttpErrors: false,
-    })
-    .json();
-  return PermissionCatalogTextRecordSchema.parse(response);
+  const response = await apiClient.put(`${CATALOG_GROUP}/permissions/${id}/description`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar la descripción del permiso.',
+    'No tienes permisos para actualizar la descripción de los permisos.',
+  );
+  return PermissionCatalogTextRecordSchema.parse(payload);
 }
 
 export async function upsertPermissionTranslation(
@@ -202,21 +230,37 @@ export async function upsertPermissionTranslation(
   input: UpsertPermissionTranslationRequest,
 ): Promise<PermissionCatalogTranslation> {
   const body = UpsertPermissionTranslationRequestSchema.parse(input);
-  const response = await apiClient
-    .post(`${CATALOG_GROUP}/permissions/${id}/translations/${locale}`, {
+  const response = await apiClient.post(
+    `${CATALOG_GROUP}/permissions/${id}/translations/${locale}`,
+    {
       json: body,
       throwHttpErrors: false,
-    })
-    .json();
-  return PermissionCatalogTranslationSchema.parse(response);
+    },
+  );
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo guardar la traducción del permiso.',
+    'No tienes permisos para guardar traducciones de permisos.',
+  );
+  return PermissionCatalogTranslationSchema.parse(payload);
 }
 
 export async function fetchCatalogSyncStatus(): Promise<BackofficeCatalogSyncStatus> {
-  const response = await apiClient.get(`${CATALOG_GROUP}-sync`, { throwHttpErrors: false }).json();
-  return BackofficeCatalogSyncStatusSchema.parse(response);
+  const response = await apiClient.get(`${CATALOG_GROUP}-sync`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el estado de sincronización del catálogo.',
+    'No tienes permisos para ver el estado de sincronización del catálogo.',
+  );
+  return BackofficeCatalogSyncStatusSchema.parse(payload);
 }
 
 export async function syncCatalog(): Promise<BackofficeCatalogSyncResult> {
-  const response = await apiClient.post(`${CATALOG_GROUP}-sync`, { throwHttpErrors: false }).json();
-  return BackofficeCatalogSyncResultSchema.parse(response);
+  const response = await apiClient.post(`${CATALOG_GROUP}-sync`, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo sincronizar el catálogo.',
+    'No tienes permisos para sincronizar el catálogo.',
+  );
+  return BackofficeCatalogSyncResultSchema.parse(payload);
 }

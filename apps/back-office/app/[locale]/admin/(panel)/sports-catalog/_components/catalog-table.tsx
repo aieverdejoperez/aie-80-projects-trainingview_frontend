@@ -31,6 +31,7 @@ export function CatalogTable({
   count,
   loading,
   error,
+  errorMessage,
   createLabel,
   onCreate,
   head,
@@ -44,6 +45,7 @@ export function CatalogTable({
   count: number;
   loading: boolean;
   error: boolean;
+  errorMessage?: string | null;
   createLabel: string;
   onCreate: () => void;
   head: ReactNode;
@@ -106,7 +108,7 @@ export function CatalogTable({
                   colSpan={colSpan}
                   className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
                 >
-                  {t.states.error}
+                  {errorMessage ?? t.states.error}
                 </td>
               </tr>
             )}

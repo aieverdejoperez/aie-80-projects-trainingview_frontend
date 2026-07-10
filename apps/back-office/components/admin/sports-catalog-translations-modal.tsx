@@ -118,7 +118,7 @@ export function SportsCatalogTranslationsModal({
       setDrafts(buildDrafts(supportedLocales, translationView.items));
     } catch (err) {
       logError('sports-catalog-translations-modal-save', err);
-      setError('No se pudo guardar la traducción.');
+      setError(err instanceof Error ? err.message : 'No se pudo guardar la traducción.');
     } finally {
       setSavingLocale(null);
     }

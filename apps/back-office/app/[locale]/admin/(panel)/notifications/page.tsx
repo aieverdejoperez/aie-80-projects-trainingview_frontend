@@ -435,6 +435,10 @@ export default function AdminNotificationsPage() {
   }
 
   if (!draft) {
+    const noDraftMessage = errorMessage
+      ? errorMessage
+      : 'No se pudo cargar la plantilla desde el backend.';
+
     return (
       <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
         <div className="flex flex-col gap-3">
@@ -443,7 +447,7 @@ export default function AdminNotificationsPage() {
               {pageConfig.title}
             </h1>
             <p className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
-              No se pudo cargar la plantilla desde el backend.
+              {noDraftMessage}
             </p>
           </div>
           {errorMessage && (

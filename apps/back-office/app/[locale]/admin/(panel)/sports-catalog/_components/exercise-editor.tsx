@@ -214,7 +214,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
             {exercises.loading ? (
               <ListSkeleton />
             ) : exercises.error ? (
-              <CenteredState title={t.states.error} body="" />
+              <CenteredState title={exercises.errorMessage ?? t.states.error} body="" />
             ) : filtered.length === 0 ? (
               <CenteredState title={e.noResultsTitle} body={e.noResultsBody} />
             ) : (
