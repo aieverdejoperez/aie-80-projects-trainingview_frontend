@@ -1,0 +1,3666 @@
+{
+  "components": {
+    "schemas": {
+      "System.Text.Json.Nodes.JsonNode": {
+        "additionalProperties": false,
+        "properties": {
+          "options": {
+            "$ref": "#/components/schemas/System.Text.Json.Nodes.JsonNodeOptions"
+          },
+          "parent": {
+            "$ref": "#/components/schemas/System.Text.Json.Nodes.JsonNode"
+          },
+          "root": {
+            "$ref": "#/components/schemas/System.Text.Json.Nodes.JsonNode"
+          }
+        },
+        "type": "object"
+      },
+      "System.Text.Json.Nodes.JsonNodeOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "propertyNameCaseInsensitive": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.AuthSessionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "accessToken": {
+            "nullable": true,
+            "type": "string"
+          },
+          "accessTokenExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "refreshTokenExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.ChangePasswordResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "sessionsInvalidated": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.GoogleSsoCallbackRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "nullable": true,
+            "type": "string"
+          },
+          "intent": {
+            "nullable": true,
+            "type": "string"
+          },
+          "provider": {
+            "nullable": true,
+            "type": "string"
+          },
+          "state": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.GoogleSsoCompleteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptedPrivacy": {
+            "type": "boolean"
+          },
+          "acceptedTerms": {
+            "type": "boolean"
+          },
+          "couponCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fullName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "licenseCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "locale": {
+            "nullable": true,
+            "type": "string"
+          },
+          "marketingOptIn": {
+            "type": "boolean"
+          },
+          "signupToken": {
+            "nullable": true,
+            "type": "string"
+          },
+          "username": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.GoogleSsoStartRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "intent": {
+            "nullable": true,
+            "type": "string"
+          },
+          "provider": {
+            "nullable": true,
+            "type": "string"
+          },
+          "returnTo": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.GoogleSsoStartResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "redirectUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "state": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.LogoutResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryConfirmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "new_password": {
+            "maxLength": 128,
+            "minLength": 12,
+            "type": "string"
+          },
+          "token": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "new_password",
+          "token"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryConfirmVerifyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryConfirmVerifyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.TwoFactorChallengeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "challengeToken": {
+            "nullable": true,
+            "type": "string"
+          },
+          "requires2fa": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.TwoFactorLoginResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.TwoFactorTokenResponse"
+          },
+          "user": {
+            "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Access.Shared.UserAccessView"
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.TwoFactorTokenResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "nullable": true,
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "refresh": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityBlockRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "order": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivitySetRequest"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "sets"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityIterationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "performedExercises": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigurePerformedExerciseRequest"
+            },
+            "type": "array"
+          },
+          "sequence": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "performedExercises"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityBlockRequest"
+            },
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "blocks",
+          "title"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivitySetRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "goal": {
+            "maxLength": 160,
+            "minLength": 0,
+            "type": "string"
+          },
+          "iterations": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityIterationRequest"
+            },
+            "type": "array"
+          },
+          "order": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "goal",
+          "iterations"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigureMeasuredFactorRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "factorId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "value": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigurePerformedExerciseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "exerciseId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigureMeasuredFactorRequest"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "measurements"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingSession.ScheduleActivityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "durationMinutes": {
+            "format": "int32",
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "startAtUtc": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.UserContracts.AddUserContractRuleRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actionCode": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "areaCode": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "granteeUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "policyCode": {
+            "maxLength": 80,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "resourceScope": {
+            "maxLength": 40,
+            "minLength": 0,
+            "type": "string"
+          },
+          "visibilityLevel": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "actionCode",
+          "areaCode",
+          "resourceScope",
+          "visibilityLevel"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.UserContracts.CreateUserContractRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "counterpartyUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 80,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.UserContracts.UpdateVisibilityPolicyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "visibilityLevel": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "visibilityLevel"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.UserProfile.AddSportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "sportCode": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "sportCode"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.UserProfile.SportQuestionnaireRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "sports": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserProfile.SportQuestionnaireSportRequest"
+            },
+            "minItems": 1,
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.UserProfile.SportQuestionnaireSportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "experienceYears": {
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "level": {
+            "maxLength": 50,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "preferredSessionDurationMin": {
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 5,
+            "nullable": true,
+            "type": "integer"
+          },
+          "primaryGoal": {
+            "maxLength": 100,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "sportCode": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "weeklySessionsTarget": {
+            "format": "int32",
+            "maximum": 14,
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sportCode"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.UserProfile.UpdateIntensityZoneRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "lowerValue": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "upperValue": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "zoneColorHex": {
+            "minLength": 1,
+            "pattern": "^#(?:[0-9a-fA-F]{3}){1,2}$",
+            "type": "string"
+          },
+          "zoneName": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "zoneColorHex",
+          "zoneName"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.UserProfile.UpdateProfileRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "avatar_url": {
+            "format": "uri",
+            "nullable": true,
+            "type": "string"
+          },
+          "birthdate": {
+            "format": "date",
+            "type": "string"
+          },
+          "first_name": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "last_name": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "phone": {
+            "format": "tel",
+            "nullable": true,
+            "type": "string"
+          },
+          "time_zone": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "first_name",
+          "last_name",
+          "time_zone"
+        ],
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.UserProfile.UserProfileEndpoints.UserProfileSummaryResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Access.Shared.UserAccessView"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Profile.GetProfile.UserProfileView"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Access.Shared.UserAccessView": {
+        "additionalProperties": false,
+        "properties": {
+          "accountStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RoleAssignment"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "username": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.ChangePassword.ChangePasswordCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "currentPassword": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "newPassword": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.ForgotPassword.ForgotPasswordCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.Login.LoginCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "password": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "remember": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkResult": {
+        "additionalProperties": false,
+        "properties": {
+          "cooldown_seconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sent": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.MagicVerify.MagicVerifyCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.RegisterUser.RegisterUserCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptedCommercialCommunications": {
+            "type": "boolean"
+          },
+          "acceptedTerms": {
+            "type": "boolean"
+          },
+          "email": {
+            "format": "email",
+            "minLength": 1,
+            "type": "string"
+          },
+          "initialIntent": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "username": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "initialIntent",
+          "password",
+          "username"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.RegisterUser.RegisterUserResult": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "verificationCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "verificationRequired": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.ResendVerification.ResendVerificationCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.ResendVerification.ResendVerificationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "cooldown_seconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sent": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.ResetPassword.ResetPasswordCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "minLength": 1,
+            "type": "string"
+          },
+          "newPassword": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "temporaryPassword": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "newPassword",
+          "temporaryPassword"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.Disable.DisableTwoFactorCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "current_password": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "totp_code": {
+            "minLength": 1,
+            "pattern": "^\\d{6}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_password",
+          "totp_code"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollStart.StartTwoFactorEnrollmentResult": {
+        "additionalProperties": false,
+        "properties": {
+          "enrollment_id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "qr_code_data_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "secret": {
+            "nullable": true,
+            "type": "string"
+          },
+          "uri": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "pattern": "^\\d{6}$",
+            "type": "string"
+          },
+          "enrollment_id": {
+            "maxLength": 400,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "enrollment_id"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentResult": {
+        "additionalProperties": false,
+        "properties": {
+          "enrolled": {
+            "type": "boolean"
+          },
+          "recovery_codes": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.GetStatus.TwoFactorStatusView": {
+        "additionalProperties": false,
+        "properties": {
+          "enabledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "enrollmentExpiresAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.RecoveryLogin.ValidateTwoFactorRecoveryLoginCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "challenge_token": {
+            "maxLength": 512,
+            "minLength": 0,
+            "type": "string"
+          },
+          "recovery_code": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_token",
+          "recovery_code"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.RegenerateRecoveryCodes.RegenerateTwoFactorRecoveryCodesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "enrolled": {
+            "type": "boolean"
+          },
+          "recovery_codes": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.ValidateLogin.ValidateTwoFactorLoginCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "challenge_token": {
+            "maxLength": 512,
+            "minLength": 0,
+            "type": "string"
+          },
+          "code": {
+            "minLength": 1,
+            "pattern": "^\\d{6}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_token",
+          "code"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.VerifyEmail.VerifyEmailCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "email"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Sessions.Shared.SessionView": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ipAddress": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isCurrentSession": {
+            "type": "boolean"
+          },
+          "isRevoked": {
+            "type": "boolean"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "userAgent": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Domain.RoleAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isVerified": {
+            "type": "boolean"
+          },
+          "roleCode": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.Monitoring.Application.LiveTelemetry": {
+        "additionalProperties": false,
+        "properties": {
+          "cadence": {
+            "format": "float",
+            "type": "number"
+          },
+          "elapsedSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "heartRate": {
+            "format": "float",
+            "type": "number"
+          },
+          "intervalIndex": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "isPaused": {
+            "type": "boolean"
+          },
+          "isRunning": {
+            "type": "boolean"
+          },
+          "power": {
+            "format": "float",
+            "type": "number"
+          },
+          "progress": {
+            "format": "float",
+            "type": "number"
+          },
+          "smO2": {
+            "format": "float",
+            "type": "number"
+          },
+          "targetPower": {
+            "format": "float",
+            "type": "number"
+          },
+          "thb": {
+            "format": "float",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.SharedKernel.Calendar.CalendarEventHeader": {
+        "additionalProperties": false,
+        "properties": {
+          "endAtUtc": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "eventId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "eventType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sourceModule": {
+            "nullable": true,
+            "type": "string"
+          },
+          "startAtUtc": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "subtitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.SportsCatalog.Application.Metrics.Shared.MetricVolumeView": {
+        "additionalProperties": false,
+        "properties": {
+          "volume": {
+            "format": "double",
+            "type": "number"
+          },
+          "volumeUnit": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.TrainingSession.Application.Activities.Shared.ActivityView": {
+        "additionalProperties": false,
+        "properties": {
+          "activityId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "blockCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserContracts.Application.Contracts.Shared.UserContractRuleView": {
+        "additionalProperties": false,
+        "properties": {
+          "actionCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "areaCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "grantedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "grantedByUserId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "granteeUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "grantorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "policyCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "resourceScope": {
+            "nullable": true,
+            "type": "string"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "ruleId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          },
+          "visibilityLevel": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserContracts.Application.Contracts.Shared.UserContractView": {
+        "additionalProperties": false,
+        "properties": {
+          "contractId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "partyAUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "partyBUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.UserContracts.Application.Contracts.Shared.UserContractRuleView"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "source": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserContracts.Application.Metrics.Shared.MetricEntryView": {
+        "additionalProperties": false,
+        "properties": {
+          "capturedDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "entryId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "metricCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "metricValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "ownerUserId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserContracts.Application.Visibility.Shared.VisibilityPolicyView": {
+        "additionalProperties": false,
+        "properties": {
+          "areaCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "visibilityLevel": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Onboarding.CompleteOnboarding.OnboardingProgressView": {
+        "additionalProperties": false,
+        "properties": {
+          "currentStep": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "isCompleted": {
+            "type": "boolean"
+          },
+          "isSkipped": {
+            "type": "boolean"
+          },
+          "onboardingType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "responses": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/System.Text.Json.Nodes.JsonNode"
+            },
+            "nullable": true,
+            "type": "object"
+          },
+          "totalSteps": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Onboarding.GetOnboardingProgress.OnboardingProgressView": {
+        "additionalProperties": false,
+        "properties": {
+          "currentStep": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "isCompleted": {
+            "type": "boolean"
+          },
+          "isSkipped": {
+            "type": "boolean"
+          },
+          "onboardingType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "responses": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/System.Text.Json.Nodes.JsonNode"
+            },
+            "nullable": true,
+            "type": "object"
+          },
+          "totalSteps": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Onboarding.SaveOnboardingStep.OnboardingProgressView": {
+        "additionalProperties": false,
+        "properties": {
+          "currentStep": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "isCompleted": {
+            "type": "boolean"
+          },
+          "isSkipped": {
+            "type": "boolean"
+          },
+          "onboardingType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "responses": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/System.Text.Json.Nodes.JsonNode"
+            },
+            "nullable": true,
+            "type": "object"
+          },
+          "totalSteps": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Onboarding.SkipOnboarding.OnboardingProgressView": {
+        "additionalProperties": false,
+        "properties": {
+          "currentStep": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "isCompleted": {
+            "type": "boolean"
+          },
+          "isSkipped": {
+            "type": "boolean"
+          },
+          "onboardingType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "responses": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/System.Text.Json.Nodes.JsonNode"
+            },
+            "nullable": true,
+            "type": "object"
+          },
+          "totalSteps": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Profile.GetProfile.UserProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "avatarUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "birthDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sports": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Profile.GetProfile.UserSportProfileView"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "timeZone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Profile.GetProfile.UserSportProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "experienceYears": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "level": {
+            "nullable": true,
+            "type": "string"
+          },
+          "preferredSessionDurationMin": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "primaryGoal": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sportProfileId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "weeklySessionsTarget": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Profile.UpdateProfile.UserProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "avatarUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "birthDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sports": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Profile.UpdateProfile.UserSportProfileView"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "timeZone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Profile.UpdateProfile.UserSportProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "experienceYears": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "level": {
+            "nullable": true,
+            "type": "string"
+          },
+          "preferredSessionDurationMin": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "primaryGoal": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sportProfileId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "weeklySessionsTarget": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Sports.AddSport.UserProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "avatarUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "birthDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sports": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Sports.AddSport.UserSportProfileView"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "timeZone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Sports.AddSport.UserSportProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "experienceYears": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "level": {
+            "nullable": true,
+            "type": "string"
+          },
+          "preferredSessionDurationMin": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "primaryGoal": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sportProfileId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "weeklySessionsTarget": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Sports.ApplySportQuestionnaire.UserProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "avatarUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "birthDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sports": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Sports.ApplySportQuestionnaire.UserSportProfileView"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "timeZone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Sports.ApplySportQuestionnaire.UserSportProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "experienceYears": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "level": {
+            "nullable": true,
+            "type": "string"
+          },
+          "preferredSessionDurationMin": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "primaryGoal": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sportProfileId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "weeklySessionsTarget": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Sports.SetPrimarySport.UserProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "avatarUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "birthDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sports": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Sports.SetPrimarySport.UserSportProfileView"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "timeZone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Sports.SetPrimarySport.UserSportProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "experienceYears": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "level": {
+            "nullable": true,
+            "type": "string"
+          },
+          "preferredSessionDurationMin": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "primaryGoal": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sportProfileId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "weeklySessionsTarget": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.UserProfile.Application.Sports.UpdateZone.UserIntensityZoneView": {
+        "additionalProperties": false,
+        "properties": {
+          "lowerValue": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "metricCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportId": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "upperValue": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "zoneColorHex": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zoneId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "zoneName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zoneNumber": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "bearerFormat": "JWT",
+        "description": "JWT Authorization header using the Bearer scheme. Example: \"Bearer {token}\"",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "TrainingView.AppApi",
+    "version": "pinned"
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingView.AppApi"
+        ]
+      }
+    },
+    "/api/v1/activities": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.TrainingSession.Application.Activities.Shared.ActivityView"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "TrainingSession"
+        ]
+      }
+    },
+    "/api/v1/activities/calendar": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fromUtc",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "toUtc",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrainingView.SharedKernel.Calendar.CalendarEventHeader"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingSession"
+        ]
+      }
+    },
+    "/api/v1/activities/{activityId}/schedule": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activityId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ScheduleActivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.SharedKernel.Calendar.CalendarEventHeader"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "TrainingSession"
+        ]
+      }
+    },
+    "/api/v1/auth/2fa/disable": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.Disable.DisableTwoFactorCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/2fa/enroll/start": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollStart.StartTwoFactorEnrollmentResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/2fa/enroll/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/2fa/recovery": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.RecoveryLogin.ValidateTwoFactorRecoveryLoginCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.TwoFactorLoginResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/2fa/regenerate-recovery": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.RegenerateRecoveryCodes.RegenerateTwoFactorRecoveryCodesResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/2fa/status": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.GetStatus.TwoFactorStatusView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/2fa/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.ValidateLogin.ValidateTwoFactorLoginCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.TwoFactorLoginResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/change-password": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.ChangePassword.ChangePasswordCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.ChangePasswordResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/forgot-password": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.ForgotPassword.ForgotPasswordCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.Login.LoginCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.TwoFactorChallengeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.LogoutResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/magic-link": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/magic-verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.MagicVerify.MagicVerifyCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.AuthSessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "410": {
+            "description": "Gone"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Access.Shared.UserAccessView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/recovery-confirm": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "410": {
+            "description": "Gone"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/recovery-confirm/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryConfirmVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryConfirmVerifyResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "410": {
+            "description": "Gone"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.AuthSessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.RegisterUser.RegisterUserCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.RegisterUser.RegisterUserResult"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/resend-verification": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.ResendVerification.ResendVerificationCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.ResendVerification.ResendVerificationResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.ResetPassword.ResetPasswordCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Sessions.Shared.SessionView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions/{sessionId}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/sso/callback": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.GoogleSsoCallbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/sso/complete": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.GoogleSsoCompleteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/sso/start": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.GoogleSsoStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.GoogleSsoStartResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/auth/verify-email": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.VerifyEmail.VerifyEmailCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.AuthSessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "410": {
+            "description": "Gone"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/metrics/{ownerUserId}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ownerUserId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrainingView.UserContracts.Application.Metrics.Shared.MetricEntryView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/monitoring/live/{pin}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Monitoring"
+        ]
+      },
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.Monitoring.Application.LiveTelemetry"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Monitoring"
+        ]
+      }
+    },
+    "/api/v1/monitoring/live/{pin}/telemetry": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.Monitoring.Application.LiveTelemetry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Monitoring"
+        ]
+      }
+    },
+    "/api/v1/onboarding/complete": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Onboarding.CompleteOnboarding.OnboardingProgressView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/onboarding/progress": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Onboarding.GetOnboardingProgress.OnboardingProgressView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/onboarding/skip": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Onboarding.SkipOnboarding.OnboardingProgressView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/onboarding/sport-questionnaire": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserProfile.SportQuestionnaireRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Sports.ApplySportQuestionnaire.UserProfileView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/onboarding/step/{step}": {
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "step",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/System.Text.Json.Nodes.JsonNode"
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Onboarding.SaveOnboardingStep.OnboardingProgressView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/sports-catalog/metrics/volume": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "durationSeconds",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unitValue",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unitCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Metrics.Shared.MetricVolumeView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "SportsCatalog"
+        ]
+      }
+    },
+    "/api/v1/user-contracts": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrainingView.UserContracts.Application.Contracts.Shared.UserContractView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserContracts.CreateUserContractRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserContracts.Application.Contracts.Shared.UserContractView"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/user-contracts/{contractId}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contractId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserContracts.Application.Contracts.Shared.UserContractView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/user-contracts/{contractId}/confirm-my-rules": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contractId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserContracts.Application.Contracts.Shared.UserContractView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/user-contracts/{contractId}/revoke": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contractId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserContracts.Application.Contracts.Shared.UserContractView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/user-contracts/{contractId}/rules": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contractId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserContracts.AddUserContractRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserContracts.Application.Contracts.Shared.UserContractView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/user-contracts/{contractId}/rules/{ruleId}/revoke": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contractId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ruleId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserContracts.Application.Contracts.Shared.UserContractView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserProfile.UserProfileEndpoints.UserProfileSummaryResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/users/me/profile": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Profile.GetProfile.UserProfileView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserProfile.UpdateProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Profile.UpdateProfile.UserProfileView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/users/me/sports": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserProfile.AddSportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Sports.AddSport.UserProfileView"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/users/me/sports/{sportProfileId}/primary": {
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sportProfileId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Sports.SetPrimarySport.UserProfileView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/users/me/sports/{sportProfileId}/zones": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sportProfileId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Sports.UpdateZone.UserIntensityZoneView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/users/me/sports/{sportProfileId}/zones/{zoneId}": {
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sportProfileId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "zoneId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserProfile.UpdateIntensityZoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Sports.UpdateZone.UserIntensityZoneView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/visibility": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrainingView.UserContracts.Application.Visibility.Shared.VisibilityPolicyView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/visibility/library": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserContracts.UpdateVisibilityPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/visibility/metrics": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserContracts.UpdateVisibilityPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/visibility/planning": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserContracts.UpdateVisibilityPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    },
+    "/api/v1/visibility/profile": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.UserContracts.UpdateVisibilityPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "UserContracts"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

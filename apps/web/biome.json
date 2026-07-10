@@ -18,6 +18,8 @@
       "test-results",
       "public",
       "next-env.d.ts",
+      "api-spec",
+      "lib/api/generated",
       "lib/routes/gen.ts",
       "lib/routes/sitemap.gen.ts",
       "lib/routes/routes.json"
@@ -47,7 +49,9 @@
       "suspicious": {
         "noConsole": {
           "level": "warn",
-          "options": { "allow": ["warn", "error"] }
+          "options": {
+            "allow": ["warn", "error"]
+          }
         },
         "noExplicitAny": "error",
         "noArrayIndexKey": "warn"
