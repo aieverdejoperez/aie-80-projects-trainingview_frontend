@@ -177,6 +177,7 @@ export type BackofficePasswordRecoveryRequest = z.infer<
 export const BackofficePasswordRecoveryResponseSchema = z
   .object({
     ok: z.literal(true),
+    verificationToken: z.string().min(1).optional(),
   })
   .strict();
 export type BackofficePasswordRecoveryResponse = z.infer<
@@ -198,6 +199,109 @@ export async function backofficePasswordRecoveryRequest(
   }
 
   return BackofficePasswordRecoveryResponseSchema.parse(data);
+}
+export const BackofficeRecoveryVerifyRequestSchema = z
+  .object({
+    token: z.string().min(1),
+  })
+  .strict();
+export type BackofficeRecoveryVerifyRequest = z.infer<typeof BackofficeRecoveryVerifyRequestSchema>;
+
+const BackofficeRecoveryVerifySuccessSchema = z
+  .object({
+    valid: z.literal(true),
+    email: z.string().email(),
+  })
+  .strict();
+
+const BackofficeRecoveryVerifyErrorSchema = z
+  .object({
+    valid: z.literal(false),
+    errorCode: z.enum(['reset_token_invalid', 'reset_token_expired']),
+    errorMessage: z.string().min(1),
+  })
+  .strict();
+
+export const BackofficeRecoveryVerifyResponseSchema = z.union([
+  BackofficeRecoveryVerifySuccessSchema,
+  BackofficeRecoveryVerifyErrorSchema,
+]);
+export type BackofficeRecoveryVerifyResponse = z.infer<
+  typeof BackofficeRecoveryVerifyResponseSchema
+>;
+
+export async function backofficeRecoveryVerifyRequest(
+  body: BackofficeRecoveryVerifyRequest,
+): Promise<BackofficeRecoveryVerifyResponse> {
+  const parsed = BackofficeRecoveryVerifyRequestSchema.parse(body);
+  const response = await apiClient.post('backoffice/auth/recovery/verify', {
+    json: parsed,
+    throwHttpErrors: false,
+  });
+
+  const payload = (await response.json().catch(() => null)) as unknown;
+  if (!response.ok) {
+    return BackofficeRecoveryVerifyErrorSchema.parse({
+      valid: false,
+      errorCode: 'reset_token_invalid',
+      errorMessage: 'La clave temporal no es valida.',
+    });
+  }
+
+  return BackofficeRecoveryVerifyResponseSchema.parse(payload);
+}
+
+export const BackofficeRecoveryConfirmRequestSchema = z
+  .object({
+    token: z.string().min(1),
+    newPassword: z.string().min(1),
+  })
+  .strict();
+export type BackofficeRecoveryConfirmRequest = z.infer<
+  typeof BackofficeRecoveryConfirmRequestSchema
+>;
+
+const BackofficeRecoveryConfirmSuccessSchema = z
+  .object({
+    ok: z.literal(true),
+  })
+  .strict();
+
+const BackofficeRecoveryConfirmErrorSchema = z
+  .object({
+    ok: z.literal(false),
+    errorCode: z.string().min(1),
+    errorMessage: z.string().min(1),
+  })
+  .strict();
+
+export const BackofficeRecoveryConfirmResponseSchema = z.union([
+  BackofficeRecoveryConfirmSuccessSchema,
+  BackofficeRecoveryConfirmErrorSchema,
+]);
+export type BackofficeRecoveryConfirmResponse = z.infer<
+  typeof BackofficeRecoveryConfirmResponseSchema
+>;
+
+export async function backofficeRecoveryConfirmRequest(
+  body: BackofficeRecoveryConfirmRequest,
+): Promise<BackofficeRecoveryConfirmResponse> {
+  const parsed = BackofficeRecoveryConfirmRequestSchema.parse(body);
+  const response = await apiClient.post('backoffice/auth/recovery/confirm', {
+    json: parsed,
+    throwHttpErrors: false,
+  });
+
+  const payload = (await response.json().catch(() => null)) as unknown;
+  if (!response.ok) {
+    return BackofficeRecoveryConfirmErrorSchema.parse({
+      ok: false,
+      errorCode: 'reset_token_invalid',
+      errorMessage: 'La clave temporal no es valida.',
+    });
+  }
+
+  return BackofficeRecoveryConfirmResponseSchema.parse(payload);
 }
 
 export function formatLockoutMessage(retryAfterSeconds: number | undefined): string {

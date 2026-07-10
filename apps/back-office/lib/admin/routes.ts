@@ -227,6 +227,10 @@ export function adminMagicLinkVerifyUrl(token: string): string {
   return `${ADMIN_ROUTES.login.magicLink.verify()}/${encodeURIComponent(token)}`;
 }
 
+export function adminRecoveryVerifyUrl(token: string): string {
+  return `${ADMIN_ROUTES.login.recovery.verify()}/${encodeURIComponent(token)}`;
+}
+
 export function adminUrl(path: string): string {
   const base = (process.env.NEXT_PUBLIC_BACKOFFICE_URL ?? adminRoutesConfig.baseUrl ?? '').replace(
     /\/+$/,

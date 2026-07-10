@@ -297,6 +297,32 @@ function consumeMagicLinkToken(token: string): { email: string } | null {
   return { email: rec.email };
 }
 
+// ─── Recovery tokens · Map token→email (efímero hasta /confirm) ──────
+const recoveryTokens = new Map<string, { email: string; createdAt: number }>();
+const RECOVERY_TOKEN_TTL_MS = 15 * 60 * 1000;
+
+function issueRecoveryToken(email: string): string {
+  const token = `mock-recovery-${crypto.randomUUID()}`;
+  recoveryTokens.set(token, { email, createdAt: Date.now() });
+  return token;
+}
+
+function peekRecoveryToken(token: string): { email: string } | null {
+  const rec = recoveryTokens.get(token);
+  if (!rec) return null;
+  if (Date.now() - rec.createdAt > RECOVERY_TOKEN_TTL_MS) {
+    recoveryTokens.delete(token);
+    return null;
+  }
+  return { email: rec.email };
+}
+
+function consumeRecoveryToken(token: string): { email: string } | null {
+  const rec = peekRecoveryToken(token);
+  if (!rec) return null;
+  recoveryTokens.delete(token);
+  return rec;
+}
 // ─── 2FA lockout · 5 fallos código → 24h locked (clave: email_lower) ──
 const TFA_MAX_ATTEMPTS = 5;
 const TFA_LOCKOUT_MS = 24 * 60 * 60 * 1000; // 24h
@@ -832,6 +858,97 @@ export const adminAuthHandlers = [
     const allowed = canRequestBackofficeMagicLink(user);
     if (!user || !allowed) {
       return HttpResponse.json({ ok: true });
+    }
+
+    const verificationToken = issueRecoveryToken(user.email);
+    const response: { ok: true; verificationToken?: string } = { ok: true };
+    if (process.env.NEXT_PUBLIC_MOCK_API === 'true') {
+      response.verificationToken = verificationToken;
+    }
+    return HttpResponse.json(response);
+  }),
+  // ─── API-POST-auth-admin-recovery-verify ─────────────────────────
+  http.post(`${API}/backoffice/auth/recovery/verify`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      token?: string;
+    } | null;
+
+    const token = body?.token?.trim();
+    if (!token) {
+      return HttpResponse.json(
+        {
+          valid: false,
+          errorCode: 'reset_token_invalid',
+          errorMessage: 'El enlace de recuperación no es válido.',
+        },
+        { status: 401 },
+      );
+    }
+
+    const rec = peekRecoveryToken(token);
+    if (!rec) {
+      return HttpResponse.json(
+        {
+          valid: false,
+          errorCode: 'reset_token_expired',
+          errorMessage: 'El enlace de recuperación ha caducado.',
+        },
+        { status: 401 },
+      );
+    }
+
+    return HttpResponse.json({
+      valid: true,
+      email: rec.email,
+    });
+  }),
+  // ─── API-POST-auth-admin-recovery-confirm ──────────────────────────
+  http.post(`${API}/backoffice/auth/recovery/confirm`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as {
+      token?: string;
+      newPassword?: string;
+    } | null;
+
+    const token = body?.token?.trim();
+    const newPassword = body?.newPassword?.trim() ?? '';
+    if (!token || !newPassword) {
+      return HttpResponse.json(
+        {
+          ok: false,
+          errorCode: 'invalid_request',
+          errorMessage: 'Solicitud inválida.',
+        },
+        { status: 400 },
+      );
+    }
+
+    if (
+      newPassword.length < 12 ||
+      !/[a-z]/.test(newPassword) ||
+      !/[A-Z]/.test(newPassword) ||
+      !/\d/.test(newPassword) ||
+      !/[^\w\s]/.test(newPassword)
+    ) {
+      return HttpResponse.json(
+        {
+          ok: false,
+          errorCode: 'password_invalid',
+          errorMessage: 'La contraseña no cumple la política mínima.',
+        },
+        { status: 400 },
+      );
+    }
+
+    const rec = consumeRecoveryToken(token);
+    if (!rec) {
+      return HttpResponse.json(
+        {
+          ok: false,
+          errorCode: 'reset_token_invalid',
+          errorMessage: 'El enlace de recuperación no es válido o ya se usó.',
+        },
+        { status: 401 },
+      );
     }
 
     return HttpResponse.json({ ok: true });
