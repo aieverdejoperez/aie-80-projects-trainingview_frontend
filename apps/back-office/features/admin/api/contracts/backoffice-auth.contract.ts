@@ -176,7 +176,8 @@ export type BackofficePasswordRecoveryRequest = z.infer<
 
 export const BackofficePasswordRecoveryResponseSchema = z
   .object({
-    ok: z.literal(true),
+    sent: z.literal(true),
+    cooldownSeconds: z.number().int().positive(),
     verificationToken: z.string().min(1).optional(),
   })
   .strict();
@@ -263,7 +264,7 @@ export type BackofficeRecoveryConfirmRequest = z.infer<
 
 const BackofficeRecoveryConfirmSuccessSchema = z
   .object({
-    ok: z.literal(true),
+    success: z.literal(true),
   })
   .strict();
 
@@ -288,7 +289,10 @@ export async function backofficeRecoveryConfirmRequest(
 ): Promise<BackofficeRecoveryConfirmResponse> {
   const parsed = BackofficeRecoveryConfirmRequestSchema.parse(body);
   const response = await apiClient.post('backoffice/auth/recovery/confirm', {
-    json: parsed,
+    json: {
+      token: parsed.token,
+      new_password: parsed.newPassword,
+    },
     throwHttpErrors: false,
   });
 

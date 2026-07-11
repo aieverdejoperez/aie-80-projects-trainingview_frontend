@@ -7,7 +7,7 @@ import {
 } from '@/features/admin/api/contracts/backoffice-auth.contract';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { logError } from '@/lib/log-error';
-import { BrandLockup } from '@shared/ui';
+import { BrandLockup, Icon } from '@shared/ui';
 import { safeInternalPath } from '@shared/utils/safe-path';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -31,6 +31,62 @@ function passwordIssue(value: string): string | undefined {
   if (!/\d/.test(value)) return 'Incluye un número.';
   if (!/[^\w\s]/.test(value)) return 'Incluye un símbolo.';
   return undefined;
+}
+
+type PasswordStrength = 0 | 1 | 2 | 3 | 4;
+
+function evaluatePassword(password: string): PasswordStrength {
+  if (!password) return 0;
+  let score = 0;
+  if (password.length >= 8) score++;
+  if (password.length >= 12) score++;
+  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+  if (/\d/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
+  return Math.min(score, 4) as PasswordStrength;
+}
+
+const strengthSegmentColors = [
+  'bg-[var(--brand-v2-color-border-checkbox)]',
+  'bg-[var(--brand-v2-color-danger)]',
+  'bg-[var(--color-warn)]',
+  'bg-[var(--color-info)]',
+  'bg-[var(--color-success)]',
+];
+
+const strengthTextColors = [
+  'text-[var(--brand-v2-color-text-secondary)]',
+  'text-[var(--brand-v2-color-danger)]',
+  'text-[var(--color-warn)]',
+  'text-[var(--color-info)]',
+  'text-[var(--color-success)]',
+];
+
+function PasswordStrengthMeter({ password }: { password: string }) {
+  if (!password) return null;
+  const score = evaluatePassword(password);
+  const labels = ['', 'Débil', 'Aceptable', 'Buena', 'Fuerte'];
+
+  return (
+    <div
+      className="flex flex-col gap-[var(--brand-v2-space-progress-hint)]"
+      data-component-id="CMP-R002.C006-AUTH-PasswordStrength"
+    >
+      <div className="flex gap-1" aria-hidden="true">
+        {[1, 2, 3, 4].map((segment) => (
+          <span
+            key={segment}
+            className={`h-[var(--brand-v2-size-meter-bar-h)] flex-1 rounded-full transition ${segment <= score ? strengthSegmentColors[score] : strengthSegmentColors[0]}`}
+          />
+        ))}
+      </div>
+      <span
+        className={`font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-meter-helper-size)] font-[number:var(--brand-v2-text-meter-helper-weight)] ${strengthTextColors[score]}`}
+        aria-live="polite"
+      >
+        {labels[score]}
+      </span>
+    </div>
+  );
 }
 
 export default function AdminRecoveryVerifyPage() {
@@ -114,7 +170,7 @@ export default function AdminRecoveryVerifyPage() {
     setState({ kind: 'submitting', email: state.email });
     try {
       const response = await backofficeRecoveryConfirmRequest({ token, newPassword: normalized });
-      if (response.ok) {
+      if ('success' in response) {
         setState({ kind: 'success', email: state.email });
         return;
       }
@@ -146,42 +202,50 @@ export default function AdminRecoveryVerifyPage() {
       data-brand="v2"
       data-page-id="PAGE-R-admin.C004-recovery-verify"
     >
-      <aside className="flex flex-col justify-between gap-10 bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]">
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-0.5">
-            <BrandLockup />
-            <span className="font-mono text-[length:var(--text-2xs)] font-bold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
-              Backoffice
-            </span>
-          </div>
-          <span className="inline-flex w-fit items-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-pill-px)] py-[var(--brand-v2-space-pill-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-caption-tight-size)] font-[number:var(--brand-v2-text-button-label-weight)] uppercase tracking-[var(--brand-v2-text-caption-tight-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
-            Recuperación segura
+      <aside
+        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        data-component-id="CMP-AUTH-v2-Hero"
+      >
+        <BrandLockup />
+        <div className="flex flex-1 flex-col items-center justify-center gap-[var(--brand-v2-space-hero-stack)]">
+          <span
+            className="flex size-32 items-center justify-center rounded-xl bg-[var(--brand-v2-color-surface-muted)]"
+            aria-hidden="true"
+          >
+            <Icon
+              name="shield"
+              size={48}
+              className="text-[color:var(--brand-v2-color-text-primary)]"
+            />
           </span>
+          <p className="text-center font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] uppercase italic leading-none tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
+            <span className="block text-[color:var(--color-primary-deep)]">NUEVA</span>
+            <span className="block text-[color:var(--brand-v2-color-text-primary)]">
+              CONTRASEÑA.
+            </span>
+          </p>
         </div>
-        <div className="flex flex-col gap-6">
-          <p className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
-            <span className="block">Verifica</span>
-            <span className="block">y renueva acceso.</span>
-          </p>
-          <p className="max-w-[420px] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-            Primero validamos el enlace y después te dejamos fijar una nueva contraseña.
-          </p>
+        <div className="flex items-center gap-2">
+          <Icon
+            name="zap"
+            size={16}
+            className="text-[var(--color-text-faint)]"
+            aria-hidden="true"
+          />
+          <span className="font-[family-name:var(--brand-v2-font-family-display)] text-2xs font-medium uppercase tracking-wide text-[var(--color-text-faint)]">
+            ACCESO SEGURO
+          </span>
         </div>
       </aside>
 
-      <section className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]">
+      <section className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:h-screen lg:items-center lg:overflow-y-auto lg:px-[var(--brand-v2-space-hero-right)] lg:py-[var(--brand-v2-space-hero-y)]">
         <div className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]">
           <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
-            <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
-              Backoffice · recovery
-            </span>
             <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
-              Cambiar contraseña
+              Elige una nueva contraseña
             </h1>
             <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-              {state.kind === 'valid'
-                ? `El enlace pertenece a ${state.email}.`
-                : 'Validamos el enlace antes de permitir el cambio.'}
+              Crea una contraseña nueva para volver a acceder a tu cuenta.
             </p>
           </header>
 
@@ -263,6 +327,7 @@ export default function AdminRecoveryVerifyPage() {
                   className="h-[var(--brand-v2-size-input-height)] rounded-[var(--brand-v2-radius-pill)] border-0 bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[var(--brand-v2-color-text-primary)] outline-none transition-colors focus:ring-2 focus:ring-[var(--brand-v2-color-primary)] disabled:opacity-60"
                   placeholder="Nueva contraseña"
                 />
+                <PasswordStrengthMeter password={password} />
                 {passwordError ? (
                   <span
                     id={errorId}
@@ -300,30 +365,23 @@ export default function AdminRecoveryVerifyPage() {
                   <span className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]">
                     {confirmationError}
                   </span>
-                ) : (
-                  <span className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-text-secondary)]">
-                    Debe coincidir exactamente con la nueva contraseña.
-                  </span>
-                )}
+                ) : null}
               </label>
               <button
                 type="submit"
                 disabled={busy}
                 className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] text-[var(--brand-v2-color-text-primary)] uppercase tracking-wide shadow-none transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {state.kind === 'submitting' ? 'Guardando…' : 'Cambiar contraseña'}
+                {state.kind === 'submitting' ? 'Guardando…' : 'Guardar contraseña'}
               </button>
-              <div className="flex items-center justify-between gap-4 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]">
-                <span className="text-[var(--brand-v2-color-text-secondary)]">
-                  Al finalizar volverás al login para iniciar sesión de nuevo.
-                </span>
+              <p className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]">
                 <Link
                   href={loginHref}
-                  className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
+                  className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
                 >
-                  Cancelar
+                  ← Volver a iniciar sesión
                 </Link>
-              </div>
+              </p>
             </form>
           )}
         </div>
