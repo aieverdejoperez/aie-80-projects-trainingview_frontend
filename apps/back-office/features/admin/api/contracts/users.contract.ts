@@ -26,20 +26,12 @@
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
+import { UserRoleAssignmentSchema } from './user-detail.contract';
 
 // ─── Filtros + ordenación ────────────────────────────────────────
 
-export const AdminUserRoleFilterSchema = z.enum([
-  'athlete',
-  'coach',
-  'health_professional',
-  'org_admin',
-  'business_owner',
-  'distributor',
-  'advertiser',
-  'platform_admin',
-  'super_admin',
-]);
+export const AdminUserRoleFilterSchema = z.string().min(1);
 export type AdminUserRoleFilter = z.infer<typeof AdminUserRoleFilterSchema>;
 
 export const AdminUserStatusFilterSchema = z.enum([
@@ -112,12 +104,12 @@ export type AdminUserListResponse = z.infer<typeof AdminUserListResponseSchema>;
 
 export const BackofficeUserAssignmentSchema = z
   .object({
-    id: z.string(),
     roleCode: z.string(),
     isVerified: z.boolean(),
     isActive: z.boolean(),
   })
   .strict();
+export type BackofficeUserAssignment = z.infer<typeof BackofficeUserAssignmentSchema>;
 
 export const BackofficeUserCatalogItemSchema = z
   .object({
@@ -150,9 +142,13 @@ const FE_TO_BACKEND_STATUS: Partial<Record<string, string>> = {
   suspended: 'Suspended',
   pending_verification: 'PendingEmailVerification',
 };
-/** Roles a mostrar: quita el rol técnico 'default' y conserva el resto tal cual. */
-function defaultRoles(roleCodes: string[]): string[] {
-  return roleCodes.filter((r) => r && r !== 'default');
+
+/** Roles a mostrar en listado: solo roles activos y sin el rol técnico 'default'. */
+function activeRoles(assignments: BackofficeUserAssignment[]): string[] {
+  return assignments
+    .filter((assignment) => assignment.isActive)
+    .map((assignment) => assignment.roleCode)
+    .filter((roleCode) => roleCode && roleCode !== 'default');
 }
 
 /** Proyecta la shape lean del backend al view-model rico de la tabla, degradando
@@ -163,9 +159,9 @@ function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
     email: u.email,
     name: u.username,
     avatarUrl: null,
-    // Roles reales del usuario, descartando el rol técnico 'default'. Si no queda
-    // ninguno (cuenta sin asignaciones) → 'athlete' es el rol implícito del producto.
-    roles: defaultRoles(u.assignments.map((a) => a.roleCode)),
+    // Roles activos visibles en el listado. El histórico completo vive en el drawer
+    // de perfil, donde sí se muestran activos y revocados con fechas.
+    roles: activeRoles(u.assignments),
     plan: '', // backend no lo provee aún
     country: '', // backend no lo provee aún
     // El backend serializa AccountStatus en minúsculas (Status.ToString().ToLowerInvariant()):
@@ -181,7 +177,11 @@ function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
   };
 }
 
-async function ensureMutationSucceeded(response: Response, fallbackMessage: string): Promise<void> {
+async function ensureMutationSucceeded(
+  response: Response,
+  fallbackMessage: string,
+  forbiddenMessage?: string,
+): Promise<void> {
   if (response.ok) {
     return;
   }
@@ -197,9 +197,14 @@ async function ensureMutationSucceeded(response: Response, fallbackMessage: stri
         }
       | undefined;
 
-    message = payload?.errorMessage ?? payload?.detail ?? payload?.title ?? fallbackMessage;
+    message =
+      response.status === 403 && forbiddenMessage
+        ? forbiddenMessage
+        : (payload?.errorMessage ?? payload?.detail ?? payload?.title ?? fallbackMessage);
   } catch {
-    // Ignore invalid or empty error payloads and keep the fallback message.
+    if (response.status === 403 && forbiddenMessage) {
+      message = forbiddenMessage;
+    }
   }
 
   throw new Error(message);
@@ -224,10 +229,15 @@ export async function fetchAdminUserList(
   // NOTA: q/plan/country/kyc/twoFA/sort no los soporta el endpoint real todavía;
   // se ignoran server-side (degradación documentada; ver ticket de enriquecido BE).
 
-  const response = await apiClient
-    .get(`backoffice/users?${search.toString()}`, { throwHttpErrors: false })
-    .json();
-  const rows = BackofficeUserCatalogResponseSchema.parse(response);
+  const response = await apiClient.get(`backoffice/users?${search.toString()}`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el listado de usuarios.',
+    'No tienes permisos para ver el listado de usuarios.',
+  );
+  const rows = BackofficeUserCatalogResponseSchema.parse(payload);
 
   return {
     items: rows.map(mapCatalogToListItem),
@@ -251,7 +261,11 @@ export async function adminUserSuspend(id: string, reason: string): Promise<void
     json: { reason },
     throwHttpErrors: false,
   });
-  await ensureMutationSucceeded(response, 'No se pudo suspender el usuario.');
+  await ensureMutationSucceeded(
+    response,
+    'No se pudo suspender el usuario.',
+    'No tienes permisos para suspender este usuario.',
+  );
 }
 
 export async function adminUserBulkSuspend(userIds: string[], reason?: string): Promise<void> {
@@ -268,14 +282,22 @@ export async function adminUserBulkSuspend(userIds: string[], reason?: string): 
     json: parsed,
     throwHttpErrors: false,
   });
-  await ensureMutationSucceeded(response, 'No se pudieron suspender los usuarios seleccionados.');
+  await ensureMutationSucceeded(
+    response,
+    'No se pudieron suspender los usuarios seleccionados.',
+    'No tienes permisos para suspender usuarios.',
+  );
 }
 
 export async function adminUserReactivate(id: string): Promise<void> {
   const response = await apiClient.post(`backoffice/users/${id}/reactivate`, {
     throwHttpErrors: false,
   });
-  await ensureMutationSucceeded(response, 'No se pudo reactivar el usuario.');
+  await ensureMutationSucceeded(
+    response,
+    'No se pudo reactivar el usuario.',
+    'No tienes permisos para reactivar este usuario.',
+  );
 }
 
 export async function adminUserBulkReactivate(userIds: string[]): Promise<void> {
@@ -286,21 +308,33 @@ export async function adminUserBulkReactivate(userIds: string[]): Promise<void> 
     json: parsed,
     throwHttpErrors: false,
   });
-  await ensureMutationSucceeded(response, 'No se pudieron reactivar los usuarios seleccionados.');
+  await ensureMutationSucceeded(
+    response,
+    'No se pudieron reactivar los usuarios seleccionados.',
+    'No tienes permisos para reactivar usuarios.',
+  );
 }
 
 export async function adminUserForce2FAReset(id: string): Promise<void> {
   const response = await apiClient.post(`backoffice/users/${id}/2fa/reset`, {
     throwHttpErrors: false,
   });
-  await ensureMutationSucceeded(response, 'No se pudo resetear el 2FA del usuario.');
+  await ensureMutationSucceeded(
+    response,
+    'No se pudo resetear el 2FA del usuario.',
+    'No tienes permisos para resetear el 2FA de este usuario.',
+  );
 }
 
 export async function adminUserForceLogout(id: string): Promise<void> {
   const response = await apiClient.post(`backoffice/users/${id}/force-logout`, {
     throwHttpErrors: false,
   });
-  await ensureMutationSucceeded(response, 'No se pudo forzar el logout del usuario.');
+  await ensureMutationSucceeded(
+    response,
+    'No se pudo forzar el logout del usuario.',
+    'No tienes permisos para forzar el cierre de sesión de este usuario.',
+  );
 }
 
 export async function adminUserBulkForceLogout(userIds: string[]): Promise<void> {
@@ -314,6 +348,7 @@ export async function adminUserBulkForceLogout(userIds: string[]): Promise<void>
   await ensureMutationSucceeded(
     response,
     'No se pudo forzar el cierre de sesión de los usuarios seleccionados.',
+    'No tienes permisos para forzar el cierre de sesión de usuarios.',
   );
 }
 
@@ -351,9 +386,11 @@ export async function adminUserBroadcastEmail(
 
   if (!response.ok) {
     throw new Error(
-      typeof payload?.errorMessage === 'string' && payload.errorMessage.trim()
-        ? payload.errorMessage
-        : 'No se pudo enviar el broadcast de email.',
+      response.status === 403
+        ? 'No tienes permisos para enviar este broadcast de email.'
+        : typeof payload?.errorMessage === 'string' && payload.errorMessage.trim()
+          ? payload.errorMessage
+          : 'No se pudo enviar el broadcast de email.',
     );
   }
 
@@ -371,10 +408,15 @@ export const AdminUserExportRgpdResponseSchema = z
 export async function adminUserExportRgpd(
   id: string,
 ): Promise<z.infer<typeof AdminUserExportRgpdResponseSchema>> {
-  const response = await apiClient
-    .post(`backoffice/users/${id}/export-rgpd`, { throwHttpErrors: false })
-    .json();
-  return AdminUserExportRgpdResponseSchema.parse(response);
+  const response = await apiClient.post(`backoffice/users/${id}/export-rgpd`, {
+    throwHttpErrors: false,
+  });
+  const payload = await ensureMutationSucceeded(
+    response,
+    'No se pudo exportar el RGPD del usuario.',
+    'No tienes permisos para exportar los datos RGPD de este usuario.',
+  ).then(() => response.json());
+  return AdminUserExportRgpdResponseSchema.parse(payload);
 }
 
 export async function adminUserAnonymize(id: string, reason: string): Promise<void> {
@@ -382,7 +424,51 @@ export async function adminUserAnonymize(id: string, reason: string): Promise<vo
     json: { reason },
     throwHttpErrors: false,
   });
-  await ensureMutationSucceeded(response, 'No se pudo anonimizar el usuario.');
+  await ensureMutationSucceeded(
+    response,
+    'No se pudo anonimizar el usuario.',
+    'No tienes permisos para anonimizar este usuario.',
+  );
+}
+
+export const AdminUserRoleAssignmentRequestSchema = z
+  .object({
+    roleCode: z.string().min(1),
+  })
+  .strict();
+
+export async function adminUserAssignRole(
+  id: string,
+  roleCode: string,
+): Promise<z.infer<typeof UserRoleAssignmentSchema>> {
+  const response = await apiClient.post(`backoffice/users/${id}/roles`, {
+    json: AdminUserRoleAssignmentRequestSchema.parse({ roleCode }),
+    throwHttpErrors: false,
+  });
+  const payload = await ensureMutationSucceeded(
+    response,
+    'No se pudo asignar el rol.',
+    'No tienes permisos para asignar roles a este usuario.',
+  ).then(() => response.json());
+  return UserRoleAssignmentSchema.parse(payload);
+}
+
+export async function adminUserRevokeRole(
+  id: string,
+  roleCode: string,
+): Promise<z.infer<typeof UserRoleAssignmentSchema>> {
+  const response = await apiClient.delete(
+    `backoffice/users/${id}/roles/${encodeURIComponent(roleCode)}`,
+    {
+      throwHttpErrors: false,
+    },
+  );
+  const payload = await ensureMutationSucceeded(
+    response,
+    'No se pudo revocar el rol.',
+    'No tienes permisos para revocar roles de este usuario.',
+  ).then(() => response.json());
+  return UserRoleAssignmentSchema.parse(payload);
 }
 
 // ─── Bulk ────────────────────────────────────────────────────────

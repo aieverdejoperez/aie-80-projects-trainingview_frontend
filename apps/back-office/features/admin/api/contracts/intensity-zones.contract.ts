@@ -63,6 +63,7 @@ function createIntensityZonesApiError(
   payload: unknown,
   status: number,
   fallbackMessage: string,
+  forbiddenMessage?: string,
 ): IntensityZonesApiError {
   const parsed = IntensityZonesApiErrorSchema.safeParse(payload);
   const body = parsed.success ? parsed.data : undefined;
@@ -70,6 +71,7 @@ function createIntensityZonesApiError(
     body?.errorCode?.trim() ||
     (typeof body?.status === 'number' ? `http_${body.status}` : `http_${status}`);
   const message =
+    (status === 403 && forbiddenMessage) ||
     body?.errorMessage?.trim() ||
     body?.detail?.trim() ||
     body?.message?.trim() ||
@@ -94,6 +96,7 @@ export async function fetchIntensityZones(disciplineId: string): Promise<Intensi
       payload,
       response.status,
       'No se pudieron cargar las zonas de intensidad.',
+      'No tienes permisos para ver las zonas de intensidad.',
     );
   }
 
@@ -136,6 +139,7 @@ export async function replaceIntensityZones(
       payload,
       response.status,
       'No se pudieron guardar las zonas de intensidad.',
+      'No tienes permisos para guardar las zonas de intensidad.',
     );
   }
 

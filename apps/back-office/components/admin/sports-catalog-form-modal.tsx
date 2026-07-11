@@ -216,7 +216,7 @@ export function SportsCatalogFormModal({
         return;
       }
       logError('sports-catalog-form', err);
-      setError('Error al guardar. Inténtalo de nuevo.');
+      setError(err instanceof Error ? err.message : 'Error al guardar. Inténtalo de nuevo.');
       return;
     }
 

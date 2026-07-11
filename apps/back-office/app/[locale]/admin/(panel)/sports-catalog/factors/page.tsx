@@ -18,7 +18,7 @@ import {
 export default function FactorsTabPage() {
   const t = useDict(sportsCatalogDict);
   const { factors, categoryNameById, openCreate, openEdit, openTranslations } = useCatalog();
-  const { rows, loading, error } = factors;
+  const { rows, loading, error, errorMessage } = factors;
 
   // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
   const [query, setQuery] = useState('');
@@ -34,6 +34,7 @@ export default function FactorsTabPage() {
       searchPlaceholder={t.search.placeholder}
       loading={loading}
       error={error}
+      errorMessage={errorMessage}
       createLabel={t.create.factor}
       toolbarActions={
         <div className="flex flex-col gap-2">

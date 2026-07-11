@@ -104,7 +104,7 @@ export function AdminImpersonateConfirmModal({
       }
     } catch (err) {
       logError('impersonate-confirm', err);
-      setError('Error de red al iniciar la impersonación.');
+      setError(err instanceof Error ? err.message : 'Error de red al iniciar la impersonación.');
     } finally {
       setSubmitting(false);
     }

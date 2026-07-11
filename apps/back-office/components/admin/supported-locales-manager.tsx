@@ -150,7 +150,7 @@ export function SupportedLocalesManager({
       setOpen(false);
     } catch (err) {
       logError('supported-locales-manager-save', err);
-      setError('No se pudo guardar el locale soportado.');
+      setError(err instanceof Error ? err.message : 'No se pudo guardar el locale soportado.');
     } finally {
       setSaving(false);
     }
@@ -164,7 +164,7 @@ export function SupportedLocalesManager({
       await onChanged();
     } catch (err) {
       logError('supported-locales-manager-disable', err);
-      setError('No se pudo desactivar el locale.');
+      setError(err instanceof Error ? err.message : 'No se pudo desactivar el locale.');
     } finally {
       setDestructiveCode(null);
     }

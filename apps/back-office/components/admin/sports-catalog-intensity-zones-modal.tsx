@@ -260,7 +260,7 @@ export function SportsCatalogIntensityZonesModal({
         setFieldError(issues.issues?.[0]?.message ?? t.intensityZones.errors.field);
       } else {
         logError('sports-catalog-intensity-zones-save', err);
-        setError(t.intensityZones.errors.save);
+        setError(err instanceof Error ? err.message : t.intensityZones.errors.save);
       }
     } finally {
       setSaving(false);

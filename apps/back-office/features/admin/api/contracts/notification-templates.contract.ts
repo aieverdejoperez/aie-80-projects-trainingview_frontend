@@ -1,4 +1,4 @@
-import { apiClient } from '@shared/api';
+﻿import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const NotificationTemplateNotificationTypeSchema = z.string().min(1);
@@ -80,7 +80,7 @@ function extractNotificationTemplateErrorMessage(
   }
 
   if (body.errorCode === 'notification_type_not_supported') {
-    return 'El tipo de notificación no está soportado por este backend.';
+    return 'El tipo de notificaciÃ³n no estÃ¡ soportado por este backend.';
   }
 
   return (
@@ -139,7 +139,7 @@ export async function fetchNotificationTemplateTypes(): Promise<NotificationTemp
     throw createNotificationTemplateApiError(
       payload,
       response.status,
-      'No se pudo cargar el catálogo de plantillas de notificación.',
+      'No tienes permisos para ver el catálogo de plantillas de notificación.',
     );
   }
 
@@ -161,7 +161,7 @@ export async function fetchNotificationTemplate(
     throw createNotificationTemplateApiError(
       payload,
       response.status,
-      'No se pudo cargar la plantilla desde el backend.',
+      'No tienes permisos para ver esta plantilla de notificación.',
       notificationType,
     );
   }
@@ -186,7 +186,7 @@ export async function saveNotificationTemplate(
     throw createNotificationTemplateApiError(
       payload,
       response.status,
-      'No se pudo guardar la plantilla.',
+      'No tienes permisos para guardar esta plantilla de notificación.',
       notificationType,
     );
   }

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {
   AdminUserBroadcastDialog,
@@ -13,10 +13,11 @@ import {
   type UserQueryForm,
 } from '@/components/admin/admin-user-filter-bar';
 import { AdminUsersTable } from '@/components/admin/admin-users-table';
+import { createAdministrator } from '@/features/admin/api/contracts/administrators.contract';
 import {
-  type BackofficeAdministratorRoleCode,
-  createAdministrator,
-} from '@/features/admin/api/contracts/administrators.contract';
+  type RoleCatalogTextRecord,
+  fetchRoleCatalog,
+} from '@/features/admin/api/contracts/identity-catalog.contract';
 import {
   type AdminUserListItem,
   type AdminUserListResponse,
@@ -34,22 +35,9 @@ import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-const BACKOFFICE_ROLE_OPTIONS: Array<{
-  code: BackofficeAdministratorRoleCode;
-  label: string;
-}> = [
-  { code: 'platform_admin', label: 'Platform admin' },
-  { code: 'compliance_officer', label: 'Compliance officer' },
-  { code: 'dpo', label: 'DPO' },
-  { code: 'media_ops', label: 'Media ops' },
-  { code: 'partner_ops', label: 'Partner ops' },
-  { code: 'sales_internal', label: 'Sales internal' },
-  { code: 'super_admin', label: 'Super admin' },
-];
-
-// PAGE-R025.C02-users-list - Gestión usuarios contra el endpoint REAL del backend
-// (GET backoffice/users, lean). El endpoint real no soporta filtros ricos, así que
-// el filtrado (búsqueda + rol + estado) se hace EN CLIENTE sobre la página cargada,
+// PAGE-R025.C02-users-list - GestiÃ³n usuarios contra el endpoint REAL del backend
+// (GET backoffice/users, lean). El endpoint real no soporta filtros ricos, asÃ­ que
+// el filtrado (bÃºsqueda + rol + estado) se hace EN CLIENTE sobre la pÃ¡gina cargada,
 // para que los filtros correspondan exactamente a los datos mostrados.
 
 export default function AdminUsersPage() {
@@ -70,12 +58,13 @@ export default function AdminUsersPage() {
   const [createEmail, setCreateEmail] = useState('');
   const [createUsername, setCreateUsername] = useState('');
   const [createPassword, setCreatePassword] = useState('');
-  const [createRoleCode, setCreateRoleCode] =
-    useState<BackofficeAdministratorRoleCode>('platform_admin');
+  const [createRoleCode, setCreateRoleCode] = useState('');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [createMessage, setCreateMessage] = useState<string | null>(null);
   const [createPanelOpen, setCreatePanelOpen] = useState(false);
+  const [roleCatalog, setRoleCatalog] = useState<RoleCatalogTextRecord[]>([]);
+  const [roleCatalogError, setRoleCatalogError] = useState<string | null>(null);
   const [broadcastDialogOpen, setBroadcastDialogOpen] = useState(false);
   const [broadcastMessage, setBroadcastMessage] = useState<string | null>(null);
   const [broadcastError, setBroadcastError] = useState<string | null>(null);
@@ -107,6 +96,31 @@ export default function AdminUsersPage() {
     setSelectedIds(new Set());
   }, [loadUsers]);
 
+  useEffect(() => {
+    if (!canCreateUsers) return;
+
+    let cancelled = false;
+
+    void fetchRoleCatalog()
+      .then((data) => {
+        if (cancelled) return;
+        setRoleCatalog(data);
+        setRoleCatalogError(null);
+      })
+      .catch((err) => {
+        logError('admin-users-role-catalog', err);
+        if (cancelled) return;
+        setRoleCatalog([]);
+        setRoleCatalogError(
+          err instanceof Error ? err.message : 'No se pudo cargar el catálogo de roles.',
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [canCreateUsers]);
+
   const allItems = useMemo(() => response?.items ?? [], [response]);
 
   const roleOptions = useMemo(
@@ -116,11 +130,24 @@ export default function AdminUsersPage() {
 
   const createRoleOptions = useMemo(
     () =>
-      BACKOFFICE_ROLE_OPTIONS.filter(
-        (option) => option.code !== 'super_admin' || currentRole === 'super_admin',
-      ),
-    [currentRole],
+      roleCatalog
+        .filter((role) => role.isBackofficeRole)
+        .filter((role) => role.code !== 'super_admin' || currentRole === 'super_admin')
+        .map((role) => ({
+          code: role.code,
+          label: role.displayName,
+        }))
+        .sort((left, right) => left.label.localeCompare(right.label, 'es')),
+    [currentRole, roleCatalog],
   );
+
+  useEffect(() => {
+    if (createRoleCode && createRoleOptions.some((option) => option.code === createRoleCode)) {
+      return;
+    }
+
+    setCreateRoleCode(createRoleOptions[0]?.code ?? '');
+  }, [createRoleCode, createRoleOptions]);
 
   const filtered = useMemo(() => {
     const q = localFilters.q.trim().toLowerCase();
@@ -326,11 +353,11 @@ export default function AdminUsersPage() {
       setCreateEmail('');
       setCreateUsername('');
       setCreatePassword('');
-      setCreateRoleCode('platform_admin');
+      setCreateRoleCode(createRoleOptions[0]?.code ?? '');
       await loadUsers(skip, appliedQuery);
     } catch (err) {
       logError('admin-users-create', err);
-      setCreateError('No se pudo crear el usuario interno.');
+      setCreateError(err instanceof Error ? err.message : 'No se pudo crear el usuario interno.');
     } finally {
       setCreating(false);
     }
@@ -351,8 +378,8 @@ export default function AdminUsersPage() {
                   Crear acceso de backoffice
                 </h1>
                 <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[color:var(--color-text-muted)]">
-                  Da de alta una cuenta interna con información mínima. El usuario completará su
-                  perfil una vez dentro. El rol de backoffice se selecciona en la creación.
+                  Da de alta una cuenta interna con informaciÃ³n mÃ­nima. El usuario completarÃ¡ su
+                  perfil una vez dentro. El rol de backoffice se selecciona en la creaciÃ³n.
                 </p>
               </div>
             </div>
@@ -375,7 +402,7 @@ export default function AdminUsersPage() {
 
             {!createPanelOpen && (
               <div className="mt-4 rounded-xl border border-dashed border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-3 text-[12px] text-[color:var(--color-text-muted)]">
-                El formulario de alta está oculto para priorizar la lista. Ábrelo cuando necesites
+                El formulario de alta estÃ¡ oculto para priorizar la lista. Ãbrelo cuando necesites
                 crear un nuevo usuario interno.
               </div>
             )}
@@ -422,17 +449,22 @@ export default function AdminUsersPage() {
                 <select
                   id="admin-create-role"
                   value={createRoleCode}
-                  onChange={(event) =>
-                    setCreateRoleCode(event.target.value as BackofficeAdministratorRoleCode)
-                  }
+                  onChange={(event) => setCreateRoleCode(event.target.value)}
+                  disabled={roleCatalog.length === 0}
                   className={INPUT_CLASSNAME}
                 >
+                  {createRoleOptions.length === 0 && (
+                    <option value="">{roleCatalogError ?? 'Cargando roles...'}</option>
+                  )}
                   {createRoleOptions.map((option) => (
                     <option key={option.code} value={option.code}>
                       {option.label}
                     </option>
                   ))}
                 </select>
+                {roleCatalogError && (
+                  <p className="text-[11px] text-[color:var(--color-danger)]">{roleCatalogError}</p>
+                )}
               </Field>
 
               <div className="lg:col-span-2 flex flex-col gap-2">
@@ -459,14 +491,16 @@ export default function AdminUsersPage() {
                       creating ||
                       !createEmail.trim() ||
                       !createUsername.trim() ||
-                      !createPassword.trim()
+                      !createPassword.trim() ||
+                      !createRoleCode.trim()
                     }
                     className={cn(
                       'inline-flex items-center gap-2 rounded-xl bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)]',
                       (creating ||
                         !createEmail.trim() ||
                         !createUsername.trim() ||
-                        !createPassword.trim()) &&
+                        !createPassword.trim() ||
+                        !createRoleCode.trim()) &&
                         'cursor-not-allowed opacity-60',
                     )}
                   >

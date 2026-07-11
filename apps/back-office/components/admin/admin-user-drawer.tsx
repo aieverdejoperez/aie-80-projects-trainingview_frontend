@@ -1,18 +1,32 @@
-'use client';
+﻿'use client';
 
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
+import {
+  type RoleCatalogTextRecord,
+  fetchRoleCatalog,
+} from '@/features/admin/api/contracts/identity-catalog.contract';
+import { fetchRolePermissionAssignments } from '@/features/admin/api/contracts/role-permissions.contract';
 import {
   type UserAuditLogPageResponse,
   type UserDetailUnavailableTabResponse,
   type UserProfileTabResponse,
+  type UserRoleAssignment,
+  type UserRoleAssignmentsTabResponse,
   fetchAdminUserAuditLogPage,
   fetchAdminUserNotesTab,
   fetchAdminUserProfileTab,
+  fetchAdminUserRoleAssignmentsTab,
   fetchAdminUserSubscriptionsTab,
 } from '@/features/admin/api/contracts/user-detail.contract';
 import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
-import { adminUserForce2FAReset } from '@/features/admin/api/contracts/users.contract';
+import {
+  adminUserAssignRole,
+  adminUserForce2FAReset,
+  adminUserRevokeRole,
+} from '@/features/admin/api/contracts/users.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
+import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { useHasPermission } from '@/lib/admin/use-require-permission';
 import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -28,13 +42,20 @@ interface AdminUserDrawerProps {
   onUserChanged?: () => void;
 }
 
-type Tab = 'profile' | 'subscriptions' | 'audit' | 'notes';
+type Tab = 'profile' | 'roles' | 'subscriptions' | 'audit' | 'notes';
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 type LoadState<T> = {
   status: LoadStatus;
   data: T | null;
   error: string | null;
+};
+
+type EffectivePermissionRow = {
+  permissionCode: string;
+  module: string;
+  description: string;
+  sourceRoles: string[];
 };
 
 const AUDIT_PAGE_SIZE = 10;
@@ -54,6 +75,9 @@ export function AdminUserDrawer({
   const [profileState, setProfileState] = useState<LoadState<UserProfileTabResponse>>(() =>
     createLoadState<UserProfileTabResponse>(),
   );
+  const [roleAssignmentsState, setRoleAssignmentsState] = useState<
+    LoadState<UserRoleAssignmentsTabResponse>
+  >(() => createLoadState<UserRoleAssignmentsTabResponse>());
   const [subscriptionsState, setSubscriptionsState] = useState<
     LoadState<UserDetailUnavailableTabResponse>
   >(() => createLoadState<UserDetailUnavailableTabResponse>());
@@ -63,28 +87,55 @@ export function AdminUserDrawer({
   const [notesState, setNotesState] = useState<LoadState<UserDetailUnavailableTabResponse>>(() =>
     createLoadState<UserDetailUnavailableTabResponse>(),
   );
+  const [roleCatalogState, setRoleCatalogState] = useState<LoadState<RoleCatalogTextRecord[]>>(() =>
+    createLoadState<RoleCatalogTextRecord[]>(),
+  );
+  const [effectivePermissionsState, setEffectivePermissionsState] = useState<
+    LoadState<EffectivePermissionRow[]>
+  >(() => createLoadState<EffectivePermissionRow[]>());
   const [auditPage, setAuditPage] = useState(0);
+  const [profileReloadKey, setProfileReloadKey] = useState(0);
+  const [selectedRoleCode, setSelectedRoleCode] = useState('');
+  const [roleMutationError, setRoleMutationError] = useState<string | null>(null);
+  const [roleMutationBusy, setRoleMutationBusy] = useState(false);
   const [force2FAResetOpen, setForce2FAResetOpen] = useState(false);
   const canForce2FAReset = useHasPermission('users.write');
+  const canManageRoles = useHasPermission('users.manage');
+  const currentRole = useAdminPermissionStore((s) => s.role);
+  const currentUserId = useAdminSessionStore((s) => s.user?.id ?? null);
 
   useEffect(() => {
     if (!open) {
       setTab('profile');
       setProfileState(createLoadState<UserProfileTabResponse>());
+      setRoleAssignmentsState(createLoadState<UserRoleAssignmentsTabResponse>());
       setSubscriptionsState(createLoadState<UserDetailUnavailableTabResponse>());
       setAuditState(createLoadState<UserAuditLogPageResponse>());
       setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
+      setRoleCatalogState(createLoadState<RoleCatalogTextRecord[]>());
+      setEffectivePermissionsState(createLoadState<EffectivePermissionRow[]>());
       setAuditPage(0);
+      setProfileReloadKey(0);
+      setSelectedRoleCode('');
+      setRoleMutationError(null);
+      setRoleMutationBusy(false);
       setForce2FAResetOpen(false);
       return;
     }
 
     if (!userId) {
       setProfileState(createLoadState<UserProfileTabResponse>());
+      setRoleAssignmentsState(createLoadState<UserRoleAssignmentsTabResponse>());
       setSubscriptionsState(createLoadState<UserDetailUnavailableTabResponse>());
       setAuditState(createLoadState<UserAuditLogPageResponse>());
       setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
+      setRoleCatalogState(createLoadState<RoleCatalogTextRecord[]>());
+      setEffectivePermissionsState(createLoadState<EffectivePermissionRow[]>());
       setAuditPage(0);
+      setProfileReloadKey(0);
+      setSelectedRoleCode('');
+      setRoleMutationError(null);
+      setRoleMutationBusy(false);
       setForce2FAResetOpen(false);
     }
   }, [open, userId]);
@@ -106,7 +157,52 @@ export function AdminUserDrawer({
           setProfileState({
             status: 'error',
             data: null,
-            error: 'No se pudo cargar la pestaña Perfil.',
+            error: err instanceof Error ? err.message : 'No se pudo cargar la pestaña Perfil.',
+          });
+        }
+      });
+
+    setRoleAssignmentsState({ status: 'loading', data: null, error: null });
+    void fetchAdminUserRoleAssignmentsTab(userId)
+      .then((data) => {
+        if (!cancelled) {
+          setRoleAssignmentsState({ status: 'ready', data, error: null });
+        }
+      })
+      .catch((err) => {
+        logError('admin-user-role-assignments-tab', err);
+        if (!cancelled) {
+          setRoleAssignmentsState({
+            status: 'error',
+            data: null,
+            error: err instanceof Error ? err.message : 'No se pudo cargar la pestaña Roles.',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, userId, profileReloadKey]);
+
+  useEffect(() => {
+    if (!open || !userId) return;
+
+    let cancelled = false;
+    setRoleCatalogState({ status: 'loading', data: null, error: null });
+    void fetchRoleCatalog()
+      .then((data) => {
+        if (!cancelled) {
+          setRoleCatalogState({ status: 'ready', data, error: null });
+        }
+      })
+      .catch((err) => {
+        logError('admin-user-role-catalog', err);
+        if (!cancelled) {
+          setRoleCatalogState({
+            status: 'error',
+            data: null,
+            error: err instanceof Error ? err.message : 'No se pudo cargar el catálogo de roles.',
           });
         }
       });
@@ -115,6 +211,88 @@ export function AdminUserDrawer({
       cancelled = true;
     };
   }, [open, userId]);
+
+  useEffect(() => {
+    if (!open || !userId || tab !== 'roles') return;
+    if (profileState.status !== 'ready') return;
+
+    const profile = profileState.data;
+    if (!profile) return;
+
+    const activeRoleCodes = profile.access.assignments
+      .filter((assignment) => assignment.isActive)
+      .map((assignment) => assignment.roleCode);
+
+    if (activeRoleCodes.length === 0) {
+      setEffectivePermissionsState({ status: 'ready', data: [], error: null });
+      return;
+    }
+
+    let cancelled = false;
+    setEffectivePermissionsState({ status: 'loading', data: null, error: null });
+
+    void Promise.all(
+      activeRoleCodes.map(async (roleCode) => ({
+        roleCode,
+        permissions: await fetchRolePermissionAssignments(roleCode),
+      })),
+    )
+      .then((results) => {
+        if (cancelled) return;
+
+        const roleLabels = new Map(
+          (roleCatalogState.data ?? []).map((role) => [role.code, role.displayName] as const),
+        );
+        const grouped = new Map<string, EffectivePermissionRow>();
+
+        for (const result of results) {
+          const sourceRoleLabel = roleLabels.get(result.roleCode) ?? result.roleCode;
+
+          for (const permission of result.permissions) {
+            if (!permission.isActive) continue;
+
+            const existing = grouped.get(permission.permissionCode);
+            if (existing) {
+              if (!existing.sourceRoles.includes(sourceRoleLabel)) {
+                existing.sourceRoles.push(sourceRoleLabel);
+                existing.sourceRoles.sort((a, b) => a.localeCompare(b, 'es-ES'));
+              }
+              continue;
+            }
+
+            grouped.set(permission.permissionCode, {
+              permissionCode: permission.permissionCode,
+              module: permission.module,
+              description: permission.description,
+              sourceRoles: [sourceRoleLabel],
+            });
+          }
+        }
+
+        const rows = Array.from(grouped.values()).sort((a, b) =>
+          a.permissionCode.localeCompare(b.permissionCode),
+        );
+
+        setEffectivePermissionsState({ status: 'ready', data: rows, error: null });
+      })
+      .catch((err) => {
+        logError('admin-user-effective-permissions', err);
+        if (!cancelled) {
+          setEffectivePermissionsState({
+            status: 'error',
+            data: null,
+            error:
+              err instanceof Error
+                ? err.message
+                : 'No se pudo cargar la visión efectiva de permisos.',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, userId, tab, profileState.status, profileState.data, roleCatalogState.data]);
 
   useEffect(() => {
     if (!open || !userId) return;
@@ -133,7 +311,8 @@ export function AdminUserDrawer({
           setSubscriptionsState({
             status: 'error',
             data: null,
-            error: 'No se pudo cargar la pestaña Suscripciones.',
+            error:
+              err instanceof Error ? err.message : 'No se pudo cargar la pestaña Suscripciones.',
           });
         }
       });
@@ -160,7 +339,7 @@ export function AdminUserDrawer({
           setNotesState({
             status: 'error',
             data: null,
-            error: 'No se pudo cargar la pestaña Notas.',
+            error: err instanceof Error ? err.message : 'No se pudo cargar la pestaña Notas.',
           });
         }
       });
@@ -190,7 +369,7 @@ export function AdminUserDrawer({
           setAuditState({
             status: 'error',
             data: null,
-            error: 'No se pudo cargar la pestaña Audit log.',
+            error: err instanceof Error ? err.message : 'No se pudo cargar la pestaña Audit log.',
           });
         }
       });
@@ -212,9 +391,87 @@ export function AdminUserDrawer({
     });
     setForce2FAResetOpen(false);
     onUserChanged?.();
+    setProfileReloadKey((value) => value + 1);
+  }
+
+  async function handleAssignRole() {
+    if (!userId || !selectedRoleCode) return;
+
+    setRoleMutationBusy(true);
+    setRoleMutationError(null);
+
+    try {
+      await adminUserAssignRole(userId, selectedRoleCode);
+      await emitAudit({
+        action: 'admin.users.assign_role',
+        entity: { type: 'user', id: userId },
+        severity: 'WARN',
+        reason: `Asignado rol ${selectedRoleCode} a ${summaryUser?.email ?? userId}`,
+      });
+      onUserChanged?.();
+      setProfileReloadKey((value) => value + 1);
+    } catch (err) {
+      logError('admin-user-assign-role', err);
+      setRoleMutationError(err instanceof Error ? err.message : 'No se pudo asignar el rol.');
+    } finally {
+      setRoleMutationBusy(false);
+    }
+  }
+
+  async function handleRevokeRole(roleCode: string) {
+    if (!userId) return;
+
+    setRoleMutationBusy(true);
+    setRoleMutationError(null);
+
+    try {
+      await adminUserRevokeRole(userId, roleCode);
+      await emitAudit({
+        action: 'admin.users.revoke_role',
+        entity: { type: 'user', id: userId },
+        severity: 'WARN',
+        reason: `Revocado rol ${roleCode} de ${summaryUser?.email ?? userId}`,
+      });
+      onUserChanged?.();
+      setProfileReloadKey((value) => value + 1);
+    } catch (err) {
+      logError('admin-user-revoke-role', err);
+      setRoleMutationError(err instanceof Error ? err.message : 'No se pudo revocar el rol.');
+    } finally {
+      setRoleMutationBusy(false);
+    }
   }
 
   const profile = profileState.data;
+  const roleAssignments = roleAssignmentsState.data?.roleAssignments ?? [];
+  const isSelfTarget = summaryUser?.id != null && summaryUser.id === currentUserId;
+  const activeRoleCodes = new Set(
+    roleAssignments
+      .filter((assignment) => assignment.isActive)
+      .map((assignment) => assignment.roleCode),
+  );
+  const availableRoles = (roleCatalogState.data ?? [])
+    .filter((role) => role.isBackofficeRole)
+    .filter((role) => currentRole === 'super_admin' || role.code !== 'super_admin')
+    .filter((role) => !activeRoleCodes.has(role.code));
+
+  useEffect(() => {
+    if (!canManageRoles) {
+      return;
+    }
+
+    if (availableRoles.length === 0) {
+      if (selectedRoleCode) {
+        setSelectedRoleCode('');
+      }
+      return;
+    }
+
+    if (!availableRoles.some((role) => role.code === selectedRoleCode)) {
+      setSelectedRoleCode(availableRoles[0]?.code ?? '');
+    }
+  }, [availableRoles, canManageRoles, selectedRoleCode]);
+
   const headerName = getHeaderName(profile, summaryUser);
   const headerEmail = profile?.access.email ?? summaryUser?.email ?? null;
 
@@ -284,7 +541,37 @@ export function AdminUserDrawer({
                   state={profileState}
                   summaryUser={summaryUser}
                   canForce2FAReset={canForce2FAReset}
+                  canManageRoles={canManageRoles}
+                  currentRole={currentRole}
+                  selectedRoleCode={selectedRoleCode}
+                  availableRoles={availableRoles}
+                  roleAssignments={roleAssignmentsState.data?.roleAssignments ?? []}
+                  roleMutationBusy={roleMutationBusy}
+                  roleMutationError={roleMutationError}
+                  isSelfTarget={isSelfTarget}
                   onForce2FAReset={() => setForce2FAResetOpen(true)}
+                  onAssignRole={handleAssignRole}
+                  onRevokeRole={handleRevokeRole}
+                  onSelectedRoleCodeChange={setSelectedRoleCode}
+                />
+              )}
+
+              {userId && tab === 'roles' && (
+                <RolesTab
+                  profileState={profileState}
+                  roleAssignmentsState={roleAssignmentsState}
+                  permissionsState={effectivePermissionsState}
+                  roleCatalogState={roleCatalogState}
+                  canManageRoles={canManageRoles}
+                  currentRole={currentRole}
+                  selectedRoleCode={selectedRoleCode}
+                  availableRoles={availableRoles}
+                  roleMutationBusy={roleMutationBusy}
+                  roleMutationError={roleMutationError}
+                  isSelfTarget={isSelfTarget}
+                  onAssignRole={handleAssignRole}
+                  onRevokeRole={handleRevokeRole}
+                  onSelectedRoleCodeChange={setSelectedRoleCode}
                 />
               )}
 
@@ -321,6 +608,7 @@ export function AdminUserDrawer({
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'profile', label: 'Perfil' },
+  { id: 'roles', label: 'Roles' },
   { id: 'subscriptions', label: 'Suscripciones' },
   { id: 'audit', label: 'Audit log' },
   { id: 'notes', label: 'Notas' },
@@ -330,15 +618,37 @@ function ProfileTab({
   state,
   summaryUser,
   canForce2FAReset,
+  canManageRoles,
+  currentRole,
+  selectedRoleCode,
+  availableRoles,
+  roleAssignments,
+  roleMutationBusy,
+  roleMutationError,
+  isSelfTarget,
   onForce2FAReset,
+  onAssignRole,
+  onRevokeRole,
+  onSelectedRoleCodeChange,
 }: {
   state: LoadState<UserProfileTabResponse>;
   summaryUser: AdminUserListItem | null;
   canForce2FAReset: boolean;
+  canManageRoles: boolean;
+  currentRole: string | null;
+  selectedRoleCode: string;
+  availableRoles: RoleCatalogTextRecord[];
+  roleAssignments: UserRoleAssignment[];
+  roleMutationBusy: boolean;
+  roleMutationError: string | null;
+  isSelfTarget: boolean;
   onForce2FAReset: () => void;
+  onAssignRole: () => void;
+  onRevokeRole: (roleCode: string) => void;
+  onSelectedRoleCodeChange: (roleCode: string) => void;
 }) {
   if (state.status === 'loading' || state.status === 'idle') {
-    return <SectionLoader label="Cargando perfil…" />;
+    return <SectionLoader label="Cargando perfil..." />;
   }
 
   if (state.status === 'error') {
@@ -350,9 +660,6 @@ function ProfileTab({
   }
 
   const { access, profile } = state.data;
-  const roles = access.assignments
-    .filter((assignment) => assignment.isActive)
-    .map((assignment) => assignment.roleCode);
   const fullName = profile
     ? (buildFullName(profile.firstName, profile.lastName) ??
       access.username ??
@@ -361,6 +668,13 @@ function ProfileTab({
     : (access.username ?? summaryUser?.name ?? '—');
   const avatarUrl = summaryUser?.avatarUrl ?? profile?.avatarUrl ?? null;
   const lastLoginAt = summaryUser?.lastLoginAt ?? null;
+  const activeAssignments = Array.from(
+    new Map(
+      roleAssignments
+        .filter((assignment) => assignment.isActive)
+        .map((assignment) => [assignment.roleCode, assignment] as const),
+    ).values(),
+  ).sort((a, b) => a.roleCode.localeCompare(b.roleCode));
 
   return (
     <div className="flex flex-col gap-4">
@@ -404,10 +718,6 @@ function ProfileTab({
         <Field label="Email">{access.email}</Field>
         <Field label="Email verificado">{access.emailVerified ? 'Sí' : 'No'}</Field>
         <Field label="Estado">{access.accountStatus}</Field>
-        <Field label="Roles">
-          {roles.length > 0 ? <TagList values={roles} /> : <Unavailable />}
-        </Field>
-        <Field label="Permisos">{access.permissions.length}</Field>
         <Field label="Nombre">{fullName}</Field>
         <Field label="Último login">
           {lastLoginAt ? (
@@ -448,6 +758,145 @@ function ProfileTab({
         )}
       </dl>
 
+      {false && (
+        <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                Asignaciones internas
+              </div>
+              <div className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+                Historial de altas y bajas de roles de backoffice sobre este usuario.
+              </div>
+            </div>
+            {canManageRoles && activeAssignments.length > 0 && (
+              <div className="flex flex-wrap justify-end gap-1">
+                {activeAssignments.map((assignment) => (
+                  <span
+                    key={assignment.roleCode}
+                    className="rounded-sm bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]"
+                  >
+                    {assignment.roleCode}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {canManageRoles && availableRoles.length > 0 && (
+            <div className="flex flex-col gap-2 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                Añadir rol
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <select
+                  value={selectedRoleCode}
+                  onChange={(event) => onSelectedRoleCodeChange(event.target.value)}
+                  className="h-9 min-w-0 flex-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 font-mono text-[12px] text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)]"
+                >
+                  {availableRoles.map((role) => (
+                    <option key={role.code} value={role.code}>
+                      {role.displayName} ({role.code})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={onAssignRole}
+                  disabled={!selectedRoleCode || roleMutationBusy}
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Asignar
+                </button>
+              </div>
+              {roleMutationError && (
+                <p className="text-[11.5px] text-[color:var(--color-danger)]">
+                  {roleMutationError}
+                </p>
+              )}
+            </div>
+          )}
+
+          {activeAssignments.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                Roles activos
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {activeAssignments.map((assignment) => {
+                  const locked =
+                    assignment.roleCode === 'super_admin' &&
+                    (currentRole !== 'super_admin' || isSelfTarget);
+                  return (
+                    <div
+                      key={assignment.roleCode}
+                      className="inline-flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1"
+                    >
+                      <span className="font-mono text-[10px] uppercase tracking-[0.08em]">
+                        {assignment.roleCode}
+                      </span>
+                      {locked ? (
+                        <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+                          Bloqueado
+                        </span>
+                      ) : canManageRoles ? (
+                        <button
+                          type="button"
+                          onClick={() => onRevokeRole(assignment.roleCode)}
+                          disabled={roleMutationBusy}
+                          className="rounded-full border border-[color:var(--color-border)] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)] transition-colors hover:border-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Revocar
+                        </button>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              Sin roles internos activos.
+            </div>
+          )}
+
+          {roleAssignments.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                Historial
+              </div>
+              <div className="flex flex-col gap-2">
+                {roleAssignments.map((assignment) => (
+                  <div
+                    key={assignment.roleCode}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate font-mono text-[11px] uppercase tracking-[0.08em] text-[color:var(--color-text)]">
+                        {assignment.roleCode}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-[color:var(--color-text-muted)]">
+                        {formatAssignmentPeriod(assignment)}
+                      </div>
+                    </div>
+                    <span
+                      className={cn(
+                        'rounded-sm px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em]',
+                        assignment.isActive
+                          ? 'bg-[color:var(--color-primary)]/10 text-[color:var(--color-primary)]'
+                          : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)]',
+                      )}
+                    >
+                      {assignment.isActive ? 'Activo' : 'Revocado'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
       {!profile && (
         <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-3 text-[12px] text-[color:var(--color-text-muted)]">
           Este usuario no tiene perfil extendido todavía. Se muestran los datos base de acceso.
@@ -470,6 +919,324 @@ function ProfileTab({
   );
 }
 
+function RolesTab({
+  profileState,
+  roleAssignmentsState,
+  permissionsState,
+  roleCatalogState,
+  canManageRoles,
+  currentRole,
+  selectedRoleCode,
+  availableRoles,
+  roleMutationBusy,
+  roleMutationError,
+  isSelfTarget,
+  onAssignRole,
+  onRevokeRole,
+  onSelectedRoleCodeChange,
+}: {
+  profileState: LoadState<UserProfileTabResponse>;
+  roleAssignmentsState: LoadState<UserRoleAssignmentsTabResponse>;
+  permissionsState: LoadState<EffectivePermissionRow[]>;
+  roleCatalogState: LoadState<RoleCatalogTextRecord[]>;
+  canManageRoles: boolean;
+  currentRole: string | null;
+  selectedRoleCode: string;
+  availableRoles: RoleCatalogTextRecord[];
+  roleMutationBusy: boolean;
+  roleMutationError: string | null;
+  isSelfTarget: boolean;
+  onAssignRole: () => void;
+  onRevokeRole: (roleCode: string) => void;
+  onSelectedRoleCodeChange: (roleCode: string) => void;
+}) {
+  if (profileState.status === 'loading' || profileState.status === 'idle') {
+    return <SectionLoader label="Cargando roles..." />;
+  }
+
+  if (profileState.status === 'error') {
+    return <SectionError message={profileState.error ?? 'No se pudo cargar los roles.'} />;
+  }
+
+  if (!profileState.data) {
+    return <EmptyState>Sin datos de roles</EmptyState>;
+  }
+
+  if (roleAssignmentsState.status === 'loading' || roleAssignmentsState.status === 'idle') {
+    return <SectionLoader label="Cargando roles..." />;
+  }
+
+  if (roleAssignmentsState.status === 'error') {
+    return <SectionError message={roleAssignmentsState.error ?? 'No se pudo cargar los roles.'} />;
+  }
+
+  if (!roleAssignmentsState.data) {
+    return <EmptyState>Sin datos de roles</EmptyState>;
+  }
+
+  const roleAssignments = roleAssignmentsState.data.roleAssignments;
+  const permissions = permissionsState.data;
+  if (!permissions) {
+    return <EmptyState>Sin permisos efectivos</EmptyState>;
+  }
+
+  const roleLabelByCode = new Map(
+    (roleCatalogState.data ?? []).map((role) => [role.code, role.displayName] as const),
+  );
+  const sortedAssignments = [...roleAssignments].sort((a, b) => {
+    const diff = new Date(b.assignedAt).getTime() - new Date(a.assignedAt).getTime();
+    if (diff !== 0) return diff;
+    return a.roleCode.localeCompare(b.roleCode);
+  });
+  const activeAssignments = sortedAssignments.filter((assignment) => assignment.isActive);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              Asignación de roles
+            </div>
+            <div className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+              El selector de asignación se mantiene sobre el historial de altas y bajas.
+            </div>
+          </div>
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+            {activeAssignments.length} activos
+          </span>
+        </div>
+
+        {canManageRoles ? (
+          <div className="flex flex-col gap-2 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              Añadir rol
+            </div>
+            {roleCatalogState.status === 'loading' || roleCatalogState.status === 'idle' ? (
+              <SectionLoader label="Cargando catálogo de roles..." />
+            ) : roleCatalogState.status === 'error' ? (
+              <SectionError
+                message={roleCatalogState.error ?? 'No se pudo cargar el catálogo de roles.'}
+              />
+            ) : (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <select
+                  value={selectedRoleCode}
+                  onChange={(event) => onSelectedRoleCodeChange(event.target.value)}
+                  disabled={availableRoles.length === 0}
+                  className="h-9 min-w-0 flex-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 font-mono text-[12px] text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {availableRoles.length === 0 ? (
+                    <option value="">No hay roles disponibles</option>
+                  ) : (
+                    availableRoles.map((role) => (
+                      <option key={role.code} value={role.code}>
+                        {role.displayName} ({role.code})
+                      </option>
+                    ))
+                  )}
+                </select>
+                <button
+                  type="button"
+                  onClick={onAssignRole}
+                  disabled={!selectedRoleCode || roleMutationBusy || availableRoles.length === 0}
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Asignar
+                </button>
+              </div>
+            )}
+            {roleMutationError && (
+              <p className="text-[11.5px] text-[color:var(--color-danger)]">{roleMutationError}</p>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-3 text-[12px] text-[color:var(--color-text-muted)]">
+            No tienes permisos para asignar o revocar roles.
+          </div>
+        )}
+
+        <div className="overflow-x-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">
+          <table className="w-full min-w-[620px] text-[12px]">
+            <thead className="bg-[color:var(--color-surface-muted)]">
+              <tr>
+                <Th>Rol</Th>
+                <Th className="w-20">Estado</Th>
+                <Th className="w-28">Asignado</Th>
+                <Th className="w-28">Revocado</Th>
+                <Th className="w-20" align="right">
+                  Acción
+                </Th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedAssignments.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
+                  >
+                    Sin asignaciones de roles registradas
+                  </td>
+                </tr>
+              ) : (
+                sortedAssignments.map((assignment) => {
+                  const locked =
+                    assignment.roleCode === 'super_admin' &&
+                    (currentRole !== 'super_admin' || isSelfTarget);
+                  const roleLabel = roleLabelByCode.get(assignment.roleCode) ?? assignment.roleCode;
+
+                  return (
+                    <tr
+                      key={`${assignment.roleCode}-${assignment.assignedAt}`}
+                      className="border-t border-[color:var(--color-border-soft)]"
+                    >
+                      <Td>
+                        <div className="flex flex-col gap-0.5">
+                          <span className="font-semibold text-[color:var(--color-text-strong)]">
+                            {roleLabel}
+                          </span>
+                          <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+                            {assignment.roleCode}
+                          </span>
+                        </div>
+                      </Td>
+                      <Td>
+                        <span
+                          className={cn(
+                            'inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]',
+                            assignment.isActive
+                              ? 'bg-[color:var(--color-primary)]/10 text-[color:var(--color-primary)]'
+                              : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)]',
+                          )}
+                        >
+                          {assignment.isActive ? 'Activo' : 'Revocado'}
+                        </span>
+                      </Td>
+                      <Td>
+                        <span className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
+                          {formatDateTime(assignment.assignedAt)}
+                        </span>
+                      </Td>
+                      <Td>
+                        <span className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
+                          {formatDateTime(assignment.deactivatedAt)}
+                        </span>
+                      </Td>
+                      <Td align="right">
+                        {assignment.isActive ? (
+                          locked ? (
+                            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+                              Bloqueado
+                            </span>
+                          ) : canManageRoles ? (
+                            <button
+                              type="button"
+                              onClick={() => onRevokeRole(assignment.roleCode)}
+                              disabled={roleMutationBusy}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              Revocar
+                            </button>
+                          ) : (
+                            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+                              —
+                            </span>
+                          )
+                        ) : (
+                          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+                            —
+                          </span>
+                        )}
+                      </Td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              Visión de permisos efectivos
+            </div>
+            <div className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+              Permisos derivados de los roles activos y los roles que los habilitan.
+            </div>
+          </div>
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+            {permissions.length}
+          </span>
+        </div>
+
+        {permissionsState.status === 'loading' || permissionsState.status === 'idle' ? (
+          <SectionLoader label="Cargando permisos efectivos..." />
+        ) : permissionsState.status === 'error' ? (
+          <SectionError
+            message={permissionsState.error ?? 'No se pudo cargar la visión de permisos.'}
+          />
+        ) : permissions.length === 0 ? (
+          <EmptyState>Sin permisos efectivos</EmptyState>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">
+            <table className="w-full min-w-[720px] text-[12px]">
+              <thead className="bg-[color:var(--color-surface-muted)]">
+                <tr>
+                  <Th className="w-36">Permiso</Th>
+                  <Th className="w-24">Módulo</Th>
+                  <Th>Qué puede hacer</Th>
+                  <Th className="w-64">Mediante roles</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {permissions.map((permission) => (
+                  <tr
+                    key={permission.permissionCode}
+                    className="border-t border-[color:var(--color-border-soft)]"
+                  >
+                    <Td>
+                      <code className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-strong)]">
+                        {permission.permissionCode}
+                      </code>
+                    </Td>
+                    <Td>
+                      <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-primary)]">
+                        {permission.module}
+                      </span>
+                    </Td>
+                    <Td>
+                      <span className="text-[11.5px] text-[color:var(--color-text)]">
+                        {permission.description}
+                      </span>
+                    </Td>
+                    <Td>
+                      <div className="flex flex-wrap gap-1.5">
+                        {permission.sourceRoles.map((role) => (
+                          <span
+                            key={`${permission.permissionCode}-${role}`}
+                            className="rounded-sm bg-[color:var(--color-surface-muted)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)]"
+                            title={role}
+                          >
+                            {role}
+                          </span>
+                        ))}
+                      </div>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
 function AuditTab({
   state,
   page,
@@ -482,7 +1249,7 @@ function AuditTab({
   onNext: () => void;
 }) {
   if (state.status === 'loading' || state.status === 'idle') {
-    return <SectionLoader label="Cargando audit log…" />;
+    return <SectionLoader label="Cargando audit log..." />;
   }
 
   if (state.status === 'error') {
@@ -518,7 +1285,7 @@ function AuditTab({
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]">
-        <table className="w-full min-w-[760px] text-[12px]">
+        <table className="w-full min-w-[620px] text-[12px]">
           <thead className="bg-[color:var(--color-surface-muted)]">
             <tr>
               <Th className="w-24">Fecha</Th>
@@ -596,7 +1363,7 @@ function AuditTab({
 
 function UnavailableTab({ state }: { state: LoadState<UserDetailUnavailableTabResponse> }) {
   if (state.status === 'loading' || state.status === 'idle') {
-    return <SectionLoader label="Cargando pestaña…" />;
+    return <SectionLoader label="Cargando pestaña..." />;
   }
 
   if (state.status === 'error') {
@@ -689,6 +1456,31 @@ function getHeaderName(
   return summaryUser?.name ?? '—';
 }
 
+function formatDateTime(value: string | null): string {
+  if (!value) {
+    return '—';
+  }
+
+  return new Date(value).toLocaleString('es-ES', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function formatAssignmentPeriod(assignment: UserRoleAssignment): string {
+  const assignedAt = formatDateTime(assignment.assignedAt);
+
+  if (!assignment.deactivatedAt) {
+    return `Asignado ${assignedAt}`;
+  }
+
+  const deactivatedAt = formatDateTime(assignment.deactivatedAt);
+  return `Asignado ${assignedAt} · Revocado ${deactivatedAt}`;
+}
+
 function buildFullName(firstName: string, lastName: string): string | null {
   const full = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
   return full.length > 0 ? full : null;
@@ -729,9 +1521,18 @@ function PageButton({
   );
 }
 
-function Th({ children, className }: { children: ReactNode; className?: string }) {
+function Th({
+  children,
+  className,
+  align = 'left',
+}: {
+  children: ReactNode;
+  className?: string;
+  align?: 'left' | 'center' | 'right';
+}) {
   return (
     <th
+      style={{ textAlign: align }}
       className={cn(
         'px-3 py-2 text-left font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]',
         className,
@@ -742,9 +1543,20 @@ function Th({ children, className }: { children: ReactNode; className?: string }
   );
 }
 
-function Td({ children, className }: { children: ReactNode; className?: string }) {
+function Td({
+  children,
+  className,
+  align = 'left',
+}: {
+  children: ReactNode;
+  className?: string;
+  align?: 'left' | 'center' | 'right';
+}) {
   return (
-    <td className={cn('px-3 py-2 align-top text-[color:var(--color-text)]', className)}>
+    <td
+      style={{ textAlign: align }}
+      className={cn('px-3 py-2 align-top text-[color:var(--color-text)]', className)}
+    >
       {children}
     </td>
   );

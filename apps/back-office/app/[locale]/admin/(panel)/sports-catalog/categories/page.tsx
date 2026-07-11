@@ -17,7 +17,7 @@ import {
 export default function CategoriesTabPage() {
   const t = useDict(sportsCatalogDict);
   const { categories, openCreate, openEdit, openTranslations } = useCatalog();
-  const { rows, loading, error } = categories;
+  const { rows, loading, error, errorMessage } = categories;
 
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
@@ -32,6 +32,7 @@ export default function CategoriesTabPage() {
       searchPlaceholder={t.search.placeholder}
       loading={loading}
       error={error}
+      errorMessage={errorMessage}
       createLabel={t.create.category}
       toolbarActions={
         <div className="flex flex-col gap-2">

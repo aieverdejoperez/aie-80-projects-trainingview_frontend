@@ -1,5 +1,6 @@
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
+import { readBackofficeJson } from './api-error';
 
 const GROUP = 'backoffice/sports-catalog';
 
@@ -14,10 +15,15 @@ export const IntensityMetricSchema = z
 export type IntensityMetric = z.infer<typeof IntensityMetricSchema>;
 
 export async function fetchIntensityMetrics(disciplineId: string): Promise<IntensityMetric[]> {
-  const response = await apiClient
-    .get(`${GROUP}/disciplines/${disciplineId}/intensity-metrics`, { throwHttpErrors: false })
-    .json();
-  return z.array(IntensityMetricSchema).parse(response);
+  const response = await apiClient.get(`${GROUP}/disciplines/${disciplineId}/intensity-metrics`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar las métricas de intensidad.',
+    'No tienes permisos para ver las métricas de intensidad.',
+  );
+  return z.array(IntensityMetricSchema).parse(payload);
 }
 
 export const CreateIntensityMetricRequestSchema = z
@@ -49,18 +55,33 @@ export async function createIntensityMetric(input: {
 }): Promise<IntensityMetric> {
   const { disciplineId, ...payload } = input;
   const body = CreateIntensityMetricRequestSchema.parse(payload);
-  const response = await apiClient
-    .post(`${GROUP}/disciplines/${disciplineId}/intensity-metrics`, { json: body })
-    .json();
-  return IntensityMetricSchema.parse(response);
+  const response = await apiClient.post(`${GROUP}/disciplines/${disciplineId}/intensity-metrics`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const result = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo crear la métrica de intensidad.',
+    'No tienes permisos para crear métricas de intensidad.',
+  );
+  return IntensityMetricSchema.parse(result);
 }
 
 export async function updateIntensityMetric(
   input: UpdateIntensityMetricRequest,
 ): Promise<IntensityMetric> {
   const body = UpdateIntensityMetricRequestSchema.parse(input);
-  const response = await apiClient
-    .put(`${GROUP}/disciplines/${body.disciplineId}/intensity-metrics/${body.id}`, { json: body })
-    .json();
-  return IntensityMetricSchema.parse(response);
+  const response = await apiClient.put(
+    `${GROUP}/disciplines/${body.disciplineId}/intensity-metrics/${body.id}`,
+    {
+      json: body,
+      throwHttpErrors: false,
+    },
+  );
+  const result = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar la métrica de intensidad.',
+    'No tienes permisos para actualizar métricas de intensidad.',
+  );
+  return IntensityMetricSchema.parse(result);
 }
