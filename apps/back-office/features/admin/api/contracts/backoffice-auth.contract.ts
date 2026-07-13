@@ -166,6 +166,29 @@ export async function backofficeLogoutRequest(): Promise<void> {
     credentials: 'include',
   }).catch(() => undefined);
 }
+export const BackofficeSsoStartRequestSchema = z
+  .object({
+    provider: z.enum(['google', 'apple', 'microsoft', 'facebook']),
+    returnTo: z.string().url(),
+  })
+  .strict();
+export type BackofficeSsoStartRequest = z.infer<typeof BackofficeSsoStartRequestSchema>;
+export const BackofficeSsoStartResponseSchema = z
+  .object({ redirectUrl: z.string().url(), state: z.string().min(1) })
+  .strict();
+export type BackofficeSsoStartResponse = z.infer<typeof BackofficeSsoStartResponseSchema>;
+export async function backofficeSsoStartRequest(
+  body: BackofficeSsoStartRequest,
+): Promise<BackofficeSsoStartResponse> {
+  const parsed = BackofficeSsoStartRequestSchema.parse(body);
+  const response = await apiClient.post('backoffice/auth/sso/start', {
+    json: parsed,
+    throwHttpErrors: false,
+  });
+  const payload = (await response.json().catch(() => null)) as unknown;
+  if (!response.ok) throw new Error('No hemos podido iniciar el acceso externo.');
+  return BackofficeSsoStartResponseSchema.parse(payload);
+}
 export const BackofficePasswordRecoveryRequestSchema = z
   .object({
     email: z.string().email(),

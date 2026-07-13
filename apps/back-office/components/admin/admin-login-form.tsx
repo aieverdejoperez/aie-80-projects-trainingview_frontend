@@ -1,5 +1,6 @@
 'use client';
 
+import { BackofficeSsoEntry } from '@/components/auth/backoffice-sso-entry';
 import {
   ADMIN_LOGIN_GENERIC_ERROR,
   AdminLoginRequestSchema,
@@ -257,6 +258,16 @@ export function AdminLoginForm({
         {isSubmitting ? 'Verificando…' : isLocked ? 'Bloqueado' : 'Acceder'}
       </button>
 
+      <div className="flex items-center gap-3">
+        <hr className="h-px flex-1 border-0 bg-[var(--brand-v2-color-border-checkbox)]" />
+        <span className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]">
+          o continúa con
+        </span>
+        <hr className="h-px flex-1 border-0 bg-[var(--brand-v2-color-border-checkbox)]" />
+      </div>
+
+      <BackofficeSsoEntry returnTo={buildSsoReturnTo(continueTo)} />
+
       <div className="flex flex-col gap-2 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]">
         <div className="flex items-center justify-between gap-4">
           <span>¿Prefieres acceder sin contraseña?</span>
@@ -279,6 +290,11 @@ export function AdminLoginForm({
       </div>
     </form>
   );
+}
+
+function buildSsoReturnTo(continueTo: string): string {
+  if (typeof window === 'undefined') return continueTo;
+  return new URL(continueTo, window.location.origin).toString();
 }
 
 const ADMIN_INPUT_CLASSNAME = [
