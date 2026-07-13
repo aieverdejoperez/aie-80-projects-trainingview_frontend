@@ -85,7 +85,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
         label: 'Roles y permisos',
         route: ADMIN_ROUTES.identityAccess(),
         icon: 'shield',
-        requires: 'admins.create',
+        requires: 'admins.read',
       },
     ],
   },
