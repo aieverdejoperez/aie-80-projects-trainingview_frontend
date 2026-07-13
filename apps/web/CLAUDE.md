@@ -128,6 +128,16 @@ Dev port is fixed at **3100**. Do not change without updating the backend CORS a
 
 The backend is real for: auth (login, register, refresh, change-password, forgot/reset password, verify-email, sessions), user profile (read/update/sports/zones), onboarding (progress/step/skip/complete/sport-questionnaire), user contracts (visibility, rules), training-session activities, backoffice (operator login, user list, audits, sports catalog, coupons). Everything else is mocked exclusively in frontend/MSW (`features/<x>/api/mocks/`). See [`handbook/specs/03-constraints/politica-mocks-fe-be.md`](https://github.com/TrainingView/handbook/blob/main/specs/03-constraints/politica-mocks-fe-be.md) for the current FE↔BE mock policy.
 
+> ⚠️ **"Real en backend" ≠ "activado".** Un endpoint solo deja de mockearse si su módulo está
+> en `MODULE_REAL_PATHS` **y** el módulo aparece en `NEXT_PUBLIC_REAL_APP_MODULES` del entorno.
+> `training-session` (POST /activities, POST /activities/{id}/schedule, GET /activities/calendar)
+> lleva tiempo implementado en backend y persiste en Postgres, pero **no estaba declarado** en
+> `real-app-modules.ts`: no había forma de activarlo. Ya lo está; falta añadir `training-session`
+> a `NEXT_PUBLIC_REAL_APP_MODULES` en el servicio beta.
+>
+> La fuente de verdad de qué expone el backend es el OpenAPI commiteado en `api-spec/`
+> (ver [`docs/API_CODEGEN.md`](./docs/API_CODEGEN.md)), no esta lista en prosa.
+
 ### Base URLs (development)
 
 | Host | URL |

@@ -43,7 +43,10 @@
     "sitemap:audit": "node scripts/sitemap-audit.mjs",
     "audit:all": "npm run routes:gen:check && npm run sitemap:audit && npm run tokens:audit && npm run boundaries:audit && npm run route-slice:audit:strict && npm run view-authoring:audit && npm run typecheck && npm run lint",
     "audit:legacy": "npm run tokens:audit:full ; npm run boundaries:audit:full",
-    "fidelity:check": "uimatch compare outDir=uimatch-report"
+    "fidelity:check": "uimatch compare outDir=uimatch-report",
+    "api:spec:pull": "node scripts/api-spec-pull.mjs",
+    "api:gen": "orval --config ./orval.config.ts",
+    "api:gen:check": "node scripts/api-gen-check.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
@@ -93,6 +96,7 @@
     "lighthouse": "^13.3.0",
     "lint-staged": "^15.2.10",
     "msw": "^2.6.4",
+    "orval": "^8.20.0",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.0.0-beta.3",
     "tsx": "^4.19.2",

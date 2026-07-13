@@ -45,7 +45,11 @@ const ALL_APP_HANDLERS = [
 // implementado sigue mockeado. Lista vacía = todo mock (default, dev offline).
 const APP_HANDLERS = ALL_APP_HANDLERS.filter((handler) => {
   const path = handler.info?.path;
-  return !(typeof path === 'string' && isRealAppApiPath(path));
+  // `info.method` puede ser un RegExp; en ese caso no lo pasamos y las entradas
+  // cualificadas por verbo no casarán, dejando el handler mockeado (degradación segura).
+  const method = handler.info?.method;
+  const verb = typeof method === 'string' ? method : undefined;
+  return !(typeof path === 'string' && isRealAppApiPath(path, verb));
 });
 
 let workerInstance: SetupWorker | null = null;

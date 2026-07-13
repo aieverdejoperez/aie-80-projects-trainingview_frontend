@@ -29,11 +29,12 @@ import type {
   CalendarLoadLevel,
   CalendarMonthGrid,
   CalendarOption,
+  CalendarSeasonSummaryVM,
   CalendarSportGlyph,
   CalendarViewTab,
 } from './calendar-view-props';
 
-const MAX_CHIPS_PER_DAY = 2;
+const MAX_CHIPS_PER_DAY = 6;
 // Solo las disciplinas con pictograma en el set oficial (shared/ui SportGlyph). El
 // contrato CalendarSport incluye disciplinas SIN glyph todavía (triathlon, climbing):
 // esas se mapean a `null` (chip/sesión sin icono) en vez de pasar un nombre que el
@@ -103,6 +104,8 @@ function toChip(ev: CalendarEventHeader): CalendarDayChip {
     sport: asSportGlyph(ev.sport),
     primaryLabel: parts.join(' · '),
     secondaryLabel: secondary,
+    title: ev.title,
+    block: ev.block,
   };
 }
 
@@ -262,6 +265,43 @@ function CalendarBoard() {
     return map;
   }, [viewQuery.data]);
 
+  const seasonSummary = useMemo<CalendarSeasonSummaryVM>(() => {
+    const events = viewQuery.data ?? [];
+    let totalMinutes = 0;
+    let totalDistanceKm = 0;
+    let totalSessions = 0;
+    let totalLoad = 0;
+
+    const sportMinutes: Record<string, number> = {};
+
+    for (const ev of events) {
+      totalMinutes += ev.durationMin;
+      totalDistanceKm += ev.distanceKm ?? 0;
+      totalSessions += 1;
+      totalLoad += ev.load;
+
+      if (ev.sport) {
+        sportMinutes[ev.sport] = (sportMinutes[ev.sport] || 0) + ev.durationMin;
+      }
+    }
+
+    const sports = Object.entries(sportMinutes)
+      .map(([sport, minutes]) => ({
+        sport: sport as CalendarSportGlyph,
+        percent: totalMinutes > 0 ? (minutes / totalMinutes) * 100 : 0,
+      }))
+      .sort((a, b) => b.percent - a.percent);
+
+    return {
+      volumeHours: Math.floor(totalMinutes / 60),
+      volumeMinutes: totalMinutes % 60,
+      totalDistanceKm: Math.round(totalDistanceKm),
+      totalSessions,
+      averageLoad: totalSessions > 0 ? Math.round(totalLoad / totalSessions) : 0,
+      sports,
+    };
+  }, [viewQuery.data]);
+
   const monthGrid = useMemo(
     () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay, sportFilter),
     [anchor, todayISO, selectedDate, eventsByDay, sportFilter],
@@ -363,6 +403,23 @@ function CalendarBoard() {
     onSuccess: (created) => setSelectedCalendarId(created.calendarId),
   });
 
+  // Creación automática del primer calendario (temporada) si no tiene ninguno.
+  useEffect(() => {
+    if (calendarsQuery.isPending || calendarsQuery.isError) return;
+    if (
+      calendarsQuery.data &&
+      calendarsQuery.data.length === 0 &&
+      !createCalendarMutation.isPending
+    ) {
+      createCalendarMutation.mutate({ name: 'Principal' });
+    }
+  }, [
+    calendarsQuery.data,
+    calendarsQuery.isPending,
+    calendarsQuery.isError,
+    createCalendarMutation,
+  ]);
+
   // ── Handlers ──────────────────────────────────────────────────────────────────
   const cycleCalendar = useCallback(
     (dir: 1 | -1) => {
@@ -411,6 +468,7 @@ function CalendarBoard() {
       dateRangeLabel={dateRangeLabel}
       activeTab={activeTab}
       sportFilterLabel={sportFilterLabel}
+      seasonSummary={seasonSummary}
       monthGrid={monthGrid}
       dayDetail={dayDetail}
       apiSync={apiSync}

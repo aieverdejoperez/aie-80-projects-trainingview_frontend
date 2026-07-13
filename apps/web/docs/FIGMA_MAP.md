@@ -60,7 +60,8 @@
 ### Planning — Calendario
 | nodeId | Qué es | Archivo implementación |
 |---|---|---|
-| `16893:16509` | Vista calendario | `features/planning/calendar/components/calendar-view.tsx` |
+| `17183:36319` | Vista calendario | `features/planning/calendar/components/calendar-view.tsx` |
+
 
 ### Auth
 | nodeId | Qué es | Archivo implementación |

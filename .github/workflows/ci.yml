@@ -37,6 +37,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: API contract drift (schemas Zod generados vs OpenAPI del backend)
+        run: npm run api:gen:check
+
       - name: Tokens audit (new architecture)
         run: npm run tokens:audit
 
