@@ -1,5 +1,7 @@
 'use client';
 
+import { BackofficeBrandLockup } from '@/components/auth/backoffice-brand-lockup';
+import { BackofficeIcon } from '@/components/auth/backoffice-icon';
 import {
   BackofficeRecoveryConfirmRequestSchema,
   backofficeRecoveryConfirmRequest,
@@ -7,7 +9,6 @@ import {
 } from '@/features/admin/api/contracts/backoffice-auth.contract';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { logError } from '@/lib/log-error';
-import { BrandLockup, Icon } from '@shared/ui';
 import { safeInternalPath } from '@shared/utils/safe-path';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -206,13 +207,13 @@ export default function AdminRecoveryVerifyPage() {
         className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <BrandLockup />
+        <BackofficeBrandLockup />
         <div className="flex flex-1 flex-col items-center justify-center gap-[var(--brand-v2-space-hero-stack)]">
           <span
             className="flex size-32 items-center justify-center rounded-xl bg-[var(--brand-v2-color-surface-muted)]"
             aria-hidden="true"
           >
-            <Icon
+            <BackofficeIcon
               name="shield"
               size={48}
               className="text-[color:var(--brand-v2-color-text-primary)]"
@@ -226,7 +227,7 @@ export default function AdminRecoveryVerifyPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Icon
+          <BackofficeIcon
             name="zap"
             size={16}
             className="text-[var(--color-text-faint)]"

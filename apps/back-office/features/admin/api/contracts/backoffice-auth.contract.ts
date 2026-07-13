@@ -301,7 +301,7 @@ export async function backofficeRecoveryConfirmRequest(
   const response = await apiClient.post('backoffice/auth/recovery/confirm', {
     json: {
       token: parsed.token,
-      new_password: parsed.newPassword,
+      newPassword: parsed.newPassword,
     },
     throwHttpErrors: false,
   });
