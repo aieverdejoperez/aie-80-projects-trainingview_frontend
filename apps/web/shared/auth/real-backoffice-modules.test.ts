@@ -33,6 +33,11 @@ describe('real-backoffice-modules', () => {
     expect(
       isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/catalog-sync'),
     ).toBe(true);
+    expect(
+      isRealApiPath(
+        'https://beta-backoffice.trainingview.es/api/v1/backoffice/roles/super_admin/permissions',
+      ),
+    ).toBe(true);
   });
 
   it('no filtra rutas ajenas al catálogo al activar identity-access', async () => {
@@ -46,14 +51,23 @@ describe('real-backoffice-modules', () => {
     ).toBe(false);
   });
 
-  it('mantiene users como colección real solo en la raíz', async () => {
+  it('activa users para detalle y acciones del usuario', async () => {
     const { isRealApiPath } = await loadModule(['users']);
 
     expect(isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/users')).toBe(
       true,
     );
     expect(
-      isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/users/123'),
-    ).toBe(false);
+      isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/users/123/profile'),
+    ).toBe(true);
+    expect(
+      isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/users/123/roles'),
+    ).toBe(true);
+    expect(
+      isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/users/123/audits'),
+    ).toBe(true);
+    expect(
+      isRealApiPath('https://beta-backoffice.trainingview.es/api/v1/backoffice/users/123/suspend'),
+    ).toBe(true);
   });
 });

@@ -35,9 +35,9 @@ import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-// PAGE-R025.C02-users-list - GestiÃ³n usuarios contra el endpoint REAL del backend
-// (GET backoffice/users, lean). El endpoint real no soporta filtros ricos, asÃ­ que
-// el filtrado (bÃºsqueda + rol + estado) se hace EN CLIENTE sobre la pÃ¡gina cargada,
+// PAGE-R025.C02-users-list - Gestión usuarios contra el endpoint REAL del backend
+// (GET backoffice/users, lean). El endpoint real no soporta filtros ricos, así que
+// el filtrado (búsqueda + rol + estado) se hace EN CLIENTE sobre la página cargada,
 // para que los filtros correspondan exactamente a los datos mostrados.
 
 export default function AdminUsersPage() {
@@ -378,8 +378,8 @@ export default function AdminUsersPage() {
                   Crear acceso de backoffice
                 </h1>
                 <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[color:var(--color-text-muted)]">
-                  Da de alta una cuenta interna con informaciÃ³n mÃ­nima. El usuario completarÃ¡ su
-                  perfil una vez dentro. El rol de backoffice se selecciona en la creaciÃ³n.
+                  Da de alta una cuenta interna con información mínima. El usuario completará su
+                  perfil una vez dentro. El rol de backoffice se selecciona en la creación.
                 </p>
               </div>
             </div>
@@ -402,7 +402,7 @@ export default function AdminUsersPage() {
 
             {!createPanelOpen && (
               <div className="mt-4 rounded-xl border border-dashed border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-3 text-[12px] text-[color:var(--color-text-muted)]">
-                El formulario de alta estÃ¡ oculto para priorizar la lista. Ãbrelo cuando necesites
+                El formulario de alta está oculto para priorizar la lista. Ábrelo cuando necesites
                 crear un nuevo usuario interno.
               </div>
             )}
