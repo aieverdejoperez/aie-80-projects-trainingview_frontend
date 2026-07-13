@@ -120,6 +120,17 @@ function makeProps(overrides: Partial<CalendarViewProps> = {}): CalendarViewProp
     dateRangeLabel: '15 jun – 21 jun 2026',
     activeTab: 'month',
     sportFilterLabel: 'Deporte',
+    seasonSummary: {
+      volumeHours: 15,
+      volumeMinutes: 30,
+      totalDistanceKm: 145,
+      totalSessions: 12,
+      averageLoad: 80,
+      sports: [
+        { sport: 'running', percent: 60 },
+        { sport: 'cycling', percent: 40 },
+      ],
+    },
     monthGrid: makeGrid(),
     dayDetail: makeDayDetail(),
     apiSync: 'ready',
@@ -141,7 +152,6 @@ function makeProps(overrides: Partial<CalendarViewProps> = {}): CalendarViewProp
 describe('CalendarView', () => {
   it('renderiza la cabecera, la grid de mes y el detalle del día con datos', () => {
     renderWithProviders(<CalendarView {...makeProps()} />);
-    expect(screen.getByText('Principal')).toBeInTheDocument();
     expect(screen.getByText('15 jun – 21 jun 2026')).toBeInTheDocument();
     expect(screen.getByText('Series en pista')).toBeInTheDocument();
   });

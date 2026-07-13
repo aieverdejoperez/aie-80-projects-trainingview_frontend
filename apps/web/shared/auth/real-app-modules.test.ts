@@ -1,0 +1,113 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const API = 'https://beta-api.trainingview.es/api/v1';
+
+async function loadModule(realModules: string[]) {
+  vi.resetModules();
+  vi.unstubAllEnvs();
+  vi.stubEnv('NEXT_PUBLIC_REAL_APP_MODULES', realModules.join(','));
+  return import('./real-app-modules');
+}
+
+describe('real-app-modules', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it('sin módulos activos, todo sigue mockeado', async () => {
+    const { isRealAppApiPath, REAL_APP_MODULES } = await loadModule([]);
+
+    expect(REAL_APP_MODULES).toEqual([]);
+    expect(isRealAppApiPath(`${API}/auth/login`, 'POST')).toBe(false);
+  });
+
+  it('una entrada sin verbo casa cualquier método (compatibilidad histórica)', async () => {
+    const { isRealAppApiPath } = await loadModule(['auth']);
+
+    expect(isRealAppApiPath(`${API}/auth/login`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/auth/sessions`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/auth/sessions/abc-123`, 'DELETE')).toBe(true);
+    // y también sin método
+    expect(isRealAppApiPath(`${API}/auth/login`)).toBe(true);
+  });
+
+  describe('training-session (entradas cualificadas por verbo y ancladas)', () => {
+    // Los paths son los `handler.info.path` de MSW: parámetros como `:activityId`.
+    it('activa los tres endpoints que existen en backend', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(true);
+      expect(isRealAppApiPath(`${API}/activities/:activityId/schedule`, 'POST')).toBe(true);
+      expect(isRealAppApiPath(`${API}/activities/calendar`, 'GET')).toBe(true);
+    });
+
+    it('⭐ NO desmockea GET /activities/catalog, que es frontend-first y no existe', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/activities/catalog`, 'GET')).toBe(false);
+    });
+
+    it('⭐ el ancla impide capturar subrutas POST futuras que el backend no tenga', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/activities/import`, 'POST')).toBe(false);
+      expect(isRealAppApiPath(`${API}/activities/calendar`, 'POST')).toBe(false);
+    });
+
+    it('no casa un verbo distinto sobre la misma ruta', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/activities`, 'GET')).toBe(false);
+      expect(isRealAppApiPath(`${API}/activities/calendar`, 'DELETE')).toBe(false);
+    });
+
+    it('sin método, una entrada cualificada NO casa (degradación segura: sigue mockeado)', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/activities`)).toBe(false);
+    });
+
+    it('el método es case-insensitive', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/activities`, 'post')).toBe(true);
+    });
+
+    it('query string tras el path anclado sigue casando', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/activities/calendar?fromUtc=x&toUtc=y`, 'GET')).toBe(true);
+    });
+  });
+
+  describe('user-profile: límites de segmento', () => {
+    it('users/me/profile no captura users/me/profile-extras', async () => {
+      const { isRealAppApiPath } = await loadModule(['user-profile']);
+
+      expect(isRealAppApiPath(`${API}/users/me/profile`, 'GET')).toBe(true);
+      expect(isRealAppApiPath(`${API}/users/me/profile-extras`, 'GET')).toBe(false);
+    });
+
+    it('users/me/progress ya no se declara real (no existe en backend)', async () => {
+      const { isRealAppApiPath } = await loadModule(['user-profile']);
+
+      expect(isRealAppApiPath(`${API}/users/me/progress`, 'GET')).toBe(false);
+    });
+  });
+
+  it('onboarding/skip no captura onboarding/skip-step', async () => {
+    const { isRealAppApiPath } = await loadModule(['onboarding']);
+
+    expect(isRealAppApiPath(`${API}/onboarding/skip`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/onboarding/skip-step`, 'POST')).toBe(false);
+  });
+
+  it('varios módulos activos se combinan', async () => {
+    const { isRealAppApiPath } = await loadModule(['auth', 'training-session']);
+
+    expect(isRealAppApiPath(`${API}/auth/login`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/feed`, 'GET')).toBe(false);
+  });
+});

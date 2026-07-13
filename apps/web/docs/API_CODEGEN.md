@@ -57,6 +57,44 @@ convierte un despliegue del backend en una rotura sorpresa del build del fronten
 `info.version` se fija a `pinned` al descargar: Swashbuckle la cambia en cada build del
 backend aunque el contrato sea idéntico, y produciría diffs de ruido.
 
+## Obligatoriedad: el spec de hoy no la lleva
+
+El documento OpenAPI que sirve Swashbuckle **no emitía `required`** y marcaba como `nullable`
+todo tipo de referencia, aunque el record de C# no lo fuera. Resultado: 249 `.optional()` en
+los schemas generados de app-api. Servían para detectar cambios de forma, pero no como verdad
+de validación — aceptarían un `{}`.
+
+Arreglado en backend, en el `AddSwaggerGen` de ambos hosts. **Hacen falta las dos opciones**,
+y esto se verificó midiendo el documento generado, no leyendo la documentación:
+
+```csharp
+options.SupportNonNullableReferenceTypes();   // quita el `nullable`
+options.NonNullableReferenceTypesAsRequired(); // añade el campo a `required`
+```
+
+Con solo la primera, `required` se queda exactamente igual (24 schemas de 77): baja el ruido de
+`nullable` pero ningún campo pasa a obligatorio. Con las dos:
+
+| | antes | después |
+|---|---|---|
+| schemas con `required` | 24 | 76 de 76 |
+| propiedades obligatorias | 46 | 261 |
+| propiedades `nullable` | 152 | 67 |
+
+Y la semántica es correcta: `CalendarEventHeader.subtitle`, que es `string?` en C#, sigue siendo
+`nullable` y queda **fuera** de `required`.
+
+Lo fija `backend/tests/TrainingView.AppApi.IntegrationTests/OpenApiDocumentTests.cs`: si alguien
+quita una de las dos opciones, esos tests fallan.
+
+**Efecto la primera vez que beta redespliegue con el cambio:** `npm run api:spec:pull` traerá un
+spec con `required`, `npm run api:gen:check` fallará (bien: para eso está) y `npm run api:gen`
+producirá schemas mucho más estrictos. Ese diff es grande y es sano; hay que leerlo, no
+descartarlo.
+
+A medio plazo lo correcto es jubilar Swashbuckle 7.2 (legado en .NET 10) y pasar al generador
+nativo `AddOpenApi()`, que soporta OpenAPI 3.1. Es su propio ticket.
+
 ## Deuda conocida (backend)
 
 Dos cosas que abaratarían mucho el output generado:

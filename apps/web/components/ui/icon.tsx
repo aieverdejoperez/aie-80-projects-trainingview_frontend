@@ -4,12 +4,14 @@
 import { cn } from '@/lib/utils/cn';
 import {
   Activity,
+  Apple,
   ArrowLeftRight,
   BarChart3,
   BedDouble,
   Bell,
   BookOpen,
   Bot,
+  Brain,
   Briefcase,
   Calendar,
   CalendarCheck,
@@ -158,6 +160,8 @@ const ICON_MAP = {
   bot: Bot,
   settings: Settings,
   line: LineChart,
+  apple: Apple,
+  brain: Brain,
 } as const;
 
 export type IconName = keyof typeof ICON_MAP;

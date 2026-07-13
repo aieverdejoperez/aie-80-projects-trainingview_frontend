@@ -41,6 +41,10 @@ export interface CalendarDayChip {
   primaryLabel: string;
   /** Línea secundaria del chip, p.ej. "210 Uds". */
   secondaryLabel: string;
+  /** Título de la sesión (ej. 'Desayuno alto en carbohidratos') */
+  title?: string;
+  /** Bloque al que pertenece (ej. 'alimentacion') */
+  block?: string;
 }
 
 /** Una celda de día de la grid de mes. */
@@ -145,6 +149,15 @@ export interface CalendarDayDetailVM {
   weekStats: CalendarWeekStatVM[];
 }
 
+export interface CalendarSeasonSummaryVM {
+  volumeHours: number;
+  volumeMinutes: number;
+  totalDistanceKm: number;
+  totalSessions: number;
+  averageLoad: number;
+  sports: { sport: CalendarSportGlyph; percent: number }[];
+}
+
 export interface CalendarViewProps {
   /** Calendarios del usuario (selector "‹ NOMBRE ›" de la cabecera). */
   calendars: CalendarOption[];
@@ -156,6 +169,9 @@ export interface CalendarViewProps {
   activeTab: CalendarViewTab;
   /** Etiqueta del filtro de deporte activo (p.ej. "Deporte" / nombre del deporte). */
   sportFilterLabel: string;
+
+  /** Resumen de temporada. */
+  seasonSummary: CalendarSeasonSummaryVM;
 
   /** Grid de mes lista para render. */
   monthGrid: CalendarMonthGrid;
