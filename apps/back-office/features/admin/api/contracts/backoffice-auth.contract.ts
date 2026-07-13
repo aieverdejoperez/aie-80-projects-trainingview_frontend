@@ -175,13 +175,22 @@ export type BackofficePasswordRecoveryRequest = z.infer<
   typeof BackofficePasswordRecoveryRequestSchema
 >;
 
-export const BackofficePasswordRecoveryResponseSchema = z
-  .object({
-    sent: z.literal(true),
-    cooldownSeconds: z.number().int().positive(),
-    verificationToken: z.string().min(1).optional(),
-  })
-  .strict();
+const BackofficePasswordRecoverySuccessSchema = z.union([
+  z
+    .object({
+      success: z.literal(true),
+    })
+    .strict(),
+  z
+    .object({
+      sent: z.literal(true),
+      cooldownSeconds: z.number().int().positive(),
+      verificationToken: z.string().min(1).optional(),
+    })
+    .strict(),
+]);
+
+export const BackofficePasswordRecoveryResponseSchema = BackofficePasswordRecoverySuccessSchema;
 export type BackofficePasswordRecoveryResponse = z.infer<
   typeof BackofficePasswordRecoveryResponseSchema
 >;
