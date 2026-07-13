@@ -36,10 +36,13 @@ export function CalendarView(props: CalendarViewProps) {
     activeTab,
     monthGrid,
     dayDetail,
+    dayLoading,
     apiSync,
+    apiEventCount,
     seasonSummary,
     onChangeTab,
     onSelectDay,
+    onOpenSession,
     onExpandDay,
     onCreate,
   } = props;
@@ -50,7 +53,7 @@ export function CalendarView(props: CalendarViewProps) {
     <div
       data-page-id="PAGE-R011.C001-Calendar"
       data-figma-frame="17183-36319"
-      className="flex w-full flex-col gap-6"
+      className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
     >
       <CalendarHeader
         dateRangeLabel={dateRangeLabel}
@@ -67,20 +70,33 @@ export function CalendarView(props: CalendarViewProps) {
           {/* Barra de Resumen de Temporada */}
           <SeasonSummaryBar seasonSummary={seasonSummary} />
 
-          {/* Grid de mes */}
-          {apiSync === 'loading' ? (
-            <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)]">
-              {t.sync_loading}
+          {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
+            {/* Columna izquierda: Grid de mes */}
+            <div className="flex flex-col gap-6 w-full">
+              {apiSync === 'loading' ? (
+                <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)]">
+                  {t.sync_loading}
+                </div>
+              ) : (
+                <MonthGrid
+                  grid={monthGrid}
+                  dayDetail={dayDetail}
+                  onSelectDay={onSelectDay}
+                  onExpandDay={onExpandDay}
+                  onCreate={onCreate}
+                />
+              )}
             </div>
-          ) : (
-            <MonthGrid
-              grid={monthGrid}
-              dayDetail={dayDetail}
-              onSelectDay={onSelectDay}
-              onExpandDay={onExpandDay}
-              onCreate={onCreate}
-            />
-          )}
+
+            {/* Columna derecha: Sidebar de detalle del día */}
+            <div className="flex flex-col gap-4 w-full">
+              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+              <div className="text-right px-1">
+                <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
