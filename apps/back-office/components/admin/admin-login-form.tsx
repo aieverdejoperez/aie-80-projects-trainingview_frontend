@@ -64,6 +64,10 @@ export function AdminLoginForm({
   const router = useRouter();
   const sessionLogin = useAdminSessionStore((s) => s.login);
   const setRole = useAdminPermissionStore((s) => s.setRole);
+  const recoveryHref =
+    continueTo === ADMIN_ROUTES.dashboard()
+      ? ADMIN_ROUTES.login.recovery()
+      : `${ADMIN_ROUTES.login.recovery()}?continue=${encodeURIComponent(continueTo)}`;
 
   // Sync defaultEmail (dev helper que cambia tras click en credencial mock).
   useEffect(() => {
@@ -253,14 +257,25 @@ export function AdminLoginForm({
         {isSubmitting ? 'Verificando…' : isLocked ? 'Bloqueado' : 'Acceder'}
       </button>
 
-      <div className="flex items-center justify-between gap-4 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]">
-        <span>¿Prefieres acceder sin contraseña?</span>
-        <Link
-          href={ADMIN_ROUTES.login.magicLink()}
-          className="underline-offset-4 transition-colors hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
-        >
-          Solicitar magic-link
-        </Link>
+      <div className="flex flex-col gap-2 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]">
+        <div className="flex items-center justify-between gap-4">
+          <span>¿Prefieres acceder sin contraseña?</span>
+          <Link
+            href={ADMIN_ROUTES.login.magicLink()}
+            className="underline-offset-4 transition-colors hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
+          >
+            Solicitar magic-link
+          </Link>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <span>¿Olvidaste tu contraseña?</span>
+          <Link
+            href={recoveryHref}
+            className="underline-offset-4 transition-colors hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
+          >
+            Recuperar contraseña
+          </Link>
+        </div>
       </div>
     </form>
   );
