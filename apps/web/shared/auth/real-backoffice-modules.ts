@@ -39,20 +39,20 @@ export function isRealModule(key: string): boolean {
  */
 export function isRealApiPath(path: string): boolean {
   return REAL_MODULES.some((m) => {
-    // 'users': el BackofficeApi solo implementa la LISTA (`GET backoffice/users`).
-    // El detalle (`backoffice/users/{id}`) y las mutations (suspend/reactivate/
-    // anonymize/bulk/export-rgpd/force-*) siguen FE-first/mock. Por eso este módulo
-    // es real SOLO en la raíz de colección, para no enrutar a real subrutas que el
-    // backend no expone (romperían). Cuando backend implemente detalle+mutations,
-    // quitar este caso especial y `users` pasa a real como el resto de módulos.
-    if (m === 'users') return isBackofficeCollectionRoot(path, 'users');
-    // Identity access en back-office usa el surface `backoffice/catalog/*`
-    // aunque la ruta UI sea `/admin/identity-access`. El backend real ya expone
-    // esas operaciones, así que el módulo se activa por el alias funcional y no
-    // por el prefijo técnico del path.
+    // `users`: el BackofficeApi ya expone lista, detalle y acciones bajo
+    // `backoffice/users/*`. Cuando el módulo está habilitado, todo el surface
+    // de usuarios debe salir del mock y pegar al backend real.
+    if (m === 'users') return path.includes('backoffice/users');
+    // Identity access en back-office usa los surfaces `backoffice/catalog/*`,
+    // `backoffice/roles/*/permissions` y `backoffice/catalog-sync` aunque la ruta
+    // UI sea `/admin/identity-access`. El backend real ya expone esas operaciones,
+    // así que el módulo se activa por el alias funcional y no por el prefijo
+    // técnico del path.
     if (m === 'identity-access') {
       return (
         pathHasFragment(path, 'backoffice/catalog') ||
+        pathHasFragment(path, 'backoffice/roles') ||
+        pathHasFragment(path, 'backoffice/permissions') ||
         pathHasFragment(path, 'backoffice/catalog-sync')
       );
     }
@@ -65,17 +65,6 @@ export function isRealApiPath(path: string): boolean {
     if (m === 'siku' && path.includes('/bff-siku/')) return true;
     return path.includes(`backoffice/${m}`);
   });
-}
-
-/**
- * ¿`path` apunta a la RAÍZ de colección `backoffice/<collection>` (la lista), y no a
- * una subruta `backoffice/<collection>/...`? Ignora el query string. Sirve tanto para
- * los paths de contracts (`backoffice/users?skip=…`) como para los `handler.info.path`
- * de MSW (URL absoluta sin query, `…/backoffice/users`).
- */
-function isBackofficeCollectionRoot(path: string, collection: string): boolean {
-  const noQuery = path.split('?')[0] ?? path;
-  return noQuery.endsWith(`backoffice/${collection}`);
 }
 
 /**

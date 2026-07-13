@@ -1,281 +1,280 @@
 'use client';
 
+import { BackofficeBrandLockup } from '@/components/auth/backoffice-brand-lockup';
+import { BackofficeIcon } from '@/components/auth/backoffice-icon';
 import {
-  AdminRecoveryRequestSchema,
-  adminRecoveryRequest,
-} from '@/features/admin/api/contracts/auth-admin.contract';
-import { useAdminPermissionStore } from '@/lib/admin/permission-store';
+  BackofficePasswordRecoveryRequestSchema,
+  backofficePasswordRecoveryRequest,
+} from '@/features/admin/api/contracts/backoffice-auth.contract';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
-import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { logError } from '@/lib/log-error';
-import { BrandLockup } from '@shared/ui';
 import { safeInternalPath } from '@shared/utils/safe-path';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 
-// PAGE-R-admin.C003-recovery — código de recuperación 8 chars uppercase.
-// Single-use · backend decrementa contador. <=2 restantes → warning UI.
-// MIGRADO A BRANDING V2 — 2026-06-02. Split-hero responsive con badge Backoffice.
-// Detalle: ADR admin-002 + R025_BACKOFFICE_SPEC.md §4.1.
+// PAGE-R-admin.C003-recovery — solicitud de recuperación de contraseña.
+// Mantiene branding Backoffice V2 y anti-enumeración: la UI no revela si el
+// correo existe o si tiene acceso; siempre guía a revisar el email.
 
 type SubmitState =
   | { kind: 'idle' }
   | { kind: 'submitting' }
   | { kind: 'error'; message: string }
-  | { kind: 'success'; remaining: number };
+  | { kind: 'success' };
 
-export default function AdminRecoveryPage() {
-  const router = useRouter();
+const RECOVERY_SUCCESS_TITLE = 'Revisa tu correo';
+const RECOVERY_SUCCESS_MESSAGE =
+  'Si existe una cuenta con ese correo, te hemos enviado un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada.';
+
+export default function AdminRecoveryRequestPage() {
   const searchParams = useSearchParams();
-  const challenge = searchParams.get('challenge');
-  // H-2: `continue` viene de la URL → validar ruta interna (anti open-redirect).
+  const initialEmail = searchParams.get('email') ?? '';
   const continueTo = safeInternalPath(searchParams.get('continue'), ADMIN_ROUTES.dashboard());
-  const emailHint = searchParams.get('email') ?? '';
+  const loginHref =
+    continueTo === ADMIN_ROUTES.dashboard()
+      ? ADMIN_ROUTES.login()
+      : `${ADMIN_ROUTES.login()}?continue=${encodeURIComponent(continueTo)}`;
 
-  const sessionLogin = useAdminSessionStore((s) => s.login);
-  const setRole = useAdminPermissionStore((s) => s.setRole);
-
-  const [code, setCode] = useState('');
+  const [email, setEmail] = useState(initialEmail);
+  const [emailTouched, setEmailTouched] = useState(false);
+  const [emailError, setEmailError] = useState<string | undefined>();
+  const [serverError, setServerError] = useState<string | undefined>();
   const [state, setState] = useState<SubmitState>({ kind: 'idle' });
-  const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const errorId = useId();
 
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
 
-  useEffect(() => {
-    if (!challenge) router.replace(ADMIN_ROUTES.login());
-  }, [challenge, router]);
+  const isSubmitting = state.kind === 'submitting';
+  const sent = state.kind === 'success';
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!challenge) return;
-    if (state.kind === 'submitting') return;
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSubmitting || sent) return;
 
-    const parsed = AdminRecoveryRequestSchema.safeParse({ challenge, code });
+    setServerError(undefined);
+    setEmailTouched(true);
+
+    const parsed = BackofficePasswordRecoveryRequestSchema.safeParse({ email: email.trim() });
     if (!parsed.success) {
-      setState({
-        kind: 'error',
-        message: 'Código de recuperación inválido (debe ser 8 chars).',
-      });
+      const issue = parsed.error.issues.find((item) => item.path[0] === 'email');
+      setEmailError(issue?.message ?? 'Email inválido.');
       return;
     }
 
+    setEmailError(undefined);
     setState({ kind: 'submitting' });
+
     try {
-      const response = await adminRecoveryRequest(parsed.data);
-      if (response.ok === true) {
-        const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
-        sessionLogin(
-          {
-            ...response.user,
-            twoFactorVerified: true,
-            expiresAt,
-            avatarUrl: null,
-          },
-          true,
-        );
-        setRole(response.user.role);
-        setState({ kind: 'success', remaining: response.remaining_codes });
-        setTimeout(() => router.push(continueTo), 1500);
-        return;
-      }
-      if (response.code === 'session_expired') {
-        router.replace(`${ADMIN_ROUTES.login()}?reason=session_expired`);
-        return;
-      }
-      if (response.code === 'recovery_exhausted') {
-        setState({
-          kind: 'error',
-          message: 'No quedan códigos de recuperación. Contacta con super_admin para regenerar.',
-        });
-        return;
-      }
-      setState({ kind: 'error', message: 'Código de recuperación inválido.' });
+      await backofficePasswordRecoveryRequest(parsed.data);
+      setState({ kind: 'success' });
     } catch (err) {
-      logError('admin-recovery', err);
-      setState({ kind: 'error', message: 'Error verificando código.' });
+      logError('admin-recovery-request', err);
+      setState({
+        kind: 'error',
+        message: 'No hemos podido procesar la solicitud. Inténtalo de nuevo.',
+      });
+      setServerError('No hemos podido procesar la solicitud. Inténtalo de nuevo.');
     }
   }
-
-  const isSubmitting = state.kind === 'submitting';
-  const errorMessage = state.kind === 'error' ? state.message : null;
-  const successInfo = state.kind === 'success' ? state : null;
 
   return (
     <div
       data-brand="v2"
       data-page-id="PAGE-R-admin.C003-recovery"
-      className="flex min-h-screen flex-col lg:grid lg:grid-cols-2"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--brand-v2-color-surface-page)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
       <aside
-        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--brand-v2-color-surface-hero-bg)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:justify-between lg:gap-0 lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
+        className="relative flex flex-col gap-[var(--brand-v2-space-hero-stack)] bg-[var(--color-surface-inset)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:px-[var(--brand-v2-space-hero-x)] lg:py-[var(--brand-v2-space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <div className="flex flex-col gap-0.5">
-            <BrandLockup />
-            <span className="font-mono text-[length:var(--text-2xs)] font-bold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
-              Backoffice
-            </span>
-          </div>
-          <span className="inline-flex w-fit items-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-pill-px)] py-[var(--brand-v2-space-pill-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-caption-tight-size)] font-[number:var(--brand-v2-text-button-label-weight)] uppercase tracking-[var(--brand-v2-text-caption-tight-letter-spacing)] text-[var(--brand-v2-color-text-primary)]">
-            Recovery
+        <BackofficeBrandLockup />
+        <div className="flex flex-1 flex-col items-center justify-center gap-[var(--brand-v2-space-hero-stack)]">
+          <span
+            className="flex size-32 items-center justify-center rounded-xl bg-[var(--brand-v2-color-surface-muted)]"
+            aria-hidden="true"
+          >
+            <BackofficeIcon
+              name="shield-check"
+              size={48}
+              className="text-[color:var(--brand-v2-color-text-primary)]"
+            />
           </span>
+          <p className="text-center font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] uppercase italic leading-none tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
+            <span className="block text-[color:var(--color-primary-deep)]">RECUPERA</span>
+            <span className="block text-[color:var(--brand-v2-color-text-primary)]">
+              TU ACCESO.
+            </span>
+          </p>
         </div>
-
-        <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
-          <p className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] italic leading-[var(--brand-v2-text-display-hero-line-height-mobile)] tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] text-[var(--brand-v2-color-text-primary)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:leading-[var(--brand-v2-text-display-hero-line-height)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
-            <span className="block">Código de</span>
-            <span className="block">recuperación.</span>
-          </p>
-          <p className="max-w-[420px] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] font-[number:var(--brand-v2-text-body-weight)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
-            {emailHint
-              ? `Cuenta ${emailHint}. Introduce uno de tus códigos de un solo uso (8 caracteres alfanuméricos).`
-              : 'Introduce uno de tus códigos de un solo uso (8 caracteres alfanuméricos).'}
-          </p>
+        <div className="flex items-center gap-2">
+          <BackofficeIcon
+            name="zap"
+            size={16}
+            className="text-[var(--color-text-faint)]"
+            aria-hidden="true"
+          />
+          <span className="font-[family-name:var(--brand-v2-font-family-display)] text-2xs font-medium uppercase tracking-wide text-[var(--color-text-faint)]">
+            OPTIMIZACIÓN DE ALTO RENDIMIENTO
+          </span>
         </div>
       </aside>
 
       <section
-        className="flex flex-1 items-start justify-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:items-center lg:p-[var(--brand-v2-space-hero-right)]"
+        className="relative z-10 flex flex-1 flex-col items-center bg-[var(--brand-v2-color-surface-page)] px-[var(--brand-v2-space-mobile-x)] py-[var(--brand-v2-space-mobile-y)] lg:h-screen lg:overflow-y-auto lg:px-[var(--brand-v2-space-hero-right)] lg:py-[var(--brand-v2-space-hero-y)]"
         data-component-id="CMP-AUTH-v2-FormPanel"
       >
-        <div
-          className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)] lg:max-w-[var(--brand-v2-space-form-column-width)]"
-          data-component-id="CMP-R-admin.C003-RecoveryCard"
-        >
-          <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
-            <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--brand-v2-color-text-secondary)]">
-              Backoffice · recovery
-            </span>
-            <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
-              Código de recuperación
-            </h1>
-          </header>
-
-          {process.env.NODE_ENV !== 'production' && (
-            <div className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-mono text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-text-secondary)]">
-              Dev · cualquier código 8 chars [A-Z0-9]. Ej:{' '}
-              <strong className="text-[var(--brand-v2-color-text-primary)]">MOCK1234</strong>
-            </div>
-          )}
-
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
+        <div className="flex w-full flex-1 flex-col justify-center lg:max-w-[var(--brand-v2-space-form-column-width)]">
+          <div
+            className="flex w-full flex-col gap-[var(--brand-v2-space-form-stack)]"
+            data-component-id="CMP-R003.C001-AUTH-RecoveryRequestCard"
           >
-            <label
-              htmlFor="admin-recovery-code"
-              className="flex flex-col gap-[var(--brand-v2-space-input-stack)]"
-            >
-              <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-input-label-size)] font-[number:var(--brand-v2-text-input-label-weight)] uppercase tracking-wide text-[var(--brand-v2-color-text-primary)]">
-                Código de recuperación
-              </span>
-              <input
-                ref={inputRef}
-                id="admin-recovery-code"
-                autoComplete="one-time-code"
-                autoCapitalize="characters"
-                spellCheck={false}
-                maxLength={8}
-                required
-                value={code}
-                disabled={isSubmitting || !!successInfo}
-                onChange={(e) =>
-                  setCode(
-                    e.target.value
-                      .toUpperCase()
-                      .replace(/[^A-Z0-9]/g, '')
-                      .slice(0, 8),
-                  )
-                }
-                className="h-[var(--brand-v2-size-input-height)] rounded-[var(--brand-v2-radius-pill)] border-0 bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] text-center font-mono text-[18px] tracking-[0.3em] text-[var(--brand-v2-color-text-primary)] outline-none transition-colors focus:ring-2 focus:ring-[var(--brand-v2-color-primary)] disabled:opacity-60"
-                aria-invalid={!!errorMessage}
-                aria-describedby={errorMessage ? errorId : undefined}
-                data-component-id="CMP-R-admin.C003-RecoveryInput"
-              />
-            </label>
-
-            {errorMessage && (
+            {sent ? (
               <div
-                id={errorId}
-                role="alert"
-                aria-live="polite"
-                className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-danger-bg)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]"
-                data-component-id="CMP-R-admin.C003-RecoveryError"
-              >
-                {errorMessage}
-              </div>
-            )}
-
-            {successInfo && (
-              <div
+                className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
                 role="status"
                 aria-live="polite"
-                className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-text-primary)]"
-                data-component-id="CMP-R-admin.C003-RecoverySuccess"
               >
-                Código aceptado.{' '}
-                {successInfo.remaining > 0 ? (
-                  <>
-                    Quedan{' '}
-                    <strong>
-                      {successInfo.remaining} {successInfo.remaining === 1 ? 'código' : 'códigos'}
-                    </strong>{' '}
-                    restantes.{' '}
-                    {successInfo.remaining <= 2 && (
-                      <span className="text-[var(--brand-v2-color-text-secondary)]">
-                        Genera nuevos códigos pronto desde Settings.
+                <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
+                  <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
+                    {RECOVERY_SUCCESS_TITLE}
+                  </h1>
+                  <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+                    {RECOVERY_SUCCESS_MESSAGE}
+                  </p>
+                </header>
+                <p className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]">
+                  <Link
+                    href={loginHref}
+                    className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
+                  >
+                    ← Volver a iniciar sesión
+                  </Link>
+                </p>
+              </div>
+            ) : (
+              <>
+                <header className="flex flex-col gap-[var(--brand-v2-space-title-gap)]">
+                  <h1 className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-title-h1-size)] font-[number:var(--brand-v2-text-title-h1-weight)] leading-[var(--brand-v2-text-title-h1-line-height)] text-[var(--brand-v2-color-text-primary)]">
+                    Recuperar contraseña
+                  </h1>
+                  <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-size)] leading-[var(--brand-v2-text-body-line-height)] text-[var(--brand-v2-color-text-secondary)]">
+                    Te enviaremos un enlace por email para que puedas cambiar tu contraseña.
+                  </p>
+                </header>
+
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="flex flex-col gap-[var(--brand-v2-space-form-stack)]"
+                  aria-busy={isSubmitting || undefined}
+                >
+                  {serverError && (
+                    <div
+                      role="alert"
+                      aria-live="polite"
+                      className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-danger-bg)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]"
+                    >
+                      {serverError}
+                    </div>
+                  )}
+
+                  <label className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
+                    <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-input-label-size)] font-[number:var(--brand-v2-text-input-label-weight)] uppercase tracking-wide text-[var(--brand-v2-color-text-primary)]">
+                      Email
+                    </span>
+                    <div className="relative">
+                      <BackofficeIcon
+                        name="mail"
+                        size={17}
+                        className="pointer-events-none absolute left-[var(--brand-v2-space-input-px)] top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]"
+                        aria-hidden="true"
+                      />
+                      <input
+                        ref={inputRef}
+                        type="email"
+                        autoComplete="email"
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        required
+                        maxLength={254}
+                        value={email}
+                        disabled={isSubmitting}
+                        onChange={(event) => {
+                          setEmail(event.target.value);
+                          if (emailTouched) setEmailError(undefined);
+                        }}
+                        onBlur={() => setEmailTouched(true)}
+                        aria-invalid={Boolean(emailError)}
+                        aria-describedby={emailError ? errorId : undefined}
+                        className="h-[var(--brand-v2-size-input-height)] w-full rounded-[var(--brand-v2-radius-pill)] border-0 bg-[var(--brand-v2-color-surface-muted)] py-[var(--brand-v2-space-input-py)] pl-11 pr-[var(--brand-v2-space-input-px)] font-[family-name:var(--brand-v2-font-family-body)] text-[var(--brand-v2-color-text-primary)] outline-none transition-colors focus:ring-2 focus:ring-[var(--brand-v2-color-primary)] disabled:opacity-60"
+                      />
+                    </div>
+                    {emailError ? (
+                      <span
+                        id={errorId}
+                        role="alert"
+                        className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]"
+                      >
+                        {emailError}
+                      </span>
+                    ) : (
+                      <span className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-text-secondary)]">
+                        Te enviaremos un enlace seguro para restablecer la contraseña.
                       </span>
                     )}
-                  </>
-                ) : (
-                  <span className="text-[var(--brand-v2-color-text-secondary)]">
-                    Era tu último código. Genera nuevos en Settings.
-                  </span>
-                )}
-              </div>
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] text-[var(--brand-v2-color-text-primary)] uppercase tracking-wide shadow-none transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isSubmitting ? 'Enviando…' : 'Enviar enlace de recuperación'}
+                  </button>
+
+                  <div className="flex items-start gap-3 rounded-[var(--brand-v2-radius-checkbox)] border-[1.5px] border-[var(--brand-v2-color-primary)] bg-[var(--color-primary-soft)] px-4 py-3.5">
+                    <BackofficeIcon
+                      name="shield"
+                      size={18}
+                      className="mt-px shrink-0 text-[color:var(--brand-v2-color-text-primary)]"
+                      aria-hidden="true"
+                    />
+                    <div className="flex flex-col gap-px">
+                      <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] font-semibold text-[var(--brand-v2-color-text-primary)]">
+                        Por tu seguridad, no revelamos si el email existe
+                      </p>
+                      <p className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]">
+                        Si está registrado, recibirás el enlace en segundos
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="text-center font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-secondary)]">
+                    <Link
+                      href={loginHref}
+                      className="font-semibold text-[var(--brand-v2-color-text-primary)] underline-offset-4 hover:underline"
+                    >
+                      ← Volver a iniciar sesión
+                    </Link>
+                  </p>
+                </form>
+              </>
             )}
+          </div>
+        </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting || code.length !== 8 || !!successInfo}
-              className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] text-[var(--brand-v2-color-text-primary)] uppercase tracking-wide shadow-none transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {successInfo ? 'Acceso concedido…' : isSubmitting ? 'Verificando…' : 'Acceder'}
-            </button>
-
-            <div className="flex items-center justify-between font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]">
-              {challenge ? (
-                <Link
-                  href={{
-                    pathname: ADMIN_ROUTES.login.twoFa(),
-                    query: {
-                      challenge,
-                      email: emailHint,
-                      continue: continueTo,
-                    },
-                  }}
-                  className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
-                >
-                  ← Volver a TOTP
-                </Link>
-              ) : (
-                <span />
-              )}
-              <button
-                type="button"
-                onClick={() => router.push(ADMIN_ROUTES.login())}
-                className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
-              >
-                Cancelar
-              </button>
-            </div>
-          </form>
+        <div className="mt-[var(--brand-v2-space-form-stack)] flex w-full flex-col items-center justify-between gap-[var(--brand-v2-space-progress-hint)] sm:flex-row lg:max-w-[var(--brand-v2-space-form-column-width)]">
+          <span className="font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-caption-wide-size)] text-[var(--color-text-faint)]">
+            © 2026 TrainingView
+          </span>
+          <span className="font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-caption-wide-size)] font-[number:var(--brand-v2-text-caption-wide-weight)] uppercase tracking-[var(--brand-v2-text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]">
+            Privacidad · Términos · Soporte
+          </span>
         </div>
       </section>
     </div>

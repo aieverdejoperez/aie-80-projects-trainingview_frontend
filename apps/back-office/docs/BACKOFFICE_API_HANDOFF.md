@@ -17,13 +17,13 @@
 El flip mock→real es **selectivo por módulo** vía la env `NEXT_PUBLIC_REAL_BACKOFFICE_MODULES` (CSV). Vacía = todo mock (dev local intacto). El matcher `isRealApiPath(path)` (en `@shared/auth/real-backoffice-modules.ts`) empareja **por substring `backoffice/<m>`**: por cada módulo `m` del CSV, todo path que contenga `backoffice/<m>` pega al backend real; el resto lo sigue interceptando MSW.
 
 - **Cero cambio FE para activar:** cuando el BE implemente un módulo con la misma shape, basta añadir su segmento al CSV.
-- **Activos hoy en `beta` (REAL, no tocar):** `auth`, `sports-catalog`, `billing-sales`, `audits`, `identity-access` (alias funcional para `backoffice/catalog/*` + `backoffice/catalog-sync`).
+- **Activos hoy en `beta` (REAL, no tocar):** `auth`, `sports-catalog`, `billing-sales`, `audits`, `identity-access` (alias funcional para `backoffice/catalog/*` + `backoffice/roles/*/permissions` + `backoffice/catalog-sync`), `users`.
 - ⚠️ **Cuidado con el matcher por substring:** empareja por `path.includes("backoffice/<m>")`. El segmento de flip de un módulo = el **primer segmento de su path** (`users`, `metrics`, `moderation`, `disputes`, `billing`, `notifications`, `kyc`, `kb`, `tickets`, `events`, `tokens`, `marketplace`, `feature-flags`, `dictionaries`, `siku`, `themes`, `i18n`, `security`, `impersonate`, `audit-log`). Ojo: `billing` como segmento activaría también `billing-sales/*`; usar `billing-sales` para coupons y mantener `billing` separado para refunds/subscriptions (confirmar grupo, ver mismatch #4).
 
 | Estado | Módulos | Segmento(s) flip |
 |---|---|---|
 | ✅ **REAL** (ya en BD/backend, no tocar) | auth · sports-catalog · coupons · audit viewer | `auth`, `sports-catalog`, `billing-sales`, `audits` |
-| ⛔ **MOCK** (FE listo, backend pendiente) | el resto (dashboard, users acciones, moderation, disputes, kyc, kb, tickets, events, tokens, marketplace, notifications, billing, dictionaries, feature-flags, siku/themes/i18n, security, impersonate, audit emitter) | su 1er segmento |
+| ⛔ **MOCK** (FE listo, backend pendiente) | el resto (dashboard, moderation, disputes, kyc, kb, tickets, events, tokens, marketplace, notifications, billing, dictionaries, feature-flags, siku/themes/i18n, security, impersonate, audit emitter) | su 1er segmento |
 
 ---
 
@@ -79,10 +79,10 @@ Leyenda estado: ✅ REAL · ⛔ MOCK (pendiente backend). Función = export del 
 | 21b | GET `users/{id}/subscriptions` | `fetchAdminUserSubscriptionsTab` | — | `UserDetailUnavailableTabView` | ✅ |
 | 21c | GET `users/{id}/audits` | `fetchAdminUserAuditLogPage` | query `skip, take, category?` | `{ skip, take, hasMore, items[] }` | ✅ |
 | 21d | GET `users/{id}/notes` | `fetchAdminUserNotesTab` | — | `UserDetailUnavailableTabView` | ✅ |
-| 22 | POST `users/{id}/suspend` | `adminUserSuspend` | `{ reason(≥10) }` | `{ ok:true }` (400 `reason_too_short`) | ⛔ |
-| 23 | POST `users/{id}/reactivate` | `adminUserReactivate` | — | `{ ok:true }` | ⛔ |
-| 24 | POST `users/{id}/2fa/reset` | `adminUserForce2FAReset` | — | `{ ok:true }` | ⛔ |
-| 25 | POST `users/{id}/force-logout` | `adminUserForceLogout` | — | `{ ok:true }` | ⛔ |
+| 22 | POST `users/{id}/suspend` | `adminUserSuspend` | `{ reason(≥10) }` | `{ ok:true }` (400 `reason_too_short`) | ✅ |
+| 23 | POST `users/{id}/reactivate` | `adminUserReactivate` | — | `{ ok:true }` | ✅ |
+| 24 | POST `users/{id}/2fa/reset` | `adminUserForce2FAReset` | — | `{ ok:true }` | ✅ |
+| 25 | POST `users/{id}/force-logout` | `adminUserForceLogout` | — | `{ ok:true }` | ✅ |
 | 26 | POST `users/{id}/export-rgpd` | `adminUserExportRgpd` | — | `{ ok:true, job_id, estimated_minutes }` | ⛔ |
 | 27 | POST `users/{id}/anonymize` | `adminUserAnonymize` | `{ reason(≥10) }` | `{ ok:true }` | ⛔ |
 | 28 | POST `users/bulk` | `adminUserBulk` | `{ user_ids[], action(suspend/broadcast_inapp/export_segment/tag), payload? }` | `{ ok:true }` | ⛔ |
@@ -244,5 +244,3 @@ Leyenda estado: ✅ REAL · ⛔ MOCK (pendiente backend). Función = export del 
 3. Añadir el segmento del módulo al CSV `NEXT_PUBLIC_REAL_BACKOFFICE_MODULES` (en `beta-backoffice`, Railway). El flip es **selectivo por módulo** (no global): los módulos no listados siguen en mock MSW. Cero cambio de código FE.
 
 _Generado desde los contratos FE del back-office (SSoT de shapes). Mantener sincronizado si cambia un contrato._
-
-

@@ -68,7 +68,7 @@ interface RolePermissionsDialogState {
 }
 
 export default function AdminIdentityAccessPage() {
-  useRequirePermission('admins.create');
+  useRequirePermission('admins.read');
 
   const [tab, setTab] = useState<TabKey>('roles');
   const [roles, setRoles] = useState<RoleCatalogTextRecord[]>([]);

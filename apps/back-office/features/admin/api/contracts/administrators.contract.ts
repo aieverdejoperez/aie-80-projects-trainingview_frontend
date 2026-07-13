@@ -13,7 +13,7 @@ export type BackofficeAdministratorRoleCode = z.infer<typeof BackofficeAdministr
 
 const AdministratorRoleViewSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.string().min(1).optional(),
     roleCode: z.string(),
     isVerified: z.boolean(),
     isActive: z.boolean(),

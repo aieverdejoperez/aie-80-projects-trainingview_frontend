@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCatalog } from '@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context';
 import {
@@ -297,7 +297,7 @@ export function SportsCatalogFormModal({
                 value={metricUnitValue}
                 onChange={setMeasure}
                 disabled={submitting}
-                placeholder="Selecciona una unidadâ€¦"
+                placeholder="Selecciona una unidad…"
                 options={
                   measure && !metricUnitOptions.some((option) => option.value === measure)
                     ? [
