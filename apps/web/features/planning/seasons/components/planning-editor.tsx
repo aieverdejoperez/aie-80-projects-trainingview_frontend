@@ -399,7 +399,7 @@ function Column({
             </span>
           )}
           {count != null && (
-            <span className="rounded-full bg-[color:var(--color-surface)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[color:var(--color-text-muted)]">
+            <span className="rounded-full bg-[color:var(--color-surface)] px-1.5 py-0.5 text-2xs font-semibold tabular-nums text-[color:var(--color-text-muted)]">
               {count}
             </span>
           )}

@@ -580,7 +580,7 @@ function TimelineCard({
       {expanded ? (
         <div className="flex w-full flex-col gap-y-[2px]">
           {/* Fila MACROCICLOS */}
-          <span className="text-[8px] font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
+          <span className="text-3xs font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
             {d.timeline_row_macro}
           </span>
           <div className="relative h-[44px] w-full">
@@ -621,7 +621,7 @@ function TimelineCard({
           </div>
 
           {/* Fila MESOCICLOS */}
-          <span className="mt-[3px] text-[8px] font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
+          <span className="mt-[3px] text-3xs font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
             {d.timeline_row_meso}
           </span>
           <div className="relative h-[28px] w-full">
@@ -654,7 +654,7 @@ function TimelineCard({
           </div>
 
           {/* Fila MICROCICLOS */}
-          <span className="mt-[3px] text-[8px] font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
+          <span className="mt-[3px] text-3xs font-semibold tracking-[0.8px] text-[color:var(--color-text-faint)]">
             {d.timeline_row_micro}
           </span>
           <div className="relative h-[18px] w-full">
@@ -703,7 +703,7 @@ function TimelineCard({
                       'tabular-nums leading-none',
                       isToday
                         ? 'text-3xs font-bold text-[color:var(--color-text-strong)]'
-                        : 'text-[8px] font-medium text-[color:var(--color-text-faint)]',
+                        : 'text-3xs font-medium text-[color:var(--color-text-faint)]',
                     )}
                   >
                     {wk}

@@ -1,5 +1,6 @@
-import { Icon, type IconName } from '@/components/ui/icon';
 import { cn } from '@/lib/utils/cn';
+import { Icon, type IconName } from '@/shared/ui';
+import { Card, Heading, Text } from '@/shared/ui';
 import type { ReactNode } from 'react';
 
 interface WidgetCardProps {
@@ -20,30 +21,35 @@ export function WidgetCard({
   className,
 }: WidgetCardProps) {
   return (
-    <article
+    <Card
+      padding="none"
       className={cn(
-        'flex flex-col rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)]',
+        'flex flex-col border-[color:var(--color-border)] bg-[color:var(--color-surface)]',
         className,
       )}
-      data-component-id="CMP-R07-DASH-WidgetCard"
     >
       <header className="flex items-center gap-3 border-b border-[color:var(--color-border-soft)] px-5 py-4">
         {icon && (
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
-            <Icon name={icon} size={15} />
+            <Icon name={icon as IconName} size={15} />
           </span>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3 className="truncate text-base font-semibold tracking-normal text-[color:var(--color-text)]">
+          <Heading
+            level={3}
+            className="truncate text-base font-semibold tracking-normal text-[color:var(--color-text)]"
+          >
             {title}
-          </h3>
+          </Heading>
           {subtitle && (
-            <p className="truncate text-xs text-[color:var(--color-text-muted)]">{subtitle}</p>
+            <Text tone="muted" className="truncate text-xs">
+              {subtitle}
+            </Text>
           )}
         </div>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
       </header>
       <div className="flex-1 p-5">{children}</div>
-    </article>
+    </Card>
   );
 }

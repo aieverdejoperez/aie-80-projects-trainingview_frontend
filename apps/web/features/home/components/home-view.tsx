@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R005.C001
+// figma-frame: /home
 // home-view.tsx — visual PURO del dashboard del deportista (Figma 11591:2023/2094).
 // Construido con los componentes canónicos del design system (Card · Button · Pill ·
 // Text · Alert · Icon) — nada de markup ad-hoc. NO importa api/ (guard B8). Colores

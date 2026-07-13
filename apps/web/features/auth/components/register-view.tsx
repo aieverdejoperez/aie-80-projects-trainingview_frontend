@@ -1,5 +1,7 @@
+// figma-frame: /auth/sign-up
 'use client';
 
+// import type { RegisterProps } from './register-view-props';
 import { ROUTES } from '@/lib/routes/gen';
 // WIZARD POR FASES — Paso 1 "Crea tu cuenta" (R002.C006). Fiel a Figma 16023:17904.
 // 2026-06-10.

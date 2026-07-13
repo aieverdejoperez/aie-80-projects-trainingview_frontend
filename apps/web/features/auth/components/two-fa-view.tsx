@@ -1,3 +1,4 @@
+// figma-frame: /auth/login/2fa
 'use client';
 // MIGRADO A BRANDING V2 + hero canónico AuthIconHero — fiel a Figma 14239:7820
 // (R003.C020 · 2FA-Verify-Challenge-Input). 2026-06-10.
@@ -6,6 +7,7 @@
 // container. NO importa `api/` (regla B8). Copy desde i18n (exemplar
 // two-fa-recovery-view): consume useDict(TWO_FA_DICTIONARIES).totp.
 
+// import type { TwoFaProps } from './two-fa-view-props';
 import { TWO_FA_DICTIONARIES } from '@/lib/i18n/dictionaries/two-fa';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';

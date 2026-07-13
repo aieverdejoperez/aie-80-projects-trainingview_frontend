@@ -1,3 +1,4 @@
+// figma-frame: /auth/login/sso
 'use client';
 
 import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';

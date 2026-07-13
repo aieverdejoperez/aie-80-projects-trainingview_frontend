@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils/cn';
-// figma-frame: 17183-36319
+// figma-frame: /season/[seasonSlug]/calendar
 // calendar-view.tsx — visual PURO de la pantalla calendar (Figma node 17183-36319).
 //
 // Recibe CalendarViewProps y emite eventos; NO importa store ni api/ (guard B8). El diseño
@@ -227,18 +227,14 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
     <Card
       padding="lg"
       radius="lg"
-      className="border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] flex flex-wrap items-center justify-between gap-6 shadow-sm"
+      className="border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] flex flex-wrap items-end justify-between gap-6 shadow-sm"
     >
       {/* Left side: title */}
-      <div className="flex flex-col gap-0.5">
-        <Heading
-          level={2}
-          className="text-base font-bold text-[color:var(--color-text-strong)]"
-          size="sm"
-        >
+      <div className="flex flex-col gap-1">
+        <Heading level={2} className="text-lg font-bold text-[color:var(--color-text-strong)]">
           Resumen de temporada
         </Heading>
-        <span className="text-xs text-[color:var(--color-text-faint)]">
+        <span className="text-xs font-medium text-[color:var(--color-text-faint)]">
           {seasonSummary.totalSessions > 0
             ? '4 semanas · bloque de carga'
             : 'Sin sesiones en este periodo'}
@@ -247,67 +243,55 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
 
       {/* Center: metrics */}
       <div className="flex flex-wrap items-center gap-8 md:gap-12">
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1">
           <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
             Volumen
           </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)]">
+          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
             {seasonSummary.volumeHours}h {seasonSummary.volumeMinutes}m
           </span>
         </div>
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1">
           <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
             Distancia
           </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)]">
+          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
             {seasonSummary.totalDistanceKm.toLocaleString('es-ES')} km
           </span>
         </div>
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1">
           <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
             Sesiones
           </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)]">
+          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
             {seasonSummary.totalSessions}
           </span>
         </div>
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1">
           <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
             Carga Media
           </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)]">
+          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
             {seasonSummary.averageLoad}
           </span>
         </div>
       </div>
 
       {/* Right side: sport distribution */}
-      <div className="flex flex-col min-w-[220px] gap-2">
+      <div className="flex flex-col gap-2">
         <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
           Distribución por deporte
         </span>
-        {/* Stacked bar */}
-        <div className="flex h-2 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
+        {/* Legend only, no stacked bar */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[color:var(--color-text-strong)]">
           {seasonSummary.sports.map(({ sport, percent }) => (
-            <div
-              key={sport}
-              style={{
-                width: `${percent}%`,
-                backgroundColor: `var(--color-sport-${sport})`,
-              }}
-            />
-          ))}
-        </div>
-        {/* Legend */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-3xs font-medium text-[color:var(--color-text-faint)]">
-          {seasonSummary.sports.map(({ sport, percent }) => (
-            <span key={sport} className="flex items-center gap-1">
+            <span key={sport} className="flex items-center gap-1.5">
               <span
-                className="size-1.5 rounded-full"
+                className="size-2 rounded-full"
                 style={{ backgroundColor: `var(--color-sport-${sport})` }}
               />
               <span className="capitalize">{getSportName(sport)}</span>
-              <span className="opacity-75">{Math.round(percent)}%</span>
+              <span className="opacity-70 font-medium">{Math.round(percent)}%</span>
             </span>
           ))}
         </div>
@@ -381,68 +365,32 @@ function DayCell({
   const isMuted = !cell.inCurrentMonth;
   const isSelected = cell.isSelected;
 
-  // If selected, we render the sessions from dayDetail if available, otherwise fallback to cell.chips
-  const detailChips =
-    isSelected && dayDetail?.sessions
-      ? dayDetail.sessions.map((s) => ({
-          eventId: s.sessionId,
-          sport: s.sport,
-          primaryLabel: s.metaLabel,
-          secondaryLabel: s.timeLabel,
-          title: s.title,
-        }))
-      : cell.chips;
-
-  // Find primary sport session to render as a banner if selected
-  const sportChips = detailChips.filter((c) => c.sport !== null);
-  const mainSession = isSelected && sportChips.length > 0 ? sportChips[0] : null;
-  const remainingChips = mainSession
-    ? detailChips.filter((c) => c.eventId !== mainSession.eventId)
-    : detailChips;
+  // We simply render the chips from cell.chips (or we could render dayDetail.sessions if we wanted more details,
+  // but to match Figma, the chips look exactly the same whether selected or not).
+  // In fact, the detailed info goes into the DayDetail sidebar.
+  // So we just render cell.chips.
+  const chipsToRender = cell.chips;
 
   return (
     <div
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-3 rounded-xl p-4 min-h-[160px] bg-[color:var(--color-surface)] border shadow-sm transition-all duration-200',
-        isSelected
-          ? 'border-[color:var(--color-primary)] ring-2 ring-[color:var(--color-primary)]/30'
-          : isMuted
-            ? 'border-dashed border-[color:var(--color-border)] opacity-60 bg-[color:var(--color-surface-muted)]/30'
-            : 'border-[color:var(--color-card-border)] hover:border-gray-300',
+        'flex flex-col gap-2 min-h-[160px] transition-all duration-200',
+        isSelected ? 'opacity-100' : isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
       )}
     >
-      {/* Banner de sesión principal (si está seleccionado) */}
-      {mainSession && (
-        <button
-          type="button"
-          onClick={() => onSelectDay(cell.dateISO)}
-          className="w-full text-left -mx-4 -mt-4 mb-2 px-4 py-2.5 rounded-t-xl text-white flex items-center gap-2 font-semibold text-xs transition-opacity hover:opacity-90"
-          style={{ backgroundColor: `var(--color-sport-${mainSession.sport})` }}
-        >
-          <SportGlyph name={mainSession.sport!} size={16} className="text-white shrink-0" />
-          <div className="flex flex-col min-w-0">
-            <span className="text-[11px] font-bold leading-tight uppercase truncate">
-              {mainSession.title || getSportName(mainSession.sport)}
-            </span>
-            <span className="text-[10px] opacity-90 leading-tight">{mainSession.primaryLabel}</span>
-          </div>
-        </button>
-      )}
-
       {/* Cabecera del día (Número) */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center mb-1">
         <button
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
           className={cn(
-            'flex items-center justify-center size-7 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[color:var(--color-primary)]',
+            'text-lg font-bold transition-all focus:outline-none hover:text-[color:var(--color-primary)]',
             cell.isToday
-              ? 'bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]'
-              : isMuted
-                ? 'text-[color:var(--color-text-faint)]'
-                : 'text-[color:var(--color-text-strong)]',
+              ? 'text-[color:var(--color-primary)]'
+              : 'text-[color:var(--color-text-strong)]',
+            isSelected && 'ring-2 ring-[color:var(--color-primary)]/30 rounded-full px-2 -ml-2',
           )}
         >
           {cell.dayNumber}
@@ -450,30 +398,21 @@ function DayCell({
       </div>
 
       {/* Tabla de tiempo en zonas (si está seleccionado) */}
-      {isSelected && dayDetail && (
+      {isSelected && dayDetail && dayDetail.zones.some((z) => z.minutes > 0) && (
         <div className="flex flex-col gap-1.5 my-1 bg-[color:var(--color-surface-muted)]/40 p-2.5 rounded-lg border border-[color:var(--color-card-border)] text-3xs">
           {dayDetail.zones.map((zone) => {
-            const totalZoneMins = dayDetail.zones.reduce((sum, z) => sum + z.minutes, 0);
-            const match = mainSession?.primaryLabel.match(/([\d.,]+)\s*km/);
-            const distance = match && match[1] ? Number.parseFloat(match[1].replace(',', '.')) : 0;
-            const zoneDistance = totalZoneMins > 0 ? (zone.minutes / totalZoneMins) * distance : 0;
-
             if (zone.minutes === 0) return null;
-
             return (
               <div key={zone.label} className="flex items-center justify-between text-2xs py-0.5">
-                <span className="flex items-center gap-1 font-semibold text-[color:var(--color-text-strong)]">
+                <span className="flex items-center gap-1.5 font-semibold text-[color:var(--color-text-strong)]">
                   <span
-                    className="size-1.5 rounded-full"
+                    className="size-2 rounded-full"
                     style={{ backgroundColor: `var(${zone.colorVar})` }}
                   />
                   {zone.label}
                 </span>
                 <span className="text-[color:var(--color-text-muted)] font-medium">
                   {zone.minutes}'
-                </span>
-                <span className="font-semibold text-[color:var(--color-text-faint)]">
-                  {zoneDistance > 0 ? `${zoneDistance.toFixed(1).replace('.', ',')} km` : '—'}
                 </span>
               </div>
             );
@@ -483,7 +422,7 @@ function DayCell({
 
       {/* Lista de chips de sesión */}
       <div className="flex flex-col gap-1.5">
-        {remainingChips.map((chip) => (
+        {chipsToRender.map((chip) => (
           <SessionChip key={chip.eventId} chip={chip} onClick={() => onSelectDay(cell.dateISO)} />
         ))}
       </div>
@@ -492,7 +431,7 @@ function DayCell({
       <button
         type="button"
         onClick={() => onCreate(cell.dateISO)}
-        className="mt-auto flex items-center justify-center w-full py-2 border border-dashed border-[color:var(--color-border)] rounded-lg text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]/25 hover:text-[color:var(--color-text-strong)] focus:outline-none transition-all duration-200"
+        className="mt-1 flex h-10 items-center justify-center w-full border border-dashed border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]/60 rounded-[10px] text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus:outline-none transition-all duration-200"
       >
         <Icon name="plus" size={14} className="opacity-60" />
       </button>
@@ -508,15 +447,19 @@ function SessionChip({ chip, onClick }: { chip: CalendarDayChip; onClick: () => 
       <button
         type="button"
         onClick={onClick}
-        className="w-full text-left px-2.5 py-1.5 rounded-lg text-white flex items-center gap-2 transition-shadow hover:shadow-sm focus:outline-none"
+        className="w-full text-left px-3 py-2.5 rounded-[10px] text-white flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none"
         style={{ backgroundColor: `var(--color-sport-${chip.sport})` }}
       >
-        <SportGlyph name={chip.sport!} size={16} className="text-white shrink-0" />
-        <div className="flex flex-col min-w-0">
-          <span className="text-[11px] font-bold leading-tight uppercase truncate">
+        <SportGlyph
+          name={chip.sport!}
+          size={16}
+          className="text-white shrink-0 mt-0.5 self-start"
+        />
+        <div className="flex flex-col min-w-0 flex-1">
+          <span className="text-xs font-semibold leading-tight capitalize truncate">
             {chip.title || getSportName(chip.sport)}
           </span>
-          <span className="text-[10px] opacity-90 leading-tight truncate">{chip.primaryLabel}</span>
+          <span className="text-2xs opacity-90 leading-tight truncate">{chip.primaryLabel}</span>
         </div>
       </button>
     );
@@ -537,14 +480,18 @@ function SessionChip({ chip, onClick }: { chip: CalendarDayChip; onClick: () => 
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left px-2.5 py-1.5 rounded-lg border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-sm focus:outline-none"
+      className="w-full text-left px-3 py-2.5 rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none"
     >
-      <Icon name={iconName} size={14} className="text-[color:var(--color-text-faint)] shrink-0" />
-      <div className="flex flex-col min-w-0">
-        <span className="text-[11px] font-bold leading-tight truncate">
+      <Icon
+        name={iconName}
+        size={16}
+        className="text-[color:var(--color-text-faint)] shrink-0 self-start mt-0.5"
+      />
+      <div className="flex flex-col min-w-0 flex-1">
+        <span className="text-xs font-semibold leading-tight truncate">
           {chip.title || 'Evento'}
         </span>
-        <span className="text-[10px] text-[color:var(--color-text-faint)] leading-tight truncate">
+        <span className="text-2xs text-[color:var(--color-text-faint)] leading-tight truncate">
           {chip.secondaryLabel || chip.primaryLabel}
         </span>
       </div>

@@ -1,5 +1,7 @@
+// figma-frame: /auth/sign-up/verify
 'use client';
 
+// import type { RegisterVerifyProps } from './register-verify-view-props';
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
 // Consume var(--*). Mismo patron que login/register/recovery/2fa/magic-link.

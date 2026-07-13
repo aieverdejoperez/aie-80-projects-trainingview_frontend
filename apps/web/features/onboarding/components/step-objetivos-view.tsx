@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: R004.C040
+// figma-frame: /onboarding/goals
 
 // StepObjetivosView — presentación pura del Step 5 (Objetivos) del wizard atleta.
 //

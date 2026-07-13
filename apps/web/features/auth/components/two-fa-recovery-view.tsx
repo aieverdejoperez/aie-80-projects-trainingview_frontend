@@ -1,3 +1,4 @@
+// figma-frame: /auth/login/2fa/recovery
 'use client';
 // MIGRADO A BRANDING V2 — 2026-06-02. Responsive mobile-first.
 // Consume var(--*). Mismo patron que login/register/recovery/2fa views.
@@ -10,6 +11,7 @@
 //
 // Parte de TV-172 (split inicial) + branding v2 (2026-06-02).
 
+// import type { TwoFaRecoveryProps } from './two-fa-recovery-view-props';
 import { TWO_FA_DICTIONARIES } from '@/lib/i18n/dictionaries/two-fa';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';

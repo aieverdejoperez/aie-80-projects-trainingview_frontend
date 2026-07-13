@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: /season/my-coaches
+// figma-frame: /season/[seasonSlug]/my-coaches
 // my-coaches-view.tsx — visual PURO de planning/my-coaches (mis coaches). Recibe
 // MyCoachesViewProps; NO importa api/ runtime (B8): sólo el tipo Coach del
 // contrato. v0 estructura-antes-de-mockup: Laurent refina contra el contrato.

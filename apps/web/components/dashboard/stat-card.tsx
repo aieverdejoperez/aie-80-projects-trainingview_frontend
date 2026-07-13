@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils/cn';
+import { Card, Heading, Text } from '@/shared/ui';
 import type { ReactNode } from 'react';
 
 interface StatCardProps {
@@ -10,9 +11,10 @@ interface StatCardProps {
 
 export function StatCard({ label, value, delta, deltaTone = 'up' }: StatCardProps) {
   return (
-    <article
-      className="relative rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[22px] pb-5 pt-[22px]"
-      data-component-id="CMP-R07-DASH-StatCard"
+    <Card
+      padding="none"
+      radius="xl"
+      className="relative border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[22px] pb-5 pt-[22px]"
     >
       <span
         className="absolute left-[22px] right-[22px] top-0 h-px opacity-25"
@@ -21,24 +23,29 @@ export function StatCard({ label, value, delta, deltaTone = 'up' }: StatCardProp
         }}
         aria-hidden="true"
       />
-      <div className="mb-3 text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+      <Text tone="faint" className="mb-3 text-2xs font-semibold uppercase tracking-widest">
         {label}
-      </div>
-      <div className="font-[family-name:var(--font-display)] text-5xl font-normal leading-none tracking-tight text-[color:var(--color-text-strong)]">
+      </Text>
+      <Heading
+        level={3}
+        family="display"
+        className="text-5xl font-normal leading-none tracking-tight text-[color:var(--color-text-strong)]"
+      >
         {value}
-      </div>
+      </Heading>
       {delta && (
-        <div
+        <Text
+          family="mono"
           className={cn(
-            'mt-2 font-mono text-xs',
+            'mt-2 text-xs',
             deltaTone === 'down' && 'text-[color:var(--color-danger)]',
             deltaTone === 'up' && 'text-[color:var(--color-success)]',
             deltaTone === 'neutral' && 'text-[color:var(--color-text-muted)]',
           )}
         >
           {delta}
-        </div>
+        </Text>
       )}
-    </article>
+    </Card>
   );
 }
