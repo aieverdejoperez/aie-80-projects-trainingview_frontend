@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils/cn';
-import { Icon } from '@/shared/ui';
+import { Icon, Spinner, Text } from '@/shared/ui';
 import { Check, ChevronDown, FileText, Pencil, Plus, Settings, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { PlanUpdateRequest } from '../api/contracts/plan-detail.contract';
@@ -59,8 +59,24 @@ export function SeasonsCreatorView() {
   const activeSeason = useActiveSeason();
 
   // Obtener planificaciones (versiones) de la temporada activa
-  const { data: versionsData } = usePlanVersionsQuery(activeSeason.id);
+  const { data: versionsData, isLoading } = usePlanVersionsQuery(activeSeason.id);
   const plannings = versionsData?.plannings || [];
+
+  const activePlan = plannings.find((p) => p.is_active);
+
+  // Sincronizar el árbol de periodización activo con la versión activa del servidor
+  useEffect(() => {
+    if (activePlan) {
+      const storeState = usePlanningCreatorStore.getState();
+      if (storeState.active.id !== activePlan.id || storeState.active.name !== activePlan.name) {
+        storeState.setActivePlanning({
+          id: activePlan.id,
+          name: activePlan.name,
+          sport: activeSeason.sport,
+        });
+      }
+    }
+  }, [activePlan, activeSeason.sport]);
 
   // Elementos del selector: fallback al activo si la query aún no ha resuelto
   const selectorItems =
@@ -118,9 +134,17 @@ export function SeasonsCreatorView() {
     createPlanMutation.mutate({
       name: `Planificación v${nextIdx}`,
       version_kind: 'replan',
-      copy_from_plan_id: planning.id, // Copia del plan activo actual
+      copy_from_plan_id: plannings.length > 0 ? planning.id : undefined, // No copiar si no hay
     });
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center" role="status">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
 
   return (
     <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-surface-muted)] px-4 py-5 lg:-mx-6 lg:px-6">
@@ -131,7 +155,11 @@ export function SeasonsCreatorView() {
             <button
               type="button"
               onClick={addMacrocycle}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
+              disabled={plannings.length === 0}
+              className={cn(
+                'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0',
+                plannings.length === 0 && 'opacity-50 cursor-not-allowed hover:translate-y-0',
+              )}
               aria-label="Crear nuevo macrociclo"
             >
               <Plus className="h-[18px] w-[18px]" />
@@ -139,18 +167,22 @@ export function SeasonsCreatorView() {
 
             <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <PlanningSelector
-                items={selectorItems}
-                activeId={planning.id}
-                activeName={planning.name}
+                items={plannings.length > 0 ? selectorItems : []}
+                activeId={activePlan ? planning.id : ''}
+                activeName={activePlan ? planning.name : ''}
                 onRename={onRenamePlan}
                 onSelect={onSelectPlan}
                 onNewPlan={onNewPlan}
               />
               <Select
-                value={planning.mode}
+                value={plannings.length > 0 ? planning.mode : 'competitions'}
+                disabled={plannings.length === 0}
                 onValueChange={(v: string) => setMode(v as PlanningMode)}
               >
-                <SelectTrigger aria-label="Tipo de planning">
+                <SelectTrigger
+                  aria-label="Tipo de planning"
+                  className="disabled:opacity-50 disabled:cursor-not-allowed"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -161,8 +193,15 @@ export function SeasonsCreatorView() {
                   ))}
                 </SelectContent>
               </Select>
-              <Select value={planning.sport} onValueChange={(v: string) => setSport(v as Sport)}>
-                <SelectTrigger aria-label="Deporte">
+              <Select
+                value={plannings.length > 0 ? planning.sport : 'running'}
+                disabled={plannings.length === 0}
+                onValueChange={(v: string) => setSport(v as Sport)}
+              >
+                <SelectTrigger
+                  aria-label="Deporte"
+                  className="disabled:opacity-50 disabled:cursor-not-allowed"
+                >
                   <SelectValue placeholder="Deporte" />
                 </SelectTrigger>
                 <SelectContent>
@@ -176,41 +215,64 @@ export function SeasonsCreatorView() {
               <div className="flex items-center gap-1.5">
                 <input
                   type="date"
-                  value={planning.start_date}
+                  value={plannings.length > 0 ? planning.start_date : ''}
+                  disabled={plannings.length === 0}
                   onChange={(e) => setRange(e.target.value, planning.end_date)}
-                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-50 disabled:cursor-not-allowed"
                 />
                 <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
                 <input
                   type="date"
-                  value={planning.end_date}
-                  min={planning.start_date}
+                  value={plannings.length > 0 ? planning.end_date : ''}
+                  min={plannings.length > 0 ? planning.start_date : undefined}
+                  disabled={plannings.length === 0}
                   onChange={(e) => setRange(planning.start_date, e.target.value)}
-                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        <ReorderablePanelsStack />
-
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
-          <span className="text-2xs text-[color:var(--color-text-muted)]">
-            Los cambios se guardan automáticamente en este dispositivo.
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" size="sm">
-              <Settings className="h-4 w-4" /> Configurar
-            </Button>
-            <Button variant="secondary" size="sm">
-              <Share2 className="h-4 w-4" /> Compartir
-            </Button>
-            <Button variant="secondary" size="sm">
-              <FileText className="h-4 w-4" /> Exportar
+        {plannings.length === 0 ? (
+          <div className="flex flex-col items-center gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-6 pb-20 pt-[72px] text-center shadow-[var(--shadow-sm)]">
+            <span className="flex size-24 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
+              <Icon name="calendar" size={38} className="text-[color:var(--color-text-muted)]" />
+            </span>
+            <Text as="h2" family="display" size="lg" weight="bold" tone="strong">
+              Aún no hay planificaciones
+            </Text>
+            <Text as="p" size="sm" tone="muted" className="max-w-md">
+              Crea la primera planificación para comenzar a estructurar la temporada: macrociclos,
+              mesociclos y microciclos con su distribución de carga.
+            </Text>
+            <Button variant="primary" size="md" onClick={onNewPlan} className="mt-1">
+              <Plus className="mr-2 h-4 w-4" />
+              Nueva planificación
             </Button>
           </div>
-        </div>
+        ) : (
+          <>
+            <ReorderablePanelsStack />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
+              <span className="text-2xs text-[color:var(--color-text-muted)]">
+                Los cambios se guardan automáticamente en este dispositivo.
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="secondary" size="sm">
+                  <Settings className="h-4 w-4" /> Configurar
+                </Button>
+                <Button variant="secondary" size="sm">
+                  <Share2 className="h-4 w-4" /> Compartir
+                </Button>
+                <Button variant="secondary" size="sm">
+                  <FileText className="h-4 w-4" /> Exportar
+                </Button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

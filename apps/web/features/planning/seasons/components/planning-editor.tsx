@@ -152,6 +152,18 @@ export function PlanningEditor() {
                 </Button>
               ) : null
             }
+            bottomAction={
+              macrocycles.length > 0 ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full text-xs"
+                  onClick={addMacrocycle}
+                >
+                  <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir macrociclo
+                </Button>
+              ) : null
+            }
             headerAction={<PillButton onClick={addMacrocycle} label="Macro" />}
           >
             {macrocycles.map((macro, macroIdx) => {
@@ -198,6 +210,25 @@ export function PlanningEditor() {
                 : selectedMacro.mesocycles.length === 0
                   ? 'Sin mesociclos en este macro'
                   : null
+            }
+            emptyAction={
+              selectedMacro && selectedMacro.mesocycles.length === 0 ? (
+                <Button size="sm" variant="primary" onClick={() => addMesocycle(selectedMacro.id)}>
+                  <Plus className="h-3.5 w-3.5" /> Crear mesociclo
+                </Button>
+              ) : null
+            }
+            bottomAction={
+              selectedMacro && selectedMacro.mesocycles.length > 0 ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full text-xs"
+                  onClick={() => addMesocycle(selectedMacro.id)}
+                >
+                  <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir mesociclo
+                </Button>
+              ) : null
             }
             headerAction={
               selectedMacro ? (
@@ -255,6 +286,29 @@ export function PlanningEditor() {
                 : selectedMeso.microcycles.length === 0
                   ? 'Sin microciclos'
                   : null
+            }
+            emptyAction={
+              selectedMacro && selectedMeso && selectedMeso.microcycles.length === 0 ? (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
+                >
+                  <Plus className="h-3.5 w-3.5" /> Crear microciclo
+                </Button>
+              ) : null
+            }
+            bottomAction={
+              selectedMacro && selectedMeso && selectedMeso.microcycles.length > 0 ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full text-xs"
+                  onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
+                >
+                  <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir microciclo
+                </Button>
+              ) : null
             }
             headerAction={
               selectedMacro && selectedMeso ? (
@@ -376,6 +430,7 @@ function Column({
   children,
   empty,
   emptyAction,
+  bottomAction,
   headerAction,
 }: {
   title: string;
@@ -384,6 +439,7 @@ function Column({
   children?: React.ReactNode;
   empty: string | null;
   emptyAction?: React.ReactNode;
+  bottomAction?: React.ReactNode;
   headerAction?: React.ReactNode;
 }) {
   return (
@@ -415,7 +471,10 @@ function Column({
             {emptyAction}
           </div>
         ) : (
-          children
+          <>
+            {children}
+            {bottomAction && <div className="mt-1.5">{bottomAction}</div>}
+          </>
         )}
       </div>
     </div>
