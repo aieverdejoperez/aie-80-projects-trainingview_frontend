@@ -53,6 +53,12 @@ const TwoFactorVerifyBodySchema = z.object({
   code: z.string().regex(/^\d{6}$/),
 });
 
+const SsoCallbackBodySchema = z.object({
+  provider: z.literal('google'),
+  code: z.string().min(4),
+  state: z.string().min(4),
+});
+
 export async function POST(request: NextRequest) {
   let body: unknown;
   try {
@@ -82,6 +88,10 @@ export async function POST(request: NextRequest) {
     return proxyMagicLinkVerify(origin, magicLinkParsed.data.token);
   }
 
+  const ssoParsed = SsoCallbackBodySchema.safeParse(body);
+  if (ssoParsed.success) {
+    return proxySsoCallback(origin, ssoParsed.data);
+  }
   const twoFactorParsed = TwoFactorVerifyBodySchema.safeParse(body);
   if (twoFactorParsed.success) {
     return proxyTwoFactorVerify(origin, twoFactorParsed.data);
@@ -288,4 +298,36 @@ function parseSetCookie(setCookie: string): { name: string; value: string } | nu
     name: pair.slice(0, separator),
     value: pair.slice(separator + 1),
   };
+}
+
+async function proxySsoCallback(
+  origin: string,
+  body: { provider: 'google'; code: string; state: string },
+) {
+  let callbackRes: Response;
+  try {
+    callbackRes = await fetch(`${origin}/api/v1/backoffice/auth/sso/callback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-TV-Client': 'bff-backoffice-session' },
+      body: JSON.stringify({ ...body, intent: 'login' }),
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { errorCode: 'upstream_unreachable', errorMessage: String(err) },
+      { status: 502 },
+    );
+  }
+
+  const data = (await callbackRes.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!callbackRes.ok || !data) {
+    return NextResponse.json(data ?? { errorCode: 'sso_failed', errorMessage: 'SSO failed' }, {
+      status: callbackRes.status,
+    });
+  }
+  const response = NextResponse.json(data, { status: callbackRes.status });
+  if ('accessToken' in data && typeof data.sessionId === 'string') {
+    applyUpstreamAuthCookies(response, callbackRes);
+    applyAdminSidCookie(response, data.sessionId);
+  }
+  return response;
 }

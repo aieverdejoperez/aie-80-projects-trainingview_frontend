@@ -189,6 +189,31 @@ export async function backofficeSsoStartRequest(
   if (!response.ok) throw new Error('No hemos podido iniciar el acceso externo.');
   return BackofficeSsoStartResponseSchema.parse(payload);
 }
+export const BackofficeSsoCallbackRequestSchema = z
+  .object({ provider: z.literal('google'), code: z.string().min(4), state: z.string().min(4) })
+  .strict();
+export type BackofficeSsoCallbackRequest = z.infer<typeof BackofficeSsoCallbackRequestSchema>;
+
+export const BackofficeSsoCallbackResponseSchema = z.union([
+  BackofficeAuthSessionResponseSchema,
+  z.object({ status: z.literal('requires_2fa'), challengeToken: z.string().min(1) }).strict(),
+  BackofficeAuthErrorResponseSchema,
+]);
+export type BackofficeSsoCallbackResponse = z.infer<typeof BackofficeSsoCallbackResponseSchema>;
+
+export async function backofficeSsoCallbackRequest(
+  body: BackofficeSsoCallbackRequest,
+): Promise<BackofficeSsoCallbackResponse> {
+  const parsed = BackofficeSsoCallbackRequestSchema.parse(body);
+  const response = await fetch('/api/admin/session', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(parsed),
+  });
+  const payload = (await response.json().catch(() => null)) as unknown;
+  return BackofficeSsoCallbackResponseSchema.parse(payload);
+}
 export const BackofficePasswordRecoveryRequestSchema = z
   .object({
     email: z.string().email(),

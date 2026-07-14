@@ -100,6 +100,7 @@ export const adminRoutesConfig = {
           public: true,
           section: 'auth',
           children: {
+            sso: { path: 'sso', public: true, section: 'auth' },
             magicLink: {
               path: 'magic-link',
               public: true,

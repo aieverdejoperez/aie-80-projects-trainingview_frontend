@@ -20,9 +20,13 @@ export function BackofficeSsoEntry({ returnTo }: BackofficeSsoEntryProps) {
     if (isSubmitting) return;
     setState('submitting');
     try {
+      const callbackUrl = new URL('/auth/login/sso', window.location.origin);
+      const target = new URL(returnTo, window.location.origin);
+      sessionStorage.setItem('backoffice:sso:continue', `${target.pathname}${target.search}`);
+
       const { redirectUrl } = await backofficeSsoStartRequest({
         provider,
-        returnTo,
+        returnTo: callbackUrl.toString(),
       });
       window.location.assign(redirectUrl);
     } catch (error) {

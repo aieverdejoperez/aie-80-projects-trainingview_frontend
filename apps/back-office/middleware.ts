@@ -63,6 +63,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith('/api') ||
     pathname.startsWith('/bff') ||
     pathname.startsWith('/bff-siku') ||
+    pathname === '/auth/login/sso' ||
     pathname.includes('.')
   ) {
     return NextResponse.next();
