@@ -51,13 +51,11 @@ describe('BackofficeSsoCallbackRequestSchema', () => {
 
 describe('backofficeSsoCallbackRequest', () => {
   it('sends intent login to the BFF route', async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(
-        new Response(JSON.stringify({ errorCode: 'sso_failed', errorMessage: 'failed' }), {
-          status: 401,
-        }),
-      );
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ errorCode: 'sso_failed', errorMessage: 'failed' }), {
+        status: 401,
+      }),
+    );
 
     await expect(
       backofficeSsoCallbackRequest({
