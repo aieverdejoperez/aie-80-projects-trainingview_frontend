@@ -35,12 +35,6 @@ export default function BackofficeSsoCallbackPage() {
     }
     void backofficeSsoCallbackRequest({ provider: 'google', code, state, intent: 'login' })
       .then(async (response) => {
-        if ('status' in response && response.status === 'requires_2fa') {
-          router.replace(
-            `${ADMIN_ROUTES.login.twoFa()}?challenge=${encodeURIComponent(response.challengeToken)}`,
-          );
-          return;
-        }
         if ('errorCode' in response || !('accessToken' in response)) throw new Error('sso_failed');
         setAccessToken(response.accessToken);
         const me = await backofficeMeRequest();

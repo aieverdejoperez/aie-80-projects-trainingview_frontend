@@ -201,7 +201,6 @@ export type BackofficeSsoCallbackRequest = z.infer<typeof BackofficeSsoCallbackR
 
 export const BackofficeSsoCallbackResponseSchema = z.union([
   BackofficeAuthSessionResponseSchema,
-  z.object({ status: z.literal('requires_2fa'), challengeToken: z.string().min(1) }).strict(),
   BackofficeAuthErrorResponseSchema,
 ]);
 export type BackofficeSsoCallbackResponse = z.infer<typeof BackofficeSsoCallbackResponseSchema>;
