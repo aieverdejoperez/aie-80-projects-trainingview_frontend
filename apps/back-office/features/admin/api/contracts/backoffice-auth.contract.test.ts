@@ -9,8 +9,73 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   BackofficePasswordRecoveryResponseSchema,
   BackofficeRecoveryConfirmResponseSchema,
+  BackofficeSsoCallbackRequestSchema,
+  backofficeSsoCallbackRequest,
 } from './backoffice-auth.contract';
 
+describe('BackofficeSsoCallbackRequestSchema', () => {
+  it('requires the login intent in camelCase', () => {
+    expect(
+      BackofficeSsoCallbackRequestSchema.parse({
+        provider: 'google',
+        code: 'oauth-code',
+        state: 'oauth-state',
+        intent: 'login',
+      }),
+    ).toEqual({
+      provider: 'google',
+      code: 'oauth-code',
+      state: 'oauth-state',
+      intent: 'login',
+    });
+  });
+
+  it('rejects a missing or invalid intent', () => {
+    expect(() =>
+      BackofficeSsoCallbackRequestSchema.parse({
+        provider: 'google',
+        code: 'oauth-code',
+        state: 'oauth-state',
+      }),
+    ).toThrow();
+    expect(() =>
+      BackofficeSsoCallbackRequestSchema.parse({
+        provider: 'google',
+        code: 'oauth-code',
+        state: 'oauth-state',
+        intent: 'signup',
+      }),
+    ).toThrow();
+  });
+});
+
+describe('backofficeSsoCallbackRequest', () => {
+  it('sends intent login to the BFF route', async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        new Response(JSON.stringify({ errorCode: 'sso_failed', errorMessage: 'failed' }), {
+          status: 401,
+        }),
+      );
+
+    await expect(
+      backofficeSsoCallbackRequest({
+        provider: 'google',
+        code: 'oauth-code',
+        state: 'oauth-state',
+        intent: 'login',
+      }),
+    ).resolves.toEqual({ errorCode: 'sso_failed', errorMessage: 'failed' });
+
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({
+      provider: 'google',
+      code: 'oauth-code',
+      state: 'oauth-state',
+      intent: 'login',
+    });
+  });
+});
 describe('BackofficePasswordRecoveryResponseSchema', () => {
   it('accepts the real backend success payload', () => {
     expect(

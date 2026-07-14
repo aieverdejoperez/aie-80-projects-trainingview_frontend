@@ -166,6 +166,58 @@ export async function backofficeLogoutRequest(): Promise<void> {
     credentials: 'include',
   }).catch(() => undefined);
 }
+export const BackofficeSsoStartRequestSchema = z
+  .object({
+    provider: z.enum(['google', 'apple', 'microsoft', 'facebook']),
+    returnTo: z.string().url(),
+  })
+  .strict();
+export type BackofficeSsoStartRequest = z.infer<typeof BackofficeSsoStartRequestSchema>;
+export const BackofficeSsoStartResponseSchema = z
+  .object({ redirectUrl: z.string().url(), state: z.string().min(1) })
+  .strict();
+export type BackofficeSsoStartResponse = z.infer<typeof BackofficeSsoStartResponseSchema>;
+export async function backofficeSsoStartRequest(
+  body: BackofficeSsoStartRequest,
+): Promise<BackofficeSsoStartResponse> {
+  const parsed = BackofficeSsoStartRequestSchema.parse(body);
+  const response = await apiClient.post('backoffice/auth/sso/start', {
+    json: parsed,
+    throwHttpErrors: false,
+  });
+  const payload = (await response.json().catch(() => null)) as unknown;
+  if (!response.ok) throw new Error('No hemos podido iniciar el acceso externo.');
+  return BackofficeSsoStartResponseSchema.parse(payload);
+}
+export const BackofficeSsoCallbackRequestSchema = z
+  .object({
+    provider: z.literal('google'),
+    code: z.string().min(4),
+    state: z.string().min(4),
+    intent: z.literal('login'),
+  })
+  .strict();
+export type BackofficeSsoCallbackRequest = z.infer<typeof BackofficeSsoCallbackRequestSchema>;
+
+export const BackofficeSsoCallbackResponseSchema = z.union([
+  BackofficeAuthSessionResponseSchema,
+  BackofficeAuthErrorResponseSchema,
+]);
+export type BackofficeSsoCallbackResponse = z.infer<typeof BackofficeSsoCallbackResponseSchema>;
+
+export async function backofficeSsoCallbackRequest(
+  body: BackofficeSsoCallbackRequest,
+): Promise<BackofficeSsoCallbackResponse> {
+  const parsed = BackofficeSsoCallbackRequestSchema.parse(body);
+  const response = await fetch('/api/admin/session', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(parsed),
+  });
+  const payload = (await response.json().catch(() => null)) as unknown;
+  return BackofficeSsoCallbackResponseSchema.parse(payload);
+}
 export const BackofficePasswordRecoveryRequestSchema = z
   .object({
     email: z.string().email(),
