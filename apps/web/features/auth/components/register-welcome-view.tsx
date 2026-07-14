@@ -1,3 +1,4 @@
+// figma-frame: /auth/sign-up/welcome
 'use client';
 
 // WIZARD POR FASES — Paso 2 "¿Cuál es tu enfoque?" (R002.C008). Fiel a Figma
@@ -11,6 +12,7 @@
 // Copy de usuario vía useDict(REGISTER_DICTIONARIES).welcome (7 locales),
 // igual que el resto de auth (exemplar sso-apple-relay-view). NO importa api/ (regla B8).
 
+// import type { RegisterWelcomeProps } from './register-welcome-view-props';
 import { ArrowLeft, ArrowRight, Building2, Check, Dumbbell, Lock, Users } from 'lucide-react';
 
 import { REGISTER_DICTIONARIES } from '@/lib/i18n/dictionaries/register';

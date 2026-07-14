@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: /season/sessions/editor
+// figma-frame: /season/[seasonSlug]/sessions/editor
 // session-editor-view.tsx — visual PURO de la pantalla SESSIONS (editor SIKU).
 //
 // Recibe SessionEditorViewProps y emite eventos; NO importa store ni api/ (guard B8).

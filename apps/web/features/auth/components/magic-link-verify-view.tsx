@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: PAGE-R002.C004-login-magic-link-verify
+// figma-frame: /auth/login/magic-link/verify
 // MagicLinkVerifyView — visual puro del callback del magic-link de LOGIN
 // (TV-131/TV-512). Dos fases: verifying (spinner "Te estamos identificando…")
 // y error (token inválido/caducado + CTA para pedir otro). En éxito el container

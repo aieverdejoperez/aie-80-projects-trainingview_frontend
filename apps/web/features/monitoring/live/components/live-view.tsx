@@ -63,7 +63,7 @@ function Header({ pin, telemetry }: { pin: string; telemetry: LiveTelemetry | nu
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.25em] text-lime-400">
+        <span className="font-mono text-xs font-semibold uppercase tracking-widest text-lime-400">
           {t.brand_eyebrow}
         </span>
         <div className="flex items-baseline gap-3">
@@ -174,9 +174,7 @@ function Tile({
         big ? 'sm:col-span-1' : ''
       }`}
     >
-      <span className="text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
-        {label}
-      </span>
+      <span className="text-xs font-medium uppercase tracking-widest text-slate-400">{label}</span>
       <span className="flex items-baseline gap-1.5">
         <span
           className={`font-mono font-semibold leading-none tracking-tight ${

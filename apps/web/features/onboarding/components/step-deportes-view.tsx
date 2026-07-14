@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: R004.C020
+// figma-frame: /onboarding/sports
 
 // StepDeportesView — presentación pura del Step 3 (Deportes) del wizard atleta.
 //

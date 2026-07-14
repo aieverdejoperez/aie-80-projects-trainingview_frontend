@@ -287,7 +287,7 @@ export function ProDetailsView(props: ProDetailsViewProps) {
                 </span>
               </div>
               <div className="flex flex-col gap-0.5">
-                <p className="font-[family-name:var(--font-display)] text-[21px] font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
+                <p className="font-[family-name:var(--font-display)] text-xl font-[number:var(--text-title-h1-weight)] text-[var(--color-text-strong)]">
                   {professionalName || t.field_name_placeholder}
                 </p>
                 <p className="text-sm text-[var(--color-text-muted)]">

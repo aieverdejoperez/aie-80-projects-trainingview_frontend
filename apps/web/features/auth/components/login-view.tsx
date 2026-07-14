@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: R002.C001
+// figma-frame: /auth/login
 
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-05-31. Responsive 2026-06-01.

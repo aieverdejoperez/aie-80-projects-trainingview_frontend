@@ -1,6 +1,6 @@
 'use client';
 
-// figma-frame: R005.C001 - Welcome-Default (8530:2)
+// figma-frame: /onboarding/pro
 // ProWelcomeView — intro del onboarding de coach/profesional. Pantalla propia
 // (NO usa WizardShell de R004): TopBar de rama + split body (left = saludo +
 // 4 value-cards + CTA · right = showcase lima con roadmap de 8 pasos + nota KYC).

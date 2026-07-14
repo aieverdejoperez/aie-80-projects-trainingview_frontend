@@ -353,12 +353,16 @@ function CalendarBoard() {
         { value: d.kpis.calories.toLocaleString('es-ES'), label: 'CALORÍAS' },
         { value: `${d.kpis.elevationM} m`, label: 'DESNIVEL' },
       ],
-      zones: zoneMins.map((minutes, i) => ({
-        label: `Z${i + 1}`,
-        colorVar: `--color-zone-${i + 1}`,
-        minutes,
-        percent: zonesTotal > 0 ? (minutes / zonesTotal) * 100 : 0,
-      })),
+      zones: zoneMins.map((minutes, i) => {
+        const zoneDistance = zonesTotal > 0 ? (minutes / zonesTotal) * (d.kpis.distanceKm ?? 0) : 0;
+        return {
+          label: `Z${i + 1}`,
+          colorVar: `--color-zone-${i + 1}`,
+          minutes,
+          percent: zonesTotal > 0 ? (minutes / zonesTotal) * 100 : 0,
+          distanceKm: Number.parseFloat(zoneDistance.toFixed(1)),
+        };
+      }),
       zonesTotalLabel: formatDurationLong(zonesTotal),
       form: {
         fitness: d.form.fitness,

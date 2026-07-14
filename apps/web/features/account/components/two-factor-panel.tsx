@@ -327,7 +327,7 @@ export function TwoFactorPanel() {
                 setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
                 if (setupError) setSetupError(null);
               }}
-              className="max-w-[200px] tracking-[0.4em]"
+              className="max-w-[200px] tracking-widest"
             />
             {setupError && (
               <Text as="span" role="alert" size="xs" weight="medium" tone="danger">
@@ -559,7 +559,7 @@ export function TwoFactorPanel() {
               placeholder="000000"
               value={disableCode}
               onChange={(e) => setDisableCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="max-w-[200px] tracking-[0.4em]"
+              className="max-w-[200px] tracking-widest"
             />
             {disable.isError && (
               <Text as="span" role="alert" size="xs" weight="medium" tone="danger">

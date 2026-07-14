@@ -18,8 +18,17 @@ import { SeasonsCreatorView } from './seasons-creator';
 export function SeasonsContainer() {
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
-  if (id && id !== 'list') return <SeasonDetailContainer id={id} />;
-  return <SeasonsCreatorContainer />;
+
+  const content =
+    id && id !== 'list' ? <SeasonDetailContainer id={id} /> : <SeasonsCreatorContainer />;
+
+  return (
+    <>
+      {content}
+      {/* SIKU S3 — chat flotante que razona y muta el plan de la temporada activa. */}
+      <SikuPlanChat />
+    </>
+  );
 }
 
 function SeasonsCreatorContainer() {
@@ -30,7 +39,6 @@ function SeasonsCreatorContainer() {
 
   const createMutation = useCreateSeasonMutation({
     onSuccess: (created) => {
-      setNewModalOpen(false);
       // La recién creada pasa a ser la activa y se navega a SU slug. El upsert
       // la mete en la caché antes de navegar: sin él, el layout no resolvería su
       // slug (el refetch del listado aún no ha llegado) y rebotaría a la anterior.
@@ -51,8 +59,6 @@ function SeasonsCreatorContainer() {
         submitError={createMutation.isError}
         onSubmit={(body) => createMutation.mutate(body)}
       />
-      {/* SIKU S3 — chat flotante que razona y muta el plan de la temporada activa. */}
-      <SikuPlanChat />
     </>
   );
 }

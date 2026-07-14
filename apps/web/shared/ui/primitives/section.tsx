@@ -96,14 +96,14 @@ export function SectionHeader({
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <h2
         className={cn(
-          'font-[family-name:var(--font-display)] text-[38px] font-extrabold leading-tight tracking-[-0.76px] text-[color:var(--color-text-strong)]',
+          'font-[family-name:var(--font-display)] text-4xl font-extrabold leading-tight tracking-[-0.76px] text-[color:var(--color-text-strong)]',
           titleClassName,
         )}
       >
         {title}
       </h2>
       {subtitle ? (
-        <p className="max-w-[680px] text-lg leading-[1.55] text-[var(--color-text-muted)]">
+        <p className="max-w-[680px] text-lg leading-normal text-[var(--color-text-muted)]">
           {subtitle}
         </p>
       ) : null}

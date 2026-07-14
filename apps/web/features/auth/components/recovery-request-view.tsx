@@ -1,5 +1,7 @@
+// figma-frame: /auth/recovery
 'use client';
 
+// import type { RecoveryRequestProps } from './recovery-request-view-props';
 import { ROUTES } from '@/lib/routes/gen';
 // MIGRADO A BRANDING V2 — 2026-06-01. Responsive mobile-first.
 // Consume var(--*). Mismo patron que login-view + register-view.

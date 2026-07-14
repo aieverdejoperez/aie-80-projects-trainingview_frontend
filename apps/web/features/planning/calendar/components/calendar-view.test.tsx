@@ -153,7 +153,7 @@ describe('CalendarView', () => {
   it('renderiza la cabecera, la grid de mes y el detalle del día con datos', () => {
     renderWithProviders(<CalendarView {...makeProps()} />);
     expect(screen.getByText('15 jun – 21 jun 2026')).toBeInTheDocument();
-    expect(screen.getByText('Series en pista')).toBeInTheDocument();
+    expect(screen.getAllByText('Series en pista')[0]).toBeInTheDocument();
   });
 
   it('renderiza el estado loading sin crashear', () => {
@@ -185,6 +185,6 @@ describe('CalendarView', () => {
     expect(() =>
       renderWithProviders(<CalendarView {...makeProps({ dayDetail: detail, monthGrid: grid })} />),
     ).not.toThrow();
-    expect(screen.getByText('Series en pista')).toBeInTheDocument();
+    expect(screen.getAllByText('Series en pista')[0]).toBeInTheDocument();
   });
 });

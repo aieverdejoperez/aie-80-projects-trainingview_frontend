@@ -194,11 +194,11 @@ export function SeasonRoadmap() {
                 style={{ left: `${w.offsetPct}%`, width: `${w.widthPct}%` }}
               >
                 {currentWeekInSeason === w.weekNumber ? (
-                  <span className="flex h-4 min-w-[14px] items-center justify-center rounded-full bg-[color:var(--color-text-strong)] px-0.5 text-[8px] font-bold text-[color:var(--color-surface)]">
+                  <span className="flex h-4 min-w-[14px] items-center justify-center rounded-full bg-[color:var(--color-text-strong)] px-0.5 text-3xs font-bold text-[color:var(--color-surface)]">
                     {w.weekNumber}
                   </span>
                 ) : (
-                  <span className="text-[8px] leading-none text-[color:var(--color-text-faint)]">
+                  <span className="text-3xs leading-none text-[color:var(--color-text-faint)]">
                     {w.weekNumber}
                   </span>
                 )}
