@@ -124,9 +124,9 @@ export function CalendarHeader({
   };
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 py-2">
+    <header className="relative flex flex-wrap items-center justify-between gap-4 py-2">
       {/* Left side: Navigation buttons + Date range */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 w-full md:w-auto">
         {/* Control de navegación */}
         <div className="inline-flex items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1">
           <Button
@@ -165,35 +165,39 @@ export function CalendarHeader({
         </Heading>
       </div>
 
-      {/* Right side: Tabs */}
-      <div
-        className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1"
-        role="tablist"
-        aria-label={t.view_tabs_label}
-      >
-        {VIEW_TABS.map((tab) => {
-          const active = tab === activeTab;
-          return (
-            <Button
-              key={tab}
-              eventId="planning.calendar.change_tab"
-              eventProps={{ tab }}
-              variant="ghost"
-              size="sm"
-              role="tab"
-              aria-selected={active}
-              onClick={() => onChangeTab(tab)}
-              className={
-                active
-                  ? 'gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] font-semibold text-xs py-1.5 px-3'
-                  : 'gap-1.5 rounded-md text-[color:var(--color-text-faint)] text-xs py-1.5 px-3 hover:text-[color:var(--color-text-strong)]'
-              }
-            >
-              <Icon name={TAB_ICON[tab]} size={14} />
-              {tabLabel[tab]}
-            </Button>
-          );
-        })}
+      {/* Right side placeholder for flex-between balance on desktop */}
+      <div className="hidden md:block w-[120px]" />
+      {/* Center Tabs */}
+      <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto">
+        <div
+          className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1"
+          role="tablist"
+          aria-label={t.view_tabs_label}
+        >
+          {VIEW_TABS.map((tab) => {
+            const active = tab === activeTab;
+            return (
+              <Button
+                key={tab}
+                eventId="planning.calendar.change_tab"
+                eventProps={{ tab }}
+                variant="ghost"
+                size="sm"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onChangeTab(tab)}
+                className={
+                  active
+                    ? 'gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] font-semibold text-xs py-1.5 px-3'
+                    : 'gap-1.5 rounded-md text-[color:var(--color-text-faint)] text-xs py-1.5 px-3 hover:text-[color:var(--color-text-strong)]'
+                }
+              >
+                <Icon name={TAB_ICON[tab]} size={14} />
+                {tabLabel[tab]}
+              </Button>
+            );
+          })}
+        </div>
       </div>
     </header>
   );
