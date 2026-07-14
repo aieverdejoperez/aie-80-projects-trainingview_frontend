@@ -215,7 +215,7 @@ function WeekTimeGridBody({
             style={{ top: `${nowTopPos}px`, transform: 'translateY(-50%)' }}
           >
             <span className="bg-[color:var(--color-primary)] text-black text-[10px] font-bold px-1 rounded-sm shadow-sm">
-              {t.views?.week?.now || 'Ahora'}
+              {'Ahora'}
             </span>
           </div>
         )}
