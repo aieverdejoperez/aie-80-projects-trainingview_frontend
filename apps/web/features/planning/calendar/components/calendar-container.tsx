@@ -20,6 +20,7 @@ import {
   useCalendarsQuery,
   useCreateCalendarMutation,
 } from '../api/queries';
+import { CalendarMonthView } from './calendar-month-view';
 import { CalendarView } from './calendar-view';
 import type {
   CalendarApiSync,
@@ -33,6 +34,7 @@ import type {
   CalendarSportGlyph,
   CalendarViewTab,
 } from './calendar-view-props';
+import { CalendarWeekView } from './calendar-week-view';
 
 const MAX_CHIPS_PER_DAY = 6;
 // Solo las disciplinas con pictograma en el set oficial (shared/ui SportGlyph). El
@@ -106,6 +108,8 @@ function toChip(ev: CalendarEventHeader): CalendarDayChip {
     secondaryLabel: secondary,
     title: ev.title,
     block: ev.block,
+    startAtUtc: ev.startAtUtc,
+    durationMin: ev.durationMin,
   };
 }
 
@@ -180,7 +184,9 @@ const LEVEL_LABEL: Record<CalendarLoadLevel, CalendarLoadLevel> = {
  * queryKey, así que no hay doble fetch. Vive en su propio componente para no romper el
  * orden de hooks del board cuando se ramifica.
  */
-export function CalendarContainer() {
+export function CalendarContainer({
+  activeView = 'programming',
+}: { activeView?: 'programming' | 'week' | 'month' }) {
   const calendarsQuery = useCalendarsQuery();
 
   // Solo decidimos el vacío cuando la lista ha resuelto OK; loading/error los maneja el
@@ -189,16 +195,16 @@ export function CalendarContainer() {
     return <SeasonsContainer />;
   }
 
-  return <CalendarBoard />;
+  return <CalendarBoard activeView={activeView} />;
 }
 
-function CalendarBoard() {
+function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'month' }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [selectedCalendarId, setSelectedCalendarId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<CalendarViewTab>('month');
+  const activeTab: CalendarViewTab = activeView === 'programming' ? 'schedule' : activeView;
   const [sportFilter, setSportFilter] = useState<CalendarSport | null>(null);
 
   // Día seleccionado del diseño: por defecto el del Figma (2026-06-18) si cae en el rango,
@@ -465,31 +471,49 @@ function CalendarBoard() {
     [router, pathname],
   );
 
-  return (
-    <CalendarView
-      calendars={calendars}
-      selectedCalendarId={selectedCalendarId}
-      dateRangeLabel={dateRangeLabel}
-      activeTab={activeTab}
-      sportFilterLabel={sportFilterLabel}
-      seasonSummary={seasonSummary}
-      monthGrid={monthGrid}
-      dayDetail={dayDetail}
-      apiSync={apiSync}
-      dayLoading={dayQuery.isPending && calendarId.length > 0}
-      apiEventCount={apiEventCount}
-      creatingCalendar={createCalendarMutation.isPending}
-      onPrevCalendar={() => cycleCalendar(-1)}
-      onNextCalendar={() => cycleCalendar(1)}
-      onChangeTab={setActiveTab}
-      onToggleSportFilter={onToggleSportFilter}
-      onSelectDay={onSelectDay}
-      onOpenSession={onOpenSession}
-      onExpandDay={onExpandDay}
-      onCreate={onCreate}
-      onCreateCalendar={onCreateCalendar}
-    />
+  const onChangeTab = useCallback(
+    (tab: CalendarViewTab) => {
+      const params = new URLSearchParams(searchParams.toString());
+      const route = tab === 'schedule' ? 'programming' : tab;
+      const segments = pathname.split('/');
+      const lastSegment = segments[segments.length - 1];
+      if (lastSegment === 'programming' || lastSegment === 'week' || lastSegment === 'month') {
+        segments[segments.length - 1] = route;
+      } else {
+        segments.push(route);
+      }
+      router.push(`${segments.join('/')}?${params.toString()}`, { scroll: false });
+    },
+    [pathname, router, searchParams],
   );
+
+  const viewProps = {
+    calendars,
+    selectedCalendarId,
+    dateRangeLabel,
+    activeTab,
+    sportFilterLabel,
+    seasonSummary,
+    monthGrid,
+    dayDetail,
+    apiSync,
+    dayLoading: dayQuery.isPending && calendarId.length > 0,
+    apiEventCount,
+    creatingCalendar: createCalendarMutation.isPending,
+    onPrevCalendar: () => cycleCalendar(-1),
+    onNextCalendar: () => cycleCalendar(1),
+    onChangeTab,
+    onToggleSportFilter,
+    onSelectDay,
+    onOpenSession,
+    onExpandDay,
+    onCreate,
+    onCreateCalendar,
+  };
+
+  if (activeView === 'week') return <CalendarWeekView {...viewProps} />;
+  if (activeView === 'month') return <CalendarMonthView {...viewProps} />;
+  return <CalendarView {...viewProps} />;
 }
 
 function capitalize(s: string): string {

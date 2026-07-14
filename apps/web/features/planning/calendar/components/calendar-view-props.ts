@@ -45,6 +45,10 @@ export interface CalendarDayChip {
   title?: string;
   /** Bloque al que pertenece (ej. 'alimentacion') */
   block?: string;
+  /** Hora de inicio original en UTC (necesaria para posicionar en la vista semanal). */
+  startAtUtc: string;
+  /** Duración en minutos (necesaria para la altura en la vista semanal). */
+  durationMin: number;
 }
 
 /** Una celda de día de la grid de mes. */

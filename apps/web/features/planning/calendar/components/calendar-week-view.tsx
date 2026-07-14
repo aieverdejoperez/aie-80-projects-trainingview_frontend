@@ -1,0 +1,305 @@
+'use client';
+
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { useDict } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils/cn';
+import { Card, Icon, SportGlyph, Text } from '@/shared/ui';
+import { useMemo } from 'react';
+import { CalendarHeader } from './calendar-view';
+import type { CalendarDayCell, CalendarViewProps } from './calendar-view-props';
+
+export function CalendarWeekView(props: CalendarViewProps) {
+  const { dateRangeLabel, activeTab, monthGrid, dayDetail, onChangeTab, onSelectDay, onCreate } =
+    props;
+
+  const t = useDict(PLANNING_DICTIONARIES).calendar;
+
+  // Encontrar la semana actual basada en el día seleccionado o mostrar la primera
+  const currentWeek = useMemo(() => {
+    return monthGrid.weeks.find((week) => week.some((day) => day.isSelected)) || monthGrid.weeks[0];
+  }, [monthGrid.weeks]);
+
+  // Si dayDetail existe, usamos sus stats de semana. Si no, calculamos un fallback simple.
+  const weekStats = dayDetail?.weekStats || [
+    { icon: 'calendar', label: 'DURACIÓN', value: '0m' },
+    { icon: 'route', label: 'DISTANCIA', value: '0 km' },
+    { icon: 'line', label: 'SESIONES', value: '0' },
+    { icon: 'zap', label: 'CARGA', value: '0 TSS' },
+  ];
+
+  return (
+    <div
+      data-page-id="PAGE-R011.C001-Calendar-Week"
+      className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
+    >
+      <CalendarHeader
+        dateRangeLabel={dateRangeLabel}
+        activeTab={activeTab}
+        onChangeTab={onChangeTab}
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full h-[calc(100vh-140px)]">
+        {/* Columna Izquierda: Week Time Grid */}
+        <div className="flex flex-col w-full h-full bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
+          {/* Header de la grid (días) */}
+          <div className="grid grid-cols-7 border-b border-[color:var(--color-border-soft)]">
+            {currentWeek?.map((cell, i) => (
+              <div
+                key={cell.dateISO}
+                className="flex flex-col items-center justify-center py-4 border-r last:border-r-0 border-[color:var(--color-border-soft)]"
+              >
+                <Text
+                  tone="faint"
+                  className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+                >
+                  {monthGrid.weekdayLabels[i]}
+                </Text>
+                <Text
+                  className={cn(
+                    'text-lg font-bold mt-1',
+                    cell.isToday
+                      ? 'text-[color:var(--color-primary)]'
+                      : 'text-[color:var(--color-text-strong)]',
+                  )}
+                >
+                  {cell.dayNumber}
+                </Text>
+              </div>
+            ))}
+          </div>
+
+          {/* Cuerpo de la grid (Horas) - con scroll si es necesario */}
+          <div className="flex-1 overflow-y-auto relative">
+            <WeekTimeGridBody week={currentWeek} onSelectDay={onSelectDay} />
+          </div>
+        </div>
+
+        {/* Columna Derecha: Sidebar de Semana */}
+        <div className="flex flex-col gap-4 w-full">
+          {/* Resumen semana */}
+          <Card padding="lg" radius="lg" className="border-[color:var(--color-card-border)]">
+            <Text className="text-base font-bold text-[color:var(--color-text-strong)] mb-4">
+              Resumen semana
+            </Text>
+            <div className="grid grid-cols-2 gap-3">
+              {weekStats.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="bg-[color:var(--color-surface-muted)] rounded-lg p-3 flex flex-col gap-1 items-start"
+                >
+                  <div className="flex items-center gap-1.5 text-[color:var(--color-text-faint)]">
+                    <Icon name={stat.icon} size={14} />
+                    <span className="text-3xs uppercase tracking-widest">{stat.label}</span>
+                  </div>
+                  <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
+                    {stat.value}
+                  </Text>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          {/* Distribución por zonas */}
+          <Card padding="lg" radius="lg" className="border-[color:var(--color-card-border)]">
+            <Text className="text-base font-bold text-[color:var(--color-text-strong)] mb-4">
+              Distribución por zonas
+            </Text>
+            {dayDetail ? (
+              <div className="flex flex-col gap-3">
+                {dayDetail.zones.map((z) => (
+                  <div key={z.label} className="flex flex-col gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold w-4">{z.label}</span>
+                      <span className="text-xs text-[color:var(--color-text-faint)]">
+                        {Math.round(z.percent)}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-[color:var(--color-surface-muted)] h-1.5 rounded-full overflow-hidden flex">
+                      <div
+                        className="h-full"
+                        style={{
+                          width: `${z.percent}%`,
+                          backgroundColor: `var(${z.colorVar})`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Text tone="muted" className="text-sm">
+                Selecciona un día para ver sus zonas.
+              </Text>
+            )}
+          </Card>
+
+          {/* Carga semanal (Placeholder para el gráfico) */}
+          <Card
+            padding="lg"
+            radius="lg"
+            className="border-[color:var(--color-card-border)] flex flex-col gap-4"
+          >
+            <div className="flex items-center justify-between">
+              <Text className="text-base font-bold text-[color:var(--color-text-strong)]">
+                Carga semanal
+              </Text>
+              <Text tone="muted" className="text-xs">
+                6 sem
+              </Text>
+            </div>
+            <div className="h-32 flex items-end justify-between px-2 gap-2 mt-2">
+              {/* Fake bars for the chart as in the image */}
+              {[516, 517, 518, 519, 520, 521].map((weekNum, idx) => {
+                const isCurrent = idx === 5;
+                const heights = ['h-16', 'h-14', 'h-20', 'h-[90%]', 'h-16', 'h-20'];
+                const values = [600, 510, 680, 842, 590, 730];
+                return (
+                  <div key={weekNum} className="flex flex-col items-center gap-1 w-full flex-1">
+                    <span className="text-3xs text-[color:var(--color-text-muted)]">
+                      {values[idx]}
+                    </span>
+                    <div
+                      className={cn(
+                        'w-full rounded-t-sm transition-colors',
+                        heights[idx],
+                        isCurrent ? 'bg-[color:var(--color-primary)]' : 'bg-slate-200',
+                      )}
+                    />
+                    <span className="text-3xs text-[color:var(--color-text-muted)]">{weekNum}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WeekTimeGridBody({
+  week,
+  onSelectDay,
+}: {
+  week?: CalendarDayCell[];
+  onSelectDay: (dateISO: string) => void;
+}) {
+  const hours = Array.from({ length: 16 }, (_, i) => i + 6); // 06:00 to 21:00
+
+  // Calculate current time position for the "Ahora" line
+  const now = new Date();
+  const currentHour = now.getHours();
+  const currentMinute = now.getMinutes();
+
+  // Show "Ahora" line if we're within 06:00 and 21:00
+  const showNowLine = currentHour >= 6 && currentHour <= 21;
+  const nowTopPos = showNowLine ? (currentHour - 6 + currentMinute / 60) * 80 : 0; // 80px per hour
+
+  return (
+    <div className="relative flex min-h-[calc(16*80px)] w-full">
+      {/* Columna de horas */}
+      <div className="w-14 shrink-0 border-r border-[color:var(--color-border-soft)] relative z-10 bg-[color:var(--color-surface)]">
+        {hours.map((hour) => (
+          <div
+            key={hour}
+            className="h-[80px] w-full border-b border-[color:var(--color-border-soft)] relative"
+          >
+            <span className="absolute -top-2.5 left-0 w-full text-center text-2xs font-medium text-[color:var(--color-text-muted)]">
+              {String(hour).padStart(2, '0')}:00
+            </span>
+          </div>
+        ))}
+        {showNowLine && (
+          <div
+            className="absolute left-0 w-full flex items-center justify-center pointer-events-none"
+            style={{ top: `${nowTopPos}px`, transform: 'translateY(-50%)' }}
+          >
+            <span className="bg-[color:var(--color-primary)] text-black text-[10px] font-bold px-1 rounded-sm shadow-sm">
+              Ahora
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Grid de días */}
+      <div className="flex flex-1 relative">
+        {/* Línea horizontal de "Ahora" */}
+        {showNowLine && (
+          <div
+            className="absolute left-0 right-0 h-px bg-[color:var(--color-primary)] z-20 pointer-events-none"
+            style={{ top: `${nowTopPos}px` }}
+          />
+        )}
+
+        {week?.map((cell, dayIdx) => (
+          <div
+            key={cell.dateISO}
+            className="flex-1 relative border-r last:border-r-0 border-[color:var(--color-border-soft)]"
+            onClick={() => onSelectDay(cell.dateISO)}
+          >
+            {/* Líneas horizontales de las horas para la cuadrícula de fondo */}
+            {hours.map((hour) => (
+              <div
+                key={hour}
+                className="h-[80px] w-full border-b border-[color:var(--color-border-soft)]"
+              />
+            ))}
+
+            {/* Chips de sesión posicionados absolutamente */}
+            {cell.chips.map((chip, idx) => {
+              // Parse startAtUtc
+              const startDate = new Date(chip.startAtUtc);
+              const startHour = startDate.getHours();
+              const startMin = startDate.getMinutes();
+
+              // Only render if it starts after 06:00
+              const normalizedHour = Math.max(6, startHour);
+              const top = (normalizedHour - 6 + startMin / 60) * 80;
+              const height = Math.max(30, (chip.durationMin / 60) * 80); // Min 30px height
+
+              // Simple overlapping prevention for demonstration (could be improved)
+              const leftOffset = (idx % 2) * 5;
+
+              const isSport = chip.sport !== null;
+              const bgColor = isSport
+                ? `var(--color-sport-${chip.sport})`
+                : 'var(--color-surface-muted)';
+              const textColor = isSport ? 'white' : 'var(--color-text-strong)';
+
+              return (
+                <button
+                  key={chip.eventId}
+                  className="absolute left-1 right-1 rounded-md p-1.5 flex flex-col items-start overflow-hidden text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none"
+                  style={{
+                    top: `${top}px`,
+                    height: `${height}px`,
+                    backgroundColor: bgColor,
+                    color: textColor,
+                    zIndex: 10 + idx,
+                    marginLeft: `${leftOffset}px`,
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectDay(cell.dateISO);
+                  }}
+                >
+                  <div className="flex items-center gap-1.5 w-full">
+                    {isSport && <SportGlyph name={chip.sport!} size={12} className="shrink-0" />}
+                    <span className="text-2xs font-semibold leading-tight truncate">
+                      {chip.title || (isSport ? chip.sport : 'Evento')}
+                    </span>
+                  </div>
+                  {height >= 40 && (
+                    <span className="text-[10px] opacity-90 leading-tight truncate mt-0.5">
+                      {chip.primaryLabel}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

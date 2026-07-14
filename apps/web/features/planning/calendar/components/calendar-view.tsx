@@ -105,9 +105,9 @@ export function CalendarView(props: CalendarViewProps) {
 
 // ── Cabecera ────────────────────────────────────────────────────────────────────
 
-const VIEW_TABS: CalendarViewTab[] = ['schedule', 'week', 'month'];
+export const VIEW_TABS: CalendarViewTab[] = ['schedule', 'week', 'month'];
 
-function CalendarHeader({
+export function CalendarHeader({
   dateRangeLabel,
   activeTab,
   onChangeTab,
@@ -550,7 +550,7 @@ function SessionChip({
 
 // ── Sidebar de detalle del día ───────────────────────────────────────────────────
 
-function DayDetail({
+export function DayDetail({
   detail,
   loading,
   onOpenSession,
