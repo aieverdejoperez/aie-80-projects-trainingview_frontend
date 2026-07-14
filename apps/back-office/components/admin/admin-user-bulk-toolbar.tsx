@@ -16,6 +16,7 @@ interface AdminUserBulkToolbarProps {
   onReactivate: () => void;
   onForceLogout: () => void;
   onBroadcast: () => void;
+  onAnonymize: () => void;
   onExport: () => void;
 }
 
@@ -29,6 +30,7 @@ export function AdminUserBulkToolbar({
   onReactivate,
   onForceLogout,
   onBroadcast,
+  onAnonymize,
   onExport,
 }: AdminUserBulkToolbarProps) {
   if (selectedCount === 0) return null;
@@ -53,6 +55,7 @@ export function AdminUserBulkToolbar({
         <BulkButton onClick={onForceLogout} icon="logout" label="Forzar logout" />
       )}
       <BulkButton onClick={onBroadcast} icon="mail" label="Broadcast email" />
+      <BulkButton onClick={onAnonymize} icon="privacy" label="Anonimizar" tone="danger" />
       <BulkButton onClick={onExport} icon="download" label="Export segmentado" />
       <div className="h-4 w-px bg-[color:var(--color-border)]" aria-hidden="true" />
       <button
@@ -74,16 +77,18 @@ function BulkButton({
   tone = 'default',
 }: {
   onClick: () => void;
-  icon: 'check' | 'logout' | 'bell' | 'download' | 'check-circle' | 'mail';
+  icon: 'check' | 'logout' | 'bell' | 'download' | 'check-circle' | 'mail' | 'privacy';
   label: string;
-  tone?: 'default' | 'warning' | 'success';
+  tone?: 'default' | 'warning' | 'success' | 'danger';
 }) {
   const color =
     tone === 'warning'
       ? 'var(--color-primary)'
       : tone === 'success'
         ? 'var(--color-accent)'
-        : 'var(--color-text)';
+        : tone === 'danger'
+          ? 'var(--color-primary-deep)'
+          : 'var(--color-text)';
   return (
     <button
       type="button"
