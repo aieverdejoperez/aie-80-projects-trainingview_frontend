@@ -57,6 +57,7 @@ const SsoCallbackBodySchema = z.object({
   provider: z.literal('google'),
   code: z.string().min(4),
   state: z.string().min(4),
+  intent: z.literal('login'),
 });
 
 export async function POST(request: NextRequest) {
@@ -302,14 +303,14 @@ function parseSetCookie(setCookie: string): { name: string; value: string } | nu
 
 async function proxySsoCallback(
   origin: string,
-  body: { provider: 'google'; code: string; state: string },
+  body: { provider: 'google'; code: string; state: string; intent: 'login' },
 ) {
   let callbackRes: Response;
   try {
     callbackRes = await fetch(`${origin}/api/v1/backoffice/auth/sso/callback`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-TV-Client': 'bff-backoffice-session' },
-      body: JSON.stringify({ ...body, intent: 'login' }),
+      body: JSON.stringify(body),
     });
   } catch (err) {
     return NextResponse.json(

@@ -33,7 +33,7 @@ export default function BackofficeSsoCallbackPage() {
       setError(true);
       return;
     }
-    void backofficeSsoCallbackRequest({ provider: 'google', code, state })
+    void backofficeSsoCallbackRequest({ provider: 'google', code, state, intent: 'login' })
       .then(async (response) => {
         if ('status' in response && response.status === 'requires_2fa') {
           router.replace(

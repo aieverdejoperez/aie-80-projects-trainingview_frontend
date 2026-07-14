@@ -190,7 +190,12 @@ export async function backofficeSsoStartRequest(
   return BackofficeSsoStartResponseSchema.parse(payload);
 }
 export const BackofficeSsoCallbackRequestSchema = z
-  .object({ provider: z.literal('google'), code: z.string().min(4), state: z.string().min(4) })
+  .object({
+    provider: z.literal('google'),
+    code: z.string().min(4),
+    state: z.string().min(4),
+    intent: z.literal('login'),
+  })
   .strict();
 export type BackofficeSsoCallbackRequest = z.infer<typeof BackofficeSsoCallbackRequestSchema>;
 
