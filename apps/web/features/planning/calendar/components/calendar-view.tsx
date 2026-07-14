@@ -433,6 +433,7 @@ function SessionChip({
   dayDetail?: CalendarDayDetailVM | null;
   onClick: () => void;
 }) {
+  const t = useDict(PLANNING_DICTIONARIES).calendar;
   const isSport = chip.sport !== null;
 
   if (isSport) {
@@ -456,9 +457,9 @@ function SessionChip({
           <div className="flex flex-col gap-1 p-2 text-3xs text-[color:var(--color-text-strong)] bg-[color:var(--color-surface)]">
             {/* Header Row */}
             <div className="flex items-center justify-between font-bold text-[color:var(--color-text-faint)] px-1 uppercase tracking-wider mb-1">
-              <span>Zona</span>
-              <span>Tiempo</span>
-              <span>Distancia</span>
+              <span>{t.table_zone}</span>
+              <span>{t.table_time}</span>
+              <span>{t.table_distance}</span>
             </div>
 
             {/* Data Rows */}

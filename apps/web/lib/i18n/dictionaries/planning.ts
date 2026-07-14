@@ -55,6 +55,9 @@ export type PlanningDict = {
     form_fitness: string;
     form_fatigue: string;
     form_freshness: string;
+    table_zone: string;
+    table_time: string;
+    table_distance: string;
   };
   activities: {
     back_to_calendar: string;
@@ -412,6 +415,9 @@ const es: PlanningDict = {
     form_fitness: 'Forma',
     form_fatigue: 'Fatiga',
     form_freshness: 'Frescura',
+    table_zone: 'Zona',
+    table_time: 'Tiempo',
+    table_distance: 'Distancia',
   },
   activities: {
     back_to_calendar: 'Volver al calendario',
