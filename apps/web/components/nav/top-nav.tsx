@@ -5,10 +5,15 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import type { UserProfile } from '@/features/account/api/contracts';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import {
+  DEFAULT_SEASON_ID,
+  DeleteSeasonModal,
+  NewSeasonModal,
   SEASON_SLUG_TOKEN,
   buildSeasonSlug,
   extractSeasonSubpath,
   useActiveSeason,
+  useCreateSeasonMutation,
+  useDeleteSeasonMutation,
   useHydrateSeasons,
   useSeasonStore,
   withSeasonSlug,
@@ -299,9 +304,40 @@ function SeasonSelector() {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [newModalOpen, setNewModalOpen] = useState(false);
+  const [deleteModalSeasonId, setDeleteModalSeasonId] = useState<string | null>(null);
+
   const { id: activeId, name: activeName } = useActiveSeason();
   const seasons = useSeasonStore((s) => s.seasons);
   const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
+  const upsertSeason = useSeasonStore((s) => s.upsertSeason);
+
+  const createMutation = useCreateSeasonMutation({
+    onSuccess: (created) => {
+      upsertSeason({ id: created.id, name: created.name, sport: created.sport });
+      setActiveSeason(created.id);
+      const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(created));
+      router.push(`${base}?id=${encodeURIComponent(created.id)}`);
+      setNewModalOpen(false);
+    },
+  });
+
+  const deleteMutation = useDeleteSeasonMutation({
+    onSuccess: () => {
+      const remainingSeasons = seasons.filter((s) => s.id !== deleteModalSeasonId);
+      if (deleteModalSeasonId === activeId) {
+        const nextActive = remainingSeasons[0] || {
+          id: DEFAULT_SEASON_ID,
+          name: '',
+          sport: 'running',
+        };
+        setActiveSeason(nextActive.id);
+        const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(nextActive));
+        router.push(`${base}?id=${encodeURIComponent(nextActive.id)}`);
+      }
+      setDeleteModalSeasonId(null);
+    },
+  });
 
   return (
     <div className="absolute left-4 hidden md:block lg:left-6">
@@ -332,33 +368,86 @@ function SeasonSelector() {
               const isActive = p.id === activeId;
               return (
                 <li key={p.id} role="option" aria-selected={isActive}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpen(false);
-                      setActiveSeason(p.id);
-                      const subpath = extractSeasonSubpath(pathname ?? '') ?? 'plan';
-                      const base = withSeasonSlug(ROUTES.app.season.bySeason(), buildSeasonSlug(p));
-                      router.push(`${base}/${subpath}`);
-                    }}
-                    className={cn(
-                      'flex w-full items-center gap-2 rounded-[var(--radius-md)] px-2.5 py-2 text-left text-sm font-medium transition',
-                      isActive
-                        ? 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
-                        : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+                  <div className="group/row flex items-center justify-between rounded-[var(--radius-md)] px-1 hover:bg-[color:var(--color-surface-muted)]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        setActiveSeason(p.id);
+                        const subpath = extractSeasonSubpath(pathname ?? '') ?? 'plan';
+                        const base = withSeasonSlug(
+                          ROUTES.app.season.bySeason(),
+                          buildSeasonSlug(p),
+                        );
+                        router.push(`${base}/${subpath}`);
+                      }}
+                      className={cn(
+                        'flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left text-sm font-medium transition rounded-[var(--radius-md)]',
+                        isActive
+                          ? 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
+                          : 'text-[color:var(--color-text)]',
+                      )}
+                    >
+                      <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                      {isActive && (
+                        <Icon
+                          name="check"
+                          size={14}
+                          className="text-[color:var(--color-primary)] shrink-0"
+                        />
+                      )}
+                    </button>
+                    {!isActive && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteModalSeasonId(p.id);
+                        }}
+                        aria-label={`Eliminar ${p.name}`}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-danger)] opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 hover:bg-red-50 focus-visible:outline-2"
+                      >
+                        <Icon name="trash" size={13} className="text-[color:var(--color-danger)]" />
+                      </button>
                     )}
-                  >
-                    <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                    {isActive && (
-                      <Icon name="check" size={14} className="text-[color:var(--color-primary)]" />
-                    )}
-                  </button>
+                  </div>
                 </li>
               );
             })}
           </ul>
+          <div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setNewModalOpen(true);
+            }}
+            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-semibold text-[color:var(--color-accent)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
+          >
+            <Icon name="plus" size={14} />
+            Nueva temporada
+          </button>
         </PopoverContent>
       </Popover>
+
+      <NewSeasonModal
+        open={newModalOpen}
+        onOpenChange={setNewModalOpen}
+        submitting={createMutation.isPending}
+        submitError={createMutation.isError}
+        onSubmit={(body) => createMutation.mutate(body)}
+      />
+
+      <DeleteSeasonModal
+        seasonId={deleteModalSeasonId}
+        open={deleteModalSeasonId !== null}
+        onOpenChange={(op) => {
+          if (!op) setDeleteModalSeasonId(null);
+        }}
+        submitting={deleteMutation.isPending}
+        submitError={deleteMutation.isError}
+        onConfirm={(id) => deleteMutation.mutate(id)}
+      />
     </div>
   );
 }

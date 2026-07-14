@@ -371,6 +371,14 @@ export const Events = {
     category: 'analytics',
     description: 'Coach deleted a season from the row menu.',
   },
+  'planning.season.delete.submit': {
+    category: 'analytics',
+    description: 'Coach confirmed season deletion in the modal.',
+  },
+  'planning.season.delete.cancel': {
+    category: 'analytics',
+    description: 'Coach cancelled season deletion in the modal.',
+  },
   'planning.season.row_menu.open': {
     category: 'analytics',
     description: 'Coach opened the contextual menu of a season row.',

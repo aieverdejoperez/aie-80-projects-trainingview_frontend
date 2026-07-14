@@ -224,79 +224,74 @@ function getSportName(sport: string | null): string {
 
 function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSummaryVM }) {
   return (
-    <Card
-      padding="lg"
-      radius="lg"
-      className="border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] flex flex-wrap items-center justify-between gap-6 shadow-sm"
-    >
-      {/* Left side: title */}
-      <div className="flex flex-col gap-1">
-        <Heading level={2} className="text-lg font-bold text-[color:var(--color-text-strong)]">
+    <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_auto] items-center gap-6 p-4 px-5 rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm w-full">
+      {/* Column 1: Title (Left) */}
+      <div className="flex flex-col gap-0.5 justify-center">
+        <span className="text-base font-bold text-[color:var(--color-text-strong)] leading-tight">
           Resumen de temporada
-        </Heading>
-        <span className="text-xs font-medium text-[color:var(--color-text-faint)]">
+        </span>
+        <span className="text-2xs font-semibold text-slate-400">
           {seasonSummary.totalSessions > 0
             ? '4 semanas · bloque de carga'
             : 'Sin sesiones en este periodo'}
         </span>
       </div>
 
-      {/* Center: metrics */}
-      <div className="flex flex-wrap items-center gap-8 md:gap-12">
-        <div className="flex flex-col gap-1">
-          <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
+      {/* Column 2: Metrics (Center) */}
+      <div className="flex items-center justify-between gap-6 xl:gap-12 max-w-2xl w-full lg:px-4">
+        <div className="flex flex-col justify-center">
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
             Volumen
           </span>
-          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
             {seasonSummary.volumeHours}h {seasonSummary.volumeMinutes}m
           </span>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
+        <div className="flex flex-col justify-center">
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
             Distancia
           </span>
-          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
             {seasonSummary.totalDistanceKm.toLocaleString('es-ES')} km
           </span>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
+        <div className="flex flex-col justify-center">
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
             Sesiones
           </span>
-          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
             {seasonSummary.totalSessions}
           </span>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
+        <div className="flex flex-col justify-center">
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
             Carga Media
           </span>
-          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
             {seasonSummary.averageLoad}
           </span>
         </div>
       </div>
 
-      {/* Right side: sport distribution */}
-      <div className="flex flex-col gap-2 pl-0 border-l-0 lg:pl-6 lg:border-l border-[color:var(--color-border-soft)]">
-        <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
+      {/* Column 3: Sport Distribution (Right) */}
+      <div className="flex flex-col justify-center gap-1.5">
+        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
           Distribución por deporte
         </span>
-        {/* Legend only, no stacked bar */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[color:var(--color-text-strong)]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
           {seasonSummary.sports.map(({ sport, percent }) => (
             <span key={sport} className="flex items-center gap-1.5">
               <span
-                className="size-2 rounded-full"
+                className="w-2 h-2 rounded-full shrink-0"
                 style={{ backgroundColor: `var(--color-sport-${sport})` }}
               />
               <span className="capitalize">{getSportName(sport)}</span>
-              <span className="opacity-70 font-medium">{Math.round(percent)}%</span>
+              <span className="text-slate-400 font-medium">{Math.round(percent)}%</span>
             </span>
           ))}
         </div>
       </div>
-    </Card>
+    </div>
   );
 }
 

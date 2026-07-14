@@ -10,10 +10,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils/cn';
+import { Icon } from '@/shared/ui';
 import { Check, ChevronDown, FileText, Pencil, Plus, Settings, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import type { PlanUpdateRequest } from '../api/contracts/plan-detail.contract';
 import type { PlanningMode, Sport } from '../api/contracts/planning-creator.contract';
-import { useActiveSeason, useSeasonStore } from '../season-store';
+import {
+  useActivatePlanMutation,
+  useCreatePlanMutation,
+  usePlanVersionsQuery,
+  useUpdatePlanMutation,
+} from '../api/queries';
+import { useActiveSeason } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
 import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
@@ -47,16 +55,71 @@ export function SeasonsCreatorView() {
   const setMode = usePlanningCreatorStore((s) => s.setMode);
   const setRange = usePlanningCreatorStore((s) => s.setRange);
   const addMacrocycle = usePlanningCreatorStore((s) => s.addMacrocycle);
-  // La lista de temporadas y su NOMBRE los sirve el servidor (season-store, F2);
-  // el árbol sigue en el creator. El selector muestra la identidad de la
-  // temporada activa, no la del árbol (que puede estar stale tras un rename en
-  // otro dispositivo). Renombrar toca ambos: identidad + nombre del árbol.
-  const seasons = useSeasonStore((s) => s.seasons);
+
   const activeSeason = useActiveSeason();
-  const renameSeason = useSeasonStore((s) => s.renameSeason);
-  const onRenameSeason = (seasonId: string, next: string) => {
-    renameSeason(seasonId, next);
-    renamePlanning(seasonId, next);
+
+  // Obtener planificaciones (versiones) de la temporada activa
+  const { data: versionsData } = usePlanVersionsQuery(activeSeason.id);
+  const plannings = versionsData?.plannings || [];
+
+  // Elementos del selector: fallback al activo si la query aún no ha resuelto
+  const selectorItems =
+    plannings.length > 0
+      ? plannings.map((p) => ({ id: p.id, name: p.name }))
+      : [{ id: planning.id, name: planning.name }];
+
+  // Mutación para renombrar un plan
+  const updatePlanMutation = useUpdatePlanMutation();
+  const onRenamePlan = (planId: string, nextName: string) => {
+    const target = plannings.find((p) => p.id === planId);
+    const body: PlanUpdateRequest = {
+      name: nextName,
+      sport: activeSeason.sport,
+      mode: planning.mode,
+      start_date: target?.start_date ?? planning.start_date,
+      end_date: target?.end_date ?? planning.end_date,
+      macrocycles: planId === planning.id ? planning.macrocycles : [],
+      version_kind: target?.version_kind ?? 'replan',
+      is_active: target?.is_active ?? planId === planning.id,
+    };
+    updatePlanMutation.mutate({ planId, body });
+    renamePlanning(planId, nextName);
+  };
+
+  // Mutación para activar un plan
+  const activatePlanMutation = useActivatePlanMutation({
+    seasonId: activeSeason.id,
+    onSuccess: (activated) => {
+      usePlanningCreatorStore.getState().setActivePlanning({
+        id: activated.id,
+        name: activated.name,
+        sport: activeSeason.sport,
+      });
+    },
+  });
+  const onSelectPlan = (planId: string) => {
+    if (planId === planning.id) return;
+    activatePlanMutation.mutate(planId);
+  };
+
+  // Mutación para crear un plan nuevo
+  const createPlanMutation = useCreatePlanMutation({
+    seasonId: activeSeason.id,
+    onSuccess: (created) => {
+      usePlanningCreatorStore.getState().setActivePlanning({
+        id: created.id,
+        name: created.name,
+        sport: activeSeason.sport,
+      });
+    },
+  });
+  const onNewPlan = () => {
+    const nextIdx = plannings.length + 1;
+    createPlanMutation.mutate({
+      name: `Planificación v${nextIdx}`,
+      version_kind: 'replan',
+      copy_from_plan_id: planning.id, // Copia del plan activo actual
+    });
   };
 
   return (
@@ -76,10 +139,12 @@ export function SeasonsCreatorView() {
 
             <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <PlanningSelector
-                items={seasons}
-                activeId={activeSeason.id}
-                activeName={activeSeason.name}
-                onRename={onRenameSeason}
+                items={selectorItems}
+                activeId={planning.id}
+                activeName={planning.name}
+                onRename={onRenamePlan}
+                onSelect={onSelectPlan}
+                onNewPlan={onNewPlan}
               />
               <Select
                 value={planning.mode}
@@ -191,11 +256,15 @@ function PlanningSelector({
   activeId,
   activeName,
   onRename,
+  onSelect,
+  onNewPlan,
 }: {
   items: ReadonlyArray<{ id: string; name: string }>;
   activeId: string;
   activeName: string;
   onRename: (planningId: string, next: string) => void;
+  onSelect?: (id: string) => void;
+  onNewPlan?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -287,7 +356,10 @@ function PlanningSelector({
                   ) : (
                     <button
                       type="button"
-                      onClick={() => setOpen(false)}
+                      onClick={() => {
+                        setOpen(false);
+                        onSelect?.(p.id);
+                      }}
                       className="min-w-0 flex-1 truncate text-left text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:underline"
                     >
                       {p.name}
@@ -322,6 +394,18 @@ function PlanningSelector({
             );
           })}
         </ul>
+        <div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            onNewPlan?.();
+          }}
+          className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-semibold text-[color:var(--color-accent)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
+        >
+          <Icon name="plus" size={14} />
+          Nueva planificación
+        </button>
       </PopoverContent>
     </Popover>
   );
