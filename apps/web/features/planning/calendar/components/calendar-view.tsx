@@ -1,6 +1,8 @@
 'use client';
 
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils/cn';
+import { useState } from 'react';
 // figma-frame: /season/[seasonSlug]/calendar
 // calendar-view.tsx — visual PURO de la pantalla calendar (Figma node 17183-36319).
 //
@@ -117,7 +119,6 @@ export function CalendarHeader({
   onPrevPeriod,
   onNextPeriod,
   onChangeTab,
-  rightAction,
 }: {
   dateRangeLabel: string;
   activeTab: CalendarViewTab;
@@ -125,7 +126,6 @@ export function CalendarHeader({
   onPrevPeriod: () => void;
   onNextPeriod: () => void;
   onChangeTab: (tab: CalendarViewTab) => void;
-  rightAction?: React.ReactNode;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const tabLabel: Record<CalendarViewTab, string> = {
@@ -174,7 +174,9 @@ export function CalendarHeader({
       </div>
 
       {/* Right side action (filter, etc). On desktop it balances the flex-between. */}
-      <div className="flex w-full justify-center md:w-[120px] md:justify-end">{rightAction}</div>
+      <div className="flex w-full justify-center md:w-[120px] md:justify-end">
+        <CalendarFilter />
+      </div>
       {/* Center Tabs */}
       <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto">
         <div
@@ -792,5 +794,53 @@ function ApiSyncHint({
     >
       {label}
     </span>
+  );
+}
+
+function CalendarFilter() {
+  const [filter, setFilter] = useState('Todos');
+  const options = ['Todos', 'Programadas', 'Planificadas', 'Realizadas'];
+
+  return (
+    <div className="flex items-center gap-3">
+      <Button
+        eventId="planning.calendar.toggle_sport_filter"
+        variant="ghost"
+        size="sm"
+        className="text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
+      >
+        <Icon name="filter" size={16} />
+      </Button>
+
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            eventId="planning.calendar.toggle_sport_filter"
+            variant="primary"
+            size="sm"
+            className="rounded-[10px] px-3 py-1.5 text-xs font-semibold bg-[color:var(--color-text-strong)] text-[color:var(--color-bg)] hover:bg-[color:var(--color-text-strong)]/90 flex items-center gap-1.5"
+          >
+            {filter}
+            <Icon name="chevron-down" size={14} />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-40 p-1.5 flex flex-col gap-0.5 rounded-[12px]" align="end">
+          {options.map((opt) => (
+            <button
+              key={opt}
+              onClick={() => setFilter(opt)}
+              className={cn(
+                'text-sm font-semibold px-3 py-2 rounded-[8px] text-left transition-colors',
+                filter === opt
+                  ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+                  : 'text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
+              )}
+            >
+              {opt}
+            </button>
+          ))}
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }

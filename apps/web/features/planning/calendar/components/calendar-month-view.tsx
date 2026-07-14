@@ -63,26 +63,6 @@ export function CalendarMonthView(props: CalendarViewProps) {
         onPrevPeriod={onPrevPeriod}
         onNextPeriod={onNextPeriod}
         onChangeTab={onChangeTab}
-        rightAction={
-          <div className="flex items-center gap-3">
-            <Button
-              eventId="planning.calendar.toggle_sport_filter"
-              variant="ghost"
-              size="sm"
-              className="text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
-            >
-              <Icon name="filter" size={16} />
-            </Button>
-            <Button
-              eventId="planning.calendar.toggle_sport_filter"
-              variant="primary"
-              size="sm"
-              className="rounded-full px-4 text-xs"
-            >
-              Filtro 3x
-            </Button>
-          </div>
-        }
       />
 
       {/* Layout Grid + Sidebar */}

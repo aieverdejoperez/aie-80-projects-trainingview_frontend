@@ -165,7 +165,7 @@ export function SeasonsCreatorView() {
               <Plus className="h-[18px] w-[18px]" />
             </button>
 
-            <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <PlanningSelector
                 items={plannings.length > 0 ? selectorItems : []}
                 activeId={activePlan ? planning.id : ''}
@@ -174,25 +174,7 @@ export function SeasonsCreatorView() {
                 onSelect={onSelectPlan}
                 onNewPlan={onNewPlan}
               />
-              <Select
-                value={plannings.length > 0 ? planning.mode : 'competitions'}
-                disabled={plannings.length === 0}
-                onValueChange={(v: string) => setMode(v as PlanningMode)}
-              >
-                <SelectTrigger
-                  aria-label="Tipo de planning"
-                  className="disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {MODES.map((m) => (
-                    <SelectItem key={m.value} value={m.value}>
-                      {m.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+
               <Select
                 value={plannings.length > 0 ? planning.sport : 'running'}
                 disabled={plannings.length === 0}

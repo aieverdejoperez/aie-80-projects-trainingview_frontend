@@ -135,11 +135,7 @@ function buildMonthGrid(
   const gridStart = new Date(first);
   gridStart.setUTCDate(first.getUTCDate() - firstDow);
 
-  const weekdayLabels = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(gridStart);
-    d.setUTCDate(gridStart.getUTCDate() + i);
-    return weekdayShortFmt.format(d).charAt(0).toUpperCase();
-  });
+  const weekdayLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
   const weeks: CalendarDayCell[][] = [];
   const cursor = new Date(gridStart);
@@ -212,10 +208,9 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const activeTab: CalendarViewTab = activeView === 'programming' ? 'schedule' : activeView;
   const [sportFilter, setSportFilter] = useState<CalendarSport | null>(null);
 
-  // Día seleccionado del diseño: por defecto el del Figma (2026-06-18) si cae en el rango,
-  // o hoy. Estado local hasta que haya navegación de mes con backend.
+  // Día seleccionado: por defecto hoy. Estado local hasta que haya navegación de mes con backend.
   const todayISO = useMemo(() => isoDate(new Date()), []);
-  const [selectedDate, setSelectedDate] = useState<string>('2026-06-18');
+  const [selectedDate, setSelectedDate] = useState<string>(todayISO);
 
   // Mes ancla de la grid = el mes del día seleccionado.
   const anchor = useMemo(() => {
