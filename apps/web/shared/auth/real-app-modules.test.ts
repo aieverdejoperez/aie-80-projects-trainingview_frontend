@@ -110,4 +110,19 @@ describe('real-app-modules', () => {
     expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(true);
     expect(isRealAppApiPath(`${API}/feed`, 'GET')).toBe(false);
   });
+
+  it('planning module routes match real paths when active', async () => {
+    const { isRealAppApiPath } = await loadModule(['planning']);
+
+    expect(isRealAppApiPath(`${API}/season/list`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/season/create`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/season/123/duplicate`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/season/456/status`, 'PATCH')).toBe(true);
+    expect(isRealAppApiPath(`${API}/season/789/plan/list`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/season/789/plan/create`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/season/789/plan/active`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/plan/abc/activate`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/plan/xyz`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/plan/xyz`, 'PATCH')).toBe(true);
+  });
 });

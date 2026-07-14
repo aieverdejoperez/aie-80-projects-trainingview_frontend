@@ -100,6 +100,19 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'POST activities/:activityId/schedule$',
     'GET activities/calendar$',
   ],
+  // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
+  planning: [
+    'season/list',
+    'season/create',
+    'season/:id',
+    'season/:id/duplicate',
+    'season/:id/status',
+    'season/:seasonId/plan/list',
+    'season/:seasonId/plan/create',
+    'season/:seasonId/plan/active',
+    'plan/:planId/activate',
+    'plan/:planId',
+  ],
   // SIKU — apps/siku-service (NO AppApi; servicio propio, SIKU_SPEC.md §2.1).
   // Reutiliza este mismo mecanismo de filtrado porque es puramente por
   // fragmento de path — no importa que el origen no sea AppApi.
