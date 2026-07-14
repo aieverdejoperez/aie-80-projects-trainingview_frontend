@@ -64,6 +64,11 @@ const longDateFmt = new Intl.DateTimeFormat('es-ES', {
   month: 'long',
   timeZone: 'UTC',
 });
+const monthYearFmt = new Intl.DateTimeFormat('es-ES', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 const rangeFmt = new Intl.DateTimeFormat('es-ES', {
   day: '2-digit',
   month: 'short',
@@ -226,6 +231,10 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     to.setUTCMonth(to.getUTCMonth() + 1);
     to.setUTCDate(to.getUTCDate() + 7);
     return { fromUtc: from.toISOString(), toUtc: to.toISOString() };
+  }, [anchor]);
+
+  const periodLabel = useMemo(() => {
+    return capitalize(monthYearFmt.format(anchor));
   }, [anchor]);
 
   const calendarsQuery = useCalendarsQuery();
@@ -431,16 +440,19 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   ]);
 
   // ── Handlers ──────────────────────────────────────────────────────────────────
-  const cycleCalendar = useCallback(
-    (dir: 1 | -1) => {
-      if (!calendars.length) return;
-      const idx = calendars.findIndex((c) => c.calendarId === selectedCalendarId);
-      const next = (idx + dir + calendars.length) % calendars.length;
-      const cal = calendars[next];
-      if (cal) setSelectedCalendarId(cal.calendarId);
-    },
-    [calendars, selectedCalendarId],
-  );
+  const onPrevPeriod = useCallback(() => {
+    const d = new Date(`${selectedDate}T00:00:00Z`);
+    d.setUTCMonth(d.getUTCMonth() - 1);
+    d.setUTCDate(1);
+    setSelectedDate(isoDate(d));
+  }, [selectedDate]);
+
+  const onNextPeriod = useCallback(() => {
+    const d = new Date(`${selectedDate}T00:00:00Z`);
+    d.setUTCMonth(d.getUTCMonth() + 1);
+    d.setUTCDate(1);
+    setSelectedDate(isoDate(d));
+  }, [selectedDate]);
 
   const onSelectDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
   const onOpenSession = useCallback((_sessionId: string) => {
@@ -500,8 +512,9 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     dayLoading: dayQuery.isPending && calendarId.length > 0,
     apiEventCount,
     creatingCalendar: createCalendarMutation.isPending,
-    onPrevCalendar: () => cycleCalendar(-1),
-    onNextCalendar: () => cycleCalendar(1),
+    periodLabel,
+    onPrevPeriod,
+    onNextPeriod,
     onChangeTab,
     onToggleSportFilter,
     onSelectDay,

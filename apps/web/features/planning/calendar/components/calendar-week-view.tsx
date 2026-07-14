@@ -9,8 +9,18 @@ import { CalendarHeader } from './calendar-view';
 import type { CalendarDayCell, CalendarViewProps } from './calendar-view-props';
 
 export function CalendarWeekView(props: CalendarViewProps) {
-  const { dateRangeLabel, activeTab, monthGrid, dayDetail, onChangeTab, onSelectDay, onCreate } =
-    props;
+  const {
+    dateRangeLabel,
+    activeTab,
+    monthGrid,
+    dayDetail,
+    periodLabel,
+    onPrevPeriod,
+    onNextPeriod,
+    onChangeTab,
+    onSelectDay,
+    onCreate,
+  } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
 
@@ -35,6 +45,9 @@ export function CalendarWeekView(props: CalendarViewProps) {
       <CalendarHeader
         dateRangeLabel={dateRangeLabel}
         activeTab={activeTab}
+        periodLabel={periodLabel}
+        onPrevPeriod={onPrevPeriod}
+        onNextPeriod={onNextPeriod}
         onChangeTab={onChangeTab}
       />
 

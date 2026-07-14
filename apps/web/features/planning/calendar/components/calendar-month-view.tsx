@@ -4,7 +4,7 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { Button, Icon, SportGlyph, Text } from '@/shared/ui';
-import { DayDetail, VIEW_TABS } from './calendar-view';
+import { CalendarHeader, DayDetail } from './calendar-view';
 import type {
   CalendarDayCell,
   CalendarDayChip,
@@ -33,6 +33,9 @@ export function CalendarMonthView(props: CalendarViewProps) {
     monthGrid,
     dayDetail,
     dayLoading,
+    periodLabel,
+    onPrevPeriod,
+    onNextPeriod,
     onChangeTab,
     onSelectDay,
     onOpenSession,
@@ -53,64 +56,34 @@ export function CalendarMonthView(props: CalendarViewProps) {
       className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
     >
       {/* Header específico de Mes */}
-      <header className="flex flex-wrap items-center justify-between gap-4 py-2">
-        <div className="flex items-center gap-4">
-          <div
-            className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1"
-            role="tablist"
-          >
-            {VIEW_TABS.map((tab) => {
-              const active = tab === activeTab;
-              return (
-                <Button
-                  key={tab}
-                  eventId="planning.calendar.change_tab"
-                  eventProps={{ tab }}
-                  variant="ghost"
-                  size="sm"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onChangeTab(tab)}
-                  className={cn(
-                    'gap-1.5 rounded-md text-xs py-1.5 px-3',
-                    active
-                      ? 'border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] font-semibold'
-                      : 'text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]',
-                  )}
-                >
-                  <Icon
-                    name={
-                      tab === 'schedule' ? 'sliders' : tab === 'week' ? 'square' : 'calendar-check'
-                    }
-                    size={14}
-                  />
-                  {tab === 'month' ? 'MAYO' : tabLabel[tab]}
-                  {tab === 'month' && <Icon name="chevron-down" size={14} className="ml-1" />}
-                </Button>
-              );
-            })}
+      <CalendarHeader
+        dateRangeLabel={props.dateRangeLabel}
+        activeTab={activeTab}
+        periodLabel={periodLabel}
+        onPrevPeriod={onPrevPeriod}
+        onNextPeriod={onNextPeriod}
+        onChangeTab={onChangeTab}
+        rightAction={
+          <div className="flex items-center gap-3">
+            <Button
+              eventId="planning.calendar.toggle_sport_filter"
+              variant="ghost"
+              size="sm"
+              className="text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
+            >
+              <Icon name="filter" size={16} />
+            </Button>
+            <Button
+              eventId="planning.calendar.toggle_sport_filter"
+              variant="primary"
+              size="sm"
+              className="rounded-full px-4 text-xs"
+            >
+              Filtro 3x
+            </Button>
           </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Button
-            eventId="planning.calendar.toggle_sport_filter"
-            variant="ghost"
-            size="sm"
-            className="text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
-          >
-            <Icon name="filter" size={16} />
-          </Button>
-          <Button
-            eventId="planning.calendar.toggle_sport_filter"
-            variant="primary"
-            size="sm"
-            className="rounded-full px-4 text-xs"
-          >
-            Filtro 3x
-          </Button>
-        </div>
-      </header>
+        }
+      />
 
       {/* Layout Grid + Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">

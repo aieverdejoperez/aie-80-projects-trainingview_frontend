@@ -58,6 +58,9 @@ export function CalendarView(props: CalendarViewProps) {
       <CalendarHeader
         dateRangeLabel={dateRangeLabel}
         activeTab={activeTab}
+        periodLabel={props.periodLabel}
+        onPrevPeriod={props.onPrevPeriod}
+        onNextPeriod={props.onNextPeriod}
         onChangeTab={onChangeTab}
       />
 
@@ -110,11 +113,19 @@ export const VIEW_TABS: CalendarViewTab[] = ['schedule', 'week', 'month'];
 export function CalendarHeader({
   dateRangeLabel,
   activeTab,
+  periodLabel,
+  onPrevPeriod,
+  onNextPeriod,
   onChangeTab,
+  rightAction,
 }: {
   dateRangeLabel: string;
   activeTab: CalendarViewTab;
+  periodLabel: string;
+  onPrevPeriod: () => void;
+  onNextPeriod: () => void;
   onChangeTab: (tab: CalendarViewTab) => void;
+  rightAction?: React.ReactNode;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const tabLabel: Record<CalendarViewTab, string> = {
@@ -133,22 +144,19 @@ export function CalendarHeader({
             eventId="planning.calendar.prev_calendar"
             variant="ghost"
             size="sm"
+            onClick={onPrevPeriod}
             className="size-8 rounded-md p-0 flex items-center justify-center text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
           >
             <Icon name="chevron" size={16} className="rotate-180" />
           </Button>
-          <Button
-            eventId="planning.calendar.select_day"
-            variant="ghost"
-            size="sm"
-            className="px-3 py-1 text-xs font-semibold rounded-md text-[color:var(--color-text-strong)]"
-          >
-            Hoy
-          </Button>
+          <div className="px-3 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] min-w-[100px] text-center capitalize">
+            {periodLabel}
+          </div>
           <Button
             eventId="planning.calendar.next_calendar"
             variant="ghost"
             size="sm"
+            onClick={onNextPeriod}
             className="size-8 rounded-md p-0 flex items-center justify-center text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
           >
             <Icon name="chevron" size={16} />
@@ -165,8 +173,8 @@ export function CalendarHeader({
         </Heading>
       </div>
 
-      {/* Right side placeholder for flex-between balance on desktop */}
-      <div className="hidden md:block w-[120px]" />
+      {/* Right side action (filter, etc). On desktop it balances the flex-between. */}
+      <div className="flex w-full justify-center md:w-[120px] md:justify-end">{rightAction}</div>
       {/* Center Tabs */}
       <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto">
         <div
