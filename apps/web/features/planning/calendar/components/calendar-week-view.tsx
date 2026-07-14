@@ -192,7 +192,7 @@ function WeekTimeGridBody({
   const currentMinute = now.getMinutes();
 
   // Show "Ahora" line if we're within 06:00 and 21:00
-  const showNowLine = currentHour >= 6 && currentHour <= 21;
+  const showNowLine = currentHour >= 6 && 21 >= currentHour;
   const nowTopPos = showNowLine ? (currentHour - 6 + currentMinute / 60) * 80 : 0; // 80px per hour
 
   return (
@@ -215,7 +215,7 @@ function WeekTimeGridBody({
             style={{ top: `${nowTopPos}px`, transform: 'translateY(-50%)' }}
           >
             <span className="bg-[color:var(--color-primary)] text-black text-[10px] font-bold px-1 rounded-sm shadow-sm">
-              Ahora
+              {t.views?.week?.now || 'Ahora'}
             </span>
           </div>
         )}
