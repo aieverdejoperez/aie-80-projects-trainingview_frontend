@@ -227,7 +227,7 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
     <Card
       padding="lg"
       radius="lg"
-      className="border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] flex flex-wrap items-end justify-between gap-6 shadow-sm"
+      className="border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] flex flex-wrap items-center justify-between gap-6 shadow-sm"
     >
       {/* Left side: title */}
       <div className="flex flex-col gap-1">
@@ -278,7 +278,7 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
       </div>
 
       {/* Right side: sport distribution */}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 pl-0 border-l-0 lg:pl-6 lg:border-l border-[color:var(--color-border-soft)]">
         <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
           Distribución por deporte
         </span>
@@ -397,33 +397,16 @@ function DayCell({
         </button>
       </div>
 
-      {/* Tabla de tiempo en zonas (si está seleccionado) */}
-      {isSelected && dayDetail && dayDetail.zones.some((z) => z.minutes > 0) && (
-        <div className="flex flex-col gap-1.5 my-1 bg-[color:var(--color-surface-muted)]/40 p-2.5 rounded-lg border border-[color:var(--color-card-border)] text-3xs">
-          {dayDetail.zones.map((zone) => {
-            if (zone.minutes === 0) return null;
-            return (
-              <div key={zone.label} className="flex items-center justify-between text-2xs py-0.5">
-                <span className="flex items-center gap-1.5 font-semibold text-[color:var(--color-text-strong)]">
-                  <span
-                    className="size-2 rounded-full"
-                    style={{ backgroundColor: `var(${zone.colorVar})` }}
-                  />
-                  {zone.label}
-                </span>
-                <span className="text-[color:var(--color-text-muted)] font-medium">
-                  {zone.minutes}'
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
       {/* Lista de chips de sesión */}
       <div className="flex flex-col gap-1.5">
         {chipsToRender.map((chip) => (
-          <SessionChip key={chip.eventId} chip={chip} onClick={() => onSelectDay(cell.dateISO)} />
+          <SessionChip
+            key={chip.eventId}
+            chip={chip}
+            isSelected={isSelected}
+            dayDetail={dayDetail}
+            onClick={() => onSelectDay(cell.dateISO)}
+          />
         ))}
       </div>
 
@@ -439,10 +422,80 @@ function DayCell({
   );
 }
 
-function SessionChip({ chip, onClick }: { chip: CalendarDayChip; onClick: () => void }) {
+function SessionChip({
+  chip,
+  isSelected,
+  dayDetail,
+  onClick,
+}: {
+  chip: CalendarDayChip;
+  isSelected?: boolean;
+  dayDetail?: CalendarDayDetailVM | null;
+  onClick: () => void;
+}) {
   const isSport = chip.sport !== null;
 
   if (isSport) {
+    if (isSelected && dayDetail && dayDetail.zones.some((z) => z.minutes > 0)) {
+      return (
+        <div className="w-full overflow-hidden rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm">
+          {/* Header of the expanded chip (smaller) */}
+          <button
+            type="button"
+            onClick={onClick}
+            className="w-full text-left px-3 py-1.5 text-white flex items-center gap-2 focus:outline-none hover:opacity-90 transition-opacity"
+            style={{ backgroundColor: `var(--color-sport-${chip.sport})` }}
+          >
+            <SportGlyph name={chip.sport!} size={14} className="text-white shrink-0" />
+            <span className="text-2xs font-semibold leading-none truncate">
+              {chip.primaryLabel}
+            </span>
+          </button>
+
+          {/* Zones Table (white body) */}
+          <div className="flex flex-col gap-1 p-2 text-3xs text-[color:var(--color-text-strong)] bg-[color:var(--color-surface)]">
+            {/* Header Row */}
+            <div className="flex items-center justify-between font-bold text-[color:var(--color-text-faint)] px-1 uppercase tracking-wider mb-1">
+              <span>Zona</span>
+              <span>Tiempo</span>
+              <span>Distancia</span>
+            </div>
+
+            {/* Data Rows */}
+            {dayDetail.zones.map((zone) => {
+              if (zone.minutes === 0) return null;
+              return (
+                <div
+                  key={zone.label}
+                  className="flex items-center justify-between py-0.5 px-1 font-semibold"
+                >
+                  {/* Column 1: Zone badge */}
+                  <span className="flex-1 flex items-center">
+                    <span
+                      className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-[4px] font-bold text-slate-900 text-3xs leading-none"
+                      style={{ backgroundColor: `var(${zone.colorVar})` }}
+                    >
+                      {zone.label}
+                    </span>
+                  </span>
+
+                  {/* Column 2: Time */}
+                  <span className="flex-1 text-left pl-2 font-medium">{zone.minutes}'</span>
+
+                  {/* Column 3: Distance */}
+                  <span className="flex-1 text-right font-medium text-[color:var(--color-text-muted)]">
+                    {zone.distanceKm !== undefined && zone.distanceKm > 0
+                      ? `${zone.distanceKm.toLocaleString('es-ES')} km`
+                      : '—'}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
     return (
       <button
         type="button"
@@ -480,7 +533,7 @@ function SessionChip({ chip, onClick }: { chip: CalendarDayChip; onClick: () => 
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left px-3 py-2.5 rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none"
+      className="w-full text-left px-3 py-2.5 rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none"
     >
       <Icon
         name={iconName}

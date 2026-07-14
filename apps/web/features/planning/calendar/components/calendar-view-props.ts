@@ -119,6 +119,8 @@ export interface CalendarDayZoneVM {
   minutes: number;
   /** Porcentaje del total [0–100] (ancho del segmento). */
   percent: number;
+  /** Distancia recorrida en la zona en km. */
+  distanceKm?: number;
 }
 
 /** Estado de forma del día (3 stats: FORMA · FATIGA · FRESCURA). */
