@@ -2,8 +2,7 @@
 // Sin red, sin MSW, sin providers: importamos el schema y el fixture y validamos
 // la frontera de datos directamente. El fixture plan-detail.json ES la spec
 // ejecutable (FRONTEND-FIRST): debe parsear contra PlanningSchema strict, con
-// el versionado de la doctrina Temporada≠Planificación (season_id/version_kind/
-// is_active).
+// el versionado de la doctrina Temporada≠Planificación (season_id/is_active).
 
 import { describe, expect, it } from 'vitest';
 
@@ -17,10 +16,10 @@ describe('contrato plan-detail', () => {
   });
 
   // ─── Test 1-bis · versionado: la maestra de sample-1 está activa ───────────
-  it('el fixture es la planificación maestra ACTIVA de la temporada sample-1', () => {
+  // (version_kind ya no existe: el "tipo" de versión no se persiste — TV-706)
+  it('el fixture es la planificación ACTIVA de la temporada sample-1', () => {
     const parsed = PlanDetailResponseSchema.parse(planDetailFx);
     expect(parsed.season_id).toBe('sample-1');
-    expect(parsed.version_kind).toBe('master');
     expect(parsed.is_active).toBe(true);
   });
 

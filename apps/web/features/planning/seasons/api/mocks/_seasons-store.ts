@@ -35,7 +35,6 @@ interface StoredMacro {
 interface StoredPlan {
   id: string;
   season_id: string;
-  version_kind: string;
   is_active: boolean;
   macrocycles: StoredMacro[];
   [k: string]: unknown;
@@ -76,11 +75,9 @@ export function addSeason(body: Record<string, unknown>): StoredSeason {
   registerPlan({
     id: planId,
     season_id: id,
-    version_kind: 'master',
     is_active: true,
     name: String(body.name ?? 'Planificación maestra'),
     sport: body.sport,
-    mode: 'competitions',
     start_date: body.start_date,
     end_date: body.end_date,
     macrocycles: [],
@@ -147,7 +144,6 @@ registerPlan({
   ...(deepClone(planDetailFx) as unknown as StoredPlan),
   id: 'plan-sample-1b',
   name: 'Plan B — contingencia',
-  version_kind: 'contingency',
   is_active: false,
 });
 
@@ -164,8 +160,8 @@ export function listPlans(seasonId: string): StoredPlan[] {
 
 /** Resumen de versión (sin árbol) para GET season/:id/plan/list. */
 export function planSummary(plan: StoredPlan): Record<string, unknown> {
-  const { id, name, season_id, version_kind, is_active, start_date, end_date, updated_at } = plan;
-  return { id, name, season_id, version_kind, is_active, start_date, end_date, updated_at };
+  const { id, name, season_id, is_active, start_date, end_date, updated_at } = plan;
+  return { id, name, season_id, is_active, start_date, end_date, updated_at };
 }
 
 /**
@@ -182,11 +178,9 @@ export function ensureActivePlan(seasonId: string): StoredPlan {
   const plan: StoredPlan = {
     id: `plan-${seasonId}`,
     season_id: seasonId,
-    version_kind: 'master',
     is_active: true,
     name: String(season?.name ?? 'Planificación maestra'),
     sport: season?.sport ?? 'running',
-    mode: 'competitions',
     start_date: season?.start_date ?? '2026-01-01',
     end_date: season?.end_date ?? '2026-12-31',
     macrocycles: [],
@@ -204,11 +198,9 @@ export function addPlan(seasonId: string, body: Record<string, unknown>): Stored
     ...(source ? deepClone(source) : {}),
     id: `plan_mock_${planSeq}`,
     season_id: seasonId,
-    version_kind: String(body.version_kind ?? 'replan'),
     is_active: false,
     name: String(body.name ?? 'Nueva planificación'),
     sport: source?.sport ?? season?.sport ?? 'running',
-    mode: source?.mode ?? 'competitions',
     start_date: body.start_date ?? source?.start_date ?? season?.start_date ?? '2026-01-01',
     end_date: body.end_date ?? source?.end_date ?? season?.end_date ?? '2026-12-31',
     macrocycles: source ? deepClone(source.macrocycles) : [],
@@ -235,7 +227,7 @@ export function activatePlan(planId: string): StoredPlan | undefined {
 export function updatePlanTree(planId: string, body: Record<string, unknown>): StoredPlan {
   const prev = plansStore.get(planId);
   const updated: StoredPlan = {
-    ...(prev ?? { season_id: 'unknown', version_kind: 'master', is_active: true }),
+    ...(prev ?? { season_id: 'unknown', is_active: true }),
     ...body,
     id: planId,
     macrocycles: (body.macrocycles ?? prev?.macrocycles ?? []) as StoredMacro[],
@@ -253,7 +245,6 @@ export function addMacro(planId: string, body: Record<string, unknown>): StoredM
   const plan = ensurePlan(planId);
   macroSeq += 1;
   const macro: StoredMacro = {
-    type: 'annual',
     mesocycles: [],
     objectives: [],
     ...body,
@@ -414,7 +405,6 @@ function ensurePlan(planId: string): StoredPlan {
   const plan: StoredPlan = {
     id: planId,
     season_id: 'unknown',
-    version_kind: 'master',
     is_active: true,
     macrocycles: [],
   };

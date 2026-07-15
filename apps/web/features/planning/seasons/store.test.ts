@@ -45,7 +45,6 @@ function makePlanning(days: Day[]): { planning: PlanningCreator; microId: string
     id: tid('plan'),
     name: 'Planning test',
     sport: 'triathlon',
-    mode: 'competitions',
     start_date: '2026-01-01',
     end_date: '2026-12-31',
     macrocycles: [
@@ -55,7 +54,6 @@ function makePlanning(days: Day[]): { planning: PlanningCreator; microId: string
         start_date: '2026-01-01',
         end_date: '2026-01-07',
         objectives: [],
-        type: 'annual',
         mesocycles: [
           {
             id: tid('meso'),

@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils/cn';
 import { Icon, Spinner, Text } from '@/shared/ui';
 import { Check, ChevronDown, FileText, Pencil, Plus, Settings, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { PlanningMode, Sport } from '../api/contracts/planning-creator.contract';
+import type { Sport } from '../api/contracts/planning-creator.contract';
 import {
   useActivatePlanMutation,
   useCreatePlanMutation,
@@ -42,16 +42,10 @@ const SPORTS: Array<{ value: Sport; label: string }> = [
   { value: 'climbing', label: 'Escalada' },
 ];
 
-const MODES: Array<{ value: PlanningMode; label: string }> = [
-  { value: 'competitions', label: 'Competiciones y eventos' },
-  { value: 'training_only', label: 'Solo entrenamientos' },
-];
-
 export function SeasonsCreatorView() {
   const planning = usePlanningCreatorStore((s) => s.active);
   const renamePlanning = usePlanningCreatorStore((s) => s.renamePlanning);
   const setSport = usePlanningCreatorStore((s) => s.setSport);
-  const setMode = usePlanningCreatorStore((s) => s.setMode);
   const setRange = usePlanningCreatorStore((s) => s.setRange);
   const addMacrocycle = usePlanningCreatorStore((s) => s.addMacrocycle);
 
@@ -135,7 +129,6 @@ export function SeasonsCreatorView() {
     const nextIdx = plannings.length + 1;
     createPlanMutation.mutate({
       name: `Planificación v${nextIdx}`,
-      version_kind: 'replan',
       copy_from_plan_id: plannings.length > 0 ? planning.id : undefined, // No copiar si no hay
     });
   };

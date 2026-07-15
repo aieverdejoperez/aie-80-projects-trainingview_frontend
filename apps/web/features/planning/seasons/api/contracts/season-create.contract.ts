@@ -1,7 +1,7 @@
 // API contract — POST /api/season/create
 // Crea una TEMPORADA nueva (Season: identidad + objetivos). El backend auto-crea
-// su planificación MAESTRA vacía (version_kind 'master', is_active true) y
-// devuelve el Season con `active_planning_id` apuntando a ella.
+// su primera planificación vacía (is_active true) y devuelve el Season con
+// `active_planning_id` apuntando a ella.
 //
 // Doctrina Temporada≠Planificación (SEASON_PLANNING_MODEL.md): crear temporada
 // ≠ crear planificación. Las versiones de plan se gestionan en plan-versions.
