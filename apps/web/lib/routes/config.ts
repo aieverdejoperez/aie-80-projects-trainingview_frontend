@@ -326,6 +326,23 @@ export const routesConfig = {
                   slice: { feature: 'planning/calendar', screen: 'calendar' },
                   analytics: 'app.planning.calendar.view',
                   meta: { figmaFrame: 'PAGE-R011.C001-calendar' },
+                  children: {
+                    programming: {
+                      path: 'programming',
+                      kind: 'app-screen',
+                      analytics: 'app.planning.calendar.programming',
+                    },
+                    week: {
+                      path: 'week',
+                      kind: 'app-screen',
+                      analytics: 'app.planning.calendar.week',
+                    },
+                    month: {
+                      path: 'month',
+                      kind: 'app-screen',
+                      analytics: 'app.planning.calendar.month',
+                    },
+                  },
                 },
                 activities: {
                   path: 'activities',

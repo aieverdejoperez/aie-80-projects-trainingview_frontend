@@ -1,6 +1,8 @@
 'use client';
 
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils/cn';
+import { useState } from 'react';
 // figma-frame: /season/[seasonSlug]/calendar
 // calendar-view.tsx — visual PURO de la pantalla calendar (Figma node 17183-36319).
 //
@@ -58,6 +60,9 @@ export function CalendarView(props: CalendarViewProps) {
       <CalendarHeader
         dateRangeLabel={dateRangeLabel}
         activeTab={activeTab}
+        periodLabel={props.periodLabel}
+        onPrevPeriod={props.onPrevPeriod}
+        onNextPeriod={props.onNextPeriod}
         onChangeTab={onChangeTab}
       />
 
@@ -105,15 +110,21 @@ export function CalendarView(props: CalendarViewProps) {
 
 // ── Cabecera ────────────────────────────────────────────────────────────────────
 
-const VIEW_TABS: CalendarViewTab[] = ['schedule', 'week', 'month'];
+export const VIEW_TABS: CalendarViewTab[] = ['schedule', 'week', 'month'];
 
-function CalendarHeader({
+export function CalendarHeader({
   dateRangeLabel,
   activeTab,
+  periodLabel,
+  onPrevPeriod,
+  onNextPeriod,
   onChangeTab,
 }: {
   dateRangeLabel: string;
   activeTab: CalendarViewTab;
+  periodLabel: string;
+  onPrevPeriod: () => void;
+  onNextPeriod: () => void;
   onChangeTab: (tab: CalendarViewTab) => void;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
@@ -124,31 +135,28 @@ function CalendarHeader({
   };
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 py-2">
+    <header className="relative flex flex-wrap items-center justify-between gap-4 py-2">
       {/* Left side: Navigation buttons + Date range */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 w-full md:w-auto">
         {/* Control de navegación */}
         <div className="inline-flex items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1">
           <Button
             eventId="planning.calendar.prev_calendar"
             variant="ghost"
             size="sm"
+            onClick={onPrevPeriod}
             className="size-8 rounded-md p-0 flex items-center justify-center text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
           >
             <Icon name="chevron" size={16} className="rotate-180" />
           </Button>
-          <Button
-            eventId="planning.calendar.select_day"
-            variant="ghost"
-            size="sm"
-            className="px-3 py-1 text-xs font-semibold rounded-md text-[color:var(--color-text-strong)]"
-          >
-            Hoy
-          </Button>
+          <div className="px-3 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] min-w-[100px] text-center capitalize">
+            {periodLabel}
+          </div>
           <Button
             eventId="planning.calendar.next_calendar"
             variant="ghost"
             size="sm"
+            onClick={onNextPeriod}
             className="size-8 rounded-md p-0 flex items-center justify-center text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
           >
             <Icon name="chevron" size={16} />
@@ -165,35 +173,41 @@ function CalendarHeader({
         </Heading>
       </div>
 
-      {/* Right side: Tabs */}
-      <div
-        className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1"
-        role="tablist"
-        aria-label={t.view_tabs_label}
-      >
-        {VIEW_TABS.map((tab) => {
-          const active = tab === activeTab;
-          return (
-            <Button
-              key={tab}
-              eventId="planning.calendar.change_tab"
-              eventProps={{ tab }}
-              variant="ghost"
-              size="sm"
-              role="tab"
-              aria-selected={active}
-              onClick={() => onChangeTab(tab)}
-              className={
-                active
-                  ? 'gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] font-semibold text-xs py-1.5 px-3'
-                  : 'gap-1.5 rounded-md text-[color:var(--color-text-faint)] text-xs py-1.5 px-3 hover:text-[color:var(--color-text-strong)]'
-              }
-            >
-              <Icon name={TAB_ICON[tab]} size={14} />
-              {tabLabel[tab]}
-            </Button>
-          );
-        })}
+      {/* Right side action (filter, etc). On desktop it balances the flex-between. */}
+      <div className="flex w-full justify-center md:w-[120px] md:justify-end">
+        <CalendarFilter />
+      </div>
+      {/* Center Tabs */}
+      <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto">
+        <div
+          className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1"
+          role="tablist"
+          aria-label={t.view_tabs_label}
+        >
+          {VIEW_TABS.map((tab) => {
+            const active = tab === activeTab;
+            return (
+              <Button
+                key={tab}
+                eventId="planning.calendar.change_tab"
+                eventProps={{ tab }}
+                variant="ghost"
+                size="sm"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onChangeTab(tab)}
+                className={
+                  active
+                    ? 'gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] font-semibold text-xs py-1.5 px-3'
+                    : 'gap-1.5 rounded-md text-[color:var(--color-text-faint)] text-xs py-1.5 px-3 hover:text-[color:var(--color-text-strong)]'
+                }
+              >
+                <Icon name={TAB_ICON[tab]} size={14} />
+                {tabLabel[tab]}
+              </Button>
+            );
+          })}
+        </div>
       </div>
     </header>
   );
@@ -224,79 +238,74 @@ function getSportName(sport: string | null): string {
 
 function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSummaryVM }) {
   return (
-    <Card
-      padding="lg"
-      radius="lg"
-      className="border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] flex flex-wrap items-center justify-between gap-6 shadow-sm"
-    >
-      {/* Left side: title */}
-      <div className="flex flex-col gap-1">
-        <Heading level={2} className="text-lg font-bold text-[color:var(--color-text-strong)]">
+    <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_auto] items-center gap-6 p-4 px-5 rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm w-full">
+      {/* Column 1: Title (Left) */}
+      <div className="flex flex-col gap-0.5 justify-center">
+        <span className="text-base font-bold text-[color:var(--color-text-strong)] leading-tight">
           Resumen de temporada
-        </Heading>
-        <span className="text-xs font-medium text-[color:var(--color-text-faint)]">
+        </span>
+        <span className="text-2xs font-semibold text-slate-400">
           {seasonSummary.totalSessions > 0
             ? '4 semanas · bloque de carga'
             : 'Sin sesiones en este periodo'}
         </span>
       </div>
 
-      {/* Center: metrics */}
-      <div className="flex flex-wrap items-center gap-8 md:gap-12">
-        <div className="flex flex-col gap-1">
-          <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
+      {/* Column 2: Metrics (Center) */}
+      <div className="flex items-center justify-between gap-6 xl:gap-12 max-w-2xl w-full lg:px-4">
+        <div className="flex flex-col justify-center">
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
             Volumen
           </span>
-          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
             {seasonSummary.volumeHours}h {seasonSummary.volumeMinutes}m
           </span>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
+        <div className="flex flex-col justify-center">
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
             Distancia
           </span>
-          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
             {seasonSummary.totalDistanceKm.toLocaleString('es-ES')} km
           </span>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
+        <div className="flex flex-col justify-center">
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
             Sesiones
           </span>
-          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
             {seasonSummary.totalSessions}
           </span>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
+        <div className="flex flex-col justify-center">
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
             Carga Media
           </span>
-          <span className="text-xl font-extrabold text-[color:var(--color-text-strong)] leading-none">
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
             {seasonSummary.averageLoad}
           </span>
         </div>
       </div>
 
-      {/* Right side: sport distribution */}
-      <div className="flex flex-col gap-2 pl-0 border-l-0 lg:pl-6 lg:border-l border-[color:var(--color-border-soft)]">
-        <span className="text-3xs font-bold text-[color:var(--color-label)] uppercase tracking-wider">
+      {/* Column 3: Sport Distribution (Right) */}
+      <div className="flex flex-col justify-center gap-1.5">
+        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
           Distribución por deporte
         </span>
-        {/* Legend only, no stacked bar */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[color:var(--color-text-strong)]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
           {seasonSummary.sports.map(({ sport, percent }) => (
             <span key={sport} className="flex items-center gap-1.5">
               <span
-                className="size-2 rounded-full"
+                className="w-2 h-2 rounded-full shrink-0"
                 style={{ backgroundColor: `var(--color-sport-${sport})` }}
               />
               <span className="capitalize">{getSportName(sport)}</span>
-              <span className="opacity-70 font-medium">{Math.round(percent)}%</span>
+              <span className="text-slate-400 font-medium">{Math.round(percent)}%</span>
             </span>
           ))}
         </div>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -555,7 +564,7 @@ function SessionChip({
 
 // ── Sidebar de detalle del día ───────────────────────────────────────────────────
 
-function DayDetail({
+export function DayDetail({
   detail,
   loading,
   onOpenSession,
@@ -785,5 +794,53 @@ function ApiSyncHint({
     >
       {label}
     </span>
+  );
+}
+
+function CalendarFilter() {
+  const [filter, setFilter] = useState('Todos');
+  const options = ['Todos', 'Programadas', 'Planificadas', 'Realizadas'];
+
+  return (
+    <div className="flex items-center gap-3">
+      <Button
+        eventId="planning.calendar.toggle_sport_filter"
+        variant="ghost"
+        size="sm"
+        className="text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
+      >
+        <Icon name="filter" size={16} />
+      </Button>
+
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            eventId="planning.calendar.toggle_sport_filter"
+            variant="primary"
+            size="sm"
+            className="rounded-[10px] px-3 py-1.5 text-xs font-semibold bg-[color:var(--color-text-strong)] text-[color:var(--color-bg)] hover:bg-[color:var(--color-text-strong)]/90 flex items-center gap-1.5"
+          >
+            {filter}
+            <Icon name="chevron-down" size={14} />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-40 p-1.5 flex flex-col gap-0.5 rounded-[12px]" align="end">
+          {options.map((opt) => (
+            <button
+              key={opt}
+              onClick={() => setFilter(opt)}
+              className={cn(
+                'text-sm font-semibold px-3 py-2 rounded-[8px] text-left transition-colors',
+                filter === opt
+                  ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+                  : 'text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
+              )}
+            >
+              {opt}
+            </button>
+          ))}
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }

@@ -183,10 +183,26 @@ export type PlanningDict = {
       cancel: string;
       submit: string;
       submitting: string;
+      groups_title: string;
+      individual_title: string;
+      search_placeholder: string;
+      details_title: string;
+      objective_label: string;
+      target_date_label: string;
       // Validación.
       error_name_required: string;
       error_dates_order: string;
       error_submit: string;
+      error_athlete_required: string;
+      error_objective_date_required: string;
+    };
+    delete_modal: {
+      title: string;
+      cancel: string;
+      submit: string;
+      submitting: string;
+      message_template: string;
+      error_delete: string;
     };
     // Nombres de deporte (mapeo del enum Sport).
     sport_triathlon: string;
@@ -532,9 +548,26 @@ const es: PlanningDict = {
       cancel: 'Cancelar',
       submit: 'Crear temporada',
       submitting: 'Creando…',
+      groups_title: 'GRUPOS',
+      individual_title: 'INDIVIDUAL',
+      search_placeholder: 'Buscar atleta...',
+      details_title: 'DETALLES',
+      objective_label: 'Objetivo · Carrera A',
+      target_date_label: 'Fecha objetivo',
       error_name_required: 'Indica un nombre para la temporada.',
       error_dates_order: 'La fecha de fin debe ser posterior a la de inicio.',
       error_submit: 'No se pudo crear la temporada. Inténtalo de nuevo.',
+      error_athlete_required: 'Debes seleccionar un atleta o grupo.',
+      error_objective_date_required: 'Debes indicar la fecha del objetivo principal.',
+    },
+    delete_modal: {
+      title: '¿Eliminar temporada?',
+      cancel: 'Cancelar',
+      submit: 'Eliminar temporada',
+      submitting: 'Eliminando…',
+      message_template:
+        'Se eliminará «{name}» con toda su planificación: {macrocycles} macrociclos, {mesocycles} mesociclos y {weeks} semanas. Esta acción no se puede deshacer.',
+      error_delete: 'No se pudo eliminar la temporada. Inténtalo de nuevo.',
     },
     sport_triathlon: 'Triatlón',
     sport_running: 'Running',

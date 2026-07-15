@@ -45,6 +45,10 @@ export interface CalendarDayChip {
   title?: string;
   /** Bloque al que pertenece (ej. 'alimentacion') */
   block?: string;
+  /** Hora de inicio original en UTC (necesaria para posicionar en la vista semanal). */
+  startAtUtc: string;
+  /** Duración en minutos (necesaria para la altura en la vista semanal). */
+  durationMin: number;
 }
 
 /** Una celda de día de la grid de mes. */
@@ -189,9 +193,11 @@ export interface CalendarViewProps {
   /** True mientras el alta de un calendario nuevo está en vuelo. */
   creatingCalendar: boolean;
 
-  /** Navega al calendario anterior/siguiente en el selector "‹ NOMBRE ›". */
-  onPrevCalendar: () => void;
-  onNextCalendar: () => void;
+  /** Etiqueta del periodo actual (mes y año). */
+  periodLabel: string;
+  /** Navega al periodo anterior/siguiente. */
+  onPrevPeriod: () => void;
+  onNextPeriod: () => void;
   /** Cambia el tab de vista (Programación | Semana | Mes). */
   onChangeTab: (tab: CalendarViewTab) => void;
   /** Abre/togglea el filtro de deporte (estado local hasta que haya backend). */

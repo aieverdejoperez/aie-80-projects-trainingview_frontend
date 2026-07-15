@@ -235,7 +235,7 @@ function DetailBody({
   }, []);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="-mx-4 -my-5 flex min-h-screen flex-col gap-4 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
       {/* 1 · Context bar */}
       <ContextBar t={t} d={d} planning={planning} editor={editor} />
 

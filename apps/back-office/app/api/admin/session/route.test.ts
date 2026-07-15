@@ -21,16 +21,19 @@ function request(body: unknown) {
 describe('POST /api/admin/session SSO callback', () => {
   it('forwards the validated intent to the upstream callback', async () => {
     process.env.ADMIN_API_INTERNAL_ORIGIN = 'http://backend.test';
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(
-        new Response(JSON.stringify({ errorCode: 'sso_failed', errorMessage: 'failed' }), {
-          status: 401,
-        }),
-      );
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ errorCode: 'sso_failed', errorMessage: 'failed' }), {
+        status: 401,
+      }),
+    );
 
     const response = await POST(
-      request({ provider: 'google', code: 'oauth-code', state: 'oauth-state', intent: 'login' }),
+      request({
+        provider: 'google',
+        code: 'oauth-code',
+        state: 'oauth-state',
+        intent: 'login',
+      }),
     );
 
     expect(response.status).toBe(401);
@@ -49,7 +52,12 @@ describe('POST /api/admin/session SSO callback', () => {
 
   it.each([
     { provider: 'google', code: 'oauth-code', state: 'oauth-state' },
-    { provider: 'google', code: 'oauth-code', state: 'oauth-state', intent: 'signup' },
+    {
+      provider: 'google',
+      code: 'oauth-code',
+      state: 'oauth-state',
+      intent: 'signup',
+    },
   ])('rejects an absent or invalid intent with 400: %#', async (body) => {
     process.env.ADMIN_API_INTERNAL_ORIGIN = 'http://backend.test';
     const fetchMock = vi.spyOn(globalThis, 'fetch');

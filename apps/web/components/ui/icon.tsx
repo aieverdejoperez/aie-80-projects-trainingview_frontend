@@ -20,6 +20,7 @@ import {
   ChevronRight,
   CircleHelp,
   Clipboard,
+  Clock,
   Cog,
   CreditCard,
   Download,
@@ -29,6 +30,7 @@ import {
   Filter,
   FlaskConical,
   Gamepad2,
+  GitFork,
   Globe,
   GraduationCap,
   Heart,
@@ -64,7 +66,10 @@ import {
   Square,
   Star,
   Store,
+  Tag,
   Ticket,
+  Timer,
+  Trash2,
   TrendingUp,
   Trophy,
   User,
@@ -162,6 +167,11 @@ const ICON_MAP = {
   line: LineChart,
   apple: Apple,
   brain: Brain,
+  trash: Trash2,
+  tag: Tag,
+  fork: GitFork,
+  clock: Clock,
+  timer: Timer,
 } as const;
 
 export type IconName = keyof typeof ICON_MAP;
