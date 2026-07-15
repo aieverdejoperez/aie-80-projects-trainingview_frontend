@@ -31,6 +31,8 @@ interface AdminConfirmDestructiveModalProps {
   requireReason?: boolean;
   /** Label del campo motivo (default "Motivo"). */
   reasonLabel?: string;
+  /** Longitud mínima del motivo cuando se exige. */
+  minReasonLength?: number;
 }
 
 export function AdminConfirmDestructiveModal({
@@ -45,6 +47,7 @@ export function AdminConfirmDestructiveModal({
   requireUnderstoodCheckbox = true,
   requireReason = false,
   reasonLabel = 'Motivo',
+  minReasonLength = 5,
 }: AdminConfirmDestructiveModalProps) {
   const [typed, setTyped] = useState('');
   const [reason, setReason] = useState('');
@@ -63,7 +66,7 @@ export function AdminConfirmDestructiveModal({
   }, [open]);
 
   const wordMatches = typed.trim().toUpperCase() === confirmWord.toUpperCase();
-  const reasonOk = !requireReason || reason.trim().length >= 5;
+  const reasonOk = !requireReason || reason.trim().length >= minReasonLength;
   const canConfirm =
     wordMatches && reasonOk && (!requireUnderstoodCheckbox || understood) && !submitting;
 
@@ -150,7 +153,7 @@ export function AdminConfirmDestructiveModal({
                   value={reason}
                   disabled={submitting}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Queda registrado en audit_log (mín. 5 caracteres)"
+                  placeholder={`Queda registrado en audit_log (mín. ${minReasonLength} caracteres)`}
                   className="resize-none rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12.5px] text-[color:var(--color-text-strong)] outline-none ring-2 ring-transparent transition-all focus:border-[color:var(--color-primary)] focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60"
                   data-component-id="CMP-R025-NAV-ConfirmDestructiveModal-Reason"
                 />
