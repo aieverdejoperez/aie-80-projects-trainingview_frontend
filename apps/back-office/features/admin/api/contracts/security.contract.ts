@@ -213,3 +213,73 @@ export async function fetchSecurityEvents(): Promise<SecurityEvent[]> {
     .json();
   return z.array(SecurityEventSchema).parse(response);
 }
+
+export const TwoFactorStatusSchema = z
+  .object({
+    status: z.enum(['disabled', 'pending', 'enabled']),
+    isEnabled: z.boolean(),
+    enabledAt: z.string().datetime().nullable(),
+    enrollmentExpiresAt: z.string().datetime().nullable(),
+  })
+  .strict();
+export type TwoFactorStatus = z.infer<typeof TwoFactorStatusSchema>;
+
+export const TwoFactorEnrollmentSchema = z
+  .object({
+    enrollment_id: z.string().min(1),
+    qr_code_data_url: z.string().startsWith('data:image/png;base64,'),
+    secret: z.string().min(1),
+    uri: z.string().startsWith('otpauth://totp/'),
+  })
+  .strict();
+export type TwoFactorEnrollment = z.infer<typeof TwoFactorEnrollmentSchema>;
+
+export const TwoFactorEnrollmentResultSchema = z
+  .object({
+    enrolled: z.literal(true),
+    recovery_codes: z.array(z.string().min(1)).length(10),
+  })
+  .strict();
+export type TwoFactorEnrollmentResult = z.infer<typeof TwoFactorEnrollmentResultSchema>;
+
+export const TwoFactorActionResultSchema = z.object({ ok: z.literal(true) }).strict();
+
+async function readTwoFactor<T>(request: Promise<unknown>, schema: z.ZodType<T>): Promise<T> {
+  const body = await request;
+  return schema.parse(body);
+}
+
+export async function fetchTwoFactorStatus(): Promise<TwoFactorStatus> {
+  return readTwoFactor(apiClient.get('backoffice/auth/2fa/status').json(), TwoFactorStatusSchema);
+}
+
+export async function startTwoFactorEnrollment(): Promise<TwoFactorEnrollment> {
+  return readTwoFactor(
+    apiClient.post('backoffice/auth/2fa/enroll/start').json(),
+    TwoFactorEnrollmentSchema,
+  );
+}
+
+export async function verifyTwoFactorEnrollment(
+  enrollment_id: string,
+  code: string,
+): Promise<TwoFactorEnrollmentResult> {
+  return readTwoFactor(
+    apiClient.post('backoffice/auth/2fa/enroll/verify', { json: { enrollment_id, code } }).json(),
+    TwoFactorEnrollmentResultSchema,
+  );
+}
+
+export async function disableTwoFactor(current_password: string, totp_code: string): Promise<void> {
+  await readTwoFactor(
+    apiClient.post('backoffice/auth/2fa/disable', { json: { current_password, totp_code } }).json(),
+    TwoFactorActionResultSchema,
+  );
+}
+
+export async function regenerateTwoFactorRecoveryCodes(): Promise<TwoFactorEnrollmentResult> {
+  return readTwoFactor(
+    apiClient.post('backoffice/auth/2fa/regenerate-recovery').json(),
+    TwoFactorEnrollmentResultSchema,
+  );
+}

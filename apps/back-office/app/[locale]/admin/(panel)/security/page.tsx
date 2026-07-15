@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminTwoFactorSecurity } from '@/components/admin/admin-two-factor-security';
 import {
   type BreachItem,
   type DsrRequest,
@@ -631,15 +632,10 @@ function ProcessingTab() {
 function ConfigTab() {
   return (
     <SectionPanel
-      title="Configuración panel seguridad"
-      subtitle="super_admin only · gestión rol compliance_officer + DPO contact"
+      title="Seguridad de la cuenta"
+      subtitle="Gestiona la autenticación de dos factores de tu usuario"
     >
-      <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-4 text-[12.5px] text-[color:var(--color-text-muted)]">
-        Asignación de rol <strong>compliance_officer</strong>, configuración de umbrales de alertas,
-        contacto DPO y políticas de retención. Implementación completa requiere endpoint{' '}
-        <code className="font-mono">PUT /admin/security/config</code> que se cabela con backend en
-        EJ-18.
-      </div>
+      <AdminTwoFactorSecurity />
     </SectionPanel>
   );
 }
