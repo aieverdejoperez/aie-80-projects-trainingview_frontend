@@ -23,8 +23,7 @@
 
 - **Selector de plannings** (`PlanningSelector`, popover custom): lista los plannings disponibles del usuario; el activo lleva check. Cada fila ofrece **renombrar inline** (icono lápiz → input editable con commit en Enter/blur, cancelación en Escape) y un botón de **configuración** (placeholder, sin acción aún). Sustituye al `Select` genérico para tener filas espaciadas y acciones por item.
 - **Crear macrociclo** (botón `+` primario): añade un nuevo macrociclo al planning activo (`onAddMacrocycle`).
-- **Selector de modo** (`Select`): `Competiciones y eventos` / `Solo entrenamientos` (`PlanningMode`).
-- **Selector de deporte** (`Select`): 8 deportes canónicos TV (Triatlón, Running, Ciclismo, Natación, Fuerza, Trail, Yoga, Escalada).
+- **Selector de deporte** (`Select`): 8 deportes canónicos TV (Triatlón, Running, Ciclismo, Natación, Fuerza, Trail, Yoga, Escalada). Dato **informativo** (acuerdo TV-706 2026-07-15, glosario §7 de `SEASON_PLANNING_MODEL.md`): describe el enfoque de la temporada y no restringe las modalidades de sus sesiones. (El selector de **modo** Competiciones/Entrenamientos se eliminó — decisión Carles↔Pedro 14/07/2026.)
 - **Rango de fechas** (popover con `Calendar`): selección en dos pasos (primero inicio, luego fin; el fin no puede ser anterior al inicio). Botones Limpiar / Cerrar. Al completar, recalcula el árbol vía `onRangeChange(startISO, endISO)`.
 - **Árbol de periodización (paneles reordenables)** (`ReorderablePanelsStack`): cuatro paneles que el usuario reordena arrastrando desde el grip; el orden se persiste en `localStorage` (`tv-planning-panel-order`):
   - **Línea temporal de la temporada** (`SeasonRoadmap`): roadmap Gantt de la jerarquía **Macrociclo → Mesociclo → Microciclo → Día → Sesión**.
@@ -40,16 +39,16 @@
 ## Propósito
 
 - Ser el **tablero de periodización deportiva** (visión R013): planificar la temporada completa siguiendo la jerarquía canónica **Planning → Macrociclo → Mesociclo → Microciclo → Día → Sesión** (modelo Bompa/Issurin para tipos de meso y orientación de micro).
-- Permitir definir cabecera de temporada (nombre, deporte, modo, rango de fechas) y construir/editar el árbol de ciclos con vista timeline + editor + gráfica.
+- Permitir definir cabecera de temporada (nombre, deporte informativo, rango de fechas) y construir/editar el árbol de ciclos con vista timeline + editor + gráfica.
 - Gestionar **varios plannings** por usuario, con renombrado inline y cambio del activo desde el selector.
 
 ## Comportamiento esperado
 
-- El planning activo, los plannings disponibles y todos los setters (rename, sport, mode, rango, addMacrocycle) provienen del **store zustand** (`usePlanningStore`), persistido en `localStorage` (`tv:planning:v1`). El árbol editable **no** se sustituye por la respuesta del mock.
+- El planning activo, los plannings disponibles y todos los setters (rename, sport, rango, addMacrocycle) provienen del **store zustand** (`usePlanningStore`), persistido en `localStorage` (`tv:planning:v1`). El árbol editable **no** se sustituye por la respuesta del mock.
 - En paralelo, el container cablea `usePlanningDetailQuery(planning.id)` como **capa API-ready**: solo expone `apiSync`; su respuesta no muta el render (decisión honesta de migración para no perder el árbol editable).
 - `apiSync`: `idle` si no hay planning activo; `loading`/`error`/`ready` según el estado del fetch del contrato.
 - El modelo jerárquico (`_shared.ts`) es **strict** con casing **snake_case** (histórico R013, fijado en el fixture y consumido por el store): `Planning{ macrocycles[] }`, `Macrocycle{ mesocycles[] }`, `Mesocycle{ type, objectives[], microcycles[] }`, `Microcycle{ focus, days[] }`, `Day{ date, sessions[] }`, `Session{ name, type, duration_min, intensity, description }`.
-- Enums: `MesoType` (preparation_general, preparation_specific, pre_competition, competition, transition, recovery), `MicroFocus` (volume, intensity, recovery, capacity, base, taper), `Sport` (8), `PlanningMode` (competitions, training_only).
+- Enums: `MesoType` (preparation_general, preparation_specific, pre_competition, competition, transition, recovery), `MicroFocus` (volume, intensity, recovery, capacity, base, taper), `Sport` (8). (`PlanningMode` se eliminó — TV-706.)
 - La pantalla se carga vía **dynamic import** (`next/dynamic`, con Spinner) porque el render rico (timeline + drag&drop + editor + gráfica) es pesado; el container es `'use client'`.
 
 ## Conexiones

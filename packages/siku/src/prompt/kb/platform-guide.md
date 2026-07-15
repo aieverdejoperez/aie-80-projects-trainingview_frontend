@@ -40,13 +40,15 @@ Aún sin UI: renombrar/borrar calendarios, drag & drop de sesiones, vistas día/
 
 ## temporadas — Temporadas (periodización)
 
-El tablero de periodización vive bajo **/season/<slug-de-temporada>/seasons** (toda la sección Temporada usa URLs con el slug de la temporada activa; renombrarla no rompe las URLs). Sigue la jerarquía canónica **Planning → Macrociclo → Mesociclo → Microciclo → Día → Sesión**.
+Modelo de dominio (glosario canónico: `apps/web/docs/sdd/SEASON_PLANNING_MODEL.md` §7): **Temporada → Planificación (N versiones, UNA activa) → Macrociclo → Mesociclo → Microciclo → Día → Sesión**. La Temporada es el contenedor ("qué y cuándo"): nombre, deporte, rango de fechas y **objetivos A/B/C** (evento+fecha+prioridad; la carrera A es el ancla desde la que se construye el plan hacia atrás). La Planificación es el árbol de periodización ("cómo"); el board vive bajo **/season/<slug-de-temporada>/plan** (URLs con el slug de la temporada activa; renombrarla no rompe las URLs).
 
-- **Selector de plannings**: cambiar el activo, renombrar en línea y crear macrociclos (botón «+»).
-- Cabecera de temporada: **modo** («Competiciones y eventos» / «Solo entrenamientos»), **deporte** (8 deportes canónicos) y **rango de fechas** (calendario en dos pasos).
+- El **deporte de la temporada es informativo** (el enfoque: "temporada de ciclismo"): NUNCA limita las modalidades de sus sesiones o actividades. El cross-training y el re-plan post-lesión (p. ej. un ciclista que nada unas semanas) son normales, no inconsistencias; la modalidad concreta se define en cada sesión y la composición real se calcula de las sesiones. Si el usuario añade una modalidad ajena al deporte de la temporada, es válido — como mucho merece una confirmación amable, nunca un rechazo.
+- **Selector de planificaciones**: cambiar la activa (una sola activa por temporada, compartida entre dispositivos), renombrar en línea y crear una versión nueva (re-plan o plan B; puede copiar el árbol de otra).
+- Cabecera: **deporte** y **rango de fechas** (calendario en dos pasos).
 - Cuatro paneles reordenables arrastrando: **Línea temporal** (roadmap Gantt de la jerarquía), **Gráfica Volumen/Tiempo**, **Editor de periodización** (edición por columnas) y **hoja Volumen/Tiempo** por microciclo (tiempo h:mm por zona editable en línea; totales y % derivados).
+- Un macrociclo se orienta a **un** objetivo de temporada (referencia, no texto libre); sus objetivos propios y los del mesociclo son objetivos de entrenamiento en texto. El `target_tss` de un microciclo es carga estandarizada (TSS, adimensional) y se compara contra la carga derivada de las sesiones por zonas, no contra distancia.
 - **Selector de temporada** en la sub-navegación: cambia la temporada activa y mantiene la sub-página actual.
-- Los cambios se guardan automáticamente **en este dispositivo** (persistencia local); Configurar / Compartir / Exportar están anunciados pero aún sin acción.
+- Los cambios del árbol se guardan automáticamente **en este dispositivo** (persistencia local); Configurar / Compartir / Exportar están anunciados pero aún sin acción.
 
 ## sesiones — Editor de sesiones (SIKU)
 
