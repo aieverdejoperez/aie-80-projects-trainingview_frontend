@@ -404,8 +404,8 @@ function DayCell({
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-2 min-h-[160px] transition-all duration-200 group border rounded-xl p-1',
-        isSelected ? 'border-[color:var(--color-primary)] bg-[color:var(--color-surface)] shadow-md ring-1 ring-[color:var(--color-primary)]' : 'border-transparent',
+        'flex flex-col gap-2 min-h-[160px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-xl p-2 shadow-sm',
+        isSelected ? 'border-[color:var(--color-primary)] shadow-md ring-1 ring-[color:var(--color-primary)]' : 'border-[color:var(--color-card-border)]/50',
         isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
         isDragOver && 'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)]/50 border-dashed shadow-sm'
       )}
