@@ -28,11 +28,26 @@ const viewById = calendarViewByIdFx as Record<string, unknown[]>;
 const summaryById = calendarSummaryByIdFx as Record<string, unknown>;
 const dayByDate = calendarDayByDateFx as Record<string, unknown>;
 
-// Shared in-memory array of events for MSW mocks
-export let mockEvents: any[] = [...calendarViewFx];
+// Shared in-memory map of events by calendarId for MSW mocks
+export const calendarEventsMap = new Map<string, any[]>();
+
+// Initialize default calendar
+calendarEventsMap.set(DEFAULT_CALENDAR_ID, JSON.parse(JSON.stringify(calendarViewFx)));
+
+// Initialize other calendars from fixture
+Object.entries(viewById).forEach(([calId, events]) => {
+  calendarEventsMap.set(calId, JSON.parse(JSON.stringify(events)));
+});
+
+// Legacy export compatibility
+export let mockEvents: any[] = calendarEventsMap.get(DEFAULT_CALENDAR_ID)!;
 
 export function addMockEvent(event: any) {
-  mockEvents.push(event);
+  const calId = event.calendarId || DEFAULT_CALENDAR_ID;
+  if (!calendarEventsMap.has(calId)) {
+    calendarEventsMap.set(calId, []);
+  }
+  calendarEventsMap.get(calId)!.push(event);
 }
 
 // Día "vacío" coherente (sin sesiones) para fechas sin fixture: la UI muestra el detalle
@@ -140,11 +155,11 @@ export const calendarHandlers = [
   // Scopeado por calendarId: el default sirve el fixture principal; el resto, su fixture
   // por id. No filtra por rango (suficiente como spec; el backend real sí filtrará).
   http.get(`${API}/activities/calendar`, ({ request }) => {
-    const calendarId = new URL(request.url).searchParams.get('calendarId');
-    if (!calendarId || calendarId === DEFAULT_CALENDAR_ID) {
-      return HttpResponse.json(mockEvents);
+    const calendarId = new URL(request.url).searchParams.get('calendarId') || DEFAULT_CALENDAR_ID;
+    if (!calendarEventsMap.has(calendarId)) {
+      calendarEventsMap.set(calendarId, []);
     }
-    return HttpResponse.json(viewById[calendarId] ?? []);
+    return HttpResponse.json(calendarEventsMap.get(calendarId));
   }),
 
   // GET /calendars/:calendarId/days/:date → CalendarDayResponse (detalle del día, sidebar).
@@ -153,12 +168,14 @@ export const calendarHandlers = [
   // en el mock (suficiente como spec; el backend real sí lo hará).
   http.get(`${API}/calendars/:calendarId/days/:date`, ({ params }) => {
     const date = params.date as string;
+    const calendarId = params.calendarId as string;
     const baseDay = date === '2026-06-18' 
       ? JSON.parse(JSON.stringify(calendarDayFx)) 
       : (dayByDate[date] ? JSON.parse(JSON.stringify(dayByDate[date])) : emptyDay(date));
 
-    // Inject any mock events created dynamically for this date
-    const dayEvents = mockEvents.filter(ev => {
+    // Inject any mock events created dynamically for this date and calendar
+    const events = calendarEventsMap.get(calendarId) || [];
+    const dayEvents = events.filter(ev => {
       if (!ev.startAtUtc) return false;
       const evDate = ev.startAtUtc.split('T')[0];
       return evDate === date;

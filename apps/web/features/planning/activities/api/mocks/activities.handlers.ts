@@ -80,7 +80,7 @@ export const activitiesHandlers = [
     return HttpResponse.json(newEvent, { status: 201 });
   }),
 
-  // PATCH /activities/:activityId/schedule → updates the start date of the event in mockEvents
+  // PATCH /activities/:activityId/schedule → updates the start date of the event in calendarEventsMap
   http.patch(`${API}/activities/:activityId/schedule`, async ({ params, request }) => {
     const activityId = params.activityId as string;
     const body = (await request.json().catch(() => ({}))) as {
@@ -90,8 +90,13 @@ export const activitiesHandlers = [
       return HttpResponse.json({ error: 'invalid_input' }, { status: 400 });
     }
 
-    const { mockEvents } = await import('../../../calendar/api/mocks/calendar.handlers');
-    const event = mockEvents.find((ev) => ev.eventId === activityId);
+    const { calendarEventsMap } = await import('../../../calendar/api/mocks/calendar.handlers');
+    let event: any = null;
+    for (const eventsList of calendarEventsMap.values()) {
+      event = eventsList.find((ev) => ev.eventId === activityId);
+      if (event) break;
+    }
+
     if (event) {
       event.startAtUtc = body.startAtUtc;
       // Recalculate endAtUtc
