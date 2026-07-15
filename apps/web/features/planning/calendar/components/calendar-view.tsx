@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { Button, Card, Heading, Icon, Pill, SportGlyph, Text } from '@/shared/ui';
+import { getChipStyle } from './calendar-view-props';
 import type {
   CalendarDayCell,
   CalendarDayChip,
@@ -444,20 +445,40 @@ function SessionChip({
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const isSport = chip.sport !== null;
+  const styles = getChipStyle(chip);
 
   if (isSport) {
     if (isSelected && dayDetail && dayDetail.zones.some((z) => z.minutes > 0)) {
+      const isCompleted = chip.status === 'completed';
+      const isDraft = chip.status === 'draft';
+      const sportColor = `var(--color-sport-${chip.sport})`;
+
       return (
         <div className="w-full overflow-hidden rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm">
           {/* Header of the expanded chip (smaller) */}
           <button
             type="button"
             onClick={onClick}
-            className="w-full text-left px-3 py-1.5 text-white flex items-center gap-2 focus:outline-none hover:opacity-90 transition-opacity"
-            style={{ backgroundColor: `var(--color-sport-${chip.sport})` }}
+            className={cn(
+              "w-full text-left px-3 py-1.5 flex items-center gap-2 focus:outline-none hover:opacity-90 transition-opacity",
+              isCompleted ? "bg-[color:var(--color-surface-muted)] text-slate-900 border-b border-slate-200" : isDraft ? "border-b border-dashed" : "text-white"
+            )}
+            style={{
+              backgroundColor: isDraft ? `color-mix(in oklch, ${sportColor} 8%, transparent)` : !isCompleted ? sportColor : undefined,
+              borderColor: isDraft ? sportColor : undefined,
+              color: isDraft ? sportColor : undefined,
+            }}
           >
-            <SportGlyph name={chip.sport!} size={14} className="text-white shrink-0" />
-            <span className="text-2xs font-semibold leading-none truncate">
+            <SportGlyph
+              name={chip.sport!}
+              size={14}
+              className={cn("shrink-0", isCompleted ? "text-slate-800" : !isDraft ? "text-white" : "")}
+              style={isDraft ? { color: sportColor } : undefined}
+            />
+            <span
+              className={cn("text-2xs font-semibold leading-none truncate", isCompleted ? "text-slate-900" : "")}
+              style={isDraft ? { color: sportColor } : undefined}
+            >
               {chip.primaryLabel}
             </span>
           </button>
@@ -510,19 +531,22 @@ function SessionChip({
       <button
         type="button"
         onClick={onClick}
-        className="w-full text-left px-3 py-2.5 rounded-[10px] text-white flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none"
-        style={{ backgroundColor: `var(--color-sport-${chip.sport})` }}
+        className={styles.className}
+        style={styles.style}
       >
         <SportGlyph
           name={chip.sport!}
           size={16}
-          className="text-white shrink-0 mt-0.5 self-start"
+          className={cn("shrink-0 mt-0.5 self-start", styles.iconClassName)}
+          style={styles.iconStyle}
         />
         <div className="flex flex-col min-w-0 flex-1">
-          <span className="text-xs font-semibold leading-tight capitalize truncate">
+          <span className={cn("capitalize truncate font-semibold leading-tight", styles.titleClassName)} style={styles.titleStyle}>
             {chip.title || getSportName(chip.sport)}
           </span>
-          <span className="text-2xs opacity-90 leading-tight truncate">{chip.primaryLabel}</span>
+          <span className={cn("truncate leading-tight", styles.labelClassName)} style={styles.labelStyle}>
+            {chip.primaryLabel}
+          </span>
         </div>
       </button>
     );

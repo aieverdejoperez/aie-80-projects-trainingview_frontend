@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils/cn';
 import { Card, Icon, SportGlyph, Text } from '@/shared/ui';
 import { useMemo } from 'react';
 import { CalendarHeader } from './calendar-view';
-import type { CalendarDayCell, CalendarViewProps } from './calendar-view-props';
+import { getChipStyle, type CalendarDayCell, type CalendarDayChip, type CalendarViewProps } from './calendar-view-props';
 
 export function CalendarWeekView(props: CalendarViewProps) {
   const {
@@ -260,36 +260,32 @@ function WeekTimeGridBody({
 
             {/* Chips de sesión posicionados absolutamente */}
             {cell.chips.map((chip, idx) => {
-              // Parse startAtUtc
               const startDate = new Date(chip.startAtUtc);
-              const startHour = startDate.getHours();
-              const startMin = startDate.getMinutes();
-
-              // Only render if it starts after 06:00
-              const normalizedHour = Math.max(6, startHour);
+              const normalizedHour = startDate.getUTCHours();
+              const startMin = startDate.getUTCMinutes();
               const top = (normalizedHour - 6 + startMin / 60) * 80;
               const height = Math.max(30, (chip.durationMin / 60) * 80); // Min 30px height
 
               // Simple overlapping prevention for demonstration (could be improved)
               const leftOffset = (idx % 2) * 5;
 
+              const styles = getChipStyle(chip);
               const isSport = chip.sport !== null;
-              const bgColor = isSport
-                ? `var(--color-sport-${chip.sport})`
-                : 'var(--color-surface-muted)';
-              const textColor = isSport ? 'white' : 'var(--color-text-strong)';
 
               return (
                 <button
                   key={chip.eventId}
-                  className="absolute left-1 right-1 rounded-md p-1.5 flex flex-col items-start overflow-hidden text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none"
+                  className={cn(
+                    "absolute left-1 right-1 rounded-md p-1.5 flex flex-col items-start overflow-hidden text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none",
+                    isSport ? "" : "border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
+                  )}
                   style={{
                     top: `${top}px`,
                     height: `${height}px`,
-                    backgroundColor: bgColor,
-                    color: textColor,
                     zIndex: 10 + idx,
                     marginLeft: `${leftOffset}px`,
+                    ...(isSport ? styles.style : {}),
+                    color: isSport && chip.status === 'draft' ? `var(--color-sport-${chip.sport})` : undefined,
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -297,13 +293,26 @@ function WeekTimeGridBody({
                   }}
                 >
                   <div className="flex items-center gap-1.5 w-full">
-                    {isSport && <SportGlyph name={chip.sport!} size={12} className="shrink-0" />}
-                    <span className="text-2xs font-semibold leading-tight truncate">
+                    {isSport && (
+                      <SportGlyph
+                        name={chip.sport!}
+                        size={12}
+                        className={cn("shrink-0", styles.iconClassName)}
+                        style={styles.iconStyle}
+                      />
+                    )}
+                    <span
+                      className={cn("text-2xs font-semibold leading-tight truncate", isSport ? styles.titleClassName : "")}
+                      style={isSport ? styles.titleStyle : undefined}
+                    >
                       {chip.title || (isSport ? chip.sport : 'Evento')}
                     </span>
                   </div>
                   {height >= 40 && (
-                    <span className="text-[10px] opacity-90 leading-tight truncate mt-0.5">
+                    <span
+                      className={cn("text-[10px] leading-tight truncate mt-0.5", isSport ? styles.labelClassName : "text-[color:var(--color-text-faint)]")}
+                      style={isSport ? styles.labelStyle : undefined}
+                    >
                       {chip.primaryLabel}
                     </span>
                   )}

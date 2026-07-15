@@ -7,20 +7,32 @@
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
+import { addMockEvent } from '../../../calendar/api/mocks/calendar.handlers';
 import activitiesCatalogFx from './fixtures/activities-catalog.json';
 
 const API = getApiBaseUrl();
+
+// In-memory store for configured activities to link with scheduling
+const configuredActivities = new Map<string, { title: string; sport?: string; block?: string }>();
 
 export const activitiesHandlers = [
   // POST /activities → 201 ActivityView (mock transport: eco mínimo del body).
   http.post(`${API}/activities`, async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as {
       title?: string;
+      sport?: string;
+      block?: string;
       blocks?: unknown[];
     };
+    const activityId = `act_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 7)}`;
+    configuredActivities.set(activityId, {
+      title: body.title ?? 'Actividad sin título',
+      sport: body.sport,
+      block: body.block,
+    });
     return HttpResponse.json(
       {
-        activityId: '9c8b7a6d-5e4f-4a3b-2c1d-0e9f8a7b6c5d',
+        activityId,
         userId: '11111111-1111-1111-1111-111111111111',
         title: body.title ?? 'Actividad sin título',
         blockCount: Array.isArray(body.blocks) ? body.blocks.length : 0,
@@ -30,7 +42,8 @@ export const activitiesHandlers = [
   }),
 
   // POST /activities/{activityId}/schedule → 201 CalendarEventHeader.
-  http.post(`${API}/activities/:activityId/schedule`, async ({ request }) => {
+  http.post(`${API}/activities/:activityId/schedule`, async ({ params, request }) => {
+    const activityId = params.activityId as string;
     const body = (await request.json().catch(() => ({}))) as {
       startAtUtc?: string;
       durationMinutes?: number;
@@ -38,19 +51,33 @@ export const activitiesHandlers = [
     const start = body.startAtUtc ?? '2026-06-09T07:00:00+00:00';
     const durationMinutes = body.durationMinutes ?? 60;
     const end = new Date(new Date(start).getTime() + durationMinutes * 60_000).toISOString();
-    return HttpResponse.json(
-      {
-        eventId: '3f2e1d0c-9b8a-4756-8493-2a1b0c9d8e7f',
-        sourceModule: 'TrainingSession',
-        eventType: 'ActivityScheduled',
-        userId: '11111111-1111-1111-1111-111111111111',
-        title: 'Actividad programada',
-        startAtUtc: start,
-        endAtUtc: end,
-        subtitle: `${durationMinutes} min`,
-      },
-      { status: 201 },
-    );
+
+    const config = configuredActivities.get(activityId) ?? {
+      title: 'Actividad programada',
+      sport: 'running',
+      block: 'deportiva',
+    };
+
+    const newEvent = {
+      eventId: `ev_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 7)}`,
+      calendarId: 'c0000000-0000-4000-8000-000000000001',
+      sourceModule: 'TrainingSession',
+      eventType: 'ActivityScheduled',
+      userId: '11111111-1111-1111-1111-111111111111',
+      title: config.title,
+      startAtUtc: start,
+      endAtUtc: end,
+      subtitle: `${durationMinutes} min · ${config.sport || 'running'}`,
+      block: config.block || 'deportiva',
+      load: 50,
+      durationMin: durationMinutes,
+      position: 0,
+      sport: config.sport || 'running',
+    };
+
+    addMockEvent(newEvent);
+
+    return HttpResponse.json(newEvent, { status: 201 });
   }),
 
   // GET /activities/catalog → { categories, activities } (FRONTEND-FIRST, fixture).

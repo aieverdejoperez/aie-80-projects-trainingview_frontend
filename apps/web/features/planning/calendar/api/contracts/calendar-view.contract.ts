@@ -1,4 +1,4 @@
-﻿// API contract — GET /api/v1/activities/calendar?calendarId=...&fromUtc=...&toUtc=...
+// API contract — GET /api/v1/activities/calendar?calendarId=...&fromUtc=...&toUtc=...
 //
 // Vista de calendario ENRIQUECIDA (Necesidad TV-707, visión CEO Martí): cabeceras de
 // eventos (entrenos / actividades) del usuario, scopeadas por `calendarId`, en un rango
@@ -85,6 +85,8 @@ export const CalendarEventHeaderSchema = z
     distanceKm: z.number().nonnegative().optional(),
     /** Volumen en "unidades de carga" del evento (chip: "210 Uds"). Omitible. */
     volumeUnits: z.number().int().nonnegative().optional(),
+    /** Estado de la sesión/actividad para aplicar diseño (programada/realizada/planificada). */
+    status: z.enum(['planned', 'completed', 'skipped', 'draft']).optional(),
   })
   .strict();
 export type CalendarEventHeader = z.infer<typeof CalendarEventHeaderSchema>;

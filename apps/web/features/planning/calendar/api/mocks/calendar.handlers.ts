@@ -28,6 +28,13 @@ const viewById = calendarViewByIdFx as Record<string, unknown[]>;
 const summaryById = calendarSummaryByIdFx as Record<string, unknown>;
 const dayByDate = calendarDayByDateFx as Record<string, unknown>;
 
+// Shared in-memory array of events for MSW mocks
+export let mockEvents: any[] = [...calendarViewFx];
+
+export function addMockEvent(event: any) {
+  mockEvents.push(event);
+}
+
 // Día "vacío" coherente (sin sesiones) para fechas sin fixture: la UI muestra el detalle
 // del día seleccionado igualmente (estado sin sesiones), nunca rompe la pantalla.
 function emptyDay(date: string) {
@@ -135,7 +142,7 @@ export const calendarHandlers = [
   http.get(`${API}/activities/calendar`, ({ request }) => {
     const calendarId = new URL(request.url).searchParams.get('calendarId');
     if (!calendarId || calendarId === DEFAULT_CALENDAR_ID) {
-      return HttpResponse.json(calendarViewFx);
+      return HttpResponse.json(mockEvents);
     }
     return HttpResponse.json(viewById[calendarId] ?? []);
   }),
@@ -146,8 +153,52 @@ export const calendarHandlers = [
   // en el mock (suficiente como spec; el backend real sí lo hará).
   http.get(`${API}/calendars/:calendarId/days/:date`, ({ params }) => {
     const date = params.date as string;
-    if (date === '2026-06-18') return HttpResponse.json(calendarDayFx);
-    return HttpResponse.json(dayByDate[date] ?? emptyDay(date));
+    const baseDay = date === '2026-06-18' 
+      ? JSON.parse(JSON.stringify(calendarDayFx)) 
+      : (dayByDate[date] ? JSON.parse(JSON.stringify(dayByDate[date])) : emptyDay(date));
+
+    // Inject any mock events created dynamically for this date
+    const dayEvents = mockEvents.filter(ev => {
+      if (!ev.startAtUtc) return false;
+      const evDate = ev.startAtUtc.split('T')[0];
+      return evDate === date;
+    });
+
+    const dynamicSessions = dayEvents.map(ev => {
+      let category = 'Deporte';
+      if (ev.block === 'alimentacion') {
+        category = 'Alimentación';
+      } else if (ev.block === 'recuperacion') {
+        if (ev.sport === 'physio') category = 'Fisioterapia';
+        else if (ev.sport === 'psychology') category = 'Psicología';
+        else category = 'Recovery';
+      } else {
+        if (ev.sport === 'physio') category = 'Fisioterapia';
+        else if (ev.sport === 'psychology') category = 'Psicología';
+        else if (ev.sport === 'recovery') category = 'Recovery';
+        else if (ev.sport === 'nutrition') category = 'Alimentación';
+      }
+
+      return {
+        sessionId: ev.eventId,
+        sport: ev.sport || 'running',
+        title: ev.title,
+        category,
+        durationMin: ev.durationMin || 60,
+        tss: ev.load || 30,
+        timeLabel: ev.startAtUtc.split('T')[1]?.substring(0, 5) || '09:00',
+      };
+    });
+
+    // Avoid duplicates
+    const existingIds = new Set(baseDay.sessions.map((s: any) => s.sessionId));
+    for (const s of dynamicSessions) {
+      if (!existingIds.has(s.sessionId)) {
+        baseDay.sessions.push(s);
+      }
+    }
+
+    return HttpResponse.json(baseDay);
   }),
 
   // GET /calendars/:calendarId/summary?fromUtc&toUtc → CalendarSummaryResponse.

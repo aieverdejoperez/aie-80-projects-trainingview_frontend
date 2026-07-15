@@ -35,6 +35,7 @@ import type {
   CalendarViewTab,
 } from './calendar-view-props';
 import { CalendarWeekView } from './calendar-week-view';
+import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 
 const MAX_CHIPS_PER_DAY = 6;
 // Solo las disciplinas con pictograma en el set oficial (shared/ui SportGlyph). El
@@ -115,6 +116,7 @@ function toChip(ev: CalendarEventHeader): CalendarDayChip {
     block: ev.block,
     startAtUtc: ev.startAtUtc,
     durationMin: ev.durationMin,
+    status: ev.status,
   };
 }
 
@@ -208,9 +210,16 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const activeTab: CalendarViewTab = activeView === 'programming' ? 'schedule' : activeView;
   const [sportFilter, setSportFilter] = useState<CalendarSport | null>(null);
 
-  // Día seleccionado: por defecto hoy. Estado local hasta que haya navegación de mes con backend.
+  // Día seleccionado: por defecto hoy.
   const todayISO = useMemo(() => isoDate(new Date()), []);
   const [selectedDate, setSelectedDate] = useState<string>(todayISO);
+
+  useEffect(() => {
+    const d = searchParams.get('date');
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      setSelectedDate(d);
+    }
+  }, [searchParams]);
 
   // Mes ancla de la grid = el mes del día seleccionado.
   const anchor = useMemo(() => {
@@ -519,9 +528,34 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onCreateCalendar,
   };
 
-  if (activeView === 'week') return <CalendarWeekView {...viewProps} />;
-  if (activeView === 'month') return <CalendarMonthView {...viewProps} />;
-  return <CalendarView {...viewProps} />;
+  const showNewSessionModal = searchParams.get('new') === '1';
+  const newSessionDate = searchParams.get('date') || todayISO;
+
+  const handleCloseNewSession = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('new');
+    params.delete('date');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [router, pathname, searchParams]);
+
+  const renderedView = (() => {
+    if (activeView === 'week') return <CalendarWeekView {...viewProps} />;
+    if (activeView === 'month') return <CalendarMonthView {...viewProps} />;
+    return <CalendarView {...viewProps} />;
+  })();
+
+  return (
+    <>
+      {renderedView}
+      {showNewSessionModal && (
+        <NewSessionModal
+          open={showNewSessionModal}
+          initialDate={newSessionDate}
+          onClose={handleCloseNewSession}
+        />
+      )}
+    </>
+  );
 }
 
 function capitalize(s: string): string {
