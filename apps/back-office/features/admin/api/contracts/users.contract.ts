@@ -419,18 +419,28 @@ export async function adminUserExportRgpd(
   return AdminUserExportRgpdResponseSchema.parse(payload);
 }
 
-export async function adminUserAnonymize(id: string, reason: string): Promise<void> {
-  const response = await apiClient.post(`backoffice/users/${id}/anonymize`, {
-    json: { reason },
+export const AdminUserBulkAnonymizeRequestSchema = z
+  .object({
+    user_ids: z.array(z.string().uuid()).min(1).max(500),
+    reason: z.string().trim().min(10).max(500),
+  })
+  .strict();
+
+export async function adminUserBulkAnonymize(userIds: string[], reason: string): Promise<void> {
+  const parsed = AdminUserBulkAnonymizeRequestSchema.parse({
+    user_ids: userIds,
+    reason,
+  });
+  const response = await apiClient.post('backoffice/users/bulk/anonymize', {
+    json: parsed,
     throwHttpErrors: false,
   });
   await ensureMutationSucceeded(
     response,
-    'No se pudo anonimizar el usuario.',
-    'No tienes permisos para anonimizar este usuario.',
+    'No se pudieron anonimizar los usuarios seleccionados.',
+    'No tienes permisos para anonimizar usuarios.',
   );
 }
-
 export const AdminUserRoleAssignmentRequestSchema = z
   .object({
     roleCode: z.string().min(1),

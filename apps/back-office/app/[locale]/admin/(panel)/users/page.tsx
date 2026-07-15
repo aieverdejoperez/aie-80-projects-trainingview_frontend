@@ -1,5 +1,6 @@
-﻿'use client';
+'use client';
 
+import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
 import {
   AdminUserBroadcastDialog,
   type AdminUserBroadcastDraft,
@@ -22,6 +23,7 @@ import {
   type AdminUserListItem,
   type AdminUserListResponse,
   adminUserBroadcastEmail,
+  adminUserBulkAnonymize,
   adminUserBulkForceLogout,
   adminUserBulkReactivate,
   adminUserBulkSuspend,
@@ -69,6 +71,10 @@ export default function AdminUsersPage() {
   const [broadcastMessage, setBroadcastMessage] = useState<string | null>(null);
   const [broadcastError, setBroadcastError] = useState<string | null>(null);
   const [broadcastSending, setBroadcastSending] = useState(false);
+  const [anonymizeDialogOpen, setAnonymizeDialogOpen] = useState(false);
+  const [anonymizeSending, setAnonymizeSending] = useState(false);
+  const [anonymizeMessage, setAnonymizeMessage] = useState<string | null>(null);
+  const [anonymizeError, setAnonymizeError] = useState<string | null>(null);
 
   const loadUsers = useCallback(async (nextSkip: number, query: UserQueryForm) => {
     setLoading(true);
@@ -261,6 +267,43 @@ export default function AdminUsersPage() {
     setBroadcastDialogOpen(true);
   }
 
+  function handleBulkAnonymize() {
+    if (selectedIds.size === 0 || anonymizeSending) return;
+    setAnonymizeError(null);
+    setAnonymizeMessage(null);
+    setAnonymizeDialogOpen(true);
+  }
+
+  async function handleAnonymizeConfirmed(reason: string) {
+    const userIds = Array.from(selectedIds);
+    if (userIds.length === 0) return;
+    setAnonymizeSending(true);
+    setAnonymizeError(null);
+    try {
+      await adminUserBulkAnonymize(userIds, reason);
+      await emitAudit({
+        action: 'admin.users.bulk_anonymize',
+        entity: { type: 'user_bulk', id: `${userIds.length}_users` },
+        severity: 'WARN',
+        reason,
+      });
+      setSelectedIds(new Set());
+      setAnonymizeDialogOpen(false);
+      setAnonymizeMessage(
+        `Anonimización completada para ${userIds.length} ${userIds.length === 1 ? 'usuario' : 'usuarios'}.`,
+      );
+      await loadUsers(skip, appliedQuery);
+    } catch (err) {
+      logError('admin-users.bulk-anonymize', err);
+      setAnonymizeError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudieron anonimizar los usuarios seleccionados.',
+      );
+    } finally {
+      setAnonymizeSending(false);
+    }
+  }
   async function handleBroadcastPrepared(draft: AdminUserBroadcastDraft) {
     const recipientLabel =
       draft.scope === 'selected'
@@ -574,6 +617,7 @@ export default function AdminUsersPage() {
         onReactivate={() => void handleBulkReactivate()}
         onForceLogout={() => void handleBulkForceLogout()}
         onBroadcast={handleBulkBroadcast}
+        onAnonymize={handleBulkAnonymize}
         onExport={() => handleBulkExport()}
       />
 
@@ -586,6 +630,18 @@ export default function AdminUsersPage() {
         submitting={broadcastSending}
       />
 
+      <AdminConfirmDestructiveModal
+        open={anonymizeDialogOpen}
+        onOpenChange={setAnonymizeDialogOpen}
+        title={`Anonimizar ${selectedIds.size} ${selectedIds.size === 1 ? 'usuario' : 'usuarios'}`}
+        description={`Esta acción RGPD es irreversible y sustituirá los datos personales de ${selectedIds.size} ${selectedIds.size === 1 ? 'usuario' : 'usuarios'} seleccionados.`}
+        confirmWord="ANONIMIZAR"
+        confirmLabel="Confirmar anonimización"
+        requireReason
+        minReasonLength={10}
+        reasonLabel="Motivo RGPD (mínimo 10 caracteres)"
+        onConfirm={(reason) => handleAnonymizeConfirmed(reason ?? '')}
+      />
       <AdminUserDrawer
         userId={drawerUser?.id ?? null}
         summaryUser={drawerUser}
