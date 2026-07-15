@@ -43,6 +43,13 @@ describe('contrato plan-detail', () => {
     expect(() => PlanUpdateRequestSchema.parse(body)).not.toThrow();
   });
 
+  // ─── Test 3-bis · PATCH PARCIAL: un rename manda solo {name} ────────────────
+  // Omitir `macrocycles` es válido y significa "conserva el árbol" — el rename
+  // de un plan no activo NUNCA debe viajar con macrocycles: [].
+  it('PlanUpdateRequestSchema acepta un body parcial (solo name)', () => {
+    expect(() => PlanUpdateRequestSchema.parse({ name: 'Plan B renombrado' })).not.toThrow();
+  });
+
   it('PlanUpdateRequestSchema rechaza un body con sport inválido', () => {
     const {
       id: _id,

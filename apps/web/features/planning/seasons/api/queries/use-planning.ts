@@ -200,14 +200,23 @@ export function usePlanVersionsQuery(seasonId: string) {
 }
 
 export interface UseUpdatePlanMutationOptions {
+  /** Temporada dueña del plan — si viene, invalida la lista de versiones (selector). */
+  seasonId?: string;
   onSuccess?: (data: PlanDetailResponse) => void;
   onError?: (error: unknown) => void;
 }
 
 export function useUpdatePlanMutation(options: UseUpdatePlanMutationOptions = {}) {
+  const queryClient = useQueryClient();
   return useMutation<PlanDetailResponse, unknown, { planId: string; body: PlanUpdateRequest }>({
     mutationFn: ({ planId, body }) => updatePlan(planId, body),
-    onSuccess: options.onSuccess,
+    onSuccess: (data, { planId }) => {
+      void queryClient.invalidateQueries({ queryKey: planDetailKey(planId) });
+      if (options.seasonId) {
+        void queryClient.invalidateQueries({ queryKey: planVersionsKey(options.seasonId) });
+      }
+      options.onSuccess?.(data);
+    },
     onError: options.onError,
   });
 }

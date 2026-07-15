@@ -33,14 +33,16 @@ export async function getPlanDetail(planId: string): Promise<PlanDetailResponse>
 }
 
 // ─── PATCH plan/:planId ───────────────────────────────────────────────
-// La UI guarda el árbol editado. El body es la planificación completa SIN los
-// campos de servidor (`id` viaja en la URL; `updated_at` lo fija el backend;
-// `season_id` es inmutable — un plan no cambia de temporada).
+// PATCH PARCIAL: solo viajan los campos que cambian (un rename manda `{name}`;
+// guardar el árbol manda `{macrocycles}`). El servidor conserva lo omitido —
+// omitir `macrocycles` NUNCA borra el árbol. Quedan fuera los campos de
+// servidor (`id` viaja en la URL; `updated_at` lo fija el backend; `season_id`
+// es inmutable — un plan no cambia de temporada).
 export const PlanUpdateRequestSchema = PlanningSchema.omit({
   id: true,
   updated_at: true,
   season_id: true,
-});
+}).partial();
 export type PlanUpdateRequest = z.infer<typeof PlanUpdateRequestSchema>;
 
 export async function updatePlan(
