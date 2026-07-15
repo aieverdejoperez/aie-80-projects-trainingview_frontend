@@ -272,6 +272,8 @@ export interface CalendarViewProps {
   onCreate: (dateISO?: string) => void;
   /** Crea un calendario nuevo (CRUD multi-calendario, TV-708). */
   onCreateCalendar: () => void;
+  /** Evento disparado cuando se cambia el filtro superior. */
+  onFilterChange?: (filter: string) => void;
 }
 
 // ── Compat: tipos del view-model legacy (agrupación por bloque) ──────────────────

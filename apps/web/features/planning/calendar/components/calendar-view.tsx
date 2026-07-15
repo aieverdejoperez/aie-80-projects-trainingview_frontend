@@ -48,6 +48,7 @@ export function CalendarView(props: CalendarViewProps) {
     onOpenSession,
     onExpandDay,
     onCreate,
+    onFilterChange,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
@@ -65,6 +66,7 @@ export function CalendarView(props: CalendarViewProps) {
         onPrevPeriod={props.onPrevPeriod}
         onNextPeriod={props.onNextPeriod}
         onChangeTab={onChangeTab}
+        onFilterChange={onFilterChange}
       />
 
       {apiSync === 'error' ? (
@@ -120,6 +122,7 @@ export function CalendarHeader({
   onPrevPeriod,
   onNextPeriod,
   onChangeTab,
+  onFilterChange,
 }: {
   dateRangeLabel: string;
   activeTab: CalendarViewTab;
@@ -127,6 +130,7 @@ export function CalendarHeader({
   onPrevPeriod: () => void;
   onNextPeriod: () => void;
   onChangeTab: (tab: CalendarViewTab) => void;
+  onFilterChange?: (filter: string) => void;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const tabLabel: Record<CalendarViewTab, string> = {
@@ -176,7 +180,7 @@ export function CalendarHeader({
 
       {/* Right side action (filter, etc). On desktop it balances the flex-between. */}
       <div className="flex w-full justify-center md:w-[120px] md:justify-end">
-        <CalendarFilter />
+        <CalendarFilter onFilterChange={onFilterChange} />
       </div>
       {/* Center Tabs */}
       <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto">
@@ -821,8 +825,9 @@ function ApiSyncHint({
   );
 }
 
-function CalendarFilter() {
+function CalendarFilter({ onFilterChange }: { onFilterChange?: (filter: string) => void }) {
   const [filter, setFilter] = useState('Todos');
+  const [isOpen, setIsOpen] = useState(false);
   const options = ['Todos', 'Programadas', 'Planificadas', 'Realizadas'];
 
   return (
@@ -836,7 +841,7 @@ function CalendarFilter() {
         <Icon name="filter" size={16} />
       </Button>
 
-      <Popover>
+      <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button
             eventId="planning.calendar.toggle_sport_filter"
@@ -845,14 +850,18 @@ function CalendarFilter() {
             className="rounded-[10px] px-3 py-1.5 text-xs font-semibold bg-[color:var(--color-text-strong)] text-[color:var(--color-bg)] hover:bg-[color:var(--color-text-strong)]/90 flex items-center gap-1.5"
           >
             {filter}
-            <Icon name="chevron-down" size={14} />
+            <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={14} />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-40 p-1.5 flex flex-col gap-0.5 rounded-[12px]" align="end">
           {options.map((opt) => (
             <button
               key={opt}
-              onClick={() => setFilter(opt)}
+              onClick={() => {
+                setFilter(opt);
+                onFilterChange?.(opt);
+                setIsOpen(false);
+              }}
               className={cn(
                 'text-sm font-semibold px-3 py-2 rounded-[8px] text-left transition-colors',
                 filter === opt
