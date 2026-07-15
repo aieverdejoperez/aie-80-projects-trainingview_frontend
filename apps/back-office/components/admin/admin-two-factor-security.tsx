@@ -1,5 +1,6 @@
+'use client';
+
 import * as React from 'react';
-('use client');
 
 import {
   type TwoFactorEnrollment,

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  type BackofficeAuthTwoFactorChallenge,
   backofficeMeRequest,
   backofficeSsoCallbackRequest,
 } from '@/features/admin/api/contracts/backoffice-auth.contract';
@@ -11,6 +12,16 @@ import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { setAccessToken } from '@shared/auth';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+
+function isTwoFactorChallenge(response: unknown): response is BackofficeAuthTwoFactorChallenge {
+  return (
+    typeof response === 'object' &&
+    response !== null &&
+    'requires_2fa' in response &&
+    (response as { requires_2fa?: unknown }).requires_2fa === true &&
+    'challenge' in response
+  );
+}
 
 export default function BackofficeSsoCallbackPage() {
   const router = useRouter();
@@ -35,18 +46,31 @@ export default function BackofficeSsoCallbackPage() {
     }
     void backofficeSsoCallbackRequest({ provider: 'google', code, state, intent: 'login' })
       .then(async (response) => {
-        if ('errorCode' in response || !('accessToken' in response)) throw new Error('sso_failed');
+        if ('errorCode' in response) throw new Error('sso_failed');
+
+        const requestedDestination = continueTo ?? storedContinueTo;
+        const destination =
+          requestedDestination?.startsWith('/') && !requestedDestination.startsWith('//')
+            ? requestedDestination
+            : ADMIN_ROUTES.dashboard();
+
+        if (isTwoFactorChallenge(response)) {
+          const challengeUrl = new URL(ADMIN_ROUTES.login.twoFa(), window.location.origin);
+          challengeUrl.searchParams.set('challenge', response.challenge);
+          challengeUrl.searchParams.set('continue', destination);
+          sessionStorage.removeItem('backoffice:sso:continue');
+          router.replace(`${challengeUrl.pathname}${challengeUrl.search}`);
+          router.refresh();
+          return;
+        }
+
+        if (!('accessToken' in response)) throw new Error('sso_failed');
         setAccessToken(response.accessToken);
         const me = await backofficeMeRequest();
         const user = mapBackofficeMeToAdminUser(me, response.accessTokenExpiresAt);
         sessionLogin(user, true, 'session');
         setRole(user.role);
         sessionStorage.removeItem('backoffice:sso:continue');
-        const requestedDestination = continueTo ?? storedContinueTo;
-        const destination =
-          requestedDestination?.startsWith('/') && !requestedDestination.startsWith('//')
-            ? requestedDestination
-            : ADMIN_ROUTES.dashboard();
         router.replace(destination);
         router.refresh();
       })

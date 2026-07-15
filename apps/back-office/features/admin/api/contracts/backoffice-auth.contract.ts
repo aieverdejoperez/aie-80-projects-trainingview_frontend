@@ -46,9 +46,21 @@ export const BackofficeAuthErrorResponseSchema = z
   .strict();
 export type BackofficeAuthErrorResponse = z.infer<typeof BackofficeAuthErrorResponseSchema>;
 
+export const BackofficeAuthTwoFactorChallengeSchema = z
+  .object({
+    ok: z.literal(true).optional(),
+    requires_2fa: z.literal(true),
+    challenge: z.string().min(1),
+  })
+  .strict();
+export type BackofficeAuthTwoFactorChallenge = z.infer<
+  typeof BackofficeAuthTwoFactorChallengeSchema
+>;
+
 export const BackofficeAuthLoginResponseSchema = z.union([
   BackofficeAuthSessionResponseSchema,
   BackofficeAuthErrorResponseSchema,
+  BackofficeAuthTwoFactorChallengeSchema,
 ]);
 export type BackofficeAuthLoginResponse = z.infer<typeof BackofficeAuthLoginResponseSchema>;
 

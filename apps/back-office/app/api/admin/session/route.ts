@@ -157,6 +157,13 @@ async function proxyLogin(
     );
   }
 
+  // El login puede ser válido, pero quedar pendiente de 2FA. En ese caso
+  // todavía no existe una sesión/token para emitir: conservamos el challenge
+  // y dejamos que el frontend redirija a /login/2fa.
+  if ('requires_2fa' in loginData && loginData.requires_2fa === true) {
+    return NextResponse.json(loginData, { status: loginRes.status });
+  }
+
   const { accessToken, sessionId, accessTokenExpiresAt, refreshTokenExpiresAt } = loginData as {
     accessToken: string;
     sessionId: string;

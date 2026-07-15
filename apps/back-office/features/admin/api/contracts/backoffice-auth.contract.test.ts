@@ -7,12 +7,28 @@ import { describe, expect, it, vi } from 'vitest';
 );
 
 import {
+  BackofficeAuthLoginResponseSchema,
   BackofficePasswordRecoveryResponseSchema,
   BackofficeRecoveryConfirmResponseSchema,
   BackofficeSsoCallbackRequestSchema,
   backofficeSsoCallbackRequest,
 } from './backoffice-auth.contract';
 
+describe('BackofficeAuthLoginResponseSchema', () => {
+  it('accepts a 2FA challenge payload from the backend', () => {
+    expect(
+      BackofficeAuthLoginResponseSchema.parse({
+        ok: true,
+        requires_2fa: true,
+        challenge: 'challenge-token',
+      }),
+    ).toEqual({
+      ok: true,
+      requires_2fa: true,
+      challenge: 'challenge-token',
+    });
+  });
+});
 describe('BackofficeSsoCallbackRequestSchema', () => {
   it('requires the login intent in camelCase', () => {
     expect(
