@@ -337,7 +337,7 @@ export const usePlanningStore = create<PlanningState>()(
             name: `Macrociclo ${s.active.macrocycles.length + 1}`,
             start_date: '0000-01-01', // placeholder, rebuild recalcula
             end_date: '0000-01-01', // placeholder
-            objectives: '',
+            objectives: [],
             type: 'annual',
             mesocycles: [],
           };

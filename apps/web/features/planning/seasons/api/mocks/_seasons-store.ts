@@ -255,7 +255,7 @@ export function addMacro(planId: string, body: Record<string, unknown>): StoredM
   const macro: StoredMacro = {
     type: 'annual',
     mesocycles: [],
-    objectives: '',
+    objectives: [],
     ...body,
     id: `macro_mock_${macroSeq}`,
   };

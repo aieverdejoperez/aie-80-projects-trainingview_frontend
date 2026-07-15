@@ -453,7 +453,7 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             name: `Macrociclo ${s.active.macrocycles.length + 1}`,
             start_date: s.active.end_date,
             end_date: isoDate(addDays(parseISO(s.active.end_date), 83)),
-            objectives: '',
+            objectives: [],
             type: 'annual',
             mesocycles: [],
           };

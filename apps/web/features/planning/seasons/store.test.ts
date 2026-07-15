@@ -54,7 +54,7 @@ function makePlanning(days: Day[]): { planning: PlanningCreator; microId: string
         name: 'Macrociclo 1',
         start_date: '2026-01-01',
         end_date: '2026-01-07',
-        objectives: '',
+        objectives: [],
         type: 'annual',
         mesocycles: [
           {

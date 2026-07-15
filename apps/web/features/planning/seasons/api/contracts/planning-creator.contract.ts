@@ -83,7 +83,8 @@ export const MacrocycleCreatorSchema = z.object({
   name: z.string().min(1).max(80),
   start_date: isoDate,
   end_date: isoDate,
-  objectives: z.string().max(500).default(''),
+  // Alineado con MacrocycleSchema (_shared.ts): lista de objetivos de entrenamiento.
+  objectives: z.array(z.string().max(120)).default([]),
   type: z.string().max(40).default('annual'),
   mesocycles: z.array(MesocycleCreatorSchema).default([]),
 });

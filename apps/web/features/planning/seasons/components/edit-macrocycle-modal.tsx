@@ -19,6 +19,8 @@ import { useEffect, useState } from 'react';
 
 import type { Macrocycle } from '../api/contracts/_shared';
 import type { UpdateMacrocycleRequest } from '../api/contracts/planning-cycle-actions.contract';
+import { useSeasonListQuery } from '../api/queries';
+import { useSeasonStore } from '../season-store';
 
 // Paleta de ciclos: 10 tokens CSS definidos en brand-tokens.css (--color-cycle-N).
 // Se usan como dato de usuario (color del macrociclo), no como tokens de marca.
@@ -46,13 +48,21 @@ export function EditMacrocycleModal({
   const d = t.detail;
   const tm = d.edit_macro;
 
+  // Objetivos A/B/C de la temporada activa — opciones del selector `objective_id`
+  // (el macro REFERENCIA un objetivo de la Temporada, no duplica evento+fecha).
+  // El season-store solo guarda identidad (SeasonRef); los objetivos viven en la
+  // query season/list, ya montada por el top-nav (TanStack deduplica el fetch).
+  const activeSeasonId = useSeasonStore((s) => s.activeSeasonId);
+  const { data: seasonList } = useSeasonListQuery();
+  const seasonObjectives =
+    seasonList?.seasons.find((s) => s.id === activeSeasonId)?.objectives ?? [];
+
   const [name, setName] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [color, setColor] = useState<string>('');
   const [objectives, setObjectives] = useState('');
-  const [targetEvent, setTargetEvent] = useState('');
-  const [targetDate, setTargetDate] = useState('');
+  const [objectiveId, setObjectiveId] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
 
   // Sincronizar con initialData cada vez que cambia (modal reutilizado).
@@ -62,9 +72,8 @@ export function EditMacrocycleModal({
       setStartDate(initialData.start_date ?? '');
       setEndDate(initialData.end_date ?? '');
       setColor(initialData.color ?? '');
-      setObjectives(typeof initialData.objectives === 'string' ? initialData.objectives : '');
-      setTargetEvent(initialData.target_event ?? '');
-      setTargetDate(initialData.target_date ?? '');
+      setObjectives(Array.isArray(initialData.objectives) ? initialData.objectives.join('\n') : '');
+      setObjectiveId(initialData.objective_id ?? '');
       setValidationError(null);
     }
   }, [open, initialData]);
@@ -89,9 +98,11 @@ export function EditMacrocycleModal({
       ...(startDate ? { start_date: startDate } : {}),
       ...(endDate ? { end_date: endDate } : {}),
       ...(color ? { color } : {}),
-      objectives: objectives.trim(),
-      ...(targetEvent.trim() ? { target_event: targetEvent.trim() } : {}),
-      ...(targetDate ? { target_date: targetDate } : {}),
+      objectives: objectives
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      ...(objectiveId ? { objective_id: objectiveId } : {}),
     };
 
     onSubmit(initialData.id, patch);
@@ -212,7 +223,7 @@ export function EditMacrocycleModal({
               ) : null}
             </div>
 
-            {/* Objetivos */}
+            {/* Objetivos de entrenamiento (uno por línea, como en el mesociclo) */}
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor="edit-macro-objectives">{tm.objectives_label}</FieldLabel>
               <textarea
@@ -224,28 +235,23 @@ export function EditMacrocycleModal({
               />
             </div>
 
-            {/* Evento + fecha objetivo */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel htmlFor="edit-macro-event">{tm.target_event_label}</FieldLabel>
-                <input
-                  id="edit-macro-event"
-                  type="text"
-                  value={targetEvent}
-                  onChange={(e) => setTargetEvent(e.target.value)}
-                  className={fieldClass}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel htmlFor="edit-macro-target-date">{tm.target_date_label}</FieldLabel>
-                <input
-                  id="edit-macro-target-date"
-                  type="date"
-                  value={targetDate}
-                  onChange={(e) => setTargetDate(e.target.value)}
-                  className={fieldClass}
-                />
-              </div>
+            {/* Objetivo de temporada que ancla el macro (referencia, no texto libre:
+                el evento y su fecha viven en la Temporada) */}
+            <div className="flex flex-col gap-1.5">
+              <FieldLabel htmlFor="edit-macro-objective">{tm.target_event_label}</FieldLabel>
+              <select
+                id="edit-macro-objective"
+                value={objectiveId}
+                onChange={(e) => setObjectiveId(e.target.value)}
+                className={fieldClass}
+              >
+                <option value="">—</option>
+                {seasonObjectives.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {`${o.priority} · ${o.name} (${o.date})`}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Error */}

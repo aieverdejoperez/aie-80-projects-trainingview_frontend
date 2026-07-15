@@ -238,14 +238,19 @@ export const MacrocycleSchema = z
     name: z.string().min(1).max(80),
     start_date: isoDate,
     end_date: isoDate,
-    objectives: z.string().max(500).default(''),
+    // Objetivos de ENTRENAMIENTO del bloque (texto libre, como en Mesocycle).
+    // Los objetivos-EVENTO (carrera A/B/C) viven en la Temporada; ver `objective_id`.
+    objectives: z.array(z.string().max(120)).default([]),
     type: z.string().max(40).default('annual'),
     mesocycles: z.array(MesocycleSchema).default([]),
     // ── Campos ADITIVOS opcionales (diseño Figma 16059-8602).
     // `color`: token de marca o hex para teñir el bloque en el board.
     color: z.string().max(40).optional(),
-    target_event: z.string().max(120).optional(),
-    target_date: isoDate.optional(),
+    // Objetivo de TEMPORADA que ancla este macro (doctrina #6: un macrociclo por
+    // carrera A) — REFERENCIA a SeasonObjective.id, nunca evento+fecha duplicados
+    // (sustituye a los antiguos target_event/target_date, que divergían al editar
+    // el objetivo en la Temporada).
+    objective_id: z.string().optional(),
   })
   .strict();
 export type Macrocycle = z.infer<typeof MacrocycleSchema>;

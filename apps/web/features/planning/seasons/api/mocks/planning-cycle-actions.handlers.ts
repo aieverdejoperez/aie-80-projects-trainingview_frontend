@@ -39,7 +39,7 @@ export const planningCycleActionsHandlers = [
     const body = (await request.json()) as Record<string, unknown>;
     const updated = updateMacro(String(params.planId), String(params.macroId), body);
     return HttpResponse.json(
-      updated ?? { id: params.macroId, type: 'annual', mesocycles: [], objectives: '', ...body },
+      updated ?? { id: params.macroId, type: 'annual', mesocycles: [], objectives: [], ...body },
     );
   }),
 
