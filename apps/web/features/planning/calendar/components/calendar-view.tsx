@@ -386,7 +386,7 @@ function DayCell({
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-2 min-h-[160px] transition-all duration-200',
+        'flex flex-col gap-2 min-h-[160px] transition-all duration-200 group',
         isSelected ? 'opacity-100' : isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
       )}
     >
@@ -424,7 +424,7 @@ function DayCell({
       <button
         type="button"
         onClick={() => onCreate(cell.dateISO)}
-        className="mt-1 flex h-10 items-center justify-center w-full border border-dashed border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]/60 rounded-[10px] text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus:outline-none transition-all duration-200"
+        className="mt-1 flex h-10 items-center justify-center w-full border border-dashed border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]/60 rounded-[10px] text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus:outline-none transition-all duration-200 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
       >
         <Icon name="plus" size={14} className="opacity-60" />
       </button>
