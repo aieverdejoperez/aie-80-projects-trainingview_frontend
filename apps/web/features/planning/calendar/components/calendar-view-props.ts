@@ -274,6 +274,8 @@ export interface CalendarViewProps {
   onCreateCalendar: () => void;
   /** Evento disparado cuando se cambia el filtro superior. */
   onFilterChange?: (filter: string) => void;
+  /** Reschedule an event by dragging and dropping it on a date. */
+  onMoveEvent?: (eventId: string, targetDateISO: string) => void;
 }
 
 // ── Compat: tipos del view-model legacy (agrupación por bloque) ──────────────────

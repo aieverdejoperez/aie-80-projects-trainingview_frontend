@@ -49,6 +49,7 @@ export function CalendarView(props: CalendarViewProps) {
     onExpandDay,
     onCreate,
     onFilterChange,
+    onMoveEvent,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
@@ -93,6 +94,8 @@ export function CalendarView(props: CalendarViewProps) {
                   onSelectDay={onSelectDay}
                   onExpandDay={onExpandDay}
                   onCreate={onCreate}
+                  onOpenSession={onOpenSession}
+                  onMoveEvent={onMoveEvent}
                 />
               )}
             </div>
@@ -322,12 +325,16 @@ function MonthGrid({
   onSelectDay,
   onExpandDay,
   onCreate,
+  onOpenSession,
+  onMoveEvent,
 }: {
   grid: CalendarViewProps['monthGrid'];
   dayDetail: CalendarViewProps['dayDetail'];
   onSelectDay: (dateISO: string) => void;
   onExpandDay: (dateISO: string) => void;
   onCreate: (dateISO?: string) => void;
+  onOpenSession: (sessionId: string) => void;
+  onMoveEvent?: (eventId: string, targetDateISO: string) => void;
 }) {
   return (
     <div className="flex flex-col w-full gap-4">
@@ -355,6 +362,8 @@ function MonthGrid({
               onSelectDay={onSelectDay}
               onExpandDay={onExpandDay}
               onCreate={onCreate}
+              onOpenSession={onOpenSession}
+              onMoveEvent={onMoveEvent}
             />
           )),
         )}
@@ -369,15 +378,20 @@ function DayCell({
   onSelectDay,
   onExpandDay,
   onCreate,
+  onOpenSession,
+  onMoveEvent,
 }: {
   cell: CalendarDayCell;
   dayDetail: CalendarDayDetailVM | null;
   onSelectDay: (dateISO: string) => void;
   onExpandDay: (dateISO: string) => void;
   onCreate: (dateISO?: string) => void;
+  onOpenSession: (sessionId: string) => void;
+  onMoveEvent?: (eventId: string, targetDateISO: string) => void;
 }) {
   const isMuted = !cell.inCurrentMonth;
   const isSelected = cell.isSelected;
+  const [isDragOver, setIsDragOver] = useState(false);
 
   // We simply render the chips from cell.chips (or we could render dayDetail.sessions if we wanted more details,
   // but to match Figma, the chips look exactly the same whether selected or not).
@@ -390,12 +404,28 @@ function DayCell({
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-2 min-h-[160px] transition-all duration-200 group',
-        isSelected ? 'opacity-100' : isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
+        'flex flex-col gap-2 min-h-[160px] transition-all duration-200 group border rounded-xl p-1',
+        isSelected ? 'border-[color:var(--color-primary)] bg-[color:var(--color-surface)] shadow-md ring-1 ring-[color:var(--color-primary)]' : 'border-transparent',
+        isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
+        isDragOver && 'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)]/50 border-dashed shadow-sm'
       )}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+      }}
+      onDragEnter={() => setIsDragOver(true)}
+      onDragLeave={() => setIsDragOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setIsDragOver(false);
+        const eventId = e.dataTransfer.getData('text/plain');
+        if (eventId) {
+          onMoveEvent?.(eventId, cell.dateISO);
+        }
+      }}
     >
       {/* Cabecera del día (Número) */}
-      <div className="flex items-center mb-1">
+      <div className="flex items-center mb-1 px-1 pt-1">
         <button
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
@@ -412,7 +442,7 @@ function DayCell({
       </div>
 
       {/* Lista de chips de sesión */}
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 px-1">
         {chipsToRender.map((chip) => (
           <SessionChip
             key={chip.eventId}
@@ -420,6 +450,7 @@ function DayCell({
             isSelected={isSelected}
             dayDetail={dayDetail}
             onClick={() => onSelectDay(cell.dateISO)}
+            onOpenSession={onOpenSession}
           />
         ))}
       </div>
@@ -441,11 +472,13 @@ function SessionChip({
   isSelected,
   dayDetail,
   onClick,
+  onOpenSession,
 }: {
   chip: CalendarDayChip;
   isSelected?: boolean;
   dayDetail?: CalendarDayDetailVM | null;
   onClick: () => void;
+  onOpenSession: (sessionId: string) => void;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const isSport = chip.sport !== null;
@@ -458,11 +491,22 @@ function SessionChip({
       const sportColor = `var(--color-sport-${chip.sport})`;
 
       return (
-        <div className="w-full overflow-hidden rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm">
+        <div
+          className="w-full overflow-hidden rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm cursor-grab active:cursor-grabbing"
+          draggable={true}
+          onDragStart={(e) => {
+            e.dataTransfer.setData('text/plain', chip.eventId);
+            e.dataTransfer.effectAllowed = 'move';
+          }}
+        >
           {/* Header of the expanded chip (smaller) */}
           <button
             type="button"
             onClick={onClick}
+            onDoubleClick={(e) => {
+              e.stopPropagation();
+              onOpenSession?.(chip.eventId);
+            }}
             className={cn(
               "w-full text-left px-3 py-1.5 flex items-center gap-2 focus:outline-none hover:opacity-90 transition-opacity",
               isCompleted ? "bg-[color:var(--color-surface-muted)] text-slate-900 border-b border-slate-200" : isDraft ? "border-b border-dashed" : "text-white"
@@ -535,7 +579,16 @@ function SessionChip({
       <button
         type="button"
         onClick={onClick}
-        className={styles.className}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          onOpenSession?.(chip.eventId);
+        }}
+        draggable={true}
+        onDragStart={(e) => {
+          e.dataTransfer.setData('text/plain', chip.eventId);
+          e.dataTransfer.effectAllowed = 'move';
+        }}
+        className={cn(styles.className, "cursor-grab active:cursor-grabbing")}
         style={styles.style}
       >
         <SportGlyph
@@ -571,7 +624,16 @@ function SessionChip({
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left px-3 py-2.5 rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none"
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        onOpenSession?.(chip.eventId);
+      }}
+      draggable={true}
+      onDragStart={(e) => {
+        e.dataTransfer.setData('text/plain', chip.eventId);
+        e.dataTransfer.effectAllowed = 'move';
+      }}
+      className="w-full text-left px-3 py-2.5 rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none cursor-grab active:cursor-grabbing"
     >
       <Icon
         name={iconName}

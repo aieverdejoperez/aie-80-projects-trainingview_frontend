@@ -12,6 +12,8 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '@/lib/api/client';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import type { CalendarEventHeader, CalendarSport } from '../api/contracts/calendar-view.contract';
 import {
@@ -477,6 +479,8 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     createCalendarMutation.mutate({ name: `Calendario ${count + 1}` });
   }, [calendarsQuery.data, createCalendarMutation]);
 
+  const queryClient = useQueryClient();
+
   const onCreate = useCallback(
     (dateISO?: string) => {
       const params = new URLSearchParams();
@@ -485,6 +489,23 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       router.push(`${pathname}?${params.toString()}`, { scroll: false });
     },
     [router, pathname],
+  );
+
+  const onMoveEvent = useCallback(
+    async (eventId: string, targetDateISO: string) => {
+      try {
+        await apiClient.patch(`activities/${eventId}/schedule`, {
+          json: { startAtUtc: `${targetDateISO}T09:00:00Z` },
+        }).json();
+
+        // Invalidate queries to refresh the calendar and day details
+        queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+        queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
+      } catch (err) {
+        console.error('Failed to reschedule activity:', err);
+      }
+    },
+    [queryClient],
   );
 
   const onChangeTab = useCallback(
@@ -526,6 +547,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onExpandDay,
     onCreate,
     onCreateCalendar,
+    onMoveEvent,
   };
 
   const showNewSessionModal = searchParams.get('new') === '1';

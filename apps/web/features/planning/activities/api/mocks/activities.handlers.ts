@@ -80,6 +80,33 @@ export const activitiesHandlers = [
     return HttpResponse.json(newEvent, { status: 201 });
   }),
 
+  // PATCH /activities/:activityId/schedule → updates the start date of the event in mockEvents
+  http.patch(`${API}/activities/:activityId/schedule`, async ({ params, request }) => {
+    const activityId = params.activityId as string;
+    const body = (await request.json().catch(() => ({}))) as {
+      startAtUtc?: string;
+    };
+    if (!body.startAtUtc) {
+      return HttpResponse.json({ error: 'invalid_input' }, { status: 400 });
+    }
+
+    const { mockEvents } = await import('../../../calendar/api/mocks/calendar.handlers');
+    const event = mockEvents.find((ev) => ev.eventId === activityId);
+    if (event) {
+      event.startAtUtc = body.startAtUtc;
+      // Recalculate endAtUtc
+      const durationMinutes = event.durationMin || 60;
+      const start = new Date(body.startAtUtc);
+      event.endAtUtc = new Date(start.getTime() + durationMinutes * 60000).toISOString();
+      
+      // Update subtitle to match new duration/sport
+      event.subtitle = `${durationMinutes} min · ${event.sport || 'running'}`;
+      
+      return HttpResponse.json(event);
+    }
+    return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+  }),
+
   // GET /activities/catalog → { categories, activities } (FRONTEND-FIRST, fixture).
   http.get(`${API}/activities/catalog`, () => HttpResponse.json(activitiesCatalogFx)),
 ];
