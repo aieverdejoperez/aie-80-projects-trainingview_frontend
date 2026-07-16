@@ -96,7 +96,7 @@ export function SeasonDetailContainer({ id }: { id: string }) {
         name: args.name,
         start_date: args.start_date,
         end_date: args.end_date,
-        objectives: '',
+        objectives: [],
       },
     });
 

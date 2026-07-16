@@ -52,9 +52,6 @@ export const MicroFocusSchema = z.enum([
 ]);
 export type MicroFocus = z.infer<typeof MicroFocusSchema>;
 
-export const PlanningModeSchema = z.enum(['competitions', 'training_only']);
-export type PlanningMode = z.infer<typeof PlanningModeSchema>;
-
 // Estado de la temporada en el board de coach (diseño Figma 16059-8602).
 export const PlanningStatusSchema = z.enum(['activa', 'borrador', 'completada', 'archivada']);
 export type PlanningStatus = z.infer<typeof PlanningStatusSchema>;
@@ -238,26 +235,29 @@ export const MacrocycleSchema = z
     name: z.string().min(1).max(80),
     start_date: isoDate,
     end_date: isoDate,
-    objectives: z.string().max(500).default(''),
-    type: z.string().max(40).default('annual'),
+    // Objetivos de ENTRENAMIENTO del bloque (texto libre, como en Mesocycle).
+    // Los objetivos-EVENTO (carrera A/B/C) viven en la Temporada; ver `objective_id`.
+    objectives: z.array(z.string().max(120)).default([]),
     mesocycles: z.array(MesocycleSchema).default([]),
     // ── Campos ADITIVOS opcionales (diseño Figma 16059-8602).
     // `color`: token de marca o hex para teñir el bloque en el board.
     color: z.string().max(40).optional(),
-    target_event: z.string().max(120).optional(),
-    target_date: isoDate.optional(),
+    // Objetivo de TEMPORADA que ancla este macro (doctrina #6: un macrociclo por
+    // carrera A) — REFERENCIA a SeasonObjective.id, nunca evento+fecha duplicados
+    // (sustituye a los antiguos target_event/target_date, que divergían al editar
+    // el objetivo en la Temporada).
+    objective_id: z.string().optional(),
   })
   .strict();
 export type Macrocycle = z.infer<typeof MacrocycleSchema>;
 
 // ─── TEMPORADA vs PLANIFICACIÓN (doctrina SEASON_PLANNING_MODEL.md) ─────
 // Temporada (Season) = el "qué y cuándo": contenedor estable con objetivos.
-// Planificación (Planning) = el "cómo": árbol de periodización, VERSIONADO
-// (master | replan | contingency), N por temporada con UNA activa.
-
-// Versión de la planificación dentro de su temporada.
-export const PlanningVersionKindSchema = z.enum(['master', 'replan', 'contingency']);
-export type PlanningVersionKind = z.infer<typeof PlanningVersionKindSchema>;
+// Planificación (Planning) = el "cómo": árbol de periodización, N por temporada
+// con UNA activa (is_active/active_planning_id — el backend persiste cuál).
+// El "tipo" de versión (maestra/re-plan/contingencia) NO es dato de dominio:
+// se retiró del contrato (TV-706, 2026-07-15) — es semántica FE/SIKU y SIKU
+// la registra en su propia BD si la necesita para el flywheel.
 
 // Prioridad del objetivo de temporada: la carrera A es el ancla inmóvil que
 // dispara pico + taper; B/C son secundarias/entrenamiento con dorsal.
@@ -314,7 +314,6 @@ export const PlanningSchema = z
     id: z.string(),
     name: z.string().min(1).max(120),
     sport: SportSchema,
-    mode: PlanningModeSchema.default('competitions'),
     start_date: isoDate,
     end_date: isoDate,
     macrocycles: z.array(MacrocycleSchema).default([]),
@@ -323,7 +322,6 @@ export const PlanningSchema = z
     // Temporada a la que pertenece. Opcional durante la migración F1-F4 (el
     // creator store aún no conoce Season); REQUERIDO en backend (F6, Pedro).
     season_id: z.string().optional(),
-    version_kind: PlanningVersionKindSchema.default('master'),
     // Una planificación activa por temporada; activar otra desactiva esta.
     is_active: z.boolean().default(true),
     // ── Campos de IDENTIDAD de temporada — ⚠️ DEPRECATED en Planning ──────

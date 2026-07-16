@@ -34,9 +34,6 @@ export const MicroFocusSchema = z.enum([
 ]);
 export type MicroFocus = z.infer<typeof MicroFocusSchema>;
 
-export const PlanningModeSchema = z.enum(['competitions', 'training_only']);
-export type PlanningMode = z.infer<typeof PlanningModeSchema>;
-
 export const SessionSchema = z.object({
   id: z.string(),
   name: z.string().min(1).max(80),
@@ -83,8 +80,8 @@ export const MacrocycleCreatorSchema = z.object({
   name: z.string().min(1).max(80),
   start_date: isoDate,
   end_date: isoDate,
-  objectives: z.string().max(500).default(''),
-  type: z.string().max(40).default('annual'),
+  // Alineado con MacrocycleSchema (_shared.ts): lista de objetivos de entrenamiento.
+  objectives: z.array(z.string().max(120)).default([]),
   mesocycles: z.array(MesocycleCreatorSchema).default([]),
 });
 export type MacrocycleCreator = z.infer<typeof MacrocycleCreatorSchema>;
@@ -93,7 +90,6 @@ export const PlanningCreatorSchema = z.object({
   id: z.string(),
   name: z.string().min(1).max(120),
   sport: SportSchema,
-  mode: PlanningModeSchema.default('competitions'),
   start_date: isoDate,
   end_date: isoDate,
   macrocycles: z.array(MacrocycleCreatorSchema).default([]),

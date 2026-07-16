@@ -1,4 +1,4 @@
-﻿// API contracts — dominio ACTIVIDADES (configurar / programar / catálogo).
+// API contracts — dominio ACTIVIDADES (configurar / programar / catálogo).
 //
 // Endpoints backend reales (grupo /api/v1/activities, RequireAuthorization):
 //   backend/src/apps/webApi/Endpoints/TrainingSession/ActivityEndpoints.cs
@@ -86,6 +86,8 @@ export const ConfigureActivityRequestSchema = z
   .object({
     title: z.string().max(200),
     blocks: z.array(ConfigureActivityBlockRequestSchema),
+    sport: z.string().optional(),
+    block: z.string().optional(),
   })
   .strict();
 export type ConfigureActivityRequest = z.infer<typeof ConfigureActivityRequestSchema>;

@@ -28,6 +28,28 @@ const viewById = calendarViewByIdFx as Record<string, unknown[]>;
 const summaryById = calendarSummaryByIdFx as Record<string, unknown>;
 const dayByDate = calendarDayByDateFx as Record<string, unknown>;
 
+// Shared in-memory map of events by calendarId for MSW mocks
+export const calendarEventsMap = new Map<string, any[]>();
+
+// Initialize default calendar
+calendarEventsMap.set(DEFAULT_CALENDAR_ID, JSON.parse(JSON.stringify(calendarViewFx)));
+
+// Initialize other calendars from fixture
+Object.entries(viewById).forEach(([calId, events]) => {
+  calendarEventsMap.set(calId, JSON.parse(JSON.stringify(events)));
+});
+
+// Legacy export compatibility
+export let mockEvents: any[] = calendarEventsMap.get(DEFAULT_CALENDAR_ID)!;
+
+export function addMockEvent(event: any) {
+  const calId = event.calendarId || DEFAULT_CALENDAR_ID;
+  if (!calendarEventsMap.has(calId)) {
+    calendarEventsMap.set(calId, []);
+  }
+  calendarEventsMap.get(calId)!.push(event);
+}
+
 // Día "vacío" coherente (sin sesiones) para fechas sin fixture: la UI muestra el detalle
 // del día seleccionado igualmente (estado sin sesiones), nunca rompe la pantalla.
 function emptyDay(date: string) {
@@ -133,11 +155,11 @@ export const calendarHandlers = [
   // Scopeado por calendarId: el default sirve el fixture principal; el resto, su fixture
   // por id. No filtra por rango (suficiente como spec; el backend real sí filtrará).
   http.get(`${API}/activities/calendar`, ({ request }) => {
-    const calendarId = new URL(request.url).searchParams.get('calendarId');
-    if (!calendarId || calendarId === DEFAULT_CALENDAR_ID) {
-      return HttpResponse.json(calendarViewFx);
+    const calendarId = new URL(request.url).searchParams.get('calendarId') || DEFAULT_CALENDAR_ID;
+    if (!calendarEventsMap.has(calendarId)) {
+      calendarEventsMap.set(calendarId, []);
     }
-    return HttpResponse.json(viewById[calendarId] ?? []);
+    return HttpResponse.json(calendarEventsMap.get(calendarId));
   }),
 
   // GET /calendars/:calendarId/days/:date → CalendarDayResponse (detalle del día, sidebar).
@@ -146,8 +168,54 @@ export const calendarHandlers = [
   // en el mock (suficiente como spec; el backend real sí lo hará).
   http.get(`${API}/calendars/:calendarId/days/:date`, ({ params }) => {
     const date = params.date as string;
-    if (date === '2026-06-18') return HttpResponse.json(calendarDayFx);
-    return HttpResponse.json(dayByDate[date] ?? emptyDay(date));
+    const calendarId = params.calendarId as string;
+    const baseDay = date === '2026-06-18' 
+      ? JSON.parse(JSON.stringify(calendarDayFx)) 
+      : (dayByDate[date] ? JSON.parse(JSON.stringify(dayByDate[date])) : emptyDay(date));
+
+    // Inject any mock events created dynamically for this date and calendar
+    const events = calendarEventsMap.get(calendarId) || [];
+    const dayEvents = events.filter(ev => {
+      if (!ev.startAtUtc) return false;
+      const evDate = ev.startAtUtc.split('T')[0];
+      return evDate === date;
+    });
+
+    const dynamicSessions = dayEvents.map(ev => {
+      let category = 'Deporte';
+      if (ev.block === 'alimentacion') {
+        category = 'Alimentación';
+      } else if (ev.block === 'recuperacion') {
+        if (ev.sport === 'physio') category = 'Fisioterapia';
+        else if (ev.sport === 'psychology') category = 'Psicología';
+        else category = 'Recovery';
+      } else {
+        if (ev.sport === 'physio') category = 'Fisioterapia';
+        else if (ev.sport === 'psychology') category = 'Psicología';
+        else if (ev.sport === 'recovery') category = 'Recovery';
+        else if (ev.sport === 'nutrition') category = 'Alimentación';
+      }
+
+      return {
+        sessionId: ev.eventId,
+        sport: ev.sport || 'running',
+        title: ev.title,
+        category,
+        durationMin: ev.durationMin || 60,
+        tss: ev.load || 30,
+        timeLabel: ev.startAtUtc.split('T')[1]?.substring(0, 5) || '09:00',
+      };
+    });
+
+    // Avoid duplicates
+    const existingIds = new Set(baseDay.sessions.map((s: any) => s.sessionId));
+    for (const s of dynamicSessions) {
+      if (!existingIds.has(s.sessionId)) {
+        baseDay.sessions.push(s);
+      }
+    }
+
+    return HttpResponse.json(baseDay);
   }),
 
   // GET /calendars/:calendarId/summary?fromUtc&toUtc → CalendarSummaryResponse.

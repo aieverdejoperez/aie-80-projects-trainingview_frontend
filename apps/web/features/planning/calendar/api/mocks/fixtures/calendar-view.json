@@ -6,8 +6,8 @@
     "eventType": "ActivityScheduled",
     "userId": "11111111-1111-1111-1111-111111111111",
     "title": "Rodaje suave Z2",
-    "startAtUtc": "2026-06-08T07:00:00+00:00",
-    "endAtUtc": "2026-06-08T08:00:00+00:00",
+    "startAtUtc": "2026-07-06T07:00:00+00:00",
+    "endAtUtc": "2026-07-06T08:00:00+00:00",
     "subtitle": "60 min · running",
     "block": "deportiva",
     "load": 45,
@@ -15,7 +15,8 @@
     "position": 0,
     "sport": "running",
     "distanceKm": 8,
-    "volumeUnits": 100
+    "volumeUnits": 100,
+    "status": "completed"
   },
   {
     "eventId": "a1b2c3d4-0001-4e6f-9a0b-1c2d3e4f5a01",
@@ -54,8 +55,8 @@
     "eventType": "ActivityScheduled",
     "userId": "11111111-1111-1111-1111-111111111111",
     "title": "Series 6x800",
-    "startAtUtc": "2026-06-10T17:30:00+00:00",
-    "endAtUtc": "2026-06-10T18:45:00+00:00",
+    "startAtUtc": "2026-07-08T17:30:00+00:00",
+    "endAtUtc": "2026-07-08T18:45:00+00:00",
     "subtitle": "Calidad · pista",
     "block": "deportiva",
     "load": 95,
@@ -63,7 +64,8 @@
     "position": 0,
     "sport": "running",
     "distanceKm": 14,
-    "volumeUnits": 180
+    "volumeUnits": 180,
+    "status": "draft"
   },
   {
     "eventId": "a1b2c3d4-0003-4e6f-9a0b-1c2d3e4f5a03",
@@ -87,8 +89,8 @@
     "eventType": "ActivityScheduled",
     "userId": "11111111-1111-1111-1111-111111111111",
     "title": "Natación técnica",
-    "startAtUtc": "2026-06-11T07:00:00+00:00",
-    "endAtUtc": "2026-06-11T08:00:00+00:00",
+    "startAtUtc": "2026-07-09T07:00:00+00:00",
+    "endAtUtc": "2026-07-09T08:00:00+00:00",
     "subtitle": "2000 m · drills",
     "block": "deportiva",
     "load": 50,
@@ -96,7 +98,8 @@
     "position": 0,
     "sport": "swimming",
     "distanceKm": 2,
-    "volumeUnits": 60
+    "volumeUnits": 60,
+    "status": "completed"
   },
   {
     "eventId": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
@@ -105,8 +108,8 @@
     "eventType": "ActivityScheduled",
     "userId": "11111111-1111-1111-1111-111111111111",
     "title": "Tirada larga",
-    "startAtUtc": "2026-06-13T08:00:00+00:00",
-    "endAtUtc": "2026-06-13T10:00:00+00:00",
+    "startAtUtc": "2026-07-11T08:00:00+00:00",
+    "endAtUtc": "2026-07-11T10:00:00+00:00",
     "subtitle": "120 min · Z2-Z3",
     "block": "deportiva",
     "load": 130,

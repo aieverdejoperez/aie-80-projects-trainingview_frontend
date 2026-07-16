@@ -9,7 +9,6 @@ import type {
   MesocycleCreator as Mesocycle,
   MicrocycleCreator as Microcycle,
   PlanningCreator as Planning,
-  PlanningMode,
   Session,
   Sport,
 } from './api/contracts/planning-creator.contract';
@@ -54,7 +53,6 @@ export interface PlanningCreatorState {
   setName: (name: string) => void;
   renamePlanning: (planningId: string, name: string) => void;
   setSport: (sport: Sport) => void;
-  setMode: (mode: PlanningMode) => void;
   setRange: (startISO: string, endISO: string) => void;
 
   addMacrocycle: () => void;
@@ -354,7 +352,6 @@ function buildInitialPlanning(): Planning {
     id: DEFAULT_SEASON_ID,
     name: 'Planning anual triatlón 2026',
     sport: 'triathlon',
-    mode: 'competitions',
     start_date: isoDate(seasonStart),
     end_date: isoDate(seasonEnd),
     macrocycles: [],
@@ -435,8 +432,6 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
 
       setSport: (sport) => set((s) => ({ active: { ...s.active, sport } })),
 
-      setMode: (mode) => set((s) => ({ active: { ...s.active, mode } })),
-
       setRange: (startISO, endISO) =>
         set((s) => ({
           active: rebuild({
@@ -453,8 +448,7 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             name: `Macrociclo ${s.active.macrocycles.length + 1}`,
             start_date: s.active.end_date,
             end_date: isoDate(addDays(parseISO(s.active.end_date), 83)),
-            objectives: '',
-            type: 'annual',
+            objectives: [],
             mesocycles: [],
           };
           return {

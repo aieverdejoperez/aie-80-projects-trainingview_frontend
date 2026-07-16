@@ -12,6 +12,8 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '@/lib/api/client';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import type { CalendarEventHeader, CalendarSport } from '../api/contracts/calendar-view.contract';
 import {
@@ -35,6 +37,7 @@ import type {
   CalendarViewTab,
 } from './calendar-view-props';
 import { CalendarWeekView } from './calendar-week-view';
+import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 
 const MAX_CHIPS_PER_DAY = 6;
 // Solo las disciplinas con pictograma en el set oficial (shared/ui SportGlyph). El
@@ -115,6 +118,7 @@ function toChip(ev: CalendarEventHeader): CalendarDayChip {
     block: ev.block,
     startAtUtc: ev.startAtUtc,
     durationMin: ev.durationMin,
+    status: ev.status,
   };
 }
 
@@ -208,9 +212,16 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const activeTab: CalendarViewTab = activeView === 'programming' ? 'schedule' : activeView;
   const [sportFilter, setSportFilter] = useState<CalendarSport | null>(null);
 
-  // Día seleccionado: por defecto hoy. Estado local hasta que haya navegación de mes con backend.
+  // Día seleccionado: por defecto hoy.
   const todayISO = useMemo(() => isoDate(new Date()), []);
   const [selectedDate, setSelectedDate] = useState<string>(todayISO);
+
+  useEffect(() => {
+    const d = searchParams.get('date');
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      setSelectedDate(d);
+    }
+  }, [searchParams]);
 
   // Mes ancla de la grid = el mes del día seleccionado.
   const anchor = useMemo(() => {
@@ -468,6 +479,8 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     createCalendarMutation.mutate({ name: `Calendario ${count + 1}` });
   }, [calendarsQuery.data, createCalendarMutation]);
 
+  const queryClient = useQueryClient();
+
   const onCreate = useCallback(
     (dateISO?: string) => {
       const params = new URLSearchParams();
@@ -476,6 +489,23 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       router.push(`${pathname}?${params.toString()}`, { scroll: false });
     },
     [router, pathname],
+  );
+
+  const onMoveEvent = useCallback(
+    async (eventId: string, targetDateISO: string) => {
+      try {
+        await apiClient.patch(`activities/${eventId}/schedule`, {
+          json: { startAtUtc: `${targetDateISO}T09:00:00Z` },
+        }).json();
+
+        // Invalidate queries to refresh the calendar and day details
+        queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+        queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
+      } catch (err) {
+        console.error('Failed to reschedule activity:', err);
+      }
+    },
+    [queryClient],
   );
 
   const onChangeTab = useCallback(
@@ -517,11 +547,37 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onExpandDay,
     onCreate,
     onCreateCalendar,
+    onMoveEvent,
   };
 
-  if (activeView === 'week') return <CalendarWeekView {...viewProps} />;
-  if (activeView === 'month') return <CalendarMonthView {...viewProps} />;
-  return <CalendarView {...viewProps} />;
+  const showNewSessionModal = searchParams.get('new') === '1';
+  const newSessionDate = searchParams.get('date') || todayISO;
+
+  const handleCloseNewSession = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('new');
+    params.delete('date');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [router, pathname, searchParams]);
+
+  const renderedView = (() => {
+    if (activeView === 'week') return <CalendarWeekView {...viewProps} />;
+    if (activeView === 'month') return <CalendarMonthView {...viewProps} />;
+    return <CalendarView {...viewProps} />;
+  })();
+
+  return (
+    <>
+      {renderedView}
+      {showNewSessionModal && (
+        <NewSessionModal
+          open={showNewSessionModal}
+          initialDate={newSessionDate}
+          onClose={handleCloseNewSession}
+        />
+      )}
+    </>
+  );
 }
 
 function capitalize(s: string): string {

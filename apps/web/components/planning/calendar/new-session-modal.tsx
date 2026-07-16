@@ -17,8 +17,15 @@ import { Link } from '@/lib/i18n/link';
 import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Activity, ArrowLeft, ArrowRight, LayoutGrid, Search, X } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, LayoutGrid, Search, X, Apple, Brain, Heart, Hand } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  useActivitiesCatalogQuery,
+  useConfigureActivityMutation,
+  useScheduleActivityMutation,
+} from '@/features/planning/activities';
+import { useLibraryQuery } from '@/features/planning/library';
 
 type LaneRestriction = 0 | 1 | 2;
 
@@ -376,6 +383,48 @@ function getSportColor(type: ActivityType): string {
   return getActivityMeta(type).color;
 }
 
+interface TipoDef {
+  id: string;
+  label: string;
+  icon: any;
+  color: string;
+  block: string;
+}
+
+const TIPOS: ReadonlyArray<TipoDef> = [
+  { id: 'deporte', label: 'Deporte', icon: Activity, color: 'oklch(0.85 0.25 115)', block: 'deportiva' },
+  { id: 'nutrition', label: 'Nutrición', icon: Apple, color: 'var(--color-success)', block: 'alimentacion' },
+  { id: 'physio', label: 'Fisioterapia', icon: Hand, color: 'var(--color-sport-yoga)', block: 'recuperacion' },
+  { id: 'psychology', label: 'Psicología', icon: Brain, color: 'var(--color-info)', block: 'recuperacion' },
+  { id: 'recovery', label: 'Recovery', icon: Heart, color: 'var(--color-text-muted)', block: 'recuperacion' },
+];
+
+function formatHeaderDate(dateStr: string): string {
+  if (!dateStr) return '';
+  const dateObj = new Date(`${dateStr}T00:00:00Z`);
+  const weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' }).format(dateObj);
+  const day = dateObj.getUTCDate();
+  const month = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' }).format(dateObj);
+  // Capitalize first letter of weekday and month
+  const capWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+  const cleanMonth = month.replace('.', '');
+  const capMonth = cleanMonth.charAt(0).toUpperCase() + cleanMonth.slice(1);
+  return `${capWeekday} · ${day} ${capMonth}`;
+}
+
+function formatSportLabel(mapsTo: ActivityType, originalLabel: string): string {
+  switch (mapsTo) {
+    case 'running': return 'Running';
+    case 'cycling':
+    case 'cycling-road': return 'Ciclismo';
+    case 'swimming': return 'Natación';
+    case 'strength': return 'Fuerza';
+    case 'trail': return 'Trail';
+    case 'brick': return 'Triatlón';
+    default: return originalLabel;
+  }
+}
+
 export function NewSessionModal({
   open,
   initialDate,
@@ -386,8 +435,14 @@ export function NewSessionModal({
   const addSession = useCalendarStore((s) => s.addSession);
   const athleteId = useCalendarStore((s) => s.athleteId);
 
+  const queryClient = useQueryClient();
+  const { data: catalogData } = useActivitiesCatalogQuery();
+  const { data: libraryData } = useLibraryQuery();
+
+  const configureMutation = useConfigureActivityMutation();
+  const scheduleMutation = useScheduleActivityMutation();
+
   const [step, setStep] = useState<ModalStep>('browse');
-  const [activeTab, setActiveTab] = useState<LibrarySource>('mine');
   const [type, setType] = useState<ActivityType>('running');
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(initialDate ?? isoDate(new Date()));
@@ -396,10 +451,12 @@ export function NewSessionModal({
   const [zone, setZone] = useState<IntensityZone | null>(null);
   const [description, setDescription] = useState('');
 
+  const [selectedTipo, setSelectedTipo] = useState<string>('deporte');
+  const [selectedSport, setSelectedSport] = useState<ActivityType>('running');
+
   useEffect(() => {
     if (open) {
       setStep(initialActivity ? 'form' : 'browse');
-      setActiveTab('mine');
       setType(initialActivity?.type ?? 'running');
       setTitle(initialActivity?.label ?? '');
       setDate(initialDate ?? isoDate(new Date()));
@@ -407,33 +464,117 @@ export function NewSessionModal({
       setDistance('');
       setZone(null);
       setDescription('');
+      setSelectedTipo('deporte');
+      setSelectedSport('running');
     }
   }, [open, initialDate, initialActivity]);
 
-  const tabItems = useMemo(
-    () =>
-      LIBRARY.filter(
-        (l) =>
-          l.source === activeTab &&
-          (restrictToLane === undefined || laneOfType(l.type) === restrictToLane),
-      ),
-    [activeTab, restrictToLane],
-  );
+  const sportsList = useMemo(() => {
+    const list: { id: string; label: string; mapsTo: ActivityType; color: string }[] = [];
+    const order = ['running', 'cycling-road', 'swimming', 'strength', 'trail', 'brick'];
+    const added = new Set<string>();
 
-  const visibleSports = useMemo(
-    () => (restrictToLane === undefined || restrictToLane === 0 ? SPORTS : []),
-    [restrictToLane],
-  );
-  const visibleHealth = useMemo(
-    () =>
-      restrictToLane === undefined
-        ? HEALTH_ITEMS
-        : HEALTH_ITEMS.filter((h) => HEALTH_LANE_BY_ID[h.id] === restrictToLane),
-    [restrictToLane],
-  );
+    if (catalogData) {
+      for (const mapsTo of order) {
+        const act = catalogData.activities.find((a) => a.mapsTo === mapsTo);
+        if (act) {
+          list.push({
+            id: act.id,
+            label: formatSportLabel(mapsTo as ActivityType, act.label),
+            mapsTo: mapsTo as ActivityType,
+            color: getSportColor(mapsTo as ActivityType),
+          });
+          added.add(mapsTo);
+        }
+      }
+      for (const act of catalogData.activities) {
+        if (
+          (act.category === 'sports' || act.category === 'health-fitness') &&
+          !added.has(act.mapsTo)
+        ) {
+          list.push({
+            id: act.id,
+            label: formatSportLabel(act.mapsTo as ActivityType, act.label),
+            mapsTo: act.mapsTo as ActivityType,
+            color: getSportColor(act.mapsTo as ActivityType),
+          });
+          added.add(act.mapsTo);
+        }
+      }
+    } else {
+      return SPORTS.map((s) => ({
+        id: s.id,
+        label: formatSportLabel(s.mapsTo, s.label),
+        mapsTo: s.mapsTo,
+        color: s.color,
+      }));
+    }
+    return list;
+  }, [catalogData]);
 
-  const pickSport = (sport: SportDef) => {
-    setType(sport.mapsTo);
+  const filteredLibraryItems = useMemo(() => {
+    if (!libraryData) return [];
+    return libraryData.items.filter((item) => {
+      if (selectedTipo === 'deporte') {
+        const itemSport = item.sport;
+        if (selectedSport === 'running') return itemSport === 'running' || itemSport === 'trail';
+        if (selectedSport === 'cycling-road' || selectedSport === 'cycling')
+          return itemSport === 'cycling-road' || itemSport === 'cycling';
+        return itemSport === selectedSport;
+      } else {
+        return item.sport === selectedTipo;
+      }
+    });
+  }, [libraryData, selectedTipo, selectedSport]);
+
+  const handlePickLibraryDirect = async (item: any) => {
+    try {
+      const activity = await configureMutation.mutateAsync({
+        title: item.name || item.title,
+        blocks: [],
+        sport: item.sport || 'running',
+        block:
+          selectedTipo === 'deporte'
+            ? 'deportiva'
+            : TIPOS.find((t) => t.id === selectedTipo)?.block || 'deportiva',
+      });
+
+      const startAtUtc = `${date}T09:00:00Z`;
+      await scheduleMutation.mutateAsync({
+        activityId: activity.activityId,
+        body: {
+          startAtUtc,
+          durationMinutes: item.durationMin || 60,
+        },
+      });
+
+      const sess: CalendarSession = {
+        id: activity.activityId,
+        date,
+        type: item.sport || 'running',
+        title: (item.name || item.title).trim(),
+        description: item.description?.trim() || undefined,
+        metrics: {
+          durationMin: item.durationMin || undefined,
+          distanceKm: item.distanceKm || undefined,
+          intensityZone: item.zone || undefined,
+        },
+        status: 'planned',
+        source: 'manual',
+        athleteId,
+      };
+      addSession(sess);
+
+      queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+      onClose();
+    } catch (err) {
+      console.error('Error scheduling library item:', err);
+    }
+  };
+
+  const handleCreateBlank = () => {
+    const mapsTo = selectedTipo === 'deporte' ? selectedSport : (selectedTipo as ActivityType);
+    setType(mapsTo);
     setTitle('');
     setDuration(60);
     setDistance('');
@@ -442,46 +583,51 @@ export function NewSessionModal({
     setStep('form');
   };
 
-  const pickHealth = (item: HealthDef) => {
-    setType(item.mapsTo);
-    setTitle(item.label);
-    setDuration(item.id === 'test' || item.id === 'blood' ? 30 : 45);
-    setDistance('');
-    setZone(null);
-    setDescription('');
-    setStep('form');
-  };
-
-  const pickLibrary = (item: LibraryItem) => {
-    setType(item.type);
-    setTitle(item.title);
-    setDuration(item.durationMin ?? '');
-    setDistance(item.distanceKm ?? '');
-    setZone(item.zone ?? null);
-    setDescription(item.description ?? '');
-    setStep('form');
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    const sess: CalendarSession = {
-      id: `sess_${Date.now().toString(36)}`,
-      date,
-      type,
-      title: title.trim(),
-      description: description.trim() || undefined,
-      metrics: {
-        durationMin: typeof duration === 'number' && duration > 0 ? duration : undefined,
-        distanceKm: typeof distance === 'number' && distance > 0 ? distance : undefined,
-        intensityZone: zone ?? undefined,
-      },
-      status: 'planned',
-      source: 'manual',
-      athleteId,
-    };
-    addSession(sess);
-    onClose();
+    try {
+      const activity = await configureMutation.mutateAsync({
+        title: title.trim(),
+        blocks: [],
+        sport: type,
+        block:
+          selectedTipo === 'deporte'
+            ? 'deportiva'
+            : TIPOS.find((t) => t.id === selectedTipo)?.block || 'deportiva',
+      });
+
+      const startAtUtc = `${date}T09:00:00Z`;
+      await scheduleMutation.mutateAsync({
+        activityId: activity.activityId,
+        body: {
+          startAtUtc,
+          durationMinutes: typeof duration === 'number' && duration > 0 ? duration : 60,
+        },
+      });
+
+      const sess: CalendarSession = {
+        id: activity.activityId,
+        date,
+        type,
+        title: title.trim(),
+        description: description.trim() || undefined,
+        metrics: {
+          durationMin: typeof duration === 'number' && duration > 0 ? duration : undefined,
+          distanceKm: typeof distance === 'number' && distance > 0 ? distance : undefined,
+          intensityZone: zone ?? undefined,
+        },
+        status: 'planned',
+        source: 'manual',
+        athleteId,
+      };
+      addSession(sess);
+
+      queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+      onClose();
+    } catch (err) {
+      console.error('Error creating session:', err);
+    }
   };
 
   return (
@@ -492,7 +638,7 @@ export function NewSessionModal({
           className="fixed left-1/2 top-[5%] z-50 flex max-h-[90vh] w-[min(680px,calc(100vw-32px))] -translate-x-1/2 flex-col overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)] outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95"
           data-component-id="CMP-R011.C001-CAL-NewSessionModal"
         >
-          <header className="flex items-start justify-between gap-3 px-6 pt-5 pb-4">
+          <header className="flex items-start justify-between gap-3 px-6 pt-5 pb-4 shrink-0">
             <div className="flex items-center gap-2.5">
               {step === 'form' && (
                 <button
@@ -508,10 +654,10 @@ export function NewSessionModal({
                 <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold leading-tight tracking-normal text-[color:var(--color-text-strong)]">
                   {step === 'browse' ? 'Nueva sesión' : 'Configurar sesión'}
                 </Dialog.Title>
-                <Dialog.Description className="mt-0.5 text-xs text-[color:var(--color-text-muted)]">
+                <Dialog.Description className="mt-0.5 text-xs text-[color:var(--color-text-muted)] font-semibold">
                   {step === 'browse'
-                    ? 'Selecciona deporte, plantilla o sesión guardada'
-                    : `${getActivityMeta(type).label} · revisa y ajusta los detalles.`}
+                    ? formatHeaderDate(date)
+                    : `${getActivityMeta(type).label} · Revisa y ajusta los detalles.`}
                 </Dialog.Description>
               </div>
             </div>
@@ -528,15 +674,15 @@ export function NewSessionModal({
 
           {step === 'browse' ? (
             <BrowseStep
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              tabItems={tabItems}
-              sports={visibleSports}
-              health={visibleHealth}
-              onPickSport={pickSport}
-              onPickHealth={pickHealth}
-              onPickLibrary={pickLibrary}
-              dateForCatalog={date}
+              selectedTipo={selectedTipo}
+              setSelectedTipo={setSelectedTipo}
+              selectedSport={selectedSport}
+              setSelectedSport={setSelectedSport}
+              sportsList={sportsList}
+              libraryItems={filteredLibraryItems}
+              onPickLibrary={handlePickLibraryDirect}
+              onCancel={onClose}
+              onCreateBlank={handleCreateBlank}
             />
           ) : (
             <FormStep
@@ -563,338 +709,259 @@ export function NewSessionModal({
   );
 }
 
-interface BrowseStepProps {
-  activeTab: LibrarySource;
-  setActiveTab: (t: LibrarySource) => void;
-  tabItems: ReadonlyArray<LibraryItem>;
-  sports: ReadonlyArray<SportDef>;
-  health: ReadonlyArray<HealthDef>;
-  onPickSport: (s: SportDef) => void;
-  onPickHealth: (h: HealthDef) => void;
-  onPickLibrary: (l: LibraryItem) => void;
-  dateForCatalog: string;
-}
-
-// MRU caps por sección — el resto se ve en el catálogo completo (/season/activities).
-// Grid 3 columnas · ≥3 filas · 9 items por sección como mínimo.
-const MRU_SPORTS_LIMIT = 9;
-const MRU_HEALTH_LIMIT = 9;
-const LIBRARY_LIMIT = 5;
-
 function BrowseStep({
-  activeTab,
-  setActiveTab,
-  tabItems,
-  sports,
-  health,
-  onPickSport,
-  onPickHealth,
+  selectedTipo,
+  setSelectedTipo,
+  selectedSport,
+  setSelectedSport,
+  sportsList,
+  libraryItems,
   onPickLibrary,
-  dateForCatalog,
-}: BrowseStepProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  // Catálogo bajo el slug de la temporada activa (/season/<slug>/activities).
-  const activeSeason = useActiveSeason();
-  const activitiesPathname = withSeasonSlug(
-    ROUTES.app.season.bySeason.activities(),
-    buildSeasonSlug(activeSeason),
-  );
-
-  // 3 divisiones del calendario: lane 0 (sports) · lane 1 (recovery+pro) · lane 2 (nutrition).
-  // Los sports vienen ya filtrados desde el padre por restrictToLane (si aplica).
-  // health combina lane 1 + lane 2 — los separamos aquí por HEALTH_LANE_BY_ID.
-  const sportsMRU = sports.slice(0, MRU_SPORTS_LIMIT);
-  const healthLane1 = health
-    .filter((h) => (HEALTH_LANE_BY_ID[h.id] ?? 1) === 1)
-    .slice(0, MRU_HEALTH_LIMIT);
-  const healthLane2 = health
-    .filter((h) => HEALTH_LANE_BY_ID[h.id] === 2)
-    .slice(0, MRU_HEALTH_LIMIT);
-
-  // Library: filtro por buscador + cap 5. Filtra por título e (si aplica) descripción.
-  const filteredLibrary = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const filtered = q ? tabItems.filter((it) => it.title.toLowerCase().includes(q)) : tabItems;
-    return filtered.slice(0, LIBRARY_LIMIT);
-  }, [tabItems, searchQuery]);
-
-  const hasMoreLibrary =
-    (searchQuery.trim()
-      ? tabItems.filter((it) => it.title.toLowerCase().includes(searchQuery.trim().toLowerCase()))
-          .length
-      : tabItems.length) > LIBRARY_LIMIT;
-
+  onCancel,
+  onCreateBlank,
+}: {
+  selectedTipo: string;
+  setSelectedTipo: (t: string) => void;
+  selectedSport: ActivityType;
+  setSelectedSport: (s: ActivityType) => void;
+  sportsList: { id: string; label: string; mapsTo: ActivityType; color: string }[];
+  libraryItems: any[];
+  onPickLibrary: (item: any) => void;
+  onCancel: () => void;
+  onCreateBlank: () => void;
+}) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
-      <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 pb-4">
-        {/* DEPORTES (lane 0) — MRU. Resto en catálogo /season/activities. */}
-        {sportsMRU.length > 0 && (
-          <section>
-            <div className="mb-2 flex items-baseline justify-between gap-2">
-              <SectionLabel count={sports.length}>Deportes</SectionLabel>
-              <Link
-                href={{
-                  pathname: activitiesPathname,
-                  query: { date: dateForCatalog, from: 'calendar' },
-                }}
-                className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] transition outline-none hover:bg-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
-              >
-                <LayoutGrid size={11} strokeWidth={2.25} />
-                Ver todas las actividades
-                <ArrowRight size={11} strokeWidth={2.25} />
-              </Link>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {sportsMRU.map((sport) => (
-                <SportCard key={sport.id} sport={sport} onPick={onPickSport} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* RECUPERACIÓN · TESTS · PROFESIONAL (lane 1) */}
-        {healthLane1.length > 0 && (
-          <section className="border-t border-[color:var(--color-border-soft)] pt-4 first:border-t-0 first:pt-0">
-            <SectionLabel count={healthLane1.length}>
-              Recuperación · Tests · Profesional
-            </SectionLabel>
-            <div className="grid grid-cols-3 gap-2">
-              {healthLane1.map((item) => (
-                <HealthPill key={item.id} item={item} onPick={onPickHealth} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* NUTRICIÓN · SUPLEMENTACIÓN (lane 2) */}
-        {healthLane2.length > 0 && (
-          <section className="border-t border-[color:var(--color-border-soft)] pt-4 first:border-t-0 first:pt-0">
-            <SectionLabel count={healthLane2.length}>Nutrición · Suplementación</SectionLabel>
-            <div className="grid grid-cols-3 gap-2">
-              {healthLane2.map((item) => (
-                <HealthPill key={item.id} item={item} onPick={onPickHealth} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* BIBLIOTECA PERSONAL — buscador + cap 5 */}
-        <section className="border-t border-[color:var(--color-border-soft)] pt-4">
-          <SectionLabel>Biblioteca personal</SectionLabel>
-          <div
-            role="tablist"
-            aria-label="Origen de plantillas"
-            className="-mx-1 mb-2 flex flex-wrap items-center gap-0.5"
-          >
-            {LIBRARY_TABS.map((tab) => {
-              const active = tab.id === activeTab;
+      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6 pt-2">
+        <section>
+          <span className="mb-3 block font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]">
+            Tipo
+          </span>
+          <div className="flex justify-between items-center gap-2">
+            {TIPOS.map((t) => {
+              const isSelected = selectedTipo === t.id;
+              const IconComp = t.icon;
               return (
                 <button
-                  key={tab.id}
+                  key={t.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={cn(
-                    'rounded-md px-2.5 py-1.5 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
-                    active
-                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-                      : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
-                  )}
+                  onClick={() => setSelectedTipo(t.id)}
+                  className="flex flex-col items-center gap-1.5 focus:outline-none group shrink-0"
                 >
-                  {tab.label}
+                  <div
+                    className={cn(
+                      'w-12 h-12 rounded-full flex items-center justify-center transition-all border duration-200',
+                      isSelected
+                        ? 'border-[color:var(--color-primary)] ring-2 ring-[color:var(--color-primary-soft)] bg-white scale-105'
+                        : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/60 hover:bg-[color:var(--color-surface-muted)] group-hover:scale-105',
+                    )}
+                    style={isSelected ? { borderColor: t.color, boxShadow: `0 0 0 2px ${t.color}25` } : {}}
+                  >
+                    <IconComp
+                      size={20}
+                      className={cn(
+                        'transition-colors duration-200',
+                        isSelected ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-text-faint)]',
+                      )}
+                      style={isSelected ? { color: t.color } : {}}
+                    />
+                  </div>
+                  <span
+                    className={cn(
+                      'text-2xs font-bold transition-colors duration-200',
+                      isSelected ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-text-faint)]',
+                    )}
+                  >
+                    {t.label}
+                  </span>
                 </button>
               );
             })}
           </div>
+        </section>
 
-          {/* Search input */}
-          <div className="relative mb-2">
-            <Search
-              size={13}
-              strokeWidth={2.25}
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[color:var(--color-text-faint)]"
-              aria-hidden
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar en biblioteca…"
-              aria-label="Buscar sesiones en biblioteca"
-              className="w-full rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1.5 pl-7 pr-2.5 text-xs text-[color:var(--color-text)] placeholder:text-[color:var(--color-text-faint)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
-            />
+        {selectedTipo === 'deporte' && (
+          <section className="animate-in fade-in duration-200">
+            <span className="mb-3 block font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]">
+              Deporte
+            </span>
+            <div className="grid grid-cols-3 gap-2">
+              {sportsList.map((sport) => {
+                const isSelected = selectedSport === sport.mapsTo;
+                return (
+                  <button
+                    key={sport.mapsTo}
+                    type="button"
+                    onClick={() => setSelectedSport(sport.mapsTo)}
+                    className={cn(
+                      'group flex h-11 items-center gap-2 overflow-hidden rounded-xl border px-3 py-1.5 transition outline-none',
+                      isSelected
+                        ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'
+                        : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] hover:bg-[color:var(--color-surface-muted)]',
+                    )}
+                    style={isSelected ? { borderColor: sport.color } : {}}
+                  >
+                    <span
+                      className="flex size-7 shrink-0 items-center justify-center rounded-lg"
+                      style={{
+                        background: isSelected
+                          ? `color-mix(in oklch, ${sport.color} 22%, transparent)`
+                          : `color-mix(in oklch, ${sport.color} 12%, transparent)`,
+                        color: sport.color,
+                      }}
+                      aria-hidden
+                    >
+                      <ActivityIcon
+                        icon={Activity}
+                        customSportIcon={sport.mapsTo}
+                        size={14}
+                        strokeWidth={2.5}
+                        fill
+                      />
+                    </span>
+                    <span
+                      className={cn(
+                        'text-xs font-bold leading-none truncate text-left',
+                        isSelected ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-text-muted)]',
+                      )}
+                    >
+                      {sport.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <section className="flex-1 flex flex-col min-h-0 border-t border-[color:var(--color-border-soft)] pt-4">
+          <div className="mb-3 flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]">
+            <LayoutGrid size={11} className="text-[color:var(--color-text-faint)]" />
+            <span>
+              Biblioteca Sesiones{' '}
+              {selectedTipo === 'deporte'
+                ? formatSportLabel(selectedSport, 'Deporte')
+                : TIPOS.find((t) => t.id === selectedTipo)?.label}
+            </span>
           </div>
 
-          {filteredLibrary.length === 0 ? (
-            <div className="flex min-h-[80px] items-center justify-center rounded-lg border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-4 text-center text-xs text-[color:var(--color-text-muted)]">
-              {searchQuery.trim()
-                ? `Sin resultados para "${searchQuery.trim()}"`
-                : 'Sin sesiones en este origen.'}
-            </div>
-          ) : (
-            <ul className="flex flex-col">
-              {filteredLibrary.map((item) => (
-                <LibraryRow key={item.id} item={item} onPick={onPickLibrary} />
-              ))}
-            </ul>
-          )}
-
-          {hasMoreLibrary && (
-            <p className="mt-2 text-center font-mono text-2xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
-              Mostrando {filteredLibrary.length} primeras · refina con buscador
-            </p>
-          )}
+          <div className="flex-1 overflow-y-auto pr-1">
+            {libraryItems.length === 0 ? (
+              <div className="flex min-h-[120px] items-center justify-center rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-4 text-center text-xs text-[color:var(--color-text-muted)]">
+                Sin sesiones guardadas para este tipo.
+              </div>
+            ) : (
+              <ul className="flex flex-col gap-1.5">
+                {libraryItems.map((item) => (
+                  <LibraryRow key={item.id} item={item} onPick={onPickLibrary} />
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       </div>
 
-      {/* Footer */}
-      <footer className="border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-6 py-3">
+      <footer className="flex items-center justify-between border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/20 px-6 py-4 shrink-0">
         <button
           type="button"
-          className="flex w-full items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-semibold text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-primary-soft)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+          onClick={onCancel}
+          className="rounded-full border border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] px-6 py-2.5 text-xs font-bold text-[color:var(--color-text-strong)] transition-all"
         >
-          Ver biblioteca completa
-          <ArrowRight size={13} strokeWidth={2} />
+          Cancelar
+        </button>
+        <button
+          type="button"
+          onClick={onCreateBlank}
+          className="flex items-center justify-center gap-1 rounded-full bg-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-deep)] text-[color:var(--color-on-primary)] px-6 py-2.5 text-xs font-bold shadow-[var(--shadow-cta)] transition-all"
+        >
+          <span className="text-sm font-semibold">+</span> CREAR
         </button>
       </footer>
     </div>
   );
 }
 
-// Card horizontal idéntica a la del activity catalog (CMP-R011.C002-ACT-Card).
-// Layout simétrico: border-left accent · icon-slot 52px · label + description en 2 líneas truncate.
-// Render del icono vía <ActivityIcon> con dispatch global por sport.id (consume CUSTOM_ICONS).
-function SportCard({ sport, onPick }: { sport: SportDef; onPick: (s: SportDef) => void }) {
-  const fallbackLucide = SPORTS_CATALOG.find((s) => s.slug === sport.id)?.icon ?? Activity;
+function LibraryRow({ item, onPick }: { item: any; onPick: (item: any) => void }) {
+  const accent = getSportColor(item.sport || item.type || 'running');
+  const subtitle = formatLibraryItemSubtitle(item);
+
   return (
-    <button
-      type="button"
-      onClick={() => onPick(sport)}
-      className="group flex h-11 items-stretch gap-2 overflow-hidden rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1 pl-1 pr-2.5 transition outline-none hover:-translate-y-px hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
-      style={{ borderLeftColor: sport.color, borderLeftWidth: 2 }}
-    >
-      <span
-        className="flex w-[52px] shrink-0 items-center justify-center self-stretch rounded-md"
+    <li className="flex items-center gap-2 rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] p-2 hover:bg-[color:var(--color-surface-muted)]/40 transition-colors duration-150">
+      <div className="flex flex-col gap-0.5 px-1 cursor-grab opacity-40 hover:opacity-85 text-[color:var(--color-text-faint)]">
+        <div className="flex gap-0.5">
+          <span className="w-1 h-1 rounded-full bg-current" />
+          <span className="w-1 h-1 rounded-full bg-current" />
+        </div>
+        <div className="flex gap-0.5">
+          <span className="w-1 h-1 rounded-full bg-current" />
+          <span className="w-1 h-1 rounded-full bg-current" />
+        </div>
+        <div className="flex gap-0.5">
+          <span className="w-1 h-1 rounded-full bg-current" />
+          <span className="w-1 h-1 rounded-full bg-current" />
+        </div>
+      </div>
+
+      <div
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg"
         style={{
-          background: `color-mix(in oklch, ${sport.color} 16%, transparent)`,
-          color: sport.color,
+          background: `color-mix(in oklch, ${accent} 12%, transparent)`,
+          color: accent,
         }}
-        aria-hidden
       >
         <ActivityIcon
-          icon={fallbackLucide}
-          customSportIcon={sport.id}
-          size={20}
+          icon={Activity}
+          customSportIcon={item.sport || item.type || 'running'}
+          size={18}
           strokeWidth={2}
           fill
         />
-      </span>
-      <div className="min-w-0 flex-1 self-center text-left">
-        <div className="truncate text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">
-          {sport.label}
-        </div>
-        <div className="truncate text-2xs leading-tight text-[color:var(--color-text-muted)]">
-          {sport.description}
-        </div>
       </div>
-    </button>
-  );
-}
 
-// Card horizontal simétrica para health items (recuperación · tests · pro · nutrición).
-// Misma estructura que SportCard pero sin custom icon (lucide del meta del calendar).
-function HealthPill({ item, onPick }: { item: HealthDef; onPick: (h: HealthDef) => void }) {
-  const meta = getActivityMeta(item.mapsTo);
-  // customIconId tiene prioridad sobre meta.customSportIcon: permite dispatch granular
-  // (e.g. 'alimentacion' vs 'supplementation' aunque ambos comparten ActivityType 'nutrition').
-  const customIcon = item.customIconId ?? meta.customSportIcon;
-  return (
-    <button
-      type="button"
-      onClick={() => onPick(item)}
-      className="group flex h-11 items-stretch gap-2 overflow-hidden rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1 pl-1 pr-2.5 transition outline-none hover:-translate-y-px hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
-      style={{ borderLeftColor: item.color, borderLeftWidth: 2 }}
-    >
-      <span
-        className="flex w-[52px] shrink-0 items-center justify-center self-stretch rounded-md"
-        style={{
-          background: `color-mix(in oklch, ${item.color} 16%, transparent)`,
-          color: item.color,
-        }}
-        aria-hidden
-      >
-        <ActivityIcon
-          icon={meta.icon}
-          customSportIcon={customIcon}
-          size={20}
-          strokeWidth={2}
-          fill
-        />
-      </span>
-      <div className="min-w-0 flex-1 self-center text-left">
-        <div className="truncate text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">
-          {item.label}
-        </div>
-        <div className="truncate text-2xs leading-tight text-[color:var(--color-text-muted)]">
-          {item.description}
-        </div>
+      <div className="flex-1 min-w-0 flex flex-col justify-center pl-1">
+        <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)] leading-tight">
+          {item.name || item.title}
+        </span>
+        <span className="truncate text-3xs font-semibold text-[color:var(--color-text-faint)] leading-normal mt-0.5">
+          {subtitle}
+        </span>
       </div>
-    </button>
-  );
-}
 
-function LibraryRow({
-  item,
-  onPick,
-}: {
-  item: LibraryItem;
-  onPick: (i: LibraryItem) => void;
-}) {
-  const accent = getSportColor(item.type);
-  return (
-    <li>
       <button
         type="button"
         onClick={() => onPick(item)}
-        className="group flex w-full items-center gap-3 rounded-md py-2.5 pr-2 text-left transition outline-none hover:bg-[color:var(--color-surface-muted)] focus-visible:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-olive)] text-[color:var(--color-text-faint)] transition-all focus:outline-none"
       >
-        <span
-          className="ml-1 h-9 w-1 shrink-0 rounded-full"
-          style={{ background: accent }}
-          aria-hidden
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
-            {item.title}
-          </span>
-          <span className="truncate text-xs text-[color:var(--color-text-muted)]">
-            {item.metaShort}
-          </span>
-        </div>
-        <span className="flex shrink-0 items-center gap-1 pr-1 text-xs font-semibold text-[color:var(--color-text-strong)] transition group-hover:gap-1.5">
-          Añadir
-          <ArrowRight size={12} strokeWidth={2.25} />
-        </span>
+        <span className="text-sm font-semibold leading-none">+</span>
       </button>
     </li>
   );
 }
 
+function formatLibraryItemSubtitle(item: any): string {
+  if (item.description && item.description.includes('min')) {
+    return item.description;
+  }
+  const parts: string[] = [];
+  if (item.durationMin) parts.push(`${item.durationMin} min`);
+  if (item.description) parts.push(item.description);
+  return parts.join(' · ');
+}
+
 interface FormStepProps {
   type: ActivityType;
   title: string;
-  setTitle: (v: string) => void;
+  setTitle: (t: string) => void;
   date: string;
-  setDate: (v: string) => void;
+  setDate: (d: string) => void;
   duration: number | '';
-  setDuration: (v: number | '') => void;
+  setDuration: (d: number | '') => void;
   distance: number | '';
-  setDistance: (v: number | '') => void;
+  setDistance: (d: number | '') => void;
   zone: IntensityZone | null;
   setZone: (z: IntensityZone | null) => void;
   description: string;
-  setDescription: (v: string) => void;
+  setDescription: (d: string) => void;
   onSubmit: (e: React.FormEvent) => void;
   onClose: () => void;
 }
@@ -1037,27 +1104,6 @@ function FormStep({
         </Button>
       </footer>
     </form>
-  );
-}
-
-function SectionLabel({
-  children,
-  count,
-}: {
-  children: React.ReactNode;
-  count?: number;
-}) {
-  return (
-    <div className="mb-2 flex items-baseline gap-1.5">
-      <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
-        {children}
-      </span>
-      {count !== undefined && (
-        <span className="font-mono text-2xs font-semibold text-[color:var(--color-text-faint)]">
-          ({count})
-        </span>
-      )}
-    </div>
   );
 }
 

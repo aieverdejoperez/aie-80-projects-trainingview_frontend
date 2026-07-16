@@ -433,10 +433,13 @@ export function PlanningEditor() {
                 </Field>
                 <Field label="Objetivos del macrociclo">
                   <Input
-                    value={selectedMacro.objectives}
+                    value={selectedMacro.objectives.join(', ')}
                     onChange={(e) =>
                       updateMacrocycle(selectedMacro.id, {
-                        objectives: e.target.value,
+                        objectives: e.target.value
+                          .split(',')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
                       })
                     }
                     placeholder="Ej. preparar Cto. España junio"

@@ -1,10 +1,12 @@
 // API contract — VERSIONES de planificación de una temporada.
 //
 // Doctrina Temporada≠Planificación (SEASON_PLANNING_MODEL.md §3.3): una
-// temporada tiene N planificaciones VERSIONADAS (maestra + re-plans +
-// contingencia "Plan B"), UNA activa. Ninguna plataforma líder versiona el
-// plan — esto es diferenciador y alimenta el flywheel de SIKU (re-plan
-// conversacional = nueva versión).
+// temporada tiene N planificaciones VERSIONADAS, UNA activa (el backend
+// persiste cuál — fuente de verdad multi-dispositivo). Ninguna plataforma
+// líder versiona el plan — esto es diferenciador y alimenta el flywheel de
+// SIKU (re-plan conversacional = nueva versión). El "tipo" de versión
+// (maestra/re-plan/contingencia) se retiró del dominio (TV-706, 2026-07-15):
+// es semántica FE/SIKU, no dato persistido.
 //
 // ── FRONTEND-FIRST (gap backend) ──────────────────────────────────────
 // AppApi NO expone hoy estos endpoints. Este contrato + su mock MSW son la
@@ -21,14 +23,13 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
-import { PlanningSchema, PlanningVersionKindSchema } from './_shared';
+import { PlanningSchema } from './_shared';
 
 // Resumen de una versión (fila del selector de planificaciones, sin árbol).
 export const PlanVersionSummarySchema = PlanningSchema.pick({
   id: true,
   name: true,
   season_id: true,
-  version_kind: true,
   is_active: true,
   start_date: true,
   end_date: true,
@@ -57,7 +58,6 @@ export async function getPlanVersions(seasonId: string): Promise<PlanVersionList
 export const PlanCreateRequestSchema = z
   .object({
     name: z.string().min(1).max(120),
-    version_kind: PlanningVersionKindSchema.default('replan'),
     copy_from_plan_id: z.string().optional(),
     start_date: z
       .string()

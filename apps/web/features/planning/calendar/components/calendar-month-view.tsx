@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
@@ -41,6 +42,7 @@ export function CalendarMonthView(props: CalendarViewProps) {
     onOpenSession,
     onExpandDay,
     onCreate,
+    onMoveEvent,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
@@ -91,6 +93,8 @@ export function CalendarMonthView(props: CalendarViewProps) {
                   onSelectDay={onSelectDay}
                   onExpandDay={onExpandDay}
                   onCreate={onCreate}
+                  onOpenSession={onOpenSession}
+                  onMoveEvent={onMoveEvent}
                 />
               )),
             )}
@@ -122,29 +126,48 @@ function DayCell({
   dayDetail,
   onSelectDay,
   onCreate,
+  onOpenSession,
+  onMoveEvent,
 }: {
   cell: CalendarDayCell;
   dayDetail: CalendarDayDetailVM | null;
   onSelectDay: (dateISO: string) => void;
   onExpandDay: (dateISO: string) => void;
   onCreate: (dateISO?: string) => void;
+  onOpenSession: (sessionId: string) => void;
+  onMoveEvent?: (eventId: string, targetDateISO: string) => void;
 }) {
   const isMuted = !cell.inCurrentMonth;
   const isSelected = cell.isSelected;
   const chipsToRender = cell.chips;
+  const [isDragOver, setIsDragOver] = useState(false);
 
   return (
     <div
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-2 min-h-[140px] transition-all duration-200 bg-[color:var(--color-surface)] rounded-xl p-2 border border-transparent shadow-sm',
+        'flex flex-col gap-2 min-h-[140px] transition-all duration-200 bg-[color:var(--color-surface)] rounded-xl p-2 border shadow-sm',
         isSelected
           ? 'border-[color:var(--color-primary)] shadow-md ring-1 ring-[color:var(--color-primary)]'
-          : isMuted
-            ? 'opacity-40 grayscale-[0.2]'
-            : 'opacity-100',
+          : 'border-transparent',
+        isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
+        isDragOver && 'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)]/50 border-dashed shadow-sm'
       )}
       onClick={() => onSelectDay(cell.dateISO)}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+      }}
+      onDragEnter={() => setIsDragOver(true)}
+      onDragLeave={() => setIsDragOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setIsDragOver(false);
+        const eventId = e.dataTransfer.getData('text/plain');
+        if (eventId) {
+          onMoveEvent?.(eventId, cell.dateISO);
+        }
+      }}
     >
       <div className="flex items-center mb-1 px-1">
         <span
@@ -167,6 +190,7 @@ function DayCell({
             isSelected={isSelected}
             dayDetail={dayDetail}
             onClick={() => onSelectDay(cell.dateISO)}
+            onOpenSession={onOpenSession}
           />
         ))}
         {cell.overflowCount > 0 && (
@@ -187,11 +211,13 @@ function DayCell({
 function SessionChip({
   chip,
   onClick,
+  onOpenSession,
 }: {
   chip: CalendarDayChip;
   isSelected?: boolean;
   dayDetail?: CalendarDayDetailVM | null;
   onClick: () => void;
+  onOpenSession: (sessionId: string) => void;
 }) {
   const isSport = chip.sport !== null;
 
@@ -203,7 +229,16 @@ function SessionChip({
           e.stopPropagation();
           onClick();
         }}
-        className="w-full text-left px-2 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-sm flex items-start gap-2 transition-shadow hover:shadow-md focus:outline-none"
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          onOpenSession?.(chip.eventId);
+        }}
+        draggable={true}
+        onDragStart={(e) => {
+          e.dataTransfer.setData('text/plain', chip.eventId);
+          e.dataTransfer.effectAllowed = 'move';
+        }}
+        className="w-full text-left px-2 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-sm flex items-start gap-2 transition-shadow hover:shadow-md focus:outline-none cursor-grab active:cursor-grabbing"
       >
         <div
           className="flex shrink-0 items-center justify-center p-1 rounded-md mt-0.5"
@@ -232,7 +267,16 @@ function SessionChip({
         e.stopPropagation();
         onClick();
       }}
-      className="w-full text-left px-2 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] shadow-sm flex items-start gap-2 transition-shadow hover:shadow-md focus:outline-none"
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        onOpenSession?.(chip.eventId);
+      }}
+      draggable={true}
+      onDragStart={(e) => {
+        e.dataTransfer.setData('text/plain', chip.eventId);
+        e.dataTransfer.effectAllowed = 'move';
+      }}
+      className="w-full text-left px-2 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] shadow-sm flex items-start gap-2 transition-shadow hover:shadow-md focus:outline-none cursor-grab active:cursor-grabbing"
     >
       <Icon
         name="calendar"

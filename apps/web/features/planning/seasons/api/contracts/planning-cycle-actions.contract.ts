@@ -50,13 +50,10 @@ export const CreateMacrocycleRequestSchema = z
     name: z.string().min(1).max(80),
     start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD'),
     end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD'),
-    objectives: z.string().max(500).default(''),
+    objectives: z.array(z.string().max(120)).default([]),
     color: z.string().max(40).optional(),
-    target_event: z.string().max(120).optional(),
-    target_date: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD')
-      .optional(),
+    // Referencia a SeasonObjective.id (ver MacrocycleSchema en _shared.ts).
+    objective_id: z.string().optional(),
   })
   .strict();
 export type CreateMacrocycleRequest = z.infer<typeof CreateMacrocycleRequestSchema>;

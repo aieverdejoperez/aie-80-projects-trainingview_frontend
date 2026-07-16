@@ -1,11 +1,9 @@
 {
   "id": "plan-sample-1",
   "season_id": "sample-1",
-  "version_kind": "master",
   "is_active": true,
   "name": "Planning anual triatlón 2026",
   "sport": "triathlon",
-  "mode": "competitions",
   "start_date": "2026-01-01",
   "end_date": "2026-12-31",
   "updated_at": "2026-06-05T09:00:00.000Z",
@@ -201,8 +199,7 @@
       "name": "Prep. General",
       "start_date": "2026-01-01",
       "end_date": "2026-04-19",
-      "objectives": "Construir base aeróbica y técnica de natación.",
-      "type": "annual",
+      "objectives": ["Construir base aeróbica y técnica de natación."],
       "color": "#3B82F6",
       "mesocycles": [
         {
@@ -452,8 +449,7 @@
       "name": "Prep. Específica",
       "start_date": "2026-04-20",
       "end_date": "2026-08-16",
-      "objectives": "Desarrollo de capacidades específicas de triatlón.",
-      "type": "annual",
+      "objectives": ["Desarrollo de capacidades específicas de triatlón."],
       "color": "#F97316",
       "mesocycles": [
         {
@@ -715,11 +711,9 @@
       "name": "Competición",
       "start_date": "2026-08-17",
       "end_date": "2026-10-25",
-      "objectives": "Pico de forma para el triatlón de media distancia objetivo.",
-      "type": "annual",
+      "objectives": ["Pico de forma para el triatlón de media distancia objetivo."],
       "color": "#EF4444",
-      "target_event": "Ironman 70.3 Barcelona",
-      "target_date": "2026-09-27",
+      "objective_id": "obj-s1-a",
       "mesocycles": [
         {
           "id": "meso_comp_acum_1",
@@ -1112,8 +1106,7 @@
       "name": "Transición",
       "start_date": "2026-10-26",
       "end_date": "2026-12-31",
-      "objectives": "Recuperación y mantenimiento post-temporada.",
-      "type": "annual",
+      "objectives": ["Recuperación y mantenimiento post-temporada."],
       "color": "#22C55E",
       "mesocycles": [
         {

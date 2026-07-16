@@ -13,8 +13,7 @@ import { cn } from '@/lib/utils/cn';
 import { Icon, Spinner, Text } from '@/shared/ui';
 import { Check, ChevronDown, FileText, Pencil, Plus, Settings, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { PlanUpdateRequest } from '../api/contracts/plan-detail.contract';
-import type { PlanningMode, Sport } from '../api/contracts/planning-creator.contract';
+import type { Sport } from '../api/contracts/planning-creator.contract';
 import {
   useActivatePlanMutation,
   useCreatePlanMutation,
@@ -43,16 +42,10 @@ const SPORTS: Array<{ value: Sport; label: string }> = [
   { value: 'climbing', label: 'Escalada' },
 ];
 
-const MODES: Array<{ value: PlanningMode; label: string }> = [
-  { value: 'competitions', label: 'Competiciones y eventos' },
-  { value: 'training_only', label: 'Solo entrenamientos' },
-];
-
 export function SeasonsCreatorView() {
   const planning = usePlanningCreatorStore((s) => s.active);
   const renamePlanning = usePlanningCreatorStore((s) => s.renamePlanning);
   const setSport = usePlanningCreatorStore((s) => s.setSport);
-  const setMode = usePlanningCreatorStore((s) => s.setMode);
   const setRange = usePlanningCreatorStore((s) => s.setRange);
   const addMacrocycle = usePlanningCreatorStore((s) => s.addMacrocycle);
 
@@ -79,26 +72,29 @@ export function SeasonsCreatorView() {
   }, [activePlan, activeSeason.sport]);
 
   // Elementos del selector: fallback al activo si la query aún no ha resuelto
+  // No sale el nombre de la temporada mezclado en el selector de planificaciones
   const selectorItems =
     plannings.length > 0
-      ? plannings.map((p) => ({ id: p.id, name: p.name }))
-      : [{ id: planning.id, name: planning.name }];
+      ? plannings.map((p) => ({
+          id: p.id,
+          name: p.name === activeSeason.name ? 'Planificación principal' : p.name,
+        }))
+      : [
+          {
+            id: planning.id,
+            name: planning.name === activeSeason.name ? 'Planificación principal' : planning.name,
+          },
+        ];
 
-  // Mutación para renombrar un plan
-  const updatePlanMutation = useUpdatePlanMutation();
+  const activePlanningName =
+    planning.name === activeSeason.name ? 'Planificación principal' : planning.name;
+
+  // Mutación para renombrar un plan. PATCH parcial: solo viaja `{name}` — el
+  // servidor conserva el resto (antes se mandaba el plan entero y, en un plan
+  // no activo, `macrocycles: []` machacaba su árbol).
+  const updatePlanMutation = useUpdatePlanMutation({ seasonId: activeSeason.id });
   const onRenamePlan = (planId: string, nextName: string) => {
-    const target = plannings.find((p) => p.id === planId);
-    const body: PlanUpdateRequest = {
-      name: nextName,
-      sport: activeSeason.sport,
-      mode: planning.mode,
-      start_date: target?.start_date ?? planning.start_date,
-      end_date: target?.end_date ?? planning.end_date,
-      macrocycles: planId === planning.id ? planning.macrocycles : [],
-      version_kind: target?.version_kind ?? 'replan',
-      is_active: target?.is_active ?? planId === planning.id,
-    };
-    updatePlanMutation.mutate({ planId, body });
+    updatePlanMutation.mutate({ planId, body: { name: nextName } });
     renamePlanning(planId, nextName);
   };
 
@@ -133,7 +129,6 @@ export function SeasonsCreatorView() {
     const nextIdx = plannings.length + 1;
     createPlanMutation.mutate({
       name: `Planificación v${nextIdx}`,
-      version_kind: 'replan',
       copy_from_plan_id: plannings.length > 0 ? planning.id : undefined, // No copiar si no hay
     });
   };
@@ -149,72 +144,61 @@ export function SeasonsCreatorView() {
   return (
     <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-surface-muted)] px-4 py-5 lg:-mx-6 lg:px-6">
       <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-Creator">
-        {/* Controls row */}
-        <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={addMacrocycle}
-              disabled={plannings.length === 0}
-              className={cn(
-                'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0',
-                plannings.length === 0 && 'opacity-50 cursor-not-allowed hover:translate-y-0',
-              )}
-              aria-label="Crear nuevo macrociclo"
-            >
-              <Plus className="h-[18px] w-[18px]" />
-            </button>
-
-            <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <PlanningSelector
-                items={plannings.length > 0 ? selectorItems : []}
-                activeId={activePlan ? planning.id : ''}
-                activeName={activePlan ? planning.name : ''}
-                onRename={onRenamePlan}
-                onSelect={onSelectPlan}
-                onNewPlan={onNewPlan}
-              />
-
-              <Select
-                value={plannings.length > 0 ? planning.sport : 'running'}
-                disabled={plannings.length === 0}
-                onValueChange={(v: string) => setSport(v as Sport)}
+        {/* Controls row - Hidden if no plannings exist */}
+        {plannings.length > 0 && (
+          <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={addMacrocycle}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
+                aria-label="Crear nuevo macrociclo"
               >
-                <SelectTrigger
-                  aria-label="Deporte"
-                  className="disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <SelectValue placeholder="Deporte" />
-                </SelectTrigger>
-                <SelectContent>
-                  {SPORTS.map((s) => (
-                    <SelectItem key={s.value} value={s.value}>
-                      {s.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="date"
-                  value={plannings.length > 0 ? planning.start_date : ''}
-                  disabled={plannings.length === 0}
-                  onChange={(e) => setRange(e.target.value, planning.end_date)}
-                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-50 disabled:cursor-not-allowed"
+                <Plus className="h-[18px] w-[18px]" />
+              </button>
+
+              <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <PlanningSelector
+                  items={selectorItems}
+                  activeId={activePlan ? planning.id : ''}
+                  activeName={activePlanningName}
+                  onRename={onRenamePlan}
+                  onSelect={onSelectPlan}
+                  onNewPlan={onNewPlan}
                 />
-                <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
-                <input
-                  type="date"
-                  value={plannings.length > 0 ? planning.end_date : ''}
-                  min={plannings.length > 0 ? planning.start_date : undefined}
-                  disabled={plannings.length === 0}
-                  onChange={(e) => setRange(planning.start_date, e.target.value)}
-                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-50 disabled:cursor-not-allowed"
-                />
+
+                <Select value={planning.sport} onValueChange={(v: string) => setSport(v as Sport)}>
+                  <SelectTrigger aria-label="Deporte">
+                    <SelectValue placeholder="Deporte" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SPORTS.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="date"
+                    value={planning.start_date}
+                    onChange={(e) => setRange(e.target.value, planning.end_date)}
+                    className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                  />
+                  <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
+                  <input
+                    type="date"
+                    value={planning.end_date}
+                    min={planning.start_date}
+                    onChange={(e) => setRange(planning.start_date, e.target.value)}
+                    className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                  />
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
         {plannings.length === 0 ? (
           <div className="flex flex-col items-center gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-6 pb-20 pt-[72px] text-center shadow-[var(--shadow-sm)]">

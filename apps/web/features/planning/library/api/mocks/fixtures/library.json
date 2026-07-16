@@ -46,6 +46,36 @@
       "durationMin": 45,
       "tags": ["natacion", "tecnica", "piscina"],
       "updatedAtUtc": "2026-05-15T07:20:00+00:00"
+    },
+    {
+      "id": "lib-ses-running-umbral",
+      "name": "Umbral en Running",
+      "kind": "session",
+      "sport": "running",
+      "durationMin": 50,
+      "description": "50 min · 2000m Z1-Z2",
+      "tags": ["running", "umbral", "z1-z2"],
+      "updatedAtUtc": "2026-07-15T09:00:00+00:00"
+    },
+    {
+      "id": "lib-ses-running-normal",
+      "name": "Running",
+      "kind": "session",
+      "sport": "running",
+      "durationMin": 40,
+      "description": "40 min · 400m Z2",
+      "tags": ["running", "easy", "z2"],
+      "updatedAtUtc": "2026-07-15T09:00:00+00:00"
+    },
+    {
+      "id": "lib-ses-running-series",
+      "name": "Series 5×400 Running",
+      "kind": "session",
+      "sport": "running",
+      "durationMin": 45,
+      "description": "45 min · 200m Z2 - Z3",
+      "tags": ["running", "intervals", "z2-z3"],
+      "updatedAtUtc": "2026-07-15T09:00:00+00:00"
     }
   ]
 }

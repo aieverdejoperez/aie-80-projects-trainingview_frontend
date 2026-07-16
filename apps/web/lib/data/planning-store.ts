@@ -10,7 +10,6 @@ import type {
   Mesocycle,
   Microcycle,
   Planning,
-  PlanningMode,
   Session,
   Sport,
 } from '@/features/planning';
@@ -48,7 +47,6 @@ export interface PlanningState {
   /** Renombra cualquier planning del listado (no solo el activo). */
   renamePlanning: (planningId: string, name: string) => void;
   setSport: (sport: Sport) => void;
-  setMode: (mode: PlanningMode) => void;
   setRange: (startISO: string, endISO: string) => void;
 
   // === MACROCYCLES ===
@@ -253,11 +251,9 @@ function buildInitialPlanning(): Planning {
     id: newId('plan'),
     name: 'Planning anual triatlón 2026',
     sport: 'triathlon',
-    mode: 'competitions',
     start_date: isoDate(seasonStart),
     end_date: isoDate(seasonEnd),
     macrocycles: [],
-    version_kind: 'master',
     is_active: true,
   };
 }
@@ -319,7 +315,6 @@ export const usePlanningStore = create<PlanningState>()(
           ),
         })),
       setSport: (sport) => set((s) => ({ active: { ...s.active, sport } })),
-      setMode: (mode) => set((s) => ({ active: { ...s.active, mode } })),
       setRange: (startISO, endISO) =>
         set((s) => ({
           active: rebuild({
@@ -337,8 +332,7 @@ export const usePlanningStore = create<PlanningState>()(
             name: `Macrociclo ${s.active.macrocycles.length + 1}`,
             start_date: '0000-01-01', // placeholder, rebuild recalcula
             end_date: '0000-01-01', // placeholder
-            objectives: '',
-            type: 'annual',
+            objectives: [],
             mesocycles: [],
           };
           // Inyectamos duración real vía un meta para que rebuild la respete.
