@@ -237,6 +237,7 @@ export type BackofficeSsoCallbackRequest = z.infer<typeof BackofficeSsoCallbackR
 export const BackofficeSsoCallbackResponseSchema = z.union([
   BackofficeAuthSessionResponseSchema,
   BackofficeAuthErrorResponseSchema,
+  BackofficeAuthTwoFactorChallengeSchema,
 ]);
 export type BackofficeSsoCallbackResponse = z.infer<typeof BackofficeSsoCallbackResponseSchema>;
 

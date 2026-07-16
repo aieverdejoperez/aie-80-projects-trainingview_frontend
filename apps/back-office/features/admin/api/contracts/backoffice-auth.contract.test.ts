@@ -29,6 +29,26 @@ describe('BackofficeAuthLoginResponseSchema', () => {
     });
   });
 });
+
+describe('BackofficeSsoCallbackResponseSchema', () => {
+  it('accepts the SSO 2FA challenge payload', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ requires_2fa: true, challenge: 'challenge-token' }), {
+        status: 200,
+      }),
+    );
+
+    await expect(
+      backofficeSsoCallbackRequest({
+        provider: 'google',
+        code: 'oauth-code',
+        state: 'oauth-state',
+        intent: 'login',
+      }),
+    ).resolves.toEqual({ requires_2fa: true, challenge: 'challenge-token' });
+    expect(fetchMock).toHaveBeenCalled();
+  });
+});
 describe('BackofficeSsoCallbackRequestSchema', () => {
   it('requires the login intent in camelCase', () => {
     expect(
