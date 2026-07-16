@@ -29,6 +29,7 @@ export function AdminTwoFactorSecurity() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [showDisableForm, setShowDisableForm] = useState(false);
 
   async function loadStatus() {
     setLoading(true);
@@ -93,7 +94,10 @@ export function AdminTwoFactorSecurity() {
   }
 
   async function handleDisable() {
-    if (!password || totpCode.length !== 6) return;
+    if (!password || totpCode.length !== 6) {
+      setError('Introduce tu contraseña actual y un código TOTP válido de 6 dígitos.');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -132,7 +136,6 @@ export function AdminTwoFactorSecurity() {
             : 'No hay ningún segundo factor activo en esta cuenta.'}
         </div>
       </SecurityCard>
-
       {error && (
         <div
           role="alert"
@@ -149,9 +152,7 @@ export function AdminTwoFactorSecurity() {
           {notice}
         </div>
       )}
-
       {recoveryCodes.length > 0 && <RecoveryCodes codes={recoveryCodes} />}
-
       {!status?.isEnabled && !enrollment && (
         <SecurityCard>
           <h4 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
@@ -165,7 +166,6 @@ export function AdminTwoFactorSecurity() {
           </ActionButton>
         </SecurityCard>
       )}
-
       {enrollment && (
         <SecurityCard>
           <h4 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
@@ -192,52 +192,97 @@ export function AdminTwoFactorSecurity() {
           </div>
         </SecurityCard>
       )}
-
       {status?.isEnabled && (
         <SecurityCard>
-          <h4 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
-            Acciones de seguridad
-          </h4>
-          <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
-            Regenerar códigos invalida inmediatamente los anteriores. Para desactivar 2FA se
-            requiere contraseña y código actual.
-          </p>
-          <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-end">
-            <label className="flex flex-1 flex-col gap-1 text-[11px] font-semibold text-[color:var(--color-text-muted)]">
-              Contraseña actual
-              <input
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className="mt-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12px]"
-                autoComplete="current-password"
-              />
-            </label>
-            <div className="flex-1">
-              <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
-                Código TOTP
-              </span>
-              <AdminTotpInput value={totpCode} onChange={setTotpCode} disabled={busy} />
-            </div>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <ActionButton onClick={handleRegenerate} disabled={busy}>
-              Regenerar recovery codes
-            </ActionButton>
-            <button
-              type="button"
-              onClick={handleDisable}
-              disabled={busy || !password || totpCode.length !== 6}
-              className={cn(
-                'rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-primary-deep)]',
-                (busy || !password || totpCode.length !== 6) && 'cursor-not-allowed opacity-50',
-              )}
+          {!showDisableForm ? (
+            <>
+              <h4 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+                Acciones de seguridad
+              </h4>
+              <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+                Regenerar códigos invalida inmediatamente los anteriores.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <ActionButton onClick={handleRegenerate} disabled={busy}>
+                  Regenerar recovery codes
+                </ActionButton>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setNotice(null);
+                    setShowDisableForm(true);
+                  }}
+                  disabled={busy}
+                  className={cn(
+                    'rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-primary-deep)]',
+                    busy && 'cursor-not-allowed opacity-50',
+                  )}
+                >
+                  Desactivar 2FA
+                </button>
+              </div>
+            </>
+          ) : (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void handleDisable();
+              }}
+              className="flex flex-col gap-3"
+              data-component-id="CMP-TV-873-TwoFactorDisableForm"
             >
-              Desactivar 2FA
-            </button>
-          </div>
+              <h4 className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+                Confirmar desactivación de 2FA
+              </h4>
+              <p className="text-[12px] text-[color:var(--color-text-muted)]">
+                Introduce tu contraseña actual y un código vigente de tu app autenticadora.
+              </p>
+              <label className="flex flex-col gap-1 text-[11px] font-semibold text-[color:var(--color-text-muted)]">
+                Contraseña actual
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="mt-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12px]"
+                  autoComplete="current-password"
+                />
+              </label>
+              <div>
+                <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)]">
+                  Código de 6 dígitos
+                </span>
+                <AdminTotpInput value={totpCode} onChange={setTotpCode} disabled={busy} />
+              </div>
+              <div className="mt-1 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPassword('');
+                    setTotpCode('');
+                    setError(null);
+                    setShowDisableForm(false);
+                  }}
+                  disabled={busy}
+                  className="rounded-md border border-[color:var(--color-border)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-text-muted)] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy || !password || totpCode.length !== 6}
+                  className={cn(
+                    'rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-primary-deep)]',
+                    (busy || !password || totpCode.length !== 6) && 'cursor-not-allowed opacity-50',
+                  )}
+                >
+                  Desactivar 2FA
+                </button>
+              </div>
+            </form>
+          )}
         </SecurityCard>
-      )}
+      )}{' '}
     </div>
   );
 }

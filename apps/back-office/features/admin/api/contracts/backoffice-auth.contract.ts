@@ -165,6 +165,29 @@ export async function backofficeTwoFactorVerifyRequest(
   return BackofficeTwoFactorVerifyResponseSchema.parse(data);
 }
 
+export const BackofficeTwoFactorRecoveryRequestSchema = z
+  .object({
+    challenge: z.string().min(8),
+    recovery_code: z.string().min(8),
+  })
+  .strict();
+export type BackofficeTwoFactorRecoveryRequest = z.infer<
+  typeof BackofficeTwoFactorRecoveryRequestSchema
+>;
+
+export async function backofficeTwoFactorRecoveryRequest(
+  body: BackofficeTwoFactorRecoveryRequest,
+): Promise<BackofficeTwoFactorVerifyResponse> {
+  const parsed = BackofficeTwoFactorRecoveryRequestSchema.parse(body);
+  const response = await fetch(SESSION_ROUTE, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(parsed),
+  });
+  const data = await response.json().catch(() => null);
+  return BackofficeTwoFactorVerifyResponseSchema.parse(data);
+}
 export async function backofficeMeRequest(): Promise<BackofficeMeResponse> {
   const response = await apiClient.get('backoffice/me', { throwHttpErrors: false }).json();
   return BackofficeMeResponseSchema.parse(response);

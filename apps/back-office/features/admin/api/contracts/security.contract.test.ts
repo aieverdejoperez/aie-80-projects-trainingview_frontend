@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@shared/api', () => ({ apiClient: {} }));
+const apiClientMock = vi.hoisted(() => ({ post: vi.fn() }));
+
+vi.mock('@shared/api', () => ({ apiClient: apiClientMock }));
 import {
   TwoFactorEnrollmentResultSchema,
   TwoFactorEnrollmentSchema,
   TwoFactorStatusSchema,
+  disableTwoFactor,
 } from './security.contract';
 
 describe('backoffice 2FA contract', () => {
@@ -34,6 +37,21 @@ describe('backoffice 2FA contract', () => {
         secret: 'must-not-leak',
       }),
     ).toThrow();
+  });
+
+  it('rejects an incomplete status response', () => {
+    expect(() => TwoFactorStatusSchema.parse({ status: 'enabled', isEnabled: true })).toThrow();
+  });
+
+  it('uses POST for the 2FA disable endpoint with the contract payload', async () => {
+    const json = vi.fn().mockResolvedValue({ ok: true });
+    apiClientMock.post.mockReturnValue({ json });
+
+    await disableTwoFactor('current-password', '123456');
+
+    expect(apiClientMock.post).toHaveBeenCalledWith('backoffice/auth/2fa/disable', {
+      json: { current_password: 'current-password', totp_code: '123456' },
+    });
   });
 
   it('requires the QR enrollment shape', () => {

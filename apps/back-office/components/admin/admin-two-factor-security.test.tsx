@@ -75,10 +75,12 @@ function enterTotpCode() {
 describe('AdminTwoFactorSecurity', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
   });
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
   });
 
   it('starts and verifies enrollment before showing recovery codes', async () => {
@@ -111,15 +113,68 @@ describe('AdminTwoFactorSecurity', () => {
 
     render(React.createElement(AdminTwoFactorSecurity));
     await screen.findByText(/Activa desde/);
+    expect(
+      (screen.getByRole('button', { name: 'Desactivar 2FA' }) as HTMLButtonElement).disabled,
+    ).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: 'Regenerar recovery codes' }));
     await waitFor(() => expect(mocks.regenerate).toHaveBeenCalledTimes(1));
     expect(await screen.findByText('CODE-1')).toBeTruthy();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Desactivar 2FA' }));
     fireEvent.change(screen.getByLabelText('Contraseña actual'), { target: { value: 'secret' } });
     enterTotpCode();
     fireEvent.click(screen.getByRole('button', { name: 'Desactivar 2FA' }));
 
     await waitFor(() => expect(mocks.disable).toHaveBeenCalledWith('secret', '123456'));
+  });
+
+  it.each([
+    ['disabled', disabledStatus],
+    [
+      'pending',
+      { status: 'pending' as const, isEnabled: false, enabledAt: null, enrollmentExpiresAt: null },
+    ],
+  ])('does not show disable action when 2FA is %s', async (_label, state) => {
+    mocks.fetchStatus.mockResolvedValue(state);
+    render(React.createElement(AdminTwoFactorSecurity));
+    await screen.findByText('No hay ningún segundo factor activo en esta cuenta.');
+    expect(screen.queryByRole('button', { name: 'Desactivar 2FA' })).not.toBeTruthy();
+  });
+
+  it('handles an incomplete status response with a generic error', async () => {
+    mocks.fetchStatus.mockRejectedValue(new Error('missing fields'));
+    render(React.createElement(AdminTwoFactorSecurity));
+    expect(
+      await screen.findByText('No se pudo completar la acción de seguridad. Inténtalo de nuevo.'),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Desactivar 2FA' })).not.toBeTruthy();
+  });
+
+  it('opens the disable confirmation form after the initial action', async () => {
+    mocks.fetchStatus.mockResolvedValue(enabledStatus);
+    render(React.createElement(AdminTwoFactorSecurity));
+    await screen.findByText(/Activa desde/);
+
+    expect(screen.queryByLabelText('Contraseña actual')).not.toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Desactivar 2FA' }));
+
+    expect(screen.getByLabelText('Contraseña actual')).toBeTruthy();
+    expect(screen.getByText('Confirmar desactivación de 2FA')).toBeTruthy();
+  });
+
+  it('shows a generic error when disable fails', async () => {
+    mocks.fetchStatus.mockResolvedValue(enabledStatus);
+    mocks.disable.mockRejectedValue(new Error('backend details'));
+    render(React.createElement(AdminTwoFactorSecurity));
+    await screen.findByText(/Activa desde/);
+    fireEvent.click(screen.getByRole('button', { name: 'Desactivar 2FA' }));
+    fireEvent.change(screen.getByLabelText('Contraseña actual'), { target: { value: 'secret' } });
+    enterTotpCode();
+    fireEvent.click(screen.getByRole('button', { name: 'Desactivar 2FA' }));
+    expect(
+      await screen.findByText('No se pudo completar la acción de seguridad. Inténtalo de nuevo.'),
+    ).toBeTruthy();
+    expect(screen.queryByText('backend details')).not.toBeTruthy();
   });
 });
