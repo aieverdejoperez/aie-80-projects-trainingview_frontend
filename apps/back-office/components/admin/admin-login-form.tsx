@@ -152,6 +152,23 @@ export function AdminLoginForm({
           return;
         }
 
+        if ('requires_2fa' in response) {
+          const challengeUrl = new URL(ADMIN_ROUTES.login.twoFa(), window.location.origin);
+          challengeUrl.searchParams.set('challenge', response.challenge);
+          challengeUrl.searchParams.set('email', parsed.data.email);
+          challengeUrl.searchParams.set('continue', continueTo);
+          if (onSuccess) {
+            onSuccess({
+              challenge: response.challenge,
+              email: parsed.data.email,
+              continueTo,
+            });
+          } else {
+            router.push(`${challengeUrl.pathname}${challengeUrl.search}`);
+          }
+          return;
+        }
+
         setAccessToken(response.accessToken);
         const me = await backofficeMeRequest();
         const user = mapBackofficeMeToAdminUser(me, response.accessTokenExpiresAt);

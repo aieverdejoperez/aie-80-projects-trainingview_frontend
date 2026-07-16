@@ -109,7 +109,12 @@ export const adminRoutesConfig = {
                 verify: { path: 'verify', public: true, section: 'auth' },
               },
             },
-            twoFa: { path: '2fa', public: true, section: 'auth' },
+            twoFa: {
+              path: '2fa',
+              public: true,
+              section: 'auth',
+              children: { recovery: { path: 'recovery', public: true, section: 'auth' } },
+            },
             locked: { path: 'locked', public: true, section: 'auth' },
             recovery: {
               path: 'recovery',

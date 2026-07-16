@@ -46,9 +46,21 @@ export const BackofficeAuthErrorResponseSchema = z
   .strict();
 export type BackofficeAuthErrorResponse = z.infer<typeof BackofficeAuthErrorResponseSchema>;
 
+export const BackofficeAuthTwoFactorChallengeSchema = z
+  .object({
+    ok: z.literal(true).optional(),
+    requires_2fa: z.literal(true),
+    challenge: z.string().min(1),
+  })
+  .strict();
+export type BackofficeAuthTwoFactorChallenge = z.infer<
+  typeof BackofficeAuthTwoFactorChallengeSchema
+>;
+
 export const BackofficeAuthLoginResponseSchema = z.union([
   BackofficeAuthSessionResponseSchema,
   BackofficeAuthErrorResponseSchema,
+  BackofficeAuthTwoFactorChallengeSchema,
 ]);
 export type BackofficeAuthLoginResponse = z.infer<typeof BackofficeAuthLoginResponseSchema>;
 
@@ -153,6 +165,29 @@ export async function backofficeTwoFactorVerifyRequest(
   return BackofficeTwoFactorVerifyResponseSchema.parse(data);
 }
 
+export const BackofficeTwoFactorRecoveryRequestSchema = z
+  .object({
+    challenge: z.string().min(8),
+    recovery_code: z.string().min(8),
+  })
+  .strict();
+export type BackofficeTwoFactorRecoveryRequest = z.infer<
+  typeof BackofficeTwoFactorRecoveryRequestSchema
+>;
+
+export async function backofficeTwoFactorRecoveryRequest(
+  body: BackofficeTwoFactorRecoveryRequest,
+): Promise<BackofficeTwoFactorVerifyResponse> {
+  const parsed = BackofficeTwoFactorRecoveryRequestSchema.parse(body);
+  const response = await fetch(SESSION_ROUTE, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(parsed),
+  });
+  const data = await response.json().catch(() => null);
+  return BackofficeTwoFactorVerifyResponseSchema.parse(data);
+}
 export async function backofficeMeRequest(): Promise<BackofficeMeResponse> {
   const response = await apiClient.get('backoffice/me', { throwHttpErrors: false }).json();
   return BackofficeMeResponseSchema.parse(response);
@@ -202,6 +237,7 @@ export type BackofficeSsoCallbackRequest = z.infer<typeof BackofficeSsoCallbackR
 export const BackofficeSsoCallbackResponseSchema = z.union([
   BackofficeAuthSessionResponseSchema,
   BackofficeAuthErrorResponseSchema,
+  BackofficeAuthTwoFactorChallengeSchema,
 ]);
 export type BackofficeSsoCallbackResponse = z.infer<typeof BackofficeSsoCallbackResponseSchema>;
 

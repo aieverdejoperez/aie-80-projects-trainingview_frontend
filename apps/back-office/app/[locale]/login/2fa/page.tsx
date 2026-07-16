@@ -177,6 +177,13 @@ export default function Admin2FAPage() {
     continueTo === ADMIN_ROUTES.dashboard()
       ? `${ADMIN_ROUTES.login.recovery()}${emailHint ? `?email=${encodeURIComponent(emailHint)}` : ''}`
       : `${ADMIN_ROUTES.login.recovery()}?continue=${encodeURIComponent(continueTo)}${emailHint ? `&email=${encodeURIComponent(emailHint)}` : ''}`;
+  const twoFactorRecoveryHref =
+    ADMIN_ROUTES.login.twoFa.recovery() +
+    '?challenge=' +
+    encodeURIComponent(challenge) +
+    '&continue=' +
+    encodeURIComponent(continueTo) +
+    (emailHint ? '&email=' + encodeURIComponent(emailHint) : '');
   const requestNewLinkHref =
     continueTo === ADMIN_ROUTES.dashboard()
       ? ADMIN_ROUTES.login.magicLink()
@@ -311,6 +318,12 @@ export default function Admin2FAPage() {
                 {isSubmitting ? 'Verificando…' : isLocked ? 'Bloqueado' : 'Verificar'}
               </button>
 
+              <Link
+                href={twoFactorRecoveryHref}
+                className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
+              >
+                Usar un código de recuperación
+              </Link>
               <div className="flex items-center justify-between gap-4 font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-body-hint-size)]">
                 <button
                   type="button"
@@ -324,7 +337,7 @@ export default function Admin2FAPage() {
                   Pegar código
                 </button>
                 <Link
-                  href={recoveryHref}
+                  href={twoFactorRecoveryHref}
                   className="text-[var(--brand-v2-color-text-secondary)] underline-offset-4 hover:text-[var(--brand-v2-color-text-primary)] hover:underline"
                 >
                   Recuperar contraseña

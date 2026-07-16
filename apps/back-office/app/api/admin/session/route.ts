@@ -53,6 +53,11 @@ const TwoFactorVerifyBodySchema = z.object({
   code: z.string().regex(/^\d{6}$/),
 });
 
+const TwoFactorRecoveryBodySchema = z.object({
+  challenge: z.string().min(8),
+  recovery_code: z.string().min(8),
+});
+
 const SsoCallbackBodySchema = z.object({
   provider: z.literal('google'),
   code: z.string().min(4),
@@ -96,6 +101,10 @@ export async function POST(request: NextRequest) {
   const twoFactorParsed = TwoFactorVerifyBodySchema.safeParse(body);
   if (twoFactorParsed.success) {
     return proxyTwoFactorVerify(origin, twoFactorParsed.data);
+  }
+  const recoveryParsed = TwoFactorRecoveryBodySchema.safeParse(body);
+  if (recoveryParsed.success) {
+    return proxyTwoFactorRecovery(origin, recoveryParsed.data);
   }
 
   return NextResponse.json(
@@ -157,6 +166,13 @@ async function proxyLogin(
     );
   }
 
+  // El login puede ser válido, pero quedar pendiente de 2FA. En ese caso
+  // todavía no existe una sesión/token para emitir: conservamos el challenge
+  // y dejamos que el frontend redirija a /login/2fa.
+  if ('requires_2fa' in loginData && loginData.requires_2fa === true) {
+    return NextResponse.json(loginData, { status: loginRes.status });
+  }
+
   const { accessToken, sessionId, accessTokenExpiresAt, refreshTokenExpiresAt } = loginData as {
     accessToken: string;
     sessionId: string;
@@ -215,6 +231,53 @@ async function proxyTwoFactorVerify(origin: string, body: { challenge: string; c
   return response;
 }
 
+async function proxyTwoFactorRecovery(
+  origin: string,
+  body: { challenge: string; recovery_code: string },
+) {
+  let recoveryRes: Response;
+  try {
+    recoveryRes = await fetch(`${origin}/api/v1/backoffice/auth/2fa/recovery`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-TV-Client': 'bff-backoffice-session',
+      },
+      body: JSON.stringify({ challenge_token: body.challenge, recovery_code: body.recovery_code }),
+    });
+  } catch {
+    return NextResponse.json(
+      {
+        errorCode: 'upstream_unreachable',
+        errorMessage: 'No se pudo validar el código de recuperación.',
+      },
+      { status: 502 },
+    );
+  }
+
+  const recoveryData = (await recoveryRes.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  if (!recoveryRes.ok || !recoveryData) {
+    return NextResponse.json(
+      recoveryData ?? {
+        ok: false,
+        code: 'recovery_code_invalid',
+        message: 'El código de recuperación no es válido.',
+      },
+      { status: recoveryRes.status },
+    );
+  }
+
+  const response = NextResponse.json(recoveryData);
+  applyUpstreamAuthCookies(response, recoveryRes);
+  const sessionId = extractSessionIdFromSetCookie(recoveryRes);
+  if (sessionId) {
+    applyAdminSidCookie(response, sessionId);
+  }
+  return response;
+}
 async function proxyMagicLinkVerify(origin: string, token: string) {
   let verifyRes: Response;
   try {
