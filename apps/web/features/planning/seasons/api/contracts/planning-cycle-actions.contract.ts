@@ -259,7 +259,7 @@ export const CreateSessionPlanRequestSchema = z
     description: z.string().max(500).default(''),
     category: SessionCategorySchema.optional(),
     sport: SportSchema.optional(),
-    sport_discipline_id: z.string().uuid(),
+    sport_discipline_id: z.string().uuid().optional(),
   })
   .strict();
 export type CreateSessionPlanRequest = z.infer<typeof CreateSessionPlanRequestSchema>;

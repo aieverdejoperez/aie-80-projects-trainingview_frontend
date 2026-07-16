@@ -25,6 +25,9 @@ export {
   useCreateMicrocycleMutation,
   useUpdateMicrocycleMutation,
   useDeleteMicrocycleMutation,
+  useCreateSessionPlanMutation,
+  useUpdateSessionPlanMutation,
+  useDeleteSessionPlanMutation,
 } from './use-planning';
 export type {
   UseCreateSeasonMutationOptions,

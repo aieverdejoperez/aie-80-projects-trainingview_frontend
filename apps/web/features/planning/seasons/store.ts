@@ -84,7 +84,13 @@ export interface PlanningCreatorState {
     patch: Partial<Day>,
   ) => void;
 
-  addSession: (macroId: string, mesoId: string, microId: string, dayId: string) => void;
+  addSession: (
+    macroId: string,
+    mesoId: string,
+    microId: string,
+    dayId: string,
+    session?: Session,
+  ) => void;
   /**
    * Fija el tiempo total (minutos) de una zona de la hoja Volumen/Tiempo para un
    * micro. Zonas: 1 = sesiones 'low' · 2 = 'moderate' · 3 = 'high'+'maximal'.
@@ -668,7 +674,7 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
           },
         })),
 
-      addSession: (macroId, mesoId, microId, dayId) =>
+      addSession: (macroId, mesoId, microId, dayId, session) =>
         set((s) => ({
           active: {
             ...s.active,
@@ -686,7 +692,7 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
                         ...micro,
                         days: micro.days.map((day) => {
                           if (day.id !== dayId) return day;
-                          const newSession: Session = {
+                          const newSession: Session = session ?? {
                             id: newId('sess'),
                             name: `Sesión ${day.sessions.length + 1}`,
                             type: 'endurance',

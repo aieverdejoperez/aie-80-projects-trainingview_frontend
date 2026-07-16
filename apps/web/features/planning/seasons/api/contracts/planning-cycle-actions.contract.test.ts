@@ -33,7 +33,7 @@ describe('planning tree action contracts', () => {
     ).not.toThrow();
   });
 
-  it('requires a discipline when creating a session plan', () => {
+  it('allows the backend to infer a discipline when creating a session plan', () => {
     expect(() =>
       CreateSessionPlanRequestSchema.parse({
         name: 'Long run',
@@ -41,7 +41,7 @@ describe('planning tree action contracts', () => {
         date: '2026-01-03',
         duration_min: 120,
       }),
-    ).toThrow();
+    ).not.toThrow();
   });
 
   it('allows partial session plan updates', () => {

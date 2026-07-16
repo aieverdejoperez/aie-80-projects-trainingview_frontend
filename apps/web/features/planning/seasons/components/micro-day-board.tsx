@@ -12,13 +12,14 @@ import { Input } from '@/shared/ui';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Activity, Plus, Trash2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type {
   MacrocycleCreator as Macrocycle,
   MesocycleCreator as Mesocycle,
   MicrocycleCreator as Microcycle,
   Session,
 } from '../api/contracts/planning-creator.contract';
-import { usePlanningCreatorStore } from '../store';
+import type { PlanningPersistence } from '../use-planning-persistence';
 
 const SESSION_TYPES: Array<{ value: string; label: string; color: string }> = [
   { value: 'endurance', label: 'Resistencia', color: 'var(--color-sport-running)' },
@@ -47,16 +48,16 @@ export function MicroDayBoard({
   macro,
   meso,
   micro,
+  persistence,
   onClose,
 }: {
   macro: Macrocycle;
   meso: Mesocycle;
   micro: Microcycle;
+  persistence: PlanningPersistence;
   onClose: () => void;
 }) {
-  const addSession = usePlanningCreatorStore((s) => s.addSession);
-  const updateSession = usePlanningCreatorStore((s) => s.updateSession);
-  const removeSession = usePlanningCreatorStore((s) => s.removeSession);
+  const { createSession: addSession, updateSession, deleteSession: removeSession } = persistence;
 
   const totalSessions = micro.days.reduce((acc, d) => acc + d.sessions.length, 0);
   const totalMin = micro.days.reduce(
@@ -164,6 +165,22 @@ function SessionCard({
   onRemove: () => void;
 }) {
   const typeMeta = SESSION_TYPES.find((t) => t.value === session.type) ?? SESSION_TYPES[0]!;
+  const [nameDraft, setNameDraft] = useState(session.name);
+  const [durationDraft, setDurationDraft] = useState(String(session.duration_min));
+
+  useEffect(() => setNameDraft(session.name), [session.name]);
+  useEffect(() => setDurationDraft(String(session.duration_min)), [session.duration_min]);
+
+  const commitName = () => {
+    const name = nameDraft.trim() || session.name;
+    setNameDraft(name);
+    if (name !== session.name) onUpdate({ name });
+  };
+  const commitDuration = () => {
+    const duration = Math.min(600, Math.max(0, Number.parseInt(durationDraft, 10) || 0));
+    setDurationDraft(String(duration));
+    if (duration !== session.duration_min) onUpdate({ duration_min: duration });
+  };
 
   return (
     <div className="group/sess tv-pop-in relative flex flex-col gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2 transition-[border-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-sm)]">
@@ -174,8 +191,9 @@ function SessionCard({
           aria-hidden="true"
         />
         <Input
-          value={session.name}
-          onChange={(e) => onUpdate({ name: e.target.value })}
+          value={nameDraft}
+          onChange={(event) => setNameDraft(event.target.value)}
+          onBlur={commitName}
           aria-label="Nombre de la sesión"
           className="h-6 flex-1 border-0 bg-transparent p-0 text-xs font-medium leading-tight text-[color:var(--color-text-strong)] focus:ring-0"
         />
@@ -207,10 +225,9 @@ function SessionCard({
           type="number"
           min={0}
           max={600}
-          value={session.duration_min}
-          onChange={(e) =>
-            onUpdate({ duration_min: Math.max(0, Number.parseInt(e.target.value, 10) || 0) })
-          }
+          value={durationDraft}
+          onChange={(event) => setDurationDraft(event.target.value)}
+          onBlur={commitDuration}
           aria-label="Duración en minutos"
           className="h-6 w-14 border-0 bg-[color:var(--color-surface-muted)] px-1.5 text-center text-2xs tabular-nums focus:ring-0"
         />

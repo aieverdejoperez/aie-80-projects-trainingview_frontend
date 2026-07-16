@@ -449,6 +449,7 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
               macro={selectedMacro}
               meso={selectedMeso}
               micro={selectedMicro}
+              persistence={persistence}
               onClose={() => selectMicro(selectedMacro.id, selectedMeso.id, null)}
             />
           </div>

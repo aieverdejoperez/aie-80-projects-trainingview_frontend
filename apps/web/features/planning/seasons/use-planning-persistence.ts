@@ -5,17 +5,21 @@ import type {
   MacrocycleCreator,
   MesocycleCreator,
   MicrocycleCreator,
+  Session,
 } from './api/contracts/planning-creator.contract';
 import { PlanningCreatorSchema } from './api/contracts/planning-creator.contract';
 import {
   useActivePlanQuery,
   useApplyCycleScheduleMutation,
+  useCreateSessionPlanMutation,
   useDeleteMacrocycleMutation,
   useDeleteMesocycleMutation,
   useDeleteMicrocycleMutation,
+  useDeleteSessionPlanMutation,
   useUpdateMacrocycleMutation,
   useUpdateMesocycleMutation,
   useUpdateMicrocycleMutation,
+  useUpdateSessionPlanMutation,
 } from './api/queries';
 import {
   type CycleContext,
@@ -46,6 +50,22 @@ export interface PlanningPersistence {
     patch: Partial<MicrocycleCreator>,
   ) => void;
   deleteMicrocycle: (macroId: string, mesoId: string, microId: string) => void;
+  createSession: (macroId: string, mesoId: string, microId: string, dayId: string) => void;
+  updateSession: (
+    macroId: string,
+    mesoId: string,
+    microId: string,
+    dayId: string,
+    sessionId: string,
+    patch: Partial<Session>,
+  ) => void;
+  deleteSession: (
+    macroId: string,
+    mesoId: string,
+    microId: string,
+    dayId: string,
+    sessionId: string,
+  ) => void;
 }
 
 function errorMessage(error: unknown): string {
@@ -62,6 +82,9 @@ export function usePlanningPersistence(): PlanningPersistence {
   const removeLocalMesocycle = usePlanningCreatorStore((state) => state.removeMesocycle);
   const updateLocalMicrocycle = usePlanningCreatorStore((state) => state.updateMicrocycle);
   const removeLocalMicrocycle = usePlanningCreatorStore((state) => state.removeMicrocycle);
+  const addLocalSession = usePlanningCreatorStore((state) => state.addSession);
+  const updateLocalSession = usePlanningCreatorStore((state) => state.updateSession);
+  const removeLocalSession = usePlanningCreatorStore((state) => state.removeSession);
   const [lastError, setLastError] = useState<string | null>(null);
   const [lastWarning, setLastWarning] = useState<string | null>(null);
 
@@ -74,6 +97,9 @@ export function usePlanningPersistence(): PlanningPersistence {
   const deleteMeso = useDeleteMesocycleMutation({ planId, seasonId: season.id });
   const updateMicro = useUpdateMicrocycleMutation({ planId, seasonId: season.id });
   const deleteMicro = useDeleteMicrocycleMutation({ planId, seasonId: season.id });
+  const createSessionPlan = useCreateSessionPlanMutation({ planId, seasonId: season.id });
+  const updateSessionPlan = useUpdateSessionPlanMutation({ planId, seasonId: season.id });
+  const deleteSessionPlan = useDeleteSessionPlanMutation({ planId, seasonId: season.id });
 
   const mutations = [
     updateTree,
@@ -83,6 +109,9 @@ export function usePlanningPersistence(): PlanningPersistence {
     deleteMeso,
     updateMicro,
     deleteMicro,
+    createSessionPlan,
+    updateSessionPlan,
+    deleteSessionPlan,
   ];
   const isSaving = mutations.some((mutation) => mutation.isPending);
 
@@ -281,6 +310,86 @@ export function usePlanningPersistence(): PlanningPersistence {
         {
           onSuccess: () => removeLocalMicrocycle(macroId, mesoId, microId),
           onError: fail,
+        },
+      );
+    },
+
+    createSession: (macroId, mesoId, microId, dayId) => {
+      const planning = usePlanningCreatorStore.getState().active;
+      const day = planning.macrocycles
+        .find((macro) => macro.id === macroId)
+        ?.mesocycles.find((meso) => meso.id === mesoId)
+        ?.microcycles.find((micro) => micro.id === microId)
+        ?.days.find((candidate) => candidate.id === dayId);
+      if (!day) return;
+
+      const optimisticSession: Session = {
+        id: crypto.randomUUID(),
+        name: `Sesión ${day.sessions.length + 1}`,
+        type: 'endurance',
+        duration_min: 60,
+        intensity: 'moderate',
+        description: '',
+        category: 'sport',
+        sport: planning.sport,
+      };
+      begin();
+      addLocalSession(macroId, mesoId, microId, dayId, optimisticSession);
+      createSessionPlan.mutate(
+        {
+          macroId,
+          mesoId,
+          microId,
+          body: {
+            name: optimisticSession.name,
+            type: optimisticSession.type,
+            date: day.date,
+            duration_min: optimisticSession.duration_min,
+            intensity: optimisticSession.intensity,
+            description: optimisticSession.description,
+            category: optimisticSession.category,
+            sport: optimisticSession.sport,
+          },
+        },
+        {
+          onSuccess: (confirmed) =>
+            updateLocalSession(macroId, mesoId, microId, dayId, optimisticSession.id, confirmed),
+          onError: (error) => {
+            removeLocalSession(macroId, mesoId, microId, dayId, optimisticSession.id);
+            fail(error);
+          },
+        },
+      );
+    },
+
+    updateSession: (macroId, mesoId, microId, dayId, sessionId, patch) => {
+      const planning = usePlanningCreatorStore.getState().active;
+      begin();
+      updateLocalSession(macroId, mesoId, microId, dayId, sessionId, patch);
+      updateSessionPlan.mutate(
+        { macroId, mesoId, microId, sessionPlanId: sessionId, body: patch },
+        {
+          onSuccess: (confirmed) =>
+            updateLocalSession(macroId, mesoId, microId, dayId, sessionId, confirmed),
+          onError: (error) => {
+            hydratePlanning(planning);
+            fail(error);
+          },
+        },
+      );
+    },
+
+    deleteSession: (macroId, mesoId, microId, dayId, sessionId) => {
+      const planning = usePlanningCreatorStore.getState().active;
+      begin();
+      removeLocalSession(macroId, mesoId, microId, dayId, sessionId);
+      deleteSessionPlan.mutate(
+        { macroId, mesoId, microId, sessionPlanId: sessionId },
+        {
+          onError: (error) => {
+            hydratePlanning(planning);
+            fail(error);
+          },
         },
       );
     },
