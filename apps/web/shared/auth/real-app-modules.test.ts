@@ -124,5 +124,6 @@ describe('real-app-modules', () => {
     expect(isRealAppApiPath(`${API}/plan/abc/activate`, 'POST')).toBe(true);
     expect(isRealAppApiPath(`${API}/plan/xyz`, 'GET')).toBe(true);
     expect(isRealAppApiPath(`${API}/plan/xyz`, 'PATCH')).toBe(true);
+    expect(isRealAppApiPath(`${API}/plan/xyz/cycle-schedule/bulk`, 'POST')).toBe(true);
   });
 });

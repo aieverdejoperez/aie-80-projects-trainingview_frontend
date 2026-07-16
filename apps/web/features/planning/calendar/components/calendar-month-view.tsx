@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { Button, Icon, SportGlyph, Text } from '@/shared/ui';
+import { useState } from 'react';
 import { CalendarHeader, DayDetail } from './calendar-view';
 import type {
   CalendarDayCell,
@@ -151,7 +151,8 @@ function DayCell({
           ? 'border-[color:var(--color-primary)] shadow-md ring-1 ring-[color:var(--color-primary)]'
           : 'border-transparent',
         isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
-        isDragOver && 'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)]/50 border-dashed shadow-sm'
+        isDragOver &&
+          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)]/50 border-dashed shadow-sm',
       )}
       onClick={() => onSelectDay(cell.dateISO)}
       onDragOver={(e) => {

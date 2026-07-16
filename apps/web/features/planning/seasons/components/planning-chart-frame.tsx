@@ -93,7 +93,7 @@ function VolumeTimeChart() {
 
   const seasonStart = useMemo(() => parseISO(planning.start_date), [planning.start_date]);
   const seasonEnd = useMemo(() => parseISO(planning.end_date), [planning.end_date]);
-  const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart));
+  const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart) + 1);
 
   const microVolumes = useMemo(() => {
     const all: Array<{
@@ -114,7 +114,7 @@ function VolumeTimeChart() {
           const offsetPct = clampPct((differenceInDays(start, seasonStart) / seasonDays) * 100);
           const widthPct = Math.max(
             0.8,
-            clampPct((Math.max(1, differenceInDays(end, start)) / seasonDays) * 100),
+            clampPct((Math.max(1, differenceInDays(end, start) + 1) / seasonDays) * 100),
           );
           const volume = micro.days.reduce(
             (acc, d) => acc + d.sessions.reduce((a, s) => a + s.duration_min, 0),
@@ -159,7 +159,7 @@ function VolumeTimeChart() {
             (differenceInDays(parseISO(meso.start_date), seasonStart) / seasonDays) * 100,
           ),
           widthPct: clampPct(
-            (Math.max(1, differenceInDays(parseISO(meso.end_date), parseISO(meso.start_date))) /
+            (Math.max(1, differenceInDays(parseISO(meso.end_date), parseISO(meso.start_date)) + 1) /
               seasonDays) *
               100,
           ),
@@ -317,7 +317,7 @@ function formatMinutes(min: number): string {
 }
 
 function buildMonthLabels(start: Date, end: Date): Array<{ label: string; pct: number }> {
-  const totalDays = Math.max(1, differenceInDays(end, start));
+  const totalDays = Math.max(1, differenceInDays(end, start) + 1);
   const out: Array<{ label: string; pct: number }> = [];
   const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
   while (cursor <= end) {

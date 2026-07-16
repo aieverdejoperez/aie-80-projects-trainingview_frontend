@@ -8,9 +8,7 @@
 // (maestra/re-plan/contingencia) se retiró del dominio (TV-706, 2026-07-15):
 // es semántica FE/SIKU, no dato persistido.
 //
-// ── FRONTEND-FIRST (gap backend) ──────────────────────────────────────
-// AppApi NO expone hoy estos endpoints. Este contrato + su mock MSW son la
-// SPEC EJECUTABLE para Pedro (módulo TrainingPlanning).
+// AppApi y el mock MSW implementan este contrato de TrainingPlanning.
 //
 // Rutas:
 //   GET  season/:seasonId/plan/list    → { plannings: PlanVersionSummary[] }

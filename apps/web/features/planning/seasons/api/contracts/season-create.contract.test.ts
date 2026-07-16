@@ -13,6 +13,9 @@ function makeCreateBody() {
   const {
     id: _id,
     active_planning_id: _apid,
+    periodization_model: _periodizationModel,
+    sport_distribution: _sportDistribution,
+    summary: _summary,
     ...header
   } = seasonListFx.seasons[0]! as Record<string, unknown>;
   return header;
@@ -31,7 +34,6 @@ describe('contrato season-create', () => {
       sport: 'running',
       start_date: '2026-01-01',
       end_date: '2026-06-30',
-      periodization_model: '3:1',
     });
     expect(parsed.status).toBe('borrador');
     expect(parsed.objectives).toEqual([]);

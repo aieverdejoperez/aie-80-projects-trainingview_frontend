@@ -77,6 +77,7 @@ COPY --from=builder /app/apps/web/.next/standalone/apps/web ./
 COPY --from=builder /app/apps/web/.next/standalone/node_modules ./node_modules
 COPY --from=builder /app/apps/web/.next/static ./.next/static
 COPY --from=builder /app/apps/web/public ./public
+RUN mkdir -p .next/cache && chown -R nextjs:nodejs .next
 
 EXPOSE 8080
 USER nextjs

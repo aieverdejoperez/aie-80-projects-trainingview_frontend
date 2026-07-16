@@ -27,6 +27,12 @@ const ReactQueryDevtools =
 // rompe el login mock. La disciplina anti-mock-en-prod es de CONFIG: el PROD real
 // debe desplegarse con NEXT_PUBLIC_MOCK_API=false (no un gate de código).
 const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK_API === 'true';
+const PROXY_TRANSPORT = process.env.NEXT_PUBLIC_API_TRANSPORT === 'proxy';
+// Con transporte proxy, MSW corre en Node dentro de Next. No se registra un
+// Service Worker en el navegador: /bff reenvía endpoints reales y MSW Node
+// responde solo a los handlers mock que no se hayan excluido por módulo.
+const BROWSER_MSW_ENABLED = MOCK_ENABLED && !PROXY_TRANSPORT;
+const MSW_CLEANUP_RELOAD_KEY = 'tv:msw-cleanup:v1';
 
 const SPLASH_KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -76,11 +82,42 @@ export function Providers({
       }),
   );
 
-  const [mswReady, setMswReady] = useState(!MOCK_ENABLED);
+  const [mswReady, setMswReady] = useState(!BROWSER_MSW_ENABLED && !PROXY_TRANSPORT);
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!MOCK_ENABLED) return;
+    if (!BROWSER_MSW_ENABLED) {
+      if (!PROXY_TRANSPORT) return;
+      let cancelled = false;
+      void (async () => {
+        if (!('serviceWorker' in navigator)) {
+          setMswReady(true);
+          return;
+        }
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        const mswRegistrations = registrations.filter((registration) =>
+          [registration.active, registration.waiting, registration.installing].some((worker) =>
+            worker?.scriptURL.includes('/mockServiceWorker.js'),
+          ),
+        );
+        const controlledByMsw =
+          navigator.serviceWorker.controller?.scriptURL.includes('/mockServiceWorker.js') ?? false;
+        await Promise.all(mswRegistrations.map((registration) => registration.unregister()));
+        if (cancelled) return;
+        if (controlledByMsw && mswRegistrations.length > 0) {
+          if (!sessionStorage.getItem(MSW_CLEANUP_RELOAD_KEY)) {
+            sessionStorage.setItem(MSW_CLEANUP_RELOAD_KEY, '1');
+            window.location.reload();
+            return;
+          }
+        }
+        sessionStorage.removeItem(MSW_CLEANUP_RELOAD_KEY);
+        setMswReady(true);
+      })().catch(() => setMswReady(true));
+      return () => {
+        cancelled = true;
+      };
+    }
     let cancelled = false;
     void (async () => {
       const { getWorker, ensureAdminHandlers } = await import('@/lib/api/mocks/browser');
@@ -100,7 +137,7 @@ export function Providers({
   }, []);
 
   useEffect(() => {
-    if (!MOCK_ENABLED || !mswReady) return;
+    if (!BROWSER_MSW_ENABLED || !mswReady) return;
     if (!pathname?.startsWith('/admin')) return;
     let cancelled = false;
     void (async () => {

@@ -9,9 +9,7 @@
 // La planificación ACTIVA de una temporada se obtiene sin conocer su id vía
 // GET season/:seasonId/plan/active (plan-versions.contract.ts).
 //
-// ── FRONTEND-FIRST (gap backend) ──────────────────────────────────────
-// AppApi NO expone hoy estos endpoints. Este contrato es la SPEC EJECUTABLE
-// para Pedro (módulo TrainingPlanning). Casing snake_case del feature.
+// AppApi y el mock MSW implementan este contrato snake_case de TrainingPlanning.
 //
 // Rutas:
 //   GET   plan/:planId  → PlanningSchema (árbol completo)

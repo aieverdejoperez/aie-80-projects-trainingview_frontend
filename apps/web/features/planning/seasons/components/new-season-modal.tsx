@@ -29,7 +29,7 @@ interface GroupItem {
 
 const GROUPS_DATA: GroupItem[] = [
   {
-    id: 'g-1',
+    id: '11111111-1111-4111-8111-111111111111',
     name: 'Team 1',
     countBadge: '+5',
     avatars: [
@@ -39,7 +39,7 @@ const GROUPS_DATA: GroupItem[] = [
     ],
   },
   {
-    id: 'g-2',
+    id: '22222222-2222-4222-8222-222222222222',
     name: 'Team 2',
     countBadge: '+3',
     avatars: [
@@ -49,7 +49,7 @@ const GROUPS_DATA: GroupItem[] = [
     ],
   },
   {
-    id: 'g-3',
+    id: '33333333-3333-4333-8333-333333333333',
     name: 'Team 3',
     countBadge: '+1',
     avatars: [
@@ -65,11 +65,13 @@ interface AthleteItem {
 }
 
 const ATHLETES_DATA: AthleteItem[] = [
-  { id: 'a-1', name: 'Marc Vidal' },
-  { id: 'a-2', name: 'Laura Sanz' },
-  { id: 'a-3', name: 'Carlos Ruiz' },
-  { id: 'a-4', name: 'Ana Pérez' },
+  { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', name: 'Marc Vidal' },
+  { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', name: 'Laura Sanz' },
+  { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3', name: 'Carlos Ruiz' },
+  { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4', name: 'Ana Pérez' },
 ];
+
+const DEFAULT_ATHLETE_ID = ATHLETES_DATA[0]?.id ?? null;
 
 export interface NewSeasonModalProps {
   open: boolean;
@@ -91,7 +93,7 @@ export function NewSeasonModal({
 
   // Selected state
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
-  const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>('a-1'); // Marc Vidal selected by default
+  const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(DEFAULT_ATHLETE_ID);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -109,7 +111,7 @@ export function NewSeasonModal({
   useEffect(() => {
     if (open) {
       setSelectedGroupId(null);
-      setSelectedAthleteId('a-1');
+      setSelectedAthleteId(DEFAULT_ATHLETE_ID);
       setSearchQuery('');
       setName('Temporada 2026');
       setStartDate('2026-01-01');
@@ -170,7 +172,7 @@ export function NewSeasonModal({
       objectives: objectiveName.trim()
         ? [
             {
-              id: `obj-${Date.now()}`,
+              id: crypto.randomUUID(),
               name: objectiveName.trim(),
               date: objectiveDate,
               priority: 'A',

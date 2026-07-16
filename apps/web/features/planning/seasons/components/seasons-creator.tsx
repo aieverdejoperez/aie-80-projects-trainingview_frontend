@@ -22,6 +22,7 @@ import {
 } from '../api/queries';
 import { useActiveSeason } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
+import { usePlanningPersistence } from '../use-planning-persistence';
 import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
 import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
@@ -47,7 +48,7 @@ export function SeasonsCreatorView() {
   const renamePlanning = usePlanningCreatorStore((s) => s.renamePlanning);
   const setSport = usePlanningCreatorStore((s) => s.setSport);
   const setRange = usePlanningCreatorStore((s) => s.setRange);
-  const addMacrocycle = usePlanningCreatorStore((s) => s.addMacrocycle);
+  const persistence = usePlanningPersistence();
 
   const activeSeason = useActiveSeason();
 
@@ -150,7 +151,7 @@ export function SeasonsCreatorView() {
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={addMacrocycle}
+                onClick={persistence.createMacrocycle}
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
                 aria-label="Crear nuevo macrociclo"
               >
@@ -219,11 +220,15 @@ export function SeasonsCreatorView() {
           </div>
         ) : (
           <>
-            <ReorderablePanelsStack />
+            <ReorderablePanelsStack persistence={persistence} />
 
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
               <span className="text-2xs text-[color:var(--color-text-muted)]">
-                Los cambios se guardan automáticamente en este dispositivo.
+                {persistence.status === 'saving'
+                  ? 'Guardando la estructura de ciclos...'
+                  : persistence.status === 'error' || persistence.status === 'warning'
+                    ? (persistence.error ?? 'No se ha podido guardar la estructura de ciclos.')
+                    : 'La estructura macro/meso/micro se sincroniza automáticamente con TrainingView.'}
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="secondary" size="sm">
@@ -244,7 +249,11 @@ export function SeasonsCreatorView() {
   );
 }
 
-function ReorderablePanelsStack() {
+function ReorderablePanelsStack({
+  persistence,
+}: {
+  persistence: ReturnType<typeof usePlanningPersistence>;
+}) {
   const api = usePanelOrder<PanelId>(DEFAULT_PANEL_ORDER, 'tv-planning-creator-panel-order');
   const renderPanel = (id: PanelId) => {
     switch (id) {
@@ -265,7 +274,7 @@ function ReorderablePanelsStack() {
       case 'editor':
         return (
           <ReorderablePanel key={id} id={id} api={api} label="Editor de periodización">
-            <PlanningEditor />
+            <PlanningEditor persistence={persistence} />
           </ReorderablePanel>
         );
       case 'sheet':

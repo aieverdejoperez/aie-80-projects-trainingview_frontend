@@ -14,6 +14,7 @@ import {
   microColor as microPaletteColor,
 } from '../lib/planning-colors';
 import { usePlanningCreatorStore } from '../store';
+import type { PlanningPersistence } from '../use-planning-persistence';
 import { MicroDayBoard } from './micro-day-board';
 
 const MESO_TYPE_LABELS: Record<MesoType, string> = {
@@ -35,21 +36,21 @@ export const MICRO_FOCUS_LABELS: Record<MicroFocus, string> = {
   taper: 'Taper',
 };
 
-export function PlanningEditor() {
+export function PlanningEditor({ persistence }: { persistence: PlanningPersistence }) {
   const macrocycles = usePlanningCreatorStore((s) => s.active.macrocycles);
   const planningStart = usePlanningCreatorStore((s) => s.active.start_date);
   const planningEnd = usePlanningCreatorStore((s) => s.active.end_date);
-  const addMacrocycle = usePlanningCreatorStore((s) => s.addMacrocycle);
-  const updateMacrocycle = usePlanningCreatorStore((s) => s.updateMacrocycle);
-  const removeMacrocycle = usePlanningCreatorStore((s) => s.removeMacrocycle);
-
-  const addMesocycle = usePlanningCreatorStore((s) => s.addMesocycle);
-  const updateMesocycle = usePlanningCreatorStore((s) => s.updateMesocycle);
-  const removeMesocycle = usePlanningCreatorStore((s) => s.removeMesocycle);
-
-  const addMicrocycle = usePlanningCreatorStore((s) => s.addMicrocycle);
-  const updateMicrocycle = usePlanningCreatorStore((s) => s.updateMicrocycle);
-  const removeMicrocycle = usePlanningCreatorStore((s) => s.removeMicrocycle);
+  const {
+    createMacrocycle: addMacrocycle,
+    updateMacrocycle,
+    deleteMacrocycle: removeMacrocycle,
+    createMesocycle: addMesocycle,
+    updateMesocycle,
+    deleteMesocycle: removeMesocycle,
+    createMicrocycle: addMicrocycle,
+    updateMicrocycle,
+    deleteMicrocycle: removeMicrocycle,
+  } = persistence;
 
   const addDay = usePlanningCreatorStore((s) => s.addDay);
   const removeDay = usePlanningCreatorStore((s) => s.removeDay);
@@ -130,6 +131,23 @@ export function PlanningEditor() {
           <span className="mx-1.5 text-[color:var(--color-border)]">·</span>
           <strong className="font-semibold text-[color:var(--color-text)]">{totalMicro}</strong>{' '}
           micro
+        </span>
+        <span
+          className={cn(
+            'ml-auto text-2xs font-semibold',
+            persistence.status === 'error'
+              ? 'text-[color:var(--color-danger)]'
+              : persistence.status === 'warning'
+                ? 'text-amber-700'
+                : 'text-[color:var(--color-text-muted)]',
+          )}
+          role="status"
+        >
+          {persistence.status === 'loading' && 'Cargando...'}
+          {persistence.status === 'saving' && 'Guardando...'}
+          {persistence.status === 'saved' && 'Sincronizado'}
+          {persistence.status === 'warning' && (persistence.error ?? 'Revisa el rango temporal')}
+          {persistence.status === 'error' && (persistence.error ?? 'Error al guardar')}
         </span>
       </header>
 
@@ -347,6 +365,25 @@ export function PlanningEditor() {
                       removeMicrocycle(selectedMacro.id, selectedMeso.id, micro.id);
                     }
                   }}
+                  inlinePanel={
+                    micro.id === selectedMicroId ? (
+                      <MacroInlinePanel
+                        startDate={micro.start_date}
+                        endDate={micro.end_date}
+                        planningRange={`Meso: ${selectedMeso.start_date} → ${selectedMeso.end_date}`}
+                        onChangeStart={(value) =>
+                          updateMicrocycle(selectedMacro!.id, selectedMeso.id, micro.id, {
+                            start_date: value,
+                          })
+                        }
+                        onChangeEnd={(value) =>
+                          updateMicrocycle(selectedMacro!.id, selectedMeso.id, micro.id, {
+                            end_date: value,
+                          })
+                        }
+                      />
+                    ) : undefined
+                  }
                 />
               );
             })}

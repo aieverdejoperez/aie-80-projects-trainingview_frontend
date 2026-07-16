@@ -405,9 +405,12 @@ function DayCell({
       data-selected={isSelected}
       className={cn(
         'flex flex-col gap-2 min-h-[160px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-xl p-2 shadow-sm',
-        isSelected ? 'border-[color:var(--color-primary)] shadow-md ring-1 ring-[color:var(--color-primary)]' : 'border-[color:var(--color-card-border)]/50',
+        isSelected
+          ? 'border-[color:var(--color-primary)] shadow-md ring-1 ring-[color:var(--color-primary)]'
+          : 'border-[color:var(--color-card-border)]/50',
         isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
-        isDragOver && 'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)]/50 border-dashed shadow-sm'
+        isDragOver &&
+          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)]/50 border-dashed shadow-sm',
       )}
       onDragOver={(e) => {
         e.preventDefault();
@@ -508,11 +511,19 @@ function SessionChip({
               onOpenSession?.(chip.eventId);
             }}
             className={cn(
-              "w-full text-left px-3 py-1.5 flex items-center gap-2 focus:outline-none hover:opacity-90 transition-opacity",
-              isCompleted ? "bg-[color:var(--color-surface-muted)] text-slate-900 border-b border-slate-200" : isDraft ? "border-b border-dashed" : "text-white"
+              'w-full text-left px-3 py-1.5 flex items-center gap-2 focus:outline-none hover:opacity-90 transition-opacity',
+              isCompleted
+                ? 'bg-[color:var(--color-surface-muted)] text-slate-900 border-b border-slate-200'
+                : isDraft
+                  ? 'border-b border-dashed'
+                  : 'text-white',
             )}
             style={{
-              backgroundColor: isDraft ? `color-mix(in oklch, ${sportColor} 8%, transparent)` : !isCompleted ? sportColor : undefined,
+              backgroundColor: isDraft
+                ? `color-mix(in oklch, ${sportColor} 8%, transparent)`
+                : !isCompleted
+                  ? sportColor
+                  : undefined,
               borderColor: isDraft ? sportColor : undefined,
               color: isDraft ? sportColor : undefined,
             }}
@@ -520,11 +531,17 @@ function SessionChip({
             <SportGlyph
               name={chip.sport!}
               size={14}
-              className={cn("shrink-0", isCompleted ? "text-slate-800" : !isDraft ? "text-white" : "")}
+              className={cn(
+                'shrink-0',
+                isCompleted ? 'text-slate-800' : !isDraft ? 'text-white' : '',
+              )}
               style={isDraft ? { color: sportColor } : undefined}
             />
             <span
-              className={cn("text-2xs font-semibold leading-none truncate", isCompleted ? "text-slate-900" : "")}
+              className={cn(
+                'text-2xs font-semibold leading-none truncate',
+                isCompleted ? 'text-slate-900' : '',
+              )}
               style={isDraft ? { color: sportColor } : undefined}
             >
               {chip.primaryLabel}
@@ -588,20 +605,26 @@ function SessionChip({
           e.dataTransfer.setData('text/plain', chip.eventId);
           e.dataTransfer.effectAllowed = 'move';
         }}
-        className={cn(styles.className, "cursor-grab active:cursor-grabbing")}
+        className={cn(styles.className, 'cursor-grab active:cursor-grabbing')}
         style={styles.style}
       >
         <SportGlyph
           name={chip.sport!}
           size={16}
-          className={cn("shrink-0 mt-0.5 self-start", styles.iconClassName)}
+          className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
           style={styles.iconStyle}
         />
         <div className="flex flex-col min-w-0 flex-1">
-          <span className={cn("capitalize truncate font-semibold leading-tight", styles.titleClassName)} style={styles.titleStyle}>
+          <span
+            className={cn('capitalize truncate font-semibold leading-tight', styles.titleClassName)}
+            style={styles.titleStyle}
+          >
             {chip.title || getSportName(chip.sport)}
           </span>
-          <span className={cn("truncate leading-tight", styles.labelClassName)} style={styles.labelStyle}>
+          <span
+            className={cn('truncate leading-tight', styles.labelClassName)}
+            style={styles.labelStyle}
+          >
             {chip.primaryLabel}
           </span>
         </div>

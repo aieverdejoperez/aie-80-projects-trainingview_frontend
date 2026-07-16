@@ -138,6 +138,18 @@ export function isRealAppModule(key: string): boolean {
  * deja de casar y el endpoint se queda mockeado (fallo hacia el lado seguro).
  */
 function pathHasFragment(path: string, fragment: string): boolean {
+  if (fragment.includes(':')) {
+    const anchored = fragment.endsWith('$');
+    const rawFragment = anchored ? fragment.slice(0, -1) : fragment;
+    const pattern = rawFragment
+      .split('/')
+      .map((segment) =>
+        segment.startsWith(':') ? '[^/?]+' : segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+      )
+      .join('/');
+    const boundary = anchored ? '(?=$|\\?)' : '(?=$|[/?])';
+    return new RegExp(`${pattern}${boundary}`).test(path);
+  }
   if (fragment.endsWith('$')) {
     const anchored = fragment.slice(0, -1);
     const idx = path.indexOf(anchored);

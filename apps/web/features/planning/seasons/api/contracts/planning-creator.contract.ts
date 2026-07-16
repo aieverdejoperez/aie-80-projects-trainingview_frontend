@@ -41,6 +41,23 @@ export const SessionSchema = z.object({
   duration_min: z.number().int().min(0).max(600),
   intensity: z.enum(['low', 'moderate', 'high', 'maximal']).default('moderate'),
   description: z.string().max(500).default(''),
+  category: z.enum(['sport', 'nutrition', 'physio', 'psychology', 'recovery']).optional(),
+  sport: SportSchema.optional(),
+  sport_discipline_id: z.string().optional(),
+  distance_km: z.number().min(0).optional(),
+  time_of_day: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .optional(),
+  zones: z
+    .array(
+      z.object({
+        zone: z.enum(['Z1', 'Z2', 'Z3', 'Z4', 'Z5']),
+        minutes: z.number().int().min(0).max(600).optional(),
+        distance_km: z.number().min(0).optional(),
+      }),
+    )
+    .optional(),
 });
 export type Session = z.infer<typeof SessionSchema>;
 
@@ -61,6 +78,18 @@ export const MicrocycleCreatorSchema = z.object({
   start_date: isoDate,
   end_date: isoDate,
   days: z.array(DaySchema).default([]),
+  target_tss: z.number().int().min(0).optional(),
+  sessions_count: z.number().int().min(0).optional(),
+  total_minutes: z.number().int().min(0).optional(),
+  zone_minutes: z
+    .object({
+      Z1: z.number().min(0),
+      Z2: z.number().min(0),
+      Z3: z.number().min(0),
+      Z4: z.number().min(0),
+      Z5: z.number().min(0),
+    })
+    .optional(),
 });
 export type MicrocycleCreator = z.infer<typeof MicrocycleCreatorSchema>;
 
@@ -72,6 +101,7 @@ export const MesocycleCreatorSchema = z.object({
   end_date: isoDate,
   objectives: z.array(z.string().max(120)).default([]),
   microcycles: z.array(MicrocycleCreatorSchema).default([]),
+  focus_label: z.string().max(40).optional(),
 });
 export type MesocycleCreator = z.infer<typeof MesocycleCreatorSchema>;
 
@@ -83,6 +113,8 @@ export const MacrocycleCreatorSchema = z.object({
   // Alineado con MacrocycleSchema (_shared.ts): lista de objetivos de entrenamiento.
   objectives: z.array(z.string().max(120)).default([]),
   mesocycles: z.array(MesocycleCreatorSchema).default([]),
+  color: z.string().max(40).optional(),
+  objective_id: z.string().optional(),
 });
 export type MacrocycleCreator = z.infer<typeof MacrocycleCreatorSchema>;
 

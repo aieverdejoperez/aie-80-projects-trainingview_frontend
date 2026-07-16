@@ -11,6 +11,7 @@ import {
   DuplicateSeasonResponseSchema,
   SetSeasonStatusRequestSchema,
   SetSeasonStatusResponseSchema,
+  UpdateSeasonRequestSchema,
 } from './season-actions.contract';
 
 const seasonFx = seasonListFx.seasons[0]!;
@@ -45,5 +46,17 @@ describe('contrato season-actions', () => {
   it('SetSeasonStatusResponseSchema parsea el Season con el status actualizado', () => {
     const updated = { ...seasonFx, status: 'completada' };
     expect(() => SetSeasonStatusResponseSchema.parse(updated)).not.toThrow();
+  });
+
+  it('UpdateSeasonRequestSchema acepta la identidad editable y rechaza campos derivados', () => {
+    const parsed = UpdateSeasonRequestSchema.parse({
+      name: seasonFx.name,
+      sport: seasonFx.sport,
+      start_date: seasonFx.start_date,
+      end_date: seasonFx.end_date,
+      objectives: seasonFx.objectives,
+    });
+    expect(parsed.name).toBe(seasonFx.name);
+    expect(() => UpdateSeasonRequestSchema.parse({ ...parsed, summary: {} })).toThrow();
   });
 });

@@ -3,9 +3,7 @@
 // archivar/cambiar de estado. Operan sobre la entidad Season (doctrina
 // Temporada≠Planificación); duplicar clona la temporada Y sus planificaciones.
 //
-// ── FRONTEND-FIRST (gap backend) ──────────────────────────────────────
-// AppApi NO expone hoy endpoints de temporada. Este contrato + su mock MSW son
-// la SPEC EJECUTABLE para Pedro. Casing snake_case, `.strict()` en req/res.
+// AppApi y el mock MSW comparten casing snake_case y validación strict en req/res.
 //
 // Rutas (prefijo `season/`, alineadas con list/detail/create):
 //   DELETE season/:id            → { ok: true } (borra temporada + sus planes, cascada)
@@ -17,6 +15,28 @@ import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
 import { PlanningStatusSchema, SeasonSchema } from './_shared';
+
+export const UpdateSeasonRequestSchema = SeasonSchema.pick({
+  name: true,
+  sport: true,
+  start_date: true,
+  end_date: true,
+  objectives: true,
+  athlete_id: true,
+  athlete_name: true,
+  group_id: true,
+  group_name: true,
+});
+export type UpdateSeasonRequest = z.infer<typeof UpdateSeasonRequestSchema>;
+
+export async function updateSeason(
+  id: string,
+  body: UpdateSeasonRequest,
+): Promise<z.infer<typeof SeasonSchema>> {
+  const parsed = UpdateSeasonRequestSchema.parse(body);
+  const response = await apiClient.patch(`season/${id}`, { json: parsed }).json();
+  return SeasonSchema.parse(response);
+}
 
 // ─── DELETE season/:id ────────────────────────────────────────────────
 export const DeleteSeasonResponseSchema = z.object({ ok: z.literal(true) }).strict();

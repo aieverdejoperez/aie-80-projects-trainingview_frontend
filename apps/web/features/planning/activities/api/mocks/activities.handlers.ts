@@ -7,13 +7,20 @@
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
-import { addMockEvent } from '../../../calendar/api/mocks/calendar.handlers';
+import type { CalendarBlock } from '../../../calendar/api/contracts/calendar-view.contract';
+import {
+  type CalendarMockEvent,
+  addMockEvent,
+} from '../../../calendar/api/mocks/calendar.handlers';
 import activitiesCatalogFx from './fixtures/activities-catalog.json';
 
 const API = getApiBaseUrl();
 
 // In-memory store for configured activities to link with scheduling
-const configuredActivities = new Map<string, { title: string; sport?: string; block?: string }>();
+const configuredActivities = new Map<
+  string,
+  { title: string; sport?: string; block?: CalendarBlock }
+>();
 
 export const activitiesHandlers = [
   // POST /activities → 201 ActivityView (mock transport: eco mínimo del body).
@@ -21,7 +28,7 @@ export const activitiesHandlers = [
     const body = (await request.json().catch(() => ({}))) as {
       title?: string;
       sport?: string;
-      block?: string;
+      block?: CalendarBlock;
       blocks?: unknown[];
     };
     const activityId = `act_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 7)}`;
@@ -58,7 +65,7 @@ export const activitiesHandlers = [
       block: 'deportiva',
     };
 
-    const newEvent = {
+    const newEvent: CalendarMockEvent = {
       eventId: `ev_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 7)}`,
       calendarId: 'c0000000-0000-4000-8000-000000000001',
       sourceModule: 'TrainingSession',
@@ -91,7 +98,7 @@ export const activitiesHandlers = [
     }
 
     const { calendarEventsMap } = await import('../../../calendar/api/mocks/calendar.handlers');
-    let event: any = null;
+    let event: CalendarMockEvent | undefined;
     for (const eventsList of calendarEventsMap.values()) {
       event = eventsList.find((ev) => ev.eventId === activityId);
       if (event) break;
@@ -103,10 +110,10 @@ export const activitiesHandlers = [
       const durationMinutes = event.durationMin || 60;
       const start = new Date(body.startAtUtc);
       event.endAtUtc = new Date(start.getTime() + durationMinutes * 60000).toISOString();
-      
+
       // Update subtitle to match new duration/sport
       event.subtitle = `${durationMinutes} min · ${event.sport || 'running'}`;
-      
+
       return HttpResponse.json(event);
     }
     return HttpResponse.json({ error: 'not_found' }, { status: 404 });

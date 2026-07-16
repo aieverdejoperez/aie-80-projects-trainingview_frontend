@@ -37,7 +37,11 @@ const envSchema = z
   })
   .superRefine((data, ctx) => {
     // Regla independiente de entorno: modo proxy exige el origen interno.
-    if (data.NEXT_PUBLIC_API_TRANSPORT === 'proxy' && !data.API_INTERNAL_ORIGIN) {
+    if (
+      typeof window === 'undefined' &&
+      data.NEXT_PUBLIC_API_TRANSPORT === 'proxy' &&
+      !data.API_INTERNAL_ORIGIN
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message:

@@ -13,6 +13,12 @@
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import { listSeasons } from '../../../seasons/api/mocks/_seasons-store';
+import type { CalendarDayResponse } from '../contracts/calendar-day.contract';
+import {
+  type CalendarEventHeader,
+  type CalendarSport,
+  CalendarSportSchema,
+} from '../contracts/calendar-view.contract';
 import calendarDayByDateFx from './fixtures/calendar-day-by-date.json';
 import calendarDayFx from './fixtures/calendar-day.json';
 import calendarSummaryByIdFx from './fixtures/calendar-summary-by-id.json';
@@ -24,25 +30,31 @@ import calendarsFx from './fixtures/calendars.json';
 const API = getApiBaseUrl();
 
 const DEFAULT_CALENDAR_ID = 'c0000000-0000-4000-8000-000000000001';
-const viewById = calendarViewByIdFx as Record<string, unknown[]>;
+export type CalendarMockEvent = Omit<CalendarEventHeader, 'sport'> & { sport?: string };
+
+const viewById = calendarViewByIdFx as Record<string, CalendarMockEvent[]>;
 const summaryById = calendarSummaryByIdFx as Record<string, unknown>;
-const dayByDate = calendarDayByDateFx as Record<string, unknown>;
+const dayByDate = calendarDayByDateFx as unknown as Record<string, CalendarDayResponse>;
+
+function cloneFixture<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
 
 // Shared in-memory map of events by calendarId for MSW mocks
-export const calendarEventsMap = new Map<string, any[]>();
+export const calendarEventsMap = new Map<string, CalendarMockEvent[]>();
 
 // Initialize default calendar
-calendarEventsMap.set(DEFAULT_CALENDAR_ID, JSON.parse(JSON.stringify(calendarViewFx)));
+calendarEventsMap.set(DEFAULT_CALENDAR_ID, cloneFixture(calendarViewFx as CalendarMockEvent[]));
 
 // Initialize other calendars from fixture
-Object.entries(viewById).forEach(([calId, events]) => {
-  calendarEventsMap.set(calId, JSON.parse(JSON.stringify(events)));
-});
+for (const [calId, events] of Object.entries(viewById)) {
+  calendarEventsMap.set(calId, cloneFixture(events));
+}
 
 // Legacy export compatibility
-export let mockEvents: any[] = calendarEventsMap.get(DEFAULT_CALENDAR_ID)!;
+export const mockEvents: CalendarMockEvent[] = calendarEventsMap.get(DEFAULT_CALENDAR_ID)!;
 
-export function addMockEvent(event: any) {
+export function addMockEvent(event: CalendarMockEvent) {
   const calId = event.calendarId || DEFAULT_CALENDAR_ID;
   if (!calendarEventsMap.has(calId)) {
     calendarEventsMap.set(calId, []);
@@ -52,7 +64,7 @@ export function addMockEvent(event: any) {
 
 // Día "vacío" coherente (sin sesiones) para fechas sin fixture: la UI muestra el detalle
 // del día seleccionado igualmente (estado sin sesiones), nunca rompe la pantalla.
-function emptyDay(date: string) {
+function emptyDay(date: string): CalendarDayResponse {
   return {
     date,
     loadLevel: 'baja',
@@ -80,6 +92,11 @@ function emptyDay(date: string) {
       loadTss: 0,
     },
   };
+}
+
+function toCalendarSport(value?: string): CalendarSport {
+  const parsed = CalendarSportSchema.safeParse(value);
+  return parsed.success ? parsed.data : 'running';
 }
 
 // Tipo del fixture de calendarios (shape exacta del CalendarSchema del contrato).
@@ -169,26 +186,25 @@ export const calendarHandlers = [
   http.get(`${API}/calendars/:calendarId/days/:date`, ({ params }) => {
     const date = params.date as string;
     const calendarId = params.calendarId as string;
-    const baseDay = date === '2026-06-18' 
-      ? JSON.parse(JSON.stringify(calendarDayFx)) 
-      : (dayByDate[date] ? JSON.parse(JSON.stringify(dayByDate[date])) : emptyDay(date));
+    const baseDay: CalendarDayResponse =
+      date === '2026-06-18'
+        ? cloneFixture(calendarDayFx as CalendarDayResponse)
+        : dayByDate[date]
+          ? cloneFixture(dayByDate[date])
+          : emptyDay(date);
 
     // Inject any mock events created dynamically for this date and calendar
     const events = calendarEventsMap.get(calendarId) || [];
-    const dayEvents = events.filter(ev => {
+    const dayEvents = events.filter((ev) => {
       if (!ev.startAtUtc) return false;
       const evDate = ev.startAtUtc.split('T')[0];
       return evDate === date;
     });
 
-    const dynamicSessions = dayEvents.map(ev => {
+    const dynamicSessions = dayEvents.map((ev) => {
       let category = 'Deporte';
       if (ev.block === 'alimentacion') {
         category = 'Alimentación';
-      } else if (ev.block === 'recuperacion') {
-        if (ev.sport === 'physio') category = 'Fisioterapia';
-        else if (ev.sport === 'psychology') category = 'Psicología';
-        else category = 'Recovery';
       } else {
         if (ev.sport === 'physio') category = 'Fisioterapia';
         else if (ev.sport === 'psychology') category = 'Psicología';
@@ -198,7 +214,7 @@ export const calendarHandlers = [
 
       return {
         sessionId: ev.eventId,
-        sport: ev.sport || 'running',
+        sport: toCalendarSport(ev.sport),
         title: ev.title,
         category,
         durationMin: ev.durationMin || 60,
@@ -208,7 +224,7 @@ export const calendarHandlers = [
     });
 
     // Avoid duplicates
-    const existingIds = new Set(baseDay.sessions.map((s: any) => s.sessionId));
+    const existingIds = new Set(baseDay.sessions.map((session) => session.sessionId));
     for (const s of dynamicSessions) {
       if (!existingIds.has(s.sessionId)) {
         baseDay.sessions.push(s);

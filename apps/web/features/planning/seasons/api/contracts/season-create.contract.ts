@@ -6,8 +6,7 @@
 // Doctrina Temporada≠Planificación (SEASON_PLANNING_MODEL.md): crear temporada
 // ≠ crear planificación. Las versiones de plan se gestionan en plan-versions.
 //
-// FRONTEND-FIRST: el MSW (season-list.handlers) + este contrato son la spec.
-// REAL (Pedro): módulo TrainingPlanning, /season/*.
+// AppApi y el mock MSW implementan el mismo contrato de TrainingPlanning.
 
 import { apiClient } from '@/lib/api/client';
 import type { z } from 'zod';
@@ -20,6 +19,9 @@ export const SeasonCreateRequestSchema = SeasonSchema.omit({
   id: true,
   updated_at: true,
   active_planning_id: true,
+  periodization_model: true,
+  sport_distribution: true,
+  summary: true,
 });
 export type SeasonCreateRequest = z.input<typeof SeasonCreateRequestSchema>;
 

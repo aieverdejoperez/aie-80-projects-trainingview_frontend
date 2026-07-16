@@ -4,8 +4,8 @@
 // Day → Session). Migrados de `lib/api/contracts/r013.contract.ts` en TV-527.
 //
 // ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3).
-// FRONTEND-FIRST (TV-699): AppApi NO expone hoy season/plan (solo activities/*).
-// Los mocks/fixtures (season-list.json, plan-detail.json) SON la spec; los schemas
+// AppApi expone season/plan; los mocks conservan soporte de desarrollo offline.
+// Los fixtures (season-list.json, plan-detail.json) y estos schemas fijan el contrato;
 // hacen strict-match a ellos. Casing snake_case (histórico R013), consistente en
 // todo el árbol — un solo casing por contrato. `.strict()` se aplica aquí y se
 // propaga a season-list (`.pick`) / season-create / plan-detail (`.omit`), que
@@ -163,6 +163,7 @@ export const SessionSchema = z
     // multidisciplinar (sport/nutrition/physio/psychology/recovery) sin tocarlo.
     category: SessionCategorySchema.optional(),
     sport: SportSchema.optional(),
+    sport_discipline_id: z.string().optional(),
     distance_km: z.number().min(0).optional(),
     time_of_day: timeOfDay.optional(),
     zones: z.array(SessionZoneSchema).optional(),

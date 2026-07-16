@@ -10,10 +10,11 @@
 // del día) y renderiza <CalendarView/>. El tab de vista, el filtro de deporte y el día
 // seleccionado son estado LOCAL (aún sin backend); el swap a real es solo el flag MOCK.
 
+import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
+import { apiClient } from '@/lib/api/client';
+import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api/client';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import type { CalendarEventHeader, CalendarSport } from '../api/contracts/calendar-view.contract';
 import {
@@ -37,7 +38,6 @@ import type {
   CalendarViewTab,
 } from './calendar-view-props';
 import { CalendarWeekView } from './calendar-week-view';
-import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 
 const MAX_CHIPS_PER_DAY = 6;
 // Solo las disciplinas con pictograma en el set oficial (shared/ui SportGlyph). El
@@ -494,9 +494,11 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const onMoveEvent = useCallback(
     async (eventId: string, targetDateISO: string) => {
       try {
-        await apiClient.patch(`activities/${eventId}/schedule`, {
-          json: { startAtUtc: `${targetDateISO}T09:00:00Z` },
-        }).json();
+        await apiClient
+          .patch(`activities/${eventId}/schedule`, {
+            json: { startAtUtc: `${targetDateISO}T09:00:00Z` },
+          })
+          .json();
 
         // Invalidate queries to refresh the calendar and day details
         queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });

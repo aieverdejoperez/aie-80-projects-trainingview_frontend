@@ -41,27 +41,36 @@ import {
   type CreateMacrocycleRequest,
   type CreateMesocycleRequest,
   type CreateMicrocycleRequest,
+  type CreateSessionPlanRequest,
+  type CycleScheduleBulkRequest,
   type UpdateMacrocycleRequest,
   type UpdateMesocycleRequest,
   type UpdateMicrocycleRequest,
+  type UpdateSessionPlanRequest,
+  applyCycleSchedule,
   createMacrocycle,
   createMesocycle,
   createMicrocycle,
+  createSessionPlan,
   deleteMacrocycle,
   deleteMesocycle,
   deleteMicrocycle,
+  deleteSessionPlan,
   updateMacrocycle,
   updateMesocycle,
   updateMicrocycle,
+  updateSessionPlan,
 } from '../contracts/planning-cycle-actions.contract';
 import {
   type DeleteSeasonResponse,
   type DuplicateSeasonResponse,
   type SetSeasonStatusRequest,
   type SetSeasonStatusResponse,
+  type UpdateSeasonRequest,
   deleteSeason,
   duplicateSeason,
   setSeasonStatus,
+  updateSeason,
 } from '../contracts/season-actions.contract';
 import {
   type SeasonCreateRequest,
@@ -168,6 +177,19 @@ export function useSetSeasonStatusMutation(options: UseSeasonActionOptions = {})
   });
 }
 
+export function useUpdateSeasonMutation(options: UseSeasonActionOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdateSeasonRequest }) => updateSeason(id, body),
+    onSuccess: (data) => {
+      void queryClient.invalidateQueries({ queryKey: SEASON_LIST_KEY });
+      void queryClient.invalidateQueries({ queryKey: activePlanKey(data.id) });
+      options.onSuccess?.();
+    },
+    onError: options.onError,
+  });
+}
+
 // ─── PLAN — árbol activo / versiones ──────────────────────────────────────────
 
 // Plan ACTIVO de la temporada: lo que muestra el board sin hash de plan (99%).
@@ -213,7 +235,12 @@ export function useUpdatePlanMutation(options: UseUpdatePlanMutationOptions = {}
     onSuccess: (data, { planId }) => {
       void queryClient.invalidateQueries({ queryKey: planDetailKey(planId) });
       if (options.seasonId) {
-        void queryClient.invalidateQueries({ queryKey: planVersionsKey(options.seasonId) });
+        void queryClient.invalidateQueries({
+          queryKey: activePlanKey(options.seasonId),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: planVersionsKey(options.seasonId),
+        });
       }
       options.onSuccess?.(data);
     },
@@ -232,7 +259,9 @@ export function useCreatePlanMutation(options: UseCreatePlanMutationOptions) {
   return useMutation<PlanCreateResponse, unknown, PlanCreateRequest>({
     mutationFn: (body) => createPlan(options.seasonId, body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: planVersionsKey(options.seasonId) });
+      void queryClient.invalidateQueries({
+        queryKey: planVersionsKey(options.seasonId),
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -252,8 +281,12 @@ export function useActivatePlanMutation(options: UseActivatePlanMutationOptions)
     onSuccess: (data) => {
       // Cambia el árbol que muestra el board + la lista de versiones + el
       // active_planning_id de la card del listado.
-      void queryClient.invalidateQueries({ queryKey: activePlanKey(options.seasonId) });
-      void queryClient.invalidateQueries({ queryKey: planVersionsKey(options.seasonId) });
+      void queryClient.invalidateQueries({
+        queryKey: activePlanKey(options.seasonId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: planVersionsKey(options.seasonId),
+      });
       void queryClient.invalidateQueries({ queryKey: SEASON_LIST_KEY });
       options.onSuccess?.(data);
     },
@@ -283,6 +316,18 @@ function useInvalidatePlan(planId: string, seasonId?: string) {
       void queryClient.invalidateQueries({ queryKey: activePlanKey(seasonId) });
     }
   };
+}
+
+export function useApplyCycleScheduleMutation(options: UseCycleActionOptions<PlanDetailResponse>) {
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
+  return useMutation({
+    mutationFn: (body: CycleScheduleBulkRequest) => applyCycleSchedule(options.planId, body),
+    onSuccess: (data) => {
+      invalidate();
+      options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
 }
 
 // ─── Macrocycle ──────────────────────────────────────────────────────────────
@@ -444,6 +489,79 @@ export function useDeleteMicrocycleMutation(options: UseCycleActionOptions<{ ok:
       microId,
     }: { macroId: string; mesoId: string; microId: string }) =>
       deleteMicrocycle(options.planId, macroId, mesoId, microId),
+    onSuccess: (data) => {
+      invalidate();
+      options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
+}
+
+// SessionPlan
+
+type SessionPlanLocation = {
+  macroId: string;
+  mesoId: string;
+  microId: string;
+};
+
+export function useCreateSessionPlanMutation(
+  options: UseCycleActionOptions<
+    ReturnType<typeof createSessionPlan> extends Promise<infer T> ? T : never
+  >,
+) {
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
+  return useMutation({
+    mutationFn: ({
+      macroId,
+      mesoId,
+      microId,
+      body,
+    }: SessionPlanLocation & { body: CreateSessionPlanRequest }) =>
+      createSessionPlan(options.planId, macroId, mesoId, microId, body),
+    onSuccess: (data) => {
+      invalidate();
+      options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
+}
+
+export function useUpdateSessionPlanMutation(
+  options: UseCycleActionOptions<
+    ReturnType<typeof updateSessionPlan> extends Promise<infer T> ? T : never
+  >,
+) {
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
+  return useMutation({
+    mutationFn: ({
+      macroId,
+      mesoId,
+      microId,
+      sessionPlanId,
+      body,
+    }: SessionPlanLocation & {
+      sessionPlanId: string;
+      body: UpdateSessionPlanRequest;
+    }) => updateSessionPlan(options.planId, macroId, mesoId, microId, sessionPlanId, body),
+    onSuccess: (data) => {
+      invalidate();
+      options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
+}
+
+export function useDeleteSessionPlanMutation(options: UseCycleActionOptions<{ ok: true }>) {
+  const invalidate = useInvalidatePlan(options.planId, options.seasonId);
+  return useMutation({
+    mutationFn: ({
+      macroId,
+      mesoId,
+      microId,
+      sessionPlanId,
+    }: SessionPlanLocation & { sessionPlanId: string }) =>
+      deleteSessionPlan(options.planId, macroId, mesoId, microId, sessionPlanId),
     onSuccess: (data) => {
       invalidate();
       options.onSuccess?.(data);

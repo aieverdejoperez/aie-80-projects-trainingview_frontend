@@ -266,3 +266,36 @@ describe('setActivePlanning', () => {
     expect(s.active.macrocycles).toHaveLength(0);
   });
 });
+
+describe('server synchronization', () => {
+  it('hidrata el árbol confirmado y conserva los ids asignados por el servidor al insertar ciclos', () => {
+    const { planning } = makePlanning([]);
+    const serverPlanning = {
+      ...planning,
+      id: '11111111-1111-1111-1111-111111111111',
+      macrocycles: [],
+    };
+    usePlanningCreatorStore.setState({
+      selectedMacroId: 'stale-macro',
+      selectedMesoId: 'stale-meso',
+      selectedMicroId: 'stale-micro',
+    });
+
+    usePlanningCreatorStore.getState().hydratePlanning(serverPlanning);
+    usePlanningCreatorStore.getState().addMacrocycle({
+      id: '22222222-2222-2222-2222-222222222222',
+      name: 'Macrociclo servidor',
+      start_date: '2026-01-01',
+      end_date: '2026-03-25',
+      objectives: [],
+      mesocycles: [],
+    });
+
+    const state = usePlanningCreatorStore.getState();
+    expect(state.active.id).toBe(serverPlanning.id);
+    expect(state.active.macrocycles[0]?.id).toBe('22222222-2222-2222-2222-222222222222');
+    expect(state.selectedMacroId).toBeNull();
+    expect(state.selectedMesoId).toBeNull();
+    expect(state.selectedMicroId).toBeNull();
+  });
+});

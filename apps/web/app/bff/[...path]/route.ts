@@ -33,7 +33,12 @@ const STRIP_RESPONSE_HEADERS = new Set([
   'transfer-encoding',
   'content-encoding',
   'content-length',
+  'set-cookie',
 ]);
+
+function rewriteCookiePathForBff(cookie: string): string {
+  return cookie.replace(/;\s*path=\/api\/v1\/auth(?=;|$)/i, '; Path=/bff/api/v1/auth');
+}
 
 function internalOrigin(): string | null {
   const origin = process.env.API_INTERNAL_ORIGIN;
@@ -119,7 +124,7 @@ async function proxy(request: NextRequest, path: string[]): Promise<Response> {
   // Set-Cookie puede venir múltiple; getSetCookie preserva cada uno.
   const setCookies = upstream.headers.getSetCookie?.() ?? [];
   for (const cookie of setCookies) {
-    responseHeaders.append('set-cookie', cookie);
+    responseHeaders.append('set-cookie', rewriteCookiePathForBff(cookie));
   }
 
   return new Response(upstream.body, {

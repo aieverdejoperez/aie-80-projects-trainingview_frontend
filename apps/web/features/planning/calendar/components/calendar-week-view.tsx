@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils/cn';
 import { Card, Icon, SportGlyph, Text } from '@/shared/ui';
 import { useMemo, useState } from 'react';
 import { CalendarHeader } from './calendar-view';
-import { getChipStyle, type CalendarDayCell, type CalendarDayChip, type CalendarViewProps } from './calendar-view-props';
+import { type CalendarDayCell, type CalendarViewProps, getChipStyle } from './calendar-view-props';
 
 export function CalendarWeekView(props: CalendarViewProps) {
   const {
@@ -215,8 +215,9 @@ function WeekDayColumn({
   return (
     <div
       className={cn(
-        "flex-1 relative border-r last:border-r-0 border-[color:var(--color-border-soft)] transition-colors p-0.5",
-        isDragOver && "bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)] border-dashed border-r-2"
+        'flex-1 relative border-r last:border-r-0 border-[color:var(--color-border-soft)] transition-colors p-0.5',
+        isDragOver &&
+          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)] border-dashed border-r-2',
       )}
       onClick={() => onSelectDay(cell.dateISO)}
       onDragOver={(e) => {
@@ -260,8 +261,10 @@ function WeekDayColumn({
           <button
             key={chip.eventId}
             className={cn(
-              "absolute left-1 right-1 rounded-md p-1.5 flex flex-col items-start overflow-hidden text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none cursor-grab active:cursor-grabbing",
-              isSport ? "" : "border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]"
+              'absolute left-1 right-1 rounded-md p-1.5 flex flex-col items-start overflow-hidden text-left shadow-sm transition-shadow hover:shadow-md focus:outline-none cursor-grab active:cursor-grabbing',
+              isSport
+                ? ''
+                : 'border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]',
             )}
             style={{
               top: `${top}px`,
@@ -269,7 +272,8 @@ function WeekDayColumn({
               zIndex: 10 + idx,
               marginLeft: `${leftOffset}px`,
               ...(isSport ? styles.style : {}),
-              color: isSport && chip.status === 'draft' ? `var(--color-sport-${chip.sport})` : undefined,
+              color:
+                isSport && chip.status === 'draft' ? `var(--color-sport-${chip.sport})` : undefined,
             }}
             onClick={(e) => {
               e.stopPropagation();
@@ -291,12 +295,15 @@ function WeekDayColumn({
                 <SportGlyph
                   name={chip.sport!}
                   size={12}
-                  className={cn("shrink-0", styles.iconClassName)}
+                  className={cn('shrink-0', styles.iconClassName)}
                   style={styles.iconStyle}
                 />
               )}
               <span
-                className={cn("text-2xs font-semibold leading-tight truncate", isSport ? styles.titleClassName : "")}
+                className={cn(
+                  'text-2xs font-semibold leading-tight truncate',
+                  isSport ? styles.titleClassName : '',
+                )}
                 style={isSport ? styles.titleStyle : undefined}
               >
                 {chip.title || (isSport ? chip.sport : 'Evento')}
@@ -304,7 +311,10 @@ function WeekDayColumn({
             </div>
             {height >= 40 && (
               <span
-                className={cn("text-[10px] leading-tight truncate mt-0.5", isSport ? styles.labelClassName : "text-[color:var(--color-text-faint)]")}
+                className={cn(
+                  'text-[10px] leading-tight truncate mt-0.5',
+                  isSport ? styles.labelClassName : 'text-[color:var(--color-text-faint)]',
+                )}
                 style={isSport ? styles.labelStyle : undefined}
               >
                 {chip.primaryLabel}

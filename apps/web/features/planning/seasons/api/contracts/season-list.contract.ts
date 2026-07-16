@@ -6,8 +6,7 @@
 // de periodización. Antes este contrato (planning-list) devolvía Plannings; el
 // árbol vive ahora en plan-detail / plan-versions.
 //
-// FRONTEND-FIRST: AppApi no expone hoy season/list — el MSW (season-list.handlers)
-// + este contrato son la spec. REAL (Pedro): módulo TrainingPlanning, /season/*.
+// AppApi y season-list.handlers implementan este mismo contrato.
 
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';

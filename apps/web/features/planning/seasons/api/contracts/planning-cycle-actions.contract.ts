@@ -1,8 +1,6 @@
 // API contract — CRUD granular de ciclos de la temporada (F2 editor jerárquico).
 //
-// ── FRONTEND-FIRST (TV-713, TV-706) ─────────────────────────────────────
-// AppApi NO expone hoy estos endpoints. Este contrato + sus mocks MSW son la
-// SPEC EJECUTABLE para Pedro (temporadas de entrenamiento). Casing snake_case,
+// AppApi y los mocks MSW implementan estos endpoints. Casing snake_case,
 // .strict() en request/response; misma doctrina que planning-actions.contract.ts.
 //
 // Árbol de rutas (prefijo `plan/` — el árbol es de la PLANIFICACIÓN, doctrina
@@ -23,9 +21,7 @@
 // NOTA de reordenación: F2 NO incluye drag-and-drop. La reordenación de ciclos se
 // añadirá en F3 via POST plan/:planId/macrocycle/:macroId/reorder (array de ids).
 //
-// TODO Pedro: implementar estos 9 endpoints en AppApi/SeasonEndpoints.cs con
-// persistencia contra PostgreSQL. El mock devuelve siempre el árbol afectado para
-// que el frontend invalide el query de detalle sin rehacer el GET completo.
+// Las operaciones devuelven el nodo afectado; los borrados devuelven `{ ok: true }`.
 
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
@@ -35,6 +31,10 @@ import {
   MesocycleSchema,
   MicroFocusSchema,
   MicrocycleSchema,
+  PlanningSchema,
+  SessionCategorySchema,
+  SessionSchema,
+  SportSchema,
 } from './_shared';
 
 // ─── Respuesta de confirmación para borrado ──────────────────────────────────
@@ -204,6 +204,120 @@ export async function deleteMicrocycle(
 ): Promise<OkResponse> {
   const response = await apiClient
     .delete(`plan/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}/microcycle/${microId}`)
+    .json();
+  return OkResponseSchema.parse(response);
+}
+
+// Mutación atómica del calendario de un único nivel de hermanos. Solo viajan
+// los nodos afectados; el backend conserva metadatos y descendientes.
+const CycleScheduleItemSchema = z
+  .object({
+    id: z.string().uuid(),
+    create: z.boolean(),
+    name: z.string().min(1).max(80),
+    start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    type: MesoTypeSchema.optional(),
+    focus: MicroFocusSchema.optional(),
+    objectives: z.array(z.string().max(120)).optional(),
+    notes: z.string().max(300).optional(),
+    color: z.string().max(40).optional(),
+    objective_id: z.string().uuid().optional(),
+  })
+  .strict();
+
+export const CycleScheduleBulkRequestSchema = z
+  .object({
+    level: z.enum(['macro', 'meso', 'micro']),
+    macro_id: z.string().uuid().optional(),
+    meso_id: z.string().uuid().optional(),
+    cycles: z.array(CycleScheduleItemSchema).min(1),
+  })
+  .strict();
+export type CycleScheduleBulkRequest = z.infer<typeof CycleScheduleBulkRequestSchema>;
+
+export async function applyCycleSchedule(
+  planningId: string,
+  body: CycleScheduleBulkRequest,
+): Promise<z.infer<typeof PlanningSchema>> {
+  const parsed = CycleScheduleBulkRequestSchema.parse(body);
+  const response = await apiClient
+    .post(`plan/${planningId}/cycle-schedule/bulk`, { json: parsed })
+    .json();
+  return PlanningSchema.parse(response);
+}
+
+// SESSION PLAN
+
+export const CreateSessionPlanRequestSchema = z
+  .object({
+    name: z.string().min(1).max(80),
+    type: z.string().min(1).max(40),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD'),
+    duration_min: z.number().int().min(0).max(600),
+    intensity: z.enum(['low', 'moderate', 'high', 'maximal']).default('moderate'),
+    description: z.string().max(500).default(''),
+    category: SessionCategorySchema.optional(),
+    sport: SportSchema.optional(),
+    sport_discipline_id: z.string().uuid(),
+  })
+  .strict();
+export type CreateSessionPlanRequest = z.infer<typeof CreateSessionPlanRequestSchema>;
+
+export const UpdateSessionPlanRequestSchema = CreateSessionPlanRequestSchema.partial();
+export type UpdateSessionPlanRequest = z.infer<typeof UpdateSessionPlanRequestSchema>;
+
+function sessionPlanPath(
+  planningId: string,
+  macroId: string,
+  mesoId: string,
+  microId: string,
+): string {
+  return `plan/${planningId}/macrocycle/${macroId}/mesocycle/${mesoId}/microcycle/${microId}/session-plan`;
+}
+
+export async function createSessionPlan(
+  planningId: string,
+  macroId: string,
+  mesoId: string,
+  microId: string,
+  body: CreateSessionPlanRequest,
+): Promise<z.infer<typeof SessionSchema>> {
+  const parsed = CreateSessionPlanRequestSchema.parse(body);
+  const response = await apiClient
+    .post(sessionPlanPath(planningId, macroId, mesoId, microId), {
+      json: parsed,
+    })
+    .json();
+  return SessionSchema.parse(response);
+}
+
+export async function updateSessionPlan(
+  planningId: string,
+  macroId: string,
+  mesoId: string,
+  microId: string,
+  sessionPlanId: string,
+  body: UpdateSessionPlanRequest,
+): Promise<z.infer<typeof SessionSchema>> {
+  const parsed = UpdateSessionPlanRequestSchema.parse(body);
+  const response = await apiClient
+    .patch(`${sessionPlanPath(planningId, macroId, mesoId, microId)}/${sessionPlanId}`, {
+      json: parsed,
+    })
+    .json();
+  return SessionSchema.parse(response);
+}
+
+export async function deleteSessionPlan(
+  planningId: string,
+  macroId: string,
+  mesoId: string,
+  microId: string,
+  sessionPlanId: string,
+): Promise<OkResponse> {
+  const response = await apiClient
+    .delete(`${sessionPlanPath(planningId, macroId, mesoId, microId)}/${sessionPlanId}`)
     .json();
   return OkResponseSchema.parse(response);
 }

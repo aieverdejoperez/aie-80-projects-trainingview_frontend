@@ -1,6 +1,6 @@
 'use client';
 
-import { addDays, differenceInDays, format, isAfter, parseISO } from 'date-fns';
+import { addDays, format, parseISO } from 'date-fns';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type {
@@ -42,6 +42,8 @@ export interface PlanningCreatorState {
    * ya no vive aquí: si nunca se abrió, se siembra con su identidad.
    */
   setActivePlanning: (season: SeasonRef) => void;
+  /** Sustituye el árbol local por la representación confirmada por el servidor. */
+  hydratePlanning: (planning: Planning) => void;
 
   selectedMacroId: string | null;
   selectedMesoId: string | null;
@@ -55,15 +57,15 @@ export interface PlanningCreatorState {
   setSport: (sport: Sport) => void;
   setRange: (startISO: string, endISO: string) => void;
 
-  addMacrocycle: () => void;
+  addMacrocycle: (macrocycle?: Macrocycle) => void;
   updateMacrocycle: (id: string, patch: Partial<Macrocycle>) => void;
   removeMacrocycle: (id: string) => void;
 
-  addMesocycle: (macroId: string) => void;
+  addMesocycle: (macroId: string, mesocycle?: Mesocycle) => void;
   updateMesocycle: (macroId: string, mesoId: string, patch: Partial<Mesocycle>) => void;
   removeMesocycle: (macroId: string, mesoId: string) => void;
 
-  addMicrocycle: (macroId: string, mesoId: string) => void;
+  addMicrocycle: (macroId: string, mesoId: string, microcycle?: Microcycle) => void;
   updateMicrocycle: (
     macroId: string,
     mesoId: string,
@@ -241,6 +243,7 @@ function buildDays(startISO: string, endISO: string): Day[] {
   const days: Day[] = [];
   let cursor = start;
   let i = 0;
+  // El contrato funcional incluye tanto el día inicial como el final.
   while (cursor <= end && i < 21) {
     days.push({
       id: newId('day'),
@@ -264,78 +267,18 @@ function reconcileMicro(micro: Microcycle): Microcycle {
   };
 }
 
-function durationDays(startISO: string, endISO: string): number {
-  return Math.max(0, differenceInDays(parseISO(endISO), parseISO(startISO)));
-}
-
 function rebuild(planning: Planning): Planning {
-  const seasonStart = parseISO(planning.start_date);
-  let seasonCursor = seasonStart;
-
-  const macros: Macrocycle[] = planning.macrocycles.map((macro) => {
-    const macroStart = seasonCursor;
-    const macroDeclaredDuration = durationDays(macro.start_date, macro.end_date);
-    let mesoCursor = macroStart;
-
-    const mesos: Mesocycle[] = macro.mesocycles.map((meso) => {
-      const mesoStart = mesoCursor;
-      const mesoDeclaredDuration = durationDays(meso.start_date, meso.end_date);
-      let microCursor = mesoStart;
-
-      const micros: Microcycle[] = meso.microcycles.map((micro) => {
-        const microStart = microCursor;
-        const microDuration = durationDays(micro.start_date, micro.end_date);
-        const microEnd = addDays(microStart, microDuration);
-        microCursor = addDays(microEnd, 1);
-        return reconcileMicro({
-          ...micro,
-          start_date: isoDate(microStart),
-          end_date: isoDate(microEnd),
-        });
-      });
-
-      const mesoEnd =
-        micros.length > 0
-          ? parseISO(micros[micros.length - 1]!.end_date)
-          : addDays(mesoStart, mesoDeclaredDuration);
-
-      mesoCursor = addDays(mesoEnd, 1);
-
-      return {
-        ...meso,
-        start_date: isoDate(mesoStart),
-        end_date: isoDate(mesoEnd),
-        microcycles: micros,
-      };
-    });
-
-    const macroEnd =
-      mesos.length > 0
-        ? parseISO(mesos[mesos.length - 1]!.end_date)
-        : addDays(macroStart, macroDeclaredDuration);
-
-    seasonCursor = addDays(macroEnd, 1);
-
-    return {
-      ...macro,
-      start_date: isoDate(macroStart),
-      end_date: isoDate(macroEnd),
-      mesocycles: mesos,
-    };
-  });
-
-  const declaredSeasonEnd = parseISO(planning.end_date);
-  const childrenSeasonEnd =
-    macros.length > 0 ? parseISO(macros[macros.length - 1]!.end_date) : declaredSeasonEnd;
-  const seasonEnd = isAfter(childrenSeasonEnd, declaredSeasonEnd)
-    ? childrenSeasonEnd
-    : declaredSeasonEnd;
-
+  // No compactar el árbol: los huecos temporales son información de negocio.
+  // Solo reconciliamos los días derivados del rango de cada microciclo.
   return {
     ...planning,
-    start_date: isoDate(seasonStart),
-    end_date: isoDate(seasonEnd),
-    macrocycles: macros,
+    macrocycles: planning.macrocycles.map((macro) => ({
+      ...macro,
+      mesocycles: macro.mesocycles.map((meso) => ({
+        ...meso,
+        microcycles: meso.microcycles.map(reconcileMicro),
+      })),
+    })),
   };
 }
 
@@ -393,6 +336,26 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
           };
         }),
 
+      hydratePlanning: (planning) =>
+        set((state) => {
+          const active = rebuild(planning);
+          const selectedMacro = active.macrocycles.find(
+            (macro) => macro.id === state.selectedMacroId,
+          );
+          const selectedMeso = selectedMacro?.mesocycles.find(
+            (meso) => meso.id === state.selectedMesoId,
+          );
+          const selectedMicro = selectedMeso?.microcycles.find(
+            (micro) => micro.id === state.selectedMicroId,
+          );
+          return {
+            active,
+            selectedMacroId: selectedMacro?.id ?? null,
+            selectedMesoId: selectedMeso?.id ?? null,
+            selectedMicroId: selectedMicro?.id ?? null,
+          };
+        }),
+
       selectedMacroId: null,
       selectedMesoId: null,
       selectedMicroId: null,
@@ -441,13 +404,13 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
           }),
         })),
 
-      addMacrocycle: () =>
+      addMacrocycle: (macrocycle) =>
         set((s) => {
-          const newMacro: Macrocycle = {
+          const newMacro: Macrocycle = macrocycle ?? {
             id: newId('macro'),
             name: `Macrociclo ${s.active.macrocycles.length + 1}`,
-            start_date: s.active.end_date,
-            end_date: isoDate(addDays(parseISO(s.active.end_date), 83)),
+            start_date: s.active.start_date,
+            end_date: s.active.end_date,
             objectives: [],
             mesocycles: [],
           };
@@ -475,7 +438,7 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
           }),
         })),
 
-      addMesocycle: (macroId) =>
+      addMesocycle: (macroId, mesocycle) =>
         set((s) => ({
           active: rebuild({
             ...s.active,
@@ -485,12 +448,12 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
               const startAnchor = lastMeso
                 ? addDays(parseISO(lastMeso.end_date), 1)
                 : parseISO(macro.start_date);
-              const newMeso: Mesocycle = {
+              const newMeso: Mesocycle = mesocycle ?? {
                 id: newId('meso'),
                 name: `Mesociclo ${macro.mesocycles.length + 1}`,
                 type: 'preparation_general',
                 start_date: isoDate(startAnchor),
-                end_date: isoDate(addDays(startAnchor, 27)),
+                end_date: macro.end_date,
                 objectives: [],
                 microcycles: [],
               };
@@ -529,7 +492,7 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
           }),
         })),
 
-      addMicrocycle: (macroId, mesoId) =>
+      addMicrocycle: (macroId, mesoId, microcycle) =>
         set((s) => ({
           active: rebuild({
             ...s.active,
@@ -544,8 +507,8 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
                     ? addDays(parseISO(lastMicro.end_date), 1)
                     : parseISO(meso.start_date);
                   const microStart = isoDate(startAnchor);
-                  const microEnd = isoDate(addDays(startAnchor, 6));
-                  const newMicro: Microcycle = {
+                  const microEnd = meso.end_date;
+                  const newMicro: Microcycle = microcycle ?? {
                     id: newId('micro'),
                     name: `Microciclo ${meso.microcycles.length + 1}`,
                     focus: 'volume',

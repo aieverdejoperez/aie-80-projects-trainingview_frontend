@@ -12,6 +12,7 @@ export {
   usePlanDetailQuery,
   usePlanVersionsQuery,
   useUpdatePlanMutation,
+  useApplyCycleScheduleMutation,
   useCreatePlanMutation,
   useActivatePlanMutation,
   // F2: ciclos granulares

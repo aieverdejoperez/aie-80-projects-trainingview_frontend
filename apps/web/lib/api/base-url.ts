@@ -24,6 +24,13 @@ export function getApiTransport(): 'direct' | 'proxy' {
 
 export function getApiBaseUrl(): string {
   if (getApiTransport() === 'proxy') {
+    // En el proceso Next, los handlers MSW de Node y cualquier fetch SSR deben
+    // apuntar al mismo origen al que reenvía el BFF. En el browser se conserva
+    // /bff para mantener same-origin y evitar registrar un Service Worker.
+    if (typeof window === 'undefined') {
+      const internalOrigin = process.env.API_INTERNAL_ORIGIN?.replace(/\/$/, '');
+      if (internalOrigin) return `${internalOrigin}/api/v1`;
+    }
     // Path relativo same-origin: ky/fetch lo resuelven contra location.origin
     // en el browser. El BFF handler reenvía a la red privada.
     return BFF_BASE_PATH;

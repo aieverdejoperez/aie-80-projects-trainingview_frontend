@@ -1,7 +1,4 @@
 'use client';
-
-import { buildSeasonSlug, useActiveSeason, withSeasonSlug } from '@/features/planning/seasons';
-import { ROUTES } from '@/lib/routes/gen';
 // R011 Calendar — modal de creación rápida (Radix Dialog: focus-trap + Escape automáticos).
 // Estructura: 1) Header título · 2) DEPORTES (8 tarjetas con avatar circular + letra) ·
 // 3) SALUD · TESTS · SUPLEMENTACIÓN (6 píldoras con bullet) · 4) BIBLIOTECA PERSONAL
@@ -10,22 +7,30 @@ import { ROUTES } from '@/lib/routes/gen';
 
 import { Button } from '@/components/ui/button';
 import { ActivityIcon } from '@/components/ui/sport-icon';
-import { useCalendarStore } from '@/lib/data/calendar-store';
-import type { ActivityType, CalendarSession, IntensityZone } from '@/lib/data/calendar-types';
-import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
-import { Link } from '@/lib/i18n/link';
-import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
-import { cn } from '@/lib/utils/cn';
-import * as Dialog from '@radix-ui/react-dialog';
-import { Activity, ArrowLeft, ArrowRight, LayoutGrid, Search, X, Apple, Brain, Heart, Hand } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   useActivitiesCatalogQuery,
   useConfigureActivityMutation,
   useScheduleActivityMutation,
 } from '@/features/planning/activities';
-import { useLibraryQuery } from '@/features/planning/library';
+import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/planning/library';
+import { useCalendarStore } from '@/lib/data/calendar-store';
+import type { ActivityType, CalendarSession, IntensityZone } from '@/lib/data/calendar-types';
+import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
+import { cn } from '@/lib/utils/cn';
+import * as Dialog from '@radix-ui/react-dialog';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  Activity,
+  Apple,
+  ArrowLeft,
+  Brain,
+  Hand,
+  Heart,
+  LayoutGrid,
+  type LucideIcon,
+  X,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
 type LaneRestriction = 0 | 1 | 2;
 
@@ -386,25 +391,59 @@ function getSportColor(type: ActivityType): string {
 interface TipoDef {
   id: string;
   label: string;
-  icon: any;
+  icon: LucideIcon;
   color: string;
   block: string;
 }
 
 const TIPOS: ReadonlyArray<TipoDef> = [
-  { id: 'deporte', label: 'Deporte', icon: Activity, color: 'oklch(0.85 0.25 115)', block: 'deportiva' },
-  { id: 'nutrition', label: 'Nutrición', icon: Apple, color: 'var(--color-success)', block: 'alimentacion' },
-  { id: 'physio', label: 'Fisioterapia', icon: Hand, color: 'var(--color-sport-yoga)', block: 'recuperacion' },
-  { id: 'psychology', label: 'Psicología', icon: Brain, color: 'var(--color-info)', block: 'recuperacion' },
-  { id: 'recovery', label: 'Recovery', icon: Heart, color: 'var(--color-text-muted)', block: 'recuperacion' },
+  {
+    id: 'deporte',
+    label: 'Deporte',
+    icon: Activity,
+    color: 'oklch(0.85 0.25 115)',
+    block: 'deportiva',
+  },
+  {
+    id: 'nutrition',
+    label: 'Nutrición',
+    icon: Apple,
+    color: 'var(--color-success)',
+    block: 'alimentacion',
+  },
+  {
+    id: 'physio',
+    label: 'Fisioterapia',
+    icon: Hand,
+    color: 'var(--color-sport-yoga)',
+    block: 'recuperacion',
+  },
+  {
+    id: 'psychology',
+    label: 'Psicología',
+    icon: Brain,
+    color: 'var(--color-info)',
+    block: 'recuperacion',
+  },
+  {
+    id: 'recovery',
+    label: 'Recovery',
+    icon: Heart,
+    color: 'var(--color-text-muted)',
+    block: 'recuperacion',
+  },
 ];
 
 function formatHeaderDate(dateStr: string): string {
   if (!dateStr) return '';
   const dateObj = new Date(`${dateStr}T00:00:00Z`);
-  const weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' }).format(dateObj);
+  const weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' }).format(
+    dateObj,
+  );
   const day = dateObj.getUTCDate();
-  const month = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' }).format(dateObj);
+  const month = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' }).format(
+    dateObj,
+  );
   // Capitalize first letter of weekday and month
   const capWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
   const cleanMonth = month.replace('.', '');
@@ -414,14 +453,21 @@ function formatHeaderDate(dateStr: string): string {
 
 function formatSportLabel(mapsTo: ActivityType, originalLabel: string): string {
   switch (mapsTo) {
-    case 'running': return 'Running';
+    case 'running':
+      return 'Running';
     case 'cycling':
-    case 'cycling-road': return 'Ciclismo';
-    case 'swimming': return 'Natación';
-    case 'strength': return 'Fuerza';
-    case 'trail': return 'Trail';
-    case 'brick': return 'Triatlón';
-    default: return originalLabel;
+    case 'cycling-road':
+      return 'Ciclismo';
+    case 'swimming':
+      return 'Natación';
+    case 'strength':
+      return 'Fuerza';
+    case 'trail':
+      return 'Trail';
+    case 'brick':
+      return 'Triatlón';
+    default:
+      return originalLabel;
   }
 }
 
@@ -521,18 +567,18 @@ export function NewSessionModal({
         if (selectedSport === 'cycling-road' || selectedSport === 'cycling')
           return itemSport === 'cycling-road' || itemSport === 'cycling';
         return itemSport === selectedSport;
-      } else {
-        return item.sport === selectedTipo;
       }
+      return item.sport === selectedTipo;
     });
   }, [libraryData, selectedTipo, selectedSport]);
 
-  const handlePickLibraryDirect = async (item: any) => {
+  const handlePickLibraryDirect = async (item: ApiLibraryItem) => {
+    const activityType = item.sport as ActivityType;
     try {
       const activity = await configureMutation.mutateAsync({
-        title: item.name || item.title,
+        title: item.name,
         blocks: [],
-        sport: item.sport || 'running',
+        sport: activityType,
         block:
           selectedTipo === 'deporte'
             ? 'deportiva'
@@ -551,13 +597,11 @@ export function NewSessionModal({
       const sess: CalendarSession = {
         id: activity.activityId,
         date,
-        type: item.sport || 'running',
-        title: (item.name || item.title).trim(),
+        type: activityType,
+        title: item.name.trim(),
         description: item.description?.trim() || undefined,
         metrics: {
           durationMin: item.durationMin || undefined,
-          distanceKm: item.distanceKm || undefined,
-          intensityZone: item.zone || undefined,
         },
         status: 'planned',
         source: 'manual',
@@ -725,8 +769,8 @@ function BrowseStep({
   selectedSport: ActivityType;
   setSelectedSport: (s: ActivityType) => void;
   sportsList: { id: string; label: string; mapsTo: ActivityType; color: string }[];
-  libraryItems: any[];
-  onPickLibrary: (item: any) => void;
+  libraryItems: ApiLibraryItem[];
+  onPickLibrary: (item: ApiLibraryItem) => void;
   onCancel: () => void;
   onCreateBlank: () => void;
 }) {
@@ -755,13 +799,19 @@ function BrowseStep({
                         ? 'border-[color:var(--color-primary)] ring-2 ring-[color:var(--color-primary-soft)] bg-white scale-105'
                         : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/60 hover:bg-[color:var(--color-surface-muted)] group-hover:scale-105',
                     )}
-                    style={isSelected ? { borderColor: t.color, boxShadow: `0 0 0 2px ${t.color}25` } : {}}
+                    style={
+                      isSelected
+                        ? { borderColor: t.color, boxShadow: `0 0 0 2px ${t.color}25` }
+                        : {}
+                    }
                   >
                     <IconComp
                       size={20}
                       className={cn(
                         'transition-colors duration-200',
-                        isSelected ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-text-faint)]',
+                        isSelected
+                          ? 'text-[color:var(--color-text-strong)]'
+                          : 'text-[color:var(--color-text-faint)]',
                       )}
                       style={isSelected ? { color: t.color } : {}}
                     />
@@ -769,7 +819,9 @@ function BrowseStep({
                   <span
                     className={cn(
                       'text-2xs font-bold transition-colors duration-200',
-                      isSelected ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-text-faint)]',
+                      isSelected
+                        ? 'text-[color:var(--color-text-strong)]'
+                        : 'text-[color:var(--color-text-faint)]',
                     )}
                   >
                     {t.label}
@@ -822,7 +874,9 @@ function BrowseStep({
                     <span
                       className={cn(
                         'text-xs font-bold leading-none truncate text-left',
-                        isSelected ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-text-muted)]',
+                        isSelected
+                          ? 'text-[color:var(--color-text-strong)]'
+                          : 'text-[color:var(--color-text-muted)]',
                       )}
                     >
                       {sport.label}
@@ -881,8 +935,15 @@ function BrowseStep({
   );
 }
 
-function LibraryRow({ item, onPick }: { item: any; onPick: (item: any) => void }) {
-  const accent = getSportColor(item.sport || item.type || 'running');
+function LibraryRow({
+  item,
+  onPick,
+}: {
+  item: ApiLibraryItem;
+  onPick: (item: ApiLibraryItem) => void;
+}) {
+  const activityType = item.sport as ActivityType;
+  const accent = getSportColor(activityType);
   const subtitle = formatLibraryItemSubtitle(item);
 
   return (
@@ -911,7 +972,7 @@ function LibraryRow({ item, onPick }: { item: any; onPick: (item: any) => void }
       >
         <ActivityIcon
           icon={Activity}
-          customSportIcon={item.sport || item.type || 'running'}
+          customSportIcon={activityType}
           size={18}
           strokeWidth={2}
           fill
@@ -920,7 +981,7 @@ function LibraryRow({ item, onPick }: { item: any; onPick: (item: any) => void }
 
       <div className="flex-1 min-w-0 flex flex-col justify-center pl-1">
         <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)] leading-tight">
-          {item.name || item.title}
+          {item.name}
         </span>
         <span className="truncate text-3xs font-semibold text-[color:var(--color-text-faint)] leading-normal mt-0.5">
           {subtitle}
@@ -938,7 +999,7 @@ function LibraryRow({ item, onPick }: { item: any; onPick: (item: any) => void }
   );
 }
 
-function formatLibraryItemSubtitle(item: any): string {
+function formatLibraryItemSubtitle(item: ApiLibraryItem): string {
   if (item.description && item.description.includes('min')) {
     return item.description;
   }

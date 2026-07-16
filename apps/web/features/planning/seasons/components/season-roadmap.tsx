@@ -1,14 +1,8 @@
 'use client';
 
-import {
-  addDays,
-  differenceInDays,
-  format,
-  max as maxDate,
-  min as minDate,
-  parseISO,
-} from 'date-fns';
+import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { AlertTriangle } from 'lucide-react';
 import { useMemo } from 'react';
 import type {
   MesoType,
@@ -16,6 +10,7 @@ import type {
   MicroFocus,
   MicrocycleCreator as Microcycle,
 } from '../api/contracts/planning-creator.contract';
+import { type TimelineGap, findTimelineGaps } from '../cycle-timeline';
 import {
   macroColor as macroPaletteColor,
   mesoColor as mesoPaletteColor,
@@ -45,26 +40,10 @@ const MICRO_FOCUS_SHORT: Record<MicroFocus, string> = {
 export function SeasonRoadmap() {
   const planning = usePlanningCreatorStore((s) => s.active);
 
-  const { seasonStart, seasonEnd } = useMemo(() => {
-    const planningStart = parseISO(planning.start_date);
-    if (planning.macrocycles.length === 0) {
-      return { seasonStart: planningStart, seasonEnd: addDays(planningStart, 365) };
-    }
-    const allStarts = planning.macrocycles.map((m) => parseISO(m.start_date));
-    const allEnds: Date[] = [];
-    planning.macrocycles.forEach((macro) => {
-      allEnds.push(parseISO(macro.end_date));
-      macro.mesocycles.forEach((meso) => {
-        allEnds.push(parseISO(meso.end_date));
-        meso.microcycles.forEach((micro) => {
-          allEnds.push(parseISO(micro.end_date));
-        });
-      });
-    });
-    return { seasonStart: minDate(allStarts), seasonEnd: maxDate(allEnds) };
-  }, [planning.start_date, planning.macrocycles]);
+  const seasonStart = useMemo(() => parseISO(planning.start_date), [planning.start_date]);
+  const seasonEnd = useMemo(() => parseISO(planning.end_date), [planning.end_date]);
 
-  const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart));
+  const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart) + 1);
   const totalWeeks = Math.ceil(seasonDays / 7);
   // Ancho mínimo por semana: garantiza legibilidad y activa scroll horizontal
   // en lugar de comprimir barras. Patrón estándar de Jira/Linear/Asana.
@@ -105,6 +84,28 @@ export function SeasonRoadmap() {
     [planning.macrocycles],
   );
 
+  const macroGaps = useMemo(
+    () => findTimelineGaps(planning.start_date, planning.end_date, planning.macrocycles),
+    [planning.start_date, planning.end_date, planning.macrocycles],
+  );
+  const mesoGaps = useMemo(
+    () =>
+      planning.macrocycles.flatMap((macro) =>
+        findTimelineGaps(macro.start_date, macro.end_date, macro.mesocycles),
+      ),
+    [planning.macrocycles],
+  );
+  const microGaps = useMemo(
+    () =>
+      planning.macrocycles.flatMap((macro) =>
+        macro.mesocycles.flatMap((meso) =>
+          findTimelineGaps(meso.start_date, meso.end_date, meso.microcycles),
+        ),
+      ),
+    [planning.macrocycles],
+  );
+  const allGaps = [...macroGaps, ...mesoGaps, ...microGaps];
+
   const currentWeekInSeason = useMemo(() => {
     const today = new Date();
     if (today < seasonStart || today > seasonEnd) return null;
@@ -118,6 +119,15 @@ export function SeasonRoadmap() {
         <h3 className="text-base font-semibold text-[color:var(--color-text-strong)]">
           Línea temporal
         </h3>
+        {allGaps.length > 0 && (
+          <span
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-2xs font-semibold text-amber-800"
+            title="Tiempo no cubierto por ciclos dentro de sus respectivos padres"
+          >
+            <AlertTriangle className="h-3.5 w-3.5" />
+            {allGaps.length} {allGaps.length === 1 ? 'hueco entre niveles' : 'huecos entre niveles'}
+          </span>
+        )}
       </header>
 
       <div className="overflow-x-auto">
@@ -125,6 +135,7 @@ export function SeasonRoadmap() {
           {/* ── MACROCICLOS ── */}
           <SectionLabel>Macrociclos</SectionLabel>
           <div className="relative h-10 w-full">
+            <GapMarkers gaps={macroGaps} seasonStart={seasonStart} seasonDays={seasonDays} />
             {planning.macrocycles.length === 0 ? (
               <EmptyHint text="Sin macrociclos. Añade el primero." />
             ) : (
@@ -144,6 +155,7 @@ export function SeasonRoadmap() {
           {/* ── MESOCICLOS ── */}
           <SectionLabel>Mesociclos</SectionLabel>
           <div className="relative h-8 w-full">
+            <GapMarkers gaps={mesoGaps} seasonStart={seasonStart} seasonDays={seasonDays} />
             {allMesos.length === 0 ? (
               <EmptyHint text="Sin mesociclos." />
             ) : (
@@ -165,6 +177,7 @@ export function SeasonRoadmap() {
           {/* ── MICROCICLOS ── */}
           <SectionLabel>Microciclos</SectionLabel>
           <div className="relative h-7 w-full">
+            <GapMarkers gaps={microGaps} seasonStart={seasonStart} seasonDays={seasonDays} />
             {allMicros.length === 0 ? (
               <EmptyHint text="Sin microciclos." />
             ) : (
@@ -226,6 +239,40 @@ export function SeasonRoadmap() {
   );
 }
 
+function GapMarkers({
+  gaps,
+  seasonStart,
+  seasonDays,
+}: {
+  gaps: TimelineGap[];
+  seasonStart: Date;
+  seasonDays: number;
+}) {
+  return gaps.map((gap, index) => {
+    const { offsetPct, widthPct } = positionInSeason(
+      gap.start_date,
+      gap.end_date,
+      seasonStart,
+      seasonDays,
+      0.2,
+    );
+    return (
+      <span
+        key={`${gap.start_date}-${gap.end_date}-${index}`}
+        className="pointer-events-none absolute inset-y-0 rounded-sm border-x border-amber-400/70"
+        style={{
+          left: `${offsetPct}%`,
+          width: `${widthPct}%`,
+          backgroundImage:
+            'repeating-linear-gradient(135deg, rgba(245,158,11,.18) 0, rgba(245,158,11,.18) 4px, rgba(245,158,11,.04) 4px, rgba(245,158,11,.04) 8px)',
+        }}
+        title={`Hueco temporal: ${gap.start_date} → ${gap.end_date} (${gap.days} días)`}
+        aria-label={`Hueco temporal de ${gap.days} días`}
+      />
+    );
+  });
+}
+
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <p className="mt-2.5 mb-0.5 text-3xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
@@ -267,7 +314,7 @@ function MacroBar({ macro, macroIdx, seasonStart, seasonDays, delay }: MacroBarP
   const weekStart = Math.floor(differenceInDays(parseISO(macro.start_date), seasonStart) / 7) + 1;
   const weekEnd = Math.max(
     weekStart,
-    Math.round(differenceInDays(parseISO(macro.end_date), seasonStart) / 7),
+    Math.floor(differenceInDays(parseISO(macro.end_date), seasonStart) / 7) + 1,
   );
 
   return (
@@ -422,7 +469,7 @@ function positionInSeason(
   const offsetPct = clampPct((differenceInDays(start, seasonStart) / seasonDays) * 100);
   const widthPct = Math.max(
     minWidthPct,
-    clampPct((Math.max(1, differenceInDays(end, start)) / seasonDays) * 100),
+    clampPct((Math.max(1, differenceInDays(end, start) + 1) / seasonDays) * 100),
   );
   return { offsetPct, widthPct };
 }
