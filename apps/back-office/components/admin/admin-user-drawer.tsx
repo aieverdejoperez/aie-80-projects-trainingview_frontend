@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
 import {
@@ -33,6 +33,12 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { type ReactNode, useEffect, useState } from 'react';
+import {
+  type EffectivePermissionRow,
+  aggregateEffectivePermissions,
+  getActiveBackofficeAssignments,
+  getPermissionRoleCodes,
+} from './admin-user-roles';
 
 interface AdminUserDrawerProps {
   userId: string | null;
@@ -49,13 +55,6 @@ type LoadState<T> = {
   status: LoadStatus;
   data: T | null;
   error: string | null;
-};
-
-type EffectivePermissionRow = {
-  permissionCode: string;
-  module: string;
-  description: string;
-  sourceRoles: string[];
 };
 
 const AUDIT_PAGE_SIZE = 10;
@@ -214,14 +213,11 @@ export function AdminUserDrawer({
 
   useEffect(() => {
     if (!open || !userId || tab !== 'roles') return;
-    if (profileState.status !== 'ready') return;
+    if (roleAssignmentsState.status !== 'ready' || roleCatalogState.status !== 'ready') return;
 
-    const profile = profileState.data;
-    if (!profile) return;
-
-    const activeRoleCodes = profile.access.assignments
-      .filter((assignment) => assignment.isActive)
-      .map((assignment) => assignment.roleCode);
+    const assignments = roleAssignmentsState.data?.roleAssignments ?? [];
+    const roleCatalog = roleCatalogState.data ?? [];
+    const activeRoleCodes = getPermissionRoleCodes(assignments, roleCatalog);
 
     if (activeRoleCodes.length === 0) {
       setEffectivePermissionsState({ status: 'ready', data: [], error: null });
@@ -240,40 +236,11 @@ export function AdminUserDrawer({
       .then((results) => {
         if (cancelled) return;
 
-        const roleLabels = new Map(
-          (roleCatalogState.data ?? []).map((role) => [role.code, role.displayName] as const),
-        );
-        const grouped = new Map<string, EffectivePermissionRow>();
-
-        for (const result of results) {
-          const sourceRoleLabel = roleLabels.get(result.roleCode) ?? result.roleCode;
-
-          for (const permission of result.permissions) {
-            if (!permission.isActive) continue;
-
-            const existing = grouped.get(permission.permissionCode);
-            if (existing) {
-              if (!existing.sourceRoles.includes(sourceRoleLabel)) {
-                existing.sourceRoles.push(sourceRoleLabel);
-                existing.sourceRoles.sort((a, b) => a.localeCompare(b, 'es-ES'));
-              }
-              continue;
-            }
-
-            grouped.set(permission.permissionCode, {
-              permissionCode: permission.permissionCode,
-              module: permission.module,
-              description: permission.description,
-              sourceRoles: [sourceRoleLabel],
-            });
-          }
-        }
-
-        const rows = Array.from(grouped.values()).sort((a, b) =>
-          a.permissionCode.localeCompare(b.permissionCode),
-        );
-
-        setEffectivePermissionsState({ status: 'ready', data: rows, error: null });
+        setEffectivePermissionsState({
+          status: 'ready',
+          data: aggregateEffectivePermissions(results, roleCatalog),
+          error: null,
+        });
       })
       .catch((err) => {
         logError('admin-user-effective-permissions', err);
@@ -292,7 +259,15 @@ export function AdminUserDrawer({
     return () => {
       cancelled = true;
     };
-  }, [open, userId, tab, profileState.status, profileState.data, roleCatalogState.data]);
+  }, [
+    open,
+    userId,
+    tab,
+    roleAssignmentsState.status,
+    roleAssignmentsState.data,
+    roleCatalogState.status,
+    roleCatalogState.data,
+  ]);
 
   useEffect(() => {
     if (!open || !userId) return;
@@ -446,9 +421,9 @@ export function AdminUserDrawer({
   const roleAssignments = roleAssignmentsState.data?.roleAssignments ?? [];
   const isSelfTarget = summaryUser?.id != null && summaryUser.id === currentUserId;
   const activeRoleCodes = new Set(
-    roleAssignments
-      .filter((assignment) => assignment.isActive)
-      .map((assignment) => assignment.roleCode),
+    getActiveBackofficeAssignments(roleAssignments, roleCatalogState.data ?? []).map(
+      (assignment) => assignment.roleCode,
+    ),
   );
   const availableRoles = (roleCatalogState.data ?? [])
     .filter((role) => role.isBackofficeRole)
@@ -974,7 +949,10 @@ function RolesTab({
     return <EmptyState>Sin datos de roles</EmptyState>;
   }
 
-  const roleAssignments = roleAssignmentsState.data.roleAssignments;
+  const roleAssignments = getActiveBackofficeAssignments(
+    roleAssignmentsState.data.roleAssignments,
+    roleCatalogState.data ?? [],
+  );
   const permissions = permissionsState.data;
   if (!permissions) {
     return <EmptyState>Sin permisos efectivos</EmptyState>;
