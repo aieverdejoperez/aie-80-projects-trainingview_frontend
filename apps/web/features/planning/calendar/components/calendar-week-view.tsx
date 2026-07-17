@@ -283,7 +283,7 @@ function WeekDayColumn({
         const leftOffset = (idx % 2) * 5;
 
         const styles = getChipStyle(chip);
-        const isSport = chip.sport !== null;
+        const isSport = chip.sport !== null || !!chip.customIconSvg;
 
         return (
           <button
@@ -321,7 +321,8 @@ function WeekDayColumn({
             <div className="flex items-center gap-1.5 w-full">
               {isSport && (
                 <SportGlyph
-                  name={chip.sport!}
+                  name={chip.sport || undefined}
+                  customIconSvg={chip.customIconSvg}
                   size={12}
                   className={cn('shrink-0', styles.iconClassName)}
                   style={styles.iconStyle}

@@ -14,6 +14,7 @@
     "durationMin": 60,
     "position": 0,
     "sport": "running",
+    "customIconSvg": "<svg viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"15.2\" cy=\"5.8\" r=\"2.3\" /><path d=\"M4.7 19.8L10.5 21L11.4 19.3\" /><path d=\"M17.5 24.5V19.8L12.8 16.3L14 9.3\" /><path d=\"M8.2 14V10.5L14 9.3L17.5 12.8L21 14\" /></svg>",
     "distanceKm": 8,
     "volumeUnits": 100,
     "status": "completed"

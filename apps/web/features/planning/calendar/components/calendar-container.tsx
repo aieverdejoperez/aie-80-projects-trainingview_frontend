@@ -112,6 +112,7 @@ function toChip(ev: CalendarEventHeader): CalendarDayChip {
   return {
     eventId: ev.eventId,
     sport: asSportGlyph(ev.sport),
+    customIconSvg: ev.customIconSvg,
     primaryLabel: parts.join(' · '),
     secondaryLabel: secondary,
     title: ev.title,

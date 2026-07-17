@@ -37,6 +37,8 @@ export interface CalendarDayChip {
   eventId: string;
   /** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
   sport: CalendarSportGlyph | null;
+  /** Custom SVG representation of the sport/event icon from database */
+  customIconSvg?: string;
   /** Línea primaria del chip, p.ej. "1h30 · 42 km". */
   primaryLabel: string;
   /** Línea secundaria del chip, p.ej. "210 Uds". */

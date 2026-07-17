@@ -236,7 +236,7 @@ function SessionChip({
   onClick: () => void;
   onOpenSession: (sessionId: string) => void;
 }) {
-  const isSport = chip.sport !== null;
+  const isSport = chip.sport !== null || !!chip.customIconSvg;
 
   if (isSport) {
     return (
@@ -259,9 +259,11 @@ function SessionChip({
       >
         <div
           className="flex shrink-0 items-center justify-center p-1 rounded-md mt-0.5"
-          style={{ color: `var(--color-sport-${chip.sport})` }}
+          style={{
+            color: chip.sport ? `var(--color-sport-${chip.sport})` : 'var(--color-primary)',
+          }}
         >
-          <SportGlyph name={chip.sport!} size={16} />
+          <SportGlyph name={chip.sport || undefined} customIconSvg={chip.customIconSvg} size={16} />
         </div>
         <div className="flex flex-col min-w-0 flex-1 py-0.5">
           <span className="text-[10px] font-bold leading-tight text-[color:var(--color-text-strong)] truncate">
