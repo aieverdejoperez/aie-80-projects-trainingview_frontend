@@ -256,9 +256,9 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const dayQuery = useCalendarDayQuery({ calendarId, date: selectedDate }, calendarId.length > 0);
 
   const apiSync: CalendarApiSync =
-    calendarsQuery.isPending || viewQuery.isPending
+    calendarsQuery.isPending || (viewQuery.isPending && !viewQuery.data)
       ? 'loading'
-      : calendarsQuery.isError || viewQuery.isError
+      : (calendarsQuery.isError || viewQuery.isError) && !viewQuery.data
         ? 'error'
         : 'ready';
 
@@ -493,6 +493,17 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
 
   const onMoveEvent = useCallback(
     async (eventId: string, targetDateISO: string) => {
+      // 1. Actualización optimista: mover el evento inmediatamente en caché
+      queryClient.setQueriesData(
+        { queryKey: ['planning', 'calendar'] },
+        (old: CalendarEventHeader[] | undefined) => {
+          if (!old) return old;
+          return old.map((ev: CalendarEventHeader) =>
+            ev.eventId === eventId ? { ...ev, startAtUtc: `${targetDateISO}T09:00:00Z` } : ev,
+          );
+        },
+      );
+
       try {
         await apiClient
           .patch(`activities/${eventId}/schedule`, {
@@ -500,11 +511,13 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
           })
           .json();
 
-        // Invalidate queries to refresh the calendar and day details
+        // 2. Refresco real en background
         queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
         queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
       } catch (err) {
         console.error('Failed to reschedule activity:', err);
+        // 3. Rollback si falla la petición y mostrar error toast (opcional)
+        queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
       }
     },
     [queryClient],

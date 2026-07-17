@@ -224,7 +224,10 @@ function WeekDayColumn({
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
       }}
-      onDragEnter={() => setIsDragOver(true)}
+      onDragEnter={(e) => {
+        e.preventDefault();
+        setIsDragOver(true);
+      }}
       onDragLeave={() => setIsDragOver(false)}
       onDrop={(e) => {
         e.preventDefault();

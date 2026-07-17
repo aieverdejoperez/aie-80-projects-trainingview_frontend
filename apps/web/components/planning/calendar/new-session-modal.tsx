@@ -26,7 +26,7 @@ import {
   Brain,
   Hand,
   Heart,
-  LayoutGrid,
+  Layers,
   type LucideIcon,
   X,
 } from 'lucide-react';
@@ -778,10 +778,10 @@ function BrowseStep({
     <div className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6 pt-2">
         <section>
-          <span className="mb-3 block font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]">
+          <span className="mb-3 block font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
             Tipo
           </span>
-          <div className="flex justify-between items-center gap-2">
+          <div className="flex items-center gap-5">
             {TIPOS.map((t) => {
               const isSelected = selectedTipo === t.id;
               const IconComp = t.icon;
@@ -796,24 +796,13 @@ function BrowseStep({
                     className={cn(
                       'w-12 h-12 rounded-full flex items-center justify-center transition-all border duration-200',
                       isSelected
-                        ? 'border-[color:var(--color-primary)] ring-2 ring-[color:var(--color-primary-soft)] bg-white scale-105'
-                        : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/60 hover:bg-[color:var(--color-surface-muted)] group-hover:scale-105',
+                        ? 'border-[color:var(--color-primary)] ring-2 ring-[color:var(--color-primary-soft)] bg-[color:var(--color-surface)] scale-105'
+                        : 'border-transparent bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-surface-muted)]/80 group-hover:scale-105',
                     )}
-                    style={
-                      isSelected
-                        ? { borderColor: t.color, boxShadow: `0 0 0 2px ${t.color}25` }
-                        : {}
-                    }
                   >
                     <IconComp
                       size={20}
-                      className={cn(
-                        'transition-colors duration-200',
-                        isSelected
-                          ? 'text-[color:var(--color-text-strong)]'
-                          : 'text-[color:var(--color-text-faint)]',
-                      )}
-                      style={isSelected ? { color: t.color } : {}}
+                      className="transition-colors duration-200 text-[color:var(--color-text-strong)]"
                     />
                   </div>
                   <span
@@ -821,7 +810,7 @@ function BrowseStep({
                       'text-2xs font-bold transition-colors duration-200',
                       isSelected
                         ? 'text-[color:var(--color-text-strong)]'
-                        : 'text-[color:var(--color-text-faint)]',
+                        : 'text-[color:var(--color-text-muted)]',
                     )}
                   >
                     {t.label}
@@ -834,7 +823,7 @@ function BrowseStep({
 
         {selectedTipo === 'deporte' && (
           <section className="animate-in fade-in duration-200">
-            <span className="mb-3 block font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]">
+            <span className="mb-3 block font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
               Deporte
             </span>
             <div className="grid grid-cols-3 gap-2">
@@ -849,9 +838,8 @@ function BrowseStep({
                       'group flex h-11 items-center gap-2 overflow-hidden rounded-xl border px-3 py-1.5 transition outline-none',
                       isSelected
                         ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'
-                        : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] hover:bg-[color:var(--color-surface-muted)]',
+                        : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] hover:bg-[color:var(--color-surface-muted)]',
                     )}
-                    style={isSelected ? { borderColor: sport.color } : {}}
                   >
                     <span
                       className="flex size-7 shrink-0 items-center justify-center rounded-lg"
@@ -871,14 +859,7 @@ function BrowseStep({
                         fill
                       />
                     </span>
-                    <span
-                      className={cn(
-                        'text-xs font-bold leading-none truncate text-left',
-                        isSelected
-                          ? 'text-[color:var(--color-text-strong)]'
-                          : 'text-[color:var(--color-text-muted)]',
-                      )}
-                    >
+                    <span className="text-xs font-bold leading-none truncate text-left text-[color:var(--color-text-strong)]">
                       {sport.label}
                     </span>
                   </button>
@@ -889,8 +870,8 @@ function BrowseStep({
         )}
 
         <section className="flex-1 flex flex-col min-h-0 border-t border-[color:var(--color-border-soft)] pt-4">
-          <div className="mb-3 flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]">
-            <LayoutGrid size={11} className="text-[color:var(--color-text-faint)]" />
+          <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[color:var(--color-text-strong)]">
+            <Layers size={18} />
             <span>
               Biblioteca Sesiones{' '}
               {selectedTipo === 'deporte'
@@ -963,13 +944,7 @@ function LibraryRow({
         </div>
       </div>
 
-      <div
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg"
-        style={{
-          background: `color-mix(in oklch, ${accent} 12%, transparent)`,
-          color: accent,
-        }}
-      >
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
         <ActivityIcon
           icon={Activity}
           customSportIcon={activityType}
@@ -991,7 +966,7 @@ function LibraryRow({
       <button
         type="button"
         onClick={() => onPick(item)}
-        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-olive)] text-[color:var(--color-text-faint)] transition-all focus:outline-none"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-olive)] text-[color:var(--color-text-strong)] transition-all focus:outline-none"
       >
         <span className="text-sm font-semibold leading-none">+</span>
       </button>
