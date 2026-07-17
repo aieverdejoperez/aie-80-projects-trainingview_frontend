@@ -78,6 +78,11 @@ import {
   createSeason,
 } from '../contracts/season-create.contract';
 import { type SeasonListResponse, getSeasonList } from '../contracts/season-list.contract';
+import {
+  type SeasonVisibilityResponse,
+  getSeasonVisibility,
+  setSeasonVisibility,
+} from '../contracts/season-visibility.contract';
 
 // ─── Query keys ───────────────────────────────────────────────────────────────
 
@@ -564,6 +569,37 @@ export function useDeleteSessionPlanMutation(options: UseCycleActionOptions<{ ok
       deleteSessionPlan(options.planId, macroId, mesoId, microId, sessionPlanId),
     onSuccess: (data) => {
       invalidate();
+      options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
+}
+
+export const TRAINING_VISIBILITY_KEY = ['training', 'visibility'] as const;
+function seasonVisibilityKey(seasonId: string) {
+  return [...TRAINING_VISIBILITY_KEY, seasonId] as const;
+}
+
+export function useSeasonVisibilityQuery(seasonId: string) {
+  return useQuery<SeasonVisibilityResponse>({
+    queryKey: seasonVisibilityKey(seasonId),
+    queryFn: () => getSeasonVisibility(seasonId),
+    staleTime: 30 * 1000,
+    enabled: Boolean(seasonId),
+  });
+}
+
+export function useSetSeasonVisibilityMutation(options: {
+  seasonId: string;
+  onSuccess?: (data: SeasonVisibilityResponse) => void;
+  onError?: (error: unknown) => void;
+}) {
+  const queryClient = useQueryClient();
+  return useMutation<SeasonVisibilityResponse, unknown, boolean>({
+    mutationFn: (isPublic) => setSeasonVisibility(options.seasonId, isPublic),
+    onSuccess: (data) => {
+      queryClient.setQueryData(seasonVisibilityKey(options.seasonId), data);
+      void queryClient.invalidateQueries({ queryKey: TRAINING_VISIBILITY_KEY });
       options.onSuccess?.(data);
     },
     onError: options.onError,

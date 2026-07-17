@@ -73,6 +73,11 @@ export interface SeasonDetailViewProps {
   loading: boolean;
   /** El detalle falló al cargar. */
   error: boolean;
+  visibility?: { isPublic: boolean };
+  visibilityLoading: boolean;
+  visibilityError: boolean;
+  visibilityChanging: boolean;
+  onToggleVisibility?: () => void;
   /** Volver a la lista de temporadas (limpia el `?id=`). */
   onBack: () => void;
   /** Semana actual de la temporada (1-based) para el marcador HOY en la línea temporal. */

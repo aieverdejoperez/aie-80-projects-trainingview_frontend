@@ -133,6 +133,11 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
     planning,
     loading,
     error,
+    visibility,
+    visibilityLoading,
+    visibilityError,
+    visibilityChanging,
+    onToggleVisibility,
     onBack,
     currentWeek,
     editMode = false,
@@ -185,6 +190,11 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
           planning={planning}
           currentWeek={currentWeek}
           editor={editorCallbacks}
+          visibility={visibility}
+          visibilityLoading={visibilityLoading}
+          visibilityError={visibilityError}
+          visibilityChanging={visibilityChanging}
+          onToggleVisibility={onToggleVisibility}
         />
       )}
     </div>
@@ -199,12 +209,22 @@ function DetailBody({
   planning,
   currentWeek,
   editor,
+  visibility,
+  visibilityLoading,
+  visibilityError,
+  visibilityChanging,
+  onToggleVisibility,
 }: {
   t: SeasonsDict;
   d: DetailDict;
   planning: PlanningDetailResponse;
   currentWeek?: number;
   editor: EditorCallbacks;
+  visibility?: { isPublic: boolean };
+  visibilityLoading: boolean;
+  visibilityError: boolean;
+  visibilityChanging: boolean;
+  onToggleVisibility?: () => void;
 }) {
   const [macroId, setMacroId] = useState(planning.macrocycles[0]?.id ?? '');
   const selectedMacro =
@@ -237,7 +257,17 @@ function DetailBody({
   return (
     <div className="-mx-4 -my-5 flex min-h-screen flex-col gap-4 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
       {/* 1 · Context bar */}
-      <ContextBar t={t} d={d} planning={planning} editor={editor} />
+      <ContextBar
+        t={t}
+        d={d}
+        planning={planning}
+        editor={editor}
+        visibility={visibility}
+        visibilityLoading={visibilityLoading}
+        visibilityError={visibilityError}
+        visibilityChanging={visibilityChanging}
+        onToggleVisibility={onToggleVisibility}
+      />
 
       {/* 2 · Línea temporal (Gantt colapsable) */}
       <TimelineCard d={d} planning={planning} currentWeek={currentWeek} />
@@ -294,11 +324,21 @@ function ContextBar({
   d,
   planning,
   editor,
+  visibility,
+  visibilityLoading,
+  visibilityError,
+  visibilityChanging,
+  onToggleVisibility,
 }: {
   t: SeasonsDict;
   d: DetailDict;
   planning: PlanningDetailResponse;
   editor: EditorCallbacks;
+  visibility?: { isPublic: boolean };
+  visibilityLoading: boolean;
+  visibilityError: boolean;
+  visibilityChanging: boolean;
+  onToggleVisibility?: () => void;
 }) {
   const s = planning.summary;
 
@@ -318,6 +358,39 @@ function ContextBar({
               aria-hidden
             />
           </span>
+          {visibilityLoading ? (
+            <span className="text-xs text-[color:var(--color-text-muted)]">
+              {d.visibility_loading}
+            </span>
+          ) : visibility ? (
+            <div className="flex items-center gap-2">
+              <span
+                role="status"
+                className="text-xs font-semibold text-[color:var(--color-text-muted)]"
+              >
+                {visibility.isPublic ? d.visibility_public : d.visibility_private}
+              </span>
+              <button
+                type="button"
+                aria-pressed={visibility.isPublic}
+                aria-label={d.visibility_toggle}
+                onClick={onToggleVisibility}
+                disabled={visibilityChanging}
+                className="rounded-[var(--radius-pill)] border border-[color:var(--color-border)] px-3 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {visibilityChanging ? d.visibility_saving : d.visibility_toggle}
+              </button>
+              {visibilityError ? (
+                <span role="alert" className="text-xs text-[color:var(--color-danger)]">
+                  {d.visibility_error}
+                </span>
+              ) : null}
+            </div>
+          ) : visibilityError ? (
+            <span role="alert" className="text-xs text-[color:var(--color-danger)]">
+              {d.visibility_error}
+            </span>
+          ) : null}{' '}
           {planning.status ? (
             <StatusBadge status={planning.status} label={statusLabel(t, planning.status)} />
           ) : null}

@@ -4,6 +4,7 @@ export * from './api/contracts/_shared';
 export * from './api/contracts/season-list.contract';
 export * from './api/contracts/season-create.contract';
 export * from './api/contracts/season-actions.contract';
+export * from './api/contracts/season-visibility.contract';
 export * from './api/contracts/plan-detail.contract';
 export * from './api/contracts/plan-versions.contract';
 export * from './api/queries';

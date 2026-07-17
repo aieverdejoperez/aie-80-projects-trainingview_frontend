@@ -3,11 +3,14 @@
 // hooks de PLAN (árbol activo, versiones, CRUD granular de ciclos).
 export {
   SEASON_LIST_KEY,
+  TRAINING_VISIBILITY_KEY,
   useSeasonListQuery,
   useCreateSeasonMutation,
   useDeleteSeasonMutation,
   useDuplicateSeasonMutation,
   useSetSeasonStatusMutation,
+  useSeasonVisibilityQuery,
+  useSetSeasonVisibilityMutation,
   useActivePlanQuery,
   usePlanDetailQuery,
   usePlanVersionsQuery,

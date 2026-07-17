@@ -24,6 +24,8 @@ import {
   useDeleteMacrocycleMutation,
   useDeleteMesocycleMutation,
   useDeleteMicrocycleMutation,
+  useSeasonVisibilityQuery,
+  useSetSeasonVisibilityMutation,
   useUpdateMacrocycleMutation,
   useUpdateMesocycleMutation,
   useUpdateMicrocycleMutation,
@@ -40,6 +42,8 @@ export function SeasonDetailContainer({ id }: { id: string }) {
   const router = useRouter();
   // `id` = TEMPORADA; el board muestra su planificación ACTIVA.
   const { data, isPending, isError } = useActivePlanQuery(id);
+  const visibilityQuery = useSeasonVisibilityQuery(id);
+  const visibilityMutation = useSetSeasonVisibilityMutation({ seasonId: id });
   const [editMode, setEditMode] = useState(false);
   // Slug de la temporada activa para el back a /season/<slug>/plan.
   const activeSeason = useActiveSeason();
@@ -50,17 +54,44 @@ export function SeasonDetailContainer({ id }: { id: string }) {
   const planId = data?.id ?? '';
 
   // ── Hooks de ciclo F2 — crear / borrar ──────────────────────────────────
-  const createMacroMutation = useCreateMacrocycleMutation({ planId, seasonId: id });
-  const deleteMacroMutation = useDeleteMacrocycleMutation({ planId, seasonId: id });
-  const createMesoMutation = useCreateMesocycleMutation({ planId, seasonId: id });
-  const deleteMesoMutation = useDeleteMesocycleMutation({ planId, seasonId: id });
-  const createMicroMutation = useCreateMicrocycleMutation({ planId, seasonId: id });
-  const deleteMicroMutation = useDeleteMicrocycleMutation({ planId, seasonId: id });
+  const createMacroMutation = useCreateMacrocycleMutation({
+    planId,
+    seasonId: id,
+  });
+  const deleteMacroMutation = useDeleteMacrocycleMutation({
+    planId,
+    seasonId: id,
+  });
+  const createMesoMutation = useCreateMesocycleMutation({
+    planId,
+    seasonId: id,
+  });
+  const deleteMesoMutation = useDeleteMesocycleMutation({
+    planId,
+    seasonId: id,
+  });
+  const createMicroMutation = useCreateMicrocycleMutation({
+    planId,
+    seasonId: id,
+  });
+  const deleteMicroMutation = useDeleteMicrocycleMutation({
+    planId,
+    seasonId: id,
+  });
 
   // ── Hooks de ciclo F3 — actualizar (PATCH) ───────────────────────────────
-  const updateMacroMutation = useUpdateMacrocycleMutation({ planId, seasonId: id });
-  const updateMesoMutation = useUpdateMesocycleMutation({ planId, seasonId: id });
-  const updateMicroMutation = useUpdateMicrocycleMutation({ planId, seasonId: id });
+  const updateMacroMutation = useUpdateMacrocycleMutation({
+    planId,
+    seasonId: id,
+  });
+  const updateMesoMutation = useUpdateMesocycleMutation({
+    planId,
+    seasonId: id,
+  });
+  const updateMicroMutation = useUpdateMicrocycleMutation({
+    planId,
+    seasonId: id,
+  });
 
   // ── Estado de modales F3 — qué ciclo se está editando ───────────────────
   const [editingMacro, setEditingMacro] = useState<Macrocycle | null>(null);
@@ -153,6 +184,13 @@ export function SeasonDetailContainer({ id }: { id: string }) {
         planning={data}
         loading={isPending}
         error={isError}
+        visibility={visibilityQuery.data}
+        visibilityLoading={visibilityQuery.isPending}
+        visibilityError={visibilityQuery.isError || visibilityMutation.isError}
+        visibilityChanging={visibilityMutation.isPending}
+        onToggleVisibility={() => {
+          if (visibilityQuery.data) visibilityMutation.mutate(!visibilityQuery.data.isPublic);
+        }}
         onBack={onBack}
         // F2 editor
         editMode={editMode}
