@@ -487,6 +487,7 @@ export function NewSessionModal({
 
   const configureMutation = useConfigureActivityMutation();
   const scheduleMutation = useScheduleActivityMutation();
+  const isSaving = configureMutation.isPending || scheduleMutation.isPending;
 
   const [step, setStep] = useState<ModalStep>('browse');
   const [type, setType] = useState<ActivityType>('running');
@@ -727,6 +728,7 @@ export function NewSessionModal({
               onPickLibrary={handlePickLibraryDirect}
               onCancel={onClose}
               onCreateBlank={handleCreateBlank}
+              isSaving={isSaving}
             />
           ) : (
             <FormStep
@@ -745,6 +747,7 @@ export function NewSessionModal({
               setDescription={setDescription}
               onSubmit={handleSubmit}
               onClose={onClose}
+              isSaving={isSaving}
             />
           )}
         </Dialog.Content>
@@ -763,6 +766,7 @@ function BrowseStep({
   onPickLibrary,
   onCancel,
   onCreateBlank,
+  isSaving,
 }: {
   selectedTipo: string;
   setSelectedTipo: (t: string) => void;
@@ -773,6 +777,7 @@ function BrowseStep({
   onPickLibrary: (item: ApiLibraryItem) => void;
   onCancel: () => void;
   onCreateBlank: () => void;
+  isSaving?: boolean;
 }) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -790,7 +795,8 @@ function BrowseStep({
                   key={t.id}
                   type="button"
                   onClick={() => setSelectedTipo(t.id)}
-                  className="flex flex-col items-center gap-1.5 focus:outline-none group shrink-0"
+                  disabled={isSaving}
+                  className="flex flex-col items-center gap-1.5 focus:outline-none group shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <div
                     className={cn(
@@ -834,8 +840,9 @@ function BrowseStep({
                     key={sport.mapsTo}
                     type="button"
                     onClick={() => setSelectedSport(sport.mapsTo)}
+                    disabled={isSaving}
                     className={cn(
-                      'group flex h-11 items-center gap-2 overflow-hidden rounded-xl border px-3 py-1.5 transition outline-none',
+                      'group flex h-11 items-center gap-2 overflow-hidden rounded-xl border px-3 py-1.5 transition outline-none disabled:opacity-50 disabled:cursor-not-allowed',
                       isSelected
                         ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'
                         : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] hover:bg-[color:var(--color-surface-muted)]',
@@ -888,7 +895,12 @@ function BrowseStep({
             ) : (
               <ul className="flex flex-col gap-1.5">
                 {libraryItems.map((item) => (
-                  <LibraryRow key={item.id} item={item} onPick={onPickLibrary} />
+                  <LibraryRow
+                    key={item.id}
+                    item={item}
+                    onPick={onPickLibrary}
+                    disabled={isSaving}
+                  />
                 ))}
               </ul>
             )}
@@ -900,14 +912,16 @@ function BrowseStep({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-full border border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] px-6 py-2.5 text-xs font-bold text-[color:var(--color-text-strong)] transition-all"
+          disabled={isSaving}
+          className="rounded-full border border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] px-6 py-2.5 text-xs font-bold text-[color:var(--color-text-strong)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Cancelar
         </button>
         <button
           type="button"
           onClick={onCreateBlank}
-          className="flex items-center justify-center gap-1 rounded-full bg-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-deep)] text-[color:var(--color-on-primary)] px-6 py-2.5 text-xs font-bold shadow-[var(--shadow-cta)] transition-all"
+          disabled={isSaving}
+          className="flex items-center justify-center gap-1 rounded-full bg-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-deep)] text-[color:var(--color-on-primary)] px-6 py-2.5 text-xs font-bold shadow-[var(--shadow-cta)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span className="text-sm font-semibold">+</span> CREAR
         </button>
@@ -919,9 +933,11 @@ function BrowseStep({
 function LibraryRow({
   item,
   onPick,
+  disabled,
 }: {
   item: ApiLibraryItem;
   onPick: (item: ApiLibraryItem) => void;
+  disabled?: boolean;
 }) {
   const activityType = item.sport as ActivityType;
   const accent = getSportColor(activityType);
@@ -966,7 +982,13 @@ function LibraryRow({
       <button
         type="button"
         onClick={() => onPick(item)}
-        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-olive)] text-[color:var(--color-text-strong)] transition-all focus:outline-none"
+        disabled={disabled}
+        className={cn(
+          'flex size-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] transition-all focus:outline-none',
+          disabled
+            ? 'opacity-50 cursor-not-allowed'
+            : 'hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-olive)]',
+        )}
       >
         <span className="text-sm font-semibold leading-none">+</span>
       </button>
@@ -1000,6 +1022,7 @@ interface FormStepProps {
   setDescription: (d: string) => void;
   onSubmit: (e: React.FormEvent) => void;
   onClose: () => void;
+  isSaving?: boolean;
 }
 
 function FormStep({
@@ -1018,6 +1041,7 @@ function FormStep({
   setDescription,
   onSubmit,
   onClose,
+  isSaving,
 }: FormStepProps) {
   const meta = getActivityMeta(type);
   return (
@@ -1048,7 +1072,8 @@ function FormStep({
             placeholder="Ej. Rodaje Z2 + 4×30''"
             required
             autoFocus
-            className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+            disabled={isSaving}
+            className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -1059,7 +1084,8 @@ function FormStep({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              disabled={isSaving}
+              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
           <div>
@@ -1074,7 +1100,8 @@ function FormStep({
                 const n = Math.max(0, Number(v));
                 setDuration(Number.isFinite(n) ? n : '');
               }}
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              disabled={isSaving}
+              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
           <div>
@@ -1090,7 +1117,8 @@ function FormStep({
                 const n = Math.max(0, Number(v));
                 setDistance(Number.isFinite(n) ? n : '');
               }}
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              disabled={isSaving}
+              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
           <div>
@@ -1101,8 +1129,9 @@ function FormStep({
                   key={z}
                   type="button"
                   onClick={() => setZone(zone === z ? null : z)}
+                  disabled={isSaving}
                   className={cn(
-                    'flex-1 rounded-sm px-1 py-1 font-mono text-2xs font-semibold transition outline-none',
+                    'flex-1 rounded-sm px-1 py-1 font-mono text-2xs font-semibold transition outline-none disabled:opacity-50 disabled:cursor-not-allowed',
                     zone === z
                       ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
                       : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
@@ -1124,19 +1153,20 @@ function FormStep({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Descripción, intervalos, condiciones…"
-            className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] resize-none"
+            disabled={isSaving}
+            className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] resize-none disabled:opacity-60 disabled:cursor-not-allowed"
           />
         </div>
       </div>
 
       <footer className="flex items-center justify-end gap-2 border-t border-[color:var(--color-border-soft)] px-6 py-3">
         <Dialog.Close asChild>
-          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+          <Button type="button" variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
         </Dialog.Close>
-        <Button type="submit" size="sm" disabled={!title.trim()}>
-          Crear sesión
+        <Button type="submit" size="sm" disabled={!title.trim() || isSaving}>
+          {isSaving ? 'Creando...' : 'Crear sesión'}
         </Button>
       </footer>
     </form>
