@@ -252,13 +252,14 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   }, [calendarsQuery.data, selectedCalendarId]);
 
   const calendarId = selectedCalendarId ?? '';
-  const viewQuery = useCalendarViewQuery({ calendarId, ...range }, calendarId.length > 0);
-  const dayQuery = useCalendarDayQuery({ calendarId, date: selectedDate }, calendarId.length > 0);
+  const viewQueryEnabled = calendarId.length > 0;
+  const viewQuery = useCalendarViewQuery({ calendarId, ...range }, viewQueryEnabled);
+  const dayQuery = useCalendarDayQuery({ calendarId, date: selectedDate }, viewQueryEnabled);
 
   const apiSync: CalendarApiSync =
-    calendarsQuery.isPending || (viewQuery.isPending && !viewQuery.data)
+    calendarsQuery.isPending || (viewQueryEnabled && viewQuery.isPending && !viewQuery.data)
       ? 'loading'
-      : (calendarsQuery.isError || viewQuery.isError) && !viewQuery.data
+      : calendarsQuery.isError || (viewQueryEnabled && viewQuery.isError && !viewQuery.data)
         ? 'error'
         : 'ready';
 
@@ -549,7 +550,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     monthGrid,
     dayDetail,
     apiSync,
-    dayLoading: dayQuery.isPending && calendarId.length > 0,
+    dayLoading: dayQuery.isPending && viewQueryEnabled,
     apiEventCount,
     creatingCalendar: createCalendarMutation.isPending,
     periodLabel,
