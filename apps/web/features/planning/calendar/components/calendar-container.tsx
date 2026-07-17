@@ -275,20 +275,32 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     [calendarsQuery.data],
   );
 
+  // Eventos deduplicados por ID para evitar duplicados si la API los devuelve por error.
+  const deduplicatedEvents = useMemo(() => {
+    const list: CalendarEventHeader[] = [];
+    const seen = new Set<string>();
+    for (const ev of viewQuery.data ?? []) {
+      if (seen.has(ev.eventId)) continue;
+      seen.add(ev.eventId);
+      list.push(ev);
+    }
+    return list;
+  }, [viewQuery.data]);
+
   // Eventos indexados por día (UTC) para la grid.
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEventHeader[]>();
-    for (const ev of viewQuery.data ?? []) {
+    for (const ev of deduplicatedEvents) {
       const key = isoDate(new Date(ev.startAtUtc));
       const list = map.get(key) ?? [];
       list.push(ev);
       map.set(key, list);
     }
     return map;
-  }, [viewQuery.data]);
+  }, [deduplicatedEvents]);
 
   const seasonSummary = useMemo<CalendarSeasonSummaryVM>(() => {
-    const events = viewQuery.data ?? [];
+    const events = deduplicatedEvents;
     let totalMinutes = 0;
     let totalDistanceKm = 0;
     let totalSessions = 0;
