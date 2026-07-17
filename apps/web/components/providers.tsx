@@ -4,6 +4,7 @@ import { LocaleProvider } from '@/lib/i18n/provider';
 import { installZodSpanishErrors } from '@/lib/i18n/zod-error-map';
 import { Skeleton } from '@/shared/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { HTTPError } from 'ky';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -70,10 +71,17 @@ export function Providers({
           queries: {
             staleTime: 60 * 1000,
             refetchOnWindowFocus: false,
-            // En dev, fail-fast: si MSW no captura un endpoint, no esperar 3
-            // reintentos × backoff exponencial (~5s extra). Hace que los
-            // 404 sean inmediatos y visibles en consola para debug.
-            retry: process.env.NODE_ENV === 'development' ? 0 : 3,
+            // En dev, fail-fast: si MSW no captura un endpoint, no esperar
+            // reintentos × backoff exponencial (~5s extra). Hace que los 404 sean
+            // inmediatos y visibles en consola para debug.
+            // En prod: NO reintentar 4xx — son deterministas (400 profile_not_found,
+            // 401, 404 endpoint inexistente): reintentarlos ×3 solo triplica el ruido
+            // en consola y la carga. Sí reintentar transitorios (5xx / error de red).
+            retry: (failureCount, error) => {
+              if (process.env.NODE_ENV === 'development') return false;
+              if (error instanceof HTTPError && error.response.status < 500) return false;
+              return failureCount < 3;
+            },
           },
           mutations: {
             retry: process.env.NODE_ENV === 'development' ? 0 : 1,

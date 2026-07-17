@@ -95,6 +95,11 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // FRONTEND-FIRST (TV-699) y NO existe en backend. Un fragmento 'activities' a secas
   // capturaría el catálogo (y cualquier subruta futura), MSW dejaría de mockearlo y
   // la pantalla de actividades daría 404 en beta.
+  // ⚠️ 2026-07-17: estas rutas están declaradas real pero el backend en `beta` AÚN NO
+  // implementa el módulo TrainingSession (verificado en origin/beta: no existe la
+  // carpeta ni ningún endpoint activities/calendars). Mientras `training-session` esté
+  // en NEXT_PUBLIC_REAL_APP_MODULES de beta, GET /activities/calendar da 404. Quitarlo
+  // de esa variable (Railway) hasta que el backend lo implemente (TV-707).
   'training-session': [
     'POST activities$',
     'POST activities/:activityId/schedule$',
