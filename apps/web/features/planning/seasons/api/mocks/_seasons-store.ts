@@ -39,7 +39,10 @@ interface StoredPlan {
   macrocycles: StoredMacro[];
   [k: string]: unknown;
 }
-type StoredSeason = Record<string, unknown> & { id: string; active_planning_id?: string };
+type StoredSeason = Record<string, unknown> & {
+  id: string;
+  active_planning_id?: string;
+};
 
 function deepClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -48,6 +51,7 @@ function deepClone<T>(value: T): T {
 // ── SEASONS ──────────────────────────────────────────────────────────────────
 
 const seasonsStore: StoredSeason[] = deepClone(seasonListFx.seasons) as StoredSeason[];
+const seasonVisibilityStore = new Map<string, boolean>();
 let seasonSeq = 0;
 
 export function listSeasons(): StoredSeason[] {
@@ -56,6 +60,16 @@ export function listSeasons(): StoredSeason[] {
 
 export function findSeason(id: string): StoredSeason | undefined {
   return seasonsStore.find((s) => s.id === id);
+}
+export function getSeasonVisibility(id: string): boolean | undefined {
+  if (!findSeason(id)) return undefined;
+  return seasonVisibilityStore.get(id) ?? false;
+}
+
+export function setSeasonVisibility(id: string, isPublic: boolean): boolean | undefined {
+  if (!findSeason(id)) return undefined;
+  seasonVisibilityStore.set(id, isPublic);
+  return isPublic;
 }
 
 /** Alta de temporada: crea el Season Y su planificación maestra vacía (como el backend). */
@@ -108,7 +122,11 @@ export function duplicateSeason(id: string): StoredSeason | undefined {
   for (const planId of plansBySeason.get(id) ?? []) {
     const plan = plansStore.get(planId);
     if (!plan) continue;
-    const planCopy = { ...deepClone(plan), id: `${planId}_dup_${seasonSeq}`, season_id: newId };
+    const planCopy = {
+      ...deepClone(plan),
+      id: `${planId}_dup_${seasonSeq}`,
+      season_id: newId,
+    };
     registerPlan(planCopy);
     if (plan.is_active) copy.active_planning_id = planCopy.id;
   }
@@ -375,7 +393,11 @@ export function updateMicro(
   if (!meso) return undefined;
   const idx = meso.microcycles.findIndex((m) => m.id === microId);
   if (idx < 0) return undefined;
-  const updated: StoredMicro = { ...meso.microcycles[idx]!, ...body, id: microId };
+  const updated: StoredMicro = {
+    ...meso.microcycles[idx]!,
+    ...body,
+    id: microId,
+  };
   meso.microcycles[idx] = updated;
   return updated;
 }

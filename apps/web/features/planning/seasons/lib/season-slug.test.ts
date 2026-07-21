@@ -8,6 +8,7 @@ import {
   buildSeasonSlug,
   extractSeasonSubpath,
   replaceSeasonSlugInPathname,
+  replaceSeasonSlugInUrl,
   resolveSeasonIdFromSlug,
   withSeasonSlug,
 } from './season-slug';
@@ -81,6 +82,11 @@ describe('helpers de pathname', () => {
     );
   });
 
+  it('replaceSeasonSlugInUrl conserva ?id al canonicalizar el slug', () => {
+    expect(
+      replaceSeasonSlugInUrl('/es/season/viejo-ample1/plan', 'nuevo-ample1', 'id=season-123'),
+    ).toBe('/es/season/nuevo-ample1/plan?id=season-123');
+  });
   it('extractSeasonSubpath entiende rutas con slug, legacy sin slug y anidadas', () => {
     expect(extractSeasonSubpath('/es/season/plan-x-ample1/calendar')).toBe('calendar');
     expect(extractSeasonSubpath('/season/sessions/editor')).toBe('sessions/editor');

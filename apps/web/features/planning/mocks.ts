@@ -9,6 +9,7 @@ import { planVersionsHandlers } from './seasons/api/mocks/plan-versions.handlers
 import { planningCycleActionsHandlers } from './seasons/api/mocks/planning-cycle-actions.handlers';
 import { seasonActionsHandlers } from './seasons/api/mocks/season-actions.handlers';
 import { seasonListHandlers } from './seasons/api/mocks/season-list.handlers';
+import { seasonVisibilityHandlers } from './seasons/api/mocks/season-visibility.handlers';
 import { sessionsHandlers } from './sessions/api/mocks/sessions.handlers';
 
 export const planningHandlers = [
@@ -24,6 +25,7 @@ export const planningHandlers = [
   ...planDetailHandlers,
   // Acciones de temporada (delete/duplicate/status) + lista/alta.
   ...seasonActionsHandlers,
+  ...seasonVisibilityHandlers,
   ...seasonListHandlers,
   ...libraryHandlers,
   ...myCoachesHandlers,

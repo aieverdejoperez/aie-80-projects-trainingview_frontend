@@ -309,6 +309,13 @@ export type PlanningDict = {
       // Estados.
       load_error: string;
       not_found: string;
+      visibility_public: string;
+      visibility_private: string;
+      visibility_toggle: string;
+      visibility_loading: string;
+      visibility_saving: string;
+      visibility_success: string;
+      visibility_error: string;
       // ── F2: editor jerárquico ──────────────────────────────────────────────
       edit: string;
       cancel_edit: string;
@@ -648,6 +655,13 @@ const es: PlanningDict = {
       zone_total: 'Total',
       load_error: 'No se pudo cargar la temporada. Reintenta en unos segundos.',
       not_found: 'No encontramos esta temporada.',
+      visibility_public: 'Pública',
+      visibility_private: 'Privada',
+      visibility_toggle: 'Cambiar',
+      visibility_loading: 'Cargando visibilidad…',
+      visibility_saving: 'Guardando…',
+      visibility_success: 'Visibilidad actualizada.',
+      visibility_error: 'No se pudo guardar la visibilidad.',
       // F2: editor jerárquico
       edit: 'Editar',
       cancel_edit: 'Cancelar',
