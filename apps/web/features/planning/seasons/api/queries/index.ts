@@ -10,6 +10,8 @@ export {
   useDuplicateSeasonMutation,
   useSetSeasonStatusMutation,
   useSeasonVisibilityQuery,
+  usePlanificationVisibilityQuery,
+  useSetPlanificationVisibilityMutation,
   useSetSeasonVisibilityMutation,
   useActivePlanQuery,
   usePlanDetailQuery,

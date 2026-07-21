@@ -16,6 +16,7 @@
 // activa (plan-detail.contract). El alias conserva el nombre viejo del tipo
 // para no tocar la view (regenerable); F4 renombra la prop `planning` → plan.
 import type { PlanDetailResponse as PlanningDetailResponse } from '../api/contracts/plan-detail.contract';
+import type { PlanificationVisibilityResponse } from '../api/contracts/planification-visibility.contract';
 
 // Re-export de los tipos de dominio que el view necesita para derivar su render desde
 // el árbol. El view importa SÓLO desde este contrato de props (single import type-only),
@@ -78,6 +79,11 @@ export interface SeasonDetailViewProps {
   visibilityError: boolean;
   visibilityChanging: boolean;
   onToggleVisibility?: () => void;
+  planificationVisibility?: PlanificationVisibilityResponse;
+  planificationVisibilityLoading?: boolean;
+  planificationVisibilityError?: boolean;
+  planificationVisibilityChanging?: boolean;
+  onSetPlanificationVisibility?: (isPublic: boolean | null) => void;
   /** Volver a la lista de temporadas (limpia el `?id=`). */
   onBack: () => void;
   /** Semana actual de la temporada (1-based) para el marcador HOY en la línea temporal. */

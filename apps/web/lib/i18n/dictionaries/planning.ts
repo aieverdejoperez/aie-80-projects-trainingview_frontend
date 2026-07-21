@@ -657,6 +657,8 @@ const es: PlanningDict = {
       not_found: 'No encontramos esta temporada.',
       visibility_public: 'Pública',
       visibility_private: 'Privada',
+      visibility_inherit: 'Heredar',
+      visibility_planification_label: 'Visibilidad de la planificación',
       visibility_toggle: 'Cambiar',
       visibility_loading: 'Cargando visibilidad…',
       visibility_saving: 'Guardando…',

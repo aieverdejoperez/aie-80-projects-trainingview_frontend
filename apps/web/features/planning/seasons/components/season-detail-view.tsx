@@ -37,6 +37,7 @@ import type {
   Session,
   Sport,
 } from './season-detail-view-props';
+import { PlanificationVisibilityControl } from './planification-visibility-control';
 
 type SeasonsDict = (typeof PLANNING_DICTIONARIES)['es']['seasons'];
 type DetailDict = SeasonsDict['detail'];
@@ -138,6 +139,11 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
     visibilityError,
     visibilityChanging,
     onToggleVisibility,
+    planificationVisibility,
+    planificationVisibilityLoading = false,
+    planificationVisibilityError = false,
+    planificationVisibilityChanging = false,
+    onSetPlanificationVisibility,
     onBack,
     currentWeek,
     editMode = false,
@@ -195,6 +201,11 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
           visibilityError={visibilityError}
           visibilityChanging={visibilityChanging}
           onToggleVisibility={onToggleVisibility}
+          planificationVisibility={planificationVisibility}
+          planificationVisibilityLoading={planificationVisibilityLoading}
+          planificationVisibilityError={planificationVisibilityError}
+          planificationVisibilityChanging={planificationVisibilityChanging}
+          onSetPlanificationVisibility={onSetPlanificationVisibility}
         />
       )}
     </div>
@@ -214,6 +225,11 @@ function DetailBody({
   visibilityError,
   visibilityChanging,
   onToggleVisibility,
+  planificationVisibility,
+  planificationVisibilityLoading,
+  planificationVisibilityError,
+  planificationVisibilityChanging,
+  onSetPlanificationVisibility,
 }: {
   t: SeasonsDict;
   d: DetailDict;
@@ -225,6 +241,11 @@ function DetailBody({
   visibilityError: boolean;
   visibilityChanging: boolean;
   onToggleVisibility?: () => void;
+  planificationVisibility?: import('../api/contracts/planification-visibility.contract').PlanificationVisibilityResponse;
+  planificationVisibilityLoading: boolean;
+  planificationVisibilityError: boolean;
+  planificationVisibilityChanging: boolean;
+  onSetPlanificationVisibility?: (isPublic: boolean | null) => void;
 }) {
   const [macroId, setMacroId] = useState(planning.macrocycles[0]?.id ?? '');
   const selectedMacro =
@@ -267,6 +288,11 @@ function DetailBody({
         visibilityError={visibilityError}
         visibilityChanging={visibilityChanging}
         onToggleVisibility={onToggleVisibility}
+        planificationVisibility={planificationVisibility}
+        planificationVisibilityLoading={planificationVisibilityLoading}
+        planificationVisibilityError={planificationVisibilityError}
+        planificationVisibilityChanging={planificationVisibilityChanging}
+        onSetPlanificationVisibility={onSetPlanificationVisibility}
       />
 
       {/* 2 · Línea temporal (Gantt colapsable) */}
@@ -329,6 +355,11 @@ function ContextBar({
   visibilityError,
   visibilityChanging,
   onToggleVisibility,
+  planificationVisibility,
+  planificationVisibilityLoading,
+  planificationVisibilityError,
+  planificationVisibilityChanging,
+  onSetPlanificationVisibility,
 }: {
   t: SeasonsDict;
   d: DetailDict;
@@ -339,6 +370,11 @@ function ContextBar({
   visibilityError: boolean;
   visibilityChanging: boolean;
   onToggleVisibility?: () => void;
+  planificationVisibility?: import('../api/contracts/planification-visibility.contract').PlanificationVisibilityResponse;
+  planificationVisibilityLoading: boolean;
+  planificationVisibilityError: boolean;
+  planificationVisibilityChanging: boolean;
+  onSetPlanificationVisibility?: (isPublic: boolean | null) => void;
 }) {
   const s = planning.summary;
 
@@ -391,6 +427,22 @@ function ContextBar({
               {d.visibility_error}
             </span>
           ) : null}{' '}
+          <PlanificationVisibilityControl
+            visibility={planificationVisibility}
+            loading={planificationVisibilityLoading}
+            error={planificationVisibilityError}
+            changing={planificationVisibilityChanging}
+            onChange={onSetPlanificationVisibility ?? (() => undefined)}
+            labels={{
+              inherit: d.visibility_inherit,
+              public: d.visibility_public,
+              private: d.visibility_private,
+              loading: d.visibility_loading,
+              saving: d.visibility_saving,
+              error: d.visibility_error,
+              label: d.visibility_planification_label,
+            }}
+          />
           {planning.status ? (
             <StatusBadge status={planning.status} label={statusLabel(t, planning.status)} />
           ) : null}
