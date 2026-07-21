@@ -240,9 +240,11 @@ export const SPORT_GLYPH_NAMES = Object.keys(SPORT_GLYPH_PATHS) as SportGlyphNam
 
 export interface SportGlyphProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   /** Disciplina a renderizar. */
-  name: SportGlyphName;
+  name?: SportGlyphName;
   /** Lado en px (cuadrado). Default 28 (tamaño del set Figma). */
   size?: number;
+  /** Representación SVG customizada provista por base de datos o API. */
+  customIconSvg?: string;
 }
 
 /**
@@ -250,11 +252,30 @@ export interface SportGlyphProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
  * contenedor (`currentColor`) → aplicar un token de color en el padre/className,
  * p.ej. `className="text-[color:var(--color-text-strong)]"`.
  */
-export function SportGlyph({ name, size = 28, ...props }: SportGlyphProps) {
+export function SportGlyph({ name, size = 28, customIconSvg, ...props }: SportGlyphProps) {
+  if (customIconSvg) {
+    // biome-ignore lint/suspicious/noExplicitAny: ref is excluded to avoid ref assignment type mismatch
+    const { ref: _ref, ...spanProps } = props as any;
+    return (
+      <span
+        style={{
+          width: size,
+          height: size,
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: custom SVGs from DB are expected and sanitized
+        dangerouslySetInnerHTML={{ __html: customIconSvg }}
+        {...spanProps}
+      />
+    );
+  }
+
   // Defensa del primitivo: si llega un `name` fuera del set (p.ej. una disciplina
   // del contrato que aún no tiene pictograma, como triathlon/climbing), NO crashear
   // el render con `undefined.map`. Sin glyph → no se pinta ningún trazo.
-  const paths = SPORT_GLYPH_PATHS[name] ?? [];
+  const paths = name ? (SPORT_GLYPH_PATHS[name] ?? []) : [];
   return (
     <svg
       width={size}

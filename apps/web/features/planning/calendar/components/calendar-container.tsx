@@ -112,6 +112,7 @@ function toChip(ev: CalendarEventHeader): CalendarDayChip {
   return {
     eventId: ev.eventId,
     sport: asSportGlyph(ev.sport),
+    customIconSvg: ev.customIconSvg,
     primaryLabel: parts.join(' · '),
     secondaryLabel: secondary,
     title: ev.title,
@@ -252,13 +253,14 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   }, [calendarsQuery.data, selectedCalendarId]);
 
   const calendarId = selectedCalendarId ?? '';
-  const viewQuery = useCalendarViewQuery({ calendarId, ...range }, calendarId.length > 0);
-  const dayQuery = useCalendarDayQuery({ calendarId, date: selectedDate }, calendarId.length > 0);
+  const viewQueryEnabled = calendarId.length > 0;
+  const viewQuery = useCalendarViewQuery({ calendarId, ...range }, viewQueryEnabled);
+  const dayQuery = useCalendarDayQuery({ calendarId, date: selectedDate }, viewQueryEnabled);
 
   const apiSync: CalendarApiSync =
-    calendarsQuery.isPending || (viewQuery.isPending && !viewQuery.data)
+    calendarsQuery.isPending || (viewQueryEnabled && viewQuery.isPending && !viewQuery.data)
       ? 'loading'
-      : (calendarsQuery.isError || viewQuery.isError) && !viewQuery.data
+      : calendarsQuery.isError || (viewQueryEnabled && viewQuery.isError && !viewQuery.data)
         ? 'error'
         : 'ready';
 
@@ -274,20 +276,32 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     [calendarsQuery.data],
   );
 
+  // Eventos deduplicados por ID para evitar duplicados si la API los devuelve por error.
+  const deduplicatedEvents = useMemo(() => {
+    const list: CalendarEventHeader[] = [];
+    const seen = new Set<string>();
+    for (const ev of viewQuery.data ?? []) {
+      if (seen.has(ev.eventId)) continue;
+      seen.add(ev.eventId);
+      list.push(ev);
+    }
+    return list;
+  }, [viewQuery.data]);
+
   // Eventos indexados por día (UTC) para la grid.
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEventHeader[]>();
-    for (const ev of viewQuery.data ?? []) {
+    for (const ev of deduplicatedEvents) {
       const key = isoDate(new Date(ev.startAtUtc));
       const list = map.get(key) ?? [];
       list.push(ev);
       map.set(key, list);
     }
     return map;
-  }, [viewQuery.data]);
+  }, [deduplicatedEvents]);
 
   const seasonSummary = useMemo<CalendarSeasonSummaryVM>(() => {
-    const events = viewQuery.data ?? [];
+    const events = deduplicatedEvents;
     let totalMinutes = 0;
     let totalDistanceKm = 0;
     let totalSessions = 0;
@@ -549,7 +563,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     monthGrid,
     dayDetail,
     apiSync,
-    dayLoading: dayQuery.isPending && calendarId.length > 0,
+    dayLoading: dayQuery.isPending && viewQueryEnabled,
     apiEventCount,
     creatingCalendar: createCalendarMutation.isPending,
     periodLabel,

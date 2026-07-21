@@ -34,6 +34,7 @@ export function CalendarMonthView(props: CalendarViewProps) {
     monthGrid,
     dayDetail,
     dayLoading,
+    apiSync,
     periodLabel,
     onPrevPeriod,
     onNextPeriod,
@@ -68,55 +69,67 @@ export function CalendarMonthView(props: CalendarViewProps) {
       />
 
       {/* Layout Grid + Sidebar */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
-        {/* Month Grid */}
-        <div className="flex flex-col w-full gap-4">
-          <div className="grid grid-cols-7 gap-4 px-1">
-            {monthGrid.weekdayLabels.map((label, i) => (
-              <Text
-                key={`${label}-${i}`}
-                tone="faint"
-                className="text-center text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
-              >
-                {label}
-              </Text>
-            ))}
-          </div>
+      {apiSync === 'error' ? (
+        <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
+          {t.sync_error}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
+          {/* Month Grid */}
+          <div className="flex flex-col w-full gap-4">
+            <div className="grid grid-cols-7 gap-4 px-1">
+              {monthGrid.weekdayLabels.map((label, i) => (
+                <Text
+                  key={`${label}-${i}`}
+                  tone="faint"
+                  className="text-center text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+                >
+                  {label}
+                </Text>
+              ))}
+            </div>
 
-          <div className="grid grid-cols-7 gap-4">
-            {monthGrid.weeks.flatMap((week) =>
-              week.map((cell) => (
-                <DayCell
-                  key={cell.dateISO}
-                  cell={cell}
-                  dayDetail={dayDetail}
-                  onSelectDay={onSelectDay}
-                  onExpandDay={onExpandDay}
-                  onCreate={onCreate}
-                  onOpenSession={onOpenSession}
-                  onMoveEvent={onMoveEvent}
-                />
-              )),
+            {apiSync === 'loading' ? (
+              <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)]">
+                {t.sync_loading}
+              </div>
+            ) : (
+              <div className="grid grid-cols-7 gap-4">
+                {monthGrid.weeks.flatMap((week) =>
+                  week.map((cell) => (
+                    <DayCell
+                      key={cell.dateISO}
+                      cell={cell}
+                      dayDetail={dayDetail}
+                      onSelectDay={onSelectDay}
+                      onExpandDay={onExpandDay}
+                      onCreate={onCreate}
+                      onOpenSession={onOpenSession}
+                      onMoveEvent={onMoveEvent}
+                    />
+                  )),
+                )}
+              </div>
             )}
           </div>
-        </div>
 
-        {/* Sidebar */}
-        <div className="flex flex-col gap-4 w-full">
-          <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
-          {/* Botón Añadir Sesión (Extra for month view) */}
-          <Button
-            eventId="planning.calendar.create"
-            variant="primary"
-            size="lg"
-            className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-slate-900 rounded-xl"
-            onClick={() => onCreate()}
-          >
-            <Icon name="plus" size={16} className="mr-2" />
-            AÑADIR SESIÓN
-          </Button>
+          {/* Sidebar */}
+          <div className="flex flex-col gap-4 w-full">
+            <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+            {/* Botón Añadir Sesión (Extra for month view) */}
+            <Button
+              eventId="planning.calendar.create"
+              variant="primary"
+              size="lg"
+              className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-slate-900 rounded-xl"
+              onClick={() => onCreate()}
+            >
+              <Icon name="plus" size={16} className="mr-2" />
+              AÑADIR SESIÓN
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -223,7 +236,7 @@ function SessionChip({
   onClick: () => void;
   onOpenSession: (sessionId: string) => void;
 }) {
-  const isSport = chip.sport !== null;
+  const isSport = chip.sport !== null || !!chip.customIconSvg;
 
   if (isSport) {
     return (
@@ -246,9 +259,11 @@ function SessionChip({
       >
         <div
           className="flex shrink-0 items-center justify-center p-1 rounded-md mt-0.5"
-          style={{ color: `var(--color-sport-${chip.sport})` }}
+          style={{
+            color: chip.sport ? `var(--color-sport-${chip.sport})` : 'var(--color-primary)',
+          }}
         >
-          <SportGlyph name={chip.sport!} size={16} />
+          <SportGlyph name={chip.sport || undefined} customIconSvg={chip.customIconSvg} size={16} />
         </div>
         <div className="flex flex-col min-w-0 flex-1 py-0.5">
           <span className="text-[10px] font-bold leading-tight text-[color:var(--color-text-strong)] truncate">

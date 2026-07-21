@@ -81,6 +81,8 @@ export const CalendarEventHeaderSchema = z
     // degrada con elegancia si faltan (sin icono de deporte / sin distancia / sin uds).
     /** Disciplina → icono + color del chip (token `--color-sport-{sport}`). */
     sport: CalendarSportSchema.optional(),
+    /** Custom SVG representation of the sport/event icon from database */
+    customIconSvg: z.string().optional(),
     /** Distancia del evento en km (chip: "42 km"). Omitible (fuerza, trabajo…). */
     distanceKm: z.number().nonnegative().optional(),
     /** Volumen en "unidades de carga" del evento (chip: "210 Uds"). Omitible. */
