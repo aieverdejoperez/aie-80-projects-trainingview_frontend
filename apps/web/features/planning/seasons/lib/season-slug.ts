@@ -108,6 +108,13 @@ export function replaceSeasonSlugInPathname(pathname: string, newSlug: string): 
   return segments.join('/');
 }
 
+/** Sustituye el slug conservando la query string actual. */
+export function replaceSeasonSlugInUrl(pathname: string, newSlug: string, search: string): string {
+  const canonicalPathname = replaceSeasonSlugInPathname(pathname, newSlug);
+  const normalizedSearch = search.replace(/^\?/, '');
+  return normalizedSearch ? `${canonicalPathname}?${normalizedSearch}` : canonicalPathname;
+}
+
 /**
  * Extrae la sub-ruta de la sección season de un pathname (con o sin locale,
  * con o sin slug): '/es/season/<slug>/calendar' → 'calendar' ·

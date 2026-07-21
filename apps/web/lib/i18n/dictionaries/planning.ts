@@ -314,6 +314,7 @@ export type PlanningDict = {
       visibility_toggle: string;
       visibility_loading: string;
       visibility_saving: string;
+      visibility_success: string;
       visibility_error: string;
       // ── F2: editor jerárquico ──────────────────────────────────────────────
       edit: string;
@@ -659,6 +660,7 @@ const es: PlanningDict = {
       visibility_toggle: 'Cambiar',
       visibility_loading: 'Cargando visibilidad…',
       visibility_saving: 'Guardando…',
+      visibility_success: 'Visibilidad actualizada.',
       visibility_error: 'No se pudo guardar la visibilidad.',
       // F2: editor jerárquico
       edit: 'Editar',

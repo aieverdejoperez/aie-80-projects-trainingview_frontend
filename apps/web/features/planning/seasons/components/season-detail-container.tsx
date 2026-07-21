@@ -24,8 +24,6 @@ import {
   useDeleteMacrocycleMutation,
   useDeleteMesocycleMutation,
   useDeleteMicrocycleMutation,
-  useSeasonVisibilityQuery,
-  useSetSeasonVisibilityMutation,
   useUpdateMacrocycleMutation,
   useUpdateMesocycleMutation,
   useUpdateMicrocycleMutation,
@@ -37,13 +35,14 @@ import { EditMesocycleModal } from './edit-mesocycle-modal';
 import { EditMicrocycleModal } from './edit-microcycle-modal';
 import { SeasonDetailView } from './season-detail-view';
 import type { CreateMacroArgs, CreateMesoArgs, CreateMicroArgs } from './season-detail-view-props';
+import { useSeasonVisibilityController } from './use-season-visibility';
 
 export function SeasonDetailContainer({ id }: { id: string }) {
   const router = useRouter();
   // `id` = TEMPORADA; el board muestra su planificación ACTIVA.
   const { data, isPending, isError } = useActivePlanQuery(id);
-  const visibilityQuery = useSeasonVisibilityQuery(id);
-  const visibilityMutation = useSetSeasonVisibilityMutation({ seasonId: id });
+  const { visibility, visibilityLoading, visibilityError, visibilityChanging, onToggleVisibility } =
+    useSeasonVisibilityController(id);
   const [editMode, setEditMode] = useState(false);
   // Slug de la temporada activa para el back a /season/<slug>/plan.
   const activeSeason = useActiveSeason();
@@ -184,13 +183,11 @@ export function SeasonDetailContainer({ id }: { id: string }) {
         planning={data}
         loading={isPending}
         error={isError}
-        visibility={visibilityQuery.data}
-        visibilityLoading={visibilityQuery.isPending}
-        visibilityError={visibilityQuery.isError || visibilityMutation.isError}
-        visibilityChanging={visibilityMutation.isPending}
-        onToggleVisibility={() => {
-          if (visibilityQuery.data) visibilityMutation.mutate(!visibilityQuery.data.isPublic);
-        }}
+        visibility={visibility}
+        visibilityLoading={visibilityLoading}
+        visibilityError={visibilityError}
+        visibilityChanging={visibilityChanging}
+        onToggleVisibility={onToggleVisibility}
         onBack={onBack}
         // F2 editor
         editMode={editMode}

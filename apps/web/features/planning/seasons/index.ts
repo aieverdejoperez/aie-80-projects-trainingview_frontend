@@ -38,6 +38,7 @@ export {
   SEASON_SLUG_TOKEN,
   buildSeasonSlug,
   extractSeasonSubpath,
+  replaceSeasonSlugInUrl,
   replaceSeasonSlugInPathname,
   resolveSeasonIdFromSlug,
   withSeasonSlug,
