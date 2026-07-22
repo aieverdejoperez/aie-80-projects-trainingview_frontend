@@ -5,16 +5,16 @@ import { useSeasonVisibilityQuery, useSetSeasonVisibilityMutation } from '../api
 export function useSeasonVisibilityController(seasonId: string) {
   const query = useSeasonVisibilityQuery(seasonId);
   const mutation = useSetSeasonVisibilityMutation({ seasonId });
-  const visibility = query.data;
+  const visibility = query.data ?? { isPublic: false };
 
   return {
     visibility,
     visibilityLoading: query.isPending,
-    visibilityError: query.isError || mutation.isError,
+    visibilityError: mutation.isError,
     visibilityChanging: mutation.isPending,
     visibilitySaved: mutation.isSuccess,
     onToggleVisibility: () => {
-      if (!visibility || mutation.isPending) return;
+      if (mutation.isPending) return;
       mutation.mutate(!visibility.isPublic);
     },
   };

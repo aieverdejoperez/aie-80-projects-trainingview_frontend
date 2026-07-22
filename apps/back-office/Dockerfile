@@ -5,6 +5,12 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS deps
 COPY package.json ./
 COPY apps/back-office/package.json apps/back-office/package.json
+# @tv/siku es dependencia workspace que entra en el build del back-office a través de los
+# mocks de apps/web (lib/api/mocks/browser.ts → features/siku/api/mocks). Sin copiar su
+# package.json aquí, `npm install` no lo reconoce como miembro del workspace y trata de
+# resolverlo contra el registro npm público (donde no existe) → build roto. Añadir aquí
+# cualquier otro packages/* nuevo del que este build pase a depender.
+COPY packages/siku/package.json packages/siku/package.json
 RUN npm install --ignore-scripts
 
 FROM base AS builder
