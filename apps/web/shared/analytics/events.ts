@@ -786,6 +786,23 @@ export const Events = {
     category: 'analytics',
     description: 'User picked one of the prompt suggestions offered by the session assistant.',
   },
+  // ── App / errores de runtime ────────────────────────────────────────
+  // Categoría `necessary`: es logging operativo (interés legítimo), no
+  // perfilado. Un error tiene que dejar rastro aunque el usuario rechace
+  // analítica. El payload va saneado por `shared/observability/redact.ts`;
+  // nunca lleva datos personales ni tokens.
+  'app.error.boundary': {
+    category: 'necessary',
+    description: 'Un error boundary capturó un error de runtime y lo reportó.',
+    props: {
+      scope: ['root', 'global', 'segment'],
+      app: ['web', 'back-office'],
+      name: 'string',
+      message: 'string',
+      digest: 'string',
+      route: 'string',
+    },
+  },
 } as const satisfies Record<string, EventSpec>;
 
 export type EventId = keyof typeof Events;
