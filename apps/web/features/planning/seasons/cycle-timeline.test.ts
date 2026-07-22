@@ -145,16 +145,53 @@ describe('cycle timeline policy', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(
-      findTimelineGaps(source.start_date, source.end_date, result.planning.macrocycles),
-    ).toEqual([{ start_date: '2026-02-16', end_date: '2026-02-28', days: 13 }]);
+    expect(findTimelineGaps(result.planning.macrocycles)).toEqual([
+      { start_date: '2026-02-16', end_date: '2026-02-28', days: 13 },
+    ]);
   });
 
   it('does not report a gap between consecutive inclusive ranges', () => {
     expect(
-      findTimelineGaps('2026-04-01', '2026-04-20', [
+      findTimelineGaps([
         { start_date: '2026-04-01', end_date: '2026-04-09' },
         { start_date: '2026-04-10', end_date: '2026-04-20' },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('does not report the unplanned span before the first cycle', () => {
+    // Temporada de enero a diciembre con un único macrociclo que arranca en julio:
+    // el tramo enero-junio está sin planificar, no es un hueco entre niveles.
+    expect(findTimelineGaps([{ start_date: '2026-07-13', end_date: '2026-10-11' }])).toEqual([]);
+  });
+
+  it('does not report the unplanned span after the last cycle', () => {
+    expect(
+      findTimelineGaps([
+        { start_date: '2026-01-01', end_date: '2026-01-31' },
+        { start_date: '2026-02-01', end_date: '2026-02-28' },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('reports nothing when there are no cycles yet', () => {
+    expect(findTimelineGaps([])).toEqual([]);
+  });
+
+  it('still reports interior gaps between non-adjacent cycles', () => {
+    expect(
+      findTimelineGaps([
+        { start_date: '2026-03-01', end_date: '2026-03-10' },
+        { start_date: '2026-03-21', end_date: '2026-03-31' },
+      ]),
+    ).toEqual([{ start_date: '2026-03-11', end_date: '2026-03-20', days: 10 }]);
+  });
+
+  it('ignores a cycle fully contained in another instead of inventing a gap', () => {
+    expect(
+      findTimelineGaps([
+        { start_date: '2026-03-01', end_date: '2026-03-31' },
+        { start_date: '2026-03-05', end_date: '2026-03-10' },
       ]),
     ).toEqual([]);
   });

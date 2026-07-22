@@ -308,18 +308,24 @@ export function proposeCycleUpdate(
   };
 }
 
+/**
+ * Devuelve únicamente los huecos que quedan ENTRE dos ciclos hermanos.
+ *
+ * El tramo anterior al primer ciclo y el posterior al último NO son huecos: son
+ * tiempo todavía sin planificar, que es el estado normal nada más crear una
+ * planificación. Contarlos hacía que una temporada recién creada con un solo
+ * macrociclo apareciese marcada con "huecos entre niveles" desde el minuto uno.
+ */
 export function findTimelineGaps(
-  parentStart: string,
-  parentEnd: string,
   siblings: ReadonlyArray<Pick<Cycle, 'start_date' | 'end_date'>>,
 ): TimelineGap[] {
   const sorted = [...siblings].sort((left, right) =>
     left.start_date.localeCompare(right.start_date),
   );
   const gaps: TimelineGap[] = [];
-  let cursor = parentStart;
+  let cursor: string | null = null;
   for (const sibling of sorted) {
-    if (sibling.start_date > cursor) {
+    if (cursor !== null && sibling.start_date > cursor) {
       const gapEnd = previousDay(sibling.start_date);
       gaps.push({
         start_date: cursor,
@@ -328,14 +334,7 @@ export function findTimelineGaps(
       });
     }
     const afterSibling = nextDay(sibling.end_date);
-    if (afterSibling > cursor) cursor = afterSibling;
-  }
-  if (cursor <= parentEnd) {
-    gaps.push({
-      start_date: cursor,
-      end_date: parentEnd,
-      days: inclusiveDays(cursor, parentEnd),
-    });
+    if (cursor === null || afterSibling > cursor) cursor = afterSibling;
   }
   return gaps.filter((gap) => gap.days > 0);
 }
