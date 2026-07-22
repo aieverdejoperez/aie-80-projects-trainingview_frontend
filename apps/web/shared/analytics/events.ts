@@ -763,6 +763,29 @@ export const Events = {
     category: 'analytics',
     description: 'User dismissed a generic SIKU info/confirm modal (nav.open_modal tool).',
   },
+
+  // --- Alta de sesiones (estado vacío + asistente SIKU) ---
+  'planning.session.empty.assistant': {
+    category: 'analytics',
+    description:
+      'User chose to create the first session with the SIKU assistant from the empty state.',
+  },
+  'planning.session.empty.manual': {
+    category: 'analytics',
+    description: 'User chose to create the first session manually from the empty state.',
+  },
+  'planning.session.assistant.back': {
+    category: 'analytics',
+    description: 'User left the session assistant screen using the back button.',
+  },
+  'planning.session.assistant.generate': {
+    category: 'analytics',
+    description: 'User asked the SIKU assistant to generate a training session from a prompt.',
+  },
+  'planning.session.assistant.suggestion': {
+    category: 'analytics',
+    description: 'User picked one of the prompt suggestions offered by the session assistant.',
+  },
 } as const satisfies Record<string, EventSpec>;
 
 export type EventId = keyof typeof Events;

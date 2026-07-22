@@ -374,6 +374,27 @@ export const routesConfig = {
                       },
                       params: ['id'],
                     },
+                    // Alta de sesión asistida por SIKU. Pantalla física en
+                    // app/(app)/season/[seasonSlug]/sessions/create/assistant/.
+                    // El nodo padre `create` no tiene página propia: es solo el
+                    // segmento contenedor, por eso va como `static` sin slice.
+                    create: {
+                      path: 'create',
+                      kind: 'static',
+                      analytics: 'app.planning.sessions.create',
+                      children: {
+                        // Sin `slice` a proposito: la pantalla esta en construccion y
+                        // todavia no tiene el trio view/container/contract que exige
+                        // audit-route-slice. Lo declara su autor cuando el slice este
+                        // completo; aqui solo se registra el path para que exista
+                        // builder y nadie tenga que escribir el literal a mano.
+                        assistant: {
+                          path: 'assistant',
+                          kind: 'app-screen',
+                          analytics: 'app.planning.sessions.create.assistant.view',
+                        },
+                      },
+                    },
                   },
                 },
                 // Biblioteca movida a top-level /library (transversal, no de temporada).

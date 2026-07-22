@@ -8,3 +8,5 @@ export type {
   SessionEditorViewProps,
 } from './components/session-editor-view-props';
 export { SessionEditorContainer } from './components/session-editor-container';
+export { SessionsEmptyState } from './components/sessions-empty-state';
+export { SessionAssistantContainer } from './components/session-assistant-container';

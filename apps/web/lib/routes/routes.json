@@ -37,6 +37,8 @@
     "app.season.bySeason.activities": "/season/[seasonSlug]/activities",
     "app.season.bySeason.sessions": "/season/[seasonSlug]/sessions",
     "app.season.bySeason.sessions.editor": "/season/[seasonSlug]/sessions/editor",
+    "app.season.bySeason.sessions.create": "/season/[seasonSlug]/sessions/create",
+    "app.season.bySeason.sessions.create.assistant": "/season/[seasonSlug]/sessions/create/assistant",
     "app.season.bySeason.library": "/season/[seasonSlug]/library",
     "app.season.bySeason.plan": "/season/[seasonSlug]/plan",
     "app.season.bySeason.seasons": "/season/[seasonSlug]/seasons",
@@ -337,6 +339,16 @@
         "feature": "planning/sessions",
         "screen": "session-editor"
       }
+    },
+    {
+      "key": "app.season.bySeason.sessions.create",
+      "path": "/season/[seasonSlug]/sessions/create",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.bySeason.sessions.create.assistant",
+      "path": "/season/[seasonSlug]/sessions/create/assistant",
+      "kind": "app-screen"
     },
     {
       "key": "app.season.bySeason.library",
