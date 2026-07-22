@@ -119,6 +119,10 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'POST activities$',
     'POST activities/:activityId/schedule$',
     'GET activities/calendar$',
+    'GET training-sessions$',
+    'GET training-sessions/:id$',
+    'PATCH training-sessions/:id$',
+    'DELETE training-sessions/:id$',
   ],
   // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
   planning: [
