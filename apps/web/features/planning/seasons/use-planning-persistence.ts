@@ -160,33 +160,64 @@ export function usePlanningPersistence(): PlanningPersistence {
     const changed = proposedCycles.filter((cycle) => result.affectedIds.includes(cycle.id));
     begin();
     hydratePlanning(result.planning);
-    updateTree.mutate(
-      {
-        level,
-        macro_id: context.macroId,
-        meso_id: context.mesoId,
-        cycles: changed.map((cycle) => ({
-          id: cycle.id,
-          create: !previousIds.has(cycle.id),
-          name: cycle.name,
-          start_date: cycle.start_date,
-          end_date: cycle.end_date,
-          type: 'type' in cycle ? cycle.type : undefined,
-          focus: 'focus' in cycle ? cycle.focus : undefined,
-          objectives: 'objectives' in cycle ? cycle.objectives : undefined,
-          notes: 'notes' in cycle ? cycle.notes : undefined,
-          color: 'color' in cycle ? cycle.color : undefined,
-          objective_id: 'objective_id' in cycle ? cycle.objective_id : undefined,
-        })),
-      },
-      {
-        onSuccess: (confirmed) => hydratePlanning(PlanningCreatorSchema.parse(confirmed)),
-        onError: (error) => {
-          hydratePlanning(previous);
-          fail(error);
+    // Los descendientes recortados por la propuesta se guardan ANTES que el
+    // nivel mutado: encoger primero al hijo deja el árbol siempre consistente.
+    const persistCascades = async () => {
+      for (const adjustment of result.cascades) {
+        const body = { start_date: adjustment.start_date, end_date: adjustment.end_date };
+        if (adjustment.level === 'meso') {
+          await updateMeso.mutateAsync({
+            macroId: adjustment.macroId,
+            mesoId: adjustment.cycleId,
+            body,
+          });
+          continue;
+        }
+        await updateMicro.mutateAsync({
+          macroId: adjustment.macroId,
+          mesoId: adjustment.mesoId ?? '',
+          microId: adjustment.cycleId,
+          body,
+        });
+      }
+    };
+    const persistLevel = () =>
+      updateTree.mutate(
+        {
+          level,
+          macro_id: context.macroId,
+          meso_id: context.mesoId,
+          cycles: changed.map((cycle) => ({
+            id: cycle.id,
+            create: !previousIds.has(cycle.id),
+            name: cycle.name,
+            start_date: cycle.start_date,
+            end_date: cycle.end_date,
+            type: 'type' in cycle ? cycle.type : undefined,
+            focus: 'focus' in cycle ? cycle.focus : undefined,
+            objectives: 'objectives' in cycle ? cycle.objectives : undefined,
+            notes: 'notes' in cycle ? cycle.notes : undefined,
+            color: 'color' in cycle ? cycle.color : undefined,
+            objective_id: 'objective_id' in cycle ? cycle.objective_id : undefined,
+          })),
         },
-      },
-    );
+        {
+          onSuccess: (confirmed) => hydratePlanning(PlanningCreatorSchema.parse(confirmed)),
+          onError: (error) => {
+            hydratePlanning(previous);
+            fail(error);
+          },
+        },
+      );
+
+    if (result.cascades.length === 0) {
+      persistLevel();
+      return;
+    }
+    void persistCascades().then(persistLevel, (error) => {
+      hydratePlanning(previous);
+      fail(error);
+    });
   };
 
   return {
