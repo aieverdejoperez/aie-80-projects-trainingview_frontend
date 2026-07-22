@@ -36,8 +36,6 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
   const hydrated = useSeasonsHydrated(userId);
   const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
   const legacyDetailId = searchParams.get('id');
-  // `searchParams` es un objeto nuevo en cada render de Next: en deps realimenta
-  // el efecto. Se depende de su forma serializada, que sí es estable.
   const search = searchParams.toString();
 
   // Último replace emitido por este layout. Backstop duro: aunque la lógica de

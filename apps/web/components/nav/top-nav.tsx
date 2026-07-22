@@ -79,7 +79,8 @@ export function TopNav({
   const seasonSlug = buildSeasonSlug(activeSeason);
   const resolveNavRoute = (route: string): string => {
     if (!route.includes(SEASON_SLUG_TOKEN)) return route;
-    return mounted ? withSeasonSlug(route, seasonSlug) : route.replace(`/${SEASON_SLUG_TOKEN}`, '');
+    if (!mounted || !seasonSlug) return route.replace('/' + SEASON_SLUG_TOKEN, '');
+    return withSeasonSlug(route, seasonSlug);
   };
 
   // Estado vacío de la sección "Temporada" (id 'calendario'): el Figma del vacío NO
@@ -310,8 +311,6 @@ function SeasonSelector({ userId }: { userId: string | null }) {
   const [deleteModalSeasonId, setDeleteModalSeasonId] = useState<string | null>(null);
 
   const { id: activeId, name: activeName } = useActiveSeason(userId);
-  // `useOwnedSeasons` y no un selector con `[]` inline: zustand v5 no memoiza el
-  // selector, así que devolver un array nuevo en cada snapshot re-renderiza sin fin.
   const seasons = useOwnedSeasons(userId);
   const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
   const upsertSeason = useSeasonStore((s) => s.upsertSeason);
@@ -333,6 +332,11 @@ function SeasonSelector({ userId }: { userId: string | null }) {
   const deleteMutation = useDeleteSeasonMutation({
     onSuccess: () => {
       const remainingSeasons = seasons.filter((s) => s.id !== deleteModalSeasonId);
+      if (remainingSeasons.length === 0) {
+        setDeleteModalSeasonId(null);
+        router.push(ROUTES.app.season.bySeason());
+        return;
+      }
       if (deleteModalSeasonId === activeId) {
         const nextActive = remainingSeasons[0] || {
           id: DEFAULT_SEASON_ID,

@@ -311,6 +311,8 @@ export type PlanningDict = {
       not_found: string;
       visibility_public: string;
       visibility_private: string;
+      visibility_inherit: string;
+      visibility_planification_label: string;
       visibility_toggle: string;
       visibility_loading: string;
       visibility_saving: string;
@@ -657,6 +659,8 @@ const es: PlanningDict = {
       not_found: 'No encontramos esta temporada.',
       visibility_public: 'Pública',
       visibility_private: 'Privada',
+      visibility_inherit: 'Heredar',
+      visibility_planification_label: 'Visibilidad de la planificación',
       visibility_toggle: 'Cambiar',
       visibility_loading: 'Cargando visibilidad…',
       visibility_saving: 'Guardando…',

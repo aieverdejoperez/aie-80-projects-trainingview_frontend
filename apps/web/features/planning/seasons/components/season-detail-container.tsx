@@ -17,13 +17,16 @@ import { useState } from 'react';
 
 import type { Macrocycle, Mesocycle, Microcycle } from '../api/contracts/_shared';
 import {
+  useActivatePlanMutation,
   useActivePlanQuery,
   useCreateMacrocycleMutation,
   useCreateMesocycleMutation,
   useCreateMicrocycleMutation,
+  useCreatePlanMutation,
   useDeleteMacrocycleMutation,
   useDeleteMesocycleMutation,
   useDeleteMicrocycleMutation,
+  usePlanVersionsQuery,
   useUpdateMacrocycleMutation,
   useUpdateMesocycleMutation,
   useUpdateMicrocycleMutation,
@@ -35,14 +38,24 @@ import { EditMesocycleModal } from './edit-mesocycle-modal';
 import { EditMicrocycleModal } from './edit-microcycle-modal';
 import { SeasonDetailView } from './season-detail-view';
 import type { CreateMacroArgs, CreateMesoArgs, CreateMicroArgs } from './season-detail-view-props';
+import { usePlanificationVisibilityController } from './use-planification-visibility';
 import { useSeasonVisibilityController } from './use-season-visibility';
 
 export function SeasonDetailContainer({ id }: { id: string }) {
   const router = useRouter();
   // `id` = TEMPORADA; el board muestra su planificación ACTIVA.
   const { data, isPending, isError } = useActivePlanQuery(id);
+  const { data: planVersionsData, isPending: planVersionsLoading } = usePlanVersionsQuery(id);
+  const planVersions = planVersionsData?.plannings ?? [];
   const { visibility, visibilityLoading, visibilityError, visibilityChanging, onToggleVisibility } =
     useSeasonVisibilityController(id);
+  const {
+    visibility: planificationVisibility,
+    visibilityLoading: planificationVisibilityLoading,
+    visibilityError: planificationVisibilityError,
+    visibilityChanging: planificationVisibilityChanging,
+    onSetVisibility: onSetPlanificationVisibility,
+  } = usePlanificationVisibilityController(data?.id ?? '');
   const [editMode, setEditMode] = useState(false);
   // Slug de la temporada activa para el back a /season/<slug>/plan.
   const activeSeason = useActiveSeason();
@@ -51,6 +64,23 @@ export function SeasonDetailContainer({ id }: { id: string }) {
   // el query resuelve, planId es '' — los botones de edición solo se renderizan
   // con data cargada, así que ninguna mutación puede dispararse antes.
   const planId = data?.id ?? '';
+
+  const activatePlanMutation = useActivatePlanMutation({ seasonId: id });
+  const createPlanMutation = useCreatePlanMutation({ seasonId: id });
+
+  const onSelectPlan = (selectedPlanId: string) => {
+    if (selectedPlanId && selectedPlanId !== planId && !activatePlanMutation.isPending) {
+      activatePlanMutation.mutate(selectedPlanId);
+    }
+  };
+
+  const onCreatePlan = () => {
+    if (createPlanMutation.isPending) return;
+    createPlanMutation.mutate({
+      name: 'Planificación v' + (planVersions.length + 1),
+      copy_from_plan_id: planId || undefined,
+    });
+  };
 
   // ── Hooks de ciclo F2 — crear / borrar ──────────────────────────────────
   const createMacroMutation = useCreateMacrocycleMutation({
@@ -188,6 +218,17 @@ export function SeasonDetailContainer({ id }: { id: string }) {
         visibilityError={visibilityError}
         visibilityChanging={visibilityChanging}
         onToggleVisibility={onToggleVisibility}
+        planificationVisibility={planificationVisibility}
+        planificationVisibilityLoading={planificationVisibilityLoading}
+        planificationVisibilityError={planificationVisibilityError}
+        planificationVisibilityChanging={planificationVisibilityChanging}
+        onSetPlanificationVisibility={onSetPlanificationVisibility}
+        planVersions={planVersions}
+        planVersionsLoading={planVersionsLoading}
+        planVersionsChanging={activatePlanMutation.isPending || createPlanMutation.isPending}
+        planVersionsError={activatePlanMutation.isError || createPlanMutation.isError}
+        onSelectPlan={onSelectPlan}
+        onCreatePlan={onCreatePlan}
         onBack={onBack}
         // F2 editor
         editMode={editMode}

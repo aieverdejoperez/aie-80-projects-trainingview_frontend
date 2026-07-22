@@ -21,6 +21,7 @@ import { useDict } from '@/lib/i18n/provider';
 import { Button, Icon, Skeleton, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PlanificationVisibilityControl } from './planification-visibility-control';
 import type {
   CreateMacroArgs,
   CreateMesoArgs,
@@ -30,6 +31,7 @@ import type {
   Mesocycle,
   Microcycle,
   PeriodizationModel,
+  PlanificationVisibilityResponse,
   PlanningDetailResponse,
   PlanningLoadPoint,
   PlanningStatus,
@@ -125,6 +127,26 @@ function formatDateShort(iso: string): string {
   const m = Number(parts[2]) - 1;
   return `${Number(parts[3])} ${MONTHS_ES[m] ?? ''}`;
 }
+function sportLabel(t: SeasonsDict, sport: Sport): string {
+  switch (sport) {
+    case 'triathlon':
+      return t.sport_triathlon;
+    case 'running':
+      return t.sport_running;
+    case 'cycling':
+      return t.sport_cycling;
+    case 'swimming':
+      return t.sport_swimming;
+    case 'strength':
+      return t.sport_strength;
+    case 'trail':
+      return t.sport_trail;
+    case 'yoga':
+      return t.sport_yoga;
+    case 'climbing':
+      return t.sport_climbing;
+  }
+}
 
 // ─── Raíz ─────────────────────────────────────────────────────────────────────
 
@@ -138,6 +160,17 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
     visibilityError,
     visibilityChanging,
     onToggleVisibility,
+    planificationVisibility,
+    planificationVisibilityLoading = false,
+    planificationVisibilityError = false,
+    planificationVisibilityChanging = false,
+    onSetPlanificationVisibility,
+    planVersions = [],
+    planVersionsLoading = false,
+    planVersionsChanging = false,
+    planVersionsError = false,
+    onSelectPlan,
+    onCreatePlan,
     onBack,
     currentWeek,
     editMode = false,
@@ -195,6 +228,17 @@ export function SeasonDetailView(props: SeasonDetailViewProps) {
           visibilityError={visibilityError}
           visibilityChanging={visibilityChanging}
           onToggleVisibility={onToggleVisibility}
+          planificationVisibility={planificationVisibility}
+          planificationVisibilityLoading={planificationVisibilityLoading}
+          planificationVisibilityError={planificationVisibilityError}
+          planificationVisibilityChanging={planificationVisibilityChanging}
+          onSetPlanificationVisibility={onSetPlanificationVisibility}
+          planVersions={planVersions}
+          planVersionsLoading={planVersionsLoading}
+          planVersionsChanging={planVersionsChanging}
+          planVersionsError={planVersionsError}
+          onSelectPlan={onSelectPlan}
+          onCreatePlan={onCreatePlan}
         />
       )}
     </div>
@@ -214,6 +258,17 @@ function DetailBody({
   visibilityError,
   visibilityChanging,
   onToggleVisibility,
+  planificationVisibility,
+  planificationVisibilityLoading,
+  planificationVisibilityError,
+  planificationVisibilityChanging,
+  onSetPlanificationVisibility,
+  planVersions,
+  planVersionsLoading,
+  planVersionsChanging,
+  planVersionsError,
+  onSelectPlan,
+  onCreatePlan,
 }: {
   t: SeasonsDict;
   d: DetailDict;
@@ -225,6 +280,17 @@ function DetailBody({
   visibilityError: boolean;
   visibilityChanging: boolean;
   onToggleVisibility?: () => void;
+  planificationVisibility?: PlanificationVisibilityResponse;
+  planificationVisibilityLoading: boolean;
+  planificationVisibilityError: boolean;
+  planificationVisibilityChanging: boolean;
+  onSetPlanificationVisibility?: (isPublic: boolean | null) => void;
+  planVersions: ReadonlyArray<import('../api/contracts/plan-versions.contract').PlanVersionSummary>;
+  planVersionsLoading: boolean;
+  planVersionsChanging: boolean;
+  planVersionsError: boolean;
+  onSelectPlan?: (planificationId: string) => void;
+  onCreatePlan?: () => void;
 }) {
   const [macroId, setMacroId] = useState(planning.macrocycles[0]?.id ?? '');
   const selectedMacro =
@@ -267,6 +333,17 @@ function DetailBody({
         visibilityError={visibilityError}
         visibilityChanging={visibilityChanging}
         onToggleVisibility={onToggleVisibility}
+        planificationVisibility={planificationVisibility}
+        planificationVisibilityLoading={planificationVisibilityLoading}
+        planificationVisibilityError={planificationVisibilityError}
+        planificationVisibilityChanging={planificationVisibilityChanging}
+        onSetPlanificationVisibility={onSetPlanificationVisibility}
+        planVersions={planVersions}
+        planVersionsLoading={planVersionsLoading}
+        planVersionsChanging={planVersionsChanging}
+        planVersionsError={planVersionsError}
+        onSelectPlan={onSelectPlan}
+        onCreatePlan={onCreatePlan}
       />
 
       {/* 2 · Línea temporal (Gantt colapsable) */}
@@ -329,6 +406,17 @@ function ContextBar({
   visibilityError,
   visibilityChanging,
   onToggleVisibility,
+  planificationVisibility,
+  planificationVisibilityLoading,
+  planificationVisibilityError,
+  planificationVisibilityChanging,
+  onSetPlanificationVisibility,
+  planVersions,
+  planVersionsLoading,
+  planVersionsChanging,
+  planVersionsError,
+  onSelectPlan,
+  onCreatePlan,
 }: {
   t: SeasonsDict;
   d: DetailDict;
@@ -339,136 +427,147 @@ function ContextBar({
   visibilityError: boolean;
   visibilityChanging: boolean;
   onToggleVisibility?: () => void;
+  planificationVisibility?: PlanificationVisibilityResponse;
+  planificationVisibilityLoading: boolean;
+  planificationVisibilityError: boolean;
+  planificationVisibilityChanging: boolean;
+  onSetPlanificationVisibility?: (isPublic: boolean | null) => void;
+  planVersions: ReadonlyArray<import('../api/contracts/plan-versions.contract').PlanVersionSummary>;
+  planVersionsLoading: boolean;
+  planVersionsChanging: boolean;
+  planVersionsError: boolean;
+  onSelectPlan?: (planificationId: string) => void;
+  onCreatePlan?: () => void;
 }) {
-  const s = planning.summary;
+  const lastMacro = planning.macrocycles[planning.macrocycles.length - 1];
+  const nextMacroStart = lastMacro?.end_date ? dayAfter(lastMacro.end_date) : planning.start_date;
 
   return (
-    <header className="flex flex-col gap-3 bg-[color:var(--color-surface)] px-[16px] py-[14px] lg:flex-row lg:items-center lg:justify-between">
-      {/* Nombre — pill selector (Figma 17643:18653: rounded-18, border, px-14, py-9, text-16 bold) */}
-      <div className="flex min-w-0 shrink-0 flex-col gap-1.5">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[14px] py-[9px]">
-            <span className="text-md font-bold leading-none text-[color:var(--color-text-strong)] truncate">
-              {planning.name}
-            </span>
+    <header className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]">
+      <div className="flex flex-wrap items-center gap-3 p-3">
+        <button
+          type="button"
+          onClick={onCreatePlan}
+          disabled={planVersionsLoading || planVersionsChanging}
+          aria-label="Nueva planificación"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Icon name="plus" size={18} aria-hidden />
+        </button>
+
+        <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)_minmax(360px,1fr)]">
+          <label className="sr-only" htmlFor="season-plan-version">
+            Planificación
+          </label>
+          <select
+            id="season-plan-version"
+            aria-label="Seleccionar planificación"
+            value={planning.id}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === '__new_plan__') {
+                onCreatePlan?.();
+                return;
+              }
+              onSelectPlan?.(value);
+            }}
+            disabled={planVersionsLoading || planVersionsChanging}
+            className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm font-medium text-[color:var(--color-text-strong)] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {planVersionsLoading ? <option>Cargando…</option> : null}
+            {!planVersionsLoading && planVersions.length === 0 ? (
+              <option value={planning.id}>{planning.name}</option>
+            ) : null}
+            {planVersions.map((plan) => (
+              <option key={plan.id} value={plan.id}>
+                {plan.name}
+                {plan.is_active ? ' (activa)' : ''}
+              </option>
+            ))}
+            <option value="__new_plan__">Nueva planificación</option>{' '}
+          </select>
+          <div
+            aria-label="Deporte de la planificación"
+            className="flex h-[38px] items-center justify-between rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text-strong)]"
+          >
+            <span>{sportLabel(t, planning.sport)}</span>
             <Icon
               name="chevron-right"
-              size={13}
-              className="rotate-90 shrink-0 text-[color:var(--color-text-muted)]"
+              size={14}
+              className="rotate-90 text-[color:var(--color-text-muted)]"
               aria-hidden
             />
-          </span>
-          {visibilityLoading ? (
-            <span className="text-xs text-[color:var(--color-text-muted)]">
-              {d.visibility_loading}
-            </span>
-          ) : visibility ? (
-            <div className="flex items-center gap-2">
-              <span
-                role="status"
-                className="text-xs font-semibold text-[color:var(--color-text-muted)]"
-              >
-                {visibility.isPublic ? d.visibility_public : d.visibility_private}
-              </span>
-              <button
-                type="button"
-                aria-pressed={visibility.isPublic}
-                aria-label={d.visibility_toggle}
-                onClick={onToggleVisibility}
-                disabled={visibilityChanging}
-                className="rounded-[var(--radius-pill)] border border-[color:var(--color-border)] px-3 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {visibilityChanging ? d.visibility_saving : d.visibility_toggle}
-              </button>
-              {visibilityError ? (
-                <span role="alert" className="text-xs text-[color:var(--color-danger)]">
-                  {d.visibility_error}
-                </span>
-              ) : null}
-            </div>
-          ) : visibilityError ? (
-            <span role="alert" className="text-xs text-[color:var(--color-danger)]">
-              {d.visibility_error}
-            </span>
-          ) : null}{' '}
-          {planning.status ? (
-            <StatusBadge status={planning.status} label={statusLabel(t, planning.status)} />
-          ) : null}
-          {editor.onToggleEdit && !editor.editMode ? (
-            <button
-              type="button"
-              onClick={editor.onToggleEdit}
-              aria-label={d.edit}
-              className="shrink-0 rounded p-0.5 text-[color:var(--color-text-faint)] transition-colors hover:text-[color:var(--color-primary)]"
-            >
-              <Icon name="edit" size={13} aria-hidden />
-            </button>
-          ) : null}
+          </div>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <input
+              aria-label="Inicio de la planificación"
+              type="date"
+              value={planning.start_date}
+              readOnly
+              className="min-w-0 flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text-strong)]"
+            />
+            <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
+            <input
+              aria-label="Fin de la planificación"
+              type="date"
+              value={planning.end_date}
+              readOnly
+              className="min-w-0 flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text-strong)]"
+            />
+          </div>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[color:var(--color-border-soft)] px-4 py-2.5">
+        <PlanificationVisibilityControl
+          visibility={planificationVisibility}
+          loading={planificationVisibilityLoading}
+          error={planificationVisibilityError}
+          changing={planificationVisibilityChanging}
+          onChange={onSetPlanificationVisibility ?? (() => undefined)}
+          labels={{
+            inherit: d.visibility_inherit,
+            public: d.visibility_public,
+            private: d.visibility_private,
+            loading: d.visibility_loading,
+            saving: d.visibility_saving,
+            error: d.visibility_error,
+            label: d.visibility_planification_label,
+          }}
+        />
+        {planning.status ? (
+          <StatusBadge status={planning.status} label={statusLabel(t, planning.status)} />
+        ) : null}
+        {planning.athlete_name || planning.group_name ? (
+          <span className="text-xs font-semibold text-[color:var(--color-text-muted)]">
+            {d.assigned_label}: {planning.athlete_name ?? planning.group_name}
+          </span>
+        ) : null}
         {planning.target_event ? (
-          <Text as="p" size="xs" tone="muted" truncate>
+          <Text as="span" size="xs" tone="muted">
             <span className="font-medium">{planning.target_event}</span>
             {planning.target_date ? ` · ${formatDateShort(planning.target_date)}` : ''}
           </Text>
         ) : null}
-      </div>
-
-      {/* KPIs — SummaryBand pill (Figma 17643:18657: h-58, w-422, px-22, py-14, r-14, border-card, gap-36 items-start) */}
-      {s ? (
-        <div className="season-kpi-band flex h-[58px] w-full shrink-0 items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-[22px] py-[14px] lg:w-[422px]">
-          <div className="flex gap-9 items-start">
-            {typeof s.duration_weeks === 'number' ? (
-              <KpiInline label={d.kpi_duration} value={`${s.duration_weeks} ${d.duration_unit}`} />
-            ) : null}
-            {typeof s.volume_h === 'number' ? (
-              <KpiInline label={d.kpi_volume} value={`${s.volume_h} ${d.volume_unit}`} />
-            ) : null}
-            {typeof s.distance_km === 'number' ? (
-              <KpiInline
-                label={d.kpi_distance}
-                value={`${s.distance_km.toLocaleString('es-ES')} ${d.distance_unit}`}
-              />
-            ) : null}
-            {typeof s.peak_load === 'number' ? (
-              <KpiInline label={d.kpi_peak_load} value={String(s.peak_load)} />
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-
-      {/* Atleta — inline: label + chip en fila (Figma 17643:18671-18676: gap-12, h-36, r-18, pl-5 pr-12 py-7, avatar-24, text-13) */}
-      <div className="flex shrink-0 flex-wrap items-center gap-3">
-        {planning.athlete_name || planning.group_name ? (
-          <>
-            <span className="text-3xs font-semibold uppercase tracking-[0.54px] text-[color:var(--color-text-muted)]">
-              {d.assigned_label}
-            </span>
-            <span className="inline-flex h-[36px] items-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-[5px] pr-[12px] py-[7px]">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)]">
-                <Icon
-                  name={planning.athlete_name ? 'profile' : 'users'}
-                  size={12}
-                  className="text-[color:var(--color-text-muted)]"
-                />
-              </span>
-              <span className="text-sm font-semibold text-[color:var(--color-text-strong)] truncate">
-                {planning.athlete_name ?? planning.group_name}
-              </span>
-              <Icon
-                name="chevron-right"
-                size={14}
-                className="text-[color:var(--color-text-faint)]"
-                aria-hidden
-              />
-            </span>
-          </>
-        ) : null}
         {planning.periodization_model ? (
-          <span className="rounded-[var(--radius-pill)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5">
-            <Text as="span" size="xs" weight="semibold" tone="muted">
-              {modelLabel(t, planning.periodization_model)}
-            </Text>
+          <Text as="span" size="xs" weight="semibold" tone="muted">
+            {modelLabel(t, planning.periodization_model)}
+          </Text>
+        ) : null}
+        {planVersionsError ? (
+          <span role="alert" className="text-xs text-[color:var(--color-danger)]">
+            No se pudo actualizar las planificaciones.
           </span>
+        ) : null}
+        {editor.onToggleEdit && !editor.editMode ? (
+          <button
+            type="button"
+            onClick={editor.onToggleEdit}
+            aria-label={d.edit}
+            className="rounded p-0.5 text-[color:var(--color-text-faint)] transition-colors hover:text-[color:var(--color-primary)]"
+          >
+            <Icon name="edit" size={13} aria-hidden />
+          </button>
         ) : null}
         {editor.onToggleEdit && editor.editMode ? (
           <Button
@@ -485,20 +584,6 @@ function ContextBar({
     </header>
   );
 }
-
-function KpiInline({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-[3px]">
-      <span className="text-2xs font-semibold uppercase tracking-[0.4px] text-[color:var(--color-text-muted)]">
-        {label}
-      </span>
-      <span className="text-lg font-bold tabular-nums text-[color:var(--color-text-strong)]">
-        {value}
-      </span>
-    </div>
-  );
-}
-
 function StatusBadge({ status, label }: { status: PlanningStatus; label: string }) {
   const base =
     'inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-2xs font-semibold leading-none whitespace-nowrap';
