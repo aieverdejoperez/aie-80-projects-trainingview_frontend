@@ -57,6 +57,22 @@ Five seconds later (or sooner if the page unloads) the queue flushes through eve
 3. Use it at the call site (`<Button eventId="…" />` or `track('…')`). TS autocompletes; CI fails if the id is not registered.
 4. If the event is high-volume (e.g. firing on scroll), document a debounce strategy here so future readers do not introduce regressions.
 
+## Errores de runtime (`app.error.boundary`)
+
+Los error boundaries (`app/error.tsx`, `app/global-error.tsx`, en las dos apps) NO emiten
+eventos de dominio: usan `reportClientError()` de [`shared/observability`](../observability/),
+que emite **`app.error.boundary`** y además escribe en consola (también en producción) y
+manda el reporte a `POST /api/client-error` → logs del servidor.
+
+- Categoría **`necessary`**: es logging operativo por interés legítimo, no perfilado. Un
+  error tiene que dejar rastro aunque el usuario rechace la analítica.
+- El payload pasa por `shared/observability/redact.ts`: sin emails, sin JWT/Bearer, sin
+  query strings (un magic-link vive ahí), sin blobs opacos ni runs de dígitos. La ruta va
+  como pathname puro y el stack solo viaja por el beacon, no por el evento.
+- **Nunca** reutilices un evento de dominio para reportar un error genérico. Hasta esta
+  rama el boundary raíz emitía `auth.login.error` con `reason: 'invalid_credentials'` para
+  cualquier fallo de la app: contaminaba la métrica de login y ocultaba los errores reales.
+
 ## Adapters
 
 Register an adapter at app boot, typically in the root provider:

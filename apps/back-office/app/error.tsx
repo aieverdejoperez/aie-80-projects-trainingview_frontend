@@ -1,14 +1,14 @@
 'use client';
 
-// Root-level error boundary. Next.js mounts this whenever a child segment
-// throws during rendering or a server action throws. Logs to the analytics
-// pipeline so production errors are visible without owning a Sentry SDK here.
+// Root-level error boundary. Next.js lo monta cuando un segmento hijo lanza al
+// renderizar o cuando revienta una server action. El rastro lo deja
+// `reportClientError()`: consola (también en producción), evento
+// `app.error.boundary` y `POST /api/client-error` → logs del servidor.
 
 import { useEffect } from 'react';
 
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
-import { logError } from '@/lib/log-error';
-import { track } from '@shared/analytics';
+import { reportClientError } from '@shared/observability';
 import { Button, Card, CardDescription, CardTitle, Text } from '@shared/ui';
 
 interface RootErrorProps {
@@ -18,16 +18,7 @@ interface RootErrorProps {
 
 export default function RootError({ error, reset }: RootErrorProps) {
   useEffect(() => {
-    // Best-effort logging — adapters drain on visibilitychange/pagehide.
-    if (process.env.NODE_ENV !== 'production') {
-      logError('tv-error-boundary', error);
-    }
-    // Reuse a generic error event id; specific call sites can emit narrower
-    // events before re-throwing if needed.
-    track('auth.login.error', {
-      reason: 'invalid_credentials',
-      digest: error.digest,
-    });
+    reportClientError({ error, scope: 'root', app: 'back-office' });
   }, [error]);
 
   return (
@@ -35,15 +26,13 @@ export default function RootError({ error, reset }: RootErrorProps) {
       <Card padding="lg" elevation="md" radius="xl" className="w-full max-w-md">
         <CardTitle>Algo no fue bien</CardTitle>
         <CardDescription>
-          Se ha producido un error inesperado. Hemos registrado lo ocurrido. Intenta de nuevo o
-          recarga la página.
+          Se ha producido un error inesperado. Lo hemos registrado con la referencia de abajo.
+          Intenta de nuevo o recarga la página.
         </CardDescription>
-        {process.env.NODE_ENV !== 'production' && (
-          <Text size="xs" tone="faint" family="mono" className="mt-3 break-all">
-            {error.message}
-            {error.digest ? ` · ${error.digest}` : ''}
-          </Text>
-        )}
+        <Text size="xs" tone="faint" family="mono" className="mt-3 break-all">
+          {process.env.NODE_ENV === 'production' ? '' : `${error.message} · `}
+          {error.digest ? `ref: ${error.digest}` : 'ref: no disponible'}
+        </Text>
         <div className="mt-6 flex gap-2">
           <Button variant="primary" eventId="nav.cmd.open" onClick={reset}>
             Reintentar
