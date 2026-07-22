@@ -13,8 +13,30 @@ export interface CycleContext {
   mesoId?: string;
 }
 
+/**
+ * Ajuste de un DESCENDIENTE provocado en cascada por la mutación de su ancestro.
+ *
+ * El endpoint de calendario (`cycle-schedule/bulk`) solo mueve un nivel de
+ * hermanos, así que los descendientes recortados viajan aparte, en su propio
+ * PATCH, antes de confirmar el nivel mutado.
+ */
+export interface CascadeAdjustment {
+  level: Exclude<CycleLevel, 'macro'>;
+  macroId: string;
+  mesoId?: string;
+  cycleId: string;
+  start_date: string;
+  end_date: string;
+}
+
 export type TimelineMutationResult =
-  | { ok: true; planning: PlanningCreator; affectedIds: string[] }
+  | {
+      ok: true;
+      planning: PlanningCreator;
+      affectedIds: string[];
+      /** Descendientes recortados al encoger un ancestro. Vacío en el caso normal. */
+      cascades: CascadeAdjustment[];
+    }
   | { ok: false; message: string };
 
 export interface TimelineGap {
@@ -148,6 +170,79 @@ function withRange(cycle: Cycle, start: string, end: string): Cycle {
   return { ...cycle, start_date: start, end_date: end };
 }
 
+/**
+ * Primera fecha en la que un ciclo puede terminar sin destruir nada de lo suyo.
+ *
+ * Un ciclo (macro/meso/micro) es un CONTENEDOR de tiempo: acortarlo es
+ * inofensivo mientras sobreviva todo lo que hay dentro. Lo que no se puede
+ * perder es (a) cada ciclo hijo —que necesita conservar al menos su día de
+ * inicio— y (b) las sesiones, que son el trabajo real del entrenador.
+ */
+function earliestSafeEnd(cycle: Cycle): string {
+  let limit = cycle.start_date;
+  const atLeast = (date: string) => {
+    if (date > limit) limit = date;
+  };
+  if ('mesocycles' in cycle) {
+    for (const child of cycle.mesocycles) atLeast(earliestSafeEnd(child));
+  } else if ('microcycles' in cycle) {
+    for (const child of cycle.microcycles) atLeast(earliestSafeEnd(child));
+  } else {
+    for (const day of cycle.days) {
+      if (day.sessions.length > 0) atLeast(day.date);
+    }
+  }
+  return limit;
+}
+
+/**
+ * Acorta un ciclo hasta `end` arrastrando en cascada a los descendientes que
+ * sobresalgan. Requiere `end >= earliestSafeEnd(cycle)`: con esa precondición
+ * ningún hijo desaparece ni se pierde ninguna sesión.
+ */
+function clipSubtree(
+  cycle: Cycle,
+  end: string,
+  context: CycleContext,
+): { cycle: Cycle; adjustments: CascadeAdjustment[] } {
+  const adjustments: CascadeAdjustment[] = [];
+
+  if ('mesocycles' in cycle) {
+    const mesocycles = cycle.mesocycles.map((child) => {
+      if (child.end_date <= end) return child;
+      const clipped = clipSubtree(child, end, { macroId: cycle.id });
+      adjustments.push(...clipped.adjustments, {
+        level: 'meso',
+        macroId: cycle.id,
+        cycleId: child.id,
+        start_date: child.start_date,
+        end_date: end,
+      });
+      return clipped.cycle as MesocycleCreator;
+    });
+    return { cycle: { ...cycle, end_date: end, mesocycles }, adjustments };
+  }
+
+  if ('microcycles' in cycle) {
+    const macroId = context.macroId ?? '';
+    const microcycles = cycle.microcycles.map((child) => {
+      if (child.end_date <= end) return child;
+      adjustments.push({
+        level: 'micro',
+        macroId,
+        mesoId: cycle.id,
+        cycleId: child.id,
+        start_date: child.start_date,
+        end_date: end,
+      });
+      return withRange(child, child.start_date, end) as MicrocycleCreator;
+    });
+    return { cycle: { ...cycle, end_date: end, microcycles }, adjustments };
+  }
+
+  return { cycle: withRange(cycle, cycle.start_date, end), adjustments };
+}
+
 function newCycle(level: CycleLevel, index: number, start: string, end: string): Cycle {
   const id = crypto.randomUUID();
   if (level === 'macro') {
@@ -182,6 +277,16 @@ function newCycle(level: CycleLevel, index: number, start: string, end: string):
   };
 }
 
+/**
+ * Añade un ciclo al final del nivel pedido.
+ *
+ * Política: añadir un ciclo NUNCA se bloquea porque el hermano que toca el
+ * límite del padre tenga contenido dentro. Si no queda tiempo libre, se le pide
+ * sitio a ese hermano acortándolo —por la mitad si está vacío, o solo hasta
+ * donde su propio contenido lo permita (`earliestSafeEnd`)— y sus
+ * descendientes se recortan con él en cascada. Únicamente queda sin sitio el
+ * caso en que el último día del padre ya está ocupado por contenido real.
+ */
 export function proposeCycleCreation(
   planning: PlanningCreator,
   level: CycleLevel,
@@ -197,6 +302,7 @@ export function proposeCycleCreation(
       ok: true,
       planning: replaceSiblings(planning, level, context, [created]),
       affectedIds: [created.id],
+      cascades: [],
     };
   }
 
@@ -206,26 +312,28 @@ export function proposeCycleCreation(
   let start = nextDay(last.end_date);
   const replacements = [...siblings];
   const affectedIds: string[] = [];
+  let cascades: CascadeAdjustment[] = [];
 
   if (last.end_date >= scope.parentEnd) {
     if (last.end_date > scope.parentEnd) {
       return warning(level, 'el último hermano excede el límite de su padre.');
     }
-    if (cycleHasChildren(last)) {
+    const safeEnd = earliestSafeEnd(last);
+    if (safeEnd >= scope.parentEnd) {
       return warning(
         level,
-        `el límite del padre está ocupado por «${last.name}» y contiene hijos.`,
+        `«${last.name}» llega al límite y no queda ningún día libre que ceder sin perder su contenido.`,
       );
     }
     const duration = inclusiveDays(last.start_date, last.end_date);
-    if (duration < 2) {
-      return warning(level, `«${last.name}» no tiene duración suficiente para repartirla.`);
-    }
-    const firstDuration = Math.floor(duration / 2);
-    const previousEnd = isoDate(addDays(parseISO(last.start_date), firstDuration - 1));
+    const halfEnd = isoDate(addDays(parseISO(last.start_date), Math.floor(duration / 2) - 1));
+    // Reparto a mitades salvo que el contenido del hermano obligue a cederle menos.
+    const previousEnd = halfEnd > safeEnd ? halfEnd : safeEnd;
     start = nextDay(previousEnd);
+    const clipped = clipSubtree(last, previousEnd, context);
     const lastIndex = replacements.findIndex((candidate) => candidate.id === last.id);
-    replacements[lastIndex] = withRange(last, last.start_date, previousEnd);
+    replacements[lastIndex] = clipped.cycle;
+    cascades = clipped.adjustments;
     affectedIds.push(last.id);
   }
 
@@ -236,6 +344,7 @@ export function proposeCycleCreation(
     ok: true,
     planning: replaceSiblings(planning, level, context, replacements),
     affectedIds,
+    cascades,
   };
 }
 
@@ -305,21 +414,28 @@ export function proposeCycleUpdate(
     ok: true,
     planning: replaceSiblings(planning, level, context, replacements),
     affectedIds,
+    cascades: [],
   };
 }
 
+/**
+ * Devuelve únicamente los huecos que quedan ENTRE dos ciclos hermanos.
+ *
+ * El tramo anterior al primer ciclo y el posterior al último NO son huecos: son
+ * tiempo todavía sin planificar, que es el estado normal nada más crear una
+ * planificación. Contarlos hacía que una temporada recién creada con un solo
+ * macrociclo apareciese marcada con "huecos entre niveles" desde el minuto uno.
+ */
 export function findTimelineGaps(
-  parentStart: string,
-  parentEnd: string,
   siblings: ReadonlyArray<Pick<Cycle, 'start_date' | 'end_date'>>,
 ): TimelineGap[] {
   const sorted = [...siblings].sort((left, right) =>
     left.start_date.localeCompare(right.start_date),
   );
   const gaps: TimelineGap[] = [];
-  let cursor = parentStart;
+  let cursor: string | null = null;
   for (const sibling of sorted) {
-    if (sibling.start_date > cursor) {
+    if (cursor !== null && sibling.start_date > cursor) {
       const gapEnd = previousDay(sibling.start_date);
       gaps.push({
         start_date: cursor,
@@ -328,14 +444,7 @@ export function findTimelineGaps(
       });
     }
     const afterSibling = nextDay(sibling.end_date);
-    if (afterSibling > cursor) cursor = afterSibling;
-  }
-  if (cursor <= parentEnd) {
-    gaps.push({
-      start_date: cursor,
-      end_date: parentEnd,
-      days: inclusiveDays(cursor, parentEnd),
-    });
+    if (cursor === null || afterSibling > cursor) cursor = afterSibling;
   }
   return gaps.filter((gap) => gap.days > 0);
 }

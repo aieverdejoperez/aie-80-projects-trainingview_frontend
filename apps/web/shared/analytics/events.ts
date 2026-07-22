@@ -763,6 +763,46 @@ export const Events = {
     category: 'analytics',
     description: 'User dismissed a generic SIKU info/confirm modal (nav.open_modal tool).',
   },
+
+  // --- Alta de sesiones (estado vacío + asistente SIKU) ---
+  'planning.session.empty.assistant': {
+    category: 'analytics',
+    description:
+      'User chose to create the first session with the SIKU assistant from the empty state.',
+  },
+  'planning.session.empty.manual': {
+    category: 'analytics',
+    description: 'User chose to create the first session manually from the empty state.',
+  },
+  'planning.session.assistant.back': {
+    category: 'analytics',
+    description: 'User left the session assistant screen using the back button.',
+  },
+  'planning.session.assistant.generate': {
+    category: 'analytics',
+    description: 'User asked the SIKU assistant to generate a training session from a prompt.',
+  },
+  'planning.session.assistant.suggestion': {
+    category: 'analytics',
+    description: 'User picked one of the prompt suggestions offered by the session assistant.',
+  },
+  // ── App / errores de runtime ────────────────────────────────────────
+  // Categoría `necessary`: es logging operativo (interés legítimo), no
+  // perfilado. Un error tiene que dejar rastro aunque el usuario rechace
+  // analítica. El payload va saneado por `shared/observability/redact.ts`;
+  // nunca lleva datos personales ni tokens.
+  'app.error.boundary': {
+    category: 'necessary',
+    description: 'Un error boundary capturó un error de runtime y lo reportó.',
+    props: {
+      scope: ['root', 'global', 'segment'],
+      app: ['web', 'back-office'],
+      name: 'string',
+      message: 'string',
+      digest: 'string',
+      route: 'string',
+    },
+  },
 } as const satisfies Record<string, EventSpec>;
 
 export type EventId = keyof typeof Events;

@@ -14,7 +14,8 @@ import {
 } from './use-planning';
 
 vi.mock('../contracts/planification-visibility.contract', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../contracts/planification-visibility.contract')>();
+  const actual =
+    await importOriginal<typeof import('../contracts/planification-visibility.contract')>();
   return { ...actual, getPlanificationVisibility: vi.fn(), setPlanificationVisibility: vi.fn() };
 });
 
@@ -22,7 +23,9 @@ const mockedGet = vi.mocked(getPlanificationVisibility);
 const mockedSet = vi.mocked(setPlanificationVisibility);
 
 function makeClient() {
-  return new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
 }
 
 function wrapperFor(queryClient: QueryClient) {
@@ -40,7 +43,11 @@ describe('planification visibility queries', () => {
   });
 
   it('stores the confirmed response and invalidates the visibility root', async () => {
-    const response = { planificationId: 'plan-1', configuredIsPublic: true, effectiveIsPublic: true };
+    const response = {
+      planificationId: 'plan-1',
+      configuredIsPublic: true,
+      effectiveIsPublic: true,
+    };
     mockedSet.mockResolvedValue(response);
     const queryClient = makeClient();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -53,7 +60,9 @@ describe('planification visibility queries', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(mockedSet).toHaveBeenCalledWith('plan-1', true);
-    expect(queryClient.getQueryData([...TRAINING_VISIBILITY_KEY, 'planification', 'plan-1'])).toEqual(response);
+    expect(
+      queryClient.getQueryData([...TRAINING_VISIBILITY_KEY, 'planification', 'plan-1']),
+    ).toEqual(response);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: TRAINING_VISIBILITY_KEY });
   });
 
@@ -61,7 +70,11 @@ describe('planification visibility queries', () => {
     mockedSet.mockRejectedValue(new Error('conflict'));
     const queryClient = makeClient();
     const key = [...TRAINING_VISIBILITY_KEY, 'planification', 'plan-1'];
-    const confirmed = { planificationId: 'plan-1', configuredIsPublic: null, effectiveIsPublic: false };
+    const confirmed = {
+      planificationId: 'plan-1',
+      configuredIsPublic: null,
+      effectiveIsPublic: false,
+    };
     queryClient.setQueryData(key, confirmed);
     const { result } = renderHook(
       () => useSetPlanificationVisibilityMutation({ planificationId: 'plan-1' }),

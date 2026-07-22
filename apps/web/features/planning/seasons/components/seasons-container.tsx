@@ -5,17 +5,17 @@ import { useParams, useSearchParams } from 'next/navigation';
 // SIKU S3 vive en components/ (capa de composición) para cablear features/siku + el store
 // de planning sin cruzar el límite B1 features↔features (igual que el panel S1 en
 // components/sesiones/).
+import { SeasonsCreatorWithAuth } from '@/components/seasons/seasons-creator-with-auth';
 import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
 import { resolveSeasonIdFromSlug } from '../lib/season-slug';
-import { useSeasonStore } from '../season-store';
+import { useOwnedSeasons, useSeasonsHydrated } from '../season-store';
 import { SeasonDetailContainer } from './season-detail-container';
-import { SeasonsCreatorView } from './seasons-creator';
 
 export function SeasonsContainer() {
   const params = useParams<{ seasonSlug: string }>();
   const searchParams = useSearchParams();
-  const seasons = useSeasonStore((state) => state.seasons);
-  const hydrated = useSeasonStore((state) => state.hydrated);
+  const seasons = useOwnedSeasons();
+  const hydrated = useSeasonsHydrated();
   const seasonSlug = params.seasonSlug;
   const legacyId = searchParams.get('id');
   const resolvedSeasonId = seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, seasons) : null;
@@ -61,7 +61,7 @@ function SeasonRouteError() {
 function SeasonsCreatorContainer() {
   return (
     <>
-      <SeasonsCreatorView />
+      <SeasonsCreatorWithAuth />
     </>
   );
 }

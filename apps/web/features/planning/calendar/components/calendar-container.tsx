@@ -67,9 +67,12 @@ const longDateFmt = new Intl.DateTimeFormat('es-ES', {
   month: 'long',
   timeZone: 'UTC',
 });
-const monthYearFmt = new Intl.DateTimeFormat('es-ES', {
+// Mes y año se formatean por SEPARADO a propósito. El patrón es-ES de
+// `{ month: 'long', year: 'numeric' }` intercala la preposición ("junio de 2026"),
+// y el diseño pide "JUNIO 2026". El "de" lo mete el idioma, no el código, así que
+// no se puede quitar con un replace sin romper otros locales.
+const monthLongFmt = new Intl.DateTimeFormat('es-ES', {
   month: 'long',
-  year: 'numeric',
   timeZone: 'UTC',
 });
 const rangeFmt = new Intl.DateTimeFormat('es-ES', {
@@ -208,6 +211,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const search = searchParams.toString();
 
   const [selectedCalendarId, setSelectedCalendarId] = useState<string | null>(null);
   const activeTab: CalendarViewTab = activeView === 'programming' ? 'schedule' : activeView;
@@ -222,7 +226,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
       setSelectedDate(d);
     }
-  }, [searchParams]);
+  }, [search]);
 
   // Mes ancla de la grid = el mes del día seleccionado.
   const anchor = useMemo(() => {
@@ -241,7 +245,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   }, [anchor]);
 
   const periodLabel = useMemo(() => {
-    return capitalize(monthYearFmt.format(anchor));
+    return `${monthLongFmt.format(anchor)} ${anchor.getUTCFullYear()}`.toUpperCase();
   }, [anchor]);
 
   const calendarsQuery = useCalendarsQuery();
@@ -436,7 +440,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     const newSession = searchParams.get('newSession');
     const prefill = searchParams.get('prefill');
     if (newSession && prefill) router.replace(pathname, { scroll: false });
-  }, [searchParams, router, pathname]);
+  }, [search, router, pathname]);
 
   const createCalendarMutation = useCreateCalendarMutation({
     onSuccess: (created) => setSelectedCalendarId(created.calendarId),
@@ -522,7 +526,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
 
   const onChangeTab = useCallback(
     (tab: CalendarViewTab) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = new URLSearchParams(search);
       const route = tab === 'schedule' ? 'programming' : tab;
       const segments = pathname.split('/');
       const lastSegment = segments[segments.length - 1];
@@ -533,7 +537,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       }
       router.push(`${segments.join('/')}?${params.toString()}`, { scroll: false });
     },
-    [pathname, router, searchParams],
+    [pathname, router, search],
   );
 
   const viewProps = {
@@ -566,11 +570,11 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const newSessionDate = searchParams.get('date') || todayISO;
 
   const handleCloseNewSession = useCallback(() => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(search);
     params.delete('new');
     params.delete('date');
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [router, pathname, searchParams]);
+  }, [router, pathname, search]);
 
   const renderedView = (() => {
     if (activeView === 'week') return <CalendarWeekView {...viewProps} />;

@@ -46,4 +46,19 @@ describe('CalendarContainer', () => {
     renderWithProviders(<CalendarContainer />);
     expect(screen.getByText('Resumen de temporada')).toBeInTheDocument();
   });
+
+  it('muestra el mes en mayúsculas y SIN la preposición "de"', () => {
+    // El patrón es-ES de Intl con { month:'long', year:'numeric' } produce
+    // "junio de 2026". El diseño pide "JUNIO 2026": mes y año se formatean por
+    // separado. Este test fija el formato para que no vuelva a colarse el "de".
+    renderWithProviders(<CalendarContainer />);
+
+    const label = screen.getByText(
+      /\b(ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)\s\d{4}\b/,
+    );
+
+    expect(label).toBeInTheDocument();
+    expect(label.textContent).not.toMatch(/\sde\s/);
+    expect(label.textContent).toBe(label.textContent?.toUpperCase());
+  });
 });

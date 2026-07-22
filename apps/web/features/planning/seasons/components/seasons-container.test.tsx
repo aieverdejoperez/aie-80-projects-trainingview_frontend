@@ -22,8 +22,8 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('../season-store', () => ({
-  useSeasonStore: (selector: (state: typeof testState.store) => unknown) =>
-    selector(testState.store),
+  useOwnedSeasons: () => testState.store.seasons,
+  useSeasonsHydrated: () => testState.store.hydrated,
 }));
 
 vi.mock('@/components/seasons/siku-plan-chat', () => ({

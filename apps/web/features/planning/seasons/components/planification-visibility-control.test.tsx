@@ -14,7 +14,9 @@ const labels = {
   label: 'Visibilidad de la planificación',
 };
 
-function renderControl(overrides: Partial<Parameters<typeof PlanificationVisibilityControl>[0]> = {}) {
+function renderControl(
+  overrides: Partial<Parameters<typeof PlanificationVisibilityControl>[0]> = {},
+) {
   return renderWithProviders(
     <PlanificationVisibilityControl
       visibility={{
@@ -38,15 +40,20 @@ describe('PlanificationVisibilityControl', () => {
     [null, true, 'inherit'],
     [true, true, 'public'],
     [false, false, 'private'],
-  ])('muestra el valor confirmado y el efectivo', (configuredIsPublic, effectiveIsPublic, value) => {
-    renderControl({ visibility: { planificationId: 'plan-1', configuredIsPublic, effectiveIsPublic } });
-    expect(screen.getByRole('combobox')).toHaveValue(value);
-    if (configuredIsPublic === null) {
-      expect(screen.getByRole('option', { name: /Heredar/ })).toHaveTextContent(
-        effectiveIsPublic ? 'Pública' : 'Privada',
-      );
-    }
-  });
+  ])(
+    'muestra el valor confirmado y el efectivo',
+    (configuredIsPublic, effectiveIsPublic, value) => {
+      renderControl({
+        visibility: { planificationId: 'plan-1', configuredIsPublic, effectiveIsPublic },
+      });
+      expect(screen.getByRole('combobox')).toHaveValue(value);
+      if (configuredIsPublic === null) {
+        expect(screen.getByRole('option', { name: /Heredar/ })).toHaveTextContent(
+          effectiveIsPublic ? 'Pública' : 'Privada',
+        );
+      }
+    },
+  );
 
   it('emite inherit, public y private según la selección', async () => {
     const user = userEvent.setup();

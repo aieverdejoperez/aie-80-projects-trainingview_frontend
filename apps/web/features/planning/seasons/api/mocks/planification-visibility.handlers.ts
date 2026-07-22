@@ -13,7 +13,11 @@ function readVisibility(planificationId: string) {
   return { configuredIsPublic, effectiveIsPublic };
 }
 
-const wire = (planificationId: string, configuredIsPublic: boolean | null, effectiveIsPublic: boolean) => ({
+const wire = (
+  planificationId: string,
+  configuredIsPublic: boolean | null,
+  effectiveIsPublic: boolean,
+) => ({
   planification_id: planificationId,
   configured_is_public: configuredIsPublic,
   effective_is_public: effectiveIsPublic,
@@ -24,7 +28,9 @@ export const planificationVisibilityHandlers = [
     const planificationId = String(params.id);
     const result = readVisibility(planificationId);
     return result
-      ? HttpResponse.json(wire(planificationId, result.configuredIsPublic, result.effectiveIsPublic))
+      ? HttpResponse.json(
+          wire(planificationId, result.configuredIsPublic, result.effectiveIsPublic),
+        )
       : HttpResponse.json({ errorCode: 'planification_not_found' }, { status: 404 });
   }),
   http.put(`${API}/planification/:id/visibility`, async ({ params, request }) => {
@@ -34,9 +40,12 @@ export const planificationVisibilityHandlers = [
     }
     const planificationId = String(params.id);
     const result = readVisibility(planificationId);
-    if (!result) return HttpResponse.json({ errorCode: 'planification_not_found' }, { status: 404 });
+    if (!result)
+      return HttpResponse.json({ errorCode: 'planification_not_found' }, { status: 404 });
     overrides.set(planificationId, body.is_public as boolean | null);
     const next = readVisibility(planificationId)!;
-    return HttpResponse.json(wire(planificationId, next.configuredIsPublic, next.effectiveIsPublic));
+    return HttpResponse.json(
+      wire(planificationId, next.configuredIsPublic, next.effectiveIsPublic),
+    );
   }),
 ];

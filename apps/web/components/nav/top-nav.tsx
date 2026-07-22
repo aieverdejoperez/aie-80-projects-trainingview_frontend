@@ -1,43 +1,40 @@
-"use client";
+'use client';
 
-import { Icon } from "@/components/ui/icon";
+import { Icon } from '@/components/ui/icon';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import type { UserProfile } from '@/features/account/api/contracts';
+import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "@/components/ui/popover";
-import type { UserProfile } from "@/features/account/api/contracts";
-import type { AuthCurrentUser } from "@/features/auth/api/contracts";
+  DEFAULT_SEASON_ID,
+  DeleteSeasonModal,
+  NewSeasonModal,
+  SEASON_SLUG_TOKEN,
+  buildSeasonSlug,
+  extractSeasonSubpath,
+  useActiveSeason,
+  useCreateSeasonMutation,
+  useDeleteSeasonMutation,
+  useHydrateSeasons,
+  useOwnedSeasons,
+  useSeasonStore,
+  withSeasonSlug,
+} from '@/features/planning/seasons';
+import { Link } from '@/lib/i18n/link';
+import { useActiveRoleStore } from '@/lib/nav/active-role';
 import {
-	DEFAULT_SEASON_ID,
-	DeleteSeasonModal,
-	NewSeasonModal,
-	SEASON_SLUG_TOKEN,
-	buildSeasonSlug,
-	extractSeasonSubpath,
-	useActiveSeason,
-	useCreateSeasonMutation,
-	useDeleteSeasonMutation,
-	useHydrateSeasons,
-	useSeasonStore,
-	withSeasonSlug,
-} from "@/features/planning/seasons";
-import { Link } from "@/lib/i18n/link";
-import { useActiveRoleStore } from "@/lib/nav/active-role";
-import {
-	NAV_ROLE_LABEL,
-	type NavRole,
-	type TopNavSection,
-	isRouteActive,
-	navRoleFromUserRole,
-	resolveActiveSection,
-	topNavForRole,
-} from "@/lib/nav/top-nav-config";
-import { ROUTES } from "@/lib/routes/gen";
-import { cn } from "@/lib/utils/cn";
-import { BrandLockup } from "@/shared/ui";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+  NAV_ROLE_LABEL,
+  type NavRole,
+  type TopNavSection,
+  isRouteActive,
+  navRoleFromUserRole,
+  resolveActiveSection,
+  topNavForRole,
+} from '@/lib/nav/top-nav-config';
+import { ROUTES } from '@/lib/routes/gen';
+import { cn } from '@/lib/utils/cn';
+import { BrandLockup } from '@/shared/ui';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 
 // CMP-R007-NAV-TopNav — barra de navegación superior + sub-nav contextual.
 // Rediseño Figma R007 (node 11407:811). Sustituye al Sidebar izquierdo:
@@ -46,272 +43,258 @@ import { useEffect, useRef, useState } from "react";
 //   · Fila 2: sub-navegación horizontal de la sección activa (si la tiene).
 
 interface TopNavProps {
-	authUser: AuthCurrentUser | null;
-	profile: UserProfile | null;
-	onOpenSearch: () => void;
-	onOpenNotif: () => void;
-	onOpenAvMenu: (anchor: HTMLElement) => void;
+  authUser: AuthCurrentUser | null;
+  profile: UserProfile | null;
+  onOpenSearch: () => void;
+  onOpenNotif: () => void;
+  onOpenAvMenu: (anchor: HTMLElement) => void;
 }
 
-const ROLE_ORDER: NavRole[] = ["deportista", "entrenador", "empresa"];
-const EMPTY_SEASONS: readonly [] = [];
+const ROLE_ORDER: NavRole[] = ['deportista', 'entrenador', 'empresa'];
 
 export function TopNav({
-	authUser,
-	profile,
-	onOpenSearch,
-	onOpenNotif,
-	onOpenAvMenu,
+  authUser,
+  profile,
+  onOpenSearch,
+  onOpenNotif,
+  onOpenAvMenu,
 }: TopNavProps) {
-	const pathname = usePathname();
-	const router = useRouter();
-	const storedRole = useActiveRoleStore((s) => s.role);
-	const setRole = useActiveRoleStore((s) => s.setRole);
+  const pathname = usePathname();
+  const router = useRouter();
+  const storedRole = useActiveRoleStore((s) => s.role);
+  const setRole = useActiveRoleStore((s) => s.setRole);
 
-	const role: NavRole = storedRole ?? navRoleFromUserRole(authUser?.role);
-	const sections = topNavForRole(role);
-	const active = resolveActiveSection(pathname, sections);
+  const role: NavRole = storedRole ?? navRoleFromUserRole(authUser?.role);
+  const sections = topNavForRole(role);
+  const active = resolveActiveSection(pathname, sections);
 
-	// Slug de la TEMPORADA activa para las rutas template de la sección Temporada
-	// (/season/[seasonSlug]/…). Gate `mounted`: el store persiste la activa y
-	// rehidrata tras montar (SSR ≠ cliente) — hasta entonces se renderiza la
-	// variante legacy sin slug (URL puente válida) para no romper la hidratación.
-	const currentUserId = authUser?.id ?? null;
-	const activeSeason = useActiveSeason(currentUserId);
-	const [mounted, setMounted] = useState(false);
-	useEffect(() => setMounted(true), []);
-	const seasonSlug = buildSeasonSlug(activeSeason);
-	const resolveNavRoute = (route: string): string => {
-		if (!route.includes(SEASON_SLUG_TOKEN)) return route;
-		return mounted
-			? withSeasonSlug(route, seasonSlug)
-			: route.replace(`/${SEASON_SLUG_TOKEN}`, "");
-	};
+  // Slug de la TEMPORADA activa para las rutas template de la sección Temporada
+  // (/season/[seasonSlug]/…). Gate `mounted`: el store persiste la activa y
+  // rehidrata tras montar (SSR ≠ cliente) — hasta entonces se renderiza la
+  // variante legacy sin slug (URL puente válida) para no romper la hidratación.
+  const currentUserId = authUser?.id ?? null;
+  const activeSeason = useActiveSeason(currentUserId);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const seasonSlug = buildSeasonSlug(activeSeason);
+  const resolveNavRoute = (route: string): string => {
+    if (!route.includes(SEASON_SLUG_TOKEN)) return route;
+    if (!mounted || !seasonSlug) return route.replace('/' + SEASON_SLUG_TOKEN, '');
+    return withSeasonSlug(route, seasonSlug);
+  };
 
-	// Estado vacío de la sección "Temporada" (id 'calendario'): el Figma del vacío NO
-	// lleva submenú. Cuando NO hay temporadas (lista = 0) se oculta el sub-nav de ESA
-	// sección. `useHydrateSeasons` alimenta además el season-store con la lista REAL
-	// del servidor (F2) — es el único punto de hidratación de toda el área.
-	const isSeasonSection = active?.id === "calendario";
-	const seasonsList = useHydrateSeasons(currentUserId);
-	const hideSeasonSubNav =
-		isSeasonSection &&
-		seasonsList.isSuccess &&
-		seasonsList.data.seasons.length === 0;
-	const showSubNav =
-		Boolean(active?.sub && active.sub.length > 0) && !hideSeasonSubNav;
+  // Estado vacío de la sección "Temporada" (id 'calendario'): el Figma del vacío NO
+  // lleva submenú. Cuando NO hay temporadas (lista = 0) se oculta el sub-nav de ESA
+  // sección. `useHydrateSeasons` alimenta además el season-store con la lista REAL
+  // del servidor (F2) — es el único punto de hidratación de toda el área.
+  const isSeasonSection = active?.id === 'calendario';
+  const seasonsList = useHydrateSeasons(currentUserId);
+  const hideSeasonSubNav =
+    isSeasonSection && seasonsList.isSuccess && seasonsList.data.seasons.length === 0;
+  const showSubNav = Boolean(active?.sub && active.sub.length > 0) && !hideSeasonSubNav;
 
-	const displayName =
-		authUser?.username?.trim() ||
-		authUser?.email?.trim() ||
-		authUser?.display_name?.trim() ||
-		"Usuario";
-	const initials =
-		displayName
-			.split(/\s+/)
-			.filter(Boolean)
-			.map((part) => part[0])
-			.slice(0, 2)
-			.join("")
-			.toUpperCase() ||
-		displayName.slice(0, 2).toUpperCase() ||
-		"TV";
+  const displayName =
+    authUser?.username?.trim() ||
+    authUser?.email?.trim() ||
+    authUser?.display_name?.trim() ||
+    'Usuario';
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() ||
+    displayName.slice(0, 2).toUpperCase() ||
+    'TV';
 
-	const avRef = useRef<HTMLButtonElement>(null);
+  const avRef = useRef<HTMLButtonElement>(null);
 
-	return (
-		<header
-			className="sticky top-0 z-30 flex flex-col bg-[color:var(--color-surface)]"
-			data-component-id="CMP-R007-NAV-TopNav"
-		>
-			{/* FILA 1 — logo · secciones primarias · acciones */}
-			<div className="flex h-[72px] items-center gap-3 border-b border-[color:var(--color-border-soft)] px-4 lg:px-6">
-				<Link
-					href="/"
-					aria-label="TrainingView, ir a inicio"
-					className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-				>
-					{/* En móvil solo el isotipo (el wordmark se oculta) para que la barra quepa. */}
-					<BrandLockup wordmarkClassName="hidden sm:inline" />
-				</Link>
+  return (
+    <header
+      className="sticky top-0 z-30 flex flex-col bg-[color:var(--color-surface)]"
+      data-component-id="CMP-R007-NAV-TopNav"
+    >
+      {/* FILA 1 — logo · secciones primarias · acciones */}
+      <div className="flex h-[72px] items-center gap-3 border-b border-[color:var(--color-border-soft)] px-4 lg:px-6">
+        <Link
+          href="/"
+          aria-label="TrainingView, ir a inicio"
+          className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+        >
+          {/* En móvil solo el isotipo (el wordmark se oculta) para que la barra quepa. */}
+          <BrandLockup wordmarkClassName="hidden sm:inline" />
+        </Link>
 
-				{/* Secciones primarias — centradas, scroll horizontal si no caben */}
-				<nav
-					className="flex flex-1 items-center justify-center"
-					aria-label="Navegación principal"
-					data-component-id="CMP-R007-NAV-Primary"
-				>
-					<ul className="flex items-center gap-1 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-						{sections.map((section) => (
-							<li key={section.id}>
-								<PrimaryItem
-									section={section}
-									active={active?.id === section.id}
-									onClick={() => router.push(resolveNavRoute(section.route))}
-								/>
-							</li>
-						))}
-					</ul>
-				</nav>
+        {/* Secciones primarias — centradas, scroll horizontal si no caben */}
+        <nav
+          className="flex flex-1 items-center justify-center"
+          aria-label="Navegación principal"
+          data-component-id="CMP-R007-NAV-Primary"
+        >
+          <ul className="flex items-center gap-1 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {sections.map((section) => (
+              <li key={section.id}>
+                <PrimaryItem
+                  section={section}
+                  active={active?.id === section.id}
+                  onClick={() => router.push(resolveNavRoute(section.route))}
+                />
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-				{/* Acciones a la derecha — sparkle (SIKU/buscar) · notificaciones · rol · avatar */}
-				<div className="flex shrink-0 items-center gap-2">
-					<ActionButton
-						icon="sparkles"
-						label="SIKU AI · Buscar (Cmd+K)"
-						onClick={onOpenSearch}
-					/>
-					<ActionButton
-						icon="bell"
-						label="Notificaciones"
-						onClick={onOpenNotif}
-						dot
-					/>
-					<RoleSwitcher role={role} onChange={setRole} />
-					<button
-						ref={avRef}
-						type="button"
-						onClick={() => avRef.current && onOpenAvMenu(avRef.current)}
-						aria-label="Menú de usuario"
-						className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[var(--color-on-primary)] shadow-[0_0_0_1px_var(--color-border)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-						style={{
-							background:
-								"linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))",
-						}}
-						data-component-id="CMP-R007-NAV-UserTrigger"
-					>
-						{profile?.avatar_url ? (
-							<img
-								src={profile.avatar_url}
-								alt={displayName}
-								className="h-full w-full rounded-full object-cover"
-							/>
-						) : (
-							initials
-						)}
-					</button>
-				</div>
-			</div>
+        {/* Acciones a la derecha — sparkle (SIKU/buscar) · notificaciones · rol · avatar */}
+        <div className="flex shrink-0 items-center gap-2">
+          <ActionButton icon="sparkles" label="SIKU AI · Buscar (Cmd+K)" onClick={onOpenSearch} />
+          <ActionButton icon="bell" label="Notificaciones" onClick={onOpenNotif} dot />
+          <RoleSwitcher role={role} onChange={setRole} />
+          <button
+            ref={avRef}
+            type="button"
+            onClick={() => avRef.current && onOpenAvMenu(avRef.current)}
+            aria-label="Menú de usuario"
+            className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[var(--color-on-primary)] shadow-[0_0_0_1px_var(--color-border)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+            style={{
+              background:
+                'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+            }}
+            data-component-id="CMP-R007-NAV-UserTrigger"
+          >
+            {profile?.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt={displayName}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              initials
+            )}
+          </button>
+        </div>
+      </div>
 
-			{/* FILA 2 — sub-navegación contextual (Figma 16884:10673): centrada, icono +
+      {/* FILA 2 — sub-navegación contextual (Figma 16884:10673): centrada, icono +
           etiqueta por item, divisores entre grupos, activo = pill lima-soft + borde lima. */}
-			{showSubNav && active?.sub && (
-				<div
-					className="relative flex h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
-					data-component-id="CMP-R007-NAV-SubNav"
-				>
-					{/* Selector de temporada (Figma 17213:17199) — solo en la sección
+      {showSubNav && active?.sub && (
+        <div
+          className="relative flex h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
+          data-component-id="CMP-R007-NAV-SubNav"
+        >
+          {/* Selector de temporada (Figma 17213:17199) — solo en la sección
               Temporada, alineado al margen izquierdo; la sub-nav sigue centrada. */}
-					{isSeasonSection && <SeasonSelector userId={currentUserId} />}
-					<ul className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-						{active.sub.map((item) => {
-							const isActive = isRouteActive(pathname, item.route);
-							return (
-								<li key={item.id} className="flex items-center">
-									{item.dividerBefore && (
-										<span
-											className="mx-2 h-5 w-px shrink-0 bg-[color:var(--color-border)]"
-											aria-hidden="true"
-										/>
-									)}
-									<Link
-										href={resolveNavRoute(item.route)}
-										aria-current={isActive ? "page" : undefined}
-										className={cn(
-											"inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-2.5 text-sm transition sm:px-3.5",
-											"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]",
-											isActive
-												? "border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]"
-												: "border-transparent font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]",
-										)}
-									>
-										<Icon name={item.icon} size={15} strokeWidth={1.75} />
-										{/* Móvil: solo icono (el texto se oculta para que la sub-nav quepa). */}
-										<span className="hidden sm:inline">{item.label}</span>
-									</Link>
-								</li>
-							);
-						})}
-					</ul>
-				</div>
-			)}
-		</header>
-	);
+          {isSeasonSection && <SeasonSelector userId={currentUserId} />}
+          <ul className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {active.sub.map((item) => {
+              const isActive = isRouteActive(pathname, item.route);
+              return (
+                <li key={item.id} className="flex items-center">
+                  {item.dividerBefore && (
+                    <span
+                      className="mx-2 h-5 w-px shrink-0 bg-[color:var(--color-border)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Link
+                    href={resolveNavRoute(item.route)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-2.5 text-sm transition sm:px-3.5',
+                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+                      isActive
+                        ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                        : 'border-transparent font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+                    )}
+                  >
+                    <Icon name={item.icon} size={15} strokeWidth={1.75} />
+                    {/* Móvil: solo icono (el texto se oculta para que la sub-nav quepa). */}
+                    <span className="hidden sm:inline">{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </header>
+  );
 }
 
 function PrimaryItem({
-	section,
-	active,
-	onClick,
+  section,
+  active,
+  onClick,
 }: {
-	section: TopNavSection;
-	active: boolean;
-	onClick: () => void;
+  section: TopNavSection;
+  active: boolean;
+  onClick: () => void;
 }) {
-	// Figma R007 (11591:2034): el ítem COMPLETO (icono arriba + etiqueta debajo)
-	// va envuelto en una caja con BORDE lima + fondo blanco cuando está activo.
-	return (
-		<button
-			type="button"
-			onClick={onClick}
-			aria-current={active ? "page" : undefined}
-			className={cn(
-				"group flex flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition",
-				"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]",
-				active
-					? "border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]"
-					: "border-transparent hover:bg-[color:var(--color-surface-muted)]",
-			)}
-			data-component-id={`CMP-R007-NAV-Item-${section.id}`}
-		>
-			<Icon
-				name={section.icon}
-				size={20}
-				strokeWidth={1.75}
-				className="text-[color:var(--color-text-strong)]"
-			/>
-			<span
-				className={cn(
-					// Móvil: solo el icono (el texto se oculta para que las secciones quepan).
-					"hidden whitespace-nowrap text-2xs leading-none sm:block",
-					active
-						? "font-bold text-[color:var(--color-text-strong)]"
-						: "font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]",
-				)}
-			>
-				{section.label}
-			</span>
-		</button>
-	);
+  // Figma R007 (11591:2034): el ítem COMPLETO (icono arriba + etiqueta debajo)
+  // va envuelto en una caja con BORDE lima + fondo blanco cuando está activo.
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'group flex flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+        active
+          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
+          : 'border-transparent hover:bg-[color:var(--color-surface-muted)]',
+      )}
+      data-component-id={`CMP-R007-NAV-Item-${section.id}`}
+    >
+      <Icon
+        name={section.icon}
+        size={20}
+        strokeWidth={1.75}
+        className="text-[color:var(--color-text-strong)]"
+      />
+      <span
+        className={cn(
+          // Móvil: solo el icono (el texto se oculta para que las secciones quepan).
+          'hidden whitespace-nowrap text-2xs leading-none sm:block',
+          active
+            ? 'font-bold text-[color:var(--color-text-strong)]'
+            : 'font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',
+        )}
+      >
+        {section.label}
+      </span>
+    </button>
+  );
 }
 
 function ActionButton({
-	icon,
-	label,
-	onClick,
-	dot,
+  icon,
+  label,
+  onClick,
+  dot,
 }: {
-	icon: string;
-	label: string;
-	onClick: () => void;
-	dot?: boolean;
+  icon: string;
+  label: string;
+  onClick: () => void;
+  dot?: boolean;
 }) {
-	return (
-		<button
-			type="button"
-			onClick={onClick}
-			aria-label={label}
-			className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)] transition hover:bg-[color:var(--color-border-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-		>
-			<Icon name={icon} size={16} />
-			{dot && (
-				<span
-					className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[color:var(--color-surface)] bg-[color:var(--color-danger)]"
-					aria-hidden="true"
-				/>
-			)}
-		</button>
-	);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)] transition hover:bg-[color:var(--color-border-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+    >
+      <Icon name={icon} size={16} />
+      {dot && (
+        <span
+          className="absolute right-2 top-2 h-2 w-2 rounded-full border border-[color:var(--color-surface)] bg-[color:var(--color-danger)]"
+          aria-hidden="true"
+        />
+      )}
+    </button>
+  );
 }
 
 // Selector de temporada de la sub-nav (Figma 17213:17199): pill con icono de
@@ -321,281 +304,244 @@ function ActionButton({
 // anterior) y navega al MISMO subpath actual bajo el slug de la nueva
 // (/season/<slug>/<subpath>); fuera de la sección → …/plan.
 function SeasonSelector({ userId }: { userId: string | null }) {
-	const router = useRouter();
-	const pathname = usePathname();
-	const [open, setOpen] = useState(false);
-	const [newModalOpen, setNewModalOpen] = useState(false);
-	const [deleteModalSeasonId, setDeleteModalSeasonId] = useState<string | null>(
-		null,
-	);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [newModalOpen, setNewModalOpen] = useState(false);
+  const [deleteModalSeasonId, setDeleteModalSeasonId] = useState<string | null>(null);
 
-	const { id: activeId, name: activeName } = useActiveSeason(userId);
-	const ownerUserId = useSeasonStore((s) => s.ownerUserId);
-	const storedSeasons = useSeasonStore((s) => s.seasons);
-	// Sin propietario todavía significa que season/list está cargando; no que la
-	// caché pertenezca a otra sesión. Solo se oculta ante un propietario conocido.
-	const seasons =
-		ownerUserId === null || ownerUserId === userId
-			? storedSeasons
-			: EMPTY_SEASONS;
-	const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
-	const upsertSeason = useSeasonStore((s) => s.upsertSeason);
+  const { id: activeId, name: activeName } = useActiveSeason(userId);
+  const seasons = useOwnedSeasons(userId);
+  const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
+  const upsertSeason = useSeasonStore((s) => s.upsertSeason);
 
-	const createMutation = useCreateSeasonMutation({
-		onSuccess: (created) => {
-			upsertSeason({
-				id: created.id,
-				name: created.name,
-				sport: created.sport,
-			});
-			setActiveSeason(created.id);
-			const base = withSeasonSlug(
-				ROUTES.app.season.bySeason.plan(),
-				buildSeasonSlug(created),
-			);
-			router.push(`${base}?id=${encodeURIComponent(created.id)}`);
-			setNewModalOpen(false);
-		},
-	});
+  const createMutation = useCreateSeasonMutation({
+    onSuccess: (created) => {
+      upsertSeason({
+        id: created.id,
+        name: created.name,
+        sport: created.sport,
+      });
+      setActiveSeason(created.id);
+      const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(created));
+      router.push(`${base}?id=${encodeURIComponent(created.id)}`);
+      setNewModalOpen(false);
+    },
+  });
 
-	const deleteMutation = useDeleteSeasonMutation({
-		onSuccess: () => {
-			const remainingSeasons = seasons.filter(
-				(s) => s.id !== deleteModalSeasonId,
-			);
-			if (deleteModalSeasonId === activeId) {
-				const nextActive = remainingSeasons[0] || {
-					id: DEFAULT_SEASON_ID,
-					name: "",
-					sport: "running",
-				};
-				setActiveSeason(nextActive.id);
-				const base = withSeasonSlug(
-					ROUTES.app.season.bySeason.plan(),
-					buildSeasonSlug(nextActive),
-				);
-				router.push(`${base}?id=${encodeURIComponent(nextActive.id)}`);
-			}
-			setDeleteModalSeasonId(null);
-		},
-	});
+  const deleteMutation = useDeleteSeasonMutation({
+    onSuccess: () => {
+      const remainingSeasons = seasons.filter((s) => s.id !== deleteModalSeasonId);
+      if (remainingSeasons.length === 0) {
+        setDeleteModalSeasonId(null);
+        router.push(ROUTES.app.season.bySeason());
+        return;
+      }
+      if (deleteModalSeasonId === activeId) {
+        const nextActive = remainingSeasons[0] || {
+          id: DEFAULT_SEASON_ID,
+          name: '',
+          sport: 'running',
+        };
+        setActiveSeason(nextActive.id);
+        const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(nextActive));
+        router.push(`${base}?id=${encodeURIComponent(nextActive.id)}`);
+      }
+      setDeleteModalSeasonId(null);
+    },
+  });
 
-	return (
-		<div className="absolute left-4 hidden md:block lg:left-6">
-			<Popover open={open} onOpenChange={setOpen}>
-				<PopoverTrigger asChild>
-					<button
-						type="button"
-						aria-label="Seleccionar temporada"
-						className="group/season flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2 transition hover:border-[color:var(--color-text-faint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-					>
-						<Icon
-							name="users"
-							size={15}
-							className="text-[color:var(--color-text-muted)]"
-						/>
-						<span className="max-w-[220px] truncate text-base font-semibold text-[color:var(--color-text-strong)]">
-							{activeName}
-						</span>
-						<Icon
-							name="chevron"
-							size={13}
-							className={cn(
-								"rotate-90 text-[color:var(--color-text-muted)] transition-transform",
-								open && "-rotate-90",
-							)}
-						/>
-					</button>
-				</PopoverTrigger>
-				<PopoverContent align="start" sideOffset={6} className="w-64 p-1.5">
-					<ul
-						role="listbox"
-						aria-label="Temporadas disponibles"
-						className="flex flex-col gap-0.5"
-					>
-						{seasons.map((p) => {
-							const isActive = p.id === activeId;
-							return (
-								<li key={p.id} role="option" aria-selected={isActive}>
-									<div className="group/row flex items-center justify-between rounded-[var(--radius-md)] px-1 hover:bg-[color:var(--color-surface-muted)]">
-										<button
-											type="button"
-											onClick={() => {
-												setOpen(false);
-												setActiveSeason(p.id);
-												const subpath =
-													extractSeasonSubpath(pathname ?? "") ?? "plan";
-												const base = withSeasonSlug(
-													ROUTES.app.season.bySeason(),
-													buildSeasonSlug(p),
-												);
-												router.push(`${base}/${subpath}`);
-											}}
-											className={cn(
-												"flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left text-sm font-medium transition rounded-[var(--radius-md)]",
-												isActive
-													? "bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]"
-													: "text-[color:var(--color-text)]",
-											)}
-										>
-											<span className="min-w-0 flex-1 truncate">{p.name}</span>
-											{isActive && (
-												<Icon
-													name="check"
-													size={14}
-													className="text-[color:var(--color-primary)] shrink-0"
-												/>
-											)}
-										</button>
-										{!isActive && (
-											<button
-												type="button"
-												onClick={(e) => {
-													e.stopPropagation();
-													setDeleteModalSeasonId(p.id);
-												}}
-												aria-label={`Eliminar ${p.name}`}
-												className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-danger)] opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 hover:bg-red-50 focus-visible:outline-2"
-											>
-												<Icon
-													name="trash"
-													size={13}
-													className="text-[color:var(--color-danger)]"
-												/>
-											</button>
-										)}
-									</div>
-								</li>
-							);
-						})}
-					</ul>
-					<div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
-					<button
-						type="button"
-						onClick={() => {
-							setOpen(false);
-							setNewModalOpen(true);
-						}}
-						className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-semibold text-[color:var(--color-accent)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
-					>
-						<Icon name="plus" size={14} />
-						Nueva temporada
-					</button>
-				</PopoverContent>
-			</Popover>
+  return (
+    <div className="absolute left-4 hidden md:block lg:left-6">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label="Seleccionar temporada"
+            className="group/season flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2 transition hover:border-[color:var(--color-text-faint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+          >
+            <Icon name="users" size={15} className="text-[color:var(--color-text-muted)]" />
+            <span className="max-w-[220px] truncate text-base font-semibold text-[color:var(--color-text-strong)]">
+              {activeName}
+            </span>
+            <Icon
+              name="chevron"
+              size={13}
+              className={cn(
+                'rotate-90 text-[color:var(--color-text-muted)] transition-transform',
+                open && '-rotate-90',
+              )}
+            />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" sideOffset={6} className="w-64 p-1.5">
+          <ul role="listbox" aria-label="Temporadas disponibles" className="flex flex-col gap-0.5">
+            {seasons.map((p) => {
+              const isActive = p.id === activeId;
+              return (
+                <li key={p.id} role="option" aria-selected={isActive}>
+                  <div className="group/row flex items-center justify-between rounded-[var(--radius-md)] px-1 hover:bg-[color:var(--color-surface-muted)]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        setActiveSeason(p.id);
+                        const subpath = extractSeasonSubpath(pathname ?? '') ?? 'plan';
+                        const base = withSeasonSlug(
+                          ROUTES.app.season.bySeason(),
+                          buildSeasonSlug(p),
+                        );
+                        router.push(`${base}/${subpath}`);
+                      }}
+                      className={cn(
+                        'flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left text-sm font-medium transition rounded-[var(--radius-md)]',
+                        isActive
+                          ? 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
+                          : 'text-[color:var(--color-text)]',
+                      )}
+                    >
+                      <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                      {isActive && (
+                        <Icon
+                          name="check"
+                          size={14}
+                          className="text-[color:var(--color-primary)] shrink-0"
+                        />
+                      )}
+                    </button>
+                    {!isActive && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteModalSeasonId(p.id);
+                        }}
+                        aria-label={`Eliminar ${p.name}`}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-danger)] opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 hover:bg-red-50 focus-visible:outline-2"
+                      >
+                        <Icon name="trash" size={13} className="text-[color:var(--color-danger)]" />
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setNewModalOpen(true);
+            }}
+            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-semibold text-[color:var(--color-accent)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
+          >
+            <Icon name="plus" size={14} />
+            Nueva temporada
+          </button>
+        </PopoverContent>
+      </Popover>
 
-			<NewSeasonModal
-				open={newModalOpen}
-				onOpenChange={setNewModalOpen}
-				submitting={createMutation.isPending}
-				submitError={createMutation.isError}
-				onSubmit={(body) => createMutation.mutate(body)}
-			/>
+      <NewSeasonModal
+        open={newModalOpen}
+        onOpenChange={setNewModalOpen}
+        submitting={createMutation.isPending}
+        submitError={createMutation.isError}
+        onSubmit={(body) => createMutation.mutate(body)}
+      />
 
-			<DeleteSeasonModal
-				seasonId={deleteModalSeasonId}
-				open={deleteModalSeasonId !== null}
-				onOpenChange={(op) => {
-					if (!op) setDeleteModalSeasonId(null);
-				}}
-				submitting={deleteMutation.isPending}
-				submitError={deleteMutation.isError}
-				onConfirm={(id) => deleteMutation.mutate(id)}
-			/>
-		</div>
-	);
+      <DeleteSeasonModal
+        seasonId={deleteModalSeasonId}
+        open={deleteModalSeasonId !== null}
+        onOpenChange={(op) => {
+          if (!op) setDeleteModalSeasonId(null);
+        }}
+        submitting={deleteMutation.isPending}
+        submitError={deleteMutation.isError}
+        onConfirm={(id) => deleteMutation.mutate(id)}
+      />
+    </div>
+  );
 }
 
-function RoleSwitcher({
-	role,
-	onChange,
-}: { role: NavRole; onChange: (r: NavRole) => void }) {
-	const [open, setOpen] = useState(false);
-	const ref = useRef<HTMLDivElement>(null);
+function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
-	useEffect(() => {
-		if (!open) return;
-		function onDoc(e: MouseEvent) {
-			if (ref.current && !ref.current.contains(e.target as Node))
-				setOpen(false);
-		}
-		function onEsc(e: KeyboardEvent) {
-			if (e.key === "Escape") setOpen(false);
-		}
-		document.addEventListener("mousedown", onDoc);
-		document.addEventListener("keydown", onEsc);
-		return () => {
-			document.removeEventListener("mousedown", onDoc);
-			document.removeEventListener("keydown", onEsc);
-		};
-	}, [open]);
+  useEffect(() => {
+    if (!open) return;
+    function onDoc(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    function onEsc(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onEsc);
+    };
+  }, [open]);
 
-	return (
-		<div className="relative" ref={ref}>
-			<button
-				type="button"
-				onClick={() => setOpen((o) => !o)}
-				aria-haspopup="menu"
-				aria-expanded={open}
-				className="flex h-9 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 text-sm font-medium text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-				data-component-id="CMP-R007-NAV-RoleSwitcher"
-			>
-				<Icon
-					name="users"
-					size={15}
-					className="text-[color:var(--color-text-muted)]"
-				/>
-				<span className="hidden sm:inline">{NAV_ROLE_LABEL[role]}</span>
-				<Icon
-					name="chevron"
-					size={12}
-					className={cn("rotate-90 transition-transform", open && "-rotate-90")}
-				/>
-			</button>
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex h-9 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 text-sm font-medium text-[color:var(--color-text)] transition hover:bg-[color:var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+        data-component-id="CMP-R007-NAV-RoleSwitcher"
+      >
+        <Icon name="users" size={15} className="text-[color:var(--color-text-muted)]" />
+        <span className="hidden sm:inline">{NAV_ROLE_LABEL[role]}</span>
+        <Icon
+          name="chevron"
+          size={12}
+          className={cn('rotate-90 transition-transform', open && '-rotate-90')}
+        />
+      </button>
 
-			{open && (
-				<div
-					role="menu"
-					className="absolute right-0 top-[calc(100%+8px)] z-50 w-44 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
-				>
-					<p className="px-3 pb-1 pt-2.5 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-						Cambiar de modo
-					</p>
-					<ul className="p-1.5 pt-0.5">
-						{ROLE_ORDER.map((r) => {
-							const isActive = r === role;
-							return (
-								<li key={r}>
-									<button
-										type="button"
-										role="menuitemradio"
-										aria-checked={isActive}
-										onClick={() => {
-											onChange(r);
-											setOpen(false);
-										}}
-										className={cn(
-											"flex w-full items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm transition",
-											isActive
-												? "bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]"
-												: "text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]",
-										)}
-									>
-										{NAV_ROLE_LABEL[r]}
-										{isActive && (
-											<Icon
-												name="check"
-												size={14}
-												className="text-[color:var(--color-primary)]"
-											/>
-										)}
-									</button>
-								</li>
-							);
-						})}
-					</ul>
-				</div>
-			)}
-		</div>
-	);
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-[calc(100%+8px)] z-50 w-44 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
+        >
+          <p className="px-3 pb-1 pt-2.5 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+            Cambiar de modo
+          </p>
+          <ul className="p-1.5 pt-0.5">
+            {ROLE_ORDER.map((r) => {
+              const isActive = r === role;
+              return (
+                <li key={r}>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={isActive}
+                    onClick={() => {
+                      onChange(r);
+                      setOpen(false);
+                    }}
+                    className={cn(
+                      'flex w-full items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm transition',
+                      isActive
+                        ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                        : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+                    )}
+                  >
+                    {NAV_ROLE_LABEL[r]}
+                    {isActive && (
+                      <Icon name="check" size={14} className="text-[color:var(--color-primary)]" />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
 }

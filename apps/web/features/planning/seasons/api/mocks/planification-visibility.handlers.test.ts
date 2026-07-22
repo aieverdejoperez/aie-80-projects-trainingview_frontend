@@ -52,17 +52,22 @@ describe('planification visibility MSW handlers', () => {
     });
 
     setSeasonVisibility('sample-1', false);
-    const afterSeasonChange = await fetch('http://localhost/api/v1/planification/plan-sample-1/visibility');
+    const afterSeasonChange = await fetch(
+      'http://localhost/api/v1/planification/plan-sample-1/visibility',
+    );
     expect(await afterSeasonChange.json()).toMatchObject({
       configured_is_public: true,
       effective_is_public: true,
     });
 
-    const restoreInheritance = await fetch('http://localhost/api/v1/planification/plan-sample-1/visibility', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ is_public: null }),
-    });
+    const restoreInheritance = await fetch(
+      'http://localhost/api/v1/planification/plan-sample-1/visibility',
+      {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ is_public: null }),
+      },
+    );
     expect(await restoreInheritance.json()).toMatchObject({
       configured_is_public: null,
       effective_is_public: false,

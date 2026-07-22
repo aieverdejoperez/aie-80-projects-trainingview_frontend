@@ -25,18 +25,22 @@ export function PlanificationVisibilityControl({
   labels,
   onChange,
 }: Props) {
-  if (loading) return <span className="text-xs text-[color:var(--color-text-muted)]">{labels.loading}</span>;
+  if (loading)
+    return <span className="text-xs text-[color:var(--color-text-muted)]">{labels.loading}</span>;
   if (!visibility) {
     return error ? (
-      <span role="alert" className="text-xs text-[color:var(--color-danger)]">{labels.error}</span>
+      <span role="alert" className="text-xs text-[color:var(--color-danger)]">
+        {labels.error}
+      </span>
     ) : null;
   }
 
-  const value = visibility.configuredIsPublic === null
-    ? 'inherit'
-    : visibility.configuredIsPublic
-      ? 'public'
-      : 'private';
+  const value =
+    visibility.configuredIsPublic === null
+      ? 'inherit'
+      : visibility.configuredIsPublic
+        ? 'public'
+        : 'private';
   const effectiveLabel = visibility.effectiveIsPublic ? labels.public : labels.private;
 
   return (
@@ -53,13 +57,21 @@ export function PlanificationVisibilityControl({
           }}
           className="rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <option value="inherit">{labels.inherit} ({effectiveLabel})</option>
+          <option value="inherit">
+            {labels.inherit} ({effectiveLabel})
+          </option>
           <option value="public">{labels.public}</option>
           <option value="private">{labels.private}</option>
         </select>
       </label>
-      {changing ? <span className="text-xs text-[color:var(--color-text-muted)]">{labels.saving}</span> : null}
-      {error ? <span role="alert" className="text-xs text-[color:var(--color-danger)]">{labels.error}</span> : null}
+      {changing ? (
+        <span className="text-xs text-[color:var(--color-text-muted)]">{labels.saving}</span>
+      ) : null}
+      {error ? (
+        <span role="alert" className="text-xs text-[color:var(--color-danger)]">
+          {labels.error}
+        </span>
+      ) : null}
     </div>
   );
 }

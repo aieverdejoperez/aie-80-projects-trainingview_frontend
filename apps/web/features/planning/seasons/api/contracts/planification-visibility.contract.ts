@@ -13,9 +13,7 @@ export const PlanificationVisibilityResponseSchema = z
     configuredIsPublic: configured_is_public,
     effectiveIsPublic: effective_is_public,
   }));
-export type PlanificationVisibilityResponse = z.infer<
-  typeof PlanificationVisibilityResponseSchema
->;
+export type PlanificationVisibilityResponse = z.infer<typeof PlanificationVisibilityResponseSchema>;
 
 export const SetPlanificationVisibilityRequestSchema = z
   .object({ is_public: z.boolean().nullable() })

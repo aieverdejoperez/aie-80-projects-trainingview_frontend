@@ -61,6 +61,85 @@ export function getWorker(): SetupWorker {
   return workerInstance;
 }
 
+// ---------------------------------------------------------------------------
+// Reanudación del handshake tras la muerte del Service Worker
+// ---------------------------------------------------------------------------
+// El Service Worker de MSW guarda los clientes activos EN MEMORIA
+// (`const activeClientIds = new Set()` en public/mockServiceWorker.js) y, si el
+// set está vacío, deja pasar la petición a la red real:
+//
+//     if (activeClientIds.size === 0) { return; }   // ← línea ~111 del worker
+//
+// El navegador termina un Service Worker inactivo (~30 s sin eventos, incluso
+// con la pestaña visible). Al reiniciarse, ese set arranca VACÍO y el handshake
+// que lo repuebla sólo ocurría en `worker.start()`, que corría UNA vez al montar
+// los providers. Resultado: tras un rato de inactividad, la siguiente petición
+// se iba al backend real, que devuelve 404 en los endpoints aún no
+// implementados → "No se pudo cargar el calendario", y sólo se recuperaba con
+// una recarga completa (que vuelve a montar los providers y rehace el
+// handshake). Eso es exactamente el Ctrl+F5 que lo arreglaba.
+//
+// `ensureWorkerReady()` rehace el handshake bajo demanda. Se memoiza durante una
+// ventana corta para no pagar el coste en cada request: basta con que sea más
+// corta que el tiempo que tarda el navegador en matar al worker.
+const HANDSHAKE_TTL_MS = 5_000;
+
+let startPromise: Promise<unknown> | null = null;
+let lastHandshakeAt = 0;
+
+/**
+ * Reenvía el handshake al Service Worker.
+ *
+ * ⚠️ NO vale con volver a llamar a `worker.start()`. MSW lleva su propio
+ * `readyState` en el JS de la PÁGINA, no en el worker: si ya está en ENABLED,
+ * `start()` sale por la puerta de atrás con
+ * `"Found a redundant worker.start() call"` y no reenvía nada
+ * (`msw/lib/browser` → `if (network.readyState === ENABLED) return`).
+ * Como el worker sí ha muerto, su `activeClientIds` sigue vacío y las
+ * peticiones se escapan a la red real. Este fue el motivo de que el primer
+ * intento de arreglo (2026-07-22) quedara en no-op: desplegado pero inútil.
+ *
+ * Lo que sí funciona —verificado matando el worker por CDP y volviendo a
+ * pedir— es hablarle directamente: `MOCK_ACTIVATE` vuelve a registrar este
+ * cliente en el worker recién resucitado.
+ */
+async function reactivateWorker(): Promise<void> {
+  const registration = await navigator.serviceWorker.ready;
+  const target = navigator.serviceWorker.controller ?? registration.active;
+  target?.postMessage('MOCK_ACTIVATE');
+}
+
+export async function ensureWorkerReady(): Promise<void> {
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+
+  // Primer arranque: sí hace falta `start()` (registra el SW e instala los handlers).
+  if (!startPromise) {
+    startPromise = getWorker()
+      .start({ onUnhandledRequest: 'bypass', quiet: true })
+      .then((value) => {
+        lastHandshakeAt = Date.now();
+        return value;
+      })
+      .catch((error) => {
+        // No memoizamos el fallo: el siguiente request reintenta. Preferimos
+        // reintentar a dejar la app sin transporte mock.
+        startPromise = null;
+        throw error;
+      });
+    await startPromise;
+    return;
+  }
+
+  await startPromise;
+
+  // Ya arrancado: basta con re-anunciarse. Memoizado en una ventana más corta
+  // que lo que tarda el navegador en matar un worker inactivo (~30 s).
+  if (Date.now() - lastHandshakeAt < HANDSHAKE_TTL_MS) return;
+
+  await reactivateWorker();
+  lastHandshakeAt = Date.now();
+}
+
 /** Backwards-compat export: legacy code que importaba `worker` directo. */
 export const worker = new Proxy({} as SetupWorker, {
   get(_target, prop) {

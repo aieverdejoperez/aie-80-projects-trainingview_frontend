@@ -79,4 +79,15 @@ export const sessionsHandlers = [
     const patch = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json({ ...session, ...patch, dirty: false });
   }),
+
+  // Generación asistida (SIKU) — spec ejecutable mientras backend no la implemente.
+  // Devuelve el id de la primera sesión del fixture: suficiente para que la UI cierre
+  // el flujo y navegue. Cuando exista el endpoint real, este handler se retira.
+  http.post(`${API}/training-sessions/assistant/generate`, async ({ request }) => {
+    const body = (await request.json()) as { prompt?: string };
+    if (!body?.prompt?.trim()) {
+      return HttpResponse.json({ message: 'prompt is required' }, { status: 400 });
+    }
+    return HttpResponse.json({ sessionId: sessionsFx[0]?.id ?? 'session-generated' });
+  }),
 ];

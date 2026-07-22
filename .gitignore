@@ -52,3 +52,6 @@ tmp/
 
 # Artefacto local de la herramienta de code-review (graph.db)
 .code-review-graph/
+
+# Worktrees efimeros de agentes: nunca deben versionarse.
+.claude/worktrees/

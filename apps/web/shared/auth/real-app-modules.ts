@@ -88,7 +88,22 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // GET /onboarding/progress). Listarlo desmockearía un endpoint inexistente.
   'user-profile': ['users/me/profile', 'users/me/sports'],
   // UserContracts — UserContractsEndpoints.cs + VisibilityEndpoints.cs.
-  'user-contracts': ['user-contracts', 'visibility'],
+  // ⚠️ El fragmento `visibility` a secas NO se puede usar: al ser un SUFIJO del path,
+  // capturaba también `season/:id/visibility` (frontend-first, TV-868 aún sin mergear
+  // en el backend de beta) → MSW dejaba de mockearlo, la petición iba al backend real
+  // y devolvía 404 ("No se pudo guardar la visibilidad."). Se enumeran las subrutas
+  // REALES ancladas, que son inequívocas.
+  // El `GET /api/v1/visibility` a secas queda mockeado a propósito: hoy NINGÚN contrato
+  // del frontend lo llama, y un fragmento capaz de casarlo volvería a capturar
+  // `season/:id/visibility`. Cuando exista un consumidor real, hay que anclarlo por la
+  // izquierda, no reintroducir el fragmento suelto.
+  'user-contracts': [
+    'user-contracts',
+    'PUT visibility/planning$',
+    'PUT visibility/profile$',
+    'PUT visibility/metrics$',
+    'PUT visibility/library$',
+  ],
   // TrainingSession — AppApi/Endpoints/TrainingSession/ActivityEndpoints.cs.
   // Reales: POST /activities, POST /activities/{id}/schedule, GET /activities/calendar.
   // Entradas cualificadas por verbo Y ancladas: `GET activities/catalog` es
@@ -109,7 +124,13 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   planning: [
     'season/list',
     'season/create',
-    'season/:id',
+    // ⭐ ANCLADO: sin el `$`, `season/:id` capturaba TODAS las subrutas de la
+    // temporada — incluida `season/:id/visibility`, que es frontend-first y el
+    // backend de beta NO expone (swagger de beta-api: solo list/create/{id}/
+    // duplicate/status/plan/*). Eso desmockeaba el guardado de visibilidad y lo
+    // mandaba al backend real → 404. El backend solo tiene PATCH y DELETE sobre
+    // `season/{id}` exacto; las subrutas reales van enumeradas abajo.
+    'season/:id$',
     'season/:id/duplicate',
     'season/:id/status',
     'season/:seasonId/plan/list',
