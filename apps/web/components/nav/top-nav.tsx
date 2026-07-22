@@ -15,6 +15,7 @@ import {
   useCreateSeasonMutation,
   useDeleteSeasonMutation,
   useHydrateSeasons,
+  useOwnedSeasons,
   useSeasonStore,
   withSeasonSlug,
 } from '@/features/planning/seasons';
@@ -309,7 +310,9 @@ function SeasonSelector({ userId }: { userId: string | null }) {
   const [deleteModalSeasonId, setDeleteModalSeasonId] = useState<string | null>(null);
 
   const { id: activeId, name: activeName } = useActiveSeason(userId);
-  const seasons = useSeasonStore((s) => (s.ownerUserId === userId ? s.seasons : []));
+  // `useOwnedSeasons` y no un selector con `[]` inline: zustand v5 no memoiza el
+  // selector, así que devolver un array nuevo en cada snapshot re-renderiza sin fin.
+  const seasons = useOwnedSeasons(userId);
   const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
   const upsertSeason = useSeasonStore((s) => s.upsertSeason);
 

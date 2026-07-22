@@ -14,7 +14,7 @@
 // servidor la sustituye en cuanto llega (`hydrated`). NO se lee localStorage de
 // forma síncrona en el init: rompería la hidratación de React (SSR ≠ cliente).
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -36,12 +36,30 @@ const STORAGE_KEY = 'tv:season:v1';
 /** Temporada activa por defecto (coincide con el primer seed del mock). */
 export const DEFAULT_SEASON_ID = 'sample-1';
 
+// El seed de muestra existe SOLO para el modo mock (MSW sirve esas temporadas).
+// Con backend real sembrarlo es dañino: el usuario arranca con temporadas que no
+// existen, se dispara `GET season/sample-1/visibility` (404) y un slug ajeno
+// puede "resolver" contra datos falsos. Fuera de mock se arranca en vacío, que
+// es igual de determinista para SSR/cliente (no hay lectura de localStorage).
+const MOCK_SEASONS_SEED = process.env.NEXT_PUBLIC_MOCK_API === 'true';
+
 // Seed determinista: el mismo par que servía el creator antes de F2, para que el
 // primer render (pre-query) sea idéntico en SSR y cliente. El servidor lo pisa.
-const INITIAL_SEASONS: SeasonRef[] = [
-  { id: 'sample-1', name: 'Planning anual triatlón 2026', sport: 'triathlon' },
-  { id: 'sample-2', name: 'Pretemporada running 2026', sport: 'running' },
-];
+const INITIAL_SEASONS: SeasonRef[] = MOCK_SEASONS_SEED
+  ? [
+      { id: 'sample-1', name: 'Planning anual triatlón 2026', sport: 'triathlon' },
+      { id: 'sample-2', name: 'Pretemporada running 2026', sport: 'running' },
+    ]
+  : [];
+
+const INITIAL_ACTIVE_SEASON_ID = MOCK_SEASONS_SEED ? DEFAULT_SEASON_ID : '';
+
+/**
+ * Lista vacía COMPARTIDA. Imprescindible: zustand v5 usa `useSyncExternalStore`
+ * sin memoizar el selector, así que un selector que devuelva `[]` inline produce
+ * una snapshot distinta en cada render → React re-renderiza sin fin (React error 185).
+ */
+const EMPTY_SEASONS: SeasonRef[] = [];
 
 export interface SeasonStoreState {
   /** Temporadas del usuario (caché del servidor). */
@@ -71,7 +89,7 @@ export const useSeasonStore = create<SeasonStoreState>()(
   persist(
     (set) => ({
       seasons: INITIAL_SEASONS,
-      activeSeasonId: DEFAULT_SEASON_ID,
+      activeSeasonId: INITIAL_ACTIVE_SEASON_ID,
       hydrated: false,
       ownerUserId: null,
 
@@ -135,23 +153,44 @@ export const useSeasonStore = create<SeasonStoreState>()(
 );
 
 /**
+ * Temporadas del usuario indicado (vacío si la caché es de OTRO usuario). Pasar
+ * `undefined` desactiva el filtro por propietario.
+ *
+ * Devuelve SIEMPRE una referencia estable: nunca un `[]` inline (ver
+ * `EMPTY_SEASONS`). No sustituir por `useSeasonStore((s) => cond ? s.seasons : [])`.
+ */
+export function useOwnedSeasons(userId?: string | null): SeasonRef[] {
+  const seasons = useSeasonStore((s) => s.seasons);
+  const ownerUserId = useSeasonStore((s) => s.ownerUserId);
+  return userId === undefined || ownerUserId === userId ? seasons : EMPTY_SEASONS;
+}
+
+/** true cuando el servidor ya respondió CON la lista de este usuario. */
+export function useSeasonsHydrated(userId?: string | null): boolean {
+  const hydrated = useSeasonStore((s) => s.hydrated);
+  const ownerUserId = useSeasonStore((s) => s.ownerUserId);
+  return hydrated && (userId === undefined || ownerUserId === userId);
+}
+
+/**
  * Temporada activa completa. Si la lista aún no la contiene (caché fría o lista
  * vacía) devuelve una referencia mínima con el id activo, suficiente para
  * construir el slug (`buildSeasonSlug` tolera nombre vacío → solo sufijo).
+ *
+ * La referencia es ESTABLE entre renders (useMemo). Sin esto, el fallback era un
+ * objeto literal nuevo en cada render y cualquier `useEffect` que lo tuviera en
+ * deps (layout del slug, SeasonPathRedirect) se re-ejecutaba en bucle.
  */
 export function useActiveSeason(userId?: string | null): SeasonRef {
   const activeSeasonId = useSeasonStore((s) => s.activeSeasonId);
-  const seasons = useSeasonStore((s) => s.seasons);
   const ownerUserId = useSeasonStore((s) => s.ownerUserId);
-  const visibleSeasons = userId === undefined || ownerUserId === userId ? seasons : [];
-  const visibleActiveId = userId !== undefined && ownerUserId !== userId ? '' : activeSeasonId;
-  return (
-    visibleSeasons.find((s) => s.id === activeSeasonId) ?? {
-      id: visibleActiveId,
-      name: '',
-      sport: 'running',
-    }
-  );
+  const seasons = useSeasonStore((s) => s.seasons);
+  const ownedByUser = userId === undefined || ownerUserId === userId;
+
+  return useMemo(() => {
+    const found = ownedByUser ? seasons.find((s) => s.id === activeSeasonId) : undefined;
+    return found ?? { id: ownedByUser ? activeSeasonId : '', name: '', sport: 'running' };
+  }, [ownedByUser, seasons, activeSeasonId]);
 }
 
 /**

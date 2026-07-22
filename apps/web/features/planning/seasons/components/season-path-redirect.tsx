@@ -10,17 +10,27 @@ import { Spinner } from '@/shared/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
-import { useActiveSeason } from '../season-store';
+import { useActiveSeason, useOwnedSeasons, useSeasonsHydrated } from '../season-store';
+import { SeasonEmptyState } from './season-empty-state';
 
 export function SeasonPathRedirect({ to }: { to: string }) {
   const router = useRouter();
   const activeSeason = useActiveSeason();
+  const hydrated = useSeasonsHydrated();
+  const seasons = useOwnedSeasons();
 
   useEffect(() => {
     const slug = buildSeasonSlug(activeSeason);
+    // Sin temporada activa el slug sale vacío y el destino sería `/season//…`,
+    // que tampoco resuelve → replace en bucle. Se espera a que la haya (el
+    // layout del segmento muestra el estado vacío si el usuario no tiene).
+    if (!slug) return;
     const search = window.location.search ?? '';
     router.replace(`${withSeasonSlug(to, slug)}${search}`);
   }, [router, to, activeSeason]);
+
+  // Usuario sin temporadas: no hay destino, se invita a crear la primera.
+  if (hydrated && seasons.length === 0) return <SeasonEmptyState />;
 
   return (
     <div
