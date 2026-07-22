@@ -588,6 +588,13 @@ const MICRO_FOCUS_SHORT: Record<string, string> = {
   taper: 'T',
 };
 
+const ZOOM_OPTIONS = [
+  { label: '3M', value: 3 },
+  { label: '6M', value: 6 },
+  { label: '12M', value: 12 },
+  { label: '24M', value: 24 },
+];
+
 function TimelineCard({
   d,
   planning,
@@ -656,13 +663,7 @@ function TimelineCard({
         />
         {expanded ? (
           <div className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-subtle)] p-1 text-2xs font-semibold">
-            <span className="px-1 text-[color:var(--color-text-faint)]">Zoom:</span>
-            {[
-              { label: '3M', value: 3 },
-              { label: '6M (Defecto)', value: 6 },
-              { label: '12M (1 Año)', value: 12 },
-              { label: '24M (2 Años)', value: 24 },
-            ].map((opt) => (
+            {ZOOM_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
