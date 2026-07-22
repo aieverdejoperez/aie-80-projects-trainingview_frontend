@@ -84,30 +84,60 @@ export function getWorker(): SetupWorker {
 // corta que el tiempo que tarda el navegador en matar al worker.
 const HANDSHAKE_TTL_MS = 5_000;
 
-let readyPromise: Promise<void> | null = null;
+let startPromise: Promise<unknown> | null = null;
 let lastHandshakeAt = 0;
 
-export async function ensureWorkerReady(): Promise<void> {
-  if (typeof window === 'undefined') return;
+/**
+ * Reenvía el handshake al Service Worker.
+ *
+ * ⚠️ NO vale con volver a llamar a `worker.start()`. MSW lleva su propio
+ * `readyState` en el JS de la PÁGINA, no en el worker: si ya está en ENABLED,
+ * `start()` sale por la puerta de atrás con
+ * `"Found a redundant worker.start() call"` y no reenvía nada
+ * (`msw/lib/browser` → `if (network.readyState === ENABLED) return`).
+ * Como el worker sí ha muerto, su `activeClientIds` sigue vacío y las
+ * peticiones se escapan a la red real. Este fue el motivo de que el primer
+ * intento de arreglo (2026-07-22) quedara en no-op: desplegado pero inútil.
+ *
+ * Lo que sí funciona —verificado matando el worker por CDP y volviendo a
+ * pedir— es hablarle directamente: `MOCK_ACTIVATE` vuelve a registrar este
+ * cliente en el worker recién resucitado.
+ */
+async function reactivateWorker(): Promise<void> {
+  const registration = await navigator.serviceWorker.ready;
+  const target = navigator.serviceWorker.controller ?? registration.active;
+  target?.postMessage('MOCK_ACTIVATE');
+}
 
-  const now = Date.now();
-  if (readyPromise && now - lastHandshakeAt < HANDSHAKE_TTL_MS) {
-    return readyPromise;
+export async function ensureWorkerReady(): Promise<void> {
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+
+  // Primer arranque: sí hace falta `start()` (registra el SW e instala los handlers).
+  if (!startPromise) {
+    startPromise = getWorker()
+      .start({ onUnhandledRequest: 'bypass', quiet: true })
+      .then((value) => {
+        lastHandshakeAt = Date.now();
+        return value;
+      })
+      .catch((error) => {
+        // No memoizamos el fallo: el siguiente request reintenta. Preferimos
+        // reintentar a dejar la app sin transporte mock.
+        startPromise = null;
+        throw error;
+      });
+    await startPromise;
+    return;
   }
 
-  readyPromise = getWorker()
-    .start({ onUnhandledRequest: 'bypass', quiet: true })
-    .then(() => {
-      lastHandshakeAt = Date.now();
-    })
-    .catch((error) => {
-      // Si el arranque falla, no memoizamos el fallo: el siguiente request
-      // reintenta. Preferimos reintentar a dejar la app sin transporte mock.
-      readyPromise = null;
-      throw error;
-    });
+  await startPromise;
 
-  return readyPromise;
+  // Ya arrancado: basta con re-anunciarse. Memoizado en una ventana más corta
+  // que lo que tarda el navegador en matar un worker inactivo (~30 s).
+  if (Date.now() - lastHandshakeAt < HANDSHAKE_TTL_MS) return;
+
+  await reactivateWorker();
+  lastHandshakeAt = Date.now();
 }
 
 /** Backwards-compat export: legacy code que importaba `worker` directo. */
