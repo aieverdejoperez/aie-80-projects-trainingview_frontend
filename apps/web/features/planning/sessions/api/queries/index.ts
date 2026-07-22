@@ -5,3 +5,5 @@ export {
   useUpdateSessionMutation,
 } from './use-sessions';
 export type { UseUpdateSessionMutationOptions } from './use-sessions';
+export { useGenerateSessionAssistantMutation } from './use-generate-session-assistant';
+export type { UseGenerateSessionAssistantMutationOptions } from './use-generate-session-assistant';

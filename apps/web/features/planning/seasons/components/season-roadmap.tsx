@@ -84,23 +84,15 @@ export function SeasonRoadmap() {
     [planning.macrocycles],
   );
 
-  const macroGaps = useMemo(
-    () => findTimelineGaps(planning.start_date, planning.end_date, planning.macrocycles),
-    [planning.start_date, planning.end_date, planning.macrocycles],
-  );
+  const macroGaps = useMemo(() => findTimelineGaps(planning.macrocycles), [planning.macrocycles]);
   const mesoGaps = useMemo(
-    () =>
-      planning.macrocycles.flatMap((macro) =>
-        findTimelineGaps(macro.start_date, macro.end_date, macro.mesocycles),
-      ),
+    () => planning.macrocycles.flatMap((macro) => findTimelineGaps(macro.mesocycles)),
     [planning.macrocycles],
   );
   const microGaps = useMemo(
     () =>
       planning.macrocycles.flatMap((macro) =>
-        macro.mesocycles.flatMap((meso) =>
-          findTimelineGaps(meso.start_date, meso.end_date, meso.microcycles),
-        ),
+        macro.mesocycles.flatMap((meso) => findTimelineGaps(meso.microcycles)),
       ),
     [planning.macrocycles],
   );
@@ -122,7 +114,7 @@ export function SeasonRoadmap() {
         {allGaps.length > 0 && (
           <span
             className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-2xs font-semibold text-amber-800"
-            title="Tiempo no cubierto por ciclos dentro de sus respectivos padres"
+            title="Tramos sin cubrir que quedan entre dos ciclos consecutivos del mismo nivel. El tiempo anterior al primer ciclo o posterior al último no cuenta: es tiempo aún sin planificar."
           >
             <AlertTriangle className="h-3.5 w-3.5" />
             {allGaps.length} {allGaps.length === 1 ? 'hueco entre niveles' : 'huecos entre niveles'}
