@@ -67,9 +67,12 @@ const longDateFmt = new Intl.DateTimeFormat('es-ES', {
   month: 'long',
   timeZone: 'UTC',
 });
-const monthYearFmt = new Intl.DateTimeFormat('es-ES', {
+// Mes y año se formatean por SEPARADO a propósito. El patrón es-ES de
+// `{ month: 'long', year: 'numeric' }` intercala la preposición ("junio de 2026"),
+// y el diseño pide "JUNIO 2026". El "de" lo mete el idioma, no el código, así que
+// no se puede quitar con un replace sin romper otros locales.
+const monthLongFmt = new Intl.DateTimeFormat('es-ES', {
   month: 'long',
-  year: 'numeric',
   timeZone: 'UTC',
 });
 const rangeFmt = new Intl.DateTimeFormat('es-ES', {
@@ -241,7 +244,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   }, [anchor]);
 
   const periodLabel = useMemo(() => {
-    return capitalize(monthYearFmt.format(anchor));
+    return `${monthLongFmt.format(anchor)} ${anchor.getUTCFullYear()}`.toUpperCase();
   }, [anchor]);
 
   const calendarsQuery = useCalendarsQuery();

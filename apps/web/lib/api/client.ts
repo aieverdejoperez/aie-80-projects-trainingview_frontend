@@ -7,6 +7,35 @@ import { isAdminPathname, isRealModule } from '@/shared/auth/real-backoffice-mod
 import ky from 'ky';
 import { getApiBaseUrl } from './base-url';
 
+// MSW en el navegador sólo corre con mocks activos y transporte directo (en modo
+// proxy MSW vive en Node, dentro de Next, y no hay Service Worker que se muera).
+// Mismo criterio que components/providers.tsx.
+const BROWSER_MSW_ENABLED =
+  process.env.NEXT_PUBLIC_MOCK_API === 'true' && process.env.NEXT_PUBLIC_API_TRANSPORT !== 'proxy';
+
+/**
+ * Garantiza que el Service Worker de MSW tiene registrado a este cliente ANTES
+ * de enviar la petición.
+ *
+ * El navegador mata el worker por inactividad y, al reiniciarse, su registro de
+ * clientes activos queda vacío: sin este gate la petición se escapa al backend
+ * real y falla con un 404 que nada reintenta (no es 401 → no refresca token; es
+ * <500 → react-query no reintenta). Detalle en lib/api/mocks/browser.ts.
+ *
+ * El import es dinámico para que MSW no entre en el bundle cuando los mocks
+ * están apagados.
+ */
+async function ensureMockTransport(): Promise<void> {
+  if (!BROWSER_MSW_ENABLED || typeof window === 'undefined') return;
+  try {
+    const { ensureWorkerReady } = await import('./mocks/browser');
+    await ensureWorkerReady();
+  } catch {
+    // Nunca bloquear la petición por un fallo del transporte mock: que siga su
+    // curso y falle (o no) con su propio error, que es más diagnosticable.
+  }
+}
+
 function shouldSkipRefresh(request: Request): boolean {
   const url = new URL(request.url);
   // endsWith (no ===) para tolerar ambos transportes: en modo proxy el pathname
@@ -36,6 +65,11 @@ export const apiClient = ky.create({
     beforeRequest: [
       async (request) => {
         request.headers.set('X-TV-Client', 'frontend-web');
+
+        // Rehace el handshake con el Service Worker de MSW si el navegador lo
+        // mató por inactividad. Va lo primero: si el transporte mock no está
+        // vivo, la petición se escapa al backend real y falla en silencio.
+        await ensureMockTransport();
 
         // Mock SELECTIVO · auth real del back-office: el access token vive SOLO
         // en memoria (@shared/auth) y se pierde al refrescar la página. Si
