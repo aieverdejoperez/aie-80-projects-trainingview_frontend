@@ -54,6 +54,7 @@ interface TopNavProps {
 }
 
 const ROLE_ORDER: NavRole[] = ["deportista", "entrenador", "empresa"];
+const EMPTY_SEASONS: readonly [] = [];
 
 export function TopNav({
 	authUser,
@@ -329,9 +330,14 @@ function SeasonSelector({ userId }: { userId: string | null }) {
 	);
 
 	const { id: activeId, name: activeName } = useActiveSeason(userId);
-	const seasons = useSeasonStore((s) =>
-		s.ownerUserId === userId ? s.seasons : [],
-	);
+	const ownerUserId = useSeasonStore((s) => s.ownerUserId);
+	const storedSeasons = useSeasonStore((s) => s.seasons);
+	// Sin propietario todavía significa que season/list está cargando; no que la
+	// caché pertenezca a otra sesión. Solo se oculta ante un propietario conocido.
+	const seasons =
+		ownerUserId === null || ownerUserId === userId
+			? storedSeasons
+			: EMPTY_SEASONS;
 	const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
 	const upsertSeason = useSeasonStore((s) => s.upsertSeason);
 

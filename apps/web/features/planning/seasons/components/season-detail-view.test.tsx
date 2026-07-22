@@ -1,4 +1,3 @@
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, screen } from '@/tests/shared/render';
@@ -18,46 +17,54 @@ function makeProps(overrides: Partial<SeasonDetailViewProps> = {}): SeasonDetail
     visibilityError: false,
     visibilityChanging: false,
     onToggleVisibility: vi.fn(),
+    planificationVisibilityLoading: false,
+    planificationVisibilityError: false,
+    planificationVisibilityChanging: false,
+    onSetPlanificationVisibility: vi.fn(),
     onBack: vi.fn(),
     ...overrides,
   };
 }
 
-describe('SeasonDetailView — visibilidad', () => {
-  it('muestra Privada para una temporada privada', () => {
-    renderWithProviders(<SeasonDetailView {...makeProps({ visibility: { isPublic: false } })} />);
-    expect(screen.getByText('Privada')).toBeInTheDocument();
-  });
-
-  it('muestra Pública para una temporada pública', () => {
-    renderWithProviders(<SeasonDetailView {...makeProps({ visibility: { isPublic: true } })} />);
-    expect(screen.getByText('Pública')).toBeInTheDocument();
-  });
-
-  it('bloquea el control mientras el cambio está en curso', () => {
+describe('SeasonDetailView — visibilidad de planificación', () => {
+  it('muestra el resultado efectivo junto a Heredar para una planificación heredada', () => {
     renderWithProviders(
       <SeasonDetailView
         {...makeProps({
-          visibility: { isPublic: false },
-          visibilityChanging: true,
+          planificationVisibility: {
+            planificationId: 'plan-1',
+            configuredIsPublic: null,
+            effectiveIsPublic: false,
+          },
         })}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Cambiar' })).toBeDisabled();
-  });
 
-  it('muestra el error de consulta aunque no exista un valor recibido', () => {
-    renderWithProviders(<SeasonDetailView {...makeProps({ visibilityError: true })} />);
-    expect(screen.getByRole('alert')).toHaveTextContent('No se pudo guardar la visibilidad.');
-  });
-
-  it('permite alternar el valor confirmado', async () => {
-    const user = userEvent.setup();
-    const onToggleVisibility = vi.fn();
-    renderWithProviders(
-      <SeasonDetailView {...makeProps({ visibility: { isPublic: false }, onToggleVisibility })} />,
+    expect(screen.getByRole('combobox', { name: 'Visibilidad de la planificación' })).toHaveValue(
+      'inherit',
     );
-    await user.click(screen.getByRole('button', { name: 'Cambiar' }));
-    expect(onToggleVisibility).toHaveBeenCalledOnce();
+    expect(screen.getByRole('option', { name: 'Heredar (Privada)' })).toBeInTheDocument();
+  });
+
+  it.each([
+    [true, 'public', 'Pública'],
+    [false, 'private', 'Privada'],
+  ])('muestra una excepción explícita %s', (configuredIsPublic, value, label) => {
+    renderWithProviders(
+      <SeasonDetailView
+        {...makeProps({
+          planificationVisibility: {
+            planificationId: 'plan-1',
+            configuredIsPublic,
+            effectiveIsPublic: configuredIsPublic,
+          },
+        })}
+      />,
+    );
+
+    expect(screen.getByRole('combobox', { name: 'Visibilidad de la planificación' })).toHaveValue(
+      value,
+    );
+    expect(screen.getByRole('option', { name: label })).toBeInTheDocument();
   });
 });

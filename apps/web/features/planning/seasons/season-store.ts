@@ -131,6 +131,13 @@ export const useSeasonStore = create<SeasonStoreState>()(
 			version: 1,
 			// `hydrated` NO se persiste: cada sesión debe esperar al servidor antes de
 			// dar la lista por definitiva (el layout lo usa para no redirigir a ciegas).
+			merge: (persistedState, currentState) => {
+				const cached = persistedState as Partial<SeasonStoreState>;
+				// La versión anterior podía persistir un store vacío mientras auth/me
+				// estaba pendiente. No dejamos que ese estado transitorio borre el seed.
+				if (!cached.seasons?.length && !cached.activeSeasonId) return currentState;
+				return { ...currentState, ...cached };
+			},
 			partialize: (s) => ({
 				seasons: s.seasons,
 				activeSeasonId: s.activeSeasonId,
@@ -148,15 +155,19 @@ export function useActiveSeason(userId?: string | null): SeasonRef {
 	const activeSeasonId = useSeasonStore((s) => s.activeSeasonId);
 	const seasons = useSeasonStore((s) => s.seasons);
 	const ownerUserId = useSeasonStore((s) => s.ownerUserId);
-  const visibleSeasons = userId === undefined || ownerUserId === userId ? seasons : [];
-  const visibleActiveId = userId !== undefined && ownerUserId !== userId ? '' : activeSeasonId;
-  return (
-    visibleSeasons.find((s) => s.id === activeSeasonId) ?? {
-      id: visibleActiveId,
-      name: '',
-      sport: 'running',
-    }
-  );
+	// ownerUserId=null significa que todavía no llegó season/list; no es una
+	// sesión ajena. Mantener el caché evita que los redirects legacy pierdan el slug.
+	const belongsToAnotherUser =
+		userId !== undefined && ownerUserId !== null && ownerUserId !== userId;
+	const visibleSeasons = belongsToAnotherUser ? [] : seasons;
+	const visibleActiveId = belongsToAnotherUser ? '' : activeSeasonId;
+	return (
+		visibleSeasons.find((s) => s.id === activeSeasonId) ?? {
+			id: visibleActiveId,
+			name: '',
+			sport: 'running',
+		}
+	);
 }
 
 /**
@@ -172,11 +183,17 @@ export function useHydrateSeasons(userId: string | null = null) {
 	const ownerUserId = useSeasonStore((s) => s.ownerUserId);
 
 	useEffect(() => {
-		if (!userId) {
+		// userId es null mientras auth/me aún se resuelve en la navegación.
+		// No se borra la temporada activa en ese intervalo: el commit F2 la
+		// eliminaba antes de que llegara season/list y el redirect legacy quedaba bloqueado.
+		if (!userId) return;
+
+		// Solo limpiamos datos que sabemos que pertenecen a otra sesión, nunca el
+		// seed/caché sin propietario con el que se construye el primer redirect.
+		if (ownerUserId !== null && ownerUserId !== userId) {
 			clearSeasonSession();
-			return;
 		}
-		if (ownerUserId !== userId) clearSeasonSession();
+
 		if (!query.data) return;
 		setSeasons(
 			query.data.seasons.map((s) => ({

@@ -7,20 +7,32 @@
 // middleware/server). Preserva el query string del deep-link.
 
 import { Spinner } from '@/shared/ui';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
 import { useActiveSeason } from '../season-store';
 
 export function SeasonPathRedirect({ to }: { to: string }) {
   const router = useRouter();
+  const pathname = usePathname();
+  // El bridge usa el cache local sin esperar auth/me. El layout con slug valida la
+  // temporada al completar la hidratación; esperar aquí deja la URL legacy bloqueada.
   const activeSeason = useActiveSeason();
+  const seasonSlug = buildSeasonSlug(activeSeason);
+  const redirectedDestination = useRef<string | null>(null);
 
   useEffect(() => {
-    const slug = buildSeasonSlug(activeSeason);
+    if (!activeSeason.id) return;
+
     const search = window.location.search ?? '';
-    router.replace(`${withSeasonSlug(to, slug)}${search}`);
-  }, [router, to, activeSeason]);
+    const locale = pathname?.split('/').filter(Boolean)[0];
+    const target = withSeasonSlug(to, seasonSlug);
+    const localizedTarget = locale && /^[a-z]{2}$/i.test(locale) ? `/${locale}${target}` : target;
+    const destination = localizedTarget + search;
+    if (redirectedDestination.current === destination) return;
+    redirectedDestination.current = destination;
+    router.replace(destination);
+  }, [activeSeason.id, pathname, router, seasonSlug, to]);
 
   return (
     <div

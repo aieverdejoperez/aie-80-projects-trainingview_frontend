@@ -442,23 +442,6 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onSuccess: (created) => setSelectedCalendarId(created.calendarId),
   });
 
-  // Creación automática del primer calendario (temporada) si no tiene ninguno.
-  useEffect(() => {
-    if (calendarsQuery.isPending || calendarsQuery.isError) return;
-    if (
-      calendarsQuery.data &&
-      calendarsQuery.data.length === 0 &&
-      !createCalendarMutation.isPending
-    ) {
-      createCalendarMutation.mutate({ name: 'Principal' });
-    }
-  }, [
-    calendarsQuery.data,
-    calendarsQuery.isPending,
-    calendarsQuery.isError,
-    createCalendarMutation,
-  ]);
-
   // ── Handlers ──────────────────────────────────────────────────────────────────
   const onPrevPeriod = useCallback(() => {
     const d = new Date(`${selectedDate}T00:00:00Z`);

@@ -311,6 +311,8 @@ export type PlanningDict = {
       not_found: string;
       visibility_public: string;
       visibility_private: string;
+      visibility_inherit: string;
+      visibility_planification_label: string;
       visibility_toggle: string;
       visibility_loading: string;
       visibility_saving: string;

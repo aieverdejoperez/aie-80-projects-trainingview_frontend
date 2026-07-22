@@ -1,20 +1,37 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 
 // SIKU S3 vive en components/ (capa de composición) para cablear features/siku + el store
 // de planning sin cruzar el límite B1 features↔features (igual que el panel S1 en
 // components/sesiones/).
 import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
+import { resolveSeasonIdFromSlug } from '../lib/season-slug';
+import { useSeasonStore } from '../season-store';
 import { SeasonDetailContainer } from './season-detail-container';
 import { SeasonsCreatorView } from './seasons-creator';
 
 export function SeasonsContainer() {
+  const params = useParams<{ seasonSlug: string }>();
   const searchParams = useSearchParams();
-  const id = searchParams.get('id');
+  const seasons = useSeasonStore((state) => state.seasons);
+  const hydrated = useSeasonStore((state) => state.hydrated);
+  const seasonSlug = params.seasonSlug;
+  const legacyId = searchParams.get('id');
+  const resolvedSeasonId = seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, seasons) : null;
+  // `?id=` fue usado por el detalle legacy. Preferimos la resolución canónica
+  // del slug y solo lo usamos como fallback para conservar esos deep links.
+  const seasonId = resolvedSeasonId ?? (legacyId && legacyId !== 'list' ? legacyId : null);
 
-  const content =
-    id && id !== 'list' ? <SeasonDetailContainer id={id} /> : <SeasonsCreatorContainer />;
+  const content = !seasonSlug ? (
+    <SeasonsCreatorContainer />
+  ) : seasonId ? (
+    <SeasonDetailContainer id={seasonId} />
+  ) : hydrated ? (
+    <SeasonRouteError />
+  ) : (
+    <SeasonRouteLoading />
+  );
 
   return (
     <>
@@ -22,6 +39,22 @@ export function SeasonsContainer() {
       {/* SIKU S3 — chat flotante que razona y muta el plan de la temporada activa. */}
       <SikuPlanChat />
     </>
+  );
+}
+
+function SeasonRouteLoading() {
+  return (
+    <div className="flex min-h-[400px] items-center justify-center" role="status">
+      Cargando temporada…
+    </div>
+  );
+}
+
+function SeasonRouteError() {
+  return (
+    <div className="flex min-h-[400px] items-center justify-center" role="alert">
+      No encontramos esta temporada.
+    </div>
   );
 }
 

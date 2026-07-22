@@ -26,6 +26,8 @@ import {
 } from "next/navigation";
 import { useEffect } from "react";
 
+const EMPTY_SEASONS: readonly [] = [];
+
 export default function SeasonSlugLayout({
 	children,
 }: { children: React.ReactNode }) {
@@ -35,9 +37,13 @@ export default function SeasonSlugLayout({
 	const router = useRouter();
 	const { data: authUser } = useAuthMeQuery();
 	const activeSeason = useActiveSeason(authUser?.id ?? null);
-	const available = useSeasonStore((s) =>
-		s.ownerUserId === (authUser?.id ?? null) ? s.seasons : [],
-	);
+	const seasonOwnerUserId = useSeasonStore((s) => s.ownerUserId);
+	const storedSeasons = useSeasonStore((s) => s.seasons);
+	const available =
+		seasonOwnerUserId === null ||
+		seasonOwnerUserId === (authUser?.id ?? null)
+			? storedSeasons
+			: EMPTY_SEASONS;
 	const hydrated = useSeasonStore(
 		(s) => s.ownerUserId === (authUser?.id ?? null) && s.hydrated,
 	);
