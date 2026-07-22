@@ -126,4 +126,29 @@ describe('real-app-modules', () => {
     expect(isRealAppApiPath(`${API}/plan/xyz`, 'PATCH')).toBe(true);
     expect(isRealAppApiPath(`${API}/plan/xyz/cycle-schedule/bulk`, 'POST')).toBe(true);
   });
+
+  // Regresión: la visibilidad de temporada (TV-868) es FRONTEND-FIRST — el backend de
+  // beta no expone `season/{id}/visibility`. Dos entradas la capturaban por accidente
+  // (`season/:id` sin anclar y `visibility` a secas, que es sufijo del path) y MSW
+  // dejaba de mockearla → 404 → "No se pudo guardar la visibilidad.".
+  it('season/:id/visibility sigue mockeada aunque planning y user-contracts estén activos', async () => {
+    const { isRealAppApiPath } = await loadModule(['planning', 'user-contracts']);
+
+    expect(isRealAppApiPath(`${API}/season/2db800/visibility`, 'GET')).toBe(false);
+    expect(isRealAppApiPath(`${API}/season/2db800/visibility`, 'PUT')).toBe(false);
+
+    // `season/{id}` exacto sí es real (PATCH/DELETE en el backend).
+    expect(isRealAppApiPath(`${API}/season/2db800`, 'PATCH')).toBe(true);
+    expect(isRealAppApiPath(`${API}/season/2db800`, 'DELETE')).toBe(true);
+  });
+
+  it('user-contracts mantiene reales sus subrutas de visibility', async () => {
+    const { isRealAppApiPath } = await loadModule(['user-contracts']);
+
+    expect(isRealAppApiPath(`${API}/visibility/planning`, 'PUT')).toBe(true);
+    expect(isRealAppApiPath(`${API}/visibility/profile`, 'PUT')).toBe(true);
+    expect(isRealAppApiPath(`${API}/visibility/metrics`, 'PUT')).toBe(true);
+    expect(isRealAppApiPath(`${API}/visibility/library`, 'PUT')).toBe(true);
+    expect(isRealAppApiPath(`${API}/user-contracts`, 'GET')).toBe(true);
+  });
 });
