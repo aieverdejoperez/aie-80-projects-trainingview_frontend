@@ -128,9 +128,12 @@ export function Providers({
     }
     let cancelled = false;
     void (async () => {
-      const { getWorker, ensureAdminHandlers } = await import('@/lib/api/mocks/browser');
+      const { ensureWorkerReady, ensureAdminHandlers } = await import('@/lib/api/mocks/browser');
       if (cancelled) return;
-      await getWorker().start({ onUnhandledRequest: 'bypass', quiet: true });
+      // Mismo gate que usa lib/api/client.ts en cada petición: una sola ruta de
+      // handshake, para que el arranque inicial y la reanudación tras la muerte
+      // del Service Worker no compitan entre sí.
+      await ensureWorkerReady();
       if (cancelled) return;
       if (pathname?.startsWith('/admin')) {
         await ensureAdminHandlers();

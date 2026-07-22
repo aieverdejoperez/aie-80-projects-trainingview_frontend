@@ -61,6 +61,55 @@ export function getWorker(): SetupWorker {
   return workerInstance;
 }
 
+// ---------------------------------------------------------------------------
+// Reanudación del handshake tras la muerte del Service Worker
+// ---------------------------------------------------------------------------
+// El Service Worker de MSW guarda los clientes activos EN MEMORIA
+// (`const activeClientIds = new Set()` en public/mockServiceWorker.js) y, si el
+// set está vacío, deja pasar la petición a la red real:
+//
+//     if (activeClientIds.size === 0) { return; }   // ← línea ~111 del worker
+//
+// El navegador termina un Service Worker inactivo (~30 s sin eventos, incluso
+// con la pestaña visible). Al reiniciarse, ese set arranca VACÍO y el handshake
+// que lo repuebla sólo ocurría en `worker.start()`, que corría UNA vez al montar
+// los providers. Resultado: tras un rato de inactividad, la siguiente petición
+// se iba al backend real, que devuelve 404 en los endpoints aún no
+// implementados → "No se pudo cargar el calendario", y sólo se recuperaba con
+// una recarga completa (que vuelve a montar los providers y rehace el
+// handshake). Eso es exactamente el Ctrl+F5 que lo arreglaba.
+//
+// `ensureWorkerReady()` rehace el handshake bajo demanda. Se memoiza durante una
+// ventana corta para no pagar el coste en cada request: basta con que sea más
+// corta que el tiempo que tarda el navegador en matar al worker.
+const HANDSHAKE_TTL_MS = 5_000;
+
+let readyPromise: Promise<void> | null = null;
+let lastHandshakeAt = 0;
+
+export async function ensureWorkerReady(): Promise<void> {
+  if (typeof window === 'undefined') return;
+
+  const now = Date.now();
+  if (readyPromise && now - lastHandshakeAt < HANDSHAKE_TTL_MS) {
+    return readyPromise;
+  }
+
+  readyPromise = getWorker()
+    .start({ onUnhandledRequest: 'bypass', quiet: true })
+    .then(() => {
+      lastHandshakeAt = Date.now();
+    })
+    .catch((error) => {
+      // Si el arranque falla, no memoizamos el fallo: el siguiente request
+      // reintenta. Preferimos reintentar a dejar la app sin transporte mock.
+      readyPromise = null;
+      throw error;
+    });
+
+  return readyPromise;
+}
+
 /** Backwards-compat export: legacy code que importaba `worker` directo. */
 export const worker = new Proxy({} as SetupWorker, {
   get(_target, prop) {

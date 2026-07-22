@@ -157,7 +157,7 @@ export function CalendarHeader({
           >
             <Icon name="chevron" size={16} className="rotate-180" />
           </Button>
-          <div className="px-3 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] min-w-[100px] text-center capitalize">
+          <div className="px-3 py-1 text-xs font-semibold text-[color:var(--color-text-strong)] min-w-[100px] text-center uppercase">
             {periodLabel}
           </div>
           <Button
