@@ -52,6 +52,7 @@ function deepClone<T>(value: T): T {
 
 const seasonsStore: StoredSeason[] = deepClone(seasonListFx.seasons) as StoredSeason[];
 const seasonVisibilityStore = new Map<string, boolean>();
+const planVisibilityStore = new Map<string, boolean>();
 let seasonSeq = 0;
 
 export function listSeasons(): StoredSeason[] {
@@ -69,6 +70,23 @@ export function getSeasonVisibility(id: string): boolean | undefined {
 export function setSeasonVisibility(id: string, isPublic: boolean): boolean | undefined {
   if (!findSeason(id)) return undefined;
   seasonVisibilityStore.set(id, isPublic);
+  return isPublic;
+}
+
+export function getPlanVisibility(id: string): boolean | null | undefined {
+  const plan = getPlan(id);
+  if (!plan || !findSeason(plan.season_id)) return undefined;
+  return planVisibilityStore.get(id) ?? null;
+}
+
+export function setPlanVisibility(
+  id: string,
+  isPublic: boolean | null,
+): boolean | null | undefined {
+  const plan = getPlan(id);
+  if (!plan || !findSeason(plan.season_id)) return undefined;
+  if (isPublic === null) planVisibilityStore.delete(id);
+  else planVisibilityStore.set(id, isPublic);
   return isPublic;
 }
 

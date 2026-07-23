@@ -113,7 +113,7 @@ function asSportGlyph(sport: CalendarSport | undefined): CalendarSportGlyph | nu
 }
 
 /** Construye el chip de la grid a partir del evento enriquecido. */
-function toChip(ev: CalendarEventHeader): CalendarDayChip {
+export function toChip(ev: CalendarEventHeader): CalendarDayChip {
   const parts: string[] = [formatDuration(ev.durationMin)];
   if (ev.distanceKm && ev.distanceKm > 0) parts.push(`${ev.distanceKm} km`);
   const secondary = ev.volumeUnits && ev.volumeUnits > 0 ? `${ev.volumeUnits} Uds` : '';
