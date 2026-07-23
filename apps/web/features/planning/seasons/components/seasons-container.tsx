@@ -11,11 +11,12 @@ import { resolveSeasonIdFromSlug } from '../lib/season-slug';
 import { useOwnedSeasons, useSeasonsHydrated } from '../season-store';
 
 export function SeasonsContainer() {
-  const params = useParams<{ seasonSlug: string }>();
+  const params = useParams<{ seasonSlug: string; planId?: string }>();
   const searchParams = useSearchParams();
   const seasons = useOwnedSeasons();
   const hydrated = useSeasonsHydrated();
   const seasonSlug = params.seasonSlug;
+  const planId = params.planId;
   const legacyId = searchParams.get('id');
   const resolvedSeasonId = seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, seasons) : null;
   // `?id=` fue usado por el detalle legacy. Preferimos la resolución canónica

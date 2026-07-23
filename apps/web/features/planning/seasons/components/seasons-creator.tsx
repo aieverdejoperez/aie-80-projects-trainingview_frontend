@@ -9,9 +9,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { Icon, Spinner, Text } from '@/shared/ui';
+import { Icon, Spinner } from '@/shared/ui';
 import { Check, ChevronDown, FileText, Pencil, Plus, Settings, Share2 } from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { Sport } from '../api/contracts/planning-creator.contract';
 import {
@@ -20,6 +22,7 @@ import {
   usePlanVersionsQuery,
   useUpdatePlanMutation,
 } from '../api/queries';
+import { withSeasonSlug } from '../lib/season-slug';
 import { useActiveSeason } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
 import { usePlanningPersistence } from '../use-planning-persistence';
@@ -61,6 +64,9 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const persistence = usePlanningPersistence();
 
   const activeSeason = useActiveSeason(userId);
+  const router = useRouter();
+  const params = useParams();
+  const seasonSlug = typeof params.seasonSlug === 'string' ? params.seasonSlug : '';
 
   // Obtener planificaciones (versiones) de la temporada activa
   const { data: versionsData, isLoading } = usePlanVersionsQuery(activeSeason.id);
@@ -81,6 +87,14 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
       }
     }
   }, [activePlan, activeSeason.sport]);
+
+  // Redirigir a la URL canónica del plan tras éxito
+  const navigateToPlan = (planId: string) => {
+    if (!seasonSlug) return;
+    const base = withSeasonSlug(ROUTES.app.season.bySeason.plan.byId(), seasonSlug);
+    const destination = base.replace('[planId]', planId);
+    router.push(destination);
+  };
 
   // Elementos del selector: fallback al activo si la query aún no ha resuelto
   // No sale el nombre de la temporada mezclado en el selector de planificaciones
@@ -120,6 +134,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
         name: activated.name,
         sport: activeSeason.sport,
       });
+      navigateToPlan(activated.id);
     },
   });
   const onSelectPlan = (planId: string) => {
@@ -136,6 +151,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
         name: created.name,
         sport: activeSeason.sport,
       });
+      navigateToPlan(created.id);
     },
   });
   const onNewPlan = () => {
@@ -146,7 +162,13 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     });
   };
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!isLoading && plannings.length === 0 && !createPlanMutation.isPending) {
+      onNewPlan();
+    }
+  }, [isLoading, plannings.length]);
+
+  if (isLoading || plannings.length === 0) {
     return (
       <div className="flex min-h-[400px] items-center justify-center" role="status">
         <Spinner size="lg" />
@@ -213,49 +235,28 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
           </div>
         )}
 
-        {plannings.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-6 pb-20 pt-[72px] text-center shadow-[var(--shadow-sm)]">
-            <span className="flex size-24 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
-              <Icon name="calendar" size={38} className="text-[color:var(--color-text-muted)]" />
-            </span>
-            <Text as="h2" family="display" size="lg" weight="bold" tone="strong">
-              Aún no hay planificaciones
-            </Text>
-            <Text as="p" size="sm" tone="muted" className="max-w-md">
-              Crea la primera planificación para comenzar a estructurar la temporada: macrociclos,
-              mesociclos y microciclos con su distribución de carga.
-            </Text>
-            <Button variant="primary" size="md" onClick={onNewPlan} className="mt-1">
-              <Plus className="mr-2 h-4 w-4" />
-              Nueva planificación
+        <ReorderablePanelsStack persistence={persistence} />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
+          <span className="text-2xs text-[color:var(--color-text-muted)]">
+            {persistence.status === 'saving'
+              ? 'Guardando la estructura de ciclos...'
+              : persistence.status === 'error' || persistence.status === 'warning'
+                ? (persistence.error ?? 'No se ha podido guardar la estructura de ciclos.')
+                : 'La estructura macro/meso/micro se sincroniza automáticamente con TrainingView.'}
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm">
+              <Settings className="h-4 w-4" /> Configurar
+            </Button>
+            <Button variant="secondary" size="sm">
+              <Share2 className="h-4 w-4" /> Compartir
+            </Button>
+            <Button variant="secondary" size="sm">
+              <FileText className="h-4 w-4" /> Exportar
             </Button>
           </div>
-        ) : (
-          <>
-            <ReorderablePanelsStack persistence={persistence} />
-
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
-              <span className="text-2xs text-[color:var(--color-text-muted)]">
-                {persistence.status === 'saving'
-                  ? 'Guardando la estructura de ciclos...'
-                  : persistence.status === 'error' || persistence.status === 'warning'
-                    ? (persistence.error ?? 'No se ha podido guardar la estructura de ciclos.')
-                    : 'La estructura macro/meso/micro se sincroniza automáticamente con TrainingView.'}
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button variant="secondary" size="sm">
-                  <Settings className="h-4 w-4" /> Configurar
-                </Button>
-                <Button variant="secondary" size="sm">
-                  <Share2 className="h-4 w-4" /> Compartir
-                </Button>
-                <Button variant="secondary" size="sm">
-                  <FileText className="h-4 w-4" /> Exportar
-                </Button>
-              </div>
-            </div>
-          </>
-        )}
+        </div>
       </div>
     </div>
   );

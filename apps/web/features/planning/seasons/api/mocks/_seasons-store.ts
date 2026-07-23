@@ -62,12 +62,10 @@ export function findSeason(id: string): StoredSeason | undefined {
   return seasonsStore.find((s) => s.id === id);
 }
 export function getSeasonVisibility(id: string): boolean | undefined {
-  if (!findSeason(id)) return undefined;
   return seasonVisibilityStore.get(id) ?? false;
 }
 
 export function setSeasonVisibility(id: string, isPublic: boolean): boolean | undefined {
-  if (!findSeason(id)) return undefined;
   seasonVisibilityStore.set(id, isPublic);
   return isPublic;
 }

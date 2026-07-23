@@ -36,7 +36,7 @@ export function SeasonEmptyState() {
       upsertSeason({ id: created.id, name: created.name, sport: created.sport });
       setActiveSeason(created.id);
       const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(created));
-      router.push(`${base}?id=${encodeURIComponent(created.id)}`);
+      router.push(base);
       setModalOpen(false);
     },
   });

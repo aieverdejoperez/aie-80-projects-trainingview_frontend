@@ -3,7 +3,7 @@
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { AlertTriangle } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type {
   MesoType,
   MesocycleCreator as Mesocycle,
@@ -37,7 +37,24 @@ const MICRO_FOCUS_SHORT: Record<MicroFocus, string> = {
   taper: 'T',
 };
 
+type ZoomLevel = '3m' | '6m' | '1y' | '2y';
+
+const ZOOM_PIXELS_PER_WEEK: Record<ZoomLevel, number> = {
+  '3m': 80,
+  '6m': 44,
+  '1y': 22,
+  '2y': 11,
+};
+
+const ZOOM_LABELS: Record<ZoomLevel, string> = {
+  '3m': '3 meses',
+  '6m': '6 meses',
+  '1y': '1 año',
+  '2y': '2 años',
+};
+
 export function SeasonRoadmap() {
+  const [zoom, setZoom] = useState<ZoomLevel>('6m');
   const planning = usePlanningCreatorStore((s) => s.active);
 
   const seasonStart = useMemo(() => parseISO(planning.start_date), [planning.start_date]);
@@ -45,9 +62,8 @@ export function SeasonRoadmap() {
 
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart) + 1);
   const totalWeeks = Math.ceil(seasonDays / 7);
-  // Ancho mínimo por semana: garantiza legibilidad y activa scroll horizontal
-  // en lugar de comprimir barras. Patrón estándar de Jira/Linear/Asana.
-  const timelineMinWidth = Math.max(560, totalWeeks * 44);
+  // Ancho mínimo: basado en el nivel de zoom para ensanchar o encoger la gráfica.
+  const timelineMinWidth = Math.max(560, totalWeeks * ZOOM_PIXELS_PER_WEEK[zoom]);
 
   const monthBands = useMemo(
     () => buildMonthBands(seasonStart, seasonEnd, seasonDays),
@@ -120,6 +136,22 @@ export function SeasonRoadmap() {
             {allGaps.length} {allGaps.length === 1 ? 'hueco entre niveles' : 'huecos entre niveles'}
           </span>
         )}
+        <div className="ml-auto flex items-center gap-1 rounded-md bg-[color:var(--color-surface-dim)] p-1">
+          {(Object.entries(ZOOM_LABELS) as [ZoomLevel, string][]).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setZoom(key)}
+              className={`rounded-sm px-2 py-1 text-2xs font-semibold transition-colors ${
+                zoom === key
+                  ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
+                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </header>
 
       <div className="overflow-x-auto">

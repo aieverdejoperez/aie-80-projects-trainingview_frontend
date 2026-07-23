@@ -16,6 +16,7 @@ import type {
 // (se borra al compilar) → no crea ciclo en runtime con season-store, que sí
 // importa este store para arrastrar el árbol al cambiar de temporada.
 import type { SeasonRef } from './season-store';
+import { getNextMacroDates, getNextMesoDates, getNextMicroDates } from './utils/cycle-dates';
 
 const STORAGE_KEY = 'tv:planning-creator:v1';
 
@@ -412,17 +413,24 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
 
       addMacrocycle: (macrocycle) =>
         set((s) => {
+          const lastMacro = s.active.macrocycles[s.active.macrocycles.length - 1];
+          const { start, end } = getNextMacroDates(s.active.start_date, lastMacro?.end_date);
+          const macroStart = isoDate(start);
+          const macroEnd = isoDate(end);
+
           const newMacro: Macrocycle = macrocycle ?? {
             id: newId('macro'),
             name: `Macrociclo ${s.active.macrocycles.length + 1}`,
-            start_date: s.active.start_date,
-            end_date: s.active.end_date,
+            start_date: macroStart,
+            end_date: macroEnd,
             objectives: [],
             mesocycles: [],
           };
+          const newPlanningEnd = macroEnd > s.active.end_date ? macroEnd : s.active.end_date;
           return {
             active: rebuild({
               ...s.active,
+              end_date: newPlanningEnd,
               macrocycles: [...s.active.macrocycles, newMacro],
             }),
           };
@@ -445,28 +453,36 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
         })),
 
       addMesocycle: (macroId, mesocycle) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              const lastMeso = macro.mesocycles[macro.mesocycles.length - 1];
-              const startAnchor = lastMeso
-                ? addDays(parseISO(lastMeso.end_date), 1)
-                : parseISO(macro.start_date);
-              const newMeso: Mesocycle = mesocycle ?? {
-                id: newId('meso'),
-                name: `Mesociclo ${macro.mesocycles.length + 1}`,
-                type: 'preparation_general',
-                start_date: isoDate(startAnchor),
-                end_date: macro.end_date,
-                objectives: [],
-                microcycles: [],
-              };
-              return { ...macro, mesocycles: [...macro.mesocycles, newMeso] };
+        set((s) => {
+          let planningEnd = s.active.end_date;
+          const newMacros = s.active.macrocycles.map((macro) => {
+            if (macro.id !== macroId) return macro;
+            const lastMeso = macro.mesocycles[macro.mesocycles.length - 1];
+            const { start, end } = getNextMesoDates(macro.start_date, lastMeso?.end_date);
+            const mesoStart = isoDate(start);
+            const mesoEnd = isoDate(end);
+
+            const newMeso: Mesocycle = mesocycle ?? {
+              id: newId('meso'),
+              name: `Mesociclo ${macro.mesocycles.length + 1}`,
+              type: 'preparation_general',
+              start_date: mesoStart,
+              end_date: mesoEnd,
+              objectives: [],
+              microcycles: [],
+            };
+            const macroEnd = mesoEnd > macro.end_date ? mesoEnd : macro.end_date;
+            if (macroEnd > planningEnd) planningEnd = macroEnd;
+            return { ...macro, end_date: macroEnd, mesocycles: [...macro.mesocycles, newMeso] };
+          });
+          return {
+            active: rebuild({
+              ...s.active,
+              end_date: planningEnd,
+              macrocycles: newMacros,
             }),
-          }),
-        })),
+          };
+        }),
 
       updateMesocycle: (macroId, mesoId, patch) =>
         set((s) => ({
@@ -499,36 +515,42 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
         })),
 
       addMicrocycle: (macroId, mesoId, microcycle) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.map((meso) => {
-                  if (meso.id !== mesoId) return meso;
-                  const lastMicro = meso.microcycles[meso.microcycles.length - 1];
-                  const startAnchor = lastMicro
-                    ? addDays(parseISO(lastMicro.end_date), 1)
-                    : parseISO(meso.start_date);
-                  const microStart = isoDate(startAnchor);
-                  const microEnd = meso.end_date;
-                  const newMicro: Microcycle = microcycle ?? {
-                    id: newId('micro'),
-                    name: `Microciclo ${meso.microcycles.length + 1}`,
-                    focus: 'volume',
-                    notes: '',
-                    start_date: microStart,
-                    end_date: microEnd,
-                    days: buildDays(microStart, microEnd),
-                  };
-                  return { ...meso, microcycles: [...meso.microcycles, newMicro] };
-                }),
+        set((s) => {
+          let planningEnd = s.active.end_date;
+          const newMacros = s.active.macrocycles.map((macro) => {
+            if (macro.id !== macroId) return macro;
+            let macroEnd = macro.end_date;
+            const newMesos = macro.mesocycles.map((meso) => {
+              if (meso.id !== mesoId) return meso;
+              const lastMicro = meso.microcycles[meso.microcycles.length - 1];
+              const { start, end } = getNextMicroDates(meso.start_date, lastMicro?.end_date);
+              const microStart = isoDate(start);
+              const microEnd = isoDate(end);
+
+              const newMicro: Microcycle = microcycle ?? {
+                id: newId('micro'),
+                name: `Microciclo ${meso.microcycles.length + 1}`,
+                focus: 'volume',
+                notes: '',
+                start_date: microStart,
+                end_date: microEnd,
+                days: buildDays(microStart, microEnd),
               };
+              const mesoEnd = microEnd > meso.end_date ? microEnd : meso.end_date;
+              if (mesoEnd > macroEnd) macroEnd = mesoEnd;
+              return { ...meso, end_date: mesoEnd, microcycles: [...meso.microcycles, newMicro] };
+            });
+            if (macroEnd > planningEnd) planningEnd = macroEnd;
+            return { ...macro, end_date: macroEnd, mesocycles: newMesos };
+          });
+          return {
+            active: rebuild({
+              ...s.active,
+              end_date: planningEnd,
+              macrocycles: newMacros,
             }),
-          }),
-        })),
+          };
+        }),
 
       updateMicrocycle: (macroId, mesoId, microId, patch) =>
         set((s) => ({

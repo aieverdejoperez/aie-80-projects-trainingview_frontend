@@ -12,9 +12,7 @@ export const seasonVisibilityHandlers = [
   http.get(`${API}/season/:id/visibility`, ({ params }) => {
     const seasonId = String(params.id);
     const isPublic = getSeasonVisibility(seasonId);
-    return isPublic === undefined
-      ? HttpResponse.json({ errorCode: 'season_not_found' }, { status: 404 })
-      : HttpResponse.json(wire(seasonId, isPublic));
+    return HttpResponse.json(wire(seasonId, isPublic as boolean));
   }),
   http.put(`${API}/season/:id/visibility`, async ({ params, request }) => {
     const body = (await request.json()) as { is_public?: unknown };
@@ -23,8 +21,6 @@ export const seasonVisibilityHandlers = [
     }
     const seasonId = String(params.id);
     const isPublic = setSeasonVisibility(seasonId, body.is_public);
-    return isPublic === undefined
-      ? HttpResponse.json({ errorCode: 'season_not_found' }, { status: 404 })
-      : HttpResponse.json(wire(seasonId, isPublic));
+    return HttpResponse.json(wire(seasonId, isPublic as boolean));
   }),
 ];

@@ -41,6 +41,7 @@
     "app.season.bySeason.sessions.create.assistant": "/season/[seasonSlug]/sessions/create/assistant",
     "app.season.bySeason.library": "/season/[seasonSlug]/library",
     "app.season.bySeason.plan": "/season/[seasonSlug]/plan",
+    "app.season.bySeason.plan.byId": "/season/[seasonSlug]/plan/[planId]",
     "app.season.bySeason.seasons": "/season/[seasonSlug]/seasons",
     "app.season.bySeason.performance": "/season/[seasonSlug]/performance",
     "app.season.bySeason.myTeam": "/season/[seasonSlug]/my-team",
@@ -358,6 +359,11 @@
     {
       "key": "app.season.bySeason.plan",
       "path": "/season/[seasonSlug]/plan",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.bySeason.plan.byId",
+      "path": "/season/[seasonSlug]/plan/[planId]",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/seasons",

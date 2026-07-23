@@ -13,6 +13,7 @@ import { useDict } from '@/lib/i18n/provider';
 import { Button, Icon } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
+import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
 
 import type { SeasonCreateRequest } from '../api/contracts/season-create.contract';
@@ -98,9 +99,10 @@ export function NewSeasonModal({
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Form states pre-filled with Figma defaults
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  // Form states pre-filled with Figma defaults or dynamic defaults
   const [name, setName] = useState('Temporada 2026');
-  const [startDate, setStartDate] = useState('2026-01-01');
+  const [startDate, setStartDate] = useState(todayStr);
   const [endDate, setEndDate] = useState('2026-12-31');
   const [objectiveName, setObjectiveName] = useState('Maratón de Valencia');
   const [objectiveDate, setObjectiveDate] = useState('2026-11-29');
@@ -114,7 +116,7 @@ export function NewSeasonModal({
       setSelectedAthleteId(DEFAULT_ATHLETE_ID);
       setSearchQuery('');
       setName('Temporada 2026');
-      setStartDate('2026-01-01');
+      setStartDate(format(new Date(), 'yyyy-MM-dd'));
       setEndDate('2026-12-31');
       setObjectiveName('Maratón de Valencia');
       setObjectiveDate('2026-11-29');

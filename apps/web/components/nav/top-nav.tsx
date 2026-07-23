@@ -345,7 +345,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
         };
         setActiveSeason(nextActive.id);
         const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(nextActive));
-        router.push(`${base}?id=${encodeURIComponent(nextActive.id)}`);
+        router.push(base);
       }
       setDeleteModalSeasonId(null);
     },

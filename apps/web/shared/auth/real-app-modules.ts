@@ -135,12 +135,23 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     // mandaba al backend real → 404. El backend solo tiene PATCH y DELETE sobre
     // `season/{id}` exacto; las subrutas reales van enumeradas abajo.
     'season/:id$',
+    'season/:id/visibility',
     'season/:id/duplicate',
     'season/:id/status',
     'season/:seasonId/plan/list',
     'season/:seasonId/plan/create',
     'season/:seasonId/plan/active',
     'plan/:planId/activate',
+    'plan/:planId/visibility',
+    'plan/:planId/cycle-schedule/bulk',
+    'plan/:planId/macrocycle',
+    'plan/:planId/macrocycle/:macroId',
+    'plan/:planId/macrocycle/:macroId/mesocycle',
+    'plan/:planId/macrocycle/:macroId/mesocycle/:mesoId',
+    'plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle',
+    'plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId',
+    'plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId/session-plan',
+    'plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId/session-plan/:sessionPlanId',
     'plan/:planId',
   ],
   // SIKU — apps/siku-service (NO AppApi; servicio propio, SIKU_SPEC.md §2.1).

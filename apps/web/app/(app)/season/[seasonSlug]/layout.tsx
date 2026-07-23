@@ -20,7 +20,6 @@ import {
   useSeasonsHydrated,
 } from '@/features/planning/seasons';
 import { SeasonEmptyState } from '@/features/planning/seasons/components/season-empty-state';
-import { SeasonVisibilityControl } from '@/features/planning/seasons/components/season-visibility-control';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
@@ -98,27 +97,5 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
 
   if (hasNoSeasons) return <SeasonEmptyState />;
 
-  // La barra de temporada vive DENTRO del padding del app-shell (`px-4 py-5 lg:px-6`,
-  // components/nav/app-shell.tsx). Las vistas hijas (seasons, calendar, season-detail)
-  // sangran a pantalla completa con `-mx-4 -my-5 lg:-mx-6` asumiendo ser el PRIMER hijo
-  // del shell: sin compensar, su `-mt-5` se comía 20px de la barra y el fondo gris
-  // quedaba recortado por encima de ella. Por eso la barra lleva `-mx-4 -mt-5 lg:-mx-6`
-  // (a sangre y a ras del borde superior) + `mb-5`, que devuelve el hueco que el `-mt-5`
-  // del hijo vuelve a consumir: el fondo gris arranca justo en el borde inferior de la
-  // barra, y las vistas que NO sangran conservan su separación normal.
-  return (
-    <>
-      {legacyDetailId && legacyDetailId !== 'list' ? null : (
-        <div className="-mx-4 -mt-5 mb-5 border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 lg:-mx-6 lg:px-6">
-          <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3">
-            <span className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
-              {activeSeason.name || 'Temporada activa'}
-            </span>
-            <SeasonVisibilityControl seasonId={activeSeason.id} />
-          </div>
-        </div>
-      )}
-      {children}
-    </>
-  );
+  return children;
 }

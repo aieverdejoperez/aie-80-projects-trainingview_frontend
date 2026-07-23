@@ -19,6 +19,7 @@ import {
   useUpdateMacrocycleMutation,
   useUpdateMesocycleMutation,
   useUpdateMicrocycleMutation,
+  useUpdatePlanMutation,
   useUpdateSessionPlanMutation,
 } from './api/queries';
 import {
@@ -97,6 +98,7 @@ export function usePlanningPersistence(): PlanningPersistence {
   const deleteMeso = useDeleteMesocycleMutation({ planId, seasonId: season.id });
   const updateMicro = useUpdateMicrocycleMutation({ planId, seasonId: season.id });
   const deleteMicro = useDeleteMicrocycleMutation({ planId, seasonId: season.id });
+  const updatePlan = useUpdatePlanMutation({ seasonId: season.id });
   const createSessionPlan = useCreateSessionPlanMutation({ planId, seasonId: season.id });
   const updateSessionPlan = useUpdateSessionPlanMutation({ planId, seasonId: season.id });
   const deleteSessionPlan = useDeleteSessionPlanMutation({ planId, seasonId: season.id });
@@ -112,6 +114,7 @@ export function usePlanningPersistence(): PlanningPersistence {
     createSessionPlan,
     updateSessionPlan,
     deleteSessionPlan,
+    updatePlan,
   ];
   const isSaving = mutations.some((mutation) => mutation.isPending);
 
@@ -165,18 +168,29 @@ export function usePlanningPersistence(): PlanningPersistence {
     const persistCascades = async () => {
       for (const adjustment of result.cascades) {
         const body = { start_date: adjustment.start_date, end_date: adjustment.end_date };
+        if (adjustment.level === 'plan') {
+          await updatePlan.mutateAsync({ planId, body });
+          continue;
+        }
+        if (adjustment.level === 'macro') {
+          await updateMacro.mutateAsync({
+            macroId: adjustment.cycleId!,
+            body,
+          });
+          continue;
+        }
         if (adjustment.level === 'meso') {
           await updateMeso.mutateAsync({
-            macroId: adjustment.macroId,
-            mesoId: adjustment.cycleId,
+            macroId: adjustment.macroId!,
+            mesoId: adjustment.cycleId!,
             body,
           });
           continue;
         }
         await updateMicro.mutateAsync({
-          macroId: adjustment.macroId,
+          macroId: adjustment.macroId!,
           mesoId: adjustment.mesoId ?? '',
-          microId: adjustment.cycleId,
+          microId: adjustment.cycleId!,
           body,
         });
       }
