@@ -179,14 +179,23 @@ export type UserProfileUpdate = z.infer<typeof UserProfileUpdateSchema>;
 export async function updateUserProfile(body: UserProfileUpdate): Promise<UserProfile> {
   const parsed = UserProfileUpdateSchema.parse(body);
 
-  // Mapear al DTO exacto de C# (UpdateProfileRequest) en PUT /api/v1/users/me/profile
+  // Read-modify-write: PUT reemplaza el recurso completo en el backend, así que la
+  // base del payload es el perfil ACTUAL (mismo GET del contrato). El payload solo
+  // pisa lo que el caller envió explícitamente — nunca defaults inventados (un
+  // birthdate ausente NO puede convertirse en una fecha fabricada en la BD).
+  const currentResponse = await apiClient.get('users/me/profile').json();
+  const current = UserProfileViewSchema.parse(currentResponse);
+
+  // Mapear al DTO exacto de C# (UpdateProfileRequest) en PUT /api/v1/users/me/profile.
+  // phone/avatar_url distinguen "no enviado" (undefined → conservar actual) de
+  // "borrado explícito" (null → escribir null).
   const putPayload = {
-    first_name: parsed.first_name ?? '',
-    last_name: parsed.last_name ?? '',
-    birthdate: parsed.birthdate ?? '1990-01-01',
-    phone: parsed.phone ?? null,
-    avatar_url: parsed.avatar_url ?? null,
-    time_zone: parsed.timezone ?? 'Europe/Madrid',
+    first_name: parsed.first_name ?? current.firstName,
+    last_name: parsed.last_name ?? current.lastName,
+    birthdate: parsed.birthdate ?? current.birthDate,
+    phone: parsed.phone !== undefined ? parsed.phone : current.phone,
+    avatar_url: parsed.avatar_url !== undefined ? parsed.avatar_url : current.avatarUrl,
+    time_zone: parsed.timezone ?? current.timeZone,
   };
 
   const response = await apiClient.put('users/me/profile', { json: putPayload }).json();

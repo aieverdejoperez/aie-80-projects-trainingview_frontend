@@ -76,38 +76,41 @@ export function CalendarWeekView(props: CalendarViewProps) {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full h-[calc(100vh-140px)]">
           {/* Columna Izquierda: Week Time Grid */}
           <div className="flex flex-col w-full h-full bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
-            {/* Header de la grid (días) — alineado exactamente con la columna de horas (w-14) */}
-            <div className="flex border-b border-[color:var(--color-border-soft)]">
-              <div className="w-14 shrink-0 border-r border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]" />
-              <div className="grid flex-1 grid-cols-7">
-                {currentWeek?.map((cell, i) => (
-                  <div
-                    key={cell.dateISO}
-                    className="flex flex-col items-center justify-center py-4 border-r last:border-r-0 border-[color:var(--color-border-soft)]"
-                  >
-                    <Text
-                      tone="faint"
-                      className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+            {/* Contenedor principal con Scroll */}
+            <div
+              ref={scrollContainerRef}
+              className="flex-1 overflow-y-auto relative bg-[color:var(--color-surface)]"
+            >
+              {/* Header Sticky */}
+              <div className="sticky top-0 z-30 flex border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
+                <div className="w-14 shrink-0 border-r border-[color:var(--color-border-soft)]" />
+                <div className="grid flex-1 grid-cols-7">
+                  {currentWeek?.map((cell, i) => (
+                    <div
+                      key={cell.dateISO}
+                      className="flex flex-col items-center justify-center py-4 border-r last:border-r-0 border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]"
                     >
-                      {monthGrid.weekdayLabels[i]}
-                    </Text>
-                    <Text
-                      className={cn(
-                        'text-lg font-bold mt-1',
-                        cell.isToday
-                          ? 'text-[color:var(--color-primary)]'
-                          : 'text-[color:var(--color-text-strong)]',
-                      )}
-                    >
-                      {cell.dayNumber}
-                    </Text>
-                  </div>
-                ))}
+                      <Text
+                        tone="faint"
+                        className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+                      >
+                        {monthGrid.weekdayLabels[i]}
+                      </Text>
+                      <Text
+                        className={cn(
+                          'text-lg font-bold mt-1',
+                          cell.isToday
+                            ? 'text-[color:var(--color-primary)]'
+                            : 'text-[color:var(--color-text-strong)]',
+                        )}
+                      >
+                        {cell.dayNumber}
+                      </Text>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Cuerpo de la grid (Horas) - con scroll si es necesario */}
-            <div ref={scrollContainerRef} className="flex-1 overflow-y-auto relative">
               {apiSync === 'loading' ? (
                 <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] h-full flex items-center justify-center">
                   {t.sync_loading}
@@ -348,7 +351,7 @@ function WeekDayColumn({
             {height >= 40 && (
               <span
                 className={cn(
-                  'text-[10px] leading-tight truncate mt-0.5',
+                  'text-2xs leading-tight truncate mt-0.5',
                   isSport ? styles.labelClassName : 'text-[color:var(--color-text-faint)]',
                 )}
                 style={isSport ? styles.labelStyle : undefined}
@@ -404,7 +407,7 @@ function WeekTimeGridBody({
             className="absolute left-0 w-full flex items-center justify-center pointer-events-none"
             style={{ top: `${nowTopPos}px`, transform: 'translateY(-50%)' }}
           >
-            <span className="bg-[color:var(--color-primary)] text-black text-[10px] font-bold px-1 rounded-sm shadow-sm">
+            <span className="bg-[color:var(--color-primary)] text-black text-2xs font-bold px-1 rounded-sm shadow-sm">
               {'Ahora'}
             </span>
           </div>

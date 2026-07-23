@@ -64,7 +64,7 @@ export function getChipStyle(chip: CalendarDayChip) {
     // Eventos no deportivos (alimentación, profesional, etc.)
     return {
       className:
-        'w-full text-left px-3 py-2.5 rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none',
+        'w-full text-left px-3 py-2.5 rounded-md border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none',
       style: {},
       iconClassName: 'text-[color:var(--color-text-faint)]',
       titleClassName: 'text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]',
@@ -78,7 +78,7 @@ export function getChipStyle(chip: CalendarDayChip) {
     // Realizada (gris + borde + texto oscuro)
     return {
       className:
-        'w-full text-left px-3 py-2.5 rounded-[10px] bg-[color:var(--color-surface-muted)] border-2 flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none',
+        'w-full text-left px-3 py-2.5 rounded-md bg-[color:var(--color-surface-muted)] border-2 flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none',
       style: {
         borderColor: sportColor,
       },
@@ -92,7 +92,7 @@ export function getChipStyle(chip: CalendarDayChip) {
     // Planificada (tinte + punteado + texto de color)
     return {
       className:
-        'w-full text-left px-3 py-2.5 rounded-[10px] border border-dashed flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none',
+        'w-full text-left px-3 py-2.5 rounded-md border border-dashed flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none',
       style: {
         backgroundColor: `color-mix(in oklch, ${sportColor} 8%, transparent)`,
         borderColor: sportColor,
@@ -109,7 +109,7 @@ export function getChipStyle(chip: CalendarDayChip) {
   // Programada (normal, sin cambios)
   return {
     className:
-      'w-full text-left px-3 py-2.5 rounded-[10px] text-white flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none',
+      'w-full text-left px-3 py-2.5 rounded-md text-white flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none',
     style: {
       backgroundColor: sportColor,
     },

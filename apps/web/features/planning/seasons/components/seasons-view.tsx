@@ -1,5 +1,5 @@
 'use client';
-// figma-frame: /season/[seasonSlug]/plan
+// figma-frame: /season/[seasonSlug]/plan/[planId]
 
 // seasons-view.tsx — visual PURO del LISTADO de temporadas (board de coach).
 //

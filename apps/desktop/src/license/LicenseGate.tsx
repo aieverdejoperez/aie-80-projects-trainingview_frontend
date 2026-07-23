@@ -23,7 +23,9 @@ export function LicenseGate({ children }: { children: ReactNode }) {
 
   if (status === 'checking') {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+      <div
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}
+      >
         Verificando licencia…
       </div>
     );

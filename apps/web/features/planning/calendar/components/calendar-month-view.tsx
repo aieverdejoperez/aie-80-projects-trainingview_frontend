@@ -244,7 +244,7 @@ function DayCell({
           />
         ))}
         {cell.overflowCount > 0 && (
-          <div className="flex items-center justify-between text-[10px] text-[color:var(--color-text-faint)] mt-1 px-1">
+          <div className="flex items-center justify-between text-2xs text-[color:var(--color-text-faint)] mt-1 px-1">
             <span>+{cell.overflowCount} sesión</span>
             <Icon
               name="chevron-right"
@@ -299,11 +299,11 @@ function SessionChip({
           <SportGlyph name={chip.sport || undefined} customIconSvg={chip.customIconSvg} size={16} />
         </div>
         <div className="flex flex-col min-w-0 flex-1 py-0.5">
-          <span className="text-[10px] font-bold leading-tight text-[color:var(--color-text-strong)] truncate">
+          <span className="text-2xs font-bold leading-tight text-[color:var(--color-text-strong)] truncate">
             {chip.primaryLabel}
           </span>
           {chip.secondaryLabel && (
-            <span className="text-[9px] font-medium text-[color:var(--color-text-faint)] leading-tight truncate mt-0.5">
+            <span className="text-3xs font-medium text-[color:var(--color-text-faint)] leading-tight truncate mt-0.5">
               {chip.secondaryLabel}
             </span>
           )}
@@ -336,10 +336,10 @@ function SessionChip({
         className="text-[color:var(--color-text-faint)] shrink-0 self-start mt-1"
       />
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="text-[10px] font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
+        <span className="text-2xs font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
           {chip.title || 'Evento'}
         </span>
-        <span className="text-[9px] font-medium text-[color:var(--color-text-faint)] leading-tight truncate">
+        <span className="text-3xs font-medium text-[color:var(--color-text-faint)] leading-tight truncate">
           {chip.secondaryLabel || chip.primaryLabel}
         </span>
       </div>

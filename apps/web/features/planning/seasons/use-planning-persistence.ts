@@ -57,7 +57,6 @@ function errorMessage(error: unknown): string {
 
 export function usePlanningPersistence(): PlanningPersistence {
   const season = useActiveSeason();
-  const active = usePlanningCreatorStore((state) => state.active);
   const hydratePlanning = usePlanningCreatorStore((state) => state.hydratePlanning);
   const setClean = usePlanningCreatorStore((state) => state.setClean);
 
@@ -82,7 +81,8 @@ export function usePlanningPersistence(): PlanningPersistence {
   const [lastWarning, setLastWarning] = useState<string | null>(null);
 
   const activePlanQuery = useActivePlanQuery(season.id);
-  const planId = activePlanQuery.data?.id ?? active.id;
+  // Solo se persiste contra ids confirmados por el servidor; nunca contra el id del store persistido
+  const planId = activePlanQuery.data?.id ?? null;
 
   const updatePlan = useUpdatePlanMutation({ seasonId: season.id });
 
@@ -90,6 +90,8 @@ export function usePlanningPersistence(): PlanningPersistence {
 
   useEffect(() => {
     if (!activePlanQuery.data) return;
+    // No pisar ediciones locales sin guardar con un refetch
+    if (usePlanningCreatorStore.getState().isDirty) return;
     hydratePlanning(PlanningCreatorSchema.parse(activePlanQuery.data));
   }, [activePlanQuery.data, hydratePlanning]);
 
@@ -128,6 +130,10 @@ export function usePlanningPersistence(): PlanningPersistence {
 
   const savePlan = async () => {
     begin();
+    if (!planId) {
+      setLastError('La planificación aún no está sincronizada.');
+      return;
+    }
     try {
       const { active: currentState } = usePlanningCreatorStore.getState();
       const response = await updatePlan.mutateAsync({
@@ -153,8 +159,7 @@ export function usePlanningPersistence(): PlanningPersistence {
     const timer = setInterval(() => {
       const { isDirty: dirty } = usePlanningCreatorStore.getState();
       if (dirty && !updatePlan.isPending) {
-        console.log('[AutoSave] Guardando automáticamente cambios acumulados de planificación...');
-        void savePlan();
+        savePlan().catch(() => {});
       }
     }, 60000);
     return () => clearInterval(timer);
@@ -163,10 +168,10 @@ export function usePlanningPersistence(): PlanningPersistence {
   // Guardar al cambiar de ruta/sección si hay cambios pendientes
   useEffect(() => {
     return () => {
-      const { isDirty: dirty } = usePlanningCreatorStore.getState();
-      if (dirty) {
-        console.log('[AutoSave] Sincronizando antes de cambiar de sección...');
-        void savePlan();
+      const { active: current, isDirty: dirty } = usePlanningCreatorStore.getState();
+      // El closure captura un planId antiguo: no guardar el árbol de otro plan sobre él
+      if (dirty && current.id === planId) {
+        savePlan().catch(() => {});
       }
     };
   }, [planId]);

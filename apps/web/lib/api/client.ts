@@ -116,5 +116,29 @@ export const apiClient = ky.create({
         return apiClient(retryRequest, options);
       },
     ],
+    beforeError: [
+      async (error) => {
+        const { response } = error;
+        if (
+          response &&
+          response.headers.get('content-type')?.includes('application/problem+json')
+        ) {
+          try {
+            // Clonamos la respuesta para no consumir el body de la original
+            const clonedResponse = response.clone();
+            const json = await clonedResponse.json();
+            const traceId = json.traceId || (json.extensions && json.extensions.traceId);
+
+            if (traceId) {
+              const baseMsg = json.detail || json.title || error.message;
+              error.message = `${baseMsg} (Ref: ${traceId})`;
+            }
+          } catch {
+            // Ignorar fallos al parsear json
+          }
+        }
+        return error;
+      },
+    ],
   },
 });

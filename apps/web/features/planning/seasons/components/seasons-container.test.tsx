@@ -1,5 +1,18 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+
+function makeQueryClient() {
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+}
+
+function renderWithQueryClient(ui: ReactElement) {
+  const queryClient = makeQueryClient();
+  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+}
 
 const testState = vi.hoisted(() => ({
   params: { seasonSlug: 'planning-anual-triatlon-ample1' },
@@ -30,12 +43,6 @@ vi.mock('@/components/seasons/siku-plan-chat', () => ({
   SikuPlanChat: () => null,
 }));
 
-vi.mock('./season-detail-container', () => ({
-  SeasonDetailContainer: ({ id }: { id: string }) => (
-    <div data-testid="season-detail-container">{id}</div>
-  ),
-}));
-
 vi.mock('./seasons-creator', () => ({
   SeasonsCreatorView: () => <div data-testid="seasons-creator" />,
 }));
@@ -43,11 +50,14 @@ vi.mock('./seasons-creator', () => ({
 import { SeasonsContainer } from './seasons-container';
 
 describe('SeasonsContainer route resolution', () => {
-  it('mounts the active-season detail without requiring ?id', () => {
-    render(<SeasonsContainer />);
+  it('mounts the season creator for a resolved slug without requiring ?id', () => {
+    renderWithQueryClient(<SeasonsContainer />);
 
-    expect(screen.getByTestId('season-detail-container')).toHaveTextContent('sample-1');
-    expect(screen.queryByTestId('seasons-creator')).not.toBeInTheDocument();
+    // sample-1 resuelve vía slug -> seasonId, así que entra en la rama de contenido
+    // (SeasonsCreatorContainer), no en el error de "temporada no encontrada".
+    expect(screen.getByTestId('seasons-creator')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('keeps a legacy id when the slug cannot be resolved yet', () => {
@@ -55,9 +65,12 @@ describe('SeasonsContainer route resolution', () => {
     testState.search = '?id=legacy-season-id';
     testState.store = { seasons: [], hydrated: true };
 
-    render(<SeasonsContainer />);
+    renderWithQueryClient(<SeasonsContainer />);
 
-    expect(screen.getByTestId('season-detail-container')).toHaveTextContent('legacy-season-id');
+    // El slug no resuelve contra el store, pero el fallback a ?id= legacy evita el
+    // error de "temporada no encontrada" y sigue montando el flujo de contenido.
+    expect(screen.getByTestId('seasons-creator')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('does not pass the slug as the season id for an unknown slug', () => {
@@ -65,7 +78,7 @@ describe('SeasonsContainer route resolution', () => {
     testState.search = '';
     testState.store = { seasons: [], hydrated: true };
 
-    render(<SeasonsContainer />);
+    renderWithQueryClient(<SeasonsContainer />);
 
     expect(screen.getByRole('alert')).toHaveTextContent('No encontramos esta temporada.');
     expect(screen.queryByTestId('season-detail-container')).not.toBeInTheDocument();
@@ -76,7 +89,7 @@ describe('SeasonsContainer route resolution', () => {
     testState.search = '';
     testState.store = { seasons: [], hydrated: false };
 
-    render(<SeasonsContainer />);
+    renderWithQueryClient(<SeasonsContainer />);
 
     expect(screen.getByRole('status')).toHaveTextContent('Cargando temporada…');
   });

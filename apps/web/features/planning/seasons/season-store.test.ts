@@ -128,6 +128,56 @@ describe('season-store', () => {
     });
   });
 
+  describe('migración persist v1 → v2 (purga seeds era mock)', () => {
+    // El paso vive dentro del safeMigrate del persist: se ejercita el `migrate`
+    // real del store (mismo camino que la hidratación) llamándolo directamente.
+    const migrate = (persisted: unknown) =>
+      useSeasonStore.persist.getOptions().migrate?.(persisted, 1) as {
+        seasons: SeasonRef[];
+        activeSeasonId: string;
+      };
+
+    it('filtra las temporadas sample-* y re-ancla la activa al primer id restante', () => {
+      const result = migrate({
+        seasons: [
+          { id: 'sample-1', name: 'Seed demo', sport: 'triathlon' },
+          { id: 'srv-1', name: 'Real del servidor', sport: 'running' },
+        ],
+        activeSeasonId: 'sample-1',
+      });
+
+      expect(result.seasons.map((x) => x.id)).toEqual(['srv-1']);
+      expect(result.activeSeasonId).toBe('srv-1');
+    });
+
+    it('conserva la activa si no era un seed', () => {
+      const result = migrate({
+        seasons: [
+          { id: 'srv-1', name: 'A', sport: 'running' },
+          { id: 'sample-2', name: 'Seed demo', sport: 'running' },
+          { id: 'srv-2', name: 'B', sport: 'cycling' },
+        ],
+        activeSeasonId: 'srv-2',
+      });
+
+      expect(result.seasons.map((x) => x.id)).toEqual(['srv-1', 'srv-2']);
+      expect(result.activeSeasonId).toBe('srv-2');
+    });
+
+    it('deja lista vacía y activa "" si todo lo persistido eran seeds', () => {
+      const result = migrate({
+        seasons: [
+          { id: 'sample-1', name: 'Seed demo', sport: 'triathlon' },
+          { id: 'sample-2', name: 'Seed demo 2', sport: 'running' },
+        ],
+        activeSeasonId: 'sample-1',
+      });
+
+      expect(result.seasons).toEqual([]);
+      expect(result.activeSeasonId).toBe('');
+    });
+  });
+
   describe('renameSeason', () => {
     it('renombra solo la temporada indicada', () => {
       useSeasonStore.getState().renameSeason('sample-3', 'Fuerza invierno');

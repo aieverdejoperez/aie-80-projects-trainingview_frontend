@@ -3,6 +3,8 @@
 import { addDays, format, parseISO } from 'date-fns';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+
+import { safeMigrate } from '@/shared/persist/safe-persist';
 import type {
   Day,
   MacrocycleCreator as Macrocycle,
@@ -19,6 +21,9 @@ import type { SeasonRef } from './season-store';
 import { getNextMacroDates, getNextMesoDates, getNextMicroDates } from './utils/cycle-dates';
 
 const STORAGE_KEY = 'tv:planning-creator:v1';
+// Sube SOLO cuando cambie el shape/semántica de lo persistido (no por deploy).
+// Cada salto añade su paso en `migrations` del safeMigrate del persist.
+const STORE_VERSION = 3;
 
 const isoDate = (d: Date) => format(d, 'yyyy-MM-dd');
 
@@ -865,8 +870,11 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
               ...meso,
               microcycles: meso.microcycles.map((micro) => {
                 if (micro.id === microId) {
-                  updated = true;
-                  return applyZoneTimeToMicro(micro, zone, minutes);
+                  const next = applyZoneTimeToMicro(micro, zone, minutes);
+                  // No-op del helper (p. ej. micro sin días y zona sin sesiones):
+                  // no hay que reconstruir ni apuntar historial.
+                  if (next !== micro) updated = true;
+                  return next;
                 }
                 return micro;
               }),
@@ -957,15 +965,34 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 2,
-      // v1 → v2 (F2): `availablePlannings` sale de este store (la identidad de
-      // temporada la sirve el backend vía season-store). Los árboles (`active`,
-      // `planningsById`) se conservan intactos.
-      migrate: (persisted, version) => {
-        if (version >= 2 || !persisted || typeof persisted !== 'object') return persisted;
-        const { availablePlannings: _dropped, ...rest } = persisted as Record<string, unknown>;
-        return rest;
-      },
+      version: STORE_VERSION,
+      migrate: safeMigrate<Partial<PlanningCreatorState>>({
+        name: STORAGE_KEY,
+        version: STORE_VERSION,
+        migrations: {
+          // v1 → v2 (F2): `availablePlannings` sale de este store (la identidad
+          // de temporada la sirve el backend vía season-store). Los árboles
+          // (`active`, `planningsById`) se conservan intactos.
+          2: (persisted) => {
+            if (!persisted || typeof persisted !== 'object') return persisted;
+            const { availablePlannings: _dropped, ...rest } = persisted as Record<string, unknown>;
+            return rest;
+          },
+          // v2 → v3: purga de la era mock. Si el árbol activo es el seed de demo
+          // ('sample-*') no hay nada del usuario que conservar → defaults (el
+          // backup lo hace safeMigrate). Si no, el árbol se conserva tal cual y
+          // solo se filtran las claves 'sample-*' de planningsById.
+          3: (persisted) => {
+            if (!persisted || typeof persisted !== 'object') return persisted;
+            const state = persisted as Partial<PlanningCreatorState>;
+            if (state.active?.id.startsWith('sample-')) return {};
+            const planningsById = Object.fromEntries(
+              Object.entries(state.planningsById ?? {}).filter(([id]) => !id.startsWith('sample-')),
+            );
+            return { ...state, planningsById };
+          },
+        },
+      }),
       partialize: (s) => ({
         active: s.active,
         planningsById: s.planningsById,

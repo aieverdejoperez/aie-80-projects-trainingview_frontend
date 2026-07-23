@@ -69,6 +69,34 @@ let dataExportState: {
   download_url: null,
 };
 
+// Merge stateful del perfil, compartido por PUT (verbo real del contrato) y PATCH
+// (compatibilidad). Devuelve el UserProfileView resultante, como el backend.
+async function mergeProfileUpdate({ request }: { request: Request }) {
+  const body = (await request.json()) as Record<string, unknown>;
+  // Campos del backend (UserProfileView)
+  profileState = {
+    ...profileState,
+    firstName: (body.first_name as string) ?? profileState.firstName,
+    lastName: (body.last_name as string) ?? profileState.lastName,
+    birthDate: (body.birthdate as string) ?? profileState.birthDate,
+    phone: body.phone !== undefined ? (body.phone as string | null) : profileState.phone,
+    // El DTO del PUT usa time_zone (snake_case C#); el shape FE previo usa timezone.
+    timeZone: (body.time_zone as string) ?? (body.timezone as string) ?? profileState.timeZone,
+    avatarUrl:
+      body.avatar_url !== undefined ? (body.avatar_url as string | null) : profileState.avatarUrl,
+  };
+  // Campos FE-first (profile-extras), pendientes de BE (TV-705)
+  extrasState = {
+    ...extrasState,
+    handle: (body.handle as string) ?? extrasState.handle,
+    bio: (body.bio as string) ?? extrasState.bio,
+    city: (body.city as string) ?? extrasState.city,
+    country: body.country !== undefined ? (body.country as string | null) : extrasState.country,
+    locale: (body.locale as string) ?? extrasState.locale,
+  };
+  return HttpResponse.json(profileState);
+}
+
 export const accountHandlers = [
   // ─── API-GET-users-handle-availability ─────────────────────────────────
   http.get(`${API}/users/handle-availability`, ({ request }) => {
@@ -93,32 +121,13 @@ export const accountHandlers = [
     });
   }),
 
-  // ─── GET/PATCH users/me/profile — strict UserProfileView (camelCase) ─────
+  // ─── GET/PUT/PATCH users/me/profile — strict UserProfileView (camelCase) ──
+  // El contrato real escribe con PUT (updateUserProfile → apiClient.put); el PATCH
+  // se conserva por compatibilidad. Misma lógica de merge en ambos verbos: acepta
+  // el DTO snake_case del PUT (time_zone) y el shape FE previo (timezone).
   http.get(`${API}/users/me/profile`, () => HttpResponse.json(profileState)),
-  http.patch(`${API}/users/me/profile`, async ({ request }) => {
-    const body = (await request.json()) as Record<string, unknown>;
-    // Campos del backend (UserProfileView)
-    profileState = {
-      ...profileState,
-      firstName: (body.first_name as string) ?? profileState.firstName,
-      lastName: (body.last_name as string) ?? profileState.lastName,
-      birthDate: (body.birthdate as string) ?? profileState.birthDate,
-      phone: body.phone !== undefined ? (body.phone as string | null) : profileState.phone,
-      timeZone: (body.timezone as string) ?? profileState.timeZone,
-      avatarUrl:
-        body.avatar_url !== undefined ? (body.avatar_url as string | null) : profileState.avatarUrl,
-    };
-    // Campos FE-first (profile-extras), pendientes de BE (TV-705)
-    extrasState = {
-      ...extrasState,
-      handle: (body.handle as string) ?? extrasState.handle,
-      bio: (body.bio as string) ?? extrasState.bio,
-      city: (body.city as string) ?? extrasState.city,
-      country: body.country !== undefined ? (body.country as string | null) : extrasState.country,
-      locale: (body.locale as string) ?? extrasState.locale,
-    };
-    return HttpResponse.json(profileState);
-  }),
+  http.put(`${API}/users/me/profile`, mergeProfileUpdate),
+  http.patch(`${API}/users/me/profile`, mergeProfileUpdate),
   // ─── GET users/me/profile-extras (FE-first, TV-705) ─────────────────────
   http.get(`${API}/users/me/profile-extras`, () => HttpResponse.json(extrasState)),
 

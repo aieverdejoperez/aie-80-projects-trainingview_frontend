@@ -242,6 +242,18 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     createPlanMutation.isPending,
   ]);
 
+  // Evento beforeunload para cambios sin guardar
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
+
   const hasError =
     createPlanMutation.isError ||
     (Boolean(urlPlanId) && planDetailQuery.isError) ||
@@ -253,7 +265,13 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
         <p className="text-sm font-semibold text-[color:var(--color-danger-strong)]">
           {hasTimedOut
             ? 'La carga de la planificación está tardando más de lo esperado.'
-            : 'No se pudo cargar o crear la planificación de esta temporada.'}
+            : createPlanMutation.error instanceof Error
+              ? createPlanMutation.error.message
+              : planDetailQuery.error instanceof Error
+                ? planDetailQuery.error.message
+                : versionsQuery.error instanceof Error
+                  ? versionsQuery.error.message
+                  : 'No se pudo cargar o crear la planificación de esta temporada.'}
         </p>
         <Button
           variant="secondary"
@@ -288,18 +306,6 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
       </div>
     );
   }
-
-  // Evento beforeunload para cambios sin guardar
-  useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (isDirty) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isDirty]);
 
   return (
     <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-surface-muted)] px-4 py-5 lg:-mx-6 lg:px-6">

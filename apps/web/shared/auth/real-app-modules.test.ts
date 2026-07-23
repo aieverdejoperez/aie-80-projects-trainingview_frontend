@@ -127,19 +127,27 @@ describe('real-app-modules', () => {
     expect(isRealAppApiPath(`${API}/plan/xyz/cycle-schedule/bulk`, 'POST')).toBe(true);
   });
 
-  // Regresión: la visibilidad de temporada (TV-868) es FRONTEND-FIRST — el backend de
-  // beta no expone `season/{id}/visibility`. Dos entradas la capturaban por accidente
-  // (`season/:id` sin anclar y `visibility` a secas, que es sufijo del path) y MSW
-  // dejaba de mockearla → 404 → "No se pudo guardar la visibilidad.".
-  it('season/:id/visibility sigue mockeada aunque planning y user-contracts estén activos', async () => {
+  // TV-868 mergeado y desplegado en beta (verificado 2026-07-23): el backend
+  // implementa GET/PUT /api/v1/season/{seasonId}/visibility y
+  // GET/PUT /api/v1/planification/{planificationId}/visibility
+  // (TrainingPlanningVisibilityEndpoints.cs). Con `planning` activo, ambas
+  // subrutas van al backend real.
+  it('season/:id/visibility y planification/:id/visibility son reales con planning activo (TV-868 mergeado)', async () => {
     const { isRealAppApiPath } = await loadModule(['planning', 'user-contracts']);
 
-    expect(isRealAppApiPath(`${API}/season/2db800/visibility`, 'GET')).toBe(false);
-    expect(isRealAppApiPath(`${API}/season/2db800/visibility`, 'PUT')).toBe(false);
+    expect(isRealAppApiPath(`${API}/season/2db800/visibility`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/season/2db800/visibility`, 'PUT')).toBe(true);
 
-    // `season/{id}` exacto sí es real (PATCH/DELETE en el backend).
+    expect(isRealAppApiPath(`${API}/planification/abc123/visibility`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/planification/abc123/visibility`, 'PUT')).toBe(true);
+
+    // `season/{id}` exacto sigue siendo real (PATCH/DELETE en el backend).
     expect(isRealAppApiPath(`${API}/season/2db800`, 'PATCH')).toBe(true);
     expect(isRealAppApiPath(`${API}/season/2db800`, 'DELETE')).toBe(true);
+
+    // `GET /api/v1/visibility` a secas (UserContracts) sigue mockeado: hoy
+    // ningún contrato del frontend lo consume.
+    expect(isRealAppApiPath(`${API}/visibility`, 'GET')).toBe(false);
   });
 
   it('user-contracts mantiene reales sus subrutas de visibility', async () => {

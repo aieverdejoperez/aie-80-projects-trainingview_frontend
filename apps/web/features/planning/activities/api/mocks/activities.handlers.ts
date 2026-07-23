@@ -48,13 +48,38 @@ export const activitiesHandlers = [
     );
   }),
 
-  // POST /activities/{activityId}/schedule → 201 CalendarEventHeader.
+  // POST /activities/{activityId}/schedule → 201 CalendarEventHeader (programación nueva)
+  // o 200 con el evento actualizado si el id corresponde a un evento ya en calendario
+  // (reprogramación por drag&drop). El contrato real (api-spec + real-app-modules) usa
+  // POST para esta ruta, no PATCH: el mock implementa el contrato.
   http.post(`${API}/activities/:activityId/schedule`, async ({ params, request }) => {
     const activityId = params.activityId as string;
     const body = (await request.json().catch(() => ({}))) as {
       startAtUtc?: string;
       durationMinutes?: number;
     };
+
+    // Reprogramación: si el id coincide con un evento existente, movemos su fecha.
+    const { calendarEventsMap } = await import('../../../calendar/api/mocks/calendar.handlers');
+    let existing: CalendarMockEvent | undefined;
+    for (const eventsList of calendarEventsMap.values()) {
+      existing = eventsList.find((ev) => ev.eventId === activityId);
+      if (existing) break;
+    }
+    if (existing) {
+      if (!body.startAtUtc) {
+        return HttpResponse.json({ error: 'invalid_input' }, { status: 400 });
+      }
+      existing.startAtUtc = body.startAtUtc;
+      // Recalcular endAtUtc conservando la duración del evento.
+      const existingDuration = existing.durationMin || 60;
+      existing.endAtUtc = new Date(
+        new Date(body.startAtUtc).getTime() + existingDuration * 60_000,
+      ).toISOString();
+      existing.subtitle = `${existingDuration} min · ${existing.sport || 'running'}`;
+      return HttpResponse.json(existing);
+    }
+
     const start = body.startAtUtc ?? '2026-06-09T07:00:00+00:00';
     const durationMinutes = body.durationMinutes ?? 60;
     const end = new Date(new Date(start).getTime() + durationMinutes * 60_000).toISOString();
@@ -85,38 +110,6 @@ export const activitiesHandlers = [
     addMockEvent(newEvent);
 
     return HttpResponse.json(newEvent, { status: 201 });
-  }),
-
-  // PATCH /activities/:activityId/schedule → updates the start date of the event in calendarEventsMap
-  http.patch(`${API}/activities/:activityId/schedule`, async ({ params, request }) => {
-    const activityId = params.activityId as string;
-    const body = (await request.json().catch(() => ({}))) as {
-      startAtUtc?: string;
-    };
-    if (!body.startAtUtc) {
-      return HttpResponse.json({ error: 'invalid_input' }, { status: 400 });
-    }
-
-    const { calendarEventsMap } = await import('../../../calendar/api/mocks/calendar.handlers');
-    let event: CalendarMockEvent | undefined;
-    for (const eventsList of calendarEventsMap.values()) {
-      event = eventsList.find((ev) => ev.eventId === activityId);
-      if (event) break;
-    }
-
-    if (event) {
-      event.startAtUtc = body.startAtUtc;
-      // Recalculate endAtUtc
-      const durationMinutes = event.durationMin || 60;
-      const start = new Date(body.startAtUtc);
-      event.endAtUtc = new Date(start.getTime() + durationMinutes * 60000).toISOString();
-
-      // Update subtitle to match new duration/sport
-      event.subtitle = `${durationMinutes} min · ${event.sport || 'running'}`;
-
-      return HttpResponse.json(event);
-    }
-    return HttpResponse.json({ error: 'not_found' }, { status: 404 });
   }),
 
   // GET /activities/catalog → { categories, activities } (FRONTEND-FIRST, fixture).

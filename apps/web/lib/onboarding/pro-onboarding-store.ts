@@ -13,8 +13,11 @@ import type {
   EspecializacionStep,
   ServiciosStep,
 } from '@/features/onboarding/api/contracts';
+import { safeMigrate } from '@/shared/persist/safe-persist';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+
+const STORAGE_KEY = 'tv_pro_onboarding_v1';
 
 // Pasos del wizard coach, en orden lineal. `welcome` es la intro (C001, pantalla
 // propia ya existente); el resto son los 8 frames R005.C002-C009. `finish` es el
@@ -129,9 +132,12 @@ export const useProOnboardingStore = create<ProOnboardingState>()(
         }),
     }),
     {
-      name: 'tv_pro_onboarding_v1',
+      name: STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
       version: 1,
+      // Backup + fail-open ante versión desconocida o downgrade (sin pasos:
+      // v1 es la única versión con shape conocido; NO subir sin migración).
+      migrate: safeMigrate<Partial<ProOnboardingState>>({ name: STORAGE_KEY, version: 1 }),
     },
   ),
 );

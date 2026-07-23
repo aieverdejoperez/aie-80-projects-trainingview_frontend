@@ -227,7 +227,7 @@ export function NewSeasonModal({
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             {/* GRUPOS */}
             <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-bold text-[color:var(--color-label)] tracking-wider uppercase">
+              <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase">
                 {tm.groups_title}
               </span>
               <div className="grid grid-cols-3 gap-3">
@@ -251,14 +251,14 @@ export function NewSeasonModal({
                           <div
                             key={idx}
                             className={cn(
-                              'w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold border border-[color:var(--color-surface)] shrink-0',
+                              'w-6 h-6 rounded-full flex items-center justify-center text-white text-3xs font-bold border border-[color:var(--color-surface)] shrink-0',
                               avatar.bg,
                             )}
                           >
                             {avatar.text}
                           </div>
                         ))}
-                        <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[9px] font-bold border border-[color:var(--color-surface)] shrink-0">
+                        <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-3xs font-bold border border-[color:var(--color-surface)] shrink-0">
                           {group.countBadge}
                         </div>
                       </div>
@@ -273,7 +273,7 @@ export function NewSeasonModal({
 
             {/* INDIVIDUAL */}
             <div className="flex flex-col gap-2.5">
-              <span className="text-[10px] font-bold text-[color:var(--color-label)] tracking-wider uppercase">
+              <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase">
                 {tm.individual_title}
               </span>
               {/* Search Bar */}
@@ -320,7 +320,7 @@ export function NewSeasonModal({
 
             {/* DETALLES */}
             <div className="flex flex-col gap-3.5 border-t border-slate-100 pt-4">
-              <span className="text-[10px] font-bold text-[color:var(--color-label)] tracking-wider uppercase mb-1">
+              <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase mb-1">
                 {tm.details_title}
               </span>
 
