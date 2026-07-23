@@ -15,9 +15,9 @@ export type {
   SeasonAthleteOption,
   SeasonsViewProps,
 } from './components/seasons-view-props';
-export type { SeasonDetailViewProps } from './components/season-detail-view-props';
+
 export { SeasonsContainer } from './components/seasons-container';
-export { SeasonDetailContainer } from './components/season-detail-container';
+
 export { NewSeasonModal } from './components/new-season-modal';
 export type { NewSeasonModalProps } from './components/new-season-modal';
 export { DeleteSeasonModal } from './components/delete-season-modal';

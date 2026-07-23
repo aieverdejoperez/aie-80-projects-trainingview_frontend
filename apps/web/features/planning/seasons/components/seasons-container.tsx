@@ -9,7 +9,6 @@ import { SeasonsCreatorWithAuth } from '@/components/seasons/seasons-creator-wit
 import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
 import { resolveSeasonIdFromSlug } from '../lib/season-slug';
 import { useOwnedSeasons, useSeasonsHydrated } from '../season-store';
-import { SeasonDetailContainer } from './season-detail-container';
 
 export function SeasonsContainer() {
   const params = useParams<{ seasonSlug: string }>();
@@ -26,7 +25,7 @@ export function SeasonsContainer() {
   const content = !seasonSlug ? (
     <SeasonsCreatorContainer />
   ) : seasonId ? (
-    <SeasonDetailContainer id={seasonId} />
+    <SeasonsCreatorContainer />
   ) : hydrated ? (
     <SeasonRouteError />
   ) : (
