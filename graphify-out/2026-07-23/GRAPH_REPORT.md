@@ -5,12 +5,12 @@
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 11357 nodes · 22254 edges · 592 communities (510 shown, 82 thin omitted)
+- 11357 nodes · 22246 edges · 604 communities (523 shown, 81 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 84 edges (avg confidence: 0.72)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9c4fa723`
+- Built from commit: `d5501f29`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -565,12 +565,24 @@
 - admin-moderation-detail.tsx
 - admin-moderation-queue.tsx
 - Notas de auditoría espacial
+- calendar-month-view.tsx
+- page.tsx
+- calendar-week-view.tsx
 - post-commit
 - post-checkout
+- recovery.contract.ts
 - react-dom
 - zod
 - post-checkout
 - post-commit
+- admin-moderation-detail.tsx
+- admin-moderation-queue.tsx
+- siku-daily.contract.ts
+- daily-route.test.ts
+- admin-moderation-ai-score.tsx
+- getHomeDashboard
+- page.tsx
+- seasons-container.test.tsx
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 383 edges
@@ -585,25 +597,25 @@
 10. `getApiBaseUrl()` - 52 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `ServablePattern` --references--> `SessionBlock`  [EXTRACTED]
-  apps/siku-service/app/api/siku/_lib/pattern-cache.ts → packages/siku/src/schemas/session.schema.ts
-- `PersistCachedTurnArgs` --references--> `SikuContext`  [EXTRACTED]
-  apps/siku-service/app/api/siku/_lib/pattern-cache.ts → packages/siku/src/schemas/siku-context.schema.ts
 - `AthleteMemoryRead` --references--> `AthleteMemoryFacts`  [EXTRACTED]
   apps/siku-service/app/api/siku/_lib/athlete-memory.ts → packages/siku/src/schemas/athlete-memory.schema.ts
+- `requireSikuAuth()` --calls--> `verifyTrainingviewJwt()`  [EXTRACTED]
+  apps/siku-service/app/api/siku/_lib/auth.ts → packages/siku/src/auth/verify-jwt.ts
 - `OpenModelSetup` --references--> `SikuModelProvider`  [EXTRACTED]
   apps/siku-service/app/api/siku/_lib/open-model.ts → packages/siku/src/providers/types.ts
-- `buildPatternKey()` --calls--> `normalizeRequest()`  [EXTRACTED]
-  apps/siku-service/app/api/siku/_lib/pattern-cache.ts → packages/siku/src/learning/normalize-request.ts
+- `getRoutingPolicyVersion()` --calls--> `parseRoutingPolicyVersion()`  [EXTRACTED]
+  apps/siku-service/app/api/siku/_lib/open-model.ts → packages/siku/src/routing-policy.ts
+- `ServablePattern` --references--> `SessionBlock`  [EXTRACTED]
+  apps/siku-service/app/api/siku/_lib/pattern-cache.ts → packages/siku/src/schemas/session.schema.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (592 total, 82 thin omitted)
+## Communities (604 total, 81 thin omitted)
 
 ### Community 0 - "index.ts"
 Cohesion: 0.03
-Nodes (70): metadata, metadata, metadata, metadata, metadata, metadata, metadata, metadata (+62 more)
+Nodes (68): metadata, metadata, metadata, metadata, metadata, metadata, metadata, metadata (+60 more)
 
 ### Community 1 - "useDict"
 Cohesion: 0.05
@@ -619,23 +631,23 @@ Nodes (27): metadata, Audiences(), Challenges(), FAQS, FaqSection(), Bullet, Fea
 
 ### Community 4 - "normalizeApiError"
 Cohesion: 0.04
-Nodes (80): AuthEmailStatus, authEmailStatusRequest(), AuthEmailStatusSchema, CoachInviteEmailRequest, CoachInviteEmailRequestSchema, CoachInviteEmailResponse, CoachInviteEmailResponseSchema, CoachInviteLinkView (+72 more)
+Nodes (81): CoachInviteEmailRequest, CoachInviteEmailRequestSchema, CoachInviteEmailResponse, CoachInviteEmailResponseSchema, CoachInviteLinkView, CoachInviteLinkViewSchema, createCoachInviteLink(), sendCoachInviteEmail() (+73 more)
 
 ### Community 5 - "cn.ts"
 Cohesion: 0.04
 Nodes (74): Alert(), AlertProps, AlertTone, palette, RegisterWelcomeView(), TrainingLoadCard(), OnboardingStep, BranchTopBar() (+66 more)
 
 ### Community 6 - "_shared.ts"
-Cohesion: 0.03
-Nodes (73): metadata, metadata, metadata, metadata, metadata, metadata, metadata, metadata (+65 more)
+Cohesion: 0.02
+Nodes (88): metadata, metadata, metadata, metadata, metadata, metadata, metadata, metadata (+80 more)
 
 ### Community 7 - "sports-catalog.zod.ts"
 Cohesion: 0.01
 Nodes (138): DeleteApiV1BackofficeSportsCatalogMetricsIdParams, DeleteApiV1BackofficeSportsCatalogMetricsIdResponse, GetApiV1BackofficeSportsCatalogCatalogExportsCatalogTypeParams, GetApiV1BackofficeSportsCatalogCatalogExportsCatalogTypeQueryParams, GetApiV1BackofficeSportsCatalogCatalogExportsCatalogTypeResponse, GetApiV1BackofficeSportsCatalogCatalogTemplatesCatalogTypeParams, GetApiV1BackofficeSportsCatalogCatalogTemplatesCatalogTypeResponse, GetApiV1BackofficeSportsCatalogDisciplinesDisciplineIdIntensityZonesParams (+130 more)
 
 ### Community 8 - "views.tsx"
-Cohesion: 0.07
-Nodes (64): CalendarToolbarRow(), formatDurationHMS(), formatLoadMetric(), formatPrimaryMetric(), SessionCard(), STATUS_DOT, STATUS_LABEL, DrawerInner() (+56 more)
+Cohesion: 0.11
+Nodes (44): SessionQuickActions(), DayHeader(), DayHeaderProps, DayLaneCell(), DayLaneCellProps, DayView(), getLane(), indexByDate() (+36 more)
 
 ### Community 9 - "index.ts"
 Cohesion: 0.05
@@ -655,59 +667,59 @@ Nodes (25): LibraryView(), MyCoachesView(), MyTeamView(), CYCLE_COLORS, EditMacr
 
 ### Community 13 - "pattern-cache.ts"
 Cohesion: 0.05
-Nodes (57): embedRequest(), getClient(), getSemanticThreshold(), inMemo, isSemanticCacheEnabled(), toVectorLiteral(), BlocksSchema, EmbedFn (+49 more)
+Nodes (68): embedRequest(), getClient(), getSemanticThreshold(), inMemo, isSemanticCacheEnabled(), toVectorLiteral(), BlocksSchema, buildPatternKey() (+60 more)
 
 ### Community 14 - "siku-admin.contract.ts"
 Cohesion: 0.06
-Nodes (73): SikuTab, TABS, AdminUsersPage(), AdminConfirmDestructiveModal(), AdminConfirmDestructiveModalProps, LearningData, SikuAutolearningTab(), SikuConversationsTab() (+65 more)
+Nodes (69): AdminConfirmDestructiveModal(), AdminConfirmDestructiveModalProps, LearningData, SikuAutolearningTab(), SikuConversationsTab(), Th(), TurnDetailDrawer(), SikuMemoryTab() (+61 more)
 
 ### Community 15 - "route.ts"
-Cohesion: 0.08
-Nodes (41): OPTIONS(), OPTIONS(), POST(), OPTIONS(), POST(), saveAthleteLoad(), MissingJwtSecretError, requireSikuAuth() (+33 more)
+Cohesion: 0.33
+Nodes (8): b64url(), makeToken(), OPTS, base64UrlToBuffer(), decodeJsonSegment(), VerifyJwtOptions, VerifyJwtResult, verifyTrainingviewJwt()
 
 ### Community 16 - "index.ts"
-Cohesion: 0.06
-Nodes (47): OpenModelSetup, ATHLETE, VALID_INPUT, SURFACES, anthropicEnd(), baseParams(), captureAnthropic(), CASES (+39 more)
+Cohesion: 0.05
+Nodes (51): OpenModelSetup, ServableDailyPattern, ATHLETE, VALID_INPUT, SURFACES, anthropicEnd(), baseParams(), captureAnthropic() (+43 more)
 
 ### Community 17 - "route.ts"
-Cohesion: 0.07
-Nodes (57): GET(), jsonWithCors(), mainSportOf(), isKillSwitchOn(), getAnthropicClient(), MissingAnthropicKeyError, getAppApiToolContext(), AthleteLoadDb (+49 more)
+Cohesion: 0.06
+Nodes (72): GET(), jsonWithCors(), mainSportOf(), OPTIONS(), OPTIONS(), POST(), OPTIONS(), POST() (+64 more)
 
 ### Community 18 - "marketplace-view.tsx"
 Cohesion: 0.06
 Nodes (59): metadata, addCartItem(), AddCartItemRequest, AddCartItemRequestSchema, CartItem, CartItemSchema, CartResponse, CartResponseSchema (+51 more)
 
 ### Community 19 - "index.ts"
-Cohesion: 0.09
-Nodes (38): metadata, metadata, Page(), SeasonSlugLayout(), metadata, Page(), metadata, metadata (+30 more)
+Cohesion: 0.06
+Nodes (44): metadata, metadata, metadata, metadata, metadata, metadata, metadata, metadata (+36 more)
 
 ### Community 20 - "users.contract.ts"
 Cohesion: 0.05
-Nodes (59): PaginationButton(), PaginationProps, AdminUserBulkToolbar(), AdminUserBulkToolbarProps, AdminUserDrawerProps, DEFAULT_QUERY_FORM, EMPTY_FILTERS, FilterBarProps (+51 more)
+Nodes (58): AdminUsersPage(), PaginationButton(), PaginationProps, AdminUserBulkToolbar(), AdminUserBulkToolbarProps, DEFAULT_QUERY_FORM, EMPTY_FILTERS, FilterBarProps (+50 more)
 
 ### Community 21 - "use-planning.ts"
 Cohesion: 0.11
 Nodes (49): getPlanDetail(), PlanDetailResponse, updatePlan(), activatePlan(), ActivatePlanResponse, getActivePlan(), PlanCreateResponse, deleteMacrocycle() (+41 more)
 
 ### Community 22 - "season-detail-view.tsx"
-Cohesion: 0.06
-Nodes (40): AuthSsoCallbackResponse, AuthSsoProvider, useRegisterMutation(), AuthSplitShellProps, RegisterContainer(), RegisterFormSchema, RegisterFormValues, CallbackError (+32 more)
+Cohesion: 0.04
+Nodes (58): AuthTokenSchema, AuthSsoCallbackRequest, AuthSsoCallbackRequestSchema, AuthSsoCallbackResponse, AuthSsoCallbackResponseSchema, AuthSsoCompleteRequest, AuthSsoCompleteRequestSchema, AuthSsoCompleteResponse (+50 more)
 
 ### Community 23 - "types.ts"
-Cohesion: 0.06
-Nodes (30): PatternSseWriter, context, GREEN_INPUT, LoopRun, MALFORMED_INPUT, mockAnthropic(), runLoop(), scriptedOpenProvider() (+22 more)
+Cohesion: 0.09
+Nodes (34): permission(), BackofficeCatalogSyncResult, PermissionCatalogTextRecord, PermissionCatalogTranslation, assignRolePermissionsFixture(), buildPermissionTranslations(), buildRoleStatus(), buildRoleTranslations() (+26 more)
 
 ### Community 24 - "agentic-loop.ts"
-Cohesion: 0.04
-Nodes (71): CALENDAR_RESPONSE, context, DATA_TOOL_NAMES, mockAnthropic(), NOW, PROFILE_RESPONSE, runLoop(), ZONES_RESPONSE (+63 more)
+Cohesion: 0.03
+Nodes (109): PatternSseWriter, context, GREEN_INPUT, LoopRun, MALFORMED_INPUT, mockAnthropic(), runLoop(), scriptedOpenProvider() (+101 more)
 
 ### Community 25 - "security.contract.ts"
-Cohesion: 0.10
-Nodes (21): DashboardTab(), BreachItemSchema, BreachStatus, BreachStatusSchema, DataProcessingEntrySchema, DpaProviderSchema, DsrRequestSchema, DsrStatusSchema (+13 more)
+Cohesion: 0.08
+Nodes (33): createIntensityZonesApiError(), fetchIntensityZones(), IntensityZone, IntensityZoneMetricValue, IntensityZoneMetricValueSchema, IntensityZonesApiError, IntensityZonesApiErrorSchema, IntensityZoneSchema (+25 more)
 
 ### Community 26 - "page.tsx"
-Cohesion: 0.04
-Nodes (54): ActionBtn(), ActionBtnProps, ActionsBarProps, AdminModerationPage(), CATEGORY_OPTIONS, FilterBarProps, SEVERITY_OPTIONS, AdminModerationAiScore() (+46 more)
+Cohesion: 0.10
+Nodes (20): fetchModerationQueue(), ModerationAiScoreSchema, ModerationBaseSchema, ModerationChatMessageItemSchema, ModerationContentTypeSchema, moderationDecide(), ModerationDecideRequest, ModerationDecideRequestSchema (+12 more)
 
 ### Community 27 - "_shared.ts"
 Cohesion: 0.06
@@ -715,11 +727,11 @@ Nodes (46): UpdateMacrocycleRequest, UpdateMesocycleRequest, UpdateMicrocycleReq
 
 ### Community 28 - "admin-user-drawer.tsx"
 Cohesion: 0.06
-Nodes (52): AdminUserDrawer(), AuditTab(), buildFullName(), createLoadState(), formatAssignmentPeriod(), formatDateTime(), formatIp(), getHeaderName() (+44 more)
+Nodes (50): AdminUserDrawer(), AdminUserDrawerProps, AuditTab(), buildFullName(), createLoadState(), formatAssignmentPeriod(), formatDateTime(), formatIp() (+42 more)
 
 ### Community 29 - "new-session-modal.tsx"
 Cohesion: 0.09
-Nodes (32): ActivitiesCatalogResponse, ActivitiesCatalogResponseSchema, ActivityView, ActivityViewSchema, CatalogActivity, CatalogActivitySchema, CatalogCategory, CatalogCategoryId (+24 more)
+Nodes (33): NewSessionModal(), ActivitiesCatalogResponse, ActivitiesCatalogResponseSchema, ActivityView, ActivityViewSchema, CatalogActivity, CatalogActivitySchema, CatalogCategory (+25 more)
 
 ### Community 30 - "index.ts"
 Cohesion: 0.06
@@ -731,23 +743,23 @@ Nodes (27): DragHandleContext, DragHandleContextValue, DropPosition, PanelDragHa
 
 ### Community 32 - "session.schema.ts"
 Cohesion: 0.06
-Nodes (54): SikuContentBlock, SikuContentBlockSchema, SikuMessageSchema, SikuTextBlockSchema, SikuToolResultBlockSchema, SikuToolUseBlockSchema, BlockKindSchema, IntensityZoneSchema (+46 more)
+Nodes (57): ServablePattern, SikuConfirmModalDiffProps, executeFrontendTool(), SessionToolBridgeDeps, SikuFrontendToolEvent, GeneratedSessionBlock, FeedbackKind, FeedbackKindSchema (+49 more)
 
 ### Community 33 - "sports-catalog.contract.ts"
-Cohesion: 0.05
-Nodes (61): Entity, ENTITY_LABEL, MultiSelectField(), Option, SportsCatalogFormModal(), EMPTY_DRAFT, LocaleDraft, SupportedLocalesManager() (+53 more)
+Cohesion: 0.06
+Nodes (58): Entity, ENTITY_LABEL, MultiSelectField(), Option, calculateMetricVolume(), createDiscipline(), CreateDisciplineRequest, CreateDisciplineRequestSchema (+50 more)
 
 ### Community 34 - "handlers.ts"
 Cohesion: 0.04
-Nodes (54): adminAuthHandlers, AttemptRecord, attempts, BACKOFFICE_ADMIN_ROLE_CODES, buildCatalogTranslationExportRows(), buildCsv(), buildIntensityZonesView(), CatalogTranslationEntity (+46 more)
+Nodes (48): DataProcessingEntry, DpaProvider, SecurityEvent, ADMIN_ACTOR_IDS, ADMIN_ACTORS, EVENT_CATALOG, MOCK_AUDIT_LOG, MOCK_BREACHES (+40 more)
 
 ### Community 35 - "run-evals.ts"
-Cohesion: 0.06
-Nodes (58): runDailyObjectiveChecks(), judgeCase(), judgeDailyCase(), JudgeVerdict, lastUserText(), parseVerdict(), checkMustCall(), checkMustNot() (+50 more)
+Cohesion: 0.07
+Nodes (54): runDailyObjectiveChecks(), judgeCase(), judgeDailyCase(), JudgeVerdict, lastUserText(), parseVerdict(), checkMustCall(), checkMustNot() (+46 more)
 
 ### Community 36 - "page.tsx"
-Cohesion: 0.03
-Nodes (83): AdminIdentityAccessPage(), CatalogTable(), compareCatalogEntries(), EditorKind, EditorMode, EditorState, formatRolePermissionPeriod(), getRoleScopeLabel() (+75 more)
+Cohesion: 0.05
+Nodes (53): AdminIdentityAccessPage(), CatalogTable(), compareCatalogEntries(), EditorKind, EditorMode, EditorState, formatRolePermissionPeriod(), getRoleScopeLabel() (+45 more)
 
 ### Community 37 - "promo-kyc.contract.ts"
 Cohesion: 0.05
@@ -755,15 +767,15 @@ Nodes (42): AdminCouponsPage(), DISCOUNT_TYPE_LABEL, formatDate(), isDepleted(),
 
 ### Community 38 - "audit-client.ts"
 Cohesion: 0.05
-Nodes (40): AdminFeatureFlagsPage(), FlagList(), StatusBtn(), AdminI18nPage(), AdminSikuPage(), AdminThemesPage(), CATEGORIES, Category (+32 more)
+Nodes (45): AdminFeatureFlagsPage(), FlagList(), StatusBtn(), AdminI18nPage(), AdminModerationPage(), AdminSikuPage(), SikuTab, TABS (+37 more)
 
 ### Community 39 - "identity-access.zod.ts"
 Cohesion: 0.04
 Nodes (55): GetApiV1BackofficeAuditsQueryParams, GetApiV1BackofficeAuditsResponse, GetApiV1BackofficeAuditsResponseItem, GetApiV1BackofficeCatalogPermissionsResponse, GetApiV1BackofficeCatalogPermissionsResponseItem, GetApiV1BackofficeCatalogRolesResponse, GetApiV1BackofficeCatalogRolesResponseItem, GetApiV1BackofficeCatalogSyncResponse (+47 more)
 
 ### Community 40 - "admin-login-form.tsx"
-Cohesion: 0.10
-Nodes (34): FindServablePatternArgs, PersistTurnInput, Bubble(), messageText(), QUICK_PROMPTS, SikuMonitoringChat(), Bubble(), buildPlanSnapshot() (+26 more)
+Cohesion: 0.07
+Nodes (45): FindServablePatternArgs, PersistCachedTurnArgs, PersistTurnInput, Bubble(), messageText(), QUICK_PROMPTS, SikuMonitoringChat(), Bubble() (+37 more)
 
 ### Community 41 - "feed.contract.ts"
 Cohesion: 0.08
@@ -782,8 +794,8 @@ Cohesion: 0.07
 Nodes (37): ActionsBarProps, AdminDisputesPage(), FilterBarProps, actorColor(), AdminDisputeDetailProps, AdminDisputeDetailView(), kindIcon(), AdminDisputesList() (+29 more)
 
 ### Community 45 - "cn.ts"
-Cohesion: 0.04
-Nodes (60): INTENSITY_DOT, INTENSITY_LABELS, MicroDayBoard(), SESSION_TYPES, SessionCard(), buildMonthLabels(), CHART_OPTIONS, ChartType (+52 more)
+Cohesion: 0.06
+Nodes (47): INTENSITY_DOT, INTENSITY_LABELS, MicroDayBoard(), SESSION_TYPES, SessionCard(), buildMonthLabels(), CHART_OPTIONS, ChartType (+39 more)
 
 ### Community 46 - "devDependencies"
 Cohesion: 0.04
@@ -794,16 +806,16 @@ Cohesion: 0.04
 Nodes (51): dependencies, class-variance-authority, clsx, date-fns, @hookform/resolvers, ky, lucide-react, next (+43 more)
 
 ### Community 48 - "browser.ts"
-Cohesion: 0.06
-Nodes (29): accountHandlers, businessHandlers, API, feedHandlers, API, homeHandlers, API, marketplaceHandlers (+21 more)
+Cohesion: 0.07
+Nodes (27): accountHandlers, API, feedHandlers, API, homeHandlers, API, marketplaceHandlers, messagingHandlers (+19 more)
 
 ### Community 49 - "identity-access.zod.ts"
 Cohesion: 0.04
 Nodes (49): DeleteApiV1AuthSessionsSessionIdParams, DeleteApiV1AuthSessionsSessionIdResponse, GetApiV1Auth2faStatusResponse, GetApiV1AuthMeResponse, GetApiV1AuthSessionsResponse, GetApiV1AuthSessionsResponseItem, PostApiV1Auth2faDisableBody, postApiV1Auth2faDisableBodyTotpCodeRegExp (+41 more)
 
 ### Community 50 - "page.tsx"
-Cohesion: 0.07
-Nodes (40): ActiveFieldKey, AdminNotificationsPage(), buildDraft(), createEmptyDraft(), describeActiveField(), extractPlaceholders(), getFieldValue(), normalizeLocale() (+32 more)
+Cohesion: 0.12
+Nodes (20): ActiveFieldKey, AdminNotificationsPage(), buildDraft(), createEmptyDraft(), describeActiveField(), extractPlaceholders(), getFieldValue(), normalizeLocale() (+12 more)
 
 ### Community 51 - "dependencies"
 Cohesion: 0.04
@@ -818,12 +830,12 @@ Cohesion: 0.04
 Nodes (47): 10. Política de sprint (customfield_10020), 11. Checklist "issue lista para Refinement Backlog", 12. Retrofit de issues existentes, 13. Hooks con el código, 14. Referencias, 15.1 Reglas estructurales, 15.2 Inventario de épicas (mapa ejecutivo), 15.3 Excluidos del scope JIRA (+39 more)
 
 ### Community 54 - "store.ts"
-Cohesion: 0.07
-Nodes (36): Day, DaySchema, isoDate, MacrocycleCreator, MacrocycleCreatorSchema, MesocycleCreator, MesocycleCreatorSchema, MesoType (+28 more)
+Cohesion: 0.09
+Nodes (30): Day, DaySchema, isoDate, MacrocycleCreator, MacrocycleCreatorSchema, MesocycleCreator, MesocycleCreatorSchema, MesoType (+22 more)
 
 ### Community 55 - "_seasons-store.ts"
 Cohesion: 0.07
-Nodes (47): API, planDetailHandlers, API, planVersionsHandlers, API, overrides, planificationVisibilityHandlers, readVisibility() (+39 more)
+Nodes (49): API, planVersionsHandlers, API, overrides, planificationVisibilityHandlers, readVisibility(), server, API (+41 more)
 
 ### Community 56 - "AppDb"
 Cohesion: 0.10
@@ -834,16 +846,16 @@ Cohesion: 0.04
 Nodes (45): noUnusedImports, noUnusedVariables, files, ignore, ignoreUnknown, formatter, arrowParentheses, enabled (+37 more)
 
 ### Community 58 - "sports-catalog-intensity-zones-modal.tsx"
-Cohesion: 0.08
-Nodes (42): ActiveCell, buildBlankRow(), buildDefaultExpandedZones(), buildDraftRows(), buildMetricValueDraft(), buildPayload(), formatRange(), formatRowLabel() (+34 more)
+Cohesion: 0.10
+Nodes (31): CatalogTabs(), TabId, TABS, SportsCatalogFormModal(), SportsCatalogIntensityMetricsModal(), ActiveCell, buildBlankRow(), buildDefaultExpandedZones() (+23 more)
 
 ### Community 59 - "dependencies"
 Cohesion: 0.04
 Nodes (44): dependencies, @anthropic-ai/sdk, next, openai, pg, react, react-dom, @tv/siku (+36 more)
 
 ### Community 60 - "dashboard.contract.ts"
-Cohesion: 0.06
-Nodes (34): DeltaToneSchema, getHomeDashboard(), HomeAchievement, HomeAchievementSchema, HomeChallenge, HomeChallengeSchema, HomeCoach, HomeCoachSchema (+26 more)
+Cohesion: 0.07
+Nodes (29): DeltaToneSchema, HomeAchievement, HomeAchievementSchema, HomeChallenge, HomeChallengeSchema, HomeCoach, HomeCoachSchema, HomeDevice (+21 more)
 
 ### Community 61 - "messages.contract.ts"
 Cohesion: 0.07
@@ -862,8 +874,8 @@ Cohesion: 0.04
 Nodes (42): Adapters, Adding a new event, Audit, Categories, Consent UI, Doctrine, Errores de runtime (`app.error.boundary`), Files (+34 more)
 
 ### Community 65 - "comm-billing.contract.ts"
-Cohesion: 0.05
-Nodes (33): MrrChart(), STATUS_TONE, BillingAdmin, BillingAdminSchema, BillingMrrPoint, BillingMrrPointSchema, BillingPlan, BillingPlanSchema (+25 more)
+Cohesion: 0.07
+Nodes (27): MrrChart(), STATUS_TONE, BillingAdminSchema, BillingMrrPoint, BillingMrrPointSchema, BillingPlan, BillingPlanSchema, BroadcastDraft (+19 more)
 
 ### Community 66 - "index.ts"
 Cohesion: 0.06
@@ -874,8 +886,8 @@ Cohesion: 0.06
 Nodes (32): AdminEventsPage(), RISK_TONE, RiskBadge(), SPORT_LABEL, AdminTokensMarketplacePage(), Tab, EventCard, EventCardSchema (+24 more)
 
 ### Community 68 - "kb-tickets.contract.ts"
-Cohesion: 0.07
-Nodes (32): AdminKbPage(), CATEGORY_LABEL, MdxPreview(), renderInline(), STATUS_TONE, PRIORITY_TONE, STATUS_LABEL, fetchKbAdmin() (+24 more)
+Cohesion: 0.06
+Nodes (33): AdminKbPage(), CATEGORY_LABEL, MdxPreview(), renderInline(), STATUS_TONE, AdminTicketsPage(), PRIORITY_TONE, STATUS_LABEL (+25 more)
 
 ### Community 69 - "TrainingView — Brand System & Style Variants"
 Cohesion: 0.05
@@ -894,16 +906,16 @@ Cohesion: 0.05
 Nodes (42): scripts, audit:all, audit:cross-app, audit:legacy, boundaries:audit, boundaries:audit:full, build, dev (+34 more)
 
 ### Community 73 - "siku-plan-chat.tsx"
-Cohesion: 0.08
-Nodes (24): HomeDashboardResponse, HomeStat, HomeTrainingLoad, fetchSikuDaily(), SIKU_DAILY_QUERY_KEY, useSikuDailyQuery(), sendSikuDailyFeedback(), SikuDailyFeedbackDraft (+16 more)
+Cohesion: 0.24
+Nodes (6): HomeDashboardResponse, HOME_DASHBOARD_QUERY_KEY, useHomeDashboardQuery(), sendSikuLoad(), HomeContainer(), HomeViewProps
 
 ### Community 74 - "session-block-tree.tsx"
 Cohesion: 0.07
 Nodes (25): BlockHeaderRow(), CanonSlot(), CollapseToggle(), computeTotalMeters(), EditableChip, ExerciseRowCells(), FlatRow, flattenTree() (+17 more)
 
 ### Community 75 - "business-services.contract.ts"
-Cohesion: 0.12
-Nodes (28): metadata, BillingPeriod, BillingPeriodSchema, BusinessService, BusinessServiceSchema, BusinessServicesResponse, BusinessServicesResponseSchema, createBusinessService() (+20 more)
+Cohesion: 0.13
+Nodes (27): BillingPeriod, BillingPeriodSchema, BusinessService, BusinessServiceSchema, BusinessServicesResponse, BusinessServicesResponseSchema, createBusinessService(), CreateServiceRequest (+19 more)
 
 ### Community 76 - "scripts"
 Cohesion: 0.05
@@ -914,12 +926,12 @@ Cohesion: 0.05
 Nodes (38): AdminRoot(), AuditPlaceholder(), MarketplaceSection(), AdminForbiddenPage(), AdminLockedPage(), REASON_COPY, LocaleRoot(), NotFound() (+30 more)
 
 ### Community 78 - "exercise-editor.tsx"
-Cohesion: 0.21
-Nodes (20): CategoriesTabPage(), useCatalog(), ActionsCell(), CatalogTable(), CountBadge(), NameCell(), RelationCell(), RowActionButton() (+12 more)
+Cohesion: 0.15
+Nodes (24): CategoriesTabPage(), useCatalog(), ActionsCell(), CatalogTable(), CountBadge(), NameCell(), RelationCell(), RowActionButton() (+16 more)
 
 ### Community 79 - "activities-catalog-view.tsx"
-Cohesion: 0.10
-Nodes (28): metadata, TrailShoe, ActivityIcon(), ActivityIconProps, ActivitiesCatalogContainer(), ActivitiesCatalogView(), ACTIVITY_COLOR_BY_ID, ActivityCard() (+20 more)
+Cohesion: 0.13
+Nodes (23): metadata, TrailShoe, ActivitiesCatalogContainer(), ActivitiesCatalogView(), ACTIVITY_COLOR_BY_ID, ActivityCard(), ApiSyncHint(), CategorySection() (+15 more)
 
 ### Community 80 - "security.contract.ts"
 Cohesion: 0.08
@@ -958,8 +970,8 @@ Cohesion: 0.08
 Nodes (26): AdministratorRoleViewSchema, AdministratorView, AdministratorViewSchema, BackofficeAdministratorRoleCode, BackofficeAdministratorRoleCodeSchema, createAdministrator(), CreateAdministratorRequest, CreateAdministratorRequestSchema (+18 more)
 
 ### Community 89 - "siku-load.ts"
-Cohesion: 0.13
-Nodes (24): cacheKey(), DailyCachePayload, getCachedDaily(), getOrCreateDaily(), inFlight, memory, MemoryEntry, __resetDailyCacheForTests() (+16 more)
+Cohesion: 0.14
+Nodes (22): cacheKey(), DailyCachePayload, getCachedDaily(), getOrCreateDaily(), inFlight, memory, MemoryEntry, __resetDailyCacheForTests() (+14 more)
 
 ### Community 90 - "admin-shell.tsx"
 Cohesion: 0.09
@@ -970,7 +982,7 @@ Cohesion: 0.13
 Nodes (23): metadata, BusinessClient, BusinessClientSchema, BusinessClientsResponse, BusinessClientsResponseSchema, ClientStatus, ClientStatusSchema, getBusinessClient() (+15 more)
 
 ### Community 92 - "reports-view.tsx"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (13): metadata, BusinessReports, BusinessReportsSchema, ClientGrowthPoint, ClientGrowthPointSchema, getBusinessReports(), RevenueByMonthPoint, RevenueByMonthPointSchema (+5 more)
 
 ### Community 93 - "events.contract.ts"
@@ -982,24 +994,24 @@ Cohesion: 0.06
 Nodes (32): 0 · Documentos canónicos, 10 · Equipo y ownership, 1 · Resumen ejecutivo, 2.1 Sección PLATAFORMA (4 frames), 2.2 Sección SEGURIDAD & AUDITORÍA (2 frames), 2.3 Sección PRODUCTO (5 frames), 2.4 Sección NEGOCIO (8 frames), 2 · Inventario consolidado · 19 frames R025.C01-C19 (+24 more)
 
 ### Community 95 - "client.ts"
-Cohesion: 0.23
-Nodes (13): adminLoginPath(), clearBackofficeServerSession(), clearBackofficeSessionCookies(), isAdminContext(), RefreshResponse, refreshSession(), refreshSessionInternal(), isAdminPathname() (+5 more)
+Cohesion: 0.11
+Nodes (32): useMagicVerifyMutation(), MagicLinkVerifyContainer(), MagicLinkVerifyContainerProps, MagicLinkVerifyView(), MagicLinkVerifyPhase, MagicLinkVerifyViewProps, adminLoginPath(), clearBackofficeServerSession() (+24 more)
 
 ### Community 96 - "calendar-view.tsx"
 Cohesion: 0.08
 Nodes (38): CalendarBlock, ApiSyncHint(), CalendarFilter(), CalendarHeader(), CalendarView(), DayCell(), DayDetail(), getSportName() (+30 more)
 
 ### Community 97 - "useRequirePermission"
-Cohesion: 0.04
-Nodes (63): metadata, currentUserRequest(), AuthLoginRequest, AuthLoginRequestSchema, loginRequest(), AuthMagicVerifyRequest, AuthMagicVerifyRequestSchema, AuthMagicVerifyResponse (+55 more)
+Cohesion: 0.06
+Nodes (43): metadata, AuthLoginRequest, AuthLoginRequestSchema, loginRequest(), AuthMagicVerifyRequest, AuthMagicVerifyRequestSchema, AuthMagicVerifyResponse, magicVerifyRequest() (+35 more)
 
 ### Community 98 - "admin-sidebar-nav.tsx"
 Cohesion: 0.09
 Nodes (26): AdminSidebarNav(), isActive(), isLeafVisible(), NavItem(), navLabel(), NavTree(), ROLE_LABEL, AdminMockCookiePayload (+18 more)
 
 ### Community 99 - "session-editor-types.ts"
-Cohesion: 0.08
-Nodes (33): KIND_LABEL, Props, SessionBlockCard(), TONE_VAR, SikuConfirmModalDiffProps, executeFrontendTool(), SessionToolBridgeDeps, SikuFrontendToolEvent (+25 more)
+Cohesion: 0.10
+Nodes (27): KIND_LABEL, Props, SessionBlockCard(), TONE_VAR, emptyDraft(), INITIAL_BLOCKS, INITIAL_CHAT, SIKU_QUICK_PROMPTS (+19 more)
 
 ### Community 100 - "performance-mocks.ts"
 Cohesion: 0.07
@@ -1010,8 +1022,8 @@ Cohesion: 0.14
 Nodes (20): metadata, connectDevice(), DeviceConnectionResponse, DeviceConnectionResponseSchema, DevicesResponse, DevicesResponseSchema, disconnectDevice(), getDevices() (+12 more)
 
 ### Community 102 - "sessions.contract.ts"
-Cohesion: 0.08
-Nodes (34): BlockKind, BlockKindSchema, ChatMessage, ChatMessageSchema, getSession(), listSessions(), ListSessionsParams, ListSessionsResponse (+26 more)
+Cohesion: 0.10
+Nodes (27): BlockKind, BlockKindSchema, ChatMessage, ChatMessageSchema, getSession(), listSessions(), ListSessionsParams, ListSessionsResponse (+19 more)
 
 ### Community 103 - "route.ts"
 Cohesion: 0.16
@@ -1034,11 +1046,11 @@ Cohesion: 0.17
 Nodes (21): Calendar, CalendarSchema, CalendarsResponse, CalendarsResponseSchema, createCalendar(), CreateCalendarRequest, CreateCalendarRequestSchema, deleteCalendar() (+13 more)
 
 ### Community 108 - "sports-catalog-translations-modal.tsx"
-Cohesion: 0.16
-Nodes (30): CatalogEntity, CatalogRow, buildDrafts(), entityLabel(), fetchTranslationsByEntity(), SportsCatalogTranslationsModal(), SportsCatalogTranslationsModalProps, upsertTranslationForEntity() (+22 more)
+Cohesion: 0.17
+Nodes (28): CatalogEntity, CatalogRow, buildDrafts(), entityLabel(), fetchTranslationsByEntity(), SportsCatalogTranslationsModal(), SportsCatalogTranslationsModalProps, upsertTranslationForEntity() (+20 more)
 
 ### Community 109 - "marketing-view.tsx"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (13): metadata, BusinessMarketing, BusinessMarketingSchema, CampaignChannel, CampaignChannelSchema, CampaignStatus, CampaignStatusSchema, getBusinessMarketing() (+5 more)
 
 ### Community 110 - "groups.contract.ts"
@@ -1074,8 +1086,8 @@ Cohesion: 0.07
 Nodes (28): Frames desktop (C001-C027), R001.C001 - Home/Default, R001.C002 - Pricing/Default, R001.C003 - Features/Default, R001.C004 - FAQ/Default, R001.C005 - Contact/Default, R001.C006 - CookieBanner/Default, R001.C007 - CookieBanner/Expanded (+20 more)
 
 ### Community 118 - "calendar.handlers.ts"
-Cohesion: 0.06
-Nodes (31): activitiesHandlers, API, configuredActivities, CalendarSportSchema, addMockEvent(), API, calendarEventsMap, CalendarFx (+23 more)
+Cohesion: 0.11
+Nodes (15): activitiesHandlers, calendarHandlers, API, libraryHandlers, planningHandlers, API, myCoachesHandlers, myTeamHandlers (+7 more)
 
 ### Community 119 - "R025 Backoffice · Auditoría EJ-17 (Security + RGPD + Performance)"
 Cohesion: 0.07
@@ -1086,16 +1098,16 @@ Cohesion: 0.07
 Nodes (26): §0 Mapa de pantallas R012, §1 Estructura visual — R012.C001 Session Editor, §2 Estado y modelo, §3 APIs y contratos, §4 Flows, §5 Plan JIRA cross-stack (sync 2026-05-03), §6 Open questions, §7 Referencias (+18 more)
 
 ### Community 121 - "cycle-timeline.ts"
-Cohesion: 0.15
-Nodes (26): PlanningCreator, buildMicroDays(), CascadeAdjustment, childOutsideRange(), clipSubtree(), Cycle, CycleContext, cycleHasChildren() (+18 more)
+Cohesion: 0.18
+Nodes (24): buildMicroDays(), CascadeAdjustment, childOutsideRange(), clipSubtree(), Cycle, CycleContext, cycleHasChildren(), CycleLevel (+16 more)
 
 ### Community 122 - "catalog-context.tsx"
-Cohesion: 0.09
-Nodes (37): CatalogContext, CatalogContextValue, CatalogIntensityMetricsModalState, CatalogIntensityZonesModalState, CatalogList, CatalogModalState, CatalogProvider(), CatalogTranslationModalState (+29 more)
+Cohesion: 0.13
+Nodes (27): CatalogContext, CatalogContextValue, CatalogIntensityMetricsModalState, CatalogIntensityZonesModalState, CatalogList, CatalogModalState, CatalogProvider(), CatalogTranslationModalState (+19 more)
 
 ### Community 123 - "index.ts"
-Cohesion: 0.16
-Nodes (17): CatalogTabs(), TabId, TABS, LocaleLayout(), CommonDict, NavDict, SportsCatalogDict, isLocale() (+9 more)
+Cohesion: 0.20
+Nodes (14): LocaleLayout(), CommonDict, NavDict, SportsCatalogDict, isLocale(), Locale, LOCALE_LABELS, SUPPORTED_LOCALES (+6 more)
 
 ### Community 124 - "Inventario completo de endpoints (84 + 1 REAL-only)"
 Cohesion: 0.08
@@ -1158,20 +1170,20 @@ Cohesion: 0.15
 Nodes (15): getSeasonVisibility(), SeasonVisibilityResponse, SeasonVisibilityResponseSchema, setSeasonVisibility(), SetSeasonVisibilityRequest, SetSeasonVisibilityRequestSchema, seasonVisibilityKey(), useSeasonVisibilityQuery() (+7 more)
 
 ### Community 139 - "session-editor-view.tsx"
-Cohesion: 0.17
-Nodes (8): metadata, metadata, metadata, SessionsPageClient(), useSessionsQuery(), SessionAssistantContainer(), SessionEditorContainer(), SessionsEmptyState()
+Cohesion: 0.38
+Nodes (4): metadata, SessionsPageClient(), useSessionsQuery(), SessionsEmptyState()
 
 ### Community 140 - "index.ts"
 Cohesion: 0.13
 Nodes (18): metadata, metadata, getUserPreferences(), preferencesServed, updateUserPreferences(), UserPreferences, UserPreferencesSchema, UserPreferencesUpdate (+10 more)
 
 ### Community 141 - "season-roadmap.tsx"
-Cohesion: 0.09
-Nodes (23): AdminSecurityPage(), BREACH_STAGES, BreachesTab(), BreachTimeline(), DpaTab(), DsrSlaBadge(), DsrTab(), EventsTab() (+15 more)
+Cohesion: 0.05
+Nodes (47): AdminSecurityPage(), BREACH_STAGES, BreachesTab(), BreachTimeline(), DashboardTab(), DpaTab(), DsrSlaBadge(), DsrTab() (+39 more)
 
 ### Community 142 - "base-url.ts"
-Cohesion: 0.14
-Nodes (16): API, businessInvoicesHandlers, API, businessClientsHandlers, API, businessDashboardHandlers, API, businessMarketingHandlers (+8 more)
+Cohesion: 0.11
+Nodes (20): API, businessInvoicesHandlers, API, businessClientsHandlers, API, businessDashboardHandlers, API, businessMarketingHandlers (+12 more)
 
 ### Community 143 - "stream.handlers.ts"
 Cohesion: 0.18
@@ -1222,8 +1234,8 @@ Cohesion: 0.16
 Nodes (11): metadata, getIndoorLive(), IndoorLive, IndoorLiveMetrics, IndoorLiveMetricsSchema, IndoorLiveResponse, IndoorLiveResponseSchema, IndoorLiveSchema (+3 more)
 
 ### Community 155 - "my-team.contract.ts"
-Cohesion: 0.13
-Nodes (14): metadata, metadata, metadata, getLibrary(), LibraryItem, LibraryItemKind, LibraryItemKindSchema, LibraryItemSchema (+6 more)
+Cohesion: 0.05
+Nodes (38): metadata, metadata, metadata, metadata, metadata, getLibrary(), LibraryItem, LibraryItemKind (+30 more)
 
 ### Community 156 - "gamification.contract.ts"
 Cohesion: 0.19
@@ -1262,12 +1274,12 @@ Cohesion: 0.18
 Nodes (10): webRepositories, client, webPlanningAdapter, PlanningRepository, ActivityType, ActivityTypeSchema, CreateSession, CreateSessionSchema (+2 more)
 
 ### Community 165 - "library-view.tsx"
-Cohesion: 0.07
-Nodes (44): CalendarHeader(), CalendarHeaderProps, DISPLAYS, SOURCE_LABELS, STATUS_LABELS, VIEWS, KpiPill(), MetricsPanel() (+36 more)
+Cohesion: 0.11
+Nodes (27): SessionCardProps, Item(), Props, Options, VIEW_BY_KEY, DaySeed, sess(), SIKU_FEEDBACKS (+19 more)
 
 ### Community 166 - "my-coaches.contract.ts"
 Cohesion: 0.11
-Nodes (15): API, ChallengeFixture, challengesHandlers, API, EventFixture, eventsHandlers, API, gamificationHandlers (+7 more)
+Nodes (14): API, ChallengeFixture, challengesHandlers, API, EventFixture, eventsHandlers, gamificationHandlers, API (+6 more)
 
 ### Community 167 - "7 · Skills por fase del ciclo de desarrollo"
 Cohesion: 0.10
@@ -1282,16 +1294,16 @@ Cohesion: 0.19
 Nodes (12): ActorCell(), AdminAuditPage(), formatIp(), PageButton(), shortenId(), Td(), Th(), AuditLogListResponse (+4 more)
 
 ### Community 170 - "plan-tool-bridge.ts"
-Cohesion: 0.10
-Nodes (32): buildMonthLabels(), CHART_TABS, ChartType, clampPct(), formatMinutes(), LOAD_LEGEND, PlanningChartFrame(), VolumeTimeChart() (+24 more)
+Cohesion: 0.08
+Nodes (38): MicroFocus, buildMonthLabels(), CHART_TABS, ChartType, clampPct(), formatMinutes(), LOAD_LEGEND, PlanningChartFrame() (+30 more)
 
 ### Community 171 - "config.contract.ts"
 Cohesion: 0.19
 Nodes (14): getTrainLinkConfig(), patchTrainLinkConfig(), TrainLinkConfig, TrainLinkConfigResponse, TrainLinkConfigResponseSchema, TrainLinkConfigSchema, UpdateTrainLinkConfigRequest, UpdateTrainLinkConfigRequestSchema (+6 more)
 
 ### Community 172 - "audit-security-fixtures.ts"
-Cohesion: 0.15
-Nodes (16): SportIconProps, ExperienceLevel, SportSlug, ProExpertiseViewProps, StepDeportesViewProps, LEVELS, NivelEntry, NivelMode (+8 more)
+Cohesion: 0.13
+Nodes (19): SportIconProps, ObjetivosStepSchema, SportSlug, TargetEventSchema, TrainingGoal, ProExpertiseViewProps, StepDeportesViewProps, EMPTY_SPORTS_OBJ (+11 more)
 
 ### Community 173 - "tsconfig.json"
 Cohesion: 0.10
@@ -1318,12 +1330,12 @@ Cohesion: 0.10
 Nodes (20): 0. Purpose & Anti-Scope, 11.1 Per-user token usage (billing/metering) — [v1.2], 11. Rate Limiting, 16. Open Questions, 17. References, 1. Five Surfaces, 3. Directory Structure, 4.1 `POST /api/siku/stream` (+12 more)
 
 ### Community 179 - "edit-macrocycle-modal.tsx"
-Cohesion: 0.22
-Nodes (13): applyZoneTimeToMicro(), buildDays(), buildInitialPlanning(), buildSeedPlanning(), buildZoneSessions(), chunkMinutes(), isoDate(), newId() (+5 more)
+Cohesion: 0.20
+Nodes (14): applyZoneTimeToMicro(), buildDays(), buildInitialPlanning(), buildSeedPlanning(), buildZoneSessions(), chunkMinutes(), isoDate(), newId() (+6 more)
 
 ### Community 180 - "season-roadmap.tsx"
-Cohesion: 0.09
-Nodes (31): CalendarFiltersBar(), SportStackedChart(), BrowseStep(), formatHeaderDate(), formatLibraryItemSubtitle(), formatSportLabel(), FormStep(), FormStepProps (+23 more)
+Cohesion: 0.10
+Nodes (25): BrowseStep(), formatHeaderDate(), formatLibraryItemSubtitle(), formatSportLabel(), FormStepProps, getSportColor(), HEALTH_ITEMS, HEALTH_LANE_BY_ID (+17 more)
 
 ### Community 181 - "middleware.ts"
 Cohesion: 0.17
@@ -1406,8 +1418,8 @@ Cohesion: 0.11
 Nodes (17): description, engines, node, lightningcss-linux-x64-gnu, public, @tailwindcss/oxide-linux-x64-gnu, msw, workerDirectory (+9 more)
 
 ### Community 201 - "users-fixtures.ts"
-Cohesion: 0.16
-Nodes (13): metadata, getMyTeam(), MyTeamResponse, MyTeamResponseSchema, TeamMember, TeamMemberRole, TeamMemberRoleSchema, TeamMemberSchema (+5 more)
+Cohesion: 0.09
+Nodes (24): formatDurationHMS(), formatLoadMetric(), formatPrimaryMetric(), SessionCard(), STATUS_DOT, STATUS_LABEL, DrawerInner(), DrawerInnerProps (+16 more)
 
 ### Community 202 - "dependencies"
 Cohesion: 0.12
@@ -1450,8 +1462,8 @@ Cohesion: 0.12
 Nodes (16): dependencies, @tv/types, description, exports, ./auth, ./context, ./planning, react (+8 more)
 
 ### Community 212 - "security-container.tsx"
-Cohesion: 0.09
-Nodes (28): AvatarMenuProps, MenuRow(), CmdK(), CmdKProps, Header(), HeaderProps, NavBadge(), NavItemRow() (+20 more)
+Cohesion: 0.07
+Nodes (37): AvatarMenu(), AvatarMenuProps, MenuRow(), CmdK(), CmdKProps, Header(), HeaderProps, NavBadge() (+29 more)
 
 ### Community 213 - "page.tsx"
 Cohesion: 0.19
@@ -1474,12 +1486,12 @@ Cohesion: 0.13
 Nodes (19): describePatch(), executePlanTool(), PlanChangeSummary, PlanDayLocator, PlanSessionLocator, PlanStateDaySnapshot, PlanStateMacroSnapshot, PlanStateMesoSnapshot (+11 more)
 
 ### Community 218 - "audit-route-slice.mjs"
-Cohesion: 0.07
-Nodes (33): AdminBillingPage(), AdminUserFilterBar(), r(), RoleSwitcher(), args, BANNED_SEGMENTS, byRule, CANON_SEGMENTS (+25 more)
+Cohesion: 0.12
+Nodes (19): AdminBillingPage(), AdminUserFilterBar(), r(), RoleSwitcher(), args, BANNED_SEGMENTS, byRule, CANON_SEGMENTS (+11 more)
 
 ### Community 219 - "browser.ts"
-Cohesion: 0.09
-Nodes (20): hankenGrotesk, metadata, montserrat, Providers(), SikuAdminHitRateWeek, SikuAdminMemoryAthlete, SikuAdminPattern, SikuAdminTurnDetail (+12 more)
+Cohesion: 0.20
+Nodes (11): SikuAdminHitRateWeek, SikuAdminMemoryAthlete, MOCK_SIKU_FEEDBACK_ROWS, MOCK_SIKU_HIT_RATE_WEEKLY, MOCK_SIKU_PATTERN_CONFIG, MOCK_SIKU_PATTERNS, MOCK_SIKU_TURN_DETAILS, MOCK_SIKU_USAGE_DAYS (+3 more)
 
 ### Community 220 - "admin-magic-link-verify-page.tsx"
 Cohesion: 0.14
@@ -1487,7 +1499,7 @@ Nodes (12): metadata, AdminMagicLinkVerifyPage(), AdminMagicLinkVerifyPageProps,
 
 ### Community 221 - "security-container.tsx"
 Cohesion: 0.09
-Nodes (19): BreachItem, DataProcessingEntry, DpaProvider, RateLimitItem, SecurityEvent, ADMIN_ACTOR_IDS, ADMIN_ACTORS, EVENT_CATALOG (+11 more)
+Nodes (24): CalendarHeader(), CalendarHeaderProps, CalendarFiltersBar(), CalendarToolbarRow(), DISPLAYS, SOURCE_LABELS, STATUS_LABELS, VIEWS (+16 more)
 
 ### Community 222 - "devDependencies"
 Cohesion: 0.13
@@ -1526,8 +1538,8 @@ Cohesion: 0.30
 Nodes (8): CoachCard, CoachCardSchema, getNetwork(), NetworkResponse, NetworkResponseSchema, useNetworkQuery(), NetworkContainer(), NetworkViewProps
 
 ### Community 231 - "metrics-panel.tsx"
-Cohesion: 0.17
-Nodes (16): AuthResendVerificationRequest, AuthResendVerificationRequestSchema, AuthResendVerificationResponse, AuthResendVerificationResponseSchema, AuthVerifyEmailRequest, AuthVerifyEmailRequestSchema, AuthVerifyEmailResponse, resendVerificationRequest() (+8 more)
+Cohesion: 0.07
+Nodes (41): AuthMagicLinkRequest, AuthMagicLinkRequestSchema, AuthMagicLinkResponse, AuthMagicLinkResponseSchema, magicLinkRequest(), AuthResetPasswordWithTokenRequest, AuthResetPasswordWithTokenRequestSchema, AuthResetPasswordWithTokenResponse (+33 more)
 
 ### Community 232 - "cookie-banner.tsx"
 Cohesion: 0.20
@@ -1586,8 +1598,8 @@ Cohesion: 0.26
 Nodes (8): AdminMagicLinkPage(), formatCountdown(), SubmitState, backofficeMagicLinkRequest, BackofficeMagicLinkRequestSchema, BackofficeMagicLinkResponse, BackofficeMagicLinkResponseRawSchema, BackofficeMagicLinkResponseSchema
 
 ### Community 246 - "supported-locales-manager.tsx"
-Cohesion: 0.05
-Nodes (55): AvatarMenu(), logoutRequest(), AuthRecoveryRequest, AuthRecoveryRequestResponse, AuthRecoveryRequestResponseSchema, AuthRecoveryRequestSchema, recoveryRequestRequest(), AuthResetPasswordWithTokenRequest (+47 more)
+Cohesion: 0.16
+Nodes (17): Auth2faRecoveryRequest, Auth2faRecoveryRequestSchema, Auth2faVerifyRequest, Auth2faVerifyRequestSchema, Auth2faVerifyResponse, Auth2faVerifyResponseSchema, twoFaRecoveryRequest(), twoFaVerifyRequest() (+9 more)
 
 ### Community 247 - "audit-admin-routes.mjs"
 Cohesion: 0.17
@@ -1598,8 +1610,8 @@ Cohesion: 0.12
 Nodes (21): AuthInitialIntent, UserRole, AuthPromoType, AuthPromoTypeSchema, AuthValidatePromoRequest, AuthValidatePromoRequestSchema, AuthValidatePromoResponse, AuthValidatePromoResponseSchema (+13 more)
 
 ### Community 249 - "session-assistant.contract.ts"
-Cohesion: 0.44
-Nodes (7): generateSessionFromPrompt(), GenerateSessionRequest, GenerateSessionRequestSchema, GenerateSessionResponse, GenerateSessionResponseSchema, useGenerateSessionAssistantMutation(), UseGenerateSessionAssistantMutationOptions
+Cohesion: 0.26
+Nodes (9): metadata, generateSessionFromPrompt(), GenerateSessionRequest, GenerateSessionRequestSchema, GenerateSessionResponse, GenerateSessionResponseSchema, useGenerateSessionAssistantMutation(), UseGenerateSessionAssistantMutationOptions (+1 more)
 
 ### Community 250 - "sport-profile-bar.tsx"
 Cohesion: 0.07
@@ -1878,8 +1890,8 @@ Cohesion: 0.25
 Nodes (8): noAutofocus, noLabelWithoutControl, useSemanticElements, rules, useSortedClasses, a11y, nursery, recommended
 
 ### Community 319 - "home-container.tsx"
-Cohesion: 0.19
-Nodes (11): metadata, Coach, CoachRelationship, CoachRelationshipSchema, CoachSchema, getMyCoaches(), MyCoachesResponse, MyCoachesResponseSchema (+3 more)
+Cohesion: 0.14
+Nodes (20): createNotificationTemplateApiError(), extractNotificationTemplateErrorMessage(), fetchNotificationTemplateTypes(), formatNotificationTemplateType(), NotificationTemplate, NotificationTemplateApiError, NotificationTemplateApiErrorSchema, NotificationTemplateNotificationType (+12 more)
 
 ### Community 320 - "audit-cross-app.mjs"
 Cohesion: 0.25
@@ -1890,8 +1902,8 @@ Cohesion: 0.25
 Nodes (7): files, ignoreUnknown, javascript, linter, enabled, overrides, $schema
 
 ### Community 322 - "SportSlug"
-Cohesion: 0.18
-Nodes (11): SessionActionsMenu(), SessionEditorTabs(), TABS, Props, SessionTabPlaceholder(), SessionApiSync, SessionEditorViewProps, SessionEditorView() (+3 more)
+Cohesion: 0.15
+Nodes (13): metadata, SessionActionsMenu(), SessionEditorTabs(), TABS, Props, SessionTabPlaceholder(), SessionEditorContainer(), SessionApiSync (+5 more)
 
 ### Community 323 - "app-backoffice-shared-boundary.md"
 Cohesion: 0.25
@@ -1907,7 +1919,7 @@ Nodes (6): A. Manual de marca (design system — fuente para tokenizar), B. Comp
 
 ### Community 326 - "page.tsx"
 Cohesion: 0.16
-Nodes (10): ExerciseFormDialog(), ExerciseFormState, FormMode, createExercise(), CreateExerciseRequestSchema, ExerciseSchema, isFactorApplicableToSport(), updateExercise() (+2 more)
+Nodes (17): buildContextBlock(), buildSystemPromptParts(), KB_DIR, KBSections, loadKb(), loadPlatformGuide(), readKb(), SystemPromptParts (+9 more)
 
 ### Community 327 - "R001 — Lote 1.B Marketing · Mini-dossier de implementación"
 Cohesion: 0.25
@@ -1926,8 +1938,8 @@ Cohesion: 0.25
 Nodes (7): 1. Rutas → SIEMPRE por el helper, NUNCA strings, 2. Copy → SIEMPRE por i18n (`useDict`), NUNCA texto hardcodeado, 3. Tokens → SIEMPRE variables de marca, NUNCA hex/clases estáticas, 4. Primitivas → SIEMPRE `@/shared/ui`, NUNCA HTML crudo, 5. Aislamiento de la view (split-on-export), Checklist antes de dar una view por lista, Cómo autorar un `*-view.tsx` (reglas estrictas para diseño / re-export)
 
 ### Community 331 - "session-store.ts"
-Cohesion: 0.17
-Nodes (10): AdminTotpInput(), AdminTotpInputProps, disableTwoFactor(), fetchTwoFactorStatus(), readTwoFactor(), regenerateTwoFactorRecoveryCodes(), startTwoFactorEnrollment(), TwoFactorEnrollment (+2 more)
+Cohesion: 0.11
+Nodes (15): AdminTotpInput(), AdminTotpInputProps, AdminTwoFactorSecurity(), disabledStatus, enabledStatus, enrollment, mocks, recoveryCodes (+7 more)
 
 ### Community 332 - "`features/auth/`"
 Cohesion: 0.25
@@ -1982,8 +1994,8 @@ Cohesion: 0.29
 Nodes (6): Envs — qué enciende cada una (sin la env: degradación no-op, jamás crash), Jerarquía documental (los 3 docs SIKU, en `apps/web/docs/`), Mapa, Qué es, Reglas duras, siku-service · CLAUDE.md
 
 ### Community 345 - "admin-two-factor-security.test.tsx"
-Cohesion: 0.31
-Nodes (12): clearAccessToken(), clearAuthSession(), clearSessionFlag(), decodeJwtPayload(), getAccessTokenEmail(), getJwtClaim(), getJwtExpiresAt(), getSessionFlag() (+4 more)
+Cohesion: 0.17
+Nodes (16): insertMockAdministrator(), buildMockUserRoleAssignments(), buildMockUsers(), COUNTRIES, FIRST_NAMES, getMockUserDetail(), getMockUserProfileTab(), getMockUserRoleAssignments() (+8 more)
 
 ### Community 346 - "formatter"
 Cohesion: 0.29
@@ -2114,8 +2126,8 @@ Cohesion: 0.29
 Nodes (5): api, CalendarDayDetail, CalendarEventHeader, CalendarSport, CalendarSummary
 
 ### Community 378 - "step-nivel-view.tsx"
-Cohesion: 0.24
-Nodes (10): AuthMagicLinkRequest, AuthMagicLinkRequestSchema, AuthMagicLinkResponse, AuthMagicLinkResponseSchema, magicLinkRequest(), useMagicLinkMutation(), UseMagicLinkMutationOptions, humanError() (+2 more)
+Cohesion: 0.19
+Nodes (14): ALL_FEATURE_FILES, AS_JSON, auditPage(), classifyMarker(), DATA_KINDS, __dirname, featureHasAny(), fileExists() (+6 more)
 
 ### Community 379 - "R005-pro-onboarding-plan.md"
 Cohesion: 0.29
@@ -2138,8 +2150,8 @@ Cohesion: 0.33
 Nodes (6): arrowParentheses, jsxQuoteStyle, quoteStyle, semicolons, trailingCommas, formatter
 
 ### Community 385 - "seasons-container.tsx"
-Cohesion: 0.12
-Nodes (4): metadata, metadata, metadata, metadata
+Cohesion: 0.15
+Nodes (9): hankenGrotesk, metadata, montserrat, Providers(), adminAuthHandlers, MOCK_IMPERSONATE_TARGETS, sikuAdminHandlers, activeHandlers (+1 more)
 
 ### Community 386 - "ADR admin-001 · Routing strategy backoffice (path-based dev · subdomain staging/prod)"
 Cohesion: 0.33
@@ -2258,8 +2270,8 @@ Cohesion: 0.40
 Nodes (5): 5.1 Convenciones, 5.2 Endpoints clave (Zod contracts a crear), 5.3 Tablas DB clave, 5.4 Mocks MSW (handlers a crear), 5 · Datos · contratos · APIs
 
 ### Community 416 - "R001 — JIRA PLAN (Epic + Stories + Tasks + Spikes + Enablers + DAG)"
-Cohesion: 0.24
-Nodes (10): ActionIcon(), ActionIconProps, formatDate(), PillItem(), PillItemProps, PillSelect(), PillSelectProps, SessionEditorHeader() (+2 more)
+Cohesion: 0.15
+Nodes (17): ActionIcon(), ActionIconProps, formatDate(), PillItem(), PillItemProps, PillSelect(), PillSelectProps, SessionEditorHeader() (+9 more)
 
 ### Community 417 - "8. ContactForm — spec consolidada"
 Cohesion: 0.40
@@ -2402,8 +2414,8 @@ Cohesion: 0.50
 Nodes (4): 9.1 Skills (4), 9.2 Tareas, 9.3 Jira EJ-08, 9 · EJECUCIÓN 08 · R25.C04 Disputes `/admin/disputes`
 
 ### Community 454 - "§4 — Spikes (decisiones bloqueantes)"
-Cohesion: 0.29
-Nodes (8): CalendarEventHeader, CalendarEventHeaderSchema, CalendarSport, CalendarViewRequest, CalendarViewResponse, CalendarViewResponseSchema, getCalendarView(), useCalendarViewQuery()
+Cohesion: 0.10
+Nodes (21): API, configuredActivities, CalendarEventHeader, CalendarEventHeaderSchema, CalendarSport, CalendarSportSchema, CalendarViewRequest, CalendarViewResponse (+13 more)
 
 ### Community 455 - "§3 Llamadas API (peticiones)"
 Cohesion: 0.50
@@ -2414,8 +2426,8 @@ Cohesion: 0.50
 Nodes (4): §R1 Estructura visual canónica del wizard, Step 1 — R002.C006 Account Creation (`/register`), Step 2 — R002.C007 Email Verify (`/register/verify`), Step 3 — R002.C008 Welcome Personalization (`/register/welcome`)
 
 ### Community 457 - "performance.ts"
-Cohesion: 0.07
-Nodes (29): ServableDailyPattern, PROFILE, RECOMMENDATION, UPCOMING, b64url(), loadRoute(), makeToken(), ORIGINAL_ENV (+21 more)
+Cohesion: 0.36
+Nodes (8): ageBucket(), dailyContextSignature(), MainSportFields, textBucket(), tsbBucket(), upcomingBucket(), weeklyTargetBucket(), DailyAthleteSnapshot
 
 ### Community 458 - "⚡ Arranque rápido"
 Cohesion: 0.50
@@ -2462,32 +2474,56 @@ Cohesion: 0.29
 Nodes (5): validBody, updateProfileRequest, UpdateProfileRequestSchema, useUpdateProfileMutation(), UseUpdateProfileMutationOptions
 
 ### Community 524 - "post-checkout"
-Cohesion: 0.25
-Nodes (6): AdminTwoFactorSecurity(), disabledStatus, enabledStatus, enrollment, mocks, recoveryCodes
+Cohesion: 0.21
+Nodes (12): KpiPill(), MetricsPanel(), RANGE_TABS, SPORT_STACK_ORDER, SportStackedChart(), FormStep(), getCaloriesByDay(), getSeasonProgress() (+4 more)
 
 ### Community 525 - "post-commit"
 Cohesion: 0.25
 Nodes (8): 9. Conflictos detectados (PRD vs UIUX vs Q&A), Conflicto C-1 — Número de planes Salud, Conflicto C-2 — Naming planes club/center, Conflicto C-3 — Tokens Brand Primary, Conflicto C-4 — `coach_basic` Free vs paid, Conflicto C-5 — Ruta /help vs /soporte, Conflicto C-6 — Inventario frame: 14 vs 27, Conflicto C-7 — `intent` parameter en CTA Segmentos
 
 ### Community 576 - "pro-onboarding-store.ts"
-Cohesion: 0.04
-Nodes (73): metadata, IntegrationProvider, CoachService, CoachServiceSchema, DatosProfesionalesStep, DatosProfesionalesStepSchema, DeportesStep, DeportesStepSchema (+65 more)
+Cohesion: 0.05
+Nodes (52): IntegrationProvider, CoachServiceSchema, DatosProfesionalesStep, DeportesStep, EspecializacionStep, EspecializacionStepSchema, NivelStep, ObjetivosStep (+44 more)
 
 ### Community 577 - "token-budget.ts"
 Cohesion: 0.40
 Nodes (5): 5. Componentes globales transversales, Footer Global de la Landing (UIUX §2.7), Header de la Landing (UIUX §2.8), Tokens específicos Landing (UIUX §2.11), Trust / Seguridad (UIUX §2.6 nota)
 
 ### Community 578 - "ingest-load-route.test.ts"
-Cohesion: 0.08
-Nodes (28): checkMcpAuth(), McpAuthResult, safeEqual(), buildLoadSummary(), formStateFromTsb(), LoadSummary, LoadSummaryAvailable, LoadSummaryUnavailable (+20 more)
+Cohesion: 0.07
+Nodes (30): checkMcpAuth(), McpAuthResult, safeEqual(), buildLoadSummary(), formStateFromTsb(), LoadSummary, LoadSummaryAvailable, LoadSummaryUnavailable (+22 more)
 
 ### Community 579 - "sitemap.ts"
-Cohesion: 0.43
-Nodes (5): absUrl(), BASE, sitemap(), withLocale(), SITEMAP_ENTRIES
+Cohesion: 0.47
+Nodes (4): absUrl(), BASE, sitemap(), SITEMAP_ENTRIES
 
 ### Community 582 - "logout-toast.test.tsx"
 Cohesion: 0.50
 Nodes (4): 10. Open Questions / TBDs, P0 — Bloqueantes para arrancar diseño/dev de R001 completo, P1 — Detalles para corregir, P2 — Mejoras / contenido editorial
+
+### Community 583 - "admin-moderation-detail.tsx"
+Cohesion: 0.14
+Nodes (9): ActionBtn(), ActionBtnProps, ActionsBarProps, CATEGORY_OPTIONS, FilterBarProps, SEVERITY_OPTIONS, ModerationContentType, ModerationDecision (+1 more)
+
+### Community 584 - "admin-moderation-queue.tsx"
+Cohesion: 0.17
+Nodes (7): EMPTY_DRAFT, LocaleDraft, SupportedLocalesManager(), SupportedLocalesManagerProps, CreateSupportedLocaleRequest, SupportedLocale, UpdateSupportedLocaleRequest
+
+### Community 585 - "Notas de auditoría espacial"
+Cohesion: 0.17
+Nodes (11): AiScoreOverrides, CHAT_BODIES, filterModerationQueue(), makeAiScore(), MOCK_MODERATION_QUEUE, NOW, POST_BODIES, REASONS_DICT (+3 more)
+
+### Community 586 - "calendar-month-view.tsx"
+Cohesion: 0.29
+Nodes (8): HomeStat, HomeTrainingLoad, deriveAthleteLoad(), lastOf(), parseEstado(), parseStatInt(), STATS, AthleteLoadIngestSchema
+
+### Community 587 - "page.tsx"
+Cohesion: 0.31
+Nodes (8): ExperienceLevel, LEVELS, NivelEntry, NivelMode, StepNivelViewProps, QUIZ_OPTIONS, QUIZ_QUESTIONS, StepNivelView()
+
+### Community 588 - "calendar-week-view.tsx"
+Cohesion: 0.22
+Nodes (6): BillingAdmin, NotificationsAdmin, MOCK_BILLING_ADMIN, MOCK_NOTIFICATION_TEMPLATE_TYPES, MOCK_NOTIFICATIONS_ADMIN, PLAN_PRICES
 
 ### Community 589 - "post-commit"
 Cohesion: 0.40
@@ -2497,24 +2533,52 @@ Nodes (4): GRAPHIFY_CHANGED, GRAPHIFY_REBUILD_LOG, post-commit script, PYTHONHAS
 Cohesion: 0.50
 Nodes (3): GRAPHIFY_REBUILD_LOG, post-checkout script, PYTHONHASHSEED
 
+### Community 591 - "recovery.contract.ts"
+Cohesion: 0.43
+Nodes (6): AuthRecoveryRequest, AuthRecoveryRequestResponse, AuthRecoveryRequestResponseSchema, AuthRecoveryRequestSchema, recoveryRequestRequest(), UseRecoveryRequestMutationOptions
+
+### Community 596 - "admin-moderation-detail.tsx"
+Cohesion: 0.33
+Nodes (4): AdminModerationDetail(), AdminModerationDetailProps, AdminModerationQueueProps, ModerationItem
+
+### Community 597 - "admin-moderation-queue.tsx"
+Cohesion: 0.38
+Nodes (5): AdminModerationQueue(), bodyPreview(), labelForType(), SlaBadge(), ModerationSeverity
+
+### Community 598 - "siku-daily.contract.ts"
+Cohesion: 0.43
+Nodes (4): fetchSikuDaily(), SIKU_DAILY_QUERY_KEY, useSikuDailyQuery(), SikuDailyResponseSchema
+
+### Community 599 - "daily-route.test.ts"
+Cohesion: 0.40
+Nodes (4): b64url(), makeToken(), ORIGINAL_ENV, RUN_RESULT
+
+### Community 600 - "admin-moderation-ai-score.tsx"
+Cohesion: 0.50
+Nodes (4): AdminModerationAiScore(), AdminModerationAiScoreProps, DIMENSIONS, ModerationAiScore
+
+### Community 601 - "getHomeDashboard"
+Cohesion: 0.50
+Nodes (3): getHomeDashboard(), HomeDashboardResponseSchema, HomeStatSchema
+
 ## Knowledge Gaps
-- **4498 isolated node(s):** `PanelId`, `DEFAULT_PANEL_ORDER`, `SPORTS`, `SeasonsCreatorViewProps`, `PlanningCreatorState` (+4493 more)
+- **4498 isolated node(s):** `testState`, `PanelId`, `DEFAULT_PANEL_ORDER`, `SPORTS`, `SeasonsCreatorViewProps` (+4493 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **82 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **81 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `seasons-view.tsx` to `index.ts`, `useDict`, `cn`, `cn.ts`, `_shared.ts`, `views.tsx`, `mocks.ts`, `locales.ts`, `post-checkout`, `season-roadmap.tsx`, `siku-admin.contract.ts`, `login-container.tsx`, `index.ts`, `users.contract.ts`, `verifyTrainingviewJwt`, `calendar-view-props.ts`, `session-structure-panel.tsx`, `sports-catalog-fixtures.ts`, `page.tsx`, `admin-user-drawer.tsx`, `top-nav.tsx`, `planning-editor.tsx`, `R001 — JIRA PLAN (Epic + Stories + Tasks + Spikes + Enablers + DAG)`, `sports-catalog.contract.ts`, `page.tsx`, `promo-kyc.contract.ts`, `audit-client.ts`, `library-view.tsx`, `admin-login-form.tsx`, `apiClient`, `plan-tool-bridge.ts`, `page.tsx`, `cn.ts`, `audit-security-fixtures.ts`, `page.tsx`, `season-roadmap.tsx`, `store.ts`, `sports-catalog-intensity-zones-modal.tsx`, `session-editor-header.tsx`, `pro-onboarding-store.ts`, `comm-billing.contract.ts`, `index.ts`, `events-tokens.contract.ts`, `kb-tickets.contract.ts`, `SportSlug`, `page.tsx`, `page.tsx`, `session-block-tree.tsx`, `session-store.ts`, `routes.ts`, `exercise-editor.tsx`, `activities-catalog-view.tsx`, `SPORTS_CATALOG`, `performance-view.tsx`, `security-container.tsx`, `identity-access-fixtures.ts`, `siku-confirm-modal.tsx`, `admin-shell.tsx`, `audit-route-slice.mjs`, `calendar-view.tsx`, `admin-sidebar-nav.tsx`, `session-editor-types.ts`, `Skeleton`, `supported-locales-manager.tsx`, `app-shell.tsx`, `catalog-context.tsx`, `index.ts`?**
-  _High betweenness centrality (0.122) - this node is a cross-community bridge._
-- **Why does `apiClient` connect `normalizeApiError` to `marketplace-view.tsx`, `users.contract.ts`, `security.contract.ts`, `page.tsx`, `admin-user-drawer.tsx`, `new-session-modal.tsx`, `sports-catalog.contract.ts`, `page.tsx`, `promo-kyc.contract.ts`, `audit-client.ts`, `feed.contract.ts`, `page.tsx`, `page.tsx`, `backoffice-auth.contract.ts`, `sports-catalog-intensity-zones-modal.tsx`, `dashboard.contract.ts`, `messages.contract.ts`, `comm-billing.contract.ts`, `index.ts`, `events-tokens.contract.ts`, `kb-tickets.contract.ts`, `page.tsx`, `business-services.contract.ts`, `security.contract.ts`, `privacy.contract.ts`, `proposals.contract.ts`, `index.ts`, `admin-shell.tsx`, `business-clients.contract.ts`, `reports-view.tsx`, `events.contract.ts`, `client.ts`, `useRequirePermission`, `devices.contract.ts`, `sessions.contract.ts`, `challenges.contract.ts`, `routes.contract.ts`, `live-view.tsx`, `calendars.contract.ts`, `sports-catalog-translations-modal.tsx`, `marketing-view.tsx`, `groups.contract.ts`, `performance.contract.ts`, `billing-view.tsx`, `integrations.contract.ts`, `calendar-container.tsx`, `notifications.contract.ts`, `subscription.contract.ts`, `index.ts`, `auth-admin.contract.ts`, `new-season-modal.tsx`, `season-visibility.contract.ts`, `index.ts`, `outdoor-live.contract.ts`, `mocks.ts`, `indoor-live.contract.ts`, `my-team.contract.ts`, `gamification.contract.ts`, `reviews.contract.ts`, `apiClient`, `config.contract.ts`, `test-protocols.contract.ts`, `sports-catalog-csv.contract.ts`, `sessions.contract.ts`, `calendar-day.contract.ts`, `business-dashboard.contract.ts`, `streaming-config.contract.ts`, `users-fixtures.ts`, `contracts.contract.ts`, `payments.contract.ts`, `siku-confirm-modal.tsx`, `network.contract.ts`, `metrics-panel.tsx`, `admin-magic-link-page.tsx`, `supported-locales-manager.tsx`, `app-shell.tsx`, `session-assistant.contract.ts`, `plan-detail.contract.ts`, `calendar-summary.contract.ts`, `sport-profile-bar.tsx`, `home-container.tsx`, `step-nivel-view.tsx`, `calendar.tsx`, `§4 — Spikes (decisiones bloqueantes)`, `@tv/types`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
-- **Why does `useDict()` connect `cn.ts` to `index.ts`, `useDict`, `cn`, `_shared.ts`, `season-visibility.contract.ts`, `locales.ts`, `login-container.tsx`, `marketplace-view.tsx`, `index.ts`, `calendar-view-props.ts`, `seasons-view.tsx`, `season-detail-view.tsx`, `sports-catalog-fixtures.ts`, `admin-login-form.tsx`, `audit-security-fixtures.ts`, `messages.contract.ts`, `pro-onboarding-store.ts`, `SPORTS_CATALOG`, `activities-catalog-view.tsx`, `performance-view.tsx`, `card.tsx`, `calendar-view.tsx`, `useRequirePermission`, `metrics-panel.tsx`, `live-view.tsx`, `Skeleton`, `integrations.contract.ts`, `supported-locales-manager.tsx`, `sport-profile-bar.tsx`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
-- **What connects `PanelId`, `DEFAULT_PANEL_ORDER`, `SPORTS` to the rest of the system?**
+- **Why does `cn()` connect `seasons-view.tsx` to `index.ts`, `useDict`, `cn`, `cn.ts`, `_shared.ts`, `views.tsx`, `mocks.ts`, `locales.ts`, `post-checkout`, `season-roadmap.tsx`, `siku-admin.contract.ts`, `login-container.tsx`, `index.ts`, `users.contract.ts`, `verifyTrainingviewJwt`, `calendar-view-props.ts`, `session-structure-panel.tsx`, `sports-catalog-fixtures.ts`, `admin-user-drawer.tsx`, `top-nav.tsx`, `planning-editor.tsx`, `R001 — JIRA PLAN (Epic + Stories + Tasks + Spikes + Enablers + DAG)`, `sports-catalog.contract.ts`, `page.tsx`, `promo-kyc.contract.ts`, `audit-client.ts`, `library-view.tsx`, `admin-login-form.tsx`, `apiClient`, `plan-tool-bridge.ts`, `page.tsx`, `cn.ts`, `page.tsx`, `season-roadmap.tsx`, `store.ts`, `sports-catalog-intensity-zones-modal.tsx`, `session-editor-header.tsx`, `pro-onboarding-store.ts`, `comm-billing.contract.ts`, `index.ts`, `events-tokens.contract.ts`, `kb-tickets.contract.ts`, `SportSlug`, `page.tsx`, `admin-moderation-detail.tsx`, `users-fixtures.ts`, `session-block-tree.tsx`, `session-store.ts`, `page.tsx`, `routes.ts`, `exercise-editor.tsx`, `SPORTS_CATALOG`, `activities-catalog-view.tsx`, `performance-view.tsx`, `security-container.tsx`, `admin-moderation-queue.tsx`, `identity-access-fixtures.ts`, `siku-confirm-modal.tsx`, `admin-shell.tsx`, `audit-route-slice.mjs`, `security-container.tsx`, `calendar-view.tsx`, `admin-sidebar-nav.tsx`, `session-editor-types.ts`, `Skeleton`, `app-shell.tsx`?**
+  _High betweenness centrality (0.115) - this node is a cross-community bridge._
+- **Why does `apiClient` connect `normalizeApiError` to `marketplace-view.tsx`, `users.contract.ts`, `season-detail-view.tsx`, `security.contract.ts`, `page.tsx`, `admin-user-drawer.tsx`, `new-session-modal.tsx`, `sports-catalog.contract.ts`, `page.tsx`, `promo-kyc.contract.ts`, `audit-client.ts`, `feed.contract.ts`, `page.tsx`, `backoffice-auth.contract.ts`, `dashboard.contract.ts`, `messages.contract.ts`, `comm-billing.contract.ts`, `index.ts`, `events-tokens.contract.ts`, `kb-tickets.contract.ts`, `page.tsx`, `business-services.contract.ts`, `recovery.contract.ts`, `security.contract.ts`, `privacy.contract.ts`, `proposals.contract.ts`, `index.ts`, `admin-shell.tsx`, `business-clients.contract.ts`, `reports-view.tsx`, `events.contract.ts`, `useRequirePermission`, `devices.contract.ts`, `sessions.contract.ts`, `challenges.contract.ts`, `routes.contract.ts`, `live-view.tsx`, `calendars.contract.ts`, `sports-catalog-translations-modal.tsx`, `marketing-view.tsx`, `groups.contract.ts`, `performance.contract.ts`, `billing-view.tsx`, `integrations.contract.ts`, `calendar-container.tsx`, `notifications.contract.ts`, `subscription.contract.ts`, `index.ts`, `auth-admin.contract.ts`, `new-season-modal.tsx`, `season-visibility.contract.ts`, `index.ts`, `season-roadmap.tsx`, `outdoor-live.contract.ts`, `mocks.ts`, `indoor-live.contract.ts`, `my-team.contract.ts`, `gamification.contract.ts`, `reviews.contract.ts`, `apiClient`, `config.contract.ts`, `test-protocols.contract.ts`, `sports-catalog-csv.contract.ts`, `sessions.contract.ts`, `calendar-day.contract.ts`, `business-dashboard.contract.ts`, `streaming-config.contract.ts`, `contracts.contract.ts`, `payments.contract.ts`, `security-container.tsx`, `siku-confirm-modal.tsx`, `network.contract.ts`, `metrics-panel.tsx`, `admin-magic-link-page.tsx`, `supported-locales-manager.tsx`, `app-shell.tsx`, `session-assistant.contract.ts`, `plan-detail.contract.ts`, `calendar-summary.contract.ts`, `sport-profile-bar.tsx`, `home-container.tsx`, `calendar.tsx`, `§4 — Spikes (decisiones bloqueantes)`, `@tv/types`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+- **Why does `useDict()` connect `cn.ts` to `index.ts`, `useDict`, `cn`, `_shared.ts`, `season-visibility.contract.ts`, `locales.ts`, `login-container.tsx`, `marketplace-view.tsx`, `index.ts`, `calendar-view-props.ts`, `seasons-view.tsx`, `season-detail-view.tsx`, `sports-catalog-fixtures.ts`, `admin-login-form.tsx`, `audit-security-fixtures.ts`, `messages.contract.ts`, `pro-onboarding-store.ts`, `page.tsx`, `SPORTS_CATALOG`, `activities-catalog-view.tsx`, `performance-view.tsx`, `card.tsx`, `client.ts`, `calendar-view.tsx`, `useRequirePermission`, `metrics-panel.tsx`, `live-view.tsx`, `Skeleton`, `integrations.contract.ts`, `sport-profile-bar.tsx`?**
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **What connects `testState`, `PanelId`, `DEFAULT_PANEL_ORDER` to the rest of the system?**
   _4502 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.030153412096631988 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.031868131868131866 - nodes in this community are weakly interconnected._
 - **Should `useDict` be split into smaller, more focused modules?**
   _Cohesion score 0.05144230769230769 - nodes in this community are weakly interconnected._
 - **Should `cn` be split into smaller, more focused modules?**

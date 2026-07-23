@@ -171,6 +171,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     },
   });
   const onNewPlan = () => {
+    if (!activeSeason.id) return;
     const nextIdx = plannings.length + 1;
     createPlanMutation.mutate({
       name: `Planificación v${nextIdx}`,
@@ -182,6 +183,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
 
   // Timeout de seguridad: si tras 10s sigue en loading o sin planificaciones, romper el spining
   useEffect(() => {
+    if (!activeSeason.id) return;
     if (isLoading || (plannings.length === 0 && createPlanMutation.isPending)) {
       const timer = setTimeout(() => {
         setHasTimedOut(true);
@@ -199,6 +201,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
 
   useEffect(() => {
     if (
+      activeSeason.id &&
       !isLoading &&
       plannings.length === 0 &&
       !createPlanMutation.isPending &&
@@ -206,7 +209,13 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     ) {
       onNewPlan();
     }
-  }, [isLoading, plannings.length, createPlanMutation.isError]);
+  }, [
+    activeSeason.id,
+    isLoading,
+    plannings.length,
+    createPlanMutation.isError,
+    createPlanMutation.isPending,
+  ]);
 
   // Log de errores de mutación o query
   useEffect(() => {
@@ -231,7 +240,10 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
           size="sm"
           onClick={() => {
             setHasTimedOut(false);
-            onNewPlan();
+            createPlanMutation.reset();
+            if (activeSeason.id) {
+              onNewPlan();
+            }
           }}
         >
           Reintentar Carga

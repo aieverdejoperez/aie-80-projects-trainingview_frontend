@@ -585,10 +585,22 @@
   "583": "admin-moderation-detail.tsx",
   "584": "admin-moderation-queue.tsx",
   "585": "Notas de auditoría espacial",
+  "586": "calendar-month-view.tsx",
+  "587": "page.tsx",
+  "588": "calendar-week-view.tsx",
   "589": "post-commit",
   "590": "post-checkout",
+  "591": "recovery.contract.ts",
   "592": "react-dom",
   "593": "zod",
   "594": "post-checkout",
-  "595": "post-commit"
+  "595": "post-commit",
+  "596": "admin-moderation-detail.tsx",
+  "597": "admin-moderation-queue.tsx",
+  "598": "siku-daily.contract.ts",
+  "599": "daily-route.test.ts",
+  "600": "admin-moderation-ai-score.tsx",
+  "601": "getHomeDashboard",
+  "602": "page.tsx",
+  "603": "seasons-container.test.tsx"
 }
