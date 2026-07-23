@@ -83,16 +83,34 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const router = useRouter();
   const params = useParams();
   const seasonSlug = typeof params.seasonSlug === 'string' ? params.seasonSlug : '';
+  const urlPlanId = typeof params.planId === 'string' ? params.planId : '';
 
-  // Obtener planificaciones (versiones) de la temporada activa
-  const { data: versionsData, isLoading } = usePlanVersionsQuery(activeSeason.id);
+  const hydratePlanning = usePlanningCreatorStore((s) => s.hydratePlanning);
+
+  // 1. Consulta directa del plan específico por id en la URL (si viene en la ruta /plan/[planId])
+  const planDetailQuery = usePlanDetailQuery(urlPlanId);
+
+  // 2. Obtener planificaciones (versiones) de la temporada activa
+  const versionsQuery = usePlanVersionsQuery(activeSeason.id);
+  const versionsData = versionsQuery.data;
   const plannings = versionsData?.plannings || [];
 
   const activePlan = plannings.find((p) => p.is_active);
 
-  // Sincronizar el árbol de periodización activo con la versión activa del servidor
+  // Sincronizar el árbol si la consulta directa del plan por URL resuelve
   useEffect(() => {
-    if (activePlan) {
+    if (planDetailQuery.data) {
+      try {
+        hydratePlanning(PlanningCreatorSchema.parse(planDetailQuery.data));
+      } catch (err) {
+        console.error('[SeasonsCreator] Error hidratando plan desde URL:', err);
+      }
+    }
+  }, [planDetailQuery.data, hydratePlanning]);
+
+  // Sincronizar el árbol de la versión activa si no hay planId en la URL
+  useEffect(() => {
+    if (!urlPlanId && activePlan) {
       const storeState = usePlanningCreatorStore.getState();
       if (storeState.active.id !== activePlan.id || storeState.active.name !== activePlan.name) {
         storeState.setActivePlanning({
@@ -102,7 +120,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
         });
       }
     }
-  }, [activePlan, activeSeason.sport]);
+  }, [urlPlanId, activePlan, activeSeason.sport]);
 
   // Redirigir a la URL canónica del plan tras éxito
   const navigateToPlan = (planId: string) => {
@@ -180,16 +198,20 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   };
 
   const [hasTimedOut, setHasTimedOut] = useState(false);
+  const isQueryLoading =
+    (Boolean(urlPlanId) && planDetailQuery.isLoading) ||
+    (Boolean(activeSeason.id) && versionsQuery.isLoading);
 
   // Timeout de seguridad: si tras 10s sigue en loading o sin planificaciones, romper el spining
   useEffect(() => {
-    if (!activeSeason.id) return;
-    if (isLoading || (plannings.length === 0 && createPlanMutation.isPending)) {
+    if (!activeSeason.id && !urlPlanId) return;
+    if (isQueryLoading || (plannings.length === 0 && createPlanMutation.isPending)) {
       const timer = setTimeout(() => {
         setHasTimedOut(true);
         console.error('[SeasonsCreator] Timeout de carga de planificaciones', {
           seasonId: activeSeason.id,
-          isLoading,
+          urlPlanId,
+          isQueryLoading,
           planningsLength: plannings.length,
           isPending: createPlanMutation.isPending,
         });
@@ -197,12 +219,13 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
       return () => clearTimeout(timer);
     }
     setHasTimedOut(false);
-  }, [isLoading, plannings.length, createPlanMutation.isPending, activeSeason.id]);
+  }, [isQueryLoading, plannings.length, createPlanMutation.isPending, activeSeason.id, urlPlanId]);
 
   useEffect(() => {
     if (
       activeSeason.id &&
-      !isLoading &&
+      !isQueryLoading &&
+      !versionsQuery.isError &&
       plannings.length === 0 &&
       !createPlanMutation.isPending &&
       !createPlanMutation.isError
@@ -211,23 +234,19 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     }
   }, [
     activeSeason.id,
-    isLoading,
+    isQueryLoading,
+    versionsQuery.isError,
     plannings.length,
     createPlanMutation.isError,
     createPlanMutation.isPending,
   ]);
 
-  // Log de errores de mutación o query
-  useEffect(() => {
-    if (createPlanMutation.isError) {
-      console.error(
-        '[SeasonsCreator] Error creando planificación automáticamente:',
-        createPlanMutation.error,
-      );
-    }
-  }, [createPlanMutation.isError, createPlanMutation.error]);
+  const hasError =
+    createPlanMutation.isError ||
+    (Boolean(urlPlanId) && planDetailQuery.isError) ||
+    (Boolean(activeSeason.id) && versionsQuery.isError && plannings.length === 0);
 
-  if (createPlanMutation.isError || hasTimedOut) {
+  if (hasError || hasTimedOut) {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/20 p-6 text-center">
         <p className="text-sm font-semibold text-[color:var(--color-danger-strong)]">
@@ -241,8 +260,14 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
           onClick={() => {
             setHasTimedOut(false);
             createPlanMutation.reset();
+            if (urlPlanId) {
+              void planDetailQuery.refetch();
+            }
             if (activeSeason.id) {
-              onNewPlan();
+              void versionsQuery.refetch();
+              if (plannings.length === 0) {
+                onNewPlan();
+              }
             }
           }}
         >
@@ -252,7 +277,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     );
   }
 
-  if (isLoading || plannings.length === 0) {
+  if (isQueryLoading || (plannings.length === 0 && !urlPlanId && !planDetailQuery.data)) {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-2" role="status">
         <Spinner size="lg" />
