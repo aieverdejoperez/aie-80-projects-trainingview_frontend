@@ -7,3 +7,7 @@ export { useCalendarDayQuery } from './use-calendar-day';
 export { useCreateCalendarMutation } from './use-create-calendar-mutation';
 export { useUpdateCalendarMutation } from './use-update-calendar-mutation';
 export { useDeleteCalendarMutation } from './use-delete-calendar-mutation';
+export {
+  useActivityVisibilityQuery,
+  useSetActivityVisibilityMutation,
+} from './activity-visibility.queries';

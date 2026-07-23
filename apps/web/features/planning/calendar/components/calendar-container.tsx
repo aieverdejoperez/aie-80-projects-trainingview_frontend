@@ -12,6 +12,7 @@
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 import { apiClient } from '@/lib/api/client';
+import { useTrack } from '@/shared/analytics';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -23,6 +24,10 @@ import {
   useCalendarsQuery,
   useCreateCalendarMutation,
 } from '../api/queries';
+import {
+  useActivityVisibilityQuery,
+  useSetActivityVisibilityMutation,
+} from '../api/queries/activity-visibility.queries';
 import { CalendarMonthView } from './calendar-month-view';
 import { CalendarView } from './calendar-view';
 import type {
@@ -114,6 +119,9 @@ function toChip(ev: CalendarEventHeader): CalendarDayChip {
   const secondary = ev.volumeUnits && ev.volumeUnits > 0 ? `${ev.volumeUnits} Uds` : '';
   return {
     eventId: ev.eventId,
+    activityId: ev.eventId,
+    sourceModule: ev.sourceModule,
+    eventType: ev.eventType,
     sport: asSportGlyph(ev.sport),
     customIconSvg: ev.customIconSvg,
     primaryLabel: parts.join(' · '),
@@ -216,6 +224,8 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const [selectedCalendarId, setSelectedCalendarId] = useState<string | null>(null);
   const activeTab: CalendarViewTab = activeView === 'programming' ? 'schedule' : activeView;
   const [sportFilter, setSportFilter] = useState<CalendarSport | null>(null);
+  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
+  const track = useTrack();
 
   // Día seleccionado: por defecto hoy.
   const todayISO = useMemo(() => isoDate(new Date()), []);
@@ -303,6 +313,16 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     }
     return map;
   }, [deduplicatedEvents]);
+  const activityVisibilityQuery = useActivityVisibilityQuery(selectedActivityId ?? '');
+  const activityVisibilityMutation = useSetActivityVisibilityMutation({
+    activityId: selectedActivityId ?? '',
+    onSuccess: (data) => {
+      track('planning.calendar.change_activity_visibility', {
+        activityId: data.activityId,
+        configuredIsPublic: data.configuredIsPublic,
+      });
+    },
+  });
 
   const seasonSummary = useMemo<CalendarSeasonSummaryVM>(() => {
     const events = deduplicatedEvents;
@@ -480,6 +500,21 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     createCalendarMutation.mutate({ name: `Calendario ${count + 1}` });
   }, [calendarsQuery.data, createCalendarMutation]);
 
+  const onSelectActivity = useCallback(
+    (activityId: string) => {
+      setSelectedActivityId(activityId);
+      track('planning.calendar.select_activity', { activityId });
+    },
+    [track],
+  );
+
+  const onChangeActivityVisibility = useCallback(
+    (value: boolean | null) => {
+      if (selectedActivityId) activityVisibilityMutation.mutate(value);
+    },
+    [activityVisibilityMutation, selectedActivityId],
+  );
+
   const queryClient = useQueryClient();
 
   const onCreate = useCallback(
@@ -564,6 +599,13 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onCreate,
     onCreateCalendar,
     onMoveEvent,
+    selectedActivityId,
+    activityVisibility: activityVisibilityQuery.data,
+    activityVisibilityLoading: activityVisibilityQuery.isPending,
+    activityVisibilityChanging: activityVisibilityMutation.isPending,
+    activityVisibilityError: activityVisibilityQuery.isError || activityVisibilityMutation.isError,
+    onSelectActivity,
+    onChangeActivityVisibility,
   };
 
   const showNewSessionModal = searchParams.get('new') === '1';

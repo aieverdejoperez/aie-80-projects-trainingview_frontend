@@ -436,6 +436,15 @@ export const Events = {
     category: 'analytics',
     description: 'User selected a day cell in the month grid.',
   },
+  'planning.calendar.select_activity': {
+    category: 'analytics',
+    description: 'User selected a Training activity to manage visibility.',
+  },
+  'planning.calendar.change_activity_visibility': {
+    category: 'analytics',
+    description: 'User changed the visibility override of a Training activity.',
+  },
+
   'planning.calendar.open_session': {
     category: 'analytics',
     description: 'User opened a session from the day-detail sidebar.',

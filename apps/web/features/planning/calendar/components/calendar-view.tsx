@@ -3,6 +3,7 @@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils/cn';
 import { useState } from 'react';
+import { ActivityVisibilityControl } from './activity-visibility-control';
 // figma-frame: /season/[seasonSlug]/calendar
 // calendar-view.tsx — visual PURO de la pantalla calendar (Figma node 17183-36319).
 //
@@ -50,6 +51,13 @@ export function CalendarView(props: CalendarViewProps) {
     onCreate,
     onFilterChange,
     onMoveEvent,
+    onSelectActivity,
+    selectedActivityId,
+    activityVisibility,
+    activityVisibilityLoading,
+    activityVisibilityChanging,
+    activityVisibilityError,
+    onChangeActivityVisibility,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
@@ -96,6 +104,7 @@ export function CalendarView(props: CalendarViewProps) {
                   onCreate={onCreate}
                   onOpenSession={onOpenSession}
                   onMoveEvent={onMoveEvent}
+                  onSelectActivity={onSelectActivity}
                 />
               )}
             </div>
@@ -103,6 +112,31 @@ export function CalendarView(props: CalendarViewProps) {
             {/* Columna derecha: Sidebar de detalle del día */}
             <div className="flex flex-col gap-4 w-full">
               <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+              {selectedActivityId && onChangeActivityVisibility ? (
+                <ActivityVisibilityControl
+                  visibility={activityVisibility}
+                  loading={activityVisibilityLoading ?? false}
+                  changing={activityVisibilityChanging ?? false}
+                  error={activityVisibilityError ?? false}
+                  labels={{
+                    inherit: t.visibility_inherit,
+                    public: t.visibility_public,
+                    private: t.visibility_private,
+                    loading: t.visibility_loading,
+                    saving: t.visibility_saving,
+                    error: t.visibility_error,
+                    label: t.visibility_activity_label,
+                    origin: {
+                      activity: t.visibility_origin_activity,
+                      planification: t.visibility_origin_planification,
+                      season: t.visibility_origin_season,
+                      safe_default: t.visibility_origin_safe_default,
+                    },
+                    safeDefault: t.visibility_safe_default,
+                  }}
+                  onChange={onChangeActivityVisibility}
+                />
+              ) : null}
               <div className="text-right px-1">
                 <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
               </div>
@@ -327,6 +361,7 @@ function MonthGrid({
   onCreate,
   onOpenSession,
   onMoveEvent,
+  onSelectActivity,
 }: {
   grid: CalendarViewProps['monthGrid'];
   dayDetail: CalendarViewProps['dayDetail'];
@@ -335,6 +370,7 @@ function MonthGrid({
   onCreate: (dateISO?: string) => void;
   onOpenSession: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
+  onSelectActivity?: (activityId: string) => void;
 }) {
   return (
     <div className="flex flex-col w-full gap-4">
@@ -364,6 +400,7 @@ function MonthGrid({
               onCreate={onCreate}
               onOpenSession={onOpenSession}
               onMoveEvent={onMoveEvent}
+              onSelectActivity={onSelectActivity}
             />
           )),
         )}
@@ -380,6 +417,7 @@ function DayCell({
   onCreate,
   onOpenSession,
   onMoveEvent,
+  onSelectActivity,
 }: {
   cell: CalendarDayCell;
   dayDetail: CalendarDayDetailVM | null;
@@ -388,6 +426,7 @@ function DayCell({
   onCreate: (dateISO?: string) => void;
   onOpenSession: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
+  onSelectActivity?: (activityId: string) => void;
 }) {
   const isMuted = !cell.inCurrentMonth;
   const isSelected = cell.isSelected;
@@ -452,8 +491,13 @@ function DayCell({
             chip={chip}
             isSelected={isSelected}
             dayDetail={dayDetail}
-            onClick={() => onSelectDay(cell.dateISO)}
+            onClick={() => {
+              onSelectDay(cell.dateISO);
+              if (chip.sourceModule === 'TrainingSession' && chip.eventType === 'ActivityScheduled')
+                onSelectActivity?.(chip.activityId ?? chip.eventId);
+            }}
             onOpenSession={onOpenSession}
+            onSelectActivity={onSelectActivity}
           />
         ))}
       </div>
@@ -476,12 +520,14 @@ function SessionChip({
   dayDetail,
   onClick,
   onOpenSession,
+  onSelectActivity,
 }: {
   chip: CalendarDayChip;
   isSelected?: boolean;
   dayDetail?: CalendarDayDetailVM | null;
   onClick: () => void;
   onOpenSession: (sessionId: string) => void;
+  onSelectActivity?: (activityId: string) => void;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const isSport = chip.sport !== null;
@@ -681,10 +727,12 @@ export function DayDetail({
   detail,
   loading,
   onOpenSession,
+  onSelectActivity,
 }: {
   detail: CalendarDayDetailVM | null;
   loading: boolean;
   onOpenSession: (sessionId: string) => void;
+  onSelectActivity?: (activityId: string) => void;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   if (loading || !detail) {

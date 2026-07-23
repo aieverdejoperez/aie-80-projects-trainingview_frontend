@@ -58,6 +58,18 @@ export type PlanningDict = {
     table_zone: string;
     table_time: string;
     table_distance: string;
+    visibility_public: string;
+    visibility_private: string;
+    visibility_inherit: string;
+    visibility_loading: string;
+    visibility_saving: string;
+    visibility_error: string;
+    visibility_activity_label: string;
+    visibility_origin_activity: string;
+    visibility_origin_planification: string;
+    visibility_origin_season: string;
+    visibility_origin_safe_default: string;
+    visibility_safe_default: string;
   };
   activities: {
     back_to_calendar: string;
@@ -318,6 +330,12 @@ export type PlanningDict = {
       visibility_saving: string;
       visibility_success: string;
       visibility_error: string;
+      visibility_activity_label: string;
+      visibility_origin_activity: string;
+      visibility_origin_planification: string;
+      visibility_origin_season: string;
+      visibility_origin_safe_default: string;
+      visibility_safe_default: string;
       // ── F2: editor jerárquico ──────────────────────────────────────────────
       edit: string;
       cancel_edit: string;
@@ -443,6 +461,18 @@ const es: PlanningDict = {
     table_zone: 'Zona',
     table_time: 'Tiempo',
     table_distance: 'Distancia',
+    visibility_public: 'Pública',
+    visibility_private: 'Privada',
+    visibility_inherit: 'Heredar',
+    visibility_loading: 'Cargando visibilidad…',
+    visibility_saving: 'Guardando…',
+    visibility_error: 'No se pudo guardar la visibilidad.',
+    visibility_activity_label: 'Visibilidad de la actividad',
+    visibility_origin_activity: 'Actividad',
+    visibility_origin_planification: 'Planificación',
+    visibility_origin_season: 'Temporada',
+    visibility_origin_safe_default: 'Contexto incompleto',
+    visibility_safe_default: 'Privacidad segura: no se puede publicar.',
   },
   activities: {
     back_to_calendar: 'Volver al calendario',
@@ -666,6 +696,12 @@ const es: PlanningDict = {
       visibility_saving: 'Guardando…',
       visibility_success: 'Visibilidad actualizada.',
       visibility_error: 'No se pudo guardar la visibilidad.',
+      visibility_activity_label: 'Visibilidad de la actividad',
+      visibility_origin_activity: 'Actividad',
+      visibility_origin_planification: 'Planificación',
+      visibility_origin_season: 'Temporada',
+      visibility_origin_safe_default: 'Contexto incompleto',
+      visibility_safe_default: 'Privacidad segura: no se puede publicar.',
       // F2: editor jerárquico
       edit: 'Editar',
       cancel_edit: 'Cancelar',
