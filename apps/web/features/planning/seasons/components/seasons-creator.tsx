@@ -26,10 +26,11 @@ import {
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import type { Sport } from '../api/contracts/planning-creator.contract';
+import { PlanningCreatorSchema, type Sport } from '../api/contracts/planning-creator.contract';
 import {
   useActivatePlanMutation,
   useCreatePlanMutation,
+  usePlanDetailQuery,
   usePlanVersionsQuery,
   useUpdatePlanMutation,
 } from '../api/queries';
